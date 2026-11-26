@@ -25,8 +25,8 @@ export interface FamilyRegistrationFormProps {
   form: RegistrationForm
   options: PersonFieldOptions
   pageTitle: string
-  /** Called after the parish has the registration. */
-  onSent: () => void
+  /** Called after the parish has the registration, with the API message. */
+  onSent: (message: string) => void
 }
 
 /**
@@ -86,8 +86,9 @@ export function FamilyRegistrationForm({ registrationKey, form, options, pageTit
       return
     }
     try {
-      notify.result(pageTitle, await send.mutateAsync(toFamilyRegistrationInput(registrationKey, values, drafts.map((draft) => draft.values))))
-      onSent()
+      const result = await send.mutateAsync(toFamilyRegistrationInput(registrationKey, values, drafts.map((draft) => draft.values)))
+      notify.result(pageTitle, result)
+      onSent(result.statusMessage)
     } catch (e) {
       setFormError(errorMessage(e))
     }

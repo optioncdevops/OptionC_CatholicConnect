@@ -102,7 +102,7 @@ function ActivityForm({ route }: { route: ActivityRouteState }) {
       <Show when={!options.data.parent.isActive}>
         <Alert tone="info" title={PAGE_TITLE}>This group is inactive, so its activities are read only.</Alert>
       </Show>
-      <Form id="formActivity" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
+      <Form id="formActivity" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionActivity" title={options.data.parent.name}>
           <FormGrid>

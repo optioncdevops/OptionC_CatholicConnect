@@ -16,12 +16,37 @@ namespace CatholicConnect.ParishAcutis.API.Security
     }
 
     /// <summary>
+    /// Registers the server-side permission check in the MVC filter pipeline.
+    /// </summary>
+    public static class FeatureAccessFilterExtension
+    {
+        /// <summary>
+        /// Registers FeatureAccessFilter as a global filter that runs before FluentValidationFilter (authorization before validation).
+        /// </summary>
+        /// <param name="services">The service collection to register into.</param>
+        /// <returns>The same service collection for chaining.</returns>
+        public static IServiceCollection AddFeatureAccessFilter(this IServiceCollection services)
+        {
+            ArgumentNullException.ThrowIfNull(services);
+            services.AddScoped<FeatureAccessFilter>();
+            services.Configure<MvcOptions>(options => options.Filters.AddService<FeatureAccessFilter>(FeatureAccessFilter.FilterOrder));
+            return services;
+        }
+    }
+
+    /// <summary>
     /// The server-side permission check of the ParishAcutis API (decision D9: the legacy rights were only checked in the browser). Registered for
     /// every action; it acts only on actions whose controller or action carries a FeatureAccessAttribute, and answers with the ResultArgs of
     /// IAuthenticationService.CheckFeatureAccessAsync (401, 403 or 500) instead of running the action when the user may not.
     /// </summary>
     public sealed class FeatureAccessFilter(IAuthenticationService service): IAsyncActionFilter
     {
+        /// <summary>
+        /// The order of the filter: lower than the default 0 of FluentValidationFilter, so the right is checked before the body is validated and a caller
+        /// without the right gets 401 or 403, not a 400 that discloses the validation rules.
+        /// </summary>
+        public const int FilterOrder = -1;
+
         /// <summary>
         /// Checks the right of the signed-in user to the action's feature, then runs the action or answers with the refusal.
         /// </summary>

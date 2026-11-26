@@ -1,21 +1,25 @@
-import { createBrowserRouter } from 'react-router-dom'
+import { createBrowserRouter, type RouteObject } from 'react-router-dom'
 import { AppLayout } from '@app/components/layout/AppLayout'
 import { NotFoundPage } from '@app/components/layout/NotFoundPage'
 import { RequireAuth } from '@app/components/layout/RequireAuth'
 import { PageSpinner } from '@app/components/ui'
 import { loginRoute } from '@modules/authentication/routes'
+import { RequireRead } from './RequireRead'
 import { cfrSyncRoutes } from '@modules/cfr-sync'
-import { congregationRequestRoutes } from '@modules/congregation-requests'
-import { congregationRoutes } from '@modules/congregations'
+import { CONGREGATION_REQUEST_PATHS, congregationRequestRoutes } from '@modules/congregation-requests'
+import { CONGREGATION_PATHS, congregationRoutes } from '@modules/congregations'
 import { dashboardRoutes } from '@modules/dashboard/routes'
 import { dataAcquisitionRoutes } from '@modules/data-acquisition'
-import { dioceseRoutes } from '@modules/dioceses'
-import { liturgyCalendarRoutes } from '@modules/liturgy-calendar'
-import { parishRoutes } from '@modules/parishes'
+import { DIOCESE_PATHS, dioceseRoutes } from '@modules/dioceses'
+import { LITURGY_PATHS, liturgyCalendarRoutes } from '@modules/liturgy-calendar'
+import { PARISH_PATHS, parishRoutes } from '@modules/parishes'
 import { passwordResetRoutes } from '@modules/password-reset'
 import { profileRoutes } from '@modules/profile'
-import { userRightRoutes } from '@modules/user-rights'
-import { userRoutes } from '@modules/users'
+import { USER_RIGHTS_PATH, userRightRoutes } from '@modules/user-rights'
+import { USER_PATHS, userRoutes } from '@modules/users'
+
+/** Wraps a feature's routes in the read guard of its menu page (a role without a right to the page is sent to the dashboard). */
+const guarded = (routePath: string, routes: RouteObject[]): RouteObject => ({ element: <RequireRead routePath={routePath} />, children: routes })
 
 /** The router only assembles: each module owns its routes (`modules/{feature}/routes/index.tsx`, exported by the feature barrel) and lazy-loads its pages. */
 export const router = createBrowserRouter([
@@ -28,7 +32,20 @@ export const router = createBrowserRouter([
       {
         path: '/',
         element: <AppLayout />,
-        children: [...dashboardRoutes, ...cfrSyncRoutes, ...congregationRoutes, ...congregationRequestRoutes, ...dataAcquisitionRoutes, ...dioceseRoutes, ...liturgyCalendarRoutes, ...parishRoutes, ...userRightRoutes, ...userRoutes, ...profileRoutes, { path: '*', element: <NotFoundPage /> }],
+        children: [
+          ...dashboardRoutes,
+          ...cfrSyncRoutes.map((route) => guarded(`/${route.path ?? ''}`, [route])),
+          guarded(CONGREGATION_PATHS.list, congregationRoutes),
+          guarded(CONGREGATION_REQUEST_PATHS.list, congregationRequestRoutes),
+          guarded('/data-acquisition', dataAcquisitionRoutes),
+          guarded(DIOCESE_PATHS.list, dioceseRoutes),
+          guarded(LITURGY_PATHS.list, liturgyCalendarRoutes),
+          guarded(PARISH_PATHS.list, parishRoutes),
+          guarded(USER_RIGHTS_PATH, userRightRoutes),
+          guarded(USER_PATHS.list, userRoutes),
+          ...profileRoutes,
+          { path: '*', element: <NotFoundPage /> },
+        ],
       },
     ],
   },

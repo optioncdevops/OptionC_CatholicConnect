@@ -60,6 +60,9 @@ namespace CatholicConnect.DPCommon.Application.Tests.Services
         /// <summary>Gets or sets a value indicating whether every call throws (the exception path).</summary>
         public bool Throw { get; set; }
 
+        /// <summary>Gets or sets the queue row whose CompleteAsync throws (a failure of one row of a batch); 0 for none.</summary>
+        public long ThrowOnCompleteId { get; set; }
+
         /// <summary>Answers the diocese or null.</summary>
         /// <param name="dioceseId">The diocese identifier.</param>
         /// <returns>The diocese or null.</returns>
@@ -183,6 +186,11 @@ namespace CatholicConnect.DPCommon.Application.Tests.Services
         /// <returns>1.</returns>
         public Task<int> CompleteAsync(long id, int version)
         {
+            if (id == ThrowOnCompleteId)
+            {
+                throw new InvalidOperationException("e2e");
+            }
+
             Completed.Add($"{id}:{version}");
             return Task.FromResult(1);
         }

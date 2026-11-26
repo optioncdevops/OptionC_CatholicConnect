@@ -347,5 +347,165 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Staff
 
             Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
         }
+
+        [Fact]
+        public async Task GetArchivedListAsync_NoUser_ReturnsUnAuthorizedWithoutTouchingData()
+        {
+            var result = await Service(TestUsers.Anonymous()).GetArchivedListAsync(new StaffQueryDTO());
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task GetArchivedListAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service().GetArchivedListAsync(new StaffQueryDTO());
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task GetStaffByIdAsync_NoUser_ReturnsUnAuthorizedWithoutTouchingData()
+        {
+            var result = await Service(TestUsers.Anonymous()).GetStaffByIdAsync(8);
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task GetStaffByIdAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service().GetStaffByIdAsync(8);
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task GetOptionsAsync_NoUser_ReturnsUnAuthorizedWithoutTouchingData()
+        {
+            var result = await Service(TestUsers.Anonymous()).GetOptionsAsync();
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task GetOptionsAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service().GetOptionsAsync();
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task GetPhotoAsync_NoUser_ReturnsUnAuthorizedWithoutTouchingData()
+        {
+            var result = await Service(TestUsers.Anonymous()).GetPhotoAsync(8);
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task GetPhotoAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service().GetPhotoAsync(8);
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task UpdateStaffAsync_NoUser_ReturnsUnAuthorizedWithoutTouchingData()
+        {
+            var result = await Service(TestUsers.Anonymous()).UpdateStaffAsync(new StaffUpdateDTO { Id = 8 });
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task UpdateStaffAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service().UpdateStaffAsync(new StaffUpdateDTO { Id = 8 });
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task ArchiveStaffAsync_NoUser_ReturnsUnAuthorizedWithoutTouchingData()
+        {
+            var result = await Service(TestUsers.Anonymous()).ArchiveStaffAsync(8);
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task ArchiveStaffAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service().ArchiveStaffAsync(8);
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task RestoreStaffAsync_NoUser_ReturnsUnAuthorizedWithoutTouchingData()
+        {
+            var result = await Service(TestUsers.Anonymous()).RestoreStaffAsync(8);
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task RestoreStaffAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service().RestoreStaffAsync(8);
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task AddStaffAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service().AddStaffAsync(new StaffDTO());
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task DeleteStaffAsync_NoUser_ReturnsUnAuthorizedWithoutTouchingData()
+        {
+            var result = await Service(TestUsers.Anonymous()).DeleteStaffAsync(8);
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(0, _repository.Calls);
+        }
     }
 }

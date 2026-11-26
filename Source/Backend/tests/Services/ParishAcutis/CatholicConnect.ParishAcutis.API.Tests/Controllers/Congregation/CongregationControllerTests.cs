@@ -197,5 +197,31 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Controllers.Congregation
             Assert.Equal([nameof(ICongregationService.DeleteCongregationLogoAsync)], _service.Calls);
             Assert.Equal(5, _service.LastArgument);
         }
+
+        [Theory]
+        [InlineData(401)]
+        [InlineData(500)]
+        public async Task GetCongregations_ServiceRefuses_ReturnsTheMappedStatus(int status)
+        {
+            _service.Answer = new ResultArgs { StatusCode = status, StatusMessage = ErrorMessages.UnAuthorized };
+
+            var result = await Controller().GetCongregations(new CongregationQueryDTO());
+
+            Assert.Equal(status, ActionResults.StatusOf(result));
+            Assert.Same(_service.Answer, Assert.IsAssignableFrom<ObjectResult>(result).Value);
+        }
+
+        [Theory]
+        [InlineData(401)]
+        [InlineData(500)]
+        public async Task GetCongregationOptions_ServiceRefuses_ReturnsTheMappedStatus(int status)
+        {
+            _service.Answer = new ResultArgs { StatusCode = status, StatusMessage = ErrorMessages.UnAuthorized };
+
+            var result = await Controller().GetCongregationOptions(new CongregationOptionQueryDTO());
+
+            Assert.Equal(status, ActionResults.StatusOf(result));
+            Assert.Same(_service.Answer, Assert.IsAssignableFrom<ObjectResult>(result).Value);
+        }
     }
 }

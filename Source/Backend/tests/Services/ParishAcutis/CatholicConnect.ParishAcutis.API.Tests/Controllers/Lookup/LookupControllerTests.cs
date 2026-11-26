@@ -61,5 +61,18 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Controllers.Lookup
 
             Assert.Equal(StatusCodes.Status500InternalServerError, ActionResults.StatusOf(result));
         }
+
+        [Theory]
+        [InlineData(404)]
+        [InlineData(422)]
+        public async Task GetStates_ServiceRefuses_ReturnsTheMappedStatus(int status)
+        {
+            _service.Answer = new ResultArgs { StatusCode = status, StatusMessage = ErrorMessages.NoRecordFound };
+
+            var result = await new LookupController(_service).GetStates(2);
+
+            Assert.Equal(status, ActionResults.StatusOf(result));
+            Assert.Same(_service.Answer, Assert.IsAssignableFrom<ObjectResult>(result).Value);
+        }
     }
 }

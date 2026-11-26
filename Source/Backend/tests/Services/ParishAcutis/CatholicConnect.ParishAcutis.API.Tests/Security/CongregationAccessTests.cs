@@ -2,7 +2,7 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Security
 {
     /// <summary>
     /// End-to-end tests of the server-side rights of the congregation master and the request review: the real FeatureAccessFilter and AuthenticationService run
-    /// against the attributes of the real CongregationController, CongregationProvinceController and CongregationRequestController actions. A role without the
+    /// against the attributes of the real CongregationController, CongregationProvinceController, CongregationRequestController and CongregationUserController actions. A role without the
     /// right gets 403, Read Only can read but not write, Read/Write can do everything, and a request without a user gets 401 (phase RC0 case T16 at unit level).
     /// </summary>
     public class CongregationAccessTests
@@ -16,7 +16,8 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Security
             (typeof(CongregationProvinceController), nameof(CongregationProvinceController.GetProvinces)),
             (typeof(CongregationProvinceController), nameof(CongregationProvinceController.GetProvince)),
             (typeof(CongregationRequestController), nameof(CongregationRequestController.GetRequests)),
-            (typeof(CongregationRequestController), nameof(CongregationRequestController.GetRequest))
+            (typeof(CongregationRequestController), nameof(CongregationRequestController.GetRequest)),
+            (typeof(CongregationUserController), nameof(CongregationUserController.GetUsers))
         ];
 
         private static readonly (Type Controller, string Action)[] _writeActions =
@@ -30,7 +31,11 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Security
             (typeof(CongregationProvinceController), nameof(CongregationProvinceController.UpdateProvince)),
             (typeof(CongregationProvinceController), nameof(CongregationProvinceController.DeleteProvince)),
             (typeof(CongregationRequestController), nameof(CongregationRequestController.ApproveRequest)),
-            (typeof(CongregationRequestController), nameof(CongregationRequestController.RejectRequest))
+            (typeof(CongregationRequestController), nameof(CongregationRequestController.RejectRequest)),
+            (typeof(CongregationUserController), nameof(CongregationUserController.SaveUser)),
+            (typeof(CongregationUserController), nameof(CongregationUserController.UpdateUser)),
+            (typeof(CongregationUserController), nameof(CongregationUserController.DeactivateUser)),
+            (typeof(CongregationUserController), nameof(CongregationUserController.ResetUserPassword))
         ];
 
         /// <summary>Gets every read action of the three controllers.</summary>
@@ -142,9 +147,18 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Security
         }
 
         [Fact]
+        public void CongregationUserController_IsGuardedByTheCongregationsFeature()
+        {
+            var attribute = typeof(CongregationUserController).GetCustomAttribute<FeatureAccessAttribute>();
+
+            Assert.NotNull(attribute);
+            Assert.Equal(ParishAcutisFeature.Congregations, attribute.Feature);
+        }
+
+        [Fact]
         public void Controllers_EveryPublicActionIsCoveredByTheTests()
         {
-            foreach (var controller in new[] { typeof(CongregationController), typeof(CongregationProvinceController), typeof(CongregationRequestController) })
+            foreach (var controller in new[] { typeof(CongregationController), typeof(CongregationProvinceController), typeof(CongregationRequestController), typeof(CongregationUserController) })
             {
                 string[] actions = [.. controller.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly).Select(method => method.Name)];
                 string[] covered = [.. _readActions.Concat(_writeActions).Where(pair => pair.Controller == controller).Select(pair => pair.Action)];

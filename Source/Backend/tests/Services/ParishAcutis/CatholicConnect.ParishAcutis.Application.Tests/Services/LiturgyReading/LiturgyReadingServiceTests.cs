@@ -327,5 +327,14 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.LiturgyReading
             Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
             Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
         }
+
+        [Fact]
+        public async Task Methods_NullInput_ThrowArgumentNullException()
+        {
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().GetReadingListAsync(null!));
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().GetCalendarAsync(null!));
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().AddReadingAsync(null!));
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().UpdateReadingAsync(null!));
+        }
     }
 }

@@ -74,6 +74,11 @@ namespace CatholicConnect.ParishAcutis.Application.Services.Congregation
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
                 }
+                else if (id <= 0)
+                {
+                    result.StatusCode = ErrorCodes.BadRequest;
+                    result.StatusMessage = ErrorMessages.BadRequest;
+                }
                 else
                 {
                     var congregation = await repository.GetCongregationByIdAsync(id);
@@ -155,6 +160,11 @@ namespace CatholicConnect.ParishAcutis.Application.Services.Congregation
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else if (id <= 0)
+                {
+                    result.StatusCode = ErrorCodes.BadRequest;
+                    result.StatusMessage = ErrorMessages.BadRequest;
                 }
                 else
                 {
@@ -386,6 +396,11 @@ namespace CatholicConnect.ParishAcutis.Application.Services.Congregation
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
                 }
+                else if (id <= 0)
+                {
+                    result.StatusCode = ErrorCodes.BadRequest;
+                    result.StatusMessage = ErrorMessages.BadRequest;
+                }
                 else
                 {
                     var deleted = await repository.DeleteCongregationAsync(id);
@@ -445,6 +460,11 @@ namespace CatholicConnect.ParishAcutis.Application.Services.Congregation
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else if (id <= 0)
+                {
+                    result.StatusCode = ErrorCodes.BadRequest;
+                    result.StatusMessage = ErrorMessages.BadRequest;
                 }
                 else
                 {

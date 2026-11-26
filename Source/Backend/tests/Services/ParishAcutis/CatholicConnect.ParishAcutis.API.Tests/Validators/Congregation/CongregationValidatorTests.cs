@@ -244,5 +244,93 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Validators.Congregation
         {
             Assert.Contains(ParishAcutisMessages.CongregationIdRequired, new CongregationLogoDTOValidator().Validate(new CongregationLogoDTO { Image = File(_png, "crest.png") }).Errors.Select(error => error.ErrorMessage));
         }
+
+        [Theory]
+        [InlineData(nameof(CongregationDTO.Name), CongregationLimits.NameMaxLength, ParishAcutisMessages.CongregationNameTooLong)]
+        [InlineData(nameof(CongregationDTO.Abbreviation), CongregationLimits.AbbreviationMaxLength, ParishAcutisMessages.AbbreviationTooLong)]
+        [InlineData(nameof(CongregationDTO.Founder), CongregationLimits.FounderMaxLength, ParishAcutisMessages.FounderTooLong)]
+        [InlineData(nameof(CongregationDTO.FoundedPlace), CongregationLimits.FoundedPlaceMaxLength, ParishAcutisMessages.FoundedPlaceTooLong)]
+        [InlineData(nameof(CongregationDTO.Charism), CongregationLimits.CharismMaxLength, ParishAcutisMessages.CharismTooLong)]
+        [InlineData(nameof(CongregationDTO.FeastDay), CongregationLimits.FeastDayMaxLength, ParishAcutisMessages.FeastDayTooLong)]
+        [InlineData(nameof(CongregationDTO.GeneralateAddress), CongregationLimits.AddressMaxLength, ParishAcutisMessages.GeneralateAddressTooLong)]
+        [InlineData(nameof(CongregationDTO.GeneralateCity), CongregationLimits.CityMaxLength, ParishAcutisMessages.GeneralateCityTooLong)]
+        public void Add_EachTextFieldAtTheLimitPassesAndOneOverFailsAlone(string property, int limit, string message)
+        {
+            var input = Valid();
+            var setter = typeof(CongregationDTO).GetProperty(property)!;
+
+            setter.SetValue(input, new string('a', limit));
+            Assert.Empty(Messages(input));
+
+            setter.SetValue(input, new string('a', limit + 1));
+            Assert.Equal([message], Messages(input));
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-4)]
+        public void Add_GeneralateCountryNotPositive_GivesCountryInvalidValue(int countryId)
+        {
+            var input = Valid();
+            input.GeneralateCountryId = countryId;
+
+            Assert.Equal([ParishAcutisMessages.CountryInvalidValue], Messages(input));
+        }
+
+        [Fact]
+        public void Add_GeneralateCountryPositiveOrMissing_IsValid()
+        {
+            var input = Valid();
+            input.GeneralateCountryId = 1;
+            Assert.Empty(Messages(input));
+
+            input.GeneralateCountryId = null;
+            Assert.Empty(Messages(input));
+        }
+
+        [Fact]
+        public void Update_FormWithAnId_IsValidAndANegativeIdFails()
+        {
+            var input = Valid();
+            var update = new CongregationUpdateDTO { Id = 3, CongregationType = input.CongregationType, Name = input.Name, CanonicalRight = input.CanonicalRight, InstituteForm = input.InstituteForm, IsClerical = input.IsClerical, FoundedYear = input.FoundedYear, Website = input.Website };
+            Assert.True(new CongregationUpdateDTOValidator().Validate(update).IsValid);
+
+            update.Id = -1;
+            Assert.Equal([ParishAcutisMessages.CongregationIdRequired], new CongregationUpdateDTOValidator().Validate(update).Errors.Select(error => error.ErrorMessage));
+        }
+
+        [Theory]
+        [InlineData(1, Constant.Paging.MinPageSize, true)]
+        [InlineData(1, 0, false)]
+        [InlineData(1, Constant.Paging.MaxPageSize, true)]
+        [InlineData(1, Constant.Paging.MaxPageSize + 1, false)]
+        [InlineData(0, 10, false)]
+        [InlineData(1, 10, true)]
+        public void Query_PagingBoundaries(int pageNumber, int pageSize, bool valid)
+        {
+            Assert.Equal(valid, new CongregationQueryDTOValidator().Validate(new CongregationQueryDTO { PageNumber = pageNumber, PageSize = pageSize }).IsValid);
+        }
+
+        [Theory]
+        [InlineData(1, Constant.Paging.MinPageSize, true)]
+        [InlineData(1, 0, false)]
+        [InlineData(1, Constant.Paging.MaxPageSize, true)]
+        [InlineData(1, Constant.Paging.MaxPageSize + 1, false)]
+        [InlineData(0, 10, false)]
+        public void OptionQuery_PagingBoundaries(int pageNumber, int pageSize, bool valid)
+        {
+            Assert.Equal(valid, new CongregationOptionQueryDTOValidator().Validate(new CongregationOptionQueryDTO { PageNumber = pageNumber, PageSize = pageSize }).IsValid);
+        }
+
+        [Theory]
+        [InlineData(Constant.Paging.MaxSearchLength, true)]
+        [InlineData(Constant.Paging.MaxSearchLength + 1, false)]
+        public void Query_SearchLengthBoundary(int length, bool valid)
+        {
+            string search = new('a', length);
+
+            Assert.Equal(valid, new CongregationQueryDTOValidator().Validate(new CongregationQueryDTO { Search = search }).IsValid);
+            Assert.Equal(valid, new CongregationOptionQueryDTOValidator().Validate(new CongregationOptionQueryDTO { Search = search }).IsValid);
+        }
     }
 }

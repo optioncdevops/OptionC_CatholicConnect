@@ -39,6 +39,37 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.CfrSync
         }
 
         [Fact]
+        public async Task PushBatchAsync_NormalRun_PassesALinkedTokenToEveryCall()
+        {
+            using var source = new CancellationTokenSource();
+
+            await Service().PushBatchAsync(Batch(false, CfrSyncRows.Diocese(5), CfrSyncRows.DioceseUser(900, 5)), source.Token);
+
+            Assert.Equal(2, _client.Tokens.Count);
+            Assert.All(_client.Tokens, token => Assert.True(token.CanBeCanceled));
+            Assert.All(_client.Tokens, token => Assert.False(token.IsCancellationRequested));
+        }
+
+        [Fact]
+        public async Task PushBatchAsync_CallerAlreadyGaveUp_ThrowsBeforeAnyCall()
+        {
+            using var source = new CancellationTokenSource();
+            await source.CancelAsync();
+
+            await Assert.ThrowsAsync<OperationCanceledException>(() => Service().PushBatchAsync(Batch(false, CfrSyncRows.Diocese(5)), source.Token));
+
+            Assert.Empty(_client.SentCalls);
+            Assert.Empty(_repository.AuditRows);
+        }
+
+        [Fact]
+        public void BatchDeadline_IsLongerThanOneRequestAndShorterThanTheWholeBatchWorstCase()
+        {
+            Assert.True(CfrSyncLimits.BatchDeadlineSeconds > CfrSyncLimits.TimeoutSeconds);
+            Assert.True(CfrSyncLimits.BatchDeadlineSeconds < CfrSyncLimits.TimeoutSeconds * CfrSyncLimits.RowsPerBatch);
+        }
+
+        [Fact]
         public async Task PushBatchAsync_MissionAfterItsMainParish_SendsTheMainParishIdAndTheDioceseId()
         {
             await Service().PushBatchAsync(Batch(false, CfrSyncRows.Parish(40, 5), CfrSyncRows.Mission(41, 40, 5)));
@@ -356,7 +387,8 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.CfrSync
             Assert.Equal(CfrSyncConstants.StatusFailed, result.Status);
             Assert.Equal("ORG_NOT_ONBOARDED", result.ErrorCode);
             Assert.Equal(422, result.HttpStatus);
-            Assert.Equal("CFR Answered With Status 422. {\"statusMessage\":\"No\"}", result.Message);
+            // The diocese user row carries a password, so the CFR body is never echoed (it could repeat the password): only the status stays in the message.
+            Assert.Equal("CFR Answered With Status 422.", result.Message);
         }
 
         [Fact]
@@ -367,6 +399,32 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.CfrSync
             var result = await Service().PushRowAsync(new CfrPushRowDTO { Row = CfrSyncRows.Diocese(5), RunId = _run });
 
             Assert.Equal(CfrSyncConstants.HttpFailed, result.ErrorCode);
+        }
+
+        [Theory]
+        [InlineData("{\"echo\":\"p\u0040ss\"}")]
+        [InlineData("{\"echo\":\"Secr\"}")]
+        [InlineData("a\\\"b")]
+        public async Task PushRowAsync_RefusalOfARowWithAPassword_NeverCarriesTheBodyOfCfr(string body)
+        {
+            _client.Responder = (_, _) => FakeCfrDataSyncClient.Refused(400, "VALIDATION_FAILED", body);
+
+            var failed = await Service().PushRowAsync(new CfrPushRowDTO { Row = CfrSyncRows.DioceseUser(900, 5), RunId = _run });
+
+            Assert.StartsWith("CFR Answered With Status 400.", failed.Message, StringComparison.Ordinal);
+            Assert.DoesNotContain(body, failed.Message, StringComparison.Ordinal);
+            Assert.All(_repository.AuditRows, audit => Assert.DoesNotContain(body, audit.ErrorMessage ?? string.Empty, StringComparison.Ordinal));
+        }
+
+        [Fact]
+        public async Task PushRowAsync_RefusalOfARowWithoutAPassword_ShowsTheBodyCutAfterTheCheck()
+        {
+            _client.Responder = (_, _) => FakeCfrDataSyncClient.Refused(400, "VALIDATION_FAILED", new string('x', CfrSyncLimits.ErrorBodyMaxLength + 50));
+
+            var failed = await Service().PushRowAsync(new CfrPushRowDTO { Row = CfrSyncRows.Diocese(5), RunId = _run });
+
+            Assert.Contains(new string('x', CfrSyncLimits.ErrorBodyMaxLength), failed.Message, StringComparison.Ordinal);
+            Assert.DoesNotContain(new string('x', CfrSyncLimits.ErrorBodyMaxLength + 1), failed.Message, StringComparison.Ordinal);
         }
 
         [Fact]
@@ -383,7 +441,8 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.CfrSync
             var auditFailure = await service.PushRowAsync(new CfrPushRowDTO { Row = CfrSyncRows.ParishUser(902, 40, 5), RunId = _run });
             var dry = await service.PushRowAsync(new CfrPushRowDTO { Row = CfrSyncRows.ParishUser(903, 40, 5), RunId = _run, DryRun = true });
 
-            Assert.Contains("***", failed.Message, StringComparison.Ordinal);
+            Assert.Contains("400", failed.Message, StringComparison.Ordinal);
+            Assert.DoesNotContain("value", failed.Message, StringComparison.Ordinal);
             string everything = string.Join("|", new[] { failed, thrown, auditFailure, dry }.Select(row => CommonMethods.SerializeObject(row)))
                 + string.Join("|", _repository.AuditRows.Select(audit => CommonMethods.SerializeObject(audit)))
                 + string.Join("|", _logger.Entries);

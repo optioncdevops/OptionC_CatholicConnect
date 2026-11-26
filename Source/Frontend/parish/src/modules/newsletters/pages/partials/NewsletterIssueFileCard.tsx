@@ -15,6 +15,8 @@ export interface NewsletterIssueFileCardProps {
   /** The stored issue file (kind 2), when there is one. */
   issueFile: NewsletterFile | undefined
   canWrite: boolean
+  /** The stored status is Published: the file can be replaced but not removed. */
+  isPublished: boolean
   pageTitle: string
 }
 
@@ -22,7 +24,7 @@ export interface NewsletterIssueFileCardProps {
  * The issue file of a saved file newsletter: one PDF, PNG or JPEG file of at most 10 MB, downloaded through the API with the token (never a bare URL). A writer sends a
  * new file (it replaces the stored one) and removes it after a confirmation. A published file newsletter needs its file: the server refuses to publish without it.
  */
-export function NewsletterIssueFileCard({ newsletterId, issueFile, canWrite, pageTitle }: NewsletterIssueFileCardProps) {
+export function NewsletterIssueFileCard({ newsletterId, issueFile, canWrite, isPublished, pageTitle }: NewsletterIssueFileCardProps) {
   //#region Hooks
   const { mutate: readFile, isPending: isDownloading } = useNewsletterIssueFileDownload()
   const upload = useUploadNewsletterIssueFile()
@@ -90,7 +92,7 @@ export function NewsletterIssueFileCard({ newsletterId, issueFile, canWrite, pag
             <Show when={files.length > 0}>
               <Button id="btnUploadNewsletterIssueFile" startIcon={<Icon as={UploadCloud} />} loading={upload.isPending} onClick={send}>Upload File</Button>
             </Show>
-            <Show when={issueFile}>
+            <Show when={issueFile && !isPublished}>
               <Button id="btnRemoveNewsletterIssueFile" variant="outline" startIcon={<Icon as={Trash2} />} disabled={upload.isPending} onClick={() => { setConfirmRemove(true) }}>Remove File</Button>
             </Show>
           </Row>

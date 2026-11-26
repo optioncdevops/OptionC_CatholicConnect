@@ -17,7 +17,7 @@ import { pastorMessageSchema } from '../validators/PastorMessage.validator'
 
 const PAGE_TITLE = 'Pastor Message'
 
-/** Pastor Message (legacy `pastor-message`): the one current "Message From The Pastor" of the parish, plain text (P56), saved over the previous one. */
+/** Pastor Message (legacy `pastor-message`): the one current "Message From The Pastor" of the parish, rich text (sanitised by the API, P56), saved over the previous one. */
 export default function PastorMessagePage() {
   //#region Hooks
   const access = useFeatureAccess('/pastor-message')

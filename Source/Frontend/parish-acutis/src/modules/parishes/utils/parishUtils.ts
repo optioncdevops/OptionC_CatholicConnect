@@ -3,6 +3,14 @@ import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueC
 import type { LoginTransfer, Parish, ParishAdminGender, ParishCreateInput, ParishFormValues, ParishInput, ParishUpdateInput } from '../types/Parish.types'
 import { PARISH_UNITED_STATES_COUNTRY_ID } from '../validators/Parish.validator'
 
+/** The routes of the Parish module (rule F-22); the list path is also the route of the menu entry that `useFeatureAccess` reads. */
+export const PARISH_PATHS = Object.freeze({
+  list: '/parish-details',
+  add: '/add-parish-details',
+  edit: '/edit-parish-details',
+  users: '/parish-users',
+} as const)
+
 /** The two genders of the administrator, as the radio group lists them (the value is the API's 0 / 1). */
 export const PARISH_GENDER_OPTIONS = [{ value: '0', label: 'Male' }, { value: '1', label: 'Female' }]
 

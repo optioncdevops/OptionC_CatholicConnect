@@ -57,8 +57,10 @@ namespace CatholicConnect.Parish.Application.Tests.Services.BaseCommunity
         public async Task FamiliesMembersAndPresidents_ReturnSuccessWithTheData()
         {
             var query = new BaseCommunityMemberQueryDTO { BaseCommunityId = 3 };
+            var familyQuery = new BaseCommunityFamilyQueryDTO { BaseCommunityId = 3 };
 
-            var families = await Service().GetFamiliesAsync(3);
+            var families = await Service().GetFamiliesAsync(familyQuery);
+            Assert.Same(familyQuery, _repository.ReceivedArgument);
             var members = await Service().GetMembersAsync(query);
             Assert.Same(query, _repository.ReceivedArgument);
             var presidents = await Service().GetPresidentsAsync(4);
@@ -138,7 +140,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.BaseCommunity
 
             ResultArgs[] results =
             [
-                await service.GetBaseCommunitiesAsync(new BaseCommunityQueryDTO()), await service.GetBaseCommunityAsync(3), await service.GetFamiliesAsync(3),
+                await service.GetBaseCommunitiesAsync(new BaseCommunityQueryDTO()), await service.GetBaseCommunityAsync(3), await service.GetFamiliesAsync(new BaseCommunityFamilyQueryDTO()),
                 await service.GetMembersAsync(new BaseCommunityMemberQueryDTO()), await service.GetPresidentsAsync(3), await service.AddBaseCommunityAsync(new BaseCommunityDTO()),
                 await service.UpdateBaseCommunityAsync(new BaseCommunityUpdateDTO()), await service.DeleteBaseCommunityAsync(3)
             ];
@@ -156,7 +158,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.BaseCommunity
 
             ResultArgs[] results =
             [
-                await service.GetBaseCommunitiesAsync(new BaseCommunityQueryDTO()), await service.GetBaseCommunityAsync(3), await service.GetFamiliesAsync(3),
+                await service.GetBaseCommunitiesAsync(new BaseCommunityQueryDTO()), await service.GetBaseCommunityAsync(3), await service.GetFamiliesAsync(new BaseCommunityFamilyQueryDTO()),
                 await service.GetMembersAsync(new BaseCommunityMemberQueryDTO()), await service.GetPresidentsAsync(3), await service.AddBaseCommunityAsync(new BaseCommunityDTO()),
                 await service.UpdateBaseCommunityAsync(new BaseCommunityUpdateDTO()), await service.DeleteBaseCommunityAsync(3)
             ];
@@ -169,6 +171,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.BaseCommunity
         public async Task Methods_NullInput_Throw()
         {
             await Assert.ThrowsAsync<ArgumentNullException>(() => Service().GetBaseCommunitiesAsync(null!));
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().GetFamiliesAsync(null!));
             await Assert.ThrowsAsync<ArgumentNullException>(() => Service().GetMembersAsync(null!));
             await Assert.ThrowsAsync<ArgumentNullException>(() => Service().AddBaseCommunityAsync(null!));
             await Assert.ThrowsAsync<ArgumentNullException>(() => Service().UpdateBaseCommunityAsync(null!));

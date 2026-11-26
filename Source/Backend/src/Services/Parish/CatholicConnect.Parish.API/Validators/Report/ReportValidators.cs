@@ -15,7 +15,7 @@ namespace CatholicConnect.Parish.API.Validators.Report
             Include(new PagedQueryDTOValidator());
             RuleFor(input => input.FromDate).NotNull().WithMessage(ParishMessages.ReportFromDateRequired);
             RuleFor(input => input.ToDate).NotNull().WithMessage(ParishMessages.ReportToDateRequired)
-                .GreaterThanOrEqualTo(input => input.FromDate).WithMessage(ParishMessages.DateToBeforeDateFrom).When(input => input.FromDate is not null, ApplyConditionTo.CurrentValidator);
+                .Must((input, to) => to.GetValueOrDefault().Date >= input.FromDate.GetValueOrDefault().Date).WithMessage(ParishMessages.DateToBeforeDateFrom).When(input => input.FromDate is not null, ApplyConditionTo.CurrentValidator);
         }
     }
 
@@ -32,8 +32,8 @@ namespace CatholicConnect.Parish.API.Validators.Report
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
             Include(new PagedQueryDTOValidator());
-            RuleFor(input => input.ToDate).GreaterThanOrEqualTo(input => input.FromDate).WithMessage(ParishMessages.DateToBeforeDateFrom).When(input => input.FromDate is not null && input.ToDate is not null);
-            RuleFor(input => input.BirthToDate).GreaterThanOrEqualTo(input => input.BirthFromDate).WithMessage(ParishMessages.ReportBirthToBeforeBirthFrom).When(input => input.BirthFromDate is not null && input.BirthToDate is not null);
+            RuleFor(input => input.ToDate).Must((input, to) => to.GetValueOrDefault().Date >= input.FromDate.GetValueOrDefault().Date).WithMessage(ParishMessages.DateToBeforeDateFrom).When(input => input.FromDate is not null && input.ToDate is not null);
+            RuleFor(input => input.BirthToDate).Must((input, to) => to.GetValueOrDefault().Date >= input.BirthFromDate.GetValueOrDefault().Date).WithMessage(ParishMessages.ReportBirthToBeforeBirthFrom).When(input => input.BirthFromDate is not null && input.BirthToDate is not null);
             RuleFor(input => input.Gender).LessThanOrEqualTo(ReportLimits.GenderMax).WithMessage(ParishMessages.ReportGenderInvalid).When(input => input.Gender is not null);
             RuleFor(input => input.MaritalStatus).InclusiveBetween(ReportLimits.MaritalStatusMin, ReportLimits.MaritalStatusMax).WithMessage(ParishMessages.ReportMaritalStatusInvalid).When(input => input.MaritalStatus is not null);
         }
@@ -70,7 +70,8 @@ namespace CatholicConnect.Parish.API.Validators.Report
             RuleLevelCascadeMode = CascadeMode.Stop;
             RuleFor(input => input.ReportType).IsInEnum().WithMessage(ParishMessages.CustomReportTypeInvalid);
             RuleFor(input => input.Name).NotEmpty().WithMessage(ParishMessages.CustomReportNameRequired)
-                .MaximumLength(CustomReportLimits.NameMaxLength).WithMessage(ParishMessages.CustomReportNameTooLong);
+                .MaximumLength(CustomReportLimits.NameMaxLength).WithMessage(ParishMessages.CustomReportNameTooLong)
+                .Must(name => name == name.Trim()).WithMessage(ParishMessages.CustomReportNameSpaces);
             RuleFor(input => input.Description).MaximumLength(CustomReportLimits.DescriptionMaxLength).WithMessage(ParishMessages.CustomReportDescriptionTooLong);
             RuleFor(input => input.ColumnIds).NotEmpty().WithMessage(ParishMessages.CustomReportColumnsRequired)
                 .Must(ids => ids.Count <= CustomReportLimits.ColumnsMax).WithMessage(ParishMessages.CustomReportColumnsTooMany)
@@ -91,7 +92,8 @@ namespace CatholicConnect.Parish.API.Validators.Report
             RuleLevelCascadeMode = CascadeMode.Stop;
             RuleFor(input => input.Id).GreaterThan(0).WithMessage(ParishMessages.CustomReportInvalid);
             RuleFor(input => input.Name).NotEmpty().WithMessage(ParishMessages.CustomReportNameRequired)
-                .MaximumLength(CustomReportLimits.NameMaxLength).WithMessage(ParishMessages.CustomReportNameTooLong);
+                .MaximumLength(CustomReportLimits.NameMaxLength).WithMessage(ParishMessages.CustomReportNameTooLong)
+                .Must(name => name == name.Trim()).WithMessage(ParishMessages.CustomReportNameSpaces);
             RuleFor(input => input.Description).MaximumLength(CustomReportLimits.DescriptionMaxLength).WithMessage(ParishMessages.CustomReportDescriptionTooLong);
             RuleFor(input => input.ColumnIds).NotEmpty().WithMessage(ParishMessages.CustomReportColumnsRequired)
                 .Must(ids => ids.Count <= CustomReportLimits.ColumnsMax).WithMessage(ParishMessages.CustomReportColumnsTooMany)

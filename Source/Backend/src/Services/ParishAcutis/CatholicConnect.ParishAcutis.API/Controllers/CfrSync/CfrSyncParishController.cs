@@ -103,6 +103,7 @@ namespace CatholicConnect.ParishAcutis.API.Controllers.CfrSync
         /// Response Details: Standard ResultArgs holding a CfrSyncRunResult with status 200 (also when rows failed: they are in the rows), or 400, 401, 403, 412, 500.
         /// </remarks>
         /// <param name="input">The scope, the options and the cursor.</param>
+        /// <param name="cancellationToken">Cancelled when the caller gives up; the calls to CFR are then abandoned.</param>
         /// <returns>The run result.</returns>
         /// <response code="200">The batch was processed.</response>
         /// <response code="400">The body is invalid.</response>
@@ -112,9 +113,9 @@ namespace CatholicConnect.ParishAcutis.API.Controllers.CfrSync
         [HttpPost]
         [ActionName(ApiActionName.ParishAcutis.RunCfrSync)]
         [SwaggerOperation(Summary = ParishAcutisSwaggerOperationDocs.CfrSync.RunCfrSyncSummary, Description = ParishAcutisSwaggerOperationDocs.CfrSync.RunCfrSyncDescription)]
-        public async Task<IActionResult> RunCfrSync([FromBody] CfrSyncRunDTO input)
+        public async Task<IActionResult> RunCfrSync([FromBody] CfrSyncRunDTO input, CancellationToken cancellationToken = default)
         {
-            return ApiResultArgs(await service.RunCfrSyncAsync(CfrSyncKind.Parish, input), APIHttpType.HttpPost);
+            return ApiResultArgs(await service.RunCfrSyncAsync(CfrSyncKind.Parish, input, cancellationToken), APIHttpType.HttpPost);
         }
 
         /// <summary>
@@ -129,6 +130,7 @@ namespace CatholicConnect.ParishAcutis.API.Controllers.CfrSync
         /// Response Details: Standard ResultArgs holding a CfrSyncRunResult with status 200, or 400, 401, 403, 404, 412, 500.
         /// </remarks>
         /// <param name="input">The entity type and id.</param>
+        /// <param name="cancellationToken">Cancelled when the caller gives up; the calls to CFR are then abandoned.</param>
         /// <returns>The run result.</returns>
         /// <response code="200">The row was pushed again.</response>
         /// <response code="400">The body is invalid.</response>
@@ -139,9 +141,9 @@ namespace CatholicConnect.ParishAcutis.API.Controllers.CfrSync
         [HttpPost]
         [ActionName(ApiActionName.ParishAcutis.RetryCfrSyncRow)]
         [SwaggerOperation(Summary = ParishAcutisSwaggerOperationDocs.CfrSync.RetryCfrSyncRowSummary, Description = ParishAcutisSwaggerOperationDocs.CfrSync.RetryCfrSyncRowDescription)]
-        public async Task<IActionResult> RetryCfrSyncRow([FromBody] CfrSyncRetryDTO input)
+        public async Task<IActionResult> RetryCfrSyncRow([FromBody] CfrSyncRetryDTO input, CancellationToken cancellationToken = default)
         {
-            return ApiResultArgs(await service.RetryCfrSyncRowAsync(CfrSyncKind.Parish, input), APIHttpType.HttpPost);
+            return ApiResultArgs(await service.RetryCfrSyncRowAsync(CfrSyncKind.Parish, input, cancellationToken), APIHttpType.HttpPost);
         }
 
         #endregion POST Methods

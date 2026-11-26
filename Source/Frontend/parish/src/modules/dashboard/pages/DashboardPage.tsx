@@ -70,7 +70,7 @@ export default function DashboardPage() {
           </CardCell>
         </Show>
         <CardCell span="12">
-          <Card id="cardDashboardParish" title="Parish details">
+          <Card id="cardDashboardParish" title="Parish Details">
             <Stack gap={4}>
               <Row gap={4}>
                 <Avatar name={parish.parishName} src={toImageDataUrl(parish.logo, parish.logoContentType)} size="lg" />
@@ -109,7 +109,7 @@ export default function DashboardPage() {
         <Show when={access.canReadConnectCards}>
           <DashboardListCard
             id="cardDashboardConnectCards"
-            title="Connect cards"
+            title="Connect Cards"
             emptyText="No current connect cards."
             viewAllPath={DASHBOARD_PATHS.connectCards}
             items={connectCards.map((card) => ({ id: intToText(card.id), primary: card.name, secondary: cardDates(card.dateFrom, card.dateTo) }))}
@@ -127,7 +127,7 @@ export default function DashboardPage() {
         <Show when={access.canReadAssociations}>
           <DashboardListCard
             id="cardDashboardAssociations"
-            title="Groups and associations"
+            title="Groups And Associations"
             emptyText="No associations."
             viewAllPath={DASHBOARD_PATHS.associations}
             items={ministriesOfKind(ministries, DASHBOARD_MINISTRY_KIND.association).map((item) => ({ id: intToText(item.id), primary: item.name, badge: `${formatCount(item.memberCount)} Members` }))}

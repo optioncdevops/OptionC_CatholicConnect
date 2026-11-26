@@ -31,6 +31,11 @@ export interface BaseCommunityFamily {
   isActive: boolean
 }
 
+/** The query of the families card (`GetBaseCommunityFamilies`); the sort keys are `name` (the default), `code` and `status`; the search is a prefix of the name or the code. */
+export interface BaseCommunityFamilyQuery extends PageQuery {
+  baseCommunityId: number
+}
+
 /** The query of the members card (`GetBaseCommunityMembers`); the sort keys are `name` and `familyName`. */
 export interface BaseCommunityMemberQuery extends PageQuery {
   baseCommunityId: number

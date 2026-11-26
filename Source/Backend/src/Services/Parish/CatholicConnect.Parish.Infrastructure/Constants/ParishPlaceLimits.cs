@@ -28,6 +28,12 @@ namespace CatholicConnect.Parish.Infrastructure.Constants
         /// <summary>The longest e-mail address and website (nvarchar(255)).</summary>
         public const int EmailMaxLength = 255;
 
+        /// <summary>The longest notes (dbo.Parish.Notes is nvarchar(max); plain text).</summary>
+        public const int NotesMaxLength = 4000;
+
+        /// <summary>The longest history before sanitising (dbo.Parish.History is nvarchar(max); rich text, so the limit is generous but bounded).</summary>
+        public const int HistoryMaxLength = 20000;
+
         /// <summary>The largest logo in bytes (1 MB).</summary>
         public const int LogoMaxBytes = 1_048_576;
 

@@ -41,15 +41,18 @@ export function NewsGalleryCard({ newsId, images, canWrite, pageTitle }: NewsGal
   }
 
   const uploadAll = async () => {
+    // One summary toast per batch: the API message of the last upload, or the failure that stopped the batch.
+    let last: Awaited<ReturnType<typeof upload.mutateAsync>> | undefined
     for (const file of files) {
       try {
-        notify.result(pageTitle, await upload.mutateAsync({ newsId, kind: NEWS_FILE_KIND.image, file }))
+        last = await upload.mutateAsync({ newsId, kind: NEWS_FILE_KIND.image, file })
         setFiles((current) => current.filter((item) => item !== file))
       } catch (e) {
         notify.failure(pageTitle, e)
         return
       }
     }
+    if (last) notify.result(pageTitle, last)
   }
 
   const confirmDelete = () => {

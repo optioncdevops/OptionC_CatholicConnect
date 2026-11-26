@@ -221,6 +221,7 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.User
         [InlineData(UserSaveStatus.InvalidCountry, ErrorCodes.UnprocessableEntity, ParishAcutisMessages.CountryInvalid)]
         [InlineData(UserSaveStatus.InvalidState, ErrorCodes.UnprocessableEntity, ParishAcutisMessages.StateNotInCountry)]
         [InlineData(UserSaveStatus.StateRequired, ErrorCodes.UnprocessableEntity, ParishAcutisMessages.StateRequired)]
+        [InlineData(UserSaveStatus.AdminRoleRestricted, ErrorCodes.Forbidden, ParishAcutisMessages.AdminRoleRestricted)]
         public async Task AddUserAsync_Refused_ReturnsTheRuleAndRemovesTheStoredPhoto(UserSaveStatus status, int code, string message)
         {
             _repository.Outcome = new UserSaveResult { Result = (int)status };
@@ -314,6 +315,8 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.User
         [InlineData(UserSaveStatus.InvalidState, ErrorCodes.UnprocessableEntity, ParishAcutisMessages.StateNotInCountry)]
         [InlineData(UserSaveStatus.StateRequired, ErrorCodes.UnprocessableEntity, ParishAcutisMessages.StateRequired)]
         [InlineData(UserSaveStatus.SelfDelete, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
+        [InlineData(UserSaveStatus.AdminRoleRestricted, ErrorCodes.Forbidden, ParishAcutisMessages.AdminRoleRestricted)]
+        [InlineData(UserSaveStatus.OwnRoleChange, ErrorCodes.Forbidden, ParishAcutisMessages.OwnRoleChangeForbidden)]
         public async Task UpdateUserAsync_Refused_ReturnsTheRuleAndRemovesTheNewPhoto(UserSaveStatus status, int code, string message)
         {
             _repository.Outcome = new UserSaveResult { Result = (int)status, PreviousPhotoFileName = "old.png" };
@@ -364,6 +367,7 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.User
         [Theory]
         [InlineData(UserSaveStatus.NotFound, ErrorCodes.NotFound, ErrorMessages.NoRecordFound)]
         [InlineData(UserSaveStatus.SelfDelete, ErrorCodes.Conflict, ParishAcutisMessages.UserSelfDelete)]
+        [InlineData(UserSaveStatus.AdminRoleRestricted, ErrorCodes.Forbidden, ParishAcutisMessages.AdminRoleRestricted)]
         [InlineData(UserSaveStatus.LastAdministrator, ErrorCodes.Conflict, ParishAcutisMessages.LastAdministrator)]
         [InlineData(UserSaveStatus.EmailExists, ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed)]
         public async Task DeleteUserAsync_Refused_ReturnsTheTruthAndKeepsThePhoto(UserSaveStatus status, int code, string message)

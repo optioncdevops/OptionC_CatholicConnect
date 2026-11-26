@@ -261,14 +261,14 @@ namespace CatholicConnect.Parish.API.Tests.Validators.Meeting
             Assert.Equal([ParishMessages.MeetingActionItemsTooMany], Messages(input));
         }
 
-        /// <summary>A null list of action items gives the action items message.</summary>
+        /// <summary>A null list of action items gives the action items required message (not the "at most 50" one).</summary>
         [Fact]
         public void Meeting_NullActionItems_GivesTheActionItemsMessage()
         {
             var input = Meeting();
             input.ActionItems = null!;
 
-            Assert.Equal([ParishMessages.MeetingActionItemsTooMany], Messages(input));
+            Assert.Equal([ParishMessages.MeetingActionItemsRequired], Messages(input));
         }
 
         /// <summary>An action item without its text gives the action item required message.</summary>

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { hasRichText } from '@app/utilities/hasRichText'
 
 /** The limit of `PastorMessageDTOValidator`; the API is authoritative. */
 export const PASTOR_MESSAGE_FIELD_LIMITS = Object.freeze({ message: 20000 } as const)
@@ -11,5 +12,5 @@ export const PASTOR_MESSAGE_MESSAGES = Object.freeze({
 
 /** The schema of the form. */
 export const pastorMessageSchema = z.object({
-  message: z.string().trim().min(1, PASTOR_MESSAGE_MESSAGES.required).max(PASTOR_MESSAGE_FIELD_LIMITS.message, PASTOR_MESSAGE_MESSAGES.tooLong),
+  message: z.string().trim().max(PASTOR_MESSAGE_FIELD_LIMITS.message, PASTOR_MESSAGE_MESSAGES.tooLong).refine(hasRichText, PASTOR_MESSAGE_MESSAGES.required),
 })

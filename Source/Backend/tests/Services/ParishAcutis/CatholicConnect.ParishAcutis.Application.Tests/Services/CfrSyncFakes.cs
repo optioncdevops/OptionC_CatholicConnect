@@ -128,6 +128,9 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services
         /// <summary>Gets the identity kind of every user call, in order.</summary>
         public List<CfrSyncKind> Kinds { get; } = [];
 
+        /// <summary>Gets the cancellation token of every call, in order.</summary>
+        public List<CancellationToken> Tokens { get; } = [];
+
         /// <summary>Tells whether a kind counts as configured.</summary>
         /// <param name="kind">The kind.</param>
         /// <returns>The flag of the kind.</returns>
@@ -155,45 +158,51 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services
 
         /// <summary>Not used by the services; throws.</summary>
         /// <param name="request">The request.</param>
+        /// <param name="cancellationToken">The token of the call.</param>
         /// <returns>Nothing.</returns>
-        public Task<CfrDataSyncHttpResult> SendAsync(CfrDataSyncRequest request)
+        public Task<CfrDataSyncHttpResult> SendAsync(CfrDataSyncRequest request, CancellationToken cancellationToken = default)
         {
             throw new NotSupportedException();
         }
 
         /// <summary>Records a diocese call and answers.</summary>
         /// <param name="body">The diocese.</param>
+        /// <param name="cancellationToken">The token of the call.</param>
         /// <returns>The answer.</returns>
-        public Task<CfrDataSyncHttpResult> UpsertDioceseAsync(CfrDioceseUpsertDTO body)
+        public Task<CfrDataSyncHttpResult> UpsertDioceseAsync(CfrDioceseUpsertDTO body, CancellationToken cancellationToken = default)
         {
-            return Answer("Diocese", body);
+            return Answer("Diocese", body, cancellationToken);
         }
 
         /// <summary>Records a parish call and answers.</summary>
         /// <param name="body">The parish.</param>
+        /// <param name="cancellationToken">The token of the call.</param>
         /// <returns>The answer.</returns>
-        public Task<CfrDataSyncHttpResult> UpsertParishAsync(CfrParishUpsertDTO body)
+        public Task<CfrDataSyncHttpResult> UpsertParishAsync(CfrParishUpsertDTO body, CancellationToken cancellationToken = default)
         {
-            return Answer("Parish", body);
+            return Answer("Parish", body, cancellationToken);
         }
 
         /// <summary>Records a user call and answers.</summary>
         /// <param name="kind">The kind whose identity signs in.</param>
         /// <param name="body">The user.</param>
+        /// <param name="cancellationToken">The token of the call.</param>
         /// <returns>The answer.</returns>
-        public Task<CfrDataSyncHttpResult> UpsertUserAsync(CfrSyncKind kind, CfrUserUpsertDTO body)
+        public Task<CfrDataSyncHttpResult> UpsertUserAsync(CfrSyncKind kind, CfrUserUpsertDTO body, CancellationToken cancellationToken = default)
         {
             Kinds.Add(kind);
-            return Answer("User", body);
+            return Answer("User", body, cancellationToken);
         }
 
         /// <summary>Records the call and answers or throws.</summary>
         /// <param name="kind">The kind of call.</param>
         /// <param name="payload">The payload.</param>
+        /// <param name="cancellationToken">The token of the call.</param>
         /// <returns>The answer.</returns>
-        public Task<CfrDataSyncHttpResult> Answer(string kind, object payload)
+        public Task<CfrDataSyncHttpResult> Answer(string kind, object payload, CancellationToken cancellationToken = default)
         {
             SentCalls.Add((kind, payload));
+            Tokens.Add(cancellationToken);
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Responder(kind, payload));
         }
     }
@@ -212,16 +221,21 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services
         /// <summary>Gets the number of PushBatchAsync calls.</summary>
         public int BatchCalls { get; private set; }
 
+        /// <summary>Gets the cancellation token received by the last PushBatchAsync call.</summary>
+        public CancellationToken BatchToken { get; private set; }
+
         /// <summary>Gets or sets a value indicating whether PushBatchAsync throws.</summary>
         public bool Throws { get; set; }
 
         /// <summary>Records the batch and answers.</summary>
         /// <param name="batch">The batch.</param>
+        /// <param name="cancellationToken">The token of the call.</param>
         /// <returns>The results.</returns>
-        public Task<List<CfrSyncRowResult>> PushBatchAsync(CfrPushBatchDTO batch)
+        public Task<List<CfrSyncRowResult>> PushBatchAsync(CfrPushBatchDTO batch, CancellationToken cancellationToken = default)
         {
             ArgumentNullException.ThrowIfNull(batch);
             BatchCalls++;
+            BatchToken = cancellationToken;
             Batch = batch;
             if (Throws)
             {
@@ -233,8 +247,9 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services
 
         /// <summary>Not used by the service under test; throws.</summary>
         /// <param name="input">The input.</param>
+        /// <param name="cancellationToken">The token of the call.</param>
         /// <returns>Nothing.</returns>
-        public Task<CfrSyncRowResult> PushRowAsync(CfrPushRowDTO input)
+        public Task<CfrSyncRowResult> PushRowAsync(CfrPushRowDTO input, CancellationToken cancellationToken = default)
         {
             throw new NotSupportedException();
         }

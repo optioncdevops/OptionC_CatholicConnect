@@ -211,11 +211,11 @@ namespace CatholicConnect.Parish.Application.Tests.Services
 
         /// <summary>Records GetMembersAsync.</summary>
         /// <param name="kind">The kind.</param>
-        /// <param name="ministryId">The argument.</param>
+        /// <param name="query">The argument.</param>
         /// <returns>The configured answer.</returns>
-        public Task<ResultArgs> GetMembersAsync(MinistryKind kind, int ministryId)
+        public Task<ResultArgs> GetMembersAsync(MinistryKind kind, MinistryMemberQueryDTO query)
         {
-            return Record(nameof(GetMembersAsync), kind, ministryId);
+            return Record(nameof(GetMembersAsync), kind, query);
         }
 
         /// <summary>Records GetMemberAsync.</summary>

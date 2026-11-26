@@ -152,5 +152,13 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.CongregationPr
             _repository.Throws = true;
             Assert.Equal(ErrorCodes.InternalServerError, (await Service().DeleteProvinceAsync(4)).StatusCode);
         }
+
+        [Fact]
+        public async Task Methods_NullInput_ThrowArgumentNullException()
+        {
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().GetProvinceListAsync(null!));
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().AddProvinceAsync(null!));
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().UpdateProvinceAsync(null!));
+        }
     }
 }

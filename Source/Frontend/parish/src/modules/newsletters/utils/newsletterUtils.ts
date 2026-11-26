@@ -62,6 +62,9 @@ export const isLinkNewsletter = (sourceType: number): boolean => intToText(sourc
 /** The word of a status (`Draft`, `Published`, `Archived`), or `-`. */
 export const newsletterStatusName = (status: number): string => NEWSLETTER_STATUS_OPTIONS.find((option) => option.value === idToText(status))?.label ?? '-'
 
+/** Whether the stored status is Published (a published file newsletter keeps its file: it can be replaced, not removed). */
+export const isPublishedNewsletter = (status: number): boolean => idToText(status) === NEWSLETTER_STATUS.published
+
 /** The badge tone of a status. */
 export const newsletterStatusTone = (status: number): 'success' | 'neutral' | 'warning' => {
   const value = idToText(status)

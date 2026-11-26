@@ -247,6 +247,37 @@ namespace CatholicConnect.Parish.API.Tests.Validators.Staff
         }
 
         [Fact]
+        public void Staff_MobileInvalidAlone_FailsWithMobileInvalid()
+        {
+            var input = Staff();
+            input.Mobile = "abc";
+
+            Assert.Equal([ParishMessages.MobileInvalid], Messages(input));
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-3)]
+        public void Staff_RoleIdNotPositive_FailsWithParishSelectionInvalidAlone(int roleId)
+        {
+            var input = Staff();
+            input.RoleIds = [7, roleId];
+
+            Assert.Equal([ParishMessages.ParishSelectionInvalid], Messages(input));
+        }
+
+        [Theory]
+        [InlineData((byte)2)]
+        [InlineData((byte)255)]
+        public void Staff_GenderOutOfRange_FailsWithGenderRequired(byte gender)
+        {
+            var input = Staff();
+            input.Gender = gender;
+
+            Assert.Equal([ParishMessages.GenderRequired], Messages(input));
+        }
+
+        [Fact]
         public void Update_NoIdentifier_IsRefused()
         {
             var input = Update();

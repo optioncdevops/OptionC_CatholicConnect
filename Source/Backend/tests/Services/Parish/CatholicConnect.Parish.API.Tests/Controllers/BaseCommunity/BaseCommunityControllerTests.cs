@@ -90,8 +90,9 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.BaseCommunity
             var controller = Controller();
             var query = new BaseCommunityMemberQueryDTO { BaseCommunityId = 6 };
 
-            await controller.GetBaseCommunityFamilies(4);
-            Assert.Equal(4, _service.LastArgument);
+            var familyQuery = new BaseCommunityFamilyQueryDTO { BaseCommunityId = 4 };
+            await controller.GetBaseCommunityFamilies(familyQuery);
+            Assert.Same(familyQuery, _service.LastArgument);
             await controller.GetBaseCommunityMembers(query);
             Assert.Same(query, _service.LastArgument);
             var result = await controller.GetBaseCommunityPresidents(8);

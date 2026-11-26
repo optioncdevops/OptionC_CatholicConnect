@@ -67,7 +67,7 @@ export function LiturgyReadingModal({ id, canWrite, onClose, onEdit, onDelete }:
           <Show when={data?.psalms}><Fact id="txtReadingPsalms" label="Psalms" value={data?.psalms} multiline /></Show>
           <Show when={data?.secondReading}><Fact id="txtReadingSecondReading" label="Second Reading" value={data?.secondReading} multiline /></Show>
           <Fact id="txtReadingAlleluia" label="Alleluia" value={data?.alleluia} multiline />
-          <Fact id="txtReadingGospel" label="Today Gospel" value={data?.gospel} multiline />
+          <Fact id="txtReadingGospel" label="Gospel" value={data?.gospel} multiline />
           <Show when={data?.dayOfSpecial}><Fact id="txtReadingDayOfSpecial" label="Day Of Special" value={data?.dayOfSpecial} multiline /></Show>
           <Show when={data?.notes}><Fact id="txtReadingNotes" label="Notes" value={data?.notes} multiline /></Show>
         </Stack>

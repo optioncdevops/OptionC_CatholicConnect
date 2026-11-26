@@ -1,3 +1,5 @@
+using CatholicConnect.Parish.Infrastructure.Repositories.SurveyResponse;
+
 namespace CatholicConnect.Parish.Application.Tests.Services.SurveyResponse
 {
     /// <summary>
@@ -185,5 +187,100 @@ namespace CatholicConnect.Parish.Application.Tests.Services.SurveyResponse
             Assert.Equal("You Have Already Answered This Survey.", ParishMessages.SurveyAlreadyAnswered);
             Assert.Equal("Answer Every Required Question.", ParishMessages.SurveyRequiredMissing);
         }
+
+        #region Repository
+
+        /// <summary>Creates the context of a user other than the default test user.</summary>
+        /// <returns>The context.</returns>
+        private static UserContextData OtherUser()
+        {
+            return new UserContextData { UserId = 31, DioceseId = 2, ParishId = 44, RoleId = 5 };
+        }
+
+        /// <summary>Asserts the procedure, the action and the parish and user of <see cref="OtherUser"/> of one recorded call.</summary>
+        /// <param name="call">The recorded call.</param>
+        /// <param name="action">The expected ActionId.</param>
+        private static void AssertScope((string Method, string Sql, DynamicParameters Parameters, CommandType CommandType) call, DefaultNumber action)
+        {
+            Assert.Equal(StoredProcedure.SurveyResponseManage, call.Sql);
+            Assert.Equal(CommandType.StoredProcedure, call.CommandType);
+            Assert.Equal((int)action, call.Parameters.Get<int>(Params.Common.ActionId));
+            Assert.Equal(44, call.Parameters.Get<int>(Params.Common.ParishId));
+            Assert.Equal(31, call.Parameters.Get<int>(Params.Authentication.UserId));
+        }
+
+        /// <summary>The repository takes the user and the parish from the context: no method of its interface takes one or an audit value.</summary>
+        [Fact]
+        public void Repository_TakesTheUserAndParishFromTheContext()
+        {
+            Assert.Contains(typeof(SurveyResponseRepository).GetConstructors().Single().GetParameters(), parameter => parameter.ParameterType == typeof(UserContextData));
+            Assert.All(
+                typeof(ISurveyResponseRepository).GetMethods().SelectMany(method => method.GetParameters()),
+                parameter => Assert.False(parameter.Name is "parishId" or "userId" or "createdBy" or "updatedBy"));
+        }
+
+        /// <summary>The open list sends the context with ActionId 1 and the paging and search values.</summary>
+        /// <returns>A task.</returns>
+        [Fact]
+        public async Task Repository_GetOpen_SendsTheContextAndTheQuery()
+        {
+            var handler = new RecordingDapperHandler();
+
+            await new SurveyResponseRepository(handler, OtherUser()).GetOpenAsync(new OpenSurveyQueryDTO { PageNumber = 2, PageSize = 25, Search = "Pa" });
+
+            var call = Assert.Single(handler.Calls);
+            AssertScope(call, DefaultNumber.One);
+            Assert.Equal(2, call.Parameters.Get<int>(Params.Common.PageNumber));
+            Assert.Equal(25, call.Parameters.Get<int>(Params.Common.PageSize));
+            Assert.Equal("Pa", call.Parameters.Get<string>(Params.Common.Search));
+        }
+
+        /// <summary>The form read sends the context with ActionId 2 and the survey.</summary>
+        /// <returns>A task.</returns>
+        [Fact]
+        public async Task Repository_GetForm_SendsTheContextAndTheSurvey()
+        {
+            var handler = new RecordingDapperHandler();
+
+            await new SurveyResponseRepository(handler, OtherUser()).GetFormAsync(7);
+
+            var call = Assert.Single(handler.Calls);
+            AssertScope(call, DefaultNumber.Two);
+            Assert.Equal(7, call.Parameters.Get<int>(Params.Survey.SurveyId));
+        }
+
+        /// <summary>The save sends the context with ActionId 3, the survey and the answer table.</summary>
+        /// <returns>A task.</returns>
+        [Fact]
+        public async Task Repository_Save_SendsTheContextTheSurveyAndTheAnswers()
+        {
+            var handler = new RecordingDapperHandler();
+            var input = new SurveyResponseDTO { SurveyId = 7, Answers = [new SurveyAnswerDTO { QuestionId = 1, OptionId = 4 }] };
+
+            await new SurveyResponseRepository(handler, OtherUser()).SaveAsync(input);
+
+            var call = Assert.Single(handler.Calls);
+            AssertScope(call, DefaultNumber.Three);
+            Assert.Equal(7, call.Parameters.Get<int>(Params.Survey.SurveyId));
+            Assert.Contains(Params.SurveyResponse.Answers.TrimStart('@'), call.Parameters.ParameterNames);
+        }
+
+        /// <summary>The answer table holds one row per answer with a null option or text as DBNull, and is empty for no answer.</summary>
+        [Fact]
+        public void Repository_AnswerTable_HoldsOneRowPerAnswer()
+        {
+            using var table = SurveyResponseRepository.ToAnswerTable([new SurveyAnswerDTO { QuestionId = 1, OptionId = 4 }, new SurveyAnswerDTO { QuestionId = 2, AnswerText = "Yes" }]);
+            using var empty = SurveyResponseRepository.ToAnswerTable([]);
+
+            Assert.Equal([nameof(SurveyAnswerDTO.QuestionId), nameof(SurveyAnswerDTO.OptionId), nameof(SurveyAnswerDTO.AnswerText)], table.Columns.Cast<DataColumn>().Select(column => column.ColumnName));
+            Assert.Equal(2, table.Rows.Count);
+            Assert.Equal(4, table.Rows[0][1]);
+            Assert.Equal(DBNull.Value, table.Rows[0][2]);
+            Assert.Equal(DBNull.Value, table.Rows[1][1]);
+            Assert.Equal("Yes", table.Rows[1][2]);
+            Assert.Empty(empty.Rows);
+        }
+
+        #endregion Repository
     }
 }

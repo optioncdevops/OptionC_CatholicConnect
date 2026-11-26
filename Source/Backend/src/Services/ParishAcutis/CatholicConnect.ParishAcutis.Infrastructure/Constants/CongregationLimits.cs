@@ -13,8 +13,11 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Constants
         /// <summary>The longest abbreviation, the postnominal letters such as SJ (dbo.Congregation.Abbreviation nvarchar(20)).</summary>
         public const int AbbreviationMaxLength = 20;
 
-        /// <summary>The longest founder or place of foundation (nvarchar(150)).</summary>
+        /// <summary>The longest founder (dbo.Congregation.Founder nvarchar(150)).</summary>
         public const int FounderMaxLength = 150;
+
+        /// <summary>The longest place of foundation (dbo.Congregation.FoundedPlace nvarchar(150)).</summary>
+        public const int FoundedPlaceMaxLength = 150;
 
         /// <summary>The earliest founding year (CHECK CK_Congregation_FoundedYear).</summary>
         public const int FoundedYearMin = 1000;

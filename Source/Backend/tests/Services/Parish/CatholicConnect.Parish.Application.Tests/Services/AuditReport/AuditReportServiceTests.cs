@@ -1,3 +1,5 @@
+using CatholicConnect.Parish.Infrastructure.Repositories.AuditReport;
+
 namespace CatholicConnect.Parish.Application.Tests.Services.AuditReport
 {
     /// <summary>
@@ -64,6 +66,47 @@ namespace CatholicConnect.Parish.Application.Tests.Services.AuditReport
         public async Task GetYearlyAsync_NullQuery_Throws()
         {
             await Assert.ThrowsAsync<ArgumentNullException>(() => Service().GetYearlyAsync(null!));
+        }
+
+        /// <summary>The repository takes the parish from the context: no method of its interface takes one or an audit value.</summary>
+        [Fact]
+        public void Repository_TakesTheParishFromTheContext()
+        {
+            Assert.Contains(typeof(AuditReportRepository).GetConstructors().Single().GetParameters(), parameter => parameter.ParameterType == typeof(UserContextData));
+            Assert.All(
+                typeof(IAuditReportRepository).GetMethods().SelectMany(method => method.GetParameters()),
+                parameter => Assert.False(parameter.Name is "parishId" or "userId" or "createdBy" or "updatedBy"));
+        }
+
+        /// <summary>The report sends the context's parish, the two years and the category to the yearly procedure.</summary>
+        /// <returns>A task.</returns>
+        [Fact]
+        public async Task Repository_GetYearly_SendsTheContextsParishTheYearsAndTheCategory()
+        {
+            var handler = new RecordingDapperHandler();
+            var context = new UserContextData { UserId = 31, DioceseId = 2, ParishId = 44, RoleId = 5 };
+
+            var rows = await new AuditReportRepository(handler, context).GetYearlyAsync(new AuditReportQueryDTO { FromYear = 2020, ToYear = 2024, Category = AuditReportCategory.Matrimonies });
+
+            var call = Assert.Single(handler.Calls);
+            Assert.Equal(StoredProcedure.AuditReportYearly, call.Sql);
+            Assert.Equal(CommandType.StoredProcedure, call.CommandType);
+            Assert.Equal(44, call.Parameters.Get<int>(Params.Common.ParishId));
+            Assert.Equal(2020, call.Parameters.Get<int>(Params.AuditReport.FromYear));
+            Assert.Equal(2024, call.Parameters.Get<int>(Params.AuditReport.ToYear));
+            Assert.Equal((int)AuditReportCategory.Matrimonies, call.Parameters.Get<int>(Params.AuditReport.Category));
+            Assert.Empty(rows);
+        }
+
+        /// <summary>A null query is refused before any call.</summary>
+        /// <returns>A task.</returns>
+        [Fact]
+        public async Task Repository_GetYearly_NullQuery_Throws()
+        {
+            var handler = new RecordingDapperHandler();
+
+            await Assert.ThrowsAsync<ArgumentNullException>(() => new AuditReportRepository(handler, new UserContextData()).GetYearlyAsync(null!));
+            Assert.Empty(handler.Calls);
         }
     }
 }

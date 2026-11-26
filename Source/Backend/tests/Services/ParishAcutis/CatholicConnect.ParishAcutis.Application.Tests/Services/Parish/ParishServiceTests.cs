@@ -599,5 +599,15 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.Parish
 
             Assert.Empty(_sync.Calls);
         }
+
+        [Fact]
+        public async Task Methods_NullInput_ThrowArgumentNullException()
+        {
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().GetParishListAsync(null!));
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().GetParishUsersAsync(null!));
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().AddParishAsync(null!));
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().UpdateParishAsync(null!));
+            Assert.Empty(_sync.Calls);
+        }
     }
 }

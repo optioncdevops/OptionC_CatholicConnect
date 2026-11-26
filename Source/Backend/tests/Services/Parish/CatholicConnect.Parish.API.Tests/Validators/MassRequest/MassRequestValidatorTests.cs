@@ -198,6 +198,19 @@ namespace CatholicConnect.Parish.API.Tests.Validators.MassRequest
             Assert.True(validator.Validate(new MassRequestRejectDTO { Id = 3, Reason = new string('r', MassRequestLimits.ReasonMaxLength) }).IsValid);
         }
 
+        /// <summary>The shared decision validator refuses an identifier of 0 or below and accepts a positive one.</summary>
+        [Theory]
+        [InlineData(0, false)]
+        [InlineData(-1, false)]
+        [InlineData(3, true)]
+        public void Decision_Id_MustBePositive(int id, bool valid)
+        {
+            var result = new MassRequestDecisionDTOValidator().Validate(new MassRequestDecisionDTO { Id = id });
+
+            Assert.Equal(valid, result.IsValid);
+            Assert.Equal(valid ? [] : [ParishMessages.MassRequestInvalid], result.Errors.Select(error => error.ErrorMessage));
+        }
+
         /// <summary>The list query refuses an unknown status, a church of 0, reversed dates and a page size over the maximum.</summary>
         [Fact]
         public void Query_Invalid_GivesItsMessages()

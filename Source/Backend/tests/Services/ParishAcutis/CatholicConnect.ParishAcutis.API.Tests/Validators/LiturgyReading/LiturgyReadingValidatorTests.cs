@@ -298,5 +298,23 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Validators.LiturgyReading
             Assert.Equal([ParishAcutisMessages.ReadingFromOutOfRange], CalendarMessages(new DateOnly(1899, 12, 1), new DateOnly(1899, 12, 31)).Take(1));
             Assert.Contains(ParishAcutisMessages.ReadingToOutOfRange, CalendarMessages(new DateOnly(2100, 12, 1), new DateOnly(2101, 1, 5)));
         }
+
+        [Fact]
+        public void Query_FromEqualsTo_IsValidAtEveryEdgeOfTheYearRange()
+        {
+            var first = new DateOnly(LiturgyReadingLimits.MinYear, 1, 1);
+            var last = new DateOnly(LiturgyReadingLimits.MaxYear, 12, 31);
+
+            Assert.Empty(RangeMessages(first, first));
+            Assert.Empty(RangeMessages(last, last));
+            Assert.Empty(CalendarMessages(first, first));
+            Assert.Empty(CalendarMessages(last, last));
+        }
+
+        [Fact]
+        public void Query_ToOneDayBeforeFrom_FailsWithRangeInvalid()
+        {
+            Assert.Equal([ParishAcutisMessages.ReadingRangeInvalid], RangeMessages(new DateOnly(2027, 12, 25), new DateOnly(2027, 12, 24)));
+        }
     }
 }

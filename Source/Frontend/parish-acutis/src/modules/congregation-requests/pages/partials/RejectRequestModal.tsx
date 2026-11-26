@@ -57,7 +57,7 @@ export default function RejectRequestModal({ requestId, open, pageTitle, onClose
         <FormTextarea id="txtaReviewNote" control={control} name="reviewNote" label="Note" required placeholder="Enter the reason the diocese will read" maxLength={CONGREGATION_REQUEST_FIELD_LIMITS.reviewNote} showCount />
         <FormActions variant="inline">
           <Button startIcon={<Icon as={X} />} id="btnConfirmReject" type="submit" variant="danger" loading={isSubmitting}>Reject</Button>
-          <Button id="btnCancelReject" variant="outline" onClick={handleClose}>Cancel</Button>
+          <Button startIcon={<Icon as={X} />} id="btnCancelReject" variant="outline" onClick={handleClose}>Cancel</Button>
         </FormActions>
       </Form>
     </Modal>

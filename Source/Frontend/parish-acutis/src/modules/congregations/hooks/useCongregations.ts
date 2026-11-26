@@ -1,9 +1,10 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { fetchAllPages } from '@app/api/fetchAllPages'
 import type { ApiResult } from '@app/api/unwrapEnvelope'
+import { invalidateScopeLists } from '@app/config/crossModuleCache'
 import { congregationService } from '../services/congregationService'
 import { provinceService } from '../services/provinceService'
-import type { CongregationInput, CongregationListQuery, CongregationSummary, ProvinceInput, ProvinceListQuery } from '../types/Congregation.types'
+import type { CongregationInput, CongregationListQuery, CongregationSummary, ProvinceInput, ProvinceListQuery, ProvinceSummary } from '../types/Congregation.types'
 
 /** Query keys of the congregation module: one place, so a mutation invalidates exactly what it changed. */
 export const congregationKeys = {
@@ -45,7 +46,9 @@ export function useCreateCongregation() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (input: CongregationInput): Promise<ApiResult<number>> => congregationService.create(input),
-    onSuccess: () => client.invalidateQueries({ queryKey: congregationKeys.all }),
+    onSuccess: async () => {
+      await Promise.all([client.invalidateQueries({ queryKey: congregationKeys.all }), invalidateScopeLists(client)])
+    },
   })
 }
 
@@ -53,7 +56,9 @@ export function useUpdateCongregation(id: number | undefined) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (input: CongregationInput): Promise<ApiResult<null>> => congregationService.update(id ?? 0, input),
-    onSuccess: () => client.invalidateQueries({ queryKey: congregationKeys.all }),
+    onSuccess: async () => {
+      await Promise.all([client.invalidateQueries({ queryKey: congregationKeys.all }), invalidateScopeLists(client)])
+    },
   })
 }
 
@@ -62,7 +67,9 @@ export function useDeleteCongregation() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (id: number) => congregationService.remove(id),
-    onSettled: () => client.invalidateQueries({ queryKey: congregationKeys.all }),
+    onSettled: async () => {
+      await Promise.all([client.invalidateQueries({ queryKey: congregationKeys.all }), invalidateScopeLists(client)])
+    },
   })
 }
 
@@ -81,6 +88,10 @@ export const loadAllCongregations = (query: CongregationListQuery): Promise<Cong
 
 export const useProvinceList = (query: ProvinceListQuery) =>
   useQuery({ queryKey: congregationKeys.provinceList(query), queryFn: () => provinceService.list(query), select: (result) => result.data, placeholderData: keepPreviousData, enabled: query.congregationId > 0 })
+
+/** Every province of the congregation that matches the current search and sort, for the export of the whole filtered list. */
+export const loadAllProvinces = (query: ProvinceListQuery): Promise<ProvinceSummary[]> =>
+  fetchAllPages(async (pageNumber, pageSize) => (await provinceService.list({ ...query, pageNumber, pageSize })).data)
 
 export const useProvince = (id: number | undefined) =>
   useQuery({ queryKey: congregationKeys.province(id ?? 0), queryFn: () => provinceService.get(id ?? 0), select: (result) => result.data, enabled: Boolean(id) })

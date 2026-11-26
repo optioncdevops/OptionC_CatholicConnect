@@ -132,6 +132,44 @@ namespace CatholicConnect.ParishAcutis.Application.Services.LiturgyReadingImport
                 return analysis;
             }
 
+            // Zip bomb guard: a small upload may unpack to gigabytes. Count the parts and the real unpacked bytes (not the sizes the headers declare) before the workbook is opened.
+            bool archiveTooLarge = false;
+            try
+            {
+                using var archive = new System.IO.Compression.ZipArchive(buffer, System.IO.Compression.ZipArchiveMode.Read, leaveOpen: true);
+                long unpacked = 0;
+                byte[] chunk = new byte[LiturgyReadingImportLimits.InspectBufferBytes];
+                archiveTooLarge = archive.Entries.Count > LiturgyReadingImportLimits.MaxArchiveEntries || archive.Entries.Sum(entry => entry.Length) > LiturgyReadingImportLimits.MaxUncompressedBytes;
+                foreach (var entry in archive.Entries)
+                {
+                    if (archiveTooLarge)
+                    {
+                        break;
+                    }
+
+                    await using var entryStream = await entry.OpenAsync();
+                    int read;
+                    while (!archiveTooLarge && (read = await entryStream.ReadAsync(chunk)) > 0)
+                    {
+                        unpacked += read;
+                        archiveTooLarge = unpacked > LiturgyReadingImportLimits.MaxUncompressedBytes;
+                    }
+                }
+            }
+            catch (InvalidDataException)
+            {
+                analysis.FileStatusCode = ErrorCodes.UnprocessableEntity;
+                analysis.FileStatusMessage = ParishAcutisMessages.ImportFileInvalid;
+                return analysis;
+            }
+
+            if (archiveTooLarge)
+            {
+                analysis.FileStatusCode = ErrorCodes.UnprocessableEntity;
+                analysis.FileStatusMessage = ParishAcutisMessages.LiturgyImportArchiveTooLarge;
+                return analysis;
+            }
+
             buffer.Position = 0;
             var sheet = new ExcelSheetContent();
             try

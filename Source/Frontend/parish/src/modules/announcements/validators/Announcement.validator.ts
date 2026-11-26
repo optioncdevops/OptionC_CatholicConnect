@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { hasRichText } from '@app/utilities/hasRichText'
 
 /** The column sizes of script 092 and the rules of `AnnouncementDTOValidator`; the API is authoritative. */
 export const ANNOUNCEMENT_FIELD_LIMITS = Object.freeze({ title: 200, content: 20000, audiencesMax: 20 } as const)
@@ -22,7 +23,7 @@ export const announcementSchema = z
     title: z.string().trim().min(1, ANNOUNCEMENT_MESSAGES.titleRequired).max(ANNOUNCEMENT_FIELD_LIMITS.title, ANNOUNCEMENT_MESSAGES.titleTooLong),
     dateFrom: z.string().min(1, ANNOUNCEMENT_MESSAGES.dateFromRequired),
     dateTo: z.string(),
-    content: z.string().trim().min(1, ANNOUNCEMENT_MESSAGES.contentRequired).max(ANNOUNCEMENT_FIELD_LIMITS.content, ANNOUNCEMENT_MESSAGES.contentTooLong),
+    content: z.string().trim().max(ANNOUNCEMENT_FIELD_LIMITS.content, ANNOUNCEMENT_MESSAGES.contentTooLong).refine(hasRichText, ANNOUNCEMENT_MESSAGES.contentRequired),
   })
   .superRefine((v, ctx) => {
     if (v.dateFrom !== '' && v.dateTo !== '' && v.dateTo < v.dateFrom) ctx.addIssue({ code: 'custom', path: ['dateTo'], message: ANNOUNCEMENT_MESSAGES.dateToBeforeFrom })
