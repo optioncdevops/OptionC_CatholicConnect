@@ -13,6 +13,16 @@ export const newsIdFromState = (state: unknown): number | undefined => {
 /** The filters of a new list: every value, both sources. */
 export const INITIAL_NEWS_FILTERS: NewsFilters = Object.freeze({ categoryId: '', status: '', newsType: '', featured: '', source: '0' })
 
+/** The filters of the list's More Filters drawer; the others stay above the table. */
+export const NEWS_MORE_FILTER_KEYS = Object.freeze(['newsType', 'featured'] as const)
+
+/** How many More Filters differ from their defaults (the count on the More Filters button). */
+export const countMoreNewsFilters = (filters: NewsFilters): number => NEWS_MORE_FILTER_KEYS.filter((key) => filters[key] !== INITIAL_NEWS_FILTERS[key]).length
+
+/** The filters with the More Filters back at their defaults; the filters above the table are kept. */
+export const clearMoreNewsFilters = (filters: NewsFilters): NewsFilters =>
+  NEWS_MORE_FILTER_KEYS.reduce<NewsFilters>((next, key) => ({ ...next, [key]: INITIAL_NEWS_FILTERS[key] }), filters)
+
 /** The query of the grid: the table state and the filters. */
 export const toNewsQuery = (filters: NewsFilters, state: TableState): NewsQuery => ({
   pageNumber: state.pageIndex + 1,

@@ -6,7 +6,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/formControls'
-import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
+import { FilterBar, MoreFilters, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
@@ -15,7 +15,7 @@ import { CircularStatusDialog, type CircularStatusTarget } from '../components/C
 import { useCircularList, useCircularOptions, useDeleteCircular } from '../hooks/useCircular'
 import type { CircularFilters, CircularRow } from '../types/Circular.types'
 import {
-  CIRCULARS_PATH, INITIAL_CIRCULAR_FILTERS, circularAcknowledgmentText, circularStatusName, circularYearOptions, isPublishedCircular, isWithdrawnCircular, lookupOptions,
+  CIRCULARS_PATH, INITIAL_CIRCULAR_FILTERS, clearMoreCircularFilters, countMoreCircularFilters, circularAcknowledgmentText, circularStatusName, circularYearOptions, isPublishedCircular, isWithdrawnCircular, lookupOptions,
   toCircularQuery,
 } from '../utils/circularUtils'
 import { CIRCULAR_FEATURED_OPTIONS, CIRCULAR_STATUS_OPTIONS } from '../validators/Circular.validator'
@@ -54,6 +54,11 @@ export default function CircularListPage() {
   //#region Handlers
   const changeFilter = (key: keyof CircularFilters) => (value: string | null) => {
     setFilters((current) => ({ ...current, [key]: value ?? '' }))
+    setState((current) => ({ ...current, pageIndex: 0 }))
+  }
+
+  const clearMoreFilters = () => {
+    setFilters(clearMoreCircularFilters)
     setState((current) => ({ ...current, pageIndex: 0 }))
   }
 
@@ -125,11 +130,13 @@ export default function CircularListPage() {
       </Show>
       <FilterBar>
         <Select id="filterCircularCategory" label="Category" placeholder="All" value={filters.categoryId} onChange={changeFilter('categoryId')} options={categories} />
-        <Select id="filterCircularIssuedBy" label="Issued By" placeholder="All" value={filters.issuedById} onChange={changeFilter('issuedById')} options={issuers} />
-        <Select id="filterCircularYear" label="Year" placeholder="All" value={filters.year} onChange={changeFilter('year')} options={years} searchable={false} />
         <Select id="filterCircularStatus" label="Status" placeholder="All" value={filters.status} onChange={changeFilter('status')} options={CIRCULAR_STATUS_OPTIONS} searchable={false} />
-        <Select id="filterCircularLanguage" label="Language" placeholder="All" value={filters.languageId} onChange={changeFilter('languageId')} options={languages} />
-        <Select id="filterCircularFeatured" label="Featured" placeholder="All" value={filters.featured} onChange={changeFilter('featured')} options={CIRCULAR_FEATURED_OPTIONS} searchable={false} />
+        <Select id="filterCircularYear" label="Year" placeholder="All" value={filters.year} onChange={changeFilter('year')} options={years} searchable={false} />
+        <MoreFilters id="btnMoreCircularFilters" activeCount={countMoreCircularFilters(filters)} onClear={clearMoreFilters}>
+          <Select id="filterCircularIssuedBy" label="Issued By" placeholder="All" value={filters.issuedById} onChange={changeFilter('issuedById')} options={issuers} />
+          <Select id="filterCircularLanguage" label="Language" placeholder="All" value={filters.languageId} onChange={changeFilter('languageId')} options={languages} />
+          <Select id="filterCircularFeatured" label="Featured" placeholder="All" value={filters.featured} onChange={changeFilter('featured')} options={CIRCULAR_FEATURED_OPTIONS} searchable={false} />
+        </MoreFilters>
       </FilterBar>
       <DataTable
         id="tblCirculars"

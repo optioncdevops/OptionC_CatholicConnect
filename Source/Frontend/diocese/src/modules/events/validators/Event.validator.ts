@@ -181,3 +181,12 @@ export const validateEventFiles = (existing: EventFile[], next: File[], kind: nu
   if (isImage && valid.length > room) message ??= EVENT_MESSAGES.tooManyFiles
   return { accepted: valid.slice(0, room), message }
 }
+
+/** The When filter value of the past events: Convert To News is offered on the rows of that list only (the server checks the event again). */
+export const EVENT_WHEN_PAST = '2'
+
+/** The texts of the Convert To News dialog (the server's `NewsCategoryRequired` text). */
+export const EVENT_CONVERT_MESSAGES = Object.freeze({ categoryRequired: 'Category Is Required.' } as const)
+
+/** The Convert To News dialog: a news category is chosen; whether the event may be converted (published, finished, not converted yet) is decided by the server. */
+export const eventConvertToNewsSchema = z.object({ categoryId: z.string().min(1, EVENT_CONVERT_MESSAGES.categoryRequired) })

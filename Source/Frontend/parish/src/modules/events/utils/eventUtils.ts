@@ -1,10 +1,11 @@
 import { parseISO } from 'date-fns'
 import { addMonths, buildMonthGrid, type CalendarEvent } from '@app/components/calendar'
 import type { TableState } from '@app/components/dataTable'
+import { ApiError } from '@app/config/httpClient'
 import { formatDate, isoDatePart, localToUtcInstant, shiftIsoDate, todayIsoDate, toInputTime, utcInstantToLocal } from '@app/utilities/dateFormat'
 import { emptyToUndefined, idToText, intToText, joinFilled, toNumberOrUndefined, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
-  EventCalendarQuery, EventDetail, EventFile, EventFilters, EventFormValues, EventInput, EventItem, EventLookup, EventOccurrence, EventQuery, EventUpdateInput,
+  EventCalendarQuery, EventConvertToNewsFormValues, EventConvertToNewsInput, EventDetail, EventFile, EventFilters, EventFormValues, EventInput, EventItem, EventLookup, EventOccurrence, EventQuery, EventUpdateInput,
 } from '../types/Event.types'
 import { EVENT_RECURRENCE, EVENT_RECURRENCE_OPTIONS, EVENT_STATUS, EVENT_STATUS_OPTIONS } from '../validators/Event.validator'
 
@@ -16,6 +17,16 @@ export const eventIdFromState = (state: unknown): number | undefined => {
 
 /** The filters of a new list: the upcoming events of both sources. */
 export const INITIAL_EVENT_FILTERS: EventFilters = Object.freeze({ categoryId: '', status: '', featured: '', source: '0', when: '1' })
+
+/** The filters of the list's More Filters drawer; the others stay above the table. */
+export const EVENT_MORE_FILTER_KEYS = Object.freeze(['status', 'featured'] as const)
+
+/** How many More Filters differ from their defaults (the count on the More Filters button). */
+export const countMoreEventFilters = (filters: EventFilters): number => EVENT_MORE_FILTER_KEYS.filter((key) => filters[key] !== INITIAL_EVENT_FILTERS[key]).length
+
+/** The filters with the More Filters back at their defaults; the filters above the table are kept. */
+export const clearMoreEventFilters = (filters: EventFilters): EventFilters =>
+  EVENT_MORE_FILTER_KEYS.reduce<EventFilters>((next, key) => ({ ...next, [key]: INITIAL_EVENT_FILTERS[key] }), filters)
 
 /** The query of the grid: the table state and the filters. */
 export const toEventQuery = (filters: EventFilters, state: TableState): EventQuery => ({
@@ -223,3 +234,32 @@ export const toEventCalendarEntries = (occurrences: EventOccurrence[], range: Ev
 }
 
 //#endregion
+
+/** The News list: the route path the News right is read for (Convert To News needs Read/Write on News and on Events). */
+export const NEWS_PATH = '/news'
+
+/** The HTTP status of a refused conversion of an event that was already converted. */
+const ALREADY_CONVERTED_STATUS = 409
+
+/** True for a published event (Convert To News is offered for published events only). */
+export const isPublishedEvent = (status: number): boolean => idToText(status) === EVENT_STATUS.published
+
+/**
+ * True when a published event is over: its last day (the end date, or the end of its repeats) is before today. A preview for the Convert To News button; the API
+ * decides with the UTC date and is authoritative.
+ */
+export const canConvertEventToNews = (event: { status: number; endDate: string; recurrence: number; recurrenceUntil: string | null }): boolean => {
+  const endDate = isoDatePart(event.endDate)
+  const until = idToText(event.recurrence) === EVENT_RECURRENCE.none ? '' : isoDatePart(event.recurrenceUntil)
+  const lastDate = until > endDate ? until : endDate
+  return isPublishedEvent(event.status) && lastDate !== '' && lastDate < todayIsoDate()
+}
+
+/** The body of `ConvertEventToNews`. */
+export const toConvertToNewsInput = (eventId: number, values: EventConvertToNewsFormValues): EventConvertToNewsInput => ({ eventId, categoryId: toPositiveInt(values.categoryId) ?? 0 })
+
+/** The news item a refused conversion points at: a 409 (already converted) carries the id of the news item made from the event earlier; otherwise `undefined`. */
+export const convertedNewsIdFromError = (error: unknown): number | undefined => {
+  if (!(error instanceof ApiError) || error.status !== ALREADY_CONVERTED_STATUS || typeof error.body !== 'object' || error.body === null || !('resultData' in error.body)) return undefined
+  return typeof error.body.resultData === 'number' ? error.body.resultData : undefined
+}

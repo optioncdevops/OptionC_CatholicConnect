@@ -18,6 +18,16 @@ export const newsletterIdFromState = (state: unknown): number | undefined => {
 /** The filters of a new list: every newsletter. */
 export const INITIAL_NEWSLETTER_FILTERS: NewsletterFilters = Object.freeze({ publicationId: '', year: '', status: '', featured: '' })
 
+/** The filters of the list's More Filters drawer; the others stay above the table. */
+export const NEWSLETTER_MORE_FILTER_KEYS = Object.freeze(['featured'] as const)
+
+/** How many More Filters differ from their defaults (the count on the More Filters button). */
+export const countMoreNewsletterFilters = (filters: NewsletterFilters): number => NEWSLETTER_MORE_FILTER_KEYS.filter((key) => filters[key] !== INITIAL_NEWSLETTER_FILTERS[key]).length
+
+/** The filters with the More Filters back at their defaults; the filters above the table are kept. */
+export const clearMoreNewsletterFilters = (filters: NewsletterFilters): NewsletterFilters =>
+  NEWSLETTER_MORE_FILTER_KEYS.reduce<NewsletterFilters>((next, key) => ({ ...next, [key]: INITIAL_NEWSLETTER_FILTERS[key] }), filters)
+
 /** The query of the grid: the table state and the filters. */
 export const toNewsletterQuery = (filters: NewsletterFilters, state: TableState): NewsletterQuery => ({
   pageNumber: state.pageIndex + 1,

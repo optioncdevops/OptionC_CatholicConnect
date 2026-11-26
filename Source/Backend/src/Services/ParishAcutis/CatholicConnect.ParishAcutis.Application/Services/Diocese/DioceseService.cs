@@ -280,7 +280,7 @@ namespace CatholicConnect.ParishAcutis.Application.Services.Diocese
                         DioceseSaveStatus.InvalidCountry => (ErrorCodes.UnprocessableEntity, ParishAcutisMessages.CountryInvalid),
                         DioceseSaveStatus.InvalidState => (ErrorCodes.UnprocessableEntity, ParishAcutisMessages.StateNotInCountry),
                         DioceseSaveStatus.StateRequired => (ErrorCodes.UnprocessableEntity, ParishAcutisMessages.StateRequired),
-                        DioceseSaveStatus.NotFound or DioceseSaveStatus.Done or DioceseSaveStatus.InUse or DioceseSaveStatus.AdminPasswordRequired => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        DioceseSaveStatus.NotFound or DioceseSaveStatus.Done or DioceseSaveStatus.InUse => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                     result.ResultData = saved.Result > 0 ? saved.Result : null;
@@ -320,17 +320,16 @@ namespace CatholicConnect.ParishAcutis.Application.Services.Diocese
         #region PUT Methods
 
         /// <summary>
-        /// Updates a diocese and its administrator account.
+        /// Updates a diocese; its administrator account is kept as it is.
         /// </summary>
         /// <remarks>
         /// Purpose: Save the edit form.
         /// Request Flow: DioceseController.UpdateDiocese() -> DioceseService.UpdateDioceseAsync() -> IDioceseRepository.UpdateDioceseAsync().
         /// Validation Details: DioceseUpdateDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Hashes a new administrator password only when one was typed (an empty password leaves it unchanged), stores a new logo under a
+        /// Business Logic: The edit form carries no administrator account (owner request 2026-11-26), so the update never changes it; stores a new logo under a
         /// server-chosen name and removes the replaced or removed file after the update; maps the outcome: Success with "Updated Successfully.", NotFound,
-        /// Conflict for a used code, name or administrator e-mail, UnprocessableEntity for an invalid country or state or a missing password for a diocese
-        /// without an administrator account; the new logo of a failed update is removed.
-        /// Repository Interaction: Calls IDioceseRepository.UpdateDioceseAsync(); after an update, ILegacySyncService.SyncDioceseAsync() (the legacy diocese is updated, or created for a diocese that is not linked yet) (owner decisions O16 and O17: the same diocese or parish is created, updated or deleted in the legacy school system; a legacy failure is logged and never changes this answer).
+        /// Conflict for a used code or name, UnprocessableEntity for an invalid country or state; the new logo of a failed update is removed.
+        /// Repository Interaction: Calls IDioceseRepository.UpdateDioceseAsync(); after an update, ILegacySyncService.SyncDioceseAsync() without a password, which queues the copy (the legacy diocese is updated, or created for a diocese that is not linked yet) (owner decisions O16 and O17: the same diocese or parish is created, updated or deleted in the legacy school system; a legacy failure is logged and never changes this answer).
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
         /// </remarks>
         /// <param name="input">The identifier and the new values.</param>
@@ -355,25 +354,23 @@ namespace CatholicConnect.ParishAcutis.Application.Services.Diocese
                         logoName = await fileHandler.SaveFileAsAsync(input.Logo, DioceseFilePaths.LogoFolder, $"{Guid.NewGuid():N}{Path.GetExtension(input.Logo.FileName).ToLowerInvariant()}");
                     }
 
-                    var saved = await repository.UpdateDioceseAsync(input, string.IsNullOrEmpty(input.Password) ? null : input.Password, logoName);
+                    var saved = await repository.UpdateDioceseAsync(input, logoName);
                     (result.StatusCode, result.StatusMessage) = (DioceseSaveStatus)saved.Result switch
                     {
                         DioceseSaveStatus.Done => (ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully),
                         DioceseSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                         DioceseSaveStatus.CodeExists => (ErrorCodes.Conflict, ParishAcutisMessages.DioceseCodeExists),
                         DioceseSaveStatus.NameExists => (ErrorCodes.Conflict, ParishAcutisMessages.DioceseNameExists),
-                        DioceseSaveStatus.AdminEmailExists => (ErrorCodes.Conflict, ParishAcutisMessages.UserEmailExists),
                         DioceseSaveStatus.InvalidCountry => (ErrorCodes.UnprocessableEntity, ParishAcutisMessages.CountryInvalid),
                         DioceseSaveStatus.InvalidState => (ErrorCodes.UnprocessableEntity, ParishAcutisMessages.StateNotInCountry),
                         DioceseSaveStatus.StateRequired => (ErrorCodes.UnprocessableEntity, ParishAcutisMessages.StateRequired),
-                        DioceseSaveStatus.AdminPasswordRequired => (ErrorCodes.UnprocessableEntity, ParishAcutisMessages.DioceseAdminPasswordRequired),
-                        DioceseSaveStatus.InUse => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        DioceseSaveStatus.AdminEmailExists or DioceseSaveStatus.InUse => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                     staleFile = (DioceseSaveStatus)saved.Result == DioceseSaveStatus.Done ? saved.PreviousLogoFileName : logoName;
                     if ((DioceseSaveStatus)saved.Result == DioceseSaveStatus.Done)
                     {
-                        _ = await legacySync.SyncDioceseAsync(input.Id, input.Password);
+                        _ = await legacySync.SyncDioceseAsync(input.Id, null);
                     }
                 }
             }
@@ -437,7 +434,7 @@ namespace CatholicConnect.ParishAcutis.Application.Services.Diocese
                         DioceseSaveStatus.Done => (ErrorCodes.Success, ErrorMessages.DeleteSuccess),
                         DioceseSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                         DioceseSaveStatus.InUse => (ErrorCodes.Conflict, ParishAcutisMessages.DioceseInUse),
-                        DioceseSaveStatus.CodeExists or DioceseSaveStatus.NameExists or DioceseSaveStatus.AdminEmailExists or DioceseSaveStatus.InvalidCountry or DioceseSaveStatus.InvalidState or DioceseSaveStatus.StateRequired or DioceseSaveStatus.AdminPasswordRequired => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
+                        DioceseSaveStatus.CodeExists or DioceseSaveStatus.NameExists or DioceseSaveStatus.AdminEmailExists or DioceseSaveStatus.InvalidCountry or DioceseSaveStatus.InvalidState or DioceseSaveStatus.StateRequired => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed)
                     };
                     staleFile = (DioceseSaveStatus)deleted.Result == DioceseSaveStatus.Done ? deleted.PreviousLogoFileName : null;

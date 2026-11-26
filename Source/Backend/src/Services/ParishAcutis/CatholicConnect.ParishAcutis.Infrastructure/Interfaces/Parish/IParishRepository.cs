@@ -110,22 +110,21 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Interfaces.Parish
         #region PUT Methods
 
         /// <summary>
-        /// Updates a parish and its administrator account in one transaction.
+        /// Updates a parish in one transaction; the administrator account is not touched.
         /// </summary>
         /// <remarks>
         /// Purpose: Save the edit form.
         /// Request Flow: IParishService.UpdateParishAsync() -> IParishRepository.UpdateParishAsync() -> SQL Server.
         /// Validation Details: Parameter mapping only.
         /// Business Logic: Passes UserContextData.UserId as UpdatedBy; the procedure changes only what the form edits (the state and the registration switch included)
-        /// and the password only when a hash is given; the administrator account is found through the parish.
+        /// and no administrator value: the procedure (script 491) keeps dbo.Parish.AdminUserId and the administrator's dbo.UserDetails row as they are.
         /// Repository Interaction: Runs StoredProcedure.ParishManage with ActionId DefaultNumber.Two (update) through IDapperHandler.QuerySingleAsync.
         /// Response Details: The outcome row: a ParishSaveStatus and the logo file to remove.
         /// </remarks>
         /// <param name="input">The identifier and the new values.</param>
-        /// <param name="password">A new administrator password as typed, or null to keep the current one.</param>
         /// <param name="logoFileName">The server-chosen name of a new stored logo, or null to keep (or remove) the current one.</param>
         /// <returns>The outcome of the update.</returns>
-        Task<ParishSaveResult> UpdateParishAsync(ParishUpdateDTO input, string? password, string? logoFileName);
+        Task<ParishSaveResult> UpdateParishAsync(ParishUpdateDTO input, string? logoFileName);
 
         #endregion PUT Methods
 

@@ -203,3 +203,16 @@ Following Diocese. A primary `DataTable` (not full screen, not embedded) and, in
 
 ## 2026-11-25: Type and control scale (`event` and `donor` only)
 Lowered to the usual SaaS size. Field text 14 px on a desktop, 16 px on a phone (no zoom on focus; `text-base sm:text-sm` in `FieldShell` `fieldBase`, `fieldHeight`, `fieldMinHeight`); field labels 14 px (were 15); form panel section titles 16 px semibold, 20 px icon, 13 px description (were 18 px bold, 24 px icon); page action bar buttons the normal 36 px (the large 44 px was removed from `FormActions` `bar`); `KpiCard` figure 32 px and label 14 px (were 38 and 15). The 48 px `lg` field and 44 px `lg` button stay for the sign-in page. `Form` recognises `FormSection`, `Show` and `FormRequiredNote` also by `displayName`, so a hot reload cannot split sections into separate panels (a browser holding the older copy needs one full refresh).
+
+## 2026-11-26: Simpler list filters (News, Newsletters, Circulars, Events; diocese and parish)
+
+Owner request: at most three filters above a list table, the others in a secondary area. New shared `MoreFilters` (`src/app/components/layout/MoreFilters.tsx`, in `parish`, `diocese` and `parish-acutis` only; owner decision: not in `donor`, `event`, `congregation`): an outline "More Filters" button in the filter row, with the number of secondary filters set, opening a right drawer with those filters, Clear Filters and Close; a change applies at once. The table toolbar (Export, Columns, Fullscreen, Search) is unchanged.
+
+| List | Above the table (diocese / parish) | In More Filters (diocese / parish) |
+|---|---|---|
+| News | Category, Status / Source, Category, Status | Type, Featured |
+| Newsletters | Publication, Year, Status / Source, Publication, Status | Featured / Year, Featured |
+| Circulars | Category, Status, Year / Source, Status, Pending Acknowledgment | Issued By, Language, Featured / Category, Issued By, Year, Language, Featured |
+| Events (List tab) | When, Category, Status / Source, When, Category | Featured / Status, Featured |
+
+Control ids, options, defaults and the queries sent to the API are unchanged. `npm run check` passes in all six apps (`parish`, `diocese`, `donor`, `event`, `congregation`, `parish-acutis`); not viewed in a browser.

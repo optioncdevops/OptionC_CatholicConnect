@@ -6,13 +6,13 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/formControls'
-import { FilterBar, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
+import { FilterBar, MoreFilters, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate, formatDateTime } from '@app/utilities/dateFormat'
 import { useDeleteNews, useNewsList, useNewsOptions } from '../hooks/useNews'
 import type { NewsFilters, NewsRow } from '../types/News.types'
-import { INITIAL_NEWS_FILTERS, lookupOptions, newsStatusName, newsStatusTone, newsTypeName, toNewsQuery } from '../utils/newsUtils'
+import { INITIAL_NEWS_FILTERS, clearMoreNewsFilters, countMoreNewsFilters, lookupOptions, newsStatusName, newsStatusTone, newsTypeName, toNewsQuery } from '../utils/newsUtils'
 import { NEWS_FEATURED_OPTIONS, NEWS_SOURCE_OPTIONS, NEWS_STATUS_OPTIONS, NEWS_TYPE_OPTIONS } from '../validators/News.validator'
 
 const PAGE_TITLE = 'News'
@@ -45,6 +45,11 @@ export default function NewsListPage() {
   //#region Handlers
   const changeFilter = (key: keyof NewsFilters) => (value: string | null) => {
     setFilters((current) => ({ ...current, [key]: value ?? (key === 'source' ? INITIAL_NEWS_FILTERS.source : '') }))
+    setState((current) => ({ ...current, pageIndex: 0 }))
+  }
+
+  const clearMoreFilters = () => {
+    setFilters(clearMoreNewsFilters)
     setState((current) => ({ ...current, pageIndex: 0 }))
   }
 
@@ -115,9 +120,11 @@ export default function NewsListPage() {
       <FilterBar>
         <Select id="filterNewsSource" label="Source" value={filters.source} onChange={changeFilter('source')} options={NEWS_SOURCE_OPTIONS} clearable={false} searchable={false} />
         <Select id="filterNewsCategory" label="Category" placeholder="All" value={filters.categoryId} onChange={changeFilter('categoryId')} options={categories} />
-        <Select id="filterNewsType" label="Type" placeholder="All" value={filters.newsType} onChange={changeFilter('newsType')} options={NEWS_TYPE_OPTIONS} searchable={false} />
         <Select id="filterNewsStatus" label="Status" placeholder="All" value={filters.status} onChange={changeFilter('status')} options={NEWS_STATUS_OPTIONS} searchable={false} />
-        <Select id="filterNewsFeatured" label="Featured" placeholder="All" value={filters.featured} onChange={changeFilter('featured')} options={NEWS_FEATURED_OPTIONS} searchable={false} />
+        <MoreFilters id="btnMoreNewsFilters" activeCount={countMoreNewsFilters(filters)} onClear={clearMoreFilters}>
+          <Select id="filterNewsType" label="Type" placeholder="All" value={filters.newsType} onChange={changeFilter('newsType')} options={NEWS_TYPE_OPTIONS} searchable={false} />
+          <Select id="filterNewsFeatured" label="Featured" placeholder="All" value={filters.featured} onChange={changeFilter('featured')} options={NEWS_FEATURED_OPTIONS} searchable={false} />
+        </MoreFilters>
       </FilterBar>
       <DataTable
         id="tblNews"

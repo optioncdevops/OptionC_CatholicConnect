@@ -3,10 +3,9 @@ namespace CatholicConnect.ParishAcutis.API.Validators.Parish
     /// <summary>
     /// FluentValidation rules shared by the add and update of a parish (the legacy Acutis parish form with its defects fixed): required code, name, patron,
     /// dates (not in the future, the establishment date not before the start date), address, state (only a positive identifier when given: whether the country has states is checked by the procedure), country, zip, mobile number and parish e-mail (decision
-    /// DEC-7: required), optional landline (now really checked, legacy defect F-9) and website, no "letters only" restriction on the names, the
-    /// administrator's name, gender and e-mail, and the logo (PNG or JPEG by its signature and extension, at most 1 MB). Lengths equal the dbo.Parish and
-    /// dbo.UserDetails columns. Whether the code, e-mails are free and the state fits the country are business rules of the procedure. The password is checked
-    /// by the add and update validators.
+    /// DEC-7: required), optional landline (now really checked, legacy defect F-9) and website, no "letters only" restriction on the names, and the logo (PNG
+    /// or JPEG by its signature and extension, at most 1 MB). Lengths equal the dbo.Parish columns. Whether the code, e-mails are free and the state fits the
+    /// country are business rules of the procedure. The administrator account is checked by the add validator only.
     /// </summary>
     public class ParishBaseDTOValidator: AbstractValidator<ParishBaseDTO>
     {
@@ -33,10 +32,6 @@ namespace CatholicConnect.ParishAcutis.API.Validators.Parish
             RuleFor(input => input.Landline).MaximumLength(ParishLimits.PhoneMaxLength).WithMessage(ParishAcutisMessages.PhoneInvalid).Matches(UserLimits.PhonePattern).WithMessage(ParishAcutisMessages.PhoneInvalid).Must(phone => phone is not null && phone.Count(char.IsDigit) >= UserLimits.PhoneMinDigits).WithMessage(ParishAcutisMessages.PhoneInvalid).When(input => !string.IsNullOrWhiteSpace(input.Landline));
             RuleFor(input => input.Email).NotEmpty().WithMessage(ParishAcutisMessages.ParishEmailRequired).MaximumLength(ParishLimits.TextMaxLength).WithMessage(ParishAcutisMessages.ParishEmailTooLong).EmailAddress().WithMessage(ParishAcutisMessages.ParishEmailInvalid);
             RuleFor(input => input.Website).MaximumLength(ParishLimits.TextMaxLength).WithMessage(ParishAcutisMessages.WebsiteInvalid).Must(website => Uri.TryCreate(website, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)).WithMessage(ParishAcutisMessages.WebsiteInvalid).When(input => !string.IsNullOrEmpty(input.Website));
-            RuleFor(input => input.AdminFirstName).NotEmpty().WithMessage(ParishAcutisMessages.FirstNameRequired).MaximumLength(ParishLimits.AdminNameMaxLength).WithMessage(ParishAcutisMessages.FirstNameTooLong);
-            RuleFor(input => input.AdminLastName).NotEmpty().WithMessage(ParishAcutisMessages.LastNameRequired).MaximumLength(ParishLimits.AdminNameMaxLength).WithMessage(ParishAcutisMessages.LastNameTooLong);
-            RuleFor(input => input.AdminGender).NotNull().WithMessage(ParishAcutisMessages.GenderRequired).Must(gender => gender is UserLimits.GenderMale or UserLimits.GenderFemale).WithMessage(ParishAcutisMessages.GenderRequired);
-            RuleFor(input => input.AdminEmail).NotEmpty().WithMessage(ParishAcutisMessages.EmailRequired).MaximumLength(AuthenticationLimits.EmailMaxLength).WithMessage(ParishAcutisMessages.EmailTooLong).EmailAddress().WithMessage(ParishAcutisMessages.EmailInvalid);
             RuleFor(input => input.Logo).Must(logo => logo is not null && logo.Length <= ParishLimits.LogoMaxBytes).WithMessage(ParishAcutisMessages.LogoTooLarge).Must(logo =>
             {
                 if (logo is null)
@@ -58,8 +53,8 @@ namespace CatholicConnect.ParishAcutis.API.Validators.Parish
 
     /// <summary>
     /// FluentValidation validator for ParishDTO (add): the shared rules, the diocese, the pastor and clergy selections (valid identifiers, at most 100 per
-    /// list, nobody chosen twice) and the password of the administrator account (8 to 40 characters with an upper-case letter, a lower-case letter, a digit and
-    /// a special character, the legacy create rule with every special character allowed) typed twice.
+    /// list, nobody chosen twice) and the administrator account: name, gender and e-mail (lengths of dbo.UserDetails) and the password (8 to 40 characters with
+    /// an upper-case letter, a lower-case letter, a digit and a special character, the legacy create rule with every special character allowed) typed twice.
     /// </summary>
     public class ParishDTOValidator: AbstractValidator<ParishDTO>
     {
@@ -75,14 +70,18 @@ namespace CatholicConnect.ParishAcutis.API.Validators.Parish
             RuleFor(input => input.AssociatePastorIds).Must(ids => ids is not null && ids.Count <= ParishLimits.ClergyMaxCount && ids.All(id => id > 0)).WithMessage(ParishAcutisMessages.ParishPersonInvalidValue);
             RuleFor(input => input.AssistantPastorIds).Must(ids => ids is not null && ids.Count <= ParishLimits.ClergyMaxCount && ids.All(id => id > 0)).WithMessage(ParishAcutisMessages.ParishPersonInvalidValue);
             RuleFor(input => input).Must(input => input.AssociatePastorIds.Concat(input.AssistantPastorIds).Concat(input.PastorId.HasValue ? [input.PastorId.Value] : []).GroupBy(id => id).All(group => group.Count() == 1)).WithName(nameof(ParishDTO.AssociatePastorIds)).WithMessage(ParishAcutisMessages.ParishClergyDuplicate);
+            RuleFor(input => input.AdminFirstName).NotEmpty().WithMessage(ParishAcutisMessages.FirstNameRequired).MaximumLength(ParishLimits.AdminNameMaxLength).WithMessage(ParishAcutisMessages.FirstNameTooLong);
+            RuleFor(input => input.AdminLastName).NotEmpty().WithMessage(ParishAcutisMessages.LastNameRequired).MaximumLength(ParishLimits.AdminNameMaxLength).WithMessage(ParishAcutisMessages.LastNameTooLong);
+            RuleFor(input => input.AdminGender).NotNull().WithMessage(ParishAcutisMessages.GenderRequired).Must(gender => gender is UserLimits.GenderMale or UserLimits.GenderFemale).WithMessage(ParishAcutisMessages.GenderRequired);
+            RuleFor(input => input.AdminEmail).NotEmpty().WithMessage(ParishAcutisMessages.EmailRequired).MaximumLength(AuthenticationLimits.EmailMaxLength).WithMessage(ParishAcutisMessages.EmailTooLong).EmailAddress().WithMessage(ParishAcutisMessages.EmailInvalid);
             RuleFor(input => input.Password).NotEmpty().WithMessage(ParishAcutisMessages.PasswordRequired).MinimumLength(AuthenticationLimits.PasswordMinLength).WithMessage(ParishAcutisMessages.UserPasswordTooShort).MaximumLength(AuthenticationLimits.PasswordMaxLength).WithMessage(ParishAcutisMessages.PasswordTooLong).Matches(AuthenticationLimits.PasswordPattern).WithMessage(ParishAcutisMessages.UserPasswordWeak);
             RuleFor(input => input.ConfirmPassword).NotEmpty().WithMessage(ParishAcutisMessages.ConfirmPasswordRequired).Equal(input => input.Password).WithMessage(ParishAcutisMessages.UserPasswordsDoNotMatch);
         }
     }
 
     /// <summary>
-    /// FluentValidation validator for ParishUpdateDTO (update): the shared rules, the identifier, and the password of the administrator only when a new one is
-    /// typed (the same policy as the add form, typed twice); an empty password leaves the current one unchanged.
+    /// FluentValidation validator for ParishUpdateDTO (update): the shared rules and the identifier. An update carries no administrator account (owner request
+    /// 2026-11-26: it is asked for only when a parish is added), so nothing of the account is checked here.
     /// </summary>
     public class ParishUpdateDTOValidator: AbstractValidator<ParishUpdateDTO>
     {
@@ -94,8 +93,6 @@ namespace CatholicConnect.ParishAcutis.API.Validators.Parish
             RuleLevelCascadeMode = CascadeMode.Stop;
             Include(new ParishBaseDTOValidator());
             RuleFor(input => input.Id).GreaterThan(0).WithMessage(ParishAcutisMessages.ParishIdRequired);
-            RuleFor(input => input.Password).MinimumLength(AuthenticationLimits.PasswordMinLength).WithMessage(ParishAcutisMessages.UserPasswordTooShort).MaximumLength(AuthenticationLimits.PasswordMaxLength).WithMessage(ParishAcutisMessages.PasswordTooLong).Matches(AuthenticationLimits.PasswordPattern).WithMessage(ParishAcutisMessages.UserPasswordWeak).When(input => !string.IsNullOrEmpty(input.Password));
-            RuleFor(input => input.ConfirmPassword).NotEmpty().WithMessage(ParishAcutisMessages.ConfirmPasswordRequired).Equal(input => input.Password).WithMessage(ParishAcutisMessages.UserPasswordsDoNotMatch).When(input => !string.IsNullOrEmpty(input.Password));
         }
     }
 

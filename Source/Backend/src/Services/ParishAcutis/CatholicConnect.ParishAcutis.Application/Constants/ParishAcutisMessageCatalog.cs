@@ -278,9 +278,6 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
         /// <summary>A diocese with parishes, vicariates or other users cannot be deleted.</summary>
         public const string DioceseInUse = "This Diocese Cannot Be Deleted Because It Still Has Parishes, Vicariates, Mission Parishes Or Users.";
 
-        /// <summary>The diocese has no administrator account and an update gave no password to create one.</summary>
-        public const string DioceseAdminPasswordRequired = "A Password Is Required To Create The Administrator Account Of This Diocese.";
-
         /// <summary>Validation: the parish code is missing.</summary>
         public const string ParishCodeRequired = "Parish Code Is Required.";
 
@@ -331,9 +328,6 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
 
         /// <summary>The pastor or a clergy selection is not valid for the diocese.</summary>
         public const string ParishClergyInvalid = "The Selected Pastor, Associate Pastors Or Assistant Pastors Are Not Valid For This Diocese.";
-
-        /// <summary>The parish has no administrator account and an update gave no password to create one.</summary>
-        public const string ParishAdminPasswordRequired = "A Password Is Required To Create The Administrator Account Of This Parish.";
 
         /// <summary>A parish with mission parishes cannot be deleted.</summary>
         public const string ParishHasMissionParishes = "This Parish Has Mission Parishes And Cannot Be Deleted.";

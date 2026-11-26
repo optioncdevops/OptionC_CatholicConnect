@@ -1,20 +1,24 @@
 import { useMemo, useState } from 'react'
-import { CalendarDays, Eye, List, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
+import { CalendarDays, Eye, FileText, List, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/formControls'
-import { FilterBar, PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
+import { FilterBar, MoreFilters, PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
+import { ConvertToNewsModal, type ConvertToNewsTarget } from '../components/ConvertToNewsModal'
 import { EventMonthView } from '../components/EventMonthView'
 import { useDeleteEvent, useEventList, useEventOptions } from '../hooks/useEvents'
 import type { EventFilters, EventRow } from '../types/Event.types'
-import { INITIAL_EVENT_FILTERS, eventRecurrenceName, eventStatusName, eventStatusTone, eventTimeText, lookupOptions, toEventQuery } from '../utils/eventUtils'
-import { EVENT_FEATURED_OPTIONS, EVENT_SOURCE_OPTIONS, EVENT_STATUS_OPTIONS, EVENT_WHEN_OPTIONS } from '../validators/Event.validator'
+import {
+  INITIAL_EVENT_FILTERS, NEWS_PATH, clearMoreEventFilters, countMoreEventFilters, eventRecurrenceName, eventStatusName, eventStatusTone, eventTimeText, isPublishedEvent, lookupOptions,
+  toEventQuery,
+} from '../utils/eventUtils'
+import { EVENT_FEATURED_OPTIONS, EVENT_SOURCE_OPTIONS, EVENT_STATUS_OPTIONS, EVENT_WHEN_OPTIONS, EVENT_WHEN_PAST } from '../validators/Event.validator'
 
 const PAGE_TITLE = 'Events'
 
@@ -31,6 +35,7 @@ export default function EventListPage() {
   //#region Hooks
   const navigate = useNavigate()
   const access = useFeatureAccess('/events')
+  const newsAccess = useFeatureAccess(NEWS_PATH)
   const options = useEventOptions()
   const remove = useDeleteEvent()
   //#endregion
@@ -40,6 +45,7 @@ export default function EventListPage() {
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   const [filters, setFilters] = useState<EventFilters>(INITIAL_EVENT_FILTERS)
   const [toDelete, setToDelete] = useState<EventRow | null>(null)
+  const [toConvert, setToConvert] = useState<ConvertToNewsTarget | null>(null)
   const { data, isLoading, isFetching, error } = useEventList(toEventQuery(filters, state))
   //#endregion
 
@@ -50,6 +56,11 @@ export default function EventListPage() {
   //#region Handlers
   const changeFilter = (key: keyof EventFilters) => (value: string | null) => {
     setFilters((current) => ({ ...current, [key]: value ?? (key === 'source' || key === 'when' ? INITIAL_EVENT_FILTERS[key] : '') }))
+    setState((current) => ({ ...current, pageIndex: 0 }))
+  }
+
+  const clearMoreFilters = () => {
+    setFilters(clearMoreEventFilters)
     setState((current) => ({ ...current, pageIndex: 0 }))
   }
 
@@ -100,8 +111,11 @@ export default function EventListPage() {
             { key: 'delete', id: 'menuItemDeleteEvent', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } },
           ]
         : []),
+      ...(access.canWrite && newsAccess.canWrite && row.isEditable && filters.when === EVENT_WHEN_PAST && isPublishedEvent(row.status)
+        ? [{ key: 'convert', id: 'menuItemConvertEventToNews', label: 'Convert To News', icon: <Icon as={FileText} />, onSelect: () => { setToConvert({ id: row.id, title: row.title }) } }]
+        : []),
     ]),
-  ], [navigate, access.canWrite])
+  ], [navigate, access.canWrite, newsAccess.canWrite, filters.when])
   //#endregion
 
   //#region Render
@@ -137,8 +151,10 @@ export default function EventListPage() {
             <Select id="filterEventSource" label="Source" value={filters.source} onChange={changeFilter('source')} options={EVENT_SOURCE_OPTIONS} clearable={false} searchable={false} />
             <Select id="filterEventWhen" label="When" value={filters.when} onChange={changeFilter('when')} options={EVENT_WHEN_OPTIONS} clearable={false} searchable={false} />
             <Select id="filterEventCategory" label="Category" placeholder="All" value={filters.categoryId} onChange={changeFilter('categoryId')} options={categories} />
-            <Select id="filterEventStatus" label="Status" placeholder="All" value={filters.status} onChange={changeFilter('status')} options={EVENT_STATUS_OPTIONS} searchable={false} />
-            <Select id="filterEventFeatured" label="Featured" placeholder="All" value={filters.featured} onChange={changeFilter('featured')} options={EVENT_FEATURED_OPTIONS} searchable={false} />
+            <MoreFilters id="btnMoreEventFilters" activeCount={countMoreEventFilters(filters)} onClear={clearMoreFilters}>
+              <Select id="filterEventStatus" label="Status" placeholder="All" value={filters.status} onChange={changeFilter('status')} options={EVENT_STATUS_OPTIONS} searchable={false} />
+              <Select id="filterEventFeatured" label="Featured" placeholder="All" value={filters.featured} onChange={changeFilter('featured')} options={EVENT_FEATURED_OPTIONS} searchable={false} />
+            </MoreFilters>
           </FilterBar>
           <DataTable
             level="secondary"
@@ -155,6 +171,7 @@ export default function EventListPage() {
           />
         </Show>
       </PagePanel>
+      <ConvertToNewsModal target={toConvert} pageTitle={PAGE_TITLE} onClose={() => { setToConvert(null) }} />
       <ConfirmDialog
         id="dlgDeleteEvent"
         open={toDelete !== null}

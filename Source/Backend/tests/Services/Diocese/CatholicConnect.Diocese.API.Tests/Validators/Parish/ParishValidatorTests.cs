@@ -49,11 +49,7 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Parish
                 CountryId = valid.CountryId,
                 ZipCode = valid.ZipCode,
                 Mobile = valid.Mobile,
-                Email = valid.Email,
-                AdminFirstName = valid.AdminFirstName,
-                AdminLastName = valid.AdminLastName,
-                AdminGender = valid.AdminGender,
-                AdminEmail = valid.AdminEmail
+                Email = valid.Email
             };
         }
 
@@ -184,7 +180,7 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Parish
         }
 
         [Fact]
-        public void Update_WithoutPassword_IsValid()
+        public void Update_WithoutAdministratorAccount_IsValid()
         {
             Assert.True(new ParishUpdateDTOValidator().Validate(ValidUpdate()).IsValid);
         }
@@ -199,12 +195,12 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Parish
         }
 
         [Fact]
-        public void Update_NewPasswordWithoutConfirmation_Fails()
+        public void Update_HasNoRuleForTheAdministratorAccount()
         {
-            var input = ValidUpdate();
-            input.AdminPassword = "N3w!Password";
+            string[] members = [.. new ParishUpdateDTOValidator().CreateDescriptor().GetMembersWithValidators().Select(group => group.Key ?? string.Empty)];
 
-            Assert.Equal(DioceseMessages.PasswordsDoNotMatch, Assert.Single(new ParishUpdateDTOValidator().Validate(input).Errors).ErrorMessage);
+            Assert.DoesNotContain(members, member => member.StartsWith("Admin", StringComparison.Ordinal));
+            Assert.Contains(nameof(ParishDTO.AdminEmail), new ParishDTOValidator().CreateDescriptor().GetMembersWithValidators().Select(group => group.Key));
         }
 
         [Fact]

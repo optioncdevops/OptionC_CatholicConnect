@@ -20,6 +20,16 @@ export const INITIAL_CIRCULAR_FILTERS: CircularFilters = Object.freeze({
   categoryId: '', issuedById: '', year: '', status: '', languageId: '', featured: '', source: '0', pendingAcknowledgment: false,
 })
 
+/** The filters of the list's More Filters drawer; the others stay above the table. */
+export const CIRCULAR_MORE_FILTER_KEYS = Object.freeze(['categoryId', 'issuedById', 'year', 'languageId', 'featured'] as const)
+
+/** How many More Filters differ from their defaults (the count on the More Filters button). */
+export const countMoreCircularFilters = (filters: CircularFilters): number => CIRCULAR_MORE_FILTER_KEYS.filter((key) => filters[key] !== INITIAL_CIRCULAR_FILTERS[key]).length
+
+/** The filters with the More Filters back at their defaults; the filters above the table are kept. */
+export const clearMoreCircularFilters = (filters: CircularFilters): CircularFilters =>
+  CIRCULAR_MORE_FILTER_KEYS.reduce<CircularFilters>((next, key) => ({ ...next, [key]: INITIAL_CIRCULAR_FILTERS[key] }), filters)
+
 /** The query of the grid: the table state and the filters. */
 export const toCircularQuery = (filters: CircularFilters, state: TableState): CircularQuery => ({
   pageNumber: state.pageIndex + 1,

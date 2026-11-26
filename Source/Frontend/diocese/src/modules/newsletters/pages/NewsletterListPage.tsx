@@ -6,14 +6,14 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/formControls'
-import { FilterBar, PageHeader, Show, Stack, Text } from '@app/components/layout'
+import { FilterBar, MoreFilters, PageHeader, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useDeleteNewsletter, useNewsletterList, useNewsletterOptions, useSetCurrentNewsletter } from '../hooks/useNewsletter'
 import type { NewsletterFilters, NewsletterRow } from '../types/Newsletter.types'
 import {
-  INITIAL_NEWSLETTER_FILTERS, NEWSLETTERS_PATH, lookupOptions, newsletterStatusName, newsletterStatusTone, newsletterYearOptions,
+  INITIAL_NEWSLETTER_FILTERS, clearMoreNewsletterFilters, countMoreNewsletterFilters, NEWSLETTERS_PATH, lookupOptions, newsletterStatusName, newsletterStatusTone, newsletterYearOptions,
   toNewsletterQuery,
 } from '../utils/newsletterUtils'
 import { NEWSLETTER_FEATURED_OPTIONS, NEWSLETTER_STATUS_OPTIONS } from '../validators/Newsletter.validator'
@@ -51,6 +51,11 @@ export default function NewsletterListPage() {
   //#region Handlers
   const changeFilter = (key: keyof NewsletterFilters) => (value: string | null) => {
     setFilters((current) => ({ ...current, [key]: value ?? '' }))
+    setState((current) => ({ ...current, pageIndex: 0 }))
+  }
+
+  const clearMoreFilters = () => {
+    setFilters(clearMoreNewsletterFilters)
     setState((current) => ({ ...current, pageIndex: 0 }))
   }
 
@@ -134,7 +139,9 @@ export default function NewsletterListPage() {
         <Select id="filterNewsletterPublication" label="Publication" placeholder="All" value={filters.publicationId} onChange={changeFilter('publicationId')} options={publications} />
         <Select id="filterNewsletterYear" label="Year" placeholder="All" value={filters.year} onChange={changeFilter('year')} options={years} searchable={false} />
         <Select id="filterNewsletterStatus" label="Status" placeholder="All" value={filters.status} onChange={changeFilter('status')} options={NEWSLETTER_STATUS_OPTIONS} searchable={false} />
-        <Select id="filterNewsletterFeatured" label="Featured" placeholder="All" value={filters.featured} onChange={changeFilter('featured')} options={NEWSLETTER_FEATURED_OPTIONS} searchable={false} />
+        <MoreFilters id="btnMoreNewsletterFilters" activeCount={countMoreNewsletterFilters(filters)} onClear={clearMoreFilters}>
+          <Select id="filterNewsletterFeatured" label="Featured" placeholder="All" value={filters.featured} onChange={changeFilter('featured')} options={NEWSLETTER_FEATURED_OPTIONS} searchable={false} />
+        </MoreFilters>
       </FilterBar>
       <DataTable
         id="tblNewsletters"
