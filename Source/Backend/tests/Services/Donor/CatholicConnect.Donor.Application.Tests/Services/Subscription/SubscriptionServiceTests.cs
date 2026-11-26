@@ -10,10 +10,11 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Subscription
         private readonly FakeSubscriptionRepository _repository = new();
         private readonly FakeFileHandler _files = new();
         private readonly FakePaymentGateway _gateway = new();
+        private readonly FakeAcutisLogoClient _acutis = new();
 
         private SubscriptionService Service()
         {
-            return new SubscriptionService(_repository, _files, _gateway, new UserContextData { UserId = 21, OrganizationId = 1040, RoleId = (int)DonorRole.Donor }, NullLogger<SubscriptionService>.Instance);
+            return new SubscriptionService(_repository, _files, _acutis, _gateway, new UserContextData { UserId = 21, OrganizationId = 1040, RoleId = (int)DonorRole.Donor }, NullLogger<SubscriptionService>.Instance);
         }
 
         [Fact]
@@ -86,7 +87,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Subscription
         [Fact]
         public async Task GetLogoAsync_StoredPng_ReturnsTheFile()
         {
-            _repository.StoredFile = new StoredFileResult { FileName = "1040_a.png" };
+            _repository.StoredFile = new SubscriptionLogoResult { FileName = "1040_a.png" };
             _files.Files[$"{DonorFilePaths.OrganizationLogoFolder}/1040_a.png"] = [1, 2];
 
             var result = await Service().GetLogoAsync(1040);
@@ -101,9 +102,9 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Subscription
             _files.Files[$"{DonorFilePaths.OrganizationLogoFolder}/1040_a.gif"] = [1];
             _files.Files[$"{DonorFilePaths.OrganizationLogoFolder}/1040_a.jpg"] = [1];
 
-            _repository.StoredFile = new StoredFileResult { FileName = "1040_a.gif" };
+            _repository.StoredFile = new SubscriptionLogoResult { FileName = "1040_a.gif" };
             Assert.Equal(DonorFilePaths.GifContentType, Assert.IsType<FileDownloadResult>((await Service().GetLogoAsync(1040)).ResultData).ContentType);
-            _repository.StoredFile = new StoredFileResult { FileName = "1040_a.jpg" };
+            _repository.StoredFile = new SubscriptionLogoResult { FileName = "1040_a.jpg" };
             Assert.Equal(DonorFilePaths.JpegContentType, Assert.IsType<FileDownloadResult>((await Service().GetLogoAsync(1040)).ResultData).ContentType);
         }
 
@@ -111,9 +112,70 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Subscription
         public async Task GetLogoAsync_AnotherOrganizationNoLogoOrMissingFile_ReturnsNotFound()
         {
             Assert.Equal(ErrorCodes.NotFound, (await Service().GetLogoAsync(77)).StatusCode);
-            _repository.StoredFile = new StoredFileResult();
+            _repository.StoredFile = new SubscriptionLogoResult();
             Assert.Equal(ErrorCodes.NotFound, (await Service().GetLogoAsync(1040)).StatusCode);
-            _repository.StoredFile = new StoredFileResult { FileName = "legacy.png" };
+            _repository.StoredFile = new SubscriptionLogoResult { FileName = "legacy.png" };
+            Assert.Equal(ErrorCodes.NotFound, (await Service().GetLogoAsync(1040)).StatusCode);
+        }
+
+        [Fact]
+        public async Task GetLogoAsync_AcutisLogo_IsReturnedBeforeTheDonorFile()
+        {
+            _repository.StoredFile = new SubscriptionLogoResult { FileName = "1040_a.png", HasAcutisLogo = true };
+            _files.Files[$"{DonorFilePaths.OrganizationLogoFolder}/1040_a.png"] = [1, 2];
+            _acutis.Logo = new FileDownloadResult { Content = [9], ContentType = DonorFilePaths.JpegContentType };
+
+            var result = await Service().GetLogoAsync(1040);
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            var file = Assert.IsType<FileDownloadResult>(result.ResultData);
+            Assert.Equal([9], file.Content);
+            Assert.Equal(DonorFilePaths.JpegContentType, file.ContentType);
+        }
+
+        [Fact]
+        public async Task GetLogoAsync_NoAcutisLogo_DoesNotCallTheAcutisApi()
+        {
+            _repository.StoredFile = new SubscriptionLogoResult { FileName = "1040_a.png" };
+            _files.Files[$"{DonorFilePaths.OrganizationLogoFolder}/1040_a.png"] = [1, 2];
+
+            var result = await Service().GetLogoAsync(1040);
+
+            Assert.Equal([1, 2], Assert.IsType<FileDownloadResult>(result.ResultData).Content);
+            Assert.Equal(0, _acutis.Calls);
+        }
+
+        [Fact]
+        public async Task GetLogoAsync_AcutisLogoNotRead_FallsBackToTheDonorFile()
+        {
+            _repository.StoredFile = new SubscriptionLogoResult { FileName = "1040_a.png", HasAcutisLogo = true };
+            _files.Files[$"{DonorFilePaths.OrganizationLogoFolder}/1040_a.png"] = [1, 2];
+
+            var result = await Service().GetLogoAsync(1040);
+
+            Assert.Equal([1, 2], Assert.IsType<FileDownloadResult>(result.ResultData).Content);
+            Assert.Equal(1, _acutis.Calls);
+        }
+
+        [Fact]
+        public async Task GetLogoAsync_AcutisApiFails_FallsBackToTheDonorFile()
+        {
+            _repository.StoredFile = new SubscriptionLogoResult { FileName = "1040_a.png", HasAcutisLogo = true };
+            _files.Files[$"{DonorFilePaths.OrganizationLogoFolder}/1040_a.png"] = [1, 2];
+            _acutis.Failure = new HttpRequestException("down");
+
+            var result = await Service().GetLogoAsync(1040);
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal([1, 2], Assert.IsType<FileDownloadResult>(result.ResultData).Content);
+        }
+
+        [Fact]
+        public async Task GetLogoAsync_AcutisTimesOutAndNoDonorFile_ReturnsNotFound()
+        {
+            _repository.StoredFile = new SubscriptionLogoResult { HasAcutisLogo = true };
+            _acutis.Failure = new TaskCanceledException("time-out");
+
             Assert.Equal(ErrorCodes.NotFound, (await Service().GetLogoAsync(1040)).StatusCode);
         }
 

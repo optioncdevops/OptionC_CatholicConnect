@@ -195,7 +195,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services
         public SubscriptionHistoryResult? History { get; set; }
 
         /// <summary>Gets or sets the answer of GetLogoFileNameAsync.</summary>
-        public StoredFileResult? StoredFile { get; set; }
+        public SubscriptionLogoResult? StoredFile { get; set; }
 
         /// <summary>Gets or sets the outcome code of every write.</summary>
         public int Outcome { get; set; } = (int)GroupOutcome.Done;
@@ -237,7 +237,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services
         /// <summary>Returns the configured file name row.</summary>
         /// <param name="organizationId">The organisation.</param>
         /// <returns>The row, or null.</returns>
-        public Task<StoredFileResult?> GetLogoFileNameAsync(int organizationId)
+        public Task<SubscriptionLogoResult?> GetLogoFileNameAsync(int organizationId)
         {
             LastInput = organizationId;
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(StoredFile);

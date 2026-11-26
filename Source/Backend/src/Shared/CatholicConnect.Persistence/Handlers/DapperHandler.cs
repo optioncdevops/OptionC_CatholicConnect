@@ -2,12 +2,18 @@ namespace CatholicConnect.Persistence.Handlers
 {
     /// <summary>
     /// Dapper implementation of IDapperHandler. Every call opens its own SqlConnection (SQL Server) on ConnectionStrings:ConnString
-    /// and disposes it when the call ends.
+    /// and disposes it when the call ends. A handler for a second database derives from it and overrides ConnectionName (EdDapperHandler).
     /// </summary>
     /// <param name="configuration">Application configuration holding the connection string.</param>
     public class DapperHandler(IConfiguration configuration): IDapperHandler
     {
         private const int CommandTimeoutSeconds = 300;
+
+        /// <summary>
+        /// Gets the name of the connection string (under ConnectionStrings) this handler opens: ConnString, the service's own database.
+        /// A derived handler for another database overrides it.
+        /// </summary>
+        protected virtual string ConnectionName => Constant.DBConnectionName.ConnString;
 
         static DapperHandler()
         {
@@ -155,8 +161,8 @@ namespace CatholicConnect.Persistence.Handlers
 
         private SqlConnection CreateConnection()
         {
-            string connectionString = configuration.GetConnectionString(Constant.DBConnectionName.ConnString)
-                ?? throw new InvalidOperationException(ExceptionMessages.ConnectionStringMissing.Replace("{0}", Constant.DBConnectionName.ConnString, StringComparison.Ordinal));
+            string connectionString = configuration.GetConnectionString(ConnectionName)
+                ?? throw new InvalidOperationException(ExceptionMessages.ConnectionStringMissing.Replace("{0}", ConnectionName, StringComparison.Ordinal));
             return new SqlConnection(connectionString);
         }
     }

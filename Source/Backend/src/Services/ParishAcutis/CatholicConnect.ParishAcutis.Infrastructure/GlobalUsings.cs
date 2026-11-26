@@ -18,6 +18,7 @@ global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.LiturgyReadi
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.LiturgyReadingImport;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.LoginTransfer;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.Lookup;
+global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.Organization;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.ParishAcutis;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.Parish;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.PasswordReset;
@@ -33,6 +34,7 @@ global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.Congregati
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.Diocese;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.LiturgyReading;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.LiturgyReadingImport;
+global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.Organization;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.Parish;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.SupportData;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.User;
@@ -49,6 +51,7 @@ global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.LiturgyRe
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.LiturgyReadingImport;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.LoginTransfer;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Lookup;
+global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Organization;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Parish;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.PasswordReset;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.SupportData;

@@ -1182,6 +1182,9 @@ namespace CatholicConnect.Donor.Application.Constants
         /// <summary>A stored logo file is not in the folder.</summary>
         public const string LogoFileMissing = "The logo file of organisation {OrganizationId} is missing.";
 
+        /// <summary>The Acutis logo of an organisation could not be read; Donor's own logo is used.</summary>
+        public const string AcutisLogoFailed = "The Acutis logo of organisation {OrganizationId} could not be read; the Donor logo is used.";
+
         /// <summary>A replaced or orphan file could not be deleted.</summary>
         public const string FileCleanupFailed = "Deleting the file {FileName} failed.";
 

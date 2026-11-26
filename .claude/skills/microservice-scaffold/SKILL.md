@@ -7,7 +7,7 @@ description: Creates, renames or deletes a Catholic Connect backend service skel
 
 Builds the empty-but-compiling skeleton of one backend service so every service in `Source/Backend/CatholicConnect.slnx` starts with the same architecture. It writes **structure only**: no business logic, no entities, no invented endpoints.
 
-Stack: .NET 10, ASP.NET Core controllers, Dapper over SQL Server (`CatholicConnect.Persistence` holds only `IDapperHandler` / `DapperHandler`; no Entity Framework), FluentValidation, JWT bearer, Swashbuckle and Scalar (in every service, picked on its start page at `/`, and at the gateway), YARP gateway.
+Stack: .NET 10, ASP.NET Core controllers, Dapper over SQL Server (`CatholicConnect.Persistence` holds only `IDapperHandler` / `DapperHandler` and its second-database variant `IEdDapperHandler` / `EdDapperHandler`; no Entity Framework), FluentValidation, JWT bearer, Swashbuckle and Scalar (in every service, picked on its start page at `/`, and at the gateway), YARP gateway.
 
 ---
 
@@ -89,7 +89,7 @@ tests/Services/{S}/
     Controllers/{Feature}/, Validators/{Feature}/ (API.Tests) and Services/{Feature}/ (Application.Tests) are added with the first member of a feature, never ahead of it
 ```
 
-Shared projects that already exist and are **never** copied per service (the group libraries `src/Shared/Common/{DP,ED}Common` are described in section 2): `src/Shared/CatholicConnect.Core` (controller base, ResultArgs handling, Swagger/JWT/FluentValidation setup, exception middleware), `CatholicConnect.Persistence` (`Handlers/IDapperHandler` and `Handlers/DapperHandler` only: no DbContext, no entities), `CatholicConnect.Unified` (constants, `ResultArgs`, `AppEnvironment`, CORS setup, `ApiActionName`, `CommonMethods`, `ConversionHelper`, `HashEncryption`, `Models/UserContextData`, `MailService`).
+Shared projects that already exist and are **never** copied per service (the group libraries `src/Shared/Common/{DP,ED}Common` are described in section 2): `src/Shared/CatholicConnect.Core` (controller base, ResultArgs handling, Swagger/JWT/FluentValidation setup, exception middleware), `CatholicConnect.Persistence` (`Handlers/IDapperHandler` and `Handlers/DapperHandler`, plus `IEdDapperHandler` / `EdDapperHandler` on `EdConnString`, which a new service does not register: no DbContext, no entities), `CatholicConnect.Unified` (constants, `ResultArgs`, `AppEnvironment`, CORS setup, `ApiActionName`, `CommonMethods`, `ConversionHelper`, `HashEncryption`, `Models/UserContextData`, `MailService`).
 
 **Naming rules**
 - Projects: `CatholicConnect.{S}.{API|Application|Infrastructure}` (and `...API.Tests`, `...Application.Tests`). **The project name, its folder, its assembly and its root namespace are the same string, and none of them contains the word `Service`**: every csproj sets `<RootNamespace>CatholicConnect.{S}.{API|Application|Infrastructure}</RootNamespace>` (tests: `CatholicConnect.{S}.API.Tests`, `CatholicConnect.{S}.Application.Tests`), so a file in `Services/Parish/` is in `CatholicConnect.Parish.Application.Services.Parish`. Namespaces must match the folder path under the root namespace (`IDE0130` is an error). (Until 2026-11-09 the projects were named `CatholicConnect.{S}Service.*` while the namespaces already dropped `Service`; a path or script that still says `{S}Service` is out of date.)
@@ -129,7 +129,7 @@ Never reference another service's projects. Services talk to each other through 
 
 ### Group libraries (code shared by two or more services, injected, never run on their own)
 
-Code that two or more services share lives in a **group library** under `src/Shared/Common/{G}Common/`, not in either service and not in `CatholicConnect.Unified`. Today: `DPCommon` (Diocese + Parish + Congregation) and `EDCommon` (Event + Donor). A group library is **not a service**: it has no API project, no controller, no port, no gateway route and no Swagger document; it is compiled into the hosts of its member services and registered through DI like their own repositories and services.
+Code that two or more services share lives in a **group library** under `src/Shared/Common/{G}Common/`, not in either service and not in `CatholicConnect.Unified`. Today: `DPCommon` (Diocese + Parish + Congregation) and `EDCommon` (Event + Donor; since 2026-11-26 also referenced by ParishAcutis, only for the CFR sync of the Donor / Event organisations, see `backend-api-standards` section 19). A group library is **not a service**: it has no API project, no controller, no port, no gateway route and no Swagger document; it is compiled into the hosts of its member services and registered through DI like their own repositories and services.
 
 ```
 src/Shared/Common/{G}Common/

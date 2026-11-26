@@ -12,6 +12,7 @@ import { dashboardRoutes } from '@modules/dashboard/routes'
 import { dataAcquisitionRoutes } from '@modules/data-acquisition'
 import { DIOCESE_PATHS, dioceseRoutes } from '@modules/dioceses'
 import { LITURGY_PATHS, liturgyCalendarRoutes } from '@modules/liturgy-calendar'
+import { ORGANIZATION_PATHS, organizationAccessRightRoutes, organizationRoutes } from '@modules/organizations'
 import { PARISH_PATHS, parishRoutes } from '@modules/parishes'
 import { passwordResetRoutes } from '@modules/password-reset'
 import { profileRoutes } from '@modules/profile'
@@ -40,6 +41,8 @@ export const router = createBrowserRouter([
           guarded('/data-acquisition', dataAcquisitionRoutes),
           guarded(DIOCESE_PATHS.list, dioceseRoutes),
           guarded(LITURGY_PATHS.list, liturgyCalendarRoutes),
+          guarded(ORGANIZATION_PATHS.list, organizationRoutes),
+          guarded(ORGANIZATION_PATHS.accessRights, organizationAccessRightRoutes),
           guarded(PARISH_PATHS.list, parishRoutes),
           guarded(USER_RIGHTS_PATH, userRightRoutes),
           guarded(USER_PATHS.list, userRoutes),

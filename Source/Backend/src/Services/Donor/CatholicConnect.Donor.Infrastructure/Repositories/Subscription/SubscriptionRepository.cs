@@ -79,16 +79,17 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Subscription
         /// Request Flow: SubscriptionService.GetLogoAsync() -> SubscriptionRepository.GetLogoFileNameAsync() -> Donor.usp_Subscription_Manage.
         /// Validation Details: None.
         /// Business Logic: Passes the caller of the token and the organisation.
-        /// Repository Interaction: Donor.usp_Subscription_Manage ActionId 6 (DefaultNumber.Six) with @OrganizationId.
-        /// Response Details: The file name row (FileName null when no logo), or null when it is not one of the caller's organisations.
+        /// Repository Interaction: Donor.usp_Subscription_Manage ActionId 6 (DefaultNumber.Six) with @OrganizationId (script 066).
+        /// Response Details: The row (FileName null when Donor has no logo file, HasAcutisLogo when one was uploaded in the Acutis portal), or null when it is not
+        /// one of the caller's organisations.
         /// </remarks>
         /// <param name="organizationId">The organisation.</param>
-        /// <returns>The file name row, or null.</returns>
-        public async Task<StoredFileResult?> GetLogoFileNameAsync(int organizationId)
+        /// <returns>The logo row, or null.</returns>
+        public async Task<SubscriptionLogoResult?> GetLogoFileNameAsync(int organizationId)
         {
             var parameters = Scoped(DefaultNumber.Six);
             parameters.Add(Params.Common.OrganizationId, organizationId, DbType.Int32);
-            var row = await dapperHandler.QueryFirstOrDefaultAsync<StoredFileResult>(StoredProcedure.SubscriptionManage, parameters, CommandType.StoredProcedure);
+            var row = await dapperHandler.QueryFirstOrDefaultAsync<SubscriptionLogoResult>(StoredProcedure.SubscriptionManage, parameters, CommandType.StoredProcedure);
             return row;
         }
 

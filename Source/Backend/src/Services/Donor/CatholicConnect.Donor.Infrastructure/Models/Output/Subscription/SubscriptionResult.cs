@@ -125,6 +125,18 @@ namespace CatholicConnect.Donor.Infrastructure.Models.Output.Subscription
     }
 
     /// <summary>
+    /// The logo of one of the caller's organisations (Donor.usp_Subscription_Manage ActionId 6, script 066): Donor's own file name and whether a logo was uploaded
+    /// in the Acutis portal (dbo.OrganizationLogo).
+    /// </summary>
+    public class SubscriptionLogoResult: StoredFileResult
+    {
+        /// <summary>
+        /// Gets or sets a value indicating whether the organisation has a logo uploaded in the Acutis portal (read from the ParishAcutis API first).
+        /// </summary>
+        public bool HasAcutisLogo { get; set; }
+    }
+
+    /// <summary>
     /// The outcome of a subscription change (Donor.usp_Subscription_Manage ActionId 4 and 5).
     /// </summary>
     public class SubscriptionSaveResult: OutcomeResult

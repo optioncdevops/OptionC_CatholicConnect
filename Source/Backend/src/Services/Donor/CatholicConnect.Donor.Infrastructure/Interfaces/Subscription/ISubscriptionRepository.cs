@@ -55,19 +55,19 @@ namespace CatholicConnect.Donor.Infrastructure.Interfaces.Subscription
         Task<SubscriptionHistoryResult?> GetGroupHistoryAsync(int groupId);
 
         /// <summary>
-        /// Returns the stored logo file name of one of the caller's organisations.
+        /// Returns the stored logo file name of one of the caller's organisations and whether it has a logo uploaded in the Acutis portal.
         /// </summary>
         /// <remarks>
         /// Purpose: The logo of an organisation card.
         /// Request Flow: SubscriptionService.GetLogoAsync() -> ISubscriptionRepository.GetLogoFileNameAsync() -> SQL Server.
         /// Validation Details: None.
         /// Business Logic: Only an accepted organisation of the caller.
-        /// Repository Interaction: Donor.usp_Subscription_Manage ActionId DefaultNumber.Six.
-        /// Response Details: The file name row (FileName null when no logo), or null.
+        /// Repository Interaction: Donor.usp_Subscription_Manage ActionId DefaultNumber.Six (script 066).
+        /// Response Details: The row (FileName null when Donor has no logo file, HasAcutisLogo), or null for an organisation that is not the caller's.
         /// </remarks>
         /// <param name="organizationId">The organisation.</param>
-        /// <returns>The file name row, or null.</returns>
-        Task<StoredFileResult?> GetLogoFileNameAsync(int organizationId);
+        /// <returns>The logo row, or null.</returns>
+        Task<SubscriptionLogoResult?> GetLogoFileNameAsync(int organizationId);
 
         #endregion GET Methods
 
