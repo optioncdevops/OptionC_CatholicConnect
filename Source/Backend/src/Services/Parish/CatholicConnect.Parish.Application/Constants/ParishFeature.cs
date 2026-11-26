@@ -230,7 +230,13 @@ namespace CatholicConnect.Parish.Application.Constants
         Events = 115,
 
         /// <summary>The circulars of the parish and, read only, the diocese's circulars targeted to the parish and the caller's role, with their acknowledgment (menu "Communication" > "Circulars", script 165; shared DPCommon service).</summary>
-        Circulars = 116
+        Circulars = 116,
+
+        /// <summary>The Virtual Store: an information-only catalogue of the items the parish has and the quantity available (menu "Administration" > "Virtual Store", script 485). Read Only roles (the Member among them) see the catalogue; Read/Write manages categories and items.</summary>
+        VirtualStore = 117,
+
+        /// <summary>The store settings (enabled, name, contact, hours, notice, prices and quantity switches), a tab of the Virtual Store page granted on User Rights, not a menu entry of its own (script 485; Admin only by default).</summary>
+        StoreSettings = 118
     }
 
     /// <summary>

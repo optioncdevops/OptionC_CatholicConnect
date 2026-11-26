@@ -1,0 +1,74 @@
+import { Eye, Sparkles } from '@app/components/icons/fontAwesome'
+import { Row, Show, Stack, Text } from '@app/components/layout'
+import { Badge, Button, Icon, SecondaryCard } from '@app/components/ui'
+import { formatDate } from '@app/utilities/dateFormat'
+import type { StoreCatalogItem } from '../../types/VirtualStore.types'
+import { priceText, quantityText } from '../../utils/virtualStoreUtils'
+import { StoreItemImageTile } from './StoreItemImageTile'
+import { StoreAvailabilityBadge } from './StoreStatusBadges'
+
+export interface StoreItemCardProps {
+  item: StoreCatalogItem
+  /** The currency of the store when it shows prices. */
+  currency: string | null
+  /** `grid` stacks the photo above the text (a card of the grid); `list` puts a small photo beside the text (a row of the list view). */
+  layout?: 'grid' | 'list'
+  onOpen: (item: StoreCatalogItem) => void
+}
+
+/** One card of the catalogue: the photo, the status and the tags, the name and the item code, the short description, the quantity with its unit and the price when the store shows them. */
+export function StoreItemCard({ item, currency, layout = 'grid', onOpen }: StoreItemCardProps) {
+  //#region Render
+  const quantity = quantityText(item.quantity, item.unitName)
+  const price = priceText(item.price, currency, item.priceNote)
+  const details = (
+    <Stack gap={2}>
+      <Row gap={2} wrap>
+        <StoreAvailabilityBadge availabilityId={item.availabilityId} />
+        <Show when={item.isFeatured}>
+          <Badge tone="gold"><Icon as={Sparkles} size="xs" />Featured</Badge>
+        </Show>
+        <Show when={item.isNew}>
+          <Badge tone="primary">New</Badge>
+        </Show>
+      </Row>
+      <Text id={`txtStoreItemName${String(item.id)}`} size="md" weight="semibold">{item.name}</Text>
+      <Show when={item.code}>
+        <Text id={`txtStoreItemCode${String(item.id)}`} size="xs" tone="subtle">{item.code}</Text>
+      </Show>
+      <Show when={item.shortDescription}>
+        <Text tone="muted">{item.shortDescription}</Text>
+      </Show>
+      <Text size="xs" tone="subtle">{item.categoryName}</Text>
+      <Show when={quantity}>
+        <Text id={`txtStoreItemQuantity${String(item.id)}`}>{`Quantity Available: ${quantity}`}</Text>
+      </Show>
+      <Show when={price}>
+        <Text id={`txtStoreItemPrice${String(item.id)}`} weight="semibold">{price}</Text>
+      </Show>
+      <Show when={item.isStale}>
+        <Text size="xs" tone="muted">Please Confirm Availability With The Office.</Text>
+      </Show>
+      <Text size="xs" tone="subtle">{`Last Updated ${formatDate(item.lastUpdated)}`}</Text>
+      <Button id={`btnViewStoreItem${String(item.id)}`} variant="outline" size="sm" startIcon={<Icon as={Eye} />} onClick={() => { onOpen(item) }}>View Details</Button>
+    </Stack>
+  )
+  return (
+    <SecondaryCard id={`cardStoreItem${String(item.id)}`}>
+      {layout === 'list'
+        ? (
+            <Row gap={4} align="start" wrap>
+              <StoreItemImageTile itemId={item.id} imageId={item.mainImageId} name={item.name} scope="catalog" aspect="thumb" />
+              {details}
+            </Row>
+          )
+        : (
+            <Stack gap={3}>
+              <StoreItemImageTile itemId={item.id} imageId={item.mainImageId} name={item.name} scope="catalog" />
+              {details}
+            </Stack>
+          )}
+    </SecondaryCard>
+  )
+  //#endregion
+}

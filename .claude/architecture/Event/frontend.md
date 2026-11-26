@@ -288,3 +288,9 @@ Role Rights (2026-11-24): module `role-rights` (`/role-rights`, `RoleRightPage` 
 - 2026-11-25: `Fact` (event app) has a `compact` prop (bold label, value one size smaller); the Events Calendar details card uses it.
 - 2026-11-25: Events Calendar details card: the single purple "11/26/2026 9:23 AM - 11/28/2026 9:23 PM" line is replaced by Starts and Ends facts (`26 Nov 2026, 9:23 AM`) at the top of the facts grid.
 - 2026-11-25: Events Calendar: the Event Details dialog (click on an event) is removed (owner request): an event shows only its hover card, and a click on it does nothing. The day list (day number or "+N More") stays and its event buttons open the event view page (`/events/:id`, `from` the calendar). `CalendarEventDetails` lost its `full` prop.
+
+- 2026-11-25 Event form: the form no longer requires a Status field (the zod `statusId` rule and its message are removed); a new event takes the id of the Planned status from the loaded options at the moment of Save (`plannedStatusId`), and the lists show Planned, Ongoing or Completed by the dates. Cause of "Status Is Required." on Save: the id was read once when the form opened and stayed empty.
+
+- 2026-11-25 Root cause of "Status Is Required." on a new event: the form-options status list had no `systemKey` (fixed by database script 171), so `plannedStatusId` found nothing.
+
+- 2026-11-25 `FileUpload` (event app only): where JPG or JPEG is allowed, a `.jfif` file is also offered in the file dialog and taken as `.jpg` (renamed on choosing, bytes unchanged), so the API needs no change; the event app copy of `src/app` differs from `parish` here.
