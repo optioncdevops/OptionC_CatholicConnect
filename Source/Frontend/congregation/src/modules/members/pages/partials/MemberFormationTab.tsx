@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
+import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
@@ -11,12 +12,9 @@ import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useDeleteFormationStage, useMemberFormation } from '../../hooks/useMembers'
 import type { FormationStage, MemberTabProps } from '../../types/Member.types'
-import { FormationStageModal } from './FormationStageModal'
+import { MEMBER_PATHS } from '../../utils/memberUtils'
 
 const PAGE_TITLE = 'Member Details'
-
-/** The dialog state of the tab: closed, adding a row or editing one. */
-type StageDialog = { mode: 'closed' } | { mode: 'add' } | { mode: 'edit'; row: FormationStage }
 
 /**
  * The Formation tab of Member Details: every formation row of the member in date order, edited here (the portal owns the person, RC18): Add Stage, Edit and
@@ -24,13 +22,13 @@ type StageDialog = { mode: 'closed' } | { mode: 'add' } | { mode: 'edit'; row: F
  */
 export function MemberFormationTab({ member }: MemberTabProps) {
   //#region Hooks
+  const navigate = useNavigate()
   const { canWrite } = useFeatureAccess(PORTAL_PATHS.formation)
   const { data, isLoading, isFetching, error } = useMemberFormation(member.id)
   const remove = useDeleteFormationStage()
   //#endregion
 
   //#region States
-  const [dialog, setDialog] = useState<StageDialog>({ mode: 'closed' })
   const [toDelete, setToDelete] = useState<FormationStage | null>(null)
   //#endregion
 
@@ -54,11 +52,11 @@ export function MemberFormationTab({ member }: MemberTabProps) {
     { id: 'place', header: 'Place', accessorFn: (row) => row.place ?? '-', enableSorting: false },
     ...(canWrite
       ? [actionsColumn<FormationStage>((row) => [
-          { key: 'edit', id: 'menuItemEditFormationStage', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { setDialog({ mode: 'edit', row }) } },
+          { key: 'edit', id: 'menuItemEditFormationStage', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(MEMBER_PATHS.editFormationStage, { state: { memberId: member.id, id: row.id, tab: 'formation' } }) } },
           { key: 'delete', id: 'menuItemDeleteFormationStage', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } },
         ])]
       : []),
-  ], [canWrite])
+  ], [canWrite, member.id, navigate])
   //#endregion
 
   //#region Render
@@ -70,7 +68,7 @@ export function MemberFormationTab({ member }: MemberTabProps) {
       <PrimaryCard
         id="cardMemberFormation"
         title="Formation"
-        actions={canWrite ? <Button id="btnAddFormationStage" size="sm" startIcon={<Icon as={Plus} />} onClick={() => { setDialog({ mode: 'add' }) }}>Add Stage</Button> : undefined}
+        actions={canWrite ? <Button id="btnAddFormationStage" size="sm" startIcon={<Icon as={Plus} />} onClick={() => { void navigate(MEMBER_PATHS.addFormationStage, { state: { memberId: member.id, tab: 'formation' } }) }}>Add Stage</Button> : undefined}
       >
         <DataTable
           level="tertiary"
@@ -85,9 +83,6 @@ export function MemberFormationTab({ member }: MemberTabProps) {
           emptyDescription={canWrite ? 'Add the first formation stage.' : 'No formation stage has been recorded.'}
         />
       </PrimaryCard>
-      <Show when={dialog.mode !== 'closed'}>
-        <FormationStageModal memberId={member.id} stage={dialog.mode === 'edit' ? dialog.row : undefined} onClose={() => { setDialog({ mode: 'closed' }) }} />
-      </Show>
       <ConfirmDialog
         id="dlgDeleteFormationStage"
         open={toDelete !== null}

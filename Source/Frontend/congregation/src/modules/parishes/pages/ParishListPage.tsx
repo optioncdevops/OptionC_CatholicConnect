@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Send } from '@app/components/icons/fontAwesome'
+import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
@@ -12,8 +13,7 @@ import { formatDate } from '@app/utilities/dateFormat'
 import { joinFilled } from '@app/utilities/valueConvert'
 import { useParishPresences, useParishes } from '../hooks/useParishes'
 import type { ParishLink } from '../types/Parish.types'
-import { APPROVAL_STATUS_OPTIONS, LINK_KIND_OPTIONS, PARISH_STATUS_OPTIONS, approvalStatusTone, statusText, toParishQuery, toPresenceOptions } from '../utils/parishUtils'
-import { ProposeParishModal } from './partials/ProposeParishModal'
+import { APPROVAL_STATUS_OPTIONS, LINK_KIND_OPTIONS, PARISH_PATHS, PARISH_STATUS_OPTIONS, approvalStatusTone, statusText, toParishQuery, toPresenceOptions } from '../utils/parishUtils'
 
 const PAGE_TITLE = 'Parishes'
 
@@ -24,6 +24,7 @@ const PAGE_TITLE = 'Parishes'
  */
 export default function ParishListPage() {
   //#region Hooks
+  const navigate = useNavigate()
   const access = useFeatureAccess(PORTAL_PATHS.parishes)
   const presences = useParishPresences()
   //#endregion
@@ -34,7 +35,6 @@ export default function ParishListPage() {
   const [linkKind, setLinkKind] = useState<string | null>(null)
   const [status, setStatus] = useState<string | null>(null)
   const [approval, setApproval] = useState<string | null>(null)
-  const [proposing, setProposing] = useState(false)
   //#endregion
 
   //#region Functions
@@ -70,7 +70,7 @@ export default function ParishListPage() {
       <PageHeader
         id="txtPageTitle"
         title={PAGE_TITLE}
-        actions={access.canWrite ? <Button id="btnProposeParish" startIcon={<Icon as={Send} />} onClick={() => { setProposing(true) }}>Propose Parish</Button> : undefined}
+        actions={access.canWrite ? <Button id="btnProposeParish" startIcon={<Icon as={Send} />} onClick={() => { void navigate(PARISH_PATHS.propose) }}>Propose Parish</Button> : undefined}
       />
       <FilterBar>
         <Select id="filterParishDiocese" label="Diocese" placeholder="All" clearable options={toPresenceOptions(presences.data ?? [])} value={presenceId} onChange={(value) => { setPresenceId(value); resetPage() }} loading={presences.isFetching} />
@@ -93,9 +93,6 @@ export default function ParishListPage() {
         emptyDescription={access.canWrite ? 'Try a different search, or propose a parish to the diocese.' : 'Try a different search.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />
-      <Show when={proposing}>
-        <ProposeParishModal pageTitle={PAGE_TITLE} presences={presences.data ?? []} onClose={() => { setProposing(false) }} />
-      </Show>
     </Stack>
   )
   //#endregion

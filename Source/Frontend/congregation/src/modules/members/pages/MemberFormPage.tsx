@@ -40,7 +40,7 @@ function MemberForm({ existing }: MemberFormProps) {
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<MemberFormValues>({
+  const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<MemberFormValues>({
     resolver: zodResolver(memberSchema(isNew)),
     defaultValues: existing ? toMemberFormValues(existing) : emptyMember(role.congregationType),
   })
@@ -71,7 +71,7 @@ function MemberForm({ existing }: MemberFormProps) {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={pageTitle} />
-      <Form id="formMember" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle}>
+      <Form id="formMember" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle} dirty={isDirty} submitting={isSubmitting}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionPerson" title="Person">
           <FormGrid cols={3}>

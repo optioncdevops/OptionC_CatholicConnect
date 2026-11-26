@@ -16,11 +16,11 @@ export const workKeys = {
 export const useWorks = (query: WorkQuery) =>
   useQuery({ queryKey: workKeys.list(query), queryFn: () => workService.list(query), select: (result) => result.data, placeholderData: keepPreviousData })
 
-/** One work for the edit dialog; nothing is read for a new work. */
+/** One work for the edit form; nothing is read for a new work. */
 export const useWork = (id: number | undefined) =>
   useQuery({ queryKey: workKeys.detail(id ?? 0), queryFn: () => workService.get(id ?? 0), select: (result) => result.data, enabled: Boolean(id) })
 
-/** The work types and the parish search of the dialog (and the Type filter), on the server as the user types. */
+/** The work types and the parish search of the form (and the Type filter), on the server as the user types. */
 export const useWorkOptions = (presenceId: number | undefined, search: string) =>
   useQuery({ queryKey: workKeys.options(presenceId, search), queryFn: () => workService.options(presenceId, search || undefined), select: (result) => result.data, placeholderData: keepPreviousData })
 

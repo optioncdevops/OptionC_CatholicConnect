@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
+import { Eye, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -88,7 +88,7 @@ export default function CongregationListPage() {
       enableSorting: false,
     },
     actionsColumn<CongregationSummary>((row) => [
-      { key: 'edit', id: 'menuItemEditCongregation', label: access.canWrite ? 'Edit' : 'View', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(CONGREGATION_PATHS.edit, { state: { id: row.id } }) } },
+      { key: 'edit', id: 'menuItemEditCongregation', label: access.canWrite ? 'Edit' : 'View', icon: <Icon as={access.canWrite ? Pencil : Eye} />, onSelect: () => { void navigate(CONGREGATION_PATHS.edit, { state: { id: row.id } }) } },
       ...(access.canWrite
         ? [{ key: 'delete', id: 'menuItemDeleteCongregation', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, disabled: row.inUse, onSelect: () => { setDeleteId(row.id) } }]
         : []),

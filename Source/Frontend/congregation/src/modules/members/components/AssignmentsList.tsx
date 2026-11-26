@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { CalendarCheck, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
+import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
@@ -19,6 +20,7 @@ import {
   ASSIGNMENT_STATUS_ENDED,
   ASSIGNMENT_STATUS_FILTER_OPTIONS,
   ASSIGNMENT_STATUS_OPTIONS,
+  MEMBER_PATHS,
   approvalStatusTone,
   assignmentPlace,
   assignmentRole,
@@ -29,11 +31,7 @@ import {
   toMemberRef,
   toPresenceOptions,
 } from '../utils/memberUtils'
-import { AssignmentFormModal } from './AssignmentFormModal'
 import { EndAssignmentModal } from './EndAssignmentModal'
-
-/** The dialog state of the list: closed, adding, editing or ending one assignment. */
-type AssignmentDialog = { mode: 'closed' } | { mode: 'add' } | { mode: 'edit'; row: Assignment } | { mode: 'end'; row: Assignment }
 
 export interface AssignmentsListProps {
   /** The title of the page: the title of every toast (rule F-11). */
@@ -51,6 +49,7 @@ export interface AssignmentsListProps {
  */
 export function AssignmentsList({ pageTitle, member, canManage }: AssignmentsListProps) {
   //#region Hooks
+  const navigate = useNavigate()
   const remove = useDeleteAssignment()
   const presences = useMemberPresences()
   //#endregion
@@ -61,7 +60,7 @@ export function AssignmentsList({ pageTitle, member, canManage }: AssignmentsLis
   const [assignmentKind, setAssignmentKind] = useState<string | null>(null)
   const [status, setStatus] = useState<string | null>(null)
   const [approval, setApproval] = useState<string | null>(null)
-  const [dialog, setDialog] = useState<AssignmentDialog>({ mode: 'closed' })
+  const [toEnd, setToEnd] = useState<Assignment | null>(null)
   const [toDelete, setToDelete] = useState<Assignment | null>(null)
   //#endregion
 
@@ -114,14 +113,14 @@ export function AssignmentsList({ pageTitle, member, canManage }: AssignmentsLis
     { id: 'approvalNote', header: 'Diocese Note', accessorFn: (row) => row.approvalNote ?? '-', enableSorting: false },
     ...(canManage
       ? [actionsColumn<Assignment>((row) => [
-          { key: 'edit', id: 'menuItemEditAssignment', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { setDialog({ mode: 'edit', row }) } },
+          { key: 'edit', id: 'menuItemEditAssignment', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(MEMBER_PATHS.editAssignment, { state: { memberId: row.memberId, id: row.id, ...(member ? { tab: 'assignments' } : {}) } }) } },
           ...(row.assignmentStatus !== ASSIGNMENT_STATUS_ENDED
-            ? [{ key: 'end', id: 'menuItemEndAssignment', label: 'End Assignment', icon: <Icon as={CalendarCheck} />, onSelect: () => { setDialog({ mode: 'end', row }) } }]
+            ? [{ key: 'end', id: 'menuItemEndAssignment', label: 'End Assignment', icon: <Icon as={CalendarCheck} />, onSelect: () => { setToEnd(row) } }]
             : []),
           { key: 'delete', id: 'menuItemDeleteAssignment', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } },
         ])]
       : []),
-  ], [canManage, showMember])
+  ], [canManage, member, navigate, showMember])
   //#endregion
 
   //#region Render
@@ -136,7 +135,7 @@ export function AssignmentsList({ pageTitle, member, canManage }: AssignmentsLis
         <Select id={`filter${idPart}AssignmentApproval`} label="Approval" placeholder="All" clearable searchable={false} options={[...APPROVAL_STATUS_OPTIONS]} value={approval} onChange={(value) => { setApproval(value); resetPage() }} />
         <Show when={canManage}>
           <FilterAction>
-            <Button id={`btnAdd${idPart}Assignment`} startIcon={<Icon as={Plus} />} onClick={() => { setDialog({ mode: 'add' }) }}>Add Assignment</Button>
+            <Button id={`btnAdd${idPart}Assignment`} startIcon={<Icon as={Plus} />} onClick={() => { void navigate(MEMBER_PATHS.addAssignment, { state: member ? { memberId: member.id, tab: 'assignments' } : {} }) }}>Add Assignment</Button>
           </FilterAction>
         </Show>
       </FilterBar>
@@ -155,10 +154,7 @@ export function AssignmentsList({ pageTitle, member, canManage }: AssignmentsLis
         emptyDescription={canManage ? 'Try a different search, or add the first assignment.' : 'Try a different search.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />
-      <Show when={dialog.mode === 'add' || dialog.mode === 'edit'}>
-        <AssignmentFormModal pageTitle={pageTitle} member={member} assignment={dialog.mode === 'edit' ? dialog.row : undefined} onClose={() => { setDialog({ mode: 'closed' }) }} />
-      </Show>
-      {dialog.mode === 'end' ? <EndAssignmentModal pageTitle={pageTitle} assignment={dialog.row} onClose={() => { setDialog({ mode: 'closed' }) }} /> : null}
+      {toEnd ? <EndAssignmentModal pageTitle={pageTitle} assignment={toEnd} onClose={() => { setToEnd(null) }} /> : null}
       <ConfirmDialog
         id="dlgDeleteAssignment"
         open={toDelete !== null}

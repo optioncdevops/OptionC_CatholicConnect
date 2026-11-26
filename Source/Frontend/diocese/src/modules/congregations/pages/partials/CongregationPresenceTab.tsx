@@ -83,7 +83,7 @@ export function CongregationPresenceTab({ kind, canWrite }: CongregationPresence
       { key: 'view', id: `menuItemView${kind.label}Congregation`, label: 'View', icon: <Icon as={Eye} />, onSelect: () => { void navigate(kind.detailPath, { state: { id: row.id } }) } },
       ...(canWrite
         ? [
-            { key: 'edit', id: `menuItemEdit${kind.label}Congregation`, label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(kind.editPath, { state: { id: row.id } }) } },
+            { key: 'edit', id: `menuItemEdit${kind.label}Congregation`, label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(kind.editPath, { state: { id: row.id, fromList: true } }) } },
             { key: 'delete', id: `menuItemDelete${kind.label}Congregation`, label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } },
           ]
         : []),

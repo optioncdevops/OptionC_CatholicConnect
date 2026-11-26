@@ -2,6 +2,19 @@ import type { TableState } from '@app/components/dataTable'
 import { emptyToUndefined, idToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
 import type { PortalUser, PortalUserFormValues, PortalUserInput, PortalUserQuery, UserHouseOption } from '../types/User.types'
 
+/** The routes of the module; the user id travels in `location.state` (rule F-22). */
+export const USER_PATHS = Object.freeze({
+  list: '/users',
+  add: '/add-user',
+  edit: '/edit-user',
+} as const)
+
+/** The user id a screen received in `location.state` (`{ id }`), or `undefined`. */
+export const userIdFromState = (state: unknown): number | undefined => {
+  if (typeof state !== 'object' || state === null || !('id' in state)) return undefined
+  return typeof state.id === 'number' ? toPositiveInt(String(state.id)) : undefined
+}
+
 /** The portal roles (README 10.2). */
 export const USER_ROLE_OPTIONS = Object.freeze([{ value: '1', label: 'Provincial' }, { value: '2', label: 'Local Superior' }] as const)
 
@@ -31,10 +44,10 @@ export const toUserQuery = (state: TableState, role: string | null, active: stri
   isActive: active === null ? undefined : active === 'true',
 })
 
-/** The empty invite dialog. */
+/** The empty invite form. */
 export const EMPTY_USER: PortalUserFormValues = Object.freeze({ firstName: '', lastName: '', email: '', houseId: '' })
 
-/** The dialog from the API row. */
+/** The form from the API row. */
 export const toUserFormValues = (user: PortalUser): PortalUserFormValues => ({ firstName: user.firstName, lastName: user.lastName, email: user.email, houseId: idToText(user.houseId) })
 
 /** The body of a save. */

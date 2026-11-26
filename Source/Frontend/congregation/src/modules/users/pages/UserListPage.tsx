@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { KeyRound, Pencil, UserPlus, UserMinus } from '@app/components/icons/fontAwesome'
+import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
@@ -12,13 +13,9 @@ import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDateTime } from '@app/utilities/dateFormat'
 import { useDeactivateUser, useResetUserPassword, useUsers } from '../hooks/useUsers'
 import type { PortalUser } from '../types/User.types'
-import { USER_ROLE_LOCAL_SUPERIOR, USER_ROLE_OPTIONS, USER_STATUS_OPTIONS, statusText, toUserQuery, userName } from '../utils/userUtils'
-import { UserFormModal } from './partials/UserFormModal'
+import { USER_PATHS, USER_ROLE_LOCAL_SUPERIOR, USER_ROLE_OPTIONS, USER_STATUS_OPTIONS, statusText, toUserQuery, userName } from '../utils/userUtils'
 
 const PAGE_TITLE = 'Users'
-
-/** The dialog state of the page: closed, inviting a Local Superior or editing one. */
-type UserDialog = { mode: 'closed' } | { mode: 'add' } | { mode: 'edit'; id: number }
 
 /** The confirmation the page asks for: deactivating a user or resetting the password. */
 type UserConfirm = { mode: 'none' } | { mode: 'deactivate'; user: PortalUser } | { mode: 'reset'; user: PortalUser }
@@ -30,6 +27,7 @@ type UserConfirm = { mode: 'none' } | { mode: 'deactivate'; user: PortalUser } |
  */
 export default function UserListPage() {
   //#region Hooks
+  const navigate = useNavigate()
   const access = useFeatureAccess(PORTAL_PATHS.users)
   const deactivate = useDeactivateUser()
   const reset = useResetUserPassword()
@@ -39,7 +37,6 @@ export default function UserListPage() {
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   const [role, setRole] = useState<string | null>(null)
   const [active, setActive] = useState<string | null>(null)
-  const [dialog, setDialog] = useState<UserDialog>({ mode: 'closed' })
   const [confirm, setConfirm] = useState<UserConfirm>({ mode: 'none' })
   //#endregion
 
@@ -77,7 +74,7 @@ export default function UserListPage() {
     ...(access.canWrite
       ? [actionsColumn<PortalUser>((row) => (row.role === USER_ROLE_LOCAL_SUPERIOR
           ? [
-              { key: 'edit', id: 'menuItemEditUser', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { setDialog({ mode: 'edit', id: row.id }) } },
+              { key: 'edit', id: 'menuItemEditUser', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(USER_PATHS.edit, { state: { id: row.id } }) } },
               { key: 'reset', id: 'menuItemResetUserPassword', label: 'Reset Password', icon: <Icon as={KeyRound} />, onSelect: () => { setConfirm({ mode: 'reset', user: row }) } },
               ...(row.isActive
                 ? [{ key: 'deactivate', id: 'menuItemDeactivateUser', label: 'Deactivate', icon: <Icon as={UserMinus} />, tone: 'danger' as const, onSelect: () => { setConfirm({ mode: 'deactivate', user: row }) } }]
@@ -85,7 +82,7 @@ export default function UserListPage() {
             ]
           : []))]
       : []),
-  ], [access.canWrite])
+  ], [access.canWrite, navigate])
   //#endregion
 
   //#region Render
@@ -94,7 +91,7 @@ export default function UserListPage() {
       <PageHeader
         id="txtPageTitle"
         title={PAGE_TITLE}
-        actions={access.canWrite ? <Button id="btnInviteUser" startIcon={<Icon as={UserPlus} />} onClick={() => { setDialog({ mode: 'add' }) }}>Invite Local Superior</Button> : undefined}
+        actions={access.canWrite ? <Button id="btnInviteUser" startIcon={<Icon as={UserPlus} />} onClick={() => { void navigate(USER_PATHS.add) }}>Invite Local Superior</Button> : undefined}
       />
       <FilterBar>
         <Select id="filterUserRole" label="Role" placeholder="All" clearable searchable={false} options={[...USER_ROLE_OPTIONS]} value={role} onChange={(value) => { setRole(value); resetPage() }} />
@@ -115,9 +112,6 @@ export default function UserListPage() {
         emptyDescription={access.canWrite ? 'Try a different search, or invite the first local superior.' : 'Try a different search.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />
-      <Show when={dialog.mode !== 'closed'}>
-        <UserFormModal pageTitle={PAGE_TITLE} userId={dialog.mode === 'edit' ? dialog.id : undefined} onClose={() => { setDialog({ mode: 'closed' }) }} />
-      </Show>
       <ConfirmDialog
         id={confirm.mode === 'reset' ? 'dlgResetUserPassword' : 'dlgDeactivateUser'}
         open={confirm.mode !== 'none'}

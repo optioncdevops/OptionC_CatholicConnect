@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { isFutureIsoDate } from '@app/utilities/dateFormat'
 
 /*
- * The work dialog of the portal: a preview of the DPCommon work validator (authoritative). Whether the name is free in the presence and the parish is in the
+ * The work form of the portal: a preview of the DPCommon work validator (authoritative). Whether the name is free in the presence and the parish is in the
  * diocese is decided by the server.
  */
 
@@ -31,7 +31,7 @@ const WEBSITE_PATTERN = /^https?:\/\/\S+$/i
 /** `later` is not before `earlier` when both are filled (`yyyy-MM-dd` compares as text). */
 const inOrder = (earlier: string, later: string) => earlier === '' || later === '' || later >= earlier
 
-/** The work dialog; `isNew` asks for the diocese (an edited work keeps its presence). */
+/** The work form; `isNew` asks for the diocese (an edited work keeps its presence). */
 export const workSchema = (isNew: boolean) =>
   z
     .object({

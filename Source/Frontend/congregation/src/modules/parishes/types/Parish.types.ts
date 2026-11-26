@@ -56,7 +56,7 @@ export interface ParishProposalInput {
   notes: string | null
 }
 
-/** The values of the Propose Parish dialog. */
+/** The values of the Propose Parish form. */
 export interface ParishProposalFormValues {
   presenceId: string
   parishId: string

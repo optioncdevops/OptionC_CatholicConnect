@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { isFutureIsoDate } from '@app/utilities/dateFormat'
 
 /*
- * The house dialog of the portal: a preview of the DPCommon `CongregationHouseDTOValidator` (authoritative). Whether the house name is free in the presence,
+ * The house form of the portal: a preview of the DPCommon `CongregationHouseDTOValidator` (authoritative). Whether the house name is free in the presence,
  * the parish is in the diocese and the user may add (Provincial) or only update the own house (Local Superior) is decided by the server.
  */
 
@@ -31,7 +31,7 @@ const notFuture = (message: string) => z.string().refine((value) => value === ''
 /** `later` is not before `earlier` when both are filled (`yyyy-MM-dd` compares as text). */
 const inOrder = (earlier: string, later: string) => earlier === '' || later === '' || later >= earlier
 
-/** The house dialog; `isNew` asks for the diocese (an edited house keeps its presence). */
+/** The house form; `isNew` asks for the diocese (an edited house keeps its presence). */
 export const houseSchema = (isNew: boolean) =>
   z
     .object({

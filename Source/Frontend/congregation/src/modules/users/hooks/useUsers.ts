@@ -15,7 +15,7 @@ export const userKeys = {
 export const useUsers = (query: PortalUserQuery) =>
   useQuery({ queryKey: userKeys.list(query), queryFn: () => userService.list(query), select: (result) => result.data, placeholderData: keepPreviousData })
 
-/** One user for the edit dialog; nothing is read for an invitation. */
+/** One user for the edit form; nothing is read for an invitation. */
 export const useUser = (id: number | undefined) =>
   useQuery({ queryKey: userKeys.detail(id ?? 0), queryFn: () => userService.get(id ?? 0), select: (result) => result.data, enabled: Boolean(id) })
 

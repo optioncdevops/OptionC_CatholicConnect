@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
+import { Eye, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -66,7 +66,7 @@ export default function CongregationProvincesTab({ congregationId, canWrite }: {
       cell: ({ row }) => <Badge tone={row.original.isActive ? 'success' : 'neutral'} dot>{row.original.isActive ? 'Active' : 'Inactive'}</Badge>,
     },
     actionsColumn<ProvinceSummary>((row) => [
-      { key: 'edit', id: 'menuItemEditProvince', label: canWrite ? 'Edit' : 'View', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(CONGREGATION_PATHS.editProvince, { state: { congregationId, id: row.id } }) } },
+      { key: 'edit', id: 'menuItemEditProvince', label: canWrite ? 'Edit' : 'View', icon: <Icon as={canWrite ? Pencil : Eye} />, onSelect: () => { void navigate(CONGREGATION_PATHS.editProvince, { state: { congregationId, id: row.id } }) } },
       ...(canWrite
         ? [{ key: 'delete', id: 'menuItemDeleteProvince', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, disabled: row.inUse, onSelect: () => { setDeleteId(row.id) } }]
         : []),

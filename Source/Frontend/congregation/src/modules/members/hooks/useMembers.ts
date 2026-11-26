@@ -33,6 +33,9 @@ export const memberKeys = {
   absenceOptions: (presenceId: number | undefined) => ['portal-members', 'absenceOptions', presenceId ?? 0] as const,
 }
 
+/** The largest page the API serves: every assignment or absence of one member fits in it. */
+const MEMBER_RECORDS_PAGE_SIZE = 100
+
 /** A mutation whose success invalidates every member query. */
 function useMemberMutation<TInput, TResult>(mutationFn: (input: TInput) => Promise<ApiResult<TResult>>) {
   const client = useQueryClient()
@@ -74,7 +77,7 @@ export const useFormation = (query: FormationQuery) =>
 export const useMemberFormation = (id: number) =>
   useQuery({ queryKey: memberKeys.memberFormation(id), queryFn: () => memberService.memberFormation(id), select: (result) => result.data, enabled: id > 0 })
 
-/** The formation stages of the congregation's type (the Stage filter and the stage dialog). */
+/** The formation stages of the congregation's type (the Stage filter and the stage form). */
 export const useFormationStages = () =>
   useQuery({ queryKey: memberKeys.formationStages, queryFn: () => memberService.formationStages(), select: (result) => result.data ?? [] })
 
@@ -100,6 +103,15 @@ export const useSaveAssignment = (id: number | undefined) =>
   useMemberMutation(({ memberId, fields }: { memberId: number; fields: AssignmentFields }): Promise<ApiResult<number | null>> =>
     id === undefined ? memberService.createAssignment(memberId, fields) : memberService.updateAssignment(id, fields))
 
+/** One assignment of a member (Edit Assignment), found among the member's assignments: the API lists them and has no single-assignment read. */
+export const useMemberAssignment = (memberId: number | undefined, id: number | undefined) =>
+  useQuery({
+    queryKey: memberKeys.assignmentList({ memberId: memberId ?? 0, pageNumber: 1, pageSize: MEMBER_RECORDS_PAGE_SIZE }),
+    queryFn: () => memberService.assignments({ memberId: memberId ?? 0, pageNumber: 1, pageSize: MEMBER_RECORDS_PAGE_SIZE }),
+    select: (result) => result.data.items.find((row) => row.id === id) ?? null,
+    enabled: Boolean(memberId) && Boolean(id),
+  })
+
 export const useEndAssignment = () => useMemberMutation(({ id, endDate }: { id: number; endDate: string }) => memberService.endAssignment(id, endDate))
 
 export const useDeleteAssignment = () => useMemberMutation((id: number) => memberService.removeAssignment(id))
@@ -107,7 +119,7 @@ export const useDeleteAssignment = () => useMemberMutation((id: number) => membe
 export const useAbsences = (query: AbsenceQuery) =>
   useQuery({ queryKey: memberKeys.absenceList(query), queryFn: () => memberService.absences(query), select: (result) => result.data, placeholderData: keepPreviousData })
 
-/** The purposes, countries and the diocese's country of the absence dialog. */
+/** The purposes, countries and the diocese's country of the absence form. */
 export const useAbsenceOptions = (presenceId: number | undefined) =>
   useQuery({ queryKey: memberKeys.absenceOptions(presenceId), queryFn: () => memberService.absenceOptions(presenceId), select: (result) => result.data })
 
@@ -115,6 +127,15 @@ export const useAbsenceOptions = (presenceId: number | undefined) =>
 export const useSaveAbsence = (id: number | undefined) =>
   useMemberMutation(({ memberId, fields }: { memberId: number; fields: AbsenceFields }): Promise<ApiResult<number | null>> =>
     id === undefined ? memberService.createAbsence(memberId, fields) : memberService.updateAbsence(id, fields))
+
+/** One absence of a member (Edit Absence), found among the member's absences: the API lists them and has no single-absence read. */
+export const useMemberAbsence = (memberId: number | undefined, id: number | undefined) =>
+  useQuery({
+    queryKey: memberKeys.absenceList({ memberId: memberId ?? 0, pageNumber: 1, pageSize: MEMBER_RECORDS_PAGE_SIZE }),
+    queryFn: () => memberService.absences({ memberId: memberId ?? 0, pageNumber: 1, pageSize: MEMBER_RECORDS_PAGE_SIZE }),
+    select: (result) => result.data.items.find((row) => row.id === id) ?? null,
+    enabled: Boolean(memberId) && Boolean(id),
+  })
 
 export const useRecordReturn = () => useMemberMutation(({ id, returnDate }: { id: number; returnDate: string }) => memberService.recordReturn(id, returnDate))
 
