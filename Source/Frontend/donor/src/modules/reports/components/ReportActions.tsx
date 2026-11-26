@@ -1,4 +1,4 @@
-import { FileSpreadsheet, Play, Printer } from 'lucide-react'
+import { FileSpreadsheet, Play, Printer } from '@app/components/icons/fontAwesome'
 import { Row, Show } from '@app/components/layout'
 import { Button, Icon, Tooltip } from '@app/components/ui'
 

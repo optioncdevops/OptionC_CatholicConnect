@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Copy, Share2 } from 'lucide-react'
+import { Copy, Share2 } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { TextField } from '@app/components/form'

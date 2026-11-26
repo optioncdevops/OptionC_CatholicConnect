@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import { useFieldArray, useFormState, useWatch, type Control } from 'react-hook-form'
 import { FormCheckbox, FormSelect, FormTextField } from '@app/components/form'
 import { FilterAction, FilterBar, Row, Show, Stack, Text } from '@app/components/layout'

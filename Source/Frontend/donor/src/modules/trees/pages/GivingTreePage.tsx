@@ -1,4 +1,4 @@
-import { PageHeader, Stack } from '@app/components/layout'
+import { PageHeader, Stack, PagePanel } from '@app/components/layout'
 import { EventTreeView } from '../components/EventTreeView'
 
 const PAGE_TITLE = 'Giving Tree'
@@ -13,7 +13,9 @@ export default function GivingTreePage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      <PagePanel>
       <EventTreeView kind="giving" pageTitle={PAGE_TITLE} />
+      </PagePanel>
     </Stack>
   )
   //#endregion

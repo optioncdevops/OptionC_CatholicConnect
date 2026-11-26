@@ -6,14 +6,14 @@ import { z } from 'zod'
  */
 export const SIGN_IN_FIELD_LIMITS = Object.freeze({ email: 50, passwordMax: 50 } as const)
 
-/** The texts of the sign-in form and the organisation chooser: Title Case sentences that name the field. */
+/** The texts of the sign-in form and the organisation chooser: sentence-case messages that name the field (owner request 2026-11-25, the sign-in pages only). */
 export const SIGN_IN_MESSAGES = Object.freeze({
-  emailRequired: 'Email Is Required.',
-  emailTooLong: 'Email Is Too Long.',
-  emailInvalid: 'Enter A Valid Email Address.',
-  passwordRequired: 'Password Is Required.',
-  passwordTooLong: 'Password Is Too Long.',
-  organizationRequired: 'Organization Is Required.',
+  emailRequired: 'Email is required.',
+  emailTooLong: 'Email is too long.',
+  emailInvalid: 'Enter a valid email address.',
+  passwordRequired: 'Password is required.',
+  passwordTooLong: 'Password is too long.',
+  organizationRequired: 'Organization is required.',
 } as const)
 
 /** The schema of the sign-in form. */

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import type { Control } from 'react-hook-form'
-import { BookUser, Mail, MapPin, UserRound } from 'lucide-react'
+import { BookUser, Mail, MapPin, UserRound } from '@app/components/icons/fontAwesome'
 import { Icon } from '@app/components/ui'
 import { useWatch } from 'react-hook-form'
 import { FormCheckbox, FormGrid, FormPhoneField, FormRadioGroup, FormSection, FormSelect, FormTextField, FormTextarea, type Option, FormAddressLines } from '@app/components/form'

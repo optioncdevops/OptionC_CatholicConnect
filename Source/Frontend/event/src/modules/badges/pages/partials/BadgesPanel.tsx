@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Eye, Printer, Tags } from 'lucide-react'
+import { Eye, Printer, Tags } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Filter } from 'lucide-react'
+import { Filter } from '@app/components/icons/fontAwesome'
 import { NativeSelect } from '@app/components/form'
 import { Row, Show, Stack, Text } from '@app/components/layout'
 import { Badge, Icon, SecondaryCard } from '@app/components/ui'

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { LogIn, UserPlus } from 'lucide-react'
+import { LogIn, UserPlus } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { AuthShell, Fact, Row, Show, Stack } from '@app/components/layout'

@@ -1,5 +1,5 @@
 import { useId, useState, type InputHTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactNode, type Ref } from 'react'
-import { CalendarDays, Clock, Eye, EyeOff, Hash, Link, Lock, Mail, Phone, Search } from 'lucide-react'
+import { CalendarDays, Clock, Eye, EyeOff, Hash, Link, Lock, Mail, Phone, Search } from '@app/components/icons/fontAwesome'
 import { cn } from '@app/utilities/cn'
 import { applyInputFormat, type InputFormat } from '@app/utilities/inputFormat'
 import { describedBy, FieldShell, fieldBase, fieldBorder, fieldHeight } from './FieldShell'
