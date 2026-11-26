@@ -28,6 +28,16 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Input.ParishNotification
         public string Content { get; set; } = string.Empty;
 
         /// <summary>
+        /// Gets or sets the first day the notification is meant for (date only; required).
+        /// </summary>
+        public DateTime? StartDate { get; set; }
+
+        /// <summary>
+        /// Gets or sets the last day the notification is meant for (date only; required, never before the start date).
+        /// </summary>
+        public DateTime? EndDate { get; set; }
+
+        /// <summary>
         /// Gets or sets whether the parish administrators (the Admin and Pastor roles) receive it.
         /// </summary>
         public bool ToAdministrators { get; set; }

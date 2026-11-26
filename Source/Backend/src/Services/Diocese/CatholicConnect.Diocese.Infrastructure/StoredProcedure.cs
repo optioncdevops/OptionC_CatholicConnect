@@ -47,7 +47,8 @@ namespace CatholicConnect.Diocese.Infrastructure
 
         /// <summary>
         /// Vicariate operations selected by @ActionId: 1 insert, 2 update, 3 delete, 4 get by id, 5 get list (page + total count),
-        /// 6 form lists (vicars + code setting). Parameters: @ActionId, @DioceseId, @Id, the form fields, @CreatedBy, @UpdatedBy and the paging parameters.
+        /// 6 form lists (vicars + code setting), 7 the parishes that can be added to the vicariate, 8 add parishes to the vicariate (@ParishIds, JSON array).
+        /// Parameters: @ActionId, @DioceseId, @Id, the form fields, @ParishIds, @CreatedBy, @UpdatedBy and the paging parameters.
         /// </summary>
         public const string VicariateManage = "Diocese.usp_Vicariate_Manage";
 

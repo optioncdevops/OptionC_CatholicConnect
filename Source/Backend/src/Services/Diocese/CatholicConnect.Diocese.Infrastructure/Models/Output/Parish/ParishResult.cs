@@ -51,9 +51,34 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.Parish
         public string? PastorName { get; set; }
 
         /// <summary>
+        /// Gets or sets address line 1.
+        /// </summary>
+        public string AddressLine1 { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets address line 2.
+        /// </summary>
+        public string? AddressLine2 { get; set; }
+
+        /// <summary>
         /// Gets or sets the city.
         /// </summary>
         public string City { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the state.
+        /// </summary>
+        public int StateId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the state name.
+        /// </summary>
+        public string StateName { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the zip code.
+        /// </summary>
+        public string ZipCode { get; set; } = string.Empty;
 
         /// <summary>
         /// Gets or sets the mobile number.
@@ -70,31 +95,6 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.Parish
         /// Gets or sets the start date.
         /// </summary>
         public DateTime StartedOn { get; set; }
-
-        /// <summary>
-        /// Gets or sets address line 1.
-        /// </summary>
-        public string AddressLine1 { get; set; } = string.Empty;
-
-        /// <summary>
-        /// Gets or sets address line 2.
-        /// </summary>
-        public string? AddressLine2 { get; set; }
-
-        /// <summary>
-        /// Gets or sets the state.
-        /// </summary>
-        public int StateId { get; set; }
-
-        /// <summary>
-        /// Gets or sets the state name.
-        /// </summary>
-        public string StateName { get; set; } = string.Empty;
-
-        /// <summary>
-        /// Gets or sets the zip code.
-        /// </summary>
-        public string ZipCode { get; set; } = string.Empty;
 
         /// <summary>
         /// Gets or sets the country.

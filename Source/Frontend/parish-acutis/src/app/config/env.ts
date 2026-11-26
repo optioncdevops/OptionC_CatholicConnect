@@ -16,6 +16,10 @@ const schema = z.object({
   VITE_CFR_APP_SWITCHER_SCRIPT_URL: z.string().trim().default(''),
   /** CFR login page a person returns to on sign-out; empty = `/login` on the origin of the widget script. */
   VITE_CFR_LOGIN_URL: z.string().trim().default(''),
+  /** Catholic Content daily widget script (Saint of the Day, readings, prayer), served by Catholic Content for one environment. Empty = no widget. */
+  VITE_CATHOLIC_CONTENT_WIDGET_SCRIPT_URL: z.string().trim().default(''),
+  /** The widget key (`ccw_` + 24 letters and digits) made at Manage > Embeddable Widget in Catholic Content; public by design. Empty = no widget. */
+  VITE_CATHOLIC_CONTENT_WIDGET_KEY: z.string().trim().default(''),
 })
 
 const parsed = schema.safeParse(import.meta.env)
@@ -41,4 +45,6 @@ export const env = Object.freeze({
   isDev: import.meta.env.DEV,
   cfrSwitcherScriptUrl: parsed.data.VITE_CFR_APP_SWITCHER_SCRIPT_URL,
   cfrLoginUrl: resolveCfrLoginUrl(parsed.data.VITE_CFR_LOGIN_URL, parsed.data.VITE_CFR_APP_SWITCHER_SCRIPT_URL),
+  catholicContentWidgetScriptUrl: parsed.data.VITE_CATHOLIC_CONTENT_WIDGET_SCRIPT_URL,
+  catholicContentWidgetKey: parsed.data.VITE_CATHOLIC_CONTENT_WIDGET_KEY,
 })

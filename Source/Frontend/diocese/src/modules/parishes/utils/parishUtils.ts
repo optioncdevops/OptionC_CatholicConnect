@@ -1,8 +1,12 @@
 import type { TableState } from '@app/components/dataTable'
 import { ApiError } from '@app/config/httpClient'
 import { isoDatePart, todayIsoDate } from '@app/utilities/dateFormat'
+import { digitsOnly, formatUsPhone } from '@app/utilities/inputFormat'
 import { emptyToUndefined, idToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
-import type { Gender, ParishClergyMember, ParishDetail, ParishFormValues, ParishImportResult, ParishInput, ParishLookup, ParishQuery, ParishStateOption } from '../types/Parish.types'
+import type { Gender, ParishClergyMember, ParishDetail, ParishFormValues, ParishImportResult, ParishInput, ParishLookup, ParishQuery, ParishStateOption, ParishSummary } from '../types/Parish.types'
+
+/** Digits of a US phone number: a stored phone is shaped as `(999) 999-9999` only when it has exactly ten. */
+const US_PHONE_DIGITS = 10
 
 /** The routes of the parish screens (rule F-22): the list, the profile, and the add and edit form (the id travels in `location.state`). */
 export const PARISH_PATHS = Object.freeze({
@@ -62,6 +66,15 @@ export const toStateOptions = (states: readonly ParishStateOption[], countryId: 
 export const clergyNames = (clergy: readonly ParishClergyMember[], roleId: number): string =>
   clergy.filter((member) => member.roleId === roleId).map((member) => member.name).join(', ')
 
+/** The two address lines of a parish on one line for the list (`-` when both are empty). */
+export const parishAddressLines = (parish: ParishSummary): string => joinFilled([parish.addressLine1, parish.addressLine2])
+
+/** The state of a parish for the list (`-` when the parish has none: the state is optional). */
+export const parishStateName = (parish: ParishSummary): string => joinFilled([parish.stateName])
+
+/** A phone as the masked field shows it: `(555) 123-4567` for ten digits (the mask is applied only while typing, so a stored value is shaped here), else as stored. */
+const toPhoneFieldValue = (phone: string | null | undefined): string => (digitsOnly(phone).length === US_PHONE_DIGITS ? formatUsPhone(phone) : (phone ?? '').trim())
+
 /** The address of a parish on one line for the profile page. */
 export const parishAddress = (detail: ParishDetail): string => {
   const { parish } = detail
@@ -89,8 +102,8 @@ export const toFormValues = ({ parish, administrator }: ParishDetail): ParishFor
   countryId: idToText(parish.countryId),
   stateId: idToText(parish.stateId),
   zipCode: parish.zipCode,
-  mobile: parish.mobile,
-  landline: parish.landline ?? '',
+  mobile: toPhoneFieldValue(parish.mobile),
+  landline: toPhoneFieldValue(parish.landline),
   email: parish.email,
   website: parish.website ?? '',
   history: parish.history ?? '',

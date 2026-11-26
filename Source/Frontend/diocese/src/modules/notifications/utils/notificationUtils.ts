@@ -154,10 +154,12 @@ export const parishNamesText = (parishes: readonly ParishNotificationOption[] | 
 export const toParishNotificationPickerOptions = (items: readonly ParishNotificationOption[] | undefined): NotificationOption[] =>
   (items ?? []).map((item) => ({ value: idToText(item.id), label: item.name }))
 
-/** A new parish notification form: to every parish, no user group chosen. */
+/** A new parish notification form: today to today, to every parish, no user group chosen. */
 export const emptyParishNotification = (): ParishNotificationFormValues => ({
   title: '',
   content: '',
+  startDate: todayIsoDate(),
+  endDate: todayIsoDate(),
   audienceIds: [],
   scope: String(PARISH_NOTIFICATION_SCOPES.everyParish),
   vicariateId: '',
@@ -171,10 +173,12 @@ const toScope = (value: string): ParishNotificationScope => {
   return PARISH_NOTIFICATION_SCOPES.everyParish
 }
 
-/** The body of `SaveParishNotification`: the texts trimmed, the user groups as flags, the vicariate only for scope 2 and the parishes only for scope 3. */
+/** The body of `SaveParishNotification`: the texts trimmed, the dates as `yyyy-MM-dd`, the user groups as flags, the vicariate only for scope 2 and the parishes only for scope 3. */
 export const toParishNotificationInput = (values: ParishNotificationFormValues): ParishNotificationInput => ({
   title: values.title.trim(),
   content: values.content.trim(),
+  startDate: values.startDate,
+  endDate: values.endDate,
   toAdministrators: values.audienceIds.includes('administrators'),
   toStaff: values.audienceIds.includes('staff'),
   scope: toScope(values.scope),

@@ -58,6 +58,8 @@ export const themeFormDropdownGroupHeadingClass = 'px-3 pt-2 pb-1 text-xs font-s
 export const themeMultiSelectFieldBaseClass = 'min-h-10 h-auto'
 export const themeMultiSelectTriggerShellClass = `relative flex min-h-10 w-full items-center gap-2 rounded-lg border border-field-border bg-field px-2 py-1 text-left text-base text-fg shadow-card hover:border-line-strong ${RING}`
 export const themeMultiSelectTriggerValueClass = 'flex min-w-0 flex-1 flex-wrap items-center gap-1'
+/** Caps the selected chips of a MultiSelect at about five rows: they scroll inside the field instead of stretching the page. */
+export const themeMultiSelectTriggerValueScrollClass = 'max-h-32 overflow-y-auto'
 export const themeMultiSelectTriggerActionsClass = 'ml-auto flex shrink-0 items-center gap-1'
 export const themeMultiSelectChipClass = 'inline-flex max-w-full items-center gap-1 rounded-md bg-primary-50 px-2 py-0.5 text-sm font-medium text-primary-700 dark:bg-primary-950 dark:text-primary-300'
 /** The layer of a menu opened in the body: above a modal. */

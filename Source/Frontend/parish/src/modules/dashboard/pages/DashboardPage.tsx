@@ -3,6 +3,7 @@ import type { AppIconComponent } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Fact, Grid, Row, Show, Stack, Text } from '@app/components/layout'
+import { CatholicContentWidget, catholicContentWidgetEnabled } from '@app/components/integrations'
 import { Alert, Avatar, Button, Icon, PageSpinner } from '@app/components/ui'
 import { Card, CardCell, CardGrid, CardLink, KpiCard, PageToolbar } from '@app/components/workspace'
 import { usePageTitle } from '@app/hooks/usePageTitle'
@@ -22,7 +23,7 @@ const TILE_ICONS: Readonly<Record<number, AppIconComponent>> = { 34: Church, 5: 
 /**
  * The dashboard of the Parish app (legacy `dashboard`, P76), in the same card language as the Diocese dashboard: a light title row (the date, the parish name, My Profile), one
  * card per figure the role may read (each opens its page), the parish details card, the banners and the latest announcements, current connect cards, councils, associations and
- * institutions as cards of equal height. The server sends only the sections the role may read; the saint of the day and the gospel are deferred (P9).
+ * institutions as cards of equal height. The server sends only the sections the role may read; the Saint of the Day comes from the Catholic Content widget (full width under the figures, only in a build with the widget key); the gospel is deferred (P9).
  */
 export default function DashboardPage() {
   //#region Hooks
@@ -63,6 +64,11 @@ export default function DashboardPage() {
             />
           </CardCell>
         ))}
+        <Show when={catholicContentWidgetEnabled}>
+          <CardCell span="12">
+            <CatholicContentWidget id="widgetSaintOfTheDay" sections={['saint']} layout="compact" showDate={false} />
+          </CardCell>
+        </Show>
         <CardCell span="12">
           <Card id="cardDashboardParish" title="Parish details">
             <Stack gap={4}>

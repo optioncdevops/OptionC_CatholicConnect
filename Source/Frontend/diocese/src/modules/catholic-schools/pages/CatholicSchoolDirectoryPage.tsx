@@ -3,8 +3,8 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
 import { Select } from '@app/components/formControls'
-import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, EmptyState, Tabs } from '@app/components/ui'
+import { FilterBar, PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
+import { Alert, EmptyState, TabPanel, Tabs } from '@app/components/ui'
 import { toPositiveInt } from '@app/utilities/valueConvert'
 import { useDirectoryContacts, useDirectorySchools } from '../hooks/useCatholicSchools'
 import type { DirectoryContact, DirectoryKind } from '../types/CatholicSchool.types'
@@ -13,13 +13,18 @@ import { DIRECTORY_KINDS, isDirectoryKind } from '../validators/CatholicSchool.v
 
 const PAGE_TITLE = 'Catholic School Directory'
 
+/** The id of the tab strip; the tab panel's ids are built from it. */
+const KIND_TABS_ID = 'tabsDirectoryKind'
+
 /** The tabs of the four directory kinds. */
 const KIND_TABS = DIRECTORY_KINDS.map((item) => ({ key: item.kind, id: `tab${item.label}`, label: item.label }))
 
 /**
  * The staff, parents, students or alumni of one Catholic school from the legacy school system (legacy `/catholic-school-directory`;
- * menu "Catholic Schools" > "Catholic School Directory", feature 48). Nothing is loaded until a school is chosen. The legacy API sends a
- * school's whole directory of one kind, so the table pages and searches in the browser.
+ * menu "Catholic Schools" > "Catholic School Directory", feature 48). One page panel: the school select, then the four kind tabs, then the
+ * table. Nothing is loaded until a school is chosen. Every school and kind is its own query and gets a fresh table, so the search, page and
+ * sort of one tab never hide the rows of the next. The legacy API sends a school's whole directory of one kind, so the table pages and
+ * searches in the browser.
  */
 export default function CatholicSchoolDirectoryPage() {
   //#region Hooks
@@ -34,6 +39,7 @@ export default function CatholicSchoolDirectoryPage() {
   //#region Functions
   const schoolId = toPositiveInt(schoolValue)
   const contacts = useDirectoryContacts(schoolId, kind)
+  const activeTabId = KIND_TABS.find((item) => item.key === kind)?.id
   //#endregion
 
   //#region Handlers
@@ -60,24 +66,30 @@ export default function CatholicSchoolDirectoryPage() {
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
-      <FilterBar>
-        <Select id="ddlSchool" label="School" placeholder="Select school" searchable options={toSchoolSelectOptions(schools.data ?? [])} value={schoolValue} onChange={setSchoolValue} loading={schools.isLoading} />
-      </FilterBar>
-      <Tabs id="tabsDirectoryKind" items={KIND_TABS} value={kind} onChange={handleKindChange} />
-      {schoolId === undefined ? (
-        <EmptyState title="Select A School" description="Choose a school to see its directory." />
-      ) : (
-        <DataTable
-          id="tblDirectoryContacts"
-          columns={columns}
-          data={contacts.data ?? []}
-          getRowId={(row) => row.key}
-          loading={contacts.isLoading || contacts.isFetching}
-          exportFileName={`catholic-school-directory-${kind}`}
-          emptyTitle="No Records Found"
-          emptyDescription="The school system lists nobody of this kind at this school."
-        />
-      )}
+      <PagePanel>
+        <FilterBar>
+          <Select id="ddlSchool" label="School" placeholder="Select school" searchable options={toSchoolSelectOptions(schools.data ?? [])} value={schoolValue} onChange={setSchoolValue} loading={schools.isLoading} />
+        </FilterBar>
+        <Tabs id={KIND_TABS_ID} items={KIND_TABS} value={kind} onChange={handleKindChange} />
+        <TabPanel tabsId={KIND_TABS_ID} tabKey={kind} tabId={activeTabId}>
+          {schoolId === undefined ? (
+            <EmptyState title="Select A School" description="Choose a school to see its directory." />
+          ) : (
+            <DataTable
+              key={`${String(schoolId)}-${kind}`}
+              id="tblDirectoryContacts"
+              level="secondary"
+              columns={columns}
+              data={contacts.data ?? []}
+              getRowId={(row) => row.key}
+              loading={contacts.isLoading || contacts.isFetching}
+              exportFileName={`catholic-school-directory-${kind}`}
+              emptyTitle="No Records Found"
+              emptyDescription="The school system lists nobody of this kind at this school."
+            />
+          )}
+        </TabPanel>
+      </PagePanel>
     </Stack>
   )
   //#endregion

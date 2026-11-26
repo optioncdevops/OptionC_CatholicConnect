@@ -98,6 +98,9 @@ export const PARISH_NOTIFICATION_MESSAGES = Object.freeze({
   titleTooLong: 'Title Cannot Exceed 100 Characters.',
   contentRequired: 'Content Is Required.',
   contentTooLong: 'Content Cannot Exceed 2000 Characters.',
+  startDateRequired: 'Start Date Is Required.',
+  endDateRequired: 'End Date Is Required.',
+  endBeforeStart: 'End Date Cannot Be Before Start Date.',
   usersRequired: 'Choose Parish Administrators, Staff Or Both.',
   scopeRequired: 'Send To Is Required.',
   vicariateRequired: 'Vicariate Is Required.',
@@ -108,17 +111,25 @@ export const PARISH_NOTIFICATION_MESSAGES = Object.freeze({
 /** Whether a scope text (a form value) is the given scope. */
 export const isParishNotificationScope = (value: string, scope: number): boolean => value === String(scope)
 
-/** The schema of the parish notification form: title (100), content (2000), at least one user group, the scope, the vicariate for scope 2, 1 to 500 parishes for scope 3. */
+/**
+ * The schema of the parish notification form: title (100), content (2000), both dates (end not before start), at least one user group, the
+ * scope, the vicariate for scope 2, 1 to 500 parishes for scope 3.
+ */
 export const parishNotificationSchema = z
   .object({
     title: z.string().trim().min(1, PARISH_NOTIFICATION_MESSAGES.titleRequired).max(PARISH_NOTIFICATION_FIELD_LIMITS.title, PARISH_NOTIFICATION_MESSAGES.titleTooLong),
     content: z.string().trim().min(1, PARISH_NOTIFICATION_MESSAGES.contentRequired).max(PARISH_NOTIFICATION_FIELD_LIMITS.content, PARISH_NOTIFICATION_MESSAGES.contentTooLong),
+    startDate: z.string().min(1, PARISH_NOTIFICATION_MESSAGES.startDateRequired),
+    endDate: z.string().min(1, PARISH_NOTIFICATION_MESSAGES.endDateRequired),
     audienceIds: z.array(z.string()),
     scope: z.string().refine((value) => PARISH_NOTIFICATION_SCOPE_OPTIONS.some((option) => option.value === value), PARISH_NOTIFICATION_MESSAGES.scopeRequired),
     vicariateId: z.string().nullable(),
     parishIds: z.array(z.string()),
   })
   .superRefine((values, context) => {
+    if (values.startDate !== '' && values.endDate !== '' && values.endDate < values.startDate) {
+      context.addIssue({ code: 'custom', message: PARISH_NOTIFICATION_MESSAGES.endBeforeStart, path: ['endDate'] })
+    }
     if (!values.audienceIds.some((id) => PARISH_NOTIFICATION_USER_GROUPS.some((group) => group.value === id))) {
       context.addIssue({ code: 'custom', message: PARISH_NOTIFICATION_MESSAGES.usersRequired, path: ['audienceIds'] })
     }
