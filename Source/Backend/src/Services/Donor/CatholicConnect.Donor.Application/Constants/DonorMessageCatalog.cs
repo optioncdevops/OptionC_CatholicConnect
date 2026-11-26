@@ -138,6 +138,15 @@ namespace CatholicConnect.Donor.Application.Constants
         /// <summary>Validation: last name too long.</summary>
         public const string LastNameTooLong = "Last Name Must Be At Most 50 Characters.";
 
+        /// <summary>Validation: a first name with a digit (AuthenticationLimits.NoDigitsPattern; the legacy .txtOnly rule, owner decision 2026-11-25).</summary>
+        public const string FirstNameNoDigits = "First Name Cannot Contain Numbers.";
+
+        /// <summary>Validation: a last name with a digit (AuthenticationLimits.NoDigitsPattern).</summary>
+        public const string LastNameNoDigits = "Last Name Cannot Contain Numbers.";
+
+        /// <summary>Validation: a city (donor physical or mailing, organisation) with a digit (AuthenticationLimits.NoDigitsPattern).</summary>
+        public const string CityNoDigits = "City Cannot Contain Numbers.";
+
         /// <summary>An organisation already has the e-mail.</summary>
         public const string OrganizationEmailInUse = "This Email Is Already Used By Another Organization.";
 
@@ -624,8 +633,8 @@ namespace CatholicConnect.Donor.Application.Constants
         /// <summary>A money pledge whose payment went through cannot be deleted.</summary>
         public const string PledgePaid = "A Paid Pledge Cannot Be Deleted.";
 
-        /// <summary>Validation: a confirmation without a received quantity (the legacy text, in Title Case).</summary>
-        public const string ReceiptLinesRequired = "Received Quantity Can Not Be Empty.";
+        /// <summary>Validation: a confirmation without a received quantity (field audit 2026-11-25: the standard "Is Required." wording).</summary>
+        public const string ReceiptLinesRequired = "Received Quantity Is Required.";
 
         /// <summary>Validation: more confirmation lines than an event has items.</summary>
         public const string ReceiptLinesTooMany = "At Most 50 Pledges Can Be Confirmed At Once.";
@@ -669,8 +678,8 @@ namespace CatholicConnect.Donor.Application.Constants
         /// <summary>Validation: a recurring donation without Authorized Until.</summary>
         public const string AuthorizedUntilRequired = "Authorized Until Date Is Required.";
 
-        /// <summary>Validation: Authorized Until earlier than Effective From + 6 days (weekly), + 1 month (monthly) or + 1 year (annual) (the legacy text, in Title Case).</summary>
-        public const string RecurringRangeInvalid = "Please Select Valid Date Range.";
+        /// <summary>Validation: Authorized Until earlier than Effective From + 6 days (weekly), + 1 month (monthly) or + 1 year (annual) (field audit 2026-11-25: the app's "Enter A Valid ..." wording).</summary>
+        public const string RecurringRangeInvalid = "Enter A Valid Date Range.";
 
         /// <summary>Validation: Authorized Until more than 5 years after Effective From (PHASE.md 1.1, not in the legacy).</summary>
         public const string DateRangeTooLong = "Authorized Until Date Must Be Within 5 Years Of Effective From.";
@@ -855,6 +864,9 @@ namespace CatholicConnect.Donor.Application.Constants
         /// <summary>Validation: an event read or save without an event.</summary>
         public const string EventSelectRequired = "Select An Event.";
 
+        /// <summary>Validation: a survey read, filter or answer without an event (field audit 2026-11-25: the survey pages say "Event Is Required.").</summary>
+        public const string SurveyEventRequired = "Event Is Required.";
+
         /// <summary>Validation: an event image read without an image.</summary>
         public const string EventImageSelectRequired = "Select An Image.";
 
@@ -939,8 +951,8 @@ namespace CatholicConnect.Donor.Application.Constants
         /// <summary>Validation: a donor filter that is not a positive id.</summary>
         public const string FeedbackDonorInvalid = "Select A Valid Donor.";
 
-        /// <summary>Validation: the end date of a filter before its start date (legacy "End Date can not be less than Start Date.").</summary>
-        public const string FeedbackEndDateBeforeStart = "End Date Cannot Be Before Start Date.";
+        /// <summary>Validation: the end date of a filter before its start date (legacy "End Date can not be less than Start Date."; the one date-range text of the app).</summary>
+        public const string FeedbackEndDateBeforeStart = "End Date Cannot Be Less Than Start Date.";
 
         /// <summary>A reply was saved (legacy text).</summary>
         public const string FeedbackReplied = "Replied Successfully.";
@@ -1053,8 +1065,8 @@ namespace CatholicConnect.Donor.Application.Constants
         /// <summary>Every selected recipient had the survey already.</summary>
         public const string SurveyAlreadyShared = "This Survey Is Already Shared With The Selected Donors.";
 
-        /// <summary>Validation: a report end date before its start date.</summary>
-        public const string ReportDateRangeInvalid = "End Date Cannot Be Before Start Date.";
+        /// <summary>Validation: a report end date before its start date (the one date-range text of the app).</summary>
+        public const string ReportDateRangeInvalid = "End Date Cannot Be Less Than Start Date.";
 
         /// <summary>Validation: a report sortBy that is not in the list of the action.</summary>
         public const string ReportSortInvalid = "Select A Valid Sort.";

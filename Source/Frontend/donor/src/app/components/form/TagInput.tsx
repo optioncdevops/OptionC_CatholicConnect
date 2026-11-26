@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import { X } from 'lucide-react'
+import { X } from '@app/components/icons/fontAwesome'
 import { cn } from '@app/utilities/cn'
 import { toPascalCase } from '@app/utilities/valueConvert'
 import { FieldShell, fieldBase, fieldBorder, fieldMinHeight } from './FieldShell'

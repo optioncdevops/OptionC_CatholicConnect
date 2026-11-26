@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Save, X, Settings } from 'lucide-react'
+import { Save, X, Settings } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'

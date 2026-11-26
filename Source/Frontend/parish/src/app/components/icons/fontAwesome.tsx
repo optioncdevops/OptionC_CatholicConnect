@@ -137,6 +137,7 @@ import {
   faShieldHalved,
   faSliders,
   faSpinner,
+  faStore,
   faStrikethrough,
   faSun,
   faTableCellsLarge,
@@ -350,6 +351,7 @@ export const Share2 = make(faShareNodes, 'Share2')
 export const ShieldCheck = make(faShieldHalved, 'ShieldCheck')
 export const SlidersHorizontal = make(faSliders, 'SlidersHorizontal')
 export const Sparkles = make(faWandMagicSparkles, 'Sparkles')
+export const Store = make(faStore, 'Store')
 export const Strikethrough = make(faStrikethrough, 'Strikethrough')
 export const Sun = make(faSun, 'Sun')
 export const Tag = make(faTag, 'Tag')

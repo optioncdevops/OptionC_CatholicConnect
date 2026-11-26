@@ -1,5 +1,5 @@
 import { useId, useRef, useState, type ReactNode } from 'react'
-import { FileText, Trash2, UploadCloud } from 'lucide-react'
+import { FileText, Trash2, UploadCloud } from '@app/components/icons/fontAwesome'
 import { appConfig } from '@app/config/app.config'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { cn } from '@app/utilities/cn'
@@ -36,6 +36,9 @@ function FileThumb({ file }: { file: File }) {
 
 const extensionOf = (name: string) => name.split('.').pop()?.toLowerCase() ?? ''
 
+/** A `.jfif` file is a JPEG with another name: where JPEG is allowed it is taken as `.jpg` (the name is changed, the bytes are not), so the API sees an ordinary JPEG. */
+const asJpeg = (file: File, extensions: readonly string[]): File => (extensionOf(file.name) === 'jfif' && (extensions.includes('jpg') || extensions.includes('jpeg')) ? new File([file], file.name.replace(/.jfif$/i, '.jpg'), { type: 'image/jpeg', lastModified: file.lastModified }) : file)
+
 /** Drag-and-drop or click-to-browse upload with type and size checks and a removable file list. It only collects files; the service sends them. */
 export function FileUpload({ id: givenId, label, hint, error, required, value, onChange, multiple, extensions = appConfig.allowedFileExtensions, maxSizeMb = appConfig.maxFileSizeMb, onReject, preview }: FileUploadProps) {
   const autoId = useId()
@@ -47,7 +50,7 @@ export function FileUpload({ id: givenId, label, hint, error, required, value, o
   const accept = (incoming: FileList | File[]) => {
     const good: File[] = []
     const problems: string[] = []
-    for (const file of Array.from(incoming)) {
+    for (const file of Array.from(incoming, (item) => asJpeg(item, extensions))) {
       if (!extensions.includes(extensionOf(file.name))) problems.push(`${file.name}: type not allowed (${extensions.join(', ')})`)
       else if (file.size > megabytesToBytes(maxSizeMb)) problems.push(`${file.name}: larger than ${maxSizeMb} MB`)
       else good.push(file)
@@ -80,7 +83,7 @@ export function FileUpload({ id: givenId, label, hint, error, required, value, o
           type="file"
           className="sr-only"
           multiple={multiple}
-          accept={extensions.map((e) => `.${e}`).join(',')}
+          accept={[...extensions, ...(extensions.includes('jpg') || extensions.includes('jpeg') ? ['jfif'] : [])].map((e) => `.${e}`).join(',')}
           onChange={(e) => { if (e.target.files) accept(e.target.files); e.target.value = '' }}
         />
       </div>

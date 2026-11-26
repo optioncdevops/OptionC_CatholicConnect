@@ -495,6 +495,8 @@ namespace CatholicConnect.Donor.Application.Services.DonorImport
             string email = Text(row.Email);
             Required(errors, firstName, AuthenticationLimits.NameMaxLength, FirstNameField, DonorMessages.FirstNameRequired, DonorMessages.FirstNameTooLong);
             Required(errors, lastName, AuthenticationLimits.NameMaxLength, LastNameField, DonorMessages.LastNameRequired, DonorMessages.LastNameTooLong);
+            Letters(errors, firstName, FirstNameField, DonorMessages.FirstNameNoDigits);
+            Letters(errors, lastName, LastNameField, DonorMessages.LastNameNoDigits);
 
             int gender = ReadGender(row.Gender);
             string genderText = Text(row.Gender);
@@ -581,6 +583,7 @@ namespace CatholicConnect.Donor.Application.Services.DonorImport
             Optional(errors, address1, ProfileLimits.AddressMaxLength, PhysicalAddress1Field, DonorMessages.AddressTooLong);
             Optional(errors, address2, ProfileLimits.AddressMaxLength, PhysicalAddress2Field, DonorMessages.AddressTooLong);
             Optional(errors, city, ProfileLimits.CityMaxLength, PhysicalCityField, DonorMessages.CityTooLong);
+            Letters(errors, city, PhysicalCityField, DonorMessages.CityNoDigits);
             if (state.Length > 0 && !states.Contains(state))
             {
                 errors.Add(new ErrorDetail(PhysicalStateField, DonorMessages.ImportStateInvalid));
@@ -695,15 +698,26 @@ namespace CatholicConnect.Donor.Application.Services.DonorImport
         }
 
         /// <summary>
-        /// Tells whether a text is an e-mail address: one @ with text on both sides and no space (the rule of the FluentValidation e-mail check
-        /// the other Donor forms use).
+        /// Tells whether a text is an e-mail address: the one e-mail format of every Donor form (AuthenticationLimits.EmailPattern, the rule the
+        /// validators of the other forms apply).
         /// </summary>
         /// <param name="email">The text.</param>
         /// <returns>True for an e-mail address.</returns>
         private static bool IsEmail(string email)
         {
-            int at = email.IndexOf('@', StringComparison.Ordinal);
-            return at > 0 && at == email.LastIndexOf('@') && at < email.Length - 1 && !email.Any(char.IsWhiteSpace);
+            return Regex.IsMatch(email, AuthenticationLimits.EmailPattern, RegexOptions.None, TimeSpan.FromSeconds(1));
+        }
+
+        /// <summary>
+        /// Adds the error of a name or city that is given but contains a digit (AuthenticationLimits.NoDigitsPattern, the validators' rule), unless
+        /// the field already has an error (one message per field, as the validators' cascade).
+        /// </summary>
+        private static void Letters(List<ErrorDetail> errors, string text, string field, string message)
+        {
+            if (text.Length > 0 && !errors.Exists(error => error.Field == field) && !Regex.IsMatch(text, AuthenticationLimits.NoDigitsPattern, RegexOptions.None, TimeSpan.FromSeconds(1)))
+            {
+                errors.Add(new ErrorDetail(field, message));
+            }
         }
 
         /// <summary>Adds the error of a required text that is missing or too long.</summary>

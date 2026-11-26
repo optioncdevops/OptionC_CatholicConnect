@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Upload } from 'lucide-react'
+import { Upload } from '@app/components/icons/fontAwesome'
 import { notify } from '@app/components/feedback'
 import { FileUpload } from '@app/components/form'
 import { Grid, Row, Show, Stack, Text } from '@app/components/layout'

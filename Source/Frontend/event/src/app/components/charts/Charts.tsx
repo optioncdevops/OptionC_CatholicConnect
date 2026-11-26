@@ -1,23 +1,7 @@
-import { useSyncExternalStore } from 'react'
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, LabelList, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { PrimaryCard } from '@app/components/ui/Card'
 import { EmptyState } from '@app/components/ui/EmptyState'
-
-/** Chart colours come from the `--chart-N` theme tokens, so a chart follows light / dark and a brand change; each one is at least 3:1 on the card surface in both themes. */
-export const CHART_COLORS = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)', 'var(--chart-5)', 'var(--chart-6)']
-
-const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
-const subscribeMotion = (notify: () => void) => {
-  const query = window.matchMedia(REDUCED_MOTION)
-  query.addEventListener('change', notify)
-  return () => { query.removeEventListener('change', notify) }
-}
-/** True when the person asked the system for less motion: the charts then draw at once instead of animating in. */
-const usePrefersReducedMotion = () => useSyncExternalStore(subscribeMotion, () => window.matchMedia(REDUCED_MOTION).matches, () => false)
-
-const axisProps = { tick: { fill: 'var(--fg-muted)', fontSize: 12 }, axisLine: false, tickLine: false } as const
-const gridProps = { vertical: false, stroke: 'var(--grid)', strokeDasharray: '3 3' } as const
-const tooltipStyle = { background: 'var(--surface-raised)', border: '1px solid var(--line)', borderRadius: 8, color: 'var(--fg)', fontSize: 12 }
+import { CHART_COLORS, axisProps, gridProps, tooltipStyle, usePrefersReducedMotion } from './chartTheme'
 
 /** The chart's numbers as a table for a screen reader, so the data is not only in colour and shape. */
 function ChartSummary({ title, data }: { title: string; data: Datum[] }) {

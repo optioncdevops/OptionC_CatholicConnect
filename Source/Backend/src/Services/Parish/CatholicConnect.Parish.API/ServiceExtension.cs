@@ -84,6 +84,10 @@ namespace CatholicConnect.Parish.API
             services.AddScoped<ISacramentReportRepository, SacramentReportRepository>();
             services.AddScoped<IMailingLabelRepository, MailingLabelRepository>();
             services.AddScoped<ICustomReportRepository, CustomReportRepository>();
+            services.AddScoped<IStoreCategoryRepository, StoreCategoryRepository>();
+            services.AddScoped<IStoreItemRepository, StoreItemRepository>();
+            services.AddScoped<IStoreCatalogRepository, StoreCatalogRepository>();
+            services.AddScoped<IStoreSettingRepository, StoreSettingRepository>();
 
             // Application
             services.AddScoped<IAuthenticationService, AuthenticationService>();
@@ -152,6 +156,10 @@ namespace CatholicConnect.Parish.API
             services.AddScoped<ISacramentReportService, SacramentReportService>();
             services.AddScoped<IMailingLabelService, MailingLabelService>();
             services.AddScoped<ICustomReportService, CustomReportService>();
+            services.AddScoped<IStoreCategoryService, StoreCategoryService>();
+            services.AddScoped<IStoreItemService, StoreItemService>();
+            services.AddScoped<IStoreCatalogService, StoreCatalogService>();
+            services.AddScoped<IStoreSettingService, StoreSettingService>();
 
             // Security: the Parish service issues the portal's tokens (JWTSetting) and checks the menu rights on the server before every action
             services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();

@@ -23,7 +23,7 @@ export const FEEDBACK_MESSAGES = Object.freeze({
   feedbackIdRequired: 'Select A Feedback.',
   replyRequired: 'Reply Is Required.',
   replyTooLong: `Reply Must Be At Most ${String(FEEDBACK_FIELD_LIMITS.reply)} Characters.`,
-  endDateBeforeStart: 'End Date Cannot Be Before Start Date.',
+  endDateBeforeStart: 'End Date Cannot Be Less Than Start Date.',
 } as const)
 
 /** True when the text is a feedback type id the API accepts. */

@@ -1,5 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
-import { LayoutDashboard, RotateCcw } from 'lucide-react'
+import { LayoutDashboard, RotateCcw } from '@app/components/icons/fontAwesome'
 import { Alert, buttonClass, Button } from '@app/components/ui'
 
 interface State {

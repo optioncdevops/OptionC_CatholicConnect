@@ -1,4 +1,4 @@
-import { BellOff, BellRing, HandCoins, History } from 'lucide-react'
+import { BellOff, BellRing, HandCoins, History } from '@app/components/icons/fontAwesome'
 import { Row, Stack, Text } from '@app/components/layout'
 import { Avatar, Badge, Button, Icon, PrimaryCard } from '@app/components/ui'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'

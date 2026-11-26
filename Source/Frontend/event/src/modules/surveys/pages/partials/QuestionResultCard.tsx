@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChevronDown, ChevronUp } from 'lucide-react'
+import { ChevronDown, ChevronUp } from '@app/components/icons/fontAwesome'
 import { Show, Stack, Text } from '@app/components/layout'
 import { Button, PrimaryCard, Icon, ProgressBar } from '@app/components/ui'
 import { idToText } from '@app/utilities/valueConvert'

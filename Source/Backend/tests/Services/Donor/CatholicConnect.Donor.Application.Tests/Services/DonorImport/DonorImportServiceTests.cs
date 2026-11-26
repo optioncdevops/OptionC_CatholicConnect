@@ -363,6 +363,47 @@ namespace CatholicConnect.Donor.Application.Tests.Services.DonorImport
         }
 
         [Fact]
+        public async Task Commit_NamesCityAndEmailFormat_FailWithTheValidatorMessages()
+        {
+            var bad = TextRow("user@example");
+            bad.FirstName = "Jane2";
+            bad.LastName = "Doe4";
+            bad.PhysicalCity = "Albany 12";
+
+            var result = await Service().CommitAsync(new DonorImportCommitDTO { Rows = [bad] });
+
+            Assert.Equal(ErrorCodes.UnprocessableEntity, result.StatusCode);
+            var errors = Assert.Single(Preview(result).Rows).Errors.Select(error => error.Message).ToList();
+            Assert.Equal([DonorMessages.FirstNameNoDigits, DonorMessages.LastNameNoDigits, DonorMessages.EmailInvalid, DonorMessages.CityNoDigits], errors);
+            Assert.Null(_repository.Committed);
+        }
+
+        [Fact]
+        public async Task Commit_NoDigitEdgeNamesAndCity_AreSaved()
+        {
+            var row = TextRow("first.last+tag@mail.example.org");
+            row.FirstName = "Mary-Ann";
+            row.LastName = "O'Brien Jr.";
+            row.PhysicalCity = "St. Louis";
+
+            var result = await Service().CommitAsync(new DonorImportCommitDTO { Rows = [row] });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal("St. Louis", Assert.Single(_repository.Committed!).PhysicalCity);
+        }
+
+        [Fact]
+        public async Task Commit_TooLongNameWithDigits_GivesOnlyTheLengthMessage()
+        {
+            var row = TextRow();
+            row.FirstName = new string('1', AuthenticationLimits.NameMaxLength + 1);
+
+            var result = await Service().CommitAsync(new DonorImportCommitDTO { Rows = [row] });
+
+            Assert.Equal([DonorMessages.FirstNameTooLong], Assert.Single(Preview(result).Rows).Errors.Select(error => error.Message));
+        }
+
+        [Fact]
         public async Task Commit_EditedRowStillInvalid_Is422AndNothingIsSaved()
         {
             var bad = TextRow("b@e2e.catholicconnect.local");

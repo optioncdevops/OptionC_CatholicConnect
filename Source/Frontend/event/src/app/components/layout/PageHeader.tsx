@@ -1,6 +1,6 @@
 import { useMemo, useSyncExternalStore, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { ChevronRight, Eye } from 'lucide-react'
+import { ChevronRight, Eye } from '@app/components/icons/fontAwesome'
 import { Link, useLocation } from 'react-router-dom'
 import { appConfig } from '@app/config/app.config'
 import { usePageTitle } from '@app/hooks/usePageTitle'
@@ -50,7 +50,7 @@ function usePageIcon() {
 }
 
 /**
- * The heading of a page as a slim title card: the icon of the page's menu entry on a small gradient tile (a slim accent bar when the entry has no icon), the title and, on the right
+ * The heading of a page as a slim title card: the icon of the page's menu entry on a small neutral tile (a slim accent bar when the entry has no icon), the title and, on the right
  * of the same row, the page actions and (on a form page) the required-field note. Only the title is shown, no label or description, to save the height; breadcrumbs sit above the card.
  * On paper only the title prints.
  */
@@ -76,21 +76,20 @@ export function PageHeader({ id, title, breadcrumbs, actions }: PageHeaderProps)
     </nav>
   ) : null
   const band = (
-    <div className={slot ? 'relative flex flex-wrap items-center justify-between gap-x-4 gap-y-2 bg-gradient-to-r from-primary-50/90 via-surface to-surface px-5 py-3 sm:px-6 dark:bg-surface-raised dark:bg-none print:p-0' : 'relative flex flex-wrap items-center justify-between gap-x-4 gap-y-2 overflow-hidden rounded-2xl border border-line/70 bg-gradient-to-r from-primary-50/90 via-surface to-surface px-4 py-2.5 shadow-[0_1px_2px_rgb(16_24_40/0.04),0_16px_32px_-20px_rgb(16_24_40/0.14)] dark:bg-surface-raised dark:bg-none print:border-0 print:p-0 print:shadow-none'}>
-      <div className="pointer-events-none absolute -top-16 -right-10 size-48 rounded-full bg-primary-500 opacity-[0.06] blur-3xl print:hidden dark:opacity-10" aria-hidden />
+    <div className={slot ? 'relative flex flex-wrap items-center justify-between gap-x-4 gap-y-2 bg-line-strong/30 px-5 py-1.5 sm:px-6 dark:bg-surface-raised dark:bg-none print:p-0' : 'relative flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-1 print:p-0'}>
       <div className="relative flex min-w-0 items-center gap-3">
         {PageIcon ? (
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary-500 to-primary-700 text-white shadow-sm print:hidden" aria-hidden><PageIcon className="size-[18px]" /></span>
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-primary-500 to-primary-700 text-white shadow-sm print:hidden" aria-hidden><PageIcon className="size-4" /></span>
         ) : (
-          <span className="h-7 w-1 shrink-0 rounded-full bg-gradient-to-b from-primary-500 to-primary-700 print:hidden" aria-hidden />
+          <span className="h-6 w-1 shrink-0 rounded-full bg-gradient-to-b from-primary-500 to-primary-700 print:hidden" aria-hidden />
         )}
         <div className="min-w-0">
-          <h1 id={id} className="font-sans text-xl leading-8 font-semibold tracking-tight text-fg [overflow-wrap:anywhere] sm:text-[1.4rem] print:text-black">{title}</h1>
+          <h1 id={id} className="font-sans text-lg leading-7 font-semibold tracking-tight text-fg [overflow-wrap:anywhere] sm:text-[1.25rem] print:text-black">{title}</h1>
         </div>
       </div>
-      <div className="relative ml-auto flex shrink-0 flex-wrap items-center justify-end gap-x-4 gap-y-2 print:hidden">
+      <div className="relative ml-auto flex max-w-full min-w-0 flex-wrap items-center justify-end gap-x-4 gap-y-2 print:hidden">
         {(preview || actions) && (
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
+          <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2">
             {preview && (
               <Button id="btnPagePreview" variant="outline" startIcon={<Eye aria-hidden />} onClick={() => { window.open(preview.href, '_blank', 'noopener,noreferrer') }}>{preview.label}</Button>
             )}

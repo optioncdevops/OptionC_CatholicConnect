@@ -21,11 +21,8 @@ export function WishlistAmountField({ rowId, entry, enabled, onChange }: Wishlis
       id={`txtAmount${rowId}`}
       label="Amount"
       hideLabel
-      type="number"
-      inputMode="decimal"
-      min={WISHLIST_FIELD_LIMITS.amountMin}
-      max={WISHLIST_FIELD_LIMITS.amountMax}
-      step={0.01}
+      inputFormat="money"
+      startSymbol="$"
       maxLength={WISHLIST_FIELD_LIMITS.amountLength}
       placeholder="Enter amount"
       disabled={!enabled}

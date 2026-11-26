@@ -44,10 +44,7 @@ export function InKindGiftsTable({ control, fields }: InKindGiftsTableProps) {
           name={`lines.${row.index}.quantity`}
           label="Contribution Quantity"
           hideLabel
-          type="number"
-          min={DONATION_FIELD_LIMITS.quantityMin}
-          max={DONATION_FIELD_LIMITS.quantityMax}
-          step={1}
+          inputFormat="integer"
           placeholder="Enter contribution quantity"
         />
       ),
@@ -63,10 +60,8 @@ export function InKindGiftsTable({ control, fields }: InKindGiftsTableProps) {
           name={`lines.${row.index}.estimatedAmount`}
           label="Estimate Amount"
           hideLabel
-          type="number"
-          min={DONATION_FIELD_LIMITS.estimateMin}
-          max={DONATION_FIELD_LIMITS.estimateMax}
-          step={0.01}
+          inputFormat="money"
+          startSymbol="$"
           placeholder="Enter estimate amount"
         />
       ),

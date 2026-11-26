@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { Check, ChevronDown, Search, X } from 'lucide-react'
+import { Check, ChevronDown, Search, X } from '@app/components/icons/fontAwesome'
 import { Spinner } from '@app/components/ui/Spinner'
 import { useClickOutside } from '@app/hooks/useClickOutside'
 import { cn } from '@app/utilities/cn'

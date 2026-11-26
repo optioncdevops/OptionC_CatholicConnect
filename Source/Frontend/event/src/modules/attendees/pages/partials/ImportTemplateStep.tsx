@@ -1,4 +1,4 @@
-import { ArrowRight, Download, X } from 'lucide-react'
+import { ArrowRight, Download, X } from '@app/components/icons/fontAwesome'
 import { notify } from '@app/components/feedback'
 import { FormActions } from '@app/components/form'
 import { Stack, Text } from '@app/components/layout'

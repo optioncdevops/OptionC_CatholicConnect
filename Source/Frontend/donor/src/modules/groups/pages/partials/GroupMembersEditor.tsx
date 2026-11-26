@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Save, Trash2, Undo2 } from 'lucide-react'
+import { Save, Trash2, Undo2 } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'

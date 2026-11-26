@@ -1,9 +1,10 @@
-import { Check, X, BookUser, MapPin, UserRound } from 'lucide-react'
+import { Check, X, BookUser, MapPin, UserRound } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormGrid, FormPhoneField, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormTextField, type Option, FormAddressLines } from '@app/components/form'
 import { Button, Icon, Modal } from '@app/components/ui'
+import { todayIsoDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import type { DonorImportFields, DonorImportPreviewRow } from '../../types/Donor.types'
 import { IMPORT_GENDER_OPTIONS, toImportFormValues } from '../../utils/donorUtils'
@@ -24,7 +25,7 @@ interface ImportRowModalProps {
 function ImportRowForm({ row, otherEmails, stateOptions, pageTitle, onSave, onClose }: Omit<ImportRowModalProps, 'row'> & { row: DonorImportPreviewRow }) {
   //#region Form
   const stateCodes = stateOptions.map((option) => option.value)
-  const { control, handleSubmit } = useForm<DonorImportFields>({ resolver: zodResolver(donorImportRowSchema(stateCodes, otherEmails)), defaultValues: toImportFormValues(row) })
+  const { control, handleSubmit } = useForm<DonorImportFields>({ resolver: zodResolver(donorImportRowSchema(stateCodes, otherEmails, todayIsoDate())), defaultValues: toImportFormValues(row) })
   //#endregion
 
   //#region Handlers
@@ -54,7 +55,7 @@ function ImportRowForm({ row, otherEmails, stateOptions, pageTitle, onSave, onCl
           <FormAddressLines control={control} id="txtaImportAddress" name1="physicalAddress1" name2="physicalAddress2" label="Address" maxLength={DONOR_FIELD_LIMITS.address} />
           <FormTextField id="txtImportCity" control={control} name="physicalCity" label="City" placeholder="Enter city" maxLength={DONOR_FIELD_LIMITS.city} />
           <FormSelect id="ddlImportState" control={control} name="physicalState" label="State" placeholder="Select state" options={stateOptions} />
-          <FormTextField id="txtImportZipCode" control={control} name="physicalZipCode" label="Zip Code" placeholder="Enter zip code" maxLength={DONOR_FIELD_LIMITS.zipCode} />
+          <FormTextField id="txtImportZipCode" control={control} name="physicalZipCode" label="Zip Code" placeholder="Enter zip code" inputFormat="zip" />
         </FormGrid>
       </FormSection>
       <FormSection id="sectionImportOther" icon={<Icon as={BookUser} />} title="Education, Occupation And Interests">

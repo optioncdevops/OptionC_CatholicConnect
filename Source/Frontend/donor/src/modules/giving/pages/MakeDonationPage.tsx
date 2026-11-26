@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { CreditCard, Save, X, Church, DollarSign, Repeat, UserRound } from 'lucide-react'
+import { CreditCard, Save, X, Church, DollarSign, Repeat, UserRound } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
@@ -20,7 +20,7 @@ import {
   AMOUNT_OPTIONS, DAY_OF_MONTH_OPTIONS, FREQUENCY_OPTIONS, GIVING_PATHS, WEEKDAY_OPTIONS, categoryOptions, chosenAmount, editFrequencyOptions, emptyDonationForm,
   groupOptions, liveSurveyQuestions, openPaymentPage, payAsOptions, savedFromError, scheduleKeyFromState, targetFromState, toDonationInput, toDonationValues, toScheduleFormValues,
 } from '../utils/givingUtils'
-import { FREQUENCY_IDS, GIVING_FIELD_LIMITS, GIVING_MESSAGES, PAY_AS_IDS, donationSchema, isRecurringFrequency } from '../validators/Giving.validator'
+import { FREQUENCY_IDS, GIVING_FIELD_LIMITS, GIVING_MESSAGES, PAY_AS_IDS, authorizedUntilBounds, donationSchema, isRecurringFrequency } from '../validators/Giving.validator'
 import { DonationEventImageTile } from './partials/DonationEventImageTile'
 import { DonationSurveyModal } from './partials/DonationSurveyModal'
 import { PaymentResultModal } from './partials/PaymentResultModal'
@@ -71,6 +71,8 @@ export default function MakeDonationPage() {
   const { control, handleSubmit, reset, setValue, formState: { isSubmitting } } = useForm<DonationFormValues>({ resolver: zodResolver(schema), defaultValues: emptyDonationForm(today) })
   const amountChoice = useWatch({ control, name: 'amountChoice' })
   const frequency = useWatch({ control, name: 'frequency' })
+  const effectiveFrom = useWatch({ control, name: 'effectiveFrom' })
+  const untilBounds = authorizedUntilBounds(frequency, effectiveFrom, today)
   const donorTypeId = useWatch({ control, name: 'donorTypeId' })
   const hasPrayer = useWatch({ control, name: 'hasPrayer' })
   //#endregion
@@ -210,12 +212,10 @@ export default function MakeDonationPage() {
                       control={control}
                       name="otherAmount"
                       label="Amount"
-                      type="number"
+                      inputFormat="money"
+                      startSymbol="$"
                       required
                       autoFocus
-                      min={GIVING_FIELD_LIMITS.amountMin}
-                      max={GIVING_FIELD_LIMITS.amountMax}
-                      step={0.01}
                       placeholder="Enter amount"
                     />
                   </FormGrid>
@@ -230,7 +230,7 @@ export default function MakeDonationPage() {
                     </Show>
                     <Show when={isRecurringFrequency(frequency)}>
                       <FormTextField id="dtpEffectiveFrom" control={control} name="effectiveFrom" label="Effective From" type="date" required min={today} placeholder="Select effective from" />
-                      <FormTextField id="dtpAuthorizedUntil" control={control} name="authorizedUntil" label="Authorized Until Date" type="date" required min={today} placeholder="Select authorized until date" />
+                      <FormTextField id="dtpAuthorizedUntil" control={control} name="authorizedUntil" label="Authorized Until Date" type="date" required min={untilBounds.min} max={untilBounds.max} placeholder="Select authorized until date" />
                     </Show>
                     <Show when={frequency === FREQUENCY_IDS.monthly || frequency === FREQUENCY_IDS.annual}>
                       <FormNativeSelect id="ddlChooseDate" control={control} name="dayOfMonth" label="Choose Date" required placeholder="Select choose date" options={[...DAY_OF_MONTH_OPTIONS]} />

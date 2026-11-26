@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Grid, Heading, PageHeader, Show, Stack } from '@app/components/layout'
+import { Grid, Heading, PageHeader, Show, Stack, PagePanel } from '@app/components/layout'
 import { Alert, ConfirmDialog, EmptyState, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useSetGroupSubscription, useSetOrganizationSubscription, useSubscriptions } from '../hooks/useSubscriptions'
@@ -68,6 +68,7 @@ export default function SubscriptionPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      <PagePanel>
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
@@ -106,6 +107,7 @@ export default function SubscriptionPage() {
         onConfirm={confirmToggle}
         onCancel={() => { setToToggle(null) }}
       />
+      </PagePanel>
     </Stack>
   )
   //#endregion

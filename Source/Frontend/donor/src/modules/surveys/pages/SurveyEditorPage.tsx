@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Plus, Save, X, CircleHelp, ClipboardList } from 'lucide-react'
+import { Plus, Save, X, CircleHelp, ClipboardList } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useFieldArray, useForm, type FieldErrors } from 'react-hook-form'
 import { useLocation, useNavigate } from 'react-router-dom'

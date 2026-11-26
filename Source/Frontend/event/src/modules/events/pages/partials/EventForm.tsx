@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { Save, X } from 'lucide-react'
+import { Save, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
@@ -133,7 +133,7 @@ export function EventForm({ event, currentStatusId, options, locked, pageTitle, 
         // A saved edit opens the read-only view of the event.
         void navigate(`/events/${String(event.id)}`, { replace: true })
       } else {
-        const result = await create.mutateAsync(toInput(values))
+        const result = await create.mutateAsync(toInput({ ...values, statusId: values.statusId || plannedStatusId(options.statuses) }))
         await updateGreetings.mutateAsync({ id: result.data, input: toGreetingsInput(values) })
         if (values.contactIds.length > 0) await saveContacts.mutateAsync(toEventContactsInput(result.data, values))
         // A new event starts with every module on; the switches are sent only when one was changed.
