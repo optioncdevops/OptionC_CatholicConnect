@@ -50,11 +50,7 @@ export function PledgeConfirmTable({ control, fields, receivers }: PledgeConfirm
           name={`lines.${row.index}.quantity`}
           label="Received Quantity"
           hideLabel
-          type="number"
-          inputMode="numeric"
-          min={PLEDGE_FIELD_LIMITS.quantityMin}
-          max={PLEDGE_FIELD_LIMITS.quantityMax}
-          step={1}
+          inputFormat="integer"
           placeholder="Enter received quantity"
         />
       ),
@@ -70,10 +66,8 @@ export function PledgeConfirmTable({ control, fields, receivers }: PledgeConfirm
           name={`lines.${row.index}.estimatedAmount`}
           label="Estimate Amount"
           hideLabel
-          type="number"
-          min={PLEDGE_FIELD_LIMITS.estimateMin}
-          max={PLEDGE_FIELD_LIMITS.estimateMax}
-          step={0.01}
+          inputFormat="money"
+          startSymbol="$"
           placeholder="Enter estimate amount"
         />
       ),

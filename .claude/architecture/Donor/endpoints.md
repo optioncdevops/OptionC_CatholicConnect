@@ -18,7 +18,7 @@
 | Authentication | `ResetPassword` (anonymous) | POST | `{ token, newPassword }` | 200, 400, 422 | `Donor.usp_PasswordReset_Manage` 3 | same |
 | Registration | `GetOrganizations` (anonymous) | GET | - | `[{ organizationId, organizationName }]` | `Donor.usp_Registration_Manage` 1 | same |
 | Registration | `CheckEmail` (anonymous) | POST | `{ email, organizationId }` | `{ status }`: `New`, `Existing` or `AlreadyMember` | `Donor.usp_Registration_Manage` 2 | same |
-| Registration | `SignUp` (anonymous) | POST | `{ organizationId, firstName, lastName, email, password }` | 201 new account, 200 joined, 409 already a member, 422 wrong password of the existing account or organisation not open, 403 account deleted or membership removed, 400 | `Donor.usp_Registration_Manage` 3 (role always 3) | same |
+| Registration | `SignUp` (anonymous) | POST | `{ organizationId, firstName, lastName, email, password, phoneNumber }` (`phoneNumber` required, exactly 10 digits, since 2026-11-25 / script `050`) | 201 new account, 200 joined, 409 already a member, 422 wrong password of the existing account or organisation not open, 403 account deleted or membership removed, 400 | `Donor.usp_Registration_Manage` 3 (role always 3) | same |
 
 | Lookup | `GetStates`, `GetCountries`, `GetRelationTypes` | GET | - | `[{ id, name, code }]`; 401, 403 | `Donor.usp_Lookup_Get` 1, 2, 3 | controller, service, security, e2e |
 | Organization (SuperAdmin) | `GetList`, `GetById`, `GetLogo`, `GetAccessRights` | GET | paged query / `organizationId` | `PagedResult<OrganizationListResult>`, `OrganizationDetailResult`, the image, `PagedResult<OrganizationBaseResult>`; 404 | `Donor.usp_Organization_Manage` 5, 4, 4, 6 | controller, validator, service, security, e2e |

@@ -10,7 +10,7 @@ namespace CatholicConnect.Donor.API.Validators.SurveyAnswer
         /// </summary>
         public SurveyEventDTOValidator()
         {
-            RuleFor(input => input.EventId).GreaterThan(0).WithMessage(DonorMessages.EventSelectRequired);
+            RuleFor(input => input.EventId).GreaterThan(0).WithMessage(DonorMessages.SurveyEventRequired);
         }
     }
 
@@ -25,7 +25,7 @@ namespace CatholicConnect.Donor.API.Validators.SurveyAnswer
         public SurveyAnswerKeyDTOValidator()
         {
             RuleFor(input => input.SurveyId).GreaterThan(0).WithMessage(DonorMessages.SurveySelectRequired);
-            RuleFor(input => input.EventId).GreaterThan(0).WithMessage(DonorMessages.EventSelectRequired);
+            RuleFor(input => input.EventId).GreaterThan(0).WithMessage(DonorMessages.SurveyEventRequired);
         }
     }
 

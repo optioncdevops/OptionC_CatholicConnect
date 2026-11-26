@@ -75,6 +75,7 @@ namespace CatholicConnect.Donor.API.Tests.Validators.Group
         [Theory]
         [InlineData("", DonorMessages.EmailRequired)]
         [InlineData("nope", DonorMessages.EmailInvalid)]
+        [InlineData("member@example", DonorMessages.EmailInvalid)]
         public void Invite_InvalidEmail_FailsWithTheMessage(string email, string message)
         {
             Assert.Equal(message, Assert.Single(new GroupInviteDTOValidator().Validate(new GroupInviteDTO { GroupId = 9, Emails = [email] }).Errors).ErrorMessage);

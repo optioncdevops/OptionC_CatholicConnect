@@ -45,7 +45,7 @@ namespace CatholicConnect.Donor.API.Validators.EventShare
             RuleLevelCascadeMode = CascadeMode.Stop;
             RuleFor(input => input.EventId).GreaterThan(0).WithMessage(DonorMessages.EventSelectRequired);
             RuleFor(input => input.Emails).NotNull().WithMessage(DonorMessages.ShareEmailsRange).Must(emails => emails.Count is >= EventShareLimits.EmailsMin and <= EventShareLimits.EmailsMax).WithMessage(DonorMessages.ShareEmailsRange).Must(emails => emails.Select(email => (email ?? string.Empty).Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count() == emails.Count).WithMessage(DonorMessages.ShareEmailsDuplicate);
-            RuleForEach(input => input.Emails).Cascade(CascadeMode.Stop).NotEmpty().WithMessage(DonorMessages.EmailRequired).MaximumLength(AuthenticationLimits.EmailMaxLength).WithMessage(DonorMessages.EmailTooLong).EmailAddress().WithMessage(DonorMessages.EmailInvalid);
+            RuleForEach(input => input.Emails).Cascade(CascadeMode.Stop).NotEmpty().WithMessage(DonorMessages.EmailRequired).MaximumLength(AuthenticationLimits.EmailMaxLength).WithMessage(DonorMessages.EmailTooLong).Matches(AuthenticationLimits.EmailPattern).WithMessage(DonorMessages.EmailInvalid);
             RuleFor(input => input.Content).NotEmpty().WithMessage(DonorMessages.ShareContentRequired).MaximumLength(EventShareLimits.ContentMaxLength).WithMessage(DonorMessages.ShareContentTooLong);
         }
     }

@@ -147,17 +147,17 @@ export const joinDateTime = (date: string, time: string): string => (isoDatePart
 /** The calendar year of a date in the local time zone (`2026`), today's by default; `0` for an invalid date. */
 export const currentYear = (now: Date = new Date()): number => (isValid(now) ? now.getFullYear() : 0)
 
-/** Matches a US `MM/dd/yyyy` date, the form a legacy API sends (SQL Server `CONVERT(..., 101)`). */
-const US_DATE = /^(\d{2})\/(\d{2})\/(\d{4})$/
+/** Matches a US `MM/dd/yyyy` date, the form a legacy API sends (SQL Server `CONVERT(..., 101)`), or the short `M/d/yyyy` a person types. */
+const US_DATE = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/
 
 /**
- * A US `MM/dd/yyyy` date of a legacy API as `yyyy-MM-dd`; an ISO date or date-time gives its date part; `''` when there is none or it is not a
+ * A US `MM/dd/yyyy` (or `M/d/yyyy`) date as `yyyy-MM-dd`; an ISO date or date-time gives its date part; `''` when there is none or it is not a
  * real date. The text is only re-ordered, never read as a time, so no time zone can shift it.
  */
 export const fromUsDate = (value: string | null | undefined): string => {
   const text = value?.trim() ?? ''
   const match = US_DATE.exec(text)
-  return isoDatePart(match ? `${match[3] ?? ''}-${match[1] ?? ''}-${match[2] ?? ''}` : text)
+  return isoDatePart(match ? `${match[3] ?? ''}-${(match[1] ?? '').padStart(2, '0')}-${(match[2] ?? '').padStart(2, '0')}` : text)
 }
 
 /** A `yyyy-MM-dd` date (or the date of an ISO date-time) as the US `MM/dd/yyyy` a legacy API reads; `''` when there is none or it is not a real date. */

@@ -36,7 +36,7 @@ export const GIVING_MESSAGES = Object.freeze({
   effectiveFromRequired: 'Effective From Is Required.',
   effectiveFromInPast: 'Effective From Cannot Be Before Today.',
   authorizedUntilRequired: 'Authorized Until Date Is Required.',
-  rangeInvalid: 'Please Select Valid Date Range.',
+  rangeInvalid: 'Enter A Valid Date Range.',
   rangeTooLong: 'Authorized Until Date Must Be Within 5 Years Of Effective From.',
   weekDaysRequired: 'Please Select At Least One Day From The Week Days.',
   dayOfMonthRange: 'Choose Date Must Be Between 1 And 28.',
@@ -96,6 +96,13 @@ export const minimumAuthorizedUntil = (frequency: string, from: string): string 
 
 /** The latest Authorized Until of a range starting `from`: 5 years later. */
 export const maximumAuthorizedUntil = (from: string): string => shiftIsoDate(from, GIVING_FIELD_LIMITS.rangeMaxMonths)
+
+/**
+ * The dates the Authorized Until picker offers, equal to the schema: from the frequency minimum after Effective From to 5 years after it; before
+ * Effective From is chosen, from `today` (`yyyy-MM-dd`) with no upper bound.
+ */
+export const authorizedUntilBounds = (frequency: string, effectiveFrom: string, today: string): { min: string; max: string | undefined } =>
+  effectiveFrom === '' ? { min: today, max: undefined } : { min: minimumAuthorizedUntil(frequency, effectiveFrom), max: maximumAuthorizedUntil(effectiveFrom) }
 
 /** True when the amount has at most two decimals. */
 const hasTwoDecimalsAtMost = (value: number): boolean => Math.abs(value * 100 - Math.round(value * 100)) < 1e-6

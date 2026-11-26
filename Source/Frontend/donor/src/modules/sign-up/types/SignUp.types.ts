@@ -18,12 +18,14 @@ export interface CheckEmailAnswer {
   status: CheckEmailStatus
 }
 
-/** The body of `Registration/SignUp`; an existing account sends only its password (the names stay empty and the API keeps the account's own). */
+/** The body of `Registration/SignUp`; an existing account sends only its password (the names and phone stay empty and the API keeps the account's own). */
 export interface SignUpInput {
   organizationId: number
   firstName: string
   lastName: string
   email: string
+  /** The 10 digits of the phone number of a new account (legacy: required); empty for an existing account. */
+  phoneNumber: string
   password: string
 }
 
@@ -45,6 +47,8 @@ export interface CheckEmailFormValues {
 export interface SignUpFormValues {
   firstName: string
   lastName: string
+  /** The digits only (the field shows the mask). */
+  phoneNumber: string
   password: string
   confirmPassword: string
 }

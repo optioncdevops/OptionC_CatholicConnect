@@ -37,7 +37,7 @@ namespace CatholicConnect.Donor.API.Tests.Validators.SurveyAnswer
         /// <param name="message">The expected message.</param>
         [Theory]
         [InlineData("survey", DonorMessages.SurveySelectRequired)]
-        [InlineData("event", DonorMessages.EventSelectRequired)]
+        [InlineData("event", DonorMessages.SurveyEventRequired)]
         [InlineData("none", DonorMessages.SurveyAnswersRequired)]
         [InlineData("twice", DonorMessages.SurveyAnswerQuestionDuplicate)]
         [InlineData("empty", DonorMessages.SurveyAnswersRequired)]
@@ -68,7 +68,7 @@ namespace CatholicConnect.Donor.API.Tests.Validators.SurveyAnswer
         [Fact]
         public void Keys_Rules_AreChecked()
         {
-            Assert.Equal(DonorMessages.EventSelectRequired, Assert.Single(new SurveyEventDTOValidator().Validate(new SurveyEventDTO()).Errors).ErrorMessage);
+            Assert.Equal(DonorMessages.SurveyEventRequired, Assert.Single(new SurveyEventDTOValidator().Validate(new SurveyEventDTO()).Errors).ErrorMessage);
             Assert.True(new SurveyEventDTOValidator().Validate(new SurveyEventDTO { EventId = 27 }).IsValid);
             Assert.Equal(2, new SurveyAnswerKeyDTOValidator().Validate(new SurveyAnswerKeyDTO()).Errors.Count);
         }

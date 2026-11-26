@@ -259,7 +259,7 @@ namespace CatholicConnect.Donor.Application.Services.Survey
                 if (userContext.RoleId == (int)DonorRole.Admin && input.EventId is not > 0)
                 {
                     result.StatusCode = ErrorCodes.BadRequest;
-                    result.StatusMessage = DonorMessages.EventSelectRequired;
+                    result.StatusMessage = DonorMessages.SurveyEventRequired;
                     return result;
                 }
 

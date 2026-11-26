@@ -297,10 +297,10 @@ namespace CatholicConnect.Donor.Infrastructure
         /// </summary>
         public static class Group
         {
-            /// <summary>The group name (Donor.GroupsDetails.GroupName varchar(100)).</summary>
+            /// <summary>The group name (Donor.GroupsDetails.GroupName nvarchar(100)).</summary>
             public const string GroupName = "@GroupName";
 
-            /// <summary>The purpose of the group (Donor.GroupsDetails.Purpose varchar(1000)).</summary>
+            /// <summary>The purpose of the group (Donor.GroupsDetails.Purpose nvarchar(1000)).</summary>
             public const string Purpose = "@Purpose";
 
             /// <summary>1 for a family group, 0 for a friends group (stored on create only, legacy).</summary>
@@ -384,7 +384,7 @@ namespace CatholicConnect.Donor.Infrastructure
         /// </summary>
         public static class Category
         {
-            /// <summary>The category name (Donor.OrgDonationPurposeCategory.CategoryName varchar(100)).</summary>
+            /// <summary>The category name (Donor.OrgDonationPurposeCategory.CategoryName nvarchar(100)).</summary>
             public const string CategoryName = "@CategoryName";
         }
 
@@ -432,7 +432,7 @@ namespace CatholicConnect.Donor.Infrastructure
             /// <summary>1 approves a Submitted cheque, 0 rejects it.</summary>
             public const string Approve = "@Approve";
 
-            /// <summary>The reason of a rejected cheque (varchar(500)).</summary>
+            /// <summary>The reason of a rejected cheque (nvarchar(500)).</summary>
             public const string Reason = "@Reason";
 
             /// <summary>The donor or the group a list is filtered on (by @DonorTypeId).</summary>
@@ -483,7 +483,7 @@ namespace CatholicConnect.Donor.Infrastructure
             /// <summary>The first day whose open instalments a stop cancels (date).</summary>
             public const string StopOn = "@StopOn";
 
-            /// <summary>The reason of a stop (varchar(200)).</summary>
+            /// <summary>The reason of a stop (nvarchar(200)).</summary>
             public const string Comments = "@Comments";
 
             /// <summary>The My Giving filter Is Online Donation (bit; NULL = all).</summary>
@@ -586,7 +586,7 @@ namespace CatholicConnect.Donor.Infrastructure
             /// <summary>The feedback type: 1 Appreciation, 2 Improvement, 3 Positive Notes.</summary>
             public const string FeedbackTypeId = "@FeedbackTypeId";
 
-            /// <summary>The feedback text (varchar(500)).</summary>
+            /// <summary>The feedback text (nvarchar(500)).</summary>
             public const string Text = "@Feedback";
 
             /// <summary>The feedback a reply is for.</summary>

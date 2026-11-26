@@ -50,6 +50,7 @@ export default function EventFormPage() {
     values: event ? toFormValues(event) : undefined,
   })
   const isFundRaising = useWatch({ control, name: 'isFundRaising' })
+  const startDate = useWatch({ control, name: 'startDate' })
   //#endregion
 
   //#region Handlers
@@ -90,7 +91,7 @@ export default function EventFormPage() {
             <FormTextField id="txtLocation" control={control} name="location" label="Location" required placeholder="Enter location" maxLength={EVENT_FIELD_LIMITS.location} />
             <FormTextField id="dtpStartDate" control={control} name="startDate" label="Start Date" type="date" required placeholder="Select start date" min={isEdit ? undefined : today} />
             <FormTextField id="txtStartTime" control={control} name="startTime" label="Start Time" type="time" required placeholder="Select start time" />
-            <FormTextField id="dtpEndDate" control={control} name="endDate" label="End Date" type="date" required placeholder="Select end date" />
+            <FormTextField id="dtpEndDate" control={control} name="endDate" label="End Date" type="date" required placeholder="Select end date" min={startDate || undefined} />
             <FormTextField id="txtEndTime" control={control} name="endTime" label="End Time" type="time" required placeholder="Select end time" />
             <FormNativeSelect id="ddlStatus" control={control} name="statusId" label="Status" required placeholder="Select status" options={[...EVENT_STATUS_OPTIONS]} />
           </FormGrid>
@@ -109,11 +110,9 @@ export default function EventFormPage() {
                 control={control}
                 name="targetAmount"
                 label="Target Amount"
-                type="number"
+                inputFormat="money"
+                startSymbol="$"
                 required
-                min={EVENT_FIELD_LIMITS.targetAmountMin}
-                max={EVENT_FIELD_LIMITS.targetAmountMax}
-                step={0.01}
                 placeholder="Enter target amount"
               />
             </Show>

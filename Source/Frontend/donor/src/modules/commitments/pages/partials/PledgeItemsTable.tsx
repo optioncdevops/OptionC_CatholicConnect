@@ -85,11 +85,7 @@ export function PledgeItemsTable({ control, fields, today }: PledgeItemsTablePro
           name={`lines.${row.index}.quantity`}
           label="Committed Quantity"
           hideLabel
-          type="number"
-          inputMode="numeric"
-          min={COMMITMENT_FIELD_LIMITS.quantityMin}
-          max={COMMITMENT_FIELD_LIMITS.quantityMax}
-          step={1}
+          inputFormat="integer"
           placeholder="Enter committed quantity"
         />
       ),
