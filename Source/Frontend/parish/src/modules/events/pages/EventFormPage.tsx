@@ -14,7 +14,7 @@ import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { EventFlyerCard } from '../components/EventFlyerCard'
 import { EventGalleryCard } from '../components/EventGalleryCard'
-import { useCreateEvent, useEventItem, useEventOptions, useUpdateEvent } from '../hooks/useEvents'
+import { useCreateEvent, useEventItem, useEventOptions, useUpdateEvent, useUploadEventBanner, useUploadEventFile } from '../hooks/useEvents'
 import type { EventFormValues } from '../types/Event.types'
 import { emptyEvent, eventIdFromState, filesOfKind, lookupOptions, toEventFormValues, toEventInput, toEventUpdateInput } from '../utils/eventUtils'
 import { EVENT_FIELD_LIMITS, EVENT_FILE_KIND, EVENT_RECURRENCE, EVENT_RECURRENCE_OPTIONS, EVENT_STATUS_OPTIONS, eventSchema } from '../validators/Event.validator'
@@ -23,8 +23,8 @@ import { EventBannerCard } from './partials/EventBannerCard'
 const PAGE_TITLE = 'Events'
 
 /**
- * Add (`/add-event`) and edit (`/edit-event`, the id in `location.state`) an event of the parish. The first save switches the page to edit mode with the new id,
- * where the banner, the gallery images and the flyer are sent. Only an event the API marks `isEditable` can be changed.
+ * Add (`/add-event`) and edit (`/edit-event`, the id in `location.state`) an event of the parish. The banner, the gallery images and the flyer are chosen in the
+ * Files section on both pages and sent by Save after the event itself is saved. Only an event the API marks `isEditable` can be changed.
  */
 export default function EventFormPage() {
   const { pathname, state } = useLocation()
@@ -35,9 +35,10 @@ export default function EventFormPage() {
 }
 
 /**
- * The form of one event: Category, Title, Start Date, End Date, All Day, Time From, Time To, Schedule Note, Recurrence and Repeat Until, the location (Venue,
- * Address, Map URL, Online Meeting URL), Short Description, Description (rich text), Registration (URL, deadline, cost), Contact, Status, Publish At, Expires At,
- * Featured and the audience (Roles; none means every user of the parish). Keyed by the event, so another starts fresh.
+ * The form of one event, four short fields to a row: Details (Category, Title, Short Description, Description), Schedule (Start Date, End Date, Time From and Time
+ * To unless All Day, All Day, Recurrence, Repeat Until, Schedule Note), Venue (Venue Name, Map URL, Online Meeting URL, Address), Registration And Contact,
+ * Publishing (Status, Publish At, Expires At, Featured), Audience (the Roles; none means every user of the parish) and Files (Banner,
+ * Gallery Images, Flyer). Keyed by the event, so another starts fresh.
  */
 function EventForm({ id }: { id: number | undefined }) {
   //#region Hooks
@@ -47,39 +48,75 @@ function EventForm({ id }: { id: number | undefined }) {
   const existing = useEventItem(id)
   const create = useCreateEvent()
   const update = useUpdateEvent()
+  const uploadBanner = useUploadEventBanner()
+  const uploadFile = useUploadEventFile()
   //#endregion
 
   //#region States
   const [formError, setFormError] = useState<string>()
+  const [bannerQueue, setBannerQueue] = useState<File[]>([])
+  const [imageQueue, setImageQueue] = useState<File[]>([])
+  const [flyerQueue, setFlyerQueue] = useState<File[]>([])
   //#endregion
 
   //#region Form
   const values = useMemo(() => (existing.data ? toEventFormValues(existing.data) : undefined), [existing.data])
-  // An upload refetches the event (its banner and files change); `keepDirtyValues` keeps what the person has typed and not saved yet.
+  // A removed banner, image or flyer refetches the event; `keepDirtyValues` keeps what was typed and not saved yet, so only the untouched fields take the fresh values.
   const { control, handleSubmit, formState: { isDirty, isSubmitting } } = useForm<EventFormValues>({ resolver: zodResolver(eventSchema), defaultValues: emptyEvent(), values, resetOptions: { keepDirtyValues: true } })
   const [isAllDay, recurrence, isRegistrationRequired] = useWatch({ control, name: ['isAllDay', 'recurrence', 'isRegistrationRequired'] })
   const categories = useMemo(() => lookupOptions(options.data?.categories ?? []), [options.data])
   const roles = useMemo(() => lookupOptions(options.data?.roles ?? []), [options.data])
   const canWrite = access.canWrite && (id === undefined || existing.data?.item.isEditable === true)
+  const hasQueuedFiles = bannerQueue.length + imageQueue.length + flyerQueue.length > 0
   //#endregion
 
   //#region Functions
   const goToList = () => { void navigate('/events') }
+
+  /**
+   * Sends the queued banner, gallery images and flyer of the saved event one by one. A failed file shows the API's message and the rest are still sent; the files
+   * that failed stay queued. Answers true when every file was sent.
+   */
+  const sendQueuedFiles = async (eventId: number): Promise<boolean> => {
+    const send = async (file: File, call: () => Promise<unknown>): Promise<File[]> => {
+      try {
+        await call()
+        return []
+      } catch (e) {
+        notify.failure(PAGE_TITLE, e)
+        return [file]
+      }
+    }
+    const failedBanner: File[] = []
+    for (const file of bannerQueue) failedBanner.push(...await send(file, () => uploadBanner.mutateAsync({ eventId, file })))
+    const failedImages: File[] = []
+    for (const file of imageQueue) failedImages.push(...await send(file, () => uploadFile.mutateAsync({ eventId, kind: EVENT_FILE_KIND.image, file })))
+    const failedFlyer: File[] = []
+    for (const file of flyerQueue) failedFlyer.push(...await send(file, () => uploadFile.mutateAsync({ eventId, kind: EVENT_FILE_KIND.flyer, file })))
+    setBannerQueue(failedBanner)
+    setImageQueue(failedImages)
+    setFlyerQueue(failedFlyer)
+    return failedBanner.length + failedImages.length + failedFlyer.length === 0
+  }
   //#endregion
 
   //#region Handlers
+  // Save covers the event and its files: the event is created or updated (one toast with the API's message), then the queued files are sent. On add a failed
+  // file opens the new event in edit mode so it can be sent again; on edit the failed files stay queued on the page.
   const handleValid = async (v: EventFormValues) => {
     setFormError(undefined)
     try {
       if (id === undefined) {
         const result = await create.mutateAsync(toEventInput(v))
         notify.result(PAGE_TITLE, result)
-        if (typeof result.data === 'number') void navigate('/edit-event', { state: { id: result.data }, replace: true })
-        else goToList()
+        if (typeof result.data !== 'number') { goToList(); return }
+        const newId = result.data
+        if (await sendQueuedFiles(newId)) goToList()
+        else void navigate('/edit-event', { state: { id: newId }, replace: true })
         return
       }
       notify.result(PAGE_TITLE, await update.mutateAsync(toEventUpdateInput(id, v)))
-      goToList()
+      if (await sendQueuedFiles(id)) goToList()
     } catch (e) {
       setFormError(errorMessage(e))
     }
@@ -102,15 +139,12 @@ function EventForm({ id }: { id: number | undefined }) {
       <Show when={id !== undefined && !canWrite}>
         <Alert tone="info" title={PAGE_TITLE}>This event is read only for you.</Alert>
       </Show>
-      <Form id="formEvent" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting}>
+      <Form id="formEvent" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty || hasQueuedFiles} submitting={isSubmitting}>
         <FormRequiredNote id="txtRequiredNote" />
-        <FormSection id="sectionEvent" title="Event">
-          <FormGrid cols={2}>
-            <FormSpan>
-              <FormTextField control={control} id="txtEventTitle" name="title" label="Title" required autoFocus placeholder="Enter title" maxLength={EVENT_FIELD_LIMITS.title} disabled={!canWrite} />
-            </FormSpan>
+        <FormSection id="sectionEvent" title="Details">
+          <FormGrid cols={4}>
             <FormSelect control={control} id="ddlEventCategory" name="categoryId" label="Category" required placeholder="Select category" options={categories} disabled={!canWrite} />
-            <FormSwitch control={control} id="chkEventFeatured" name="isFeatured" label="Featured" description="Mark this event as featured." disabled={!canWrite} />
+            <FormTextField control={control} id="txtEventTitle" name="title" label="Title" required autoFocus placeholder="Enter title" maxLength={EVENT_FIELD_LIMITS.title} disabled={!canWrite} />
             <FormSpan>
               <FormTextarea control={control} id="txtaEventShortDescription" name="shortDescription" label="Short Description" required placeholder="Enter short description" rows={3} maxLength={EVENT_FIELD_LIMITS.shortDescription} showCount disabled={!canWrite} />
             </FormSpan>
@@ -119,45 +153,41 @@ function EventForm({ id }: { id: number | undefined }) {
             </FormSpan>
           </FormGrid>
         </FormSection>
-        <FormSection id="sectionEventSchedule" title="Date And Time">
-          <FormGrid cols={2}>
+        <FormSection id="sectionEventSchedule" title="Schedule">
+          <FormGrid cols={4}>
             <FormTextField control={control} id="dtpEventStartDate" name="startDate" label="Start Date" type="date" required placeholder="Select start date" disabled={!canWrite} />
             <FormTextField control={control} id="dtpEventEndDate" name="endDate" label="End Date" type="date" required placeholder="Select end date" disabled={!canWrite} />
-            <FormSpan>
-              <FormSwitch control={control} id="chkEventAllDay" name="isAllDay" label="All Day" description="The event has no start or end time." disabled={!canWrite} />
-            </FormSpan>
             <Show when={!isAllDay}>
               <FormTextField control={control} id="dtpEventTimeFrom" name="timeFrom" label="Time From" type="time" placeholder="Select time from" disabled={!canWrite} />
               <FormTextField control={control} id="dtpEventTimeTo" name="timeTo" label="Time To" type="time" placeholder="Select time to" disabled={!canWrite} />
             </Show>
-            <FormSpan>
-              <FormTextField control={control} id="txtEventScheduleNote" name="scheduleNote" label="Schedule Note" placeholder="Enter schedule note" maxLength={EVENT_FIELD_LIMITS.scheduleNote} disabled={!canWrite} />
-            </FormSpan>
+            <FormSwitch control={control} id="chkEventAllDay" fieldAligned name="isAllDay" label="All Day" description="The event has no start or end time." disabled={!canWrite} />
             <FormSelect control={control} id="ddlEventRecurrence" name="recurrence" label="Recurrence" required placeholder="Select recurrence" options={EVENT_RECURRENCE_OPTIONS} searchable={false} clearable={false} disabled={!canWrite} />
             <Show when={recurrence !== EVENT_RECURRENCE.none}>
               <FormTextField control={control} id="dtpEventRecurrenceUntil" name="recurrenceUntil" label="Repeat Until" type="date" required placeholder="Select repeat until" disabled={!canWrite} />
             </Show>
+            <FormSpan>
+              <FormTextField control={control} id="txtEventScheduleNote" name="scheduleNote" label="Schedule Note" placeholder="Enter schedule note" maxLength={EVENT_FIELD_LIMITS.scheduleNote} disabled={!canWrite} />
+            </FormSpan>
           </FormGrid>
         </FormSection>
-        <FormSection id="sectionEventLocation" title="Location">
-          <FormGrid cols={2}>
+        <FormSection id="sectionEventLocation" title="Venue">
+          <FormGrid cols={4}>
             <FormTextField control={control} id="txtEventVenueName" name="venueName" label="Venue Name" placeholder="Enter venue name" maxLength={EVENT_FIELD_LIMITS.venueName} disabled={!canWrite} />
-            <FormTextField control={control} id="txtEventAddress" name="address" label="Address" placeholder="Enter address" maxLength={EVENT_FIELD_LIMITS.address} disabled={!canWrite} />
             <FormTextField control={control} id="txtEventMapUrl" name="mapUrl" label="Map URL" type="url" placeholder="Enter map URL" maxLength={EVENT_FIELD_LIMITS.url} disabled={!canWrite} />
             <FormTextField control={control} id="txtEventOnlineMeetingUrl" name="onlineMeetingUrl" label="Online Meeting URL" type="url" placeholder="Enter online meeting URL" maxLength={EVENT_FIELD_LIMITS.url} disabled={!canWrite} />
+            <FormSpan>
+              <FormTextField control={control} id="txtEventAddress" name="address" label="Address" placeholder="Enter address" maxLength={EVENT_FIELD_LIMITS.address} disabled={!canWrite} />
+            </FormSpan>
           </FormGrid>
         </FormSection>
         <FormSection id="sectionEventRegistration" title="Registration And Contact">
-          <FormGrid cols={2}>
-            <FormSpan>
-              <FormSwitch control={control} id="chkEventRegistrationRequired" name="isRegistrationRequired" label="Registration Required" description="People must register before they attend." disabled={!canWrite} />
-            </FormSpan>
+          <FormGrid cols={4}>
+            <FormSwitch control={control} id="chkEventRegistrationRequired" fieldAligned name="isRegistrationRequired" label="Registration Required" description="People must register before they attend." disabled={!canWrite} />
             <Show when={isRegistrationRequired}>
               <FormTextField control={control} id="txtEventRegistrationUrl" name="registrationUrl" label="Registration URL" type="url" placeholder="Enter registration URL" maxLength={EVENT_FIELD_LIMITS.url} disabled={!canWrite} />
               <FormTextField control={control} id="dtpEventRegistrationDeadline" name="registrationDeadline" label="Registration Deadline" type="date" placeholder="Select registration deadline" disabled={!canWrite} />
-              <FormSpan>
-                <FormTextField control={control} id="txtEventCostInfo" name="costInfo" label="Cost" placeholder="Enter cost" maxLength={EVENT_FIELD_LIMITS.costInfo} disabled={!canWrite} />
-              </FormSpan>
+              <FormTextField control={control} id="txtEventCostInfo" name="costInfo" label="Cost" placeholder="Enter cost" maxLength={EVENT_FIELD_LIMITS.costInfo} disabled={!canWrite} />
             </Show>
             <FormTextField control={control} id="txtEventContactName" name="contactName" label="Contact Name" placeholder="Enter contact name" maxLength={EVENT_FIELD_LIMITS.contactName} disabled={!canWrite} />
             <FormTextField control={control} id="txtEventContactEmail" name="contactEmail" label="Contact Email" type="email" placeholder="Enter contact email" maxLength={EVENT_FIELD_LIMITS.contactEmail} disabled={!canWrite} />
@@ -165,38 +195,32 @@ function EventForm({ id }: { id: number | undefined }) {
           </FormGrid>
         </FormSection>
         <FormSection id="sectionEventPublishing" title="Publishing">
-          <FormGrid cols={2}>
+          <FormGrid cols={4}>
             <FormSelect control={control} id="ddlEventStatus" name="status" label="Status" required placeholder="Select status" options={EVENT_STATUS_OPTIONS} searchable={false} clearable={false} disabled={!canWrite} />
             <FormTextField control={control} id="dtpEventPublishAt" name="publishAt" label="Publish At" type="datetime-local" required placeholder="Select publish at" disabled={!canWrite} />
             <FormTextField control={control} id="dtpEventExpiresAt" name="expiresAt" label="Expires At" type="datetime-local" placeholder="Select expires at" disabled={!canWrite} />
+            <FormSwitch control={control} id="chkEventFeatured" fieldAligned name="isFeatured" label="Featured" description="Mark this event as featured." disabled={!canWrite} />
           </FormGrid>
         </FormSection>
         <FormSection id="sectionEventAudience" title="Audience">
-          <FormGrid cols={2}>
+          <FormGrid cols={4}>
             <FormSpan>
               <FormMultiSelect control={control} id="ddlEventRoles" name="roleIds" label="Roles" hint="Leave empty to show the event to every user of the parish." placeholder="Select roles" options={roles} disabled={!canWrite} />
             </FormSpan>
           </FormGrid>
         </FormSection>
-        <FormActions variant={id === undefined ? 'bar' : 'inline'}>
+        <FormSection id="sectionEventFiles" title="Files">
+          <EventBannerCard eventId={id} hasBanner={detail?.item.hasBanner ?? false} bannerName={detail?.item.bannerOriginalName ?? null} canWrite={canWrite} pageTitle={PAGE_TITLE} queued={bannerQueue} onQueue={setBannerQueue} disabled={isSubmitting} />
+          <EventGalleryCard eventId={id} images={filesOfKind(detail?.files ?? [], EVENT_FILE_KIND.image)} canWrite={canWrite} pageTitle={PAGE_TITLE} queued={imageQueue} onQueue={setImageQueue} disabled={isSubmitting} level="secondary" />
+          <EventFlyerCard eventId={id} flyer={filesOfKind(detail?.files ?? [], EVENT_FILE_KIND.flyer)[0]} canWrite={canWrite} pageTitle={PAGE_TITLE} queued={flyerQueue} onQueue={setFlyerQueue} disabled={isSubmitting} level="secondary" />
+        </FormSection>
+        <FormActions>
           <Show when={canWrite}>
             <Button startIcon={<Icon as={Save} />} id="btnSaveEvent" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </Show>
           <Button startIcon={<Icon as={X} />} id="btnCancelEvent" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
       </Form>
-      <Show when={id === undefined && access.canWrite}>
-        <Alert tone="info" title={PAGE_TITLE}>Save the event first to add the banner, the gallery images and the flyer.</Alert>
-      </Show>
-      {id !== undefined && detail
-        ? (
-            <>
-              <EventBannerCard eventId={id} hasBanner={detail.item.hasBanner} bannerName={detail.item.bannerOriginalName} canWrite={canWrite} pageTitle={PAGE_TITLE} />
-              <EventGalleryCard eventId={id} images={filesOfKind(detail.files, EVENT_FILE_KIND.image)} canWrite={canWrite} pageTitle={PAGE_TITLE} />
-              <EventFlyerCard eventId={id} flyer={filesOfKind(detail.files, EVENT_FILE_KIND.flyer)[0]} canWrite={canWrite} pageTitle={PAGE_TITLE} />
-            </>
-          )
-        : null}
     </Stack>
   )
   //#endregion

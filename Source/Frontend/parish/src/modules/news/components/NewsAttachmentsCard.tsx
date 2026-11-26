@@ -1,65 +1,62 @@
-import { useCallback, useMemo, useState } from 'react'
-import { FileDown, Trash2, UploadCloud } from '@app/components/icons/fontAwesome'
+import { useCallback, useMemo, useState, type ReactNode } from 'react'
+import { FileDown, Trash2 } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { FileDropzone } from '@app/components/formControls'
+import { FileDropzone, FormSection } from '@app/components/formControls'
 import { Show, Stack, Text } from '@app/components/layout'
-import { Button, ConfirmDialog, Icon, PrimaryCard } from '@app/components/ui'
+import { ConfirmDialog, Icon, PrimaryCard } from '@app/components/ui'
 import { saveFile } from '@app/utilities/fileDownload'
 import { formatFileSize } from '@app/utilities/fileSize'
-import { useNewsFileDownload, useRemoveNewsFile, useUploadNewsFile } from '../hooks/useNews'
+import { useNewsFileDownload, useRemoveNewsFile } from '../hooks/useNews'
 import type { NewsFile } from '../types/News.types'
 import { NEWS_FILE_KIND, NEWS_FILE_LIMITS, validateNewsFiles } from '../validators/News.validator'
 
 export interface NewsAttachmentsCardProps {
-  newsId: number
+  /** The saved item, or `undefined` on the add page (nothing stored yet). */
+  newsId: number | undefined
   /** The stored attachments (kind 2), in their order. */
   attachments: NewsFile[]
   canWrite: boolean
   pageTitle: string
+  /** `primary` on the view page (a card of its own), `secondary` inside the form's Files section. */
+  level?: 'primary' | 'secondary'
+  /** The PDF files picked and not sent yet (the form sends them after its save); left out, no dropzone is shown. */
+  queued?: File[]
+  onQueue?: (files: File[]) => void
+  /** The form is being saved: Delete waits. */
+  busy?: boolean
 }
 
 /**
- * The attachments of a news item: PDF files of at most 10 MB, at most 10, downloaded through the API with the token (never a bare URL); a writer sends new ones
- * one by one and removes one after a confirmation. Read only on the view page.
+ * The attachments of a news item: PDF files of at most 10 MB, at most 10, downloaded through the API with the token (never a bare URL). On the form a writer
+ * queues new ones (sent by Save) and deletes a stored one at once after a confirmation. Read only on the view page.
  */
-export function NewsAttachmentsCard({ newsId, attachments, canWrite, pageTitle }: NewsAttachmentsCardProps) {
+export function NewsAttachmentsCard({ newsId, attachments, canWrite, pageTitle, level = 'primary', queued, onQueue, busy = false }: NewsAttachmentsCardProps) {
   //#region Hooks
   const { mutate: openFile } = useNewsFileDownload()
-  const upload = useUploadNewsFile()
   const remove = useRemoveNewsFile()
   //#endregion
 
   //#region States
-  const [files, setFiles] = useState<File[]>([])
+  const [error, setError] = useState<string>()
   const [toDelete, setToDelete] = useState<NewsFile | null>(null)
   //#endregion
 
   //#region Functions
   const room = NEWS_FILE_LIMITS.attachment.maxCount - attachments.length
+  const description = canWrite ? `Up to ${String(NEWS_FILE_LIMITS.attachment.maxCount)} PDF files; ${String(Math.max(room, 0))} more can be added.` : undefined
   //#endregion
 
   //#region Handlers
   const choose = (next: File[]) => {
     const check = validateNewsFiles(attachments, next, NEWS_FILE_KIND.attachment)
-    if (check.message) notify.warning(pageTitle, check.message)
-    setFiles(check.accepted)
-  }
-
-  const uploadAll = async () => {
-    for (const file of files) {
-      try {
-        notify.result(pageTitle, await upload.mutateAsync({ newsId, kind: NEWS_FILE_KIND.attachment, file }))
-        setFiles((current) => current.filter((item) => item !== file))
-      } catch (e) {
-        notify.failure(pageTitle, e)
-        return
-      }
-    }
+    setError(check.message)
+    onQueue?.(check.accepted)
   }
 
   const download = useCallback((attachment: NewsFile) => {
+    if (newsId === undefined) return
     openFile({ newsId, fileId: attachment.id }, {
       onSuccess: (file) => { saveFile(file, attachment.originalName) },
       onError: (e) => { notify.failure(pageTitle, e) },
@@ -67,7 +64,7 @@ export function NewsAttachmentsCard({ newsId, attachments, canWrite, pageTitle }
   }, [newsId, openFile, pageTitle])
 
   const confirmDelete = () => {
-    if (!toDelete) return
+    if (!toDelete || newsId === undefined) return
     remove.mutate({ newsId, fileId: toDelete.id }, {
       onSuccess: (result) => { notify.result(pageTitle, result); setToDelete(null) },
       onError: (e) => { notify.failure(pageTitle, e); setToDelete(null) },
@@ -82,36 +79,33 @@ export function NewsAttachmentsCard({ newsId, attachments, canWrite, pageTitle }
     actionsColumn<NewsFile>((row) => [
       { key: 'download', id: 'menuItemDownloadNewsAttachment', label: 'Download', icon: <Icon as={FileDown} />, onSelect: () => { download(row) } },
       ...(canWrite
-        ? [{ key: 'delete', id: 'menuItemDeleteNewsAttachment', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } }]
+        ? [{ key: 'delete', id: 'menuItemDeleteNewsAttachment', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, disabled: busy, onSelect: () => { setToDelete(row) } }]
         : []),
     ]),
-  ], [canWrite, download])
+  ], [busy, canWrite, download])
   //#endregion
 
   //#region Render
-  return (
-    <PrimaryCard id="sectionNewsAttachments" title="Attachments" description={canWrite ? `Up to ${String(NEWS_FILE_LIMITS.attachment.maxCount)} PDF files; ${String(Math.max(room, 0))} more can be added.` : undefined}>
+  const body: ReactNode = (
+    <>
       <Stack gap={4}>
         <Show when={attachments.length === 0}>
           <Text id="txtNoNewsAttachments" tone="muted">No Attachments Yet.</Text>
         </Show>
-        <Show when={attachments.length > 0}>
-          <DataTable level="secondary" id="tblNewsAttachments" columns={columns} data={attachments} getRowId={(row) => String(row.id)} searchable={false} columnMenu={false} hidePrint emptyTitle="No Attachments" />
+        <Show when={attachments.length !== 0}>
+          <DataTable level={level === 'secondary' ? 'tertiary' : 'secondary'} id="tblNewsAttachments" columns={columns} data={attachments} getRowId={(row) => String(row.id)} searchable={false} columnMenu={false} hidePrint emptyTitle="No Attachments" />
         </Show>
-        <Show when={canWrite && room > 0}>
+        <Show when={canWrite && onQueue !== undefined && room > 0}>
           <FileDropzone
             id="fileNewsAttachments"
             label="Add PDF Files"
             multiple
-            value={files}
+            value={queued ?? []}
             onChange={choose}
+            error={error}
             extensions={NEWS_FILE_LIMITS.attachment.extensions}
             maxSizeMb={NEWS_FILE_LIMITS.attachment.maxSizeMb}
-            onReject={(message) => { notify.warning(pageTitle, message) }}
           />
-          <Show when={files.length > 0}>
-            <Button id="btnUploadNewsAttachments" startIcon={<Icon as={UploadCloud} />} loading={upload.isPending} onClick={() => { void uploadAll() }}>{`Upload ${String(files.length)} File${files.length === 1 ? '' : 's'}`}</Button>
-          </Show>
         </Show>
       </Stack>
       <ConfirmDialog
@@ -125,7 +119,10 @@ export function NewsAttachmentsCard({ newsId, attachments, canWrite, pageTitle }
         onConfirm={confirmDelete}
         onCancel={() => { setToDelete(null) }}
       />
-    </PrimaryCard>
+    </>
   )
+  return level === 'secondary'
+    ? <FormSection id="sectionNewsAttachments" title="Attachments" description={description} level="secondary">{body}</FormSection>
+    : <PrimaryCard id="sectionNewsAttachments" title="Attachments" description={description}>{body}</PrimaryCard>
   //#endregion
 }

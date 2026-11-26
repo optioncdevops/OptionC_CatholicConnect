@@ -137,8 +137,6 @@ export interface EventQuery extends PageQuery {
 /** The filters of the grid as the selects keep them (an id text, `''` for every value). */
 export interface EventFilters {
   categoryId: string
-  status: string
-  featured: string
   source: string
   when: string
 }

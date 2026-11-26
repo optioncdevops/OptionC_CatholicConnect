@@ -29,7 +29,6 @@ No module imports another module; generic helpers are shared (`@app/hooks/useObj
 ## 3. What the app contains
 
 **Moved to `pages.md` next to this file (same text, 2026-11-17, so that this note stays short): the inventory of the app's modules, pages, routes, services and types. Open it when you add or change a page, a route or a service call; a change of that kind is made there.**
-- 2026-11-26: the shared `MoreFilters` (`src/app/components/layout/MoreFilters.tsx`, 2026-11-26, in `parish`, `diocese` and this app (not `donor`, `event`, `congregation`, owner decision 2026-11-26), byte-identical; see `../Platform/frontend.md`) was added with `parish` and `diocese`; no page of this app uses it yet.
 
 ## 4. When the screen is built
 

@@ -6,7 +6,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/formControls'
-import { FilterBar, MoreFilters, PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
+import { FilterBar, PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
@@ -15,10 +15,10 @@ import { EventMonthView } from '../components/EventMonthView'
 import { useDeleteEvent, useEventList, useEventOptions } from '../hooks/useEvents'
 import type { EventFilters, EventRow } from '../types/Event.types'
 import {
-  INITIAL_EVENT_FILTERS, NEWS_PATH, clearMoreEventFilters, countMoreEventFilters, eventRecurrenceName, eventStatusName, eventStatusTone, eventTimeText, isPublishedEvent, lookupOptions,
+  INITIAL_EVENT_FILTERS, NEWS_PATH, eventRecurrenceName, eventStatusName, eventStatusTone, eventTimeText, isPublishedEvent, lookupOptions,
   toEventQuery,
 } from '../utils/eventUtils'
-import { EVENT_FEATURED_OPTIONS, EVENT_SOURCE_OPTIONS, EVENT_STATUS_OPTIONS, EVENT_WHEN_OPTIONS, EVENT_WHEN_PAST } from '../validators/Event.validator'
+import { EVENT_SOURCE_OPTIONS, EVENT_WHEN_OPTIONS, EVENT_WHEN_PAST } from '../validators/Event.validator'
 
 const PAGE_TITLE = 'Events'
 
@@ -28,8 +28,8 @@ type EventView = 'list' | 'month'
 /**
  * Events (`/events`, menu feature Events under Communication 17) in two views. List: the parish's own events (every status for a Read/Write role, the live ones
  * of the user's role otherwise) and the live diocese events aimed at this parish and the user's role, shown read only with a "Diocese" badge; paged, searched
- * (prefix of the title) and sorted on the server (`startDate`, `title`, `status`, `publishAt`), with the Source, Category, Status, Featured and When (Upcoming by
- * default) filters; Edit and Delete only where the API says `isEditable`. Month: the occurrences of the published events on the shared month calendar.
+ * (prefix of the title) and sorted on the server (`startDate`, `title`, `status`, `publishAt`), with the Source, When (Upcoming by default) and Category
+ * filters; Edit and Delete only where the API says `isEditable`. Month: the occurrences of the published events on the shared month calendar.
  */
 export default function EventListPage() {
   //#region Hooks
@@ -56,11 +56,6 @@ export default function EventListPage() {
   //#region Handlers
   const changeFilter = (key: keyof EventFilters) => (value: string | null) => {
     setFilters((current) => ({ ...current, [key]: value ?? (key === 'source' || key === 'when' ? INITIAL_EVENT_FILTERS[key] : '') }))
-    setState((current) => ({ ...current, pageIndex: 0 }))
-  }
-
-  const clearMoreFilters = () => {
-    setFilters(clearMoreEventFilters)
     setState((current) => ({ ...current, pageIndex: 0 }))
   }
 
@@ -147,14 +142,10 @@ export default function EventListPage() {
           <Show when={error ?? options.error}>
             <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error ?? options.error)}</Alert>
           </Show>
-          <FilterBar>
+          <FilterBar fit>
             <Select id="filterEventSource" label="Source" value={filters.source} onChange={changeFilter('source')} options={EVENT_SOURCE_OPTIONS} clearable={false} searchable={false} />
             <Select id="filterEventWhen" label="When" value={filters.when} onChange={changeFilter('when')} options={EVENT_WHEN_OPTIONS} clearable={false} searchable={false} />
             <Select id="filterEventCategory" label="Category" placeholder="All" value={filters.categoryId} onChange={changeFilter('categoryId')} options={categories} />
-            <MoreFilters id="btnMoreEventFilters" activeCount={countMoreEventFilters(filters)} onClear={clearMoreFilters}>
-              <Select id="filterEventStatus" label="Status" placeholder="All" value={filters.status} onChange={changeFilter('status')} options={EVENT_STATUS_OPTIONS} searchable={false} />
-              <Select id="filterEventFeatured" label="Featured" placeholder="All" value={filters.featured} onChange={changeFilter('featured')} options={EVENT_FEATURED_OPTIONS} searchable={false} />
-            </MoreFilters>
           </FilterBar>
           <DataTable
             level="secondary"

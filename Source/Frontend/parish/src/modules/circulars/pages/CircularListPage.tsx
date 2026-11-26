@@ -6,18 +6,18 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { CommonSwitch, Select } from '@app/components/formControls'
-import { FilterAction, FilterBar, MoreFilters, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
+import { FilterAction, FilterBar, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
 import { CircularStatusBadges } from '../components/CircularStatusBadges'
 import { CircularStatusDialog, type CircularStatusTarget } from '../components/CircularStatusDialog'
-import { useCircularList, useCircularOptions, useDeleteCircular } from '../hooks/useCircular'
+import { useCircularList, useDeleteCircular } from '../hooks/useCircular'
 import type { CircularFilters, CircularRow } from '../types/Circular.types'
 import {
-  CIRCULARS_PATH, INITIAL_CIRCULAR_FILTERS, clearMoreCircularFilters, countMoreCircularFilters, circularAcknowledgmentState, circularStatusName, circularYearOptions, isPublishedCircular, isWithdrawnCircular, lookupOptions, toCircularQuery,
+  CIRCULARS_PATH, INITIAL_CIRCULAR_FILTERS, circularAcknowledgmentState, circularStatusName, isPublishedCircular, isWithdrawnCircular, toCircularQuery,
 } from '../utils/circularUtils'
-import { CIRCULAR_FEATURED_OPTIONS, CIRCULAR_SOURCE_OPTIONS, CIRCULAR_STATUS_OPTIONS } from '../validators/Circular.validator'
+import { CIRCULAR_SOURCE_OPTIONS, CIRCULAR_STATUS_OPTIONS } from '../validators/Circular.validator'
 
 const PAGE_TITLE = 'Circulars'
 
@@ -27,15 +27,14 @@ type CircularSelectFilter = Exclude<keyof CircularFilters, 'pendingAcknowledgmen
 /**
  * Circulars (`/circulars`, menu feature Circulars under Communication 17): the parish's own circulars (every status for a Read/Write role, the live ones of the user's
  * role otherwise) and the live diocese circulars aimed at this parish and the user's role, shown read only with a "Diocese" badge; paged, searched (prefix of the
- * number or the title) and sorted on the server (`issueDate`, latest first by default, `number`, `title`, `status`), with the Source, Category, Issued By, Year,
- * Status, Language and Featured filters and the Pending Acknowledgment switch. The Acknowledgment column shows this parish's state of a diocese circular that requires
+ * number or the title) and sorted on the server (`issueDate`, latest first by default, `number`, `title`, `status`), with the Source and Status filters and
+ * the Pending Acknowledgment switch. The Acknowledgment column shows this parish's state of a diocese circular that requires
  * it. View opens the circular (its Open Circular saves the file, its Acknowledge acknowledges it); Edit, Withdraw / Republish and Delete only where the API says `isEditable`.
  */
 export default function CircularListPage() {
   //#region Hooks
   const navigate = useNavigate()
   const access = useFeatureAccess(CIRCULARS_PATH)
-  const options = useCircularOptions()
   const remove = useDeleteCircular()
   //#endregion
 
@@ -48,20 +47,11 @@ export default function CircularListPage() {
   //#endregion
 
   //#region Functions
-  const categories = useMemo(() => lookupOptions(options.data?.categories ?? []), [options.data])
-  const issuers = useMemo(() => lookupOptions(options.data?.issuers ?? []), [options.data])
-  const languages = useMemo(() => lookupOptions(options.data?.languages ?? []), [options.data])
-  const years = useMemo(() => circularYearOptions(), [])
   //#endregion
 
   //#region Handlers
   const changeFilter = (key: CircularSelectFilter) => (value: string | null) => {
     setFilters((current) => ({ ...current, [key]: value ?? (key === 'source' ? INITIAL_CIRCULAR_FILTERS.source : '') }))
-    setState((current) => ({ ...current, pageIndex: 0 }))
-  }
-
-  const clearMoreFilters = () => {
-    setFilters(clearMoreCircularFilters)
     setState((current) => ({ ...current, pageIndex: 0 }))
   }
 
@@ -149,22 +139,15 @@ export default function CircularListPage() {
           </Show>
         }
       />
-      <Show when={error ?? options.error}>
-        <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error ?? options.error)}</Alert>
+      <Show when={error}>
+        <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
-      <FilterBar>
+      <FilterBar fit>
         <Select id="filterCircularSource" label="Source" value={filters.source} onChange={changeFilter('source')} options={CIRCULAR_SOURCE_OPTIONS} clearable={false} searchable={false} />
         <Select id="filterCircularStatus" label="Status" placeholder="All" value={filters.status} onChange={changeFilter('status')} options={CIRCULAR_STATUS_OPTIONS} searchable={false} />
         <FilterAction>
           <CommonSwitch name="chkCircularPendingAcknowledgment" label="Pending Acknowledgment" checked={filters.pendingAcknowledgment} onCheckedChange={changePending} />
         </FilterAction>
-        <MoreFilters id="btnMoreCircularFilters" activeCount={countMoreCircularFilters(filters)} onClear={clearMoreFilters}>
-          <Select id="filterCircularCategory" label="Category" placeholder="All" value={filters.categoryId} onChange={changeFilter('categoryId')} options={categories} />
-          <Select id="filterCircularIssuedBy" label="Issued By" placeholder="All" value={filters.issuedById} onChange={changeFilter('issuedById')} options={issuers} />
-          <Select id="filterCircularYear" label="Year" placeholder="All" value={filters.year} onChange={changeFilter('year')} options={years} searchable={false} />
-          <Select id="filterCircularLanguage" label="Language" placeholder="All" value={filters.languageId} onChange={changeFilter('languageId')} options={languages} />
-          <Select id="filterCircularFeatured" label="Featured" placeholder="All" value={filters.featured} onChange={changeFilter('featured')} options={CIRCULAR_FEATURED_OPTIONS} searchable={false} />
-        </MoreFilters>
       </FilterBar>
       <DataTable
         id="tblCirculars"

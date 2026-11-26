@@ -137,7 +137,6 @@ export interface EventQuery extends PageQuery {
 export interface EventFilters {
   categoryId: string
   status: string
-  featured: string
   when: string
 }
 

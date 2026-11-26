@@ -6,7 +6,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/formControls'
-import { FilterBar, MoreFilters, PageHeader, Show, Stack } from '@app/components/layout'
+import { FilterBar, PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate, formatDateTime } from '@app/utilities/dateFormat'
@@ -15,10 +15,10 @@ import { EventMonthView } from '../components/EventMonthView'
 import { useDeleteEvent, useEventList, useEventOptions } from '../hooks/useEvents'
 import type { EventFilters, EventRow } from '../types/Event.types'
 import {
-  EVENTS_PATH, INITIAL_EVENT_FILTERS, NEWS_PATH, clearMoreEventFilters, countMoreEventFilters, eventRecurrenceName, eventStatusName, eventStatusTone, eventTimeText, isPublishedEvent,
+  EVENTS_PATH, INITIAL_EVENT_FILTERS, NEWS_PATH, eventRecurrenceName, eventStatusName, eventStatusTone, eventTimeText, isPublishedEvent,
   lookupOptions, toEventQuery,
 } from '../utils/eventUtils'
-import { EVENT_FEATURED_OPTIONS, EVENT_STATUS_OPTIONS, EVENT_WHEN_OPTIONS, EVENT_WHEN_PAST } from '../validators/Event.validator'
+import { EVENT_STATUS_OPTIONS, EVENT_WHEN_OPTIONS, EVENT_WHEN_PAST } from '../validators/Event.validator'
 
 const PAGE_TITLE = 'Events'
 
@@ -30,7 +30,7 @@ const VIEW_TABS: { key: EventView; id: string; label: string }[] = [{ key: 'list
 /**
  * Events (`/events`, menu feature Events, a top-level item after News): the diocese events of the diocese (every status for a Read/Write role, the live ones otherwise)
  * in two views. List: paged, searched (prefix of the title) and sorted on the server (`startDate`, upcoming first for Upcoming and latest first otherwise, `title`,
- * `status`, `publishAt`), with the Category, Status, Featured and When filters (Upcoming by default). Month: the occurrences of the visible month with a Category filter.
+ * `status`, `publishAt`), with the When (Upcoming by default), Category and Status filters. Month: the occurrences of the visible month with a Category filter.
  * Edit and Delete only with a write right where the API says `isEditable`.
  */
 export default function EventListPage() {
@@ -58,11 +58,6 @@ export default function EventListPage() {
   //#region Handlers
   const changeFilter = (key: keyof EventFilters) => (value: string | null) => {
     setFilters((current) => ({ ...current, [key]: value ?? '' }))
-    setState((current) => ({ ...current, pageIndex: 0 }))
-  }
-
-  const clearMoreFilters = () => {
-    setFilters(clearMoreEventFilters)
     setState((current) => ({ ...current, pageIndex: 0 }))
   }
 
@@ -123,34 +118,35 @@ export default function EventListPage() {
           </Show>
         }
       />
-      <Tabs id="tabsEventsView" items={VIEW_TABS} value={view} onChange={setView} />
-      <Show when={view === 'list'}>
-        <Show when={error ?? options.error}>
-          <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error ?? options.error)}</Alert>
+      {/* The List / Month tabs and both views sit inside one card, as on the parish Events page. */}
+      <PagePanel>
+        <Tabs id="tabsEventsView" items={VIEW_TABS} value={view} onChange={setView} />
+        <Show when={view === 'list'}>
+          <Show when={error ?? options.error}>
+            <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error ?? options.error)}</Alert>
+          </Show>
+          <FilterBar fit>
+            <Select id="filterEventsWhen" label="When" placeholder="Select when" value={filters.when} onChange={changeFilter('when')} options={EVENT_WHEN_OPTIONS} searchable={false} clearable={false} />
+            <Select id="filterEventsCategory" label="Category" placeholder="All" value={filters.categoryId} onChange={changeFilter('categoryId')} options={categories} />
+            <Select id="filterEventsStatus" label="Status" placeholder="All" value={filters.status} onChange={changeFilter('status')} options={EVENT_STATUS_OPTIONS} searchable={false} />
+          </FilterBar>
+          <DataTable
+            level="secondary"
+            id="tblEvents"
+            columns={columns}
+            data={data?.items ?? []}
+            getRowId={(row) => String(row.id)}
+            loading={isLoading || isFetching}
+            exportFileName="events"
+            emptyTitle="No Events Found"
+            emptyDescription={access.canWrite ? 'Try a different search or filter, or add the first event.' : 'Try a different search or filter.'}
+            server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
+          />
         </Show>
-        <FilterBar>
-          <Select id="filterEventsWhen" label="When" placeholder="Select when" value={filters.when} onChange={changeFilter('when')} options={EVENT_WHEN_OPTIONS} searchable={false} clearable={false} />
-          <Select id="filterEventsCategory" label="Category" placeholder="All" value={filters.categoryId} onChange={changeFilter('categoryId')} options={categories} />
-          <Select id="filterEventsStatus" label="Status" placeholder="All" value={filters.status} onChange={changeFilter('status')} options={EVENT_STATUS_OPTIONS} searchable={false} />
-          <MoreFilters id="btnMoreEventFilters" activeCount={countMoreEventFilters(filters)} onClear={clearMoreFilters}>
-            <Select id="filterEventsFeatured" label="Featured" placeholder="All" value={filters.featured} onChange={changeFilter('featured')} options={EVENT_FEATURED_OPTIONS} searchable={false} />
-          </MoreFilters>
-        </FilterBar>
-        <DataTable
-          id="tblEvents"
-          columns={columns}
-          data={data?.items ?? []}
-          getRowId={(row) => String(row.id)}
-          loading={isLoading || isFetching}
-          exportFileName="events"
-          emptyTitle="No Events Found"
-          emptyDescription={access.canWrite ? 'Try a different search or filter, or add the first event.' : 'Try a different search or filter.'}
-          server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
-        />
-      </Show>
-      <Show when={view === 'month'}>
-        <EventMonthView pageTitle={PAGE_TITLE} />
-      </Show>
+        <Show when={view === 'month'}>
+          <EventMonthView pageTitle={PAGE_TITLE} />
+        </Show>
+      </PagePanel>
       <ConvertToNewsModal target={toConvert} pageTitle={PAGE_TITLE} onClose={() => { setToConvert(null) }} />
       <ConfirmDialog
         id="dlgDeleteEvent"

@@ -30,9 +30,6 @@ export const EVENT_STATUS_OPTIONS = Object.freeze([{ value: EVENT_STATUS.draft, 
 /** The recurrences of the form. */
 export const EVENT_RECURRENCE_OPTIONS = Object.freeze([{ value: EVENT_RECURRENCE.none, label: 'None' }, { value: EVENT_RECURRENCE.weekly, label: 'Weekly' }, { value: EVENT_RECURRENCE.monthly, label: 'Monthly' }] as const)
 
-/** The Featured filter. */
-export const EVENT_FEATURED_OPTIONS = Object.freeze([{ value: 'true', label: 'Yes' }, { value: 'false', label: 'No' }] as const)
-
 /** The When filter (`@When`: 1 upcoming, the default, 2 past, 0 all). */
 export const EVENT_WHEN_OPTIONS = Object.freeze([{ value: '1', label: 'Upcoming' }, { value: '2', label: 'Past' }, { value: '0', label: 'All' }] as const)
 

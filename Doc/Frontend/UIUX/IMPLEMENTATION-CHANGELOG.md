@@ -206,13 +206,13 @@ Lowered to the usual SaaS size. Field text 14 px on a desktop, 16 px on a phone 
 
 ## 2026-11-26: Simpler list filters (News, Newsletters, Circulars, Events; diocese and parish)
 
-Owner request: at most three filters above a list table, the others in a secondary area. New shared `MoreFilters` (`src/app/components/layout/MoreFilters.tsx`, in `parish`, `diocese` and `parish-acutis` only; owner decision: not in `donor`, `event`, `congregation`): an outline "More Filters" button in the filter row, with the number of secondary filters set, opening a right drawer with those filters, Clear Filters and Close; a change applies at once. The table toolbar (Export, Columns, Fullscreen, Search) is unchanged.
+Owner decision: at most three filters above a list table; the other filters are removed (not moved), and the list query no longer sends them. A shared `MoreFilters` drawer was added for them earlier the same day and removed again: there is no `MoreFilters` component in any app. The table toolbar (Export, Columns, Fullscreen, Search) and the table columns (Type, Featured ...) are unchanged.
 
-| List | Above the table (diocese / parish) | In More Filters (diocese / parish) |
+| List | Filters kept (diocese / parish) | Filters removed (diocese / parish) |
 |---|---|---|
 | News | Category, Status / Source, Category, Status | Type, Featured |
 | Newsletters | Publication, Year, Status / Source, Publication, Status | Featured / Year, Featured |
 | Circulars | Category, Status, Year / Source, Status, Pending Acknowledgment | Issued By, Language, Featured / Category, Issued By, Year, Language, Featured |
 | Events (List tab) | When, Category, Status / Source, When, Category | Featured / Status, Featured |
 
-Control ids, options, defaults and the queries sent to the API are unchanged. `npm run check` passes in all six apps (`parish`, `diocese`, `donor`, `event`, `congregation`, `parish-acutis`); not viewed in a browser.
+The Month tab of Events and the Convert To News action are unchanged. The Featured option lists of the four modules (both apps) and, in `parish`, the Year option helpers of Newsletters and Circulars went with their filters; the parish Circulars list no longer loads the lookup options. `npm run check` passes in `diocese`, `parish` and `parish-acutis`; not viewed in a browser.

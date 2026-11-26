@@ -33,9 +33,6 @@ export const EVENT_STATUS_OPTIONS = Object.freeze([{ value: EVENT_STATUS.draft, 
 /** The recurrences of the form. */
 export const EVENT_RECURRENCE_OPTIONS = Object.freeze([{ value: EVENT_RECURRENCE.none, label: 'None' }, { value: EVENT_RECURRENCE.weekly, label: 'Weekly' }, { value: EVENT_RECURRENCE.monthly, label: 'Monthly' }] as const)
 
-/** The Featured filter. */
-export const EVENT_FEATURED_OPTIONS = Object.freeze([{ value: 'true', label: 'Yes' }, { value: 'false', label: 'No' }] as const)
-
 /** The Source filter of the Parish portal (`@Source`: 0 all, 1 the parish's own, 2 the diocese's). */
 export const EVENT_SOURCE_OPTIONS = Object.freeze([{ value: '0', label: 'All' }, { value: '1', label: 'Parish' }, { value: '2', label: 'Diocese' }] as const)
 

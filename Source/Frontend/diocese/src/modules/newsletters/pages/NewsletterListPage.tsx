@@ -6,17 +6,17 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/formControls'
-import { FilterBar, MoreFilters, PageHeader, Show, Stack, Text } from '@app/components/layout'
+import { FilterBar, PageHeader, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useDeleteNewsletter, useNewsletterList, useNewsletterOptions, useSetCurrentNewsletter } from '../hooks/useNewsletter'
 import type { NewsletterFilters, NewsletterRow } from '../types/Newsletter.types'
 import {
-  INITIAL_NEWSLETTER_FILTERS, clearMoreNewsletterFilters, countMoreNewsletterFilters, NEWSLETTERS_PATH, lookupOptions, newsletterStatusName, newsletterStatusTone, newsletterYearOptions,
+  INITIAL_NEWSLETTER_FILTERS, NEWSLETTERS_PATH, lookupOptions, newsletterStatusName, newsletterStatusTone, newsletterYearOptions,
   toNewsletterQuery,
 } from '../utils/newsletterUtils'
-import { NEWSLETTER_FEATURED_OPTIONS, NEWSLETTER_STATUS_OPTIONS } from '../validators/Newsletter.validator'
+import { NEWSLETTER_STATUS_OPTIONS } from '../validators/Newsletter.validator'
 import { NewsletterCurrentIssues } from './partials/NewsletterCurrentIssues'
 
 const PAGE_TITLE = 'Newsletter'
@@ -24,7 +24,7 @@ const PAGE_TITLE = 'Newsletter'
 /**
  * Newsletter (`/newsletters`, menu feature Newsletter under Communication): the Current Issues strip, then the archive of the diocese issues (every status for a
  * Read/Write role, the live ones otherwise); paged, searched (prefix of the title) and sorted on the server (`issueDate`, latest first by default, `title`, `status`,
- * `publishAt`), with the Publication, Year, Status and Featured filters. View opens the issue (its Open saves the file or opens the external link); Edit, Mark As Current and Delete only
+ * `publishAt`), with the Publication, Year and Status filters. View opens the issue (its Open saves the file or opens the external link); Edit, Mark As Current and Delete only
  * with a write right where the API says `isEditable`.
  */
 export default function NewsletterListPage() {
@@ -51,11 +51,6 @@ export default function NewsletterListPage() {
   //#region Handlers
   const changeFilter = (key: keyof NewsletterFilters) => (value: string | null) => {
     setFilters((current) => ({ ...current, [key]: value ?? '' }))
-    setState((current) => ({ ...current, pageIndex: 0 }))
-  }
-
-  const clearMoreFilters = () => {
-    setFilters(clearMoreNewsletterFilters)
     setState((current) => ({ ...current, pageIndex: 0 }))
   }
 
@@ -135,13 +130,10 @@ export default function NewsletterListPage() {
       <Show when={error ?? options.error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error ?? options.error)}</Alert>
       </Show>
-      <FilterBar>
+      <FilterBar fit>
         <Select id="filterNewsletterPublication" label="Publication" placeholder="All" value={filters.publicationId} onChange={changeFilter('publicationId')} options={publications} />
         <Select id="filterNewsletterYear" label="Year" placeholder="All" value={filters.year} onChange={changeFilter('year')} options={years} searchable={false} />
         <Select id="filterNewsletterStatus" label="Status" placeholder="All" value={filters.status} onChange={changeFilter('status')} options={NEWSLETTER_STATUS_OPTIONS} searchable={false} />
-        <MoreFilters id="btnMoreNewsletterFilters" activeCount={countMoreNewsletterFilters(filters)} onClear={clearMoreFilters}>
-          <Select id="filterNewsletterFeatured" label="Featured" placeholder="All" value={filters.featured} onChange={changeFilter('featured')} options={NEWSLETTER_FEATURED_OPTIONS} searchable={false} />
-        </MoreFilters>
       </FilterBar>
       <DataTable
         id="tblNewsletters"

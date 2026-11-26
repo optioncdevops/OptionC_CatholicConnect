@@ -29,9 +29,6 @@ export const NEWS_TYPE_OPTIONS = NEWS_FORM_TYPE_OPTIONS
 /** The statuses of the form and the Status filter. */
 export const NEWS_STATUS_OPTIONS = Object.freeze([{ value: NEWS_STATUS.draft, label: 'Draft' }, { value: NEWS_STATUS.published, label: 'Published' }, { value: NEWS_STATUS.archived, label: 'Archived' }] as const)
 
-/** The Featured filter. */
-export const NEWS_FEATURED_OPTIONS = Object.freeze([{ value: 'true', label: 'Yes' }, { value: 'false', label: 'No' }] as const)
-
 /** The texts of the form and file rules, copied exactly from the server (`DPCommonMessageCatalog`, the News messages). */
 export const NEWS_MESSAGES = Object.freeze({
   categoryRequired: 'Category Is Required.',

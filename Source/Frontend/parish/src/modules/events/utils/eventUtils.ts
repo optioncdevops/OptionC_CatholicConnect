@@ -16,17 +16,7 @@ export const eventIdFromState = (state: unknown): number | undefined => {
 }
 
 /** The filters of a new list: the upcoming events of both sources. */
-export const INITIAL_EVENT_FILTERS: EventFilters = Object.freeze({ categoryId: '', status: '', featured: '', source: '0', when: '1' })
-
-/** The filters of the list's More Filters drawer; the others stay above the table. */
-export const EVENT_MORE_FILTER_KEYS = Object.freeze(['status', 'featured'] as const)
-
-/** How many More Filters differ from their defaults (the count on the More Filters button). */
-export const countMoreEventFilters = (filters: EventFilters): number => EVENT_MORE_FILTER_KEYS.filter((key) => filters[key] !== INITIAL_EVENT_FILTERS[key]).length
-
-/** The filters with the More Filters back at their defaults; the filters above the table are kept. */
-export const clearMoreEventFilters = (filters: EventFilters): EventFilters =>
-  EVENT_MORE_FILTER_KEYS.reduce<EventFilters>((next, key) => ({ ...next, [key]: INITIAL_EVENT_FILTERS[key] }), filters)
+export const INITIAL_EVENT_FILTERS: EventFilters = Object.freeze({ categoryId: '', source: '0', when: '1' })
 
 /** The query of the grid: the table state and the filters. */
 export const toEventQuery = (filters: EventFilters, state: TableState): EventQuery => ({
@@ -36,8 +26,6 @@ export const toEventQuery = (filters: EventFilters, state: TableState): EventQue
   sortBy: state.sorting[0]?.id,
   sortDescending: state.sorting[0]?.desc,
   categoryId: toPositiveInt(filters.categoryId),
-  status: toPositiveInt(filters.status),
-  isFeatured: filters.featured === '' ? undefined : filters.featured === 'true',
   source: toNumberOrUndefined(filters.source) ?? 0,
   when: toNumberOrUndefined(filters.when) ?? 0,
 })

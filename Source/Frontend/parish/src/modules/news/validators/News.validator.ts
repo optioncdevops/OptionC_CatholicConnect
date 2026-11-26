@@ -32,9 +32,6 @@ export const NEWS_TYPE_OPTIONS = Object.freeze([{ value: NEWS_TYPE.vatican, labe
 /** The statuses of the form and the Status filter. */
 export const NEWS_STATUS_OPTIONS = Object.freeze([{ value: NEWS_STATUS.draft, label: 'Draft' }, { value: NEWS_STATUS.published, label: 'Published' }, { value: NEWS_STATUS.archived, label: 'Archived' }] as const)
 
-/** The Featured filter. */
-export const NEWS_FEATURED_OPTIONS = Object.freeze([{ value: 'true', label: 'Yes' }, { value: 'false', label: 'No' }] as const)
-
 /** The Source filter of the Parish portal (`@Source`: 0 all, 1 the parish's own, 2 the diocese's). */
 export const NEWS_SOURCE_OPTIONS = Object.freeze([{ value: '0', label: 'All' }, { value: '1', label: 'Parish' }, { value: '2', label: 'Diocese' }] as const)
 
