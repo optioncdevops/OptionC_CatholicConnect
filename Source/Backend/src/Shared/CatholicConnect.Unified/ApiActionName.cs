@@ -273,6 +273,12 @@ namespace CatholicConnect.Unified
             /// <summary>Deletes a vicariate (VicariateController).</summary>
             public const string DeleteVicariate = nameof(DeleteVicariate);
 
+            /// <summary>Returns the parishes that can be added to a vicariate (VicariateController).</summary>
+            public const string GetVicariateParishOptions = nameof(GetVicariateParishOptions);
+
+            /// <summary>Adds parishes to a vicariate (VicariateController).</summary>
+            public const string AddParishesToVicariate = nameof(AddParishesToVicariate);
+
             /// <summary>Returns a page of parishes (ParishController); one page of the parish links of a congregation (MenCongregationParish and WomenCongregationParish controllers).</summary>
             public const string GetParishes = nameof(GetParishes);
 

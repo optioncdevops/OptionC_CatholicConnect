@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ApiResult, PageQuery } from '@app/api/unwrapEnvelope'
 import { vicariateService } from '../services/vicariateService'
-import type { VicariateImportCommitResult, VicariateImportResult, VicariateInput, VicariateParishQuery } from '../types/Vicariate.types'
+import type { VicariateImportCommitResult, VicariateImportResult, VicariateInput, VicariateParishInput, VicariateParishQuery } from '../types/Vicariate.types'
 
 /** Query keys of the vicariate module: one place, so a mutation invalidates exactly what it changed. */
 export const vicariateKeys = {
@@ -10,6 +10,7 @@ export const vicariateKeys = {
   detail: (id: number) => ['vicariates', 'detail', id] as const,
   options: ['vicariates', 'options'] as const,
   parishes: (query: VicariateParishQuery) => ['vicariates', 'parishes', query] as const,
+  parishOptions: (id: number) => ['vicariates', 'parishOptions', id] as const,
 }
 
 export const useVicariateList = (query: PageQuery) =>
@@ -23,6 +24,19 @@ export const useVicariateOptions = () => useQuery({ queryKey: vicariateKeys.opti
 /** The parishes of one vicariate (paged on the server); `enabled` is false when the user may not read parishes. */
 export const useVicariateParishes = (query: VicariateParishQuery, enabled: boolean) =>
   useQuery({ queryKey: vicariateKeys.parishes(query), queryFn: () => vicariateService.parishes(query), select: (result) => result.data, placeholderData: keepPreviousData, enabled })
+
+/** The parishes that can be added to one vicariate; `enabled` is false while the dialog is closed. */
+export const useVicariateParishOptions = (id: number, enabled: boolean) =>
+  useQuery({ queryKey: vicariateKeys.parishOptions(id), queryFn: () => vicariateService.parishOptions(id), select: (result) => result.data, enabled })
+
+/** Moves parishes into a vicariate; the parish grid and the picker refetch. */
+export function useAddParishesToVicariate() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (input: VicariateParishInput): Promise<ApiResult<null>> => vicariateService.addParishes(input),
+    onSuccess: () => client.invalidateQueries({ queryKey: vicariateKeys.all }),
+  })
+}
 
 /** An add or update answers with the `ApiResult` (and, for an add, the new id) for the page's toast. */
 export function useSaveVicariate(id?: number) {

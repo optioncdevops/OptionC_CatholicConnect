@@ -62,4 +62,4 @@ Radius and size tokens (`text-[15px]`, `border-[1.5px]`, `z-[60]`, gold hex), di
 | Prefix/title and ordination date in the Pastor list result | Lists cannot show "Rev." or ordination without the columns |
 | Clergy of a parish on Parish edit | The edit API does not return or accept them |
 | Dashboard history (counts per month, sacramental figures) | Trend lines and growth charts need historical data; none is returned, so none is shown |
-| Daily Readings, Saint of the Day, liturgical calendar with feasts | Not in this app; would need a licensed source (USCCB readings are copyrighted) and an owner decision |
+| Daily Readings, Saint of the Day, liturgical calendar with feasts | Saint of the Day: now on the dashboard through the outside Catholic Content widget (`.claude/architecture/Platform/frontend.md`, "Components"). Daily Readings and prayer: the same widget offers them (`sections` `reading`, `prayer`) but no page shows them; a liturgical calendar with feasts is still not in this app (needs a licensed source, USCCB readings are copyrighted, and an owner decision) |

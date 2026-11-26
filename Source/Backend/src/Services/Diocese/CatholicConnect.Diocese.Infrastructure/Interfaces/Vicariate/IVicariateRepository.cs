@@ -53,6 +53,21 @@ namespace CatholicConnect.Diocese.Infrastructure.Interfaces.Vicariate
         /// <returns>The lists of the form.</returns>
         Task<VicariateOptionsResult> GetVicariateOptionsAsync();
 
+        /// <summary>
+        /// Reads the parishes that can be added to one vicariate of the diocese.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the picker of "Add Parish To The Vicariate" on the vicariate edit page.
+        /// Request Flow: IVicariateService.GetVicariateParishOptionsAsync() -> IVicariateRepository.GetVicariateParishOptionsAsync() -> SQL Server.
+        /// Validation Details: None.
+        /// Business Logic: The live main parishes of UserContextData.DioceseId that are not in the vicariate; empty when the vicariate is not one of the diocese.
+        /// Repository Interaction: Runs StoredProcedure.VicariateManage with ActionId DefaultNumber.Seven.
+        /// Response Details: The parishes ordered by name.
+        /// </remarks>
+        /// <param name="id">The vicariate identifier.</param>
+        /// <returns>The parishes that can be added.</returns>
+        Task<List<VicariateParishOptionResult>> GetVicariateParishOptionsAsync(int id);
+
         #endregion GET Methods
 
         #region POST Methods
@@ -90,6 +105,21 @@ namespace CatholicConnect.Diocese.Infrastructure.Interfaces.Vicariate
         /// <param name="input">The identifier and the new values.</param>
         /// <returns>The result code of the procedure.</returns>
         Task<VicariateSaveStatus> UpdateVicariateAsync(VicariateUpdateDTO input);
+
+        /// <summary>
+        /// Adds parishes of the diocese to a vicariate.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Save the picker of "Add Parish To The Vicariate".
+        /// Request Flow: IVicariateService.AddParishesToVicariateAsync() -> IVicariateRepository.AddParishesToVicariateAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only; the procedure checks the vicariate and every parish against the diocese.
+        /// Business Logic: Stamps UpdatedBy of the parishes with UserContextData.UserId; the diocese is UserContextData.DioceseId.
+        /// Repository Interaction: Runs StoredProcedure.VicariateManage with ActionId DefaultNumber.Eight (the parish ids as a JSON array).
+        /// Response Details: VicariateSaveStatus.Done, NotFound, InvalidParish or ParishInOtherVicariate (a parish already in another vicariate is not moved).
+        /// </remarks>
+        /// <param name="input">The vicariate and the parishes to add.</param>
+        /// <returns>The result code of the procedure.</returns>
+        Task<VicariateSaveStatus> AddParishesToVicariateAsync(VicariateParishDTO input);
 
         #endregion PUT Methods
 

@@ -108,7 +108,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.ParishNotification
         /// Purpose: Save the send form.
         /// Request Flow: IParishNotificationService.AddParishNotificationAsync() -> ParishNotificationRepository.AddParishNotificationAsync() -> SQL Server.
         /// Validation Details: None; the validators checked the shape, the procedure checks the vicariate, the parishes and the recipients.
-        /// Business Logic: Passes the diocese of the token, the signed-in user as CreatedBy (the sender) and the chosen parishes as a JSON array.
+        /// Business Logic: Passes the diocese of the token, the signed-in user as CreatedBy (the sender), the start and end dates (date only) and the chosen parishes as a JSON array.
         /// Repository Interaction: Runs StoredProcedure.ParishNotificationManage with ActionId DefaultNumber.One (insert and deliver) through IDapperHandler.ExecuteScalarAsync.
         /// Response Details: The new id when positive, or -2 (vicariate), -3 (parish), -4 (no recipient).
         /// </remarks>
@@ -122,11 +122,13 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.ParishNotification
             parameters.Add(Params.Common.DioceseId, userContext.DioceseId, DbType.Int32);
             parameters.Add(Params.Common.Title, input.Title, DbType.String, size: ParishNotificationLimits.TitleMaxLength);
             parameters.Add(Params.Common.Content, input.Content, DbType.String, size: ParishNotificationLimits.ContentMaxLength);
+            parameters.Add(Params.ParishNotification.StartDate, input.StartDate, DbType.Date);
+            parameters.Add(Params.ParishNotification.EndDate, input.EndDate, DbType.Date);
             parameters.Add(Params.ParishNotification.ToAdministrators, input.ToAdministrators, DbType.Boolean);
             parameters.Add(Params.ParishNotification.ToStaff, input.ToStaff, DbType.Boolean);
             parameters.Add(Params.ParishNotification.Scope, (byte)input.Scope, DbType.Byte);
             parameters.Add(Params.Common.VicariateId, input.VicariateId, DbType.Int32);
-            parameters.Add(Params.ParishNotification.ParishIds, CommonMethods.SerializeObject(input.ParishIds), DbType.String);
+            parameters.Add(Params.Common.ParishIds, CommonMethods.SerializeObject(input.ParishIds), DbType.String);
             parameters.Add(Params.Common.CreatedBy, userContext.UserId, DbType.Int32);
             int result = await dapperHandler.ExecuteScalarAsync<int>(StoredProcedure.ParishNotificationManage, parameters, CommandType.StoredProcedure);
             return result;

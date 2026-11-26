@@ -5,9 +5,10 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { AreaChartCard } from '@app/components/charts'
 import { DataTable } from '@app/components/dataTable'
-import { Fact, Grid, PageHeader, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, EmptyState, Icon, PageSpinner, PrimaryCard, Skeleton } from '@app/components/ui'
-import { formatAmount } from '@app/utilities/format'
+import { FormSection } from '@app/components/formControls'
+import { Fact, Grid, PageHeader, PagePanel, Stack, Text } from '@app/components/layout'
+import { Alert, Badge, Button, EmptyState, Icon, PageSpinner, Skeleton } from '@app/components/ui'
+import { intToText } from '@app/utilities/valueConvert'
 import { useCatholicSchoolDetails, useEnrollmentChart } from '../hooks/useCatholicSchools'
 import type { GradeEnrollment } from '../types/CatholicSchool.types'
 import { CATHOLIC_SCHOOL_PATHS, schoolIdFromState } from '../utils/catholicSchoolUtils'
@@ -16,8 +17,9 @@ const PAGE_TITLE = 'Catholic School Details'
 
 /**
  * One Catholic school from the legacy school system (legacy `/catholic-schools-details`; here `/catholic-school-details` with the id in
- * `location.state`): its details, and for a school that shares its data with the diocese the enrolment per school year and the current
- * enrolment by grade. The legacy page drew the yearly chart for every school; it is now asked for only when the school shares its data.
+ * `location.state`): one page panel titled with the school's name, holding its General, Address and Contact Information and, for a school that
+ * shares its data with the diocese, the enrolment per school year and the current enrolment by grade. The legacy page drew the yearly chart for
+ * every school; it is now asked for only when the school shares its data.
  */
 export default function CatholicSchoolDetailsPage() {
   //#region Hooks
@@ -52,49 +54,56 @@ export default function CatholicSchoolDetailsPage() {
 
   return (
     <Stack gap={6}>
-      <PageHeader id="txtPageTitle" title={PAGE_TITLE} actions={back} />
-      <Grid cols="2-1">
-        <Stack gap={6}>
-          <PrimaryCard title={school.name} actions={<Badge tone="primary">{String(school.id)}</Badge>}>
-            <Grid cols={2}>
-              <Fact id="factName" label="Name" value={school.name} />
-              <Fact id="factPrincipal" label="Principal" value={school.principal} />
-              <Fact id="factPhone" label="Phone" value={school.phone} />
-              <Fact id="factFax" label="Fax" value={school.fax} />
-              <Fact id="factOptionCCustomer" label="OptionC Customer" value={school.isOptionCCustomer ? 'Yes' : 'No'} />
-              <Fact id="factSharesData" label="Shares Data With Diocese" value={school.sharesData ? 'Yes' : 'No'} />
-            </Grid>
-          </PrimaryCard>
-          <PrimaryCard title="Address">
-            <Grid cols={2}>
-              <Fact id="factAddress" label="Address" value={school.street} />
-              <Fact id="factCity" label="City" value={school.city} />
-              <Fact id="factState" label="State" value={school.state} />
-              <Fact id="factZip" label="Zip" value={school.zip} />
-            </Grid>
-          </PrimaryCard>
-        </Stack>
-        <Stack gap={6}>
+      <PageHeader id="txtPageTitle" title={school.name} actions={back} />
+      <PagePanel>
+        <FormSection id="sectionGeneralInformation" level="secondary" title="General Information">
+          <Grid cols={4}>
+            <Fact id="factSchoolId" label="School Id" value={intToText(school.id)} />
+            <Fact id="factName" label="Name" value={school.name} />
+            <Fact id="factPrincipal" label="Principal" value={school.principal} />
+            <Fact id="factGrades" label="Grades" value={school.grades} />
+            <Fact id="factOptionCCustomer" label="OptionC Customer" value={school.isOptionCCustomer ? 'Yes' : 'No'} />
+            <Fact id="factSharesData" label="Shares Data With Diocese" value={school.sharesData ? 'Yes' : 'No'} />
+          </Grid>
+        </FormSection>
+        <FormSection id="sectionAddressInformation" level="secondary" title="Address Information">
+          <Grid cols={4}>
+            <Fact id="factAddress" label="Address" value={school.street} />
+            <Fact id="factCity" label="City" value={school.city} />
+            <Fact id="factState" label="State" value={school.state} />
+            <Fact id="factZip" label="Zip" value={school.zip} />
+          </Grid>
+        </FormSection>
+        <FormSection id="sectionContactInformation" level="secondary" title="Contact Information">
+          <Grid cols={4}>
+            <Fact id="factPhone" label="Phone" value={school.phone} />
+            <Fact id="factFax" label="Fax" value={school.fax} />
+          </Grid>
+        </FormSection>
+        <FormSection
+          id="sectionEnrollmentInformation"
+          level="secondary"
+          title="Enrollment Information"
+          actions={sharesData ? <Badge tone="success">{intToText(data.totalEnrollment)}</Badge> : undefined}
+        >
           {sharesData ? (
-            <>
-              {chart.isLoading ? <Skeleton height="lg" /> : null}
-              {chart.error ? <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(chart.error)}</Alert> : null}
-              {chart.data ? (
-                chart.data.length > 0
-                  ? <AreaChartCard title="Enrollment" description="Students per school year" data={chart.data.map((year) => ({ name: year.year, value: year.students }))} />
-                  : <EmptyState title="Enrollment" description="No enrollment trend data available." />
-              ) : null}
-              <PrimaryCard title="Current Enrollment" actions={<Badge tone="success">{formatAmount(data.totalEnrollment)}</Badge>} flush>
-                <DataTable level="tertiary" id="tblGradeEnrollment" columns={columns} data={data.grades} getRowId={(row) => row.name} searchable={false} emptyTitle="No Students" emptyDescription="The school has no enabled student." />
-              </PrimaryCard>
-            </>
+            <Grid cols="2-1">
+              <Stack gap={4}>
+                {chart.isLoading ? <Skeleton height="lg" /> : null}
+                {chart.error ? <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(chart.error)}</Alert> : null}
+                {chart.data ? (
+                  chart.data.length > 0
+                    ? <AreaChartCard title="Enrollment" description="Students per school year" data={chart.data.map((year) => ({ name: year.year, value: year.students }))} />
+                    : <EmptyState title="Enrollment" description="No enrollment trend data available." />
+                ) : null}
+              </Stack>
+              <DataTable level="secondary" id="tblGradeEnrollment" columns={columns} data={data.grades} getRowId={(row) => row.name} searchable={false} columnMenu={false} emptyTitle="No Students" emptyDescription="The school has no enabled student." />
+            </Grid>
           ) : (
-            <PrimaryCard title="Enrollment">
-              <Text id="txtNotSharing" tone="muted">This school is not sharing their data with the Diocese.</Text>
-            </PrimaryCard>
+            <Text id="txtNotSharing" tone="muted">This school is not sharing their data with the Diocese.</Text>
           )}
-        </Stack>
-      </Grid>
+        </FormSection>
+      </PagePanel>
     </Stack>
   )
   //#endregion

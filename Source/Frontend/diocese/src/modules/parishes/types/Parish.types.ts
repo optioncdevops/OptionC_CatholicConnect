@@ -22,18 +22,18 @@ export interface ParishSummary {
   establishedOn: string
   pastorId: number | null
   pastorName: string | null
+  addressLine1: string
+  addressLine2: string | null
   city: string
+  stateId: number
+  stateName: string
+  zipCode: string
   mobile: string
 }
 
 /** A parish with every field of the edit form (`ParishResult`). */
 export interface Parish extends ParishSummary {
   startedOn: string
-  addressLine1: string
-  addressLine2: string | null
-  stateId: number
-  stateName: string
-  zipCode: string
   countryId: number
   countryName: string
   landline: string | null

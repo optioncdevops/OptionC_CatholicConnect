@@ -59,6 +59,16 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.ParishNotificatio
         /// Gets or sets when it was cancelled (UTC), or null while it is live.
         /// </summary>
         public DateTime? CancelledAt { get; set; }
+
+        /// <summary>
+        /// Gets or sets the first day the notification is meant for (date only), or null for a notification sent before the dates were asked (script 487).
+        /// </summary>
+        public DateTime? StartDate { get; set; }
+
+        /// <summary>
+        /// Gets or sets the last day the notification is meant for (date only), or null for a notification sent before the dates were asked (script 487).
+        /// </summary>
+        public DateTime? EndDate { get; set; }
     }
 
     /// <summary>

@@ -8,6 +8,8 @@
 SET NOCOUNT ON;
 GO
 
+-- Merged with 486_Diocese_Vicariate_AddParish.sql (ActionIds 7 and 8 and @ParishIds are kept): this script is the final text of the procedure, so run it after 486.
+
 CREATE OR ALTER PROCEDURE Diocese.usp_Vicariate_Manage
     @ActionId       int,
     @DioceseId      int,
@@ -21,6 +23,7 @@ CREATE OR ALTER PROCEDURE Diocese.usp_Vicariate_Manage
     @Landline       nvarchar(20)  = NULL,
     @Email          nvarchar(50)  = NULL,
     @Notes          nvarchar(max) = NULL,
+    @ParishIds      nvarchar(max) = NULL,
     @CreatedBy      int           = NULL,
     @UpdatedBy      int           = NULL,
     @PageNumber     int           = 1,
@@ -156,8 +159,8 @@ BEGIN
     END
     ELSE IF @ActionId = 5   -- get list: one page, then the total count (two result sets, one round trip)
     BEGIN
-        DECLARE @Pattern nvarchar(202) = CASE WHEN @Search IS NULL OR @Search = N'' THEN NULL ELSE N'%' + REPLACE(REPLACE(REPLACE(LTRIM(RTRIM(@Search)), N'[', N'[[]'), N'%', N'[%]'), N'_', N'[_]') + N'%' END;
         -- The page is chosen on the narrow index of the sort column (one branch per column, so the index order is used), then its rows are read by key.
+        DECLARE @Pattern nvarchar(202) = CASE WHEN @Search IS NULL OR @Search = N'' THEN NULL ELSE N'%' + REPLACE(REPLACE(REPLACE(LTRIM(RTRIM(@Search)), N'[', N'[[]'), N'%', N'[%]'), N'_', N'[_]') + N'%' END;
         DECLARE @Page TABLE (RowNo int IDENTITY (1, 1) PRIMARY KEY, Id int NOT NULL);
 
         IF @SortBy = N'code'
@@ -220,7 +223,7 @@ BEGIN
 
         SELECT COUNT(1) AS TotalCount
         FROM dbo.Vicariate AS v
-            LEFT JOIN dbo.UserDetails AS u ON u.Id = v.VicarId
+        LEFT JOIN dbo.UserDetails AS u ON u.Id = v.VicarId
         WHERE v.DioceseId = @DioceseId AND v.IsDeleted = 0
           AND (@Pattern IS NULL OR v.Code LIKE @Pattern OR v.Name LIKE @Pattern OR LTRIM(RTRIM(u.FirstName + N' ' + ISNULL(u.LastName, N''))) LIKE @Pattern OR CONVERT(varchar(10), v.EstablishedOn, 101) LIKE @Pattern OR v.Email LIKE @Pattern)
         OPTION (RECOMPILE);
@@ -237,6 +240,52 @@ BEGIN
         SELECT ISNULL(s.IsAutoCode, CAST(0 AS bit)) AS IsAutoCode, s.VicariatePrefix
         FROM (SELECT @DioceseId AS DioceseId) AS d
         LEFT JOIN Diocese.DioceseSetting AS s ON s.DioceseId = d.DioceseId;
+    END
+    ELSE IF @ActionId = 7   -- the parishes that can be added to the vicariate (main parishes of the diocese that have no vicariate)
+    BEGIN
+        SELECT p.Id, p.Name, p.Code, LTRIM(RTRIM(pa.FirstName + N' ' + ISNULL(pa.LastName, N''))) AS PastorName, p.City
+        FROM dbo.Parish AS p
+        LEFT JOIN dbo.UserDetails AS pa ON pa.Id = p.PastorId
+        WHERE p.DioceseId = @DioceseId AND p.MainParishId IS NULL AND p.IsDeleted = 0
+          AND p.VicariateId IS NULL
+          AND EXISTS (SELECT 1 FROM dbo.Vicariate AS t WHERE t.Id = @Id AND t.DioceseId = @DioceseId AND t.IsDeleted = 0)
+        ORDER BY p.Name, p.Id;
+    END
+    ELSE IF @ActionId = 8   -- add parishes to the vicariate
+    BEGIN
+        IF NOT EXISTS (SELECT 1 FROM dbo.Vicariate WHERE Id = @Id AND DioceseId = @DioceseId AND IsDeleted = 0)
+        BEGIN
+            SELECT 0 AS Result;
+            RETURN;
+        END
+
+        DECLARE @Chosen TABLE (ParishId int NULL);
+        INSERT INTO @Chosen (ParishId)
+        SELECT TRY_CAST(j.value AS int) FROM OPENJSON(ISNULL(@ParishIds, N'[]')) AS j;
+
+        IF NOT EXISTS (SELECT 1 FROM @Chosen)
+           OR EXISTS (SELECT 1
+                      FROM @Chosen AS c
+                      WHERE c.ParishId IS NULL
+                         OR NOT EXISTS (SELECT 1 FROM dbo.Parish AS p WHERE p.Id = c.ParishId AND p.DioceseId = @DioceseId AND p.MainParishId IS NULL AND p.IsDeleted = 0))
+        BEGIN
+            SELECT -5 AS Result;
+            RETURN;
+        END
+
+        IF EXISTS (SELECT 1 FROM dbo.Parish AS p WHERE p.Id IN (SELECT c.ParishId FROM @Chosen AS c) AND p.VicariateId IS NOT NULL AND p.VicariateId <> @Id)
+        BEGIN
+            SELECT -6 AS Result;
+            RETURN;
+        END
+
+        UPDATE p
+        SET VicariateId = @Id, UpdatedBy = @UpdatedBy, UpdatedAt = SYSUTCDATETIME()
+        FROM dbo.Parish AS p
+        WHERE p.Id IN (SELECT c.ParishId FROM @Chosen AS c)
+          AND p.VicariateId IS NULL;
+
+        SELECT 1 AS Result;
     END
     ELSE
         THROW 50001, 'Unknown ActionId.', 1;

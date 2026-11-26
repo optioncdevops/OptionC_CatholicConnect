@@ -1,0 +1,95 @@
+import { useEffect, useRef } from 'react'
+import { env } from '@app/config/env'
+import { useTheme } from '@app/stores/themeStore'
+
+/** A part of the Catholic Content daily widget. */
+export type CatholicContentSection = 'saint' | 'reading' | 'prayer'
+
+/** The options `window.CatholicContentWidget.mount` takes (the widget's own names). */
+interface WidgetMountOptions {
+  key: string
+  sections: string
+  theme: 'light' | 'dark'
+  layout: 'card' | 'compact'
+  headingLevel: 2 | 3 | 4
+  showImages: boolean
+  showDate: boolean
+}
+
+/** The global the widget script defines. */
+interface WidgetApi {
+  mount: (element: HTMLElement, options: WidgetMountOptions) => Promise<void> | void
+  unmount: (element: HTMLElement) => void
+}
+
+const SCRIPT_ID = 'catholic-content-widget-script'
+
+/** True when this build has the widget script and key (`VITE_CATHOLIC_CONTENT_WIDGET_SCRIPT_URL`, `VITE_CATHOLIC_CONTENT_WIDGET_KEY`); a page shows the widget's place only then. */
+export const catholicContentWidgetEnabled = env.catholicContentWidgetScriptUrl.length > 0 && env.catholicContentWidgetKey.length > 0
+
+let scriptLoad: Promise<WidgetApi | undefined> | undefined
+
+/** Loads the widget script once per page (without `data-key`, so it finds no box by itself) and answers its global, or `undefined` when the script cannot be loaded. */
+const loadWidget = (): Promise<WidgetApi | undefined> => {
+  scriptLoad ??= new Promise((resolve) => {
+    const read = () => (window as Window & { CatholicContentWidget?: WidgetApi }).CatholicContentWidget
+    if (read() || document.getElementById(SCRIPT_ID)) {
+      resolve(read())
+      return
+    }
+    const script = document.createElement('script')
+    script.id = SCRIPT_ID
+    script.src = env.catholicContentWidgetScriptUrl
+    script.async = true
+    script.onload = () => { resolve(read()) }
+    script.onerror = () => {
+      scriptLoad = undefined
+      resolve(undefined)
+    }
+    document.body.appendChild(script)
+  })
+  return scriptLoad
+}
+
+export interface CatholicContentWidgetProps {
+  /** Id of the box (`widgetSaintOfTheDay`). */
+  id: string
+  /** The parts to show, in this order. */
+  sections: readonly CatholicContentSection[]
+  /** `card` (default) or the slimmer `compact`. */
+  layout?: 'card' | 'compact'
+  /** The heading level of the widget's titles, to fit the page outline (default 2: the widget sits directly under the page title). */
+  headingLevel?: 2 | 3 | 4
+  showImages?: boolean
+  showDate?: boolean
+}
+
+/**
+ * The Catholic Content daily widget (Saint of the Day, daily readings, prayer of the day) for the parts given in `sections`. The widget draws in its own sealed area and calls the
+ * Catholic Content API itself with the public widget key of this build; it follows the app's light or dark theme. Renders nothing when the build has no script or key
+ * (`catholicContentWidgetEnabled`). The widget shows its own "not available" text when the key is refused or there is no content for today.
+ */
+export function CatholicContentWidget({ id, sections, layout = 'card', headingLevel = 2, showImages = true, showDate = true }: CatholicContentWidgetProps) {
+  const boxRef = useRef<HTMLDivElement>(null)
+  const theme = useTheme((state) => state.mode)
+  const sectionList = sections.join(',')
+
+  useEffect(() => {
+    const box = boxRef.current
+    if (!box || !catholicContentWidgetEnabled) return
+    let api: WidgetApi | undefined
+    let active = true
+    void loadWidget().then((widget) => {
+      if (!active || !widget) return
+      api = widget
+      void widget.mount(box, { key: env.catholicContentWidgetKey, sections: sectionList, theme, layout, headingLevel, showImages, showDate })
+    })
+    return () => {
+      active = false
+      api?.unmount(box)
+    }
+  }, [sectionList, theme, layout, headingLevel, showImages, showDate])
+
+  if (!catholicContentWidgetEnabled) return null
+  return <div id={id} ref={boxRef} className="min-w-0" />
+}

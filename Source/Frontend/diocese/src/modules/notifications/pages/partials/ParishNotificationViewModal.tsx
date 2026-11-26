@@ -12,7 +12,7 @@ interface ParishNotificationViewModalProps {
   onClose: () => void
 }
 
-/** A read-only view of one parish notification: who it went to, when and by whom, its status, its text (plain text, line breaks kept) and the names of its parishes. */
+/** A read-only view of one parish notification: its start and end dates, who it went to, when and by whom, its status, its text (plain text, line breaks kept) and the names of its parishes. */
 export function ParishNotificationViewModal({ id, onClose }: ParishNotificationViewModalProps) {
   //#region Hooks
   const notification = useParishNotification(id ?? undefined)
@@ -39,6 +39,8 @@ export function ParishNotificationViewModal({ id, onClose }: ParishNotificationV
         <Stack gap={4}>
           <Fact id="txtViewParishNotificationTitle" label="Title" value={data?.title} />
           <Grid cols={2}>
+            <Fact id="txtViewParishNotificationStartDate" label="Start Date" value={formatDate(data?.startDate)} />
+            <Fact id="txtViewParishNotificationEndDate" label="End Date" value={formatDate(data?.endDate)} />
             <Fact id="txtViewParishNotificationSentTo" label="Sent To" value={data ? parishScopeText(data) : undefined} />
             <Fact id="txtViewParishNotificationParishUsers" label="Parish Users" value={data ? parishAudienceText(data) : undefined} />
             <Fact id="txtViewParishNotificationRecipients" label="Recipients" value={data?.recipientCount} />

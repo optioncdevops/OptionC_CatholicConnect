@@ -69,6 +69,7 @@ export function CategoriesTab({ canWrite }: CategoriesTabProps) {
         <Alert tone="danger" title={DATA_REQUEST_TITLE}>{errorMessage(error)}</Alert>
       </Show>
       <DataTable
+        level="secondary"
         id="tblDataRequestCategories"
         columns={columns}
         data={data ?? []}

@@ -30,9 +30,14 @@ export const catholicSchoolService = {
     return body ? unwrapEnvelope(body) : { data: [], statusCode: 204, statusMessage: '' }
   },
 
-  /** The staff, parents, students or alumni of one school (legacy `CatholicSchoolDirectory/GetContacts`; `null` when nobody is found). */
-  contacts: async (schoolId: number, type: DirectoryKind): Promise<ApiResult<LegacyDirectoryPage | null>> =>
-    unwrapEnvelope(await httpClient.get<ApiResponse<LegacyDirectoryPage | null>>(legacy('CatholicSchoolDirectory', 'GetContacts'), { params: { schoolId, type } })),
+  /**
+   * The staff, parents, students or alumni of one school (legacy `CatholicSchoolDirectory/GetContacts`; `null` or `[]` when nobody is found). The legacy
+   * API can also answer 204 with no body for a kind with nobody (as GetSchools does): that is an empty directory, not a failed call.
+   */
+  contacts: async (schoolId: number, type: DirectoryKind): Promise<ApiResult<LegacyDirectoryPage | unknown[] | null>> => {
+    const body = await httpClient.get<ApiResponse<LegacyDirectoryPage | unknown[] | null> | undefined>(legacy('CatholicSchoolDirectory', 'GetContacts'), { params: { schoolId, type } })
+    return body ? unwrapEnvelope(body) : { data: null, statusCode: 204, statusMessage: '' }
+  },
 
   /** Every U.S. diocese with its phone, fax, website and address (legacy `UsDioceseDirectory/GetDirectory`, reference data of no diocese; 204 with no body when there is none). */
   dioceseDirectory: async (): Promise<ApiResult<LegacyDioceseDirectory | null>> => {

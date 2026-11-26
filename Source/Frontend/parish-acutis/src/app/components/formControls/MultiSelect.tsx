@@ -37,6 +37,7 @@ import {
   themeMultiSelectFieldBaseClass,
   themeMultiSelectTriggerShellClass,
   themeMultiSelectTriggerValueClass,
+  themeMultiSelectTriggerValueScrollClass,
   themeMultiSelectTriggerActionsClass,
 } from "@designSystem/theme/styles/componentStyle";
 import { AppIcon } from "@app/components/icons";
@@ -84,6 +85,8 @@ interface BaseMultiSelectProps
   optional?: boolean;
   /** Visually hide the label (keeps it accessible via sr-only). Useful inside table cells. */
   hideLabel?: boolean;
+  /** Cap the height of the selected chips; they scroll inside the field instead of stretching the page. */
+  scrollable?: boolean;
   className?: string;
   /** Controlled value (when not using react-hook-form) */
   value?: string[];
@@ -126,6 +129,7 @@ const MultiSelectInner = <TFieldValues extends FieldValues = FieldValues>({
   required,
   optional,
   hideLabel = false,
+  scrollable = false,
   infoTooltip,
   className,
   value,
@@ -629,7 +633,7 @@ const MultiSelectInner = <TFieldValues extends FieldValues = FieldValues>({
           }}
           onKeyDown={handleTriggerKeyDown}
         >
-          <div className={themeMultiSelectTriggerValueClass}>
+          <div className={cn(themeMultiSelectTriggerValueClass, scrollable && themeMultiSelectTriggerValueScrollClass)}>
             {currentSelected.length === 0 && (
               <span
                 className={cn(
