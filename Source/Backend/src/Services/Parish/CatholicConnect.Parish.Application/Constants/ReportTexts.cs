@@ -579,5 +579,77 @@ namespace CatholicConnect.Parish.Application.Constants
                 _ => null
             };
         }
+
+        /// <summary>Title of the Virtual Store items list (feature 117, print and export).</summary>
+        public const string StoreItemsTitle = "Virtual Store Items";
+
+        /// <summary>Column header of the item name.</summary>
+        public const string ItemNameHeader = "Item Name";
+
+        /// <summary>Column header of the item code.</summary>
+        public const string ItemCodeHeader = "Code";
+
+        /// <summary>Column header of the category.</summary>
+        public const string CategoryHeader = "Category";
+
+        /// <summary>Column header of the quantity available.</summary>
+        public const string QuantityHeader = "Quantity Available";
+
+        /// <summary>Column header of the unit.</summary>
+        public const string UnitHeader = "Unit";
+
+        /// <summary>Column header of the availability.</summary>
+        public const string AvailabilityHeader = "Availability";
+
+        /// <summary>Column header of the publish status.</summary>
+        public const string PublishStatusHeader = "Publish Status";
+
+        /// <summary>Column header of the Featured flag.</summary>
+        public const string FeaturedHeader = "Featured";
+
+        /// <summary>Column header of the price.</summary>
+        public const string PriceHeader = "Price";
+
+        /// <summary>Column header of the last update of the quantity.</summary>
+        public const string LastUpdatedHeader = "Last Updated";
+
+        /// <summary>The word of a Yes value.</summary>
+        public const string YesText = "Yes";
+
+        /// <summary>The word of a No value.</summary>
+        public const string NoText = "No";
+
+        /// <summary>
+        /// The word of an availability value (1 Available, 2 Low Stock, 3 Out Of Stock).
+        /// </summary>
+        /// <param name="availabilityId">The availability.</param>
+        /// <returns>The word, or null for an unknown value.</returns>
+        public static string? AvailabilityText(byte availabilityId)
+        {
+            return availabilityId switch
+            {
+                StoreLimits.AvailabilityAvailable => "Available",
+                StoreLimits.AvailabilityLowStock => "Low Stock",
+                StoreLimits.AvailabilityOutOfStock => "Out Of Stock",
+                _ => null
+            };
+        }
+
+        /// <summary>
+        /// The word of a publish status value (1 Draft, 2 Published, 3 Unpublished, 4 Archived).
+        /// </summary>
+        /// <param name="publishStatus">The publish status.</param>
+        /// <returns>The word, or null for an unknown value.</returns>
+        public static string? PublishStatusText(byte publishStatus)
+        {
+            return publishStatus switch
+            {
+                StoreLimits.PublishStatusDraft => "Draft",
+                StoreLimits.PublishStatusPublished => "Published",
+                StoreLimits.PublishStatusUnpublished => "Unpublished",
+                StoreLimits.PublishStatusArchived => "Archived",
+                _ => null
+            };
+        }
     }
 }

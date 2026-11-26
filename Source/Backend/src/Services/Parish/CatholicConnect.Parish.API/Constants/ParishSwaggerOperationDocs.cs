@@ -3691,5 +3691,225 @@ namespace CatholicConnect.Parish.API.Constants
             /// <summary>Description of GetFile.</summary>
             public const string GetFileDescription = "Returns a gallery image or the flyer of an event the signed-in user may see.";
         }
+
+        /// <summary>Swagger text of StoreCategoryController (menu Administration > Virtual Store, Categories tab).</summary>
+        public static class StoreCategory
+        {
+            /// <summary>Text shown under the controller on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The categories of the Virtual Store of the parish (Devotional Items, Books And Resources and so on), kept by the staff with Read/Write on the Virtual Store.";
+
+            /// <summary>Summary of GetStoreCategories.</summary>
+            public const string GetStoreCategoriesSummary = "List store categories";
+
+            /// <summary>Description of GetStoreCategories.</summary>
+            public const string GetStoreCategoriesDescription = "Returns one page of the Virtual Store categories of the signed-in user's parish with the number of items in each, searched by the start of the name and sorted by name or display order.";
+
+            /// <summary>Summary of GetStoreCategory.</summary>
+            public const string GetStoreCategorySummary = "Get a store category";
+
+            /// <summary>Description of GetStoreCategory.</summary>
+            public const string GetStoreCategoryDescription = "Returns one Virtual Store category of the signed-in user's parish with the number of its published and total items.";
+
+            /// <summary>Summary of GetStoreCategoryOptions.</summary>
+            public const string GetStoreCategoryOptionsSummary = "List store categories in use";
+
+            /// <summary>Description of GetStoreCategoryOptions.</summary>
+            public const string GetStoreCategoryOptionsDescription = "Returns the Virtual Store categories in use, for the Category select.";
+
+            /// <summary>Summary of SaveStoreCategory.</summary>
+            public const string SaveStoreCategorySummary = "Add a store category";
+
+            /// <summary>Description of SaveStoreCategory.</summary>
+            public const string SaveStoreCategoryDescription = "Adds a Virtual Store category to the signed-in user's parish; the name must be new in the parish.";
+
+            /// <summary>Summary of UpdateStoreCategory.</summary>
+            public const string UpdateStoreCategorySummary = "Update a store category";
+
+            /// <summary>Description of UpdateStoreCategory.</summary>
+            public const string UpdateStoreCategoryDescription = "Updates a Virtual Store category; setting it to not in use hides it and its items from the members.";
+
+            /// <summary>Summary of DeleteStoreCategory.</summary>
+            public const string DeleteStoreCategorySummary = "Delete a store category";
+
+            /// <summary>Description of DeleteStoreCategory.</summary>
+            public const string DeleteStoreCategoryDescription = "Deletes a Virtual Store category that holds no item, archived ones included.";
+        }
+
+        /// <summary>Swagger text of StoreItemController (menu Administration > Virtual Store, Items tab).</summary>
+        public static class StoreItem
+        {
+            /// <summary>Text shown under the controller on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The items of the Virtual Store of the parish for the staff: the list with its filters, the item form with its photos and history, the publish status, the quantity, the print and the export. Needs Read/Write on the Virtual Store.";
+
+            /// <summary>Summary of GetStoreItems.</summary>
+            public const string GetStoreItemsSummary = "List store items";
+
+            /// <summary>Description of GetStoreItems.</summary>
+            public const string GetStoreItemsDescription = "Returns one page of the Virtual Store items of the signed-in user's parish with the category, availability, publish status, featured and stale filters.";
+
+            /// <summary>Summary of GetStoreItem.</summary>
+            public const string GetStoreItemSummary = "Get a store item";
+
+            /// <summary>Description of GetStoreItem.</summary>
+            public const string GetStoreItemDescription = "Returns one Virtual Store item with its photos, its note for the office and the row version the update must send back.";
+
+            /// <summary>Summary of GetStoreItemOptions.</summary>
+            public const string GetStoreItemOptionsSummary = "List item form options";
+
+            /// <summary>Description of GetStoreItemOptions.</summary>
+            public const string GetStoreItemOptionsDescription = "Returns the categories in use, the units, the publish statuses and the availabilities for the item form and the filters.";
+
+            /// <summary>Summary of GetStoreItemOverview.</summary>
+            public const string GetStoreItemOverviewSummary = "Get the store dashboard";
+
+            /// <summary>Description of GetStoreItemOverview.</summary>
+            public const string GetStoreItemOverviewDescription = "Returns the counts of the items by publish status and availability, the items by category and the ten recently updated items for the Virtual Store tab of the staff.";
+
+            /// <summary>Summary of GetStoreItemImage.</summary>
+            public const string GetStoreItemImageSummary = "Get a store item photo";
+
+            /// <summary>Description of GetStoreItemImage.</summary>
+            public const string GetStoreItemImageDescription = "Returns one photo of a Virtual Store item of the signed-in user's parish as an image file.";
+
+            /// <summary>Summary of GetStoreItemHistory.</summary>
+            public const string GetStoreItemHistorySummary = "Get the history of a store item";
+
+            /// <summary>Description of GetStoreItemHistory.</summary>
+            public const string GetStoreItemHistoryDescription = "Returns the last 20 changes of a Virtual Store item: created, quantity and publish status, with the user and the reason.";
+
+            /// <summary>Summary of GetStoreItemAnnouncement.</summary>
+            public const string GetStoreItemAnnouncementSummary = "Get the announcement text of a store item";
+
+            /// <summary>Description of GetStoreItemAnnouncement.</summary>
+            public const string GetStoreItemAnnouncementDescription = "Returns the title, the text and the photo that fill a new parish announcement about a published item; nothing is saved.";
+
+            /// <summary>Summary of PrintStoreItems.</summary>
+            public const string PrintStoreItemsSummary = "Print the store items";
+
+            /// <summary>Description of PrintStoreItems.</summary>
+            public const string PrintStoreItemsDescription = "Returns the Virtual Store items that match the filters with the parish letterhead, ready to print.";
+
+            /// <summary>Summary of ExportStoreItems.</summary>
+            public const string ExportStoreItemsSummary = "Export the store items";
+
+            /// <summary>Description of ExportStoreItems.</summary>
+            public const string ExportStoreItemsDescription = "Returns the Virtual Store items that match the filters as an Excel workbook.";
+
+            /// <summary>Summary of SaveStoreItem.</summary>
+            public const string SaveStoreItemSummary = "Add a store item";
+
+            /// <summary>Description of SaveStoreItem.</summary>
+            public const string SaveStoreItemDescription = "Adds a Virtual Store item as a Draft, or as Published when PublishAfterSave is set; the name must be new in the category and the code in the parish.";
+
+            /// <summary>Summary of SaveStoreItemImage.</summary>
+            public const string SaveStoreItemImageSummary = "Add a store item photo";
+
+            /// <summary>Description of SaveStoreItemImage.</summary>
+            public const string SaveStoreItemImageDescription = "Stores a JPEG or PNG photo of at most 2 MB for a Virtual Store item (five at most; the first one is the main photo) and returns its identifier.";
+
+            /// <summary>Summary of UpdateStoreItem.</summary>
+            public const string UpdateStoreItemSummary = "Update a store item";
+
+            /// <summary>Description of UpdateStoreItem.</summary>
+            public const string UpdateStoreItemDescription = "Updates a Virtual Store item; a change made by someone else since the form was read answers 409.";
+
+            /// <summary>Summary of UpdateStoreItemStatus.</summary>
+            public const string UpdateStoreItemStatusSummary = "Change the status of store items";
+
+            /// <summary>Description of UpdateStoreItemStatus.</summary>
+            public const string UpdateStoreItemStatusDescription = "Publishes, unpublishes, archives, restores, features or unfeatures one item or many ticked items.";
+
+            /// <summary>Summary of UpdateStoreItemQuantity.</summary>
+            public const string UpdateStoreItemQuantitySummary = "Update the quantity of a store item";
+
+            /// <summary>Description of UpdateStoreItemQuantity.</summary>
+            public const string UpdateStoreItemQuantityDescription = "Sets the quantity of a Virtual Store item, or adds an adjustment to it, with a reason written to the history.";
+
+            /// <summary>Summary of UpdateStoreItemQuantities.</summary>
+            public const string UpdateStoreItemQuantitiesSummary = "Update the quantity of many store items";
+
+            /// <summary>Description of UpdateStoreItemQuantities.</summary>
+            public const string UpdateStoreItemQuantitiesDescription = "Saves the quantity grid: the new quantity of many Virtual Store items in one transaction.";
+
+            /// <summary>Summary of UpdateStoreItemMainImage.</summary>
+            public const string UpdateStoreItemMainImageSummary = "Choose the main photo of a store item";
+
+            /// <summary>Description of UpdateStoreItemMainImage.</summary>
+            public const string UpdateStoreItemMainImageDescription = "Makes one photo of a Virtual Store item its main photo.";
+
+            /// <summary>Summary of DeleteStoreItem.</summary>
+            public const string DeleteStoreItemSummary = "Delete a store item";
+
+            /// <summary>Description of DeleteStoreItem.</summary>
+            public const string DeleteStoreItemDescription = "Deletes a Virtual Store item that is a Draft and was never published; any other item is archived instead.";
+
+            /// <summary>Summary of DeleteStoreItemImage.</summary>
+            public const string DeleteStoreItemImageSummary = "Delete a store item photo";
+
+            /// <summary>Description of DeleteStoreItemImage.</summary>
+            public const string DeleteStoreItemImageDescription = "Removes a photo of a Virtual Store item and its file; the next photo becomes the main one when the main photo is removed.";
+        }
+
+        /// <summary>Swagger text of StoreCatalogController (menu Administration > Virtual Store, the member page).</summary>
+        public static class StoreCatalog
+        {
+            /// <summary>Text shown under the controller on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The Virtual Store as the members see it: the banner with the hours and contact, the published items with their quantity and status, and their photos. Information only; nothing can be bought.";
+
+            /// <summary>Summary of GetCatalogBanner.</summary>
+            public const string GetCatalogBannerSummary = "Get the store banner";
+
+            /// <summary>Description of GetCatalogBanner.</summary>
+            public const string GetCatalogBannerDescription = "Returns the store name, contact, notice and opening hours; answered while the store is switched off too, so the page can say it is not available.";
+
+            /// <summary>Summary of GetCatalogItems.</summary>
+            public const string GetCatalogItemsSummary = "List catalogue items";
+
+            /// <summary>Description of GetCatalogItems.</summary>
+            public const string GetCatalogItemsDescription = "Returns one page of the published items of the categories in use, with the quantity and the price only as the store settings allow.";
+
+            /// <summary>Summary of GetCatalogItem.</summary>
+            public const string GetCatalogItemSummary = "Get a catalogue item";
+
+            /// <summary>Description of GetCatalogItem.</summary>
+            public const string GetCatalogItemDescription = "Returns one published item with its full description and photos.";
+
+            /// <summary>Summary of GetCatalogHighlights.</summary>
+            public const string GetCatalogHighlightsSummary = "List featured and new items";
+
+            /// <summary>Description of GetCatalogHighlights.</summary>
+            public const string GetCatalogHighlightsDescription = "Returns the featured items and the new arrivals, at most twelve of each.";
+
+            /// <summary>Summary of GetCatalogOptions.</summary>
+            public const string GetCatalogOptionsSummary = "List catalogue categories";
+
+            /// <summary>Description of GetCatalogOptions.</summary>
+            public const string GetCatalogOptionsDescription = "Returns the categories that hold a published item, with the number of items.";
+
+            /// <summary>Summary of GetCatalogImage.</summary>
+            public const string GetCatalogImageSummary = "Get a catalogue item photo";
+
+            /// <summary>Description of GetCatalogImage.</summary>
+            public const string GetCatalogImageDescription = "Returns one photo of a published item as an image file.";
+        }
+
+        /// <summary>Swagger text of StoreSettingController (the Store Settings tab of the Virtual Store page).</summary>
+        public static class StoreSetting
+        {
+            /// <summary>Text shown under the controller on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The Virtual Store settings of the parish: switching the store on or off, its name, contact, opening hours, notice, and whether members see the prices and the exact quantity. The Admin by default.";
+
+            /// <summary>Summary of GetStoreSetting.</summary>
+            public const string GetStoreSettingSummary = "Get the store settings";
+
+            /// <summary>Description of GetStoreSetting.</summary>
+            public const string GetStoreSettingDescription = "Returns the Virtual Store settings of the parish with the seven opening hours; a parish that never saved them gets the defaults.";
+
+            /// <summary>Summary of SaveStoreSetting.</summary>
+            public const string SaveStoreSettingSummary = "Save the store settings";
+
+            /// <summary>Description of SaveStoreSetting.</summary>
+            public const string SaveStoreSettingDescription = "Saves the Virtual Store settings and the opening hours of the parish; turning the store off never deletes items.";
+        }
     }
 }

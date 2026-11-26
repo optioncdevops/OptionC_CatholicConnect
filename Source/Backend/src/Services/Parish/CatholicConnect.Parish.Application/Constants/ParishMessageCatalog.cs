@@ -1982,6 +1982,201 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>The name is used by another live report of the parish (-99).</summary>
         public const string CustomReportNameUsed = "A Report With This Name Already Exists.";
+
+        /// <summary>The Virtual Store category name is missing.</summary>
+        public const string StoreCategoryNameRequired = "Category Name Is Required.";
+
+        /// <summary>The Virtual Store category name is longer than StoreLimits.CategoryNameMaxLength.</summary>
+        public const string StoreCategoryNameTooLong = "Category Name Must Be 100 Characters Or Fewer.";
+
+        /// <summary>The Virtual Store category description is longer than StoreLimits.CategoryDescriptionMaxLength.</summary>
+        public const string StoreCategoryDescriptionTooLong = "Description Must Be 500 Characters Or Fewer.";
+
+        /// <summary>The display order of a category is outside 1 to 999.</summary>
+        public const string StoreDisplayOrderInvalid = "Display Order Must Be Between 1 And 999.";
+
+        /// <summary>The Virtual Store category of a request is not an identifier.</summary>
+        public const string StoreCategoryInvalid = "The Selected Category Is Not Valid.";
+
+        /// <summary>The category name is used by another live category of the parish (-99).</summary>
+        public const string StoreCategoryNameExists = "A Category With This Name Already Exists.";
+
+        /// <summary>The category still holds items, archived ones included, so it cannot be deleted (-4).</summary>
+        public const string StoreCategoryHasItems = "This Category Has Items And Cannot Be Deleted. Set In Use To No Instead.";
+
+        /// <summary>The category of an item is missing.</summary>
+        public const string StoreItemCategoryRequired = "Category Is Required.";
+
+        /// <summary>The category of an item is not a live category in use of the parish (-4).</summary>
+        public const string StoreItemCategoryNotInUse = "The Selected Category Is Not In Use.";
+
+        /// <summary>The item name is missing.</summary>
+        public const string StoreItemNameRequired = "Item Name Is Required.";
+
+        /// <summary>The item name is longer than StoreLimits.ItemNameMaxLength.</summary>
+        public const string StoreItemNameTooLong = "Item Name Must Be 150 Characters Or Fewer.";
+
+        /// <summary>The item code is longer than StoreLimits.ItemCodeMaxLength.</summary>
+        public const string StoreItemCodeTooLong = "Item Code Must Be 30 Characters Or Fewer.";
+
+        /// <summary>The short description is longer than StoreLimits.ShortDescriptionMaxLength.</summary>
+        public const string StoreShortDescriptionTooLong = "Short Description Must Be 250 Characters Or Fewer.";
+
+        /// <summary>The full description is longer than StoreLimits.FullDescriptionMaxLength.</summary>
+        public const string StoreFullDescriptionTooLong = "Full Description Must Be 2000 Characters Or Fewer.";
+
+        /// <summary>The quantity is negative.</summary>
+        public const string StoreQuantityNegative = "Quantity Cannot Be Less Than Zero.";
+
+        /// <summary>The quantity is larger than StoreLimits.QuantityMax.</summary>
+        public const string StoreQuantityTooLarge = "Quantity Must Be 99999 Or Fewer.";
+
+        /// <summary>An adjustment would leave the quantity outside 0 to 99,999 (-11).</summary>
+        public const string StoreQuantityOutOfRange = "The Quantity Must Stay Between 0 And 99999.";
+
+        /// <summary>The unit is not 1 to 5.</summary>
+        public const string StoreUnitInvalid = "The Selected Unit Is Not Valid.";
+
+        /// <summary>The low stock level is outside 0 to 99,998.</summary>
+        public const string StoreLowStockLevelInvalid = "Low Stock Level Must Be Between 0 And 99998.";
+
+        /// <summary>The price is outside 0.00 to 999,999.99 or has more than two decimals.</summary>
+        public const string StorePriceInvalid = "Price Must Be Between 0.00 And 999999.99.";
+
+        /// <summary>The note of the price is longer than StoreLimits.PriceNoteMaxLength.</summary>
+        public const string StorePriceNoteTooLong = "Price Note Must Be 50 Characters Or Fewer.";
+
+        /// <summary>The note for the office is longer than StoreLimits.NotesForOfficeMaxLength.</summary>
+        public const string StoreNotesTooLong = "Notes For Office Must Be 1000 Characters Or Fewer.";
+
+        /// <summary>The reason of a quantity change is longer than StoreLimits.ReasonMaxLength.</summary>
+        public const string StoreReasonTooLong = "Reason Must Be 100 Characters Or Fewer.";
+
+        /// <summary>The item of a request is not an identifier.</summary>
+        public const string StoreItemInvalid = "The Selected Item Is Not Valid.";
+
+        /// <summary>The item name is used by another live item of the category (-99).</summary>
+        public const string StoreItemNameExists = "An Item With This Name Already Exists In This Category.";
+
+        /// <summary>The item code is used by another live item of the parish (-98).</summary>
+        public const string StoreItemCodeExists = "This Item Code Is Already Used.";
+
+        /// <summary>The item was changed by someone else since the form was read (-8).</summary>
+        public const string StoreItemChanged = "This Item Was Changed By Someone Else. Please Reload.";
+
+        /// <summary>The item is not a Draft that was never published, so it cannot be deleted (-9).</summary>
+        public const string StoreItemNotDeletable = "Only A Draft That Was Never Published Can Be Deleted. Archive The Item Instead.";
+
+        /// <summary>The item is not in a state that allows the action (-12), for example an archived item is changed before it is restored.</summary>
+        public const string StoreItemStatusInvalid = "The Item Is Not In A State That Allows This Action.";
+
+        /// <summary>No item was selected for a status change or the quantity grid.</summary>
+        public const string StoreItemsRequired = "Select At Least One Item.";
+
+        /// <summary>More than StoreLimits.BulkMax items were sent, or one item twice.</summary>
+        public const string StoreItemsTooMany = "Select At Most 200 Different Items.";
+
+        /// <summary>The status operation is not 1 to 6.</summary>
+        public const string StoreOperationInvalid = "The Selected Action Is Not Valid.";
+
+        /// <summary>A status change or the quantity grid changed no item.</summary>
+        public const string StoreItemsNotChanged = "No Selected Item Could Be Changed.";
+
+        /// <summary>The count of the items a status change or the quantity grid changed: {0} the number.</summary>
+        public static readonly System.Text.CompositeFormat StoreItemsUpdated = System.Text.CompositeFormat.Parse("{0} Items Updated Successfully.");
+
+        /// <summary>An item was published.</summary>
+        public const string StoreItemPublished = "Item Published Successfully.";
+
+        /// <summary>An item was unpublished.</summary>
+        public const string StoreItemUnpublished = "Item Unpublished Successfully.";
+
+        /// <summary>An item was archived.</summary>
+        public const string StoreItemArchived = "Item Archived Successfully.";
+
+        /// <summary>An item was restored.</summary>
+        public const string StoreItemRestored = "Item Restored Successfully.";
+
+        /// <summary>The item photo is missing from the upload.</summary>
+        public const string StoreImageRequired = "Image Is Required.";
+
+        /// <summary>The item photo is larger than StoreLimits.MaxImageBytes.</summary>
+        public const string StoreImageTooLarge = "The Image Must Be 2 MB Or Smaller.";
+
+        /// <summary>The file name of an item photo is longer than StoreLimits.OriginalFileNameMaxLength.</summary>
+        public const string StoreImageNameTooLong = "The File Name Must Be 255 Characters Or Fewer.";
+
+        /// <summary>The item photo is not a JPEG or PNG image (by its extension or its content).</summary>
+        public const string StoreImageInvalid = "Please Upload A JPEG Or PNG Image Under 2 MB.";
+
+        /// <summary>The item already has the most photos (-3).</summary>
+        public const string StoreImagesTooMany = "An Item Can Have At Most 5 Photos.";
+
+        /// <summary>The photo of a request is not an identifier.</summary>
+        public const string StoreImageIdInvalid = "The Selected Photo Is Not Valid.";
+
+        /// <summary>The availability filter is not 1 to 3.</summary>
+        public const string StoreAvailabilityInvalid = "The Selected Availability Is Not Valid.";
+
+        /// <summary>The publish status filter is not 1 to 4.</summary>
+        public const string StorePublishStatusInvalid = "The Selected Status Is Not Valid.";
+
+        /// <summary>The text of the announcement of an item: {0} the item name, {1} the store name.</summary>
+        public static readonly System.Text.CompositeFormat StoreAnnouncementText = System.Text.CompositeFormat.Parse("{0} Is Available At {1}.");
+
+        /// <summary>The store name is missing.</summary>
+        public const string StoreNameRequired = "Store Name Is Required.";
+
+        /// <summary>The store name is longer than StoreLimits.StoreNameMaxLength.</summary>
+        public const string StoreNameTooLong = "Store Name Must Be 100 Characters Or Fewer.";
+
+        /// <summary>The about text is longer than StoreLimits.AboutMaxLength.</summary>
+        public const string StoreAboutTooLong = "About The Store Must Be 1000 Characters Or Fewer.";
+
+        /// <summary>The location is longer than StoreLimits.LocationMaxLength.</summary>
+        public const string StoreLocationTooLong = "Location Must Be 250 Characters Or Fewer.";
+
+        /// <summary>The map link is longer than StoreLimits.MapLinkMaxLength.</summary>
+        public const string StoreMapLinkTooLong = "Map Link Must Be 250 Characters Or Fewer.";
+
+        /// <summary>The map link is not an absolute https address.</summary>
+        public const string StoreMapLinkInvalid = "Please Enter A Valid Web Address That Starts With Https.";
+
+        /// <summary>The contact phone is longer than StoreLimits.ContactPhoneMaxLength.</summary>
+        public const string StorePhoneTooLong = "Contact Phone Must Be 30 Characters Or Fewer.";
+
+        /// <summary>The contact e-mail address is longer than StoreLimits.ContactEmailMaxLength.</summary>
+        public const string StoreEmailTooLong = "Contact Email Must Be 150 Characters Or Fewer.";
+
+        /// <summary>The contact e-mail address is not an e-mail address.</summary>
+        public const string StoreEmailInvalid = "Please Enter A Valid Email Address.";
+
+        /// <summary>The note under the hours is longer than StoreLimits.HoursNoteMaxLength.</summary>
+        public const string StoreHoursNoteTooLong = "Hours Note Must Be 250 Characters Or Fewer.";
+
+        /// <summary>The temporary notice is longer than StoreLimits.NoticeTextMaxLength.</summary>
+        public const string StoreNoticeTooLong = "Temporary Notice Must Be 250 Characters Or Fewer.";
+
+        /// <summary>The last day of the notice is before the first day.</summary>
+        public const string StoreNoticeToBeforeFrom = "Notice To Must Be On Or After Notice From.";
+
+        /// <summary>The currency is not a three-letter code.</summary>
+        public const string StoreCurrencyInvalid = "Currency Must Be A 3-Letter Code.";
+
+        /// <summary>Show Prices is set without a currency (-4).</summary>
+        public const string StoreCurrencyRequired = "Currency Is Required To Show Prices.";
+
+        /// <summary>Stale After Days is outside 1 to 365.</summary>
+        public const string StoreStaleAfterDaysInvalid = "Stale After Days Must Be Between 1 And 365.";
+
+        /// <summary>A weekday of the hours is outside 1 to 7 or sent twice.</summary>
+        public const string StoreHoursDayInvalid = "Each Weekday Must Be A Number From 1 To 7, Once.";
+
+        /// <summary>An open day has no opening or no closing time.</summary>
+        public const string StoreHoursTimeRequired = "Opening And Closing Times Are Required For An Open Day.";
+
+        /// <summary>The closing time of a day is not after the opening time.</summary>
+        public const string StoreHoursTimeOrder = "Closing Time Must Be After Opening Time.";
     }
 
     /// <summary>
@@ -2756,6 +2951,48 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>Log text: a custom report could not be read, saved, run, printed or exported (report 0 for the list, a new report or a preview).</summary>
         public const string CustomReportFailed = "Error while working on custom report {ReportId} of parish {ParishId}";
+
+        /// <summary>Log text: the Virtual Store categories could not be read.</summary>
+        public const string GetStoreCategoriesFailed = "Error while reading the Virtual Store categories of parish {ParishId}";
+
+        /// <summary>Log text: a Virtual Store category could not be saved.</summary>
+        public const string SaveStoreCategoryFailed = "Error while saving a Virtual Store category of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: a Virtual Store category could not be deleted.</summary>
+        public const string DeleteStoreCategoryFailed = "Error while deleting Virtual Store category {Id} by user {UserId}";
+
+        /// <summary>Log text: the Virtual Store items could not be read.</summary>
+        public const string GetStoreItemsFailed = "Error while reading the Virtual Store items of parish {ParishId}";
+
+        /// <summary>Log text: a Virtual Store item could not be saved or changed.</summary>
+        public const string SaveStoreItemFailed = "Error while changing a Virtual Store item of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: a Virtual Store item could not be deleted.</summary>
+        public const string DeleteStoreItemFailed = "Error while deleting Virtual Store item {Id} by user {UserId}";
+
+        /// <summary>Log text: a photo of a Virtual Store item could not be read.</summary>
+        public const string GetStoreItemFileFailed = "Error while reading a photo of Virtual Store item {Id}";
+
+        /// <summary>Log text: the photo of a live Virtual Store item is missing from the file folder.</summary>
+        public const string StoreItemFileMissing = "A photo of Virtual Store item {Id} is missing from the file folder";
+
+        /// <summary>Log text: a photo of a Virtual Store item could not be added or removed.</summary>
+        public const string SaveStoreItemImageFailed = "Error while changing a photo of Virtual Store item {Id} by user {UserId}";
+
+        /// <summary>Log text: a stored Virtual Store photo (a refused or failed save, or a removed photo) could not be removed.</summary>
+        public const string StoreItemFileCleanupFailed = "The Virtual Store photo {FileName} could not be removed";
+
+        /// <summary>Log text: the Virtual Store items could not be printed or exported.</summary>
+        public const string StoreItemReportFailed = "Error while printing or exporting the Virtual Store items of parish {ParishId}";
+
+        /// <summary>Log text: the member catalogue of the Virtual Store could not be read.</summary>
+        public const string GetStoreCatalogFailed = "Error while reading the Virtual Store catalogue of parish {ParishId}";
+
+        /// <summary>Log text: the store settings could not be read.</summary>
+        public const string GetStoreSettingFailed = "Error while reading the Virtual Store settings of parish {ParishId}";
+
+        /// <summary>Log text: the store settings could not be saved.</summary>
+        public const string SaveStoreSettingFailed = "Error while saving the Virtual Store settings of parish {ParishId} by user {UserId}";
     }
 
     /// <summary>
