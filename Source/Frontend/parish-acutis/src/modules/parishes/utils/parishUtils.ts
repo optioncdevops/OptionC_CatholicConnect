@@ -3,6 +3,14 @@ import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueC
 import type { LoginTransfer, Parish, ParishAdminGender, ParishCreateInput, ParishFormValues, ParishInput, ParishUpdateInput } from '../types/Parish.types'
 import { PARISH_UNITED_STATES_COUNTRY_ID } from '../validators/Parish.validator'
 
+/** The routes of the Parish module (rule F-22); the list path is also the route of the menu entry that `useFeatureAccess` reads. */
+export const PARISH_PATHS = Object.freeze({
+  list: '/parish-details',
+  add: '/add-parish-details',
+  edit: '/edit-parish-details',
+  users: '/parish-users',
+} as const)
+
 /** The two genders of the administrator, as the radio group lists them (the value is the API's 0 / 1). */
 export const PARISH_GENDER_OPTIONS = [{ value: '0', label: 'Male' }, { value: '1', label: 'Female' }]
 
@@ -38,7 +46,7 @@ export const emptyParish = (): ParishFormValues => ({
   password: '', confirmPassword: '', pastorId: '', associatePastorIds: [], assistantPastorIds: [], logo: [], removeLogo: false,
 })
 
-/** Fills the edit form from the API record; the password fields stay empty (the API never returns a password) and the clergy fields are unused on an edit. */
+/** Fills the edit form from the API record; the administrator fields stay empty (an edit neither shows nor sends the account) and the clergy fields are unused on an edit. */
 export const toFormValues = (parish: Parish): ParishFormValues => ({
   dioceseId: String(parish.dioceseId),
   code: parish.code,
@@ -57,10 +65,10 @@ export const toFormValues = (parish: Parish): ParishFormValues => ({
   email: parish.email,
   website: parish.website ?? '',
   isMemberRegistrationEnabled: parish.isMemberRegistrationEnabled,
-  adminFirstName: parish.adminFirstName ?? '',
-  adminLastName: parish.adminLastName ?? '',
-  adminGender: parish.adminGender === null ? '' : String(parish.adminGender),
-  adminEmail: parish.adminEmail ?? '',
+  adminFirstName: '',
+  adminLastName: '',
+  adminGender: '',
+  adminEmail: '',
   password: '',
   confirmPassword: '',
   pastorId: '',
@@ -97,28 +105,23 @@ const toParishInput = (v: ParishFormValues): ParishInput => ({
   email: v.email.trim(),
   website: emptyToUndefined(v.website) ?? null,
   isMemberRegistrationEnabled: v.isMemberRegistrationEnabled,
-  adminFirstName: v.adminFirstName.trim(),
-  adminLastName: v.adminLastName.trim(),
-  adminGender: toGender(v.adminGender),
-  adminEmail: v.adminEmail.trim(),
   logo: v.logo[0] ?? null,
 })
 
-/** The body of an add: the diocese, the optional pastor and clergy, and the administrator's password typed twice. */
+/** The body of an add: the diocese, the optional pastor and clergy, and the administrator account with the password typed twice. */
 export const toCreateInput = (v: ParishFormValues): ParishCreateInput => ({
   ...toParishInput(v),
   dioceseId: toId(v.dioceseId),
   pastorId: toPositiveInt(v.pastorId) ?? null,
   associatePastorIds: toIds(v.associatePastorIds),
   assistantPastorIds: toIds(v.assistantPastorIds),
+  adminFirstName: v.adminFirstName.trim(),
+  adminLastName: v.adminLastName.trim(),
+  adminGender: toGender(v.adminGender),
+  adminEmail: v.adminEmail.trim(),
   password: v.password,
   confirmPassword: v.confirmPassword,
 })
 
-/** The body of an update: the password pair only when a new password was typed; `removeLogo` is ignored by the API when a new logo is sent. */
-export const toUpdateInput = (v: ParishFormValues): ParishUpdateInput => ({
-  ...toParishInput(v),
-  password: v.password === '' ? null : v.password,
-  confirmPassword: v.password === '' ? null : v.confirmPassword,
-  removeLogo: v.removeLogo,
-})
+/** The body of an update: the parish without any administrator value (the API keeps the account); `removeLogo` is ignored by the API when a new logo is sent. */
+export const toUpdateInput = (v: ParishFormValues): ParishUpdateInput => ({ ...toParishInput(v), removeLogo: v.removeLogo })

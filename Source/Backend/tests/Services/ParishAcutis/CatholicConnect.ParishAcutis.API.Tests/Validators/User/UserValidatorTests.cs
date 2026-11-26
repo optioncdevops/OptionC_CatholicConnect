@@ -77,6 +77,16 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Validators.User
             Assert.True(new UserDTOValidator().Validate(input).IsValid);
         }
 
+        [Fact]
+        public void Add_StatusOmitted_IsValidAndStaysUnknownSoNothingIsReactivated()
+        {
+            var input = Valid();
+
+            Assert.Null(input.IsActive);
+            Assert.Null(new UserUpdateDTO().IsActive);
+            Assert.True(new UserDTOValidator().Validate(input).IsValid);
+        }
+
         [Theory]
         [InlineData("FirstName", "", ParishAcutisMessages.FirstNameRequired)]
         [InlineData("LastName", "", ParishAcutisMessages.LastNameRequired)]

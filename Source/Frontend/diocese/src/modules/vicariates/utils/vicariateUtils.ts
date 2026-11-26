@@ -1,8 +1,15 @@
 import type { TableState } from '@app/components/dataTable'
 import { ApiError } from '@app/config/httpClient'
 import { isoDatePart, todayIsoDate } from '@app/utilities/dateFormat'
-import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
-import type { Vicariate, VicariateFormValues, VicariateImportResult, VicariateInput, VicariateLookup, VicariateParishQuery } from '../types/Vicariate.types'
+import { digitsOnly, formatUsPhone } from '@app/utilities/inputFormat'
+import { emptyToUndefined, idToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
+import type { Vicariate, VicariateFormValues, VicariateImportResult, VicariateInput, VicariateLookup, VicariateParishInput, VicariateParishOption, VicariateParishQuery } from '../types/Vicariate.types'
+
+/** Digits of a US phone number: a stored phone is shaped as `(999) 999-9999` only when it has exactly ten. */
+const US_PHONE_DIGITS = 10
+
+/** A phone as the masked field shows it: `(555) 123-4567` for ten digits (the mask is applied only while typing, so a stored value is shaped here), else as stored. */
+const toPhoneFieldValue = (phone: string | null | undefined): string => (digitsOnly(phone).length === US_PHONE_DIGITS ? formatUsPhone(phone) : (phone ?? '').trim())
 
 /** The routes of the vicariate screens (rule F-22): the list, and the add and edit form (the id travels in `location.state`). */
 export const VICARIATE_PATHS = Object.freeze({
@@ -48,8 +55,8 @@ export const toFormValues = (vicariate: Vicariate): VicariateFormValues => ({
   vicarId: idToText(vicariate.vicarId),
   startedOn: isoDatePart(vicariate.startedOn),
   establishedOn: isoDatePart(vicariate.establishedOn),
-  mobile: vicariate.mobile,
-  landline: vicariate.landline ?? '',
+  mobile: toPhoneFieldValue(vicariate.mobile),
+  landline: toPhoneFieldValue(vicariate.landline),
   email: vicariate.email,
   notes: vicariate.notes ?? '',
 })
@@ -57,7 +64,7 @@ export const toFormValues = (vicariate: Vicariate): VicariateFormValues => ({
 /** The body of an add or update call; the code is sent only on an add (an update never changes it). */
 export const toInput = (v: VicariateFormValues, isNew: boolean): VicariateInput => ({
   name: v.name.trim(),
-  vicarId: toPositiveInt(v.vicarId) ?? 0,
+  vicarId: toPositiveInt(v.vicarId) ?? null,
   startedOn: v.startedOn,
   establishedOn: v.establishedOn,
   mobile: v.mobile.trim(),
@@ -66,6 +73,12 @@ export const toInput = (v: VicariateFormValues, isNew: boolean): VicariateInput 
   notes: emptyToUndefined(v.notes) ?? null,
   ...(isNew ? { code: emptyToUndefined(v.code) ?? null } : {}),
 })
+
+/** The body of "Add Parish To The Vicariate" from the rows chosen in the dialog. */
+export const toVicariateParishInput = (vicariateId: number, parishes: readonly VicariateParishOption[]): VicariateParishInput => ({ vicariateId, parishIds: parishes.map((parish) => parish.id) })
+
+/** The pastor of a parish of the picker (`-` when it has none). */
+export const parishPastorName = (parish: VicariateParishOption): string => joinFilled([parish.pastorName])
 
 /** The steps of the import page, in order (the legacy wording). */
 export const VICARIATE_IMPORT_STEPS = Object.freeze(['Download Template', 'Upload Data', 'Validate Data', 'Save Data'] as const)

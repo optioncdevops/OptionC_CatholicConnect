@@ -12,7 +12,7 @@ namespace CatholicConnect.Donor.API.Tests.Validators.SurveyReport
         {
             Assert.True(new SurveyReportFilterDTOValidator().Validate(new SurveyReportFilterDTO { SurveyId = 4, EventId = 27, QuestionId = 3 }).IsValid);
             Assert.Equal(DonorMessages.SurveySelectRequired, Assert.Single(new SurveyReportFilterDTOValidator().Validate(new SurveyReportFilterDTO()).Errors).ErrorMessage);
-            Assert.Equal(DonorMessages.EventSelectRequired, Assert.Single(new SurveyReportFilterDTOValidator().Validate(new SurveyReportFilterDTO { SurveyId = 4, EventId = 0 }).Errors).ErrorMessage);
+            Assert.Equal(DonorMessages.SurveyEventRequired, Assert.Single(new SurveyReportFilterDTOValidator().Validate(new SurveyReportFilterDTO { SurveyId = 4, EventId = 0 }).Errors).ErrorMessage);
             Assert.Equal(DonorMessages.SurveyQuestionInvalid, Assert.Single(new SurveyReportFilterDTOValidator().Validate(new SurveyReportFilterDTO { SurveyId = 4, QuestionId = -1 }).Errors).ErrorMessage);
         }
 

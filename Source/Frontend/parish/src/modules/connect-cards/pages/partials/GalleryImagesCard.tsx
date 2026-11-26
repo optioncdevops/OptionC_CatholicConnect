@@ -6,7 +6,7 @@ import { Grid, Show, Stack, Text } from '@app/components/layout'
 import { Button, PrimaryCard, ConfirmDialog, Icon, IconButton } from '@app/components/ui'
 import { useAddConnectCardImage, useRemoveConnectCardImage } from '../../hooks/useConnectCards'
 import type { ConnectCardImage } from '../../types/ConnectCard.types'
-import { CONNECT_CARD_FILE_LIMITS } from '../../validators/ConnectCard.validator'
+import { CONNECT_CARD_FILE_LIMITS, CONNECT_CARD_MESSAGES } from '../../validators/ConnectCard.validator'
 import { GalleryTile } from './CardImageTile'
 
 export interface GalleryImagesCardProps {
@@ -78,7 +78,10 @@ export function GalleryImagesCard({ cardId, images, canWrite, pageTitle }: Galle
             label="Add Gallery Images"
             multiple
             value={files}
-            onChange={setFiles}
+            onChange={(selected) => {
+              if (selected.length > room) notify.warning(pageTitle, CONNECT_CARD_MESSAGES.tooManyImages)
+              setFiles(selected.slice(0, Math.max(room, 0)))
+            }}
             extensions={CONNECT_CARD_FILE_LIMITS.extensions}
             maxSizeMb={CONNECT_CARD_FILE_LIMITS.maxSizeMb}
             onReject={(message) => { notify.warning(pageTitle, message) }}

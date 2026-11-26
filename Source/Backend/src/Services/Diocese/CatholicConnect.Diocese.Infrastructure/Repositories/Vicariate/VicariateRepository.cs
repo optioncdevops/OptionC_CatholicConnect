@@ -92,6 +92,29 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.Vicariate
             return options;
         }
 
+        /// <summary>
+        /// Reads the parishes that can be added to one vicariate of the diocese.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the picker of "Add Parish To The Vicariate" on the vicariate edit page.
+        /// Request Flow: IVicariateService.GetVicariateParishOptionsAsync() -> IVicariateRepository.GetVicariateParishOptionsAsync() -> SQL Server.
+        /// Validation Details: None.
+        /// Business Logic: Passes UserContextData.DioceseId, so only the live main parishes of the diocese that are not in the vicariate are read.
+        /// Repository Interaction: Runs StoredProcedure.VicariateManage with ActionId DefaultNumber.Seven through IDapperHandler.QueryAsync.
+        /// Response Details: The parishes ordered by name (empty when the vicariate is not one of the diocese).
+        /// </remarks>
+        /// <param name="id">The vicariate identifier.</param>
+        /// <returns>The parishes that can be added.</returns>
+        public async Task<List<VicariateParishOptionResult>> GetVicariateParishOptionsAsync(int id)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Seven, DbType.Int32);
+            parameters.Add(Params.Common.DioceseId, userContext.DioceseId, DbType.Int32);
+            parameters.Add(Params.Common.Id, id, DbType.Int32);
+            var parishes = await dapperHandler.QueryAsync<VicariateParishOptionResult>(StoredProcedure.VicariateManage, parameters, CommandType.StoredProcedure);
+            return [.. parishes];
+        }
+
         #endregion GET Methods
 
         #region POST Methods
@@ -161,6 +184,33 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.Vicariate
             parameters.Add(Params.Common.Landline, input.Landline, DbType.String, size: VicariateLimits.PhoneMaxLength);
             parameters.Add(Params.Common.Email, input.Email, DbType.String, size: VicariateLimits.EmailMaxLength);
             parameters.Add(Params.Common.Notes, input.Notes, DbType.String, size: SqlSize.Max);
+            parameters.Add(Params.Common.UpdatedBy, userContext.UserId, DbType.Int32);
+            int status = await dapperHandler.ExecuteScalarAsync<int>(StoredProcedure.VicariateManage, parameters, CommandType.StoredProcedure);
+            return (VicariateSaveStatus)status;
+        }
+
+        /// <summary>
+        /// Adds parishes of the diocese to a vicariate.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Save the picker of "Add Parish To The Vicariate".
+        /// Request Flow: IVicariateService.AddParishesToVicariateAsync() -> IVicariateRepository.AddParishesToVicariateAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only; the procedure checks the vicariate and every parish against the diocese.
+        /// Business Logic: Passes UserContextData.DioceseId as the diocese, UserContextData.UserId as UpdatedBy and the parish ids as a JSON array
+        /// (CommonMethods.SerializeObject).
+        /// Repository Interaction: Runs StoredProcedure.VicariateManage with ActionId DefaultNumber.Eight through IDapperHandler.ExecuteScalarAsync.
+        /// Response Details: VicariateSaveStatus.Done, NotFound, InvalidParish or ParishInOtherVicariate (a parish already in another vicariate is not moved).
+        /// </remarks>
+        /// <param name="input">The vicariate and the parishes to add.</param>
+        /// <returns>The result code of the procedure.</returns>
+        public async Task<VicariateSaveStatus> AddParishesToVicariateAsync(VicariateParishDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Eight, DbType.Int32);
+            parameters.Add(Params.Common.DioceseId, userContext.DioceseId, DbType.Int32);
+            parameters.Add(Params.Common.Id, input.VicariateId, DbType.Int32);
+            parameters.Add(Params.Common.ParishIds, CommonMethods.SerializeObject(input.ParishIds), DbType.String, size: SqlSize.Max);
             parameters.Add(Params.Common.UpdatedBy, userContext.UserId, DbType.Int32);
             int status = await dapperHandler.ExecuteScalarAsync<int>(StoredProcedure.VicariateManage, parameters, CommandType.StoredProcedure);
             return (VicariateSaveStatus)status;

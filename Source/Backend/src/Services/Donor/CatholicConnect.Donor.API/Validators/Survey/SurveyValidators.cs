@@ -64,7 +64,7 @@ namespace CatholicConnect.Donor.API.Validators.Survey
         public SurveyCreateDTOValidator()
         {
             Include(new SurveyBaseDTOValidator());
-            RuleFor(input => input.EventId).GreaterThan(0).WithMessage(DonorMessages.EventSelectRequired).When(input => input.EventId.HasValue);
+            RuleFor(input => input.EventId).GreaterThan(0).WithMessage(DonorMessages.SurveyEventRequired).When(input => input.EventId.HasValue);
         }
     }
 

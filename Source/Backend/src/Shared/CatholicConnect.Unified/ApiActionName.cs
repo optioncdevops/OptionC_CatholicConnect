@@ -273,6 +273,12 @@ namespace CatholicConnect.Unified
             /// <summary>Deletes a vicariate (VicariateController).</summary>
             public const string DeleteVicariate = nameof(DeleteVicariate);
 
+            /// <summary>Returns the parishes that can be added to a vicariate (VicariateController).</summary>
+            public const string GetVicariateParishOptions = nameof(GetVicariateParishOptions);
+
+            /// <summary>Adds parishes to a vicariate (VicariateController).</summary>
+            public const string AddParishesToVicariate = nameof(AddParishesToVicariate);
+
             /// <summary>Returns a page of parishes (ParishController); one page of the parish links of a congregation (MenCongregationParish and WomenCongregationParish controllers).</summary>
             public const string GetParishes = nameof(GetParishes);
 
@@ -1006,6 +1012,9 @@ namespace CatholicConnect.Unified
 
             /// <summary>Uploads a gallery image or attachment of a news item (NewsController), or a gallery image or the flyer of an event (ChurchEventController).</summary>
             public const string UploadFile = nameof(UploadFile);
+
+            /// <summary>Converts a finished, published event into a draft news item (NewsController).</summary>
+            public const string ConvertEventToNews = nameof(ConvertEventToNews);
 
             /// <summary>Removes a gallery image or attachment of a news item (NewsController), or a gallery image or the flyer of an event (ChurchEventController).</summary>
             public const string DeleteFile = nameof(DeleteFile);
@@ -2537,6 +2546,9 @@ namespace CatholicConnect.Unified
 
             /// <summary>Uploads a gallery image or attachment of a news item (NewsController), or a gallery image or the flyer of an event (ChurchEventController).</summary>
             public const string UploadFile = nameof(UploadFile);
+
+            /// <summary>Converts a finished, published event into a draft news item (NewsController).</summary>
+            public const string ConvertEventToNews = nameof(ConvertEventToNews);
 
             /// <summary>Removes a gallery image or attachment of a news item (NewsController), or a gallery image or the flyer of an event (ChurchEventController).</summary>
             public const string DeleteFile = nameof(DeleteFile);

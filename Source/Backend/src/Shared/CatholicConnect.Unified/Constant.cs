@@ -46,6 +46,10 @@ namespace CatholicConnect.Unified
         public static class Paging
         {
             public const int DefaultPageNumber = 1;
+
+            /// <summary>The highest page number a list accepts; with <see cref="MaxPageSize"/> it keeps (PageNumber - 1) * PageSize far below the int range of OFFSET.</summary>
+            public const int MaxPageNumber = 100000;
+
             public const int DefaultPageSize = 10;
             public const int MinPageSize = 1;
             public const int MaxPageSize = 100;

@@ -228,7 +228,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Survey
             parameters.Add(Params.Common.OrgId, userContext.OrganizationId, DbType.Int32);
             parameters.Add(Params.Common.RoleId, userContext.RoleId, DbType.Int32);
             parameters.Add(Params.Common.EventId, input.EventId, DbType.Int32);
-            parameters.Add(Params.Survey.SurveyTitle, input.SurveyTitle.Trim(), DbType.AnsiString, size: SurveyLimits.TitleMaxLength);
+            parameters.Add(Params.Survey.SurveyTitle, input.SurveyTitle.Trim(), DbType.String, size: SurveyLimits.TitleMaxLength);
             parameters.Add(Params.Survey.Questions, questions.AsTableValuedParameter(StoredProcedure.SurveyQuestionListType));
             parameters.Add(Params.Survey.Options, options.AsTableValuedParameter(StoredProcedure.SurveyOptionListType));
             var saved = await dapperHandler.QuerySingleAsync<SurveySaveResult>(StoredProcedure.SurveyManage, parameters, CommandType.StoredProcedure);
@@ -309,7 +309,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Survey
             parameters.Add(Params.Common.OrgId, userContext.OrganizationId, DbType.Int32);
             parameters.Add(Params.Common.RoleId, userContext.RoleId, DbType.Int32);
             parameters.Add(Params.Common.SurveyId, input.SurveyId, DbType.Int32);
-            parameters.Add(Params.Survey.SurveyTitle, input.SurveyTitle.Trim(), DbType.AnsiString, size: SurveyLimits.TitleMaxLength);
+            parameters.Add(Params.Survey.SurveyTitle, input.SurveyTitle.Trim(), DbType.String, size: SurveyLimits.TitleMaxLength);
             parameters.Add(Params.Survey.Questions, questions.AsTableValuedParameter(StoredProcedure.SurveyQuestionListType));
             parameters.Add(Params.Survey.Options, options.AsTableValuedParameter(StoredProcedure.SurveyOptionListType));
             var outcome = await dapperHandler.QuerySingleAsync<OutcomeResult>(StoredProcedure.SurveyManage, parameters, CommandType.StoredProcedure);

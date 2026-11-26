@@ -57,5 +57,14 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Validators.LiturgyReadingImport
         {
             Assert.Equal(["File Is Empty."], Messages(Input(0, "readings.csv")));
         }
+
+        [Theory]
+        [InlineData("READINGS.XLSX")]
+        [InlineData("Readings.XlSx")]
+        [InlineData("readings.2027.XLSX")]
+        public void Validate_UpperOrMixedCaseExtension_Passes(string fileName)
+        {
+            Assert.Empty(Messages(Input(100, fileName)));
+        }
     }
 }

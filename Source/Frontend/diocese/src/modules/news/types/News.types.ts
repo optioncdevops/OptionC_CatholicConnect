@@ -92,8 +92,6 @@ export interface NewsQuery extends PageQuery {
 export interface NewsFilters {
   categoryId: string
   status: string
-  newsType: string
-  featured: string
 }
 
 /** The values of the form; `publishAt` and `expiresAt` are the local `yyyy-MM-ddTHH:mm` of the date-time fields. */

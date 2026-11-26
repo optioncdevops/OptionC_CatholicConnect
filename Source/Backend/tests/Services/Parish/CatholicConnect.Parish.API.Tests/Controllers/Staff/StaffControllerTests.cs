@@ -176,5 +176,33 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.Staff
             Assert.Equal([nameof(IStaffService.DeleteStaffAsync)], _service.Calls);
             Assert.Equal(8, _service.LastArgument);
         }
+
+        [Theory]
+        [InlineData(ErrorCodes.NotFound, StatusCodes.Status404NotFound, ErrorMessages.NoRecordFound)]
+        [InlineData(ErrorCodes.Conflict, StatusCodes.Status409Conflict, ParishMessages.StaffCodeExists)]
+        [InlineData(ErrorCodes.UnprocessableEntity, StatusCodes.Status422UnprocessableEntity, ParishMessages.StaffRoleNotAllowed)]
+        public async Task UpdateStaff_ServiceRefuses_ReturnsTheStatusWithTheBody(int code, int status, string message)
+        {
+            _service.Answer = new ResultArgs { StatusCode = code, StatusMessage = message };
+
+            var result = await Controller().UpdateStaff(new StaffUpdateDTO { Id = 8 });
+
+            Assert.Equal(status, ActionResults.StatusOf(result));
+            Assert.Same(_service.Answer, Assert.IsAssignableFrom<ObjectResult>(result).Value);
+        }
+
+        [Theory]
+        [InlineData(ErrorCodes.NotFound, StatusCodes.Status404NotFound, ErrorMessages.NoRecordFound)]
+        [InlineData(ErrorCodes.UnprocessableEntity, StatusCodes.Status422UnprocessableEntity, ParishMessages.StaffOwnAccount)]
+        public async Task DeleteStaff_ServiceRefuses_ReturnsTheStatusWithTheBody(int code, int status, string message)
+        {
+            _service.Answer = new ResultArgs { StatusCode = code, StatusMessage = message };
+
+            var result = await Controller().DeleteStaff(8);
+
+            Assert.Equal(status, ActionResults.StatusOf(result));
+            Assert.Same(_service.Answer, Assert.IsAssignableFrom<ObjectResult>(result).Value);
+            Assert.Equal(8, _service.LastArgument);
+        }
     }
 }

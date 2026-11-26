@@ -35,5 +35,11 @@ namespace CatholicConnect.Donor.Infrastructure.Models.Input.Registration
         /// Gets or sets the password: the new account's password, or the existing account's own password, which must match.
         /// </summary>
         public string Password { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the phone number: exactly 10 digits (the form strips the (###) ###-#### mask), required as on the legacy sign-up form,
+        /// stored on a new account (dbo.UserDetails.PhoneNumber); an existing account that joins keeps its own.
+        /// </summary>
+        public string PhoneNumber { get; set; } = string.Empty;
     }
 }

@@ -15,10 +15,10 @@ namespace CatholicConnect.Parish.Infrastructure.Interfaces.BaseCommunity
         /// <returns>The community, or null.</returns>
         Task<BaseCommunityResult?> GetByIdAsync(int id);
 
-        /// <summary>Reads the live families of a base community.</summary>
-        /// <param name="id">The community identifier.</param>
-        /// <returns>The families, by name.</returns>
-        Task<List<BaseCommunityFamilyResult>> GetFamiliesAsync(int id);
+        /// <summary>Reads one page of the live families of a base community.</summary>
+        /// <param name="query">The community, the paging, search and sort values.</param>
+        /// <returns>The page and the total count.</returns>
+        Task<PagedResult<BaseCommunityFamilyResult>> GetFamiliesAsync(BaseCommunityFamilyQueryDTO query);
 
         /// <summary>Reads one page of the members of a base community.</summary>
         /// <param name="query">The community, the paging, search and sort values.</param>

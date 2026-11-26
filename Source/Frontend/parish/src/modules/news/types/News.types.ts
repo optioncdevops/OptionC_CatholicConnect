@@ -93,8 +93,6 @@ export interface NewsQuery extends PageQuery {
 export interface NewsFilters {
   categoryId: string
   status: string
-  newsType: string
-  featured: string
   source: string
 }
 

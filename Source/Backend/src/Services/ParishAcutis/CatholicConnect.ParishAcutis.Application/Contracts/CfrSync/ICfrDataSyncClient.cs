@@ -27,9 +27,10 @@ namespace CatholicConnect.ParishAcutis.Application.Contracts.CfrSync
         /// Response Details: The status code, the outcome (Created, Updated, NoChange) of a 2xx answer, and for a refusal its error code and the start of its body; a non-2xx answer is returned, not thrown.
         /// </remarks>
         /// <param name="request">The kind, the method, the path and the body.</param>
+        /// <param name="cancellationToken">Cancelled when the caller gives up or the batch deadline passes; the request to CFR is then abandoned.</param>
         /// <returns>The answer of CFR.</returns>
         /// <exception cref="InvalidOperationException">The kind is not configured, or the sign-in was refused.</exception>
-        Task<CfrDataSyncHttpResult> SendAsync(CfrDataSyncRequest request);
+        Task<CfrDataSyncHttpResult> SendAsync(CfrDataSyncRequest request, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Creates or updates a diocese in CFR, signed in with the Diocese identity.
@@ -43,8 +44,9 @@ namespace CatholicConnect.ParishAcutis.Application.Contracts.CfrSync
         /// Response Details: The answer of CFR.
         /// </remarks>
         /// <param name="body">The diocese.</param>
+        /// <param name="cancellationToken">Cancelled when the caller gives up or the batch deadline passes; the request to CFR is then abandoned.</param>
         /// <returns>The answer of CFR.</returns>
-        Task<CfrDataSyncHttpResult> UpsertDioceseAsync(CfrDioceseUpsertDTO body);
+        Task<CfrDataSyncHttpResult> UpsertDioceseAsync(CfrDioceseUpsertDTO body, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Creates or updates a parish or a mission parish in CFR, signed in with the Parish identity.
@@ -58,8 +60,9 @@ namespace CatholicConnect.ParishAcutis.Application.Contracts.CfrSync
         /// Response Details: The answer of CFR.
         /// </remarks>
         /// <param name="body">The parish.</param>
+        /// <param name="cancellationToken">Cancelled when the caller gives up or the batch deadline passes; the request to CFR is then abandoned.</param>
         /// <returns>The answer of CFR.</returns>
-        Task<CfrDataSyncHttpResult> UpsertParishAsync(CfrParishUpsertDTO body);
+        Task<CfrDataSyncHttpResult> UpsertParishAsync(CfrParishUpsertDTO body, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Creates a user of a diocese or a parish in CFR (idempotent), signed in with the identity of the kind.
@@ -74,7 +77,8 @@ namespace CatholicConnect.ParishAcutis.Application.Contracts.CfrSync
         /// </remarks>
         /// <param name="kind">The kind whose identity signs in: Diocese for a diocese user, Parish for a parish user.</param>
         /// <param name="body">The user, with his password.</param>
+        /// <param name="cancellationToken">Cancelled when the caller gives up or the batch deadline passes; the request to CFR is then abandoned.</param>
         /// <returns>The answer of CFR.</returns>
-        Task<CfrDataSyncHttpResult> UpsertUserAsync(CfrSyncKind kind, CfrUserUpsertDTO body);
+        Task<CfrDataSyncHttpResult> UpsertUserAsync(CfrSyncKind kind, CfrUserUpsertDTO body, CancellationToken cancellationToken = default);
     }
 }

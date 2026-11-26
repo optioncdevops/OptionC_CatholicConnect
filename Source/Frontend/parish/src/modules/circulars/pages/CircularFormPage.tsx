@@ -3,7 +3,7 @@ import { Save, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
-import { errorMessage } from '@app/api/unwrapEnvelope'
+import { errorMessage, type ApiResult } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import {
   Form, FormActions, FormGrid, FormMultiSelect, FormRequiredNote, FormRichTextEditor, FormSection, FormSelect, FormSpan, FormSwitch, FormTextField, FormTextarea,
@@ -13,21 +13,21 @@ import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { CircularAttachmentsCard } from '../components/CircularAttachmentsCard'
-import { useCircularItem, useCircularOptions, useCreateCircular, useUpdateCircular } from '../hooks/useCircular'
+import { useCircularItem, useCircularOptions, useCreateCircular, useUpdateCircular, useUploadCircularAttachment, useUploadCircularFile } from '../hooks/useCircular'
 import type { CircularFormValues } from '../types/Circular.types'
 import {
-  CIRCULARS_PATH, attachmentsOf, circularFileOf, circularIdFromState, emptyCircular, isPublishedCircular, lookupOptions, toCircularFormValues, toCircularInput,
-  toCircularUpdateInput,
+  CIRCULARS_PATH, asDraftCircular, attachmentsOf, circularFileOf, circularIdFromState, emptyCircular, isPublishedCircular, isWithdrawnCircular, lookupOptions,
+  publishesAfterUpload, toCircularFormValues, toCircularInput, toCircularUpdateInput,
 } from '../utils/circularUtils'
-import { CIRCULAR_FIELD_LIMITS, CIRCULAR_FORM_STATUS_OPTIONS, circularSchema } from '../validators/Circular.validator'
+import { CIRCULAR_FIELD_LIMITS, CIRCULAR_FORM_STATUS_OPTIONS, CIRCULAR_STATUS_OPTIONS, circularPublishFileError, circularSchema } from '../validators/Circular.validator'
 import { CircularFileCard } from './partials/CircularFileCard'
 import { CircularSupersedesSelect } from './partials/CircularSupersedesSelect'
 
 const PAGE_TITLE = 'Circulars'
 
 /**
- * Add (`/add-circular`) and edit (`/edit-circular`, the id in `location.state`) a circular of the parish. The first save switches the page to edit mode with the new id,
- * where the circular file and the attachments are sent. Only a circular the API marks `isEditable` can be changed.
+ * Add (`/add-circular`) and edit (`/edit-circular`, the id in `location.state`) a circular of the parish, with its circular file and attachments: Save sends the form and
+ * then the picked files. Only a circular the API marks `isEditable` can be changed.
  */
 export default function CircularFormPage() {
   const { pathname, state } = useLocation()
@@ -38,9 +38,12 @@ export default function CircularFormPage() {
 }
 
 /**
- * The form of one parish circular: Number (empty: numbered by the server), Title, Issue Date, Issued By, Category, Language, Short Description, Content (rich text),
- * Effective Date, Read-Out Instruction, Supersedes, then Status (Draft or Published), Featured, Publish At, Expires At and the audience (Roles; none means every user of
- * the parish). A parish circular is for its own parish and has no acknowledgment. Keyed by the circular, so another starts fresh.
+ * The form of one parish circular, four short fields to a row: Details (Number (empty: numbered by the server), Issue Date, Effective Date, Language, Issued By,
+ * Category, Supersedes), Content (Title, Short Description, Content (rich text), Read-Out Instruction), Publishing (Status (Draft or Published; a withdrawn circular shows
+ * Withdrawn, locked), Publish At, Expires At, Featured), Audience (the Roles; none means every user of the parish) and Files (the circular file and the attachments). A
+ * parish circular is for its own parish and has no acknowledgment. Save creates or updates the circular, then uploads the picked circular file and attachments one by
+ * one; a circular saved as Published without a stored file is saved as a Draft first and published by a second update once its file is uploaded (the server's rule).
+ * Keyed by the circular, so another starts fresh.
  */
 function CircularForm({ id }: { id: number | undefined }) {
   //#region Hooks
@@ -50,49 +53,111 @@ function CircularForm({ id }: { id: number | undefined }) {
   const existing = useCircularItem(id)
   const create = useCreateCircular()
   const update = useUpdateCircular()
+  const uploadFile = useUploadCircularFile()
+  const uploadAttachment = useUploadCircularAttachment()
   //#endregion
 
   //#region States
   const [formError, setFormError] = useState<string>()
+  const [fileError, setFileError] = useState<string>()
+  const [queuedFile, setQueuedFile] = useState<File[]>([])
+  const [queuedAttachments, setQueuedAttachments] = useState<File[]>([])
   //#endregion
 
   //#region Form
   const values = useMemo(() => (existing.data ? toCircularFormValues(existing.data) : undefined), [existing.data])
-  // An upload of the circular file or an attachment refetches the circular; `keepDirtyValues` keeps what was typed and not saved yet.
-  const { control, handleSubmit, formState: { isDirty, isSubmitting } } = useForm<CircularFormValues>({ resolver: zodResolver(circularSchema), defaultValues: emptyCircular(), values, resetOptions: { keepDirtyValues: true } })
+  // A removed file refetches the circular; `keepDirtyValues` keeps what was typed and not saved yet.
+  const { control, handleSubmit, reset, setError, formState: { isDirty, isSubmitting } } = useForm<CircularFormValues>({ resolver: zodResolver(circularSchema), defaultValues: emptyCircular(), values, resetOptions: { keepDirtyValues: true } })
   const categories = useMemo(() => lookupOptions(options.data?.categories ?? []), [options.data])
   const issuers = useMemo(() => lookupOptions(options.data?.issuers ?? []), [options.data])
   const languages = useMemo(() => lookupOptions(options.data?.languages ?? []), [options.data])
   const roles = useMemo(() => lookupOptions(options.data?.roles ?? []), [options.data])
   const canWrite = access.canWrite && (id === undefined || existing.data?.item.isEditable === true)
   const item = existing.data?.item
+  // A withdrawn circular keeps its status: the select shows Withdrawn and is locked (Withdraw and Republish are the only way to change it).
+  const isWithdrawn = item !== undefined && isWithdrawnCircular(item.status)
   const supersedes = useMemo(() => (item?.supersedesId ? { id: item.supersedesId, circularNumber: item.supersedesNumber ?? '' } : undefined), [item])
+  const files = existing.data?.files ?? []
+  const storedFile = circularFileOf(files)
   //#endregion
 
   //#region Functions
   const goToList = () => { void navigate(CIRCULARS_PATH) }
+
+  /** Uploads the picked circular file, then the picked attachments one by one; each sent file leaves the queue, so a failure keeps only what was not sent. */
+  const sendQueuedFiles = async (circularId: number) => {
+    const file = queuedFile[0]
+    if (file) {
+      await uploadFile.mutateAsync({ circularId, file })
+      setQueuedFile([])
+    }
+    for (const attachment of queuedAttachments) {
+      await uploadAttachment.mutateAsync({ circularId, file: attachment })
+      setQueuedAttachments((current) => current.filter((queued) => queued !== attachment))
+    }
+  }
+
+  /** After a failed upload or publish the circular stays as saved: a new one opens in edit mode, an edited one shows the values the server holds. */
+  const keepSaved = (circularId: number, saved: CircularFormValues) => {
+    if (id === undefined) void navigate('/edit-circular', { state: { id: circularId }, replace: true })
+    else reset(saved)
+  }
   //#endregion
 
   //#region Handlers
   const handleValid = async (v: CircularFormValues) => {
     setFormError(undefined)
+    setFileError(undefined)
+    const publishError = circularPublishFileError(v.status, storedFile !== undefined || queuedFile.length > 0)
+    if (publishError) {
+      setError('status', { type: 'custom', message: publishError })
+      setFileError(publishError)
+      notify.error(PAGE_TITLE, [publishError])
+      return
+    }
+    const publishLater = publishesAfterUpload(v.status, storedFile !== undefined)
+    const first = publishLater ? asDraftCircular(v) : v
+    let circularId = id
+    let result: Pick<ApiResult<unknown>, 'statusCode' | 'statusMessage'>
     try {
-      if (id === undefined) {
-        const result = await create.mutateAsync(toCircularInput(v))
-        notify.result(PAGE_TITLE, result)
-        if (typeof result.data === 'number') void navigate('/edit-circular', { state: { id: result.data }, replace: true })
-        else goToList()
-        return
+      if (circularId === undefined) {
+        const created = await create.mutateAsync(toCircularInput(first))
+        result = created
+        if (typeof created.data !== 'number') {
+          notify.result(PAGE_TITLE, created)
+          goToList()
+          return
+        }
+        circularId = created.data
+      } else {
+        result = await update.mutateAsync(toCircularUpdateInput(circularId, first))
       }
-      notify.result(PAGE_TITLE, await update.mutateAsync(toCircularUpdateInput(id, v)))
-      goToList()
     } catch (e) {
       setFormError(errorMessage(e))
+      return
     }
+    try {
+      await sendQueuedFiles(circularId)
+      if (publishLater) {
+        const published = await update.mutateAsync(toCircularUpdateInput(circularId, v))
+        if (id !== undefined) result = published
+      }
+    } catch (e) {
+      notify.failure(PAGE_TITLE, e)
+      keepSaved(circularId, first)
+      return
+    }
+    notify.result(PAGE_TITLE, result)
+    goToList()
   }
 
   const handleInvalid = (errors: FieldErrors<CircularFormValues>) => {
     notify.error(PAGE_TITLE, collectFieldErrorMessages(errors))
+  }
+
+  const queueFile = (next: File[]) => {
+    setQueuedFile(next)
+    if (next.length > 0) setFileError(undefined)
   }
   //#endregion
 
@@ -101,26 +166,31 @@ function CircularForm({ id }: { id: number | undefined }) {
   if (options.error) return <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(options.error)}</Alert>
   if (id !== undefined && (existing.error || !existing.data)) return <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(existing.error)}</Alert>
 
-  const detail = existing.data
+  const hasQueued = queuedFile.length > 0 || queuedAttachments.length > 0
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <Show when={id !== undefined && !canWrite}>
         <Alert tone="info" title={PAGE_TITLE}>This circular is read only for you.</Alert>
       </Show>
-      <Form id="formCircular" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting}>
+      <Form id="formCircular" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty || hasQueued} submitting={isSubmitting}>
         <FormRequiredNote id="txtRequiredNote" />
-        <FormSection id="sectionCircular" title="Circular">
-          <FormGrid cols={2}>
+        <FormSection id="sectionCircular" title="Details">
+          <FormGrid cols={4}>
             <FormTextField control={control} id="txtCircularNumber" name="circularNumber" label="Circular Number" autoFocus placeholder="Enter circular number" hint="Leave empty to number it automatically." maxLength={CIRCULAR_FIELD_LIMITS.circularNumber} disabled={!canWrite} />
             <FormTextField control={control} id="dtpCircularIssueDate" name="issueDate" label="Issue Date" type="date" required placeholder="Select issue date" disabled={!canWrite} />
+            <FormTextField control={control} id="dtpCircularEffectiveDate" name="effectiveDate" label="Effective Date" type="date" placeholder="Select effective date" disabled={!canWrite} />
+            <FormSelect control={control} id="ddlCircularLanguage" name="languageId" label="Language" placeholder="Select language" options={languages} disabled={!canWrite} />
+            <FormSelect control={control} id="ddlCircularIssuedBy" name="issuedById" label="Issued By" required placeholder="Select issued by" options={issuers} disabled={!canWrite} />
+            <FormSelect control={control} id="ddlCircularCategory" name="categoryId" label="Category" required placeholder="Select category" options={categories} disabled={!canWrite} />
+            <CircularSupersedesSelect control={control} circularId={id} current={supersedes} disabled={!canWrite} />
+          </FormGrid>
+        </FormSection>
+        <FormSection id="sectionCircularContent" title="Content">
+          <FormGrid cols={4}>
             <FormSpan>
               <FormTextField control={control} id="txtCircularTitle" name="title" label="Title" required placeholder="Enter title" maxLength={CIRCULAR_FIELD_LIMITS.title} disabled={!canWrite} />
             </FormSpan>
-            <FormSelect control={control} id="ddlCircularIssuedBy" name="issuedById" label="Issued By" required placeholder="Select issued by" options={issuers} disabled={!canWrite} />
-            <FormSelect control={control} id="ddlCircularCategory" name="categoryId" label="Category" required placeholder="Select category" options={categories} disabled={!canWrite} />
-            <FormSelect control={control} id="ddlCircularLanguage" name="languageId" label="Language" placeholder="Select language" options={languages} disabled={!canWrite} />
-            <FormTextField control={control} id="dtpCircularEffectiveDate" name="effectiveDate" label="Effective Date" type="date" placeholder="Select effective date" disabled={!canWrite} />
             <FormSpan>
               <FormTextarea control={control} id="txtaCircularShortDescription" name="shortDescription" label="Short Description" required placeholder="Enter short description" rows={3} maxLength={CIRCULAR_FIELD_LIMITS.shortDescription} showCount disabled={!canWrite} />
             </FormSpan>
@@ -130,44 +200,34 @@ function CircularForm({ id }: { id: number | undefined }) {
             <FormSpan>
               <FormTextField control={control} id="txtCircularReadOutInstruction" name="readOutInstruction" label="Read-Out Instruction" placeholder="Enter read-out instruction" hint="For example: Read at all Masses on 6 December 2026." maxLength={CIRCULAR_FIELD_LIMITS.readOutInstruction} disabled={!canWrite} />
             </FormSpan>
-            <FormSpan>
-              <CircularSupersedesSelect control={control} circularId={id} current={supersedes} disabled={!canWrite} />
-            </FormSpan>
           </FormGrid>
         </FormSection>
         <FormSection id="sectionCircularPublishing" title="Publishing">
-          <FormGrid cols={2}>
-            <FormSelect control={control} id="ddlCircularStatus" name="status" label="Status" required placeholder="Select status" options={CIRCULAR_FORM_STATUS_OPTIONS} searchable={false} clearable={false} disabled={!canWrite} />
-            <FormSwitch control={control} id="chkCircularFeatured" name="isFeatured" label="Featured" description="Mark this circular as featured." disabled={!canWrite} />
+          <FormGrid cols={4}>
+            <FormSelect control={control} id="ddlCircularStatus" name="status" label="Status" required placeholder="Select status" options={isWithdrawn ? CIRCULAR_STATUS_OPTIONS : CIRCULAR_FORM_STATUS_OPTIONS} searchable={false} clearable={false} disabled={!canWrite || isWithdrawn} />
             <FormTextField control={control} id="dtpCircularPublishAt" name="publishAt" label="Publish At" type="datetime-local" required placeholder="Select publish at" disabled={!canWrite} />
             <FormTextField control={control} id="dtpCircularExpiresAt" name="expiresAt" label="Expires At" type="datetime-local" placeholder="Select expires at" disabled={!canWrite} />
+            <FormSwitch control={control} id="chkCircularFeatured" fieldAligned name="isFeatured" label="Featured" description="Mark this circular as featured." disabled={!canWrite} />
           </FormGrid>
         </FormSection>
         <FormSection id="sectionCircularAudience" title="Audience">
-          <FormGrid cols={2}>
+          <FormGrid cols={4}>
             <FormSpan>
               <FormMultiSelect control={control} id="ddlCircularRoles" name="roleIds" label="Roles" hint="Leave empty to show the circular to every user of the parish." placeholder="Select roles" options={roles} disabled={!canWrite} />
             </FormSpan>
           </FormGrid>
         </FormSection>
-        <FormActions variant={id === undefined ? 'bar' : 'inline'}>
+        <FormSection id="sectionCircularFiles" title="Files">
+          <CircularFileCard circularId={id} circularFile={storedFile} canWrite={canWrite} isPublished={item !== undefined && isPublishedCircular(item.status)} queued={queuedFile} onQueue={queueFile} error={fileError} busy={isSubmitting} pageTitle={PAGE_TITLE} />
+          <CircularAttachmentsCard circularId={id} attachments={attachmentsOf(files)} canWrite={canWrite} pageTitle={PAGE_TITLE} level="secondary" queued={queuedAttachments} onQueue={setQueuedAttachments} busy={isSubmitting} />
+        </FormSection>
+        <FormActions>
           <Show when={canWrite}>
             <Button startIcon={<Icon as={Save} />} id="btnSaveCircular" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </Show>
           <Button startIcon={<Icon as={X} />} id="btnCancelCircular" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
       </Form>
-      <Show when={id === undefined && access.canWrite}>
-        <Alert tone="info" title={PAGE_TITLE}>Save the circular first to add the circular file and the attachments; a circular can be published only after its file is uploaded.</Alert>
-      </Show>
-      {id !== undefined && detail
-        ? (
-            <>
-              <CircularFileCard circularId={id} circularFile={circularFileOf(detail.files)} canWrite={canWrite} isPublished={isPublishedCircular(detail.item.status)} pageTitle={PAGE_TITLE} />
-              <CircularAttachmentsCard circularId={id} attachments={attachmentsOf(detail.files)} canWrite={canWrite} pageTitle={PAGE_TITLE} />
-            </>
-          )
-        : null}
     </Stack>
   )
   //#endregion

@@ -109,6 +109,7 @@ namespace CatholicConnect.ParishAcutis.API.Controllers.Authentication
         /// <response code="500">Internal server error occurred.</response>
         [AllowAnonymous]
         [HttpPost]
+        [EnableRateLimiting(AuthenticationRateLimit.PolicyName)]
         [ActionName(ApiActionName.ParishAcutis.SignIn)]
         [SwaggerOperation(Summary = ParishAcutisSwaggerOperationDocs.Authentication.SignInSummary, Description = ParishAcutisSwaggerOperationDocs.Authentication.SignInDescription)]
         public async Task<IActionResult> SignIn([FromBody] SignInDTO input)
@@ -135,6 +136,7 @@ namespace CatholicConnect.ParishAcutis.API.Controllers.Authentication
         /// <response code="422">The current password is incorrect, or the new password equals the current one.</response>
         /// <response code="500">Internal server error occurred.</response>
         [HttpPost]
+        [EnableRateLimiting(AuthenticationRateLimit.PolicyName)]
         [ActionName(ApiActionName.ParishAcutis.ChangePassword)]
         [SwaggerOperation(Summary = ParishAcutisSwaggerOperationDocs.Authentication.ChangePasswordSummary, Description = ParishAcutisSwaggerOperationDocs.Authentication.ChangePasswordDescription)]
         public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordDTO input)
@@ -160,6 +162,7 @@ namespace CatholicConnect.ParishAcutis.API.Controllers.Authentication
         /// <response code="500">Internal server error occurred.</response>
         [AllowAnonymous]
         [HttpPost]
+        [EnableRateLimiting(AuthenticationRateLimit.PolicyName)]
         [ActionName(ApiActionName.ParishAcutis.ForgotPassword)]
         [SwaggerOperation(Summary = ParishAcutisSwaggerOperationDocs.Authentication.ForgotPasswordSummary, Description = ParishAcutisSwaggerOperationDocs.Authentication.ForgotPasswordDescription)]
         public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordDTO input)
@@ -186,6 +189,7 @@ namespace CatholicConnect.ParishAcutis.API.Controllers.Authentication
         /// <response code="500">Internal server error occurred.</response>
         [AllowAnonymous]
         [HttpPost]
+        [EnableRateLimiting(AuthenticationRateLimit.PolicyName)]
         [ActionName(ApiActionName.ParishAcutis.ValidateResetToken)]
         [SwaggerOperation(Summary = ParishAcutisSwaggerOperationDocs.Authentication.ValidateResetTokenSummary, Description = ParishAcutisSwaggerOperationDocs.Authentication.ValidateResetTokenDescription)]
         public async Task<IActionResult> ValidateResetToken([FromBody] ValidateResetTokenDTO input)
@@ -212,6 +216,7 @@ namespace CatholicConnect.ParishAcutis.API.Controllers.Authentication
         /// <response code="500">Internal server error occurred.</response>
         [AllowAnonymous]
         [HttpPost]
+        [EnableRateLimiting(AuthenticationRateLimit.PolicyName)]
         [ActionName(ApiActionName.ParishAcutis.ResetPassword)]
         [SwaggerOperation(Summary = ParishAcutisSwaggerOperationDocs.Authentication.ResetPasswordSummary, Description = ParishAcutisSwaggerOperationDocs.Authentication.ResetPasswordDescription)]
         public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordDTO input)

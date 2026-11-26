@@ -404,5 +404,33 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.SupportData
             Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
             Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
         }
+
+        [Fact]
+        public async Task Methods_NullInput_ThrowArgumentNullException()
+        {
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().GetSupportDataListAsync(null!));
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().GetSupportDataByIdAsync(null!));
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().AddSupportDataAsync(null!));
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().UpdateSupportDataAsync(null!));
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().DeleteSupportDataAsync(null!));
+        }
+
+        [Theory]
+        [InlineData(1)]
+        [InlineData(2)]
+        [InlineData(3)]
+        [InlineData(4)]
+        public async Task UpdateAndDeleteSupportDataAsync_Done_Return200ForEveryNode(int node)
+        {
+            _repository.Outcome = new SupportDataSaveResult { Result = (int)SupportDataSaveStatus.Done };
+
+            var updated = await Service().UpdateSupportDataAsync(new SupportDataUpdateDTO { SupportDataId = node, Id = 5, Name = "Name", CountryId = 1 });
+            var deleted = await Service().DeleteSupportDataAsync(new SupportDataKeyDTO { SupportDataId = node, Id = 5 });
+
+            Assert.Equal(ErrorCodes.Success, updated.StatusCode);
+            Assert.Equal(ErrorMessages.UpdatedSuccessfully, updated.StatusMessage);
+            Assert.Equal(ErrorCodes.Success, deleted.StatusCode);
+            Assert.Equal(ErrorMessages.DeleteSuccess, deleted.StatusMessage);
+        }
     }
 }

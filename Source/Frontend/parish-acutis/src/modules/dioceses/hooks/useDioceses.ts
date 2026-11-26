@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { fetchAllPages } from '@app/api/fetchAllPages'
 import type { ApiResult, PageQuery } from '@app/api/unwrapEnvelope'
+import { invalidateScopeLists } from '@app/config/crossModuleCache'
 import { dioceseService } from '../services/dioceseService'
 import type { DioceseCreateInput, DioceseSummary, DioceseUpdateInput, DioceseUser } from '../types/Diocese.types'
 
@@ -37,7 +38,9 @@ export function useCreateDiocese() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (input: DioceseCreateInput): Promise<ApiResult<number>> => dioceseService.create(input),
-    onSuccess: () => client.invalidateQueries({ queryKey: dioceseKeys.all }),
+    onSuccess: async () => {
+      await Promise.all([client.invalidateQueries({ queryKey: dioceseKeys.all }), invalidateScopeLists(client)])
+    },
   })
 }
 
@@ -46,7 +49,9 @@ export function useUpdateDiocese(id: number | undefined) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (input: DioceseUpdateInput): Promise<ApiResult<null>> => dioceseService.update(id ?? 0, input),
-    onSuccess: () => client.invalidateQueries({ queryKey: dioceseKeys.all }),
+    onSuccess: async () => {
+      await Promise.all([client.invalidateQueries({ queryKey: dioceseKeys.all }), invalidateScopeLists(client)])
+    },
   })
 }
 
@@ -54,7 +59,9 @@ export function useDeleteDiocese() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (id: number) => dioceseService.remove(id),
-    onSuccess: () => client.invalidateQueries({ queryKey: dioceseKeys.all }),
+    onSuccess: async () => {
+      await Promise.all([client.invalidateQueries({ queryKey: dioceseKeys.all }), invalidateScopeLists(client)])
+    },
   })
 }
 

@@ -133,6 +133,18 @@ namespace CatholicConnect.Diocese.API.Constants
 
             /// <summary>Description of DeleteVicariate.</summary>
             public const string DeleteVicariateDescription = "Deletes a vicariate of the diocese.";
+
+            /// <summary>Summary of GetVicariateParishOptions.</summary>
+            public const string GetVicariateParishOptionsSummary = "List parishes to add to a vicariate";
+
+            /// <summary>Description of GetVicariateParishOptions.</summary>
+            public const string GetVicariateParishOptionsDescription = "Returns the parishes of the diocese that have no vicariate yet, with their pastor and city; a parish already in another vicariate is not offered.";
+
+            /// <summary>Summary of AddParishesToVicariate.</summary>
+            public const string AddParishesToVicariateSummary = "Add parishes to a vicariate";
+
+            /// <summary>Description of AddParishesToVicariate.</summary>
+            public const string AddParishesToVicariateDescription = "Moves the chosen parishes of the diocese into the vicariate.";
         }
 
         /// <summary>
@@ -743,7 +755,7 @@ namespace CatholicConnect.Diocese.API.Constants
             public const string GetStaffMembersSummary = "List staff";
 
             /// <summary>Description of GetStaffMembers.</summary>
-            public const string GetStaffMembersDescription = "Returns one page of the diocese's staff, searched and sorted on the server, with the total count.";
+            public const string GetStaffMembersDescription = "Returns one page of the diocese's staff directory (every diocese-portal account: the administrator and the staff, with the role name, the administrator flag and whether the account has a staff record), searched and sorted on the server, with the total count.";
 
             /// <summary>Summary of GetStaff.</summary>
             public const string GetStaffSummary = "Get staff member";
@@ -2114,6 +2126,12 @@ namespace CatholicConnect.Diocese.API.Constants
 
             /// <summary>Description of UploadFile.</summary>
             public const string UploadFileDescription = "Stores a gallery image (PNG or JPEG, at most 5 MB, 20 per item) or a PDF attachment (at most 10 MB, 10 per item) of a news item and returns its identifier.";
+
+            /// <summary>Summary of ConvertEventToNews.</summary>
+            public const string ConvertEventToNewsSummary = "Convert an event to news";
+
+            /// <summary>Description of ConvertEventToNews.</summary>
+            public const string ConvertEventToNewsDescription = "Creates a draft news item from a finished, published event of the caller's scope (title, descriptions, date, audience, banner, gallery and flyer copied; the event is not changed) and returns its identifier, or the news item already made from the event.";
 
             /// <summary>Summary of DeleteFile.</summary>
             public const string DeleteFileSummary = "Delete a news file";

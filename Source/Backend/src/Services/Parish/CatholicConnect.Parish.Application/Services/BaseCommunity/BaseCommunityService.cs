@@ -92,20 +92,21 @@ namespace CatholicConnect.Parish.Application.Services.BaseCommunity
         }
 
         /// <summary>
-        /// Returns the live families of a base community.
+        /// Returns one page of the live families of a base community.
         /// </summary>
         /// <remarks>
-        /// Purpose: The Families card of the edit form (legacy "Base Community Families List").
+        /// Purpose: The Families card of the edit form (legacy "Base Community Families List"), bound on the server.
         /// Request Flow: BaseCommunityController.GetBaseCommunityFamilies() -> BaseCommunityService.GetFamiliesAsync() -> IBaseCommunityRepository.GetFamiliesAsync().
-        /// Validation Details: The request must carry a user.
+        /// Validation Details: BaseCommunityFamilyQueryDTOValidator ran before the action; the request must carry a user.
         /// Business Logic: A community of another parish has no families.
         /// Repository Interaction: Calls IBaseCommunityRepository.GetFamiliesAsync().
-        /// Response Details: Success with the families; UnAuthorized; InternalServerError (logged).
+        /// Response Details: Success with the page; UnAuthorized; InternalServerError (logged).
         /// </remarks>
-        /// <param name="id">The community identifier.</param>
-        /// <returns>ResultArgs containing the families.</returns>
-        public async Task<ResultArgs> GetFamiliesAsync(int id)
+        /// <param name="query">The community, the paging, search and sort values.</param>
+        /// <returns>ResultArgs containing the page.</returns>
+        public async Task<ResultArgs> GetFamiliesAsync(BaseCommunityFamilyQueryDTO query)
         {
+            ArgumentNullException.ThrowIfNull(query);
             var result = new ResultArgs();
             try
             {
@@ -116,14 +117,14 @@ namespace CatholicConnect.Parish.Application.Services.BaseCommunity
                 }
                 else
                 {
-                    result.ResultData = await repository.GetFamiliesAsync(id);
+                    result.ResultData = await repository.GetFamiliesAsync(query);
                     result.StatusCode = ErrorCodes.Success;
                     result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
                 }
             }
             catch (Exception ex)
             {
-                AppLogger.LogError(logger, ex, ParishLogMessages.GetBaseCommunityPeopleFailed, id, userContext.ParishId);
+                AppLogger.LogError(logger, ex, ParishLogMessages.GetBaseCommunityPeopleFailed, query.BaseCommunityId, userContext.ParishId);
                 result.StatusCode = ErrorCodes.InternalServerError;
                 result.StatusMessage = ErrorMessages.InternalServerError;
             }

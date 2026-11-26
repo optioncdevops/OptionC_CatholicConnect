@@ -58,5 +58,32 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Validators.CongregationRequest
         {
             Assert.True(new CongregationRequestRejectDTOValidator().Validate(new CongregationRequestRejectDTO { Id = 9, ReviewNote = "Not a religious congregation." }).IsValid);
         }
+
+        [Theory]
+        [InlineData(1, Constant.Paging.MinPageSize, true)]
+        [InlineData(1, 0, false)]
+        [InlineData(1, Constant.Paging.MaxPageSize, true)]
+        [InlineData(1, Constant.Paging.MaxPageSize + 1, false)]
+        [InlineData(0, 10, false)]
+        public void Query_PagingBoundaries(int pageNumber, int pageSize, bool valid)
+        {
+            Assert.Equal(valid, new CongregationRequestQueryDTOValidator().Validate(new CongregationRequestQueryDTO { PageNumber = pageNumber, PageSize = pageSize }).IsValid);
+        }
+
+        [Theory]
+        [InlineData((byte)1, true)]
+        [InlineData((byte)4, true)]
+        [InlineData((byte)0, false)]
+        [InlineData((byte)5, false)]
+        public void Query_StatusBoundaries(byte status, bool valid)
+        {
+            Assert.Equal(valid, new CongregationRequestQueryDTOValidator().Validate(new CongregationRequestQueryDTO { Status = status }).IsValid);
+        }
+
+        [Fact]
+        public void Reject_NoteExactlyAtTheLimit_IsValid()
+        {
+            Assert.True(new CongregationRequestRejectDTOValidator().Validate(new CongregationRequestRejectDTO { Id = 9, ReviewNote = new string('a', CongregationLimits.ReviewNoteMaxLength) }).IsValid);
+        }
     }
 }

@@ -1,13 +1,13 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { ministryMemberService } from '../services/ministryMemberService'
-import type { MinistryKind, MinistryMemberInput, MinistryMemberUpdateInput, MinistryPersonQuery } from '../types/Ministry.types'
+import type { MinistryKind, MinistryMemberInput, MinistryMemberQuery, MinistryMemberUpdateInput, MinistryPersonQuery } from '../types/Ministry.types'
 import { ministryKeys } from './useMinistries'
 
 /** Query keys of the members and of the person picker, per page; the Groups reads of an office bearer (P64) carry `viaGroups`. */
 export const ministryMemberKeys = {
   all: (kind: MinistryKind) => ['ministry-members', kind] as const,
-  list: (kind: MinistryKind, ministryId: number, viaGroups: boolean) => ['ministry-members', kind, 'list', ministryId, viaGroups] as const,
+  list: (kind: MinistryKind, query: MinistryMemberQuery, viaGroups: boolean) => ['ministry-members', kind, 'list', query, viaGroups] as const,
   detail: (kind: MinistryKind, id: number, viaGroups: boolean) => ['ministry-members', kind, 'detail', id, viaGroups] as const,
   people: (kind: MinistryKind, query: MinistryPersonQuery, viaGroups: boolean) => ['ministry-members', kind, 'people', query, viaGroups] as const,
 }
@@ -15,12 +15,13 @@ export const ministryMemberKeys = {
 /** The query key of the Groups page (`modules/my-ministries`), refreshed after an office bearer's change. */
 const GROUPS_KEY = ['my-ministries'] as const
 
-/** The members of one ministry (a bounded list: the active first). */
-export const useMinistryMembers = (kind: MinistryKind, ministryId: number, viaGroups = false) =>
+/** One page of the members of one ministry (the active first by default); the previous rows stay on screen while the next page loads. */
+export const useMinistryMembers = (kind: MinistryKind, query: MinistryMemberQuery, viaGroups = false) =>
   useQuery({
-    queryKey: ministryMemberKeys.list(kind, ministryId, viaGroups),
-    queryFn: () => ministryMemberService.list(kind, ministryId, viaGroups),
+    queryKey: ministryMemberKeys.list(kind, query, viaGroups),
+    queryFn: () => ministryMemberService.list(kind, query, viaGroups),
     select: (result) => result.data,
+    placeholderData: keepPreviousData,
   })
 
 /** One member for the edit dialog, read from the API every time the dialog opens. */

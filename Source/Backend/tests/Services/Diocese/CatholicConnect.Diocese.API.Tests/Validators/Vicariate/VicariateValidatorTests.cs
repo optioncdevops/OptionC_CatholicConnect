@@ -1,7 +1,7 @@
 namespace CatholicConnect.Diocese.API.Tests.Validators.Vicariate
 {
     /// <summary>
-    /// Tests for <see cref="VicariateDTOValidator"/>, <see cref="VicariateUpdateDTOValidator"/> and <see cref="VicariateQueryDTOValidator"/>:
+    /// Tests for <see cref="VicariateDTOValidator"/>, <see cref="VicariateUpdateDTOValidator"/>, <see cref="VicariateParishDTOValidator"/> and <see cref="VicariateQueryDTOValidator"/>:
     /// the rules of the legacy vicariate form, each with its catalog message.
     /// </summary>
     public class VicariateValidatorTests
@@ -23,11 +23,59 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Vicariate
             var messages = new VicariateDTOValidator().Validate(new VicariateDTO()).Errors.Select(error => error.ErrorMessage).ToList();
 
             Assert.Contains(DioceseMessages.VicariateNameRequired, messages);
-            Assert.Contains(DioceseMessages.VicarRequired, messages);
+            Assert.DoesNotContain(DioceseMessages.VicarRequired, messages);
             Assert.Contains(DioceseMessages.StartDateRequired, messages);
             Assert.Contains(DioceseMessages.EstablishmentDateRequired, messages);
             Assert.Contains(DioceseMessages.MobileRequired, messages);
             Assert.Contains(DioceseMessages.EmailRequired, messages);
+        }
+
+        [Fact]
+        public void Add_WithoutVicarGeneral_IsValid()
+        {
+            var input = Valid();
+            input.VicarId = null;
+
+            Assert.True(new VicariateDTOValidator().Validate(input).IsValid);
+        }
+
+        [Fact]
+        public void Add_VicarGeneralNotPositive_FailsWithTheVicarMessage()
+        {
+            var input = Valid();
+            input.VicarId = 0;
+
+            Assert.Contains(new VicariateDTOValidator().Validate(input).Errors, error => error.ErrorMessage == DioceseMessages.VicarInvalid);
+        }
+
+        [Fact]
+        public void AddParishes_CompleteBody_IsValid()
+        {
+            Assert.True(new VicariateParishDTOValidator().Validate(new VicariateParishDTO { VicariateId = 5, ParishIds = [11, 12] }).IsValid);
+        }
+
+        [Fact]
+        public void AddParishes_WithoutVicariate_Fails()
+        {
+            var result = new VicariateParishDTOValidator().Validate(new VicariateParishDTO { ParishIds = [11] });
+
+            Assert.Equal(DioceseMessages.VicariateIdRequired, Assert.Single(result.Errors).ErrorMessage);
+        }
+
+        [Fact]
+        public void AddParishes_WithoutParish_Fails()
+        {
+            var result = new VicariateParishDTOValidator().Validate(new VicariateParishDTO { VicariateId = 5 });
+
+            Assert.Equal(DioceseMessages.VicariateParishesRequired, Assert.Single(result.Errors).ErrorMessage);
+        }
+
+        [Fact]
+        public void AddParishes_ParishIdNotPositive_Fails()
+        {
+            var result = new VicariateParishDTOValidator().Validate(new VicariateParishDTO { VicariateId = 5, ParishIds = [11, 0] });
+
+            Assert.Equal(DioceseMessages.VicariateParishIdInvalid, Assert.Single(result.Errors).ErrorMessage);
         }
 
         [Theory]

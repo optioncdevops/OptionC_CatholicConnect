@@ -48,7 +48,7 @@ function RegisterImport({ register }: { register: SacramentImportRegister }) {
   const [files, setFiles] = useState<File[]>([])
   const [filter, setFilter] = useState<ImportRowFilter>('errors')
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
-  const [asking, setAsking] = useState<'confirm' | 'discard' | null>(null)
+  const [asking, setAsking] = useState<'confirm' | 'discard' | 'replace' | null>(null)
   const pending = summary.data ?? undefined
   const rows = useSacramentImportRows(register, toImportRowQuery(state, filter), pending !== undefined)
   //#endregion
@@ -66,8 +66,15 @@ function RegisterImport({ register }: { register: SacramentImportRegister }) {
     })
   }
 
+  /** A new upload replaces the pending batch, so the person confirms first when one is waiting. */
   const uploadFile = () => {
+    if (pending) setAsking('replace')
+    else sendFile()
+  }
+
+  const sendFile = () => {
     const file = files[0]
+    setAsking(null)
     if (!file) return
     upload.mutate(file, {
       onSuccess: (result) => { notify.result(register.title, result); setFiles([]); showRows(firstFilter(result.data)) },
@@ -186,6 +193,17 @@ function RegisterImport({ register }: { register: SacramentImportRegister }) {
         confirmLabel="Import"
         loading={confirm.isPending}
         onConfirm={confirmImport}
+        onCancel={() => { setAsking(null) }}
+      />
+      <ConfirmDialog
+        id="dlgReplaceImport"
+        open={asking === 'replace'}
+        title="Replace Pending Upload"
+        message="The Pending Upload And Its Rows Will Be Replaced By The New File."
+        confirmLabel="Replace"
+        tone="warning"
+        loading={upload.isPending}
+        onConfirm={sendFile}
         onCancel={() => { setAsking(null) }}
       />
       <ConfirmDialog

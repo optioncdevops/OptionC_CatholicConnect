@@ -369,30 +369,34 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.Parish
         }
 
         [Fact]
-        public async Task UpdateParishAsync_EmptyPassword_PassesNoPasswordSoItIsUnchanged()
+        public async Task UpdateParishAsync_Done_SendsNoAdministratorPasswordToTheDatabase()
         {
-            await Service().UpdateParishAsync(new ParishUpdateDTO { Id = 3, Password = string.Empty });
+            _repository.Outcome = new ParishSaveResult { Result = (int)ParishSaveStatus.Done };
 
+            var result = await Service().UpdateParishAsync(new ParishUpdateDTO { Id = 3 });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(1, _repository.Calls);
             Assert.Null(_repository.ReceivedPassword);
         }
 
         [Fact]
-        public async Task UpdateParishAsync_NewPassword_PassesItToTheDatabase()
+        public void UpdateParishInput_CarriesNoAdministratorAccount()
         {
-            await Service().UpdateParishAsync(new ParishUpdateDTO { Id = 3, Password = "N3w!Password" });
+            string[] names = [.. typeof(ParishUpdateDTO).GetProperties().Select(property => property.Name)];
 
-            Assert.Equal("N3w!Password", _repository.ReceivedPassword);
+            Assert.DoesNotContain(names, name => name.StartsWith("Admin", StringComparison.Ordinal) || name.Contains("Password", StringComparison.Ordinal));
+            Assert.Contains(nameof(ParishDTO.AdminEmail), typeof(ParishDTO).GetProperties().Select(property => property.Name));
         }
 
         [Theory]
         [InlineData(ParishSaveStatus.NotFound, ErrorCodes.NotFound, ErrorMessages.NoRecordFound)]
         [InlineData(ParishSaveStatus.CodeExists, ErrorCodes.Conflict, ParishAcutisMessages.ParishCodeExists)]
         [InlineData(ParishSaveStatus.EmailExists, ErrorCodes.Conflict, ParishAcutisMessages.ParishEmailExists)]
-        [InlineData(ParishSaveStatus.AdminEmailExists, ErrorCodes.Conflict, ParishAcutisMessages.UserEmailExists)]
         [InlineData(ParishSaveStatus.InvalidCountry, ErrorCodes.UnprocessableEntity, ParishAcutisMessages.CountryInvalid)]
         [InlineData(ParishSaveStatus.InvalidState, ErrorCodes.UnprocessableEntity, ParishAcutisMessages.StateNotInCountry)]
         [InlineData(ParishSaveStatus.StateRequired, ErrorCodes.UnprocessableEntity, ParishAcutisMessages.StateRequired)]
-        [InlineData(ParishSaveStatus.AdminPasswordRequired, ErrorCodes.UnprocessableEntity, ParishAcutisMessages.ParishAdminPasswordRequired)]
+        [InlineData(ParishSaveStatus.AdminEmailExists, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
         [InlineData(ParishSaveStatus.HasMissionParishes, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
         public async Task UpdateParishAsync_Refused_ReturnsTheRuleAndRemovesTheNewLogo(ParishSaveStatus status, int code, string message)
         {
@@ -508,7 +512,7 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.Parish
             string[] messages =
             [
                 ParishAcutisMessages.ParishCodeExists, ParishAcutisMessages.ParishEmailExists, ParishAcutisMessages.ParishDioceseInvalid, ParishAcutisMessages.ParishClergyInvalid,
-                ParishAcutisMessages.ParishAdminPasswordRequired, ParishAcutisMessages.ParishHasMissionParishes, ParishAcutisMessages.ParishHasClergy, ParishAcutisMessages.ParishHasUsers, ParishAcutisMessages.ParishHasRecords
+                ParishAcutisMessages.ParishHasMissionParishes, ParishAcutisMessages.ParishHasClergy, ParishAcutisMessages.ParishHasUsers, ParishAcutisMessages.ParishHasRecords
             ];
 
             foreach (string message in messages)
@@ -557,7 +561,7 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.Parish
         {
             _repository.Outcome = new ParishSaveResult { Result = (int)ParishSaveStatus.Done };
 
-            var result = await Service().UpdateParishAsync(new ParishUpdateDTO { Id = 5, Password = string.Empty });
+            var result = await Service().UpdateParishAsync(new ParishUpdateDTO { Id = 5 });
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal("QueueAsync:Parish:5", Assert.Single(_sync.Calls));
@@ -593,6 +597,16 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.Parish
 
             _ = await Service().DeleteParishAsync(5);
 
+            Assert.Empty(_sync.Calls);
+        }
+
+        [Fact]
+        public async Task Methods_NullInput_ThrowArgumentNullException()
+        {
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().GetParishListAsync(null!));
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().GetParishUsersAsync(null!));
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().AddParishAsync(null!));
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().UpdateParishAsync(null!));
             Assert.Empty(_sync.Calls);
         }
     }

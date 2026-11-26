@@ -74,6 +74,43 @@ namespace CatholicConnect.Donor.API.Tests.Validators.Profile
             Assert.Contains(DonorMessages.InterestsTooLong, messages);
         }
 
+        [Theory]
+        [InlineData("Ann3", "Last", "City", DonorMessages.FirstNameNoDigits)]
+        [InlineData("First", "Smith2", "City", DonorMessages.LastNameNoDigits)]
+        [InlineData("First", "Last", "Area 51", DonorMessages.CityNoDigits)]
+        [InlineData("First", "Last", "9th Street", DonorMessages.CityNoDigits)]
+        public void Profile_WithDigits_FailsWithTheMessage(string firstName, string lastName, string city, string message)
+        {
+            var input = Profile();
+            input.FirstName = firstName;
+            input.LastName = lastName;
+            input.PhysicalCity = city;
+            input.MailingCity = "Albany";
+
+            Assert.Equal(message, Assert.Single(new ProfileDTOValidator().Validate(input).Errors).ErrorMessage);
+        }
+
+        [Fact]
+        public void Profile_MailingCityWithDigits_FailsWithCityNoDigits()
+        {
+            var input = Profile();
+            input.MailingCity = "Albany 2";
+
+            Assert.Equal(DonorMessages.CityNoDigits, Assert.Single(new ProfileDTOValidator().Validate(input).Errors).ErrorMessage);
+        }
+
+        [Fact]
+        public void Profile_NoDigitEdgeValuesAndEmptyCities_AreValid()
+        {
+            var input = Profile();
+            input.FirstName = "Mary-Ann";
+            input.LastName = "O'Brien Jr.";
+            input.PhysicalCity = string.Empty;
+            input.MailingCity = "St. Louis";
+
+            Assert.True(new ProfileDTOValidator().Validate(input).IsValid);
+        }
+
         [Fact]
         public void Profile_TextsAtTheirFormLimits_AreValid()
         {

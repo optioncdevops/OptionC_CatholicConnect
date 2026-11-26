@@ -5,7 +5,9 @@ import type {
   CatholicSchoolDetails,
   CatholicSchoolList,
   DirectoryContact,
+  LegacyContact,
   LegacyDioceseDirectory,
+  LegacyDirectoryGroup,
   LegacyDirectoryPage,
   LegacyEnrollmentChart,
   LegacySchool,
@@ -94,11 +96,15 @@ export const toEnrollmentYears = (data: LegacyEnrollmentChart | null | undefined
 
 /**
  * The directory people from the legacy answer, flattened from its letter groups in the legacy order (last name, first name). The legacy
- * rows carry no id, so the row key is built from the person's own values plus a counter for exact duplicates.
+ * rows carry no id, so the row key is built from the person's own values plus a counter for exact duplicates. An empty legacy element arrives
+ * as `null` (a letter or a person with no value), and an answer with no row as `[]`: both are skipped instead of failing the whole tab.
  */
-export const toDirectoryContacts = (data: LegacyDirectoryPage | null | undefined): DirectoryContact[] => {
+export const toDirectoryContacts = (data: LegacyDirectoryPage | unknown[] | null | undefined): DirectoryContact[] => {
+  const page = data && !Array.isArray(data) ? data : undefined
   const seen = new Map<string, number>()
-  return toArray(data?.DirectoryGroups?.DirectoryGroup).flatMap((group) => toArray(group.Users?.User)).map((person) => {
+  const groups = toArray(page?.DirectoryGroups?.DirectoryGroup).filter((group): group is LegacyDirectoryGroup => group !== null)
+  const people = groups.flatMap((group) => toArray(group.Users?.User)).filter((person): person is LegacyContact => person !== null)
+  return people.map((person) => {
     const base = [person.LastName, person.FirstName, person.Email, person.Phone].map((part) => part ?? '').join('|')
     const count = (seen.get(base) ?? 0) + 1
     seen.set(base, count)

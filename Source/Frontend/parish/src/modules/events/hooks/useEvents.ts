@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { eventService } from '../services/eventService'
-import type { EventCalendarQuery, EventInput, EventQuery, EventUpdateInput } from '../types/Event.types'
+import type { EventCalendarQuery, EventConvertToNewsInput, EventInput, EventQuery, EventUpdateInput } from '../types/Event.types'
 
 /** Query keys of the Events module; the list and calendar keys hold the whole query. */
 export const eventKeys = {
@@ -10,6 +10,7 @@ export const eventKeys = {
   calendar: (query: EventCalendarQuery) => ['church-events', 'calendar', query] as const,
   detail: (id: number) => ['church-events', 'detail', id] as const,
   options: ['church-events', 'options'] as const,
+  newsOptions: ['church-events', 'news-options'] as const,
   banner: (id: number) => ['church-events', 'banner', id] as const,
   file: (eventId: number, fileId: number) => ['church-events', 'file', eventId, fileId] as const,
 }
@@ -90,4 +91,13 @@ export function useUploadEventFile() {
 export function useRemoveEventFile() {
   const refresh = useRefresh()
   return useMutation({ mutationFn: ({ eventId, fileId }: { eventId: number; fileId: number }): Promise<ApiResult<null>> => eventService.removeFile(eventId, fileId), onSuccess: refresh })
+}
+
+/** The news categories of the Convert To News dialog, read only while the dialog is open. */
+export const useEventNewsOptions = (enabled: boolean) =>
+  useQuery({ queryKey: eventKeys.newsOptions, queryFn: () => eventService.newsOptions(), select: (result) => result.data, enabled })
+
+/** Converts a finished, published event into a draft news item; the answer's data is the news id. */
+export function useConvertEventToNews() {
+  return useMutation({ mutationFn: (input: EventConvertToNewsInput): Promise<ApiResult<number>> => eventService.convertToNews(input) })
 }

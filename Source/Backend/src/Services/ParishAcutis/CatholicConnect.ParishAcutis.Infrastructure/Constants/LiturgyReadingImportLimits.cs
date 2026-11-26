@@ -16,6 +16,15 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Constants
         /// <summary>The most worksheet rows read, the header and blank rows included; a worksheet whose used range goes further is refused as too large.</summary>
         public const int MaxSheetRows = 5001;
 
+        /// <summary>The most bytes all parts of the workbook package may hold unpacked (20 MB; an upload is at most 2 MB, so a larger total is a zip bomb). Checked before the workbook is opened.</summary>
+        public const long MaxUncompressedBytes = 20L * 1024 * 1024;
+
+        /// <summary>The most parts (zip entries) a workbook package may have; a real workbook of the template has about ten.</summary>
+        public const int MaxArchiveEntries = 200;
+
+        /// <summary>The size of the buffer used to count the real unpacked size of a part (the size the zip header declares is not trusted).</summary>
+        public const int InspectBufferBytes = 81920;
+
         /// <summary>The most errors listed in one answer; a file with more errors lists the first ones and a closing note.</summary>
         public const int MaxListedErrors = 200;
 

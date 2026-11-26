@@ -52,6 +52,21 @@ namespace CatholicConnect.Diocese.Application.Contracts.Vicariate
         /// <returns>ResultArgs containing the lists.</returns>
         Task<ResultArgs> GetVicariateOptionsAsync();
 
+        /// <summary>
+        /// Returns the parishes that can be added to one vicariate of the diocese.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the picker of "Add Parish To The Vicariate" on the vicariate edit page.
+        /// Request Flow: VicariateController.GetVicariateParishOptions() -> IVicariateService.GetVicariateParishOptionsAsync() -> IVicariateRepository.GetVicariateParishOptionsAsync().
+        /// Validation Details: The request must carry a user.
+        /// Business Logic: An empty list is a normal answer (every parish is in the vicariate, or the vicariate is not one of the diocese).
+        /// Repository Interaction: Calls IVicariateRepository.GetVicariateParishOptionsAsync().
+        /// Response Details: ResultArgs with a list of VicariateParishOptionResult, UnAuthorized or InternalServerError.
+        /// </remarks>
+        /// <param name="id">The vicariate identifier.</param>
+        /// <returns>ResultArgs containing the parishes.</returns>
+        Task<ResultArgs> GetVicariateParishOptionsAsync(int id);
+
         #endregion GET Methods
 
         #region POST Methods
@@ -89,6 +104,21 @@ namespace CatholicConnect.Diocese.Application.Contracts.Vicariate
         /// <param name="input">The identifier and the new values.</param>
         /// <returns>ResultArgs with the outcome.</returns>
         Task<ResultArgs> UpdateVicariateAsync(VicariateUpdateDTO input);
+
+        /// <summary>
+        /// Adds parishes of the diocese to a vicariate.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Save the picker of "Add Parish To The Vicariate".
+        /// Request Flow: VicariateController.AddParishesToVicariate() -> IVicariateService.AddParishesToVicariateAsync() -> IVicariateRepository.AddParishesToVicariateAsync().
+        /// Validation Details: VicariateParishDTOValidator ran before the action; the request must carry a user.
+        /// Business Logic: A vicariate outside the diocese answers NotFound; a parish that is not a live main parish of the diocese is UnprocessableEntity.
+        /// Repository Interaction: Calls IVicariateRepository.AddParishesToVicariateAsync().
+        /// Response Details: ResultArgs with Success, UnAuthorized, NotFound, UnprocessableEntity or InternalServerError.
+        /// </remarks>
+        /// <param name="input">The vicariate and the parishes to add.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        Task<ResultArgs> AddParishesToVicariateAsync(VicariateParishDTO input);
 
         #endregion PUT Methods
 

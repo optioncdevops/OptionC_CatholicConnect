@@ -73,8 +73,9 @@ namespace CatholicConnect.ParishAcutis.Application.Contracts.CfrSync
         /// </remarks>
         /// <param name="kind">The kind of page: its entities are pushed with its CFR identity.</param>
         /// <param name="input">The scope, the options and the cursor.</param>
+        /// <param name="cancellationToken">Cancelled when the caller gives up; the calls to CFR are then abandoned.</param>
         /// <returns>ResultArgs containing the run result.</returns>
-        Task<ResultArgs> RunCfrSyncAsync(CfrSyncKind kind, CfrSyncRunDTO input);
+        Task<ResultArgs> RunCfrSyncAsync(CfrSyncKind kind, CfrSyncRunDTO input, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Pushes one entity to CFR again.
@@ -89,8 +90,9 @@ namespace CatholicConnect.ParishAcutis.Application.Contracts.CfrSync
         /// </remarks>
         /// <param name="kind">The kind of page: the entity type must belong to it.</param>
         /// <param name="input">The entity type and id.</param>
+        /// <param name="cancellationToken">Cancelled when the caller gives up; the calls to CFR are then abandoned.</param>
         /// <returns>ResultArgs containing the run result.</returns>
-        Task<ResultArgs> RetryCfrSyncRowAsync(CfrSyncKind kind, CfrSyncRetryDTO input);
+        Task<ResultArgs> RetryCfrSyncRowAsync(CfrSyncKind kind, CfrSyncRetryDTO input, CancellationToken cancellationToken = default);
 
         #endregion POST Methods
     }

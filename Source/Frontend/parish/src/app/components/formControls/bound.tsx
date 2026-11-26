@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
+import { fitWidth, useFilterBarFit } from '@app/components/layout/filterBarFit'
 import { RequiredReporter } from './FormProgress'
 import { Controller, useController, type Control, type FieldPath, type FieldValues } from 'react-hook-form'
 import { CalendarDays, Clock, Hash, Link as LinkIcon, Mail, Phone, Search } from '@app/components/icons/fontAwesome'
@@ -235,7 +236,7 @@ export function FormSelect<T extends FieldValues>({ control, name, id, label, hi
   )
 }
 
-export function FormMultiSelect<T extends FieldValues>({ control, name, id, label, hint, options, placeholder, required, disabled, onSearch }: Bind<T> & {
+export function FormMultiSelect<T extends FieldValues>({ control, name, id, label, hint, options, placeholder, required, disabled, onSearch, scrollable }: Bind<T> & {
   id?: string
   label: string
   hint?: string
@@ -247,13 +248,15 @@ export function FormMultiSelect<T extends FieldValues>({ control, name, id, labe
   loading?: boolean
   /** The search text changed: the options are the page's answer to it (a server-side list) and are not filtered here. */
   onSearch?: (text: string) => void
+  /** Cap the height of the selected chips, so a long selection scrolls inside the field. */
+  scrollable?: boolean
 }) {
   const readOnly = useFormReadOnly()
   return (
     <>
       <RequiredReporter control={control} name={name} required={required} />
     <Controller control={control} name={name} render={({ field, fieldState }) => (
-      <MultiSelect name={id ?? field.name} label={label} infoTooltip={hint} options={toDropdownOptions(options)} placeholder={placeholder} required={required} disabled={disabled || readOnly} onSearchChange={onSearch}
+      <MultiSelect name={id ?? field.name} label={label} infoTooltip={hint} options={toDropdownOptions(options)} placeholder={placeholder} required={required} disabled={disabled || readOnly} onSearchChange={onSearch} scrollable={scrollable}
         value={(field.value as string[] | undefined) ?? []} onValueChange={(value) => { field.onChange(value) }} error={fieldState.error?.message} />
     )} />
     </>
@@ -272,20 +275,20 @@ export function FormCheckbox<T extends FieldValues>({ control, name, id, label, 
   )
 }
 
-export function FormSwitch<T extends FieldValues>({ control, name, id, label, description, disabled }: Bind<T> & { id?: string; label: string; description?: string; disabled?: boolean }) {
+export function FormSwitch<T extends FieldValues>({ control, name, id, label, description, disabled, fieldAligned }: Bind<T> & { id?: string; label: string; description?: string; disabled?: boolean; /** Lines the switch up with the text fields beside it in a form grid (label on top, the switch centred in an input-height row). */ fieldAligned?: boolean }) {
   const readOnly = useFormReadOnly()
   return (
     <Controller control={control} name={name} render={({ field }) => (
-      <CommonSwitch name={id ?? field.name} label={label} helperText={description} disabled={disabled || readOnly} checked={Boolean(field.value)} onCheckedChange={(checked) => { field.onChange(checked) }} />
+      <CommonSwitch name={id ?? field.name} label={label} helperText={description} disabled={disabled || readOnly} checked={Boolean(field.value)} fieldAligned={fieldAligned} onCheckedChange={(checked) => { field.onChange(checked) }} />
     )} />
   )
 }
 
-export function FormCheckboxGroup<T extends FieldValues>({ control, name, id, legend, options, disabled, inline }: Bind<T> & { id?: string; legend: string; options: readonly FieldOption[]; disabled?: boolean; /** The options sit in one row. */ inline?: boolean }) {
+export function FormCheckboxGroup<T extends FieldValues>({ control, name, id, legend, options, disabled, inline, required }: Bind<T> & { id?: string; legend: string; options: readonly FieldOption[]; disabled?: boolean; /** The options sit in one row. */ inline?: boolean; required?: boolean }) {
   const readOnly = useFormReadOnly()
   return (
     <Controller control={control} name={name} render={({ field, fieldState }) => (
-      <CheckboxGroup name={id ?? field.name} label={legend} options={toDropdownOptions(options)} disabled={disabled || readOnly} direction={inline ? 'horizontal' : 'vertical'} value={(field.value as string[] | undefined) ?? []} onValueChange={(value) => { field.onChange(value) }} error={fieldState.error?.message} />
+      <CheckboxGroup name={id ?? field.name} label={legend} options={toDropdownOptions(options)} required={required} disabled={disabled || readOnly} direction={inline ? 'horizontal' : 'vertical'} value={(field.value as string[] | undefined) ?? []} onValueChange={(value) => { field.onChange(value) }} error={fieldState.error?.message} />
     )} />
   )
 }
@@ -326,10 +329,15 @@ export function Select({ id, label, hint, options, value, onChange, placeholder,
   loading?: boolean
   onSearch?: (text: string) => void
 }) {
-  return (
+  const fit = useFilterBarFit()
+  const dropdown = (
     <Dropdown name={id} label={label} infoTooltip={hint} options={toDropdownOptions(options)} placeholder={placeholder} required={required} disabled={disabled} clearable={clearable} searchable={searchable} onSearchChange={onSearch}
       hideLabel={hideLabel} compact={compact} error={error} autoSelectSingleOption={false} value={value ?? ''} onValueChange={(next) => { onChange(next ? next : null) }} />
   )
+  if (!fit) return dropdown
+  // In a `FilterBar` with `fit` the select is as wide as its longest text (full width on a phone).
+  const width = fitWidth([label, placeholder, ...options.map((option) => option.label)])
+  return <div className="w-full sm:w-(--filter-fit-width)" style={{ '--filter-fit-width': width } as CSSProperties}>{dropdown}</div>
 }
 
 //#endregion

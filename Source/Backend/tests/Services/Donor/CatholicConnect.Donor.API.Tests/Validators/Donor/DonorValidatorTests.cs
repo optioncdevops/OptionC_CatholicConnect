@@ -22,6 +22,8 @@ namespace CatholicConnect.Donor.API.Tests.Validators.Donor
         [Theory]
         [InlineData("", DonorMessages.EmailRequired)]
         [InlineData("nope", DonorMessages.EmailInvalid)]
+        [InlineData("donor@example.c", DonorMessages.EmailInvalid)]
+        [InlineData("do nor@example.org", DonorMessages.EmailInvalid)]
         public void Create_InvalidEmail_FailsWithTheMessage(string email, string message)
         {
             Assert.Equal(message, Assert.Single(new DonorCreateDTOValidator().Validate(Create(email: email)).Errors).ErrorMessage);

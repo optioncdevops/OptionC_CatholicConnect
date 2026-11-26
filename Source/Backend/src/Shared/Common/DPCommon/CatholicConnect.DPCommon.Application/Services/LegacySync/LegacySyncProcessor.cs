@@ -21,7 +21,7 @@ namespace CatholicConnect.DPCommon.Application.Services.LegacySync
         /// ends the row (it is kept when the same copy was asked for again meanwhile, so it runs again with the newest values); Failed schedules it again after
         /// 1, 5, 30, then 60 minutes and gives it up (Status 1, logged) once LegacyDioceseApi:QueueMaxAttempts attempts failed.
         /// Repository Interaction: ClaimAsync, CompleteAsync, FailAsync.
-        /// Response Details: The number of rows handled; 0 on an exception (logged; claimed rows are retried when their claim expires).
+        /// Response Details: The number of rows handled; a row that throws is logged and left to its claim expiry while the rest of the batch still runs; 0 on an exception of the claim itself (logged).
         /// </remarks>
         /// <returns>The number of rows handled.</returns>
         public async Task<int> ProcessDueAsync()
@@ -35,45 +35,56 @@ namespace CatholicConnect.DPCommon.Application.Services.LegacySync
 
                 var setting = options.Value;
                 var items = await repository.ClaimAsync(setting.QueueBatchSize, LegacySyncLimits.QueueLockSeconds);
+                int handled = 0;
                 foreach (var item in items)
                 {
-                    var outcome = item.Kind switch
+                    try
                     {
-                        LegacySyncKind.Diocese => await syncService.SyncDioceseAsync(item.EntityId),
-                        LegacySyncKind.Parish => await syncService.SyncParishAsync(item.EntityId),
-                        LegacySyncKind.DioceseDelete => await syncService.DeleteDioceseAsync(item.EntityId),
-                        LegacySyncKind.ParishDelete => await syncService.DeleteParishAsync(item.EntityId),
-                        _ => LegacySyncOutcome.Skipped
-                    };
-                    if (outcome == LegacySyncOutcome.Failed)
-                    {
-                        bool giveUp = item.Attempts + 1 >= setting.QueueMaxAttempts;
-                        _ = await repository.FailAsync(new LegacySyncQueueFailureDTO
+                        var outcome = item.Kind switch
                         {
-                            Id = item.Id,
-                            Version = item.Version,
-                            Reason = DPCommonLogMessages.LegacyQueueFailedReason,
-                            DelayMinutes = item.Attempts switch
+                            LegacySyncKind.Diocese => await syncService.SyncDioceseAsync(item.EntityId),
+                            LegacySyncKind.Parish => await syncService.SyncParishAsync(item.EntityId),
+                            LegacySyncKind.DioceseDelete => await syncService.DeleteDioceseAsync(item.EntityId),
+                            LegacySyncKind.ParishDelete => await syncService.DeleteParishAsync(item.EntityId),
+                            _ => LegacySyncOutcome.Skipped
+                        };
+                        if (outcome == LegacySyncOutcome.Failed)
+                        {
+                            bool giveUp = item.Attempts + 1 >= setting.QueueMaxAttempts;
+                            _ = await repository.FailAsync(new LegacySyncQueueFailureDTO
                             {
-                                (int)DefaultNumber.Zero => LegacySyncLimits.FirstRetryMinutes,
-                                (int)DefaultNumber.One => LegacySyncLimits.SecondRetryMinutes,
-                                (int)DefaultNumber.Two => LegacySyncLimits.ThirdRetryMinutes,
-                                _ => LegacySyncLimits.LaterRetryMinutes
-                            },
-                            GiveUp = giveUp
-                        });
-                        if (giveUp)
-                        {
-                            AppLogger.LogError(logger, null, DPCommonLogMessages.LegacyQueueItemGivenUp, item.Kind, item.EntityId, item.Attempts + 1);
+                                Id = item.Id,
+                                Version = item.Version,
+                                Reason = DPCommonLogMessages.LegacyQueueFailedReason,
+                                DelayMinutes = item.Attempts switch
+                                {
+                                    (int)DefaultNumber.Zero => LegacySyncLimits.FirstRetryMinutes,
+                                    (int)DefaultNumber.One => LegacySyncLimits.SecondRetryMinutes,
+                                    (int)DefaultNumber.Two => LegacySyncLimits.ThirdRetryMinutes,
+                                    _ => LegacySyncLimits.LaterRetryMinutes
+                                },
+                                GiveUp = giveUp
+                            });
+                            if (giveUp)
+                            {
+                                AppLogger.LogError(logger, null, DPCommonLogMessages.LegacyQueueItemGivenUp, item.Kind, item.EntityId, item.Attempts + 1);
+                            }
                         }
+                        else
+                        {
+                            _ = await repository.CompleteAsync(item.Id, item.Version);
+                        }
+
+                        handled++;
                     }
-                    else
+                    catch (Exception ex)
                     {
-                        _ = await repository.CompleteAsync(item.Id, item.Version);
+                        // One row that cannot be ended or rescheduled must not stop the rest of the batch; its claim expires and the row is retried.
+                        AppLogger.LogError(logger, ex, DPCommonLogMessages.LegacyQueueItemFailed, item.Id, item.Kind, item.EntityId);
                     }
                 }
 
-                return items.Count;
+                return handled;
             }
             catch (Exception ex)
             {

@@ -86,6 +86,30 @@ namespace CatholicConnect.Diocese.API.Controllers.Vicariate
             return ApiResultArgs(await service.GetVicariateOptionsAsync(), APIHttpType.HttpGet);
         }
 
+        /// <summary>
+        /// Returns the parishes that can be added to one vicariate of the diocese.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the picker of "Add Parish To The Vicariate" on the vicariate edit page.
+        /// Request Flow: Client API GET -> VicariateController.GetVicariateParishOptions() -> IVicariateService.GetVicariateParishOptionsAsync() -> Database.
+        /// Validation Details: None; FeatureAccessFilter checks the right on the feature.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IVicariateService.GetVicariateParishOptionsAsync().
+        /// Response Details: Standard ResultArgs holding a list of VicariateParishOptionResult with status 200, or 401, 403, 500.
+        /// </remarks>
+        /// <param name="id">The vicariate identifier.</param>
+        /// <returns>The parishes that can be added.</returns>
+        /// <response code="200">The parishes.</response>
+        /// <response code="403">No right on the feature.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpGet]
+        [ActionName(ApiActionName.Diocese.GetVicariateParishOptions)]
+        [SwaggerOperation(Summary = DioceseSwaggerOperationDocs.Vicariate.GetVicariateParishOptionsSummary, Description = DioceseSwaggerOperationDocs.Vicariate.GetVicariateParishOptionsDescription)]
+        public async Task<IActionResult> GetVicariateParishOptions([FromQuery] int id)
+        {
+            return ApiResultArgs(await service.GetVicariateParishOptionsAsync(id), APIHttpType.HttpGet);
+        }
+
         #endregion GET Methods
 
         #region POST Methods
@@ -147,6 +171,33 @@ namespace CatholicConnect.Diocese.API.Controllers.Vicariate
         public async Task<IActionResult> UpdateVicariate([FromBody] VicariateUpdateDTO input)
         {
             return ApiResultArgs(await service.UpdateVicariateAsync(input), APIHttpType.HttpPut);
+        }
+
+        /// <summary>
+        /// Adds parishes of the diocese to a vicariate.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Save button of "Add Parish To The Vicariate" on the vicariate edit page.
+        /// Request Flow: Client API PUT -> VicariateController.AddParishesToVicariate() -> IVicariateService.AddParishesToVicariateAsync() -> Database.
+        /// Validation Details: VicariateParishDTOValidator runs before the action; FeatureAccessFilter checks Read/Write on the feature.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IVicariateService.AddParishesToVicariateAsync().
+        /// Response Details: Standard ResultArgs with status 200, or 400, 401, 403, 404, 422, 500.
+        /// </remarks>
+        /// <param name="input">The vicariate and the parishes to add.</param>
+        /// <returns>The outcome.</returns>
+        /// <response code="200">Updated.</response>
+        /// <response code="400">The body is invalid.</response>
+        /// <response code="403">No Read/Write right on the feature.</response>
+        /// <response code="404">No such vicariate in the diocese.</response>
+        /// <response code="422">A chosen parish is not a parish of the diocese.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPut]
+        [ActionName(ApiActionName.Diocese.AddParishesToVicariate)]
+        [SwaggerOperation(Summary = DioceseSwaggerOperationDocs.Vicariate.AddParishesToVicariateSummary, Description = DioceseSwaggerOperationDocs.Vicariate.AddParishesToVicariateDescription)]
+        public async Task<IActionResult> AddParishesToVicariate([FromBody] VicariateParishDTO input)
+        {
+            return ApiResultArgs(await service.AddParishesToVicariateAsync(input), APIHttpType.HttpPut);
         }
 
         #endregion PUT Methods

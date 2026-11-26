@@ -22,6 +22,8 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers.Vicariate
         [InlineData(nameof(VicariateController.SaveVicariate), typeof(HttpPostAttribute))]
         [InlineData(nameof(VicariateController.UpdateVicariate), typeof(HttpPutAttribute))]
         [InlineData(nameof(VicariateController.DeleteVicariate), typeof(HttpDeleteAttribute))]
+        [InlineData(nameof(VicariateController.GetVicariateParishOptions), typeof(HttpGetAttribute))]
+        [InlineData(nameof(VicariateController.AddParishesToVicariate), typeof(HttpPutAttribute))]
         public void Action_HasItsVerb(string action, Type verb)
         {
             Assert.Contains(typeof(VicariateController).GetMethod(action)!.GetCustomAttributes(), attribute => attribute.GetType() == verb);
@@ -100,6 +102,38 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers.Vicariate
 
             Assert.Equal(StatusCodes.Status403Forbidden, ActionResults.StatusOf(result));
             Assert.Equal([nameof(IVicariateService.DeleteVicariateAsync)], _service.Calls);
+        }
+
+        [Fact]
+        public async Task GetVicariateParishOptions_ServiceSucceeds_ReturnsOkAndPassesTheId()
+        {
+            var result = await new VicariateController(_service).GetVicariateParishOptions(5);
+
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(IVicariateService.GetVicariateParishOptionsAsync)], _service.Calls);
+            Assert.Equal(5, _service.LastArgument);
+        }
+
+        [Fact]
+        public async Task AddParishesToVicariate_ServiceSucceeds_ReturnsOkAndPassesTheBody()
+        {
+            var input = new VicariateParishDTO { VicariateId = 5, ParishIds = [11, 12] };
+
+            var result = await new VicariateController(_service).AddParishesToVicariate(input);
+
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(IVicariateService.AddParishesToVicariateAsync)], _service.Calls);
+            Assert.Same(input, _service.LastArgument);
+        }
+
+        [Fact]
+        public async Task AddParishesToVicariate_ServiceAnswersUnprocessable_Returns422()
+        {
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.UnprocessableEntity, StatusMessage = DioceseMessages.VicariateParishInvalid };
+
+            var result = await new VicariateController(_service).AddParishesToVicariate(new VicariateParishDTO { VicariateId = 5, ParishIds = [11] });
+
+            Assert.Equal(StatusCodes.Status422UnprocessableEntity, ActionResults.StatusOf(result));
         }
     }
 }

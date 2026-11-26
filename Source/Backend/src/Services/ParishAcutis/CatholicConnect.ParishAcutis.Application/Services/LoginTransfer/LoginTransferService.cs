@@ -41,6 +41,11 @@ namespace CatholicConnect.ParishAcutis.Application.Services.LoginTransfer
                     result.StatusCode = ErrorCodes.InternalServerError;
                     result.StatusMessage = ErrorMessages.InternalServerError;
                 }
+                else if (targetId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.BadRequest;
+                    result.StatusMessage = ErrorMessages.BadRequest;
+                }
                 else
                 {
                     var transfer = await repository.CreateAsync(portal, targetId);

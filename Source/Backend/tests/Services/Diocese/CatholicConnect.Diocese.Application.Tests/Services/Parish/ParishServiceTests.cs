@@ -126,31 +126,33 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.Parish
         }
 
         [Fact]
-        public async Task UpdateParishAsync_EmptyPassword_KeepsTheCurrentPassword()
+        public async Task UpdateParishAsync_Done_SendsNoAdministratorPasswordToTheDatabase()
         {
-            var result = await Service().UpdateParishAsync(new ParishUpdateDTO { Id = 4, AdminPassword = string.Empty });
+            var result = await Service().UpdateParishAsync(new ParishUpdateDTO { Id = 4 });
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(ErrorMessages.UpdatedSuccessfully, result.StatusMessage);
+            Assert.Equal(1, _repository.UpdateCalls);
             Assert.Null(_repository.ReceivedPassword);
         }
 
         [Fact]
-        public async Task UpdateParishAsync_NewPassword_PassesItToTheDatabase()
+        public void UpdateParishInput_CarriesNoAdministratorAccount()
         {
-            await Service().UpdateParishAsync(new ParishUpdateDTO { Id = 4, AdminPassword = "N3w!Password" });
+            string[] names = [.. typeof(ParishUpdateDTO).GetProperties().Select(property => property.Name)];
 
-            Assert.Equal("N3w!Password", _repository.ReceivedPassword);
+            Assert.DoesNotContain(names, name => name.StartsWith("Admin", StringComparison.Ordinal) || name.Contains("Password", StringComparison.Ordinal));
+            Assert.Contains(nameof(ParishDTO.AdminEmail), typeof(ParishDTO).GetProperties().Select(property => property.Name));
         }
 
         [Theory]
         [InlineData(ParishSaveStatus.NotFound, ErrorCodes.NotFound, ErrorMessages.NoRecordFound)]
         [InlineData(ParishSaveStatus.EmailExists, ErrorCodes.Conflict, DioceseMessages.ParishEmailExists)]
-        [InlineData(ParishSaveStatus.AdminEmailExists, ErrorCodes.Conflict, DioceseMessages.ParishAdminEmailExists)]
-        [InlineData(ParishSaveStatus.AdminPasswordRequired, ErrorCodes.UnprocessableEntity, DioceseMessages.ParishAdminPasswordRequired)]
         [InlineData(ParishSaveStatus.StateNotInCountry, ErrorCodes.UnprocessableEntity, DioceseMessages.StateNotInCountry)]
         [InlineData(ParishSaveStatus.InvalidParent, ErrorCodes.UnprocessableEntity, DioceseMessages.ParishVicariateInvalid)]
         [InlineData(ParishSaveStatus.CodeExists, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
+        [InlineData(ParishSaveStatus.AdminEmailExists, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
+        [InlineData(ParishSaveStatus.AdminPasswordRequired, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
         public async Task UpdateParishAsync_ProcedureResult_MapsToStatusAndMessage(ParishSaveStatus status, int expectedCode, string expectedMessage)
         {
             _repository.Status = status;

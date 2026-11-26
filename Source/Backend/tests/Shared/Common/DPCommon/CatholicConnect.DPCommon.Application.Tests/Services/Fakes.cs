@@ -165,16 +165,35 @@ namespace CatholicConnect.DPCommon.Application.Tests.Services
             throw new NotSupportedException();
         }
 
-        /// <summary>Not used by the DPCommon services.</summary>
+        /// <summary>Gets or sets the number of stream saves that succeed before every further stream save throws (null: none throws).</summary>
+        public int? StreamSavesBeforeThrow { get; set; }
+
+        /// <summary>Stores the content of the stream under the folder and a unique name made like the real handler's ("{GUID}_{UTC timestamp}{extension}").</summary>
         /// <param name="stream">The stream.</param>
         /// <param name="directoryPath">The folder.</param>
-        /// <param name="fileName">The name.</param>
+        /// <param name="fileName">The name prefix, or null for a GUID.</param>
         /// <param name="fileExtension">The extension.</param>
         /// <param name="cancellationToken">The token.</param>
-        /// <returns>Nothing: this fake does not support the call.</returns>
-        public Task<string> SaveUniqueFileAsync(Stream stream, string directoryPath, string? fileName, string fileExtension, CancellationToken cancellationToken = default)
+        /// <returns>The path of the saved file (folder and name), as the real handler returns a full path.</returns>
+        public async Task<string> SaveUniqueFileAsync(Stream stream, string directoryPath, string? fileName, string fileExtension, CancellationToken cancellationToken = default)
         {
-            throw new NotSupportedException();
+            ArgumentNullException.ThrowIfNull(stream);
+            ArgumentNullException.ThrowIfNull(fileExtension);
+            if (StreamSavesBeforeThrow is int left)
+            {
+                if (left <= 0)
+                {
+                    throw new IOException("test");
+                }
+
+                StreamSavesBeforeThrow = left - 1;
+            }
+
+            using var copy = new MemoryStream();
+            await stream.CopyToAsync(copy, cancellationToken);
+            string name = $"{(string.IsNullOrWhiteSpace(fileName) ? Guid.NewGuid().ToString("N") : fileName)}_20261126000000000{(fileExtension.StartsWith('.') ? fileExtension : "." + fileExtension)}";
+            Files[$"{directoryPath}/{name}"] = copy.ToArray();
+            return $"{directoryPath}/{name}";
         }
 
         /// <summary>Not used by the DPCommon services.</summary>

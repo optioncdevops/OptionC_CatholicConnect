@@ -1,4 +1,6 @@
 import { z } from 'zod'
+import { EMAIL_MAX_LENGTH, emailProblem } from '@app/utilities/email'
+import { NAME_RULE_MESSAGES, hasNoDigits } from '@app/utilities/nameRule'
 import { PHONE_DIGITS } from '@app/utilities/phoneFormat'
 import type { InHandFormValues } from '../types/Donation.types'
 
@@ -10,7 +12,7 @@ import type { InHandFormValues } from '../types/Donation.types'
 export const DONATION_FIELD_LIMITS = Object.freeze({
   firstName: 50,
   lastName: 50,
-  email: 50,
+  email: EMAIL_MAX_LENGTH,
   phoneDigits: PHONE_DIGITS,
   chequeNumber: 20,
   accountNumber: 17,
@@ -39,9 +41,6 @@ export const DONATION_MESSAGES = Object.freeze({
   firstNameTooLong: `First Name Must Be At Most ${String(DONATION_FIELD_LIMITS.firstName)} Characters.`,
   lastNameRequired: 'Last Name Is Required.',
   lastNameTooLong: `Last Name Must Be At Most ${String(DONATION_FIELD_LIMITS.lastName)} Characters.`,
-  emailRequired: 'Email Is Required.',
-  emailInvalid: 'Enter A Valid Email Address.',
-  emailTooLong: `Email Must Be At Most ${String(DONATION_FIELD_LIMITS.email)} Characters.`,
   phoneRequired: 'Phone Number Is Required.',
   phoneInvalid: 'Phone Number Must Be 10 Digits.',
   eventRequired: 'Event Is Required.',
@@ -74,9 +73,6 @@ export const DONATION_MESSAGES = Object.freeze({
 /** A check number of 1 to 20 digits; an account number of 1 to 17 digits. */
 const CHEQUE_NUMBER = /^\d{1,20}$/
 const ACCOUNT_NUMBER = /^\d{1,17}$/
-
-/** A practical e-mail shape (the API checks it again). */
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 /** True when the date range is empty on one side or ordered. */
 export const isValidDateRange = (from: string, to: string): boolean => from === '' || to === '' || to >= from
@@ -151,14 +147,14 @@ export const inHandSchema = (today: string) =>
       } else {
         const firstName = values.firstName.trim()
         const lastName = values.lastName.trim()
-        const email = values.email.trim()
         if (firstName === '') issue(['firstName'], DONATION_MESSAGES.firstNameRequired)
         else if (firstName.length > DONATION_FIELD_LIMITS.firstName) issue(['firstName'], DONATION_MESSAGES.firstNameTooLong)
+        else if (!hasNoDigits(firstName)) issue(['firstName'], NAME_RULE_MESSAGES.firstName)
         if (lastName === '') issue(['lastName'], DONATION_MESSAGES.lastNameRequired)
         else if (lastName.length > DONATION_FIELD_LIMITS.lastName) issue(['lastName'], DONATION_MESSAGES.lastNameTooLong)
-        if (email === '') issue(['email'], DONATION_MESSAGES.emailRequired)
-        else if (email.length > DONATION_FIELD_LIMITS.email) issue(['email'], DONATION_MESSAGES.emailTooLong)
-        else if (!EMAIL.test(email)) issue(['email'], DONATION_MESSAGES.emailInvalid)
+        else if (!hasNoDigits(lastName)) issue(['lastName'], NAME_RULE_MESSAGES.lastName)
+        const emailIssue = emailProblem(values.email)
+        if (emailIssue) issue(['email'], emailIssue)
         if (values.phoneNumber === '') issue(['phoneNumber'], DONATION_MESSAGES.phoneRequired)
         else if (values.phoneNumber.length !== DONATION_FIELD_LIMITS.phoneDigits) issue(['phoneNumber'], DONATION_MESSAGES.phoneInvalid)
       }

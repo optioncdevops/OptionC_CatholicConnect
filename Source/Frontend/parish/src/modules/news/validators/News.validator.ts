@@ -11,6 +11,9 @@ export const NEWS_FILE_LIMITS = Object.freeze({
   attachment: { maxSizeMb: 10, extensions: ['pdf'], maxCount: 10 },
 } as const)
 
+/** The longest file name the API accepts (the `FileName` column, 255 characters). */
+export const NEWS_FILE_NAME_MAX_LENGTH = 255
+
 /** The news types (`NewsType`): 1 Vatican, 2 Diocese, 3 Parish. */
 export const NEWS_TYPE = Object.freeze({ vatican: '1', diocese: '2', parish: '3' } as const)
 
@@ -28,9 +31,6 @@ export const NEWS_TYPE_OPTIONS = Object.freeze([{ value: NEWS_TYPE.vatican, labe
 
 /** The statuses of the form and the Status filter. */
 export const NEWS_STATUS_OPTIONS = Object.freeze([{ value: NEWS_STATUS.draft, label: 'Draft' }, { value: NEWS_STATUS.published, label: 'Published' }, { value: NEWS_STATUS.archived, label: 'Archived' }] as const)
-
-/** The Featured filter. */
-export const NEWS_FEATURED_OPTIONS = Object.freeze([{ value: 'true', label: 'Yes' }, { value: 'false', label: 'No' }] as const)
 
 /** The Source filter of the Parish portal (`@Source`: 0 all, 1 the parish's own, 2 the diocese's). */
 export const NEWS_SOURCE_OPTIONS = Object.freeze([{ value: '0', label: 'All' }, { value: '1', label: 'Parish' }, { value: '2', label: 'Diocese' }] as const)
@@ -55,6 +55,7 @@ export const NEWS_MESSAGES = Object.freeze({
   statusRequired: 'Status Is Not Valid.',
   publishAtRequired: 'Publish At Is Required.',
   expiresAtBeforePublish: 'Expires At Must Be After Publish At.',
+  fileNameTooLong: 'File Name Must Be 255 Characters Or Fewer.',
   tooManyFiles: 'A News Item Holds At Most 20 Gallery Images And 10 Attachments.',
   imageTooLarge: 'Image Must Be 5 MB Or Smaller.',
   imageInvalidType: 'Image Must Be A PNG Or JPEG Image.',
@@ -121,6 +122,7 @@ export const validateNewsFiles = (existing: NewsFile[], next: File[], kind: numb
   let message: string | undefined
   for (const file of next) {
     if (!(rules.extensions as readonly string[]).includes(extensionOf(file.name))) message ??= isImage ? NEWS_MESSAGES.imageInvalidType : NEWS_MESSAGES.attachmentInvalidType
+    else if (file.name.length > NEWS_FILE_NAME_MAX_LENGTH) message ??= NEWS_MESSAGES.fileNameTooLong
     else if (file.size > megabytesToBytes(rules.maxSizeMb)) message ??= isImage ? NEWS_MESSAGES.imageTooLarge : NEWS_MESSAGES.attachmentTooLarge
     else valid.push(file)
   }

@@ -487,7 +487,7 @@ try
     Add-Case 'PN-2' 'The form options (vicariates and parishes of the diocese) are read' '200' "$($a.Status)" ($a.Status -eq 200)
     $a = Invoke-Json 'POST' '/api/v1/ParishNotification/SaveParishNotification' $admin @{ title = ''; content = 'E2E'; toAdministrators = $true; toStaff = $false; scope = 1; parishIds = @() }
     Add-Case 'PN-3' 'A notification without a title is refused by the validator' '400' "$($a.Status)" ($a.Status -eq 400)
-    $a = Invoke-Json 'POST' '/api/v1/ParishNotification/SaveParishNotification' $admin @{ title = 'E2E Phase11'; content = 'E2E'; toAdministrators = $true; toStaff = $true; scope = 3; parishIds = @(2147483000) }
+    $a = Invoke-Json 'POST' '/api/v1/ParishNotification/SaveParishNotification' $admin @{ title = 'E2E Phase11'; content = 'E2E'; toAdministrators = $true; toStaff = $true; startDate = '2026-12-01'; endDate = '2026-12-31'; scope = 3; parishIds = @(2147483000) }
     Add-Case 'PN-4' 'A parish that is not the diocese''s is refused and nothing is written' '422' "$($a.Status) $($a.Message)" ($a.Status -eq 422)
     $a = Invoke-Json 'PUT' '/api/v1/ParishNotification/CancelParishNotification' $admin @{ id = 2147483000 }
     Add-Case 'PN-5' 'Cancelling a notification that is not the diocese''s answers not found' '404' "$($a.Status) $($a.Message)" ($a.Status -eq 404)

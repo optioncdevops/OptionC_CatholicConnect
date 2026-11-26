@@ -113,6 +113,33 @@ namespace CatholicConnect.Donor.API.Tests.Validators.Organization
             Assert.Contains(DonorMessages.NewPasswordWeak, messages);
         }
 
+        [Theory]
+        [InlineData("Albany 2", DonorMessages.CityNoDigits)]
+        [InlineData("1st Town", DonorMessages.CityNoDigits)]
+        [InlineData("St. Louis", null)]
+        [InlineData("Winston-Salem", null)]
+        [InlineData("Coeur d'Alene", null)]
+        public void Create_CityWithoutDigits_IsChecked(string city, string? message)
+        {
+            var input = Create();
+            input.City = city;
+
+            var messages = new OrganizationCreateDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage).ToList();
+
+            Assert.Equal(message is null ? [] : [message], messages);
+        }
+
+        [Theory]
+        [InlineData("admin@example")]
+        [InlineData("admin@exam ple.org")]
+        public void Create_EmailNotInTheSharedFormat_FailsWithEmailInvalid(string email)
+        {
+            var input = Create();
+            input.Email = email;
+
+            Assert.Equal([DonorMessages.EmailInvalid], new OrganizationCreateDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage));
+        }
+
         [Fact]
         public void Create_StartDateInThePast_FailsWithStartDateInPast()
         {

@@ -82,13 +82,13 @@ export interface LegacyContact {
 
 /** The legacy `CatholicSchoolDirectory/GetContacts` answer (`null` when nobody is found). */
 export interface LegacyDirectoryPage {
-  DirectoryGroups?: { DirectoryGroup?: LegacyDirectoryGroup | LegacyDirectoryGroup[] }
+  DirectoryGroups?: { DirectoryGroup?: LegacyDirectoryGroup | (LegacyDirectoryGroup | null)[] | null } | null
 }
 
 /** One letter of the legacy directory. */
 export interface LegacyDirectoryGroup {
   Name?: string
-  Users?: { User?: LegacyContact | LegacyContact[] }
+  Users?: { User?: LegacyContact | (LegacyContact | null)[] | null } | null
 }
 
 /** One legacy student search hit. */

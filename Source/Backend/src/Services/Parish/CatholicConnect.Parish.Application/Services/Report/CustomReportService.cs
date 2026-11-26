@@ -122,6 +122,11 @@ namespace CatholicConnect.Parish.Application.Services.Report
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
                 }
+                else if (id <= 0)
+                {
+                    result.StatusCode = ErrorCodes.BadRequest;
+                    result.StatusMessage = ParishMessages.CustomReportInvalid;
+                }
                 else
                 {
                     var report = await repository.GetReportAsync(id);
@@ -166,9 +171,19 @@ namespace CatholicConnect.Parish.Application.Services.Report
                 }
                 else
                 {
-                    result.ResultData = await repository.RunAsync(query.ReportType, query.ColumnIds, query.PageNumber, query.PageSize);
-                    result.StatusCode = ErrorCodes.Success;
-                    result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+                    var data = await repository.RunAsync(query.ReportType, query.ColumnIds, query.PageNumber, query.PageSize);
+                    if (data.Columns.Count != query.ColumnIds.Distinct().Count())
+                    {
+                        // The procedure leaves out a column that is not a catalogue column of the type; a saved report refuses it (-2), so does the preview.
+                        result.StatusCode = ErrorCodes.UnprocessableEntity;
+                        result.StatusMessage = ParishMessages.CustomReportColumnsInvalid;
+                    }
+                    else
+                    {
+                        result.ResultData = data;
+                        result.StatusCode = ErrorCodes.Success;
+                        result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+                    }
                 }
             }
             catch (Exception ex)
@@ -256,6 +271,11 @@ namespace CatholicConnect.Parish.Application.Services.Report
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
                 }
+                else if (id <= 0)
+                {
+                    result.StatusCode = ErrorCodes.BadRequest;
+                    result.StatusMessage = ParishMessages.CustomReportInvalid;
+                }
                 else
                 {
                     var report = await repository.GetReportAsync(id);
@@ -332,6 +352,11 @@ namespace CatholicConnect.Parish.Application.Services.Report
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else if (id <= 0)
+                {
+                    result.StatusCode = ErrorCodes.BadRequest;
+                    result.StatusMessage = ParishMessages.CustomReportInvalid;
                 }
                 else
                 {
@@ -495,6 +520,11 @@ namespace CatholicConnect.Parish.Application.Services.Report
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else if (id <= 0)
+                {
+                    result.StatusCode = ErrorCodes.BadRequest;
+                    result.StatusMessage = ParishMessages.CustomReportInvalid;
                 }
                 else
                 {

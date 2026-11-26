@@ -1,7 +1,7 @@
 import { useId, useState, type InputHTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactNode, type Ref } from 'react'
 import { CalendarDays, Clock, Eye, EyeOff, Hash, Link, Lock, Mail, Phone, Search } from '@app/components/icons/fontAwesome'
 import { cn } from '@app/utilities/cn'
-import { applyInputFormat, type InputFormat } from '@app/utilities/inputFormat'
+import { applyInputFormat, inputModeOf, type InputFormat } from '@app/utilities/inputFormat'
 import { describedBy, FieldShell, fieldBase, fieldBorder, fieldHeight } from './FieldShell'
 
 export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'className' | 'size'> {
@@ -16,11 +16,16 @@ export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElemen
   /** Icon at the start of the field. Left out, the input type picks one (email, password, tel, url, search, number, date, time); `null` shows none. */
   startIcon?: ReactNode
   endAdornment?: ReactNode
-  /** A short text at the start of the field instead of the icon: a currency symbol (`$`). A `type="number"` price or amount field passes it so the default `#` icon gives way. */
+  /** A short text at the start of the field instead of the icon: a currency symbol (`$`). An amount field (`inputFormat="money"`) passes it so the default `#` icon gives way. */
   startSymbol?: string
   /** A short text at the end of the field: a unit or a percent sign (`%`, `USD`, `km`). */
   endSymbol?: string
-  /** Restricts and shapes what is typed or pasted: `phone` is `(999) 999-9999`, `zip` is `12345` or `12345-6789`, `digits` keeps digits only. The field gets a numeric keypad; `phone` and `zip` set no `maxLength` (the format cuts the text, so a long pasted number is not clipped before it is shaped), `digits` keeps the `maxLength` given. */
+  /**
+   * Restricts and shapes what is typed or pasted: `phone` is `(999) 999-9999`, `zip` is `12345` or `12345-6789`, `digits` and `integer` keep digits
+   * only, `money` keeps digits and one dot with at most two decimals (no `e`, `+`, `-` or letters). The field gets a numeric keypad (`money` a decimal
+   * one); `phone` and `zip` set no `maxLength` (the format cuts the text, so a long pasted number is not clipped before it is shaped), the others keep
+   * the `maxLength` given. `FormTextField` stores a number for `integer` and `money`.
+   */
   inputFormat?: InputFormat
   ref?: Ref<HTMLInputElement>
 }
@@ -75,7 +80,7 @@ export function TextField({ label, hint, error, hideLabel, startIcon: startIconP
           aria-describedby={describedBy(fieldId, error, shownHint)}
           className={cn(fieldBase, fieldHeight(size), fieldBorder(error), startIcon && 'pl-10', (isPassword || endAdornment || pickerIcon) && 'pr-10', endSymbol && !isPassword && !endAdornment && 'pr-12', isPicker && 'cursor-pointer [&::-webkit-calendar-picker-indicator]:hidden')}
           maxLength={inputFormat === 'phone' || inputFormat === 'zip' ? undefined : maxLength}
-          inputMode={inputFormat ? 'numeric' : inputMode}
+          inputMode={inputFormat ? inputModeOf(inputFormat) : inputMode}
           onChange={(e) => { if (inputFormat) e.target.value = applyInputFormat(inputFormat, e.target.value); onChange?.(e) }}
           onClick={openPicker}
           onKeyDown={(e) => { trackCaps(e); onKeyDown?.(e) }}

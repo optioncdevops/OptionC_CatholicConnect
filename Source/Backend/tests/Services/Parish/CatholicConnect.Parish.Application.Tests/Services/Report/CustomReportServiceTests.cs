@@ -107,6 +107,45 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Report
             Assert.Equal((2, 25), (_repository.ReceivedPageNumber, _repository.ReceivedPageSize));
         }
 
+        /// <summary>A preview whose columns are not all catalogue columns of the type (the procedure left some out) answers 422 with the columns message.</summary>
+        /// <returns>A task.</returns>
+        [Fact]
+        public async Task PreviewReportAsync_ColumnsNotOfTheType_ReturnsUnprocessableEntity()
+        {
+            var result = await Service().PreviewReportAsync(new CustomReportPreviewQueryDTO { ReportType = CustomReportType.Family, ColumnIds = [202, 208, 999] });
+
+            Assert.Equal(ErrorCodes.UnprocessableEntity, result.StatusCode);
+            Assert.Equal(ParishMessages.CustomReportColumnsInvalid, result.StatusMessage);
+            Assert.Null(result.ResultData);
+        }
+
+        /// <summary>An identifier below 1 is refused with 400 before any read, print, export or delete.</summary>
+        /// <param name="method">The method.</param>
+        /// <param name="id">The identifier.</param>
+        /// <returns>A task.</returns>
+        [Theory]
+        [InlineData("GetReport", 0)]
+        [InlineData("GetReport", -1)]
+        [InlineData("PrintReport", 0)]
+        [InlineData("ExportReport", 0)]
+        [InlineData("DeleteReport", -4)]
+        public async Task IdentifierBelowOne_ReturnsBadRequestWithoutReading(string method, int id)
+        {
+            var service = Service();
+            var result = method switch
+            {
+                "GetReport" => await service.GetReportAsync(id),
+                "PrintReport" => await service.PrintReportAsync(id),
+                "ExportReport" => await service.ExportReportAsync(id),
+                _ => await service.DeleteReportAsync(id)
+            };
+
+            Assert.Equal(ErrorCodes.BadRequest, result.StatusCode);
+            Assert.Equal(ParishMessages.CustomReportInvalid, result.StatusMessage);
+            Assert.Empty(_repository.Calls);
+            Assert.Equal(0, _reports.Calls);
+        }
+
         /// <summary>The run reads the report and runs its saved type and columns; a missing report is not run.</summary>
         /// <returns>A task.</returns>
         [Fact]

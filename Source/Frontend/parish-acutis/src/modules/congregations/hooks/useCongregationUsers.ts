@@ -1,8 +1,9 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { fetchAllPages } from '@app/api/fetchAllPages'
 import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { congregationUserService } from '../services/congregationUserService'
 import { congregationKeys } from './useCongregations'
-import type { CongregationUserCreateInput, CongregationUserListQuery, CongregationUserUpdateInput } from '../types/CongregationUser.types'
+import type { CongregationUserCreateInput, CongregationUserListQuery, CongregationUserSummary, CongregationUserUpdateInput } from '../types/CongregationUser.types'
 
 /** Query keys of the Users tab. A change to an account invalidates every congregation query (`['congregations']`), not only the tab: an active account keeps
  * its congregation and province from being deleted (scripts 480, 481), so the `inUse` flags of the master list and of the Provinces tab change with it. */
@@ -13,6 +14,10 @@ export const congregationUserKeys = {
 
 export const useCongregationUserList = (query: CongregationUserListQuery) =>
   useQuery({ queryKey: congregationUserKeys.list(query), queryFn: () => congregationUserService.list(query), select: (result) => result.data, placeholderData: keepPreviousData, enabled: query.congregationId > 0 })
+
+/** Every account of the congregation that matches the current search and sort, for the export of the whole filtered list. */
+export const loadAllCongregationUsers = (query: CongregationUserListQuery): Promise<CongregationUserSummary[]> =>
+  fetchAllPages(async (pageNumber, pageSize) => (await congregationUserService.list({ ...query, pageNumber, pageSize })).data)
 
 /** Adds a Provincial (no `id`) or updates an account (`id`). */
 export function useSaveCongregationUser(congregationId: number, id: number | undefined) {

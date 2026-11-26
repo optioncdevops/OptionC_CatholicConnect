@@ -354,30 +354,34 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.Diocese
         }
 
         [Fact]
-        public async Task UpdateDioceseAsync_EmptyPassword_PassesNoPasswordSoItIsUnchanged()
+        public async Task UpdateDioceseAsync_Done_SendsNoAdministratorPasswordToTheDatabase()
         {
-            await Service().UpdateDioceseAsync(new DioceseUpdateDTO { Id = 3, Password = string.Empty });
+            _repository.Outcome = new DioceseSaveResult { Result = (int)DioceseSaveStatus.Done };
 
+            var result = await Service().UpdateDioceseAsync(new DioceseUpdateDTO { Id = 3 });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(1, _repository.Calls);
             Assert.Null(_repository.ReceivedPassword);
         }
 
         [Fact]
-        public async Task UpdateDioceseAsync_NewPassword_PassesItToTheDatabase()
+        public void UpdateDioceseInput_CarriesNoAdministratorAccount()
         {
-            await Service().UpdateDioceseAsync(new DioceseUpdateDTO { Id = 3, Password = "N3w!Password" });
+            string[] names = [.. typeof(DioceseUpdateDTO).GetProperties().Select(property => property.Name)];
 
-            Assert.Equal("N3w!Password", _repository.ReceivedPassword);
+            Assert.DoesNotContain(names, name => name.StartsWith("Admin", StringComparison.Ordinal) || name.Contains("Password", StringComparison.Ordinal));
+            Assert.Contains(nameof(DioceseDTO.AdminEmail), typeof(DioceseDTO).GetProperties().Select(property => property.Name));
         }
 
         [Theory]
         [InlineData(DioceseSaveStatus.NotFound, ErrorCodes.NotFound, ErrorMessages.NoRecordFound)]
         [InlineData(DioceseSaveStatus.CodeExists, ErrorCodes.Conflict, ParishAcutisMessages.DioceseCodeExists)]
         [InlineData(DioceseSaveStatus.NameExists, ErrorCodes.Conflict, ParishAcutisMessages.DioceseNameExists)]
-        [InlineData(DioceseSaveStatus.AdminEmailExists, ErrorCodes.Conflict, ParishAcutisMessages.UserEmailExists)]
         [InlineData(DioceseSaveStatus.InvalidCountry, ErrorCodes.UnprocessableEntity, ParishAcutisMessages.CountryInvalid)]
         [InlineData(DioceseSaveStatus.InvalidState, ErrorCodes.UnprocessableEntity, ParishAcutisMessages.StateNotInCountry)]
         [InlineData(DioceseSaveStatus.StateRequired, ErrorCodes.UnprocessableEntity, ParishAcutisMessages.StateRequired)]
-        [InlineData(DioceseSaveStatus.AdminPasswordRequired, ErrorCodes.UnprocessableEntity, ParishAcutisMessages.DioceseAdminPasswordRequired)]
+        [InlineData(DioceseSaveStatus.AdminEmailExists, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
         [InlineData(DioceseSaveStatus.InUse, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
         public async Task UpdateDioceseAsync_Refused_ReturnsTheRuleAndRemovesTheNewLogo(DioceseSaveStatus status, int code, string message)
         {
@@ -519,11 +523,11 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.Diocese
         }
 
         [Fact]
-        public async Task UpdateDioceseAsync_Done_RetriesTheLegacyLinkWithTheTypedPasswordOrNone()
+        public async Task UpdateDioceseAsync_Done_QueuesTheLegacyCopyWithoutAPassword()
         {
             _repository.Outcome = new DioceseSaveResult { Result = (int)DioceseSaveStatus.Done };
 
-            var result = await Service().UpdateDioceseAsync(new DioceseUpdateDTO { Id = 5, Password = string.Empty });
+            var result = await Service().UpdateDioceseAsync(new DioceseUpdateDTO { Id = 5 });
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal("SyncDioceseAsync:5:", Assert.Single(_sync.Calls));
@@ -559,6 +563,16 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.Diocese
 
             _ = await Service().DeleteDioceseAsync(5);
 
+            Assert.Empty(_sync.Calls);
+        }
+
+        [Fact]
+        public async Task Methods_NullInput_ThrowArgumentNullException()
+        {
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().GetDioceseListAsync(null!));
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().GetDioceseUsersAsync(null!));
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().AddDioceseAsync(null!));
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().UpdateDioceseAsync(null!));
             Assert.Empty(_sync.Calls);
         }
     }

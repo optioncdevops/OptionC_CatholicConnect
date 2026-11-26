@@ -67,6 +67,7 @@ namespace CatholicConnect.Donor.API.Tests.Validators.EventShare
             Assert.Equal(DonorMessages.ShareEmailsRange, Error(Email([.. Enumerable.Range(1, 11).Select(index => $"a{index}@e2e.catholicconnect.local")])));
             Assert.Equal(DonorMessages.ShareEmailsDuplicate, Error(Email("a@e2e.catholicconnect.local", "A@E2E.catholicconnect.local")));
             Assert.Equal(DonorMessages.EmailInvalid, Error(Email("not-an-address")));
+            Assert.Equal(DonorMessages.EmailInvalid, Error(Email("a@e2e")));
             Assert.Equal(DonorMessages.EmailTooLong, Error(Email(new string('a', 40) + "@e2e.catholicconnect.local")));
         }
 

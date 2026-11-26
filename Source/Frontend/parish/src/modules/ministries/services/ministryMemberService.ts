@@ -2,7 +2,7 @@ import { unwrapEnvelope, type ApiResponse, type ApiResult, type PagedResult } fr
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
 import type {
-  MinistryKind, MinistryMember, MinistryMemberInput, MinistryMemberUpdateInput, MinistryPersonOption, MinistryPersonQuery,
+  MinistryKind, MinistryMember, MinistryMemberInput, MinistryMemberQuery, MinistryMemberUpdateInput, MinistryPersonOption, MinistryPersonQuery,
 } from '../types/Ministry.types'
 import { MINISTRY_KINDS } from '../utils/ministryUtils'
 
@@ -25,8 +25,9 @@ const route = (kind: MinistryKind, action: string, viaGroups: boolean) =>
  * the query string; a save is JSON. Every method returns an `ApiResult` with the API's message (rule F-11).
  */
 export const ministryMemberService = {
-  list: async (kind: MinistryKind, ministryId: number, viaGroups = false): Promise<ApiResult<MinistryMember[]>> =>
-    unwrapEnvelope(await httpClient.get<ApiResponse<MinistryMember[]>>(route(kind, 'GetMinistryMembers', viaGroups), { params: { ministryId } })),
+  /** One page of the members of one ministry, searched and sorted on the server. */
+  list: async (kind: MinistryKind, query: MinistryMemberQuery, viaGroups = false): Promise<ApiResult<PagedResult<MinistryMember>>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<MinistryMember>>>(route(kind, 'GetMinistryMembers', viaGroups), { params: query })),
 
   get: async (kind: MinistryKind, id: number, viaGroups = false): Promise<ApiResult<MinistryMember>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<MinistryMember>>(route(kind, 'GetMinistryMember', viaGroups), { params: { id } })),

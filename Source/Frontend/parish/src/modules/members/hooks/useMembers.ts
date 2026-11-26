@@ -63,6 +63,7 @@ export function useArchiveMember() {
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: memberKeys.all })
       void client.invalidateQueries({ queryKey: ['families'] })
+      void client.invalidateQueries({ queryKey: ['archived-members'] })
     },
   })
 }
@@ -75,6 +76,7 @@ export function useDeleteMember() {
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: memberKeys.all })
       void client.invalidateQueries({ queryKey: ['families'] })
+      void client.invalidateQueries({ queryKey: ['archived-members'] })
     },
   })
 }

@@ -33,8 +33,8 @@ namespace CatholicConnect.Diocese.API.Validators.Parish
     }
 
     /// <summary>
-    /// FluentValidation rules of every parish save: the shared place rules, the vicariate, the landmark and the parish administrator account
-    /// (first and last name, gender, login e-mail).
+    /// FluentValidation rules of every parish save: the shared place rules, the vicariate and the landmark. The parish administrator account is checked by
+    /// the add validator only.
     /// </summary>
     public class ParishBaseDTOValidator: AbstractValidator<ParishBaseDTO>
     {
@@ -47,16 +47,12 @@ namespace CatholicConnect.Diocese.API.Validators.Parish
             Include(new ParishPlaceBaseDTOValidator());
             RuleFor(input => input.VicariateId).GreaterThan(0).WithMessage(DioceseMessages.ParishVicariateInvalid).When(input => input.VicariateId.HasValue);
             RuleFor(input => input.Landmark).MaximumLength(ParishLimits.TextMaxLength).WithMessage(DioceseMessages.TextTooLong);
-            RuleFor(input => input.AdminFirstName).NotEmpty().WithMessage(DioceseMessages.FirstNameRequired).MaximumLength(ParishLimits.PersonNameMaxLength).WithMessage(DioceseMessages.PersonNameInvalid).Matches(ParishLimits.PersonNamePattern).WithMessage(DioceseMessages.PersonNameInvalid);
-            RuleFor(input => input.AdminLastName).NotEmpty().WithMessage(DioceseMessages.LastNameRequired).MaximumLength(ParishLimits.PersonNameMaxLength).WithMessage(DioceseMessages.PersonNameInvalid).Matches(ParishLimits.PersonNamePattern).WithMessage(DioceseMessages.PersonNameInvalid);
-            RuleFor(input => input.AdminGender).NotNull().WithMessage(DioceseMessages.GenderRequired).IsInEnum().WithMessage(DioceseMessages.GenderRequired);
-            RuleFor(input => input.AdminEmail).NotEmpty().WithMessage(DioceseMessages.EmailRequired).MaximumLength(AuthenticationLimits.EmailMaxLength).WithMessage(DioceseMessages.EmailTooLong).EmailAddress().WithMessage(DioceseMessages.EmailInvalid);
         }
     }
 
     /// <summary>
-    /// FluentValidation validator for ParishDTO (add): the base rules, the code length, the administrator password (required, the legacy
-    /// strength rule, typed twice) and a clergy where no priest is chosen twice.
+    /// FluentValidation validator for ParishDTO (add): the base rules, the code length, the administrator account (first and last name, gender, login
+    /// e-mail, and the password: required, the legacy strength rule, typed twice) and a clergy where no priest is chosen twice.
     /// </summary>
     public class ParishDTOValidator: AbstractValidator<ParishDTO>
     {
@@ -68,6 +64,10 @@ namespace CatholicConnect.Diocese.API.Validators.Parish
             RuleLevelCascadeMode = CascadeMode.Stop;
             Include(new ParishBaseDTOValidator());
             RuleFor(input => input.Code).MaximumLength(ParishLimits.CodeMaxLength).WithMessage(DioceseMessages.CodeTooLong);
+            RuleFor(input => input.AdminFirstName).NotEmpty().WithMessage(DioceseMessages.FirstNameRequired).MaximumLength(ParishLimits.PersonNameMaxLength).WithMessage(DioceseMessages.PersonNameInvalid).Matches(ParishLimits.PersonNamePattern).WithMessage(DioceseMessages.PersonNameInvalid);
+            RuleFor(input => input.AdminLastName).NotEmpty().WithMessage(DioceseMessages.LastNameRequired).MaximumLength(ParishLimits.PersonNameMaxLength).WithMessage(DioceseMessages.PersonNameInvalid).Matches(ParishLimits.PersonNamePattern).WithMessage(DioceseMessages.PersonNameInvalid);
+            RuleFor(input => input.AdminGender).NotNull().WithMessage(DioceseMessages.GenderRequired).IsInEnum().WithMessage(DioceseMessages.GenderRequired);
+            RuleFor(input => input.AdminEmail).NotEmpty().WithMessage(DioceseMessages.EmailRequired).MaximumLength(AuthenticationLimits.EmailMaxLength).WithMessage(DioceseMessages.EmailTooLong).EmailAddress().WithMessage(DioceseMessages.EmailInvalid);
             RuleFor(input => input.AdminPassword).NotEmpty().WithMessage(DioceseMessages.PasswordRequired).MinimumLength(AuthenticationLimits.PasswordMinLength).WithMessage(DioceseMessages.NewPasswordTooShort).MaximumLength(AuthenticationLimits.PasswordMaxLength).WithMessage(DioceseMessages.PasswordTooLong).Matches(AuthenticationLimits.PasswordPattern).WithMessage(DioceseMessages.NewPasswordWeak);
             RuleFor(input => input.AdminConfirmPassword).Equal(input => input.AdminPassword).WithMessage(DioceseMessages.PasswordsDoNotMatch);
             RuleFor(input => input).Must(input => input.AssociatePastorIds.Concat(input.AssistantPastorIds).Concat(input.PastorId.HasValue ? [input.PastorId.Value] : []).GroupBy(id => id).All(group => group.Count() == 1)).WithName(nameof(ParishDTO.AssociatePastorIds)).WithMessage(DioceseMessages.ClergyDuplicate);
@@ -75,8 +75,8 @@ namespace CatholicConnect.Diocese.API.Validators.Parish
     }
 
     /// <summary>
-    /// FluentValidation validator for ParishUpdateDTO (update): the base rules, the identifier and, only when a new administrator password is
-    /// typed, the legacy strength rule and the confirmation.
+    /// FluentValidation validator for ParishUpdateDTO (update): the base rules and the identifier. An update carries no administrator account (owner
+    /// request 2026-11-26: it is asked for only when a parish is added).
     /// </summary>
     public class ParishUpdateDTOValidator: AbstractValidator<ParishUpdateDTO>
     {
@@ -88,8 +88,6 @@ namespace CatholicConnect.Diocese.API.Validators.Parish
             RuleLevelCascadeMode = CascadeMode.Stop;
             Include(new ParishBaseDTOValidator());
             RuleFor(input => input.Id).GreaterThan(0).WithMessage(DioceseMessages.ParishIdRequired);
-            RuleFor(input => input.AdminPassword).MinimumLength(AuthenticationLimits.PasswordMinLength).WithMessage(DioceseMessages.NewPasswordTooShort).MaximumLength(AuthenticationLimits.PasswordMaxLength).WithMessage(DioceseMessages.PasswordTooLong).Matches(AuthenticationLimits.PasswordPattern).WithMessage(DioceseMessages.NewPasswordWeak).When(input => !string.IsNullOrEmpty(input.AdminPassword));
-            RuleFor(input => input.AdminConfirmPassword).Equal(input => input.AdminPassword).WithMessage(DioceseMessages.PasswordsDoNotMatch).When(input => !string.IsNullOrEmpty(input.AdminPassword));
         }
     }
 

@@ -228,7 +228,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.MyMinistry
         {
             return
             [
-                await service.GetMinistryForEditAsync(3), await service.GetMembersAsync(3), await service.GetMemberAsync(9),
+                await service.GetMinistryForEditAsync(3), await service.GetMembersAsync(new MinistryMemberQueryDTO { MinistryId = 3 }), await service.GetMemberAsync(9),
                 await service.SearchPeopleAsync(new MyMinistryPeopleQueryDTO { MinistryId = 3, PersonType = 10 }), await service.UpdateMinistryAsync(new MinistryUpdateDTO { Id = 3 }),
                 await service.AddMemberAsync(new MinistryMemberDTO { MinistryId = 3 }), await service.UpdateMemberAsync(new MinistryMemberUpdateDTO { Id = 9 }),
                 await service.DeleteMemberAsync(9)
@@ -288,7 +288,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.MyMinistry
 
             ResultArgs[] results =
             [
-                await service.GetMinistryForEditAsync(id), await service.GetMembersAsync(id), await service.GetMemberAsync(id),
+                await service.GetMinistryForEditAsync(id), await service.GetMembersAsync(new MinistryMemberQueryDTO { MinistryId = id }), await service.GetMemberAsync(id),
                 await service.SearchPeopleAsync(new MyMinistryPeopleQueryDTO { MinistryId = id, PersonType = 10 }), await service.UpdateMinistryAsync(new MinistryUpdateDTO { Id = id }),
                 await service.AddMemberAsync(new MinistryMemberDTO { MinistryId = id }), await service.UpdateMemberAsync(new MinistryMemberUpdateDTO { Id = id }),
                 await service.DeleteMemberAsync(id)
@@ -320,11 +320,12 @@ namespace CatholicConnect.Parish.Application.Tests.Services.MyMinistry
             Assert.Equal(MinistryKind.Community, _ministry.ReceivedKind);
             Assert.Equal(3, _ministry.ReceivedArgument);
 
-            Assert.Same(_ministry.Answer, await service.GetMembersAsync(3));
+            var membersQuery = new MinistryMemberQueryDTO { MinistryId = 3 };
+            Assert.Same(_ministry.Answer, await service.GetMembersAsync(membersQuery));
             Assert.Equal(3, _repository.ReceivedMinistryId);
             Assert.Null(_repository.ReceivedMinistryMemberId);
             Assert.Equal(MinistryKind.Community, _ministry.ReceivedKind);
-            Assert.Equal(3, _ministry.ReceivedArgument);
+            Assert.Same(membersQuery, _ministry.ReceivedArgument);
 
             Assert.Same(_ministry.Answer, await service.GetMemberAsync(9));
             Assert.Null(_repository.ReceivedMinistryId);

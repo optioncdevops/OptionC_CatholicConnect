@@ -77,6 +77,15 @@ namespace CatholicConnect.DPCommon.Application.Contracts.News
         /// <returns>ResultArgs with the outcome and the new file identifier.</returns>
         Task<ResultArgs> UploadFileAsync(NewsPortal portal, NewsFileUploadDTO input);
 
+        /// <summary>
+        /// Converts a finished, published event of the caller's scope into a draft news item of the scope (its banner, gallery images and flyer copied), or answers the
+        /// news item made from the event earlier.
+        /// </summary>
+        /// <param name="portal">The calling portal, fixed by its controller; the token must belong to it.</param>
+        /// <param name="input">The event and the news category.</param>
+        /// <returns>ResultArgs with the outcome and the news item identifier.</returns>
+        Task<ResultArgs> ConvertEventAsync(NewsPortal portal, NewsConvertEventDTO input);
+
         #endregion POST Methods
 
         #region PUT Methods

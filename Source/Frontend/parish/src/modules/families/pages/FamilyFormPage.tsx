@@ -107,6 +107,11 @@ export default function FamilyFormPage() {
       notify.error(PAGE_TITLE, FAMILY_MESSAGES.noMember)
       return
     }
+    if (!isEdit && drafts.length > FAMILY_FIELD_LIMITS.newFamilyMaxMembers) {
+      setFormError(FAMILY_MESSAGES.tooManyMembers)
+      notify.error(PAGE_TITLE, FAMILY_MESSAGES.tooManyMembers)
+      return
+    }
     try {
       notify.result(PAGE_TITLE, id === undefined ? await create.mutateAsync(toFamilyInput(values, drafts.map((draft) => draft.values))) : await update.mutateAsync(toFamilyUpdateInput(id, values)))
       goToList()
@@ -219,7 +224,7 @@ export default function FamilyFormPage() {
         <FormSection id="sectionMembers" title="Members">
           <Stack gap={4}>
             <Show when={!isEdit}>
-              <SecondaryCard title="Members" actions={<Button size="sm" id="btnAddFamilyMember" startIcon={<Icon as={Plus} />} onClick={() => { setEditingDraft(null); setDialogOpen(true) }}>Add Member</Button>}>
+              <SecondaryCard title="Members" actions={<Button size="sm" id="btnAddFamilyMember" startIcon={<Icon as={Plus} />} disabled={drafts.length >= FAMILY_FIELD_LIMITS.newFamilyMaxMembers} onClick={() => { setEditingDraft(null); setDialogOpen(true) }}>Add Member</Button>}>
                 <DataTable level="tertiary"
                   id="tblDraftMembers"
                   columns={draftColumns}

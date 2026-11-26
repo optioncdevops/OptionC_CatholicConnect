@@ -16,7 +16,7 @@ export const newsletterIdFromState = (state: unknown): number | undefined => {
 }
 
 /** The filters of a new list: every newsletter. */
-export const INITIAL_NEWSLETTER_FILTERS: NewsletterFilters = Object.freeze({ publicationId: '', year: '', status: '', featured: '' })
+export const INITIAL_NEWSLETTER_FILTERS: NewsletterFilters = Object.freeze({ publicationId: '', year: '', status: '' })
 
 /** The query of the grid: the table state and the filters. */
 export const toNewsletterQuery = (filters: NewsletterFilters, state: TableState): NewsletterQuery => ({
@@ -28,7 +28,6 @@ export const toNewsletterQuery = (filters: NewsletterFilters, state: TableState)
   publicationId: toPositiveInt(filters.publicationId),
   year: toPositiveInt(filters.year),
   status: toPositiveInt(filters.status),
-  isFeatured: filters.featured === '' ? undefined : filters.featured === 'true',
 })
 
 /** The query of the Current Issues strip: the published current issue of each publication, latest first (one per publication and owner, so one page holds them). */
@@ -65,10 +64,11 @@ export const newsletterIssueText = (issuePeriod: string | null, issueDate: strin
 /** The issue file of a newsletter (kind 2), when there is one. */
 export const issueFileOf = (files: NewsletterFile[]): NewsletterFile | undefined => files.find((file) => file.kind === NEWSLETTER_FILE_KIND.issueFile)
 
-/** A new form: a file newsletter, a draft, not current, not featured, for all parishes and every role. */
+/** A new form: a file newsletter, a draft, not current, not featured, for all parishes and every role, no file queued. */
 export const emptyNewsletter = (): NewsletterFormValues => ({
   publicationId: '', title: '', issuePeriod: '', issueDate: '', shortDescription: '', sourceType: NEWSLETTER_SOURCE_TYPE.file, externalUrl: '', isCurrent: false,
   status: NEWSLETTER_STATUS.draft, publishAt: '', expiresAt: '', isFeatured: false, allParishes: true, parishIds: [], roleIds: [],
+  cover: [], issueFile: [],
 })
 
 /** Fills the edit form from the API answer. */
@@ -90,6 +90,8 @@ export const toNewsletterFormValues = (detail: NewsletterDetail): NewsletterForm
     allParishes: item.allParishes,
     parishIds: detail.parishes.map((parish) => idToText(parish.id)),
     roleIds: detail.roles.map((role) => idToText(role.id)),
+    cover: [],
+    issueFile: [],
   }
 }
 
@@ -120,3 +122,6 @@ export const toNewsletterInput = (v: NewsletterFormValues): NewsletterInput => (
 
 /** The JSON body of an update. */
 export const toNewsletterUpdateInput = (id: number, v: NewsletterFormValues): NewsletterUpdateInput => ({ ...toNewsletterInput(v), id })
+
+/** The same values as a Draft: the first save of a Published File newsletter whose file is queued (the server publishes it only once the file is stored). */
+export const asDraftNewsletter = (v: NewsletterFormValues): NewsletterFormValues => ({ ...v, status: NEWSLETTER_STATUS.draft })

@@ -53,11 +53,7 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Validators.Parish
                 CountryId = input.CountryId,
                 ZipCode = input.ZipCode,
                 Mobile = input.Mobile,
-                Email = input.Email,
-                AdminFirstName = input.AdminFirstName,
-                AdminLastName = input.AdminLastName,
-                AdminGender = input.AdminGender,
-                AdminEmail = input.AdminEmail
+                Email = input.Email
             };
         }
 
@@ -501,19 +497,18 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Validators.Parish
         }
 
         [Fact]
-        public void Update_ValidFormWithoutPassword_IsValid()
+        public void Update_ValidFormWithoutAdministratorAccount_IsValid()
         {
             Assert.True(new ParishUpdateDTOValidator().Validate(ValidUpdate()).IsValid);
         }
 
         [Fact]
-        public void Update_NewPasswordTypedTwice_IsValid()
+        public void Update_HasNoRuleForTheAdministratorAccount()
         {
-            var input = ValidUpdate();
-            input.Password = "N3w!Password";
-            input.ConfirmPassword = "N3w!Password";
+            string[] members = [.. new ParishUpdateDTOValidator().CreateDescriptor().GetMembersWithValidators().Select(group => group.Key ?? string.Empty)];
 
-            Assert.True(new ParishUpdateDTOValidator().Validate(input).IsValid);
+            Assert.DoesNotContain(members, member => member.StartsWith("Admin", StringComparison.Ordinal) || member.Contains("Password", StringComparison.Ordinal));
+            Assert.Contains(nameof(ParishDTO.AdminEmail), new ParishDTOValidator().CreateDescriptor().GetMembersWithValidators().Select(group => group.Key));
         }
 
         [Fact]
@@ -523,37 +518,6 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Validators.Parish
             input.Id = 0;
 
             Assert.Contains(ParishAcutisMessages.ParishIdRequired, UpdateMessages(input));
-        }
-
-        [Theory]
-        [InlineData("Ab1!", ParishAcutisMessages.UserPasswordTooShort)]
-        [InlineData("alllowercase1!", ParishAcutisMessages.UserPasswordWeak)]
-        public void Update_WeakNewPassword_GivesThePolicyMessage(string password, string message)
-        {
-            var input = ValidUpdate();
-            input.Password = password;
-            input.ConfirmPassword = password;
-
-            Assert.Contains(message, UpdateMessages(input));
-        }
-
-        [Fact]
-        public void Update_NewPasswordWithoutConfirmation_GivesTheConfirmationMessage()
-        {
-            var input = ValidUpdate();
-            input.Password = "N3w!Password";
-
-            Assert.Contains(ParishAcutisMessages.ConfirmPasswordRequired, UpdateMessages(input));
-        }
-
-        [Fact]
-        public void Update_ConfirmationDiffers_GivesTheMismatchMessage()
-        {
-            var input = ValidUpdate();
-            input.Password = "N3w!Password";
-            input.ConfirmPassword = "Different1!";
-
-            Assert.Contains(ParishAcutisMessages.UserPasswordsDoNotMatch, UpdateMessages(input));
         }
 
         [Fact]

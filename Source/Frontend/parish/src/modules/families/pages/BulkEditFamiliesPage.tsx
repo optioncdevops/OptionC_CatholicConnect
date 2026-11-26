@@ -9,7 +9,7 @@ import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormCheckbox, FormGrid, FormSection, FormSelect, FormTextField } from '@app/components/formControls'
 import { PageHeader, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, Icon, PageSpinner } from '@app/components/ui'
+import { Alert, Badge, Button, ConfirmDialog, Icon, PageSpinner } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -40,6 +40,7 @@ export default function BulkEditFamiliesPage() {
   //#region States
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   const [formError, setFormError] = useState<string>()
+  const [pending, setPending] = useState<FamilyBulkFormValues | null>(null)
   const { data, isLoading, isFetching, error } = useFamilyList(toFamilyQuery(state))
   //#endregion
 
@@ -77,12 +78,19 @@ export default function BulkEditFamiliesPage() {
     setValue('familyIds', [...kept, ...rows.map((row) => row.id)], { shouldDirty: true })
   }
 
-  const handleValid = async (values: FamilyBulkFormValues) => {
+  /** A valid form is not sent at once: the person confirms the change of the chosen families first (a bulk change is wide; a status change hides families). */
+  const handleValid = (values: FamilyBulkFormValues) => {
     setFormError(undefined)
+    setPending(values)
+  }
+
+  const confirmSave = async () => {
+    if (pending === null) return
     try {
-      notify.result(PAGE_TITLE, await bulkUpdate.mutateAsync(toFamilyBulkInput(values)))
+      notify.result(PAGE_TITLE, await bulkUpdate.mutateAsync(toFamilyBulkInput(pending)))
       goToList()
     } catch (e) {
+      setPending(null)
       setFormError(errorMessage(e))
     }
   }
@@ -154,6 +162,17 @@ export default function BulkEditFamiliesPage() {
           <Button startIcon={<Icon as={X} />} id="btnCancelBulkEdit" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
       </Form>
+      <ConfirmDialog
+        id="dlgBulkEditFamilies"
+        open={pending !== null}
+        title="Update Families"
+        message={pending ? `${String(pending.familyIds.length)} Families Will Be Updated.${pending.isActive === '0' ? ' They Will Be Made Inactive.' : ''}` : ''}
+        confirmLabel="Update"
+        tone={pending?.isActive === '0' ? 'warning' : 'primary'}
+        loading={bulkUpdate.isPending}
+        onConfirm={() => { void confirmSave() }}
+        onCancel={() => { setPending(null) }}
+      />
     </Stack>
   )
   //#endregion

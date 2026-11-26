@@ -1,4 +1,5 @@
-import { ArrowLeft, CalendarDays, ExternalLink, MapPin, Pencil, Video } from '@app/components/icons/fontAwesome'
+import { useState } from 'react'
+import { ArrowLeft, CalendarDays, ExternalLink, FileText, MapPin, Pencil, Video } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Fact, Grid, PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
@@ -6,12 +7,14 @@ import { Alert, Badge, Button, Icon, PageSpinner, SecondaryCard, RichTextView } 
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { openInNewTab } from '@app/utilities/openInNewTab'
 import { joinFilled } from '@app/utilities/valueConvert'
+import { ConvertToNewsModal, type ConvertToNewsTarget } from '../components/ConvertToNewsModal'
 import { EventFlyerCard } from '../components/EventFlyerCard'
 import { EventGalleryCard } from '../components/EventGalleryCard'
 import { EventBannerTile } from '../components/EventImageTile'
 import { useEventItem } from '../hooks/useEvents'
 import {
-  eventDateText, eventIdFromState, eventLocationText, eventRecurrenceText, eventRegistrationText, eventStatusName, eventStatusTone, eventTimeText, filesOfKind,
+  NEWS_PATH, canConvertEventToNews, eventDateText, eventIdFromState, eventLocationText, eventRecurrenceText, eventRegistrationText, eventStatusName, eventStatusTone,
+  eventTimeText, filesOfKind,
 } from '../utils/eventUtils'
 import { EVENT_FILE_KIND } from '../validators/Event.validator'
 
@@ -28,7 +31,12 @@ export default function EventViewPage() {
   const { state } = useLocation()
   const id = eventIdFromState(state)
   const access = useFeatureAccess('/events')
+  const newsAccess = useFeatureAccess(NEWS_PATH)
   const event = useEventItem(id)
+  //#endregion
+
+  //#region States
+  const [toConvert, setToConvert] = useState<ConvertToNewsTarget | null>(null)
   //#endregion
 
   //#region Render
@@ -51,6 +59,9 @@ export default function EventViewPage() {
           <Row gap={2}>
             <Show when={access.canWrite && item.isEditable}>
               <Button id="btnEditEvent" startIcon={<Icon as={Pencil} />} onClick={() => { void navigate('/edit-event', { state: { id: item.id } }) }}>Edit</Button>
+            </Show>
+            <Show when={access.canWrite && newsAccess.canWrite && item.isEditable && canConvertEventToNews(item)}>
+              <Button id="btnConvertEventToNews" variant="outline" startIcon={<Icon as={FileText} />} onClick={() => { setToConvert({ id: item.id, title: item.title }) }}>Convert To News</Button>
             </Show>
             <Button id="btnBackToEvents" variant="outline" startIcon={<Icon as={ArrowLeft} />} onClick={() => { void navigate('/events') }}>Back</Button>
           </Row>
@@ -124,6 +135,7 @@ export default function EventViewPage() {
           </SecondaryCard>
         </Show>
       </PagePanel>
+      <ConvertToNewsModal target={toConvert} pageTitle={PAGE_TITLE} onClose={() => { setToConvert(null) }} />
     </Stack>
   )
   //#endregion

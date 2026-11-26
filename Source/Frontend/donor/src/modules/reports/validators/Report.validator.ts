@@ -8,7 +8,7 @@ export const REPORT_RANGE_STEPS = Object.freeze({ events: 5, smallAmount: 100, s
 
 /** The texts of the report filters (the API's texts). */
 export const REPORT_MESSAGES = Object.freeze({
-  endDateBeforeStart: 'End Date Cannot Be Before Start Date.',
+  endDateBeforeStart: 'End Date Cannot Be Less Than Start Date.',
   selectFamilyGroup: 'Select A Family Group.',
   selectDonor: 'Select A Donor.',
 } as const)

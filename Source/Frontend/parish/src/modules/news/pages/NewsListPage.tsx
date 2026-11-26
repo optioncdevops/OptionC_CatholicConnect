@@ -13,14 +13,14 @@ import { formatDate, formatDateTime } from '@app/utilities/dateFormat'
 import { useDeleteNews, useNewsList, useNewsOptions } from '../hooks/useNews'
 import type { NewsFilters, NewsRow } from '../types/News.types'
 import { INITIAL_NEWS_FILTERS, lookupOptions, newsStatusName, newsStatusTone, newsTypeName, toNewsQuery } from '../utils/newsUtils'
-import { NEWS_FEATURED_OPTIONS, NEWS_SOURCE_OPTIONS, NEWS_STATUS_OPTIONS, NEWS_TYPE_OPTIONS } from '../validators/News.validator'
+import { NEWS_SOURCE_OPTIONS, NEWS_STATUS_OPTIONS } from '../validators/News.validator'
 
 const PAGE_TITLE = 'News'
 
 /**
  * News (`/news`, menu feature News under Communication 17): the parish's own items (every status for a Read/Write role, the live ones of the user's role
  * otherwise) and the live diocese items aimed at this parish and the user's role, shown read only with a "Diocese" badge; paged, searched (prefix of the
- * title) and sorted on the server (`newsDate`, latest first, `title`, `publishAt`, `status`), with the Category, Status, Type, Featured and Source filters.
+ * title) and sorted on the server (`newsDate`, latest first, `title`, `publishAt`, `status`), with the Source, Category and Status filters.
  * Edit and Delete only where the API says `isEditable`.
  */
 export default function NewsListPage() {
@@ -112,12 +112,10 @@ export default function NewsListPage() {
       <Show when={error ?? options.error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error ?? options.error)}</Alert>
       </Show>
-      <FilterBar>
+      <FilterBar fit>
         <Select id="filterNewsSource" label="Source" value={filters.source} onChange={changeFilter('source')} options={NEWS_SOURCE_OPTIONS} clearable={false} searchable={false} />
         <Select id="filterNewsCategory" label="Category" placeholder="All" value={filters.categoryId} onChange={changeFilter('categoryId')} options={categories} />
-        <Select id="filterNewsType" label="Type" placeholder="All" value={filters.newsType} onChange={changeFilter('newsType')} options={NEWS_TYPE_OPTIONS} searchable={false} />
         <Select id="filterNewsStatus" label="Status" placeholder="All" value={filters.status} onChange={changeFilter('status')} options={NEWS_STATUS_OPTIONS} searchable={false} />
-        <Select id="filterNewsFeatured" label="Featured" placeholder="All" value={filters.featured} onChange={changeFilter('featured')} options={NEWS_FEATURED_OPTIONS} searchable={false} />
       </FilterBar>
       <DataTable
         id="tblNews"

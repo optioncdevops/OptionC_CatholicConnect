@@ -37,6 +37,7 @@ export function SchoolStatusTab() {
         <Alert tone="danger" title={DATA_REQUEST_TITLE}>{errorMessage(error)}</Alert>
       </Show>
       <DataTable
+        level="secondary"
         id="tblDataRequestSchools"
         columns={columns}
         data={data ?? []}

@@ -27,7 +27,7 @@ export const SURVEY_QUESTION_TYPES = Object.freeze({ textbox: 1, singleChoice: 2
 export const SURVEY_MESSAGES = Object.freeze({
   surveyTitleRequired: 'Survey Title Is Required.',
   surveyTitleTooLong: `Survey Title Must Be At Most ${String(SURVEY_FIELD_LIMITS.surveyTitle)} Characters.`,
-  eventRequired: 'Select An Event.',
+  eventRequired: 'Event Is Required.',
   questionsRequired: 'Add At Least One Question.',
   questionsTooMany: `A Survey Can Have At Most ${String(SURVEY_FIELD_LIMITS.questionsMax)} Questions.`,
   questionRequired: 'Question Is Required.',
