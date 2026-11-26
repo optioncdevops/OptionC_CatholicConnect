@@ -20,17 +20,11 @@ export const CIRCULAR_STATUS = Object.freeze({ draft: '1', published: '2', withd
 /** The kinds of a circular file (`Kind` of dbo.CircularFile): 1 an attachment, 2 the circular file. */
 export const CIRCULAR_FILE_KIND = Object.freeze({ attachment: 1, circularFile: 2 } as const)
 
-/** The number of years the Year filter offers, counted back from the current year. */
-export const CIRCULAR_YEAR_COUNT = 20
-
 /** The statuses of the form: Withdraw and Republish are row and view actions, never a form choice. */
 export const CIRCULAR_FORM_STATUS_OPTIONS = Object.freeze([{ value: CIRCULAR_STATUS.draft, label: 'Draft' }, { value: CIRCULAR_STATUS.published, label: 'Published' }] as const)
 
 /** The statuses of the Status filter. */
 export const CIRCULAR_STATUS_OPTIONS = Object.freeze([...CIRCULAR_FORM_STATUS_OPTIONS, { value: CIRCULAR_STATUS.withdrawn, label: 'Withdrawn' }] as const)
-
-/** The Featured filter. */
-export const CIRCULAR_FEATURED_OPTIONS = Object.freeze([{ value: 'true', label: 'Yes' }, { value: 'false', label: 'No' }] as const)
 
 /** The Source filter of the Parish portal (`@Source`: 0 all, 1 the parish's own, 2 the diocese's). */
 export const CIRCULAR_SOURCE_OPTIONS = Object.freeze([{ value: '0', label: 'All' }, { value: '1', label: 'Parish' }, { value: '2', label: 'Diocese' }] as const)
@@ -57,11 +51,13 @@ export const CIRCULAR_MESSAGES = Object.freeze({
   attachmentTooLarge: 'Attachment Must Be 10 MB Or Smaller.',
   fileNameTooLong: 'File Name Must Be 255 Characters Or Fewer.',
   tooManyAttachments: 'A Circular Holds At Most 10 Attachments.',
+  circularFileRequiredToPublish: 'Upload The Circular File Before Publishing.',
 } as const)
 
 /**
  * The schema of the form of a parish circular: a preview of the API validators with the same texts. A parish circular is for its own parish and has no acknowledgment.
- * "Upload The Circular File Before Publishing." and "This Circular Number Is Already Used." are checked by the server only. The dates are `yyyy-MM-dd`, so they compare as text.
+ * "Upload The Circular File Before Publishing." is previewed on Save by `circularPublishFileError` (the file is not a form value); "This Circular Number Is Already Used."
+ * is checked by the server only. The dates are `yyyy-MM-dd`, so they compare as text.
  */
 export const circularSchema = z
   .object({
@@ -116,3 +112,10 @@ export const validateCircularFiles = (existing: CircularFile[], next: File[], ki
   if (!isCircularFile && valid.length > room) message ??= CIRCULAR_MESSAGES.tooManyAttachments
   return { accepted: valid.slice(0, room), message }
 }
+
+/**
+ * The publish rule of the server (`CircularSaveStatus.FileRequired`, "Upload The Circular File Before Publishing."): Published needs a circular file, stored or picked to
+ * be uploaded by this save; `undefined` when the rule holds. A preview: the server stays authoritative.
+ */
+export const circularPublishFileError = (status: string, hasCircularFile: boolean): string | undefined =>
+  (status === CIRCULAR_STATUS.published && !hasCircularFile ? CIRCULAR_MESSAGES.circularFileRequiredToPublish : undefined)

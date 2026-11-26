@@ -203,3 +203,16 @@ Following Diocese. A primary `DataTable` (not full screen, not embedded) and, in
 
 ## 2026-11-25: Type and control scale (`event` and `donor` only)
 Lowered to the usual SaaS size. Field text 14 px on a desktop, 16 px on a phone (no zoom on focus; `text-base sm:text-sm` in `FieldShell` `fieldBase`, `fieldHeight`, `fieldMinHeight`); field labels 14 px (were 15); form panel section titles 16 px semibold, 20 px icon, 13 px description (were 18 px bold, 24 px icon); page action bar buttons the normal 36 px (the large 44 px was removed from `FormActions` `bar`); `KpiCard` figure 32 px and label 14 px (were 38 and 15). The 48 px `lg` field and 44 px `lg` button stay for the sign-in page. `Form` recognises `FormSection`, `Show` and `FormRequiredNote` also by `displayName`, so a hot reload cannot split sections into separate panels (a browser holding the older copy needs one full refresh).
+
+## 2026-11-26: Simpler list filters (News, Newsletters, Circulars, Events; diocese and parish)
+
+Owner decision: at most three filters above a list table; the other filters are removed (not moved), and the list query no longer sends them. A shared `MoreFilters` drawer was added for them earlier the same day and removed again: there is no `MoreFilters` component in any app. The table toolbar (Export, Columns, Fullscreen, Search) and the table columns (Type, Featured ...) are unchanged.
+
+| List | Filters kept (diocese / parish) | Filters removed (diocese / parish) |
+|---|---|---|
+| News | Category, Status / Source, Category, Status | Type, Featured |
+| Newsletters | Publication, Year, Status / Source, Publication, Status | Featured / Year, Featured |
+| Circulars | Category, Status, Year / Source, Status, Pending Acknowledgment | Issued By, Language, Featured / Category, Issued By, Year, Language, Featured |
+| Events (List tab) | When, Category, Status / Source, When, Category | Featured / Status, Featured |
+
+The Month tab of Events and the Convert To News action are unchanged. The Featured option lists of the four modules (both apps) and, in `parish`, the Year option helpers of Newsletters and Circulars went with their filters; the parish Circulars list no longer loads the lookup options. `npm run check` passes in `diocese`, `parish` and `parish-acutis`; not viewed in a browser.

@@ -138,6 +138,13 @@ namespace CatholicConnect.DPCommon.Infrastructure
         public const string NewsManage = "dbo.usp_News_Manage";
 
         /// <summary>
+        /// Converting a finished event into a news item of the Diocese and Parish portals (script 489), selected by @ActionId (1 convert: one row Result and NewsId; 2 the
+        /// banner and files of the event a converted news item came from, for the service to copy). Parameters: @ActionId, @DioceseId, @ParishId, @CallerId, @CanManage,
+        /// @EventId, @CategoryId, @NewsId.
+        /// </summary>
+        public const string NewsConversionManage = "dbo.usp_NewsConversion_Manage";
+
+        /// <summary>
         /// Events operations of the Diocese and Parish portals (script 161), selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id with the parishes, roles, files
         /// and related events, 5 get list, 6 options, 7 add file (a flyer replaces the previous one), 8 remove file, 9 file info of a visible event, 10 set or remove the
         /// banner, 11 calendar occurrences). Parameters: @ActionId, @DioceseId, @ParishId, @CallerId, @CanManage, @Id, the event columns, @ParishIds and @RoleIds

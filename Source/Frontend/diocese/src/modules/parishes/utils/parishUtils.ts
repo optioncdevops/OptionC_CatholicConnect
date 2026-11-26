@@ -88,8 +88,8 @@ export const emptyParish = (): ParishFormValues => ({
   adminFirstName: '', adminLastName: '', adminGender: '', adminEmail: '', adminPassword: '', adminConfirmPassword: '',
 })
 
-/** The edit form of an existing parish; the password fields start empty (the API never sends a password). */
-export const toFormValues = ({ parish, administrator }: ParishDetail): ParishFormValues => ({
+/** The edit form of an existing parish; the administrator fields stay empty (an edit neither shows nor sends the account). */
+export const toFormValues = ({ parish }: ParishDetail): ParishFormValues => ({
   ...emptyParish(),
   code: parish.code,
   name: parish.name,
@@ -111,10 +111,6 @@ export const toFormValues = ({ parish, administrator }: ParishDetail): ParishFor
   vicariateId: idToText(parish.vicariateId),
   landmark: parish.landmark ?? '',
   pastorId: idToText(parish.pastorId),
-  adminFirstName: administrator?.firstName ?? '',
-  adminLastName: administrator?.lastName ?? '',
-  adminGender: administrator?.gender === null || administrator?.gender === undefined ? '' : String(administrator.gender),
-  adminEmail: administrator?.email ?? '',
 })
 
 /** The administrator gender the form holds (`'0'` or `'1'`, checked by the validator) as the API's value. */
@@ -123,7 +119,7 @@ const toGender = (value: string): Gender => (value === '1' ? 1 : 0)
 /** The ids of a multi-select as numbers (a value that is not a positive whole number is left out). */
 const toIdList = (values: readonly string[]): number[] => values.flatMap((value) => toPositiveInt(value) ?? [])
 
-/** The body of an add or update call: the code and the clergy only on an add, the password only when typed. */
+/** The body of an add or update call: the code, the clergy and the administrator account only on an add (an update keeps the account). */
 export const toInput = (v: ParishFormValues, isNew: boolean): ParishInput => ({
   name: v.name.trim(),
   patron: v.patron.trim(),
@@ -143,14 +139,19 @@ export const toInput = (v: ParishFormValues, isNew: boolean): ParishInput => ({
   notes: emptyToUndefined(v.notes) ?? null,
   vicariateId: toPositiveInt(v.vicariateId) ?? null,
   landmark: emptyToUndefined(v.landmark) ?? null,
-  adminFirstName: v.adminFirstName.trim(),
-  adminLastName: v.adminLastName.trim(),
-  adminGender: toGender(v.adminGender),
-  adminEmail: v.adminEmail.trim(),
-  adminPassword: v.adminPassword === '' ? null : v.adminPassword,
-  adminConfirmPassword: v.adminConfirmPassword === '' ? null : v.adminConfirmPassword,
   ...(isNew
-    ? { code: emptyToUndefined(v.code) ?? null, pastorId: toPositiveInt(v.pastorId) ?? null, associatePastorIds: toIdList(v.associatePastorIds), assistantPastorIds: toIdList(v.assistantPastorIds) }
+    ? {
+        code: emptyToUndefined(v.code) ?? null,
+        pastorId: toPositiveInt(v.pastorId) ?? null,
+        associatePastorIds: toIdList(v.associatePastorIds),
+        assistantPastorIds: toIdList(v.assistantPastorIds),
+        adminFirstName: v.adminFirstName.trim(),
+        adminLastName: v.adminLastName.trim(),
+        adminGender: toGender(v.adminGender),
+        adminEmail: v.adminEmail.trim(),
+        adminPassword: v.adminPassword,
+        adminConfirmPassword: v.adminConfirmPassword,
+      }
     : {}),
 })
 

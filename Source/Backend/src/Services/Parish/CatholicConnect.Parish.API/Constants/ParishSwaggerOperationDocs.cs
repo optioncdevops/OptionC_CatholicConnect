@@ -3592,6 +3592,12 @@ namespace CatholicConnect.Parish.API.Constants
             /// <summary>Description of UploadFile.</summary>
             public const string UploadFileDescription = "Stores a gallery image (PNG or JPEG, at most 5 MB, 20 per item) or a PDF attachment (at most 10 MB, 10 per item) of a news item and returns its identifier.";
 
+            /// <summary>Summary of ConvertEventToNews.</summary>
+            public const string ConvertEventToNewsSummary = "Convert an event to news";
+
+            /// <summary>Description of ConvertEventToNews.</summary>
+            public const string ConvertEventToNewsDescription = "Creates a draft news item from a finished, published event of the caller's scope (title, descriptions, date, audience, banner, gallery and flyer copied; the event is not changed) and returns its identifier, or the news item already made from the event.";
+
             /// <summary>Summary of DeleteFile.</summary>
             public const string DeleteFileSummary = "Delete a news file";
 

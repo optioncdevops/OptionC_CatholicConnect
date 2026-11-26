@@ -11,7 +11,7 @@ export const newsIdFromState = (state: unknown): number | undefined => {
 }
 
 /** The filters of a new list: every value. */
-export const INITIAL_NEWS_FILTERS: NewsFilters = Object.freeze({ categoryId: '', status: '', newsType: '', featured: '' })
+export const INITIAL_NEWS_FILTERS: NewsFilters = Object.freeze({ categoryId: '', status: '' })
 
 /** The query of the grid: the table state and the filters. */
 export const toNewsQuery = (filters: NewsFilters, state: TableState): NewsQuery => ({
@@ -22,8 +22,6 @@ export const toNewsQuery = (filters: NewsFilters, state: TableState): NewsQuery 
   sortDescending: state.sorting[0]?.desc,
   categoryId: toPositiveInt(filters.categoryId),
   status: toPositiveInt(filters.status),
-  newsType: toPositiveInt(filters.newsType),
-  isFeatured: filters.featured === '' ? undefined : filters.featured === 'true',
 })
 
 /** The options of a lookup select. */

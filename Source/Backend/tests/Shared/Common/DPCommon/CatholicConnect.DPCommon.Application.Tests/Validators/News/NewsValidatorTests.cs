@@ -2,7 +2,7 @@ namespace CatholicConnect.DPCommon.Application.Tests.Validators.News
 {
     /// <summary>
     /// Tests for the News validators (<see cref="NewsDTOValidator"/>, <see cref="NewsUpdateDTOValidator"/>, <see cref="NewsBannerUploadDTOValidator"/>,
-    /// <see cref="NewsFileUploadDTOValidator"/>): a valid form passes, and each rule refuses its value with its message; the parishes are required without All Parishes
+    /// <see cref="NewsFileUploadDTOValidator"/>, <see cref="NewsConvertEventDTOValidator"/>): a valid form passes, and each rule refuses its value with its message; the parishes are required without All Parishes
     /// for a Diocese portal user only; the uploads are checked on the bytes, the size and the kind.
     /// </summary>
     public class NewsValidatorTests
@@ -200,6 +200,21 @@ namespace CatholicConnect.DPCommon.Application.Tests.Validators.News
             Assert.Equal(DPCommonMessages.NewsAttachmentTooLarge, (await validator.ValidateAsync(new NewsFileUploadDTO { NewsId = 1, Kind = 2, File = File(_pdf, "a.pdf", NewsLimits.MaxAttachmentBytes + 1L) })).Errors.Single().ErrorMessage);
             Assert.Equal(DPCommonMessages.NewsAttachmentInvalidType, (await validator.ValidateAsync(new NewsFileUploadDTO { NewsId = 1, Kind = 2, File = File(_png, "a.pdf") })).Errors.Single().ErrorMessage);
             Assert.Equal(DPCommonMessages.NewsFileNameTooLong, (await validator.ValidateAsync(new NewsFileUploadDTO { NewsId = 1, Kind = 2, File = File(_pdf, new string('n', NewsLimits.OriginalNameMaxLength) + ".pdf") })).Errors.Single().ErrorMessage);
+        }
+
+        [Fact]
+        public void ConvertEvent_EventAndCategory_Pass()
+        {
+            Assert.True(new NewsConvertEventDTOValidator().Validate(new NewsConvertEventDTO { EventId = 9, CategoryId = 3 }).IsValid);
+        }
+
+        [Fact]
+        public void ConvertEvent_EachRule_RefusesWithItsMessage()
+        {
+            var validator = new NewsConvertEventDTOValidator();
+
+            Assert.Equal(DPCommonMessages.ChurchEventInvalid, validator.Validate(new NewsConvertEventDTO { EventId = 0, CategoryId = 3 }).Errors.Single().ErrorMessage);
+            Assert.Equal(DPCommonMessages.NewsCategoryRequired, validator.Validate(new NewsConvertEventDTO { EventId = 9, CategoryId = 0 }).Errors.Single().ErrorMessage);
         }
     }
 }

@@ -31,7 +31,7 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers.News
                 Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(typeof(NewsController), action));
             }
 
-            foreach (string action in new[] { nameof(NewsController.SaveNews), nameof(NewsController.UploadBanner), nameof(NewsController.UploadFile) })
+            foreach (string action in new[] { nameof(NewsController.SaveNews), nameof(NewsController.UploadBanner), nameof(NewsController.UploadFile), nameof(NewsController.ConvertEventToNews) })
             {
                 Assert.Single(ActionResults.AttributesOf<HttpPostAttribute>(typeof(NewsController), action));
             }
@@ -51,6 +51,7 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers.News
         [Theory]
         [InlineData(nameof(NewsController.SaveNews))]
         [InlineData(nameof(NewsController.UpdateNews))]
+        [InlineData(nameof(NewsController.ConvertEventToNews))]
         public void SaveAndUpdate_ReadTheirBodiesAsJson(string action)
         {
             Assert.NotNull(typeof(NewsController).GetMethod(action)!.GetParameters().Single().GetCustomAttribute<FromBodyAttribute>());
@@ -204,6 +205,25 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers.News
             _service.Answer = new ResultArgs { StatusCode = ErrorCodes.BadRequest, StatusMessage = DPCommonMessages.NewsTooManyFiles };
             Assert.Equal(StatusCodes.Status400BadRequest, ActionResults.StatusOf(await Controller().UploadFile(input)));
             Assert.Equal([nameof(INewsService.UploadFileAsync), nameof(INewsService.UploadFileAsync)], _service.Calls);
+            Assert.Same(input, _service.LastArguments[0]);
+        }
+
+        [Theory]
+        [InlineData(ErrorCodes.Created, StatusCodes.Status201Created)]
+        [InlineData(ErrorCodes.Conflict, StatusCodes.Status409Conflict)]
+        [InlineData(ErrorCodes.UnprocessableEntity, StatusCodes.Status422UnprocessableEntity)]
+        [InlineData(ErrorCodes.NotFound, StatusCodes.Status404NotFound)]
+        [InlineData(ErrorCodes.Forbidden, StatusCodes.Status403Forbidden)]
+        public async Task ConvertEventToNews_MapsTheServiceStatusAndPassesThePortalAndBody(int serviceStatus, int httpStatus)
+        {
+            var input = new NewsConvertEventDTO { EventId = 9, CategoryId = 3 };
+            _service.Answer = new ResultArgs { StatusCode = serviceStatus, StatusMessage = DPCommonMessages.NewsConvertedFromEvent, ResultData = 40 };
+
+            var result = await Controller().ConvertEventToNews(input);
+
+            Assert.Equal(httpStatus, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(INewsService.ConvertEventAsync)], _service.Calls);
+            Assert.Equal(NewsPortal.Diocese, _service.LastPortal);
             Assert.Same(input, _service.LastArguments[0]);
         }
 

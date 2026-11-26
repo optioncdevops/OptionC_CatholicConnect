@@ -10,7 +10,7 @@ const importRoute = (action: string) => apiPath('diocese', 'ParishImport', actio
 /**
  * The parishes of the signed-in user's diocese (Diocese API, `ParishController`): the list is paged, sorted and searched on the server
  * (rule F-14) and can be limited to one vicariate; ids travel in the query string. Every method returns an `ApiResult` with the API's
- * message (rule F-11). The administrator password is sent only when typed and is never returned.
+ * message (rule F-11). The administrator account is sent by an add only (an update keeps it); its password is never returned.
  */
 export const parishService = {
   list: async (query: ParishQuery): Promise<ApiResult<PagedResult<ParishSummary>>> =>

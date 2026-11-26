@@ -106,15 +106,13 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Outcome);
         }
 
-        /// <summary>Records the password and logo name and returns the configured outcome.</summary>
+        /// <summary>Records the logo name and returns the configured outcome (an update carries no administrator password).</summary>
         /// <param name="input">The changes.</param>
-        /// <param name="password">The password, or null.</param>
         /// <param name="logoFileName">The logo name.</param>
         /// <returns>The configured outcome.</returns>
-        public Task<ParishSaveResult> UpdateParishAsync(ParishUpdateDTO input, string? password, string? logoFileName)
+        public Task<ParishSaveResult> UpdateParishAsync(ParishUpdateDTO input, string? logoFileName)
         {
             Calls++;
-            ReceivedPassword = password;
             ReceivedLogoFileName = logoFileName;
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Outcome);
         }

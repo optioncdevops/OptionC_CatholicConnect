@@ -22,9 +22,9 @@ import { PARISH_FIELD_LIMITS, PARISH_FILE_LIMITS, PARISH_PASSWORD_RULE_HINT, par
 const PAGE_TITLE = 'Parish Details'
 
 /**
- * Add (`/add-parish-details`) and edit (`/edit-parish-details`, the parish id in `location.state`) a parish with its administrator. The
- * diocese is chosen on an add and shown read only on an edit (the API cannot change it); the pastor and the clergy are chosen on an add
- * only (an edit shows them as text: they change in the Diocese portal); the state is saved on an edit.
+ * Add (`/add-parish-details`, with its administrator account) and edit (`/edit-parish-details`, the parish id in `location.state`; no account
+ * fields, the API keeps the account) a parish. The diocese is chosen on an add and shown read only on an edit (the API cannot change it); the
+ * pastor and the clergy are chosen on an add only (an edit shows them as text: they change in the Diocese portal); the state is saved on an edit.
  */
 export default function ParishFormPage() {
   //#region Hooks
@@ -46,11 +46,10 @@ export default function ParishFormPage() {
   //#endregion
 
   //#region Form
-  // The administrator's password is required on an add, and on the edit of a parish that has no administrator account yet.
-  const passwordRequired = !isEdit || (existing.data !== undefined && existing.data.adminEmail === null)
+  // The administrator account is asked for on an add only; an edit neither shows nor sends it, so the API keeps it as it is.
   const countries = options.data?.countries
   const statesRequired = useCallback((countryId: string) => countries?.find((country) => idToText(country.countryId) === countryId)?.hasStates ?? false, [countries])
-  const schema = useMemo(() => parishSchema(!isEdit, passwordRequired, statesRequired), [isEdit, passwordRequired, statesRequired])
+  const schema = useMemo(() => parishSchema(!isEdit, statesRequired), [isEdit, statesRequired])
 
   const { control, handleSubmit, setValue, formState: { isSubmitting } } = useForm<ParishFormValues>({
     resolver: zodResolver(schema),
@@ -173,39 +172,20 @@ export default function ParishFormPage() {
           </FormGrid>
         </FormSection>
 
-        <FormSection id="sectionUserAccount" title="User Account" description="The administrator of the parish.">
-          <FormGrid>
-            <FormTextField control={control} id="txtAdminFirstName" name="adminFirstName" label="First Name" required placeholder="Enter first name" maxLength={PARISH_FIELD_LIMITS.adminName} />
-            <FormTextField control={control} id="txtAdminLastName" name="adminLastName" label="Last Name" required placeholder="Enter last name" maxLength={PARISH_FIELD_LIMITS.adminName} />
-          </FormGrid>
-          <FormRadioGroup control={control} id="rdoAdminGender" name="adminGender" legend="Gender" required inline options={PARISH_GENDER_OPTIONS} />
-          <FormGrid>
-            <FormTextField control={control} id="txtAdminEmail" name="adminEmail" label="Email" type="email" required placeholder="Enter email" maxLength={PARISH_FIELD_LIMITS.email} autoComplete="off" />
-            <FormTextField
-              control={control}
-              id="txtPassword"
-              name="password"
-              label={passwordRequired ? 'Password' : 'New Password'}
-              type="password"
-              required={passwordRequired}
-              placeholder={passwordRequired ? 'Enter password' : 'Enter new password'}
-              maxLength={PARISH_FIELD_LIMITS.passwordMax}
-              autoComplete="new-password"
-              hint={passwordRequired ? PARISH_PASSWORD_RULE_HINT : 'Leave empty to keep the current password.'}
-            />
-            <FormTextField
-              control={control}
-              id="txtConfirmPassword"
-              name="confirmPassword"
-              label={passwordRequired ? 'Confirm Password' : 'Confirm New Password'}
-              type="password"
-              required={passwordRequired}
-              placeholder={passwordRequired ? 'Enter confirm password' : 'Enter confirm new password'}
-              maxLength={PARISH_FIELD_LIMITS.passwordMax}
-              autoComplete="new-password"
-            />
-          </FormGrid>
-        </FormSection>
+        <Show when={!isEdit}>
+          <FormSection id="sectionUserAccount" title="User Account" description="The administrator of the parish.">
+            <FormGrid>
+              <FormTextField control={control} id="txtAdminFirstName" name="adminFirstName" label="First Name" required placeholder="Enter first name" maxLength={PARISH_FIELD_LIMITS.adminName} />
+              <FormTextField control={control} id="txtAdminLastName" name="adminLastName" label="Last Name" required placeholder="Enter last name" maxLength={PARISH_FIELD_LIMITS.adminName} />
+            </FormGrid>
+            <FormRadioGroup control={control} id="rdoAdminGender" name="adminGender" legend="Gender" required inline options={PARISH_GENDER_OPTIONS} />
+            <FormGrid>
+              <FormTextField control={control} id="txtAdminEmail" name="adminEmail" label="Email" type="email" required placeholder="Enter email" maxLength={PARISH_FIELD_LIMITS.email} autoComplete="off" />
+              <FormTextField control={control} id="txtPassword" name="password" label="Password" type="password" required placeholder="Enter password" maxLength={PARISH_FIELD_LIMITS.passwordMax} autoComplete="new-password" hint={PARISH_PASSWORD_RULE_HINT} />
+              <FormTextField control={control} id="txtConfirmPassword" name="confirmPassword" label="Confirm Password" type="password" required placeholder="Enter confirm password" maxLength={PARISH_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
+            </FormGrid>
+          </FormSection>
+        </Show>
 
         <FormSection id="sectionSettings" title="Settings">
           <FormSwitch control={control} id="chkMemberRegistration" name="isMemberRegistrationEnabled" label="Enable Online Registration Link" />

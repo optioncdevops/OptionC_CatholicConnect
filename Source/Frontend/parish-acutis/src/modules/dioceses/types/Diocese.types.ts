@@ -111,28 +111,26 @@ export interface DioceseInput {
   fax: string | null
   website: string | null
   isClosed: boolean
-  adminFirstName: string
-  adminLastName: string
-  adminGender: DioceseAdminGender
-  adminEmail: string
   /** A new logo (PNG or JPEG, within the file limits of the validator), or null to leave the logo as it is. */
   logo: File | null
 }
 
-/** The add form: the diocese and the administrator's password typed twice. */
+/** The add form: the diocese and its administrator account (name, gender, sign-in e-mail and the password typed twice). */
 export interface DioceseCreateInput extends DioceseInput {
+  adminFirstName: string
+  adminLastName: string
+  adminGender: DioceseAdminGender
+  adminEmail: string
   password: string
   confirmPassword: string
 }
 
-/** The edit form: the password is optional (empty keeps it) and the logo can be removed. */
+/** The edit form: the diocese only (the administrator account is asked for on an add and never changed by an edit); the logo can be removed. */
 export interface DioceseUpdateInput extends DioceseInput {
-  password: string | null
-  confirmPassword: string | null
   removeLogo: boolean
 }
 
-/** The values of the add and edit form (every field a string, the way a control holds it); `utils` maps them to and from the API. */
+/** The values of the add and edit form (every field a string, the way a control holds it; the administrator fields are used by the add only); `utils` maps them to and from the API. */
 export interface DioceseFormValues {
   code: string
   name: string

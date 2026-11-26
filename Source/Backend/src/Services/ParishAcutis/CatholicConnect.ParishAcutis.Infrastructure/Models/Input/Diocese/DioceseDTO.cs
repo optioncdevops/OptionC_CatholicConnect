@@ -1,9 +1,9 @@
 namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Input.Diocese
 {
     /// <summary>
-    /// The editable columns every diocese save sends (add and update), as the multipart form fields of the diocese form: the diocese, its optional
-    /// logo and the account of its administrator. The audit columns, the portal flags, the role and every user or diocese identifier are never part
-    /// of the shared base (the administrator is addressed through the diocese). The password is optional on an update.
+    /// The editable columns every diocese save sends (add and update), as the multipart form fields of the diocese form: the diocese and its optional
+    /// logo. The administrator account is only part of the add (DioceseDTO): an update never reads or changes it. The audit columns, the portal flags, the role
+    /// and every user or diocese identifier are never part of the shared base.
     /// </summary>
     public class DioceseBaseDTO
     {
@@ -93,6 +93,17 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Input.Diocese
         public bool IsClosed { get; set; }
 
         /// <summary>
+        /// Gets or sets the logo (PNG or JPEG, at most 1 MB), or null for none.
+        /// </summary>
+        public IFormFile? Logo { get; set; }
+    }
+
+    /// <summary>
+    /// Input DTO to add a diocese with its administrator account. Bound from the multipart form of DioceseController.SaveDiocese.
+    /// </summary>
+    public class DioceseDTO: DioceseBaseDTO
+    {
+        /// <summary>
         /// Gets or sets the first name of the administrator account.
         /// </summary>
         public string AdminFirstName { get; set; } = string.Empty;
@@ -113,7 +124,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Input.Diocese
         public string AdminEmail { get; set; } = string.Empty;
 
         /// <summary>
-        /// Gets or sets the password of the administrator account (required on an add; on an update empty means unchanged). Only its hash is stored
+        /// Gets or sets the password of the administrator account (required). Only its hash is stored
         /// and it is never returned.
         /// </summary>
         public string Password { get; set; } = string.Empty;
@@ -122,23 +133,12 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Input.Diocese
         /// Gets or sets the password typed a second time.
         /// </summary>
         public string ConfirmPassword { get; set; } = string.Empty;
-
-        /// <summary>
-        /// Gets or sets the logo (PNG or JPEG, at most 1 MB), or null for none.
-        /// </summary>
-        public IFormFile? Logo { get; set; }
     }
 
     /// <summary>
-    /// Input DTO to add a diocese with its administrator account. Bound from the multipart form of DioceseController.SaveDiocese.
-    /// </summary>
-    public class DioceseDTO: DioceseBaseDTO
-    {
-    }
-
-    /// <summary>
-    /// Input DTO to update a diocese and its administrator account: the editable columns plus the identifier and the choice to remove the logo.
-    /// Bound from the multipart form of DioceseController.UpdateDiocese.
+    /// Input DTO to update a diocese: the editable columns plus the identifier and the choice to remove the logo. It carries no administrator account
+    /// (owner request 2026-11-26: the account is asked for only when a diocese is added; an update keeps it as it is). Bound from the multipart form of
+    /// DioceseController.UpdateDiocese.
     /// </summary>
     public class DioceseUpdateDTO: DioceseBaseDTO
     {

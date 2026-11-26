@@ -26,9 +26,6 @@ export const CIRCULAR_FORM_STATUS_OPTIONS = Object.freeze([{ value: CIRCULAR_STA
 /** The statuses of the Status filter. */
 export const CIRCULAR_STATUS_OPTIONS = Object.freeze([...CIRCULAR_FORM_STATUS_OPTIONS, { value: CIRCULAR_STATUS.withdrawn, label: 'Withdrawn' }] as const)
 
-/** The Featured filter. */
-export const CIRCULAR_FEATURED_OPTIONS = Object.freeze([{ value: 'true', label: 'Yes' }, { value: 'false', label: 'No' }] as const)
-
 /** The acknowledgment statuses of a target parish in the report (`Status`): 1 Acknowledged, 2 Pending, 3 Overdue (pending after the due date). */
 export const CIRCULAR_ACKNOWLEDGMENT_STATUS = Object.freeze({ acknowledged: '1', pending: '2', overdue: '3' } as const)
 
@@ -62,12 +59,13 @@ export const CIRCULAR_MESSAGES = Object.freeze({
   attachmentInvalidType: 'Attachment Must Be A PDF, PNG Or JPEG File.',
   attachmentTooLarge: 'Attachment Must Be 10 MB Or Smaller.',
   tooManyAttachments: 'A Circular Holds At Most 10 Attachments.',
+  circularFileRequiredToPublish: 'Upload The Circular File Before Publishing.',
 } as const)
 
 /**
  * The schema of the form of a diocese circular: a preview of the API validators with the same texts; the acknowledgment due date is required (and not before the issue
  * date) when acknowledgment is required, and the parishes are required when All Parishes is off (the Diocese controller's rule). "Upload The Circular File Before
- * Publishing." and "This Circular Number Is Already Used." are checked by the server only. The dates are `yyyy-MM-dd`, so they compare as text.
+ * Publishing." is previewed on Save by `circularPublishFileError` (the file is not a form value); "This Circular Number Is Already Used." is checked by the server only. The dates are `yyyy-MM-dd`, so they compare as text.
  */
 export const circularSchema = z
   .object({
@@ -130,3 +128,10 @@ export const validateCircularFiles = (existing: CircularFile[], next: File[], ki
   if (!isCircularFile && valid.length > room) message ??= CIRCULAR_MESSAGES.tooManyAttachments
   return { accepted: valid.slice(0, room), message }
 }
+
+/**
+ * The publish rule of the server (`CircularSaveStatus.FileRequired`, "Upload The Circular File Before Publishing."): Published needs a circular file, stored or picked to
+ * be uploaded by this save; `undefined` when the rule holds. A preview: the server stays authoritative.
+ */
+export const circularPublishFileError = (status: string, hasCircularFile: boolean): string | undefined =>
+  (status === CIRCULAR_STATUS.published && !hasCircularFile ? CIRCULAR_MESSAGES.circularFileRequiredToPublish : undefined)

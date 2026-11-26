@@ -1,9 +1,9 @@
 namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Input.Parish
 {
     /// <summary>
-    /// The editable columns every parish save sends (add and update), as the multipart form fields of the parish form: the parish, its optional logo and the
-    /// account of its administrator. The diocese of an existing parish, the audit columns, the portal flags, the role and every user identifier are never part
-    /// of the shared base (the administrator is addressed through the parish). The password is optional on an update.
+    /// The editable columns every parish save sends (add and update), as the multipart form fields of the parish form: the parish and its optional logo. The
+    /// administrator account is only part of the add (ParishDTO): an update never reads or changes it. The diocese of an existing parish, the audit columns, the
+    /// portal flags, the role and every user identifier are never part of the shared base.
     /// </summary>
     public class ParishBaseDTO
     {
@@ -89,6 +89,19 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Input.Parish
         public bool IsMemberRegistrationEnabled { get; set; }
 
         /// <summary>
+        /// Gets or sets the logo (PNG or JPEG, at most 1 MB), or null for none.
+        /// </summary>
+        public IFormFile? Logo { get; set; }
+    }
+
+    /// <summary>
+    /// Input DTO to add a parish with its administrator account: the base columns plus the diocese, and the pastor and the associate and assistant pastors
+    /// (set only when the parish is created; later changes go through the Pastor Transfer of the Diocese portal). Bound from the multipart form of
+    /// ParishController.SaveParish.
+    /// </summary>
+    public class ParishDTO: ParishBaseDTO
+    {
+        /// <summary>
         /// Gets or sets the first name of the administrator account.
         /// </summary>
         public string AdminFirstName { get; set; } = string.Empty;
@@ -109,7 +122,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Input.Parish
         public string AdminEmail { get; set; } = string.Empty;
 
         /// <summary>
-        /// Gets or sets the password of the administrator account (required on an add; on an update empty means unchanged). Only its hash is stored and it
+        /// Gets or sets the password of the administrator account (required). Only its hash is stored and it
         /// is never returned.
         /// </summary>
         public string Password { get; set; } = string.Empty;
@@ -119,19 +132,6 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Input.Parish
         /// </summary>
         public string ConfirmPassword { get; set; } = string.Empty;
 
-        /// <summary>
-        /// Gets or sets the logo (PNG or JPEG, at most 1 MB), or null for none.
-        /// </summary>
-        public IFormFile? Logo { get; set; }
-    }
-
-    /// <summary>
-    /// Input DTO to add a parish with its administrator account: the base columns plus the diocese, and the pastor and the associate and assistant pastors
-    /// (set only when the parish is created; later changes go through the Pastor Transfer of the Diocese portal). Bound from the multipart form of
-    /// ParishController.SaveParish.
-    /// </summary>
-    public class ParishDTO: ParishBaseDTO
-    {
         /// <summary>
         /// Gets or sets the diocese the parish belongs to (dbo.Diocese.Id); it cannot be changed afterwards.
         /// </summary>
@@ -154,8 +154,8 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Input.Parish
     }
 
     /// <summary>
-    /// Input DTO to update a parish and its administrator account: the editable columns plus the identifier and the choice to remove the logo. The diocese,
-    /// the pastor and the clergy are not changed by an update. Bound from the multipart form of ParishController.UpdateParish.
+    /// Input DTO to update a parish: the editable columns plus the identifier and the choice to remove the logo. The diocese, the pastor, the clergy and the
+    /// administrator account (owner request 2026-11-26: asked for only when a parish is added) are not changed by an update. Bound from the multipart form of ParishController.UpdateParish.
     /// </summary>
     public class ParishUpdateDTO: ParishBaseDTO
     {

@@ -25,8 +25,8 @@ const PAGE_TITLE = 'Parish Details'
 
 /**
  * Add (`/add-parish`) and edit (`/edit-parish`, the id in `location.state`) a parish (legacy `/add-parish-details`,
- * `/edit-parish-details/:id`). An add also creates the parish administrator's login and sets the pastor and clergy; an edit never shows
- * a password and keeps it unless a new one is typed. The edit page lists the parish's mission parishes. Save and Cancel return to the
+ * `/edit-parish-details/:id`). An add also creates the parish administrator's login and sets the pastor and clergy; an edit neither shows
+ * nor sends the administrator account (the API keeps it). The edit page lists the parish's mission parishes. Save and Cancel return to the
  * page that opened the form (the vicariate edit page) or to the parish list.
  */
 export default function ParishFormPage() {
@@ -134,16 +134,18 @@ export default function ParishFormPage() {
           </FormGrid>
         </FormSection>
 
-        <FormSection id="sectionUserAccount" title="User Account" description={isEdit ? 'Leave the password empty to keep the current one.' : 'The login of the parish administrator. It signs in to the Parish portal, not to this portal.'}>
-          <FormGrid>
-            <FormTextField id="txtAdminFirstName" control={control} name="adminFirstName" label="First Name" required placeholder="Enter first name" maxLength={PARISH_FIELD_LIMITS.adminName} />
-            <FormTextField id="txtAdminLastName" control={control} name="adminLastName" label="Last Name" required placeholder="Enter last name" maxLength={PARISH_FIELD_LIMITS.adminName} />
-            <FormRadioGroup id="rdoAdminGender" control={control} name="adminGender" legend="Gender" required inline options={[...PARISH_GENDER_OPTIONS]} />
-            <FormTextField id="txtAdminEmail" control={control} name="adminEmail" label="Email" type="email" required placeholder="Enter email" maxLength={PARISH_FIELD_LIMITS.email} autoComplete="off" />
-            <FormTextField id="txtAdminPassword" control={control} name="adminPassword" label={isEdit ? 'New Password' : 'Password'} type="password" required={!isEdit} placeholder={isEdit ? 'Enter new password' : 'Enter password'} maxLength={PARISH_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
-            <FormTextField id="txtAdminConfirmPassword" control={control} name="adminConfirmPassword" label="Confirm Password" type="password" required={!isEdit} placeholder="Re-enter password" maxLength={PARISH_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
-          </FormGrid>
-        </FormSection>
+        <Show when={!isEdit}>
+          <FormSection id="sectionUserAccount" title="User Account" description="The login of the parish administrator. It signs in to the Parish portal, not to this portal.">
+            <FormGrid>
+              <FormTextField id="txtAdminFirstName" control={control} name="adminFirstName" label="First Name" required placeholder="Enter first name" maxLength={PARISH_FIELD_LIMITS.adminName} />
+              <FormTextField id="txtAdminLastName" control={control} name="adminLastName" label="Last Name" required placeholder="Enter last name" maxLength={PARISH_FIELD_LIMITS.adminName} />
+              <FormRadioGroup id="rdoAdminGender" control={control} name="adminGender" legend="Gender" required inline options={[...PARISH_GENDER_OPTIONS]} />
+              <FormTextField id="txtAdminEmail" control={control} name="adminEmail" label="Email" type="email" required placeholder="Enter email" maxLength={PARISH_FIELD_LIMITS.email} autoComplete="off" />
+              <FormTextField id="txtAdminPassword" control={control} name="adminPassword" label="Password" type="password" required placeholder="Enter password" maxLength={PARISH_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
+              <FormTextField id="txtAdminConfirmPassword" control={control} name="adminConfirmPassword" label="Confirm Password" type="password" required placeholder="Re-enter password" maxLength={PARISH_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
+            </FormGrid>
+          </FormSection>
+        </Show>
 
         <FormSection id="sectionHistoryAndLandmark" title="History And Landmark">
           <Stack gap={4}>
