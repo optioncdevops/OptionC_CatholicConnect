@@ -98,6 +98,42 @@ namespace CatholicConnect.Unified
         }
 
         /// <summary>
+        /// Converts text to a 64-bit integer, strictly.
+        /// </summary>
+        /// <param name="value">The text, digits with an optional leading sign; surrounding spaces are ignored.</param>
+        /// <returns>The number, or null when the text is empty or is not a whole number (never 0 by default: a caller that validates input must see the failure).</returns>
+        public static long? ToInt64Null(string? value)
+        {
+            return long.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out long result) ? result : null;
+        }
+
+        /// <summary>
+        /// Converts text to a decimal, strictly.
+        /// </summary>
+        /// <param name="value">The text, with an optional sign and a "." decimal point and no group separator; surrounding spaces are ignored.</param>
+        /// <returns>The number, or null when the text is empty or is not a number (never 0 by default: a caller that validates input must see the failure).</returns>
+        public static decimal? ToDecimalNull(string? value)
+        {
+            return decimal.TryParse(value, NumberStyles.AllowLeadingWhite | NumberStyles.AllowTrailingWhite | NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out decimal result) ? result : null;
+        }
+
+        /// <summary>
+        /// Converts text to a boolean, strictly.
+        /// </summary>
+        /// <param name="value">The text: "true" or "false" in any case, or "1" or "0"; surrounding spaces are ignored.</param>
+        /// <returns>The value, or null for any other text (never false by default: a caller that validates input must see the failure).</returns>
+        public static bool? ToBooleanNull(string? value)
+        {
+            string text = value?.Trim() ?? string.Empty;
+            return text switch
+            {
+                "1" => true,
+                "0" => false,
+                _ => bool.TryParse(text, out bool result) ? result : null
+            };
+        }
+
+        /// <summary>
         /// Formats a number with two decimals.
         /// </summary>
         /// <typeparam name="T">A formattable value type.</typeparam>

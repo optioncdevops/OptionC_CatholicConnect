@@ -2755,5 +2755,17 @@ namespace CatholicConnect.Unified
             /// <summary>Records and applies a signed callback of the payment provider (PaymentController); anonymous, signature required.</summary>
             public const string Callback = nameof(Callback);
         }
+
+        /// <summary>
+        /// Action names of the Report service.
+        /// </summary>
+        public static class Report
+        {
+            /// <summary>Lists the reports the signed-in user may run, with their formats and parameters (ReportController).</summary>
+            public const string GetReports = nameof(GetReports);
+
+            /// <summary>Runs one report in the signed-in user's scope and returns it as a PDF, Excel, CSV or Word file (ReportController).</summary>
+            public const string ExportReport = nameof(ExportReport);
+        }
     }
 }

@@ -9,7 +9,7 @@ There are two levels, the same way for every API:
 
 ```
 CLAUDE.md                       the one instruction file (backend and frontend): standards to load, commands, working agreements
-Doc/                            README.md index, Frontend/{README,ARCHITECTURE}.md, Backend/README.md, Tooling/Graphify.md (the local code graph; `.graphifyignore` and `scripts/setup-graphify.ps1` at the repo root; it finds code, these notes hold the rules)
+Doc/                            README.md index, Frontend/{README,ARCHITECTURE}.md, Backend/{README,Report}.md, Tooling/Graphify.md (the local code graph; `.graphifyignore` and `scripts/setup-graphify.ps1` at the repo root; it finds code, these notes hold the rules)
 .claude/
   architecture/
     README.md                   this file
@@ -22,6 +22,7 @@ Doc/                            README.md index, Frontend/{README,ARCHITECTURE}.
     Parish/        {backend,database,frontend}.md     port 5084  /parish
     Event/         {backend,database,frontend}.md     port 5085  /event   (frontend: the staff app `event` 5185 and, since phase 5, the public participant app `event-acutis` 5182, described in the same frontend note)
     Donor/         {backend,database,frontend}.md     port 5086  /donor
+    Report/        {backend,database,frontend}.md     port 5087  /report   (code in src/Report, not src/Services; reads both business databases; no frontend app of its own)
   skills/                       each skill: SKILL.md (rules and checklist) + references/ (templates and detail, read only when needed)
     backend-api-standards/      coding rules for every backend change
     frontend-standards/         coding rules for the frontend
@@ -42,7 +43,7 @@ The gateway (`CatholicConnect.Gateway`, port 5080) has no folder of its own: it 
 
 | File | Covers (paths from the repo root) |
 |---|---|
-| `{S}/backend.md` | `Source/Backend/src/Services/{S}/` and `Source/Backend/tests/Services/{S}/`: identity (port, gateway prefix, Swagger document, log name, schema, file folder), projects and namespaces, the feature skeleton, registrations, the endpoint table, settings, tests, run commands, open items |
+| `{S}/backend.md` | `Source/Backend/src/Services/{S}/` and `Source/Backend/tests/Services/{S}/` (for `Report`: `Source/Backend/src/Report/` and `Source/Backend/tests/Report/`): identity (port, gateway prefix, Swagger document, log name, schema, file folder), projects and namespaces, the feature skeleton, registrations, the endpoint table, settings, tests, run commands, open items |
 | `{S}/endpoints.md` | section 4 of `backend.md`, moved out on 2026-11-17 for the services with a large endpoint table (Parish, Event, Diocese, Donor, ParishAcutis): every controller and action with route, request, response, procedure and tests. `EventAcutis` keeps its short section 4 in `backend.md`. An endpoint change is made here |
 | `{S}/features.md`, `{S}/tests.md`, `{S}/objects.md`, `{S}/pages.md` | catalogue sections moved out of the layer note on 2026-11-17 (same text), only where the section was large: `features.md` = "What exists" of `backend.md` (Event, Donor, ParishAcutis); `tests.md` = "Tests" of `backend.md` (Parish, Event, Donor); `objects.md` = "Objects of this service" (and, for Parish, "Data-layer files") of `database.md` (Parish, Diocese, Donor, Event, ParishAcutis); `pages.md` = "What the app contains" of `frontend.md` (Parish, Diocese, Donor, Event, ParishAcutis). The layer note keeps the numbered heading and a pointer. Open the companion file only when the task needs it |
 | `Platform/service-index.md`, `Platform/schema-index.md`, `Platform/api-usage.md` | the three per-service index tables moved out of the Platform notes (same text): the service index of `backend.md` section 3.1, the schema index of `database.md` section 2.0, "API usage per service" of `frontend.md` |
@@ -59,7 +60,7 @@ The tests (`Source/Backend/tests/`; no frontend app has tests, mocks or a demo p
 
 ## Updating together: a service note and the Platform note
 
-A fact lives in two places: in the note of the service it belongs to (the detail) and in the `Platform` note that summarises all services (the index, the shared rule). **Change both in the same change, never only one.** The service notes are copies of one template, so a Platform change that touches what every service restates is made in all six service notes the same way.
+A fact lives in two places: in the note of the service it belongs to (the detail) and in the `Platform` note that summarises all services (the index, the shared rule). **Change both in the same change, never only one.** The service notes are copies of one template, so a Platform change that touches what every service restates is made in all seven service notes the same way.
 
 ### A service changes -> its own note and the Platform note
 

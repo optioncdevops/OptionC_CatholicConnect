@@ -7,20 +7,20 @@ description: Creates, renames or deletes a Catholic Connect backend service skel
 
 Builds the empty-but-compiling skeleton of one backend service so every service in `Source/Backend/CatholicConnect.slnx` starts with the same architecture. It writes **structure only**: no business logic, no entities, no invented endpoints.
 
-Stack: .NET 10, ASP.NET Core controllers, Dapper over SQL Server (`CatholicConnect.Persistence` holds only `IDapperHandler` / `DapperHandler`; no Entity Framework), FluentValidation, JWT bearer, Swashbuckle and Scalar (in every service, picked on its start page at `/`, and at the gateway), YARP gateway.
+Stack: .NET 10, ASP.NET Core controllers, Dapper over SQL Server (`CatholicConnect.Persistence` holds only `IDapperHandler` / `DapperHandler`, plus `IEDDapperHandler` / `EDDapperHandler` on `EDConnString` used only by the Report service; no Entity Framework), FluentValidation, JWT bearer, Swashbuckle and Scalar (in every service, picked on its start page at `/`, and at the gateway), YARP gateway.
 
 ---
 
 ## 0. INPUT: service name and port (read this first)
 
-The user gives **a service name and a port**, for example *"create Reporting on 5087"*. Everything else is derived from those two values.
+The user gives **a service name and a port**, for example *"create Archive on 5088"*. Everything else is derived from those two values.
 
 | Value | Meaning | Example |
 |---|---|---|
 | `{S}` | PascalCase service name, no spaces, without the word `Service`. Used in project, namespace, folder and Swagger-document names. | `Parish` |
 | `{Display}` | Human label (spaces allowed) used in XML docs and the gateway label. | `Parish` |
 | `{kebab}` | Lowercase, hyphenated. Gateway path prefix and gateway service key. | `parish` |
-| `{Port}` | HTTP port of the API host. | `5087` |
+| `{Port}` | HTTP port of the API host. | `5088` |
 
 Rules for missing input:
 - Name given, **no port**: take the next free port (highest port in the table below + 1) and tell the user which one you picked.
@@ -41,8 +41,9 @@ Keep this table current: add a row whenever a service is scaffolded and remove i
 | `Parish` | **5084** | `/parish` | `Parish` |
 | `Event` | **5085** | `/event` | `Event` |
 | `Donor` | **5086** | `/donor` | `Donor` |
+| `Report` | **5087** | `/report` | `Report` |
 
-The next free port is `5087`. Browsers refuse some ports (`ERR_UNSAFE_PORT`, for example 5060, 5061, 6000, 6665 to 6669, 10080); check a new port is not on that list. Every API host has an `http` and an `https` launch profile on the same port number and a profile lists **one** scheme only (a profile listing the same port for http and https fails with "address already in use"). The gateway reaches services over `http` in every environment.
+The next free port is `5088`. **`Report` lives in `src/Report/` and `tests/Report/`, not `src/Services/Report/`** (owner's choice; a known deviation from the layout of section 1, which a new service still follows unless the owner says otherwise; `.claude/architecture/Report/backend.md`). Browsers refuse some ports (`ERR_UNSAFE_PORT`, for example 5060, 5061, 6000, 6665 to 6669, 10080); check a new port is not on that list. Every API host has an `http` and an `https` launch profile on the same port number and a profile lists **one** scheme only (a profile listing the same port for http and https fails with "address already in use"). The gateway reaches services over `http` in every environment.
 
 ### The first feature is named after the service
 

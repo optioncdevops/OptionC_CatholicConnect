@@ -29,6 +29,9 @@ namespace CatholicConnect.Unified
         {
             public const string ConnString = "ConnString";
             public const string AuditLogDB = "AuditLogDB";
+
+            /// <summary>Second business database of a host that reads both: the Event / Donor database (optionccom_ed). Only the Report service sets it (IEDDapperHandler).</summary>
+            public const string EDConnString = "EDConnString";
         }
 
         /// <summary>
@@ -88,6 +91,8 @@ namespace CatholicConnect.Unified
             public const string Parish = "Parish";
             public const string Event = "Event";
             public const string Donor = "Donor";
+            /// <summary>Swagger document of the Report service (reports and their export).</summary>
+            public const string Report = "Report";
         }
 
         /// <summary>
@@ -102,6 +107,8 @@ namespace CatholicConnect.Unified
             public const string Parish = "Parish";
             public const string Event = "Event";
             public const string Donor = "Donor";
+            /// <summary>Log files and audit tables of the Report service.</summary>
+            public const string Report = "Report";
         }
 
         /// <summary>

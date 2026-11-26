@@ -1,6 +1,6 @@
 # Catholic Connect - Backend
 
-.NET 10 microservices behind a YARP gateway (code in `Source/Backend`), using Dapper, stored procedures and SQL Server. The Diocese service has 53 endpoints (including shared religious-person features), ParishAcutis has 55, Parish has 540 across migration phases 0 to 13, and Event has 170 across phases 0 to 9. Diocese, ParishAcutis, Parish, Event and Donor are being built (Donor: phases 0 to 2 closed, phase 3 in progress (slice A: Make Donation and the signed payment callback, behind a stub payment gateway), its own database `optionccom_ed`, scripts in `Source/Database/Optionccom_ed`); EventAcutis remains an empty skeleton. The Event payment provider is not configured yet.
+.NET 10 microservices behind a YARP gateway (code in `Source/Backend`), using Dapper, stored procedures and SQL Server. The Diocese service has 53 endpoints (including shared religious-person features), ParishAcutis has 55, Parish has 540 across migration phases 0 to 13, and Event has 170 across phases 0 to 9. Diocese, ParishAcutis, Parish, Event and Donor are being built (Donor: phases 0 to 2 closed, phase 3 in progress (slice A: Make Donation and the signed payment callback, behind a stub payment gateway), its own database `optionccom_ed`, scripts in `Source/Database/Optionccom_ed`); EventAcutis remains an empty skeleton. The Report service (`src/Report`) has its report engine (DevExpress) and two endpoints, but no report yet (`Doc/Backend/Report.md`). The Event payment provider is not configured yet.
 
 Related documents: `Doc/Frontend/README.md` (the app that will call this API), `.claude/architecture/Platform/backend.md` (how the system works in detail), `.claude/architecture/Platform/database.md` (the data layer), `.claude/skills/backend-api-standards/SKILL.md` (how code must be written) and `.claude/skills/microservice-scaffold/SKILL.md` (adding a service).
 
@@ -13,12 +13,13 @@ Source/Backend/
   Directory.Build.props   analyzers on (EnforceCodeStyleInBuild)
   src/Gateway/            CatholicConnect.Gateway - YARP reverse proxy + start page + Swagger UI + Scalar API reference
   src/Services/{Name}/    CatholicConnect.{Name}.API / .Application / .Infrastructure
+  src/Report/             CatholicConnect.Report.API / .Application / .Infrastructure (the Report service, outside src/Services by the owner's choice)
   src/Shared/             CatholicConnect.Core (web/JWT/Swagger/FluentValidation/Serilog setup)
-                          CatholicConnect.Persistence (Dapper handler for SQL Server)
+                          CatholicConnect.Persistence (Dapper handlers for SQL Server: ConnString, and EDConnString for the Report service)
                           CatholicConnect.Unified (constants, ResultArgs, AppEnvironment, helpers, mail, files)
   src/Shared/Common/      DPCommon (shared by Diocese and Parish) and EDCommon (shared by Event and Donor): each has .Application and .Infrastructure only,
                           no API and no port; the host registers it with AddDPCommonSetup() / AddEDCommonSetup() in ServiceExtension
-  tests/                  xUnit projects: one pair (API, Application) per service, tests/Shared (Unified, Core), tests/Shared/Common (DPCommon, EDCommon) and the gateway
+  tests/                  xUnit projects: one pair (API, Application) per service (Report: tests/Report), tests/Shared (Unified, Core, Persistence), tests/Shared/Common (DPCommon, EDCommon) and the gateway
 Source/Database/          all SQL: 1.GoLiveScript (one-time) and 2.Script (numbered, re-runnable)
 ```
 
@@ -33,8 +34,9 @@ Source/Database/          all SQL: 1.GoLiveScript (one-time) and 2.Script (numbe
 | CatholicConnect.Parish | 5084 | `/parish` |
 | CatholicConnect.Event | 5085 | `/event` |
 | CatholicConnect.Donor | 5086 | `/donor` |
+| CatholicConnect.Report | 5087 | `/report` |
 
-Requests go through the gateway: `http://localhost:5080/{prefix}/api/v1/{Controller}/{Action}`. The next free port is 5087. Keep this table, the table in the scaffold skill, the root `README.md` and `.claude/architecture/Platform/backend.md` in step when a service is added or removed.
+Requests go through the gateway: `http://localhost:5080/{prefix}/api/v1/{Controller}/{Action}`. The next free port is 5088. Keep this table, the table in the scaffold skill, the root `README.md` and `.claude/architecture/Platform/backend.md` in step when a service is added or removed.
 
 ## Build, run and test
 
@@ -43,14 +45,17 @@ cd Source/Backend
 dotnet build CatholicConnect.slnx --no-incremental
 dotnet run --project src/Services/ParishAcutis/CatholicConnect.ParishAcutis.API --launch-profile http    # direct calls; use --launch-profile https behind the gateway (its development upstream is https://localhost:5081)
 dotnet run --project src/Gateway/CatholicConnect.Gateway --launch-profile http
+dotnet run --project src/Report/CatholicConnect.Report.API --launch-profile http    # the Report service; its development gateway upstream is http://localhost:5087
 dotnet test CatholicConnect.slnx
 ```
+
+The Report service references the commercial package `DevExpress.Reporting.Core`: a machine that builds the solution needs DevExpress 26.1 installed with a licence that includes Reporting (`Doc/Backend/Report.md`).
 
 The gateway and every service open a start page at `/` (every launch profile has `"launchUrl": ""`, present but empty): choose **Swagger UI** (`/swagger`) or **Scalar** (`/scalar`). The build must show 0 errors and 0 warnings: warnings are treated as errors and every analyzer rule in `.editorconfig` is an error. `net10.0` needs Visual Studio 2026 or the .NET 10 SDK.
 
 ## Settings
 
-Every `appsettings.{Environment}.json` (Development, Pilot, Staging, Live) carries the SQL Server connection strings `ConnString` and `AuditLogDB`, the JWT issuer and audience, the JWT signing key, `SMTPMailConfig` and `ApplicationFilePath:Doc_BasePath`. Development uses Windows authentication on `localhost` and a generated development JWT key, so it starts without extra setup (the SQL Server itself is only needed once a repository runs a query). Pilot, Staging and Live hold `<set-locally>` / `<set-from-environment>` placeholders and the host refuses to start until the JWT key is supplied. Supply real values through user secrets or environment variables: `JWTSetting__SecurityKey`, `SMTPMailConfig__MPassword`, `SMTPMailConfig__SendMailFlag`, `ConnectionStrings__ConnString`, `ConnectionStrings__AuditLogDB`. The Diocese, ParishAcutis and Parish API projects have a `UserSecretsId`: their development connection string (the team's development database) is set with `dotnet user-secrets set "ConnectionStrings:ConnString" "..." --project src/Services/{S}/CatholicConnect.{S}.API`, never in a committed file (without it a service falls back to the committed `localhost` string and every call answers 500). These three services also issue the sign-in tokens of their own users; `JWTSetting:AccessTokenMinutes` (default 1440) is their lifetime. The Event API also issues participant tokens with the audience `{JWTSetting:Audience}.Participant`, so no staff endpoint accepts them, and it refuses to start when `JWTSetting:Audience` is empty; its `EventPortal:PublicBaseUrl` (Development `http://localhost:5182/`, the `event-acutis` app) and `EventPortal:RequireVerifiedEmail` (false while mail is off) are public values.
+Every `appsettings.{Environment}.json` (Development, Pilot, Staging, Live) carries the SQL Server connection strings `ConnString` and `AuditLogDB`, the JWT issuer and audience, the JWT signing key, `SMTPMailConfig` and `ApplicationFilePath:Doc_BasePath`. Development uses Windows authentication on `localhost` and a generated development JWT key, so it starts without extra setup (the SQL Server itself is only needed once a repository runs a query). Pilot, Staging and Live hold `<set-locally>` / `<set-from-environment>` placeholders and the host refuses to start until the JWT key is supplied. Supply real values through user secrets or environment variables: `JWTSetting__SecurityKey`, `SMTPMailConfig__MPassword`, `SMTPMailConfig__SendMailFlag`, `ConnectionStrings__ConnString`, `ConnectionStrings__AuditLogDB`. The Diocese, ParishAcutis and Parish API projects have a `UserSecretsId`: their development connection string (the team's development database) is set with `dotnet user-secrets set "ConnectionStrings:ConnString" "..." --project src/Services/{S}/CatholicConnect.{S}.API`, never in a committed file (without it a service falls back to the committed `localhost` string and every call answers 500). The Report API project also has a `UserSecretsId`; it reads **two** business databases, so it needs `ConnectionStrings:ConnString`, `ConnectionStrings:EDConnString` (`optionccom_ed`) and `ConnectionStrings:AuditLogDB` set the same way (`--project src/Report/CatholicConnect.Report.API`), and it has a `Report` section (`MaxRows` 50000, `MaxConcurrentRenders` 2). The Diocese, ParishAcutis and Parish services also issue the sign-in tokens of their own users; `JWTSetting:AccessTokenMinutes` (default 1440) is their lifetime. The Event API also issues participant tokens with the audience `{JWTSetting:Audience}.Participant`, so no staff endpoint accepts them, and it refuses to start when `JWTSetting:Audience` is empty; its `EventPortal:PublicBaseUrl` (Development `http://localhost:5182/`, the `event-acutis` app) and `EventPortal:RequireVerifiedEmail` (false while mail is off) are public values.
 
 ## Shared helpers (`CatholicConnect.Unified`)
 
@@ -62,7 +67,7 @@ Every service has the `SMTPMailConfig` section; sending is off (`SendMailFlag` `
 
 ## Database access
 
-Dapper only (`IDapperHandler` in `CatholicConnect.Persistence`) on SQL Server. Each service's Infrastructure project has `QueryText.cs` (T-SQL text), `StoredProcedure.cs` (schema-qualified procedure names) and `Params.cs` (SQL parameter names in nested classes: `Params.Common`, with `ActionId` and the paging parameters, and `Params.{Controller}` per API controller). Tables and procedures are created by the numbered scripts in `Source/Database/2.Script`, in `dbo` (common to all services) or in the schema named after the owning service; the procedure action is selected by `@ActionId` taken from `DefaultNumber`. See `Source/Database/README.md`.
+Dapper only (`IDapperHandler` in `CatholicConnect.Persistence`, and `IEDDapperHandler` on `EDConnString` for the Report service) on SQL Server. Each service's Infrastructure project has `QueryText.cs` (T-SQL text), `StoredProcedure.cs` (schema-qualified procedure names) and `Params.cs` (SQL parameter names in nested classes: `Params.Common`, with `ActionId` and the paging parameters, and `Params.{Controller}` per API controller). Tables and procedures are created by the numbered scripts in `Source/Database/2.Script`, in `dbo` (common to all services) or in the schema named after the owning service; the procedure action is selected by `@ActionId` taken from `DefaultNumber`. See `Source/Database/README.md`.
 
 ## Logging
 
@@ -70,7 +75,7 @@ Serilog writes to the console and to `serilogs/{Name}_.log` in each host folder 
 
 ## Tests
 
-Each service has `CatholicConnect.{Name}.API.Tests` and `CatholicConnect.{Name}.Application.Tests`; the shared code has `tests/Shared/CatholicConnect.Unified.Tests` and `CatholicConnect.Core.Tests`; the gateway has `CatholicConnect.Gateway.Tests`. A new controller, action, service or validator comes with its tests in the same change (rule 0.23 of the `backend-api-standards` skill). `dotnet test CatholicConnect.slnx` runs 9,088 tests (2026-11-16): 980 for the shared code and the gateway, 373 for the Diocese service (234 API, 139 Application), 1,015 for the ParishAcutis service (715 API, 300 Application), 6,570 for the Parish service (4,403 API, 2,167 Application), 121 in the DPCommon test project (the religious person service, its form validators and the registrations) and two in the EDCommon one (`tests/Shared/Common`) and one in each of the other three service API test projects (every controller and action has its Swagger text).
+Each service has `CatholicConnect.{Name}.API.Tests` and `CatholicConnect.{Name}.Application.Tests` (Report: `tests/Report/`); the shared code has `tests/Shared/CatholicConnect.Unified.Tests`, `CatholicConnect.Core.Tests` and `CatholicConnect.Persistence.Tests` (database-free checks of the handlers); the gateway has `CatholicConnect.Gateway.Tests`. A new controller, action, service or validator comes with its tests in the same change (rule 0.23 of the `backend-api-standards` skill). `dotnet test CatholicConnect.slnx` runs 9,088 tests (2026-11-16): 980 for the shared code and the gateway, 373 for the Diocese service (234 API, 139 Application), 1,015 for the ParishAcutis service (715 API, 300 Application), 6,570 for the Parish service (4,403 API, 2,167 Application), 121 in the DPCommon test project (the religious person service, its form validators and the registrations) and two in the EDCommon one (`tests/Shared/Common`) and one in each of the other three service API test projects (every controller and action has its Swagger text). Since then the Report service added 91 tests (25 API, 66 Application) and `CatholicConnect.Persistence.Tests` 3; the full solution ran 15,574 tests with 0 failed when the Report service was first added.
 
 ## Adding a service
 

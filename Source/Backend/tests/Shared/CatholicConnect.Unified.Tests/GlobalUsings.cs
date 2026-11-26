@@ -26,6 +26,7 @@ global using CatholicConnect.Unified.LoginTransfer;
 global using CatholicConnect.Unified.MailService;
 global using CatholicConnect.Unified.Models;
 global using CatholicConnect.Unified.PasswordReset;
+global using CatholicConnect.Unified.Report;
 global using CatholicConnect.Unified.Services;
 
 global using Xunit;

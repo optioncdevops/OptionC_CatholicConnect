@@ -8,6 +8,7 @@ All documents of the frontend and the backend are kept in this folder. Claude Co
 | `Frontend/UIUX/` | UI/UX audit and improvement work on the Diocese app (2026-11-18): audit report, improvement plan, design system, page validation report, implementation changelog |
 | `Frontend/ARCHITECTURE.md` | Where the frontend architecture is documented and which gateway URL the apps call |
 | `Backend/README.md` | Layout, ports, build and run, settings, shared helpers, mail and files, database access, logging, tests |
+| `Backend/Report.md` | The Report service: the DevExpress licence needed to build, how to call `GetReports` and `ExportReport`, how to add a report, settings and user secrets |
 | `Decisions/README.md` | Where the owner decisions are recorded (ADR template; the folder holds no decision yet) |
 | `Operations/README.md` | Runbooks: deployment, rollback, backup and restore (none written yet) |
 | `generated/README.md` | Documents produced by a script and never edited by hand (none generated yet) |

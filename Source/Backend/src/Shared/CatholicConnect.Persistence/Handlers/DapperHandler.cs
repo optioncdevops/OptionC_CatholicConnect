@@ -1,7 +1,7 @@
 namespace CatholicConnect.Persistence.Handlers
 {
     /// <summary>
-    /// Dapper implementation of IDapperHandler. Every call opens its own SqlConnection (SQL Server) on ConnectionStrings:ConnString
+    /// Dapper implementation of IDapperHandler. Every call opens its own SqlConnection (SQL Server) on the connection string named by ConnectionName (ConnectionStrings:ConnString; a derived handler such as EDDapperHandler names another)
     /// and disposes it when the call ends.
     /// </summary>
     /// <param name="configuration">Application configuration holding the connection string.</param>
@@ -16,10 +16,16 @@ namespace CatholicConnect.Persistence.Handlers
         }
 
         /// <summary>
+        /// Gets the name of the connection string (ConnectionStrings section) every call of this handler opens: ConnString. A handler for a second
+        /// database of the same host derives from this class and returns its own name (EDDapperHandler: EDConnString).
+        /// </summary>
+        protected virtual string ConnectionName => Constant.DBConnectionName.ConnString;
+
+        /// <summary>
         /// Runs a query and returns every row mapped to T.
         /// </summary>
         /// <remarks>
-        /// Opens its own connection on ConnectionStrings:ConnString, runs the command with a 300-second timeout and disposes
+        /// Opens its own connection on the connection string named by ConnectionName (ConnString), runs the command with a 300-second timeout and disposes
         /// the connection when the call ends. The rows are buffered into the result before the connection is closed.
         /// </remarks>
         /// <typeparam name="T">Row type.</typeparam>
@@ -27,7 +33,7 @@ namespace CatholicConnect.Persistence.Handlers
         /// <param name="parameters">Anonymous object or DynamicParameters with the named parameters; may be null.</param>
         /// <param name="commandType">Text for SQL text, StoredProcedure for a stored procedure name.</param>
         /// <returns>The mapped rows (empty when there are none).</returns>
-        /// <exception cref="InvalidOperationException">ConnectionStrings:ConnString is not configured.</exception>
+        /// <exception cref="InvalidOperationException">The connection string named by ConnectionName is not configured.</exception>
         public async Task<IEnumerable<T>> QueryAsync<T>(string sql, object? parameters = null, CommandType commandType = CommandType.Text)
         {
             using IDbConnection connection = CreateConnection();
@@ -38,7 +44,7 @@ namespace CatholicConnect.Persistence.Handlers
         /// Runs a query and returns the first row mapped to T, or default when there is none.
         /// </summary>
         /// <remarks>
-        /// Opens its own connection on ConnectionStrings:ConnString, runs the command with a 300-second timeout and disposes
+        /// Opens its own connection on the connection string named by ConnectionName (ConnString), runs the command with a 300-second timeout and disposes
         /// the connection when the call ends. Further rows, if any, are ignored.
         /// </remarks>
         /// <typeparam name="T">Row type.</typeparam>
@@ -46,7 +52,7 @@ namespace CatholicConnect.Persistence.Handlers
         /// <param name="parameters">Anonymous object or DynamicParameters with the named parameters; may be null.</param>
         /// <param name="commandType">Text for SQL text, StoredProcedure for a stored procedure name.</param>
         /// <returns>The first row, or default.</returns>
-        /// <exception cref="InvalidOperationException">ConnectionStrings:ConnString is not configured.</exception>
+        /// <exception cref="InvalidOperationException">The connection string named by ConnectionName is not configured.</exception>
         public async Task<T?> QueryFirstOrDefaultAsync<T>(string sql, object? parameters = null, CommandType commandType = CommandType.Text)
         {
             using IDbConnection connection = CreateConnection();
@@ -57,7 +63,7 @@ namespace CatholicConnect.Persistence.Handlers
         /// Runs a query that must return exactly one row and returns it mapped to T.
         /// </summary>
         /// <remarks>
-        /// Opens its own connection on ConnectionStrings:ConnString, runs the command with a 300-second timeout and disposes
+        /// Opens its own connection on the connection string named by ConnectionName (ConnString), runs the command with a 300-second timeout and disposes
         /// the connection when the call ends. Use it only where the data guarantees one row; otherwise use QueryFirstOrDefaultAsync.
         /// </remarks>
         /// <typeparam name="T">Row type.</typeparam>
@@ -65,7 +71,7 @@ namespace CatholicConnect.Persistence.Handlers
         /// <param name="parameters">Anonymous object or DynamicParameters with the named parameters; may be null.</param>
         /// <param name="commandType">Text for SQL text, StoredProcedure for a stored procedure name.</param>
         /// <returns>The single row.</returns>
-        /// <exception cref="InvalidOperationException">ConnectionStrings:ConnString is not configured, or the query returned no row or more than one row.</exception>
+        /// <exception cref="InvalidOperationException">The connection string named by ConnectionName is not configured, or the query returned no row or more than one row.</exception>
         public async Task<T> QuerySingleAsync<T>(string sql, object? parameters = null, CommandType commandType = CommandType.Text)
         {
             using IDbConnection connection = CreateConnection();
@@ -76,7 +82,7 @@ namespace CatholicConnect.Persistence.Handlers
         /// Runs a query and returns the first column of the first row, or default when there is no row.
         /// </summary>
         /// <remarks>
-        /// Opens its own connection on ConnectionStrings:ConnString, runs the command with a 300-second timeout and disposes
+        /// Opens its own connection on the connection string named by ConnectionName (ConnString), runs the command with a 300-second timeout and disposes
         /// the connection when the call ends. Typical use is a count, an exists check or the id returned by an INSERT ... OUTPUT INSERTED.Id or by SELECT SCOPE_IDENTITY().
         /// </remarks>
         /// <typeparam name="T">Value type.</typeparam>
@@ -84,7 +90,7 @@ namespace CatholicConnect.Persistence.Handlers
         /// <param name="parameters">Anonymous object or DynamicParameters with the named parameters; may be null.</param>
         /// <param name="commandType">Text for SQL text, StoredProcedure for a stored procedure name.</param>
         /// <returns>The scalar value, or default.</returns>
-        /// <exception cref="InvalidOperationException">ConnectionStrings:ConnString is not configured.</exception>
+        /// <exception cref="InvalidOperationException">The connection string named by ConnectionName is not configured.</exception>
         public async Task<T?> ExecuteScalarAsync<T>(string sql, object? parameters = null, CommandType commandType = CommandType.Text)
         {
             using IDbConnection connection = CreateConnection();
@@ -95,14 +101,14 @@ namespace CatholicConnect.Persistence.Handlers
         /// Runs an INSERT, UPDATE, DELETE or DDL statement.
         /// </summary>
         /// <remarks>
-        /// Opens its own connection on ConnectionStrings:ConnString, runs the command with a 300-second timeout and disposes
+        /// Opens its own connection on the connection string named by ConnectionName (ConnString), runs the command with a 300-second timeout and disposes
         /// the connection when the call ends. The statement is not wrapped in a transaction of its own.
         /// </remarks>
         /// <param name="sql">SQL text or stored procedure name.</param>
         /// <param name="parameters">Anonymous object or DynamicParameters with the named parameters; may be null.</param>
         /// <param name="commandType">Text for SQL text, StoredProcedure for a stored procedure name.</param>
         /// <returns>The number of rows affected.</returns>
-        /// <exception cref="InvalidOperationException">ConnectionStrings:ConnString is not configured.</exception>
+        /// <exception cref="InvalidOperationException">The connection string named by ConnectionName is not configured.</exception>
         public async Task<int> ExecuteAsync(string sql, object? parameters = null, CommandType commandType = CommandType.Text)
         {
             using IDbConnection connection = CreateConnection();
@@ -113,7 +119,7 @@ namespace CatholicConnect.Persistence.Handlers
         /// Runs a query that returns several result sets and lets the caller read them while the connection is open.
         /// </summary>
         /// <remarks>
-        /// Opens its own connection on ConnectionStrings:ConnString, runs the command with a 300-second timeout, passes the
+        /// Opens its own connection on the connection string named by ConnectionName (ConnString), runs the command with a 300-second timeout, passes the
         /// grid to the callback and disposes the grid and the connection when the callback returns. The grid must not be used
         /// after the callback finishes, so the callback reads every result set it needs.
         /// </remarks>
@@ -124,7 +130,7 @@ namespace CatholicConnect.Persistence.Handlers
         /// <param name="commandType">Text for SQL text, StoredProcedure for a stored procedure name.</param>
         /// <returns>The value returned by the callback.</returns>
         /// <exception cref="ArgumentNullException"><paramref name="read"/> is null.</exception>
-        /// <exception cref="InvalidOperationException">ConnectionStrings:ConnString is not configured.</exception>
+        /// <exception cref="InvalidOperationException">The connection string named by ConnectionName is not configured.</exception>
         public async Task<TResult> QueryMultipleAsync<TResult>(string sql, object? parameters, Func<SqlMapper.GridReader, Task<TResult>> read, CommandType commandType = CommandType.Text)
         {
             ArgumentNullException.ThrowIfNull(read);
@@ -155,8 +161,8 @@ namespace CatholicConnect.Persistence.Handlers
 
         private SqlConnection CreateConnection()
         {
-            string connectionString = configuration.GetConnectionString(Constant.DBConnectionName.ConnString)
-                ?? throw new InvalidOperationException(ExceptionMessages.ConnectionStringMissing.Replace("{0}", Constant.DBConnectionName.ConnString, StringComparison.Ordinal));
+            string connectionString = configuration.GetConnectionString(ConnectionName)
+                ?? throw new InvalidOperationException(ExceptionMessages.ConnectionStringMissing.Replace("{0}", ConnectionName, StringComparison.Ordinal));
             return new SqlConnection(connectionString);
         }
     }

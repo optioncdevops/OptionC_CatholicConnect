@@ -14,9 +14,10 @@ Source/
         CatholicConnect.{S}.API            host: controller, validator, appsettings
         CatholicConnect.{S}.Application    business layer: contract, service, message catalog
         CatholicConnect.{S}.Infrastructure data layer: repository, DTO/Result, QueryText.cs, Params.cs, StoredProcedure.cs
+      Report/CatholicConnect.Report.{API,Application,Infrastructure}   the Report service (DevExpress report engine), outside Services/ by the owner's choice
       Shared/
         CatholicConnect.Core                      controller base, ResultArgs handling, JWT/Swagger/FluentValidation, Serilog (SQL Server sink)
-        CatholicConnect.Persistence               Handlers/DapperHandler only (SqlConnection, no Entity Framework)
+        CatholicConnect.Persistence               Handlers/DapperHandler (ConnString) and EDDapperHandler (EDConnString, Report only) (SqlConnection, no Entity Framework)
         CatholicConnect.Unified                   constants, ResultArgs, helpers, mail, file handler
         Common/DPCommon                           Application + Infrastructure only, shared by Diocese and Parish (no API, injected like their own services)
         Common/EDCommon                           Application + Infrastructure only, shared by Event and Donor (no API, injected like their own services)
@@ -37,8 +38,9 @@ CLAUDE.md                                       working agreements and which sta
 | Parish | 5084 | `/parish` |
 | Event | 5085 | `/event` |
 | Donor | 5086 | `/donor` |
+| Report | 5087 | `/report` |
 
-Next free port: 5087.
+Next free port: 5088.
 
 ## Data access
 
@@ -48,7 +50,7 @@ Each service's Infrastructure project holds three files next to its repository:
 - `StoredProcedure.cs`: stored procedure names.
 - `Params.cs`: SQL parameter names in nested classes: `Params.Common` (ActionId, paging, parameters shared by controllers) and `Params.{Controller}` per API controller (`Params.Parish.Id`).
 
-Repositories inject `IDapperHandler` (`CatholicConnect.Persistence.Handlers`) and pass `CommandType.StoredProcedure` for procedures. Connection strings are in each API project's `appsettings.{Environment}.json` (`ConnString`, `AuditLogDB`); Development uses Windows authentication on `localhost`, the other environments hold placeholders to be supplied from the environment or user secrets.
+Repositories inject `IDapperHandler` (`CatholicConnect.Persistence.Handlers`) and pass `CommandType.StoredProcedure` for procedures. Connection strings are in each API project's `appsettings.{Environment}.json` (`ConnString`, `AuditLogDB`, and `EDConnString` for the Report service); Development uses Windows authentication on `localhost`, the other environments hold placeholders to be supplied from the environment or user secrets.
 
 ## Build and run
 
