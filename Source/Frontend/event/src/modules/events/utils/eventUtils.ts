@@ -22,6 +22,7 @@ import type {
   EventTab,
   EventTabKey,
   EventTabValue,
+  EventSchedule,
 } from '../types/Event.types'
 
 /** The four tabs of the event list, in the order shown. */
@@ -183,9 +184,14 @@ export const defaultTimeZone = (names: readonly string[] | undefined): string =>
   return list.includes(UTC_TIME_ZONE) ? UTC_TIME_ZONE : ''
 }
 
-/** The id (as text) of the system status Planned, the status of every new event; empty when the parish has none. */
+/**
+ * The id (as text) of the status of every new event: the system status Planned; when the parish has none keyed (an organization seeded before the keys, or one that renamed it),
+ * the status named Planned, else the first status that is not Completed or Cancelled. Empty only when the parish has no status at all.
+ */
 export const plannedStatusId = (statuses: readonly EventStatusOption[]): string => {
   const planned = statuses.find((status) => status.systemKey === EVENT_STATUS_KEYS.planned)
+    ?? statuses.find((status) => status.name.toLowerCase() === 'planned')
+    ?? statuses.find((status) => status.systemKey !== EVENT_STATUS_KEYS.completed && status.systemKey !== EVENT_STATUS_KEYS.cancelled && status.name.toLowerCase() !== EVENT_STATUS_CANCELLED)
   return planned === undefined ? '' : idToText(planned.id)
 }
 
@@ -328,15 +334,21 @@ export const orderStatuses = <T extends EventLookup>(statuses: T[]): T[] => {
   return [...statuses].sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name))
 }
 
+/** True when the end of the event (its own date and time) is before now on the clock of this device: such an event cannot be reopened, its dates keep it Completed. */
+export const eventHasEnded = (schedule: Pick<EventSchedule, 'endDate' | 'endTime'>): boolean => new Date(toLocalDateTime(schedule.endDate, schedule.endTime)).getTime() < Date.now()
+
 /**
  * The manual status moves an event offers from its current status: Ongoing never is a choice, and Planned is only the way back (Reopen) from Completed or Cancelled, because Planned and Ongoing follow the dates.
- * A current status that is not among the parish statuses is treated as a manual one, so Reopen is offered.
+ * A Completed event offers Reopen only (it cannot be cancelled or moved to another status); an Ongoing event offers Complete but not Cancel Event; a Planned event offers Ongoing and Cancel Event only. `ended` (the end has passed) takes Reopen away. A current status that is not among the parish statuses is treated as a manual one, so Reopen is offered.
  */
-export const statusMovesOf = (statuses: EventStatusOption[], currentStatusId: number | undefined): EventStatusOption[] => {
-  const ordered = orderStatuses(statuses)
+export const statusMovesOf = (statuses: EventStatusOption[], currentStatusId: number | undefined, ended = false): EventStatusOption[] => {
+  const ordered = orderStatuses(statuses).filter((status) => !(ended && status.systemKey === EVENT_STATUS_KEYS.planned))
   const stored = ordered.find((status) => status.id === currentStatusId)
   const isAutomatic = stored?.systemKey === EVENT_STATUS_KEYS.planned || stored?.systemKey === EVENT_STATUS_KEYS.ongoing
-  return ordered.filter((status) => status.id !== currentStatusId && status.systemKey !== EVENT_STATUS_KEYS.ongoing && (status.systemKey !== EVENT_STATUS_KEYS.planned || !isAutomatic))
+  const isCompleted = stored?.systemKey === EVENT_STATUS_KEYS.completed
+  const isOngoing = stored?.systemKey === EVENT_STATUS_KEYS.ongoing
+  if (stored?.systemKey === EVENT_STATUS_KEYS.planned) return ordered.filter((status) => status.systemKey === EVENT_STATUS_KEYS.ongoing || status.systemKey === EVENT_STATUS_KEYS.cancelled)
+  return ordered.filter((status) => status.id !== currentStatusId && status.systemKey !== EVENT_STATUS_KEYS.ongoing && (status.systemKey !== EVENT_STATUS_KEYS.planned || !isAutomatic) && !(isCompleted && status.systemKey !== EVENT_STATUS_KEYS.planned) && !(isOngoing && status.systemKey === EVENT_STATUS_KEYS.cancelled))
 }
 
 /** The id of the parish status a list row shows (the list gives the status name only), or undefined when no status has that name. */

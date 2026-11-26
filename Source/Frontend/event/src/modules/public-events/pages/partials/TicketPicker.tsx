@@ -76,8 +76,8 @@ export function TicketPicker({ pageTitle, eventId, page, onCheckout }: TicketPic
               <Text size="xs" tone="muted">Subtotal</Text>
               <Text id="txtOrderTotal" size="lg" weight="bold">{moneyText(previewTotal(previews), page.currencyCode)}</Text>
             </Stack>
-            <Stack gap={1}>
-              <Button id="btnCheckout" size="lg" startIcon={<Icon as={ShoppingCart} />} disabled={!page.registrationOpen} onClick={checkout}>Checkout Now</Button>
+            <Stack gap={1} align="end">
+              <Button id="btnCheckout" startIcon={<Icon as={ShoppingCart} />} disabled={!page.registrationOpen} onClick={checkout}>Checkout Now</Button>
               <Show when={!signedIn}>
                 <Text id="txtCheckoutSignInNote" size="xs" tone="muted">Next you sign in, or create a free account with your name, email and a password.</Text>
               </Show>

@@ -7,7 +7,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormCheckbox, FormGrid, FormNativeSelect, FormRequiredNote, FormSection, FormSpan, FormTextField, FormTextarea } from '@app/components/form'
 import { FilterAction, FilterBar, Row, Show, Stack, Text } from '@app/components/layout'
-import { Button, ConfirmDialog, Icon, IconButton, SecondaryCard, TertiaryCard } from '@app/components/ui'
+import { Alert, Button, ConfirmDialog, Icon, IconButton, SecondaryCard, TertiaryCard } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useUnsavedChangesGuard } from '@modules/event-context'
 import { useDeleteRegistrationQuestion, useSaveRegistrationForm } from '../../hooks/useRegistration'
@@ -141,7 +141,7 @@ export function RegistrationFormEditor({ eventId, form, canChange, pageTitle, ac
         >
           <Stack gap={4}>
             <Show when={fields.length === 0}>
-              <Text id="txtRegistrationNoQuestions" tone="muted">First Name, Last Name and Email are asked automatically, so add only the extra questions you need.</Text>
+              <Alert tone="info">First Name, Last Name and Email are asked automatically, so add only the extra questions you need.</Alert>
             </Show>
             <Show when={isFull && canEditQuestions}>
               <Text id="txtRegistrationQuestionLimit" tone="muted">{`The form has reached the limit of ${String(REGISTRATION_FIELD_LIMITS.questions)} questions. Delete one to add another.`}</Text>

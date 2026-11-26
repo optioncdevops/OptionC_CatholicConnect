@@ -110,7 +110,7 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>The budget categories lookup (menu "Budget Categories", script 150).</summary>
         BudgetCategories = 42,
 
-        /// <summary>The role rights: the page access of each role (menu "Role Rights", script 160).</summary>
+        /// <summary>The role rights: the page access of each role (menu "User Rights", script 160).</summary>
         RoleRights = 43,
 
         /// <summary>The roles of the organisation: list, add, rename and delete (menu "Roles", script 161).</summary>

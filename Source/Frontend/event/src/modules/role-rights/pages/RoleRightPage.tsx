@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Select } from '@app/components/form'
-import { PageHeader, Show, Stack } from '@app/components/layout'
+import { PageHeader, Show, Grid, Stack } from '@app/components/layout'
 import { Alert, PageSpinner, PrimaryCard } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { toPositiveInt } from '@app/utilities/valueConvert'
@@ -9,10 +9,10 @@ import { useRoleRightRoles } from '../hooks/useRoleRights'
 import { ROLE_RIGHT_PATH, toRoleOptions } from '../utils/roleRightUtils'
 import { RoleRightGrid } from './partials/RoleRightGrid'
 
-const PAGE_TITLE = 'Role Rights'
+const PAGE_TITLE = 'User Rights'
 
 /**
- * Role Rights: the access of a role to every page of the portal (None, Read Only or Read/Write) in the signed-in organisation. The first role is chosen at
+ * User Rights: the access of a role to every page of the portal (None, Read Only or Read/Write) in the signed-in organisation. The first role is chosen at
  * the start; a Read Only role sees the grid without Save.
  */
 export default function RoleRightPage() {
@@ -43,7 +43,9 @@ export default function RoleRightPage() {
       <Show when={roleId !== undefined}>
         <PrimaryCard>
           <Stack gap={3}>
-            <Select id="ddlRoleRightRole" label="Role" options={options} value={picked ?? options[0]?.value} onChange={setPicked} clearable={false} searchable={false} />
+            <Grid cols={3}>
+              <Select id="ddlRoleRightRole" label="Role" options={options} value={picked ?? options[0]?.value} onChange={setPicked} clearable={false} searchable={false} />
+            </Grid>
             {roleId !== undefined && <RoleRightGrid key={roleId} roleId={roleId} canWrite={access.canWrite} pageTitle={PAGE_TITLE} />}
           </Stack>
         </PrimaryCard>

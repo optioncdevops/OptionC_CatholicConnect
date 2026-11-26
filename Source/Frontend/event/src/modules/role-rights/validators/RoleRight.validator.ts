@@ -3,7 +3,7 @@ import { z } from 'zod'
 /** The access values of `Event.ModuleRight.AccessRight` as the radio options carry them; the API validator is authoritative. */
 export const ROLE_RIGHT_ACCESS = Object.freeze({ none: '0', readWrite: '1', readOnly: '2' } as const)
 
-/** The messages of the Role Rights page, the same texts as the server where the server has one. */
+/** The messages of the User Rights page, the same texts as the server where the server has one. */
 export const ROLE_RIGHT_MESSAGES = Object.freeze({
   roleRequired: 'Role Is Required.',
   rightsRequired: 'At Least One Page Right Is Required.',

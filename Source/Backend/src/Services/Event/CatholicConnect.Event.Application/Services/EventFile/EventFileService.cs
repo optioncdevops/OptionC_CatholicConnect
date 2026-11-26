@@ -174,7 +174,7 @@ namespace CatholicConnect.Event.Application.Services.EventFile
                                 EventSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                                 EventSaveStatus.Completed => (ErrorCodes.Conflict, EventMessages.EventCompleted),
                                 EventSaveStatus.ImageLimit => (ErrorCodes.UnprocessableEntity, EventMessages.EventImageLimit),
-                                EventSaveStatus.NameExists or EventSaveStatus.LookupInvalid or EventSaveStatus.CoordinatorInvalid or EventSaveStatus.InUse or EventSaveStatus.DateInvalid or EventSaveStatus.NotStarted or EventSaveStatus.Done or EventSaveStatus.NotUpcoming or EventSaveStatus.CurrencyInvalid or EventSaveStatus.CurrencyLocked => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                                EventSaveStatus.NameExists or EventSaveStatus.LookupInvalid or EventSaveStatus.CoordinatorInvalid or EventSaveStatus.InUse or EventSaveStatus.DateInvalid or EventSaveStatus.NotStarted or EventSaveStatus.Done or EventSaveStatus.NotUpcoming or EventSaveStatus.CurrencyInvalid or EventSaveStatus.CurrencyLocked or EventSaveStatus.OngoingNotStarted => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                                 _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                             };
                             stopped = true;
@@ -253,7 +253,7 @@ namespace CatholicConnect.Event.Application.Services.EventFile
                         EventSaveStatus.Done => (ErrorCodes.Success, ErrorMessages.SavedSuccessfully),
                         EventSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                         EventSaveStatus.Completed => (ErrorCodes.Conflict, EventMessages.EventCompleted),
-                        EventSaveStatus.NameExists or EventSaveStatus.LookupInvalid or EventSaveStatus.CoordinatorInvalid or EventSaveStatus.InUse or EventSaveStatus.DateInvalid or EventSaveStatus.NotStarted or EventSaveStatus.ImageLimit or EventSaveStatus.NotUpcoming or EventSaveStatus.CurrencyInvalid or EventSaveStatus.CurrencyLocked => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        EventSaveStatus.NameExists or EventSaveStatus.LookupInvalid or EventSaveStatus.CoordinatorInvalid or EventSaveStatus.InUse or EventSaveStatus.DateInvalid or EventSaveStatus.NotStarted or EventSaveStatus.ImageLimit or EventSaveStatus.NotUpcoming or EventSaveStatus.CurrencyInvalid or EventSaveStatus.CurrencyLocked or EventSaveStatus.OngoingNotStarted => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                     if ((EventSaveStatus)set.Result == EventSaveStatus.Done)
@@ -331,7 +331,7 @@ namespace CatholicConnect.Event.Application.Services.EventFile
                         EventSaveStatus.Done => (ErrorCodes.Success, ErrorMessages.DeleteSuccess),
                         EventSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                         EventSaveStatus.Completed => (ErrorCodes.Conflict, EventMessages.EventCompleted),
-                        EventSaveStatus.NameExists or EventSaveStatus.LookupInvalid or EventSaveStatus.CoordinatorInvalid or EventSaveStatus.InUse or EventSaveStatus.DateInvalid or EventSaveStatus.NotStarted or EventSaveStatus.ImageLimit or EventSaveStatus.NotUpcoming or EventSaveStatus.CurrencyInvalid or EventSaveStatus.CurrencyLocked => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
+                        EventSaveStatus.NameExists or EventSaveStatus.LookupInvalid or EventSaveStatus.CoordinatorInvalid or EventSaveStatus.InUse or EventSaveStatus.DateInvalid or EventSaveStatus.NotStarted or EventSaveStatus.ImageLimit or EventSaveStatus.NotUpcoming or EventSaveStatus.CurrencyInvalid or EventSaveStatus.CurrencyLocked or EventSaveStatus.OngoingNotStarted => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed)
                     };
                     staleFile = (EventSaveStatus)deleted.Result == EventSaveStatus.Done ? deleted.FileName : null;

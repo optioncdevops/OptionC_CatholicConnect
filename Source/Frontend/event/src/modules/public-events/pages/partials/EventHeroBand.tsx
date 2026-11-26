@@ -18,7 +18,7 @@ export function EventHeroBand({ event }: EventHeroBandProps) {
       id="cardEventHero"
       title={event.name}
       subtitle={formatEventWindow(event.startDate, event.startTime, event.endDate, event.endTime)}
-      badge={<Badge tone={event.registrationOpen ? 'success' : 'neutral'} dot>{event.registrationOpen ? 'Registration Open' : 'Registration Closed'}</Badge>}
+      badge={event.registrationOpen ? <Badge tone="success" dot>Registration Open</Badge> : undefined}
     >
       <EventCountdown event={event} />
     </HeroBanner>

@@ -212,7 +212,7 @@ namespace CatholicConnect.Event.Application.Services.Event
                         EventSaveStatus.DateInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.EventDateInvalid),
                         EventSaveStatus.NotStarted => (ErrorCodes.UnprocessableEntity, EventMessages.EventNotStarted),
                         EventSaveStatus.CurrencyInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.CurrencyInvalid),
-                        EventSaveStatus.InUse or EventSaveStatus.Completed or EventSaveStatus.ImageLimit or EventSaveStatus.NotFound or EventSaveStatus.Done or EventSaveStatus.NotUpcoming or EventSaveStatus.CurrencyLocked => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        EventSaveStatus.InUse or EventSaveStatus.Completed or EventSaveStatus.ImageLimit or EventSaveStatus.NotFound or EventSaveStatus.Done or EventSaveStatus.NotUpcoming or EventSaveStatus.CurrencyLocked or EventSaveStatus.OngoingNotStarted => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                     result.ResultData = saved.Result > 0 ? saved.Result : null;
@@ -270,7 +270,7 @@ namespace CatholicConnect.Event.Application.Services.Event
                         EventSaveStatus.NameExists => (ErrorCodes.Conflict, EventMessages.EventNameExists),
                         EventSaveStatus.Completed => (ErrorCodes.Conflict, EventMessages.EventCompleted),
                         EventSaveStatus.CurrencyInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.CurrencyInvalid),
-                        EventSaveStatus.CurrencyLocked => (ErrorCodes.Conflict, EventMessages.EventCurrencyLocked),
+                        EventSaveStatus.CurrencyLocked or EventSaveStatus.OngoingNotStarted => (ErrorCodes.Conflict, EventMessages.EventCurrencyLocked),
                         EventSaveStatus.LookupInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.EventLookupInvalid),
                         EventSaveStatus.CoordinatorInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.EventCoordinatorInvalid),
                         EventSaveStatus.DateInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.EventDateInvalid),
@@ -325,6 +325,7 @@ namespace CatholicConnect.Event.Application.Services.Event
                         EventSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                         EventSaveStatus.LookupInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.EventLookupInvalid),
                         EventSaveStatus.NotStarted => (ErrorCodes.UnprocessableEntity, EventMessages.EventNotStarted),
+                        EventSaveStatus.OngoingNotStarted => (ErrorCodes.UnprocessableEntity, EventMessages.EventOngoingNotStarted),
                         EventSaveStatus.NameExists or EventSaveStatus.CoordinatorInvalid or EventSaveStatus.InUse or EventSaveStatus.DateInvalid or EventSaveStatus.Completed or EventSaveStatus.ImageLimit or EventSaveStatus.NotUpcoming or EventSaveStatus.CurrencyInvalid or EventSaveStatus.CurrencyLocked => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
@@ -373,7 +374,7 @@ namespace CatholicConnect.Event.Application.Services.Event
                         EventSaveStatus.Done => (ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully),
                         EventSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                         EventSaveStatus.Completed => (ErrorCodes.Conflict, EventMessages.EventCompleted),
-                        EventSaveStatus.NameExists or EventSaveStatus.LookupInvalid or EventSaveStatus.CoordinatorInvalid or EventSaveStatus.InUse or EventSaveStatus.DateInvalid or EventSaveStatus.NotStarted or EventSaveStatus.ImageLimit or EventSaveStatus.NotUpcoming or EventSaveStatus.CurrencyInvalid or EventSaveStatus.CurrencyLocked => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        EventSaveStatus.NameExists or EventSaveStatus.LookupInvalid or EventSaveStatus.CoordinatorInvalid or EventSaveStatus.InUse or EventSaveStatus.DateInvalid or EventSaveStatus.NotStarted or EventSaveStatus.ImageLimit or EventSaveStatus.NotUpcoming or EventSaveStatus.CurrencyInvalid or EventSaveStatus.CurrencyLocked or EventSaveStatus.OngoingNotStarted => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                 }
@@ -427,7 +428,7 @@ namespace CatholicConnect.Event.Application.Services.Event
                         EventSaveStatus.Completed => (ErrorCodes.Conflict, EventMessages.EventCompleted),
                         EventSaveStatus.InUse => (ErrorCodes.Conflict, EventMessages.EventInUse),
                         EventSaveStatus.NotUpcoming => (ErrorCodes.Conflict, EventMessages.EventNotUpcoming),
-                        EventSaveStatus.NameExists or EventSaveStatus.LookupInvalid or EventSaveStatus.CoordinatorInvalid or EventSaveStatus.DateInvalid or EventSaveStatus.NotStarted or EventSaveStatus.ImageLimit or EventSaveStatus.CurrencyInvalid or EventSaveStatus.CurrencyLocked => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
+                        EventSaveStatus.NameExists or EventSaveStatus.LookupInvalid or EventSaveStatus.CoordinatorInvalid or EventSaveStatus.DateInvalid or EventSaveStatus.NotStarted or EventSaveStatus.ImageLimit or EventSaveStatus.CurrencyInvalid or EventSaveStatus.CurrencyLocked or EventSaveStatus.OngoingNotStarted => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed)
                     };
                 }

@@ -24,7 +24,7 @@ export function EventSectionTabs({ event }: EventSectionTabsProps) {
   //#region Render
   return (
     <Show when={active !== undefined}>
-      <Stack gap={4}>
+      <Stack gap={3}>
         <Tabs id="tabsEventSections" items={tabs} value={active ?? 'speakers'} onChange={setChosen} />
         <Show when={active === 'speakers'}>
           <EventPeopleCards event={event} section="speakers" />
