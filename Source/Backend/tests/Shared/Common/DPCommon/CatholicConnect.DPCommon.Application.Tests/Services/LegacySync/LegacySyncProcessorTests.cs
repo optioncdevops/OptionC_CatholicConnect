@@ -76,6 +76,18 @@ namespace CatholicConnect.DPCommon.Application.Tests.Services.LegacySync
         }
 
         [Fact]
+        public async Task ProcessDueAsync_OneRowThrows_TheRestOfTheBatchStillRuns()
+        {
+            _repository.DueItems = [Item(1, LegacySyncKind.Diocese, 7), Item(2, LegacySyncKind.Parish, 11), Item(3, LegacySyncKind.ParishDelete, 12)];
+            _repository.ThrowOnCompleteId = 2;
+
+            Assert.Equal(2, await Processor().ProcessDueAsync());
+
+            Assert.Equal(["SyncDioceseAsync:7", "SyncParishAsync:11", "DeleteParishAsync:12"], _sync.Calls);
+            Assert.Equal(["1:3", "3:3"], _repository.Completed);
+        }
+
+        [Fact]
         public async Task ProcessDueAsync_RepositoryThrows_AnswersZeroWithoutThrowing()
         {
             _repository.Throw = true;

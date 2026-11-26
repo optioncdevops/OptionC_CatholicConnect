@@ -6,13 +6,13 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { DateRangeField, CommonSwitch, type DateRange } from '@app/components/formControls'
-import { FilterAction, FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
+import { FilterAction, FilterBar, PageHeader, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useAnnouncements, useDeleteAnnouncement } from '../hooks/useAnnouncements'
 import type { AnnouncementRow } from '../types/Announcement.types'
-import { toAnnouncementQuery } from '../utils/announcementUtils'
+import { ANNOUNCEMENT_RANGE_MAX_DAYS, clampAnnouncementRange, toAnnouncementQuery } from '../utils/announcementUtils'
 import { AnnouncementViewDialog } from './partials/AnnouncementViewDialog'
 
 const PAGE_TITLE = 'Announcements'
@@ -45,7 +45,7 @@ export default function AnnouncementListPage() {
   }
 
   const changeRange = (value: DateRange) => {
-    setRange(value)
+    setRange(clampAnnouncementRange(value))
     setState((current) => ({ ...current, pageIndex: 0 }))
   }
 
@@ -103,6 +103,9 @@ export default function AnnouncementListPage() {
           <DateRangeField id="dtpAnnouncementRange" label="Date Range" value={range} onChange={changeRange} />
         </Show>
       </FilterBar>
+      <Show when={previous}>
+        <Text id="txtAnnouncementRangeHint" size="xs" tone="muted">{`A date range can span at most ${String(ANNOUNCEMENT_RANGE_MAX_DAYS)} days after the From date; a later To date is moved back.`}</Text>
+      </Show>
       <DataTable
         id="tblAnnouncements"
         columns={columns}

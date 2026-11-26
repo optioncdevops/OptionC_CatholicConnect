@@ -4,13 +4,14 @@ import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
+import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/formControls'
 import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
 import { toPositiveInt } from '@app/utilities/valueConvert'
-import { useCongregationRequestList } from '../hooks/useCongregationRequests'
+import { loadAllCongregationRequests, useCongregationRequestList } from '../hooks/useCongregationRequests'
 import type { CongregationRequestListQuery, CongregationRequestSummary } from '../types/CongregationRequest.types'
 import { CONGREGATION_REQUEST_PATHS, CONGREGATION_REQUEST_STATUS_OPTIONS, CONGREGATION_REQUEST_STATUS_TONE, CONGREGATION_REQUEST_TYPE_OPTIONS, requestStatusLabel, requestTypeLabel, statedRightLabel } from '../utils/congregationRequestUtils'
 
@@ -84,8 +85,8 @@ export default function CongregationRequestListPage() {
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
       <FilterBar>
-        <Select id="filterStatus" label="Status" placeholder="All statuses" value={status} options={[...CONGREGATION_REQUEST_STATUS_OPTIONS]} searchable={false} onChange={handleStatusChange} />
-        <Select id="filterCongregationType" label="Type" placeholder="All types" value={congregationType} options={[...CONGREGATION_REQUEST_TYPE_OPTIONS]} searchable={false} onChange={handleTypeChange} />
+        <Select id="filterStatus" label="Status" placeholder="All Statuses" value={status} options={[...CONGREGATION_REQUEST_STATUS_OPTIONS]} searchable={false} onChange={handleStatusChange} />
+        <Select id="filterCongregationType" label="Type" placeholder="All Types" value={congregationType} options={[...CONGREGATION_REQUEST_TYPE_OPTIONS]} searchable={false} onChange={handleTypeChange} />
       </FilterBar>
       <DataTable
         id="tblCongregationRequests"
@@ -97,6 +98,7 @@ export default function CongregationRequestListPage() {
         emptyTitle="No Requests Found"
         emptyDescription="Try a different search or status."
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
+        exportAll={{ load: () => loadAllCongregationRequests(query), onError: (e) => { notify.failure(PAGE_TITLE, e) } }}
       />
     </Stack>
   )

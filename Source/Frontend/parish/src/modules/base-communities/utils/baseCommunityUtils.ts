@@ -2,7 +2,7 @@ import type { TableState } from '@app/components/dataTable'
 import { isoDatePart } from '@app/utilities/dateFormat'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
-  BaseCommunity, BaseCommunityFormValues, BaseCommunityInput, BaseCommunityMemberQuery, BaseCommunityQuery, BaseCommunityUpdateInput,
+  BaseCommunity, BaseCommunityFamilyQuery, BaseCommunityFormValues, BaseCommunityInput, BaseCommunityMemberQuery, BaseCommunityQuery, BaseCommunityUpdateInput,
 } from '../types/BaseCommunity.types'
 
 /** The id the edit screen received in `location.state` (`{ id }`), or `undefined` when the state is missing or holds no positive id. */
@@ -19,6 +19,9 @@ export const toBaseCommunityQuery = (state: TableState): BaseCommunityQuery => (
   sortBy: state.sorting[0]?.id,
   sortDescending: state.sorting[0]?.desc,
 })
+
+/** The query of the families card from its table state and the community. */
+export const toBaseCommunityFamilyQuery = (baseCommunityId: number, state: TableState): BaseCommunityFamilyQuery => ({ ...toBaseCommunityQuery(state), baseCommunityId })
 
 /** The query of the members card from its table state and the community. */
 export const toBaseCommunityMemberQuery = (baseCommunityId: number, state: TableState): BaseCommunityMemberQuery => ({ ...toBaseCommunityQuery(state), baseCommunityId })

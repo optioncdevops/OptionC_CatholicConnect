@@ -27,6 +27,7 @@ namespace CatholicConnect.ParishAcutis.API.Validators.CongregationUser
         /// </summary>
         public CongregationUserKeyDTOValidator()
         {
+            RuleLevelCascadeMode = CascadeMode.Stop;
             RuleFor(input => input.Id).GreaterThan(0).WithMessage(CongregationUserMessages.UserIdRequired);
             RuleFor(input => input.CongregationId).GreaterThan(0).WithMessage(CongregationUserMessages.CongregationRequired);
         }

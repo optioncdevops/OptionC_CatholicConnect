@@ -137,7 +137,6 @@ export interface EventQuery extends PageQuery {
 export interface EventFilters {
   categoryId: string
   status: string
-  featured: string
   when: string
 }
 
@@ -212,4 +211,20 @@ export interface EventInput {
 /** The JSON body of `UpdateEvent` (`ChurchEventUpdateDTO`). */
 export interface EventUpdateInput extends EventInput {
   id: number
+}
+
+/** The news categories a converted event may get (the categories of `News/GetNewsOptions`; the roles and parishes of that answer are not read). */
+export interface EventNewsOptions {
+  categories: EventLookup[]
+}
+
+/** The JSON body of `News/ConvertEventToNews` (`NewsConvertEventDTO`): the finished, published event and the news category of the new draft item. */
+export interface EventConvertToNewsInput {
+  eventId: number
+  categoryId: number
+}
+
+/** The form of the Convert To News dialog. */
+export interface EventConvertToNewsFormValues {
+  categoryId: string
 }

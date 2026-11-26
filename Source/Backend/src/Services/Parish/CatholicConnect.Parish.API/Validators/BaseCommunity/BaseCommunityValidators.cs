@@ -53,6 +53,22 @@ namespace CatholicConnect.Parish.API.Validators.BaseCommunity
     }
 
     /// <summary>
+    /// FluentValidation validator for BaseCommunityFamilyQueryDTO: the community and the shared paging, search and sort rules.
+    /// </summary>
+    public class BaseCommunityFamilyQueryDTOValidator: AbstractValidator<BaseCommunityFamilyQueryDTO>
+    {
+        /// <summary>
+        /// Declares the rules of the families query.
+        /// </summary>
+        public BaseCommunityFamilyQueryDTOValidator()
+        {
+            RuleLevelCascadeMode = CascadeMode.Stop;
+            Include(new PagedQueryDTOValidator());
+            RuleFor(input => input.BaseCommunityId).GreaterThan(0).WithMessage(ParishMessages.BaseCommunityInvalid);
+        }
+    }
+
+    /// <summary>
     /// FluentValidation validator for BaseCommunityMemberQueryDTO: the community and the shared paging, search and sort rules.
     /// </summary>
     public class BaseCommunityMemberQueryDTOValidator: AbstractValidator<BaseCommunityMemberQueryDTO>

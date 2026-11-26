@@ -91,7 +91,7 @@ namespace CatholicConnect.Donor.API.Validators.Group
             RuleLevelCascadeMode = CascadeMode.Stop;
             RuleFor(input => input.GroupId).GreaterThan(0).WithMessage(DonorMessages.GroupRequired);
             RuleFor(input => input.Emails).NotNull().WithMessage(DonorMessages.InviteEmailsRequired).Must(emails => emails.Count >= GroupLimits.InviteMin).WithMessage(DonorMessages.InviteEmailsRequired).Must(emails => emails.Count <= GroupLimits.InviteMax).WithMessage(DonorMessages.InviteEmailsTooMany).Must(emails => emails.Select(email => (email ?? string.Empty).Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count() == emails.Count).WithMessage(DonorMessages.InviteEmailsDuplicate);
-            RuleForEach(input => input.Emails).Cascade(CascadeMode.Stop).NotEmpty().WithMessage(DonorMessages.EmailRequired).MaximumLength(AuthenticationLimits.EmailMaxLength).WithMessage(DonorMessages.EmailTooLong).EmailAddress().WithMessage(DonorMessages.EmailInvalid);
+            RuleForEach(input => input.Emails).Cascade(CascadeMode.Stop).NotEmpty().WithMessage(DonorMessages.EmailRequired).MaximumLength(AuthenticationLimits.EmailMaxLength).WithMessage(DonorMessages.EmailTooLong).Matches(AuthenticationLimits.EmailPattern).WithMessage(DonorMessages.EmailInvalid);
         }
     }
 

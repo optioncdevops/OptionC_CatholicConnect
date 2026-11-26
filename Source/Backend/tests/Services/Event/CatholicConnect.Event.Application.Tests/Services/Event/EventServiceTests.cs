@@ -352,6 +352,7 @@ namespace CatholicConnect.Event.Application.Tests.Services.Event
         [InlineData(EventSaveStatus.NotFound, ErrorCodes.NotFound, ErrorMessages.NoRecordFound)]
         [InlineData(EventSaveStatus.LookupInvalid, ErrorCodes.UnprocessableEntity, EventMessages.EventLookupInvalid)]
         [InlineData(EventSaveStatus.NotStarted, ErrorCodes.UnprocessableEntity, EventMessages.EventNotStarted)]
+        [InlineData(EventSaveStatus.OngoingNotStarted, ErrorCodes.UnprocessableEntity, EventMessages.EventOngoingNotStarted)]
         [InlineData(EventSaveStatus.Completed, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
         public async Task UpdateEventStatusAsync_Outcome_MapsTheStatusAndMessage(EventSaveStatus status, int code, string message)
         {

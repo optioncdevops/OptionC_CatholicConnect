@@ -6,7 +6,8 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.LiturgyReading
     /// </summary>
     public class LiturgyReadingImportServiceTests
     {
-        private static readonly byte[] _zip = [0x50, 0x4B, 0x03, 0x04];
+        // The smallest valid zip package: an end-of-central-directory record with no entry (the service opens the package to count its parts before it reads the workbook).
+        private static readonly byte[] _zip = [0x50, 0x4B, 0x05, 0x06, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 
         private readonly FakeLiturgyReadingImportRepository _repository = new();
         private readonly FakeExcelWorkbookService _excel = new();
@@ -166,6 +167,54 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.LiturgyReading
             Assert.Equal(ErrorCodes.UnprocessableEntity, result.StatusCode);
             Assert.Equal("File Must Be An Excel Workbook (.xlsx).", result.StatusMessage);
             Assert.Equal(0, _excel.ReadMaxRows);
+        }
+
+        private static byte[] Package(int entries, int bytesPerEntry)
+        {
+            using var stream = new MemoryStream();
+            using (var archive = new System.IO.Compression.ZipArchive(stream, System.IO.Compression.ZipArchiveMode.Create, leaveOpen: true))
+            {
+                for (int index = 0; index < entries; index++)
+                {
+                    using var part = archive.CreateEntry($"part{index}.xml", System.IO.Compression.CompressionLevel.SmallestSize).Open();
+                    part.Write(new byte[bytesPerEntry]);
+                }
+            }
+
+            return stream.ToArray();
+        }
+
+        [Fact]
+        public async Task ValidateImportAsync_PackageThatUnpacksTooLarge_IsRefusedBeforeTheWorkbookIsOpened()
+        {
+            byte[] bomb = Package(2, (int)(LiturgyReadingImportLimits.MaxUncompressedBytes / 2) + 1024);
+            Assert.True(bomb.Length < LiturgyReadingImportLimits.MaxFileBytes);
+
+            var result = await Service().ValidateImportAsync(Upload(bytes: bomb));
+
+            Assert.Equal(ErrorCodes.UnprocessableEntity, result.StatusCode);
+            Assert.Equal(ParishAcutisMessages.LiturgyImportArchiveTooLarge, result.StatusMessage);
+            Assert.Equal(0, _excel.ReadMaxRows);
+        }
+
+        [Fact]
+        public async Task ValidateImportAsync_PackageWithTooManyParts_IsRefusedBeforeTheWorkbookIsOpened()
+        {
+            var result = await Service().ValidateImportAsync(Upload(bytes: Package(LiturgyReadingImportLimits.MaxArchiveEntries + 1, 1)));
+
+            Assert.Equal(ErrorCodes.UnprocessableEntity, result.StatusCode);
+            Assert.Equal(ParishAcutisMessages.LiturgyImportArchiveTooLarge, result.StatusMessage);
+            Assert.Equal(0, _excel.ReadMaxRows);
+        }
+
+        [Fact]
+        public async Task ValidateImportAsync_PackageAtTheLimit_IsOpened()
+        {
+            Sheet(Row("2027-12-25"));
+
+            await Service().ValidateImportAsync(Upload(bytes: Package(3, 1024)));
+
+            Assert.Equal(LiturgyReadingImportLimits.MaxSheetRows, _excel.ReadMaxRows);
         }
 
         [Fact]
@@ -787,5 +836,40 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.LiturgyReading
         }
 
         #endregion
+
+        [Fact]
+        public async Task Methods_NullInput_ThrowArgumentNullException()
+        {
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().AnalyzeImportAsync(null!));
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().ValidateImportAsync(null!));
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().CommitImportAsync(null!));
+            Assert.Equal(0, _repository.ImportCalls);
+        }
+
+        [Fact]
+        public async Task CommitImportAsync_ProcedureAnswersNotFound_ReturnsSaveFailedNotNotFound()
+        {
+            Sheet(Row("2027-12-25"));
+            _repository.Outcome = new LiturgyImportSaveResult { Result = (int)LiturgyReadingSaveStatus.NotFound };
+
+            var result = await Service().CommitImportAsync(Upload());
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.SaveFailed, result.StatusMessage);
+            Assert.Null(result.ResultData);
+        }
+
+        [Fact]
+        public async Task CommitImportAsync_ProcedureAnswersDone_IsTreatedAsOneImportedRow()
+        {
+            Sheet(Row("2027-12-25"));
+            _repository.Outcome = new LiturgyImportSaveResult { Result = (int)LiturgyReadingSaveStatus.Done };
+
+            var result = await Service().CommitImportAsync(Upload());
+
+            Assert.Equal(ErrorCodes.Created, result.StatusCode);
+            Assert.Equal(ParishAcutisMessages.ImportSaved, result.StatusMessage);
+            Assert.Equal(1, Assert.IsType<LiturgyImportCommitResult>(result.ResultData).ImportedRows);
+        }
     }
 }

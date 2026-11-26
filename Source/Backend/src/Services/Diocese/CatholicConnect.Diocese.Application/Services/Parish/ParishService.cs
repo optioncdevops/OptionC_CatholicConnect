@@ -199,15 +199,14 @@ namespace CatholicConnect.Diocese.Application.Services.Parish
         #region PUT Methods
 
         /// <summary>
-        /// Updates a parish of the diocese and its administrator account.
+        /// Updates a parish of the diocese; its administrator account is kept as it is.
         /// </summary>
         /// <remarks>
         /// Purpose: Save the edit form.
         /// Request Flow: ParishController.UpdateParish() -> ParishService.UpdateParishAsync() -> IParishRepository.UpdateParishAsync().
         /// Validation Details: ParishUpdateDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: History (rich text) is sanitised with ConversionHelper.ToSafeRichText before the save (null when no text is left). A new administrator password is passed on and encrypted by the procedure, an empty one keeps the current password. Done is "Updated Successfully.";
-        /// NotFound is "No Record Found."; duplicates are Conflict; an invalid vicariate or state, or a new administrator without a password, is
-        /// UnprocessableEntity.
+        /// Business Logic: History (rich text) is sanitised with ConversionHelper.ToSafeRichText before the save (null when no text is left). The edit form carries no administrator account (owner request 2026-11-26), so the update never changes it. Done is "Updated Successfully.";
+        /// NotFound is "No Record Found."; a used parish e-mail is Conflict; an invalid vicariate or state is UnprocessableEntity.
         /// Repository Interaction: Calls IParishRepository.UpdateParishAsync(); after an update, ILegacySyncQueueService.EnqueueAsync(LegacySyncKind.Parish) (owner decisions O16 to O18: the background worker updates the legacy parish, or creates it when not linked yet; queueing never changes this answer).
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
         /// </remarks>
@@ -228,17 +227,15 @@ namespace CatholicConnect.Diocese.Application.Services.Parish
                 {
                     input.History = ConversionHelper.ToSafeRichText(input.History);
                     input.Notes = ConversionHelper.ToSafeRichText(input.Notes);
-                    var status = await repository.UpdateParishAsync(input, string.IsNullOrEmpty(input.AdminPassword) ? null : input.AdminPassword);
+                    var status = await repository.UpdateParishAsync(input);
                     (result.StatusCode, result.StatusMessage) = status switch
                     {
                         ParishSaveStatus.Done => (ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully),
                         ParishSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                         ParishSaveStatus.EmailExists => (ErrorCodes.Conflict, DioceseMessages.ParishEmailExists),
-                        ParishSaveStatus.AdminEmailExists => (ErrorCodes.Conflict, DioceseMessages.ParishAdminEmailExists),
-                        ParishSaveStatus.AdminPasswordRequired => (ErrorCodes.UnprocessableEntity, DioceseMessages.ParishAdminPasswordRequired),
                         ParishSaveStatus.StateNotInCountry => (ErrorCodes.UnprocessableEntity, DioceseMessages.StateNotInCountry),
                         ParishSaveStatus.InvalidParent => (ErrorCodes.UnprocessableEntity, DioceseMessages.ParishVicariateInvalid),
-                        ParishSaveStatus.CodeExists or ParishSaveStatus.CodeRequired or ParishSaveStatus.InvalidClergy or ParishSaveStatus.HasMissionParishes or ParishSaveStatus.HasFamilies => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        ParishSaveStatus.CodeExists or ParishSaveStatus.CodeRequired or ParishSaveStatus.InvalidClergy or ParishSaveStatus.HasMissionParishes or ParishSaveStatus.HasFamilies or ParishSaveStatus.AdminEmailExists or ParishSaveStatus.AdminPasswordRequired => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                     if (status == ParishSaveStatus.Done)

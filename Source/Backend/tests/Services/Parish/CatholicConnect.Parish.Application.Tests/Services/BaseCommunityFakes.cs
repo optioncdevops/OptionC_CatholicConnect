@@ -12,7 +12,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services
         public BaseCommunityResult? Community { get; set; } = new();
 
         /// <summary>Gets or sets the families answered by GetFamiliesAsync.</summary>
-        public List<BaseCommunityFamilyResult> Families { get; set; } = [];
+        public PagedResult<BaseCommunityFamilyResult> Families { get; set; } = new();
 
         /// <summary>Gets or sets the page answered by GetMembersAsync.</summary>
         public PagedResult<BaseCommunityMemberResult> Members { get; set; } = new();
@@ -50,12 +50,12 @@ namespace CatholicConnect.Parish.Application.Tests.Services
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Community);
         }
 
-        /// <summary>Records the identifier and returns the configured families.</summary>
-        /// <param name="id">The identifier.</param>
-        /// <returns>The configured families.</returns>
-        public Task<List<BaseCommunityFamilyResult>> GetFamiliesAsync(int id)
+        /// <summary>Records the query and returns the configured families page.</summary>
+        /// <param name="query">The query.</param>
+        /// <returns>The configured page.</returns>
+        public Task<PagedResult<BaseCommunityFamilyResult>> GetFamiliesAsync(BaseCommunityFamilyQueryDTO query)
         {
-            Record(nameof(GetFamiliesAsync), id);
+            Record(nameof(GetFamiliesAsync), query);
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Families);
         }
 

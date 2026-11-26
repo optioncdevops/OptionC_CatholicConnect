@@ -11,7 +11,8 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Input.Vicariate
         public string Name { get; set; } = string.Empty;
 
         /// <summary>
-        /// Gets or sets the vicar general (vicar forane) of the vicariate (dbo.UserDetails.Id of an active pastor of the diocese).
+        /// Gets or sets the vicar general (vicar forane) of the vicariate (dbo.UserDetails.Id of an active pastor of the diocese), or null when the
+        /// vicariate has none (the field is optional).
         /// </summary>
         public int? VicarId { get; set; }
 
@@ -68,6 +69,23 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Input.Vicariate
         /// Gets or sets the identifier of the vicariate to update.
         /// </summary>
         public int Id { get; set; }
+    }
+
+    /// <summary>
+    /// Input DTO to add parishes of the diocese to a vicariate ("Add Parish To The Vicariate" on the vicariate edit page).
+    /// Bound from the request body of VicariateController.AddParishesToVicariate.
+    /// </summary>
+    public class VicariateParishDTO
+    {
+        /// <summary>
+        /// Gets or sets the identifier of the vicariate the parishes are added to.
+        /// </summary>
+        public int VicariateId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the identifiers of the parishes (dbo.Parish.Id of main parishes of the diocese) to add to the vicariate.
+        /// </summary>
+        public List<int> ParishIds { get; set; } = [];
     }
 
     /// <summary>

@@ -235,7 +235,7 @@ export function FormSelect<T extends FieldValues>({ control, name, id, label, hi
   )
 }
 
-export function FormMultiSelect<T extends FieldValues>({ control, name, id, label, hint, options, placeholder, required, disabled, onSearch }: Bind<T> & {
+export function FormMultiSelect<T extends FieldValues>({ control, name, id, label, hint, options, placeholder, required, disabled, onSearch, scrollable }: Bind<T> & {
   id?: string
   label: string
   hint?: string
@@ -247,13 +247,15 @@ export function FormMultiSelect<T extends FieldValues>({ control, name, id, labe
   loading?: boolean
   /** The search text changed: the options are the page's answer to it (a server-side list) and are not filtered here. */
   onSearch?: (text: string) => void
+  /** Cap the height of the selected chips, so a long selection scrolls inside the field. */
+  scrollable?: boolean
 }) {
   const readOnly = useFormReadOnly()
   return (
     <>
       <RequiredReporter control={control} name={name} required={required} />
     <Controller control={control} name={name} render={({ field, fieldState }) => (
-      <MultiSelect name={id ?? field.name} label={label} infoTooltip={hint} options={toDropdownOptions(options)} placeholder={placeholder} required={required} disabled={disabled || readOnly} onSearchChange={onSearch}
+      <MultiSelect name={id ?? field.name} label={label} infoTooltip={hint} options={toDropdownOptions(options)} placeholder={placeholder} required={required} disabled={disabled || readOnly} onSearchChange={onSearch} scrollable={scrollable}
         value={(field.value as string[] | undefined) ?? []} onValueChange={(value) => { field.onChange(value) }} error={fieldState.error?.message} />
     )} />
     </>
@@ -281,11 +283,11 @@ export function FormSwitch<T extends FieldValues>({ control, name, id, label, de
   )
 }
 
-export function FormCheckboxGroup<T extends FieldValues>({ control, name, id, legend, options, disabled, inline }: Bind<T> & { id?: string; legend: string; options: readonly FieldOption[]; disabled?: boolean; /** The options sit in one row. */ inline?: boolean }) {
+export function FormCheckboxGroup<T extends FieldValues>({ control, name, id, legend, options, disabled, inline, required }: Bind<T> & { id?: string; legend: string; options: readonly FieldOption[]; disabled?: boolean; /** The options sit in one row. */ inline?: boolean; required?: boolean }) {
   const readOnly = useFormReadOnly()
   return (
     <Controller control={control} name={name} render={({ field, fieldState }) => (
-      <CheckboxGroup name={id ?? field.name} label={legend} options={toDropdownOptions(options)} disabled={disabled || readOnly} direction={inline ? 'horizontal' : 'vertical'} value={(field.value as string[] | undefined) ?? []} onValueChange={(value) => { field.onChange(value) }} error={fieldState.error?.message} />
+      <CheckboxGroup name={id ?? field.name} label={legend} options={toDropdownOptions(options)} required={required} disabled={disabled || readOnly} direction={inline ? 'horizontal' : 'vertical'} value={(field.value as string[] | undefined) ?? []} onValueChange={(value) => { field.onChange(value) }} error={fieldState.error?.message} />
     )} />
   )
 }

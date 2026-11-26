@@ -130,6 +130,46 @@ namespace CatholicConnect.Diocese.Application.Services.Vicariate
             return result;
         }
 
+        /// <summary>
+        /// Returns the parishes that can be added to one vicariate of the diocese.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the picker of "Add Parish To The Vicariate" on the vicariate edit page.
+        /// Request Flow: VicariateController.GetVicariateParishOptions() -> VicariateService.GetVicariateParishOptionsAsync() -> IVicariateRepository.GetVicariateParishOptionsAsync().
+        /// Validation Details: The request must carry a user.
+        /// Business Logic: An empty list is a normal answer; the repository limits the list to the user's diocese.
+        /// Repository Interaction: Calls IVicariateRepository.GetVicariateParishOptionsAsync().
+        /// Response Details: Success with "Data Retrieved Successfully." and the parishes; UnAuthorized; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="id">The vicariate identifier.</param>
+        /// <returns>ResultArgs containing the parishes.</returns>
+        public async Task<ResultArgs> GetVicariateParishOptionsAsync(int id)
+        {
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else
+                {
+                    result.ResultData = await repository.GetVicariateParishOptionsAsync(id);
+                    result.StatusCode = ErrorCodes.Success;
+                    result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, DioceseLogMessages.GetVicariateParishOptionsFailed, id);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
         #endregion GET Methods
 
         #region POST Methods
@@ -170,7 +210,7 @@ namespace CatholicConnect.Diocese.Application.Services.Vicariate
                         VicariateSaveStatus.EmailExists => (ErrorCodes.Conflict, DioceseMessages.VicariateEmailExists),
                         VicariateSaveStatus.CodeRequired => (ErrorCodes.UnprocessableEntity, DioceseMessages.VicariateCodeRequired),
                         VicariateSaveStatus.InvalidVicar => (ErrorCodes.UnprocessableEntity, DioceseMessages.VicarInvalid),
-                        VicariateSaveStatus.NotFound or VicariateSaveStatus.Done or VicariateSaveStatus.InUse => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        VicariateSaveStatus.NotFound or VicariateSaveStatus.Done or VicariateSaveStatus.InUse or VicariateSaveStatus.InvalidParish or VicariateSaveStatus.ParishInOtherVicariate => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                     result.ResultData = saved > 0 ? saved : null;
@@ -226,7 +266,7 @@ namespace CatholicConnect.Diocese.Application.Services.Vicariate
                         VicariateSaveStatus.NameExists => (ErrorCodes.Conflict, DioceseMessages.VicariateNameExists),
                         VicariateSaveStatus.EmailExists => (ErrorCodes.Conflict, DioceseMessages.VicariateEmailExists),
                         VicariateSaveStatus.InvalidVicar => (ErrorCodes.UnprocessableEntity, DioceseMessages.VicarInvalid),
-                        VicariateSaveStatus.CodeExists or VicariateSaveStatus.CodeRequired or VicariateSaveStatus.InUse => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        VicariateSaveStatus.CodeExists or VicariateSaveStatus.CodeRequired or VicariateSaveStatus.InUse or VicariateSaveStatus.InvalidParish or VicariateSaveStatus.ParishInOtherVicariate => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                 }
@@ -234,6 +274,56 @@ namespace CatholicConnect.Diocese.Application.Services.Vicariate
             catch (Exception ex)
             {
                 AppLogger.LogError(logger, ex, DioceseLogMessages.UpdateVicariateFailed, input.Id);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Adds parishes of the diocese to a vicariate.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Save the picker of "Add Parish To The Vicariate" on the vicariate edit page.
+        /// Request Flow: VicariateController.AddParishesToVicariate() -> VicariateService.AddParishesToVicariateAsync() -> IVicariateRepository.AddParishesToVicariateAsync().
+        /// Validation Details: VicariateParishDTOValidator ran before the action; the request must carry a user.
+        /// Business Logic: Done is "Updated Successfully."; NotFound (the vicariate is not one of the diocese) is "No Record Found."; InvalidParish is
+        /// UnprocessableEntity with "A Selected Parish Is Not A Parish Of This Diocese."; ParishInOtherVicariate (the parish is in another
+        /// vicariate and is not moved) is UnprocessableEntity with "A Selected Parish Already Belongs To Another Vicariate.".
+        /// Repository Interaction: Calls IVicariateRepository.AddParishesToVicariateAsync().
+        /// Response Details: Success; UnAuthorized; NotFound; UnprocessableEntity; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="input">The vicariate and the parishes to add.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        public async Task<ResultArgs> AddParishesToVicariateAsync(VicariateParishDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else
+                {
+                    var status = await repository.AddParishesToVicariateAsync(input);
+                    (result.StatusCode, result.StatusMessage) = status switch
+                    {
+                        VicariateSaveStatus.Done => (ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully),
+                        VicariateSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
+                        VicariateSaveStatus.InvalidParish => (ErrorCodes.UnprocessableEntity, DioceseMessages.VicariateParishInvalid),
+                        VicariateSaveStatus.ParishInOtherVicariate => (ErrorCodes.UnprocessableEntity, DioceseMessages.VicariateParishInOtherVicariate),
+                        VicariateSaveStatus.CodeExists or VicariateSaveStatus.NameExists or VicariateSaveStatus.EmailExists or VicariateSaveStatus.CodeRequired or VicariateSaveStatus.InvalidVicar or VicariateSaveStatus.InUse => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
+                    };
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, DioceseLogMessages.AddParishesToVicariateFailed, input.VicariateId);
                 result.StatusCode = ErrorCodes.InternalServerError;
                 result.StatusMessage = ErrorMessages.InternalServerError;
             }
@@ -277,7 +367,7 @@ namespace CatholicConnect.Diocese.Application.Services.Vicariate
                         VicariateSaveStatus.Done => (ErrorCodes.Success, ErrorMessages.DeleteSuccess),
                         VicariateSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                         VicariateSaveStatus.InUse => (ErrorCodes.Conflict, DioceseMessages.VicariateInUse),
-                        VicariateSaveStatus.CodeExists or VicariateSaveStatus.NameExists or VicariateSaveStatus.EmailExists or VicariateSaveStatus.CodeRequired or VicariateSaveStatus.InvalidVicar => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
+                        VicariateSaveStatus.CodeExists or VicariateSaveStatus.NameExists or VicariateSaveStatus.EmailExists or VicariateSaveStatus.CodeRequired or VicariateSaveStatus.InvalidVicar or VicariateSaveStatus.InvalidParish or VicariateSaveStatus.ParishInOtherVicariate => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed)
                     };
                 }

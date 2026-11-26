@@ -49,6 +49,8 @@ export function ParishNotificationsTab({ canWrite }: ParishNotificationsTabProps
   //#region Columns
   const columns = useMemo<ColumnDef<ParishNotificationSummary>[]>(() => [
     { id: 'title', header: 'Title', accessorKey: 'title' },
+    { id: 'startDate', header: 'Start Date', accessorFn: (notification) => formatDate(notification.startDate), enableSorting: false },
+    { id: 'endDate', header: 'End Date', accessorFn: (notification) => formatDate(notification.endDate), enableSorting: false },
     { id: 'sentTo', header: 'Sent To', accessorFn: (notification) => parishScopeText(notification), enableSorting: false },
     { id: 'recipientCount', header: 'Recipients', accessorKey: 'recipientCount', enableSorting: false },
     { id: 'parishUsers', header: 'Parish Users', accessorFn: (notification) => parishAudienceText(notification), enableSorting: false },

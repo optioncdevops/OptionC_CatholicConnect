@@ -2,7 +2,7 @@ import { unwrapEnvelope, type ApiResponse, type ApiResult, type PagedResult } fr
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
 import type {
-  BaseCommunity, BaseCommunityFamily, BaseCommunityInput, BaseCommunityMember, BaseCommunityMemberQuery, BaseCommunityPresident, BaseCommunityQuery, BaseCommunityRow,
+  BaseCommunity, BaseCommunityFamily, BaseCommunityFamilyQuery, BaseCommunityInput, BaseCommunityMember, BaseCommunityMemberQuery, BaseCommunityPresident, BaseCommunityQuery, BaseCommunityRow,
   BaseCommunityUpdateInput,
 } from '../types/BaseCommunity.types'
 
@@ -10,7 +10,7 @@ const route = (action: string) => apiPath('parish', 'BaseCommunity', action)
 
 /**
  * Base communities (Parish API, `BaseCommunityController`, feature 44): the base communities of the signed-in user's parish with their families, members and
- * president choices. The lists of communities and of members are paged, searched and sorted on the server; ids travel in the query string; a save is JSON. The
+ * president choices. The lists of communities, families and members are paged, searched and sorted on the server; ids travel in the query string; a save is JSON. The
  * parish is never sent. Every method returns an `ApiResult` with the API's message (rule F-11).
  */
 export const baseCommunityService = {
@@ -20,9 +20,9 @@ export const baseCommunityService = {
   get: async (id: number): Promise<ApiResult<BaseCommunity>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<BaseCommunity>>(route('GetBaseCommunity'), { params: { id } })),
 
-  /** The live families of a community (bounded: a community holds tens). */
-  families: async (id: number): Promise<ApiResult<BaseCommunityFamily[]>> =>
-    unwrapEnvelope(await httpClient.get<ApiResponse<BaseCommunityFamily[]>>(route('GetBaseCommunityFamilies'), { params: { id } })),
+  /** One page of the live families of a community. */
+  families: async (query: BaseCommunityFamilyQuery): Promise<ApiResult<PagedResult<BaseCommunityFamily>>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<BaseCommunityFamily>>>(route('GetBaseCommunityFamilies'), { params: query })),
 
   /** One page of the members of the families of a community. */
   members: async (query: BaseCommunityMemberQuery): Promise<ApiResult<PagedResult<BaseCommunityMember>>> =>

@@ -24,9 +24,9 @@ namespace CatholicConnect.Donor.API.Validators.InHand
             });
             When(input => input.IsNewDonor, () =>
             {
-                RuleFor(input => input.FirstName).Must(text => !string.IsNullOrWhiteSpace(text)).WithMessage(DonorMessages.FirstNameRequired).Must(text => text!.Trim().Length <= AuthenticationLimits.NameMaxLength).WithMessage(DonorMessages.FirstNameTooLong);
-                RuleFor(input => input.LastName).Must(text => !string.IsNullOrWhiteSpace(text)).WithMessage(DonorMessages.LastNameRequired).Must(text => text!.Trim().Length <= AuthenticationLimits.NameMaxLength).WithMessage(DonorMessages.LastNameTooLong);
-                RuleFor(input => input.Email).NotEmpty().WithMessage(DonorMessages.EmailRequired).MaximumLength(AuthenticationLimits.EmailMaxLength).WithMessage(DonorMessages.EmailTooLong).EmailAddress().WithMessage(DonorMessages.EmailInvalid);
+                RuleFor(input => input.FirstName).Must(text => !string.IsNullOrWhiteSpace(text)).WithMessage(DonorMessages.FirstNameRequired).Must(text => text!.Trim().Length <= AuthenticationLimits.NameMaxLength).WithMessage(DonorMessages.FirstNameTooLong).Matches(AuthenticationLimits.NoDigitsPattern).WithMessage(DonorMessages.FirstNameNoDigits);
+                RuleFor(input => input.LastName).Must(text => !string.IsNullOrWhiteSpace(text)).WithMessage(DonorMessages.LastNameRequired).Must(text => text!.Trim().Length <= AuthenticationLimits.NameMaxLength).WithMessage(DonorMessages.LastNameTooLong).Matches(AuthenticationLimits.NoDigitsPattern).WithMessage(DonorMessages.LastNameNoDigits);
+                RuleFor(input => input.Email).NotEmpty().WithMessage(DonorMessages.EmailRequired).MaximumLength(AuthenticationLimits.EmailMaxLength).WithMessage(DonorMessages.EmailTooLong).Matches(AuthenticationLimits.EmailPattern).WithMessage(DonorMessages.EmailInvalid);
                 RuleFor(input => input.PhoneNumber).Must(text => !string.IsNullOrWhiteSpace(text)).WithMessage(DonorMessages.PhoneNumberRequired).Matches(ProfileLimits.PhonePattern).WithMessage(DonorMessages.PhoneNumberInvalid);
             });
 

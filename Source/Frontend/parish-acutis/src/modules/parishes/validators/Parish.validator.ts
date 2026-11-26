@@ -122,11 +122,11 @@ const isHttpUrl = (value: string) => {
 /**
  * The schema of the form, a preview of the API validators that shows the same texts. The server stays authoritative: it also checks that the
  * code and the e-mails are free, the country is active, the state belongs to it, the pastor and clergy fit the diocese, and the logo by its content.
- * `isCreate` is true on an add (the diocese is chosen and the pastor and clergy are checked; an update changes neither). `passwordRequired` is
- * true on an add and on the edit of a parish that has no administrator account yet; otherwise the password is optional and checked only when typed.
+ * `isCreate` is true on an add (the diocese is chosen, the pastor and clergy are checked and the administrator account (name, gender, e-mail and
+ * the password typed twice) is required; an update changes none of them and neither shows nor sends the account, which the API keeps).
  * `statesRequired` says whether a country has states (`GetParishOptions` -> `hasStates`): the State is required only for such a country.
  */
-export const parishSchema = (isCreate: boolean, passwordRequired: boolean, statesRequired: (countryId: string) => boolean) =>
+export const parishSchema = (isCreate: boolean, statesRequired: (countryId: string) => boolean) =>
   z
     .object({
       dioceseId: z.string(),
@@ -146,10 +146,10 @@ export const parishSchema = (isCreate: boolean, passwordRequired: boolean, state
       email: z.string().trim().min(1, PARISH_MESSAGES.emailRequired).max(PARISH_FIELD_LIMITS.email, PARISH_MESSAGES.emailTooLong).pipe(z.email(PARISH_MESSAGES.emailInvalid)),
       website: z.string().trim().refine((v) => v === '' || (v.length <= PARISH_FIELD_LIMITS.website && isHttpUrl(v)), PARISH_MESSAGES.websiteInvalid),
       isMemberRegistrationEnabled: z.boolean(),
-      adminFirstName: requiredText(PARISH_MESSAGES.adminFirstNameRequired, PARISH_FIELD_LIMITS.adminName, PARISH_MESSAGES.adminFirstNameTooLong),
-      adminLastName: requiredText(PARISH_MESSAGES.adminLastNameRequired, PARISH_FIELD_LIMITS.adminName, PARISH_MESSAGES.adminLastNameTooLong),
-      adminGender: z.string().refine((v) => GENDER_VALUES.includes(v), PARISH_MESSAGES.adminGenderRequired),
-      adminEmail: z.string().trim().min(1, PARISH_MESSAGES.adminEmailRequired).max(PARISH_FIELD_LIMITS.email, PARISH_MESSAGES.adminEmailTooLong).pipe(z.email(PARISH_MESSAGES.adminEmailInvalid)),
+      adminFirstName: isCreate ? requiredText(PARISH_MESSAGES.adminFirstNameRequired, PARISH_FIELD_LIMITS.adminName, PARISH_MESSAGES.adminFirstNameTooLong) : z.string(),
+      adminLastName: isCreate ? requiredText(PARISH_MESSAGES.adminLastNameRequired, PARISH_FIELD_LIMITS.adminName, PARISH_MESSAGES.adminLastNameTooLong) : z.string(),
+      adminGender: isCreate ? z.string().refine((v) => GENDER_VALUES.includes(v), PARISH_MESSAGES.adminGenderRequired) : z.string(),
+      adminEmail: isCreate ? z.string().trim().min(1, PARISH_MESSAGES.adminEmailRequired).max(PARISH_FIELD_LIMITS.email, PARISH_MESSAGES.adminEmailTooLong).pipe(z.email(PARISH_MESSAGES.adminEmailInvalid)) : z.string(),
       password: z.string(),
       confirmPassword: z.string(),
       pastorId: z.string().nullable(),
@@ -172,10 +172,10 @@ export const parishSchema = (isCreate: boolean, passwordRequired: boolean, state
         if (v.associatePastorIds.length > PARISH_FIELD_LIMITS.clergyMax || v.assistantPastorIds.length > PARISH_FIELD_LIMITS.clergyMax) ctx.addIssue({ code: 'custom', path: ['associatePastorIds'], message: PARISH_MESSAGES.clergyInvalid })
         else if (new Set(chosen).size !== chosen.length) ctx.addIssue({ code: 'custom', path: ['associatePastorIds'], message: PARISH_MESSAGES.clergyDuplicate })
       }
+      if (!isCreate) return
       if (v.password === '') {
-        if (passwordRequired) ctx.addIssue({ code: 'custom', path: ['password'], message: PARISH_MESSAGES.passwordRequired })
-        if (passwordRequired && v.confirmPassword === '') ctx.addIssue({ code: 'custom', path: ['confirmPassword'], message: PARISH_MESSAGES.confirmPasswordRequired })
-        else if (v.confirmPassword !== '') ctx.addIssue({ code: 'custom', path: ['confirmPassword'], message: PARISH_MESSAGES.passwordMismatch })
+        ctx.addIssue({ code: 'custom', path: ['password'], message: PARISH_MESSAGES.passwordRequired })
+        if (v.confirmPassword === '') ctx.addIssue({ code: 'custom', path: ['confirmPassword'], message: PARISH_MESSAGES.confirmPasswordRequired })
         return
       }
       if (v.password.length < PARISH_FIELD_LIMITS.passwordMin) ctx.addIssue({ code: 'custom', path: ['password'], message: PARISH_MESSAGES.passwordTooShort })

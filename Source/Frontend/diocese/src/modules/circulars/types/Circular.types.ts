@@ -126,11 +126,8 @@ export interface CircularQuery extends PageQuery {
 /** The filters of the grid as the selects keep them (an id text, `''` for every value). */
 export interface CircularFilters {
   categoryId: string
-  issuedById: string
   year: string
   status: string
-  languageId: string
-  featured: string
 }
 
 /** The body of `SetCircularStatus`: 2 republish, 3 withdraw. */

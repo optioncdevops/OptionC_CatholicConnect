@@ -68,6 +68,9 @@ namespace CatholicConnect.DPCommon.Infrastructure
             /// <summary>1 when the caller's role holds Read/Write on the News or Events feature of the portal (computed by the service from the menu right).</summary>
             public const string CanManage = "@CanManage";
 
+            /// <summary>An event (dbo.ChurchEvent.Id): the event a file or banner action works on (Events), or the event converted into a news item (News).</summary>
+            public const string EventId = "@EventId";
+
             /// <summary>The role of the signed-in user (the menu right check of News and Events).</summary>
             public const string RoleId = "@RoleId";
 
@@ -312,9 +315,6 @@ namespace CatholicConnect.DPCommon.Infrastructure
 
             /// <summary>The contact phone, or NULL.</summary>
             public const string ContactPhone = "@ContactPhone";
-
-            /// <summary>The event a file or banner action works on.</summary>
-            public const string EventId = "@EventId";
 
             /// <summary>The time filter of the list (0 all, 1 upcoming, 2 past).</summary>
             public const string When = "@When";

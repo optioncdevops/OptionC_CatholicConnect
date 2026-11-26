@@ -184,5 +184,67 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.CongregationUs
             Assert.Equal(status, result.StatusCode);
             Assert.Equal(message, result.StatusMessage);
         }
+
+        [Fact]
+        public async Task Methods_NullInput_ThrowArgumentNullException()
+        {
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().GetUserListAsync(null!));
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().AddUserAsync(null!));
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().UpdateUserAsync(null!));
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().DeactivateUserAsync(null!));
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().ResetUserPasswordAsync(null!));
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task GetUserListAsync_NullQuery_ThrowsBeforeTheRepositoryAndTheUserCheck()
+        {
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service(TestUsers.Anonymous()).GetUserListAsync(null!));
+
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task DeactivateUserAsync_UserOfAnotherCongregation_AnswersNotFoundWithoutData()
+        {
+            _repository.Outcome = (int)CongregationUserOutcome.NotFound;
+
+            var result = await Service().DeactivateUserAsync(new CongregationUserKeyDTO { Id = 7, CongregationId = 99 });
+
+            Assert.Equal(ErrorCodes.NotFound, result.StatusCode);
+            Assert.Equal(ErrorMessages.NoRecordFound, result.StatusMessage);
+            Assert.Null(result.ResultData);
+        }
+
+        [Fact]
+        public async Task ResetUserPasswordAsync_UserOfAnotherCongregation_AnswersNotFoundWithoutData()
+        {
+            _repository.Outcome = (int)CongregationUserOutcome.NotFound;
+
+            var result = await Service().ResetUserPasswordAsync(new CongregationUserPasswordDTO { Id = 7, CongregationId = 99 });
+
+            Assert.Equal(ErrorCodes.NotFound, result.StatusCode);
+            Assert.Equal(ErrorMessages.NoRecordFound, result.StatusMessage);
+            Assert.Null(result.ResultData);
+        }
+
+        [Fact]
+        public async Task GetUserListAsync_SignedIn_ResultDataIsThePagedResultWithItsItems()
+        {
+            var result = await Service().GetUserListAsync(new CongregationUserQueryDTO { CongregationId = 3 });
+
+            var page = Assert.IsType<PagedResult<CongregationUserResult>>(result.ResultData);
+            Assert.Equal(1, page.TotalCount);
+            Assert.Equal(7, Assert.Single(page.Items).Id);
+        }
+
+        [Fact]
+        public async Task DeactivateUserAsync_Done_ResultDataIsEmpty()
+        {
+            var result = await Service().DeactivateUserAsync(new CongregationUserKeyDTO { Id = 7, CongregationId = 3 });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Null(result.ResultData);
+        }
     }
 }

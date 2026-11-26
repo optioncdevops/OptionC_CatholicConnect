@@ -127,5 +127,85 @@ namespace CatholicConnect.Parish.Application.Tests.Services.MemberNote
 
             Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
         }
+
+        [Fact]
+        public async Task GetNotesAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service().GetNotesAsync(5);
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task GetNoteByIdAsync_NoUser_ReturnsUnAuthorizedWithoutReadingData()
+        {
+            var result = await Service(TestUsers.Anonymous()).GetNoteByIdAsync(2);
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task GetNoteByIdAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service().GetNoteByIdAsync(2);
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task AddNoteAsync_NoUser_ReturnsUnAuthorizedWithoutWriting()
+        {
+            var result = await Service(TestUsers.Anonymous()).AddNoteAsync(new MemberNoteDTO { MemberId = 5, Notes = "Visited." });
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task AddNoteAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service().AddNoteAsync(new MemberNoteDTO { MemberId = 5, Notes = "Visited." });
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task UpdateNoteAsync_NoUser_ReturnsUnAuthorizedWithoutWriting()
+        {
+            var result = await Service(TestUsers.Anonymous()).UpdateNoteAsync(new MemberNoteUpdateDTO { Id = 2, MemberId = 5, Notes = "Visited." });
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task UpdateNoteAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service().UpdateNoteAsync(new MemberNoteUpdateDTO { Id = 2, MemberId = 5, Notes = "Visited." });
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task DeleteNoteAsync_NoUser_ReturnsUnAuthorizedWithoutWriting()
+        {
+            var result = await Service(TestUsers.Anonymous()).DeleteNoteAsync(2);
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(0, _repository.Calls);
+        }
     }
 }

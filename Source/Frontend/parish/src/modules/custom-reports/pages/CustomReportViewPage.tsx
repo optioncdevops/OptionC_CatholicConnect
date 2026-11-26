@@ -30,7 +30,7 @@ export default function CustomReportViewPage() {
 
   //#region States
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
-  const run = useCustomReportRun(id === undefined ? undefined : toRunQuery(id, state))
+  const run = useCustomReportRun(id === undefined || report.data === undefined ? undefined : toRunQuery(id, state))
   //#endregion
 
   //#region Functions

@@ -34,13 +34,14 @@ const eventIdOfPage: (location: { pathname: string; search: string; state: unkno
  * `public-events` module), opened in a new tab. It shows only when the page has an event.
  */
 const pagePreview: PagePreviewResolver = (location) => {
+  if (location.pathname === '/registration' || location.pathname === '/sharing') return null
   const eventId = eventIdOfPage(location)
   return eventId === undefined ? null : { label: 'Preview', href: `/registration?eventId=${idToText(eventId)}` }
 }
 
 /** Static application settings: names, paging defaults, upload limits. Business rules live on the server. */
 export const appConfig = {
-  appName: 'Catholic Manager',
+  appName: 'EventGive',
   /** The page title of the one module of this app (the Event API). */
   moduleTitle: 'Event',
   pageSizes: [10, 25, 50, 100],

@@ -176,5 +176,56 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.Member
             Assert.Equal([nameof(IMemberService.DeleteMemberAsync)], _service.Calls);
             Assert.Equal(8, _service.LastArgument);
         }
+
+        [Theory]
+        [InlineData(ErrorCodes.NotFound, StatusCodes.Status404NotFound, ErrorMessages.NoRecordFound)]
+        [InlineData(ErrorCodes.Conflict, StatusCodes.Status409Conflict, ParishMessages.MemberCodeExists)]
+        [InlineData(ErrorCodes.UnprocessableEntity, StatusCodes.Status422UnprocessableEntity, ParishMessages.FamilyInvalid)]
+        public async Task UpdateMember_ServiceRefuses_ReturnsTheStatusWithTheBody(int code, int status, string message)
+        {
+            _service.Answer = new ResultArgs { StatusCode = code, StatusMessage = message };
+
+            var result = await Controller().UpdateMember(new MemberUpdateDTO { Id = 8 });
+
+            Assert.Equal(status, ActionResults.StatusOf(result));
+            Assert.Same(_service.Answer, Assert.IsAssignableFrom<ObjectResult>(result).Value);
+        }
+
+        [Theory]
+        [InlineData(ErrorCodes.NotFound, StatusCodes.Status404NotFound, ErrorMessages.NoRecordFound)]
+        [InlineData(ErrorCodes.Conflict, StatusCodes.Status409Conflict, ParishMessages.MemberIsHead)]
+        public async Task DeleteMember_ServiceRefuses_ReturnsTheStatusWithTheBody(int code, int status, string message)
+        {
+            _service.Answer = new ResultArgs { StatusCode = code, StatusMessage = message };
+
+            var result = await Controller().DeleteMember(8);
+
+            Assert.Equal(status, ActionResults.StatusOf(result));
+            Assert.Same(_service.Answer, Assert.IsAssignableFrom<ObjectResult>(result).Value);
+            Assert.Equal(8, _service.LastArgument);
+        }
+
+        [Fact]
+        public async Task RestoreMember_ServiceAnswersNotFound_Returns404WithTheBody()
+        {
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.NotFound, StatusMessage = ErrorMessages.NoRecordFound };
+
+            var result = await Controller().RestoreMember(8);
+
+            Assert.Equal(StatusCodes.Status404NotFound, ActionResults.StatusOf(result));
+            Assert.Same(_service.Answer, Assert.IsType<NotFoundObjectResult>(result).Value);
+            Assert.Equal(8, _service.LastArgument);
+        }
+
+        [Fact]
+        public async Task ArchiveMember_ServiceAnswersNotFound_Returns404WithTheBody()
+        {
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.NotFound, StatusMessage = ErrorMessages.NoRecordFound };
+
+            var result = await Controller().ArchiveMember(8);
+
+            Assert.Equal(StatusCodes.Status404NotFound, ActionResults.StatusOf(result));
+            Assert.Same(_service.Answer, Assert.IsType<NotFoundObjectResult>(result).Value);
+        }
     }
 }

@@ -26,5 +26,29 @@ namespace CatholicConnect.Parish.API.Tests.Validators.AuditReport
             Assert.Equal([ParishMessages.AuditReportCategoryInvalid], Messages(new AuditReportQueryDTO { FromYear = 2020, ToYear = 2024, Category = (AuditReportCategory)5 }));
             Assert.Equal("To Year Cannot Be Before From Year.", ParishMessages.AuditReportToYearBeforeFromYear);
         }
+
+        /// <summary>The first and the last allowed year pass, one outside each end fails, and a span of 49 years passes while 50 fails.</summary>
+        [Fact]
+        public void Query_YearBoundsAndSpanEdge_AreExact()
+        {
+            Assert.Empty(Messages(new AuditReportQueryDTO { FromYear = AuditReportLimits.MinYear, ToYear = AuditReportLimits.MinYear }));
+            Assert.Empty(Messages(new AuditReportQueryDTO { FromYear = AuditReportLimits.MaxYear, ToYear = AuditReportLimits.MaxYear }));
+            Assert.Equal([ParishMessages.AuditReportFromYearInvalid], Messages(new AuditReportQueryDTO { FromYear = AuditReportLimits.MinYear - 1, ToYear = AuditReportLimits.MinYear }));
+            Assert.Equal([ParishMessages.AuditReportToYearInvalid], Messages(new AuditReportQueryDTO { FromYear = 2100, ToYear = AuditReportLimits.MaxYear + 1 }));
+            Assert.Empty(Messages(new AuditReportQueryDTO { FromYear = 2000, ToYear = 2000 + AuditReportLimits.MaxYears - 1 }));
+            Assert.Equal([ParishMessages.AuditReportTooManyYears], Messages(new AuditReportQueryDTO { FromYear = 2000, ToYear = 2000 + AuditReportLimits.MaxYears }));
+        }
+
+        /// <summary>Every defined category passes and a value outside the enumeration is refused.</summary>
+        [Fact]
+        public void Query_Category_OnlyDefinedValuesPass()
+        {
+            foreach (var category in Enum.GetValues<AuditReportCategory>())
+            {
+                Assert.Empty(Messages(new AuditReportQueryDTO { FromYear = 2020, ToYear = 2024, Category = category }));
+            }
+
+            Assert.Equal([ParishMessages.AuditReportCategoryInvalid], Messages(new AuditReportQueryDTO { FromYear = 2020, ToYear = 2024, Category = (AuditReportCategory)(-1) }));
+        }
     }
 }

@@ -122,5 +122,41 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.Family
             Assert.Same(_service.Answer, Assert.IsType<ConflictObjectResult>(result).Value);
             Assert.Equal(4, _service.LastArgument);
         }
+
+        [Theory]
+        [InlineData(ErrorCodes.NotFound, StatusCodes.Status404NotFound, ErrorMessages.NoRecordFound)]
+        [InlineData(ErrorCodes.Conflict, StatusCodes.Status409Conflict, ParishMessages.FamilyEmailExists)]
+        [InlineData(ErrorCodes.UnprocessableEntity, StatusCodes.Status422UnprocessableEntity, ParishMessages.HeadInvalid)]
+        public async Task UpdateFamily_ServiceRefuses_ReturnsTheStatusWithTheBody(int code, int status, string message)
+        {
+            _service.Answer = new ResultArgs { StatusCode = code, StatusMessage = message };
+
+            var result = await Controller().UpdateFamily(new FamilyUpdateDTO { Id = 4 });
+
+            Assert.Equal(status, ActionResults.StatusOf(result));
+            Assert.Same(_service.Answer, Assert.IsAssignableFrom<ObjectResult>(result).Value);
+        }
+
+        [Fact]
+        public async Task BulkUpdateFamilies_ServiceAnswersUnprocessable_Returns422WithTheBody()
+        {
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.UnprocessableEntity, StatusMessage = ParishMessages.FamilyMissionParishInvalid };
+
+            var result = await Controller().BulkUpdateFamilies(new FamilyBulkUpdateDTO { FamilyIds = [1] });
+
+            Assert.Equal(StatusCodes.Status422UnprocessableEntity, ActionResults.StatusOf(result));
+            Assert.Same(_service.Answer, Assert.IsType<UnprocessableEntityObjectResult>(result).Value);
+        }
+
+        [Fact]
+        public async Task DeleteFamily_ServiceAnswersNotFound_Returns404WithTheBody()
+        {
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.NotFound, StatusMessage = ErrorMessages.NoRecordFound };
+
+            var result = await Controller().DeleteFamily(4);
+
+            Assert.Equal(StatusCodes.Status404NotFound, ActionResults.StatusOf(result));
+            Assert.Same(_service.Answer, Assert.IsType<NotFoundObjectResult>(result).Value);
+        }
     }
 }

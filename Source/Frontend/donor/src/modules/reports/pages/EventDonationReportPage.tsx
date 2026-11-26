@@ -3,7 +3,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { NativeSelect } from '@app/components/form'
-import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
+import { FilterBar, PageHeader, Show, Stack, PagePanel } from '@app/components/layout'
 import { Alert, Tabs } from '@app/components/ui'
 import { downloadBlob } from '@app/utilities/downloadFile'
 import { todayIsoDate } from '@app/utilities/dateFormat'
@@ -82,6 +82,7 @@ export default function EventDonationReportPage() {
   return (
     <Stack gap={4}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      <PagePanel>
       <Show when={events.error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(events.error)}</Alert>
       </Show>
@@ -126,6 +127,7 @@ export default function EventDonationReportPage() {
         onStateChange={setTable}
         pageTitle={PAGE_TITLE}
       />
+      </PagePanel>
     </Stack>
   )
   //#endregion

@@ -217,27 +217,28 @@ namespace CatholicConnect.Parish.API.Controllers.MyMinistry
         }
 
         /// <summary>
-        /// Returns the members of one of the signed-in office bearer's ministries.
+        /// Returns one page of the members of one of the signed-in office bearer's ministries.
         /// </summary>
         /// <remarks>
-        /// Purpose: The Members card of the edit form opened from Groups.
+        /// Purpose: The Members card of the edit form opened from Groups (server-side paging, search and sort).
         /// Request Flow: Client API GET -> MyMinistryController.GetMyMinistryMembers() -> IMyMinistryService.GetMembersAsync() -> Database.
-        /// Validation Details: FeatureAccessFilter checks the right on the feature; the service checks that the user is an active office bearer of the ministry.
+        /// Validation Details: MinistryMemberQueryDTOValidator runs before the action; FeatureAccessFilter checks the right on the feature; the service checks that the user is an active office bearer of the ministry.
         /// Business Logic: None at the controller level; delegates to the service layer.
         /// Service Interaction: Calls IMyMinistryService.GetMembersAsync().
-        /// Response Details: Standard ResultArgs holding the list of MinistryMemberResult with status 200, or 401, 403, 500.
+        /// Response Details: Standard ResultArgs holding a PagedResult of MinistryMemberResult with status 200, or 400, 401, 403, 500.
         /// </remarks>
-        /// <param name="ministryId">The ministry.</param>
-        /// <returns>The members.</returns>
-        /// <response code="200">The members.</response>
+        /// <param name="query">The ministry, the paging, search and sort values.</param>
+        /// <returns>The page and the total count.</returns>
+        /// <response code="200">The page.</response>
+        /// <response code="400">The query values are invalid.</response>
         /// <response code="403">No right on the feature, or not an active office bearer of the ministry.</response>
         /// <response code="500">Internal server error occurred.</response>
         [HttpGet]
         [ActionName(ApiActionName.Parish.GetMyMinistryMembers)]
         [SwaggerOperation(Summary = ParishSwaggerOperationDocs.MyMinistry.GetMyMinistryMembersSummary, Description = ParishSwaggerOperationDocs.MyMinistry.GetMyMinistryMembersDescription)]
-        public async Task<IActionResult> GetMyMinistryMembers([FromQuery] int ministryId)
+        public async Task<IActionResult> GetMyMinistryMembers([FromQuery] MinistryMemberQueryDTO query)
         {
-            return ApiResultArgs(await service.GetMembersAsync(ministryId), APIHttpType.HttpGet);
+            return ApiResultArgs(await service.GetMembersAsync(query), APIHttpType.HttpGet);
         }
 
         /// <summary>

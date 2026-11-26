@@ -55,8 +55,8 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Controllers.CfrSync
             ArgumentNullException.ThrowIfNull(controller);
             Assert.NotNull(controller.GetMethod("GetCfrSyncList")!.GetParameters().Single().GetCustomAttribute<FromQueryAttribute>());
             Assert.NotNull(controller.GetMethod("GetCfrSyncAudit")!.GetParameters().Single().GetCustomAttribute<FromQueryAttribute>());
-            Assert.NotNull(controller.GetMethod("RunCfrSync")!.GetParameters().Single().GetCustomAttribute<FromBodyAttribute>());
-            Assert.NotNull(controller.GetMethod("RetryCfrSyncRow")!.GetParameters().Single().GetCustomAttribute<FromBodyAttribute>());
+            Assert.NotNull(controller.GetMethod("RunCfrSync")!.GetParameters().First().GetCustomAttribute<FromBodyAttribute>());
+            Assert.NotNull(controller.GetMethod("RetryCfrSyncRow")!.GetParameters().First().GetCustomAttribute<FromBodyAttribute>());
             Assert.Empty(controller.GetMethod("GetCfrSyncStatus")!.GetParameters());
         }
 
@@ -122,6 +122,20 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Controllers.CfrSync
             Assert.Same(retry, _service.LastArgument);
             Assert.Equal([nameof(ICfrSyncService.GetCfrSyncStatusAsync), nameof(ICfrSyncService.GetCfrSyncListAsync), nameof(ICfrSyncService.GetCfrSyncAuditAsync), nameof(ICfrSyncService.RunCfrSyncAsync), nameof(ICfrSyncService.RetryCfrSyncRowAsync)], _service.Calls);
             Assert.Equal(CfrSyncKind.Diocese, _service.LastKind);
+        }
+
+        [Fact]
+        public async Task DioceseController_RunAndRetry_PassTheRequestAbortedTokenToTheService()
+        {
+            using var source = new CancellationTokenSource();
+            var controller = DioceseController();
+
+            await controller.RunCfrSync(new CfrSyncRunDTO { Scope = CfrSyncScope.All }, source.Token);
+            Assert.Equal(source.Token, _service.LastToken);
+
+            using var second = new CancellationTokenSource();
+            await controller.RetryCfrSyncRow(new CfrSyncRetryDTO { EntityType = CfrSyncEntityType.Diocese, EntityId = 12 }, second.Token);
+            Assert.Equal(second.Token, _service.LastToken);
         }
 
         [Fact]

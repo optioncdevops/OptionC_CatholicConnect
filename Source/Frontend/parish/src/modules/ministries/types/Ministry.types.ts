@@ -67,6 +67,14 @@ export interface MinistryUpdateInput extends MinistryInput {
   id: number
 }
 
+/**
+ * The query of the members card (`GetMinistryMembers`, or `GetMyMinistryMembers` from Groups); the sort keys are `name`, `role`, `type`, `dateFrom` and
+ * `status` (the default is the active first, by role order and name); the search is a prefix of the person's last or first name.
+ */
+export interface MinistryMemberQuery extends PageQuery {
+  ministryId: number
+}
+
 /** One member of a ministry (`MinistryMemberResult`); the status is 1 Active, 2 Inactive, 3 Exit. */
 export interface MinistryMember {
   id: number

@@ -3,6 +3,7 @@ import type { AppIconComponent } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Fact, Grid, Row, Show, Stack, Text } from '@app/components/layout'
+import { CatholicContentWidget, catholicContentWidgetEnabled } from '@app/components/integrations'
 import { Alert, Avatar, Button, Icon, PageSpinner } from '@app/components/ui'
 import { Card, CardCell, CardGrid, CardLink, KpiCard, PageToolbar } from '@app/components/workspace'
 import { usePageTitle } from '@app/hooks/usePageTitle'
@@ -22,7 +23,7 @@ const TILE_ICONS: Readonly<Record<number, AppIconComponent>> = { 34: Church, 5: 
 /**
  * The dashboard of the Parish app (legacy `dashboard`, P76), in the same card language as the Diocese dashboard: a light title row (the date, the parish name, My Profile), one
  * card per figure the role may read (each opens its page), the parish details card, the banners and the latest announcements, current connect cards, councils, associations and
- * institutions as cards of equal height. The server sends only the sections the role may read; the saint of the day and the gospel are deferred (P9).
+ * institutions as cards of equal height. The server sends only the sections the role may read; the Saint of the Day comes from the Catholic Content widget (full width under the figures, only in a build with the widget key); the gospel is deferred (P9).
  */
 export default function DashboardPage() {
   //#region Hooks
@@ -63,8 +64,13 @@ export default function DashboardPage() {
             />
           </CardCell>
         ))}
+        <Show when={catholicContentWidgetEnabled}>
+          <CardCell span="12">
+            <CatholicContentWidget id="widgetSaintOfTheDay" sections={['saint']} layout="compact" showDate={false} />
+          </CardCell>
+        </Show>
         <CardCell span="12">
-          <Card id="cardDashboardParish" title="Parish details">
+          <Card id="cardDashboardParish" title="Parish Details">
             <Stack gap={4}>
               <Row gap={4}>
                 <Avatar name={parish.parishName} src={toImageDataUrl(parish.logo, parish.logoContentType)} size="lg" />
@@ -103,7 +109,7 @@ export default function DashboardPage() {
         <Show when={access.canReadConnectCards}>
           <DashboardListCard
             id="cardDashboardConnectCards"
-            title="Connect cards"
+            title="Connect Cards"
             emptyText="No current connect cards."
             viewAllPath={DASHBOARD_PATHS.connectCards}
             items={connectCards.map((card) => ({ id: intToText(card.id), primary: card.name, secondary: cardDates(card.dateFrom, card.dateTo) }))}
@@ -121,7 +127,7 @@ export default function DashboardPage() {
         <Show when={access.canReadAssociations}>
           <DashboardListCard
             id="cardDashboardAssociations"
-            title="Groups and associations"
+            title="Groups And Associations"
             emptyText="No associations."
             viewAllPath={DASHBOARD_PATHS.associations}
             items={ministriesOfKind(ministries, DASHBOARD_MINISTRY_KIND.association).map((item) => ({ id: intToText(item.id), primary: item.name, badge: `${formatCount(item.memberCount)} Members` }))}

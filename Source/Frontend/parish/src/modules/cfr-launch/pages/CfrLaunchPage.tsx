@@ -26,6 +26,7 @@ export default function CfrLaunchPage() {
 
   //#region States
   const [input] = useState(() => launchInputFromSearch(location.search))
+  const [unresolved, setUnresolved] = useState<string>()
   const started = useRef(false)
   //#endregion
 
@@ -34,13 +35,18 @@ export default function CfrLaunchPage() {
   useEffect(() => {
     if (input === null || started.current) return
     started.current = true
+    // The one-time code is removed from the address bar at once (replace navigation), as the auto-login page does.
+    void navigate(CFR_LAUNCH_PATHS.launch, { replace: true })
     mutate(input, {
-      onSuccess: ({ data }) => {
+      onSuccess: ({ data, statusMessage }) => {
         if (data.redirectUrl) {
           globalThis.location.replace(data.redirectUrl)
           return
         }
-        if (data.session === null) return
+        if (data.session === null) {
+          setUnresolved(statusMessage)
+          return
+        }
         saveCfrSession(data.cfr)
         login(data.session.token, data.session.user, data.session.roles, data.session.menu)
         void navigate(CFR_LAUNCH_PATHS.dashboard, { replace: true })
@@ -55,8 +61,8 @@ export default function CfrLaunchPage() {
   return (
     <AuthShell title={PAGE_TITLE} subtitle="Opening Your Account From CFR">
       <Stack gap={5}>
-        <Show when={launch.isError} fallback={<Spinner label="Signing In" />}>
-          <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(launch.error)}</Alert>
+        <Show when={launch.isError || unresolved !== undefined} fallback={<Spinner label="Signing In" />}>
+          <Alert tone="danger" title={PAGE_TITLE}>{launch.isError ? errorMessage(launch.error) : unresolved}</Alert>
           <TextLink id="lnkBackToSignIn" to={CFR_LAUNCH_PATHS.login}>Back To Sign In</TextLink>
         </Show>
       </Stack>

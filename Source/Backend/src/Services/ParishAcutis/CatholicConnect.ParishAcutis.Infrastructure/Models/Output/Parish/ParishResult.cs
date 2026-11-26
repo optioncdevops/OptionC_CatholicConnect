@@ -355,9 +355,6 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Parish
         /// <summary>The pastor or a clergy selection is not an active person of the diocese with the right role.</summary>
         InvalidClergy = -7,
 
-        /// <summary>The parish has no administrator account and no password was given to create one.</summary>
-        AdminPasswordRequired = -8,
-
         /// <summary>The parish still has mission parishes.</summary>
         HasMissionParishes = -9,
 

@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { NativeSelect, RadioGroup } from '@app/components/form'
-import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
+import { FilterBar, PageHeader, Show, Stack, PagePanel } from '@app/components/layout'
 import { Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import type { MyGivingFilterValues, RecurringGiving } from '../types/Giving.types'
@@ -62,6 +62,7 @@ export default function MyGivingPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      <PagePanel>
       <Tabs id="tabsMyGiving" items={TABS} value={tab} onChange={setTab} />
       <FilterBar>
         <RadioGroup
@@ -109,6 +110,7 @@ export default function MyGivingPage() {
         <RecurringGivingTable key={`inactive-${filter.donorTypeId}`} donorTypeId={filter.donorTypeId} isActive={false} pageTitle={PAGE_TITLE} canWrite={access.canWrite} onEdit={handleEdit} onStop={handleStop} />
       </Show>
       <StopRecurringModal schedule={toStop} pageTitle={PAGE_TITLE} onClose={() => { setToStop(null) }} />
+      </PagePanel>
     </Stack>
   )
   //#endregion

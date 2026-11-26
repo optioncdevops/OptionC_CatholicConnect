@@ -14,18 +14,6 @@ export const dashboardService = {
   get: async (filter: DashboardFilter): Promise<ApiResult<DashboardData>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<DashboardData>>(route('GetDashboard'), { params: filter })),
 
-  /** The cover image of an event card as an image file (it needs the bearer token, so it is fetched as a blob). */
-  eventImage: async (eventId: number, imageId: number): Promise<Blob> =>
-    await httpClient.get<Blob>(apiPath('event', 'EventFile', 'GetEventImage'), { params: { eventId, imageId }, responseType: 'blob' }),
-
-  /** The logo of a sponsor shown on an event card, as an image file. */
-  sponsorLogo: async (eventId: number, id: number): Promise<Blob> =>
-    await httpClient.get<Blob>(apiPath('event', 'Sponsor', 'GetSponsorLogo'), { params: { eventId, id }, responseType: 'blob' }),
-
-  /** The photo of a speaker shown on an event card, as an image file. */
-  speakerPhoto: async (eventId: number, id: number): Promise<Blob> =>
-    await httpClient.get<Blob>(apiPath('event', 'Speaker', 'GetSpeakerLogo'), { params: { eventId, id }, responseType: 'blob' }),
-
   completeTask: async (eventId: number, id: number): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.put<ApiResponse<null>>(apiPath('event', 'Checklist', 'SetTaskCompleted'), undefined, { params: { eventId, id, isCompleted: true } })),
 }

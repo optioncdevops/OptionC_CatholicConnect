@@ -145,6 +145,22 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Dashboard
             Assert.Equal(4, _settings.ReceivedBannerId);
         }
 
+        /// <summary>A banner identifier below 1 answers BadRequest without reading the banner.</summary>
+        /// <param name="bannerId">The identifier.</param>
+        /// <returns>A task.</returns>
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-1)]
+        public async Task GetBannerAsync_IdentifierBelowOne_ReturnsBadRequest(int bannerId)
+        {
+            var result = await Service().GetBannerAsync(bannerId);
+
+            Assert.Equal(ErrorCodes.BadRequest, result.StatusCode);
+            Assert.Equal(ErrorMessages.BadRequest, result.StatusMessage);
+            Assert.Equal(0, _settings.ReceivedBannerId);
+            Assert.Empty(_logger.Entries);
+        }
+
         /// <summary>A banner of another parish answers NotFound without a warning.</summary>
         /// <returns>A task.</returns>
         [Fact]

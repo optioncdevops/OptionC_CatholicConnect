@@ -47,6 +47,22 @@ namespace CatholicConnect.DPCommon.Infrastructure.Interfaces.News
         /// <returns>The stored file, or null.</returns>
         Task<NewsStoredFileResult?> GetStoredFileAsync(bool canManage, int newsId, int? fileId);
 
+        /// <summary>
+        /// Reads the right of the signed-in user to the Events feature of the calling portal (feature 60 for the Diocese portal, 115 for the Parish portal), which converting
+        /// an event into a news item needs besides the News right.
+        /// </summary>
+        /// <param name="portal">The calling portal.</param>
+        /// <returns>1 Read/Write, 2 Read Only, 0 Deny.</returns>
+        Task<int> GetEventAccessRightAsync(NewsPortal portal);
+
+        /// <summary>
+        /// Reads the banner and the files of the event a converted news item of the caller's scope came from, for the service to copy into the News folder.
+        /// </summary>
+        /// <param name="canManage">True when the caller holds Read/Write on the News feature.</param>
+        /// <param name="newsId">The converted news item.</param>
+        /// <returns>The banner (kind 0) and the files, in order; empty when the item is not a converted item of the scope.</returns>
+        Task<List<NewsSourceFileResult>> GetSourceFilesAsync(bool canManage, int newsId);
+
         #endregion GET Methods
 
         #region POST Methods
@@ -66,6 +82,14 @@ namespace CatholicConnect.DPCommon.Infrastructure.Interfaces.News
         /// <param name="input">The stored file.</param>
         /// <returns>The outcome: the new file identifier, or a NewsSaveStatus.</returns>
         Task<NewsSaveResult> AddFileAsync(bool canManage, NewsFileStoreDTO input);
+
+        /// <summary>
+        /// Converts a finished, published event of the caller's scope into a draft news item of the scope, in one transaction, unless a live news item was already made from it.
+        /// </summary>
+        /// <param name="canManage">True when the caller holds Read/Write on the News feature.</param>
+        /// <param name="input">The event and the news category.</param>
+        /// <returns>The outcome: Result 1 with the new item, -9 with the existing item, or another NewsSaveStatus.</returns>
+        Task<NewsConversionResult> ConvertEventAsync(bool canManage, NewsConvertEventDTO input);
 
         #endregion POST Methods
 

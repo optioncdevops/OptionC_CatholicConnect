@@ -273,6 +273,12 @@ namespace CatholicConnect.Unified
             /// <summary>Deletes a vicariate (VicariateController).</summary>
             public const string DeleteVicariate = nameof(DeleteVicariate);
 
+            /// <summary>Returns the parishes that can be added to a vicariate (VicariateController).</summary>
+            public const string GetVicariateParishOptions = nameof(GetVicariateParishOptions);
+
+            /// <summary>Adds parishes to a vicariate (VicariateController).</summary>
+            public const string AddParishesToVicariate = nameof(AddParishesToVicariate);
+
             /// <summary>Returns a page of parishes (ParishController); one page of the parish links of a congregation (MenCongregationParish and WomenCongregationParish controllers).</summary>
             public const string GetParishes = nameof(GetParishes);
 
@@ -1006,6 +1012,9 @@ namespace CatholicConnect.Unified
 
             /// <summary>Uploads a gallery image or attachment of a news item (NewsController), or a gallery image or the flyer of an event (ChurchEventController).</summary>
             public const string UploadFile = nameof(UploadFile);
+
+            /// <summary>Converts a finished, published event into a draft news item (NewsController).</summary>
+            public const string ConvertEventToNews = nameof(ConvertEventToNews);
 
             /// <summary>Removes a gallery image or attachment of a news item (NewsController), or a gallery image or the flyer of an event (ChurchEventController).</summary>
             public const string DeleteFile = nameof(DeleteFile);
@@ -2165,6 +2174,102 @@ namespace CatholicConnect.Unified
             /// <summary>Removes an image of a Gallery Card.</summary>
             public const string DeleteConnectCardImage = nameof(DeleteConnectCardImage);
 
+            /// <summary>Reads one page of the Virtual Store categories of the parish (StoreCategoryController).</summary>
+            public const string GetStoreCategories = nameof(GetStoreCategories);
+
+            /// <summary>Reads one Virtual Store category with the number of its items (StoreCategoryController).</summary>
+            public const string GetStoreCategory = nameof(GetStoreCategory);
+
+            /// <summary>Reads the Virtual Store categories in use (StoreCategoryController).</summary>
+            public const string GetStoreCategoryOptions = nameof(GetStoreCategoryOptions);
+
+            /// <summary>Adds a Virtual Store category (StoreCategoryController).</summary>
+            public const string SaveStoreCategory = nameof(SaveStoreCategory);
+
+            /// <summary>Updates a Virtual Store category (StoreCategoryController).</summary>
+            public const string UpdateStoreCategory = nameof(UpdateStoreCategory);
+
+            /// <summary>Deletes a Virtual Store category that holds no item (StoreCategoryController).</summary>
+            public const string DeleteStoreCategory = nameof(DeleteStoreCategory);
+
+            /// <summary>Reads one page of the Virtual Store items for the staff (StoreItemController).</summary>
+            public const string GetStoreItems = nameof(GetStoreItems);
+
+            /// <summary>Reads one Virtual Store item with its photos for the staff (StoreItemController).</summary>
+            public const string GetStoreItem = nameof(GetStoreItem);
+
+            /// <summary>Reads the lists of the Virtual Store item form and filters (StoreItemController).</summary>
+            public const string GetStoreItemOptions = nameof(GetStoreItemOptions);
+
+            /// <summary>Reads one photo of a Virtual Store item for the staff (StoreItemController).</summary>
+            public const string GetStoreItemImage = nameof(GetStoreItemImage);
+
+            /// <summary>Reads the last 20 changes of a Virtual Store item (StoreItemController).</summary>
+            public const string GetStoreItemHistory = nameof(GetStoreItemHistory);
+
+            /// <summary>Reads the figures of the Virtual Store dashboard for the staff (StoreItemController).</summary>
+            public const string GetStoreItemOverview = nameof(GetStoreItemOverview);
+
+            /// <summary>Reads the text and the photo for an announcement about a Virtual Store item (StoreItemController).</summary>
+            public const string GetStoreItemAnnouncement = nameof(GetStoreItemAnnouncement);
+
+            /// <summary>Reads the Virtual Store items ready to print (StoreItemController).</summary>
+            public const string PrintStoreItems = nameof(PrintStoreItems);
+
+            /// <summary>Exports the Virtual Store items to Excel (StoreItemController).</summary>
+            public const string ExportStoreItems = nameof(ExportStoreItems);
+
+            /// <summary>Adds a Virtual Store item (StoreItemController).</summary>
+            public const string SaveStoreItem = nameof(SaveStoreItem);
+
+            /// <summary>Adds a photo to a Virtual Store item (StoreItemController).</summary>
+            public const string SaveStoreItemImage = nameof(SaveStoreItemImage);
+
+            /// <summary>Updates a Virtual Store item (StoreItemController).</summary>
+            public const string UpdateStoreItem = nameof(UpdateStoreItem);
+
+            /// <summary>Publishes, unpublishes, archives, restores, features or unfeatures one or many Virtual Store items (StoreItemController).</summary>
+            public const string UpdateStoreItemStatus = nameof(UpdateStoreItemStatus);
+
+            /// <summary>Sets or adjusts the quantity of a Virtual Store item (StoreItemController).</summary>
+            public const string UpdateStoreItemQuantity = nameof(UpdateStoreItemQuantity);
+
+            /// <summary>Sets the quantity of many Virtual Store items at once (StoreItemController).</summary>
+            public const string UpdateStoreItemQuantities = nameof(UpdateStoreItemQuantities);
+
+            /// <summary>Makes a photo the main photo of a Virtual Store item (StoreItemController).</summary>
+            public const string UpdateStoreItemMainImage = nameof(UpdateStoreItemMainImage);
+
+            /// <summary>Deletes a Virtual Store item that is a Draft never published (StoreItemController).</summary>
+            public const string DeleteStoreItem = nameof(DeleteStoreItem);
+
+            /// <summary>Removes a photo of a Virtual Store item (StoreItemController).</summary>
+            public const string DeleteStoreItemImage = nameof(DeleteStoreItemImage);
+
+            /// <summary>Reads the banner of the Virtual Store as the members see it (StoreCatalogController).</summary>
+            public const string GetCatalogBanner = nameof(GetCatalogBanner);
+
+            /// <summary>Reads one page of the published Virtual Store items (StoreCatalogController).</summary>
+            public const string GetCatalogItems = nameof(GetCatalogItems);
+
+            /// <summary>Reads one published Virtual Store item with its photos (StoreCatalogController).</summary>
+            public const string GetCatalogItem = nameof(GetCatalogItem);
+
+            /// <summary>Reads the featured Virtual Store items and the new arrivals (StoreCatalogController).</summary>
+            public const string GetCatalogHighlights = nameof(GetCatalogHighlights);
+
+            /// <summary>Reads the categories of the Virtual Store catalogue (StoreCatalogController).</summary>
+            public const string GetCatalogOptions = nameof(GetCatalogOptions);
+
+            /// <summary>Reads one photo of a published Virtual Store item (StoreCatalogController).</summary>
+            public const string GetCatalogImage = nameof(GetCatalogImage);
+
+            /// <summary>Reads the Virtual Store settings of the parish (StoreSettingController).</summary>
+            public const string GetStoreSetting = nameof(GetStoreSetting);
+
+            /// <summary>Saves the Virtual Store settings of the parish (StoreSettingController).</summary>
+            public const string SaveStoreSetting = nameof(SaveStoreSetting);
+
             /// <summary>Reads one page of the blog or forum posts of the parish.</summary>
             public const string GetPosts = nameof(GetPosts);
 
@@ -2441,6 +2546,9 @@ namespace CatholicConnect.Unified
 
             /// <summary>Uploads a gallery image or attachment of a news item (NewsController), or a gallery image or the flyer of an event (ChurchEventController).</summary>
             public const string UploadFile = nameof(UploadFile);
+
+            /// <summary>Converts a finished, published event into a draft news item (NewsController).</summary>
+            public const string ConvertEventToNews = nameof(ConvertEventToNews);
 
             /// <summary>Removes a gallery image or attachment of a news item (NewsController), or a gallery image or the flyer of an event (ChurchEventController).</summary>
             public const string DeleteFile = nameof(DeleteFile);

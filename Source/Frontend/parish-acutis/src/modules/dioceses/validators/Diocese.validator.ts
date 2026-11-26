@@ -122,11 +122,11 @@ const isHttpUrl = (value: string): boolean => {
 }
 
 /**
- * The schema of the form. `passwordRequired` is true on an add and on the edit of a diocese that has no administrator account yet (the
- * API refuses it without a password); otherwise the password is optional and checked only when typed. `statesRequired` says whether a
- * country has states (`GetDioceseOptions` -> `hasStates`), which makes the State required.
+ * The schema of the form. `isCreate` is true on an add: only then is the administrator account (name, gender, e-mail and the password typed
+ * twice) shown and checked; an edit neither shows nor sends it (the API keeps the account). `statesRequired` says whether a country has
+ * states (`GetDioceseOptions` -> `hasStates`), which makes the State required.
  */
-export const dioceseSchema = (passwordRequired: boolean, statesRequired: (countryId: string) => boolean) =>
+export const dioceseSchema = (isCreate: boolean, statesRequired: (countryId: string) => boolean) =>
   z
     .object({
       code: requiredText(DIOCESE_MESSAGES.codeRequired, DIOCESE_FIELD_LIMITS.code, DIOCESE_MESSAGES.codeTooLong),
@@ -146,10 +146,10 @@ export const dioceseSchema = (passwordRequired: boolean, statesRequired: (countr
       fax: z.string().trim().refine((value) => value === '' || (value.length <= DIOCESE_FIELD_LIMITS.fax && FAX_PATTERN.test(value)), DIOCESE_MESSAGES.faxInvalid),
       website: z.string().trim().refine((value) => value === '' || (value.length <= DIOCESE_FIELD_LIMITS.website && isHttpUrl(value)), DIOCESE_MESSAGES.websiteInvalid),
       isClosed: z.boolean(),
-      adminFirstName: requiredText(DIOCESE_MESSAGES.adminFirstNameRequired, DIOCESE_FIELD_LIMITS.adminName, DIOCESE_MESSAGES.adminFirstNameTooLong),
-      adminLastName: requiredText(DIOCESE_MESSAGES.adminLastNameRequired, DIOCESE_FIELD_LIMITS.adminName, DIOCESE_MESSAGES.adminLastNameTooLong),
-      adminGender: z.string().refine((value) => GENDER_VALUES.includes(value), DIOCESE_MESSAGES.adminGenderRequired),
-      adminEmail: z.string().trim().min(1, DIOCESE_MESSAGES.adminEmailRequired).max(DIOCESE_FIELD_LIMITS.email, DIOCESE_MESSAGES.adminEmailTooLong).pipe(z.email(DIOCESE_MESSAGES.adminEmailInvalid)),
+      adminFirstName: isCreate ? requiredText(DIOCESE_MESSAGES.adminFirstNameRequired, DIOCESE_FIELD_LIMITS.adminName, DIOCESE_MESSAGES.adminFirstNameTooLong) : z.string(),
+      adminLastName: isCreate ? requiredText(DIOCESE_MESSAGES.adminLastNameRequired, DIOCESE_FIELD_LIMITS.adminName, DIOCESE_MESSAGES.adminLastNameTooLong) : z.string(),
+      adminGender: isCreate ? z.string().refine((value) => GENDER_VALUES.includes(value), DIOCESE_MESSAGES.adminGenderRequired) : z.string(),
+      adminEmail: isCreate ? z.string().trim().min(1, DIOCESE_MESSAGES.adminEmailRequired).max(DIOCESE_FIELD_LIMITS.email, DIOCESE_MESSAGES.adminEmailTooLong).pipe(z.email(DIOCESE_MESSAGES.adminEmailInvalid)) : z.string(),
       password: z.string(),
       confirmPassword: z.string(),
       logo: z.array(z.instanceof(File)),
@@ -164,10 +164,10 @@ export const dioceseSchema = (passwordRequired: boolean, statesRequired: (countr
       if (v.logo.length > 1) ctx.addIssue({ code: 'custom', path: ['logo'], message: DIOCESE_MESSAGES.logoCount })
       const logoProblem = v.logo[0] ? validateDioceseLogo(v.logo[0]) : undefined
       if (logoProblem) ctx.addIssue({ code: 'custom', path: ['logo'], message: logoProblem })
+      if (!isCreate) return
       if (v.password === '') {
-        if (passwordRequired) ctx.addIssue({ code: 'custom', path: ['password'], message: DIOCESE_MESSAGES.passwordRequired })
-        if (passwordRequired && v.confirmPassword === '') ctx.addIssue({ code: 'custom', path: ['confirmPassword'], message: DIOCESE_MESSAGES.confirmPasswordRequired })
-        else if (v.confirmPassword !== '') ctx.addIssue({ code: 'custom', path: ['confirmPassword'], message: DIOCESE_MESSAGES.passwordMismatch })
+        ctx.addIssue({ code: 'custom', path: ['password'], message: DIOCESE_MESSAGES.passwordRequired })
+        if (v.confirmPassword === '') ctx.addIssue({ code: 'custom', path: ['confirmPassword'], message: DIOCESE_MESSAGES.confirmPasswordRequired })
         return
       }
       if (v.password.length < DIOCESE_FIELD_LIMITS.passwordMin) ctx.addIssue({ code: 'custom', path: ['password'], message: DIOCESE_MESSAGES.passwordTooShort })

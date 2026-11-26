@@ -2,9 +2,12 @@ import { unwrapEnvelope, type ApiResponse, type ApiResult, type PagedResult } fr
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
 import { toFormData } from '@app/utilities/multipart'
-import type { EventCalendarQuery, EventDetail, EventInput, EventOccurrence, EventOptions, EventQuery, EventRow, EventUpdateInput } from '../types/Event.types'
+import type {
+  EventCalendarQuery, EventConvertToNewsInput, EventDetail, EventInput, EventNewsOptions, EventOccurrence, EventOptions, EventQuery, EventRow, EventUpdateInput,
+} from '../types/Event.types'
 
 const route = (action: string) => apiPath('parish', 'ChurchEvent', action)
+const newsRoute = (action: string) => apiPath('parish', 'News', action)
 
 /**
  * Events (Parish API, `ChurchEventController`, the shared DPCommon service; menu feature Events under Communication 17): the parish's own events and the diocese
@@ -57,4 +60,12 @@ export const eventService = {
 
   removeFile: async (eventId: number, fileId: number): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.delete<ApiResponse<null>>(route('DeleteFile'), { params: { eventId, fileId } })),
+
+  /** The news categories a converted event may get (`News/GetNewsOptions`, read with the News right). */
+  newsOptions: async (): Promise<ApiResult<EventNewsOptions>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<EventNewsOptions>>(newsRoute('GetNewsOptions'))),
+
+  /** Converts a finished, published event into a draft news item (`News/ConvertEventToNews`); the answer's data is the news id (201); a 409 carries the id of the news item made from the event earlier. */
+  convertToNews: async (input: EventConvertToNewsInput): Promise<ApiResult<number>> =>
+    unwrapEnvelope(await httpClient.post<ApiResponse<number>>(newsRoute('ConvertEventToNews'), input)),
 }

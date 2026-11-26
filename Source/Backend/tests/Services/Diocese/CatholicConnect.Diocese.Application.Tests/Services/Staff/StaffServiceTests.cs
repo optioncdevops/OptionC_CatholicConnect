@@ -33,6 +33,29 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.Staff
         }
 
         [Fact]
+        public async Task GetStaffListAsync_DirectoryRows_ReturnsTheAdministratorAndStaffWithTheirRoles()
+        {
+            _repository.Items =
+            [
+                new StaffSummaryResult { Id = 10, FirstName = "Diocese", LastName = "Administrator", RoleName = "Admin", IsAdministrator = true, HasStaffRecord = false, Code = null },
+                new StaffSummaryResult { Id = 11, FirstName = "Ann", LastName = "Staff", RoleName = "Staff", IsAdministrator = false, HasStaffRecord = true, Code = "S-1" },
+                new StaffSummaryResult { Id = 12, FirstName = "Ben", RoleName = "Staff", IsAdministrator = false, HasStaffRecord = false, Code = null, Email = null }
+            ];
+
+            var result = await Service().GetStaffListAsync(new StaffQueryDTO { SortBy = "role" });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            var page = Assert.IsType<PagedResult<StaffSummaryResult>>(result.ResultData);
+            Assert.Equal(3, page.TotalCount);
+            var admin = Assert.Single(page.Items, row => row.IsAdministrator);
+            Assert.Equal("Admin", admin.RoleName);
+            Assert.False(admin.HasStaffRecord);
+            Assert.Null(admin.Code);
+            Assert.Equal(["Admin", "Staff", "Staff"], page.Items.Select(row => row.RoleName));
+            Assert.Equal([11], page.Items.Where(row => row.HasStaffRecord).Select(row => row.Id));
+        }
+
+        [Fact]
         public async Task GetStaffListAsync_NoUser_ReturnsUnAuthorizedWithoutReadingData()
         {
             var result = await Service(TestUsers.Anonymous()).GetStaffListAsync(new StaffQueryDTO());

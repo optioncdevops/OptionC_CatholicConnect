@@ -83,6 +83,7 @@ export default function ProvinceFormPage() {
 
   //#region Render
   if (route === undefined || (isEdit && id === undefined)) return <Navigate to={CONGREGATION_PATHS.list} replace />
+  if (!isEdit && !access.canWrite) return <Navigate to={CONGREGATION_PATHS.list} replace />
   if ((isEdit && existing.isLoading) || countries.isLoading) return <PageSpinner />
   if (isEdit && existing.error) return <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(existing.error)}</Alert>
   if (countries.error) return <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(countries.error)}</Alert>
@@ -90,7 +91,7 @@ export default function ProvinceFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Form id="formProvince" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE}>
+      <Form id="formProvince" readOnly={!access.canWrite} onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionProvince" title={existing.data ? existing.data.congregationName : 'Province'}>
           <FormGrid>

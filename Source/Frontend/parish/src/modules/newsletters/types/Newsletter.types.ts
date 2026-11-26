@@ -91,9 +91,7 @@ export interface NewsletterQuery extends PageQuery {
 /** The filters of the grid as the selects keep them (an id text, `''` for every value). */
 export interface NewsletterFilters {
   publicationId: string
-  year: string
   status: string
-  featured: string
   source: string
 }
 
@@ -106,7 +104,7 @@ export interface NewsletterCurrentInput {
 /** The two uploads of a newsletter: the issue file and the cover image. */
 export type NewsletterUploadKind = 'issueFile' | 'cover'
 
-/** The values of the form; `publishAt` and `expiresAt` are the local `yyyy-MM-ddTHH:mm` of the date-time fields. */
+/** The values of the form; `publishAt` and `expiresAt` are the local `yyyy-MM-ddTHH:mm` of the date-time fields, `cover` and `issueFile` the files queued to send after the save. */
 export interface NewsletterFormValues {
   publicationId: string
   title: string
@@ -121,6 +119,8 @@ export interface NewsletterFormValues {
   expiresAt: string
   isFeatured: boolean
   roleIds: string[]
+  cover: File[]
+  issueFile: File[]
 }
 
 /** The JSON body of `SaveNewsletter` (`NewsletterDTO`); the Parish API ignores `allParishes` and `parishIds`. */

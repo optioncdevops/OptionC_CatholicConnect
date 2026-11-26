@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { ArrowLeft, Users } from 'lucide-react'
+import { ArrowLeft, Users } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { DataTable } from '@app/components/dataTable'
 import { FormActions } from '@app/components/form'

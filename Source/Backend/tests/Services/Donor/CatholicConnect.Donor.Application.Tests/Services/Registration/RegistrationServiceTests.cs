@@ -15,7 +15,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Registration
 
         private static SignUpDTO Form()
         {
-            return new SignUpDTO { OrganizationId = 1047, FirstName = "First", LastName = "Last", Email = "user@example.org", Password = "N3w!Password" };
+            return new SignUpDTO { OrganizationId = 1047, FirstName = "First", LastName = "Last", Email = "user@example.org", Password = "N3w!Password", PhoneNumber = "5551234567" };
         }
 
         [Fact]
@@ -81,6 +81,18 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Registration
             Assert.Equal(status, result.StatusCode);
             Assert.Equal(message, result.StatusMessage);
             Assert.Same(form, _repository.SignUp);
+        }
+
+        [Fact]
+        public async Task SignUpAsync_PhoneNumber_ReachesTheRepositoryUnchanged()
+        {
+            _repository.Outcome = (int)SignUpOutcome.Created;
+
+            var result = await Service().SignUpAsync(Form());
+
+            Assert.Equal(ErrorCodes.Created, result.StatusCode);
+            Assert.Equal(DonorMessages.SignedUpSuccessfully, result.StatusMessage);
+            Assert.Equal("5551234567", _repository.SignUp!.PhoneNumber);
         }
 
         [Fact]

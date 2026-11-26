@@ -47,10 +47,10 @@ namespace CatholicConnect.Parish.Application.Contracts.MyMinistry
         /// <returns>ResultArgs containing the roles and the kinds of person.</returns>
         Task<ResultArgs> GetOptionsAsync();
 
-        /// <summary>Returns the members of one of the signed-in office bearer's ministries.</summary>
-        /// <param name="ministryId">The ministry.</param>
-        /// <returns>ResultArgs containing the members.</returns>
-        Task<ResultArgs> GetMembersAsync(int ministryId);
+        /// <summary>Returns one page of the members of one of the signed-in office bearer's ministries.</summary>
+        /// <param name="query">The ministry, the paging, search and sort values.</param>
+        /// <returns>ResultArgs containing the page.</returns>
+        Task<ResultArgs> GetMembersAsync(MinistryMemberQueryDTO query);
 
         /// <summary>Returns one member row of one of the signed-in office bearer's ministries.</summary>
         /// <param name="id">The member row identifier.</param>

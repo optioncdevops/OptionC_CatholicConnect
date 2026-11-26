@@ -4,9 +4,9 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormCheckbox, FormGrid, FormRequiredNote, FormSection, FormTextField } from '@app/components/form'
-import { Show } from '@app/components/layout'
-import { ConfirmDialog } from '@app/components/ui'
+import { Form, FormSwitch, FormGrid, FormRequiredNote, FormSection, FormTextField } from '@app/components/form'
+import { Show, Stack } from '@app/components/layout'
+import { Alert, ConfirmDialog } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useUnsavedChangesGuard } from '@modules/event-context'
 import { useSaveRegistrationSettings } from '../../hooks/useRegistration'
@@ -25,13 +25,15 @@ export interface RegistrationSettingsFormProps {
   active: boolean
   /** The page's hold on this box: its Save, its Cancel and its unsaved changes. */
   handleRef: Ref<RegistrationSectionHandle>
+  /** True when the fields sit inside the registration form box (they are drawn with no form and no section of their own); the page still saves them through `handleRef`. */
+  embedded?: boolean
 }
 
 /**
  * The registration settings of the event: whether registration is open, its period (bounded by the end date of the event) and the most registrations
  * (0 is no limit). Turning registration off clears the period. The API checks every rule again.
  */
-export function RegistrationSettingsForm({ eventId, settings, canChange, pageTitle, active, handleRef }: RegistrationSettingsFormProps) {
+export function RegistrationSettingsForm({ eventId, settings, canChange, pageTitle, active, handleRef, embedded }: RegistrationSettingsFormProps) {
   //#region Hooks
   const navigate = useNavigate()
   const save = useSaveRegistrationSettings()
@@ -83,33 +85,55 @@ export function RegistrationSettingsForm({ eventId, settings, canChange, pageTit
   }))
   //#endregion
 
+  //#region Functions
+  /** The fields of the box: the switch, the most registrations and the period; drawn alone (embedded) or in a section of their own. */
+  const fields = (
+    <>
+      <Stack gap={3}>
+        <Alert tone={isEnabled ? 'success' : 'info'}>
+          <FormSwitch control={control} id="chkRegistrationEnabled" name="isRegistrationEnabled" label="Enable Registration" disabled={!canChange} />
+        </Alert>
+          <Show when={isEnabled}>
+          <FormGrid cols={3}>
+              <FormTextField
+                control={control}
+                id="txtMaxRegistrations"
+                name="maxRegistrations"
+                label="Max Registration Count"
+                type="number"
+                required
+                placeholder="Enter max registration count"
+                min={REGISTRATION_FIELD_LIMITS.maxRegistrationsMin}
+                max={REGISTRATION_FIELD_LIMITS.maxRegistrationsMax}
+                step={REGISTRATION_FIELD_LIMITS.maxRegistrationsStep}
+                disabled={!canChange}
+              />
+              <FormTextField control={control} id="dtpRegistrationStartDate" name="startDate" label="Registration Start Date" type="date" required placeholder="Select registration start date" max={settings.eventEndDate} disabled={!canChange} />
+              <FormTextField control={control} id="dtpRegistrationEndDate" name="endDate" label="Registration End Date" type="date" required placeholder="Select registration end date" max={settings.eventEndDate} disabled={!canChange} />
+          </FormGrid>
+          </Show>
+        </Stack>
+    </>
+  )
+  //#endregion
+
   //#region Render
+  if (embedded) {
+    return (
+      <>
+        {formError && <Alert tone="danger" title={pageTitle}>{formError}</Alert>}
+        {fields}
+        <ConfirmDialog id="dlgDiscardRegistrationSettings" {...guard.dialogProps} />
+      </>
+    )
+  }
   return (
     <Form id="formRegistrationSettings" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
       <Show when={active}>
         <FormRequiredNote id="txtRegistrationSettingsRequiredNote" />
       </Show>
       <FormSection id="sectionRegistrationSettings" title="Registration">
-        <FormGrid cols={4}>
-          <FormCheckbox control={control} id="chkRegistrationEnabled" name="isRegistrationEnabled" label="Enable Registration" disabled={!canChange} />
-          <Show when={isEnabled}>
-            <FormTextField
-              control={control}
-              id="txtMaxRegistrations"
-              name="maxRegistrations"
-              label="Max Registration Count"
-              type="number"
-              required
-              placeholder="Enter max registration count"
-              min={REGISTRATION_FIELD_LIMITS.maxRegistrationsMin}
-              max={REGISTRATION_FIELD_LIMITS.maxRegistrationsMax}
-              step={REGISTRATION_FIELD_LIMITS.maxRegistrationsStep}
-              disabled={!canChange}
-            />
-            <FormTextField control={control} id="dtpRegistrationStartDate" name="startDate" label="Registration Start Date" type="date" required placeholder="Select registration start date" max={settings.eventEndDate} disabled={!canChange} />
-            <FormTextField control={control} id="dtpRegistrationEndDate" name="endDate" label="Registration End Date" type="date" required placeholder="Select registration end date" max={settings.eventEndDate} disabled={!canChange} />
-          </Show>
-        </FormGrid>
+        {fields}
       </FormSection>
       <ConfirmDialog id="dlgDiscardRegistrationSettings" {...guard.dialogProps} />
     </Form>

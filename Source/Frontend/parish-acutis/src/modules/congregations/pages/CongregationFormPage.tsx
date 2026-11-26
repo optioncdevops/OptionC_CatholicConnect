@@ -65,7 +65,7 @@ export default function CongregationFormPage() {
   //#endregion
 
   //#region Handlers
-  /** Saves the form, then the logo change (a new file, or the removal of the saved one); the save's message is the toast, a failed logo call adds its own. */
+  /** Saves the form, then the logo change (a new file, or the removal of the saved one); the save's message is the toast, a failed logo call adds its own and keeps the page open for a retry. */
   const handleValid = async (values: CongregationFormValues) => {
     setFormError(undefined)
     try {
@@ -78,7 +78,11 @@ export default function CongregationFormPage() {
         try {
           await logoChange.mutateAsync({ id: savedId, image })
         } catch (e) {
+          // The congregation is saved but the logo is not: stay on the edit page (a new one moves there) so the logo can be retried.
           notify.failure(PAGE_TITLE, e)
+          setFormError(errorMessage(e))
+          if (!isEdit) void navigate(CONGREGATION_PATHS.edit, { state: { id: savedId }, replace: true })
+          return
         }
       }
       if (isEdit || savedId === undefined) void navigate(CONGREGATION_PATHS.list)
@@ -97,6 +101,7 @@ export default function CongregationFormPage() {
 
   //#region Render
   if (isEdit && id === undefined) return <Navigate to={CONGREGATION_PATHS.list} replace />
+  if (!isEdit && !access.canWrite) return <Navigate to={CONGREGATION_PATHS.list} replace />
   if ((isEdit && existing.isLoading) || dioceses.isLoading || countries.isLoading) return <PageSpinner />
   if (isEdit && existing.error) return <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(existing.error)}</Alert>
   if (dioceses.error ?? countries.error) return <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(dioceses.error ?? countries.error)}</Alert>
@@ -121,7 +126,7 @@ export default function CongregationFormPage() {
         <CongregationUsersTab congregationId={id ?? 0} canWrite={access.canWrite} />
       </Show>
       <Show when={tab === 'details'}>
-        <Form id="formCongregation" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE}>
+        <Form id="formCongregation" readOnly={!access.canWrite} onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE}>
           <FormRequiredNote id="txtRequiredNote" />
           <FormSection id="sectionBasicInformation" title="Basic Information">
             <Stack gap={2}>

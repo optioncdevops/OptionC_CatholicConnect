@@ -21,3 +21,12 @@ export const formatMoney = (amount: number, currencyCode?: string): string => {
     return `${amount.toFixed(2)} ${currencyCode}`
   }
 }
+
+/** An amount of money in whole units (`$26,000`), for a headline figure where the cents only make it longer; the currency code makes it that currency, an unknown code falls back to the amount and the code. */
+export const formatMoneyWhole = (amount: number, currencyCode: string): string => {
+  try {
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency: currencyCode, maximumFractionDigits: 0 }).format(amount)
+  } catch {
+    return `${Math.round(amount).toLocaleString('en-US')} ${currencyCode}`
+  }
+}

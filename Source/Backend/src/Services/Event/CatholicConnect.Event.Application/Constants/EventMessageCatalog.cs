@@ -213,6 +213,9 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>The event has not started, so it cannot be Completed.</summary>
         public const string EventNotStarted = "An Event Cannot Be Completed Before It Has Started.";
 
+        /// <summary>The event has not started, so it cannot be set to Ongoing.</summary>
+        public const string EventOngoingNotStarted = "An Event Cannot Be Set To Ongoing Before It Has Started.";
+
         /// <summary>The event has started, so it can no longer be edited or deleted (the legacy rule: only an upcoming event).</summary>
         public const string EventNotUpcoming = "Only An Upcoming Event Can Be Edited Or Deleted.";
 
@@ -1050,8 +1053,8 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>Validation: the user first name is missing or too long.</summary>
         public const string UserFirstNameRequired = "First Name Is Required And Must Be At Most 50 Characters.";
 
-        /// <summary>Validation: the user last name is too long.</summary>
-        public const string UserLastNameTooLong = "Last Name Must Be At Most 50 Characters.";
+        /// <summary>Validation: the user last name is missing or too long.</summary>
+        public const string UserLastNameRequired = "Last Name Is Required And Must Be At Most 50 Characters.";
 
         /// <summary>Validation: a user name holds a character other than letters, spaces, apostrophes, hyphens and dots.</summary>
         public const string UserNameInvalid = "Names Can Contain Letters, Spaces, Apostrophes, Hyphens And Dots Only.";

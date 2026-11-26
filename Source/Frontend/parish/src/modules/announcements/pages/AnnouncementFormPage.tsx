@@ -12,14 +12,14 @@ import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useAnnouncement, useAnnouncementOptions, useCreateAnnouncement, useUpdateAnnouncement } from '../hooks/useAnnouncements'
 import type { AnnouncementFormValues } from '../types/Announcement.types'
-import { announcementIdFromState, audienceOptions, emptyAnnouncement, toAnnouncementFormValues, toAnnouncementInput, toAnnouncementUpdateInput } from '../utils/announcementUtils'
+import { announcementIdFromState, announcementPrefillFromState, audienceOptions, emptyAnnouncement, toAnnouncementFormValues, toAnnouncementInput, toAnnouncementUpdateInput } from '../utils/announcementUtils'
 import { ANNOUNCEMENT_FIELD_LIMITS, announcementSchema } from '../validators/Announcement.validator'
 
 const PAGE_TITLE = 'Announcement Details'
 
 /**
  * Add (`/add-announcement`) and edit (`/edit-announcement`, the id in `location.state`) an announcement (legacy `AddAnnouncement`): Post To (All, Family Head,
- * Ministries Head or a role of the parish), the title, Date From, Date To (optional) and the text (plain text, P56). Only the author or the Pastor may edit (the API refuses
+ * Ministries Head or a role of the parish), the title, Date From, Date To (optional) and the text (rich text, sanitised by the API, P56). Only the author or the Pastor may edit (the API refuses
  * the others). Cancel and a saved form return to the list.
  */
 export default function AnnouncementFormPage() {
@@ -43,7 +43,7 @@ export default function AnnouncementFormPage() {
   const values = useMemo(() => (existing.data ? toAnnouncementFormValues(existing.data) : undefined), [existing.data])
   const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<AnnouncementFormValues>({
     resolver: zodResolver(announcementSchema),
-    defaultValues: emptyAnnouncement(),
+    defaultValues: isEdit ? emptyAnnouncement() : announcementPrefillFromState(location.state),
     values,
   })
   const audiences = useMemo(() => audienceOptions(options.data ?? []), [options.data])

@@ -121,6 +121,28 @@ namespace CatholicConnect.Parish.API.Tests.Validators.BaseCommunity
         }
 
         [Fact]
+        public void FamilyQuery_ACommunity_IsValid()
+        {
+            Assert.True(new BaseCommunityFamilyQueryDTOValidator().Validate(new BaseCommunityFamilyQueryDTO { BaseCommunityId = 3 }).IsValid);
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-2)]
+        public void FamilyQuery_NoCommunity_GivesTheCommunityMessage(int baseCommunityId)
+        {
+            var errors = new BaseCommunityFamilyQueryDTOValidator().Validate(new BaseCommunityFamilyQueryDTO { BaseCommunityId = baseCommunityId }).Errors;
+
+            Assert.Equal(ParishMessages.BaseCommunityInvalid, Assert.Single(errors).ErrorMessage);
+        }
+
+        [Fact]
+        public void FamilyQuery_PageSizeAboveTheMaximum_IsRefused()
+        {
+            Assert.False(new BaseCommunityFamilyQueryDTOValidator().Validate(new BaseCommunityFamilyQueryDTO { BaseCommunityId = 3, PageSize = Constant.Paging.MaxPageSize + 1 }).IsValid);
+        }
+
+        [Fact]
         public void MemberQuery_ACommunity_IsValid()
         {
             Assert.True(new BaseCommunityMemberQueryDTOValidator().Validate(new BaseCommunityMemberQueryDTO { BaseCommunityId = 3 }).IsValid);

@@ -205,6 +205,18 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>A vicariate used by parishes cannot be deleted (the legacy "Record referred").</summary>
         public const string VicariateInUse = "This Vicariate Is Used By Parishes And Cannot Be Deleted.";
 
+        /// <summary>Validation: Add Parish To The Vicariate was sent without a parish.</summary>
+        public const string VicariateParishesRequired = "Select At Least One Parish.";
+
+        /// <summary>Validation: a parish id of Add Parish To The Vicariate is not a valid identifier.</summary>
+        public const string VicariateParishIdInvalid = "Select A Valid Parish.";
+
+        /// <summary>Add Parish To The Vicariate: a chosen parish is not a live main parish of the diocese (procedure result -5).</summary>
+        public const string VicariateParishInvalid = "A Selected Parish Is Not A Parish Of This Diocese.";
+
+        /// <summary>Add Parish To The Vicariate: a chosen parish already belongs to another vicariate and is not moved (procedure result -6).</summary>
+        public const string VicariateParishInOtherVicariate = "A Selected Parish Already Belongs To Another Vicariate.";
+
         /// <summary>An institute with the same code exists in the diocese.</summary>
         public const string InstituteCodeExists = "Institute Id Already Exists.";
 
@@ -240,9 +252,6 @@ namespace CatholicConnect.Diocese.Application.Constants
 
         /// <summary>An account with the login e-mail of the parish administrator exists.</summary>
         public const string ParishAdminEmailExists = "An Account With This Login Email Already Exists.";
-
-        /// <summary>A new parish administrator account needs a password.</summary>
-        public const string ParishAdminPasswordRequired = "Password Is Required To Create The Parish Administrator.";
 
         /// <summary>The vicariate is not one of the diocese.</summary>
         public const string ParishVicariateInvalid = "The Selected Vicariate Is Not Valid For This Diocese.";
@@ -1370,6 +1379,15 @@ namespace CatholicConnect.Diocese.Application.Constants
 
         /// <summary>Parish notifications: the identifier of the notification to cancel is missing.</summary>
         public const string ParishNotificationIdRequired = "Notification Is Required.";
+
+        /// <summary>Parish notifications: the start date is missing.</summary>
+        public const string ParishNotificationStartDateRequired = "Start Date Is Required.";
+
+        /// <summary>Parish notifications: the end date is missing.</summary>
+        public const string ParishNotificationEndDateRequired = "End Date Is Required.";
+
+        /// <summary>Parish notifications: the end date is before the start date.</summary>
+        public const string ParishNotificationEndBeforeStart = "End Date Cannot Be Before Start Date.";
     }
 
     /// <summary>
@@ -1439,6 +1457,12 @@ namespace CatholicConnect.Diocese.Application.Constants
 
         /// <summary>Deleting a vicariate failed with an exception.</summary>
         public const string DeleteVicariateFailed = "Error while deleting vicariate {VicariateId}";
+
+        /// <summary>Loading the parishes that can be added to a vicariate failed with an exception.</summary>
+        public const string GetVicariateParishOptionsFailed = "Error while loading the parishes that can be added to vicariate {VicariateId}";
+
+        /// <summary>Adding parishes to a vicariate failed with an exception.</summary>
+        public const string AddParishesToVicariateFailed = "Error while adding parishes to vicariate {VicariateId}";
 
         /// <summary>Loading the institute list failed with an exception.</summary>
         public const string GetInstitutesFailed = "Error while loading the institutes of diocese {DioceseId}";

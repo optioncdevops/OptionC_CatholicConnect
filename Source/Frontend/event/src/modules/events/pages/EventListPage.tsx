@@ -1,18 +1,18 @@
 import { useMemo, useState } from 'react'
-import { CalendarDays, Eye, Flag, Pencil, Plus, Trash2 } from 'lucide-react'
+import { CalendarDays, Eye, Flag, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { PageHeader, Show, Stack } from '@app/components/layout'
+import { PageHeader, Show, Stack, PagePanel } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDateTimeMedium } from '@app/utilities/dateFormat'
 import { EventStatusModal } from '../components/EventStatusModal'
 import { useDeleteEvent, useEventList, useEventOptions } from '../hooks/useEvents'
 import type { EventListSummaryRow, EventTabKey } from '../types/Event.types'
-import { EVENT_TABS, canEditEvent, checklistText, eventTabFromQuery, statusIdOfName, statusMovesOf, toEventQuery, toLocalDateTime } from '../utils/eventUtils'
+import { EVENT_TABS, canEditEvent, checklistText, eventHasEnded, eventTabFromQuery, statusIdOfName, statusMovesOf, toEventQuery, toLocalDateTime } from '../utils/eventUtils'
 
 const PAGE_TITLE = 'Events'
 
@@ -72,7 +72,7 @@ export default function EventListPage() {
     actionsColumn<EventListSummaryRow>((row) => {
       const canChange = access.canWrite && canEditEvent(row)
       // The status icon shows to a writer when the status has a move to offer (a Completed event can be reopened, a started one completed or cancelled).
-      const canMoveStatus = access.canWrite && statuses !== undefined && statusMovesOf(statuses, statusIdOfName(statuses, row.statusName)).length > 0
+      const canMoveStatus = access.canWrite && statuses !== undefined && statusMovesOf(statuses, statusIdOfName(statuses, row.statusName), eventHasEnded(row)).length > 0
       return [
         { key: 'view', id: 'menuItemViewEvent', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { void navigate(`/events/${String(row.id)}`) } },
         ...(canChange ? [{ key: 'edit', id: 'menuItemEditEvent', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(`/events/${String(row.id)}/edit`) } }] : []),
@@ -98,11 +98,13 @@ export default function EventListPage() {
           </>
         }
       />
+      <PagePanel>
       <Tabs id="tabsEvents" items={EVENT_TABS.map((item) => ({ key: item.key, id: `tabEvents${item.label}`, label: item.label }))} value={tab} onChange={changeTab} />
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
       <DataTable
+        level="secondary"
         id="tblEvents"
         columns={columns}
         data={data?.items ?? []}
@@ -114,6 +116,7 @@ export default function EventListPage() {
         emptyDescription={access.canWrite ? 'Try a different tab or search, or add the first event.' : 'Try a different tab or search.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />
+      </PagePanel>
       <EventStatusModal event={statusRow} statuses={statuses ?? []} pageTitle={PAGE_TITLE} onClose={() => { setStatusRow(null) }} />
       <ConfirmDialog
         id="dlgDeleteEvent"

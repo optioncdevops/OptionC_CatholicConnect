@@ -1,17 +1,19 @@
 import { useMemo, useState } from 'react'
-import { Flag } from 'lucide-react'
+import { Flag } from '@app/components/icons/fontAwesome'
 import { notify } from '@app/components/feedback'
 import { Row, Text } from '@app/components/layout'
 import { Badge, ConfirmDialog, Icon, IconButton, MenuDropdown, type MenuItemDef } from '@app/components/ui'
 import { useUpdateEventStatus } from '../hooks/useEvents'
 import type { EventStatusOption } from '../types/Event.types'
-import { EVENT_STATUS_KEYS, statusMoveLabel, statusMovesOf } from '../utils/eventUtils'
+import { EVENT_STATUS_KEYS, statusIdOfName, statusMoveLabel, statusMovesOf } from '../utils/eventUtils'
 
 export interface EventStatusActionProps {
   eventId: number
   currentStatusId: number
   /** The status as the lists show it: Planned, Ongoing or Completed by the dates, or the manual status. */
   currentStatusName: string
+  /** True when the end of the event has passed: Reopen is not offered, the dates keep the event Completed. */
+  ended?: boolean
   /** The statuses of the parish (`Event/GetEventOptions`). */
   statuses: EventStatusOption[]
   /** The title of the page: the title of every toast (rule F-11). */
@@ -23,7 +25,7 @@ export interface EventStatusActionProps {
  * offers only what a person decides: Complete (it locks the event), Cancel Event (danger), any status the parish added, and Reopen (back to Planned) for an event that is Completed or Cancelled. Every move asks first.
  * The API enforces the rules (an event cannot be completed before it starts, and a Completed event is reopened only here). Nothing is drawn when there is no move to offer. Shown to a writer only.
  */
-export function EventStatusAction({ eventId, currentStatusId, currentStatusName, statuses, pageTitle }: EventStatusActionProps) {
+export function EventStatusAction({ eventId, currentStatusId, currentStatusName, ended = false, statuses, pageTitle }: EventStatusActionProps) {
   //#region Hooks
   const update = useUpdateEventStatus()
   //#endregion
@@ -33,7 +35,8 @@ export function EventStatusAction({ eventId, currentStatusId, currentStatusName,
   //#endregion
 
   //#region Functions
-  const moves = useMemo(() => statusMovesOf(statuses, currentStatusId), [statuses, currentStatusId])
+  const effectiveStatusId = statusIdOfName(statuses, currentStatusName) ?? currentStatusId
+  const moves = useMemo(() => statusMovesOf(statuses, effectiveStatusId, ended), [statuses, effectiveStatusId, ended])
   const stored = statuses.find((status) => status.id === currentStatusId)
   const items: MenuItemDef[] = moves.map((status) => ({ key: String(status.id), id: `menuItemEventStatus${String(status.id)}`, label: statusMoveLabel(status), icon: <Icon as={Flag} />, tone: status.systemKey === EVENT_STATUS_KEYS.cancelled ? 'danger' : 'neutral', disabled: update.isPending, onSelect: () => { setPending(status) } }))
   //#endregion

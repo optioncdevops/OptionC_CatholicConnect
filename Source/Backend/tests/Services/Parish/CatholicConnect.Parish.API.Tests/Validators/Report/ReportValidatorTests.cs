@@ -77,6 +77,17 @@ namespace CatholicConnect.Parish.API.Tests.Validators.Report
             Assert.Equal("Date From Is Required.", ParishMessages.ReportFromDateRequired);
         }
 
+        /// <summary>The days are compared, not the times: the same day with an earlier time of day is a valid range.</summary>
+        [Fact]
+        public void Range_SameDayEarlierTime_IsValid()
+        {
+            var day = new DateTime(2026, 11, 15);
+
+            Assert.Empty(Messages(new ReportRangeQueryDTO { FromDate = day.AddHours(18), ToDate = day.AddHours(2) }));
+            Assert.Empty(Messages(new ParishMemberReportQueryDTO { FromDate = day.AddHours(18), ToDate = day.AddHours(2), BirthFromDate = day.AddHours(9), BirthToDate = day }));
+            Assert.Equal([ParishMessages.DateToBeforeDateFrom], Messages(new ReportRangeQueryDTO { FromDate = day.AddHours(18), ToDate = day.AddDays(-1).AddHours(23) }));
+        }
+
         /// <summary>The parish member query: every filter optional; the order of each range, the gender 0 or 1 and the marital status 1 or 2.</summary>
         [Fact]
         public void ParishMember_Rules_GiveTheirMessages()
@@ -171,6 +182,8 @@ namespace CatholicConnect.Parish.API.Tests.Validators.Report
             Assert.Equal([ParishMessages.CustomReportTypeInvalid], add.Validate(new CustomReportDTO { ReportType = (CustomReportType)4, Name = "X", ColumnIds = [1] }).Errors.Select(error => error.ErrorMessage));
             Assert.Equal([ParishMessages.CustomReportNameRequired], add.Validate(new CustomReportDTO { Name = " ", ColumnIds = [1] }).Errors.Select(error => error.ErrorMessage));
             Assert.Equal([ParishMessages.CustomReportNameTooLong], add.Validate(new CustomReportDTO { Name = new string('a', 51), ColumnIds = [1] }).Errors.Select(error => error.ErrorMessage));
+            Assert.Equal([ParishMessages.CustomReportNameSpaces], add.Validate(new CustomReportDTO { Name = " Members", ColumnIds = [1] }).Errors.Select(error => error.ErrorMessage));
+            Assert.Equal([ParishMessages.CustomReportNameSpaces], add.Validate(new CustomReportDTO { Name = "Members ", ColumnIds = [1] }).Errors.Select(error => error.ErrorMessage));
             Assert.Equal([ParishMessages.CustomReportDescriptionTooLong], add.Validate(new CustomReportDTO { Name = "X", Description = new string('a', 501), ColumnIds = [1] }).Errors.Select(error => error.ErrorMessage));
             Assert.Equal([ParishMessages.CustomReportColumnsRequired], add.Validate(new CustomReportDTO { Name = "X" }).Errors.Select(error => error.ErrorMessage));
             Assert.Equal([ParishMessages.CustomReportColumnsTooMany], add.Validate(new CustomReportDTO { Name = "X", ColumnIds = [.. Enumerable.Range(1, 61)] }).Errors.Select(error => error.ErrorMessage));
@@ -180,6 +193,7 @@ namespace CatholicConnect.Parish.API.Tests.Validators.Report
             var update = new CustomReportUpdateDTOValidator();
             Assert.True(update.Validate(new CustomReportUpdateDTO { Id = 5, Name = "X", ColumnIds = [1] }).IsValid);
             Assert.Equal([ParishMessages.CustomReportInvalid], update.Validate(new CustomReportUpdateDTO { Name = "X", ColumnIds = [1] }).Errors.Select(error => error.ErrorMessage));
+            Assert.Equal([ParishMessages.CustomReportNameSpaces], update.Validate(new CustomReportUpdateDTO { Id = 5, Name = "X ", ColumnIds = [1] }).Errors.Select(error => error.ErrorMessage));
 
             var preview = new CustomReportPreviewQueryDTOValidator();
             Assert.True(preview.Validate(new CustomReportPreviewQueryDTO { ColumnIds = [1] }).IsValid);

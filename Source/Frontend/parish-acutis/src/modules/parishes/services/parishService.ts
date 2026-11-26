@@ -7,8 +7,8 @@ import type { Parish, ParishCreateInput, ParishInput, ParishListQuery, ParishOpt
 const route = (action: string) => apiPath('parishAcutis', 'Parish', action)
 
 /**
- * The multipart fields both saves share: the parish, its administrator and the optional logo. Never a creator, an account id, a role,
- * a flag or a hash (the API ignores them). The administrator account is addressed through the parish, not by an id.
+ * The multipart fields both saves share: the parish and the optional logo. Never a creator, an account id, a role, a flag or a hash (the
+ * API ignores them). The administrator account is added by the add only: an update never sends it, so the API keeps it as it is.
  */
 const parishFields = (input: ParishInput): Record<string, FormValue> => ({
   code: input.code,
@@ -27,28 +27,28 @@ const parishFields = (input: ParishInput): Record<string, FormValue> => ({
   email: input.email,
   website: input.website,
   isMemberRegistrationEnabled: input.isMemberRegistrationEnabled,
-  adminFirstName: input.adminFirstName,
-  adminLastName: input.adminLastName,
-  adminGender: input.adminGender,
-  adminEmail: input.adminEmail,
   logo: input.logo,
 })
 
-/** The body of an add: the fields, the diocese, the pastor and the two clergy lists (one form part per person) and the password pair. */
+/** The body of an add: the fields, the diocese, the pastor and the two clergy lists (one form part per person) and the administrator account with the password pair. */
 const toParishCreateFormData = (input: ParishCreateInput): FormData =>
   toFormData({
     ...parishFields(input),
     dioceseId: input.dioceseId,
     pastorId: input.pastorId,
+    adminFirstName: input.adminFirstName,
+    adminLastName: input.adminLastName,
+    adminGender: input.adminGender,
+    adminEmail: input.adminEmail,
     password: input.password,
     confirmPassword: input.confirmPassword,
     associatePastorIds: input.associatePastorIds,
     assistantPastorIds: input.assistantPastorIds,
   })
 
-/** The body of an update: the fields, the id, `removeLogo` and the password pair only when a new password was typed (never the diocese or the clergy). */
+/** The body of an update: the fields, the id and `removeLogo` (never the diocese, the clergy or the administrator account). */
 const toParishUpdateFormData = (id: number, input: ParishUpdateInput): FormData =>
-  toFormData({ ...parishFields(input), id, password: input.password, confirmPassword: input.confirmPassword, removeLogo: input.removeLogo || null })
+  toFormData({ ...parishFields(input), id, removeLogo: input.removeLogo || null })
 
 /**
  * The parishes of the Acutis portal (ParishAcutis API, `ParishController`): the list and the users of a parish are paged, sorted and
@@ -80,7 +80,7 @@ export const parishService = {
   create: async (input: ParishCreateInput): Promise<ApiResult<number>> =>
     unwrapEnvelope(await httpClient.post<ApiResponse<number>>(route('SaveParish'), toParishCreateFormData(input))),
 
-  /** Updates a parish and its administrator (the state and the registration switch are saved); a password is sent only when one was typed. */
+  /** Updates a parish (the state and the registration switch are saved); no administrator value is sent, the API keeps the account. */
   update: async (id: number, input: ParishUpdateInput): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.put<ApiResponse<null>>(route('UpdateParish'), toParishUpdateFormData(id, input))),
 

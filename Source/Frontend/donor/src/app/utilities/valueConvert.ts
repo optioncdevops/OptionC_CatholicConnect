@@ -29,6 +29,9 @@ export const toNumberOrUndefined = (text: string | null | undefined): number | u
   return Number.isFinite(value) ? value : undefined
 }
 
+/** A number as the text of an input (`12.5` becomes `'12.5'`); `''` for `undefined`, `null` or a value that is not a finite number. */
+export const numberToText = (value: number | null | undefined): string => (typeof value === 'number' && Number.isFinite(value) ? String(value) : '')
+
 /** The filled parts joined with the separator (a blank, `null` or `undefined` part is left out), or `-` when nothing is filled: an address on one line. */
 export const joinFilled = (parts: readonly (string | null | undefined)[], separator = ', '): string => {
   const filled = parts.map((part) => part?.trim() ?? '').filter((part) => part !== '')

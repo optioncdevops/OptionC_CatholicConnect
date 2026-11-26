@@ -118,7 +118,7 @@ function MeetingForm({ route }: { route: MeetingRouteState }) {
       <Show when={!options.data.ministry.isActive}>
         <Alert tone="info" title={PAGE_TITLE}>This group is inactive, so its meetings are read only.</Alert>
       </Show>
-      <Form id="formMeeting" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
+      <Form id="formMeeting" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionMeeting" title={options.data.ministry.name}>
           <FormGrid>

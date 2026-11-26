@@ -72,6 +72,9 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services
         /// <summary>Gets or sets a value indicating whether SendMailAsync throws.</summary>
         public bool Throws { get; set; }
 
+        /// <summary>Gets or sets a gate the send waits for (a slow SMTP server); null means the send completes at once.</summary>
+        public TaskCompletionSource<bool>? Gate { get; set; }
+
         /// <summary>Gets the subject of the last mail.</summary>
         public string? Subject { get; private set; }
 
@@ -107,7 +110,7 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services
             Subject = mailSubject;
             Body = mailContent;
             To = toAddress;
-            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Sent);
+            return Throws ? throw new InvalidOperationException("test") : Gate?.Task ?? Task.FromResult(Sent);
         }
     }
 }

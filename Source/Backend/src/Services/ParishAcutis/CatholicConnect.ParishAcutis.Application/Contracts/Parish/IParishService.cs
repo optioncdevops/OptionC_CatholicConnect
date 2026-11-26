@@ -108,13 +108,13 @@ namespace CatholicConnect.ParishAcutis.Application.Contracts.Parish
         #region PUT Methods
 
         /// <summary>
-        /// Updates a parish and its administrator account.
+        /// Updates a parish; its administrator account is kept as it is.
         /// </summary>
         /// <remarks>
         /// Purpose: Save the edit form.
         /// Request Flow: ParishController.UpdateParish() -> IParishService.UpdateParishAsync() -> IParishRepository.UpdateParishAsync().
         /// Validation Details: ParishUpdateDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Hashes a new administrator password only when one was typed, stores a new logo, removes the replaced file and maps the outcome.
+        /// Business Logic: Never changes the administrator account (asked for only on an add), stores a new logo, removes the replaced file and maps the outcome.
         /// Repository Interaction: Calls IParishRepository.UpdateParishAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError.
         /// </remarks>

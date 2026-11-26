@@ -8,7 +8,7 @@ import { DataTable } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormRequiredNote, RadioGroup, Select, toDropdownOptions, type Option } from '@app/components/formControls'
 import { FilterBar, PageHeader, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, Icon } from '@app/components/ui'
+import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { useDebounce } from '@app/hooks/useDebounce'
@@ -21,7 +21,7 @@ import type { UserRightFormValues, UserRightRow } from '../types/UserRight.types
 import {
   USER_RIGHTS_PATH, USER_RIGHT_GRID_PAGE_SIZE, USER_RIGHT_PORTAL_OPTIONS, accessGroupName, accessOptions, accessText, applyAccess, canLoadRoles, commitChanges, dioceseListHint,
   dioceseOptions, discardChanges, emptyUserRights, hasLockedRow, isDiocesePortal, isParishPortal, parishListHint, parishOptions, textToAccess, toDioceseQuery, toParishQuery, toRightsQuery,
-  toRolesQuery, toRows, toSaveInput,
+  toRolesQuery, toRows, toSaveInput, changedRights,
 } from '../utils/userRightUtils'
 import { USER_RIGHT_LIMITS, userRightSchema } from '../validators/UserRight.validator'
 
@@ -47,6 +47,8 @@ export default function UserRightPage() {
   const [parishSearch, setParishSearch] = useState('')
   const [selectedParish, setSelectedParish] = useState<Option | null>(null)
   const [formError, setFormError] = useState<string>()
+  /** A selector change waiting for the person to confirm that the unsaved grid edits are dropped. */
+  const [pendingChange, setPendingChange] = useState<(() => void) | null>(null)
   //#endregion
 
   //#region Form
@@ -76,7 +78,8 @@ export default function UserRightPage() {
   const dioceseHint = dioceseListHint(dioceseItems?.length ?? 0, dioceses.data?.totalCount ?? 0)
   const parishHint = parishListHint(parishItems?.length ?? 0, parishes.data?.totalCount ?? 0)
   const isEmpty = rights.length === 0
-  const canSave = access.canWrite && !isEmpty
+  const hasChanges = useMemo(() => changedRights(rights).length > 0, [rights])
+  const canSave = access.canWrite && hasChanges
   //#endregion
 
   //#region Effects
@@ -90,6 +93,17 @@ export default function UserRightPage() {
   //#endregion
 
   //#region Handlers
+  /** Runs a selector change at once, or after a confirmation when the grid holds unsaved edits (a new scope replaces the grid). */
+  const confirmDiscard = (apply: () => void) => {
+    if (hasChanges) setPendingChange(() => apply)
+    else apply()
+  }
+
+  const handleConfirmDiscard = () => {
+    pendingChange?.()
+    setPendingChange(null)
+  }
+
   const selectPortal = (value: string | null) => {
     setValue('portalId', value ?? getValues('portalId'))
     setValue('dioceseId', '')
@@ -187,7 +201,7 @@ export default function UserRightPage() {
       <Form id="formUserRights" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE}>
         <FormRequiredNote id="txtRequiredNote" />
         <FilterBar>
-            <Select id="ddlPortal" label="Portal" required clearable={false} searchable={false} placeholder="Select portal" options={[...USER_RIGHT_PORTAL_OPTIONS]} value={portalId} onChange={selectPortal} />
+            <Select id="ddlPortal" label="Portal" required clearable={false} searchable={false} placeholder="Select portal" options={[...USER_RIGHT_PORTAL_OPTIONS]} value={portalId} onChange={(value) => { confirmDiscard(() => { selectPortal(value) }) }} />
             <Show when={dioceseMode}>
               <Stack gap={1}>
               <Select
@@ -199,7 +213,7 @@ export default function UserRightPage() {
                 value={dioceseId}
                 loading={dioceses.isFetching}
                 onSearch={setDioceseSearch}
-                onChange={selectDiocese}
+                onChange={(value) => { confirmDiscard(() => { selectDiocese(value) }) }}
               />
               {dioceseHint ? <Text size="xs" tone="muted">{dioceseHint}</Text> : null}
               </Stack>
@@ -215,12 +229,12 @@ export default function UserRightPage() {
                 value={parishId}
                 loading={parishes.isFetching}
                 onSearch={setParishSearch}
-                onChange={selectParish}
+                onChange={(value) => { confirmDiscard(() => { selectParish(value) }) }}
               />
               {parishHint ? <Text size="xs" tone="muted">{parishHint}</Text> : null}
               </Stack>
             </Show>
-            <Select id="ddlRole" label="Role" required placeholder="Select role" options={roleChoices} value={roleId} disabled={!rolesEnabled} loading={roles.isFetching} onChange={selectRole} />
+            <Select id="ddlRole" label="Role" required placeholder="Select role" options={roleChoices} value={roleId} disabled={!rolesEnabled} loading={roles.isFetching} onChange={(value) => { confirmDiscard(() => { selectRole(value) }) }} />
         </FilterBar>
         <Show when={treeError}>
           <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(treeError)}</Alert>
@@ -247,6 +261,16 @@ export default function UserRightPage() {
           <Button startIcon={<Icon as={X} />} id="btnCancelUserRights" variant="outline" onClick={cancel} disabled={isEmpty || save.isPending}>Cancel</Button>
         </FormActions>
       </Form>
+      <ConfirmDialog
+        id="dlgDiscardRights"
+        open={pendingChange !== null}
+        title="Discard Changes?"
+        message="The Changes You Made To The Rights Are Not Saved. Changing The Selection Will Discard Them."
+        confirmLabel="Discard"
+        tone="warning"
+        onConfirm={handleConfirmDiscard}
+        onCancel={() => { setPendingChange(null) }}
+      />
     </Stack>
   )
   //#endregion

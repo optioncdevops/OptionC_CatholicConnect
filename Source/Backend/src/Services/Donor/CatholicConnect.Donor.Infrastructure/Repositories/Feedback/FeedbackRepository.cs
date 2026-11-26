@@ -195,7 +195,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Feedback
         /// Purpose: Save of Add Feedback (legacy savefeedback-donor: the donor and the organisation from the browser, no check, defect 17).
         /// Request Flow: FeedbackService -> FeedbackRepository.SaveAsync() -> Donor.usp_Feedback_Manage.
         /// Validation Details: None; FeedbackDTOValidator ran before the action.
-        /// Business Logic: Passes the caller, the organisation, the optional event, the type and the trimmed text (varchar, as the column).
+        /// Business Logic: Passes the caller, the organisation, the optional event, the type and the trimmed text (nvarchar, as the column since 051).
         /// Repository Interaction: Donor.usp_Feedback_Manage ActionId 1 (DefaultNumber.One).
         /// Response Details: The outcome row (Outcome, FeedbackId).
         /// </remarks>
@@ -211,7 +211,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Feedback
             parameters.Add(Params.Common.OrganizationId, input.OrganizationId, DbType.Int32);
             parameters.Add(Params.Common.EventId, input.EventId, DbType.Int32);
             parameters.Add(Params.Feedback.FeedbackTypeId, input.FeedbackTypeId, DbType.Int32);
-            parameters.Add(Params.Feedback.Text, input.Feedback.Trim(), DbType.AnsiString, size: FeedbackLimits.TextMaxLength);
+            parameters.Add(Params.Feedback.Text, input.Feedback.Trim(), DbType.String, size: FeedbackLimits.TextMaxLength);
             var saved = await dapperHandler.QuerySingleAsync<FeedbackSaveResult>(StoredProcedure.FeedbackManage, parameters, CommandType.StoredProcedure);
             return saved;
         }
@@ -238,7 +238,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Feedback
             parameters.Add(Params.Common.OrgId, userContext.OrganizationId, DbType.Int32);
             parameters.Add(Params.Common.RoleId, userContext.RoleId, DbType.Int32);
             parameters.Add(Params.Feedback.FeedbackId, input.FeedbackId, DbType.Int32);
-            parameters.Add(Params.Feedback.Response, input.Response.Trim(), DbType.AnsiString, size: FeedbackLimits.ReplyMaxLength);
+            parameters.Add(Params.Feedback.Response, input.Response.Trim(), DbType.String, size: FeedbackLimits.ReplyMaxLength);
             var outcome = await dapperHandler.QuerySingleAsync<OutcomeResult>(StoredProcedure.FeedbackManage, parameters, CommandType.StoredProcedure);
             return outcome;
         }

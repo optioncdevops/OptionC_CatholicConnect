@@ -18,7 +18,7 @@ namespace CatholicConnect.DPCommon.Application.Services.CongregationParishView
         /// Validation Details: CongregationParishViewQueryDTOValidator ran before the action; the request must carry a user of a parish of a diocese.
         /// Business Logic: Passes the query on as given; related = an open parish link, a house or a work located in the parish.
         /// Repository Interaction: Calls ICongregationParishViewRepository.GetCongregationsAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the page; UnAuthorized; InternalServerError (logged).
+        /// Response Details: Success with "Data Retrieved Successfully." and the page; UnAuthorized; Forbidden (a token of another portal); InternalServerError (logged).
         /// </remarks>
         /// <param name="query">The paging, search, sort and type filter.</param>
         /// <returns>ResultArgs containing the page.</returns>
@@ -28,10 +28,15 @@ namespace CatholicConnect.DPCommon.Application.Services.CongregationParishView
             var result = new ResultArgs();
             try
             {
-                if (!HasParishUser())
+                if (userContext.UserId <= 0)
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else if (!HasParishUser())
+                {
+                    result.StatusCode = ErrorCodes.Forbidden;
+                    result.StatusMessage = ErrorMessages.Forbidden;
                 }
                 else
                 {
@@ -59,7 +64,7 @@ namespace CatholicConnect.DPCommon.Application.Services.CongregationParishView
         /// Validation Details: CongregationParishViewQueryDTOValidator ran before the action; the request must carry a user of a parish of a diocese.
         /// Business Logic: Passes the query on as given.
         /// Repository Interaction: Calls ICongregationParishViewRepository.GetReligiousServingAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the page; UnAuthorized; InternalServerError (logged).
+        /// Response Details: Success with "Data Retrieved Successfully." and the page; UnAuthorized; Forbidden (a token of another portal); InternalServerError (logged).
         /// </remarks>
         /// <param name="query">The paging, search, sort and type filter.</param>
         /// <returns>ResultArgs containing the page.</returns>
@@ -69,10 +74,15 @@ namespace CatholicConnect.DPCommon.Application.Services.CongregationParishView
             var result = new ResultArgs();
             try
             {
-                if (!HasParishUser())
+                if (userContext.UserId <= 0)
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else if (!HasParishUser())
+                {
+                    result.StatusCode = ErrorCodes.Forbidden;
+                    result.StatusMessage = ErrorMessages.Forbidden;
                 }
                 else
                 {
@@ -100,7 +110,7 @@ namespace CatholicConnect.DPCommon.Application.Services.CongregationParishView
         /// Validation Details: The request must carry a user of a parish of a diocese.
         /// Business Logic: A presence that is not related to the parish (or of another diocese) answers NotFound.
         /// Repository Interaction: Calls ICongregationParishViewRepository.GetCongregationAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the view; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Data Retrieved Successfully." and the view; UnAuthorized; Forbidden (a token of another portal); BadRequest (id below 1); NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="id">The presence identifier.</param>
         /// <returns>ResultArgs containing the view.</returns>
@@ -109,10 +119,20 @@ namespace CatholicConnect.DPCommon.Application.Services.CongregationParishView
             var result = new ResultArgs();
             try
             {
-                if (!HasParishUser())
+                if (userContext.UserId <= 0)
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else if (!HasParishUser())
+                {
+                    result.StatusCode = ErrorCodes.Forbidden;
+                    result.StatusMessage = ErrorMessages.Forbidden;
+                }
+                else if (id <= 0)
+                {
+                    result.StatusCode = ErrorCodes.BadRequest;
+                    result.StatusMessage = ErrorMessages.BadRequest;
                 }
                 else
                 {

@@ -7,7 +7,7 @@ namespace CatholicConnect.Parish.API.Tests.Validators.Family
     /// </summary>
     public class FamilyValidatorTests
     {
-        private static void Fill(FamilyBaseDTO input)
+        private static void Fill(FamilyContactDTO input)
         {
             input.Name = "The Smiths";
             input.HomePhone = "(555) 123-4567";
@@ -263,6 +263,109 @@ namespace CatholicConnect.Parish.API.Tests.Validators.Family
         {
             Assert.True(FamilyBulkUpdateDTOValidator.HasAField(new FamilyBulkUpdateDTO { CopyPhysicalToMailing = true }));
             Assert.False(FamilyBulkUpdateDTOValidator.HasAField(new FamilyBulkUpdateDTO()));
+        }
+
+        [Fact]
+        public void Family_FiftyMembers_IsValid()
+        {
+            var input = Family();
+            input.Members = [.. Enumerable.Range(0, FamilyLimits.NewFamilyMaxMembers).Select(_ => Member())];
+
+            Assert.Empty(Messages(input));
+        }
+
+        [Fact]
+        public void Family_MoreThanFiftyMembers_FailsWithTooManyMembers()
+        {
+            var input = Family();
+            input.Members = [.. Enumerable.Range(0, FamilyLimits.NewFamilyMaxMembers + 1).Select(_ => Member())];
+
+            Assert.Equal([ParishMessages.TooManyMembers], Messages(input));
+        }
+
+        [Fact]
+        public void Family_CodeLongerThanTheColumn_FailsWithFamilyCodeTooLong()
+        {
+            var input = Family();
+            input.Code = new string('C', FamilyLimits.CodeMaxLength + 1);
+
+            Assert.Equal([ParishMessages.FamilyCodeTooLong], Messages(input));
+        }
+
+        [Fact]
+        public void Family_MemberWithAnInvalidEmail_FailsWithParishEmailInvalid()
+        {
+            var input = Family();
+            input.Members[0].Email = "not-an-email";
+
+            Assert.Equal([ParishMessages.ParishEmailInvalid], Messages(input));
+        }
+
+        [Theory]
+        [InlineData("abc")]
+        [InlineData("555-1234")]
+        public void Family_MemberWithAnInvalidMobile_FailsWithMobileInvalid(string mobile)
+        {
+            var input = Family();
+            input.Members[0].Mobile = mobile;
+
+            Assert.Equal([ParishMessages.MobileInvalid], Messages(input));
+        }
+
+        [Fact]
+        public void Family_MemberBornInTheFuture_FailsWithDateOfBirthInFuture()
+        {
+            var input = Family();
+            input.Members[0].DateOfBirth = DateTime.UtcNow.AddDays(3);
+
+            Assert.Equal([ParishMessages.DateOfBirthInFuture], Messages(input));
+        }
+
+        [Theory]
+        [InlineData("abc")]
+        [InlineData("555-1234")]
+        public void Bulk_HomePhoneInvalid_FailsWithHomePhoneInvalid(string phone)
+        {
+            var input = new FamilyBulkUpdateDTO { FamilyIds = [1], HomePhone = phone };
+
+            Assert.Equal([ParishMessages.HomePhoneInvalid], Messages(input));
+        }
+
+        [Fact]
+        public void Bulk_FamilyIdNotPositive_FailsWithParishSelectionInvalid()
+        {
+            var input = new FamilyBulkUpdateDTO { FamilyIds = [1, 0, -2], IsActive = true };
+
+            Assert.Equal([ParishMessages.ParishSelectionInvalid], Messages(input));
+        }
+
+        [Fact]
+        public void Bulk_MailingCountryZero_FailsWithCountryRequired()
+        {
+            var input = new FamilyBulkUpdateDTO { FamilyIds = [1], MailingCountryId = 0 };
+
+            Assert.Equal([ParishMessages.CountryRequired], Messages(input));
+        }
+
+        [Fact]
+        public void Contact_ValidForm_IsValid()
+        {
+            var input = new FamilyContactDTO();
+            Fill(input);
+
+            Assert.True(new FamilyContactDTOValidator().Validate(input).IsValid);
+        }
+
+        [Fact]
+        public void Contact_InvalidEmail_FailsWithParishEmailInvalid()
+        {
+            var input = new FamilyContactDTO();
+            Fill(input);
+            input.Email = "not-an-email";
+
+            var errors = new FamilyContactDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage);
+
+            Assert.Equal([ParishMessages.ParishEmailInvalid], errors);
         }
     }
 }

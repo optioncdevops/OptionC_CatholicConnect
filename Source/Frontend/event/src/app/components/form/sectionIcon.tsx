@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { CalendarDays, ClipboardList, Coins, FileText, Image, Info, KeyRound, MapPin, MessageSquare, Settings, Share2, Ticket, Users, Video } from 'lucide-react'
+import { CalendarDays, ClipboardList, Coins, FileText, Image, Info, KeyRound, MapPin, MessageSquare, Settings, Share2, Ticket, Users, Video } from '@app/components/icons/fontAwesome'
 
 /** The first rule that matches the section title decides; a page that passes its own `icon` is never changed. */
 const RULES: readonly (readonly [RegExp, ReactNode])[] = [

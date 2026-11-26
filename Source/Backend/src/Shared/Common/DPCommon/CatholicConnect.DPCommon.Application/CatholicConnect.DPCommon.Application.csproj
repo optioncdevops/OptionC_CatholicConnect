@@ -19,6 +19,7 @@
   <ItemGroup>
     <ProjectReference Include="..\CatholicConnect.DPCommon.Infrastructure\CatholicConnect.DPCommon.Infrastructure.csproj" />
     <ProjectReference Include="..\..\..\CatholicConnect.Unified\CatholicConnect.Unified.csproj" />
+    <ProjectReference Include="..\..\..\CatholicConnect.Core\CatholicConnect.Core.csproj" />
   </ItemGroup>
 
 </Project>

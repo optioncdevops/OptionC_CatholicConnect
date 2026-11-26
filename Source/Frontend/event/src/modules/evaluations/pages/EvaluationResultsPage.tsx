@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { ArrowLeft, FileText } from 'lucide-react'
+import { ArrowLeft, FileText } from '@app/components/icons/fontAwesome'
 import { Navigate, useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'

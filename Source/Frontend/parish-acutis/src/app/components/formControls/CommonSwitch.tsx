@@ -2,8 +2,10 @@ import React from "react";
 import { Controller } from "react-hook-form";
 import type { Control, FieldValues, Path, RegisterOptions } from "react-hook-form";
 import { cn } from "@app/utilities/cn";
+import { FormFieldLabel } from "./FormFieldLabel";
 import {
   themeChoiceLabelDisabledClass,
+  themeFieldWrapperClass,
   themeHelperClass,
   themeLabelClass,
   themeOptionalLabelSuffixClass,
@@ -37,6 +39,11 @@ interface BaseSwitchProps {
   onCheckedChange?: (checked: boolean) => void;
   /** Additional CSS classes */
   className?: string;
+  /**
+   * Lays the switch out like a text field so it lines up beside inputs in a form grid: the label on top, then the switch and its helper text
+   * centred in a row of the input height. Off by default (the label beside the switch, the helper text below).
+   */
+  fieldAligned?: boolean;
 }
 
 export interface CommonSwitchProps<
@@ -93,6 +100,7 @@ const SwitchInner = <TFieldValues extends FieldValues = FieldValues>({
   defaultChecked = false,
   onCheckedChange,
   className,
+  fieldAligned = false,
   control,
   name,
   rules,
@@ -153,6 +161,58 @@ const SwitchInner = <TFieldValues extends FieldValues = FieldValues>({
       labelPosition === "left" ? "flex-row" : "flex-row-reverse justify-end",
     );
 
+    const describedBy = mergedError
+      ? `${switchId}-error`
+      : helperText
+        ? `${switchId}-helper`
+        : undefined;
+
+    const switchControl = (
+      <label
+        className={cn(
+          "relative inline-flex shrink-0 items-center",
+          isDisabled && "cursor-not-allowed",
+          !isDisabled && "cursor-pointer",
+        )}
+      >
+        <input
+          type="checkbox"
+          className="sr-only peer"
+          checked={currentChecked}
+          onChange={(e) => { handleChange(e.target.checked, fieldOnChange); }}
+          disabled={isDisabled}
+          id={switchId}
+          aria-invalid={!!mergedError}
+          aria-describedby={describedBy}
+        />
+        <div className={switchTrackClasses}>
+          <span className={switchThumbClasses} />
+        </div>
+      </label>
+    );
+
+    if (fieldAligned) {
+      // The label row, then a row of the input height (h-10) with the switch and its helper text centred, so it lines up with the fields beside it.
+      return (
+        <div className={cn(themeFieldWrapperClass, className)}>
+          <FormFieldLabel label={label} htmlFor={switchId} required={required} optional={optional} error={!!mergedError} />
+          <div className="flex h-10 items-center gap-2">
+            {switchControl}
+            {helperText && (
+              <p id={`${switchId}-helper`} className={cn(themeHelperClass, "truncate")} title={helperText}>
+                {helperText}
+              </p>
+            )}
+          </div>
+          {mergedError && (
+            <p id={`${switchId}-error`} className="text-xs text-danger-500" role="alert" aria-live="polite">
+              {mergedError}
+            </p>
+          )}
+        </div>
+      );
+    }
+
     return (
       <div className={containerClasses}>
         <div className={switchContainerClasses}>
@@ -170,33 +230,7 @@ const SwitchInner = <TFieldValues extends FieldValues = FieldValues>({
             )}
           </label>
 
-          <label
-            className={cn(
-              "relative inline-flex items-center",
-              isDisabled && "cursor-not-allowed",
-              !isDisabled && "cursor-pointer",
-            )}
-          >
-            <input
-              type="checkbox"
-              className="sr-only peer"
-              checked={currentChecked}
-              onChange={(e) => { handleChange(e.target.checked, fieldOnChange); }}
-              disabled={isDisabled}
-              id={switchId}
-              aria-invalid={!!mergedError}
-              aria-describedby={
-                mergedError
-                  ? `${switchId}-error`
-                  : helperText
-                    ? `${switchId}-helper`
-                    : undefined
-              }
-            />
-            <div className={switchTrackClasses}>
-              <span className={switchThumbClasses} />
-            </div>
-          </label>
+          {switchControl}
         </div>
 
         {(helperText || mergedError) && (

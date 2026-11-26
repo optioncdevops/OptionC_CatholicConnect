@@ -1,4 +1,4 @@
-import { PageHeader, Stack } from '@app/components/layout'
+import { PageHeader, Stack, PagePanel } from '@app/components/layout'
 import { EventTreeView } from '../components/EventTreeView'
 
 const PAGE_TITLE = 'Invited Tree View'
@@ -12,7 +12,9 @@ export default function InvitedTreePage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      <PagePanel>
       <EventTreeView kind="invited" pageTitle={PAGE_TITLE} />
+      </PagePanel>
     </Stack>
   )
   //#endregion

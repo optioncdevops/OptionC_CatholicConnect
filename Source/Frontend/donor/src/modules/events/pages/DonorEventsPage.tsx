@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CalendarDays, Search } from 'lucide-react'
+import { CalendarDays, Search } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTablePagination } from '@app/components/dataTable'

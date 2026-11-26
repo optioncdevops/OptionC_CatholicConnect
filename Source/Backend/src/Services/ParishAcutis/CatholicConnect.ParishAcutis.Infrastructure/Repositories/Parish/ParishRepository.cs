@@ -217,22 +217,21 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Repositories.Parish
         #region PUT Methods
 
         /// <summary>
-        /// Updates a parish and its administrator account in one transaction.
+        /// Updates a parish in one transaction; the administrator account is not touched.
         /// </summary>
         /// <remarks>
         /// Purpose: Save the edit form.
         /// Request Flow: IParishService.UpdateParishAsync() -> IParishRepository.UpdateParishAsync() -> SQL Server.
         /// Validation Details: Parameter mapping only.
         /// Business Logic: Passes UserContextData.UserId as UpdatedBy; the procedure changes only what the form edits (the state and the registration switch included)
-        /// and the password only when a hash is given; the administrator account is found through the parish.
+        /// and no administrator value: the procedure (script 491) keeps dbo.Parish.AdminUserId and the administrator's dbo.UserDetails row as they are.
         /// Repository Interaction: Runs StoredProcedure.ParishManage with ActionId DefaultNumber.Two (update) through IDapperHandler.QuerySingleAsync.
         /// Response Details: The outcome row: a ParishSaveStatus and the logo file to remove.
         /// </remarks>
         /// <param name="input">The identifier and the new values.</param>
-        /// <param name="password">A new administrator password as typed, or null to keep the current one.</param>
         /// <param name="logoFileName">The server-chosen name of a new stored logo, or null to keep (or remove) the current one.</param>
         /// <returns>The outcome of the update.</returns>
-        public async Task<ParishSaveResult> UpdateParishAsync(ParishUpdateDTO input, string? password, string? logoFileName)
+        public async Task<ParishSaveResult> UpdateParishAsync(ParishUpdateDTO input, string? logoFileName)
         {
             ArgumentNullException.ThrowIfNull(input);
             var parameters = new DynamicParameters();
@@ -256,11 +255,6 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Repositories.Parish
             parameters.Add(Params.Parish.IsMemberRegistrationEnabled, input.IsMemberRegistrationEnabled, DbType.Boolean);
             parameters.Add(Params.Common.LogoFileName, logoFileName, DbType.String, size: ParishLimits.LogoFileNameMaxLength);
             parameters.Add(Params.Common.RemoveLogo, input.RemoveLogo, DbType.Boolean);
-            parameters.Add(Params.Common.AdminEmail, input.AdminEmail, DbType.String, size: AuthenticationLimits.EmailMaxLength);
-            parameters.Add(Params.Common.AdminFirstName, input.AdminFirstName, DbType.String, size: ParishLimits.AdminNameMaxLength);
-            parameters.Add(Params.Common.AdminLastName, input.AdminLastName, DbType.String, size: ParishLimits.AdminNameMaxLength);
-            parameters.Add(Params.Common.AdminGender, input.AdminGender, DbType.Byte);
-            parameters.Add(Params.Common.Password, password, DbType.String, size: AuthenticationLimits.PasswordMaxLength);
             parameters.Add(Params.Common.UpdatedBy, userContext.UserId, DbType.Int32);
             var outcome = await dapperHandler.QuerySingleAsync<ParishSaveResult>(StoredProcedure.ParishManage, parameters, CommandType.StoredProcedure);
             return outcome;

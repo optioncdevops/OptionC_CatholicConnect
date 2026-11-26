@@ -88,5 +88,76 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Validators.Authentication
             Assert.Single(result.Errors);
             Assert.Equal(ParishAcutisMessages.PasswordTooLong, result.Errors[0].ErrorMessage);
         }
+
+        [Theory]
+        [InlineData("user")]
+        [InlineData("@example.org")]
+        [InlineData("user@")]
+        public void SignIn_EmailInABadFormat_FailsWithEmailInvalid(string email)
+        {
+            var result = new SignInDTOValidator().Validate(new SignInDTO { Email = email, Password = "x" });
+
+            Assert.Equal([ParishAcutisMessages.EmailInvalid], result.Errors.Select(error => error.ErrorMessage));
+        }
+
+        [Fact]
+        public void SignIn_EmailAndPasswordAtTheMaximumLength_AreValid()
+        {
+            const string domain = "@example.org";
+            string email = new string('a', AuthenticationLimits.EmailMaxLength - domain.Length) + domain;
+
+            Assert.True(new SignInDTOValidator().Validate(new SignInDTO { Email = email, Password = new string('x', AuthenticationLimits.PasswordMaxLength) }).IsValid);
+        }
+
+        [Fact]
+        public void SignIn_EmailOneOverTheMaximum_FailsWithEmailTooLong()
+        {
+            const string domain = "@example.org";
+            string email = new string('a', AuthenticationLimits.EmailMaxLength - domain.Length + 1) + domain;
+
+            Assert.Equal([ParishAcutisMessages.EmailTooLong], new SignInDTOValidator().Validate(new SignInDTO { Email = email, Password = "x" }).Errors.Select(error => error.ErrorMessage));
+        }
+
+        [Fact]
+        public void ChangePassword_ConfirmationEmptyWhileNewPasswordIsSet_FailsWithPasswordsDoNotMatch()
+        {
+            var result = new ChangePasswordDTOValidator().Validate(new ChangePasswordDTO { CurrentPassword = "old", NewPassword = Strong, ConfirmPassword = string.Empty });
+
+            Assert.Equal([ParishAcutisMessages.PasswordsDoNotMatch], result.Errors.Select(error => error.ErrorMessage));
+        }
+
+        [Fact]
+        public void ChangePassword_ConfirmationDiffersOnlyByCase_FailsWithPasswordsDoNotMatch()
+        {
+            var result = new ChangePasswordDTOValidator().Validate(new ChangePasswordDTO { CurrentPassword = "old", NewPassword = Strong, ConfirmPassword = Strong.ToUpperInvariant() });
+
+            Assert.Equal([ParishAcutisMessages.PasswordsDoNotMatch], result.Errors.Select(error => error.ErrorMessage));
+        }
+
+        [Fact]
+        public void ChangePassword_NewPasswordExactlyTheMinimumLength_IsValid()
+        {
+            string minimum = "Aa1!" + new string('x', AuthenticationLimits.PasswordMinLength - 4);
+
+            Assert.True(new ChangePasswordDTOValidator().Validate(new ChangePasswordDTO { CurrentPassword = "old", NewPassword = minimum, ConfirmPassword = minimum }).IsValid);
+        }
+
+        [Fact]
+        public void ChangePassword_NewPasswordOneUnderTheMinimum_FailsWithNewPasswordTooShort()
+        {
+            string shorter = "Aa1!" + new string('x', AuthenticationLimits.PasswordMinLength - 5);
+
+            var result = new ChangePasswordDTOValidator().Validate(new ChangePasswordDTO { CurrentPassword = "old", NewPassword = shorter, ConfirmPassword = shorter });
+
+            Assert.Equal([ParishAcutisMessages.NewPasswordTooShort], result.Errors.Select(error => error.ErrorMessage));
+        }
+
+        [Fact]
+        public void ChangePassword_NewPasswordExactlyTheMaximumLength_IsValid()
+        {
+            string maximum = "Aa1!" + new string('x', AuthenticationLimits.PasswordMaxLength - 4);
+
+            Assert.True(new ChangePasswordDTOValidator().Validate(new ChangePasswordDTO { CurrentPassword = new string('x', AuthenticationLimits.PasswordMaxLength), NewPassword = maximum, ConfirmPassword = maximum }).IsValid);
+        }
     }
 }

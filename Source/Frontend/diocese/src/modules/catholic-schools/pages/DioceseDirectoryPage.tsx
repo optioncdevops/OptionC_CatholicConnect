@@ -3,7 +3,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { InputField } from '@app/components/formControls'
 import { Globe, MapPin, Phone, Printer, Search } from '@app/components/icons/fontAwesome'
 import { FilterBar, Grid, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, EmptyState, Icon, SecondaryCard, Skeleton } from '@app/components/ui'
+import { Alert, Button, EmptyState, Icon, SecondaryCard, Skeleton, TextLink } from '@app/components/ui'
 import { openInNewTab } from '@app/utilities/openInNewTab'
 import { useDioceseDirectory } from '../hooks/useCatholicSchools'
 import type { UsDiocese } from '../types/CatholicSchool.types'
@@ -17,7 +17,7 @@ const LOADING_CARDS = ['a', 'b', 'c', 'd', 'e', 'f']
 /**
  * The contact list of every diocese of the United States from the legacy school system (legacy `/us-diocese-directory`; menu "Diocese" >
  * "Diocese Directory", feature 45), shown as cards: the name, phone, fax and address, and the website opened in a new tab. Read only; about two
- * hundred dioceses arrive in one answer, so the search (part of the name, ignoring case and accents) runs in the browser and Show More adds the
+ * hundred dioceses arrive in one answer (each card shows its website address beside the Website button), so the search (part of the name, ignoring case and accents) runs in the browser and Show More adds the
  * next cards.
  */
 export default function DioceseDirectoryPage() {
@@ -55,7 +55,7 @@ export default function DioceseDirectoryPage() {
           label="Search"
           type="search"
           startIcon={<Icon as={Search} />}
-          placeholder="Search by diocese name..."
+          placeholder="Search a directory"
           value={text}
           onChange={(event) => { changeText(event.target.value) }}
         />
@@ -95,16 +95,19 @@ function DioceseCard({ diocese, position }: { diocese: UsDiocese; position: numb
       title={diocese.name}
       footer={
         <Show when={diocese.website !== ''}>
-          <Button
-            id={`btnDioceseWebsite${String(position)}`}
-            variant="outline"
-            size="sm"
-            startIcon={<Icon as={Globe} />}
-            aria-label={`Website Of ${diocese.name}`}
-            onClick={() => { openInNewTab(diocese.website) }}
-          >
-            Website
-          </Button>
+          <Row gap={3} wrap>
+            <Button
+              id={`btnDioceseWebsite${String(position)}`}
+              variant="outline"
+              size="sm"
+              startIcon={<Icon as={Globe} />}
+              aria-label={`Website Of ${diocese.name}`}
+              onClick={() => { openInNewTab(diocese.website) }}
+            >
+              Website
+            </Button>
+            <TextLink id={`lnkDioceseWebsite${String(position)}`} href={diocese.website}>{diocese.website}</TextLink>
+          </Row>
         </Show>
       }
     >

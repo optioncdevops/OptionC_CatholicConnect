@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import { useFieldArray, useFormState, useWatch, type Control } from 'react-hook-form'
 import { FormCheckbox, FormSelect, FormTextField } from '@app/components/form'
-import { FilterAction, Row, Show, Stack, Text } from '@app/components/layout'
+import { FilterAction, FilterBar, Row, Show, Stack, Text } from '@app/components/layout'
 import { Button, ConfirmDialog, Icon, IconButton, TertiaryCard } from '@app/components/ui'
 import type { SurveyFormValues } from '../../types/Survey.types'
 import { SURVEY_QUESTION_TYPES, emptyOption, isChoiceType } from '../../utils/surveyUtils'
@@ -60,12 +60,14 @@ export function SurveyQuestionFields({ control, index, count, disabled, onMove, 
         </Show>
       }
     >
-      <Stack gap={4}>
-        <Stack gap={0}>
+      <Stack gap={3}>
+        <FilterBar cols={3}>
           <FormTextField control={control} id={`txtQuestionText${number}`} name={`questions.${index}.text`} label="Question Text" required placeholder="Enter question text" maxLength={SURVEY_FIELD_LIMITS.questionText} disabled={disabled} autoComplete="off" />
           <FormSelect control={control} id={`ddlQuestionType${number}`} name={`questions.${index}.questionType`} label="Question Type" required clearable={false} searchable={false} placeholder="Select question type" options={[...SURVEY_QUESTION_TYPES]} disabled={disabled} />
-        </Stack>
-        <FormCheckbox control={control} id={`chkQuestionRequired${number}`} name={`questions.${index}.isRequired`} label="Required" disabled={disabled} />
+          <FilterAction>
+            <FormCheckbox control={control} id={`chkQuestionRequired${number}`} name={`questions.${index}.isRequired`} label="Required" disabled={disabled} />
+          </FilterAction>
+        </FilterBar>
         <Show when={isChoice}>
           <Stack gap={3}>
             <Text weight="medium">Options</Text>

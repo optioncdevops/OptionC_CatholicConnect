@@ -137,6 +137,15 @@ namespace CatholicConnect.Parish.API.Tests.Validators.Matrimony
         }
 
         [Fact]
+        public void Matrimony_SecondWitnessMissing_FailsWithSecondWitnessRequired()
+        {
+            var input = Matrimony();
+            input.SecondWitnessName = string.Empty;
+
+            Assert.Equal([ParishMessages.SecondWitnessRequired], Messages(input));
+        }
+
+        [Fact]
         public void Matrimony_WitnessesMissing_FailWithTheirMessages()
         {
             var input = Matrimony();

@@ -167,5 +167,40 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Controllers.Authentication
             Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
             Assert.Same(input, _service.LastArgument);
         }
+
+        [Fact]
+        public async Task ChangePassword_ServiceAnswersUnAuthorized_Returns401()
+        {
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.UnAuthorized, StatusMessage = ErrorMessages.UnAuthorized };
+
+            var result = await new AuthenticationController(_service, new FakePasswordResetService()).ChangePassword(new ChangePasswordDTO());
+
+            Assert.Equal(StatusCodes.Status401Unauthorized, ActionResults.StatusOf(result));
+            Assert.Same(_service.Answer, Assert.IsAssignableFrom<ObjectResult>(result).Value);
+        }
+
+        [Theory]
+        [InlineData(422)]
+        [InlineData(500)]
+        public async Task SignIn_ServiceRefuses_ReturnsTheMappedStatus(int status)
+        {
+            _service.Answer = new ResultArgs { StatusCode = status, StatusMessage = ErrorMessages.InternalServerError };
+
+            var result = await new AuthenticationController(_service, new FakePasswordResetService()).SignIn(new SignInDTO());
+
+            Assert.Equal(status, ActionResults.StatusOf(result));
+            Assert.Same(_service.Answer, Assert.IsAssignableFrom<ObjectResult>(result).Value);
+        }
+
+        [Fact]
+        public async Task GetSession_ServiceFails_Returns500()
+        {
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.InternalServerError, StatusMessage = ErrorMessages.InternalServerError };
+
+            var result = await new AuthenticationController(_service, new FakePasswordResetService()).GetSession();
+
+            Assert.Equal(StatusCodes.Status500InternalServerError, ActionResults.StatusOf(result));
+            Assert.Same(_service.Answer, Assert.IsAssignableFrom<ObjectResult>(result).Value);
+        }
     }
 }

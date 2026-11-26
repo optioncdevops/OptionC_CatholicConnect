@@ -68,7 +68,7 @@ function AnswerForm({ survey, onDone }: AnswerFormProps) {
               <FormRadioGroup control={control} id={`rdoAnswer${index + 1}`} name={`single.${key}`} legend={question.questionText} required={question.isRequired} options={optionChoices(question.options)} />
             </Show>
             <Show when={question.fieldType === SURVEY_FORM_FIELD_TYPE.multiple}>
-              <FormCheckboxGroup control={control} id={`chkAnswer${index + 1}`} name={`multiple.${key}`} legend={question.questionText} options={optionChoices(question.options)} />
+              <FormCheckboxGroup control={control} id={`chkAnswer${index + 1}`} name={`multiple.${key}`} legend={question.questionText} required={question.isRequired} options={optionChoices(question.options)} />
             </Show>
           </FormSection>
         )

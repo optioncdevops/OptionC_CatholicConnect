@@ -100,5 +100,18 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Controllers.CongregationRequest
             Assert.Equal(http, ActionResults.StatusOf(result));
             Assert.Same(input, _service.LastArgument);
         }
+
+        [Theory]
+        [InlineData(401)]
+        [InlineData(500)]
+        public async Task GetRequests_ServiceRefuses_ReturnsTheMappedStatus(int status)
+        {
+            _service.Answer = new ResultArgs { StatusCode = status, StatusMessage = ErrorMessages.UnAuthorized };
+
+            var result = await Controller().GetRequests(new CongregationRequestQueryDTO());
+
+            Assert.Equal(status, ActionResults.StatusOf(result));
+            Assert.Same(_service.Answer, Assert.IsAssignableFrom<ObjectResult>(result).Value);
+        }
     }
 }

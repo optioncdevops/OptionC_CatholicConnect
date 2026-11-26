@@ -1,13 +1,14 @@
 import { useMemo, useState } from 'react'
-import { CalendarDays, ClipboardList, DollarSign, Gift, Pencil, Trash2 } from 'lucide-react'
+import { CalendarDays, ClipboardList, DollarSign, Gift, Pencil, Trash2 } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DonutChartCard } from '@app/components/charts'
 import { actionsColumn, DataTable } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Grid, Row, Show, Stack, StatCard, Text } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, Icon, LinkButton, PrimaryCard, Skeleton } from '@app/components/ui'
+import { Row, Show, Stack, Text } from '@app/components/layout'
+import { Alert, Badge, Button, ConfirmDialog, Icon, LinkButton, Skeleton } from '@app/components/ui'
+import { Card, CardCell, CardGrid } from '@app/components/workspace'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
 import { formatCount } from '@app/utilities/format'
@@ -17,6 +18,7 @@ import type { DashboardCommitment, DashboardDonation, DashboardEventInvitation }
 import {
   DASHBOARD_MESSAGES, DASHBOARD_PATHS, commitmentRowKey, donationRowKey, donationTarget, isItemPledge, orDash, toDeleteTarget, toDonationSlices,
 } from '../../utils/dashboardUtils'
+import { DashboardKpi } from './DashboardKpi'
 import { DonorSessionDialogs } from './DonorSessionDialogs'
 
 interface DonorDashboardViewProps {
@@ -118,90 +120,81 @@ export function DonorDashboardView({ pageTitle }: DonorDashboardViewProps) {
 
   //#region Render
   return (
-    <Stack gap={6}>
+    <Stack gap={5}>
       <Show when={error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
-      <Grid cols="kpi">
-        <Show when={totals} fallback={<><Skeleton height="lg" /><Skeleton height="lg" /><Skeleton height="lg" /><Skeleton height="lg" /></>}>
-          <StatCard
-            id="cardAmountDonated"
-            label="Amount Donated"
-            value={formatMoney(totals?.yearToDateAmount)}
-            hint="Year To Date"
-            facts={[{ label: 'Overall', value: formatMoney(totals?.overallAmount) }]}
-            icon={<Icon as={DollarSign} />}
-          />
-          <StatCard
-            id="cardGiftsDonated"
-            label="Gifts Donated"
-            value={formatCount(totals?.giftQuantity)}
-            hint="Gifts Count"
-            facts={[{ label: 'Estimated Amount', value: formatMoney(totals?.giftAmount) }]}
-            icon={<Icon as={Gift} />}
-            tone="info"
-          />
-          <StatCard id="lnkActiveEvents" label="Active Events" value={formatCount(totals?.activeEventCount)} hint="Overall" to={DASHBOARD_PATHS.events} icon={<Icon as={CalendarDays} />} tone="warning" />
-          <StatCard id="lnkCommitments" label="Commitments" value={formatCount(totals?.commitmentCount)} hint="Overall" to={DASHBOARD_PATHS.myCommitments} icon={<Icon as={ClipboardList} />} tone="danger" />
+      <CardGrid>
+        <Show when={totals} fallback={<><CardCell span="3"><Skeleton height="lg" /></CardCell><CardCell span="3"><Skeleton height="lg" /></CardCell><CardCell span="3"><Skeleton height="lg" /></CardCell><CardCell span="3"><Skeleton height="lg" /></CardCell></>}>
+          <DashboardKpi span="3" id="cardAmountDonated" label="Amount Donated" value={formatMoney(totals?.yearToDateAmount)} hint="Year To Date" fact={{ label: 'Overall', value: formatMoney(totals?.overallAmount) }} icon={<Icon as={DollarSign} size="lg" />} />
+          <DashboardKpi span="3" id="cardGiftsDonated" label="Gifts Donated" value={formatCount(totals?.giftQuantity)} hint="Gifts Count" fact={{ label: 'Estimated Amount', value: formatMoney(totals?.giftAmount) }} icon={<Icon as={Gift} size="lg" />} />
+          <DashboardKpi span="3" id="lnkActiveEvents" label="Active Events" value={formatCount(totals?.activeEventCount)} hint="Overall" to={DASHBOARD_PATHS.events} icon={<Icon as={CalendarDays} size="lg" />} />
+          <DashboardKpi span="3" id="lnkCommitments" label="Commitments" value={formatCount(totals?.commitmentCount)} hint="Overall" to={DASHBOARD_PATHS.myCommitments} icon={<Icon as={ClipboardList} size="lg" />} />
         </Show>
-      </Grid>
-      <Grid cols="2-1">
-        <PrimaryCard
-          id="cardRecentDonations"
-          title="Recent 10 Donations"
-          actions={donations.length > 0 ? <Button id="btnViewMoreDonations" size="sm" variant="outline" onClick={() => { void navigate(DASHBOARD_PATHS.myGiving) }}>View More</Button> : undefined}
-        >
-          <Stack gap={3}>
+        <CardCell span="7">
+          <Card
+            id="cardRecentDonations"
+            title="Recent 10 Donations"
+            actions={donations.length > 0 ? <Button id="btnViewMoreDonations" size="sm" variant="outline" onClick={() => { void navigate(DASHBOARD_PATHS.myGiving) }}>View More</Button> : undefined}
+          >
+            <Stack gap={3}>
+              <DataTable
+                id="tblRecentDonations"
+                level="secondary"
+                columns={donationColumns}
+                data={donations}
+                getRowId={donationRowKey}
+                loading={isLoading || isFetching}
+                searchable={false}
+                columnMenu={false}
+                emptyTitle="No Donations Yet"
+              />
+              <Show when={hasOrgDonation}>
+                <Text tone="muted">{DASHBOARD_MESSAGES.organizationNote}</Text>
+              </Show>
+            </Stack>
+          </Card>
+        </CardCell>
+        <CardCell span="5">
+          <Show when={!isLoading} fallback={<Skeleton height="lg" />}>
+            <DonutChartCard title="Recent 10 Donations" data={slices} totalLabel="Total" formatValue={formatMoney} emptyTitle="No Donations Yet" />
+          </Show>
+        </CardCell>
+        <CardCell span="12">
+          <Card id="cardEventInvitations" title="Invitation For Events">
             <DataTable
-              id="tblRecentDonations"
+              id="tblEventInvitations"
               level="secondary"
-              columns={donationColumns}
-              data={donations}
-              getRowId={donationRowKey}
+              columns={invitationColumns}
+              data={data?.eventInvitations ?? []}
+              getRowId={(row) => String(row.sharedId)}
               loading={isLoading || isFetching}
               searchable={false}
               columnMenu={false}
-              emptyTitle="No Donations Yet"
+              emptyTitle="No Event Invitations"
             />
-            <Show when={hasOrgDonation}>
-              <Text tone="muted">{DASHBOARD_MESSAGES.organizationNote}</Text>
-            </Show>
-          </Stack>
-        </PrimaryCard>
-        <Show when={!isLoading} fallback={<Skeleton height="lg" />}>
-          <DonutChartCard title="Recent 10 Donations" data={slices} totalLabel="Total" formatValue={formatMoney} emptyTitle="No Donations Yet" />
-        </Show>
-      </Grid>
-      <PrimaryCard id="cardEventInvitations" title="Invitation For Events">
-        <DataTable
-          id="tblEventInvitations"
-          level="secondary"
-          columns={invitationColumns}
-          data={data?.eventInvitations ?? []}
-          getRowId={(row) => String(row.sharedId)}
-          loading={isLoading || isFetching}
-          searchable={false}
-          columnMenu={false}
-          emptyTitle="No Event Invitations"
-        />
-      </PrimaryCard>
-      <PrimaryCard
-        id="cardRecentCommitments"
-        title="Recent 10 Commitments"
-        actions={(totals?.commitmentCount ?? 0) > 0 ? <Button id="btnViewMoreCommitments" size="sm" variant="outline" onClick={() => { void navigate(DASHBOARD_PATHS.myCommitments) }}>View More</Button> : undefined}
-      >
-        <DataTable
-          id="tblRecentCommitments"
-          level="secondary"
-          columns={commitmentColumns}
-          data={data?.recentCommitments ?? []}
-          getRowId={commitmentRowKey}
-          loading={isLoading || isFetching}
-          searchable={false}
-          columnMenu={false}
-          emptyTitle="No Commitments Found"
-        />
-      </PrimaryCard>
+          </Card>
+        </CardCell>
+        <CardCell span="12">
+          <Card
+            id="cardRecentCommitments"
+            title="Recent 10 Commitments"
+            actions={(totals?.commitmentCount ?? 0) > 0 ? <Button id="btnViewMoreCommitments" size="sm" variant="outline" onClick={() => { void navigate(DASHBOARD_PATHS.myCommitments) }}>View More</Button> : undefined}
+          >
+            <DataTable
+              id="tblRecentCommitments"
+              level="secondary"
+              columns={commitmentColumns}
+              data={data?.recentCommitments ?? []}
+              getRowId={commitmentRowKey}
+              loading={isLoading || isFetching}
+              searchable={false}
+              columnMenu={false}
+              emptyTitle="No Commitments Found"
+            />
+          </Card>
+        </CardCell>
+      </CardGrid>
       <ConfirmDialog
         id="dlgDeleteCommitment"
         open={toDelete !== null}

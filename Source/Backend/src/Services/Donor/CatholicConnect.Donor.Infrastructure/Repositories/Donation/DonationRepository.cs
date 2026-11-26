@@ -178,7 +178,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Donation
             var parameters = Scoped(DefaultNumber.One);
             parameters.Add(Params.Donation.ChequeId, input.ChequeId, DbType.Int32);
             parameters.Add(Params.Donation.Approve, input.Approve, DbType.Boolean);
-            parameters.Add(Params.Donation.Reason, input.Approve ? null : input.Reason?.Trim(), DbType.AnsiString, size: DonationLimits.ReasonMaxLength);
+            parameters.Add(Params.Donation.Reason, input.Approve ? null : input.Reason?.Trim(), DbType.String, size: DonationLimits.ReasonMaxLength);
             var outcome = await dapperHandler.QuerySingleAsync<ChequeStatusSaveResult>(StoredProcedure.DonationManage, parameters, CommandType.StoredProcedure);
             return outcome;
         }

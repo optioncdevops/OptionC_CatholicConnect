@@ -1,4 +1,4 @@
-import { ArrowLeftRight } from 'lucide-react'
+import { ArrowLeftRight } from '@app/components/icons/fontAwesome'
 import { useSearchParams } from 'react-router-dom'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Icon, PageSpinner } from '@app/components/ui'
@@ -26,7 +26,7 @@ export default function RegistrationSetupPage() {
 
   //#region Render
   return (
-    <Stack gap={4}>
+    <Stack gap={3}>
       <PageHeader
         id="txtPageTitle"
         title={PAGE_TITLE}

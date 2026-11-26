@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, Outlet, useLocation, useNavigate, useNavigation } from 'react-router-dom'
-import { Church, ChevronDown, KeyRound, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Repeat, Sun, UserRound, X } from 'lucide-react'
+import { Church, ChevronDown, KeyRound, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Repeat, Sun, UserRound, X } from '@app/components/icons/fontAwesome'
 import { appConfig } from '@app/config/app.config'
 import { useAccountPhoto } from '@app/hooks/useAccountPhoto'
 import { useDialogFocus } from '@app/hooks/useDialogFocus'
@@ -24,10 +24,10 @@ import { buildNav, buildSections, isTopNav, type NavGroupNode, type NavLinkNode,
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   cn(
-    'relative flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors duration-150',
+    'relative flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors duration-150',
     isActive
-      ? 'bg-primary-50 font-semibold text-primary-700 before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-primary-600 dark:bg-primary-950 dark:text-primary-200 dark:before:bg-primary-300'
-      : 'text-fg-muted hover:bg-surface-muted hover:text-fg',
+      ? 'bg-primary-100/80 font-semibold text-primary-700 before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-primary-600 dark:bg-primary-950 dark:text-primary-200 dark:before:bg-primary-300'
+      : 'text-fg-muted hover:bg-line-strong/25 hover:text-fg dark:hover:bg-surface-muted',
   )
 
 function Brand({ place, iconOnly }: { place: string; iconOnly?: boolean }) {
@@ -66,7 +66,7 @@ function SideGroup({ place, node, activePath, onNavigate }: { place: string; nod
         type="button"
         aria-expanded={open}
         onClick={() => { setOpen((value) => !value) }}
-        className={cn('flex w-full items-center gap-3 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors hover:bg-surface-muted hover:text-fg', active ? 'text-fg' : 'text-fg-muted')}
+        className={cn('flex w-full items-center gap-3 rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors hover:bg-primary-100/50 dark:hover:bg-surface-muted hover:text-fg', active ? 'text-fg' : 'text-fg-muted')}
       >
         <Icon className="size-5" aria-hidden />
         <span className="flex-1 text-left">{node.label}</span>
@@ -278,12 +278,9 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
         Skip To Main Content
       </a>
       {!topNav && (
-        <aside className={cn('fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-line bg-surface transition-[width] duration-200 print:hidden lg:flex', collapsed ? 'w-[4.5rem]' : 'w-72')}>
-          <div className={cn('flex h-16 shrink-0 items-center', collapsed ? 'justify-center' : 'px-5')}><Brand place="Side" iconOnly={collapsed} /></div>
+        <aside className={cn('fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-line bg-line-strong/15 shadow-[1px_0_6px_rgb(16_24_40/0.04)] dark:bg-surface transition-[width] duration-200 print:hidden lg:flex', collapsed ? 'w-[4.5rem]' : 'w-72')}>
+          <div className={cn('flex h-16 shrink-0 items-center border-b border-line/60 bg-white shadow-[0_2px_12px_rgb(16_24_40/0.08)] dark:bg-surface', collapsed ? 'justify-center' : 'px-5')}><Brand place="Side" iconOnly={collapsed} /></div>
           <div className="flex min-h-0 flex-1 flex-col"><SideNav place="Side" collapsed={collapsed} onExpand={toggleCollapsed} /></div>
-          <div className={cn('flex shrink-0 border-t border-line p-3', collapsed ? 'justify-center' : 'justify-end')}>
-            <IconButton id="ibtnToggleSidebar" label={collapsed ? 'Expand Sidebar' : 'Collapse Sidebar'} size="sm" icon={collapsed ? <PanelLeftOpen className="size-5" /> : <PanelLeftClose className="size-5" />} onClick={toggleCollapsed} />
-          </div>
         </aside>
       )}
 
@@ -302,11 +299,12 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
       )}
 
       <div className="sticky top-0 z-20 print:hidden">
-        <header className="relative z-30 flex h-16 items-center justify-between gap-3 border-b border-line bg-surface px-4 sm:px-6 lg:px-8">
+        <header className="relative z-30 flex h-16 items-center justify-between gap-3 border-b border-line/60 bg-white shadow-[0_2px_12px_rgb(16_24_40/0.08)] dark:bg-surface px-4 sm:px-6 lg:px-8">
           <IconButton id="ibtnOpenMenu" label="Open Menu" icon={<Menu className="size-5" />} onClick={mobile.onOpen} className="lg:hidden" />
           {topNav && <div className="hidden lg:block"><Brand place="Top" /></div>}
-          <div className="hidden min-w-0 max-w-72 items-center gap-2.5 text-sm font-semibold text-fg sm:flex">
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary-50 text-primary-700 dark:bg-primary-950 dark:text-primary-300"><Church className="size-4" aria-hidden /></span>
+          {!topNav && <IconButton id="ibtnToggleSidebar" label={collapsed ? 'Expand Sidebar' : 'Collapse Sidebar'} icon={collapsed ? <PanelLeftOpen className="size-5" /> : <PanelLeftClose className="size-5" />} onClick={toggleCollapsed} className="hidden lg:inline-flex" />}
+          <div className="hidden min-w-0 max-w-80 items-center gap-3 rounded-xl border border-line/70 bg-white px-3 py-1.5 text-sm font-semibold text-fg shadow-[0_1px_6px_rgb(16_24_40/0.06)] sm:flex dark:bg-surface-raised">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-primary-50 to-primary-100 text-primary-700 ring-1 ring-primary-200/60 dark:from-primary-950 dark:to-primary-900 dark:text-primary-300 dark:ring-primary-800"><Church className="size-[1.125rem]" aria-hidden /></span>
             <span className="flex min-w-0 flex-col leading-tight">
               <span className="text-xs font-medium text-fg-muted">Organization</span>
               <span className="truncate">{user?.organizationName ?? user?.parishName ?? user?.dioceseName ?? `All ${appConfig.moduleTitle}`}</span>
@@ -344,7 +342,7 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
         {topNav && <TopNav />}
       </div>
 
-      <main id="main-content" tabIndex={-1} className="w-full min-w-0 flex-1 px-4 py-6 outline-none sm:px-6 lg:px-8 print:p-0">
+      <main id="main-content" tabIndex={-1} className="w-full min-w-0 flex-1 px-3 py-3 outline-none sm:px-4 lg:px-4 print:p-0">
         {/* No outer card: the page's own headings and cards sit on the light page background. The shared loader shows while the next page chunk loads and while a page suspends. */}
         <div className="min-w-0">
           {navigation.state === 'loading' ? <PageSpinner /> : (

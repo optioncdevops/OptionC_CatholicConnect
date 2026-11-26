@@ -23,7 +23,7 @@ namespace CatholicConnect.ParishAcutis.API.Validators.Congregation
             RuleFor(input => input.IsClerical).Null().WithMessage(ParishAcutisMessages.IsClericalNotForWomen).When(input => input.CongregationType == (byte)CongregationType.Women);
             RuleFor(input => input.HomeDioceseId).NotNull().WithMessage(ParishAcutisMessages.HomeDioceseRequired).GreaterThan(0).WithMessage(ParishAcutisMessages.HomeDioceseRequired).When(input => input.CanonicalRight == (byte)CongregationCanonicalRight.Diocesan);
             RuleFor(input => input.Founder).MaximumLength(CongregationLimits.FounderMaxLength).WithMessage(ParishAcutisMessages.FounderTooLong);
-            RuleFor(input => input.FoundedPlace).MaximumLength(CongregationLimits.FounderMaxLength).WithMessage(ParishAcutisMessages.FoundedPlaceTooLong);
+            RuleFor(input => input.FoundedPlace).MaximumLength(CongregationLimits.FoundedPlaceMaxLength).WithMessage(ParishAcutisMessages.FoundedPlaceTooLong);
             RuleFor(input => input.FoundedYear).Must(year => year >= CongregationLimits.FoundedYearMin && year <= DateTime.UtcNow.AddHours(DioceseLimits.LatestUtcOffsetHours).Year).WithMessage(ParishAcutisMessages.FoundedYearInvalid).When(input => input.FoundedYear.HasValue);
             RuleFor(input => input.Charism).MaximumLength(CongregationLimits.CharismMaxLength).WithMessage(ParishAcutisMessages.CharismTooLong);
             RuleFor(input => input.FeastDay).MaximumLength(CongregationLimits.FeastDayMaxLength).WithMessage(ParishAcutisMessages.FeastDayTooLong);
