@@ -2,7 +2,7 @@ import type { TableState } from '@app/components/dataTable'
 import { isoDatePart } from '@app/utilities/dateFormat'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
-  Ministry, MinistryFormValues, MinistryInput, MinistryKind, MinistryMember, MinistryMemberFormValues, MinistryMemberInput, MinistryMemberUpdateInput, MinistryQuery,
+  Ministry, MinistryFormValues, MinistryInput, MinistryKind, MinistryMember, MinistryMemberFormValues, MinistryMemberInput, MinistryMemberQuery, MinistryMemberUpdateInput, MinistryQuery,
   MinistryUpdateInput,
 } from '../types/Ministry.types'
 import { MINISTRY_MEMBER_STATUS } from '../validators/Ministry.validator'
@@ -69,6 +69,9 @@ export const toMinistryQuery = (state: TableState): MinistryQuery => ({
   sortBy: state.sorting[0]?.id,
   sortDescending: state.sorting[0]?.desc,
 })
+
+/** The query of the members card from its table state and the ministry. */
+export const toMinistryMemberQuery = (ministryId: number, state: TableState): MinistryMemberQuery => ({ ...toMinistryQuery(state), ministryId })
 
 /** The status options of the member dialog (`MinistryMemberStatus`). */
 export const MINISTRY_MEMBER_STATUS_OPTIONS = [

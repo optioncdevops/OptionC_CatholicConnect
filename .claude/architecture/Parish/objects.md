@@ -21,6 +21,8 @@
 
 **Effective right** (decision P4): the row of the parish when there is one, otherwise the default row (ParishId NULL), otherwise Deny. A new parish needs no rows; the User Rights page of phase 1 writes parish rows.
 
+**Search on every shown column (2026-11-25, written, NOT applied):** the list procedures of this service match every column of their grid, anywhere in the text (scripts `510` to `518`, the full list in `database.md`): the procedure bodies are the latest ones (060 to 151, 485, 486) with only the search predicate changed; no object is added or renamed, parameters and result sets are unchanged.
+
 Add a row per object when its script is written: name, script file, columns or `ActionId` values, indexes, and the repository that calls it. The `ActionId` value is always a `DefaultNumber` member (1, 2, 3, ... with no gap and no reuse).
 
 ## 3. Data-layer files (Infrastructure project)

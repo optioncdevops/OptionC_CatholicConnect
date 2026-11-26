@@ -53,6 +53,18 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.CfrSync
         }
 
         [Fact]
+        public async Task SendAsync_TokenAlreadyCancelled_ThrowsAndMakesNoCall()
+        {
+            _handler.Responses.Enqueue((HttpStatusCode.OK, Login("tok")));
+            using var source = new CancellationTokenSource();
+            await source.CancelAsync();
+
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => Client().SendAsync(Req(CfrSyncKind.Diocese, CfrSyncConstants.UpsertDiocesePath, new object()), source.Token));
+
+            Assert.Empty(_handler.Requests);
+        }
+
+        [Fact]
         public async Task SendAsync_NotConfigured_ThrowsBeforeAnyCall()
         {
             var exception = await Assert.ThrowsAsync<InvalidOperationException>(() => Client(clientSecret: string.Empty).SendAsync(Req(CfrSyncKind.Diocese, CfrSyncConstants.UpsertDiocesePath, new object())));

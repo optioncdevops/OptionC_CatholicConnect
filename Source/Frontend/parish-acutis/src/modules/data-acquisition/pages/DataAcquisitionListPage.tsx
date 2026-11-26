@@ -108,6 +108,7 @@ export default function DataAcquisitionListPage() {
   return (
     <Stack gap={6}>
       <PageHeader
+        id="txtPageTitle"
         title={PAGE_TITLE}
         actions={
           <Show when={access.canWrite}>
@@ -124,7 +125,7 @@ export default function DataAcquisitionListPage() {
           <Select
             id="filterCountry"
             label="Filter By Country"
-            placeholder="All countries"
+            placeholder="All Countries"
             value={countryFilter}
             loading={countries.isLoading}
             options={(countries.data ?? []).map((country) => ({ value: String(country.id), label: country.name }))}

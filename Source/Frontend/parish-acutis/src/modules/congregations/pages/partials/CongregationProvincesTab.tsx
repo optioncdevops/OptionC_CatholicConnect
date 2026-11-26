@@ -8,7 +8,7 @@ import { notify } from '@app/components/feedback'
 import { Row, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { joinFilled } from '@app/utilities/valueConvert'
-import { useDeleteProvince, useProvinceList } from '../../hooks/useCongregations'
+import { loadAllProvinces, useDeleteProvince, useProvinceList } from '../../hooks/useCongregations'
 import type { ProvinceListQuery, ProvinceSummary } from '../../types/Congregation.types'
 import { CONGREGATION_PATHS } from '../../utils/congregationUtils'
 
@@ -41,8 +41,13 @@ export default function CongregationProvincesTab({ congregationId, canWrite }: {
   //#region Handlers
   const handleConfirmDelete = () => {
     if (deleteId === null) return
+    const lastOnPage = data?.items.length === 1 && state.pageIndex > 0
     remove.mutate(deleteId, {
-      onSuccess: (result) => { notify.result(PAGE_TITLE, result); setDeleteId(null) },
+      onSuccess: (result) => {
+        notify.result(PAGE_TITLE, result)
+        setDeleteId(null)
+        if (lastOnPage) setState((current) => ({ ...current, pageIndex: current.pageIndex - 1 }))
+      },
       onError: (e) => { notify.failure(PAGE_TITLE, e); setDeleteId(null) },
     })
   }
@@ -87,6 +92,7 @@ export default function CongregationProvincesTab({ congregationId, canWrite }: {
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
         exportFileName="congregation-provinces"
+        exportAll={{ load: () => loadAllProvinces(query), onError: (e) => { notify.failure(PAGE_TITLE, e) } }}
         emptyTitle="No Provinces Found"
         emptyDescription={canWrite ? 'Add the first province of this congregation.' : 'This congregation has no provinces.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}

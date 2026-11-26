@@ -21,7 +21,7 @@ export interface MemberRegistrationFormProps {
   options: PersonFieldOptions
   pageTitle: string
   /** Called after the parish has the registration. */
-  onSent: () => void
+  onSent: (message: string) => void
 }
 
 /**
@@ -48,8 +48,9 @@ export function MemberRegistrationForm({ registrationKey, form, options, pageTit
   const onValid = async (values: PersonFormValues) => {
     setFormError(undefined)
     try {
-      notify.result(pageTitle, await send.mutateAsync(toMemberRegistrationInput(registrationKey, values)))
-      onSent()
+      const result = await send.mutateAsync(toMemberRegistrationInput(registrationKey, values))
+      notify.result(pageTitle, result)
+      onSent(result.statusMessage)
     } catch (e) {
       setFormError(errorMessage(e))
     }

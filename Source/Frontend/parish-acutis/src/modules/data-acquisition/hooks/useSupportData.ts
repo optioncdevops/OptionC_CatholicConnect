@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ApiResult } from '@app/api/unwrapEnvelope'
+import { invalidateSupportLookups } from '@app/config/crossModuleCache'
 import { supportDataService } from '../services/supportDataService'
 import type { SupportDataInput, SupportDataNodeId, SupportDataQuery, SupportDataUpdateInput } from '../types/DataAcquisition.types'
 
@@ -36,7 +37,9 @@ export function useCreateSupportData() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (input: SupportDataInput): Promise<ApiResult<number>> => supportDataService.create(input),
-    onSuccess: () => client.invalidateQueries({ queryKey: supportDataKeys.all }),
+    onSuccess: async () => {
+      await Promise.all([client.invalidateQueries({ queryKey: supportDataKeys.all }), invalidateSupportLookups(client)])
+    },
   })
 }
 
@@ -45,7 +48,9 @@ export function useUpdateSupportData() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (input: SupportDataUpdateInput): Promise<ApiResult<null>> => supportDataService.update(input),
-    onSuccess: () => client.invalidateQueries({ queryKey: supportDataKeys.all }),
+    onSuccess: async () => {
+      await Promise.all([client.invalidateQueries({ queryKey: supportDataKeys.all }), invalidateSupportLookups(client)])
+    },
   })
 }
 
@@ -54,6 +59,8 @@ export function useDeleteSupportData() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: ({ supportDataId, id }: { supportDataId: SupportDataNodeId; id: number }) => supportDataService.remove(supportDataId, id),
-    onSuccess: () => client.invalidateQueries({ queryKey: supportDataKeys.all }),
+    onSuccess: async () => {
+      await Promise.all([client.invalidateQueries({ queryKey: supportDataKeys.all }), invalidateSupportLookups(client)])
+    },
   })
 }

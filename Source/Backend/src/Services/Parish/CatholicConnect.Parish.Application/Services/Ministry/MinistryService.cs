@@ -135,21 +135,22 @@ namespace CatholicConnect.Parish.Application.Services.Ministry
         }
 
         /// <summary>
-        /// Returns the members of one ministry of a kind.
+        /// Returns one page of the members of one ministry of a kind.
         /// </summary>
         /// <remarks>
-        /// Purpose: The Members card of the ministry form.
+        /// Purpose: The Members card of the ministry form, bound on the server.
         /// Request Flow: {Kind}Controller.GetMinistryMembers() -> MinistryService.GetMembersAsync() -> IMinistryRepository.GetMembersAsync().
-        /// Validation Details: The request must carry a user.
+        /// Validation Details: MinistryMemberQueryDTOValidator ran before the action; the request must carry a user.
         /// Business Logic: A ministry of another parish or kind has no members.
         /// Repository Interaction: Calls IMinistryRepository.GetMembersAsync().
-        /// Response Details: Success with the members; UnAuthorized; InternalServerError (logged).
+        /// Response Details: Success with the page; UnAuthorized; InternalServerError (logged).
         /// </remarks>
         /// <param name="kind">The kind.</param>
-        /// <param name="ministryId">The ministry.</param>
-        /// <returns>ResultArgs containing the members.</returns>
-        public async Task<ResultArgs> GetMembersAsync(MinistryKind kind, int ministryId)
+        /// <param name="query">The ministry, the paging, search and sort values.</param>
+        /// <returns>ResultArgs containing the page.</returns>
+        public async Task<ResultArgs> GetMembersAsync(MinistryKind kind, MinistryMemberQueryDTO query)
         {
+            ArgumentNullException.ThrowIfNull(query);
             var result = new ResultArgs();
             try
             {
@@ -160,14 +161,14 @@ namespace CatholicConnect.Parish.Application.Services.Ministry
                 }
                 else
                 {
-                    result.ResultData = await repository.GetMembersAsync(kind, ministryId);
+                    result.ResultData = await repository.GetMembersAsync(kind, query);
                     result.StatusCode = ErrorCodes.Success;
                     result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
                 }
             }
             catch (Exception ex)
             {
-                AppLogger.LogError(logger, ex, ParishLogMessages.GetMinistryMembersFailed, ministryId, kind);
+                AppLogger.LogError(logger, ex, ParishLogMessages.GetMinistryMembersFailed, query.MinistryId, kind);
                 result.StatusCode = ErrorCodes.InternalServerError;
                 result.StatusMessage = ErrorMessages.InternalServerError;
             }

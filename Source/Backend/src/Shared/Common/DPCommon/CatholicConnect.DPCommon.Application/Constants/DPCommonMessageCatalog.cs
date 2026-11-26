@@ -994,6 +994,9 @@ namespace CatholicConnect.DPCommon.Application.Constants
         /// <summary>One round of the background legacy sync worker failed with an exception; the next round runs as usual.</summary>
         public const string LegacyQueueRoundFailed = "A round of the legacy sync worker failed";
 
+        /// <summary>One queue row of the legacy sync worker failed with an exception; the other rows of the batch still run and the row is retried when its claim expires.</summary>
+        public const string LegacyQueueItemFailed = "A legacy sync queue row {QueueId} of kind {Kind} for entity {EntityId} failed";
+
         /// <summary>The reason stored as LastError of a failed queue row (no personal data; the detail is in the Diocese API log).</summary>
         public const string LegacyQueueFailedReason = "The legacy call failed or was refused; see the Diocese API log at this time.";
 

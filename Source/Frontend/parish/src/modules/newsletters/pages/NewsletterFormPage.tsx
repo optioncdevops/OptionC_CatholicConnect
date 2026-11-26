@@ -15,7 +15,7 @@ import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useCreateNewsletter, useNewsletterItem, useNewsletterOptions, useUpdateNewsletter } from '../hooks/useNewsletter'
 import type { NewsletterFormValues } from '../types/Newsletter.types'
 import {
-  NEWSLETTERS_PATH, emptyNewsletter, issueFileOf, lookupOptions, newsletterIdFromState, toNewsletterFormValues, toNewsletterInput, toNewsletterUpdateInput,
+  NEWSLETTERS_PATH, emptyNewsletter, isPublishedNewsletter, issueFileOf, lookupOptions, newsletterIdFromState, toNewsletterFormValues, toNewsletterInput, toNewsletterUpdateInput,
 } from '../utils/newsletterUtils'
 import { NEWSLETTER_FIELD_LIMITS, NEWSLETTER_SOURCE_TYPE, NEWSLETTER_SOURCE_TYPE_OPTIONS, NEWSLETTER_STATUS_OPTIONS, newsletterSchema } from '../validators/Newsletter.validator'
 import { NewsletterCoverCard } from './partials/NewsletterCoverCard'
@@ -153,7 +153,7 @@ function NewsletterForm({ id }: { id: number | undefined }) {
             <>
               <NewsletterCoverCard newsletterId={id} hasCover={detail.item.hasCover} coverName={detail.item.coverOriginalName} canWrite={canWrite} pageTitle={PAGE_TITLE} />
               <Show when={sourceType === NEWSLETTER_SOURCE_TYPE.file}>
-                <NewsletterIssueFileCard newsletterId={id} issueFile={issueFileOf(detail.files)} canWrite={canWrite} pageTitle={PAGE_TITLE} />
+                <NewsletterIssueFileCard newsletterId={id} issueFile={issueFileOf(detail.files)} canWrite={canWrite} isPublished={isPublishedNewsletter(detail.item.status)} pageTitle={PAGE_TITLE} />
               </Show>
             </>
           )

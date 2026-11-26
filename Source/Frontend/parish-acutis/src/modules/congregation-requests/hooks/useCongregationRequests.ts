@@ -1,7 +1,8 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { fetchAllPages } from '@app/api/fetchAllPages'
 import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { congregationRequestService } from '../services/congregationRequestService'
-import type { CongregationRequestApproval, CongregationRequestListQuery } from '../types/CongregationRequest.types'
+import type { CongregationRequestApproval, CongregationRequestListQuery, CongregationRequestSummary } from '../types/CongregationRequest.types'
 
 /** Query keys of the request module. */
 export const congregationRequestKeys = {
@@ -44,3 +45,7 @@ export function useRejectCongregationRequest(id: number | undefined) {
     onSettled: () => client.invalidateQueries({ queryKey: congregationRequestKeys.all }),
   })
 }
+
+/** Every request that matches the current search, sort and filters, for the export of the whole filtered list (all pages, 100 rows at a time). */
+export const loadAllCongregationRequests = (query: CongregationRequestListQuery): Promise<CongregationRequestSummary[]> =>
+  fetchAllPages(async (pageNumber, pageSize) => (await congregationRequestService.list({ ...query, pageNumber, pageSize })).data)

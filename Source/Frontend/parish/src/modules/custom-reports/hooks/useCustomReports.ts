@@ -60,12 +60,12 @@ export function useUpdateCustomReport() {
   })
 }
 
-/** A delete answers with the `ApiResult` for the page's toast; the lists refetch. */
+/** A delete answers with the `ApiResult` for the page's toast; the lists refetch also after a refusal (the report may be gone already). */
 export function useDeleteCustomReport() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (id: number): Promise<ApiResult<null>> => customReportService.remove(id),
-    onSuccess: () => client.invalidateQueries({ queryKey: customReportKeys.all }),
+    onSettled: () => client.invalidateQueries({ queryKey: customReportKeys.all }),
   })
 }
 

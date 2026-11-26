@@ -28,6 +28,8 @@ namespace CatholicConnect.Parish.API.Validators.ParishProfile
             RuleFor(input => input.Landline).MaximumLength(ParishPlaceLimits.PhoneMaxLength).WithMessage(ParishMessages.LandlineInvalid).Matches(ProfileLimits.PhonePattern).WithMessage(ParishMessages.LandlineInvalid).Must(phone => phone is not null && phone.Count(char.IsDigit) >= ProfileLimits.PhoneMinDigits).WithMessage(ParishMessages.LandlineInvalid).When(input => !string.IsNullOrWhiteSpace(input.Landline));
             RuleFor(input => input.Email).NotEmpty().WithMessage(ParishMessages.ParishEmailRequired).MaximumLength(ParishPlaceLimits.EmailMaxLength).WithMessage(ParishMessages.ParishEmailInvalid).EmailAddress().WithMessage(ParishMessages.ParishEmailInvalid);
             RuleFor(input => input.Website).MaximumLength(ParishPlaceLimits.EmailMaxLength).WithMessage(ParishMessages.WebsiteInvalid).Must(website => Uri.TryCreate(website, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)).WithMessage(ParishMessages.WebsiteInvalid).When(input => !string.IsNullOrEmpty(input.Website));
+            RuleFor(input => input.History).MaximumLength(ParishPlaceLimits.HistoryMaxLength).WithMessage(ParishMessages.ParishHistoryTooLong);
+            RuleFor(input => input.Notes).MaximumLength(ParishPlaceLimits.NotesMaxLength).WithMessage(ParishMessages.ParishNotesTooLong);
         }
     }
 

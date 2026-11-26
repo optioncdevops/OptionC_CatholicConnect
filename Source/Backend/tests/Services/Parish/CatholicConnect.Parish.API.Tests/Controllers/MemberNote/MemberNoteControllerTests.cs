@@ -86,5 +86,28 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.MemberNote
             Assert.Equal([nameof(IMemberNoteService.DeleteNoteAsync)], _service.Calls);
             Assert.Equal(2, _service.LastArgument);
         }
+
+        [Fact]
+        public async Task SaveNote_ServiceAnswersConflict_Returns409WithTheBody()
+        {
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.Conflict, StatusMessage = ParishMessages.NoteDuplicate };
+
+            var result = await Controller().SaveNote(new MemberNoteDTO { MemberId = 5, Notes = "Visited." });
+
+            Assert.Equal(StatusCodes.Status409Conflict, ActionResults.StatusOf(result));
+            Assert.Same(_service.Answer, Assert.IsType<ConflictObjectResult>(result).Value);
+        }
+
+        [Fact]
+        public async Task DeleteNote_ServiceAnswersNotFound_Returns404WithTheBody()
+        {
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.NotFound, StatusMessage = ErrorMessages.NoRecordFound };
+
+            var result = await Controller().DeleteNote(2);
+
+            Assert.Equal(StatusCodes.Status404NotFound, ActionResults.StatusOf(result));
+            Assert.Same(_service.Answer, Assert.IsType<NotFoundObjectResult>(result).Value);
+            Assert.Equal(2, _service.LastArgument);
+        }
     }
 }

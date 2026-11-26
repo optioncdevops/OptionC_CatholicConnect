@@ -1,5 +1,5 @@
 import type { TableState } from '@app/components/dataTable'
-import { isoDatePart } from '@app/utilities/dateFormat'
+import { isoDatePart, shiftIsoDate } from '@app/utilities/dateFormat'
 import { emptyToUndefined, intToText, toNumberOrUndefined, toPositiveInt } from '@app/utilities/valueConvert'
 import type { Announcement, AnnouncementFormValues, AnnouncementInput, AnnouncementLookup, AnnouncementQuery, AnnouncementUpdateInput } from '../types/Announcement.types'
 
@@ -46,3 +46,13 @@ export const toAnnouncementInput = (v: AnnouncementFormValues): AnnouncementInpu
 
 /** The JSON body of an update. */
 export const toAnnouncementUpdateInput = (id: number, v: AnnouncementFormValues): AnnouncementUpdateInput => ({ ...toAnnouncementInput(v), id })
+
+/** The longest range of the previous announcements in days after the From date (the API allows a 366-day range: From and To included). */
+export const ANNOUNCEMENT_RANGE_MAX_DAYS = 365
+
+/** The range with To pulled back to From plus the maximum, when both dates are chosen and To lies further out. */
+export const clampAnnouncementRange = (range: { from: string; to: string }): { from: string; to: string } => {
+  if (range.from === '' || range.to === '') return range
+  const last = shiftIsoDate(range.from, 0, ANNOUNCEMENT_RANGE_MAX_DAYS)
+  return last !== '' && range.to > last ? { ...range, to: last } : range
+}

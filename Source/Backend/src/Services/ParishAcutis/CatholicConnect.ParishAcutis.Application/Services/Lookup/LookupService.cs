@@ -71,6 +71,11 @@ namespace CatholicConnect.ParishAcutis.Application.Services.Lookup
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
                 }
+                else if (countryId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.BadRequest;
+                    result.StatusMessage = ErrorMessages.BadRequest;
+                }
                 else
                 {
                     result.ResultData = await repository.GetStateListAsync(countryId);

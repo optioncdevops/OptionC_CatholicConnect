@@ -16,10 +16,10 @@ import { CircularAttachmentsCard } from '../components/CircularAttachmentsCard'
 import { useCircularItem, useCircularOptions, useCreateCircular, useUpdateCircular } from '../hooks/useCircular'
 import type { CircularFormValues } from '../types/Circular.types'
 import {
-  CIRCULARS_PATH, attachmentsOf, circularFileOf, circularIdFromState, emptyCircular, isPublishedCircular, lookupOptions, toCircularFormValues, toCircularInput,
+  CIRCULARS_PATH, attachmentsOf, circularFileOf, circularIdFromState, emptyCircular, isPublishedCircular, isWithdrawnCircular, lookupOptions, toCircularFormValues, toCircularInput,
   toCircularUpdateInput,
 } from '../utils/circularUtils'
-import { CIRCULAR_FIELD_LIMITS, CIRCULAR_FORM_STATUS_OPTIONS, circularSchema } from '../validators/Circular.validator'
+import { CIRCULAR_FIELD_LIMITS, CIRCULAR_FORM_STATUS_OPTIONS, CIRCULAR_STATUS_OPTIONS, circularSchema } from '../validators/Circular.validator'
 import { CircularFileCard } from './partials/CircularFileCard'
 import { CircularSupersedesSelect } from './partials/CircularSupersedesSelect'
 
@@ -66,6 +66,8 @@ function CircularForm({ id }: { id: number | undefined }) {
   const roles = useMemo(() => lookupOptions(options.data?.roles ?? []), [options.data])
   const canWrite = access.canWrite && (id === undefined || existing.data?.item.isEditable === true)
   const item = existing.data?.item
+  // A withdrawn circular keeps its status: the select shows Withdrawn and is locked (Withdraw and Republish are the only way to change it).
+  const isWithdrawn = item !== undefined && isWithdrawnCircular(item.status)
   const supersedes = useMemo(() => (item?.supersedesId ? { id: item.supersedesId, circularNumber: item.supersedesNumber ?? '' } : undefined), [item])
   //#endregion
 
@@ -137,7 +139,7 @@ function CircularForm({ id }: { id: number | undefined }) {
         </FormSection>
         <FormSection id="sectionCircularPublishing" title="Publishing">
           <FormGrid cols={2}>
-            <FormSelect control={control} id="ddlCircularStatus" name="status" label="Status" required placeholder="Select status" options={CIRCULAR_FORM_STATUS_OPTIONS} searchable={false} clearable={false} disabled={!canWrite} />
+            <FormSelect control={control} id="ddlCircularStatus" name="status" label="Status" required placeholder="Select status" options={isWithdrawn ? CIRCULAR_STATUS_OPTIONS : CIRCULAR_FORM_STATUS_OPTIONS} searchable={false} clearable={false} disabled={!canWrite || isWithdrawn} />
             <FormSwitch control={control} id="chkCircularFeatured" name="isFeatured" label="Featured" description="Mark this circular as featured." disabled={!canWrite} />
             <FormTextField control={control} id="dtpCircularPublishAt" name="publishAt" label="Publish At" type="datetime-local" required placeholder="Select publish at" disabled={!canWrite} />
             <FormTextField control={control} id="dtpCircularExpiresAt" name="expiresAt" label="Expires At" type="datetime-local" placeholder="Select expires at" disabled={!canWrite} />

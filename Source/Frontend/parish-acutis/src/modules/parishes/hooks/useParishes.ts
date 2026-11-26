@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { fetchAllPages } from '@app/api/fetchAllPages'
 import type { ApiResult, PageQuery } from '@app/api/unwrapEnvelope'
+import { invalidateScopeLists } from '@app/config/crossModuleCache'
 import { parishService } from '../services/parishService'
 import type { ParishCreateInput, ParishListQuery, ParishSummary, ParishUpdateInput, ParishUser } from '../types/Parish.types'
 
@@ -44,7 +45,9 @@ export function useCreateParish() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (input: ParishCreateInput): Promise<ApiResult<number>> => parishService.create(input),
-    onSuccess: () => client.invalidateQueries({ queryKey: parishKeys.all }),
+    onSuccess: async () => {
+      await Promise.all([client.invalidateQueries({ queryKey: parishKeys.all }), invalidateScopeLists(client)])
+    },
   })
 }
 
@@ -53,7 +56,9 @@ export function useUpdateParish(id: number | undefined) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (input: ParishUpdateInput): Promise<ApiResult<null>> => parishService.update(id ?? 0, input),
-    onSuccess: () => client.invalidateQueries({ queryKey: parishKeys.all }),
+    onSuccess: async () => {
+      await Promise.all([client.invalidateQueries({ queryKey: parishKeys.all }), invalidateScopeLists(client)])
+    },
   })
 }
 
@@ -62,7 +67,9 @@ export function useDeleteParish() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (id: number) => parishService.remove(id),
-    onSuccess: () => client.invalidateQueries({ queryKey: parishKeys.all }),
+    onSuccess: async () => {
+      await Promise.all([client.invalidateQueries({ queryKey: parishKeys.all }), invalidateScopeLists(client)])
+    },
   })
 }
 

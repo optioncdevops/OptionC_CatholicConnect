@@ -86,17 +86,17 @@ namespace CatholicConnect.Parish.API.Controllers.Ministry
         }
 
         /// <summary>
-        /// Returns the members of one ministry of the kind.
+        /// Returns one page of the members of one ministry of the kind.
         /// </summary>
         /// <remarks>
-        /// Purpose: The Members card of the ministry form.
+        /// Purpose: The Members card of the ministry form (server-side paging, search and sort).
         /// Request Flow: Client API GET -> {Kind}Controller.GetMinistryMembers() -> IMinistryService.GetMembersAsync() -> Database.
         /// Validation Details: FeatureAccessFilter checks the right on the menu entry of the kind.
         /// Business Logic: None at the controller level; delegates to the service layer.
         /// Service Interaction: Calls IMinistryService.GetMembersAsync() with the kind.
-        /// Response Details: Standard ResultArgs holding the list of MinistryMemberResult with status 200, or 401, 403, 500.
+        /// Response Details: Standard ResultArgs holding a PagedResult of MinistryMemberResult with status 200, or 400, 401, 403, 500.
         /// </remarks>
-        /// <param name="ministryId">The ministry.</param>
+        /// <param name="query">The ministry, page, search and sort.</param>
         /// <returns>The members.</returns>
         /// <response code="200">The members.</response>
         /// <response code="403">No right on the menu entry.</response>
@@ -104,9 +104,9 @@ namespace CatholicConnect.Parish.API.Controllers.Ministry
         [HttpGet]
         [ActionName(ApiActionName.Parish.GetMinistryMembers)]
         [SwaggerOperation(Summary = ParishSwaggerOperationDocs.Ministry.GetMinistryMembersSummary, Description = ParishSwaggerOperationDocs.Ministry.GetMinistryMembersDescription)]
-        public async Task<IActionResult> GetMinistryMembers([FromQuery] int ministryId)
+        public async Task<IActionResult> GetMinistryMembers([FromQuery] MinistryMemberQueryDTO query)
         {
-            return ApiResultArgs(await service.GetMembersAsync(kind, ministryId), APIHttpType.HttpGet);
+            return ApiResultArgs(await service.GetMembersAsync(kind, query), APIHttpType.HttpGet);
         }
 
         /// <summary>

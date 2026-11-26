@@ -19,7 +19,7 @@ const PAGE_TITLE = 'Announcement Details'
 
 /**
  * Add (`/add-announcement`) and edit (`/edit-announcement`, the id in `location.state`) an announcement (legacy `AddAnnouncement`): Post To (All, Family Head,
- * Ministries Head or a role of the parish), the title, Date From, Date To (optional) and the text (plain text, P56). Only the author or the Pastor may edit (the API refuses
+ * Ministries Head or a role of the parish), the title, Date From, Date To (optional) and the text (rich text, sanitised by the API, P56). Only the author or the Pastor may edit (the API refuses
  * the others). Cancel and a saved form return to the list.
  */
 export default function AnnouncementFormPage() {

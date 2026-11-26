@@ -28,11 +28,11 @@ export const validateBanner = (file: File): string | undefined => {
   return undefined
 }
 
-const profilePrefix = z.string().trim().max(GENERAL_SETTING_FIELD_LIMITS.profilePrefix, GENERAL_SETTING_MESSAGES.profilePrefixTooLong)
-const registerPrefix = z.string().trim().max(GENERAL_SETTING_FIELD_LIMITS.registerPrefix, GENERAL_SETTING_MESSAGES.registerPrefixTooLong)
+const profilePrefix = z.string().trim()
+const registerPrefix = z.string().trim()
 
 /**
- * Form rules of the settings form: a preview of the API validator that shows the same texts. With automatic ids every prefix is required; with
+ * Form rules of the settings form: a preview of the API validator that shows the same texts. With automatic ids every prefix is required and has a maximum length; with
  * manual ids the prefixes are ignored. The server stays authoritative.
  */
 export const parishSettingSchema = z
@@ -53,8 +53,10 @@ export const parishSettingSchema = z
     if (values.codeFormat !== 'automatic') return
     for (const field of ['familyCodePrefix', 'memberCodePrefix', 'staffCodePrefix'] as const) {
       if (values[field] === '') ctx.addIssue({ code: 'custom', path: [field], message: GENERAL_SETTING_MESSAGES.profilePrefixRequired })
+      else if (values[field].length > GENERAL_SETTING_FIELD_LIMITS.profilePrefix) ctx.addIssue({ code: 'custom', path: [field], message: GENERAL_SETTING_MESSAGES.profilePrefixTooLong })
     }
     for (const field of ['baptismCodePrefix', 'eucharistCodePrefix', 'confirmationCodePrefix', 'matrimonyCodePrefix', 'anointingCodePrefix', 'bereavementCodePrefix'] as const) {
       if (values[field] === '') ctx.addIssue({ code: 'custom', path: [field], message: GENERAL_SETTING_MESSAGES.registerPrefixRequired })
+      else if (values[field].length > GENERAL_SETTING_FIELD_LIMITS.registerPrefix) ctx.addIssue({ code: 'custom', path: [field], message: GENERAL_SETTING_MESSAGES.registerPrefixTooLong })
     }
   })

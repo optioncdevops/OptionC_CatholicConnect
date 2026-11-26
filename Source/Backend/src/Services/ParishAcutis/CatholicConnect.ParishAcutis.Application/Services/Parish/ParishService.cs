@@ -74,6 +74,11 @@ namespace CatholicConnect.ParishAcutis.Application.Services.Parish
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
                 }
+                else if (id <= 0)
+                {
+                    result.StatusCode = ErrorCodes.BadRequest;
+                    result.StatusMessage = ErrorMessages.BadRequest;
+                }
                 else
                 {
                     var parish = await repository.GetParishByIdAsync(id);
@@ -114,6 +119,11 @@ namespace CatholicConnect.ParishAcutis.Application.Services.Parish
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else if (dioceseId is <= 0)
+                {
+                    result.StatusCode = ErrorCodes.BadRequest;
+                    result.StatusMessage = ErrorMessages.BadRequest;
                 }
                 else
                 {
@@ -196,6 +206,11 @@ namespace CatholicConnect.ParishAcutis.Application.Services.Parish
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else if (id <= 0)
+                {
+                    result.StatusCode = ErrorCodes.BadRequest;
+                    result.StatusMessage = ErrorMessages.BadRequest;
                 }
                 else
                 {
@@ -430,6 +445,11 @@ namespace CatholicConnect.ParishAcutis.Application.Services.Parish
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else if (id <= 0)
+                {
+                    result.StatusCode = ErrorCodes.BadRequest;
+                    result.StatusMessage = ErrorMessages.BadRequest;
                 }
                 else
                 {

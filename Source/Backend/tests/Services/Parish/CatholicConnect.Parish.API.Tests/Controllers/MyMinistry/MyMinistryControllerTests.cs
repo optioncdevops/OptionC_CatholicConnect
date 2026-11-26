@@ -195,8 +195,9 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.MyMinistry
             Assert.Equal(3, _service.LastArgument);
             await controller.GetMyMinistryOptions();
             Assert.Null(_service.LastArgument);
-            await controller.GetMyMinistryMembers(4);
-            Assert.Equal(4, _service.LastArgument);
+            var membersQuery = new MinistryMemberQueryDTO { MinistryId = 4 };
+            await controller.GetMyMinistryMembers(membersQuery);
+            Assert.Same(membersQuery, _service.LastArgument);
             await controller.GetMyMinistryMember(9);
             Assert.Equal(9, _service.LastArgument);
             await controller.SearchMyMinistryPeople(people);
@@ -252,7 +253,7 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.MyMinistry
 
             IActionResult[] results =
             [
-                await controller.GetMyMinistryForEdit(3), await controller.GetMyMinistryOptions(), await controller.GetMyMinistryMembers(3),
+                await controller.GetMyMinistryForEdit(3), await controller.GetMyMinistryOptions(), await controller.GetMyMinistryMembers(new MinistryMemberQueryDTO { MinistryId = 3 }),
                 await controller.GetMyMinistryMember(9), await controller.SearchMyMinistryPeople(new MyMinistryPeopleQueryDTO { MinistryId = 3, PersonType = 10 }),
                 await controller.UpdateMyMinistry(new MinistryUpdateDTO { Id = 3 }), await controller.SaveMyMinistryMember(new MinistryMemberDTO { MinistryId = 3 }),
                 await controller.UpdateMyMinistryMember(new MinistryMemberUpdateDTO { Id = 9 }), await controller.DeleteMyMinistryMember(9)

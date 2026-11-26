@@ -110,6 +110,20 @@ namespace CatholicConnect.DPCommon.Application.Tests.Services.ReligiousPerson
             Assert.Equal(ErrorMessages.NoRecordFound, result.StatusMessage);
         }
 
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-3)]
+        public async Task GetByIdPhotoAndDelete_IdentifierBelowOne_ReturnBadRequestWithoutReadingData(int id)
+        {
+            var read = await Service().GetByIdAsync(ReligiousPersonType.Men, id);
+            var photo = await Service().GetPhotoAsync(ReligiousPersonType.Men, id);
+            var deleted = await Service().DeleteAsync(ReligiousPersonType.Men, id);
+
+            Assert.All([read, photo, deleted], result => Assert.Equal(ErrorCodes.BadRequest, result.StatusCode));
+            Assert.All([read, photo, deleted], result => Assert.Equal(ErrorMessages.BadRequest, result.StatusMessage));
+            Assert.Equal(0, _repository.Calls);
+        }
+
         [Fact]
         public async Task GetByIdAsync_NoUser_ReturnsUnAuthorized()
         {

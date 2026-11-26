@@ -16,7 +16,7 @@ import { idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useCreateParish, useParish, useParishLogo, useParishOptions, useUpdateParish } from '../hooks/useParishes'
 import type { ParishFormValues } from '../types/Parish.types'
-import { PARISH_GENDER_OPTIONS, emptyParish, parishIdFromState, toCreateInput, toFormValues, toUpdateInput } from '../utils/parishUtils'
+import { PARISH_GENDER_OPTIONS, PARISH_PATHS, emptyParish, parishIdFromState, toCreateInput, toFormValues, toUpdateInput } from '../utils/parishUtils'
 import { PARISH_FIELD_LIMITS, PARISH_FILE_LIMITS, PARISH_PASSWORD_RULE_HINT, parishSchema } from '../validators/Parish.validator'
 
 const PAGE_TITLE = 'Parish Details'
@@ -30,8 +30,8 @@ export default function ParishFormPage() {
   //#region Hooks
   const navigate = useNavigate()
   const location = useLocation()
-  const access = useFeatureAccess('/parish-details')
-  const isEdit = location.pathname === '/edit-parish-details'
+  const access = useFeatureAccess(PARISH_PATHS.list)
+  const isEdit = location.pathname === PARISH_PATHS.edit
   const id = isEdit ? parishIdFromState(location.state) : undefined
   const existing = useParish(id)
   const options = useParishOptions()
@@ -77,7 +77,7 @@ export default function ParishFormPage() {
 
   //#region Functions
   const today = todayIsoDate()
-  const goToList = () => { void navigate('/parish-details') }
+  const goToList = () => { void navigate(PARISH_PATHS.list) }
   const clearState = useCallback(() => { setValue('stateId', '', { shouldDirty: true }) }, [setValue])
   //#endregion
 
@@ -116,7 +116,8 @@ export default function ParishFormPage() {
   //#endregion
 
   //#region Render
-  if (isEdit && id === undefined) return <Navigate to="/parish-details" replace />
+  if (isEdit && id === undefined) return <Navigate to={PARISH_PATHS.list} replace />
+  if (!isEdit && !access.canWrite) return <Navigate to={PARISH_PATHS.list} replace />
   if ((isEdit && existing.isLoading) || options.isLoading) return <PageSpinner />
   if (isEdit && existing.error) return <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(existing.error)}</Alert>
   if (options.error) return <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(options.error)}</Alert>
@@ -126,7 +127,7 @@ export default function ParishFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Form id="formParish" onSubmit={(e) => { void handleSave(e) }} error={formError} errorTitle={PAGE_TITLE}>
+      <Form id="formParish" readOnly={!access.canWrite} onSubmit={(e) => { void handleSave(e) }} error={formError} errorTitle={PAGE_TITLE}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionBasicInformation" title="Basic Information">
           <FormGrid>

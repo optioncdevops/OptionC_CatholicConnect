@@ -41,7 +41,7 @@ namespace CatholicConnect.Parish.API.Validators.Meeting
             RuleFor(input => input.Agenda).MaximumLength(MeetingLimits.TextMaxLength).WithMessage(ParishMessages.MeetingAgendaTooLong);
             RuleFor(input => input.Proceedings).MaximumLength(MeetingLimits.TextMaxLength).WithMessage(ParishMessages.MeetingProceedingsTooLong);
             RuleFor(input => input.Remarks).MaximumLength(MeetingLimits.TextMaxLength).WithMessage(ParishMessages.MeetingRemarksTooLong);
-            RuleFor(input => input.ActionItems).NotNull().WithMessage(ParishMessages.MeetingActionItemsTooMany)
+            RuleFor(input => input.ActionItems).NotNull().WithMessage(ParishMessages.MeetingActionItemsRequired)
                 .Must(items => items.Count <= MeetingLimits.ActionItemsMax).WithMessage(ParishMessages.MeetingActionItemsTooMany);
             RuleForEach(input => input.ActionItems).SetValidator(new MeetingActionItemDTOValidator());
         }

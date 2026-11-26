@@ -58,6 +58,17 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.Ministry
     }
 
     /// <summary>
+    /// Query of the members of one ministry: the ministry, the shared paging, search (prefix of the person's last or first name) and sort (name, role, type,
+    /// dateFrom, status; the default is the active members first, by role order and name). Bound from the query string of the GetMinistryMembers action of a kind
+    /// and of MyMinistryController.GetMyMinistryMembers.
+    /// </summary>
+    public class MinistryMemberQueryDTO: PagedQueryDTO
+    {
+        /// <summary>Gets or sets the ministry (Parish.Association, Council or Community Id of the parish).</summary>
+        public int MinistryId { get; set; }
+    }
+
+    /// <summary>
     /// The columns every member save sends (add and update): the kind of person, the person, the role, the date of joining, the status and the exit date.
     /// </summary>
     public class MinistryMemberBaseDTO

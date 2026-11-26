@@ -83,13 +83,14 @@ export default function LiturgyReadingFormPage() {
 
   //#region Render
   if (isEdit && id === undefined) return <Navigate to={LITURGY_PATHS.list} replace />
+  if (!isEdit && !access.canWrite) return <Navigate to={LITURGY_PATHS.list} replace />
   if (isEdit && existing.isLoading) return <PageSpinner />
   if (isEdit && existing.error) return <Alert tone="danger" title={pageTitle}>{errorMessage(existing.error)}</Alert>
 
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={pageTitle} />
-      <Form id="formLiturgyReading" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={pageTitle}>
+      <Form id="formLiturgyReading" readOnly={!access.canWrite} onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={pageTitle}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionReadingDetails" title="Reading Details">
           <FormGrid>

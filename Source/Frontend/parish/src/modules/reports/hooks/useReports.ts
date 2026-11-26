@@ -112,9 +112,9 @@ export const useMassRequestReport = (query: MassRequestReportQuery) =>
 /** The query of mailing labels not generated yet (the query is disabled then, so it is never sent). */
 const NO_LABELS: MailingLabelQuery = { target: 1, format: 1 }
 
-/** The mailing labels of a target in a format; not read before Generate Labels. A refusal (too many labels) is the query's error. */
+/** The mailing labels of a target in a format; not read before Generate Labels, never served from the cache (labels follow the live families). A refusal (too many labels) is the query's error. */
 export const useMailingLabels = (query: MailingLabelQuery | undefined) =>
-  useQuery({ queryKey: reportKeys.mailingLabels(query ?? NO_LABELS), queryFn: () => reportService.mailingLabels(query ?? NO_LABELS), select: (result) => result.data, enabled: query !== undefined, retry: false })
+  useQuery({ queryKey: reportKeys.mailingLabels(query ?? NO_LABELS), queryFn: () => reportService.mailingLabels(query ?? NO_LABELS), select: (result) => result.data, enabled: query !== undefined, retry: false, staleTime: 0, gcTime: 0 })
 
 /** Reads the print of a report and tags it with its report, so the print page picks the matching columns. */
 const readPrint = async (request: ReportRequest): Promise<ReportPrintData> => {

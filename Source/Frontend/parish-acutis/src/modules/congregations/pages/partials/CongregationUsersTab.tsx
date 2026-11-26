@@ -7,7 +7,7 @@ import { notify } from '@app/components/feedback'
 import { Row, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { formatDateTime } from '@app/utilities/dateFormat'
-import { useCongregationUserList, useDeactivateCongregationUser } from '../../hooks/useCongregationUsers'
+import { loadAllCongregationUsers, useCongregationUserList, useDeactivateCongregationUser } from '../../hooks/useCongregationUsers'
 import type { CongregationUserListQuery, CongregationUserSummary } from '../../types/CongregationUser.types'
 import CongregationUserFormModal from './CongregationUserFormModal'
 import CongregationUserPasswordModal from './CongregationUserPasswordModal'
@@ -105,6 +105,7 @@ export default function CongregationUsersTab({ congregationId, canWrite }: { con
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
         exportFileName="congregation-users"
+        exportAll={{ load: () => loadAllCongregationUsers(query), onError: (e) => { notify.failure(PAGE_TITLE, e) } }}
         emptyTitle="No Users Found"
         emptyDescription={canWrite ? 'Add the Provincial who signs in to the Congregation portal.' : 'This congregation has no portal users.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}

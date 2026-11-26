@@ -53,6 +53,23 @@ namespace CatholicConnect.Parish.API.Validators.Ministry
     }
 
     /// <summary>
+    /// FluentValidation validator for MinistryMemberQueryDTO: the ministry and the shared paging, search and sort rules (used by the ministry controllers of the
+    /// three kinds and by MyMinistryController.GetMyMinistryMembers).
+    /// </summary>
+    public class MinistryMemberQueryDTOValidator: AbstractValidator<MinistryMemberQueryDTO>
+    {
+        /// <summary>
+        /// Declares the rules of the members query.
+        /// </summary>
+        public MinistryMemberQueryDTOValidator()
+        {
+            RuleLevelCascadeMode = CascadeMode.Stop;
+            Include(new PagedQueryDTOValidator());
+            RuleFor(input => input.MinistryId).GreaterThan(0).WithMessage(ParishMessages.MinistryInvalid);
+        }
+    }
+
+    /// <summary>
     /// FluentValidation validator for MinistryMemberBaseDTO: the rules an add and an update of a member share (a member type of the list, a person, a role, the date
     /// of joining required and not in the future, the status 1 to 3, the exit date required with the Exit status and only then, not in the future and not before the
     /// date of joining). Whether the person is of the type in the parish, the role is active, the joining is not before the establishment date and the role is free

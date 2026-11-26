@@ -15,7 +15,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services
         public MinistryOptionsResult Options { get; set; } = new();
 
         /// <summary>Gets or sets the members answered by GetMembersAsync.</summary>
-        public List<MinistryMemberResult> Members { get; set; } = [];
+        public PagedResult<MinistryMemberResult> Members { get; set; } = new();
 
         /// <summary>Gets or sets the member answered by GetMemberByIdAsync.</summary>
         public MinistryMemberResult? Member { get; set; } = new();
@@ -94,13 +94,13 @@ namespace CatholicConnect.Parish.Application.Tests.Services
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Outcome);
         }
 
-        /// <summary>Records the ministry and returns the configured members.</summary>
+        /// <summary>Records the query and returns the configured members page.</summary>
         /// <param name="kind">The kind.</param>
-        /// <param name="ministryId">The ministry.</param>
-        /// <returns>The configured members.</returns>
-        public Task<List<MinistryMemberResult>> GetMembersAsync(MinistryKind kind, int ministryId)
+        /// <param name="query">The query.</param>
+        /// <returns>The configured page.</returns>
+        public Task<PagedResult<MinistryMemberResult>> GetMembersAsync(MinistryKind kind, MinistryMemberQueryDTO query)
         {
-            Record(nameof(GetMembersAsync), kind, ministryId);
+            Record(nameof(GetMembersAsync), kind, query);
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Members);
         }
 

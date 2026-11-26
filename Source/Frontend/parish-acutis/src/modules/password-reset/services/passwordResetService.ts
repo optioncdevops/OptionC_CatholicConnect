@@ -14,6 +14,10 @@ export const passwordResetService = {
   forgot: async (input: ForgotPasswordInput): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.post<ApiResponse<null>>(route('ForgotPassword'), input, { skipAuthRedirect: true })),
 
+  /** Checks the one-time token of the mail link before the form is shown; an invalid or expired token is a 422 with the API's text. */
+  validateToken: async (token: string): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.post<ApiResponse<null>>(route('ValidateResetToken'), { token }, { skipAuthRedirect: true })),
+
   /** Sets the new password with the one-time token of the mail link; an invalid or expired token is a 422 with the API's text. */
   reset: async (input: ResetPasswordInput): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.post<ApiResponse<null>>(route('ResetPassword'), input, { skipAuthRedirect: true })),

@@ -561,5 +561,15 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.Diocese
 
             Assert.Empty(_sync.Calls);
         }
+
+        [Fact]
+        public async Task Methods_NullInput_ThrowArgumentNullException()
+        {
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().GetDioceseListAsync(null!));
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().GetDioceseUsersAsync(null!));
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().AddDioceseAsync(null!));
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().UpdateDioceseAsync(null!));
+            Assert.Empty(_sync.Calls);
+        }
     }
 }

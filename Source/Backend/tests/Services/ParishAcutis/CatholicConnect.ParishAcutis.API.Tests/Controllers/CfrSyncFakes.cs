@@ -17,6 +17,9 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Controllers
         /// <summary>Gets the kind received by the last call.</summary>
         public CfrSyncKind? LastKind { get; private set; }
 
+        /// <summary>Gets the cancellation token received by the last RunCfrSyncAsync or RetryCfrSyncRowAsync call.</summary>
+        public CancellationToken LastToken { get; private set; }
+
         /// <summary>Records a call and returns the configured answer.</summary>
         /// <param name="name">The method name.</param>
         /// <param name="argument">The argument received.</param>
@@ -59,18 +62,22 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Controllers
         /// <summary>Records RunCfrSyncAsync.</summary>
         /// <param name="kind">The kind.</param>
         /// <param name="input">The body.</param>
+        /// <param name="cancellationToken">The token of the call.</param>
         /// <returns>The configured answer.</returns>
-        public Task<ResultArgs> RunCfrSyncAsync(CfrSyncKind kind, CfrSyncRunDTO input)
+        public Task<ResultArgs> RunCfrSyncAsync(CfrSyncKind kind, CfrSyncRunDTO input, CancellationToken cancellationToken = default)
         {
+            LastToken = cancellationToken;
             return Record(nameof(RunCfrSyncAsync), input, kind);
         }
 
         /// <summary>Records RetryCfrSyncRowAsync.</summary>
         /// <param name="kind">The kind.</param>
         /// <param name="input">The body.</param>
+        /// <param name="cancellationToken">The token of the call.</param>
         /// <returns>The configured answer.</returns>
-        public Task<ResultArgs> RetryCfrSyncRowAsync(CfrSyncKind kind, CfrSyncRetryDTO input)
+        public Task<ResultArgs> RetryCfrSyncRowAsync(CfrSyncKind kind, CfrSyncRetryDTO input, CancellationToken cancellationToken = default)
         {
+            LastToken = cancellationToken;
             return Record(nameof(RetryCfrSyncRowAsync), input, kind);
         }
     }

@@ -153,6 +153,12 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Output.User
         /// <summary>A user may not delete himself.</summary>
         SelfDelete = -7,
 
+        /// <summary>Only an Acutis Admin may create, change, give or take away the Acutis Admin role, or delete such an account.</summary>
+        AdminRoleRestricted = -8,
+
+        /// <summary>Nobody may change the role of the own account.</summary>
+        OwnRoleChange = -9,
+
         /// <summary>The user does not exist.</summary>
         NotFound = 0,
 

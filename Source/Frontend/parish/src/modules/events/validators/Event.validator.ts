@@ -15,6 +15,9 @@ export const EVENT_FILE_LIMITS = Object.freeze({
   flyer: { maxSizeMb: 10, extensions: ['jpg', 'jpeg', 'png', 'pdf'], maxCount: 1 },
 } as const)
 
+/** The longest file name the API accepts (the `FileName` column, 255 characters). */
+export const EVENT_FILE_NAME_MAX_LENGTH = 255
+
 /** The statuses (`Status`): 1 Draft, 2 Published, 3 Archived. */
 export const EVENT_STATUS = Object.freeze({ draft: '1', published: '2', archived: '3' } as const)
 
@@ -39,7 +42,7 @@ export const EVENT_SOURCE_OPTIONS = Object.freeze([{ value: '0', label: 'All' },
 /** The When filter (`@When`: 1 upcoming, the default, 2 past, 0 all). */
 export const EVENT_WHEN_OPTIONS = Object.freeze([{ value: '1', label: 'Upcoming' }, { value: '2', label: 'Past' }, { value: '0', label: 'All' }] as const)
 
-/** The texts of the form and file rules, written in the wording of the News texts of `DPCommonMessageCatalog` (use the server's texts once they exist). */
+/** The texts of the form and file rules, the same wording as the News texts of `DPCommonMessageCatalog` (the API is authoritative). */
 export const EVENT_MESSAGES = Object.freeze({
   categoryRequired: 'Category Is Required.',
   titleRequired: 'Title Is Required.',
@@ -71,6 +74,7 @@ export const EVENT_MESSAGES = Object.freeze({
   statusRequired: 'Status Is Not Valid.',
   publishAtRequired: 'Publish At Is Required.',
   expiresAtBeforePublish: 'Expires At Must Be After Publish At.',
+  fileNameTooLong: 'File Name Must Be 255 Characters Or Fewer.',
   tooManyFiles: 'An Event Holds At Most 20 Gallery Images.',
   imageTooLarge: 'Image Must Be 5 MB Or Smaller.',
   imageInvalidType: 'Image Must Be A PNG Or JPEG Image.',
@@ -173,6 +177,7 @@ export const validateEventFiles = (existing: EventFile[], next: File[], kind: nu
   let message: string | undefined
   for (const file of next) {
     if (!(rules.extensions as readonly string[]).includes(extensionOf(file.name))) message ??= isImage ? EVENT_MESSAGES.imageInvalidType : EVENT_MESSAGES.flyerInvalidType
+    else if (file.name.length > EVENT_FILE_NAME_MAX_LENGTH) message ??= EVENT_MESSAGES.fileNameTooLong
     else if (file.size > megabytesToBytes(rules.maxSizeMb)) message ??= isImage ? EVENT_MESSAGES.imageTooLarge : EVENT_MESSAGES.flyerTooLarge
     else valid.push(file)
   }

@@ -46,8 +46,13 @@ export default function UserListPage() {
 
   const handleConfirmDelete = () => {
     if (!toDelete) return
+    const lastOnPage = data?.items.length === 1 && state.pageIndex > 0
     remove.mutate(toDelete.userId, {
-      onSuccess: (result) => { notify.result(PAGE_TITLE, result); setToDelete(null) },
+      onSuccess: (result) => {
+        notify.result(PAGE_TITLE, result)
+        setToDelete(null)
+        if (lastOnPage) setState((current) => ({ ...current, pageIndex: current.pageIndex - 1 }))
+      },
       onError: (e) => { notify.failure(PAGE_TITLE, e); setToDelete(null) },
     })
   }

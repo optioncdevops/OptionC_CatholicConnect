@@ -207,6 +207,29 @@ namespace CatholicConnect.Parish.API.Tests.Validators.ParishProfile
         }
 
         [Fact]
+        public void Parish_HistoryAndNotesAtTheLimit_AreValidAndOneLongerFail()
+        {
+            var input = Parish();
+            input.History = new string('h', 20000);
+            input.Notes = new string('n', 4000);
+            Assert.Empty(Messages(input));
+
+            input.History = new string('h', 20001);
+            input.Notes = new string('n', 4001);
+            Assert.Equal([ParishMessages.ParishHistoryTooLong, ParishMessages.ParishNotesTooLong], Messages(input));
+        }
+
+        [Fact]
+        public void Mission_HistoryAndNotesTooLong_FailWithTheirMessages()
+        {
+            var input = Mission();
+            input.History = new string('h', 20001);
+            input.Notes = new string('n', 4001);
+
+            Assert.Equal([ParishMessages.ParishHistoryTooLong, ParishMessages.ParishNotesTooLong], new MissionParishDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage));
+        }
+
+        [Fact]
         public void Mission_CodeLongerThanTheColumn_FailsWithCodeTooLong()
         {
             var input = Mission();

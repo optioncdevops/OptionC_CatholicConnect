@@ -35,6 +35,19 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.PasswordReset
         }
 
         [Fact]
+        public async Task ForgotPasswordAsync_SlowMailServer_DoesNotDelayTheAnswer()
+        {
+            _mail.Gate = new TaskCompletionSource<bool>();
+
+            var answer = Service().ForgotPasswordAsync(new ForgotPasswordDTO { Email = "anna@example.org" });
+
+            Assert.True(answer.IsCompleted);
+            Assert.Equal(ParishAcutisMessages.ForgotPasswordNeutral, (await answer).StatusMessage);
+            Assert.Equal(1, _mail.Mails);
+            _mail.Gate.SetResult(true);
+        }
+
+        [Fact]
         public async Task ForgotPasswordAsync_ExistingAccount_StoresOnlyTheHashOfTheTokenThatIsInTheMail()
         {
             await Service().ForgotPasswordAsync(new ForgotPasswordDTO { Email = "anna@example.org" });

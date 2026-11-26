@@ -85,6 +85,7 @@ export default function UserFormPage() {
 
   //#region Render
   if (isEdit && id === undefined) return <Navigate to={USER_PATHS.list} replace />
+  if (!isEdit && !access.canWrite) return <Navigate to={USER_PATHS.list} replace />
   if ((isEdit && existing.isLoading) || roles.isLoading || countries.isLoading) return <PageSpinner />
   if (isEdit && existing.error) return <Alert tone="danger" title={pageTitle}>{errorMessage(existing.error)}</Alert>
   if (roles.error) return <Alert tone="danger" title={pageTitle}>{errorMessage(roles.error)}</Alert>
@@ -93,7 +94,7 @@ export default function UserFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={pageTitle} />
-      <Form id="formUser" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle}>
+      <Form id="formUser" readOnly={!access.canWrite} onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionBasicInformation" title="Basic Information">
           <Stack gap={2}>

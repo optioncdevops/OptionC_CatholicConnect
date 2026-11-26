@@ -90,25 +90,37 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.Ministry
         }
 
         /// <summary>
-        /// Reads the members of one ministry of a kind of the signed-in user's parish.
+        /// Reads one page of the members of one ministry of a kind of the signed-in user's parish.
         /// </summary>
         /// <remarks>
-        /// Purpose: Fill the Members card of the ministry form.
+        /// Purpose: Fill the Members card of the ministry form (server-side paging, search and sort).
         /// Request Flow: IMinistryService.GetMembersAsync() -> IMinistryRepository.GetMembersAsync() -> SQL Server.
-        /// Validation Details: None.
-        /// Business Logic: A ministry of another parish or kind has no rows; the active members first, by role order and name.
-        /// Repository Interaction: Runs StoredProcedure.MinistryMemberManage with ActionId DefaultNumber.Five (list) through IDapperHandler.QueryAsync.
-        /// Response Details: The members.
+        /// Validation Details: None; the query DTO was validated before the action ran.
+        /// Business Logic: A ministry of another parish or kind has no rows; by default the active members first, by role order and name; the page and the total count come in one round trip.
+        /// Repository Interaction: Runs StoredProcedure.MinistryMemberManage with ActionId DefaultNumber.Five (list) through IDapperHandler.QueryMultipleAsync.
+        /// Response Details: A PagedResult of MinistryMemberResult.
         /// </remarks>
         /// <param name="kind">The kind.</param>
-        /// <param name="ministryId">The ministry.</param>
-        /// <returns>The members.</returns>
-        public async Task<List<MinistryMemberResult>> GetMembersAsync(MinistryKind kind, int ministryId)
+        /// <param name="query">The ministry, the paging, search and sort values.</param>
+        /// <returns>The page and the total count.</returns>
+        public async Task<PagedResult<MinistryMemberResult>> GetMembersAsync(MinistryKind kind, MinistryMemberQueryDTO query)
         {
+            ArgumentNullException.ThrowIfNull(query);
             var parameters = Scope(DefaultNumber.Five, kind);
-            parameters.Add(Params.Ministry.MinistryId, ministryId, DbType.Int32);
-            var members = await dapperHandler.QueryAsync<MinistryMemberResult>(StoredProcedure.MinistryMemberManage, parameters, CommandType.StoredProcedure);
-            return [.. members];
+            parameters.Add(Params.Ministry.MinistryId, query.MinistryId, DbType.Int32);
+            parameters.Add(Params.Common.PageNumber, query.PageNumber, DbType.Int32);
+            parameters.Add(Params.Common.PageSize, query.PageSize, DbType.Int32);
+            parameters.Add(Params.Common.Search, query.Search, DbType.String, size: Constant.Paging.MaxSearchLength);
+            parameters.Add(Params.Common.SortBy, query.SortBy, DbType.String, size: Constant.Paging.MaxSortByLength);
+            parameters.Add(Params.Common.SortDescending, query.SortDescending, DbType.Boolean);
+            var page = await dapperHandler.QueryMultipleAsync(StoredProcedure.MinistryMemberManage, parameters, async grid => new PagedResult<MinistryMemberResult>
+            {
+                Items = [.. await grid.ReadAsync<MinistryMemberResult>()],
+                TotalCount = await grid.ReadSingleAsync<int>(),
+                PageNumber = query.PageNumber,
+                PageSize = query.PageSize
+            }, CommandType.StoredProcedure);
+            return page;
         }
 
         /// <summary>

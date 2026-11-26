@@ -81,7 +81,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Input.CongregationU
         /// <summary>Gets or sets the account identifier (dbo.UserDetails.Id).</summary>
         public int Id { get; set; }
 
-        /// <summary>Gets or sets a value indicating whether the account may sign in (reactivates a deactivated account).</summary>
-        public bool IsActive { get; set; } = true;
+        /// <summary>Gets or sets a value indicating whether the account may sign in; null keeps the current status (an omitted field never re-activates a deactivated account).</summary>
+        public bool? IsActive { get; set; }
     }
 }

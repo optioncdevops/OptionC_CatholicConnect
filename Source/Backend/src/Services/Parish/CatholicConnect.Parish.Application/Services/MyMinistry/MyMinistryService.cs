@@ -358,20 +358,21 @@ namespace CatholicConnect.Parish.Application.Services.MyMinistry
         }
 
         /// <summary>
-        /// Returns the members of one of the signed-in office bearer's ministries.
+        /// Returns one page of the members of one of the signed-in office bearer's ministries.
         /// </summary>
         /// <remarks>
-        /// Purpose: The Members card of the edit form opened from Groups.
+        /// Purpose: The Members card of the edit form opened from Groups, bound on the server.
         /// Request Flow: MyMinistryController.GetMyMinistryMembers() -> MyMinistryService.GetMembersAsync() -> IMyMinistryRepository.GetEditRightAsync() and IMinistryService.GetMembersAsync().
-        /// Validation Details: A non-positive ministry is refused without a database call; the request must carry a user.
-        /// Business Logic: Reads the edit right of the ministry (ActionId 7); without it Forbidden, with it the member list of the kind of the right.
+        /// Validation Details: MinistryMemberQueryDTOValidator ran before the action; a non-positive ministry is refused without a database call; the request must carry a user.
+        /// Business Logic: Reads the edit right of the ministry (ActionId 7); without it Forbidden, with it the member page of the kind of the right.
         /// Repository Interaction: Calls IMyMinistryRepository.GetEditRightAsync(), then IMinistryService.GetMembersAsync() with the kind of the right.
-        /// Response Details: The answer of IMinistryService.GetMembersAsync() (a list of MinistryMemberResult); UnAuthorized; Forbidden; InternalServerError (logged).
+        /// Response Details: The answer of IMinistryService.GetMembersAsync() (a PagedResult of MinistryMemberResult); UnAuthorized; Forbidden; InternalServerError (logged).
         /// </remarks>
-        /// <param name="ministryId">The ministry.</param>
-        /// <returns>ResultArgs containing the members.</returns>
-        public async Task<ResultArgs> GetMembersAsync(int ministryId)
+        /// <param name="query">The ministry, the paging, search and sort values.</param>
+        /// <returns>ResultArgs containing the page.</returns>
+        public async Task<ResultArgs> GetMembersAsync(MinistryMemberQueryDTO query)
         {
+            ArgumentNullException.ThrowIfNull(query);
             var result = new ResultArgs();
             try
             {
@@ -382,7 +383,7 @@ namespace CatholicConnect.Parish.Application.Services.MyMinistry
                 }
                 else
                 {
-                    var right = ministryId > 0 ? await repository.GetEditRightAsync(ministryId, null) : null;
+                    var right = query.MinistryId > 0 ? await repository.GetEditRightAsync(query.MinistryId, null) : null;
                     if (right is null)
                     {
                         result.StatusCode = ErrorCodes.Forbidden;
@@ -390,13 +391,13 @@ namespace CatholicConnect.Parish.Application.Services.MyMinistry
                     }
                     else
                     {
-                        result = await ministryService.GetMembersAsync((MinistryKind)right.Kind, right.MinistryId);
+                        result = await ministryService.GetMembersAsync((MinistryKind)right.Kind, query);
                     }
                 }
             }
             catch (Exception ex)
             {
-                AppLogger.LogError(logger, ex, ParishLogMessages.GetMyMinistryEditRightFailed, ministryId, 0, userContext.UserId);
+                AppLogger.LogError(logger, ex, ParishLogMessages.GetMyMinistryEditRightFailed, query.MinistryId, 0, userContext.UserId);
                 result.StatusCode = ErrorCodes.InternalServerError;
                 result.StatusMessage = ErrorMessages.InternalServerError;
             }

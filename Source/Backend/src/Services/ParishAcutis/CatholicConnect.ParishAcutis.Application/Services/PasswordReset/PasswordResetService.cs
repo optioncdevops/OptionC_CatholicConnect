@@ -40,19 +40,25 @@ namespace CatholicConnect.ParishAcutis.Application.Services.PasswordReset
                     }
                     else
                     {
-                        try
+                        string link = baseUrl + (baseUrl.Contains('?', StringComparison.Ordinal) ? "&" : "?") + "token=" + token;
+                        // The send is not awaited: the answer of an existing account must not take longer than the answer of an unknown e-mail (user enumeration by timing). The local function logs its own failures.
+                        async Task SendResetMailAsync()
                         {
-                            string link = baseUrl + (baseUrl.Contains('?', StringComparison.Ordinal) ? "&" : "?") + "token=" + token;
-                            bool sent = await mailService.SendMailAsync(MailContents.PasswordResetSubject, MailContents.PasswordResetLink(user.FirstName, link, PasswordResetLimits.ExpiryMinutes), user.Email);
-                            if (!sent)
+                            try
                             {
-                                AppLogger.LogInformation(logger, null, ParishAcutisLogMessages.PasswordResetMailNotSent, user.UserId);
+                                bool sent = await mailService.SendMailAsync(MailContents.PasswordResetSubject, MailContents.PasswordResetLink(user.FirstName, link, PasswordResetLimits.ExpiryMinutes), user.Email);
+                                if (!sent)
+                                {
+                                    AppLogger.LogInformation(logger, null, ParishAcutisLogMessages.PasswordResetMailNotSent, user.UserId);
+                                }
+                            }
+                            catch (Exception mailException)
+                            {
+                                AppLogger.LogError(logger, mailException, ParishAcutisLogMessages.PasswordResetMailFailed, user.UserId);
                             }
                         }
-                        catch (Exception mailException)
-                        {
-                            AppLogger.LogError(logger, mailException, ParishAcutisLogMessages.PasswordResetMailFailed, user.UserId);
-                        }
+
+                        _ = SendResetMailAsync();
                     }
                 }
 

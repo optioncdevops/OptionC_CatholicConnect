@@ -25,6 +25,9 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Constants
         /// <summary>The seconds one request to CFR may take.</summary>
         public const int TimeoutSeconds = 60;
 
+        /// <summary>The seconds one batch may spend calling CFR (the batch holds at most RowsPerBatch rows, each call may take up to TimeoutSeconds); a row not started when the deadline passes is skipped and the next call continues.</summary>
+        public const int BatchDeadlineSeconds = 120;
+
         /// <summary>Size of ParishAcutis.CfrSyncAudit.Identifier.</summary>
         public const int IdentifierMaxLength = 50;
 

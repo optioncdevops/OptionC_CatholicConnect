@@ -11,6 +11,9 @@ export const NEWS_FILE_LIMITS = Object.freeze({
   attachment: { maxSizeMb: 10, extensions: ['pdf'], maxCount: 10 },
 } as const)
 
+/** The longest file name the API accepts (the `FileName` column, 255 characters). */
+export const NEWS_FILE_NAME_MAX_LENGTH = 255
+
 /** The news types (`NewsType`): 1 Vatican, 2 Diocese, 3 Parish. */
 export const NEWS_TYPE = Object.freeze({ vatican: '1', diocese: '2', parish: '3' } as const)
 
@@ -55,6 +58,7 @@ export const NEWS_MESSAGES = Object.freeze({
   statusRequired: 'Status Is Not Valid.',
   publishAtRequired: 'Publish At Is Required.',
   expiresAtBeforePublish: 'Expires At Must Be After Publish At.',
+  fileNameTooLong: 'File Name Must Be 255 Characters Or Fewer.',
   tooManyFiles: 'A News Item Holds At Most 20 Gallery Images And 10 Attachments.',
   imageTooLarge: 'Image Must Be 5 MB Or Smaller.',
   imageInvalidType: 'Image Must Be A PNG Or JPEG Image.',
@@ -121,6 +125,7 @@ export const validateNewsFiles = (existing: NewsFile[], next: File[], kind: numb
   let message: string | undefined
   for (const file of next) {
     if (!(rules.extensions as readonly string[]).includes(extensionOf(file.name))) message ??= isImage ? NEWS_MESSAGES.imageInvalidType : NEWS_MESSAGES.attachmentInvalidType
+    else if (file.name.length > NEWS_FILE_NAME_MAX_LENGTH) message ??= NEWS_MESSAGES.fileNameTooLong
     else if (file.size > megabytesToBytes(rules.maxSizeMb)) message ??= isImage ? NEWS_MESSAGES.imageTooLarge : NEWS_MESSAGES.attachmentTooLarge
     else valid.push(file)
   }

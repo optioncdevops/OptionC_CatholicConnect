@@ -1,10 +1,11 @@
 import { z } from 'zod'
+import { hasRichText } from '@app/utilities/hasRichText'
 
 /** The column sizes of Parish.Post and Parish.PostComment (script 095) and the rules of the API validators; the API is authoritative. */
 export const POST_FIELD_LIMITS = Object.freeze({ title: 100, content: 5000, mediaLink: 250, comment: 500, tagsMax: 20 } as const)
 
 /** The image rules of a blog (P59): JPEG or PNG of at most 2 MB. */
-export const POST_FILE_LIMITS = Object.freeze({ maxSizeMb: 2, extensions: ['jpg', 'jpeg', 'png'] } as const)
+export const POST_FILE_LIMITS = Object.freeze({ maxSizeMb: 2, extensions: ['jpg', 'jpeg', 'png'], maxNameLength: 255 } as const)
 
 /** The statuses of a post (the legacy Active / Inactive). */
 export const POST_STATUS_OPTIONS = Object.freeze([{ value: 'active', label: 'Active' }, { value: 'inactive', label: 'Inactive' }] as const)
@@ -18,6 +19,7 @@ export const POST_MESSAGES = Object.freeze({
   tagsTooMany: 'At Most 20 Tags Can Be Chosen.',
   mediaLinkInvalid: 'Media Link Must Be A Valid Web Address.',
   mediaLinkTooLong: 'Media Link Must Be 250 Characters Or Fewer.',
+  fileNameTooLong: 'File Name Must Be 255 Characters Or Fewer.',
   contentRequired: 'Content Is Required.',
   contentTooLong: 'Content Must Be 5000 Characters Or Fewer.',
   statusRequired: 'Status Is Required.',
@@ -35,9 +37,9 @@ export const postSchema = z.object({
   categoryId: z.string().min(1, POST_MESSAGES.categoryRequired),
   tagIds: z.array(z.string()).max(POST_FIELD_LIMITS.tagsMax, POST_MESSAGES.tagsTooMany),
   mediaLink: z.string().trim().max(POST_FIELD_LIMITS.mediaLink, POST_MESSAGES.mediaLinkTooLong).refine((value) => value === '' || WEB_ADDRESS.test(value), POST_MESSAGES.mediaLinkInvalid),
-  content: z.string().trim().min(1, POST_MESSAGES.contentRequired).max(POST_FIELD_LIMITS.content, POST_MESSAGES.contentTooLong),
+  content: z.string().trim().max(POST_FIELD_LIMITS.content, POST_MESSAGES.contentTooLong).refine(hasRichText, POST_MESSAGES.contentRequired),
   status: z.string().min(1, POST_MESSAGES.statusRequired),
-  image: z.array(z.instanceof(File)),
+  image: z.array(z.instanceof(File)).refine((files) => files.every((file) => file.name.length <= POST_FILE_LIMITS.maxNameLength), POST_MESSAGES.fileNameTooLong),
   removeImage: z.boolean(),
 })
 
