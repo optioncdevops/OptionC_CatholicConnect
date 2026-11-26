@@ -60,6 +60,7 @@ import { staffImportRoutes } from '@modules/staff-import'
 import { surveyFormRoutes } from '@modules/survey-form'
 import { surveyRoutes } from '@modules/surveys'
 import { userRightRoutes } from '@modules/user-rights'
+import { virtualStoreRoutes } from '@modules/virtual-store'
 import { worshipPlannerRoutes } from '@modules/worship-planner'
 
 /** The router only assembles: each module owns its routes (`modules/{feature}/routes`) and lazy-loads its pages. */
@@ -130,6 +131,7 @@ export const router = createBrowserRouter([
           ...ourPastorsRoutes,
           ...registrationRoutes,
           ...notificationRoutes,
+          ...virtualStoreRoutes,
           ...placeholderRoutes,
           { path: '*', element: <NotFoundPage /> },
         ],

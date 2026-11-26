@@ -12,7 +12,7 @@ import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useAnnouncement, useAnnouncementOptions, useCreateAnnouncement, useUpdateAnnouncement } from '../hooks/useAnnouncements'
 import type { AnnouncementFormValues } from '../types/Announcement.types'
-import { announcementIdFromState, audienceOptions, emptyAnnouncement, toAnnouncementFormValues, toAnnouncementInput, toAnnouncementUpdateInput } from '../utils/announcementUtils'
+import { announcementIdFromState, announcementPrefillFromState, audienceOptions, emptyAnnouncement, toAnnouncementFormValues, toAnnouncementInput, toAnnouncementUpdateInput } from '../utils/announcementUtils'
 import { ANNOUNCEMENT_FIELD_LIMITS, announcementSchema } from '../validators/Announcement.validator'
 
 const PAGE_TITLE = 'Announcement Details'
@@ -43,7 +43,7 @@ export default function AnnouncementFormPage() {
   const values = useMemo(() => (existing.data ? toAnnouncementFormValues(existing.data) : undefined), [existing.data])
   const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<AnnouncementFormValues>({
     resolver: zodResolver(announcementSchema),
-    defaultValues: emptyAnnouncement(),
+    defaultValues: isEdit ? emptyAnnouncement() : announcementPrefillFromState(location.state),
     values,
   })
   const audiences = useMemo(() => audienceOptions(options.data ?? []), [options.data])
