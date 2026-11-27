@@ -30,6 +30,20 @@ namespace CatholicConnect.Report.Infrastructure.Interfaces.Report
         /// <returns>The rows (at most ReportLimits.MaxRows) and the number of all matching rows.</returns>
         Task<DioceseListReportDataResult> GetDioceseListReportAsync(DioceseListReportQueryDTO query);
 
+        /// <summary>
+        /// Reads the right of the signed-in user's role on a feature of the Parish menu, in the user's parish.
+        /// </summary>
+        /// <param name="featureId">The feature (a ParishFeature constant).</param>
+        /// <returns>0 none, 1 Read/Write, 2 Read Only.</returns>
+        Task<int> GetParishAccessRightAsync(int featureId);
+
+        /// <summary>
+        /// Reads one baptism entry of the signed-in user's parish with the parish header, as one certificate row.
+        /// </summary>
+        /// <param name="id">The identifier of the baptism entry.</param>
+        /// <returns>The certificate row, or null when the entry is not in the parish (or not in a parishioner's own family).</returns>
+        Task<BaptismCertificateReportResult?> GetBaptismCertificateAsync(int id);
+
         #endregion GET Methods
     }
 }

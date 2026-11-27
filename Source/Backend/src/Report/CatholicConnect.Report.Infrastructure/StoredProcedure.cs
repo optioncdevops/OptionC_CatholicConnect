@@ -39,5 +39,17 @@ namespace CatholicConnect.Report.Infrastructure
         /// with PasswordMatches, IsActive and IsLocked; result set 2 the menu, which the Report Portal does not read.
         /// </summary>
         public const string AuthenticationGetUser = "ParishAcutis.usp_Authentication_GetUser";
+
+        /// <summary>
+        /// The Parish access check (owned by the Parish service, reused as it is): the right of a role on a feature of the Parish menu (0 none,
+        /// 1 Read/Write, 2 Read Only) for an active, unlocked user of that parish holding that role.
+        /// </summary>
+        public const string ParishModuleRightGetAccess = "Parish.usp_ModuleRight_GetAccess";
+
+        /// <summary>
+        /// The Parish baptism register procedure (owned by the Parish service, reused as it is). The Baptism Certificate uses ActionId 7
+        /// (DefaultNumber.Seven, certificate): result set 1 the entry (scoped to the parish, and to the own family for a parishioner), 2 the parish header.
+        /// </summary>
+        public const string BaptismManage = "Parish.usp_Baptism_Manage";
     }
 }

@@ -92,6 +92,70 @@ namespace CatholicConnect.Report.Infrastructure.Repositories.Report
             return data;
         }
 
+        /// <summary>
+        /// Reads the right of the signed-in user's role on a feature of the Parish menu, in the user's parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The access check of a report built on Parish data.
+        /// Request Flow: IReportService -> IReportRepository.GetParishAccessRightAsync() -> SQL Server.
+        /// Validation Details: None.
+        /// Business Logic: Passes the signed-in user's parish, user and role (UserContextData, never the request) and the feature; the procedure
+        /// answers 0 for a user who is inactive, locked, of another parish or without the role.
+        /// Repository Interaction: Runs StoredProcedure.ParishModuleRightGetAccess (Parish.usp_ModuleRight_GetAccess, no ActionId) through IDapperHandler.ExecuteScalarAsync.
+        /// Response Details: 0 none, 1 Read/Write, 2 Read Only.
+        /// </remarks>
+        /// <param name="featureId">The feature (a ParishFeature constant).</param>
+        /// <returns>0 none, 1 Read/Write, 2 Read Only.</returns>
+        public async Task<int> GetParishAccessRightAsync(int featureId)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Report.ParishId, userContext.ParishId, DbType.Int32);
+            parameters.Add(Params.Report.UserId, userContext.UserId, DbType.Int32);
+            parameters.Add(Params.Report.RoleId, userContext.RoleId, DbType.Int32);
+            parameters.Add(Params.Report.FeatureId, featureId, DbType.Int32);
+            int accessRight = await dapperHandler.ExecuteScalarAsync<int>(StoredProcedure.ParishModuleRightGetAccess, parameters, CommandType.StoredProcedure);
+            return accessRight;
+        }
+
+        /// <summary>
+        /// Reads one baptism entry of the signed-in user's parish with the parish header, as one certificate row.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The data of the Baptism Certificate report.
+        /// Request Flow: IReportService.GetBaptismCertificateReportAsync() -> IReportRepository.GetBaptismCertificateAsync() -> SQL Server.
+        /// Validation Details: None; BaptismCertificateReportQueryDTOValidator ran in the report storage before the service was called.
+        /// Business Logic: Passes the parish, user and role from UserContextData (never the request); the procedure reads the entry only in that parish,
+        /// and only in the own family for a parishioner (role 10). The parish header of result set 2 is copied onto the entry row, so the report binds one flat row.
+        /// Repository Interaction: Runs StoredProcedure.BaptismManage (Parish.usp_Baptism_Manage) with ActionId DefaultNumber.Seven (certificate) through IDapperHandler.QueryMultipleAsync.
+        /// Response Details: The certificate row, or null when the procedure finds no entry.
+        /// </remarks>
+        /// <param name="id">The identifier of the baptism entry.</param>
+        /// <returns>The certificate row, or null.</returns>
+        public async Task<BaptismCertificateReportResult?> GetBaptismCertificateAsync(int id)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Seven, DbType.Int32);
+            parameters.Add(Params.Report.ParishId, userContext.ParishId, DbType.Int32);
+            parameters.Add(Params.Report.UserId, userContext.UserId, DbType.Int32);
+            parameters.Add(Params.Report.RoleId, userContext.RoleId, DbType.Int32);
+            parameters.Add(Params.Report.Id, id, DbType.Int32);
+            var certificate = await dapperHandler.QueryMultipleAsync(StoredProcedure.BaptismManage, parameters, async grid =>
+            {
+                var entry = await grid.ReadFirstOrDefaultAsync<BaptismCertificateReportResult>();
+                var parish = await grid.ReadFirstOrDefaultAsync<BaptismCertificateParishResult>();
+                if (entry is not null && parish is not null)
+                {
+                    entry.ParishName = parish.ParishName;
+                    entry.City = parish.City;
+                    entry.DioceseName = parish.DioceseName;
+                    entry.PastorName = parish.PastorName;
+                }
+
+                return entry;
+            }, CommandType.StoredProcedure);
+            return certificate;
+        }
+
         #endregion GET Methods
     }
 }

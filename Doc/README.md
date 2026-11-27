@@ -10,6 +10,7 @@ All documents of the frontend and the backend are kept in this folder. Claude Co
 | `Frontend/MENUS.md` | The menus of the Diocese, Parish and Acutis portals (2026-11-18): every menu and submenu with its route, its state (developed, Coming Soon, hidden) and the main columns of its page, page-by-page details, and a proposal to simplify the menus (its Diocese and Parish target menus are superseded by the owner's menus of 2026-11-19, `Migration/OptionCDioceseApi/03-implementation-plan.md`; the current Parish tree, script 148, is in its section 4) |
 | `Backend/README.md` | Layout, ports, build and run, settings, shared helpers, mail and files, database access, logging, tests, the Report service (DevExpress Reporting licence) |
 | `Backend/VirtualStore.md` | The Virtual Store of the Parish portal (2026-11-25): an information-only catalogue of the items a parish has and their quantity; roles, tables, API, pages, rules, what is not built, open items |
+| `Backend/BaptismCertificate.md` | The Baptism Certificate (DevExpress designer report of the Report service, opened from the Parish Baptism Report): what is done, data source and field mapping, how the backend serves it |
 | `Backend/TimeZones.md` | Time zones: stored UTC, one zone per diocese, the shared helper, what is not migrated yet |
 | `Decisions/README.md` | Where the owner decisions are recorded (ADR template; the folder holds no decision yet) |
 | `Operations/README.md` | Runbooks: deployment, rollback, backup and restore (none written yet) |

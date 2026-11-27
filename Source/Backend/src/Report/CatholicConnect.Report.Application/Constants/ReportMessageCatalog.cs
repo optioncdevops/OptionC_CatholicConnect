@@ -21,6 +21,9 @@ namespace CatholicConnect.Report.Application.Constants
         /// <summary>The status filter is not true or false.</summary>
         public const string IsClosedInvalid = "Status Must Be Open Or Closed.";
 
+        /// <summary>The entry id of the Baptism Certificate is missing or is not a positive number.</summary>
+        public const string BaptismEntryInvalid = "The Baptism Entry Is Not Valid.";
+
         /// <summary>The Report Portal sign-in was refused: the e-mail or the password is wrong (one message for both, so neither is confirmed).</summary>
         public const string PortalInvalidCredentials = "The Email Or Password Is Incorrect.";
 
@@ -44,6 +47,12 @@ namespace CatholicConnect.Report.Application.Constants
 
         /// <summary>A user without the right on the Acutis "Diocese" feature, or a token of another portal, asked for the Diocese List report.</summary>
         public const string DioceseListReportDenied = "User {UserId} with role {RoleId} was refused the Diocese List report.";
+
+        /// <summary>Reading the Baptism Certificate failed.</summary>
+        public const string GetBaptismCertificateReportFailed = "Reading the Baptism Certificate of entry {Id} failed for user {UserId} of parish {ParishId}.";
+
+        /// <summary>A token without a parish, or a role without the right on the Parish "Baptism Report" feature, asked for a Baptism Certificate.</summary>
+        public const string BaptismCertificateReportDenied = "User {UserId} with role {RoleId} of parish {ParishId} was refused the Baptism Certificate.";
 
         /// <summary>A Report Portal sign-in was refused. Nothing typed is logged: users sometimes type the password in the e-mail box.</summary>
         public const string PortalSignInRefused = "A Report Portal sign-in was refused.";

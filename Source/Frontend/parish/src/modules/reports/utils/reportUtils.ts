@@ -2,7 +2,7 @@ import type { Datum } from '@app/components/charts'
 import type { TableState } from '@app/components/dataTable'
 import type { LabelSheetItem, PrintableTableColumn } from '@app/components/ui'
 import { formatDate, formatDateTime, monthEndIsoDate, monthName, monthStartIsoDate, shiftIsoDate, todayIsoDate } from '@app/utilities/dateFormat'
-import { emptyToUndefined, intToText, joinFilled, toNumberOrUndefined } from '@app/utilities/valueConvert'
+import { emptyToUndefined, intToText, joinFilled, toNumberOrUndefined, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   BaptismReportRow,
   ConfirmationReportRow,
@@ -65,6 +65,7 @@ export const REPORT_PATHS = Object.freeze({
   mailingLabels: '/mailing-labels',
   massRequests: '/mass-request-report',
   print: '/report-print',
+  baptismCertificate: '/baptism-report-certificate',
 } as const)
 
 /** The titles of the reports (the API's `ReportTexts`), used for the page titles of the print and the names of the Excel files. */
@@ -509,3 +510,22 @@ export const MASS_REQUEST_PRINT_COLUMNS: PrintableTableColumn<MassRequestReportR
   { key: 'status', header: 'Status', cell: (row) => massRequestStatusText(row.status) },
   { key: 'requestedAt', header: 'Request Date', cell: (row) => formatDate(row.requestedAt) },
 ]
+
+/**
+ * The report names and URL parameter names of the Report API (its `PrintCatalog`; the backend names are the contract). A report URL is
+ * `{Name}?{parameter}={value}`, read by the DevExpress viewer endpoint `DXXRDV`.
+ */
+export const REPORT_VIEWER = Object.freeze({
+  baptismCertificate: 'BaptismCertificate',
+  idParameter: 'id',
+} as const)
+
+/** The report URL of the Baptism Certificate of one entry (`BaptismCertificate?id=7`). */
+export const toBaptismCertificateReportUrl = (id: number): string =>
+  `${REPORT_VIEWER.baptismCertificate}?${new URLSearchParams({ [REPORT_VIEWER.idParameter]: intToText(id) }).toString()}`
+
+/** The entry id the certificate page received in `location.state` (`{ id }`), or `undefined` when the state is missing or holds no positive id. */
+export const certificateIdFromState = (state: unknown): number | undefined => {
+  if (typeof state !== 'object' || state === null || !('id' in state)) return undefined
+  return typeof state.id === 'number' ? toPositiveInt(String(state.id)) : undefined
+}

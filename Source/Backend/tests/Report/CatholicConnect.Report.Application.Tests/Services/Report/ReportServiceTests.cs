@@ -1,8 +1,8 @@
 namespace CatholicConnect.Report.Application.Tests.Services.Report
 {
     /// <summary>
-    /// Tests for <see cref="ReportService"/>: every outcome of the Diocese List report and of the Report Portal sign-in with its exact status code and message (success, no user,
-    /// a token of another portal, no right, too many rows, the exception path) and the filters passed to the repository.
+    /// Tests for <see cref="ReportService"/>: every outcome of the Diocese List report, the Report Portal sign-in and the Baptism Certificate with its exact status code and
+    /// message (success, no user, a token of another portal or without a parish, no right, too many rows, no such entry, the exception path) and the values passed to the repository.
     /// </summary>
     public class ReportServiceTests
     {
@@ -172,6 +172,84 @@ namespace CatholicConnect.Report.Application.Tests.Services.Report
             Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
         }
 
+        [Fact]
+        public async Task GetBaptismCertificateReportAsync_ParishUserWithRight_ReturnsSuccessWithTheOneRow()
+        {
+            var result = await Service(ParishUser()).GetBaptismCertificateReportAsync(new BaptismCertificateReportQueryDTO { Id = 7 });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
+            var rows = Assert.IsType<List<BaptismCertificateReportResult>>(result.ResultData);
+            Assert.Same(_repository.Certificate, Assert.Single(rows));
+            Assert.Equal(7, _repository.ReceivedCertificateId);
+            Assert.Equal(ParishFeature.BaptismReport, _repository.ReceivedFeatureId);
+        }
+
+        [Fact]
+        public async Task GetBaptismCertificateReportAsync_NoUser_ReturnsUnAuthorizedWithoutReadingData()
+        {
+            var result = await Service(new UserContextData()).GetBaptismCertificateReportAsync(new BaptismCertificateReportQueryDTO { Id = 7 });
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(ErrorMessages.UnAuthorized, result.StatusMessage);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task GetBaptismCertificateReportAsync_TokenWithoutParish_ReturnsForbiddenWithoutReadingData()
+        {
+            var result = await Service().GetBaptismCertificateReportAsync(new BaptismCertificateReportQueryDTO { Id = 7 });
+
+            Assert.Equal(ErrorCodes.Forbidden, result.StatusCode);
+            Assert.Equal(ErrorMessages.Forbidden, result.StatusMessage);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task GetBaptismCertificateReportAsync_NoRightOnTheFeature_ReturnsForbiddenWithoutReadingTheEntry()
+        {
+            _repository.AccessRight = 0;
+
+            var result = await Service(ParishUser()).GetBaptismCertificateReportAsync(new BaptismCertificateReportQueryDTO { Id = 7 });
+
+            Assert.Equal(ErrorCodes.Forbidden, result.StatusCode);
+            Assert.Equal(ErrorMessages.Forbidden, result.StatusMessage);
+            Assert.Null(result.ResultData);
+            Assert.Null(_repository.ReceivedCertificateId);
+        }
+
+        [Fact]
+        public async Task GetBaptismCertificateReportAsync_EntryNotInTheParish_ReturnsNotFound()
+        {
+            _repository.Certificate = null;
+
+            var result = await Service(ParishUser()).GetBaptismCertificateReportAsync(new BaptismCertificateReportQueryDTO { Id = 99 });
+
+            Assert.Equal(ErrorCodes.NotFound, result.StatusCode);
+            Assert.Equal(ErrorMessages.NoRecordFound, result.StatusMessage);
+            Assert.Null(result.ResultData);
+        }
+
+        [Fact]
+        public async Task GetBaptismCertificateReportAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service(ParishUser()).GetBaptismCertificateReportAsync(new BaptismCertificateReportQueryDTO { Id = 7 });
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+        }
+
+        /// <summary>
+        /// A signed-in user of a parish (the token the Parish app sends).
+        /// </summary>
+        /// <returns>The user context.</returns>
+        private static UserContextData ParishUser()
+        {
+            return new UserContextData { UserId = 7, RoleId = 3, ParishId = 12 };
+        }
+
         /// <summary>
         /// Hand-written fake of <see cref="IReportRepository"/>: answers <see cref="AccessRight"/> and <see cref="Data"/>, or throws, and records the calls.
         /// </summary>
@@ -238,6 +316,38 @@ namespace CatholicConnect.Report.Application.Tests.Services.Report
                 Calls++;
                 ReceivedSignIn = input;
                 return Throws ? throw new InvalidOperationException("Database unavailable.") : Task.FromResult(PortalAccount);
+            }
+
+            /// <summary>Gets or sets the answer of the certificate read (null: no such entry in the parish).</summary>
+            public BaptismCertificateReportResult? Certificate { get; set; } = new() { Id = 7, FirstName = "Nelson", LastName = "A", ParishName = "St. John the Baptist Church" };
+
+            /// <summary>Gets the entry id of the last certificate read, or null when it was not read.</summary>
+            public int? ReceivedCertificateId { get; private set; }
+
+            /// <summary>
+            /// Records the call and answers <see cref="AccessRight"/>, or throws when <see cref="Throws"/> is set.
+            /// </summary>
+            /// <param name="featureId">The feature checked.</param>
+            /// <returns>The configured right.</returns>
+            /// <exception cref="InvalidOperationException">Thrown when <see cref="Throws"/> is set.</exception>
+            public Task<int> GetParishAccessRightAsync(int featureId)
+            {
+                Calls++;
+                ReceivedFeatureId = featureId;
+                return Throws ? throw new InvalidOperationException("Database unavailable.") : Task.FromResult(AccessRight);
+            }
+
+            /// <summary>
+            /// Records the call and answers <see cref="Certificate"/>, or throws when <see cref="Throws"/> is set.
+            /// </summary>
+            /// <param name="id">The entry id.</param>
+            /// <returns>The configured certificate row.</returns>
+            /// <exception cref="InvalidOperationException">Thrown when <see cref="Throws"/> is set.</exception>
+            public Task<BaptismCertificateReportResult?> GetBaptismCertificateAsync(int id)
+            {
+                Calls++;
+                ReceivedCertificateId = id;
+                return Throws ? throw new InvalidOperationException("Database unavailable.") : Task.FromResult(Certificate);
             }
         }
     }

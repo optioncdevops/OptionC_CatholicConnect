@@ -10,7 +10,55 @@ namespace CatholicConnect.Report.API.Tests.Services
 
         private ViewerLayoutStore Storage()
         {
-            return new ViewerLayoutStore(_service, new DioceseListReportQueryDTOValidator());
+            return new ViewerLayoutStore(_service, new DioceseListReportQueryDTOValidator(), new BaptismCertificateReportQueryDTOValidator());
+        }
+
+        [Fact]
+        public void GetData_BaptismCertificate_ReturnsTheLayout()
+        {
+            byte[] layout = Storage().GetData("BaptismCertificate?id=7");
+
+            Assert.NotEmpty(layout);
+        }
+
+        [Fact]
+        public async Task AfterGetDataAsync_BaptismCertificateWithId_PassesTheIdAndSetsTheRow()
+        {
+            using var report = new XtraReport();
+
+            await Storage().AfterGetDataAsync("BaptismCertificate?id=7", report);
+
+            Assert.Same(_service.Certificates, report.DataSource);
+            Assert.NotNull(_service.ReceivedCertificateQuery);
+            Assert.Equal(7, _service.ReceivedCertificateQuery.Id);
+        }
+
+        [Theory]
+        [InlineData("BaptismCertificate")]
+        [InlineData("BaptismCertificate?id=")]
+        [InlineData("BaptismCertificate?id=abc")]
+        [InlineData("BaptismCertificate?id=0")]
+        [InlineData("BaptismCertificate?id=-3")]
+        public async Task AfterGetDataAsync_BaptismCertificateWithoutAValidId_ThrowsBaptismEntryInvalidWithoutCallingTheService(string url)
+        {
+            using var report = new XtraReport();
+
+            var error = await Assert.ThrowsAsync<FaultException>(() => Storage().AfterGetDataAsync(url, report));
+
+            Assert.Equal(ReportMessages.BaptismEntryInvalid, error.Message);
+            Assert.Null(_service.ReceivedCertificateQuery);
+        }
+
+        [Fact]
+        public async Task AfterGetDataAsync_BaptismCertificateRefused_ThrowsTheServiceMessage()
+        {
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.NotFound, StatusMessage = ErrorMessages.NoRecordFound };
+            using var report = new XtraReport();
+
+            var error = await Assert.ThrowsAsync<FaultException>(() => Storage().AfterGetDataAsync("BaptismCertificate?id=99", report));
+
+            Assert.Equal(ErrorMessages.NoRecordFound, error.Message);
+            Assert.Null(report.DataSource);
         }
 
         [Fact]
@@ -24,6 +72,7 @@ namespace CatholicConnect.Report.API.Tests.Services
         [InlineData("DioceseList?search=Ma", true)]
         [InlineData("Users", true)]
         [InlineData("Users?isClosed=false", true)]
+        [InlineData("BaptismCertificate?id=7", true)]
         [InlineData("Unknown", false)]
         public void IsValidUrl_ReportName_ReturnsWhetherTheReportIsKnown(string url, bool expected)
         {
@@ -158,6 +207,23 @@ namespace CatholicConnect.Report.API.Tests.Services
             {
                 ReceivedQuery = query;
                 return Task.FromResult(Answer ?? new ResultArgs { StatusCode = ErrorCodes.Success, StatusMessage = ErrorMessages.DataRetrievedSuccessfully, ResultData = Rows });
+            }
+
+            /// <summary>Gets the row a successful certificate answer carries.</summary>
+            public List<BaptismCertificateReportResult> Certificates { get; } = [new BaptismCertificateReportResult { Id = 7, FirstName = "Nelson", LastName = "A" }];
+
+            /// <summary>Gets the entry of the last certificate call, or null when it was not called.</summary>
+            public BaptismCertificateReportQueryDTO? ReceivedCertificateQuery { get; private set; }
+
+            /// <summary>
+            /// Records the entry and answers <see cref="Answer"/>, or success with <see cref="Certificates"/>.
+            /// </summary>
+            /// <param name="query">The entry of the certificate.</param>
+            /// <returns>The configured answer.</returns>
+            public Task<ResultArgs> GetBaptismCertificateReportAsync(BaptismCertificateReportQueryDTO query)
+            {
+                ReceivedCertificateQuery = query;
+                return Task.FromResult(Answer ?? new ResultArgs { StatusCode = ErrorCodes.Success, StatusMessage = ErrorMessages.DataRetrievedSuccessfully, ResultData = Certificates });
             }
 
             /// <summary>

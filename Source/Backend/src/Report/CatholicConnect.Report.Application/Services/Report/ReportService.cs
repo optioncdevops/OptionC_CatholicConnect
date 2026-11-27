@@ -134,6 +134,66 @@ namespace CatholicConnect.Report.Application.Services.Report
             return result;
         }
 
+        /// <summary>
+        /// Returns the row of the Baptism Certificate of one entry of the signed-in user's parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The data of the Baptism Certificate, opened from a row of the Parish "Baptism Report".
+        /// Request Flow: ViewerLayoutStore.AfterGetDataAsync() -> ReportService.GetBaptismCertificateReportAsync() -> IReportRepository.GetParishAccessRightAsync() and
+        /// IReportRepository.GetBaptismCertificateAsync().
+        /// Validation Details: BaptismCertificateReportQueryDTOValidator ran in the report storage; the request must carry a user.
+        /// Business Logic: Only a Parish user may print it: a token without a parish is refused, and the role must hold Read Only or Read/Write on the
+        /// Parish "Baptism Report" feature (read fresh from the database, never from the token) before the entry is read. The entry is read only in the
+        /// token's parish (and the own family for a parishioner), so an id of another parish answers NotFound.
+        /// Repository Interaction: Calls IReportRepository.GetParishAccessRightAsync(ParishFeature.BaptismReport), then IReportRepository.GetBaptismCertificateAsync().
+        /// Response Details: Success with "Data Retrieved Successfully." and a List of one row; UnAuthorized; Forbidden (logged); NotFound with
+        /// ErrorMessages.NoRecordFound; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="query">The entry of the certificate.</param>
+        /// <returns>ResultArgs holding a List of one BaptismCertificateReportResult on success.</returns>
+        public async Task<ResultArgs> GetBaptismCertificateReportAsync(BaptismCertificateReportQueryDTO query)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else if (userContext.ParishId <= 0 || await repository.GetParishAccessRightAsync(ParishFeature.BaptismReport) <= 0)
+                {
+                    AppLogger.LogWarning(logger, null, ReportLogMessages.BaptismCertificateReportDenied, userContext.UserId, userContext.RoleId, userContext.ParishId);
+                    result.StatusCode = ErrorCodes.Forbidden;
+                    result.StatusMessage = ErrorMessages.Forbidden;
+                }
+                else
+                {
+                    var certificate = await repository.GetBaptismCertificateAsync(query.Id);
+                    if (certificate is null)
+                    {
+                        result.StatusCode = ErrorCodes.NotFound;
+                        result.StatusMessage = ErrorMessages.NoRecordFound;
+                    }
+                    else
+                    {
+                        result.ResultData = new List<BaptismCertificateReportResult> { certificate };
+                        result.StatusCode = ErrorCodes.Success;
+                        result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, ReportLogMessages.GetBaptismCertificateReportFailed, query.Id, userContext.UserId, userContext.ParishId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
         #endregion GET Methods
     }
 }

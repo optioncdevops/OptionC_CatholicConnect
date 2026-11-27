@@ -8,7 +8,8 @@ namespace CatholicConnect.Report.API.Services
     /// </summary>
     /// <param name="reportService">The report data service.</param>
     /// <param name="dioceseListValidator">The validator of the Diocese List filters.</param>
-    public class ViewerLayoutStore(IReportService reportService, IValidator<DioceseListReportQueryDTO> dioceseListValidator): ReportStorageWebExtension
+    /// <param name="baptismCertificateValidator">The validator of the Baptism Certificate entry.</param>
+    public class ViewerLayoutStore(IReportService reportService, IValidator<DioceseListReportQueryDTO> dioceseListValidator, IValidator<BaptismCertificateReportQueryDTO> baptismCertificateValidator): ReportStorageWebExtension
     {
         /// <summary>
         /// Reports are never saved from the viewer.
@@ -55,6 +56,9 @@ namespace CatholicConnect.Report.API.Services
         /// is refused), DioceseListReportQueryDTOValidator checks it, and IReportService.GetDioceseListReportAsync reads the rows.
         /// Users: the designer layout DXItem over the same rows, so it takes the same parameters and the same checks; setting DataSource
         /// replaces the design-time ObjectDataSource of the layout.
+        /// Baptism Certificate: the "id" parameter becomes a BaptismCertificateReportQueryDTO (a missing or non-numeric id is 0),
+        /// BaptismCertificateReportQueryDTOValidator refuses anything but a positive number, and IReportService.GetBaptismCertificateReportAsync reads
+        /// the one row (Parish token, right on the "Baptism Report" feature, entry of the token's parish).
         /// </remarks>
         /// <param name="url">The report URL with its parameters.</param>
         /// <param name="report">The loaded report.</param>
@@ -97,6 +101,25 @@ namespace CatholicConnect.Report.API.Services
                     }
 
                     report.DataSource = rows;
+                    break;
+                case PrintCatalog.BaptismCertificate:
+                    var certificateQuery = new BaptismCertificateReportQueryDTO
+                    {
+                        Id = parameters.TryGetValue(PrintCatalog.IdParameter, out var idValue) ? ConversionHelper.ToInt32(idValue.ToString()) : 0,
+                    };
+                    var certificateValidation = await baptismCertificateValidator.ValidateAsync(certificateQuery);
+                    if (!certificateValidation.IsValid)
+                    {
+                        throw new FaultException(string.Join(" ", certificateValidation.Errors.Select(error => error.ErrorMessage)));
+                    }
+
+                    var certificateResult = await reportService.GetBaptismCertificateReportAsync(certificateQuery);
+                    if (certificateResult.StatusCode != ErrorCodes.Success || certificateResult.ResultData is not List<BaptismCertificateReportResult> certificates)
+                    {
+                        throw new FaultException(certificateResult.StatusMessage);
+                    }
+
+                    report.DataSource = certificates;
                     break;
                 default:
                     throw new FaultException(ReportMessages.ReportNotFound);

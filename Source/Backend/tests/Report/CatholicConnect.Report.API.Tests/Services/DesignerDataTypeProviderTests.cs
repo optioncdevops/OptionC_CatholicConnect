@@ -15,6 +15,14 @@ namespace CatholicConnect.Report.API.Tests.Services
         }
 
         [Fact]
+        public void GetAvailableTypes_AnyContext_OffersTheBaptismCertificateRow()
+        {
+            var types = new DesignerDataTypeProvider().GetAvailableTypes(string.Empty);
+
+            Assert.Contains(typeof(BaptismCertificateReportResult), types);
+        }
+
+        [Fact]
         public void Register_CalledTwice_DoesNotThrow()
         {
             var error = Record.Exception(() =>

@@ -16,6 +16,7 @@ global using CatholicConnect.Report.API.Controllers.Report;
 global using CatholicConnect.Report.API.Controllers.ReportPortal;
 global using CatholicConnect.Report.API.Models.ReportPortal;
 global using CatholicConnect.Report.API.Reports;
+global using CatholicConnect.Report.API.Reports.Functions;
 global using CatholicConnect.Report.API.Security;
 global using CatholicConnect.Report.API.Services;
 global using CatholicConnect.Report.API.Tests.Security;

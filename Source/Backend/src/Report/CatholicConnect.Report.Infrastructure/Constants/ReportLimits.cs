@@ -25,4 +25,13 @@ namespace CatholicConnect.Report.Infrastructure.Constants
         /// <summary>The diocese screens (menu "Diocese"): the Diocese List report needs Read Only or Read/Write on it.</summary>
         public const int Diocese = 3;
     }
+
+    /// <summary>
+    /// The features of the Parish menu (Parish.ModuleFeature) whose right a report checks; the same ids as ParishFeature of the Parish service.
+    /// </summary>
+    public static class ParishFeature
+    {
+        /// <summary>The Baptism Report (menu "Baptism" of Sacramental Reports): the Baptism Certificate, opened from its rows, needs Read Only or Read/Write on it.</summary>
+        public const int BaptismReport = 79;
+    }
 }

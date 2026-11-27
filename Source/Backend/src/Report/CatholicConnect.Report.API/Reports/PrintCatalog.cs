@@ -12,6 +12,12 @@ namespace CatholicConnect.Report.API.Reports
         /// <summary>The Users report (Reports/Users/DXItem, a designer layout over the Diocese List rows; it takes the same parameters).</summary>
         public const string Users = nameof(Users);
 
+        /// <summary>The Baptism Certificate report (Reports/BaptismCertificate, a designer layout over one Parish baptism entry; parameter IdParameter).</summary>
+        public const string BaptismCertificate = nameof(BaptismCertificate);
+
+        /// <summary>The entry id parameter of the Baptism Certificate (a positive integer; the frontend sends it as "id").</summary>
+        public const string IdParameter = "id";
+
         /// <summary>The search parameter: prefix of the code or name.</summary>
         public const string SearchParameter = "search";
 
