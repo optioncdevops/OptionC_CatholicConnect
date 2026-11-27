@@ -149,22 +149,31 @@ namespace CatholicConnect.Unified
 
             /// <summary>Saves the access of one role to the features of a portal (UserRightController).</summary>
             public const string SaveRights = nameof(SaveRights);
+
             /// <summary>Returns one page of the liturgy readings for the grid (LiturgyReadingController).</summary>
             public const string GetReadings = nameof(GetReadings);
+
             /// <summary>Returns the readings of a window of dates for the calendar view (LiturgyReadingController).</summary>
             public const string GetCalendar = nameof(GetCalendar);
+
             /// <summary>Returns one liturgy reading with its nine content columns (LiturgyReadingController).</summary>
             public const string GetReading = nameof(GetReading);
+
             /// <summary>Adds a liturgy reading (LiturgyReadingController).</summary>
             public const string SaveReading = nameof(SaveReading);
+
             /// <summary>Updates a liturgy reading (LiturgyReadingController).</summary>
             public const string UpdateReading = nameof(UpdateReading);
+
             /// <summary>Deletes a liturgy reading (LiturgyReadingController).</summary>
             public const string DeleteReading = nameof(DeleteReading);
+
             /// <summary>Returns the Excel template of the liturgy reading import (LiturgyReadingController).</summary>
             public const string GetTemplate = nameof(GetTemplate);
+
             /// <summary>Checks an uploaded Excel workbook of liturgy readings without saving it (LiturgyReadingController).</summary>
             public const string ImportValidate = nameof(ImportValidate);
+
             /// <summary>Saves the readings of an uploaded Excel workbook, all or none (LiturgyReadingController).</summary>
             public const string ImportCommit = nameof(ImportCommit);
             /// <summary>Lists the congregation master, paged (CongregationController).</summary>
@@ -782,6 +791,7 @@ namespace CatholicConnect.Unified
 
             /// <summary>Runs a custom report, saved or as a builder preview (CustomReportController).</summary>
             public const string RunCustomReport = nameof(RunCustomReport);
+
             /// <summary>Returns one page of the religious men, religious women or seminarians (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
             public const string GetPeople = nameof(GetPeople);
 
@@ -2458,6 +2468,7 @@ namespace CatholicConnect.Unified
 
             /// <summary>Returns the parish ministries report as an Excel workbook.</summary>
             public const string ExportMinistries = nameof(ExportMinistries);
+
             /// <summary>Returns one page of the baptism report (SacramentReportController).</summary>
             public const string GetBaptismReport = nameof(GetBaptismReport);
 
@@ -2505,6 +2516,7 @@ namespace CatholicConnect.Unified
 
             /// <summary>Returns the mailing labels of a target in a format (MailingLabelController).</summary>
             public const string GetMailingLabels = nameof(GetMailingLabels);
+
             /// <summary>Returns the catalogue columns of a report type (CustomReportController).</summary>
             public const string GetCustomReportColumns = nameof(GetCustomReportColumns);
 
@@ -3908,6 +3920,13 @@ namespace CatholicConnect.Unified
 
             /// <summary>Updates a work of a congregation (MenCongregationWork and WomenCongregationWork controllers).</summary>
             public const string UpdateWork = nameof(UpdateWork);
+        }
+
+        /// <summary>
+        /// Action names of the Report service.
+        /// </summary>
+        public static class Report
+        {
         }
     }
 }

@@ -3,6 +3,15 @@ import type { PagedResult } from '@app/api/unwrapEnvelope'
 /** The administrator's gender as the API stores it: 0 male, 1 female. */
 export type DioceseAdminGender = 0 | 1
 
+/** The status filter of the Diocese Report: open, closed, or empty for all. */
+export type DioceseReportStatus = '' | 'open' | 'closed'
+
+/** The filters of the Diocese Report page, sent to the Report API in the report URL of the DevExpress viewer. */
+export interface DioceseReportFilters {
+  search: string
+  status: DioceseReportStatus
+}
+
 /** A row of the diocese list (`Diocese/GetDioceses`): no administrator, password or file name is ever in a row. Dates are `yyyy-MM-ddT00:00:00`. */
 export interface DioceseSummary {
   id: number

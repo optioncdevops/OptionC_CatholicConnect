@@ -100,6 +100,7 @@ namespace CatholicConnect.Unified
         {
             /// <summary>Path on every API host that lists the names of its Swagger documents; the gateway reads it.</summary>
             public const string DocListPath = "/swagger/docs.json";
+
             public const string ParishAcutis = "ParishAcutis";
             public const string EventAcutis = "EventAcutis";
             public const string Diocese = "Diocese";
@@ -107,6 +108,7 @@ namespace CatholicConnect.Unified
             public const string Event = "Event";
             public const string Donor = "Donor";
             public const string Congregation = "Congregation";
+            public const string Report = "Report";
         }
 
         /// <summary>
@@ -122,6 +124,7 @@ namespace CatholicConnect.Unified
             public const string Event = "Event";
             public const string Donor = "Donor";
             public const string Congregation = "Congregation";
+            public const string Report = "Report";
         }
 
         /// <summary>

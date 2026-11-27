@@ -693,6 +693,7 @@ The same rules apply to every service; only the names change. A new service is c
 | `Event` | 5085 | `/event` | `CatholicConnect.Event.*` |
 | `Donor` | 5086 | `/donor` | `CatholicConnect.Donor.*` |
 | `Congregation` | 5087 | `/congregation` | `CatholicConnect.Congregation.*` |
+| `Report` | 5088 | `/report` | `CatholicConnect.Report.*` (in `src/Report/`, not `src/Services/`) |
 
 Each API host has `Program.cs`, `ServiceExtension.cs`, `GlobalUsings.cs`, `Constants/`, `Controllers/{Feature}/`, `Validators/{Feature}/`, `appsettings.json` + four environment files, `Properties/launchSettings.json` and `Properties/PublishProfiles/FolderProfile.pubxml`. Shared code lives in `CatholicConnect.Unified`, `CatholicConnect.Persistence` and `CatholicConnect.Core`.
 
