@@ -3,7 +3,7 @@ namespace CatholicConnect.Unified.Excel
     /// <summary>
     /// BSoft.XlsxForge implementation of <see cref="IExcelWorkbookService"/>. The workbook is created and read in memory (no file, no folder); the library types never leave this class.
     /// </summary>
-    public class ExcelWorkbookService: IExcelWorkbookService
+    public class ExcelWorkbookService : IExcelWorkbookService
     {
         /// <summary>
         /// Builds an .xlsx workbook from worksheet descriptions.

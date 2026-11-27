@@ -4,7 +4,7 @@ namespace CatholicConnect.Core
     /// FluentValidation rules of <see cref="PagedQueryDTO"/>: page number, page size, search text and sort column. A list query
     /// validator includes it with <c>Include(new PagedQueryDTOValidator())</c> and adds the rules of its own filters.
     /// </summary>
-    public class PagedQueryDTOValidator: AbstractValidator<PagedQueryDTO>
+    public class PagedQueryDTOValidator : AbstractValidator<PagedQueryDTO>
     {
         /// <summary>
         /// Initializes the rules: the page starts at 1, the page size is between 1 and the maximum, the search text and the sort column

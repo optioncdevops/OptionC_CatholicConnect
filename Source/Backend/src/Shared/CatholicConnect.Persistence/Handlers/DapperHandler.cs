@@ -5,7 +5,7 @@ namespace CatholicConnect.Persistence.Handlers
     /// and disposes it when the call ends.
     /// </summary>
     /// <param name="configuration">Application configuration holding the connection string.</param>
-    public class DapperHandler(IConfiguration configuration): IDapperHandler
+    public class DapperHandler(IConfiguration configuration) : IDapperHandler
     {
         private const int CommandTimeoutSeconds = 300;
 
@@ -149,7 +149,7 @@ namespace CatholicConnect.Persistence.Handlers
         /// <summary>
         /// DynamicParameters used only for QueryMultipleAsync, so that the Dapper cache keys of a grid never equal those of a single-type read (see QueryMultipleAsync).
         /// </summary>
-        private sealed class GridParameters: DynamicParameters
+        private sealed class GridParameters : DynamicParameters
         {
         }
 

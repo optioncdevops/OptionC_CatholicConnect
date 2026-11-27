@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/Report/">
+    <Project Path="src/Report/CatholicConnect.Report.API/CatholicConnect.Report.API.csproj" />
+    <Project Path="src/Report/CatholicConnect.Report.Application/CatholicConnect.Report.Application.csproj" />
+    <Project Path="src/Report/CatholicConnect.Report.Infrastructure/CatholicConnect.Report.Infrastructure.csproj" />
+  </Folder>
+   <Folder Name="/src/Shared/">
+    <Project Path="src/Shared/CatholicConnect.Core/CatholicConnect.Core.csproj" />
+    <Project Path="src/Shared/CatholicConnect.Persistence/CatholicConnect.Persistence.csproj" />
+    <Project Path="src/Shared/CatholicConnect.Unified/CatholicConnect.Unified.csproj" />
+  </Folder>
+</Solution>

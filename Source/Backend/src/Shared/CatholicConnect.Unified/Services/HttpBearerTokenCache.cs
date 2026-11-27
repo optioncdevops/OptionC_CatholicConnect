@@ -7,7 +7,7 @@ namespace CatholicConnect.Unified.Services
     /// never written to the log.
     /// </summary>
     /// <param name="logger">Logger for failed sign-ins.</param>
-    public class HttpBearerTokenCache(ILogger<HttpBearerTokenCache> logger): IHttpBearerTokenCache
+    public class HttpBearerTokenCache(ILogger<HttpBearerTokenCache> logger) : IHttpBearerTokenCache
     {
         private readonly ConcurrentDictionary<string, CachedToken> _tokens = new();
         private readonly ConcurrentDictionary<string, SemaphoreSlim> _locks = new();
