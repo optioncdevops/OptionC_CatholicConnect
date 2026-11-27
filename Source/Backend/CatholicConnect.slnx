@@ -32,6 +32,11 @@
     <Project Path="src/Services/Donor/CatholicConnect.Donor.Application/CatholicConnect.Donor.Application.csproj" />
     <Project Path="src/Services/Donor/CatholicConnect.Donor.Infrastructure/CatholicConnect.Donor.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/src/Report/">
+    <Project Path="src/Report/CatholicConnect.Report.API/CatholicConnect.Report.API.csproj" />
+    <Project Path="src/Report/CatholicConnect.Report.Application/CatholicConnect.Report.Application.csproj" />
+    <Project Path="src/Report/CatholicConnect.Report.Infrastructure/CatholicConnect.Report.Infrastructure.csproj" />
+  </Folder>
   <Folder Name="/src/Shared/">
     <Project Path="src/Shared/CatholicConnect.Core/CatholicConnect.Core.csproj" />
     <Project Path="src/Shared/CatholicConnect.Persistence/CatholicConnect.Persistence.csproj" />
@@ -71,6 +76,10 @@
   <Folder Name="/tests/Services/Donor/">
     <Project Path="tests/Services/Donor/CatholicConnect.Donor.API.Tests/CatholicConnect.Donor.API.Tests.csproj" />
     <Project Path="tests/Services/Donor/CatholicConnect.Donor.Application.Tests/CatholicConnect.Donor.Application.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tests/Report/">
+    <Project Path="tests/Report/CatholicConnect.Report.API.Tests/CatholicConnect.Report.API.Tests.csproj" />
+    <Project Path="tests/Report/CatholicConnect.Report.Application.Tests/CatholicConnect.Report.Application.Tests.csproj" />
   </Folder>
   <Folder Name="/tests/Shared/">
     <Project Path="tests/Shared/CatholicConnect.Core.Tests/CatholicConnect.Core.Tests.csproj" />

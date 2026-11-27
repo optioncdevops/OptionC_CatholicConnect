@@ -4,7 +4,7 @@ The frontend is one web app per backend API in `Source/Frontend/`. Each is React
 
 | App folder | API | Gateway prefix | Dev port |
 |---|---|---|---|
-| `parish-acutis` | ParishAcutis | `/parish-acutis` | 5181 |
+| `parish-acutis` | ParishAcutis (and the Report API for the Diocese Report) | `/parish-acutis`, `/report` | 5181 |
 | `event-acutis` | Event (public participant portal: find events, book tickets, my events, notifications; calls the Event API) | `/event` | 5182 |
 | `diocese` | Diocese | `/diocese` | 5183 |
 | `parish` | Parish (reference app) | `/parish` | 5184 |
@@ -15,6 +15,6 @@ Commands (from an app folder): `npm install`, `npm run dev` (the app's `.env.dev
 
 A release is the `dist` folder of `npm run build` behind IIS: `public/web.config` makes the browser revalidate `index.html` (a new build shows without Ctrl+F5), cache the hashed `/assets` files for a year and send client-side routes to `index.html`.
 
-The apps share their code by copy: a change to shared code is made in all six (rule F-15 in `.claude/skills/frontend-standards/SKILL.md`). How they are built: `.claude/architecture/Platform/frontend.md`; what each API app has: `.claude/architecture/{S}/frontend.md`. The port table of the backend is `Doc/Backend/README.md`.
+The apps share their code by copy: a change to shared code is made in all six (rule F-15 in `.claude/skills/frontend-standards/SKILL.md`). One deliberate exception (owner decision): the DevExpress report viewer and its packages (26.1.6, commercial) are in `parish-acutis` only, as a page partial of its `dioceses` module, and are not added to the other apps; see `.claude/architecture/Report/frontend.md`. How they are built: `.claude/architecture/Platform/frontend.md`; what each API app has: `.claude/architecture/{S}/frontend.md`. The port table of the backend is `Doc/Backend/README.md`.
 
 The `web.config` of every app also sends security headers (frame blocking, nosniff, referrer policy, HSTS, permissions policy and a Report-Only content policy); see `.claude/architecture/Diocese/frontend.md`, "Diocese differences".

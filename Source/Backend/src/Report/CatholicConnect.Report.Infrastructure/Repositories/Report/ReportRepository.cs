@@ -1,0 +1,72 @@
+namespace CatholicConnect.Report.Infrastructure.Repositories.Report
+{
+    /// <summary>
+    /// Dapper (SQL Server) implementation of IReportRepository for the Report microservice.
+    /// Infrastructure Responsibility:
+    /// - Runs the existing procedures of the services that own the data (StoredProcedure) through IDapperHandler with the names of Params; the
+    ///   Report service adds no procedure of its own. The signed-in user comes from UserContextData.
+    /// </summary>
+    /// <param name="dapperHandler">The Dapper handler on ConnectionStrings:ConnString.</param>
+    /// <param name="userContext">The signed-in user of the request, built from the validated token.</param>
+    public class ReportRepository(IDapperHandler dapperHandler, UserContextData userContext): IReportRepository
+    {
+        #region GET Methods
+
+        /// <summary>
+        /// Reads the right of the signed-in user's role on a feature of the Parish Acutis menu.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The access check of a report built on Parish Acutis data.
+        /// Request Flow: IReportService -> IReportRepository.GetAcutisAccessRightAsync() -> SQL Server.
+        /// Validation Details: None.
+        /// Business Logic: Passes the signed-in user and role (UserContextData, never the request) and the feature.
+        /// Repository Interaction: Runs StoredProcedure.ModuleRightGetAccess (ParishAcutis.usp_ModuleRight_GetAccess, no ActionId) through IDapperHandler.ExecuteScalarAsync.
+        /// Response Details: 0 none (also for an inactive, locked or unknown user), 1 Read/Write, 2 Read Only.
+        /// </remarks>
+        /// <param name="featureId">The feature (an AcutisFeature constant).</param>
+        /// <returns>0 none, 1 Read/Write, 2 Read Only.</returns>
+        public async Task<int> GetAcutisAccessRightAsync(int featureId)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Report.UserId, userContext.UserId, DbType.Int32);
+            parameters.Add(Params.Report.RoleId, userContext.RoleId, DbType.Int32);
+            parameters.Add(Params.Report.FeatureId, featureId, DbType.Int32);
+            int accessRight = await dapperHandler.ExecuteScalarAsync<int>(StoredProcedure.ModuleRightGetAccess, parameters, CommandType.StoredProcedure);
+            return accessRight;
+        }
+
+        /// <summary>
+        /// Reads the rows of the Diocese List report.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The data of the printed Diocese List: the same rows, filters and sort as the Parish Acutis "Diocese Details" list.
+        /// Request Flow: IReportService.GetDioceseListReportAsync() -> IReportRepository.GetDioceseListReportAsync() -> SQL Server.
+        /// Validation Details: None; DioceseListReportQueryDTOValidator ran in the report storage before the service was called.
+        /// Business Logic: Asks for page 1 of ReportLimits.MaxRows rows with the filters as given; reads the rows and the total in one round trip.
+        /// Repository Interaction: Runs StoredProcedure.DioceseManage (ParishAcutis.usp_Diocese_Manage) with ActionId DefaultNumber.Five (get list) through IDapperHandler.QueryMultipleAsync.
+        /// Response Details: A DioceseListReportDataResult (the columns the report does not show are not mapped).
+        /// </remarks>
+        /// <param name="query">The search, status and sort of the report.</param>
+        /// <returns>The rows (at most ReportLimits.MaxRows) and the number of all matching rows.</returns>
+        public async Task<DioceseListReportDataResult> GetDioceseListReportAsync(DioceseListReportQueryDTO query)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Five, DbType.Int32);
+            parameters.Add(Params.Common.PageNumber, Constant.Paging.DefaultPageNumber, DbType.Int32);
+            parameters.Add(Params.Common.PageSize, ReportLimits.MaxRows, DbType.Int32);
+            parameters.Add(Params.Common.Search, query.Search, DbType.String, size: Constant.Paging.MaxSearchLength);
+            parameters.Add(Params.Common.SortBy, query.SortBy, DbType.String, size: Constant.Paging.MaxSortByLength);
+            parameters.Add(Params.Common.SortDescending, query.SortDescending, DbType.Boolean);
+            parameters.Add(Params.Report.IsClosed, query.IsClosed, DbType.Boolean);
+            var data = await dapperHandler.QueryMultipleAsync(StoredProcedure.DioceseManage, parameters, async grid => new DioceseListReportDataResult
+            {
+                Rows = [.. await grid.ReadAsync<DioceseListReportResult>()],
+                TotalCount = await grid.ReadSingleAsync<int>()
+            }, CommandType.StoredProcedure);
+            return data;
+        }
+
+        #endregion GET Methods
+    }
+}

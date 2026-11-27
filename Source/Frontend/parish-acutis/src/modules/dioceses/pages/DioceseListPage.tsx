@@ -1,11 +1,11 @@
 import { useCallback, useMemo, useState } from 'react'
-import { LogIn, Pencil, Plus, Trash2, Users } from 'lucide-react'
+import { LogIn, Pencil, Plus, Printer, Trash2, Users } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage, type PageQuery } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { PageHeader, Show, Stack } from '@app/components/layout'
+import { PageHeader, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
@@ -98,7 +98,14 @@ export default function DioceseListPage() {
       <PageHeader
         id="txtPageTitle"
         title={PAGE_TITLE}
-        actions={access.canWrite ? <Button id="btnAddDiocese" startIcon={<Icon as={Plus} />} onClick={() => { void navigate(DIOCESE_PATHS.add) }}>Add Diocese</Button> : undefined}
+        actions={
+          <Row gap={2}>
+            <Button id="btnPrintDioceses" variant="outline" startIcon={<Icon as={Printer} />} onClick={() => { void navigate(DIOCESE_PATHS.report) }}>Print</Button>
+            <Show when={access.canWrite}>
+              <Button id="btnAddDiocese" startIcon={<Icon as={Plus} />} onClick={() => { void navigate(DIOCESE_PATHS.add) }}>Add Diocese</Button>
+            </Show>
+          </Row>
+        }
       />
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>

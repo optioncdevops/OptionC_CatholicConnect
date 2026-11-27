@@ -1,0 +1,24 @@
+namespace CatholicConnect.Report.API.Reports
+{
+    /// <summary>
+    /// The names of the reports the DevExpress viewer can open, and the names of their URL parameters. A report URL is
+    /// "{ReportName}?{parameter}={value}&amp;..." (for example "DioceseList?search=Ma&amp;isClosed=false"); the frontend uses the same names.
+    /// </summary>
+    public static class ReportNames
+    {
+        /// <summary>The Diocese List report (the Parish Acutis "Diocese Details" list on paper).</summary>
+        public const string DioceseList = nameof(DioceseList);
+
+        /// <summary>The search parameter: prefix of the code or name.</summary>
+        public const string SearchParameter = "search";
+
+        /// <summary>The status parameter: "true" closed, "false" open, absent all.</summary>
+        public const string IsClosedParameter = "isClosed";
+
+        /// <summary>The sort column parameter (the column keys of the list page).</summary>
+        public const string SortByParameter = "sortBy";
+
+        /// <summary>The sort direction parameter: "true" descending.</summary>
+        public const string SortDescendingParameter = "sortDescending";
+    }
+}

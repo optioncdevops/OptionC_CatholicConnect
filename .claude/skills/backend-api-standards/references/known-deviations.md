@@ -14,4 +14,5 @@ Checked 2026-10-24. The rules above describe the target; these places still diff
 - **Committed secrets:** no password is committed (SMTP and database passwords are `<set-locally>`, Pilot, Staging and Live JWT keys are `<set-from-environment>`); the Development JWT key is a generated development default that protects nothing. Do not add more.
 - **`StyleCop.Analyzers` is not referenced**, so the `SA*` severities in `.editorconfig` do nothing (rules 0.7, 0.16).
 - **The five services other than Diocese carry no members:** `ApiActionName.{S}`, `QueryText`, the message catalogs, the validators and the DTOs are empty; the first feature of each service fills them following this file.
+- **`Report` location (owner decision, kept):** the Report service is in `src/Report/` and `tests/Report/`, not `src/Services/Report/` and `tests/Services/Report/` as the scaffold builds it (`microservice-scaffold` section 0, `.claude/architecture/Report/backend.md`). A new service still goes in `src/Services/`.
 

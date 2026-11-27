@@ -14,6 +14,7 @@ Source/
         CatholicConnect.{S}.API            host: controller, validator, appsettings
         CatholicConnect.{S}.Application    business layer: contract, service, message catalog
         CatholicConnect.{S}.Infrastructure data layer: repository, DTO/Result, QueryText.cs, Params.cs, StoredProcedure.cs
+      Report/CatholicConnect.Report.{API,Application,Infrastructure}   the Report service (same layers plus DevExpress Reporting; outside Services/ by owner decision)
       Shared/
         CatholicConnect.Core                      controller base, ResultArgs handling, JWT/Swagger/FluentValidation, Serilog (SQL Server sink)
         CatholicConnect.Persistence               Handlers/DapperHandler only (SqlConnection, no Entity Framework)
@@ -37,8 +38,9 @@ CLAUDE.md                                       working agreements and which sta
 | Parish | 5084 | `/parish` |
 | Event | 5085 | `/event` |
 | Donor | 5086 | `/donor` |
+| Report | 5087 | `/report` (in `src/Report`; no frontend app of its own, its reports are shown in `parish-acutis`) |
 
-Next free port: 5087.
+Next free port: 5088.
 
 ## Data access
 

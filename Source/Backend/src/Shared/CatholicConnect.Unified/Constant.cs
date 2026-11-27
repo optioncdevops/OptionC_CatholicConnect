@@ -88,6 +88,7 @@ namespace CatholicConnect.Unified
             public const string Parish = "Parish";
             public const string Event = "Event";
             public const string Donor = "Donor";
+            public const string Report = "Report";
         }
 
         /// <summary>
@@ -102,6 +103,7 @@ namespace CatholicConnect.Unified
             public const string Parish = "Parish";
             public const string Event = "Event";
             public const string Donor = "Donor";
+            public const string Report = "Report";
         }
 
         /// <summary>
