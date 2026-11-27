@@ -19,8 +19,4 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="4.0.1" />
   </ItemGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\..\..\src\Report\CatholicConnect.Report.API\CatholicConnect.Report.API.csproj" />
-  </ItemGroup>
-
 </Project>
