@@ -18,7 +18,7 @@ namespace CatholicConnect.Report.Application.Services.Report
         /// </summary>
         /// <remarks>
         /// Purpose: The data of the printed Diocese List (the Parish Acutis "Diocese Details" list on paper).
-        /// Request Flow: ReportStorage.AfterGetDataAsync() -> ReportService.GetDioceseListReportAsync() -> IReportRepository.GetDioceseListReportAsync().
+        /// Request Flow: ViewerLayoutStore.AfterGetDataAsync() -> ReportService.GetDioceseListReportAsync() -> IReportRepository.GetDioceseListReportAsync().
         /// Validation Details: DioceseListReportQueryDTOValidator ran in the report storage; the request must carry a user.
         /// Business Logic: Only an Acutis user may print it: a token that carries a diocese, parish or organization scope is refused, and the
         /// role must hold Read Only or Read/Write on the Acutis "Diocese" feature (read fresh from the database, never from the token) before
@@ -71,6 +71,62 @@ namespace CatholicConnect.Report.Application.Services.Report
             catch (Exception ex)
             {
                 AppLogger.LogError(logger, ex, ReportLogMessages.GetDioceseListReportFailed, userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Checks the credentials of a Report Portal sign-in.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The sign-in of the Report Portal pages (/reports): the token the API then issues carries this account's user and role, so every
+        /// report checks that role's right exactly as for a Parish Acutis sign-in.
+        /// Request Flow: ReportPortalController.SignIn() -> ReportPortalSession.SignInAsync() -> ReportService.SignInPortalAsync() -> IReportRepository.GetPortalAccountAsync().
+        /// Validation Details: An empty or over-long e-mail or password is refused with the same message as wrong credentials, without a database call.
+        /// Business Logic: SQL Server compares the password (it is never compared, logged or kept here). An unknown e-mail and a wrong password give one
+        /// message, so neither is confirmed; a disabled or locked account is refused after a matching password only.
+        /// Repository Interaction: Calls IReportRepository.GetPortalAccountAsync().
+        /// Response Details: Success with ReportMessages.PortalSignedIn and the ReportPortalAccountResult; UnAuthorized with PortalInvalidCredentials
+        /// (logged); Forbidden with PortalAccountUnavailable (logged); InternalServerError (logged).
+        /// </remarks>
+        /// <param name="input">The e-mail and password typed.</param>
+        /// <returns>ResultArgs holding the ReportPortalAccountResult on success.</returns>
+        public async Task<ResultArgs> SignInPortalAsync(ReportPortalSignInDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var result = new ResultArgs();
+            try
+            {
+                string email = input.Email.Trim();
+                var account = string.IsNullOrEmpty(email) || email.Length > ReportLimits.PortalEmailMaxLength || string.IsNullOrEmpty(input.Password) || input.Password.Length > ReportLimits.PortalPasswordMaxLength
+                    ? null
+                    : await repository.GetPortalAccountAsync(new ReportPortalSignInDTO { Email = email, Password = input.Password });
+                if (account is null || !account.PasswordMatches)
+                {
+                    AppLogger.LogWarning(logger, null, ReportLogMessages.PortalSignInRefused);
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ReportMessages.PortalInvalidCredentials;
+                }
+                else if (!account.IsActive || account.IsLocked)
+                {
+                    AppLogger.LogWarning(logger, null, ReportLogMessages.PortalSignInRefused);
+                    result.StatusCode = ErrorCodes.Forbidden;
+                    result.StatusMessage = ReportMessages.PortalAccountUnavailable;
+                }
+                else
+                {
+                    AppLogger.LogInformation(logger, null, ReportLogMessages.PortalSignedIn, account.UserId, account.RoleId);
+                    result.StatusCode = ErrorCodes.Success;
+                    result.StatusMessage = ReportMessages.PortalSignedIn;
+                    result.ResultData = new ReportPortalAccountResult { UserId = account.UserId, Email = account.Email, FirstName = account.FirstName, LastName = account.LastName, RoleId = account.RoleId };
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, ReportLogMessages.PortalSignInFailed);
                 result.StatusCode = ErrorCodes.InternalServerError;
                 result.StatusMessage = ErrorMessages.InternalServerError;
             }

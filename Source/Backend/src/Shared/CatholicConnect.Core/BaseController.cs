@@ -16,7 +16,7 @@ namespace CatholicConnect.Core
     [SwaggerResponse(StatusCodes.Status400BadRequest, ErrorMessages.BadRequest)]
     [SwaggerResponse(StatusCodes.Status404NotFound, ErrorMessages.NotFound)]
     [SwaggerResponse(StatusCodes.Status500InternalServerError, ErrorMessages.InternalServerError)]
-    public class BaseController : ControllerBase
+    public class BaseController: ControllerBase
     {
         /// <summary>
         /// Writes an audit entry to the Serilog pipeline; entries that carry ChangeData are stored in the audit-log table.

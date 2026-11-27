@@ -1,16 +1,31 @@
+global using System.Security.Claims;
+global using System.Text;
+global using System.Text.Json;
+
 global using DevExpress.XtraReports.UI;
 global using DevExpress.XtraReports.Web.ClientControls;
 
+global using Microsoft.AspNetCore.Http;
+global using Microsoft.AspNetCore.Mvc;
+global using Microsoft.Extensions.Options;
+global using Microsoft.IdentityModel.JsonWebTokens;
+global using Microsoft.IdentityModel.Tokens;
+
 global using CatholicConnect.Core;
 global using CatholicConnect.Report.API.Controllers.Report;
+global using CatholicConnect.Report.API.Controllers.ReportPortal;
+global using CatholicConnect.Report.API.Models.ReportPortal;
 global using CatholicConnect.Report.API.Reports;
-global using CatholicConnect.Report.API.Reports.Storage;
+global using CatholicConnect.Report.API.Security;
+global using CatholicConnect.Report.API.Services;
+global using CatholicConnect.Report.API.Tests.Security;
 global using CatholicConnect.Report.API.Validators.Report;
 global using CatholicConnect.Report.Application.Constants;
 global using CatholicConnect.Report.Application.Contracts.Report;
 global using CatholicConnect.Report.Infrastructure.Models.Input.Report;
 global using CatholicConnect.Report.Infrastructure.Models.Output.Report;
 global using CatholicConnect.Unified;
+global using CatholicConnect.Unified.Models;
 
 global using Xunit;
 

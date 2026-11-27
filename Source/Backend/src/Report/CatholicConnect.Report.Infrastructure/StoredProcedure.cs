@@ -32,5 +32,12 @@ namespace CatholicConnect.Report.Infrastructure
         /// menu (0 none, 1 Read/Write, 2 Read Only) for an active, unlocked Acutis user holding that role.
         /// </summary>
         public const string ModuleRightGetAccess = "ParishAcutis.usp_ModuleRight_GetAccess";
+
+        /// <summary>
+        /// The Parish Acutis sign-in lookup (owned by the ParishAcutis service, reused as it is): finds an Acutis account by e-mail and compares the
+        /// typed password with the encrypted one inside SQL Server (dbo.fn_PasswordMatches), returning only the outcome. Result set 1 the account
+        /// with PasswordMatches, IsActive and IsLocked; result set 2 the menu, which the Report Portal does not read.
+        /// </summary>
+        public const string AuthenticationGetUser = "ParishAcutis.usp_Authentication_GetUser";
     }
 }

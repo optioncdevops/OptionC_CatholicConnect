@@ -1,39 +1,56 @@
-namespace CatholicConnect.Report.API.Tests.Reports.Storage
+namespace CatholicConnect.Report.API.Tests.Services
 {
     /// <summary>
-    /// Tests for <see cref="ReportStorage"/>: the known and unknown report names, the layout of the Diocese List, the filters read from the report
+    /// Tests for <see cref="ViewerLayoutStore"/>: the known and unknown report names, the layout of the Diocese List, the filters read from the report
     /// URL, the data set on the report, and the refusals (an invalid filter, a refusal of the service) shown with the API's message.
     /// </summary>
-    public class ReportStorageTests
+    public class ViewerLayoutStoreTests
     {
         private readonly FakeReportService _service = new();
 
-        private ReportStorage Storage()
+        private ViewerLayoutStore Storage()
         {
-            return new ReportStorage(_service, new DioceseListReportQueryDTOValidator());
+            return new ViewerLayoutStore(_service, new DioceseListReportQueryDTOValidator());
         }
 
         [Fact]
         public void CanSetData_AnyUrl_ReturnsFalse()
         {
-            Assert.False(Storage().CanSetData(ReportNames.DioceseList));
+            Assert.False(Storage().CanSetData(PrintCatalog.DioceseList));
         }
 
         [Theory]
         [InlineData("DioceseList", true)]
         [InlineData("DioceseList?search=Ma", true)]
+        [InlineData("Users", true)]
+        [InlineData("Users?isClosed=false", true)]
         [InlineData("Unknown", false)]
         public void IsValidUrl_ReportName_ReturnsWhetherTheReportIsKnown(string url, bool expected)
         {
             Assert.Equal(expected, Storage().IsValidUrl(url));
         }
 
-        [Fact]
-        public void GetData_DioceseList_ReturnsTheLayout()
+        [Theory]
+        [InlineData(PrintCatalog.DioceseList)]
+        [InlineData(PrintCatalog.Users)]
+        public void GetData_KnownReport_ReturnsTheLayout(string name)
         {
-            byte[] layout = Storage().GetData(ReportNames.DioceseList);
+            byte[] layout = Storage().GetData(name);
 
             Assert.NotEmpty(layout);
+        }
+
+        [Fact]
+        public async Task AfterGetDataAsync_UsersWithFilters_PassesTheFiltersAndSetsTheDioceseRows()
+        {
+            using var report = new XtraReport();
+
+            await Storage().AfterGetDataAsync("Users?search=Ma&isClosed=false", report);
+
+            Assert.Same(_service.Rows, report.DataSource);
+            Assert.NotNull(_service.ReceivedQuery);
+            Assert.Equal("Ma", _service.ReceivedQuery.Search);
+            Assert.False(_service.ReceivedQuery.IsClosed);
         }
 
         [Fact]
@@ -64,7 +81,7 @@ namespace CatholicConnect.Report.API.Tests.Reports.Storage
         {
             using var report = new XtraReport();
 
-            await Storage().AfterGetDataAsync(ReportNames.DioceseList, report);
+            await Storage().AfterGetDataAsync(PrintCatalog.DioceseList, report);
 
             Assert.NotNull(_service.ReceivedQuery);
             Assert.Null(_service.ReceivedQuery.Search);
@@ -101,7 +118,7 @@ namespace CatholicConnect.Report.API.Tests.Reports.Storage
             _service.Answer = new ResultArgs { StatusCode = ErrorCodes.Forbidden, StatusMessage = ErrorMessages.Forbidden };
             using var report = new XtraReport();
 
-            var error = await Assert.ThrowsAsync<FaultException>(() => Storage().AfterGetDataAsync(ReportNames.DioceseList, report));
+            var error = await Assert.ThrowsAsync<FaultException>(() => Storage().AfterGetDataAsync(PrintCatalog.DioceseList, report));
 
             Assert.Equal(ErrorMessages.Forbidden, error.Message);
             Assert.Null(report.DataSource);
@@ -141,6 +158,17 @@ namespace CatholicConnect.Report.API.Tests.Reports.Storage
             {
                 ReceivedQuery = query;
                 return Task.FromResult(Answer ?? new ResultArgs { StatusCode = ErrorCodes.Success, StatusMessage = ErrorMessages.DataRetrievedSuccessfully, ResultData = Rows });
+            }
+
+            /// <summary>
+            /// Not used by the report storage.
+            /// </summary>
+            /// <param name="input">The credentials typed.</param>
+            /// <returns>Never returns.</returns>
+            /// <exception cref="NotSupportedException">Always.</exception>
+            public Task<ResultArgs> SignInPortalAsync(ReportPortalSignInDTO input)
+            {
+                throw new NotSupportedException();
             }
         }
     }

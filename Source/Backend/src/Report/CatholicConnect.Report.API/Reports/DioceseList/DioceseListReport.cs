@@ -3,7 +3,7 @@ namespace CatholicConnect.Report.API.Reports.DioceseList
     /// <summary>
     /// The Diocese List report (A4 landscape): the title and the printed-on time, a header row repeated on every page, one row per diocese bound
     /// to DioceseListReportResult by name, the number of dioceses at the end and "Page X Of Y" at the foot of every page. Built in code (there is
-    /// no designer file); the storage sends its layout to the viewer and then sets the data (ReportStorage.AfterGetDataAsync).
+    /// no designer file); the storage sends its layout to the viewer and then sets the data (ViewerLayoutStore.AfterGetDataAsync).
     /// </summary>
     internal sealed class DioceseListReport: XtraReport
     {

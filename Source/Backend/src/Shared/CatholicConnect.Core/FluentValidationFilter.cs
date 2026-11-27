@@ -6,7 +6,7 @@ namespace CatholicConnect.Core
     /// so a binding error and a validator error produce the same 400 <see cref="ResultArgs"/> body.
     /// </summary>
     /// <param name="options">API behaviour options that hold the invalid-model-state response factory.</param>
-    public sealed class FluentValidationFilter(IOptions<ApiBehaviorOptions> options) : IAsyncActionFilter
+    public sealed class FluentValidationFilter(IOptions<ApiBehaviorOptions> options): IAsyncActionFilter
     {
         /// <summary>
         /// Validates the action arguments that have a registered validator and short-circuits with 400 when any rule fails.

@@ -36,6 +36,31 @@ namespace CatholicConnect.Report.Infrastructure.Repositories.Report
         }
 
         /// <summary>
+        /// Reads an Acutis account by e-mail and checks the typed password in SQL Server.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The credential check of the Report Portal sign-in.
+        /// Request Flow: IReportService.SignInPortalAsync() -> IReportRepository.GetPortalAccountAsync() -> SQL Server.
+        /// Validation Details: None; the service refuses empty or over-long values before calling.
+        /// Business Logic: The procedure finds a not-deleted Acutis account and compares the password with the encrypted one (dbo.fn_PasswordMatches);
+        /// the password never comes back.
+        /// Repository Interaction: Runs StoredProcedure.AuthenticationGetUser (ParishAcutis.usp_Authentication_GetUser) with @Email and @Password through
+        /// IDapperHandler.QueryMultipleAsync and reads only the first result set (the account); the menu set is left unread.
+        /// Response Details: The account with PasswordMatches, IsActive and IsLocked, or null when no Acutis account has that e-mail.
+        /// </remarks>
+        /// <param name="input">The e-mail and password typed.</param>
+        /// <returns>The account and the outcome of the password check, or null.</returns>
+        public async Task<ReportPortalCredentialResult?> GetPortalAccountAsync(ReportPortalSignInDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.ReportPortal.Email, input.Email, DbType.String, size: ReportLimits.PortalEmailMaxLength);
+            parameters.Add(Params.ReportPortal.Password, input.Password, DbType.String, size: ReportLimits.PortalPasswordMaxLength);
+            var account = await dapperHandler.QueryMultipleAsync(StoredProcedure.AuthenticationGetUser, parameters, async grid => await grid.ReadFirstOrDefaultAsync<ReportPortalCredentialResult>(), CommandType.StoredProcedure);
+            return account;
+        }
+
+        /// <summary>
         /// Reads the rows of the Diocese List report.
         /// </summary>
         /// <remarks>

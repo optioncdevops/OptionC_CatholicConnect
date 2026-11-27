@@ -4,10 +4,13 @@ namespace CatholicConnect.Report.API.Reports
     /// The names of the reports the DevExpress viewer can open, and the names of their URL parameters. A report URL is
     /// "{ReportName}?{parameter}={value}&amp;..." (for example "DioceseList?search=Ma&amp;isClosed=false"); the frontend uses the same names.
     /// </summary>
-    public static class ReportNames
+    public static class PrintCatalog
     {
         /// <summary>The Diocese List report (the Parish Acutis "Diocese Details" list on paper).</summary>
         public const string DioceseList = nameof(DioceseList);
+
+        /// <summary>The Users report (Reports/Users/DXItem, a designer layout over the Diocese List rows; it takes the same parameters).</summary>
+        public const string Users = nameof(Users);
 
         /// <summary>The search parameter: prefix of the code or name.</summary>
         public const string SearchParameter = "search";

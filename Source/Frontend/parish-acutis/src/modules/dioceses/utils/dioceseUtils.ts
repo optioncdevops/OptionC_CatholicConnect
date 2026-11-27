@@ -11,7 +11,7 @@ export const DIOCESE_PATHS = Object.freeze({
   report: '/diocese-report',
 } as const)
 
-/** The name of the report the Report API prints for the Diocese Report page (`ReportNames.DioceseList` in the backend). */
+/** The name of the report the Report API prints for the Diocese Report page (`PrintCatalog.DioceseList` in the backend). */
 export const DIOCESE_LIST_REPORT = 'DioceseList'
 
 /** The choices of the status filter of the Diocese Report; clearing the select means all dioceses. */
@@ -24,7 +24,7 @@ export const INITIAL_DIOCESE_REPORT_FILTERS: DioceseReportFilters = Object.freez
 export const toDioceseReportStatus = (value: string | null): DioceseReportStatus => (value === 'open' || value === 'closed' ? value : '')
 
 /**
- * The report URL of the DevExpress viewer for the filters (`ReportNames` in the backend): `DioceseList?search=Ma&isClosed=false`. An empty
+ * The report URL of the DevExpress viewer for the filters (`PrintCatalog` in the backend): `DioceseList?search=Ma&isClosed=false`. An empty
  * search or status is left out (all dioceses); the list is sorted by name, as the Diocese Details page starts.
  */
 export const toDioceseReportUrl = (filters: DioceseReportFilters): string => {

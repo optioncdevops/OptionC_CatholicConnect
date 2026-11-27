@@ -38,9 +38,10 @@ namespace CatholicConnect.Report.API
         }
 
         /// <summary>
-        /// Registers DevExpress Reporting: the controls, the report storage (ReportStorage: report layouts by name, data from IReportService)
-        /// and the reporting services (Web Document Viewer with a cached document and the async engine, so the storage reads data asynchronously).
-        /// There is no report designer.
+        /// Registers DevExpress Reporting: the controls, the report storage (ViewerLayoutStore: report layouts by name, data from IReportService),
+        /// the reporting services (Web Document Viewer with a cached document and the async engine, so the storage reads data asynchronously),
+        /// the data types the designer's ObjectDataSource wizard offers (DesignerDataTypeProvider) and the trusted data types of the
+        /// layouts (TrustedDataTypeRegistry). The same setup as the SDBWG AuditReport service.
         /// </summary>
         /// <param name="services">The service collection to register into.</param>
         /// <param name="environment">The host environment; Development shows the full error text in the viewer.</param>
@@ -51,7 +52,7 @@ namespace CatholicConnect.Report.API
             ArgumentNullException.ThrowIfNull(environment);
 
             services.AddDevExpressControls();
-            services.AddScoped<ReportStorageWebExtension, ReportStorage>();
+            services.AddScoped<ReportStorageWebExtension, ViewerLayoutStore>();
             services.ConfigureReportingServices(configurator =>
             {
                 if (environment.IsDevelopment())
@@ -59,8 +60,41 @@ namespace CatholicConnect.Report.API
                     configurator.UseDevelopmentMode();
                 }
 
+                configurator.ConfigureReportDesigner(designer => designer.RegisterObjectDataSourceWizardTypeProvider<DesignerDataTypeProvider>());
                 configurator.ConfigureWebDocumentViewer(viewer => viewer.UseCachedReportSourceBuilder());
                 configurator.UseAsyncEngine();
+            });
+            TrustedDataTypeRegistry.Register();
+
+            return services;
+        }
+
+        /// <summary>
+        /// Registers the Report Portal pages (/reports): MVC views, the ReportPortal settings, the sign-in session, the sign-in rate limit, and a
+        /// hook on the JWT bearer handler that reads the Report Portal cookie when a request carries no Authorization header (so the viewer page
+        /// and its DXXRDV calls are authenticated without script access to the token). Call after AddAuthenticationSetup.
+        /// </summary>
+        /// <param name="services">The service collection to register into.</param>
+        /// <param name="configuration">Application configuration holding the ReportPortal section.</param>
+        /// <returns>The same service collection for chaining.</returns>
+        public static IServiceCollection AddReportPortalSetup(this IServiceCollection services, IConfiguration configuration)
+        {
+            ArgumentNullException.ThrowIfNull(services);
+            ArgumentNullException.ThrowIfNull(configuration);
+
+            services.AddControllersWithViews();
+            services.Configure<ReportPortalSetting>(configuration.GetSection(ReportPortalSetting.SectionName));
+            services.AddScoped<ReportPortalSession>();
+            services.AddReportPortalRateLimit();
+            services.PostConfigure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, options =>
+            {
+                options.Events ??= new JwtBearerEvents();
+                var next = options.Events.OnMessageReceived;
+                options.Events.OnMessageReceived = async context =>
+                {
+                    await next(context);
+                    context.Token ??= ReportPortalSession.ReadCookieToken(context.Request);
+                };
             });
 
             return services;

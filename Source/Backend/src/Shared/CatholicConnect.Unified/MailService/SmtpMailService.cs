@@ -6,7 +6,7 @@ namespace CatholicConnect.Unified.MailService
     /// </summary>
     /// <param name="options">The SMTPMailConfig settings.</param>
     /// <param name="logger">Logger for send results.</param>
-    public partial class SmtpMailService(IOptions<SmtpMailConfig> options, ILogger<SmtpMailService> logger) : ISmtpMailService
+    public partial class SmtpMailService(IOptions<SmtpMailConfig> options, ILogger<SmtpMailService> logger): ISmtpMailService
     {
         private const int MaximumAttempts = 2;
 

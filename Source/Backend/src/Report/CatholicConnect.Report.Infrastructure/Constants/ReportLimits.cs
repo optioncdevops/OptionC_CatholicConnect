@@ -8,6 +8,12 @@ namespace CatholicConnect.Report.Infrastructure.Constants
     {
         /// <summary>The most rows one printed list report holds; a larger result asks the user to narrow the search.</summary>
         public const int MaxRows = 5000;
+
+        /// <summary>The longest e-mail address the Report Portal sign-in accepts (the size of @Email in ParishAcutis.usp_Authentication_GetUser).</summary>
+        public const int PortalEmailMaxLength = 255;
+
+        /// <summary>The longest password the Report Portal sign-in accepts (the size of @Password in ParishAcutis.usp_Authentication_GetUser).</summary>
+        public const int PortalPasswordMaxLength = 40;
     }
 
     /// <summary>

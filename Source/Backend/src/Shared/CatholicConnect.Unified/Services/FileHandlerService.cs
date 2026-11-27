@@ -6,7 +6,7 @@ namespace CatholicConnect.Unified.Services
     /// names are reduced to their name part, so a client-supplied name such as "..\..\x.exe" cannot escape the root.
     /// </summary>
     /// <param name="options">The ApplicationFilePath settings.</param>
-    public class FileHandlerService(IOptions<ApplicationFilePathSetting> options) : IFileHandlerService
+    public class FileHandlerService(IOptions<ApplicationFilePathSetting> options): IFileHandlerService
     {
         private const int BufferSize = 81920;
 

@@ -17,6 +17,13 @@ namespace CatholicConnect.Report.Application.Contracts.Report
         /// <returns>ResultArgs holding a List of DioceseListReportResult on success.</returns>
         Task<ResultArgs> GetDioceseListReportAsync(DioceseListReportQueryDTO query);
 
+        /// <summary>
+        /// Checks the credentials of a Report Portal sign-in against the Acutis accounts (the password is compared by SQL Server).
+        /// </summary>
+        /// <param name="input">The e-mail and password typed.</param>
+        /// <returns>ResultArgs holding the ReportPortalAccountResult the token is issued for on success.</returns>
+        Task<ResultArgs> SignInPortalAsync(ReportPortalSignInDTO input);
+
         #endregion GET Methods
     }
 }

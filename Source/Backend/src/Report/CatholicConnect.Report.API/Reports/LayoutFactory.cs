@@ -1,9 +1,9 @@
 namespace CatholicConnect.Report.API.Reports
 {
     /// <summary>
-    /// Creates the report of a report name (ReportNames). The caller disposes the report.
+    /// Creates the report of a report name (PrintCatalog). The caller disposes the report.
     /// </summary>
-    public static class ReportsFactory
+    public static class LayoutFactory
     {
         /// <summary>
         /// Creates the named report, without data.
@@ -14,7 +14,8 @@ namespace CatholicConnect.Report.API.Reports
         {
             return name switch
             {
-                ReportNames.DioceseList => new DioceseListReport(),
+                PrintCatalog.DioceseList => new DioceseListReport(),
+                PrintCatalog.Users => new DXItem(),
                 _ => null,
             };
         }

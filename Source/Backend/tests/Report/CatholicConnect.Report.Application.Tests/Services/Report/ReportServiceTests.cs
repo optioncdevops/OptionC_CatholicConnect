@@ -1,7 +1,7 @@
 namespace CatholicConnect.Report.Application.Tests.Services.Report
 {
     /// <summary>
-    /// Tests for <see cref="ReportService"/>: every outcome of the Diocese List report with its exact status code and message (success, no user,
+    /// Tests for <see cref="ReportService"/>: every outcome of the Diocese List report and of the Report Portal sign-in with its exact status code and message (success, no user,
     /// a token of another portal, no right, too many rows, the exception path) and the filters passed to the repository.
     /// </summary>
     public class ReportServiceTests
@@ -90,6 +90,88 @@ namespace CatholicConnect.Report.Application.Tests.Services.Report
             Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
         }
 
+        [Fact]
+        public async Task SignInPortalAsync_ActiveAccountAndMatchingPassword_ReturnsTheAccount()
+        {
+            _repository.PortalAccount = new ReportPortalCredentialResult { UserId = 7, RoleId = 2, Email = "admin@example.org", PasswordMatches = true, IsActive = true };
+
+            var result = await Service(new UserContextData()).SignInPortalAsync(new ReportPortalSignInDTO { Email = "  admin@example.org ", Password = "Secret#123" });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ReportMessages.PortalSignedIn, result.StatusMessage);
+            var account = Assert.IsType<ReportPortalAccountResult>(result.ResultData);
+            Assert.Equal(7, account.UserId);
+            Assert.Equal(2, account.RoleId);
+            Assert.NotNull(_repository.ReceivedSignIn);
+            Assert.Equal("admin@example.org", _repository.ReceivedSignIn.Email);
+            Assert.Equal("Secret#123", _repository.ReceivedSignIn.Password);
+        }
+
+        [Fact]
+        public async Task SignInPortalAsync_WrongPassword_ReturnsUnAuthorizedWithTheSameMessageAsAnUnknownEmail()
+        {
+            _repository.PortalAccount = new ReportPortalCredentialResult { UserId = 7, RoleId = 2, PasswordMatches = false, IsActive = true };
+
+            var wrongPassword = await Service(new UserContextData()).SignInPortalAsync(new ReportPortalSignInDTO { Email = "admin@example.org", Password = "wrong" });
+            _repository.PortalAccount = null;
+            var unknownEmail = await Service(new UserContextData()).SignInPortalAsync(new ReportPortalSignInDTO { Email = "nobody@example.org", Password = "wrong" });
+
+            Assert.Equal(ErrorCodes.UnAuthorized, wrongPassword.StatusCode);
+            Assert.Equal(ReportMessages.PortalInvalidCredentials, wrongPassword.StatusMessage);
+            Assert.Null(wrongPassword.ResultData);
+            Assert.Equal(wrongPassword.StatusCode, unknownEmail.StatusCode);
+            Assert.Equal(wrongPassword.StatusMessage, unknownEmail.StatusMessage);
+        }
+
+        [Theory]
+        [InlineData(false, false)]
+        [InlineData(true, true)]
+        public async Task SignInPortalAsync_DisabledOrLockedAccount_ReturnsForbidden(bool isActive, bool isLocked)
+        {
+            _repository.PortalAccount = new ReportPortalCredentialResult { UserId = 7, RoleId = 2, PasswordMatches = true, IsActive = isActive, IsLocked = isLocked };
+
+            var result = await Service(new UserContextData()).SignInPortalAsync(new ReportPortalSignInDTO { Email = "admin@example.org", Password = "Secret#123" });
+
+            Assert.Equal(ErrorCodes.Forbidden, result.StatusCode);
+            Assert.Equal(ReportMessages.PortalAccountUnavailable, result.StatusMessage);
+            Assert.Null(result.ResultData);
+        }
+
+        [Theory]
+        [InlineData("", "Secret#123")]
+        [InlineData("   ", "Secret#123")]
+        [InlineData("admin@example.org", "")]
+        public async Task SignInPortalAsync_EmptyValue_ReturnsUnAuthorizedWithoutADatabaseCall(string email, string password)
+        {
+            var result = await Service(new UserContextData()).SignInPortalAsync(new ReportPortalSignInDTO { Email = email, Password = password });
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(ReportMessages.PortalInvalidCredentials, result.StatusMessage);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task SignInPortalAsync_OverLongValues_ReturnsUnAuthorizedWithoutADatabaseCall()
+        {
+            var longEmail = await Service(new UserContextData()).SignInPortalAsync(new ReportPortalSignInDTO { Email = new string('a', ReportLimits.PortalEmailMaxLength + 1), Password = "Secret#123" });
+            var longPassword = await Service(new UserContextData()).SignInPortalAsync(new ReportPortalSignInDTO { Email = "admin@example.org", Password = new string('p', ReportLimits.PortalPasswordMaxLength + 1) });
+
+            Assert.Equal(ErrorCodes.UnAuthorized, longEmail.StatusCode);
+            Assert.Equal(ErrorCodes.UnAuthorized, longPassword.StatusCode);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task SignInPortalAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service(new UserContextData()).SignInPortalAsync(new ReportPortalSignInDTO { Email = "admin@example.org", Password = "Secret#123" });
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+        }
+
         /// <summary>
         /// Hand-written fake of <see cref="IReportRepository"/>: answers <see cref="AccessRight"/> and <see cref="Data"/>, or throws, and records the calls.
         /// </summary>
@@ -137,6 +219,25 @@ namespace CatholicConnect.Report.Application.Tests.Services.Report
                 Calls++;
                 ReceivedQuery = query;
                 return Throws ? throw new InvalidOperationException("Database unavailable.") : Task.FromResult(Data);
+            }
+
+            /// <summary>Gets or sets the answer of the sign-in lookup (null: no account with that e-mail).</summary>
+            public ReportPortalCredentialResult? PortalAccount { get; set; }
+
+            /// <summary>Gets the credentials of the last sign-in lookup.</summary>
+            public ReportPortalSignInDTO? ReceivedSignIn { get; private set; }
+
+            /// <summary>
+            /// Records the call and answers <see cref="PortalAccount"/>, or throws when <see cref="Throws"/> is set.
+            /// </summary>
+            /// <param name="input">The credentials typed.</param>
+            /// <returns>The configured account.</returns>
+            /// <exception cref="InvalidOperationException">Thrown when <see cref="Throws"/> is set.</exception>
+            public Task<ReportPortalCredentialResult?> GetPortalAccountAsync(ReportPortalSignInDTO input)
+            {
+                Calls++;
+                ReceivedSignIn = input;
+                return Throws ? throw new InvalidOperationException("Database unavailable.") : Task.FromResult(PortalAccount);
             }
         }
     }

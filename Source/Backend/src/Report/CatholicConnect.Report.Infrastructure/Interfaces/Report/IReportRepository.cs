@@ -17,6 +17,13 @@ namespace CatholicConnect.Report.Infrastructure.Interfaces.Report
         Task<int> GetAcutisAccessRightAsync(int featureId);
 
         /// <summary>
+        /// Reads an Acutis account by e-mail and checks the typed password in SQL Server (Report Portal sign-in).
+        /// </summary>
+        /// <param name="input">The e-mail and password typed.</param>
+        /// <returns>The account and the outcome of the password check, or null when no Acutis account has that e-mail.</returns>
+        Task<ReportPortalCredentialResult?> GetPortalAccountAsync(ReportPortalSignInDTO input);
+
+        /// <summary>
         /// Reads the rows of the Diocese List report.
         /// </summary>
         /// <param name="query">The search, status and sort of the report.</param>

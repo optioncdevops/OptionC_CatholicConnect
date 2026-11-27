@@ -67,5 +67,17 @@ namespace CatholicConnect.Report.Infrastructure
             /// <summary>The status filter of the Diocese List (ParishAcutis.usp_Diocese_Manage): 1 closed, 0 open, NULL all.</summary>
             public const string IsClosed = "@IsClosed";
         }
+
+        /// <summary>
+        /// Parameters of the Report Portal sign-in (ReportPortalController), passed to ParishAcutis.usp_Authentication_GetUser.
+        /// </summary>
+        public static class ReportPortal
+        {
+            /// <summary>The e-mail address typed on the sign-in page.</summary>
+            public const string Email = "@Email";
+
+            /// <summary>The password typed on the sign-in page (compared inside SQL Server, never stored or logged).</summary>
+            public const string Password = "@Password";
+        }
     }
 }
