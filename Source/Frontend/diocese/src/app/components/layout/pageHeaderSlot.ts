@@ -3,8 +3,21 @@ export const PAGE_HEADER_NOTE_SLOT_ID = 'slotPageHeaderNote'
 
 let slot: HTMLElement | null = null
 const listeners = new Set<() => void>()
+/** Every panel that offers to take the page title, in no particular order; the one highest on the page wins. */
+const claims: HTMLElement[] = []
 
-/** The element at the top of the page's one form panel that takes the page title (null when the page has no form panel). Read with `useSyncExternalStore`. */
+/** Picks the claimant that comes first in the document and tells the subscribers when it changes. */
+function pickSlot(): void {
+  const live = claims.filter((element) => element.isConnected)
+  live.sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))
+  const next = live[0] ?? null
+  if (next !== slot) {
+    slot = next
+    listeners.forEach((listener) => { listener() })
+  }
+}
+
+/** The element at the top of the page's main panel that takes the page title (null when the page has no such panel). Read with `useSyncExternalStore`. */
 export const pageTitleSlot = {
   /** Subscribes to a change of the slot; returns the unsubscribe. */
   subscribe(listener: () => void): () => void {
@@ -15,20 +28,22 @@ export const pageTitleSlot = {
   get(): HTMLElement | null {
     return slot
   },
-  /** Claims the slot for a form panel (the first panel wins; a panel inside a dialog never does). Pass null to release it. */
-  set(element: HTMLElement | null): void {
-    if (element === null || slot === null) {
-      if (element !== null && element.closest('[role="dialog"]')) return
-      slot = element
-      listeners.forEach((listener) => { listener() })
-    }
-  },
 }
 
-/** Ref callback of the empty slot at the top of a page's main panel (the form panel, the table card): claims it for the page title while mounted and releases it when the panel goes away. */
-export function claimTitleSlot(element: HTMLElement | null): () => void {
-  pageTitleSlot.set(element)
-  return () => { pageTitleSlot.set(null) }
+/**
+ * Ref callback of the empty slot at the top of a page's main panel (a `PagePanel`, a form panel, a table card): offers it for the page title while mounted and withdraws it when the
+ * panel goes away. Of all the panels that offer it, the one highest on the page takes the title, so a `PagePanel` holding the tabs keeps the title above the tabs even when the open
+ * tab shows a table card below (owner, 2026-11-26). A panel inside a dialog never takes it.
+ */
+export function claimTitleSlot(element: HTMLElement | null): (() => void) | undefined {
+  if (element === null || element.closest('[role="dialog"]')) return undefined
+  claims.push(element)
+  pickSlot()
+  return () => {
+    const index = claims.indexOf(element)
+    if (index >= 0) claims.splice(index, 1)
+    pickSlot()
+  }
 }
 
 let filterSlot: HTMLElement | null = null

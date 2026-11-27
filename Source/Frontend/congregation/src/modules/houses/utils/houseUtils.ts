@@ -3,6 +3,19 @@ import { toInputDate } from '@app/utilities/dateFormat'
 import { emptyToUndefined, idToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
 import type { HouseDetail, HouseFields, HouseFormValues, HouseLookupOption, HouseParishOption, HousePresenceOption, HouseQuery } from '../types/House.types'
 
+/** The routes of the module; the house id travels in `location.state` (rule F-22). */
+export const HOUSE_PATHS = Object.freeze({
+  list: '/houses',
+  add: '/add-house',
+  edit: '/edit-house',
+} as const)
+
+/** The house id a screen received in `location.state` (`{ id }`), or `undefined`. */
+export const houseIdFromState = (state: unknown): number | undefined => {
+  if (typeof state !== 'object' || state === null || !('id' in state)) return undefined
+  return typeof state.id === 'number' ? toPositiveInt(String(state.id)) : undefined
+}
+
 /** The Active filter of the list. */
 export const ACTIVE_OPTIONS = Object.freeze([{ value: 'true', label: 'Active' }, { value: 'false', label: 'Inactive' }] as const)
 
@@ -26,12 +39,12 @@ export const toHouseQuery = (state: TableState, presenceId: string | null, activ
   isActive: active === null ? undefined : active === 'true',
 })
 
-/** The empty house dialog. */
+/** The empty house form. */
 export const EMPTY_HOUSE: HouseFormValues = Object.freeze({
   presenceId: '', name: '', houseTypeId: '', parishId: '', bishopConsentOn: '', establishedOn: '', closedOn: '', addressLine1: '', addressLine2: '', city: '', zipCode: '', phone: '', email: '', notes: '', isActive: true,
 })
 
-/** The house dialog from the API row. */
+/** The house form from the API row. */
 export const toHouseFormValues = (house: HouseDetail): HouseFormValues => ({
   presenceId: idToText(house.presenceId),
   name: house.name,
@@ -50,7 +63,7 @@ export const toHouseFormValues = (house: HouseDetail): HouseFormValues => ({
   isActive: house.isActive,
 })
 
-/** The fields of a house save; the country and state of an edited house are kept as they were read (the dialog does not edit them). */
+/** The fields of a house save; the country and state of an edited house are kept as they were read (the form does not edit them). */
 export const toHouseFields = (values: HouseFormValues, existing?: HouseDetail): HouseFields => ({
   name: values.name.trim(),
   houseTypeId: toPositiveInt(values.houseTypeId) ?? 0,

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
+import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
@@ -14,13 +15,9 @@ import { formatDate } from '@app/utilities/dateFormat'
 import { intToText } from '@app/utilities/valueConvert'
 import { useDeleteHouse, useHousePresences, useHouses } from '../hooks/useHouses'
 import type { HouseSummary } from '../types/House.types'
-import { ACTIVE_OPTIONS, toHouseQuery, toPresenceOptions } from '../utils/houseUtils'
-import { HouseFormModal } from './partials/HouseFormModal'
+import { ACTIVE_OPTIONS, HOUSE_PATHS, toHouseQuery, toPresenceOptions } from '../utils/houseUtils'
 
 const PAGE_TITLE = 'Houses'
-
-/** The dialog state of the page: closed, adding a house or editing one. */
-type HouseDialog = { mode: 'closed' } | { mode: 'add' } | { mode: 'edit'; id: number }
 
 /**
  * Houses: the houses of the congregation in every diocese of the scope (`House/GetHouses`): Name, Diocese, Type, Parish, Local Superior, Residents,
@@ -29,6 +26,7 @@ type HouseDialog = { mode: 'closed' } | { mode: 'add' } | { mode: 'edit'; id: nu
  */
 export default function HouseListPage() {
   //#region Hooks
+  const navigate = useNavigate()
   const access = useFeatureAccess(PORTAL_PATHS.houses)
   const role = usePortalRole()
   const presences = useHousePresences()
@@ -39,7 +37,6 @@ export default function HouseListPage() {
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   const [presenceId, setPresenceId] = useState<string | null>(null)
   const [active, setActive] = useState<string | null>(null)
-  const [dialog, setDialog] = useState<HouseDialog>({ mode: 'closed' })
   const [toDelete, setToDelete] = useState<HouseSummary | null>(null)
   //#endregion
 
@@ -85,13 +82,13 @@ export default function HouseListPage() {
     },
     ...(access.canWrite
       ? [actionsColumn<HouseSummary>((row) => [
-          { key: 'edit', id: 'menuItemEditHouse', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { setDialog({ mode: 'edit', id: row.id }) } },
+          { key: 'edit', id: 'menuItemEditHouse', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(HOUSE_PATHS.edit, { state: { id: row.id } }) } },
           ...(role.isProvincial
             ? [{ key: 'delete', id: 'menuItemDeleteHouse', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } }]
             : []),
         ])]
       : []),
-  ], [access.canWrite, role.isProvincial])
+  ], [access.canWrite, navigate, role.isProvincial])
   //#endregion
 
   //#region Render
@@ -100,7 +97,7 @@ export default function HouseListPage() {
       <PageHeader
         id="txtPageTitle"
         title={PAGE_TITLE}
-        actions={canAdd ? <Button id="btnAddHouse" startIcon={<Icon as={Plus} />} onClick={() => { setDialog({ mode: 'add' }) }}>Add House</Button> : undefined}
+        actions={canAdd ? <Button id="btnAddHouse" startIcon={<Icon as={Plus} />} onClick={() => { void navigate(HOUSE_PATHS.add) }}>Add House</Button> : undefined}
       />
       <FilterBar>
         <Select id="filterHouseDiocese" label="Diocese" placeholder="All" clearable options={toPresenceOptions(presences.data ?? [])} value={presenceId} onChange={handlePresenceChange} loading={presences.isFetching} />
@@ -121,9 +118,6 @@ export default function HouseListPage() {
         emptyDescription={canAdd ? 'Try a different search, or add the first house.' : 'Try a different search.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />
-      <Show when={dialog.mode !== 'closed'}>
-        <HouseFormModal pageTitle={PAGE_TITLE} houseId={dialog.mode === 'edit' ? dialog.id : undefined} presences={presences.data ?? []} onClose={() => { setDialog({ mode: 'closed' }) }} />
-      </Show>
       <ConfirmDialog
         id="dlgDeleteHouse"
         open={toDelete !== null}

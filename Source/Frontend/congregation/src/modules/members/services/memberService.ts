@@ -113,7 +113,7 @@ export const memberService = {
   absences: async (query: AbsenceQuery): Promise<ApiResult<PagedResult<Absence>>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<Absence>>>(route('Absence', 'GetAbsences'), { params: query })),
 
-  /** The purposes, the countries and the country of the presence's diocese (the default of the dialog). */
+  /** The purposes, the countries and the country of the presence's diocese (the default of the form). */
   absenceOptions: async (presenceId: number | undefined): Promise<ApiResult<AbsenceOptions>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<AbsenceOptions>>(route('Absence', 'GetAbsenceOptions'), { params: { presenceId } })),
 

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import { CalendarCheck, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
+import { CalendarCheck, Eye, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
+import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
@@ -21,15 +22,13 @@ import {
   assignmentStatusTone,
   APPROVAL_STATUS_OPTIONS,
   approvalStatusTone,
+  congregationRecordPath,
   statusText,
   toAssignmentQuery,
+  toRecordState,
   type CongregationKindConfig,
 } from '../../utils/congregationUtils'
-import { AssignmentFormModal } from './AssignmentFormModal'
 import { EndAssignmentModal } from './EndAssignmentModal'
-
-/** The dialog state of the tab: closed, adding, editing or ending one assignment. */
-type AssignmentDialog = { mode: 'closed' } | { mode: 'add' } | { mode: 'edit'; row: CongregationAssignment } | { mode: 'end'; row: CongregationAssignment }
 
 interface AssignmentsListProps {
   kind: CongregationKindConfig
@@ -42,10 +41,11 @@ interface AssignmentsListProps {
 /**
  * The assignments of a congregation (every member, with a Member column) or of one member (decision RC7): Kind, Place, Role, Temporary, Start, Expected End, End and the
  * status chip the API derives (Current, Ending Soon, Overdue, Ended), paged, sorted and searched on the server, with Kind and Status (Current, Ending In 30 Days, Overdue,
- * Ended) filters, Add Assignment, Edit, End Assignment (a current one) and Delete.
+ * Ended) filters, Add Assignment and Edit (the assignment form page, which returns to this tab), End Assignment (a current one, a dialog) and Delete.
  */
 function AssignmentsList({ kind, presenceId, member, canWrite }: AssignmentsListProps) {
   //#region Hooks
+  const navigate = useNavigate()
   const remove = useDeleteCongregationAssignment(kind)
   //#endregion
 
@@ -53,7 +53,7 @@ function AssignmentsList({ kind, presenceId, member, canWrite }: AssignmentsList
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   const [assignmentKind, setAssignmentKind] = useState<string | null>(null)
   const [status, setStatus] = useState<string | null>(null)
-  const [dialog, setDialog] = useState<AssignmentDialog>({ mode: 'closed' })
+  const [toEnd, setToEnd] = useState<CongregationAssignment | null>(null)
   const [toDelete, setToDelete] = useState<CongregationAssignment | null>(null)
   //#endregion
 
@@ -106,16 +106,16 @@ function AssignmentsList({ kind, presenceId, member, canWrite }: AssignmentsList
       accessorFn: (row) => statusText(ASSIGNMENT_STATUS_OPTIONS, row.assignmentStatus),
       cell: ({ row }) => <Badge tone={assignmentStatusTone(row.original.assignmentStatus)} dot>{statusText(ASSIGNMENT_STATUS_OPTIONS, row.original.assignmentStatus)}</Badge>,
     },
-    ...(canWrite
-      ? [actionsColumn<CongregationAssignment>((row) => [
-          { key: 'edit', id: `menuItemEdit${kind.label}Assignment`, label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { setDialog({ mode: 'edit', row }) } },
+    actionsColumn<CongregationAssignment>((row) => (canWrite
+      ? [
+          { key: 'edit', id: `menuItemEdit${kind.label}Assignment`, label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(congregationRecordPath(kind, 'assignment', 'edit'), { state: toRecordState(presenceId, member, row) }) } },
           ...(row.assignmentStatus !== ASSIGNMENT_STATUS_ENDED
-            ? [{ key: 'end', id: `menuItemEnd${kind.label}Assignment`, label: 'End Assignment', icon: <Icon as={CalendarCheck} />, onSelect: () => { setDialog({ mode: 'end', row }) } }]
+            ? [{ key: 'end', id: `menuItemEnd${kind.label}Assignment`, label: 'End Assignment', icon: <Icon as={CalendarCheck} />, onSelect: () => { setToEnd(row) } }]
             : []),
           { key: 'delete', id: `menuItemDelete${kind.label}Assignment`, label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } },
-        ])]
-      : []),
-  ], [canWrite, kind, showMember])
+        ]
+      : [{ key: 'view', id: `menuItemView${kind.label}Assignment`, label: 'View', icon: <Icon as={Eye} />, onSelect: () => { void navigate(congregationRecordPath(kind, 'assignment', 'edit'), { state: toRecordState(presenceId, member, row) }) } }])),
+  ], [canWrite, kind, member, navigate, presenceId, showMember])
   //#endregion
 
   //#region Render
@@ -126,7 +126,7 @@ function AssignmentsList({ kind, presenceId, member, canWrite }: AssignmentsList
         <Select id={`filter${kind.label}${idPart}AssignmentStatus`} label="Status" placeholder="All" clearable searchable={false} options={[...ASSIGNMENT_STATUS_FILTER_OPTIONS]} value={status} onChange={handleStatusChange} />
         <Show when={canWrite}>
           <FilterAction>
-            <Button id={`btnAdd${kind.label}${idPart}Assignment`} startIcon={<Icon as={Plus} />} onClick={() => { setDialog({ mode: 'add' }) }}>Add Assignment</Button>
+            <Button id={`btnAdd${kind.label}${idPart}Assignment`} startIcon={<Icon as={Plus} />} onClick={() => { void navigate(congregationRecordPath(kind, 'assignment', 'add'), { state: toRecordState(presenceId, member) }) }}>Add Assignment</Button>
           </FilterAction>
         </Show>
       </FilterBar>
@@ -144,10 +144,7 @@ function AssignmentsList({ kind, presenceId, member, canWrite }: AssignmentsList
         emptyDescription={canWrite ? 'Try a different search, or add the first assignment.' : 'Try a different search.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />
-      <Show when={dialog.mode === 'add' || dialog.mode === 'edit'}>
-        <AssignmentFormModal kind={kind} presenceId={presenceId} member={member} assignment={dialog.mode === 'edit' ? dialog.row : undefined} onClose={() => { setDialog({ mode: 'closed' }) }} />
-      </Show>
-      {dialog.mode === 'end' ? <EndAssignmentModal kind={kind} assignment={dialog.row} onClose={() => { setDialog({ mode: 'closed' }) }} /> : null}
+      {toEnd ? <EndAssignmentModal kind={kind} assignment={toEnd} onClose={() => { setToEnd(null) }} /> : null}
       <ConfirmDialog
         id={`dlgDelete${kind.label}Assignment`}
         open={toDelete !== null}

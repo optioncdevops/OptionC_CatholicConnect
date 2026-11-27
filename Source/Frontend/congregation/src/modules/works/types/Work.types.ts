@@ -38,7 +38,7 @@ export interface WorkSummary {
   isActive: boolean
 }
 
-/** One work with every field of the dialog (`Work/GetWork`). */
+/** One work with every field of the form (`Work/GetWork`). */
 export interface WorkDetail extends Omit<WorkSummary, 'dioceseName'> {
   addressLine1: string | null
   addressLine2: string | null
@@ -52,7 +52,7 @@ export interface WorkDetail extends Omit<WorkSummary, 'dioceseName'> {
   notes: string | null
 }
 
-/** The selects of the work dialog (`Work/GetWorkOptions`): the work types and at most 20 parishes of the presence's diocese by name prefix. */
+/** The selects of the work form (`Work/GetWorkOptions`): the work types and at most 20 parishes of the presence's diocese by name prefix. */
 export interface WorkOptions {
   workTypes: WorkLookupOption[]
   parishes: WorkParishOption[]
@@ -78,7 +78,7 @@ export interface WorkFields {
   isActive: boolean
 }
 
-/** The values of the work dialog (every field is text except Active; the diocese only on an add). */
+/** The values of the work form (every field is text except Active; the diocese only on an add). */
 export interface WorkFormValues {
   presenceId: string
   name: string

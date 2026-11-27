@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import { CalendarCheck, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
+import { CalendarCheck, Eye, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
+import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
@@ -10,19 +11,16 @@ import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useCongregationParishes, useDeleteCongregationParish } from '../../hooks/useCongregationDetails'
 import type { CongregationDetailTabProps, CongregationParishLink } from '../../types/Congregation.types'
-import { APPROVAL_STATUS_OPTIONS, LINK_KIND_OPTIONS, PARISH_STATUS_OPTIONS, approvalStatusTone, linkKindOptions, statusText, toParishQuery } from '../../utils/congregationUtils'
+import { APPROVAL_STATUS_OPTIONS, LINK_KIND_OPTIONS, PARISH_STATUS_OPTIONS, approvalStatusTone, congregationRecordPath, linkKindOptions, statusText, toParishQuery, toRecordState } from '../../utils/congregationUtils'
 import { EndParishLinkModal } from './EndParishLinkModal'
-import { ParishLinkModal } from './ParishLinkModal'
-
-/** The dialog state of the tab: closed, adding, editing or ending one link. */
-type ParishDialog = { mode: 'closed' } | { mode: 'add' } | { mode: 'edit'; link: CongregationParishLink } | { mode: 'end'; link: CongregationParishLink }
 
 /**
  * The Parishes tab (decision RC13): the parishes the congregation serves in or is entrusted with (Entrusted on the Men menu only), paged on the server, with Link and Status
- * filters, Add Parish, Edit, End Link (a current link) and Delete.
+ * filters, Add Parish and Edit (the parish link form page), End Link (a current link, a dialog) and Delete.
  */
 export function CongregationParishesTab({ kind, presence, canWrite }: CongregationDetailTabProps) {
   //#region Hooks
+  const navigate = useNavigate()
   const remove = useDeleteCongregationParish(kind)
   //#endregion
 
@@ -30,7 +28,7 @@ export function CongregationParishesTab({ kind, presence, canWrite }: Congregati
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   const [linkKind, setLinkKind] = useState<string | null>(null)
   const [status, setStatus] = useState<string | null>(null)
-  const [dialog, setDialog] = useState<ParishDialog>({ mode: 'closed' })
+  const [toEnd, setToEnd] = useState<CongregationParishLink | null>(null)
   const [toDelete, setToDelete] = useState<CongregationParishLink | null>(null)
   //#endregion
 
@@ -76,16 +74,16 @@ export function CongregationParishesTab({ kind, presence, canWrite }: Congregati
       enableSorting: false,
       accessorFn: (row) => (row.approvalStatus === null ? '-' : statusText(APPROVAL_STATUS_OPTIONS, row.approvalStatus)),
       cell: ({ row }) => (row.original.approvalStatus === null ? '-' : <Badge tone={approvalStatusTone(row.original.approvalStatus)}>{statusText(APPROVAL_STATUS_OPTIONS, row.original.approvalStatus)}</Badge>),
-    },    ...(canWrite
-      ? [actionsColumn<CongregationParishLink>((row) => [
-          { key: 'edit', id: `menuItemEdit${kind.label}Parish`, label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { setDialog({ mode: 'edit', link: row }) } },
+    },    actionsColumn<CongregationParishLink>((row) => (canWrite
+      ? [
+          { key: 'edit', id: `menuItemEdit${kind.label}Parish`, label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(congregationRecordPath(kind, 'parish', 'edit'), { state: toRecordState(presence.id, undefined, row) }) } },
           ...(row.endedOn === null
-            ? [{ key: 'end', id: `menuItemEnd${kind.label}Parish`, label: 'End Link', icon: <Icon as={CalendarCheck} />, onSelect: () => { setDialog({ mode: 'end', link: row }) } }]
+            ? [{ key: 'end', id: `menuItemEnd${kind.label}Parish`, label: 'End Link', icon: <Icon as={CalendarCheck} />, onSelect: () => { setToEnd(row) } }]
             : []),
           { key: 'delete', id: `menuItemDelete${kind.label}Parish`, label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } },
-        ])]
-      : []),
-  ], [canWrite, kind])
+        ]
+      : [{ key: 'view', id: `menuItemView${kind.label}Parish`, label: 'View', icon: <Icon as={Eye} />, onSelect: () => { void navigate(congregationRecordPath(kind, 'parish', 'edit'), { state: toRecordState(presence.id, undefined, row) }) } }])),
+  ], [canWrite, kind, navigate, presence.id])
   //#endregion
 
   //#region Render
@@ -96,7 +94,7 @@ export function CongregationParishesTab({ kind, presence, canWrite }: Congregati
         <Select id={`filter${kind.label}ParishStatus`} label="Status" placeholder="All" clearable searchable={false} options={[...PARISH_STATUS_OPTIONS]} value={status} onChange={handleStatusChange} />
         <Show when={canWrite}>
           <FilterAction>
-            <Button id={`btnAdd${kind.label}Parish`} startIcon={<Icon as={Plus} />} onClick={() => { setDialog({ mode: 'add' }) }}>Add Parish</Button>
+            <Button id={`btnAdd${kind.label}Parish`} startIcon={<Icon as={Plus} />} onClick={() => { void navigate(congregationRecordPath(kind, 'parish', 'add'), { state: toRecordState(presence.id) }) }}>Add Parish</Button>
           </FilterAction>
         </Show>
       </FilterBar>
@@ -114,10 +112,7 @@ export function CongregationParishesTab({ kind, presence, canWrite }: Congregati
         emptyDescription={canWrite ? 'Try a different search, or add the first parish.' : 'Try a different search.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />
-      <Show when={dialog.mode === 'add' || dialog.mode === 'edit'}>
-        <ParishLinkModal kind={kind} presenceId={presence.id} link={dialog.mode === 'edit' ? dialog.link : undefined} onClose={() => { setDialog({ mode: 'closed' }) }} />
-      </Show>
-      {dialog.mode === 'end' ? <EndParishLinkModal kind={kind} link={dialog.link} onClose={() => { setDialog({ mode: 'closed' }) }} /> : null}
+      {toEnd ? <EndParishLinkModal kind={kind} link={toEnd} onClose={() => { setToEnd(null) }} /> : null}
       <ConfirmDialog
         id={`dlgDelete${kind.label}Parish`}
         open={toDelete !== null}

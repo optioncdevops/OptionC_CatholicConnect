@@ -1,4 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { congregationService } from '../services/congregationService'
 import type { CongregationApprovalDecision, CongregationApprovalQuery } from '../types/Congregation.types'
 import type { CongregationKindConfig } from '../utils/congregationUtils'
@@ -42,4 +43,14 @@ export function useDecideApproval(kind: CongregationKindConfig, approve: boolean
     mutationFn: (input: CongregationApprovalDecision) => (approve ? congregationService.approve(kind, input) : congregationService.decline(kind, input)),
     onSuccess: () => client.invalidateQueries({ queryKey: congregationKeys.all(kind) }),
   })
+}
+
+/**
+ * Whether a record form may save: Read/Write on the menu and, for the records the congregation manages in its portal (`managed`), only once the answer is `false` (RC20: no write
+ * is offered until it arrives; the server refuses the writes anyway).
+ */
+export function useRecordWriteAccess(kind: CongregationKindConfig, presenceId: number, managed: boolean): boolean {
+  const access = useFeatureAccess(kind.path)
+  const portalManaged = usePortalManaged(kind, managed ? presenceId : 0)
+  return access.canWrite && (!managed || portalManaged.data === false)
 }

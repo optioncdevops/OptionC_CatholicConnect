@@ -155,7 +155,7 @@ export const memberTransferSchema = (currentPresenceId: number) =>
     notes: z.string().trim().max(MEMBER_FIELD_LIMITS.transferNotes, MEMBER_MESSAGES.transferNotesTooLong),
   })
 
-/** The formation stage dialog: stage, institution, head, both dates (not in the future, in order) and the place. */
+/** The formation stage form: stage, institution, head, both dates (not in the future, in order) and the place. */
 export const formationStageSchema = z
   .object({
     formationStageId: z.string().min(1, FORMATION_MESSAGES.formationStageRequired),
@@ -167,7 +167,7 @@ export const formationStageSchema = z
   })
   .refine((values) => inOrder(values.dateFrom, values.dateTo), { path: ['dateTo'], message: FORMATION_MESSAGES.formationDateOrder })
 
-/** The assignment dialog; `needsMember` when it is opened from the Assignments page (the member is chosen there). */
+/** The assignment form; `needsMember` when it is opened from the Assignments page (the member is chosen there). */
 export const assignmentSchema = (needsMember: boolean) =>
   z
     .object({
@@ -201,7 +201,7 @@ export const assignmentEndSchema = (startDate: string) =>
       .refine((value) => inOrder(startDate, value), ASSIGNMENT_MESSAGES.endDateBeforeStart),
   })
 
-/** The absence dialog; `needsMember` when it is opened from the Away & Abroad page. */
+/** The absence form; `needsMember` when it is opened from the Away & Abroad page. */
 export const absenceSchema = (needsMember: boolean) =>
   z
     .object({

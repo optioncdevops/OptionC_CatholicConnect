@@ -14,7 +14,7 @@ export const parishKeys = {
 export const useParishes = (query: ParishQuery) =>
   useQuery({ queryKey: parishKeys.list(query), queryFn: () => parishService.list(query), select: (result) => result.data, placeholderData: keepPreviousData })
 
-/** The parish search of the Propose Parish dialog, on the server as the user types; nothing is read without a diocese. */
+/** The parish search of the Propose Parish form, on the server as the user types; nothing is read without a diocese. */
 export const useParishOptions = (presenceId: number, search: string) =>
   useQuery({
     queryKey: parishKeys.options(presenceId, search),

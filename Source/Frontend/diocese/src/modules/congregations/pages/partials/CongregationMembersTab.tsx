@@ -12,12 +12,11 @@ import { formatDate } from '@app/utilities/dateFormat'
 import { joinFilled } from '@app/utilities/valueConvert'
 import { useCongregationHouseOptions, useCongregationMembers, useDeleteCongregationMember } from '../../hooks/useCongregationDetails'
 import type { CongregationDetailTabProps, CongregationMemberSummary } from '../../types/Congregation.types'
-import { MEMBER_KIND_OPTIONS, MEMBER_STATUS_OPTIONS, memberName, memberStatusTone, statusText, toLookupOptions, toMemberQuery } from '../../utils/congregationUtils'
-import { AddMemberModal } from './AddMemberModal'
+import { MEMBER_KIND_OPTIONS, MEMBER_STATUS_OPTIONS, congregationRecordPath, memberName, memberStatusTone, statusText, toLookupOptions, toMemberQuery, toRecordState } from '../../utils/congregationUtils'
 
 /**
  * The Members tab: the members of the congregation in the diocese (religious persons and, on the Men menu, pastors), paged, sorted and searched (first or last name prefix) on the
- * server, with the Status and House filters, the House, House Role (the current residence) and Away columns (RC4), Add Member (an existing person), View (Member Details) and
+ * server, with the Status and House filters, the House, House Role (the current residence) and Away columns (RC4), Add Member (the Add Member page: an existing person), View (Member Details) and
  * Delete (unlink; the person stays and the member's open assignments end today).
  */
 export function CongregationMembersTab({ kind, presence, canWrite }: CongregationDetailTabProps) {
@@ -31,7 +30,6 @@ export function CongregationMembersTab({ kind, presence, canWrite }: Congregatio
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   const [status, setStatus] = useState<string | null>(null)
   const [house, setHouse] = useState<string | null>(null)
-  const [adding, setAdding] = useState(false)
   const [toDelete, setToDelete] = useState<CongregationMemberSummary | null>(null)
   //#endregion
 
@@ -98,7 +96,7 @@ export function CongregationMembersTab({ kind, presence, canWrite }: Congregatio
         <Select id={`filter${kind.label}MemberHouse`} label="House" placeholder="All" clearable options={toLookupOptions(houses.data?.houses ?? [])} value={house} onChange={handleHouseChange} loading={houses.isFetching} />
         <Show when={canWrite}>
           <FilterAction>
-            <Button id={`btnAdd${kind.label}Member`} startIcon={<Icon as={Plus} />} onClick={() => { setAdding(true) }}>Add Member</Button>
+            <Button id={`btnAdd${kind.label}Member`} startIcon={<Icon as={Plus} />} onClick={() => { void navigate(congregationRecordPath(kind, 'member', 'add'), { state: toRecordState(presence.id) }) }}>Add Member</Button>
           </FilterAction>
         </Show>
       </FilterBar>
@@ -116,9 +114,6 @@ export function CongregationMembersTab({ kind, presence, canWrite }: Congregatio
         emptyDescription={canWrite ? 'Try a different search, or add the first member.' : 'Try a different search.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />
-      <Show when={adding}>
-        <AddMemberModal kind={kind} presenceId={presence.id} onClose={() => { setAdding(false) }} />
-      </Show>
       <ConfirmDialog
         id={`dlgDelete${kind.label}Member`}
         open={toDelete !== null}

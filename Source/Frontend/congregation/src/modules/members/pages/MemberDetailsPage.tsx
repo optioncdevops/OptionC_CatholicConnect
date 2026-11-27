@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ArrowLeft, ArrowRightLeft, Pencil } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { PageHeader, Row, Show, Stack } from '@app/components/layout'
+import { PageHeader, PagePanel, Row, Show, Stack } from '@app/components/layout'
 import { PORTAL_PATHS } from '@app/components/layout/nav'
 import { Alert, Button, Icon, PageSpinner, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -13,7 +13,7 @@ import { MemberAssignmentsTab } from '../components/AssignmentsList'
 import { TransferMemberModal } from '../components/TransferMemberModal'
 import { useMember } from '../hooks/useMembers'
 import type { MemberTab, MemberTabKey } from '../types/Member.types'
-import { MEMBER_PATHS, memberIdFromState, memberName } from '../utils/memberUtils'
+import { MEMBER_PATHS, memberIdFromState, memberName, memberTabFromState } from '../utils/memberUtils'
 import { MemberDetailsTab } from './partials/MemberDetailsTab'
 import { MemberFormationTab } from './partials/MemberFormationTab'
 
@@ -28,7 +28,7 @@ const MEMBER_TABS: readonly MemberTab[] = [
 ]
 
 /** Member Details: one member of the congregation with the tabs of `MEMBER_TABS`, Edit and (Provincial) Transfer. */
-function MemberDetails({ id }: { id: number }) {
+function MemberDetails({ id, initialTab }: { id: number; /** The tab to open on (a record form page returns to its tab). */ initialTab: MemberTabKey }) {
   //#region Hooks
   const navigate = useNavigate()
   const access = useFeatureAccess(PORTAL_PATHS.members)
@@ -37,7 +37,7 @@ function MemberDetails({ id }: { id: number }) {
   //#endregion
 
   //#region States
-  const [tab, setTab] = useState<MemberTabKey>('details')
+  const [tab, setTab] = useState<MemberTabKey>(initialTab)
   const [transferring, setTransferring] = useState(false)
   //#endregion
 
@@ -65,7 +65,9 @@ function MemberDetails({ id }: { id: number }) {
           </Row>
         )}
       />
-      <Tabs id="tabsMemberDetails" items={MEMBER_TABS.map((item) => ({ key: item.key, id: `tabMember${toPascalCase(item.label)}`, label: item.label }))} value={tab} onChange={setTab} />
+      <PagePanel>
+        <Tabs id="tabsMemberDetails" items={MEMBER_TABS.map((item) => ({ key: item.key, id: `tabMember${toPascalCase(item.label)}`, label: item.label }))} value={tab} onChange={setTab} />
+      </PagePanel>
       {active?.render({ member: data, canWrite: access.canWrite, canManage })}
       {transferring ? <TransferMemberModal pageTitle={PAGE_TITLE} member={data} onClose={() => { setTransferring(false) }} /> : null}
     </Stack>
@@ -73,10 +75,10 @@ function MemberDetails({ id }: { id: number }) {
   //#endregion
 }
 
-/** The page of `/member-details`: the member id from `location.state`. */
+/** The page of `/member-details`: the member id and, after a record form page, the tab to open (`{ id, tab }`) from `location.state`. */
 export default function MemberDetailsPage() {
   const location = useLocation()
   const id = memberIdFromState(location.state)
   if (id === undefined) return <Navigate to={MEMBER_PATHS.list} replace />
-  return <MemberDetails key={id} id={id} />
+  return <MemberDetails key={id} id={id} initialTab={memberTabFromState(location.state)} />
 }
