@@ -21,6 +21,16 @@ export const ORGANIZATION_FIELD_LIMITS = Object.freeze({
 /** The logo rules of the API (`OrganizationLogoDTOValidator`): PNG or JPEG, at most 1 MB (`OrganizationLimits.LogoMaxBytes`). */
 export const ORGANIZATION_FILE_LIMITS = Object.freeze({ maxSizeMb: 1, extensions: ['png', 'jpg', 'jpeg'] } as const)
 
+/**
+ * The size the upload control itself accepts (1 GB, a finite value: `megabytesToBytes` turns a non-finite one into 0). The control's own size check would drop a
+ * larger file with its own text and let the form save without it, so the file is taken into the form and `validateOrganizationLogo` refuses it with the API's
+ * message ("Logo Must Be 1 MB Or Smaller.") and blocks the save; nothing above `ORGANIZATION_FILE_LIMITS.maxSizeMb` is ever sent.
+ */
+export const ORGANIZATION_LOGO_PICK_MAX_MB = 1024
+
+/** The hint under the logo control (the control would otherwise print its own accepted size). */
+export const ORGANIZATION_LOGO_HINT = 'PNG, JPG, JPEG up to 1 MB'
+
 /** The texts of the form rules: Donor's texts word for word (the API's `OrganizationMessages`), Title Case sentences that name the field. */
 export const ORGANIZATION_MESSAGES = Object.freeze({
   nameRequired: 'Organization Name Is Required.',

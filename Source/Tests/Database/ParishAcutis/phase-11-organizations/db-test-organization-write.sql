@@ -73,24 +73,28 @@ EXEC ParishAcutis.usp_Organization_Manage @ActionId = 6, @PageNumber = 1, @PageS
 SELECT 'W-9 form options: expect states (Code = 2 letters), then countries with United States first';
 EXEC ParishAcutis.usp_Organization_Manage @ActionId = 8;
 
--- W-12 logo (script 065): set on the test organisation, read it back, replace it (the old name comes back to delete), remove it, remove again (outcome 2), unknown organisation (outcome 2)
-DECLARE @Logo TABLE (Outcome int, PreviousFileName nvarchar(100));
-DECLARE @L1 nvarchar(200), @L2 nvarchar(200), @L3 nvarchar(200), @L4 nvarchar(200), @L5 nvarchar(200), @Read nvarchar(100), @Has bit;
-INSERT INTO @Logo EXEC ParishAcutis.usp_Organization_Manage @ActionId = 10, @OrganizationId = @Id, @UserId = 77, @FileName = N'first.png';
+-- W-12 logo (no script: the existing column dbo.Organizations.Logo, written by QueryText.OrganizationLogoSet / OrganizationLogoClear and read by OrganizationLogoGet of
+-- the ParishAcutis Infrastructure project; the texts below are copied from QueryText.cs and run through sp_executesql, as Dapper sends them; copy them again when
+-- QueryText.cs changes): set on the test organisation, read it back, replace it (the old name comes back to delete), remove it, remove again (outcome 2), unknown
+-- organisation (outcome 2)
+DECLARE @Logo TABLE (Outcome int, PreviousFileName varchar(100));
+DECLARE @L1 nvarchar(200), @L2 nvarchar(200), @L3 nvarchar(200), @L4 nvarchar(200), @L5 nvarchar(200), @Read varchar(100);
+DECLARE @SetLogo nvarchar(max) = N'SET NOCOUNT ON; DECLARE @Changed TABLE (PreviousFileName varchar(100) NULL); UPDATE dbo.Organizations SET Logo = @FileName, LastUpdatedDate = CAST(GETDATE() AS date) OUTPUT NULLIF(deleted.Logo, '''') INTO @Changed WHERE OrganizationId = @OrganizationId; SELECT CASE WHEN EXISTS (SELECT 1 FROM @Changed) THEN 1 ELSE 2 END AS Outcome, (SELECT TOP (1) c.PreviousFileName FROM @Changed AS c) AS PreviousFileName;';
+DECLARE @ClearLogo nvarchar(max) = N'SET NOCOUNT ON; DECLARE @Changed TABLE (PreviousFileName varchar(100) NULL); UPDATE dbo.Organizations SET Logo = NULL, LastUpdatedDate = CAST(GETDATE() AS date) OUTPUT deleted.Logo INTO @Changed WHERE OrganizationId = @OrganizationId AND Logo IS NOT NULL AND Logo <> ''''; SELECT CASE WHEN EXISTS (SELECT 1 FROM @Changed) THEN 1 ELSE 2 END AS Outcome, (SELECT TOP (1) c.PreviousFileName FROM @Changed AS c) AS PreviousFileName;';
+DECLARE @GetLogo nvarchar(max) = N'SELECT NULLIF(o.Logo, '''') AS Logo FROM dbo.Organizations AS o WHERE o.OrganizationId = @OrganizationId;';
+INSERT INTO @Logo EXEC sp_executesql @SetLogo, N'@OrganizationId int, @FileName varchar(100)', @Id, 'first.png';
 SELECT @L1 = CONCAT(Outcome, '|', ISNULL(PreviousFileName, 'null')) FROM @Logo; DELETE FROM @Logo;
-DECLARE @R TABLE (FileName nvarchar(100)); INSERT INTO @R EXEC ParishAcutis.usp_Organization_Manage @ActionId = 9, @OrganizationId = @Id; SELECT @Read = FileName FROM @R;
-DECLARE @G TABLE (OrganizationId int, OrganizationName varchar(250), Address varchar(300), City varchar(100), State varchar(50), ZipCode varchar(20), Country varchar(50), PhoneNumber varchar(20), Fax varchar(20), Email varchar(50), IsDmsAccess bit, IsEventAccess bit, DmsStartDate datetime, DmsEndDate datetime, HasLogo bit);
-INSERT INTO @G EXEC ParishAcutis.usp_Organization_Manage @ActionId = 4, @OrganizationId = @Id; SELECT @Has = HasLogo FROM @G;
-INSERT INTO @Logo EXEC ParishAcutis.usp_Organization_Manage @ActionId = 10, @OrganizationId = @Id, @UserId = 77, @FileName = N'second.png';
+DECLARE @R TABLE (Logo varchar(100)); INSERT INTO @R EXEC sp_executesql @GetLogo, N'@OrganizationId int, @FileName varchar(100)', @Id, NULL; SELECT @Read = Logo FROM @R;
+INSERT INTO @Logo EXEC sp_executesql @SetLogo, N'@OrganizationId int, @FileName varchar(100)', @Id, 'second.png';
 SELECT @L2 = CONCAT(Outcome, '|', ISNULL(PreviousFileName, 'null')) FROM @Logo; DELETE FROM @Logo;
-INSERT INTO @Logo EXEC ParishAcutis.usp_Organization_Manage @ActionId = 11, @OrganizationId = @Id;
+INSERT INTO @Logo EXEC sp_executesql @ClearLogo, N'@OrganizationId int, @FileName varchar(100)', @Id, NULL;
 SELECT @L3 = CONCAT(Outcome, '|', ISNULL(PreviousFileName, 'null')) FROM @Logo; DELETE FROM @Logo;
-INSERT INTO @Logo EXEC ParishAcutis.usp_Organization_Manage @ActionId = 11, @OrganizationId = @Id;
+INSERT INTO @Logo EXEC sp_executesql @ClearLogo, N'@OrganizationId int, @FileName varchar(100)', @Id, NULL;
 SELECT @L4 = CONCAT(Outcome, '|', ISNULL(PreviousFileName, 'null')) FROM @Logo; DELETE FROM @Logo;
-INSERT INTO @Logo EXEC ParishAcutis.usp_Organization_Manage @ActionId = 10, @OrganizationId = -5, @UserId = 77, @FileName = N'x.png';
+INSERT INTO @Logo EXEC sp_executesql @SetLogo, N'@OrganizationId int, @FileName varchar(100)', -5, 'x.png';
 SELECT @L5 = CONCAT(Outcome, '|', ISNULL(PreviousFileName, 'null')) FROM @Logo;
-SELECT @Text = CONCAT('set=', @L1, ' read=', @Read, ' has=', CAST(@Has AS int), ' replace=', @L2, ' remove=', @L3, ' again=', @L4, ' unknown=', @L5);
-SELECT CASE WHEN @Text = 'set=1|null read=first.png has=1 replace=1|first.png remove=1|second.png again=2|null unknown=2|null' THEN 'PASS' ELSE 'FAIL' END + '  W-12 logo: set, read, HasLogo, replace (old name back), remove, remove again, unknown organisation  ' + @Text;
+SELECT @Text = CONCAT('set=', @L1, ' read=', @Read, ' replace=', @L2, ' remove=', @L3, ' again=', @L4, ' unknown=', @L5);
+SELECT CASE WHEN @Text = 'set=1|null read=first.png replace=1|first.png remove=1|second.png again=2|null unknown=2|null' THEN 'PASS' ELSE 'FAIL' END + '  W-12 logo: set, read, replace (old name back), remove, remove again, unknown organisation  ' + @Text;
 
 -- W-10 ActionId 3 is not used (last: a caught error dooms the transaction under XACT_ABORT, so no write may follow)
 BEGIN TRY

@@ -513,7 +513,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
             /// <summary>The organisation (dbo.Organizations.OrganizationId of optionccom_ed).</summary>
             public const string OrganizationId = "@OrganizationId";
 
-            /// <summary>The stored file name of the organisation logo (dbo.OrganizationLogo.FileName).</summary>
+            /// <summary>The stored file name of the organisation logo (dbo.Organizations.Logo, QueryText.OrganizationLogoSet).</summary>
             public const string FileName = "@FileName";
 
             /// <summary>The organisation name.</summary>

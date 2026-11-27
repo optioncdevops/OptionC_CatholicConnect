@@ -102,7 +102,8 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Organization
         public string Email { get; set; } = string.Empty;
 
         /// <summary>
-        /// Gets or sets a value indicating whether the organisation has a logo uploaded in the Acutis portal (a row in dbo.OrganizationLogo).
+        /// Gets or sets a value indicating whether the organisation has a logo (dbo.Organizations.Logo is filled); set by the service from a second read
+        /// (IOrganizationRepository.GetLogoFileNameAsync), not by the procedure.
         /// </summary>
         public bool HasLogo { get; set; }
     }
@@ -143,7 +144,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Organization
     }
 
     /// <summary>
-    /// The answer of a logo save or removal (ParishAcutis.usp_Organization_Manage ActionId 10 and 11): the outcome (1 done, 2 unknown organisation or no logo) and the
+    /// The answer of a logo save or removal (QueryText.OrganizationLogoSet and OrganizationLogoClear): the outcome (1 done, 2 unknown organisation or no logo) and the
     /// file name that was replaced or removed, which the service deletes from the file folder. Never sent to the client.
     /// </summary>
     public class OrganizationLogoSaveResult: OrganizationOutcomeResult

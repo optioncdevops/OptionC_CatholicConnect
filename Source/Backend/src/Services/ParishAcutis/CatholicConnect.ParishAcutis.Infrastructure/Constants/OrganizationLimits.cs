@@ -40,7 +40,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Constants
         /// <summary>The shortest list of access rights saved in one call.</summary>
         public const int AccessItemsMin = 1;
 
-        /// <summary>The longest stored logo file name (dbo.OrganizationLogo.FileName).</summary>
+        /// <summary>The longest stored logo file name (dbo.Organizations.Logo, varchar(100)).</summary>
         public const int LogoFileNameLength = 100;
 
         /// <summary>The largest logo the upload accepts: 1 MB (the Acutis portal's logo rule).</summary>

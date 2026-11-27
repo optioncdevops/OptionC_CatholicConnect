@@ -73,8 +73,8 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Interfaces.Organization
         /// Purpose: Find the logo file to send.
         /// Request Flow: IOrganizationService.GetPublicOrganizationLogoAsync() -> IOrganizationRepository.GetLogoFileNameAsync() -> SQL Server (optionccom_ed).
         /// Validation Details: None.
-        /// Business Logic: No row when the organisation has no logo uploaded in the Acutis portal.
-        /// Repository Interaction: Runs StoredProcedure.OrganizationManage with ActionId DefaultNumber.Nine (logo file name) through IEdDapperHandler.QueryFirstOrDefaultAsync.
+        /// Business Logic: Null when the organisation is unknown or dbo.Organizations.Logo is empty.
+        /// Repository Interaction: Runs QueryText.OrganizationLogoGet through IEdDapperHandler.QueryFirstOrDefaultAsync.
         /// Response Details: The file name, or null.
         /// </remarks>
         /// <param name="organizationId">The organisation identifier.</param>
@@ -141,8 +141,8 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Interfaces.Organization
         /// Purpose: The logo upload of the organisation form.
         /// Request Flow: IOrganizationService.SaveOrganizationLogoAsync() -> IOrganizationRepository.SetLogoAsync() -> SQL Server (optionccom_ed).
         /// Validation Details: None; the DTO was validated before the action ran.
-        /// Business Logic: The updater is the signed-in user (UserContextData), an audit value of dbo.OrganizationLogo.
-        /// Repository Interaction: Runs StoredProcedure.OrganizationManage with ActionId DefaultNumber.Ten (set logo) through IEdDapperHandler.QuerySingleAsync.
+        /// Business Logic: Writes dbo.Organizations.Logo and LastUpdatedDate (the table has no updater column); outcome 2 for an unknown organisation.
+        /// Repository Interaction: Runs QueryText.OrganizationLogoSet through IEdDapperHandler.QuerySingleAsync.
         /// Response Details: The outcome and the replaced file name.
         /// </remarks>
         /// <param name="organizationId">The organisation identifier.</param>
@@ -155,14 +155,14 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Interfaces.Organization
         #region DELETE Methods
 
         /// <summary>
-        /// Removes an organisation's logo record.
+        /// Clears an organisation's logo file name.
         /// </summary>
         /// <remarks>
         /// Purpose: The Remove Logo of the organisation form.
         /// Request Flow: IOrganizationService.DeleteOrganizationLogoAsync() -> IOrganizationRepository.ClearLogoAsync() -> SQL Server (optionccom_ed).
         /// Validation Details: None.
-        /// Business Logic: Outcome 2 when there is no logo.
-        /// Repository Interaction: Runs StoredProcedure.OrganizationManage with ActionId DefaultNumber.Eleven (remove logo) through IEdDapperHandler.QuerySingleAsync.
+        /// Business Logic: Sets dbo.Organizations.Logo to NULL; outcome 2 when the organisation is unknown or has no logo.
+        /// Repository Interaction: Runs QueryText.OrganizationLogoClear through IEdDapperHandler.QuerySingleAsync.
         /// Response Details: The outcome and the removed file name.
         /// </remarks>
         /// <param name="organizationId">The organisation identifier.</param>

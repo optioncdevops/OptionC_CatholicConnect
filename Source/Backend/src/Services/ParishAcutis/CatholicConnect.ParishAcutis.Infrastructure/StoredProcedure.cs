@@ -148,8 +148,8 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
         /// <summary>
         /// The Donor and Event organisations, in the database <b>optionccom_ed</b> (run it through IEdDapperHandler, never IDapperHandler), selected by @ActionId (5 get list:
         /// page + total count, 4 get by id, 1 create with the first Admin account, 2 update, 6 access-rights list: page + total count, 7 save access rights, 8 form options:
-        /// states then countries; 9 logo file name, 10 set logo, 11 remove logo; 3 is not used); scripts Optionccom_ed/062 to 065 (the rows a save adds are created by -1,
-        /// the legacy "EDV Super Admin"; the logo file name is in dbo.OrganizationLogo). Parameters: @ActionId, @OrganizationId and the paging parameters.
+        /// states then countries; 3 is not used); scripts Optionccom_ed/062 to 064 (the rows a save adds are created by -1, the legacy "EDV Super Admin"; the logo file name
+        /// is read and written by QueryText.OrganizationLogo*, not by this procedure). Parameters: @ActionId, @OrganizationId and the paging parameters.
         /// </summary>
         public const string OrganizationManage = "ParishAcutis.usp_Organization_Manage";
 

@@ -72,6 +72,18 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.Organization
             Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
             Assert.Same(_repository.Organization, result.ResultData);
             Assert.Equal(1005, _repository.ReceivedId);
+            Assert.False(_repository.Organization.HasLogo);
+        }
+
+        [Fact]
+        public async Task GetOrganizationByIdAsync_StoredLogoFileName_SetsHasLogo()
+        {
+            _repository.Organization = new OrganizationResult { OrganizationId = 1005 };
+            _repository.LogoFileName = "5f1e2d3c.png";
+
+            var result = await Service().GetOrganizationByIdAsync(1005);
+
+            Assert.True(Assert.IsType<OrganizationResult>(result.ResultData).HasLogo);
         }
 
         [Fact]

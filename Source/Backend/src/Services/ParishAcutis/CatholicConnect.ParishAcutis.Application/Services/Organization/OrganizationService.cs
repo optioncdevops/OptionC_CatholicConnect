@@ -59,8 +59,8 @@ namespace CatholicConnect.ParishAcutis.Application.Services.Organization
         /// Purpose: Fill the organisation form.
         /// Request Flow: OrganizationController.GetOrganization() -> IOrganizationService.GetOrganizationByIdAsync() -> IOrganizationRepository.GetOrganizationByIdAsync().
         /// Validation Details: The request must carry a user; the id must be positive.
-        /// Business Logic: An unknown organisation answers NotFound with "No Record Found.".
-        /// Repository Interaction: Calls IOrganizationRepository.GetOrganizationByIdAsync().
+        /// Business Logic: An unknown organisation answers NotFound with "No Record Found."; HasLogo is filled from the stored logo file name (dbo.Organizations.Logo).
+        /// Repository Interaction: Calls IOrganizationRepository.GetOrganizationByIdAsync(), then IOrganizationRepository.GetLogoFileNameAsync() for a known organisation.
         /// Response Details: Success with "Data Retrieved Successfully."; UnAuthorized; BadRequest; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="organizationId">The organisation identifier.</param>
@@ -83,6 +83,7 @@ namespace CatholicConnect.ParishAcutis.Application.Services.Organization
                 else
                 {
                     var organization = await repository.GetOrganizationByIdAsync(organizationId);
+                    organization?.HasLogo = await repository.GetLogoFileNameAsync(organizationId) is not null;
                     result.StatusCode = organization is null ? ErrorCodes.NotFound : ErrorCodes.Success;
                     result.StatusMessage = organization is null ? ErrorMessages.NoRecordFound : ErrorMessages.DataRetrievedSuccessfully;
                     result.ResultData = organization;

@@ -15,7 +15,7 @@ import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useCreateOrganization, useOrganization, useOrganizationLogo, useOrganizationLogoChange, useOrganizationOptions, useUpdateOrganization } from '../hooks/useOrganizations'
 import type { OrganizationFormValues, OrganizationTabKey } from '../types/Organization.types'
 import { ORGANIZATION_PATHS, ORGANIZATION_TABS, countryOptions, emptyOrganization, organizationIdFromState, stateOptions, toCreateInput, toFormValues, toUpdateInput } from '../utils/organizationUtils'
-import { ORGANIZATION_FIELD_LIMITS, ORGANIZATION_FILE_LIMITS, ORGANIZATION_PASSWORD_HINT, organizationSchema } from '../validators/Organization.validator'
+import { ORGANIZATION_FIELD_LIMITS, ORGANIZATION_FILE_LIMITS, ORGANIZATION_LOGO_HINT, ORGANIZATION_LOGO_PICK_MAX_MB, ORGANIZATION_PASSWORD_HINT, organizationSchema } from '../validators/Organization.validator'
 import { OrganizationCfrSyncTab } from './partials/OrganizationCfrSyncTab'
 
 /**
@@ -118,7 +118,7 @@ export default function OrganizationFormPage() {
           <FormRequiredNote id="txtRequiredNote" />
           <FormSection id="sectionOrganizationDetails" title="Organization Details">
             <Stack gap={2}>
-              <FormFileDropzone id="fileOrganizationLogo" control={control} name="logo" label="Upload Organization Logo" extensions={ORGANIZATION_FILE_LIMITS.extensions} maxSizeMb={ORGANIZATION_FILE_LIMITS.maxSizeMb} preview={<Avatar name={organizationName.trim() || 'Organization'} src={shownLogoUrl} size="lg" />} />
+              <FormFileDropzone id="fileOrganizationLogo" control={control} name="logo" label="Upload Organization Logo" extensions={ORGANIZATION_FILE_LIMITS.extensions} maxSizeMb={ORGANIZATION_LOGO_PICK_MAX_MB} hint={ORGANIZATION_LOGO_HINT} preview={<Avatar name={organizationName.trim() || 'Organization'} src={shownLogoUrl} size="lg" />} />
               <Show when={isEdit && existing.data?.hasLogo && logo.length === 0}>
                 <Button startIcon={<Icon as={removeLogo ? Undo2 : Trash2} />} id="btnRemoveLogo" variant="outline" onClick={() => { setValue('removeLogo', !removeLogo, { shouldDirty: true }) }}>{removeLogo ? 'Keep Logo' : 'Remove Logo'}</Button>
               </Show>
