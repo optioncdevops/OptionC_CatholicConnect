@@ -1,16 +1,17 @@
 # End-to-end checks of Donor phase 3 (slice A: Make Donation and signed callbacks; slice B: schedule edit and stop, My Giving, Failed Donations,
-# money-pledge edit, Subscription Paid and Donate) against a running Donor API and the development
-# database optionccom_ed.
+# money-pledge edit, Subscription Paid and Donate; slice C: My Wishlist add, remove, list, count and Pay) against a running Donor API and the
+# development database optionccom_ed.
 # Usage (the API must be running in Development; direct: http://localhost:5086, through the gateway: http://localhost:5080/donor):
-#   powershell -File e2e-phase3.ps1 [-BaseUrl http://localhost:5196] [-RejectedBaseUrl http://localhost:5197]
+#   powershell -File e2e-phase3.ps1 [-BaseUrl http://localhost:5196] [-RejectedBaseUrl http://localhost:5197] [-NotReadyBaseUrl http://localhost:5198]
 # -RejectedBaseUrl is a second instance of the same build started with the environment variable PaymentGateway__Stub__Outcome=Rejected (the stub
-# then rejects every payment); without it case G3-12 is reported Not Run. The connection string (ConnectionStrings:ConnString) and the callback
+# then rejects every payment); without it cases G3-12, G3-27 and G3-45 are reported Not Run. -NotReadyBaseUrl is a third instance started with
+# PaymentGateway__Stub__Ready=false (no organisation can take payments); without it case G3-47 is reported Not Run. The connection string (ConnectionStrings:ConnString) and the callback
 # secret (PaymentGateway:CallbackSecret) are read from the user-secrets of the Donor API project and kept in memory only; nothing secret is printed
 # or written. The script creates fictional organisations and accounts (e-mails ending @e2e.catholicconnect.local, organisation names
 # 'E2E Org ... <tag>', random passwords encrypted with dbo.usp_Password_Encrypt), groups, events, categories, donations, schedules, prayers and
 # callbacks of those organisations and accounts, and removes everything it created in the finally block. Legacy rows are only read (their
 # checksum is compared before and after).
-param([string]$BaseUrl = 'http://localhost:5086', [string]$RejectedBaseUrl = '')
+param([string]$BaseUrl = 'http://localhost:5086', [string]$RejectedBaseUrl = '', [string]$NotReadyBaseUrl = '')
 
 $ErrorActionPreference = 'Stop'
 $repo = Resolve-Path (Join-Path $PSScriptRoot '..\..\..\..\..')
@@ -297,10 +298,10 @@ SELECT CONCAT(@A, '|', @B, '|', @Donor, '|', @GA, '|', @GB, '|', (SELECT TOP (1)
     $b = Invoke-Callback $back (Get-Signature $back)
     $unknown = "{`"providerReference`":`"STUB-UNKNOWN-$tag`",`"paymentStatusId`":3}"
     $u = Invoke-Callback $unknown (Get-Signature $unknown)
-    $invalid = "{`"providerReference`":`"$orgRef`",`"paymentStatusId`":4}"
+    $invalid = "{`"providerReference`":`"$orgRef`",`"paymentStatusId`":7}"
     $i = Invoke-Callback $invalid (Get-Signature $invalid)
     $state = Get-SqlValue "SELECT CONCAT(PaymentStatusId, '') FROM Donor.Donations WHERE DonationId = $orgDonationId"
-    Add-Case 'G3-16' 'Signed callbacks refused: Funded back to New (backward); an unknown reference; Cancelled (a status a provider cannot send); the donation stays Funded' '422 The Payment Status Cannot Change From Its Current State.; 404; 400; 3' "$($b.Status) $($b.Message); $($u.Status); $($i.Status); $state" ($b.Status -eq 422 -and $b.Message -eq 'The Payment Status Cannot Change From Its Current State.' -and $u.Status -eq 404 -and $i.Status -eq 400 -and $state -eq '3')
+    Add-Case 'G3-16' 'Signed callbacks refused: Funded back to New (backward); an unknown reference; Pending (a status a provider cannot send; Cancelled 4 is a card void since phase 9, contract 5); the donation stays Funded' '422 The Payment Status Cannot Change From Its Current State.; 404; 400; 3' "$($b.Status) $($b.Message); $($u.Status); $($i.Status); $state" ($b.Status -eq 422 -and $b.Message -eq 'The Payment Status Cannot Change From Its Current State.' -and $u.Status -eq 404 -and $i.Status -eq 400 -and $state -eq '3')
     #endregion
 
     #region Slice B: schedule edit and stop, My Giving, Failed Donations, money-pledge edit, Subscription Paid
@@ -403,6 +404,84 @@ SELECT CONCAT(@A, '|', @B, '|', @Donor, '|', @GA, '|', @GB, '|', (SELECT TOP (1)
     $leak = $sub.Raw -match 'providerOrganizationId|providerUserId|hasDmsAccess'
     Add-Case 'G3-30' 'Subscription card of organisation A: Paid equals Donor.fn_OrganizationDonation (the donor''s counted organisation donations: 12.34 + 5.00), Donate shown (DMS access, stub ready), no provider id in the answer' "200 paid $paidSql canDonate True leak False" "$($sub.Status) paid $($card.paidAmount) canDonate $($card.canDonate) leak $leak" ($sub.Status -eq 200 -and [decimal]$card.paidAmount -eq [decimal]$paidSql -and [decimal]$paidSql -eq 17.34 -and $card.canDonate -eq $true -and -not $leak)
     #endregion
+
+    #region Slice C: My Wishlist
+    $wishForm = [ordered]@{}; foreach ($k in $giftForm.Keys) { $wishForm[$k] = $giftForm[$k] }; $wishForm.eventName = "E2E Wish $tag"; $wishForm.items = @()
+    $wishEvent = [int](Invoke-Api 'POST' 'Event/Create' $wishForm $adminToken).Data.eventId
+
+    $r = Invoke-Api 'GET' 'Wishlist/GetList' $null ''
+    $a = Invoke-Api 'GET' 'Wishlist/GetList' $null $adminToken
+    $s = Invoke-Api 'POST' 'Wishlist/Add' @{ eventId = $giftEvent } $saToken
+    $p = Invoke-Api 'POST' 'Wishlist/Pay' @{ lines = @(@{ eventId = $giftEvent; amount = 5; donorTypeId = 1 }) } $adminToken
+    Add-Case 'G3-40' 'Wishlist refusals by role: the list without a token; the list as an Admin; an add as the SuperAdmin; a payment as an Admin (Donor only)' '401; 403; 403; 403' "$($r.Status); $($a.Status); $($s.Status); $($p.Status)" ($r.Status -eq 401 -and $a.Status -eq 403 -and $s.Status -eq 403 -and $p.Status -eq 403)
+
+    $add = Invoke-Api 'POST' 'Wishlist/Add' @{ eventId = $giftEvent } $donorToken
+    $again = Invoke-Api 'POST' 'Wishlist/Add' @{ eventId = $giftEvent } $donorToken
+    $plain = Invoke-Api 'POST' 'Wishlist/Add' @{ eventId = $plainEvent } $donorToken
+    $other = Invoke-Api 'POST' 'Wishlist/Add' @{ eventId = $eventB } $donorToken
+    $zero = Invoke-Api 'POST' 'Wishlist/Add' @{ eventId = 0 } $donorToken
+    $giftRow = [int]$add.Data.wishlistId
+    $pairs = Get-SqlValue "SELECT CONCAT(COUNT(*), '|', SUM(CASE WHEN IsDeleted = 0 THEN 1 ELSE 0 END)) FROM Donor.MyWishlist WHERE DonorId = $donorId AND EventId = $giftEvent"
+    Add-Case 'G3-41' 'Wishlist add: the fund-raising event of A; the same event again (idempotent, AlreadyAdded); a plain event; an event of B; no event' "201 Added To Wishlist Successfully.; 200 Already Added To Wishlist. same row; 404; 404; 400; rows 1|1" "$($add.Status) $($add.Message); $($again.Status) $($again.Message) same row $([int]$again.Data.wishlistId -eq $giftRow); $($plain.Status); $($other.Status); $($zero.Status); rows $pairs" ($add.Status -eq 201 -and $add.Message -eq 'Added To Wishlist Successfully.' -and $again.Status -eq 200 -and $again.Message -eq 'Already Added To Wishlist.' -and [int]$again.Data.wishlistId -eq $giftRow -and $plain.Status -eq 404 -and $other.Status -eq 404 -and $zero.Status -eq 400 -and $pairs -eq '1|1')
+
+    $foreign = Invoke-Api 'DELETE' "Wishlist/Remove?wishlistId=$giftRow" $null $donor2Token
+    $stillListed = Get-SqlValue "SELECT CONCAT(IsDeleted, '') FROM Donor.MyWishlist WHERE WishlistId = $giftRow"
+    $removed = Invoke-Api 'DELETE' "Wishlist/Remove?wishlistId=$giftRow" $null $donorToken
+    $removedAgain = Invoke-Api 'DELETE' "Wishlist/Remove?wishlistId=$giftRow" $null $donorToken
+    $restored = Invoke-Api 'POST' 'Wishlist/Add' @{ eventId = $giftEvent } $donorToken
+    $pairs = Get-SqlValue "SELECT CONCAT(COUNT(*), '|', SUM(CASE WHEN IsDeleted = 0 THEN 1 ELSE 0 END)) FROM Donor.MyWishlist WHERE DonorId = $donorId AND EventId = $giftEvent"
+    Add-Case 'G3-42' 'Wishlist remove: of another donor''s row refused (the row stays); own row removed; removed again 404; the add restores the same row (no second row)' "404 listed 0; 200 Removed Successfully.; 404; 201 same row; rows 1|1" "$($foreign.Status) listed $stillListed; $($removed.Status) $($removed.Message); $($removedAgain.Status); $($restored.Status) same row $([int]$restored.Data.wishlistId -eq $giftRow); rows $pairs" ($foreign.Status -eq 404 -and $stillListed -eq '0' -and $removed.Status -eq 200 -and $removed.Message -eq 'Removed Successfully.' -and $removedAgain.Status -eq 404 -and $restored.Status -eq 201 -and [int]$restored.Data.wishlistId -eq $giftRow -and $pairs -eq '1|1')
+
+    [void](Invoke-Api 'POST' 'Wishlist/Add' @{ eventId = $wishEvent } $donorToken)
+    $list = Invoke-Api 'GET' 'Wishlist/GetList?pageNumber=1&pageSize=10&sortBy=event' $null $donorToken
+    $count = Invoke-Api 'GET' 'Wishlist/GetCount' $null $donorToken
+    $giftItem = @($list.Data.items | Where-Object { [int]$_.eventId -eq $giftEvent })[0]
+    $raisedSql = Get-SqlValue "SELECT CONCAT(ISNULL(SUM(x.Amount), 0), '') FROM Donor.fn_OrganizationDonation($orgA) AS x WHERE x.EventId = $giftEvent AND x.IsOrgDonation = 0"
+    $leak = $list.Raw -match 'providerOrganizationId|providerUserId|isAvailable'
+    $listGroups = @($list.Data.groups | ForEach-Object { [int]$_.groupId })
+    $otherCount = Invoke-Api 'GET' 'Wishlist/GetCount' $null $donor2Token
+    Add-Case 'G3-43' 'Wishlist list and count: both events, sorted by name, Goal 1000, Raised = Donor.fn_OrganizationDonation of the event, Pay possible, the joined group, no provider id; the count; another donor has none' "200 2 [E2E Gift.., E2E Wish..] goal 1000 raised $raisedSql canPay True groups [$groupA] leak False; count 2; other 0" "$($list.Status) $($list.Data.totalCount) [$(@($list.Data.items | ForEach-Object { $_.eventName }) -join ', ')] goal $($giftItem.goalAmount) raised $($giftItem.raisedAmount) canPay $($giftItem.canPay) groups [$($listGroups -join ',')] leak $leak; count $($count.Data.wishlistCount); other $($otherCount.Data.wishlistCount)" ($list.Status -eq 200 -and [int]$list.Data.totalCount -eq 2 -and @($list.Data.items)[0].eventName -eq "E2E Giving $tag" -and [decimal]$giftItem.goalAmount -eq 1000 -and [decimal]$giftItem.raisedAmount -eq [decimal]$raisedSql -and $giftItem.canPay -eq $true -and $listGroups.Count -eq 1 -and $listGroups[0] -eq $groupA -and -not $leak -and [int]$count.Data.wishlistCount -eq 2 -and [int]$otherCount.Data.wishlistCount -eq 0)
+
+    $before = Get-SqlValue "SELECT CONCAT(COUNT(*), '') FROM Donor.Donations WHERE DonorId = $donorId"
+    $pay = Invoke-Api 'POST' 'Wishlist/Pay' @{ lines = @(@{ eventId = $giftEvent; amount = 25.5; donorTypeId = 1 }, @{ eventId = $wishEvent; amount = 30; donorTypeId = 2; groupId = $groupA }) } $donorToken
+    $rows = @($pay.Data.rows)
+    $saved = Get-SqlValue "SELECT STRING_AGG(CONCAT(d.EventId, ':', d.DonationFequency, ':', d.PaymentStatusId, ':', d.Amount, ':', d.DonorTypeId, ':', d.DonatedBy, ':', d.DonateToOrgId, ':', LEFT(d.ProviderReference, 5)), ',') WITHIN GROUP (ORDER BY d.DonationId) FROM Donor.Donations AS d WHERE d.DonationId IN ($([int]$rows[0].donationId), $([int]$rows[1].donationId)) AND d.DonorId = $donorId"
+    Add-Case 'G3-44' 'Wishlist Pay of two rows (25.50 as the donor, 30.00 as the joined group): each saved as a one-time donation of the event''s organisation and charged with the stored method, Funded; the summary per row (event, amount, status, details); the total' "201 Your Payment Has Been Processed Successfully.; E2E Giving $tag 25.5 3 Your Payment Has Been Processed Successfully. | E2E Wish $tag 30 3; total 55.5; $giftEvent:1:3:25.50:1:$($donorId):$($orgA):STUB-,$($wishEvent):1:3:30.00:2:$($groupA):$($orgA):STUB-" "$($pay.Status) $($pay.Message); $($rows[0].eventName) $($rows[0].amount) $($rows[0].paymentStatusId) $($rows[0].paymentDetails) | $($rows[1].eventName) $($rows[1].amount) $($rows[1].paymentStatusId); total $($pay.Data.totalAmount); $saved" ($pay.Status -eq 201 -and $pay.Message -eq 'Your Payment Has Been Processed Successfully.' -and $rows.Count -eq 2 -and $rows[0].eventName -eq "E2E Giving $tag" -and [decimal]$rows[0].amount -eq 25.5 -and [int]$rows[0].paymentStatusId -eq 3 -and $rows[0].paymentDetails -eq 'Your Payment Has Been Processed Successfully.' -and $rows[1].eventName -eq "E2E Wish $tag" -and [int]$rows[1].paymentStatusId -eq 3 -and [decimal]$pay.Data.totalAmount -eq 55.5 -and $saved -eq "$($giftEvent):1:3:25.50:1:$($donorId):$($orgA):STUB-,$($wishEvent):1:3:30.00:2:$($groupA):$($orgA):STUB-")
+
+    if ($RejectedBaseUrl)
+    {
+        $rej = Invoke-Api 'POST' 'Wishlist/Pay' @{ lines = @(@{ eventId = $giftEvent; amount = 12.25; donorTypeId = 1 }, @{ eventId = $wishEvent; amount = 7; donorTypeId = 1 }) } $donorToken $RejectedBaseUrl
+        $rejRows = @($rej.Data.rows)
+        $stored = Get-SqlValue "SELECT STRING_AGG(CONCAT(d.PaymentStatusId, ':', d.FailedReason, ':', CASE WHEN d.FailedOn IS NULL THEN 0 ELSE 1 END), ',') WITHIN GROUP (ORDER BY d.DonationId) FROM Donor.Donations AS d WHERE d.DonationId IN ($([int]$rejRows[0].donationId), $([int]$rejRows[1].donationId)) AND d.DonorId = $donorId"
+        Add-Case 'G3-45' 'Wishlist Pay of two rows on the instance whose stub rejects: 422 with the summary, each row Rejected with the provider''s reason; stored with status 2, FailedReason and FailedOn' '422 Your Payment Was Rejected.; 2 Declined By The Payment Provider. x2; 2:Declined By The Payment Provider.:1,2:Declined By The Payment Provider.:1' "$($rej.Status) $($rej.Message); $(@($rejRows | ForEach-Object { "$($_.paymentStatusId) $($_.paymentDetails)" }) -join ' / '); $stored" ($rej.Status -eq 422 -and $rej.Message -eq 'Your Payment Was Rejected.' -and $rejRows.Count -eq 2 -and @($rejRows | Where-Object { [int]$_.paymentStatusId -eq 2 -and $_.paymentDetails -eq 'Declined By The Payment Provider.' }).Count -eq 2 -and $stored -eq '2:Declined By The Payment Provider.:1,2:Declined By The Payment Provider.:1')
+    }
+    else
+    {
+        $results.Add([pscustomobject]@{ Id = 'G3-45'; Case = 'Wishlist Pay rejected by the stub'; Expected = 'needs -RejectedBaseUrl'; Actual = 'not run'; Status = 'Not Run' })
+    }
+
+    $before = Get-SqlValue "SELECT CONCAT(COUNT(*), '') FROM Donor.Donations WHERE DonorId = $donorId"
+    $low = Invoke-Api 'POST' 'Wishlist/Pay' @{ lines = @(@{ eventId = $giftEvent; amount = 0.99; donorTypeId = 1 }) } $donorToken
+    $dec = Invoke-Api 'POST' 'Wishlist/Pay' @{ lines = @(@{ eventId = $giftEvent; amount = 10.555; donorTypeId = 1 }) } $donorToken
+    $twice = Invoke-Api 'POST' 'Wishlist/Pay' @{ lines = @(@{ eventId = $giftEvent; amount = 10; donorTypeId = 1 }, @{ eventId = $giftEvent; amount = 11; donorTypeId = 1 }) } $donorToken
+    $none = Invoke-Api 'POST' 'Wishlist/Pay' @{ lines = @() } $donorToken
+    $groupNotOwned = Invoke-Api 'POST' 'Wishlist/Pay' @{ lines = @(@{ eventId = $giftEvent; amount = 10; donorTypeId = 1 }, @{ eventId = $wishEvent; amount = 10; donorTypeId = 2; groupId = $groupB }) } $donorToken
+    $notCaller = Invoke-Api 'POST' 'Wishlist/Pay' @{ lines = @(@{ eventId = $eventB; amount = 10; donorTypeId = 1 }) } $donorToken
+    $after = Get-SqlValue "SELECT CONCAT(COUNT(*), '') FROM Donor.Donations WHERE DonorId = $donorId"
+    Add-Case 'G3-46' 'Wishlist Pay refused before anything is charged: 0.99; three decimals; the same event twice; no row; a group the donor has not joined (with a valid first row); an event of B; nothing written' "400 Amount Must Be Between 1.00 And 999,999.99.; 400 Amount Can Have At Most Two Decimals.; 400 An Event Can Be Paid Only Once.; 400 Select Between 1 And 50 Events To Pay.; 404; 404; $before rows" "$($low.Status) $($low.Errors -join '/'); $($dec.Status) $($dec.Errors -join '/'); $($twice.Status) $($twice.Errors -join '/'); $($none.Status) $($none.Errors -join '/'); $($groupNotOwned.Status); $($notCaller.Status); $after rows" ($low.Status -eq 400 -and $low.Errors -contains 'Amount Must Be Between 1.00 And 999,999.99.' -and $dec.Status -eq 400 -and $dec.Errors -contains 'Amount Can Have At Most Two Decimals.' -and $twice.Status -eq 400 -and $twice.Errors -contains 'An Event Can Be Paid Only Once.' -and $none.Status -eq 400 -and $none.Errors -contains 'Select Between 1 And 50 Events To Pay.' -and $groupNotOwned.Status -eq 404 -and $notCaller.Status -eq 404 -and $after -eq $before)
+
+    if ($NotReadyBaseUrl)
+    {
+        $nrList = Invoke-Api 'GET' 'Wishlist/GetList' $null $donorToken $NotReadyBaseUrl
+        $nrPay = Invoke-Api 'POST' 'Wishlist/Pay' @{ lines = @(@{ eventId = $giftEvent; amount = 10; donorTypeId = 1 }) } $donorToken $NotReadyBaseUrl
+        $after2 = Get-SqlValue "SELECT CONCAT(COUNT(*), '') FROM Donor.Donations WHERE DonorId = $donorId"
+        Add-Case 'G3-47' 'Wishlist on the instance whose organisations cannot take payments: every row shows Pay not possible; Pay refused, nothing written' "200 canPay False; 422 Online Payment Is Not Available For This Organization.; $after rows" "$($nrList.Status) canPay $(@($nrList.Data.items | ForEach-Object { $_.canPay }) -join ','); $($nrPay.Status) $($nrPay.Message); $after2 rows" ($nrList.Status -eq 200 -and @($nrList.Data.items | Where-Object { $_.canPay -eq $true }).Count -eq 0 -and $nrPay.Status -eq 422 -and $nrPay.Message -eq 'Online Payment Is Not Available For This Organization.' -and $after2 -eq $after)
+    }
+    else
+    {
+        $results.Add([pscustomobject]@{ Id = 'G3-47'; Case = 'Wishlist Pay to an organisation that cannot take payments'; Expected = 'needs -NotReadyBaseUrl'; Actual = 'not run'; Status = 'Not Run' })
+    }
+    #endregion
 }
 finally
 {
@@ -416,6 +495,7 @@ DECLARE @Users TABLE (UserId int PRIMARY KEY);
 INSERT INTO @Users SELECT UserId FROM dbo.UserDetails WHERE Email LIKE '$tag.%$domain';
 DELETE FROM Donor.PaymentCallback WHERE ProviderReference IN (SELECT ProviderReference FROM Donor.Donations WHERE DonorId IN (SELECT UserId FROM @Users) AND ProviderReference IS NOT NULL) OR ProviderReference = 'STUB-UNKNOWN-$tag';
 DELETE FROM Donor.Prayers WHERE DonorId IN (SELECT UserId FROM @Users);
+DELETE FROM Donor.MyWishlist WHERE DonorId IN (SELECT UserId FROM @Users);
 DELETE FROM Donor.Donations WHERE DonorId IN (SELECT UserId FROM @Users);
 DELETE FROM dbo.RecurringTransactions WHERE DonorId IN (SELECT UserId FROM @Users);
 DELETE c FROM Donor.Ref_InHandCashDetails AS c INNER JOIN Donor.InKindOrCashInHand AS h ON h.InHandId = c.Ref_InHandId WHERE h.OrganizationId IN (SELECT OrganizationId FROM @Orgs);
@@ -430,11 +510,11 @@ DELETE r FROM Donor.Ref_DonorDetails AS r INNER JOIN dbo.UserDetails AS u ON u.U
 DELETE FROM dbo.UserDetails WHERE Email LIKE '$tag.%$domain';
 DELETE FROM dbo.Organizations WHERE OrganizationId IN (SELECT OrganizationId FROM @Orgs);
 COMMIT TRANSACTION;
-SELECT CAST((SELECT COUNT(*) FROM Donor.Donations WHERE DonorId IN (SELECT UserId FROM @Users)) + (SELECT COUNT(*) FROM Donor.Prayers WHERE DonorId IN (SELECT UserId FROM @Users)) + (SELECT COUNT(*) FROM dbo.RecurringTransactions WHERE DonorId IN (SELECT UserId FROM @Users)) + (SELECT COUNT(*) FROM Donor.PaymentCallback WHERE ProviderReference = 'STUB-UNKNOWN-$tag') + (SELECT COUNT(*) FROM Donor.GroupsDetails WHERE GroupName LIKE 'E2E % $tag') + (SELECT COUNT(*) FROM Donor.Event WHERE EventName LIKE 'E2E % $tag') + (SELECT COUNT(*) FROM Donor.OrgDonationPurposeCategory WHERE CategoryName LIKE '%$tag%') + (SELECT COUNT(*) FROM dbo.UserDetails WHERE Email LIKE '$tag.%$domain') + (SELECT COUNT(*) FROM dbo.Organizations WHERE OrganizationName LIKE 'E2E Org % $tag') AS varchar(12));
+SELECT CAST((SELECT COUNT(*) FROM Donor.Donations WHERE DonorId IN (SELECT UserId FROM @Users)) + (SELECT COUNT(*) FROM Donor.Prayers WHERE DonorId IN (SELECT UserId FROM @Users)) + (SELECT COUNT(*) FROM Donor.MyWishlist WHERE DonorId IN (SELECT UserId FROM @Users)) + (SELECT COUNT(*) FROM dbo.RecurringTransactions WHERE DonorId IN (SELECT UserId FROM @Users)) + (SELECT COUNT(*) FROM Donor.PaymentCallback WHERE ProviderReference = 'STUB-UNKNOWN-$tag') + (SELECT COUNT(*) FROM Donor.GroupsDetails WHERE GroupName LIKE 'E2E % $tag') + (SELECT COUNT(*) FROM Donor.Event WHERE EventName LIKE 'E2E % $tag') + (SELECT COUNT(*) FROM Donor.OrgDonationPurposeCategory WHERE CategoryName LIKE '%$tag%') + (SELECT COUNT(*) FROM dbo.UserDetails WHERE Email LIKE '$tag.%$domain') + (SELECT COUNT(*) FROM dbo.Organizations WHERE OrganizationName LIKE 'E2E Org % $tag') AS varchar(12));
 "@
     $left = Get-SqlValue $cleanup
     $legacyAfter = Get-SqlValue "SELECT CONCAT(COUNT(*), ':', CHECKSUM_AGG(CHECKSUM(DonationId, PaymentStatusId, ProviderReference, FailedReason, IsDeleted, Amount)), ':', (SELECT COUNT(*) FROM dbo.RecurringTransactions), ':', (SELECT COUNT(*) FROM Donor.Prayers)) FROM Donor.Donations"
-    Add-Case 'G3-99' 'Cleanup: the test organisations, accounts, groups, events, categories, donations, schedules, prayers and callbacks are removed; the legacy donations, schedules and prayers are unchanged' "0 rows left; legacy $legacyChecksum" "$left rows left; legacy $legacyAfter" ($left -eq '0' -and $legacyAfter -eq $legacyChecksum)
+    Add-Case 'G3-99' 'Cleanup: the test organisations, accounts, groups, events, categories, donations, schedules, prayers, wishlist rows and callbacks are removed; the legacy donations, schedules and prayers are unchanged' "0 rows left; legacy $legacyChecksum" "$left rows left; legacy $legacyAfter" ($left -eq '0' -and $legacyAfter -eq $legacyChecksum)
     $env:SQLCMDPASSWORD = $null
     $callbackSecret = $null
     $http.Dispose()

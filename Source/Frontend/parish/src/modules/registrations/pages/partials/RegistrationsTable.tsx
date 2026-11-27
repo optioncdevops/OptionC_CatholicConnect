@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react'
-import { Eye } from 'lucide-react'
+import { Eye } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
-import { Select } from '@app/components/form'
+import { Select } from '@app/components/formControls'
 import { FilterBar, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Icon } from '@app/components/ui'
 import { formatDateTime } from '@app/utilities/dateFormat'
@@ -66,12 +66,12 @@ export function RegistrationsTable({ kind, canWrite, pageTitle }: RegistrationsT
         <Select id={kind === 1 ? 'filterFamilyRegistrationStatus' : 'filterMemberRegistrationStatus'} label="Status" placeholder="Select status" options={REGISTRATION_STATUS_OPTIONS} value={status} onChange={changeStatus} />
       </FilterBar>
       <DataTable
+        level="secondary"
         id={kind === 1 ? 'tblFamilyRegistrations' : 'tblMemberRegistrations'}
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name or email"
         exportFileName={kind === 1 ? 'family-requests' : 'member-requests'}
         emptyTitle="No Registrations Found"
         emptyDescription="Try a different search or status."

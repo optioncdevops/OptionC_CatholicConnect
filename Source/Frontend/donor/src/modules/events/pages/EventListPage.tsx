@@ -1,21 +1,23 @@
 import { useMemo, useState } from 'react'
-import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { Mail, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { DateRangeField, NativeSelect, type DateRange } from '@app/components/form'
+import { NativeSelect, TextField, type DateRange } from '@app/components/form'
 import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { Alert, Badge, Button, ConfirmDialog, Icon, LinkButton } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
-import { formatDate } from '@app/utilities/dateFormat'
+import { formatDate, isoDatePart } from '@app/utilities/dateFormat'
 import { formatMoney } from '@app/utilities/money'
 import { emptyToUndefined, idToText } from '@app/utilities/valueConvert'
-import { useDeleteEvent, useEventList } from '../hooks/useEvents'
+import { useDeleteEvent, useEventDateRange, useEventList } from '../hooks/useEvents'
 import type { EventListQuery, EventSummary } from '../types/Event.types'
 import { EVENT_PATHS, EVENT_STATUS_OPTIONS, eventStatusLabel, eventStatusTone, statusFilterToId, toPageQuery } from '../utils/eventUtils'
 import { EVENT_MESSAGES, isValidDateRange } from '../validators/Event.validator'
+import { DONOR_EVENT_PATHS, canInviteDonors } from '../utils/donorEventUtils'
+import { InviteDonorsModal } from './partials/InviteDonorsModal'
 
 const PAGE_TITLE = 'Event Details'
 
@@ -29,13 +31,17 @@ export default function EventListPage() {
   const navigate = useNavigate()
   const access = useFeatureAccess(EVENT_PATHS.list)
   const remove = useDeleteEvent()
+  const dateRange = useEventDateRange()
   //#endregion
 
   //#region States
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   const [status, setStatus] = useState('')
-  const [dates, setDates] = useState<DateRange>({ from: '', to: '' })
+  const [chosenDates, setDates] = useState<DateRange | null>(null)
   const [toDelete, setToDelete] = useState<EventSummary | null>(null)
+  const [toInvite, setToInvite] = useState<EventSummary | null>(null)
+  // Until the user changes a date, the filter shows the default range the API reads from the events (legacy: earliest to latest event).
+  const dates: DateRange = chosenDates ?? { from: isoDatePart(dateRange.data?.dateFrom), to: isoDatePart(dateRange.data?.dateTo) }
   const datesValid = isValidDateRange(dates.from, dates.to)
   const query: EventListQuery = {
     ...toPageQuery(state),
@@ -43,7 +49,7 @@ export default function EventListPage() {
     dateFrom: datesValid ? emptyToUndefined(dates.from) : undefined,
     dateTo: datesValid ? emptyToUndefined(dates.to) : undefined,
   }
-  const { data, isLoading, isFetching, error } = useEventList(query)
+  const { data, isLoading, isFetching, error } = useEventList(query, !dateRange.isPending)
   //#endregion
 
   //#region Handlers
@@ -77,7 +83,12 @@ export default function EventListPage() {
 
   //#region Columns
   const columns = useMemo<ColumnDef<EventSummary>[]>(() => [
-    { id: 'name', header: 'Event Name', accessorKey: 'eventName' },
+    {
+      id: 'name',
+      header: 'Event Name',
+      accessorKey: 'eventName',
+      cell: ({ row }) => <LinkButton id={`lnkEventDetails${row.id}`} onClick={() => { void navigate(DONOR_EVENT_PATHS.details, { state: { eventId: row.original.eventId } }) }}>{row.original.eventName}</LinkButton>,
+    },
     { id: 'start', header: 'Start Date', accessorFn: (row) => formatDate(row.startDate) },
     { id: 'endDate', header: 'End Date', accessorFn: (row) => formatDate(row.endDate), enableSorting: false },
     { id: 'location', header: 'Location', accessorFn: (row) => row.location || '-', enableSorting: false },
@@ -89,6 +100,10 @@ export default function EventListPage() {
       cell: ({ row }) => <Badge tone={row.original.isFundRaising ? 'success' : 'neutral'} dot>{row.original.isFundRaising ? 'Yes' : 'No'}</Badge>,
     },
     { id: 'targetAmount', header: 'Target Amount', accessorFn: (row) => (row.isFundRaising ? formatMoney(row.targetAmount) : '-'), enableSorting: false, meta: { align: 'right' } },
+    { id: 'raisedAmount', header: 'Overall Funds Raised', accessorFn: (row) => (row.isFundRaising ? formatMoney(row.raisedAmount) : '-'), enableSorting: false, meta: { align: 'right' } },
+    { id: 'donorCount', header: 'Donor Count', accessorKey: 'donorCount', enableSorting: false, meta: { align: 'right' } },
+    { id: 'inKind', header: 'In Kind Gifts', accessorFn: (row) => (row.hasInKindItems ? 'Yes' : '-'), enableSorting: false },
+    { id: 'postedOn', header: 'Posted On', accessorFn: (row) => formatDate(row.postedOn), enableSorting: false },
     {
       id: 'status',
       header: 'Status',
@@ -100,6 +115,7 @@ export default function EventListPage() {
     ...(access.canWrite
       ? [actionsColumn<EventSummary>((row) => [
           { key: 'edit', id: 'menuItemEditEvent', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(EVENT_PATHS.edit, { state: { id: row.eventId } }) } },
+          ...(canInviteDonors(row) ? [{ key: 'invite', id: 'menuItemInviteDonors', label: 'Invite Donors', icon: <Icon as={Mail} />, onSelect: () => { setToInvite(row) } }] : []),
           { key: 'delete', id: 'menuItemDeleteEvent', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } },
         ])]
       : []),
@@ -123,7 +139,8 @@ export default function EventListPage() {
           value={status}
           onChange={(e) => { handleStatus(e.target.value) }}
         />
-        <DateRangeField id="dtpEventStartDate" label="Start Date" value={dates} onChange={handleDates} error={datesValid ? undefined : EVENT_MESSAGES.endDateBeforeStart} />
+        <TextField id="dtpEventStartDateFrom" label="Start Date From" type="date" max={dates.to || undefined} value={dates.from} onChange={(e) => { handleDates({ ...dates, from: e.target.value }) }} />
+        <TextField id="dtpEventStartDateTo" label="Start Date To" type="date" min={dates.from || undefined} value={dates.to} error={datesValid ? undefined : EVENT_MESSAGES.endDateBeforeStart} onChange={(e) => { handleDates({ ...dates, to: e.target.value }) }} />
       </FilterBar>
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
@@ -134,7 +151,6 @@ export default function EventListPage() {
         data={data?.items ?? []}
         getRowId={(row) => idToText(row.eventId)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by event name..."
         onRowClick={access.canWrite ? handleEdit : undefined}
         emptyTitle="No Events Found"
         emptyDescription={access.canWrite ? 'Try a different search, status or dates, or add the first event.' : 'Try a different search, status or dates.'}
@@ -151,6 +167,7 @@ export default function EventListPage() {
         onConfirm={confirmDelete}
         onCancel={() => { setToDelete(null) }}
       />
+      <InviteDonorsModal event={toInvite} pageTitle={PAGE_TITLE} onClose={() => { setToInvite(null) }} />
     </Stack>
   )
   //#endregion

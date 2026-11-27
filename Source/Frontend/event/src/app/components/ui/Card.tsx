@@ -1,8 +1,11 @@
-import type { ReactNode } from 'react'
+import { createContext, type ReactNode } from 'react'
 import { cn } from '@app/utilities/cn'
 
 /** The three layers of a screen: a primary card holds a whole section, a secondary card a group inside it, a tertiary card one item inside that. */
 export type CardLevel = 'primary' | 'secondary' | 'tertiary'
+
+/** The level a table drawn without its own `level` takes: `primary` on a page, `secondary` inside a `PagePanel` (the page is then one panel and its blocks are secondary cards, F-28). */
+export const CardLevelContext = createContext<CardLevel>('primary')
 
 /**
  * Surface of each level (the form section and the data table use the same looks, so every screen layers the same way): primary is the white raised
@@ -16,8 +19,8 @@ export const CARD_SURFACE: Record<CardLevel, string> = {
 
 /** Inner spacing of each level: the padding of the body, the padding of the header and the title style. */
 export const CARD_SPACING: Record<CardLevel, { body: string; header: string; title: string }> = {
-  primary: { body: 'px-5 py-4', header: 'px-5 py-3.5', title: 'text-base font-semibold text-fg' },
-  secondary: { body: 'p-4', header: 'px-4 py-3', title: 'text-sm font-semibold text-fg' },
+  primary: { body: 'px-4 py-3', header: 'px-4 py-2.5', title: 'text-base font-semibold text-fg' },
+  secondary: { body: 'p-3', header: 'px-3 py-2', title: 'text-sm font-semibold text-fg' },
   tertiary: { body: 'p-3', header: 'px-3 py-2', title: 'text-sm font-medium text-fg' },
 }
 

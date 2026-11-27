@@ -143,28 +143,26 @@ export interface ParishInput {
   email: string
   website: string | null
   isMemberRegistrationEnabled: boolean
-  adminFirstName: string
-  adminLastName: string
-  adminGender: ParishAdminGender
-  adminEmail: string
   /** A new logo (PNG or JPEG, at most 1 MB), or null to leave the logo as it is. */
   logo: File | null
 }
 
-/** The add form: the diocese (cannot be changed later), the optional pastor and clergy, and the administrator's password typed twice. */
+/** The add form: the diocese (cannot be changed later), the optional pastor and clergy, and the administrator account (name, gender, sign-in e-mail and the password typed twice). */
 export interface ParishCreateInput extends ParishInput {
   dioceseId: number
   pastorId: number | null
   associatePastorIds: number[]
   assistantPastorIds: number[]
+  adminFirstName: string
+  adminLastName: string
+  adminGender: ParishAdminGender
+  adminEmail: string
   password: string
   confirmPassword: string
 }
 
-/** The edit form: the password is optional (empty keeps it) and the logo can be removed; the diocese and the clergy are not part of an update. */
+/** The edit form: the parish only (the diocese, the clergy and the administrator account are not part of an update; the API keeps the account); the logo can be removed. */
 export interface ParishUpdateInput extends ParishInput {
-  password: string | null
-  confirmPassword: string | null
   removeLogo: boolean
 }
 

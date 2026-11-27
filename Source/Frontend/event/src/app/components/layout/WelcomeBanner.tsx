@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Cross } from 'lucide-react'
+import { Cross } from '@app/components/icons/fontAwesome'
 import { useSession } from '@app/stores/sessionStore'
 import { formatLongDate } from '@app/utilities/dateFormat'
 import { liturgicalSeasonOf } from '@app/utilities/liturgicalCalendar'

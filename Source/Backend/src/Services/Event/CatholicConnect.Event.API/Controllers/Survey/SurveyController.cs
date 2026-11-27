@@ -165,6 +165,31 @@ namespace CatholicConnect.Event.API.Controllers.Survey
             return ApiResultArgs(await service.GetSurveyRespondentsAsync(query), APIHttpType.HttpGet);
         }
 
+        /// <summary>
+        /// Returns one page of the attendees who were sent a survey and have not answered it.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The "Not Answered" list of the Survey Results page.
+        /// Request Flow: Client API GET -> SurveyController.GetSurveyPending() -> ISurveyService.GetSurveyPendingAsync() -> Database.
+        /// Validation Details: SurveyPendingQueryDTOValidator runs before the action; FeatureAccessFilter checks the right on the Surveys feature.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls ISurveyService.GetSurveyPendingAsync().
+        /// Response Details: Standard ResultArgs holding a PagedResult of SurveyPendingResult with status 200, or 400, 401, 403, 500.
+        /// </remarks>
+        /// <param name="query">The survey, event and paging.</param>
+        /// <returns>The page and the total count.</returns>
+        /// <response code="200">The page.</response>
+        /// <response code="400">The query values are invalid.</response>
+        /// <response code="403">No right on the Surveys feature.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpGet]
+        [ActionName(ApiActionName.Event.GetSurveyPending)]
+        [SwaggerOperation(Summary = EventSwaggerOperationDocs.Survey.GetSurveyPendingSummary, Description = EventSwaggerOperationDocs.Survey.GetSurveyPendingDescription)]
+        public async Task<IActionResult> GetSurveyPending([FromQuery] SurveyPendingQueryDTO query)
+        {
+            return ApiResultArgs(await service.GetSurveyPendingAsync(query), APIHttpType.HttpGet);
+        }
+
         #endregion GET Methods
 
         #region POST Methods
@@ -364,6 +389,34 @@ namespace CatholicConnect.Event.API.Controllers.Survey
         public async Task<IActionResult> DeleteSurveyImage([FromQuery] int id)
         {
             return ApiResultArgs(await service.DeleteSurveyImageAsync(id), APIHttpType.HttpDelete);
+        }
+
+        /// <summary>
+        /// Deletes one question, with its options, of a survey.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The delete button of one question in the survey builder.
+        /// Request Flow: Client API DELETE -> SurveyController.DeleteSurveyQuestion() -> ISurveyService.DeleteSurveyQuestionAsync() -> Database.
+        /// Validation Details: FeatureAccessFilter checks Read/Write on the Surveys feature.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls ISurveyService.DeleteSurveyQuestionAsync().
+        /// Response Details: Standard ResultArgs with status 200, or 401, 403, 404, 409, 422, 500.
+        /// </remarks>
+        /// <param name="id">The survey identifier.</param>
+        /// <param name="questionId">The question identifier.</param>
+        /// <returns>The outcome.</returns>
+        /// <response code="200">Deleted.</response>
+        /// <response code="403">No Read/Write right on the Surveys feature.</response>
+        /// <response code="404">No such survey or question in the parish.</response>
+        /// <response code="409">The survey already has answers.</response>
+        /// <response code="422">The survey would be left without a question.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpDelete]
+        [ActionName(ApiActionName.Event.DeleteSurveyQuestion)]
+        [SwaggerOperation(Summary = EventSwaggerOperationDocs.Survey.DeleteSurveyQuestionSummary, Description = EventSwaggerOperationDocs.Survey.DeleteSurveyQuestionDescription)]
+        public async Task<IActionResult> DeleteSurveyQuestion([FromQuery] int id, [FromQuery] int questionId)
+        {
+            return ApiResultArgs(await service.DeleteSurveyQuestionAsync(id, questionId), APIHttpType.HttpDelete);
         }
 
         #endregion DELETE Methods

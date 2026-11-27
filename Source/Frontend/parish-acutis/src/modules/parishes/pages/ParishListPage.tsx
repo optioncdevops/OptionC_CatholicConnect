@@ -1,11 +1,11 @@
 import { useCallback, useMemo, useState } from 'react'
-import { LogIn, Pencil, Plus, Trash2, Users } from 'lucide-react'
+import { LogIn, Pencil, Plus, Trash2, Users } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Select } from '@app/components/form'
+import { Select } from '@app/components/formControls'
 import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -14,7 +14,7 @@ import { openInNewTab } from '@app/utilities/openInNewTab'
 import { toPositiveInt } from '@app/utilities/valueConvert'
 import { loadAllParishes, useCreateParishLoginTransfer, useDeleteParish, useParishList, useParishOptions } from '../hooks/useParishes'
 import type { ParishListQuery, ParishSummary } from '../types/Parish.types'
-import { toAutoLoginUrl } from '../utils/parishUtils'
+import { PARISH_PATHS, toAutoLoginUrl } from '../utils/parishUtils'
 
 const PAGE_TITLE = 'Parish Details'
 
@@ -26,7 +26,7 @@ const PAGE_TITLE = 'Parish Details'
 export default function ParishListPage() {
   //#region Hooks
   const navigate = useNavigate()
-  const access = useFeatureAccess('/parish-details')
+  const access = useFeatureAccess(PARISH_PATHS.list)
   const remove = useDeleteParish()
   const signIn = useCreateParishLoginTransfer()
   const options = useParishOptions()
@@ -65,8 +65,13 @@ export default function ParishListPage() {
 
   const handleConfirmDelete = () => {
     if (deleteId === null) return
+    const lastOnPage = data?.items.length === 1 && state.pageIndex > 0
     remove.mutate(deleteId, {
-      onSuccess: (result) => { notify.result(PAGE_TITLE, result); setDeleteId(null) },
+      onSuccess: (result) => {
+        notify.result(PAGE_TITLE, result)
+        setDeleteId(null)
+        if (lastOnPage) setState((current) => ({ ...current, pageIndex: current.pageIndex - 1 }))
+      },
       onError: (e) => { notify.failure(PAGE_TITLE, e); setDeleteId(null) },
     })
   }
@@ -79,7 +84,7 @@ export default function ParishListPage() {
       id: 'name',
       header: 'Parish',
       accessorKey: 'name',
-      cell: ({ row }) => <Button id={`lnkParishUsers${String(row.original.id)}`} variant="ghost" size="sm" onClick={() => { void navigate('/parish-users', { state: { id: row.original.id } }) }}>{row.original.name}</Button>,
+      cell: ({ row }) => <Button id={`lnkParishUsers${String(row.original.id)}`} variant="ghost" size="sm" onClick={() => { void navigate(PARISH_PATHS.users, { state: { id: row.original.id } }) }}>{row.original.name}</Button>,
     },
     { id: 'dioceseName', header: 'Diocese', accessorKey: 'dioceseName' },
     { id: 'startedOn', header: 'Start Date', accessorFn: (parish) => formatDate(parish.startedOn) },
@@ -89,16 +94,16 @@ export default function ParishListPage() {
     { id: 'email', header: 'Email', accessorKey: 'email', enableSorting: false },
     { id: 'missionParishCount', header: 'Mission Parishes', accessorKey: 'missionParishCount', enableSorting: false },
     actionsColumn<ParishSummary>((parish) => [
-      { key: 'edit', id: access.canWrite ? 'menuItemEditParish' : 'menuItemViewParish', label: access.canWrite ? 'Edit' : 'View', icon: <Icon as={Pencil} />, onSelect: () => { void navigate('/edit-parish-details', { state: { id: parish.id } }) } },
-      { key: 'users', id: 'menuItemParishUsers', label: 'Users', icon: <Icon as={Users} />, onSelect: () => { void navigate('/parish-users', { state: { id: parish.id } }) } },
+      { key: 'edit', id: access.canWrite ? 'menuItemEditParish' : 'menuItemViewParish', label: access.canWrite ? 'Edit' : 'View', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(PARISH_PATHS.edit, { state: { id: parish.id } }) } },
+      { key: 'users', id: 'menuItemParishUsers', label: 'Users', icon: <Icon as={Users} />, onSelect: () => { void navigate(PARISH_PATHS.users, { state: { id: parish.id } }) } },
       ...(access.canWrite
-        ? [{ key: 'signIn', id: 'menuItemSignInParish', label: 'Sign In', icon: <Icon as={LogIn} />, onSelect: () => { handleSignIn(parish.id) } }]
+        ? [{ key: 'signIn', id: 'menuItemSignInParish', label: 'Sign In', icon: <Icon as={LogIn} />, disabled: signIn.isPending, onSelect: () => { handleSignIn(parish.id) } }]
         : []),
       ...(access.canWrite
         ? [{ key: 'delete', id: 'menuItemDeleteParish', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, disabled: parish.inUse, onSelect: () => { setDeleteId(parish.id) } }]
         : []),
     ]),
-  ], [navigate, access.canWrite, handleSignIn])
+  ], [navigate, access.canWrite, handleSignIn, signIn.isPending])
   //#endregion
 
   //#region Render
@@ -107,7 +112,7 @@ export default function ParishListPage() {
       <PageHeader
         id="txtPageTitle"
         title={PAGE_TITLE}
-        actions={access.canWrite ? <Button id="btnAddParish" startIcon={<Icon as={Plus} />} onClick={() => { void navigate('/add-parish-details') }}>Add Parish</Button> : undefined}
+        actions={access.canWrite ? <Button id="btnAddParish" startIcon={<Icon as={Plus} />} onClick={() => { void navigate(PARISH_PATHS.add) }}>Add Parish</Button> : undefined}
       />
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
@@ -116,7 +121,7 @@ export default function ParishListPage() {
         <Select
           id="filterDiocese"
           label="Diocese"
-          placeholder="All dioceses"
+          placeholder="All Dioceses"
           value={dioceseId}
           loading={options.isLoading}
           options={(options.data?.dioceses ?? []).map((diocese) => ({ value: String(diocese.dioceseId), label: diocese.dioceseName }))}
@@ -129,7 +134,6 @@ export default function ParishListPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by code or name..."
         exportFileName="parish-details"
         emptyTitle="No Parishes Found"
         emptyDescription={access.canWrite ? 'Try a different search or diocese, or add the first parish.' : 'Try a different search or diocese.'}

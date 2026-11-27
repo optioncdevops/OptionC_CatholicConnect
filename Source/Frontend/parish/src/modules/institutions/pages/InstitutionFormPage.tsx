@@ -1,11 +1,11 @@
 import { useCallback, useMemo, useState } from 'react'
-import { Save, X } from 'lucide-react'
+import { Save, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormSwitch, FormTextField, FormTextarea, FormAddressLines } from '@app/components/form'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormSwitch, FormTextField, FormTextarea, FormAddressLines } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
@@ -49,7 +49,7 @@ export default function InstitutionFormPage() {
   const stateRequired = useCallback((countryId: string) => countries?.find((country) => idToText(country.countryId) === countryId)?.hasStates ?? false, [countries])
   const schema = useMemo(() => institutionSchema(stateRequired), [stateRequired])
   const stored = useMemo(() => (isEdit ? (existing.data ? toInstitutionFormValues(existing.data) : undefined) : (options.data ? emptyInstitution(options.data) : undefined)), [isEdit, existing.data, options.data])
-  const { control, handleSubmit, setValue, formState: { isSubmitting } } = useForm<InstitutionFormValues>({
+  const { control, handleSubmit, setValue, formState: { isSubmitting, isDirty } } = useForm<InstitutionFormValues>({
     resolver: zodResolver(schema),
     defaultValues: emptyInstitution(),
     values: stored,
@@ -97,7 +97,7 @@ export default function InstitutionFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Form id="formInstitution" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
+      <Form id="formInstitution" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionBasicInformation" title="Basic Information">
           <FormGrid>

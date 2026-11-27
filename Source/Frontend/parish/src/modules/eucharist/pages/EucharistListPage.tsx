@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
-import { FileText, Pencil, Plus, Send, Trash2, Upload } from 'lucide-react'
+import { FileText, Pencil, Plus, Send, Trash2, Upload } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { DateRangeField, type DateRange } from '@app/components/form'
+import { DateRangeField, type DateRange } from '@app/components/formControls'
 import { FilterBar, PageHeader, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -101,8 +101,8 @@ export default function EucharistListPage() {
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
+        onRowClick={(row) => { void navigate('/edit-eucharist', { state: { id: row.id } }) }}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by last name, first name or id"
         exportFileName="holy-eucharist"
         emptyTitle="No Holy Eucharist Entries Found"
         emptyDescription={access.canWrite ? 'Try a different search or date range, or add the first entry.' : 'Try a different search or date range.'}

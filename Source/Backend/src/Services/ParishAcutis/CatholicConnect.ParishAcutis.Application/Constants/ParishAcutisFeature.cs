@@ -23,7 +23,25 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
         DataAcquisition = 8,
 
         /// <summary>The liturgy calendar screens (menu "Liturgy Calendar").</summary>
-        LiturgyCalendar = 9
+        LiturgyCalendar = 9,
+
+        /// <summary>The CFR data sync screen of the dioceses (menu "CFR Sync - Diocese"): pushes the dioceses and their users to CFR.</summary>
+        CfrSyncDiocese = 10,
+
+        /// <summary>The CFR data sync screen of the parishes (menu "CFR Sync - Parish"): pushes the parishes, missions and their users to CFR.</summary>
+        CfrSyncParish = 11,
+
+        /// <summary>The congregation master screens (menu "Congregations", script 482; ids 10 and 11 of script 463 now belong to CFR Sync).</summary>
+        Congregations = 12,
+
+        /// <summary>The review of the dioceses' congregation requests (menu "Congregation Requests", script 482).</summary>
+        CongregationRequests = 13,
+
+        /// <summary>The Donor and Event organisations, moved from the Donor SuperAdmin (menu "Organizations", script 578; data in optionccom_ed).</summary>
+        Organizations = 14,
+
+        /// <summary>The Donor and Event access of each organisation, moved from the Donor SuperAdmin (menu "Organization Access Rights", script 579).</summary>
+        OrganizationAccessRights = 15
     }
 
     /// <summary>

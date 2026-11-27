@@ -1,5 +1,3 @@
-import type { PageQuery } from '@app/api/unwrapEnvelope'
-
 /** One live stream of an event, link-only (`LiveStreamResult`); `startsAt` and `endsAt` are local to the time zone of the event (`2026-11-20T09:00:00`). */
 export interface LiveStream {
   id: number
@@ -61,13 +59,3 @@ export interface LiveStreamFormState {
   id?: number
 }
 
-/** An event of the picker (`Event/GetEvents`, all tabs): only the id and the name are read. */
-export interface LiveStreamEventPick {
-  id: number
-  name: string
-}
-
-/** The query of the event picker: every event (tab 0), searched by the start of the name, sorted by name. */
-export interface LiveStreamEventPickQuery extends PageQuery {
-  tab: 0
-}

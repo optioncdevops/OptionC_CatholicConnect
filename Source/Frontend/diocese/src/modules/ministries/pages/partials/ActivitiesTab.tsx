@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -89,7 +89,6 @@ export function ActivitiesTab({ owner, ownerId, pageTitle, canWrite, ownerIsActi
           data={data?.items ?? []}
           getRowId={(activity) => String(activity.id)}
           loading={isLoading || isFetching}
-          searchPlaceholder="Search by title..."
           columnMenu={false}
           emptyTitle="No Activities Found"
           emptyDescription={canWrite ? 'Try a different search, or add the first activity.' : 'Try a different search.'}

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Save, Undo2 } from 'lucide-react'
+import { Save, Undo2 } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage, type PageQuery } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
@@ -11,14 +11,14 @@ import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
 import { idToText } from '@app/utilities/valueConvert'
 import { useOrganizationAccessRights, useSaveOrganizationAccessRights } from '../hooks/useOrganizations'
-import type { OrganizationAccessRight } from '../types/Organization.types'
+import type { OrganizationAccessRight, OrganizationAccessSwitches } from '../types/Organization.types'
 import { ORGANIZATION_PATHS, toAccessItems } from '../utils/organizationUtils'
 
 const PAGE_TITLE = 'Organization Access Rights'
 
 /**
  * Organization Access Rights (`/organization-access-rights`, SuperAdmin; legacy `GetEcoSystemAccessRights` ActionId 1): the organisations whose
- * licence has not ended, paged on the server, with a DMS Access switch per row. Changed rows are kept on the page across pages and sent
+ * licence has not ended, paged on the server, with a DMS Access and an Event Access switch per row. Changed rows are kept on the page across pages and sent
  * together with Save (at most 100 rows, the API limit); an ended organisation is changed through its Edit form.
  */
 export default function OrganizationAccessRightsPage() {
@@ -29,7 +29,7 @@ export default function OrganizationAccessRightsPage() {
 
   //#region States
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
-  const [changes, setChanges] = useState<Record<number, boolean>>({})
+  const [changes, setChanges] = useState<Record<number, OrganizationAccessSwitches>>({})
   const query: PageQuery = {
     pageNumber: state.pageIndex + 1,
     pageSize: state.pageSize,
@@ -42,11 +42,12 @@ export default function OrganizationAccessRightsPage() {
   //#endregion
 
   //#region Handlers
-  const handleToggle = (row: OrganizationAccessRight, checked: boolean) => {
+  const handleToggle = (row: OrganizationAccessRight, change: Partial<OrganizationAccessSwitches>) => {
     setChanges((current) => {
       const next = { ...current }
-      if (checked === row.isDmsAccess) delete next[row.organizationId]
-      else next[row.organizationId] = checked
+      const merged = { isDmsAccess: current[row.organizationId]?.isDmsAccess ?? row.isDmsAccess, isEventAccess: current[row.organizationId]?.isEventAccess ?? row.isEventAccess, ...change }
+      if (merged.isDmsAccess === row.isDmsAccess && merged.isEventAccess === row.isEventAccess) delete next[row.organizationId]
+      else next[row.organizationId] = merged
       return next
     })
   }
@@ -71,14 +72,29 @@ export default function OrganizationAccessRightsPage() {
       id: 'dmsAccess',
       header: 'DMS Access',
       enableSorting: false,
-      accessorFn: (row) => ((changes[row.organizationId] ?? row.isDmsAccess) ? 'Yes' : 'No'),
+      accessorFn: (row) => ((changes[row.organizationId]?.isDmsAccess ?? row.isDmsAccess) ? 'Yes' : 'No'),
       cell: ({ row }) => (
         <Switch
           id={`chkDmsAccess${idToText(row.original.organizationId)}`}
           label="DMS Access"
-          checked={changes[row.original.organizationId] ?? row.original.isDmsAccess}
+          checked={changes[row.original.organizationId]?.isDmsAccess ?? row.original.isDmsAccess}
           disabled={!access.canWrite}
-          onChange={(checked) => { handleToggle(row.original, checked) }}
+          onChange={(checked) => { handleToggle(row.original, { isDmsAccess: checked }) }}
+        />
+      ),
+    },
+    {
+      id: 'eventAccess',
+      header: 'Event Access',
+      enableSorting: false,
+      accessorFn: (row) => ((changes[row.organizationId]?.isEventAccess ?? row.isEventAccess) ? 'Yes' : 'No'),
+      cell: ({ row }) => (
+        <Switch
+          id={`chkEventAccess${idToText(row.original.organizationId)}`}
+          label="Event Access"
+          checked={changes[row.original.organizationId]?.isEventAccess ?? row.original.isEventAccess}
+          disabled={!access.canWrite}
+          onChange={(checked) => { handleToggle(row.original, { isEventAccess: checked }) }}
         />
       ),
     },
@@ -109,7 +125,6 @@ export default function OrganizationAccessRightsPage() {
         data={data?.items ?? []}
         getRowId={(row) => idToText(row.organizationId)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by organization name or id..."
         emptyTitle="No Organizations Found"
         emptyDescription="Only organizations whose licence has not ended are listed."
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}

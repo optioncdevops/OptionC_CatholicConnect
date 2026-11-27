@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { RefreshCw, Save, X } from 'lucide-react'
+import { RefreshCw, Save, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import type { ColumnDef } from '@tanstack/react-table'
@@ -7,7 +7,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormCheckboxGroup, FormGrid, FormRequiredNote, FormSection, FormSpan, FormTextField, FormTextarea } from '@app/components/form'
+import { Form, FormActions, FormCheckboxGroup, FormGrid, FormRequiredNote, FormSection, FormSpan, FormTextField, FormTextarea } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -62,7 +62,7 @@ export default function CustomReportFormPage() {
 
   //#region Form
   const values = useMemo(() => (existing.data ? toCustomReportFormValues(existing.data) : undefined), [existing.data])
-  const { control, handleSubmit, setValue, formState: { isSubmitting, errors } } = useForm<CustomReportFormValues>({
+  const { control, handleSubmit, setValue, formState: { isSubmitting, isDirty, errors } } = useForm<CustomReportFormValues>({
     resolver: zodResolver(customReportSchema),
     defaultValues: emptyCustomReport(),
     values,
@@ -122,7 +122,7 @@ export default function CustomReportFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={pageTitle} description={existing.data ? existing.data.code : undefined} />
-      <Form id="formCustomReport" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle}>
+      <Form id="formCustomReport" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionReportColumns" title="Report Columns" description="Tick the columns of the report; they are added in the order you tick them.">
           <FormGrid cols={2}>

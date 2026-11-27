@@ -119,6 +119,16 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.PublicEvent
         public DateTime? RegistrationEndDate { get; set; }
 
         /// <summary>
+        /// Gets or sets a value indicating whether the event raises funds (the portal shows Donate Now only then).
+        /// </summary>
+        public bool IsFundRaising { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the Donation module of the event is switched on (on when the event has no setting row).
+        /// </summary>
+        public bool DonationEnabled { get; set; }
+
+        /// <summary>
         /// Gets or sets the images of the event in their order.
         /// </summary>
         public List<PublicImageResult> Images { get; set; } = [];
@@ -415,5 +425,52 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.PublicEvent
         /// Gets or sets the server-chosen file name.
         /// </summary>
         public string FileName { get; set; } = string.Empty;
+    }
+
+    /// <summary>
+    /// A person in charge of a public event (Event.usp_Contact_Manage ActionId 9): name, job title, company, phone and e-mail only; never the identifier, the notes or the category.
+    /// </summary>
+    public class PublicContactResult
+    {
+        /// <summary>
+        /// Gets or sets the first name.
+        /// </summary>
+        public string FirstName { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the last name, or null.
+        /// </summary>
+        public string? LastName { get; set; }
+
+        /// <summary>
+        /// Gets or sets the job title.
+        /// </summary>
+        public string JobTitle { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the company or individual name.
+        /// </summary>
+        public string Company { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the e-mail address.
+        /// </summary>
+        public string Email { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the phone number as typed.
+        /// </summary>
+        public string Phone { get; set; } = string.Empty;
+    }
+
+    /// <summary>
+    /// The row that says an event is public (Event.usp_Contact_Manage ActionId 9, first result set); no row means the event is not public.
+    /// </summary>
+    public class PublicEventIdResult
+    {
+        /// <summary>
+        /// Gets or sets the event identifier.
+        /// </summary>
+        public int EventId { get; set; }
     }
 }

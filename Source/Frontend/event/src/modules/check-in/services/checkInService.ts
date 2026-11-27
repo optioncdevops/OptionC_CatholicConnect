@@ -1,7 +1,7 @@
-import { unwrapEnvelope, type ApiResponse, type ApiResult, type PagedResult } from '@app/api/unwrapEnvelope'
+import { unwrapEnvelope, type ApiResponse, type ApiResult } from '@app/api/unwrapEnvelope'
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
-import type { CheckInAttendee, CheckInCodeInput, CheckInEventPick, CheckInEventPickQuery, CheckInPage, CheckInQuery } from '../types/CheckIn.types'
+import type { CheckInAttendee, CheckInCodeInput, CheckInPage, CheckInQuery } from '../types/CheckIn.types'
 
 const route = (action: string) => apiPath('event', 'CheckIn', action)
 
@@ -25,8 +25,4 @@ export const checkInService = {
   /** The row action Undo Check-In. */
   undo: async (eventId: number, id: number): Promise<ApiResult<CheckInAttendee>> =>
     unwrapEnvelope(await httpClient.put<ApiResponse<CheckInAttendee>>(route('UndoCheckIn'), undefined, { params: { eventId, id } })),
-
-  /** One page of the events of the parish for the event picker (`Event/GetEvents`). */
-  events: async (query: CheckInEventPickQuery): Promise<ApiResult<PagedResult<CheckInEventPick>>> =>
-    unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<CheckInEventPick>>>(apiPath('event', 'Event', 'GetEvents'), { params: query })),
 }

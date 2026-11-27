@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { Check, ChevronDown, Search, X } from 'lucide-react'
+import { Check, ChevronDown, Search, X } from '@app/components/icons/fontAwesome'
 import { Spinner } from '@app/components/ui/Spinner'
 import { useClickOutside } from '@app/hooks/useClickOutside'
 import { cn } from '@app/utilities/cn'
@@ -28,10 +28,12 @@ export interface OptionPickerProps {
   footer?: ReactNode
   /** Icon at the start of the field, as in `TextField`. */
   startIcon?: ReactNode
+  /** Hide the label visually (a screen reader still reads it) and drop the line reserved for a message, for a control in a toolbar. */
+  hideLabel?: boolean
 }
 
 /** Shared engine of `Select` and `MultiSelect`: a combobox button that opens a searchable, keyboard-navigable listbox. The clear and chip-remove controls are real buttons beside it. */
-export function OptionPicker({ label, hint, error, required, placeholder = 'Select...', options, selected, multiple, searchable = true, clearable = true, disabled, loading, onSearch, onChange, id, footer, startIcon }: OptionPickerProps) {
+export function OptionPicker({ label, hint, error, required, placeholder = 'Select...', options, selected, multiple, searchable = true, clearable = true, disabled, loading, onSearch, onChange, id, footer, startIcon, hideLabel }: OptionPickerProps) {
   const autoId = useId()
   const fieldId = id ?? autoId
   const [open, setOpen] = useState(false)
@@ -59,7 +61,7 @@ export function OptionPicker({ label, hint, error, required, placeholder = 'Sele
     listRef.current?.querySelectorAll<HTMLElement>('[role="option"]')[active]?.scrollIntoView({ block: 'nearest' })
   }, [open, active])
 
-  const focusTrigger = () => { triggerRef.current?.focus() }
+  const focusTrigger = () => { triggerRef.current?.focus({ preventScroll: true }) }
 
   const pick = (value: string) => {
     if (multiple) onChange(selected.includes(value) ? selected.filter((v) => v !== value) : [...selected, value])
@@ -81,7 +83,7 @@ export function OptionPicker({ label, hint, error, required, placeholder = 'Sele
   const removeClass = 'inline-flex cursor-pointer items-center rounded hover:text-danger-600 focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:outline-none disabled:cursor-not-allowed dark:hover:text-danger-400 dark:focus-visible:ring-primary-400'
 
   return (
-    <FieldShell id={fieldId} label={label} required={required} hint={hint} error={error}>
+    <FieldShell id={fieldId} label={label} required={required} hint={hint} error={error} hideLabel={hideLabel}>
       <div ref={ref} className="relative" onKeyDown={onKey}>
         <div
           className={cn(

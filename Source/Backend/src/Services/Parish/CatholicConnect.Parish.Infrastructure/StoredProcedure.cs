@@ -24,6 +24,9 @@ namespace CatholicConnect.Parish.Infrastructure
         /// <summary>One account (by e-mail or id) with PasswordMatches, its held roles and its menu, three result sets. Parameters: @Email, @UserId, @RoleId, @Password.</summary>
         public const string AuthenticationGetUser = "Parish.usp_Authentication_GetUser";
 
+        /// <summary>The id of the live account with an e-mail in the parish CFR named, allowed to use the Parish portal (script 159). Parameters: @Email, @ParishId.</summary>
+        public const string AuthenticationFindLaunchUser = "Parish.usp_Authentication_FindLaunchUser";
+
         /// <summary>Replaces the password when the current one is right (encrypted in SQL). Parameters: @UserId, @CurrentPassword, @NewPassword, @UpdatedBy. Returns RowsAffected.</summary>
         public const string AuthenticationChangePassword = "Parish.usp_Authentication_ChangePassword";
 
@@ -359,6 +362,14 @@ namespace CatholicConnect.Parish.Infrastructure
         /// </summary>
         public const string MassScheduleManage = "Parish.usp_MassSchedule_Manage";
 
+        /// <summary>
+        /// The mass requests of the parish selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id, 5 list with the count (also report 75), 6 decide,
+        /// 7 options, 8 member lookup); a caller of role 10 acts on the own member's requests only. Parameters: @ActionId, @ParishId, @UserId, @RoleId, @Id,
+        /// @ChurchId, @RequesterKind, @FamilyId, @MemberId, @FirstName, @LastName, @Email, @Mobile, @DedicatedTo, @Intention, @FirstChoiceDate, @SecondChoiceDate,
+        /// @AdditionalInformation, @Status, @PaymentAmount, @DecisionReason, @FromDate, @ToDate, the paging parameters.
+        /// </summary>
+        public const string MassRequestManage = "Parish.usp_MassRequest_Manage";
+
         /// <summary>The table type of the days of a mass schedule (DayId).</summary>
         public const string MassScheduleDayType = "Parish.MassScheduleDayType";
 
@@ -439,14 +450,6 @@ namespace CatholicConnect.Parish.Infrastructure
         public const string AnnouncementAudienceType = "dbo.AnnouncementAudienceType";
 
         /// <summary>
-        /// The newsletters of the parish selected by @ActionId (1 insert, 2 update: Result and PreviousFileName, the file columns change only when
-        /// @StoredFileName is given, 3 delete, 4 get by id, 5 one page then the count, 6 the file of one newsletter). Parameters: @ActionId, @ParishId, @Id,
-        /// @Name, @DateFrom, @DateTo, @OriginalFileName, @StoredFileName, @ContentType, @SizeBytes, @FromDate, @ToDate, @CreatedBy, @UpdatedBy, @PageNumber,
-        /// @PageSize, @Search, @SortBy, @SortDescending.
-        /// </summary>
-        public const string NewsletterManage = "Parish.usp_Newsletter_Manage";
-
-        /// <summary>
         /// The connect cards of the parish selected by @ActionId (1 insert, 2 update: Result and PreviousFileName, 3 delete, 4 get by id: the card, its audience,
         /// its gallery images, 5 one page of the cards the caller may see then the count, 6 options: the card types and the roles, 7 add a gallery image, 8 remove
         /// a gallery image: Result and StoredFileName, 9 the file of one gallery image, 10 the file of the background). Parameters: @ActionId, @ParishId,
@@ -458,6 +461,53 @@ namespace CatholicConnect.Parish.Infrastructure
 
         /// <summary>The table type of the roles a connect card is shown to (RoleId).</summary>
         public const string ConnectCardAudienceType = "Parish.ConnectCardAudienceType";
+
+        /// <summary>
+        /// The categories of the Virtual Store of the parish selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id, 5 one page then the count, 6 the
+        /// categories in use). Parameters: @ActionId, @ParishId, @UserId, @Id, @Name, @Description, @DisplayOrder, @IsInUse, @PageNumber, @PageSize, @Search,
+        /// @SortBy, @SortDescending.
+        /// </summary>
+        public const string StoreCategoryManage = "Parish.usp_StoreCategory_Manage";
+
+        /// <summary>
+        /// The items of the Virtual Store of the parish (the staff side) selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id: the item then its photos,
+        /// 5 one page then the count, 6 options: four lists, 7 status of one or many items, 8 quantity, 9 quantity grid, 10 add a photo, 11 remove a photo: Result and
+        /// StoredFileName, 12 main photo, 13 the file of one photo, 14 the last 20 changes). Parameters: @ActionId, @ParishId, @UserId, @Id, @CategoryId, @Name,
+        /// @Code, @ShortDescription, @FullDescription, @Quantity, @UnitId, @LowStockLevel, @Price, @PriceNote, @IsFeatured, @NewUntil, @NotesForOffice,
+        /// @PublishStatus, @RowVersion, @Reason, @IsAdjustment, @Operation, @Ids (<see cref="StoreIdType"/>), @Quantities (<see cref="StoreQuantityType"/>),
+        /// @ImageId, @OriginalFileName, @StoredFileName, @SizeBytes, @AvailabilityId, @FeaturedOnly, @StaleOnly, @PageNumber, @PageSize, @Search, @SortBy,
+        /// @SortDescending.
+        /// </summary>
+        public const string StoreItemManage = "Parish.usp_StoreItem_Manage";
+
+        /// <summary>
+        /// The dashboard of the Virtual Store for the staff of the parish (one job, so no @ActionId): four result sets, the counts of the items, the price flags of the
+        /// store, the items by category and the recently updated items. Parameter: @ParishId.
+        /// </summary>
+        public const string StoreItemOverview = "Parish.usp_StoreItem_GetOverview";
+
+        /// <summary>
+        /// The Virtual Store as the members see it, selected by @ActionId (1 banner then the hours, 2 one page of the published items then the count, 3 one item then
+        /// its photos, 4 the featured items then the new arrivals, 5 the categories with published items, 6 the file of one photo). Parameters: @ActionId,
+        /// @ParishId, @Id, @CategoryId, @AvailabilityId, @ImageId, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.
+        /// </summary>
+        public const string StoreCatalogManage = "Parish.usp_StoreCatalog_Manage";
+
+        /// <summary>
+        /// The store settings of the parish selected by @ActionId (1 get then the hours, 2 save). Parameters: @ActionId, @ParishId, @UserId, @IsEnabled, @StoreName,
+        /// @About, @Location, @MapLink, @ContactPhone, @ContactEmail, @HoursNote, @NoticeText, @NoticeFrom, @NoticeTo, @ShowPrices, @Currency, @ShowQuantity,
+        /// @StaleAfterDays, @Hours (<see cref="StoreHourType"/>).
+        /// </summary>
+        public const string StoreSettingManage = "Parish.usp_StoreSetting_Manage";
+
+        /// <summary>The table type of the items of a status change (Id).</summary>
+        public const string StoreIdType = "Parish.StoreIdType";
+
+        /// <summary>The table type of the quantity grid (ItemId, Quantity).</summary>
+        public const string StoreQuantityType = "Parish.StoreQuantityType";
+
+        /// <summary>The table type of the opening hours of the store (DayOfWeek, IsOpen, OpenTime, CloseTime).</summary>
+        public const string StoreHourType = "Parish.StoreHourType";
 
         /// <summary>
         /// The blog (@Kind 1) and forum (@Kind 2) posts of the parish selected by @ActionId (1 insert, 2 update: Result and PreviousFileName, the image changes
@@ -522,6 +572,13 @@ namespace CatholicConnect.Parish.Infrastructure
         /// read it. Parameters: @ParishId, @UserId, @RoleId.
         /// </summary>
         public const string DashboardGet = "Parish.usp_Dashboard_Get";
+
+        /// <summary>
+        /// The Parish 360 View of the parish (owner decision O5): seven result sets (the parish header, the access row, the counts of Parish.fn_ParishCounts, the
+        /// clergy, the mission parishes, the latest entries of each register the role may read (a role 10 caller only those of the own family), the upcoming
+        /// activities), each empty when the parish is gone or the role may not read it. Parameters: @ParishId, @UserId, @RoleId.
+        /// </summary>
+        public const string Parish360Get = "Parish.usp_Parish360_Get";
 
         /// <summary>
         /// The letterhead of a printed or exported report: the parish name and address, the diocese, the pastor, the logo file name and the caller's name

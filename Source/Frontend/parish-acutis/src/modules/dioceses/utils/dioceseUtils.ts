@@ -75,7 +75,7 @@ export const emptyDiocese = (countryId = ''): DioceseFormValues => ({
   password: '', confirmPassword: '', logo: [], removeLogo: false,
 })
 
-/** Fills the edit form from the API record; the password fields stay empty (the API never returns a password). */
+/** Fills the edit form from the API record; the administrator fields stay empty (an edit neither shows nor sends the account). */
 export const toFormValues = (diocese: Diocese): DioceseFormValues => ({
   code: diocese.code,
   name: diocese.name,
@@ -94,10 +94,10 @@ export const toFormValues = (diocese: Diocese): DioceseFormValues => ({
   fax: diocese.fax ?? '',
   website: diocese.website ?? '',
   isClosed: diocese.isClosed,
-  adminFirstName: diocese.adminFirstName ?? '',
-  adminLastName: diocese.adminLastName ?? '',
-  adminGender: diocese.adminGender === null ? '' : String(diocese.adminGender),
-  adminEmail: diocese.adminEmail ?? '',
+  adminFirstName: '',
+  adminLastName: '',
+  adminGender: '',
+  adminEmail: '',
   password: '',
   confirmPassword: '',
   logo: [],
@@ -126,20 +126,19 @@ const toDioceseInput = (v: DioceseFormValues): DioceseInput => ({
   fax: emptyToUndefined(v.fax) ?? null,
   website: emptyToUndefined(v.website) ?? null,
   isClosed: v.isClosed,
+  logo: v.logo[0] ?? null,
+})
+
+/** The body of an add: the diocese and its administrator account with the password typed twice. */
+export const toCreateInput = (v: DioceseFormValues): DioceseCreateInput => ({
+  ...toDioceseInput(v),
   adminFirstName: v.adminFirstName.trim(),
   adminLastName: v.adminLastName.trim(),
   adminGender: toGender(v.adminGender),
   adminEmail: v.adminEmail.trim(),
-  logo: v.logo[0] ?? null,
+  password: v.password,
+  confirmPassword: v.confirmPassword,
 })
 
-/** The body of an add: the diocese and the administrator's password typed twice. */
-export const toCreateInput = (v: DioceseFormValues): DioceseCreateInput => ({ ...toDioceseInput(v), password: v.password, confirmPassword: v.confirmPassword })
-
-/** The body of an update: the password pair only when a new password was typed; `removeLogo` is ignored by the API when a new logo is sent. */
-export const toUpdateInput = (v: DioceseFormValues): DioceseUpdateInput => ({
-  ...toDioceseInput(v),
-  password: v.password === '' ? null : v.password,
-  confirmPassword: v.password === '' ? null : v.confirmPassword,
-  removeLogo: v.removeLogo,
-})
+/** The body of an update: the diocese without any administrator value (the API keeps the account); `removeLogo` is ignored by the API when a new logo is sent. */
+export const toUpdateInput = (v: DioceseFormValues): DioceseUpdateInput => ({ ...toDioceseInput(v), removeLogo: v.removeLogo })

@@ -425,6 +425,29 @@ namespace CatholicConnect.Event.Application.Tests.Services
             ReceivedId = id;
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Outcome);
         }
+
+        /// <summary>Gets or sets the contacts answered by GetEventContactListAsync.</summary>
+        public List<EventContactResult> EventContacts { get; set; } = [];
+
+        /// <summary>Records the event identifier and returns the configured contacts.</summary>
+        /// <param name="eventId">The event identifier.</param>
+        /// <returns>The configured contacts.</returns>
+        public Task<List<EventContactResult>> GetEventContactListAsync(int eventId)
+        {
+            CallNames.Add(nameof(GetEventContactListAsync));
+            ReceivedId = eventId;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(EventContacts);
+        }
+
+        /// <summary>Records the body and returns the configured outcome.</summary>
+        /// <param name="input">The body.</param>
+        /// <returns>The configured outcome.</returns>
+        public Task<ContentSaveResult> SaveEventContactsAsync(EventContactsDTO input)
+        {
+            CallNames.Add(nameof(SaveEventContactsAsync));
+            ReceivedArgument = input;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Outcome);
+        }
     }
 
     /// <summary>

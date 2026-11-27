@@ -24,6 +24,27 @@ export const formatDateTime = (value: string | Date | null | undefined): string 
   return date ? format(date, 'MM/dd/yyyy h:mm a') : '-'
 }
 
+/** Matches a date-time that already carries `Z` or an offset (`+05:30`). */
+const HAS_OFFSET = /(Z|[+-]\d{2}:?\d{2})$/i
+
+/** The `MM/dd/yyyy h:mm a` text of a UTC audit timestamp (created, booked, submitted, completed). The API sends these without `Z`; they are read as UTC and shown in the browser's time zone; `-` when empty. */
+export const formatUtcDateTime = (value: string | null | undefined): string => {
+  const text = value?.trim() ?? ''
+  return text === '' ? '-' : formatDateTime(HAS_OFFSET.test(text) ? text : `${text}Z`)
+}
+
+/** The short date `18 Nov 2026`, or `-` when the value is empty or not a date (same date-only rule as `formatDate`). */
+export const formatDateMedium = (value: string | Date | null | undefined): string => {
+  const date = toDate(value)
+  return date ? format(date, 'd MMM yyyy') : '-'
+}
+
+/** The short date and 12-hour time `18 Nov 2026, 2:05 PM`, or `-` when empty (same time-zone rule as `formatDateTime`). */
+export const formatDateTimeMedium = (value: string | Date | null | undefined): string => {
+  const date = toDate(value)
+  return date ? format(date, 'd MMM yyyy, h:mm a') : '-'
+}
+
 /** The current moment as `11/18/2026 2:05 PM` (a print footer: when the sheet was printed). */
 export const formatNowDateTime = (): string => formatDateTime(new Date())
 
@@ -38,6 +59,19 @@ const ISO_DATE_TIME_START = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})/
 
 /** `yyyy-MM-ddTHH:mm`, the value of a native date-time input, taken from the text of an API date-time (never shifted by a time zone); `''` when there is none. */
 export const toInputDateTime = (value: string | null | undefined): string => ISO_DATE_TIME_START.exec(value?.trim() ?? '')?.[1] ?? ''
+
+/** The local `yyyy-MM-ddTHH:mm` of a date-time input as the UTC instant an API reads (`2026-11-23T14:30:00Z`); `undefined` when empty or not a date. */
+export const localToUtcInstant = (value: string | null | undefined): string | undefined => {
+  const text = value?.trim() ?? ''
+  const date = parseISO(text)
+  return text !== '' && isValid(date) ? date.toISOString().replace(/\.\d{3}Z$/, 'Z') : undefined
+}
+
+/** A UTC instant of an API (`...Z`) as the local `yyyy-MM-ddTHH:mm` of a date-time input; `''` when empty or not a date. */
+export const utcInstantToLocal = (value: string | null | undefined): string => {
+  const date = toDate(value?.trim())
+  return date ? format(date, "yyyy-MM-dd'T'HH:mm") : ''
+}
 
 /** Matches the `HH:mm` start of an API time (`07:30:00`) or of a time input (`07:30`). */
 const TIME_START = /^([01]\d|2[0-3]):([0-5]\d)/
@@ -109,3 +143,40 @@ export const isoTimePart = (value: string | null | undefined): string => ISO_TIM
 
 /** A date (`yyyy-MM-dd`) and a time (`HH:mm`) of two native inputs as the API date-time `yyyy-MM-ddTHH:mm:00`; `''` when either is empty or not in that form. */
 export const joinDateTime = (date: string, time: string): string => (isoDatePart(date) !== '' && INPUT_TIME.test(time) ? `${date}T${time}:00` : '')
+
+/** The calendar year of a date in the local time zone (`2026`), today's by default; `0` for an invalid date. */
+export const currentYear = (now: Date = new Date()): number => (isValid(now) ? now.getFullYear() : 0)
+
+/** Matches a US `MM/dd/yyyy` date, the form a legacy API sends (SQL Server `CONVERT(..., 101)`), or the short `M/d/yyyy` a person types. */
+const US_DATE = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/
+
+/**
+ * A US `MM/dd/yyyy` (or `M/d/yyyy`) date as `yyyy-MM-dd`; an ISO date or date-time gives its date part; `''` when there is none or it is not a
+ * real date. The text is only re-ordered, never read as a time, so no time zone can shift it.
+ */
+export const fromUsDate = (value: string | null | undefined): string => {
+  const text = value?.trim() ?? ''
+  const match = US_DATE.exec(text)
+  return isoDatePart(match ? `${match[3] ?? ''}-${(match[1] ?? '').padStart(2, '0')}-${(match[2] ?? '').padStart(2, '0')}` : text)
+}
+
+/** A `yyyy-MM-dd` date (or the date of an ISO date-time) as the US `MM/dd/yyyy` a legacy API reads; `''` when there is none or it is not a real date. */
+export const toUsDate = (value: string | null | undefined): string => {
+  const iso = isoDatePart(value)
+  return iso === '' ? '' : `${iso.slice(5, 7)}/${iso.slice(8, 10)}/${iso.slice(0, 4)}`
+}
+
+/** Whether a text starts with an ISO date-time (`yyyy-MM-ddTHH:mm`). */
+export const isIsoDateTime = (value: string | null | undefined): boolean => ISO_DATE_TIME_START.test(value?.trim() ?? '')
+
+/** Matches a SQL Server date-time sent as text with a space between the date and the time (`yyyy-MM-dd HH:mm:ss`). */
+const SPACED_DATE_TIME_START = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})/
+
+/** A date-time sent with a space (`yyyy-MM-dd HH:mm:ss`, a legacy API) in the ISO form (`yyyy-MM-ddTHH:mm:ss`); other text is returned trimmed; `''` when empty. */
+export const spacedToIsoDateTime = (value: string | null | undefined): string => (value ?? '').trim().replace(SPACED_DATE_TIME_START, '$1T$2')
+
+/** The year of an ISO date or date-time (`2026` for `2026-11-19`); undefined when there is no real date. */
+export const isoYear = (value: string | null | undefined): number | undefined => {
+  const date = isoDatePart(value)
+  return date === '' ? undefined : Number(date.slice(0, 4))
+}

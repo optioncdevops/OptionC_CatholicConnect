@@ -1,6 +1,7 @@
 import type { NavLayout } from '@app/components/layout/navTree'
 import type { AccountPhotoSource } from '@app/hooks/useAccountPhoto'
 import type { ApiService } from './apiRoutes'
+import type { PagePreviewResolver } from '@app/components/layout/PageHeader'
 
 /** The API that issues the sign-in token of this app: the Parish API (`Authentication/SignIn`, decision P1 of Doc/Migration/ParishPortal/README.md). */
 const authApi: ApiService | null = 'parish'
@@ -19,8 +20,9 @@ export const appConfig = {
   appName: 'Catholic Manager',
   /** The page title of the one module of this app (the Parish API). */
   moduleTitle: 'Parish',
-  pageSizes: [10, 25, 50, 100],
-  defaultPageSize: 10,
+  /** Rows-per-page choices of a list; 25 is the default (an "All" choice is added by a table that holds its whole list). */
+  pageSizes: [25, 50, 75, 100],
+  defaultPageSize: 25,
   maxFileSizeMb: 10,
   allowedFileExtensions: ['pdf', 'jpg', 'jpeg', 'png', 'docx', 'xlsx', 'csv'],
   searchDebounceMs: 350,
@@ -30,4 +32,6 @@ export const appConfig = {
   profilePath,
   accountPhoto,
   navLayout,
+  /** The Preview button of the page header: this app has none. */
+  pagePreview: null as PagePreviewResolver | null,
 } as const

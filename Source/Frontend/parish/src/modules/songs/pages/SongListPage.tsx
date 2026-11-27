@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
-import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Select } from '@app/components/form'
+import { Select } from '@app/components/formControls'
 import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -98,8 +98,8 @@ export default function SongListPage() {
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
+        onRowClick={(row) => { void navigate('/edit-song', { state: { id: row.id } }) }}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by song name"
         exportFileName="song-library"
         emptyTitle="No Songs Found"
         emptyDescription={access.canWrite ? 'Try a different search, or add the first song.' : 'Try a different search.'}

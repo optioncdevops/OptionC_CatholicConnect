@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { Pencil, Trash2 } from 'lucide-react'
+import { Pencil, Trash2 } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { Icon } from '@app/components/ui'
@@ -45,7 +45,6 @@ export function MassScheduleTable({ id, rows, loading, onEdit, onDelete, emptyDe
       data={rows}
       getRowId={(row) => `${String(row.scheduleId)}-${String(row.rowNo)}`}
       loading={loading}
-      searchPlaceholder="Search the schedule"
       exportFileName="mass-schedule"
       emptyTitle="No Mass Schedule Found"
       emptyDescription={emptyDescription}

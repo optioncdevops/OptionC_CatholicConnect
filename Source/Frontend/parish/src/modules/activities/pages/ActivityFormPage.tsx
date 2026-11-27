@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
-import { Save, X } from 'lucide-react'
+import { Save, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormMultiSelect, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/form'
+import { Form, FormActions, FormGrid, FormMultiSelect, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -55,7 +55,7 @@ function ActivityForm({ route }: { route: ActivityRouteState }) {
   const establishedOn = isoDatePart(options.data?.parent.establishedOn)
   const schema = useMemo(() => activitySchema(establishedOn), [establishedOn])
   const values = useMemo(() => (existing.data ? toActivityFormValues(existing.data) : undefined), [existing.data])
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<ActivityFormValues>({
+  const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<ActivityFormValues>({
     resolver: zodResolver(schema),
     defaultValues: emptyActivity(),
     values,
@@ -102,7 +102,7 @@ function ActivityForm({ route }: { route: ActivityRouteState }) {
       <Show when={!options.data.parent.isActive}>
         <Alert tone="info" title={PAGE_TITLE}>This group is inactive, so its activities are read only.</Alert>
       </Show>
-      <Form id="formActivity" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
+      <Form id="formActivity" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionActivity" title={options.data.parent.name}>
           <FormGrid>

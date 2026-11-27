@@ -1,12 +1,12 @@
-import { useState, type ChangeEvent } from 'react'
+import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Eye, Save, X } from 'lucide-react'
+import { Eye, Save, X } from '@app/components/icons/fontAwesome'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSpan, FormTextField, FormTextarea, NativeSelect } from '@app/components/form'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSpan, FormTextField, FormTextarea, Select } from '@app/components/formControls'
 import { PageHeader, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Button, PrimaryCard, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -62,8 +62,8 @@ function CustomReportForm({ isEdit, id }: { isEdit: boolean; id: number | undefi
   //#endregion
 
   //#region Handlers
-  const handleTypeChange = (event: ChangeEvent<HTMLSelectElement>) => {
-    setValue('typeId', event.target.value, { shouldDirty: true, shouldValidate: true })
+  const handleTypeChange = (typeId: string | null) => {
+    setValue('typeId', typeId ?? '', { shouldDirty: true, shouldValidate: true })
     setValue('columnIds', [], { shouldDirty: true })
     setPreview(undefined)
     setPreviewState(INITIAL_TABLE_STATE)
@@ -112,11 +112,11 @@ function CustomReportForm({ isEdit, id }: { isEdit: boolean; id: number | undefi
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionCustomReportDetails" title="Report Details">
           <FormGrid>
-            <NativeSelect
+            <Select
               id="ddlCustomReportType"
               label="Report Type"
               required
-              autoFocus={!isEdit}
+              clearable={false}
               disabled={isEdit}
               placeholder="Select report type"
               options={CUSTOM_REPORT_TYPE_OPTIONS}
@@ -148,7 +148,7 @@ function CustomReportForm({ isEdit, id }: { isEdit: boolean; id: number | undefi
           </Row>
         </FormSection>
 
-        <FormActions variant="inline">
+        <FormActions>
           <Show when={access.canWrite}>
             <Button startIcon={<Icon as={Save} />} id="btnSaveCustomReport" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </Show>

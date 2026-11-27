@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { Save, X } from 'lucide-react'
+import { Save, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSwitch, FormTextField } from '@app/components/form'
+import { Form, FormActions, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSwitch, FormTextField } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, PageSpinner, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -34,7 +34,7 @@ export default function GeneralSettingPage() {
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, reset, formState: { isSubmitting } } = useForm<ParishSettingFormValues>({
+  const { control, handleSubmit, reset, formState: { isSubmitting, isDirty } } = useForm<ParishSettingFormValues>({
     resolver: zodResolver(parishSettingSchema),
     defaultValues: emptyParishSetting(),
     values: detail.data ? toFormValues(detail.data.setting) : undefined,
@@ -70,7 +70,7 @@ export default function GeneralSettingPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} description={detail.data?.setting.parishName} />
-      <Form id="formGeneralSetting" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
+      <Form id="formGeneralSetting" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormSection id="sectionPrefixSettings" title="Prefix Settings">
           <Alert tone="info" title="Id Format">
             Enter the prefix of each id, for example PAR for ids like PAR00001: the number is added when a profile or a register entry is created. Choose Enter Manually to type every id yourself.

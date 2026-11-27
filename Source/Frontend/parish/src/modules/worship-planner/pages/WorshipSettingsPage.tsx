@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react'
-import { Save } from 'lucide-react'
+import { Save } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormSection, FormTextField } from '@app/components/form'
+import { Form, FormActions, FormGrid, FormSection, FormTextField } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -40,7 +40,7 @@ export default function WorshipSettingsPage() {
 
   //#region Form
   const values = useMemo(() => (setting.data ? toWorshipSettingFormValues(setting.data) : undefined), [setting.data])
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<WorshipSettingFormValues>({
+  const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<WorshipSettingFormValues>({
     resolver: zodResolver(worshipSettingSchema),
     defaultValues: toWorshipSettingFormValues(undefined),
     values,
@@ -69,7 +69,7 @@ export default function WorshipSettingsPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} description="The default times prefill a new worship service and a new rehearsal." />
-      <Form id="formWorshipSettings" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
+      <Form id="formWorshipSettings" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         {PANELS.map((panel, index) => (
           <FormSection key={panel.prefix} id={`section${panel.id}Times`} title={panel.title}>
             <FormGrid cols={4}>

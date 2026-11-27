@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { eventService } from '../services/eventService'
-import type { CoordinatorQuery, EventGreetingsInput, EventInput, EventQuery } from '../types/Event.types'
+import type { ContactPickQuery, CoordinatorQuery, EventContactsInput, EventGreetingsInput, EventModuleFlags, EventInput, EventQuery } from '../types/Event.types'
 
 /** Query keys of the events module: one place, so a mutation invalidates exactly what it changed. The list keys hold the whole query. */
 export const eventKeys = {
@@ -11,9 +11,11 @@ export const eventKeys = {
   detail: (id: number) => ['events', 'detail', id] as const,
   options: ['events', 'options'] as const,
   coordinators: (query: CoordinatorQuery) => ['events', 'coordinators', query] as const,
+  contactPicks: (query: ContactPickQuery) => ['events', 'contactPicks', query] as const,
+  modules: (eventId: number) => ['events', 'modules', eventId] as const,
+  eventContacts: (eventId: number) => ['events', 'contacts', eventId] as const,
   image: (eventId: number, imageId: number) => ['events', 'image', eventId, imageId] as const,
   logo: (eventId: number, fileName: string) => ['events', 'logo', eventId, fileName] as const,
-  switches: (eventId: number) => ['events', 'switches', eventId] as const,
 }
 
 /** Refetches the lists and the open events after a change; the image and logo files are never refetched (they do not change under the same key). */
@@ -36,17 +38,6 @@ export const useEvent = (id: number | undefined) =>
     refetchOnWindowFocus: false,
   })
 
-/** The module switches of the event of the edit page, read every time the page opens (a switch just changed on Event Settings shows at once). */
-export const useEventModuleSwitches = (id: number | undefined) =>
-  useQuery({
-    queryKey: eventKeys.switches(id ?? 0),
-    queryFn: () => eventService.moduleSwitches(id ?? 0),
-    select: (result) => result.data,
-    enabled: id !== undefined,
-    gcTime: 0,
-    refetchOnWindowFocus: false,
-  })
-
 /** The lists of the event form (lookups of the parish and time zones). */
 export const useEventOptions = (enabled = true) =>
   useQuery({ queryKey: eventKeys.options, queryFn: () => eventService.options(), select: (result) => result.data, refetchOnWindowFocus: false, enabled })
@@ -54,6 +45,34 @@ export const useEventOptions = (enabled = true) =>
 /** The first page of the coordinators that match the typed text; the previous page stays while the next one loads. */
 export const useCoordinators = (query: CoordinatorQuery) =>
   useQuery({ queryKey: eventKeys.coordinators(query), queryFn: () => eventService.coordinators(query), select: (result) => result.data.items, placeholderData: keepPreviousData })
+
+/** The first page of the directory contacts that match the typed text; the previous page stays while the next one loads. */
+export const useContactPicks = (query: ContactPickQuery) =>
+  useQuery({ queryKey: eventKeys.contactPicks(query), queryFn: () => eventService.contactPicks(query), select: (result) => result.data.items, placeholderData: keepPreviousData })
+
+/** The contacts chosen for an event, read from the API every time the form opens. */
+export const useEventContacts = (eventId: number | undefined) =>
+  useQuery({ queryKey: eventKeys.eventContacts(eventId ?? 0), queryFn: () => eventService.eventContacts(eventId ?? 0), select: (result) => result.data, enabled: eventId !== undefined, gcTime: 0, refetchOnWindowFocus: false })
+
+/** The module switches of an event, read from the API every time the form opens. */
+export const useEventModules = (eventId: number | undefined) =>
+  useQuery({ queryKey: eventKeys.modules(eventId ?? 0), queryFn: () => eventService.modules(eventId ?? 0), select: (result) => result.data, enabled: eventId !== undefined, gcTime: 0, refetchOnWindowFocus: false })
+
+/** Saves the module switches of an event (an add or an edit of the event form). */
+export function useSaveEventModules() {
+  return useMutation({
+    mutationFn: ({ eventId, input }: { eventId: number; input: EventModuleFlags }): Promise<ApiResult<null>> => eventService.saveModules(eventId, input),
+  })
+}
+
+/** Saves the contacts of an event; answers with the `ApiResult`, and the chosen list refetches. */
+export function useSaveEventContacts() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (input: EventContactsInput): Promise<ApiResult<null>> => eventService.saveEventContacts(input),
+    onSuccess: (_result, input) => client.invalidateQueries({ queryKey: eventKeys.eventContacts(input.eventId) }),
+  })
+}
 
 /** An add answers with the `ApiResult` (and the new id) for the page's toast; the lists refetch. */
 export function useCreateEvent() {

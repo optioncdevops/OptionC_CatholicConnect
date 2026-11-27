@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ClipboardCheck, Eye } from 'lucide-react'
+import { ClipboardCheck, Eye } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -55,8 +55,8 @@ export default function SurveyFormListPage() {
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
+        onRowClick={(row) => { void navigate('/answer-survey', { state: { id: row.id } }) }}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by survey name"
         columnMenu={false}
         emptyTitle="No Open Surveys"
         emptyDescription="There is no survey to answer right now."

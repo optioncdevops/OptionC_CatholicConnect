@@ -43,6 +43,9 @@ namespace CatholicConnect.Diocese.Infrastructure
             /// <summary>The search text, or NULL for no search (PagedQueryDTO.Search).</summary>
             public const string Search = "@Search";
 
+            /// <summary>A list of dbo.Parish ids as a JSON array: the parishes added to a vicariate (Vicariate) or the chosen parishes of a scope-3 notification (ParishNotification).</summary>
+            public const string ParishIds = "@ParishIds";
+
             /// <summary>The sort column name, matched against a whitelist in the procedure (PagedQueryDTO.SortBy).</summary>
             public const string SortBy = "@SortBy";
 
@@ -219,35 +222,26 @@ namespace CatholicConnect.Diocese.Infrastructure
 
             /// <summary>The start of an activity or a meeting (date and time).</summary>
             public const string StartsAt = "@StartsAt";
-        }
 
-        /// <summary>
-        /// Parameters of the AuthenticationController procedures.
-        /// </summary>
-        public static class Authentication
-        {
-            /// <summary>The account identifier.</summary>
+            /// <summary>The plain text of an announcement or of a parish notification.</summary>
+            public const string Content = "@Content";
+
+            /// <summary>A vicariate (dbo.Vicariate.Id): the vicariate of a parish, the vicariate the parish list is filtered on, or the vicariate a parish notification is sent to.</summary>
+            public const string VicariateId = "@VicariateId";
+
+            /// <summary>The account identifier (sign-in, profile, password change).</summary>
             public const string UserId = "@UserId";
-
-            /// <summary>The feature whose access is checked (Diocese.ModuleFeature.Id).</summary>
-            public const string FeatureId = "@FeatureId";
 
             /// <summary>The current password of a password change, checked by the procedure.</summary>
             public const string CurrentPassword = "@CurrentPassword";
 
-            /// <summary>The new password of a password change, encrypted by the procedure (dbo.usp_Password_Encrypt).</summary>
+            /// <summary>The new password of a password change or a reset, encrypted by the procedure (dbo.usp_Password_Encrypt).</summary>
             public const string NewPassword = "@NewPassword";
 
-            /// <summary>The id of a sign-in-as transfer (dbo.LoginTransfer.Id).</summary>
-            public const string TransferId = "@TransferId";
-
-            /// <summary>The portal that consumes the transfer (a LoginTransferPortal value); a transfer made for another portal is neither consumed nor burned.</summary>
-            public const string TargetPortal = "@TargetPortal";
-
-            /// <summary>The SHA-256 hash (lower-case hexadecimal) of a reset token; the token itself is never sent to the database.</summary>
+            /// <summary>The SHA-256 hash (lower-case hexadecimal) of a reset or invite token; the token itself is never sent to the database.</summary>
             public const string TokenHash = "@TokenHash";
 
-            /// <summary>The minutes a reset token stays valid, passed from PasswordResetLimits.</summary>
+            /// <summary>The minutes a reset or invite token stays valid, passed from PasswordResetLimits.</summary>
             public const string ExpiryMinutes = "@ExpiryMinutes";
 
             /// <summary>The most reset tokens one account can be sent within the request window.</summary>
@@ -255,6 +249,30 @@ namespace CatholicConnect.Diocese.Infrastructure
 
             /// <summary>The length of the reset request window, in minutes.</summary>
             public const string WindowMinutes = "@WindowMinutes";
+
+            /// <summary>The landline number (a diocese, a congregation house or work).</summary>
+            public const string Phone = "@Phone";
+
+            /// <summary>The first day of a period (an announcement, a formation row).</summary>
+            public const string DateFrom = "@DateFrom";
+
+            /// <summary>The last day of a period, or NULL for no end (an announcement, a formation row).</summary>
+            public const string DateTo = "@DateTo";
+        }
+
+        /// <summary>
+        /// Parameters of the AuthenticationController procedures. The account, password and token parameters are in <see cref="Common"/>.
+        /// </summary>
+        public static class Authentication
+        {
+            /// <summary>The feature whose access is checked (Diocese.ModuleFeature.Id).</summary>
+            public const string FeatureId = "@FeatureId";
+
+            /// <summary>The id of a sign-in-as transfer (dbo.LoginTransfer.Id).</summary>
+            public const string TransferId = "@TransferId";
+
+            /// <summary>The portal that consumes the transfer (a LoginTransferPortal value); a transfer made for another portal is neither consumed nor burned.</summary>
+            public const string TargetPortal = "@TargetPortal";
         }
 
         /// <summary>
@@ -281,15 +299,6 @@ namespace CatholicConnect.Diocese.Infrastructure
         /// </summary>
         public static class Announcement
         {
-            /// <summary>The announcement text (plain text).</summary>
-            public const string Content = "@Content";
-
-            /// <summary>The first day the announcement is shown.</summary>
-            public const string DateFrom = "@DateFrom";
-
-            /// <summary>The last day the announcement is shown, or NULL for no end.</summary>
-            public const string DateTo = "@DateTo";
-
             /// <summary>Who the announcement is posted to, as a JSON array of audience codes.</summary>
             public const string Audiences = "@Audiences";
         }
@@ -333,6 +342,24 @@ namespace CatholicConnect.Diocese.Infrastructure
         {
             /// <summary>The Bishop's message (plain text).</summary>
             public const string Message = "@Message";
+
+            /// <summary>The change summary written to the version row.</summary>
+            public const string ChangeSummary = "@ChangeSummary";
+
+            /// <summary>The version a get or a restore addresses.</summary>
+            public const string VersionNo = "@VersionNo";
+
+            /// <summary>The version the administrator saw; a newer one is a conflict.</summary>
+            public const string ExpectedVersionNo = "@ExpectedVersionNo";
+
+            /// <summary>The UTC instant the history filter starts at (inclusive): the start of the From day in the diocese time zone.</summary>
+            public const string UpdatedFromUtc = "@UpdatedFromUtc";
+
+            /// <summary>The UTC instant the history filter ends before (exclusive): the start of the day after the To day in the diocese time zone.</summary>
+            public const string UpdatedToUtc = "@UpdatedToUtc";
+
+            /// <summary>The name of the person who saved, as the history filter.</summary>
+            public const string UpdatedByName = "@UpdatedByName";
         }
 
         /// <summary>
@@ -355,9 +382,6 @@ namespace CatholicConnect.Diocese.Infrastructure
             /// <summary>The administrator (dbo.UserDetails.Id).</summary>
             public const string AdministratorId = "@AdministratorId";
 
-            /// <summary>The landline number.</summary>
-            public const string Phone = "@Phone";
-
             /// <summary>The fax number.</summary>
             public const string Fax = "@Fax";
 
@@ -370,7 +394,6 @@ namespace CatholicConnect.Diocese.Infrastructure
         {
             /// <summary>The vicar (dbo.UserDetails.Id).</summary>
             public const string VicarId = "@VicarId";
-
         }
         /// <summary>
         /// Parameters of the InstituteController procedure (Diocese.usp_Institute_Manage) that no other controller uses. The code and the name are in <see cref="Common"/>.
@@ -448,9 +471,6 @@ namespace CatholicConnect.Diocese.Infrastructure
         /// </summary>
         public static class Parish
         {
-            /// <summary>The vicariate of the parish, or the vicariate the list is filtered on.</summary>
-            public const string VicariateId = "@VicariateId";
-
             /// <summary>The pastor of a new parish (dbo.UserDetails.Id).</summary>
             public const string PastorId = "@PastorId";
 
@@ -494,6 +514,9 @@ namespace CatholicConnect.Diocese.Infrastructure
         /// </summary>
         public static class DioceseSetting
         {
+            /// <summary>The IANA time zone of the diocese (one of the seven USA zones).</summary>
+            public const string TimeZoneId = "@TimeZoneId";
+
             /// <summary>Whether the ids are generated from the prefixes (1) or typed by hand (0).</summary>
             public const string IsAutoCode = "@IsAutoCode";
 
@@ -631,6 +654,28 @@ namespace CatholicConnect.Diocese.Infrastructure
 
             /// <summary>The signed-in user who transfers (UserContextData.UserId), written on the new posting.</summary>
             public const string TransferredBy = "@TransferredBy";
+        }
+
+        /// <summary>
+        /// Parameters of the ParishNotificationController procedure (Diocese.usp_ParishNotification_Manage) that no other controller uses. The diocese, the id, the title, the content,
+        /// the vicariate, the audit and the paging parameters are in <see cref="Common"/>.
+        /// </summary>
+        public static class ParishNotification
+        {
+            /// <summary>1 when the parish administrators (the Admin and Pastor roles) receive the notification.</summary>
+            public const string ToAdministrators = "@ToAdministrators";
+
+            /// <summary>1 when the parish staff (the Staff role) receive the notification.</summary>
+            public const string ToStaff = "@ToStaff";
+
+            /// <summary>Which parishes receive the notification: 1 every parish, 2 one vicariate, 3 chosen parishes (a ParishNotificationScope value).</summary>
+            public const string Scope = "@Scope";
+
+            /// <summary>The first day the notification is meant for (date only).</summary>
+            public const string StartDate = "@StartDate";
+
+            /// <summary>The last day the notification is meant for (date only, never before the start date).</summary>
+            public const string EndDate = "@EndDate";
         }
     }
 }

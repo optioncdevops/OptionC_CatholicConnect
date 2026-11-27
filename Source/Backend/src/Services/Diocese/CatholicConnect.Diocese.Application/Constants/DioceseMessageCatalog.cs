@@ -2,10 +2,12 @@ namespace CatholicConnect.Diocese.Application.Constants
 {
     /// <summary>
     /// Diocese-specific status codes returned in ResultArgs.StatusCode, in addition to the shared ErrorCodes.
-    /// None yet: every outcome of the Diocese service maps to a shared code (409 for a duplicate, 422 for a rule, 403 for a right).
+    /// Most outcomes map to a shared code (409 for a duplicate, 422 for a rule, 403 for a right); the codes below are the exceptions.
     /// </summary>
     public static class DioceseErrorCodes
     {
+        /// <summary>The legacy OptionC Diocese API did not answer (connection refused, timeout): HTTP 503 Service Unavailable.</summary>
+        public const int LegacyApiUnavailable = 503;
     }
 
     /// <summary>
@@ -22,6 +24,30 @@ namespace CatholicConnect.Diocese.Application.Constants
 
         /// <summary>The transfer id of a sign-in-as request is missing.</summary>
         public const string TransferIdRequired = "Transfer Id Is Required.";
+
+        /// <summary>The CFR launch could not be verified (CFR refused the code).</summary>
+        public const string LaunchFailed = "Sign In From CFR Failed. Open The App From CFR Again.";
+
+        /// <summary>No Diocese portal account matches the CFR e-mail in the diocese CFR named.</summary>
+        public const string LaunchAccountNotFound = "No Diocese Account Matches Your CFR Email For This Diocese. Contact Your Administrator.";
+
+        /// <summary>The launch named no diocese (an organization, or nothing).</summary>
+        public const string LaunchEntityRequired = "Open The App From A Diocese In CFR.";
+
+        /// <summary>The launch is for the other kind of entity.</summary>
+        public const string LaunchEntityMismatch = "This Launch Is For A Parish. Open The Parish App From CFR.";
+
+        /// <summary>CFR does not know this product's id of the diocese.</summary>
+        public const string LaunchEntityNotLinked = "This Diocese Is Not Linked To Catholic Connect Yet. Contact Your Administrator.";
+
+        /// <summary>The launch code is missing.</summary>
+        public const string LaunchCodeRequired = "Launch Code Is Required.";
+
+        /// <summary>The launch code is longer than the limit.</summary>
+        public const string LaunchCodeTooLong = "Launch Code Is Too Long.";
+
+        /// <summary>The entity type of the launch is longer than the limit.</summary>
+        public const string LaunchEntityTypeTooLong = "Entity Type Is Too Long.";
 
         /// <summary>The account is locked.</summary>
         public const string AccountLocked = "Your Account Is Locked. Contact Your Administrator.";
@@ -179,6 +205,18 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>A vicariate used by parishes cannot be deleted (the legacy "Record referred").</summary>
         public const string VicariateInUse = "This Vicariate Is Used By Parishes And Cannot Be Deleted.";
 
+        /// <summary>Validation: Add Parish To The Vicariate was sent without a parish.</summary>
+        public const string VicariateParishesRequired = "Select At Least One Parish.";
+
+        /// <summary>Validation: a parish id of Add Parish To The Vicariate is not a valid identifier.</summary>
+        public const string VicariateParishIdInvalid = "Select A Valid Parish.";
+
+        /// <summary>Add Parish To The Vicariate: a chosen parish is not a live main parish of the diocese (procedure result -5).</summary>
+        public const string VicariateParishInvalid = "A Selected Parish Is Not A Parish Of This Diocese.";
+
+        /// <summary>Add Parish To The Vicariate: a chosen parish already belongs to another vicariate and is not moved (procedure result -6).</summary>
+        public const string VicariateParishInOtherVicariate = "A Selected Parish Already Belongs To Another Vicariate.";
+
         /// <summary>An institute with the same code exists in the diocese.</summary>
         public const string InstituteCodeExists = "Institute Id Already Exists.";
 
@@ -207,16 +245,13 @@ namespace CatholicConnect.Diocese.Application.Constants
         public const string InstituteIdRequired = "Institute Is Required.";
 
         /// <summary>A parish or mission parish with the same code exists in the diocese.</summary>
-        public const string ParishCodeExists = "A Parish Or Mission Parish With This Id Already Exists.";
+        public const string ParishCodeExists = "A Parish Or Cluster With This Id Already Exists.";
 
         /// <summary>A parish or mission parish with the same e-mail exists.</summary>
-        public const string ParishEmailExists = "A Parish Or Mission Parish With This Email Already Exists.";
+        public const string ParishEmailExists = "A Parish Or Cluster With This Email Already Exists.";
 
         /// <summary>An account with the login e-mail of the parish administrator exists.</summary>
         public const string ParishAdminEmailExists = "An Account With This Login Email Already Exists.";
-
-        /// <summary>A new parish administrator account needs a password.</summary>
-        public const string ParishAdminPasswordRequired = "Password Is Required To Create The Parish Administrator.";
 
         /// <summary>The vicariate is not one of the diocese.</summary>
         public const string ParishVicariateInvalid = "The Selected Vicariate Is Not Valid For This Diocese.";
@@ -225,13 +260,13 @@ namespace CatholicConnect.Diocese.Application.Constants
         public const string MainParishInvalid = "The Selected Parish Is Not Valid For This Diocese.";
 
         /// <summary>A parish with mission parishes cannot be deleted.</summary>
-        public const string ParishHasMissionParishes = "This Parish Has Mission Parishes And Cannot Be Deleted.";
+        public const string ParishHasMissionParishes = "This Parish Has Clusters And Cannot Be Deleted.";
 
         /// <summary>A parish with live families of the Parish portal cannot be deleted.</summary>
         public const string ParishHasFamilies = "This Parish Has Families And Cannot Be Deleted.";
 
         /// <summary>A mission parish with live families of the Parish portal cannot be deleted.</summary>
-        public const string MissionParishHasFamilies = "This Mission Parish Has Families And Cannot Be Deleted.";
+        public const string MissionParishHasFamilies = "This Cluster Has Families And Cannot Be Deleted.";
 
         /// <summary>The parish or mission parish code is required because the diocese does not generate codes.</summary>
         public const string ParishCodeRequired = "Id Is Required.";
@@ -264,7 +299,7 @@ namespace CatholicConnect.Diocese.Application.Constants
         public const string ParishIdRequired = "Parish Is Required.";
 
         /// <summary>Validation: the mission parish to update missing.</summary>
-        public const string MissionParishIdRequired = "Mission Parish Is Required.";
+        public const string MissionParishIdRequired = "Cluster Is Required.";
 
         /// <summary>Validation: first name of the administrator missing.</summary>
         public const string FirstNameRequired = "First Name Is Required.";
@@ -402,7 +437,7 @@ namespace CatholicConnect.Diocese.Application.Constants
         public const string PriestRoleInvalid = "Role Is Not Valid.";
 
         /// <summary>The parish or the mission parish does not belong to the diocese.</summary>
-        public const string PriestParishInvalid = "Parish Or Mission Parish Is Not Valid.";
+        public const string PriestParishInvalid = "Parish Or Cluster Is Not Valid.";
 
         /// <summary>A state is not a state of its country.</summary>
         public const string PriestStateCountryMismatch = "State Does Not Belong To The Selected Country.";
@@ -606,7 +641,7 @@ namespace CatholicConnect.Diocese.Application.Constants
         public const string StaffRoleInvalid = "A Selected Role Cannot Be Given To Staff.";
 
         /// <summary>The parish or the mission parish is not valid.</summary>
-        public const string StaffParishInvalid = "Parish Or Mission Parish Is Not Valid.";
+        public const string StaffParishInvalid = "Parish Or Cluster Is Not Valid.";
 
         /// <summary>The staff code is required.</summary>
         public const string StaffCodeRequired = "Id Is Required.";
@@ -705,7 +740,7 @@ namespace CatholicConnect.Diocese.Application.Constants
         public const string ImportStaffParishUnknown = "Parish Must Be One Of The Parish List Worksheet.";
 
         /// <summary>Import Staff: the mission parish is not one of the Mission Parish List worksheet or does not belong to the parish.</summary>
-        public const string ImportStaffMissionParishUnknown = "Mission Parish Must Be One Of The Mission Parish List Worksheet And Belong To The Parish.";
+        public const string ImportStaffMissionParishUnknown = "Cluster Must Be One Of The Cluster List Worksheet And Belong To The Parish.";
 
         /// <summary>Import Staff: the user name is used by an earlier row of the file (row number).</summary>
         public static readonly System.Text.CompositeFormat ImportLoginEmailRepeated = System.Text.CompositeFormat.Parse("User Name Is Already Used In Row {0} Of This File.");
@@ -1069,6 +1104,45 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>Data Acquisition: the role is held by a live account and cannot be deleted.</summary>
         public const string RoleInUse = "This Role Is In Use And Cannot Be Deleted.";
 
+        /// <summary>Data Acquisition: a news category with the name exists among the diocese's categories or the system categories.</summary>
+        public const string NewsCategoryNameExists = "A News Category With This Name Already Exists.";
+
+        /// <summary>Data Acquisition: a system news category cannot be renamed or deleted by a diocese.</summary>
+        public const string SystemNewsCategoryReadOnly = "A System Category Is Read Only And Cannot Be Renamed Or Deleted.";
+
+        /// <summary>Data Acquisition: the news category is used by a live news item and cannot be deleted.</summary>
+        public const string NewsCategoryInUse = "This Category Is Used By A News Item And Cannot Be Deleted.";
+
+        /// <summary>Data Acquisition: an event category with the name exists among the diocese's categories or the system categories.</summary>
+        public const string EventCategoryNameExists = "An Event Category With This Name Already Exists.";
+
+        /// <summary>Data Acquisition: the event category is used by a live event and cannot be deleted.</summary>
+        public const string EventCategoryInUse = "This Category Is Used By An Event And Cannot Be Deleted.";
+
+        /// <summary>Data Acquisition: a newsletter publication with the name exists among the diocese's publications or the system publications.</summary>
+        public const string NewsletterPublicationNameExists = "A Newsletter Publication With This Name Already Exists.";
+
+        /// <summary>Data Acquisition: the newsletter publication is used by a live newsletter and cannot be deleted.</summary>
+        public const string NewsletterPublicationInUse = "This Publication Is Used By A Newsletter And Cannot Be Deleted.";
+
+        /// <summary>Data Acquisition: a system publication (DioceseId NULL) cannot be renamed or deleted.</summary>
+        public const string SystemNewsletterPublicationReadOnly = "A System Publication Is Read Only And Cannot Be Renamed Or Deleted.";
+
+        /// <summary>Data Acquisition: a circular issuer with the name exists among the diocese's issuers or the system issuers.</summary>
+        public const string CircularIssuerNameExists = "A Circular Issuer With This Name Already Exists.";
+
+        /// <summary>Data Acquisition: the circular issuer is used by a live circular and cannot be deleted.</summary>
+        public const string CircularIssuerInUse = "This Issuer Is Used By A Circular And Cannot Be Deleted.";
+
+        /// <summary>Data Acquisition: a system issuer (DioceseId NULL) cannot be renamed or deleted.</summary>
+        public const string SystemCircularIssuerReadOnly = "A System Issuer Is Read Only And Cannot Be Renamed Or Deleted.";
+
+        /// <summary>Data Acquisition: a circular category with the name exists among the diocese's categories or the system categories.</summary>
+        public const string CircularCategoryNameExists = "A Circular Category With This Name Already Exists.";
+
+        /// <summary>Data Acquisition: the circular category is used by a live circular and cannot be deleted.</summary>
+        public const string CircularCategoryInUse = "This Category Is Used By A Circular And Cannot Be Deleted.";
+
         /// <summary>My Profile: the country is not a known active country.</summary>
         public const string ProfileCountryInvalid = "The Selected Country Is Not Valid.";
 
@@ -1162,6 +1236,9 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>Reports: a parish or institute filter is not a valid identifier.</summary>
         public const string ReportFilterInvalid = "The Selected Filter Is Not Valid.";
 
+        /// <summary>Congregation reports: the window of the assignments ending report is outside 1 to 365 days.</summary>
+        public const string ReportDaysOutOfRange = "Days Must Be Between 1 And 365.";
+
         /// <summary>Custom reports: the name is missing.</summary>
         public const string CustomReportNameRequired = "Report Name Is Required.";
 
@@ -1200,6 +1277,117 @@ namespace CatholicConnect.Diocese.Application.Constants
 
         /// <summary>Bishop's message: the text is longer than the limit.</summary>
         public const string BishopMessageTooLong = "Message Is Too Long.";
+
+        /// <summary>Bishop's message history: the version number is missing or not positive.</summary>
+        public const string BishopMessageVersionRequired = "Version Is Required.";
+
+        /// <summary>Bishop's message history: the expected version is negative.</summary>
+        public const string BishopMessageExpectedVersionInvalid = "Expected Version Is Invalid.";
+
+        /// <summary>Bishop's message: the version the administrator saw is missing from a save.</summary>
+        public const string BishopMessageExpectedVersionRequired = "Expected Version Is Required.";
+
+        /// <summary>Bishop's message history: the browser time zone is not a known time zone.</summary>
+        public const string BishopMessageHistoryTimeZoneInvalid = "Time Zone Is Invalid.";
+
+        /// <summary>Diocese time zone: the zone is not one of the seven supported USA zones.</summary>
+        public const string DioceseTimeZoneInvalid = "Time Zone Must Be One Of The Supported USA Time Zones.";
+
+        /// <summary>Bishop's message history: the date range ends before it starts.</summary>
+        public const string BishopMessageHistoryDateRange = "From Date Cannot Be After To Date.";
+
+        /// <summary>Bishop's message history: the name filter is too long.</summary>
+        public const string BishopMessageHistoryNameTooLong = "Updated By Is Too Long.";
+
+        /// <summary>Bishop's message: another administrator saved a newer version.</summary>
+        public const string BishopMessageConflict = "The Message Was Changed By Another Administrator. Reload The Page And Try Again.";
+
+        /// <summary>Bishop's message restore: the chosen version is already the current message.</summary>
+        public const string BishopMessageAlreadyCurrent = "This Version Is Already The Current Message.";
+
+        /// <summary>Bishop's message restore: the version was restored.</summary>
+        public const string BishopMessageRestored = "Restored Successfully.";
+
+        /// <summary>Change summary of the first saved message.</summary>
+        public const string BishopMessageCreatedSummary = "Initial Bishop's Message Created";
+
+        /// <summary>Change summary of an edit: words added and words removed.</summary>
+        public static readonly System.Text.CompositeFormat BishopMessageChangedSummary = System.Text.CompositeFormat.Parse("{0} Words Added, {1} Words Removed");
+
+        /// <summary>Change summary of an edit that only changed formatting.</summary>
+        public const string BishopMessageFormattingSummary = "Formatting Updated";
+
+        /// <summary>Change summary of a restore: the version the text came from.</summary>
+        public static readonly System.Text.CompositeFormat BishopMessageRestoredSummary = System.Text.CompositeFormat.Parse("Restored From Version {0}");
+
+        /// <summary>Ministries page: the kind filter is not one of the four kinds.</summary>
+        public const string MinistryKindInvalid = "Kind Must Be Association, Council, Commission Or Community.";
+
+        /// <summary>Legacy school system: the endpoint is not one the portal may call, or not with this HTTP method.</summary>
+        public const string LegacyEndpointNotAvailable = "This School System Function Is Not Available.";
+
+        /// <summary>Legacy school system: the legacy controller name of a forwarded call is missing.</summary>
+        public const string LegacyControllerRequired = "Legacy Controller Is Required.";
+
+        /// <summary>Legacy school system: the legacy action name of a forwarded call is missing.</summary>
+        public const string LegacyActionRequired = "Legacy Action Is Required.";
+
+        /// <summary>Legacy school system: the signed-in user's diocese has no row in dbo.LegacyDioceseXref (or is closed).</summary>
+        public const string LegacyDioceseNotLinked = "This Diocese Is Not Linked To The School System.";
+
+        /// <summary>Legacy school system: the legacy API did not answer.</summary>
+        public const string LegacyApiUnavailable = "The School System Is Not Available. Please Try Again Later.";
+
+        /// <summary>Legacy school system: the signed-in account has no legacy login of its own and none could be created (owner decision O17).</summary>
+        public const string LegacyUserNotLinked = "Your Account Could Not Be Linked To The School System. Please Try Again Later.";
+
+        /// <summary>Parish notifications: the vicariate is not a live vicariate of the signed-in user's diocese.</summary>
+        public const string ParishNotificationVicariateInvalid = "The Vicariate Is Not One Of The Diocese's.";
+
+        /// <summary>Parish notifications: a chosen parish is not a live parish of the signed-in user's diocese.</summary>
+        public const string ParishNotificationParishInvalid = "A Parish Is Not One Of The Diocese's.";
+
+        /// <summary>Parish notifications: no active parish user with Parish-portal access holds a role of the chosen recipients; nothing was sent.</summary>
+        public const string ParishNotificationNoRecipient = "No Parish User Matches These Recipients.";
+
+        /// <summary>Parish notifications: the notification was cancelled before.</summary>
+        public const string ParishNotificationAlreadyCancelled = "This Notification Is Already Cancelled.";
+
+        /// <summary>Parish notifications: the title is missing.</summary>
+        public const string ParishNotificationTitleRequired = "Title Is Required.";
+
+        /// <summary>Parish notifications: the title is longer than the column.</summary>
+        public const string ParishNotificationTitleTooLong = "Title Cannot Exceed 100 Characters.";
+
+        /// <summary>Parish notifications: the text is missing.</summary>
+        public const string ParishNotificationContentRequired = "Content Is Required.";
+
+        /// <summary>Parish notifications: the text is longer than the column.</summary>
+        public const string ParishNotificationContentTooLong = "Content Cannot Exceed 2000 Characters.";
+
+        /// <summary>Parish notifications: neither the administrators nor the staff were chosen.</summary>
+        public const string ParishNotificationRecipientsRequired = "Choose Parish Administrators, Staff Or Both.";
+
+        /// <summary>Parish notifications: the scope is not every parish, one vicariate or chosen parishes.</summary>
+        public const string ParishNotificationScopeInvalid = "Send To Is Not Valid.";
+
+        /// <summary>Parish notifications: a notification to chosen parishes names no parish.</summary>
+        public const string ParishNotificationParishesRequired = "At Least One Parish Is Required.";
+
+        /// <summary>Parish notifications: more chosen parishes than the limit.</summary>
+        public const string ParishNotificationParishesTooMany = "Parishes Cannot Exceed 500.";
+
+        /// <summary>Parish notifications: the identifier of the notification to cancel is missing.</summary>
+        public const string ParishNotificationIdRequired = "Notification Is Required.";
+
+        /// <summary>Parish notifications: the start date is missing.</summary>
+        public const string ParishNotificationStartDateRequired = "Start Date Is Required.";
+
+        /// <summary>Parish notifications: the end date is missing.</summary>
+        public const string ParishNotificationEndDateRequired = "End Date Is Required.";
+
+        /// <summary>Parish notifications: the end date is before the start date.</summary>
+        public const string ParishNotificationEndBeforeStart = "End Date Cannot Be Before Start Date.";
     }
 
     /// <summary>
@@ -1221,6 +1409,15 @@ namespace CatholicConnect.Diocese.Application.Constants
 
         /// <summary>Consuming a sign-in-as transfer failed with an exception.</summary>
         public const string ConsumeLoginTransferFailed = "Error while signing in with a sign-in transfer";
+
+        /// <summary>A sign-in from a CFR launch failed with an exception.</summary>
+        public const string LaunchSignInFailed = "Error while signing in from a CFR launch";
+
+        /// <summary>A user signed in from a CFR launch (the audit line; no code or e-mail is logged).</summary>
+        public const string LaunchSignedIn = "User {UserId} signed in from a CFR launch for diocese {EntityId}";
+
+        /// <summary>A CFR launch was refused (code refused, wrong kind of entity, no account, or the account cannot sign in); the reason is the status code.</summary>
+        public const string LaunchRefused = "A CFR launch was refused with status {StatusCode}";
 
         /// <summary>A sign-in-as transfer was refused (unknown, used, expired, for another portal, or its account cannot sign in); neither the transfer id nor the reason is logged.</summary>
         public const string LoginTransferRefused = "A sign-in transfer was refused";
@@ -1261,6 +1458,12 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>Deleting a vicariate failed with an exception.</summary>
         public const string DeleteVicariateFailed = "Error while deleting vicariate {VicariateId}";
 
+        /// <summary>Loading the parishes that can be added to a vicariate failed with an exception.</summary>
+        public const string GetVicariateParishOptionsFailed = "Error while loading the parishes that can be added to vicariate {VicariateId}";
+
+        /// <summary>Adding parishes to a vicariate failed with an exception.</summary>
+        public const string AddParishesToVicariateFailed = "Error while adding parishes to vicariate {VicariateId}";
+
         /// <summary>Loading the institute list failed with an exception.</summary>
         public const string GetInstitutesFailed = "Error while loading the institutes of diocese {DioceseId}";
 
@@ -1295,28 +1498,34 @@ namespace CatholicConnect.Diocese.Application.Constants
         public const string DeleteParishFailed = "Error while deleting parish {ParishId}";
 
         /// <summary>Loading the mission parish list failed with an exception.</summary>
-        public const string GetMissionParishesFailed = "Error while loading the mission parishes of diocese {DioceseId}";
+        public const string GetMissionParishesFailed = "Error while loading the clusters of diocese {DioceseId}";
 
         /// <summary>Loading a mission parish failed with an exception.</summary>
-        public const string GetMissionParishFailed = "Error while loading mission parish {MissionParishId}";
+        public const string GetMissionParishFailed = "Error while loading cluster {MissionParishId}";
 
         /// <summary>Loading the mission parish form lists failed with an exception.</summary>
-        public const string GetMissionParishOptionsFailed = "Error while loading the mission parish form lists of diocese {DioceseId}";
+        public const string GetMissionParishOptionsFailed = "Error while loading the cluster form lists of diocese {DioceseId}";
 
         /// <summary>Adding a mission parish failed with an exception.</summary>
-        public const string SaveMissionParishFailed = "Error while adding a mission parish to diocese {DioceseId}";
+        public const string SaveMissionParishFailed = "Error while adding a cluster to diocese {DioceseId}";
 
         /// <summary>Updating a mission parish failed with an exception.</summary>
-        public const string UpdateMissionParishFailed = "Error while updating mission parish {MissionParishId}";
+        public const string UpdateMissionParishFailed = "Error while updating cluster {MissionParishId}";
 
         /// <summary>Deleting a mission parish failed with an exception.</summary>
-        public const string DeleteMissionParishFailed = "Error while deleting mission parish {MissionParishId}";
+        public const string DeleteMissionParishFailed = "Error while deleting cluster {MissionParishId}";
 
         /// <summary>Reading the General Settings failed with an exception.</summary>
         public const string GetSettingFailed = "Error while reading the settings of diocese {DioceseId}";
 
         /// <summary>Saving the General Settings failed with an exception.</summary>
         public const string SaveSettingFailed = "Error while saving the settings of diocese {DioceseId} by user {UserId}";
+
+        /// <summary>The time zone of the diocese could not be loaded.</summary>
+        public const string GetTimeZoneFailed = "Error while loading the time zone of diocese {DioceseId}";
+
+        /// <summary>The time zone of the diocese could not be saved.</summary>
+        public const string SaveTimeZoneFailed = "Error while saving the time zone of diocese {DioceseId} by user {UserId}";
 
         /// <summary>Reading a banner failed with an exception.</summary>
         public const string GetBannerFailed = "Error while reading banner {BannerId} of diocese {DioceseId}";
@@ -1437,6 +1646,9 @@ namespace CatholicConnect.Diocese.Application.Constants
 
         /// <summary>Loading the list of a ministry kind failed with an exception.</summary>
         public const string GetMinistryListFailed = "Error while loading the {Kind} list of diocese {DioceseId}";
+
+        /// <summary>Loading the "Ministries" page (every kind) failed with an exception.</summary>
+        public const string GetAllMinistryListFailed = "Error while loading the ministries of diocese {DioceseId}";
 
         /// <summary>Loading one ministry body failed with an exception.</summary>
         public const string GetMinistryFailed = "Error while loading {Kind} {Id}";
@@ -1628,7 +1840,7 @@ namespace CatholicConnect.Diocese.Application.Constants
         public const string GetDirectoryParishesFailed = "Error while loading the directory of parishes of diocese {DioceseId}";
 
         /// <summary>Loading the Mission Parishes tab of the directory failed with an exception.</summary>
-        public const string GetDirectoryMissionParishesFailed = "Error while loading the directory of mission parishes of diocese {DioceseId}";
+        public const string GetDirectoryMissionParishesFailed = "Error while loading the directory of clusters of diocese {DioceseId}";
 
         /// <summary>Loading the Associations tab of the directory failed with an exception.</summary>
         public const string GetDirectoryAssociationsFailed = "Error while loading the directory of associations of diocese {DioceseId}";
@@ -1650,6 +1862,21 @@ namespace CatholicConnect.Diocese.Application.Constants
 
         /// <summary>Loading the Parish filter of the pastor transfer report failed with an exception.</summary>
         public const string GetPastorTransferReportOptionsFailed = "Error while loading the pastor transfer report parish filter of diocese {DioceseId}";
+
+        /// <summary>Loading the summary of the Congregation Report failed with an exception.</summary>
+        public const string GetCongregationSummaryFailed = "Error while loading the congregation summary report of diocese {DioceseId}";
+
+        /// <summary>Loading the away members of the Congregation Report failed with an exception.</summary>
+        public const string GetCongregationAwayMembersFailed = "Error while loading the congregation away members report of diocese {DioceseId}";
+
+        /// <summary>Loading the assignments ending of the Congregation Report failed with an exception.</summary>
+        public const string GetCongregationAssignmentsEndingFailed = "Error while loading the congregation assignments ending report of diocese {DioceseId}";
+
+        /// <summary>Loading the houses of the Congregation Report failed with an exception.</summary>
+        public const string GetCongregationHousesFailed = "Error while loading the congregation houses report of diocese {DioceseId}";
+
+        /// <summary>Loading the works of the Congregation Report failed with an exception.</summary>
+        public const string GetCongregationWorksFailed = "Error while loading the congregation works report of diocese {DioceseId}";
 
         /// <summary>Loading the custom report list failed with an exception.</summary>
         public const string GetCustomReportsFailed = "Error while loading the custom reports of diocese {DioceseId}";
@@ -1680,5 +1907,50 @@ namespace CatholicConnect.Diocese.Application.Constants
 
         /// <summary>Saving the Bishop's message failed with an exception.</summary>
         public const string SaveBishopMessageFailed = "Error while saving the Bishop's message of diocese {DioceseId}";
+
+        /// <summary>Loading the history of the Bishop's message failed with an exception.</summary>
+        public const string GetBishopMessageHistoryFailed = "Error while loading the Bishop's message history of diocese {DioceseId}";
+
+        /// <summary>Loading one version of the Bishop's message failed with an exception.</summary>
+        public const string GetBishopMessageVersionFailed = "Error while loading version {VersionNo} of the Bishop's message of diocese {DioceseId}";
+
+        /// <summary>Restoring a version of the Bishop's message failed with an exception.</summary>
+        public const string RestoreBishopMessageFailed = "Error while restoring version {VersionNo} of the Bishop's message of diocese {DioceseId}";
+
+        /// <summary>A forwarded legacy call was refused because the endpoint is not in LegacyDioceseEndpoints or the method differs.</summary>
+        public const string LegacyEndpointRefused = "User {UserId} asked for the legacy endpoint {Endpoint} with method {Method}, which is not allowed";
+
+        /// <summary>The LegacyDioceseApi section has no BaseUrl or no SigningKey.</summary>
+        public const string LegacyApiNotConfigured = "LegacyDioceseApi:BaseUrl or LegacyDioceseApi:SigningKey is empty; the legacy endpoint {Endpoint} cannot be called";
+
+        /// <summary>Checking a forwarded legacy call failed with an exception.</summary>
+        public const string LegacyForwardCheckFailed = "Error while checking the legacy call {Endpoint} of user {UserId}";
+
+        /// <summary>Exception text: a legacy token was asked for while LegacyDioceseApi:SigningKey is empty.</summary>
+        public const string LegacySigningKeyMissing = "LegacyDioceseApi:SigningKey is empty; no legacy token can be signed";
+
+        /// <summary>The legacy API answered 401, 403 or 5xx; the caller got the catalog 503 instead of the legacy body.</summary>
+        public const string LegacyAnswerReplaced = "The legacy call {Endpoint} of diocese {DioceseId} answered {LegacyStatus}; the caller got 503";
+
+        /// <summary>An allowed legacy call that changes data (identifiers only, no query or body), so a legacy change can be traced to a portal user.</summary>
+        public const string LegacyChangeForwarded = "User {UserId} of diocese {DioceseId} sent {Method} {Endpoint} to the legacy API";
+
+        /// <summary>The forwarder could not reach the legacy API or lost the answer.</summary>
+        public const string LegacyForwardFailed = "The legacy call {Endpoint} of diocese {DioceseId} failed with forwarder error {ForwarderError}";
+
+        /// <summary>Loading the parish notification list failed with an exception.</summary>
+        public const string GetParishNotificationsFailed = "Error while loading the parish notifications of diocese {DioceseId}";
+
+        /// <summary>Loading one parish notification failed with an exception.</summary>
+        public const string GetParishNotificationFailed = "Error while loading parish notification {NotificationId}";
+
+        /// <summary>Loading the lists of the parish notification form failed with an exception.</summary>
+        public const string GetParishNotificationOptionsFailed = "Error while loading the parish notification options of diocese {DioceseId}";
+
+        /// <summary>Sending a parish notification failed with an exception.</summary>
+        public const string SaveParishNotificationFailed = "Error while sending a parish notification of diocese {DioceseId}";
+
+        /// <summary>Cancelling a parish notification failed with an exception.</summary>
+        public const string CancelParishNotificationFailed = "Error while cancelling parish notification {NotificationId}";
     }
 }

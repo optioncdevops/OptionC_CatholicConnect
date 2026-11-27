@@ -9,8 +9,8 @@ import type { Diocese, DioceseCreateInput, DioceseInput, DioceseOptions, Diocese
 const route = (action: string) => apiPath('parishAcutis', 'Diocese', action)
 
 /**
- * The multipart fields of a save: the diocese, its administrator and the optional logo. Never a creator, an account id, a role, a flag
- * or a hash (the API ignores them). The password pair is left out when it is empty (an update then keeps the current password).
+ * The multipart fields every save sends: the diocese and the optional logo. Never a creator, an account id, a role, a flag or a hash (the
+ * API ignores them). The administrator account is added by `create` only: an update never sends it, so the API keeps it as it is.
  */
 const dioceseFields = (input: DioceseInput): Record<string, FormValue> => ({
   code: input.code,
@@ -30,10 +30,6 @@ const dioceseFields = (input: DioceseInput): Record<string, FormValue> => ({
   fax: input.fax,
   website: input.website,
   isClosed: input.isClosed,
-  adminFirstName: input.adminFirstName,
-  adminLastName: input.adminLastName,
-  adminGender: input.adminGender,
-  adminEmail: input.adminEmail,
   logo: input.logo,
 })
 
@@ -63,11 +59,19 @@ export const dioceseService = {
 
   /** Adds a diocese with its administrator account; the answer's data is the new id. */
   create: async (input: DioceseCreateInput): Promise<ApiResult<number>> =>
-    unwrapEnvelope(await httpClient.post<ApiResponse<number>>(route('SaveDiocese'), toFormData({ ...dioceseFields(input), password: input.password, confirmPassword: input.confirmPassword }))),
+    unwrapEnvelope(await httpClient.post<ApiResponse<number>>(route('SaveDiocese'), toFormData({
+      ...dioceseFields(input),
+      adminFirstName: input.adminFirstName,
+      adminLastName: input.adminLastName,
+      adminGender: input.adminGender,
+      adminEmail: input.adminEmail,
+      password: input.password,
+      confirmPassword: input.confirmPassword,
+    }))),
 
-  /** Updates a diocese and its administrator; a password is sent only when one was typed. */
+  /** Updates a diocese; no administrator value is sent (the account is asked for on an add only and the API keeps it). */
   update: async (id: number, input: DioceseUpdateInput): Promise<ApiResult<null>> =>
-    unwrapEnvelope(await httpClient.put<ApiResponse<null>>(route('UpdateDiocese'), toFormData({ ...dioceseFields(input), id, password: input.password, confirmPassword: input.confirmPassword, removeLogo: input.removeLogo || null }))),
+    unwrapEnvelope(await httpClient.put<ApiResponse<null>>(route('UpdateDiocese'), toFormData({ ...dioceseFields(input), id, removeLogo: input.removeLogo || null }))),
 
   remove: async (id: number): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.delete<ApiResponse<null>>(route('DeleteDiocese'), { params: { id } })),

@@ -2,19 +2,23 @@ import { unwrapEnvelope, type ApiResponse, type ApiResult, type PagedResult } fr
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
 import type {
+  ContactPick,
+  ContactPickQuery,
   Coordinator,
   CoordinatorQuery,
+  EventContactsInput,
+  EventModuleFlags,
   EventDetail,
   EventGreetingsInput,
   EventInput,
-  EventListRow,
-  EventModuleSwitches,
+  EventListSummaryRow,
   EventOptions,
   EventQuery,
   EventStatusInput,
 } from '../types/Event.types'
 
 const route = (action: string) => apiPath('event', 'Event', action)
+const contactRoute = (action: string) => apiPath('event', 'Contact', action)
 
 /**
  * Events (Event API, `EventController`): the events of the signed-in user's parish. The list is paged, sorted and searched on the server (rule
@@ -22,8 +26,8 @@ const route = (action: string) => apiPath('event', 'Event', action)
  * returns an `ApiResult` with the API's message (rule F-11).
  */
 export const eventService = {
-  list: async (query: EventQuery): Promise<ApiResult<PagedResult<EventListRow>>> =>
-    unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<EventListRow>>>(route('GetEvents'), { params: query })),
+  list: async (query: EventQuery): Promise<ApiResult<PagedResult<EventListSummaryRow>>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<EventListSummaryRow>>>(route('GetEvents'), { params: query })),
 
   get: async (id: number): Promise<ApiResult<EventDetail>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<EventDetail>>(route('GetEventById'), { params: { id } })),
@@ -55,7 +59,23 @@ export const eventService = {
   coordinators: async (query: CoordinatorQuery): Promise<ApiResult<PagedResult<Coordinator>>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<Coordinator>>>(route('GetCoordinators'), { params: query })),
 
-  /** The module switches of one event (`EventSettingController`), for the tabs of the edit page. */
-  moduleSwitches: async (eventId: number): Promise<ApiResult<EventModuleSwitches>> =>
-    unwrapEnvelope(await httpClient.get<ApiResponse<EventModuleSwitches>>(apiPath('event', 'EventSetting', 'GetEventSetting'), { params: { eventId } })),
+  /** One page of the contacts of the Contact Directory for the picker of "Who To Contact", searched by the start of the name, company or e-mail. */
+  contactPicks: async (query: ContactPickQuery): Promise<ApiResult<PagedResult<ContactPick>>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<ContactPick>>>(contactRoute('GetContacts'), { params: query })),
+
+  /** The contacts chosen for an event. */
+  eventContacts: async (eventId: number): Promise<ApiResult<ContactPick[]>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<ContactPick[]>>(contactRoute('GetEventContactList'), { params: { eventId } })),
+
+  /** Replaces the contacts chosen for an event; the participants see them on the public event page. */
+  /** The nine module switches of an event (`EventSetting/GetEventSetting`). */
+  modules: async (eventId: number): Promise<ApiResult<EventModuleFlags>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<EventModuleFlags>>(apiPath('event', 'EventSetting', 'GetEventSetting'), { params: { eventId } })),
+
+  /** Saves the nine module switches of an event (`EventSetting/UpdateEventSetting`); the event id is in the query string. */
+  saveModules: async (eventId: number, input: EventModuleFlags): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.put<ApiResponse<null>>(apiPath('event', 'EventSetting', 'UpdateEventSetting'), input, { params: { eventId } })),
+
+  saveEventContacts: async (input: EventContactsInput): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.post<ApiResponse<null>>(contactRoute('SaveEventContacts'), input)),
 }

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
@@ -69,7 +69,6 @@ export function WorshipRolesCard({ canWrite, pageTitle }: WorshipRolesCardProps)
           data={roles.data ?? []}
           getRowId={(row) => String(row.id)}
           loading={roles.isLoading || roles.isFetching}
-          searchPlaceholder="Search by role"
           exportFileName="worship-roles"
           emptyTitle="No Roles Found"
           emptyDescription={canWrite ? 'Add the roles team members take, such as Lector or Cantor.' : 'No roles are recorded.'}

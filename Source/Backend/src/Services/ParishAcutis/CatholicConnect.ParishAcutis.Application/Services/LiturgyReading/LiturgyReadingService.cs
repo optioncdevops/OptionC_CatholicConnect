@@ -115,6 +115,11 @@ namespace CatholicConnect.ParishAcutis.Application.Services.LiturgyReading
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
                 }
+                else if (id <= 0)
+                {
+                    result.StatusCode = ErrorCodes.BadRequest;
+                    result.StatusMessage = ErrorMessages.BadRequest;
+                }
                 else
                 {
                     var reading = await repository.GetReadingByIdAsync(id);
@@ -259,6 +264,11 @@ namespace CatholicConnect.ParishAcutis.Application.Services.LiturgyReading
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else if (id <= 0)
+                {
+                    result.StatusCode = ErrorCodes.BadRequest;
+                    result.StatusMessage = ErrorMessages.BadRequest;
                 }
                 else
                 {

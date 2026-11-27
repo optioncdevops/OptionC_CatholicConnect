@@ -88,8 +88,8 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Input.Parish
     }
 
     /// <summary>
-    /// The columns every parish save sends (add and update): the shared place columns, the vicariate, the landmark and the parish
-    /// administrator account (the login of the parish portal).
+    /// The columns every parish save sends (add and update): the shared place columns, the vicariate and the landmark. The parish administrator
+    /// account (the login of the parish portal) is only part of the add (ParishDTO).
     /// </summary>
     public class ParishBaseDTO: ParishPlaceBaseDTO
     {
@@ -102,42 +102,11 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Input.Parish
         /// Gets or sets the landmark.
         /// </summary>
         public string? Landmark { get; set; }
-
-        /// <summary>
-        /// Gets or sets the first name of the parish administrator.
-        /// </summary>
-        public string AdminFirstName { get; set; } = string.Empty;
-
-        /// <summary>
-        /// Gets or sets the last name of the parish administrator.
-        /// </summary>
-        public string AdminLastName { get; set; } = string.Empty;
-
-        /// <summary>
-        /// Gets or sets the gender of the parish administrator.
-        /// </summary>
-        public Gender? AdminGender { get; set; }
-
-        /// <summary>
-        /// Gets or sets the login e-mail of the parish administrator.
-        /// </summary>
-        public string AdminEmail { get; set; } = string.Empty;
-
-        /// <summary>
-        /// Gets or sets the password of the parish administrator: required on an add, optional on an update (empty keeps the current one).
-        /// Only its hash is stored; it is never returned.
-        /// </summary>
-        public string? AdminPassword { get; set; }
-
-        /// <summary>
-        /// Gets or sets the password typed a second time; it must equal AdminPassword.
-        /// </summary>
-        public string? AdminConfirmPassword { get; set; }
     }
 
     /// <summary>
     /// Input DTO to add a parish: the base columns plus the code (required only when the diocese does not generate codes), the pastor and the
-    /// associate and assistant pastors (set only when the parish is created; later changes go through Pastor Transfer).
+    /// associate and assistant pastors (set only when the parish is created; later changes go through Pastor Transfer), and the parish administrator account.
     /// </summary>
     public class ParishDTO: ParishBaseDTO
     {
@@ -160,10 +129,42 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Input.Parish
         /// Gets or sets the assistant pastors (role 12).
         /// </summary>
         public List<int> AssistantPastorIds { get; set; } = [];
+
+        /// <summary>
+        /// Gets or sets the first name of the parish administrator.
+        /// </summary>
+        public string AdminFirstName { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the last name of the parish administrator.
+        /// </summary>
+        public string AdminLastName { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the gender of the parish administrator.
+        /// </summary>
+        public Gender? AdminGender { get; set; }
+
+        /// <summary>
+        /// Gets or sets the login e-mail of the parish administrator.
+        /// </summary>
+        public string AdminEmail { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the password of the parish administrator: required.
+        /// Only its hash is stored; it is never returned.
+        /// </summary>
+        public string? AdminPassword { get; set; }
+
+        /// <summary>
+        /// Gets or sets the password typed a second time; it must equal AdminPassword.
+        /// </summary>
+        public string? AdminConfirmPassword { get; set; }
     }
 
     /// <summary>
-    /// Input DTO to update a parish: the base columns plus the identifier. The code, the pastor and the clergy are not changed by an update.
+    /// Input DTO to update a parish: the base columns plus the identifier. The code, the pastor, the clergy and the administrator account (owner request
+    /// 2026-11-26: asked for only when a parish is added) are not changed by an update.
     /// </summary>
     public class ParishUpdateDTO: ParishBaseDTO
     {

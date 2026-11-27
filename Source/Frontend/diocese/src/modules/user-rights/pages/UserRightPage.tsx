@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Save, X } from 'lucide-react'
+import { Save, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormRequiredNote, RadioGroup, Select, type Option } from '@app/components/form'
+import { Form, FormActions, FormRequiredNote, RadioGroup, Select, toDropdownOptions, type Option } from '@app/components/formControls'
 import { FilterBar, PageHeader, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
@@ -18,7 +18,7 @@ import { idToText } from '@app/utilities/valueConvert'
 import { useRightRoles, useRights, useSaveRights } from '../hooks/useUserRights'
 import type { UserRightFormValues, UserRightRow } from '../types/UserRight.types'
 import {
-  USER_RIGHTS_PATH, USER_RIGHT_GRID_PAGE_SIZE, accessGroupId, accessGroupName, accessOptions, accessText, applyAccess, commitChanges, discardChanges, emptyUserRights,
+  USER_RIGHTS_PATH, USER_RIGHT_GRID_PAGE_SIZE, accessGroupId, accessOptions, accessText, applyAccess, commitChanges, discardChanges, emptyUserRights,
   changedRights, hasLockedRow, textToAccess, toRightsQuery, toRows, toSaveInput,
 } from '../utils/userRightUtils'
 import { userRightSchema } from '../validators/UserRight.validator'
@@ -135,12 +135,13 @@ export default function UserRightPage() {
       cell: ({ row }) =>
         row.original.kind === 0 ? null : (
           <RadioGroup
-            id={accessGroupId(row.original)}
-            name={accessGroupName(row.original)}
-            inline
-            options={accessOptions(row.original, access.canWrite)}
-            value={accessText(row.original)}
-            onChange={(value) => { changeAccess(row.original.featureId, value) }}
+            name={accessGroupId(row.original)}
+            label={`Access Of ${row.original.title}`}
+            hideLabel
+            direction="horizontal"
+            options={toDropdownOptions(accessOptions(row.original, access.canWrite))}
+            value={accessText(row.original) ?? undefined}
+            onValueChange={(value) => { changeAccess(row.original.featureId, value) }}
           />
         ),
     },

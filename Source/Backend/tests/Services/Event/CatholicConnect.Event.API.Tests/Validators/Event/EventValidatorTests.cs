@@ -44,8 +44,6 @@ namespace CatholicConnect.Event.API.Tests.Validators.Event
             input.Tags = "fair, parish";
             input.IsFundRaising = true;
             input.TargetAmount = 1234.5m;
-            input.IsVolunteerRequired = true;
-            input.MaxVolunteers = 999;
             input.ModeOfEvent = 1;
             input.NumberOfParticipants = 99999;
 
@@ -284,6 +282,32 @@ namespace CatholicConnect.Event.API.Tests.Validators.Event
             Assert.Equal([EventMessages.EventTargetAmountRequired], Messages(input));
         }
 
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData("USD")]
+        [InlineData("inr")]
+        public void Dto_CurrencyEmptyOrThreeLetters_IsValid(string? currency)
+        {
+            var input = Valid();
+            input.CurrencyCode = currency;
+
+            Assert.True(new EventDTOValidator().Validate(input).IsValid);
+        }
+
+        [Theory]
+        [InlineData("US")]
+        [InlineData("USDX")]
+        [InlineData("U5D")]
+        [InlineData("U D")]
+        public void Dto_CurrencyNotThreeLetters_FailsWithCurrencyInvalid(string currency)
+        {
+            var input = Valid();
+            input.CurrencyCode = currency;
+
+            Assert.Equal([EventMessages.CurrencyInvalid], Messages(input));
+        }
+
         [Fact]
         public void Dto_NotFundRaisingWithoutAnAmount_IsValid()
         {
@@ -292,17 +316,6 @@ namespace CatholicConnect.Event.API.Tests.Validators.Event
             input.TargetAmount = null;
 
             Assert.True(new EventDTOValidator().Validate(input).IsValid);
-        }
-
-        [Theory]
-        [InlineData(-1)]
-        [InlineData(1000)]
-        public void Dto_VolunteersOutOfRange_FailsWithMaxVolunteersInvalid(int number)
-        {
-            var input = Valid();
-            input.MaxVolunteers = number;
-
-            Assert.Equal([EventMessages.EventMaxVolunteersInvalid], Messages(input));
         }
 
         [Fact]

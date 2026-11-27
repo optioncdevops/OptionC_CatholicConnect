@@ -1,7 +1,8 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Grid, Heading, PageHeader, Show, Stack } from '@app/components/layout'
+import { Grid, Heading, PageHeader, Show, Stack, PagePanel } from '@app/components/layout'
 import { Alert, ConfirmDialog, EmptyState, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useSetGroupSubscription, useSetOrganizationSubscription, useSubscriptions } from '../hooks/useSubscriptions'
@@ -16,10 +17,12 @@ const PAGE_TITLE = 'Subscribe'
 /**
  * Subscribe (`/subscription`, Donor; legacy `subscription`): a card per organisation of the donor (home and accepted memberships, with the
  * logo) and per joined group (Family Groups and Friends Groups), each with View History and Subscribe / Unsubscribe (confirmed first; the
- * value sent is the new value). The paid amount and the Donate link of the legacy cards arrive with phases 2 and 3.
+ * value sent is the new value). An organisation card shows "Paid" (its counted organisation donations) and, when the organisation can take
+ * online donations, Donate, which opens Make Donation with `{ organizationId }`.
  */
 export default function SubscriptionPage() {
   //#region Hooks
+  const navigate = useNavigate()
   const access = useFeatureAccess(SUBSCRIPTION_PATHS.view)
   const { data, isLoading, error } = useSubscriptions()
   const setOrganization = useSetOrganizationSubscription()
@@ -33,6 +36,8 @@ export default function SubscriptionPage() {
   //#endregion
 
   //#region Handlers
+  const handleDonate = (target: SubscriptionTarget) => { void navigate(SUBSCRIPTION_PATHS.donation, { state: { organizationId: target.id } }) }
+
   const confirmToggle = () => {
     if (!isValidSubscriptionTarget(toToggle)) return
     const done = {
@@ -63,6 +68,7 @@ export default function SubscriptionPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      <PagePanel>
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
@@ -71,7 +77,16 @@ export default function SubscriptionPage() {
         <Show when={(data?.organizations.length ?? 0) > 0} fallback={<EmptyState title="No Organizations Found" description="The organizations you belong to appear here." />}>
           <Grid cols={3}>
             {data?.organizations.map((row) => (
-              <SubscriptionCard key={row.organizationId} target={organizationTarget(row)} hasLogo={row.hasLogo} canWrite={access.canWrite} onToggle={setToToggle} onHistory={setHistoryOf} />
+              <SubscriptionCard
+                key={row.organizationId}
+                target={organizationTarget(row)}
+                hasLogo={row.hasLogo}
+                paidAmount={row.paidAmount}
+                canWrite={access.canWrite}
+                onToggle={setToToggle}
+                onHistory={setHistoryOf}
+                onDonate={row.canDonate ? handleDonate : undefined}
+              />
             ))}
           </Grid>
         </Show>
@@ -92,6 +107,7 @@ export default function SubscriptionPage() {
         onConfirm={confirmToggle}
         onCancel={() => { setToToggle(null) }}
       />
+      </PagePanel>
     </Stack>
   )
   //#endregion

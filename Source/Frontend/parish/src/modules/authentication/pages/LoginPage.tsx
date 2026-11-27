@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Lock, LogIn, Mail } from 'lucide-react'
+import { Lock, LogIn, Mail } from '@app/components/icons/fontAwesome'
 import { useForm } from 'react-hook-form'
 import { useLocation, useNavigate, useNavigation } from 'react-router-dom'
 import { z } from 'zod'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { AuthShell, Show, Stack, Text } from '@app/components/layout'
-import { Form, FormTextField } from '@app/components/form'
+import { Form, FormTextField } from '@app/components/formControls'
 import { Alert, Button, Icon, TextLink } from '@app/components/ui'
 import { authService } from '@app/services/authService'
 import { useSession } from '@app/stores/sessionStore'
@@ -15,7 +15,7 @@ import { takeSessionNotice } from '@app/utilities/sessionNotice'
 // A preview of the server rules (the API validator is authoritative): the password strength rule applies when a password is set, not at
 // sign-in, so an account with an older password can still sign in.
 const schema = z.object({
-  email: z.email('Enter a valid email address'),
+  email: z.email('Enter a valid email address').max(255, 'At most 255 characters'),
   password: z.string().min(1, 'Enter your password').max(40, 'At most 40 characters'),
 })
 type Values = z.infer<typeof schema>

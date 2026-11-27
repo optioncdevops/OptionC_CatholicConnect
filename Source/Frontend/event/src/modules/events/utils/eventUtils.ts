@@ -1,42 +1,55 @@
 import type { PageQuery } from '@app/api/unwrapEnvelope'
 import type { TableState } from '@app/components/dataTable'
 import type { Option } from '@app/components/form'
-import type { TabItem } from '@app/components/ui'
-import type { MenuEntry } from '@app/types/session'
-import { emptyToUndefined, idToText, toPascalCase, toPositiveInt } from '@app/utilities/valueConvert'
+import { emptyToUndefined, idToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
+  ContactPick,
+  ContactPickQuery,
   Coordinator,
   CoordinatorQuery,
+  EventContactsInput,
   EventDetail,
-  EventModuleRule,
-  EventModuleSwitches,
+  EventModuleFlags,
   EventFormValues,
   EventGreetingsFormValues,
   EventGreetingsInput,
   EventInput,
+  EventListRow,
+  EventListSummaryRow,
   EventLookup,
   EventQuery,
+  EventStatusOption,
   EventTab,
   EventTabKey,
   EventTabValue,
+  EventSchedule,
 } from '../types/Event.types'
 
 /** The four tabs of the event list, in the order shown. */
 export const EVENT_TABS: readonly EventTab[] = [
   { key: 'all', label: 'All', value: 0 },
   { key: 'ongoing', label: 'Ongoing', value: 1 },
-  { key: 'upcoming', label: 'Upcoming', value: 2 },
-  { key: 'past', label: 'Past', value: 3 },
+  { key: 'upcoming', label: 'Planned', value: 2 },
+  { key: 'past', label: 'Completed', value: 3 },
 ]
 
-/** The tab the list opens on (the legacy list opened on the ongoing events). */
-export const DEFAULT_EVENT_TAB: EventTabKey = 'ongoing'
+/** The tab the list opens on: All (owner instruction 2026-11-24; the legacy list opened on the ongoing events). */
+export const DEFAULT_EVENT_TAB: EventTabKey = 'all'
+
+/** The name of Coordinated Universal Time in the time zone list. */
+const UTC_TIME_ZONE = 'UTC'
 
 /** The largest page the API serves (backend rule 0.28): the coordinator search asks for pages of at most this size. */
 export const COORDINATOR_PAGE_SIZE = 25
 
+/** The page size of the contact picker of the event form. */
+export const CONTACT_PICK_PAGE_SIZE = 25
+
 /** The mode of event as the form holds it: the text of the API's 0 (Offline) and 1 (Online). */
 export const EVENT_MODES = Object.freeze({ offline: '0', online: '1' } as const)
+
+/** The tab named in the address (`/events?tab=upcoming`, as the Dashboard cards link to it), or the default tab when there is none or the name is unknown. */
+export const eventTabFromQuery = (value: string | null): EventTabKey => EVENT_TABS.find((tab) => tab.key === value)?.key ?? DEFAULT_EVENT_TAB
 
 /** The value the API takes for a tab key. */
 export const tabValueOf = (key: EventTabKey): EventTabValue => EVENT_TABS.find((tab) => tab.key === key)?.value ?? 0
@@ -56,8 +69,72 @@ export const toEventQuery = (tab: EventTabKey, state: TableState): EventQuery =>
 /** The query of the coordinator search: the typed text, the first page. */
 export const toCoordinatorQuery = (search: string): CoordinatorQuery => ({ pageNumber: 1, pageSize: COORDINATOR_PAGE_SIZE, search: emptyToUndefined(search) })
 
+/** The query of the contact picker: the typed text, the first page. */
+export const toContactPickQuery = (search: string): ContactPickQuery => ({ pageNumber: 1, pageSize: CONTACT_PICK_PAGE_SIZE, search: emptyToUndefined(search) })
+
+/** The full name of a contact of the picker. */
+export const contactPickName = (contact: Pick<ContactPick, 'firstName' | 'lastName'>): string => joinFilled([contact.firstName, contact.lastName], ' ')
+
+/** The label of a contact in the picker: the name, then the company and job title when there are any. */
+export const contactPickLabel = (contact: ContactPick): string => {
+  const detail = joinFilled([contact.company, contact.jobTitle], ', ')
+  return detail === '' ? contactPickName(contact) : `${contactPickName(contact)} (${detail})`
+}
+
+/** The picked contacts as the options of the multi select (the id as text); a chosen contact the search no longer returns stays as an option. */
+export const toContactPickOptions = (known: ReadonlyMap<number, ContactPick>): Option[] => [...known.values()].map((contact) => ({ value: idToText(contact.id), label: contactPickLabel(contact) }))
+
+/** The ids (as text) of the contacts chosen for an event. */
+export const toContactIds = (contacts: readonly ContactPick[]): string[] => contacts.map((contact) => idToText(contact.id))
+
+/** The switches of the form as the body of the module save. */
+export const toModuleFlags = (values: EventModuleFlags): EventModuleFlags => ({
+  checklistEnabled: values.checklistEnabled,
+  budgetEnabled: values.budgetEnabled,
+  donationEnabled: values.donationEnabled,
+  inKindGiftsEnabled: values.inKindGiftsEnabled,
+  registrationFormEnabled: values.registrationFormEnabled,
+  discountsEnabled: values.discountsEnabled,
+  sponsorsEnabled: values.sponsorsEnabled,
+  speakersEnabled: values.speakersEnabled,
+  photoGalleryEnabled: values.photoGalleryEnabled,
+})
+
+/** The switches of the Event Settings section in the order shown, with the id of each control. */
+export const EVENT_MODULE_SWITCHES: readonly { name: keyof EventModuleFlags; label: string; id: string }[] = [
+  { name: 'checklistEnabled', label: 'Checklist', id: 'chkChecklist' },
+  { name: 'budgetEnabled', label: 'Budget', id: 'chkBudget' },
+  { name: 'donationEnabled', label: 'Donation', id: 'chkDonation' },
+  { name: 'inKindGiftsEnabled', label: 'In-Kind Gifts', id: 'chkInKindGifts' },
+  { name: 'registrationFormEnabled', label: 'Registration Form', id: 'chkRegistrationForm' },
+  { name: 'discountsEnabled', label: 'Discounts', id: 'chkDiscounts' },
+  { name: 'sponsorsEnabled', label: 'Sponsors', id: 'chkSponsors' },
+  { name: 'speakersEnabled', label: 'Speakers', id: 'chkSpeakers' },
+  { name: 'photoGalleryEnabled', label: 'Photo Gallery', id: 'chkPhotoGallery' },
+]
+
+/**
+ * The switches of the Event Settings section grouped by the tab of the event they open, in the order of the tab bar, so a person can see where a switch lives (Discounts is a section of
+ * Registration Setup, Speakers and Sponsors share one tab): the group title is the tab title (`MERGED_TABS` of `event-context`), `names` the switches of the tab. The Registration Form switch
+ * also governs Tickets (Registration Setup) and Orders (Registrations).
+ */
+export const EVENT_MODULE_SWITCH_GROUPS: readonly { id: string; title: string; names: readonly (keyof EventModuleFlags)[] }[] = [
+  { id: 'cardSettingsChecklist', title: 'Checklist', names: ['checklistEnabled'] },
+  { id: 'cardSettingsSpeakersSponsors', title: 'Speakers & Sponsors', names: ['speakersEnabled', 'sponsorsEnabled'] },
+  { id: 'cardSettingsPhotos', title: 'Photos & Live Streaming', names: ['photoGalleryEnabled'] },
+  { id: 'cardSettingsRegistrationSetup', title: 'Registration Setup', names: ['registrationFormEnabled', 'discountsEnabled'] },
+  { id: 'cardSettingsMoney', title: 'Money', names: ['budgetEnabled', 'donationEnabled', 'inKindGiftsEnabled'] },
+]
+
+/** The body of the save of the contacts of an event. */
+export const toEventContactsInput = (eventId: number, values: EventFormValues): EventContactsInput => ({ eventId, contactIds: values.contactIds.map((id) => toPositiveInt(id) ?? 0).filter((id) => id > 0) })
+
 /** The start or end of an event as one local date-time text (`2026-11-20T09:30`), for the shared date formatter; the zone is never applied. */
 export const toLocalDateTime = (date: string, time: string): string => `${date}T${time}`
+
+/** The checklist progress of a list row as the legacy cards showed it: `3 / 8` (done of all tasks), `-` when the event has no task. */
+export const checklistText = (row: Pick<EventListSummaryRow, 'checklistDone' | 'checklistTotal'>): string =>
+  (row.checklistTotal > 0 ? `${String(row.checklistDone)} / ${String(row.checklistTotal)}` : '-')
 
 /** The label of the mode of event the API stores (0 Offline, 1 Online). */
 export const modeLabelOf = (mode: number): string => (String(mode) === EVENT_MODES.online ? 'Online' : 'Offline')
@@ -87,25 +164,67 @@ export const toCoordinatorOptions = (items: readonly Coordinator[] | undefined, 
   return missing ? [{ value: idToText(stored.id), label: stored.name }, ...options] : options
 }
 
-/** A new form: nothing typed, offline, no fund raising, no volunteers. */
-export const emptyEvent = (): EventFormValues => ({
+/**
+ * The time zone a new event starts with: the time zone of the browser. The API lists Windows names (`sys.time_zone_info`, for example
+ * `Afghanistan Standard Time`) while a browser reports an IANA name (`Asia/Kabul`), so the browser's long English name (`Afghanistan Time`,
+ * `Pacific Daylight Time`) is turned into the Windows form (`Afghanistan Standard Time`, `Pacific Standard Time`) and looked up in the list; when
+ * neither form is in the list the form falls back to UTC when the list holds it, else none (the person must choose; the form never sends a zone
+ * the person did not see). The match is by name, so a zone whose English names differ in the two systems still falls back to UTC.
+ */
+export const defaultTimeZone = (names: readonly string[] | undefined): string => {
+  const list = names ?? []
+  const options = Intl.DateTimeFormat('en-US', { timeZoneName: 'long' })
+  const browserZone = options.resolvedOptions().timeZone
+  if (list.includes(browserZone)) return browserZone
+  const longName = options.formatToParts(new Date()).find((part) => part.type === 'timeZoneName')?.value ?? ''
+  const standard = longName.replace(' Daylight ', ' Standard ')
+  const windowsName = standard.includes(' Standard ') ? standard : standard.replace(/ Time$/, ' Standard Time')
+  const match = [longName, standard, windowsName].find((candidate) => candidate !== '' && list.includes(candidate))
+  if (match !== undefined) return match
+  return list.includes(UTC_TIME_ZONE) ? UTC_TIME_ZONE : ''
+}
+
+/**
+ * The id (as text) of the status of every new event: the system status Planned; when the parish has none keyed (an organization seeded before the keys, or one that renamed it),
+ * the status named Planned, else the first status that is not Completed or Cancelled. Empty only when the parish has no status at all.
+ */
+export const plannedStatusId = (statuses: readonly EventStatusOption[]): string => {
+  const planned = statuses.find((status) => status.systemKey === EVENT_STATUS_KEYS.planned)
+    ?? statuses.find((status) => status.name.toLowerCase() === 'planned')
+    ?? statuses.find((status) => status.systemKey !== EVENT_STATUS_KEYS.completed && status.systemKey !== EVENT_STATUS_KEYS.cancelled && status.name.toLowerCase() !== EVENT_STATUS_CANCELLED)
+  return planned === undefined ? '' : idToText(planned.id)
+}
+
+/** A new form: nothing typed, offline, no fund raising. */
+export const emptyEvent = (timeZoneId = '', currencyCode = '', statusId = ''): EventFormValues => ({
   name: '',
   description: '',
   modeOfEvent: EVENT_MODES.offline,
-  tags: '',
   startDate: '',
   startTime: '',
   endDate: '',
   endTime: '',
-  timeZoneId: '',
+  timeZoneId,
+  currencyCode,
   isFundRaising: false,
-  isVolunteerRequired: false,
   isGlobalShare: false,
   locationId: '',
   categoryId: '',
   eventTypeId: null,
-  statusId: '',
+  statusId,
   coordinatorUserId: '',
+  contactIds: [],
+  checklistEnabled: true,
+  budgetEnabled: true,
+  donationEnabled: true,
+  inKindGiftsEnabled: true,
+  registrationFormEnabled: true,
+  discountsEnabled: true,
+  sponsorsEnabled: true,
+  speakersEnabled: true,
+  photoGalleryEnabled: true,
+  greeting1: '',
+  greeting2: '',
 })
 
 /** Fills the edit form from the API event. */
@@ -114,43 +233,51 @@ export const toFormValues = (event: EventDetail): EventFormValues => ({
   description: event.description,
   modeOfEvent: String(event.modeOfEvent),
   numberOfParticipants: event.numberOfParticipants,
-  tags: event.tags ?? '',
   startDate: event.startDate,
   startTime: event.startTime,
   endDate: event.endDate,
   endTime: event.endTime,
   timeZoneId: event.timeZoneId,
+  currencyCode: event.currencyCode ?? '',
   isFundRaising: event.isFundRaising,
   targetAmount: event.targetAmount ?? undefined,
-  isVolunteerRequired: event.isVolunteerRequired,
-  maxVolunteers: event.isVolunteerRequired ? event.maxVolunteers : undefined,
   isGlobalShare: event.isGlobalShare,
   locationId: idToText(event.locationId),
   categoryId: idToText(event.categoryId),
   eventTypeId: event.eventTypeId === null ? null : idToText(event.eventTypeId),
   statusId: idToText(event.statusId),
   coordinatorUserId: idToText(event.coordinatorUserId),
+  contactIds: [],
+  checklistEnabled: true,
+  budgetEnabled: true,
+  donationEnabled: true,
+  inKindGiftsEnabled: true,
+  registrationFormEnabled: true,
+  discountsEnabled: true,
+  sponsorsEnabled: true,
+  speakersEnabled: true,
+  photoGalleryEnabled: true,
+  greeting1: event.greeting1 ?? '',
+  greeting2: event.greeting2 ?? '',
 })
 
 /**
  * The body of an add or an update from the form values. The validated form always holds the required numbers and ids, so the fallbacks here are
- * never used; a switch that is off sends no amount and no volunteers (0), as the API rules expect.
+ * never used; a switch that is off sends no amount.
  */
 export const toInput = (values: EventFormValues, statusId?: number): EventInput => ({
   name: values.name.trim(),
   description: values.description.trim(),
   modeOfEvent: toPositiveInt(values.modeOfEvent) ?? 0,
   numberOfParticipants: values.numberOfParticipants ?? 0,
-  tags: emptyToUndefined(values.tags) ?? null,
   startDate: values.startDate,
   startTime: values.startTime,
   endDate: values.endDate,
   endTime: values.endTime,
   timeZoneId: values.timeZoneId,
+  currencyCode: values.currencyCode,
   isFundRaising: values.isFundRaising,
   targetAmount: values.isFundRaising ? (values.targetAmount ?? null) : null,
-  isVolunteerRequired: values.isVolunteerRequired,
-  maxVolunteers: values.isVolunteerRequired ? (values.maxVolunteers ?? 0) : 0,
   isGlobalShare: values.isGlobalShare,
   locationId: toPositiveInt(values.locationId) ?? 0,
   categoryId: toPositiveInt(values.categoryId) ?? 0,
@@ -159,50 +286,74 @@ export const toInput = (values: EventFormValues, statusId?: number): EventInput 
   coordinatorUserId: toPositiveInt(values.coordinatorUserId) ?? 0,
 })
 
-/** Fills the greetings card from the API event. */
-export const toGreetingsValues = (event: EventDetail): EventGreetingsFormValues => ({ greeting1: event.greeting1 ?? '', greeting2: event.greeting2 ?? '' })
-
-/** The body of the greetings save: the trimmed texts. */
+/** The body of the greetings save: the trimmed texts of the event form. */
 export const toGreetingsInput = (values: EventGreetingsFormValues): EventGreetingsInput => ({ greeting1: values.greeting1.trim(), greeting2: values.greeting2.trim() })
 
-/** The first tab of the edit page: the event form itself. */
-export const BASIC_INFO_TAB = 'basic-info'
 
-/** `ModeOfEvent` of an online event. */
-const ONLINE_EVENT = 1
+/** Where the view page of an event was opened from, as it travels in the router state (`{ from: '/events-calendar' }`): the page it returns to and the label of its Back button. */
+export interface EventOrigin {
+  path: string
+  label: string
+}
 
-/**
- * The pages behind the nine switches of Event Settings, in the order of that page, with the rule of the legacy event menu
- * (`_GetEventMenuNavaigation.cshtml`, `GetSettingsHideShow()`): a page by its switch, Donations also for a fund-raising event, Tickets by the
- * Registration Form switch (the API checks that one for the tickets), Live Streaming (no switch) for an online event that is not completed.
- */
-export const EVENT_MODULE_RULES: readonly EventModuleRule[] = [
-  { path: '/checklist', shown: (_event, switches) => switches.checklistEnabled },
-  { path: '/budgets', shown: (_event, switches) => switches.budgetEnabled },
-  { path: '/donations', shown: (event, switches) => event.isFundRaising || switches.donationEnabled },
-  { path: '/in-kind-gifts', shown: (_event, switches) => switches.inKindGiftsEnabled },
-  { path: '/registration-form', shown: (_event, switches) => switches.registrationFormEnabled },
-  { path: '/tickets', shown: (_event, switches) => switches.registrationFormEnabled },
-  { path: '/discounts', shown: (_event, switches) => switches.discountsEnabled },
-  { path: '/sponsors', shown: (_event, switches) => switches.sponsorsEnabled },
-  { path: '/speakers', shown: (_event, switches) => switches.speakersEnabled },
-  { path: '/photo-gallery', shown: (_event, switches) => switches.photoGalleryEnabled },
-  { path: '/live-streaming', shown: (event) => event.modeOfEvent === ONLINE_EVENT && !event.isCompleted },
+/** The pages that open an event and the Back button each one gets; any other value falls back to the event list. */
+const EVENT_ORIGINS: readonly EventOrigin[] = [
+  { path: '/events-calendar', label: 'Back To Events Calendar' },
+  { path: '/', label: 'Back To Dashboard' },
 ]
 
-/**
- * The tabs of the edit page: Event Basic Info first, then one tab per page whose switch is on for the event and that the role may open (the
- * session menu holds it), in the order of Event Settings, titled as in the menu. Without the switches (still loading) only Event Basic Info.
- */
-export const toEventPageTabs = (event: EventDetail, switches: EventModuleSwitches | undefined, menu: readonly MenuEntry[]): TabItem[] => [
-  { key: BASIC_INFO_TAB, id: 'tabEventBasicInfo', label: 'Event Basic Info' },
-  ...(switches
-    ? EVENT_MODULE_RULES.flatMap((rule) => {
-      const entry = menu.find((item) => item.kind !== 0 && item.routePath === rule.path)
-      return entry && rule.shown(event, switches) ? [{ key: rule.path, id: `tabEvent${toPascalCase(rule.path)}`, label: entry.title }] : []
-    })
-    : []),
-]
+/** The origin named in the router state of the view page, or the event list. */
+export const toEventOrigin = (state: unknown): EventOrigin => {
+  const from = (state as { from?: unknown } | null | undefined)?.from
+  return EVENT_ORIGINS.find((origin) => origin.path === from) ?? { path: '/events', label: 'Back To Events' }
+}
 
-/** The address of a module page opened on the event (`/checklist?eventId=12`). */
-export const eventModuleLink = (path: string, eventId: number): string => `${path}?eventId=${idToText(eventId)}`
+/** The phases the API computes from the dates (`EventListRow.phase`); only an Upcoming event can be edited or deleted (the legacy rule, enforced by the API too). */
+export const EVENT_PHASE = Object.freeze({ upcoming: 'Upcoming' } as const)
+
+/** True when the event can still be edited or deleted: it is not Completed and it has not started. */
+export const canEditEvent = (event: Pick<EventListRow, 'isCompleted' | 'phase'>): boolean => !event.isCompleted && event.phase === EVENT_PHASE.upcoming
+
+/** The status names of the event life cycle, in order; any other status of the parish follows them, and Cancelled is always last (it is a separate, destructive action). */
+export const EVENT_STATUS_ORDER = Object.freeze(['planned', 'ongoing', 'completed'] as const)
+
+/** The life-cycle keys of the status rows (`Event.SupportData.SystemKey`, script 151): Completed locks the event, Cancelled is a manual choice, Planned and Ongoing follow the dates. */
+export const EVENT_STATUS_KEYS = Object.freeze({ completed: 1, planned: 2, ongoing: 3, cancelled: 4 } as const)
+
+/** The name of the Cancelled status (compared in lower case). */
+export const EVENT_STATUS_CANCELLED = 'cancelled'
+
+/** Orders the statuses of the parish by the life cycle (Planned, Ongoing, Completed, the others by name) with Cancelled last. */
+export const orderStatuses = <T extends EventLookup>(statuses: T[]): T[] => {
+  const rank = (name: string): number => {
+    const key = name.toLowerCase()
+    if (key === EVENT_STATUS_CANCELLED) return 1000
+    const index = (EVENT_STATUS_ORDER as readonly string[]).indexOf(key)
+    return index === -1 ? 100 : index
+  }
+  return [...statuses].sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name))
+}
+
+/** True when the end of the event (its own date and time) is before now on the clock of this device: such an event cannot be reopened, its dates keep it Completed. */
+export const eventHasEnded = (schedule: Pick<EventSchedule, 'endDate' | 'endTime'>): boolean => new Date(toLocalDateTime(schedule.endDate, schedule.endTime)).getTime() < Date.now()
+
+/**
+ * The manual status moves an event offers from its current status: Ongoing never is a choice, and Planned is only the way back (Reopen) from Completed or Cancelled, because Planned and Ongoing follow the dates.
+ * A Completed event offers Reopen only (it cannot be cancelled or moved to another status); an Ongoing event offers Complete but not Cancel Event; a Planned event offers Ongoing and Cancel Event only. `ended` (the end has passed) takes Reopen away. A current status that is not among the parish statuses is treated as a manual one, so Reopen is offered.
+ */
+export const statusMovesOf = (statuses: EventStatusOption[], currentStatusId: number | undefined, ended = false): EventStatusOption[] => {
+  const ordered = orderStatuses(statuses).filter((status) => !(ended && status.systemKey === EVENT_STATUS_KEYS.planned))
+  const stored = ordered.find((status) => status.id === currentStatusId)
+  const isAutomatic = stored?.systemKey === EVENT_STATUS_KEYS.planned || stored?.systemKey === EVENT_STATUS_KEYS.ongoing
+  const isCompleted = stored?.systemKey === EVENT_STATUS_KEYS.completed
+  const isOngoing = stored?.systemKey === EVENT_STATUS_KEYS.ongoing
+  if (stored?.systemKey === EVENT_STATUS_KEYS.planned) return ordered.filter((status) => status.systemKey === EVENT_STATUS_KEYS.ongoing || status.systemKey === EVENT_STATUS_KEYS.cancelled)
+  return ordered.filter((status) => status.id !== currentStatusId && status.systemKey !== EVENT_STATUS_KEYS.ongoing && (status.systemKey !== EVENT_STATUS_KEYS.planned || !isAutomatic) && !(isCompleted && status.systemKey !== EVENT_STATUS_KEYS.planned) && !(isOngoing && status.systemKey === EVENT_STATUS_KEYS.cancelled))
+}
+
+/** The id of the parish status a list row shows (the list gives the status name only), or undefined when no status has that name. */
+export const statusIdOfName = (statuses: EventStatusOption[], statusName: string): number | undefined => statuses.find((status) => status.name.toLowerCase() === statusName.toLowerCase())?.id
+
+/** The button text of a status move: Planned is Reopen, Completed is Complete, Cancelled is Cancel Event, any other status keeps its name. */
+export const statusMoveLabel = (status: EventStatusOption): string =>
+  status.systemKey === EVENT_STATUS_KEYS.planned ? 'Reopen' : status.systemKey === EVENT_STATUS_KEYS.completed ? 'Complete' : status.systemKey === EVENT_STATUS_KEYS.cancelled ? 'Cancel Event' : status.name

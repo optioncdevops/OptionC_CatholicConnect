@@ -116,6 +116,17 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Input.Ministry
     }
 
     /// <summary>
+    /// Query of the "Ministries" page: the paging, search and sort of a ministry list and the kind to show, or null for every kind.
+    /// </summary>
+    public class MinistryOverviewQueryDTO: MinistryQueryDTO
+    {
+        /// <summary>
+        /// Gets or sets the kind of body to list (1 association, 2 council, 3 commission, 4 community), or null for every kind.
+        /// </summary>
+        public byte? Kind { get; set; }
+    }
+
+    /// <summary>
     /// Query of the people a member may be chosen from: a prefix of the first or last name and the number of rows wanted.
     /// </summary>
     public class MinistryPersonQueryDTO

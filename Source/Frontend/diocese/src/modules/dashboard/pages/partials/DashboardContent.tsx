@@ -1,35 +1,65 @@
-import { BarChartCard } from '@app/components/charts'
-import { Grid, Show, Stack } from '@app/components/layout'
+import { Show } from '@app/components/layout'
+import { CatholicContentWidget, catholicContentWidgetEnabled } from '@app/components/integrations'
+import { CardCell, CardGrid } from '@app/components/workspace'
 import type { Dashboard } from '../../types/Dashboard.types'
-import { toClergyDistribution, toDashboardStatGroups } from '../../utils/dashboardUtils'
-import { DashboardAnnouncementsCard } from './DashboardAnnouncementsCard'
-import { DashboardBirthdaysCard } from './DashboardBirthdaysCard'
+import type { DashboardActions } from '../../hooks/useDashboardActions'
+import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
+import { useDashboardTimeZone } from '../../hooks/useDashboard'
+import { useDashboardSchoolsCard } from '../../hooks/useDashboardSchoolsCard'
+import { toAnnouncementRows, toBirthdayRows, toClergySegments, toCommunityMetrics, toCongregationStats, toJubileeRows, toSetupSteps } from '../../utils/dashboardUtils'
+import { DashboardAnnouncements } from './DashboardAnnouncements'
+import { DashboardBirthdays } from './DashboardBirthdays'
 import { DashboardBishopMessageCard } from './DashboardBishopMessageCard'
-import { DashboardJubileesCard } from './DashboardJubileesCard'
-import { DashboardStatGrid } from './DashboardStatGrid'
+import { DashboardClergy } from './DashboardClergy'
+import { DashboardCommunity } from './DashboardCommunity'
+import { DashboardCongregations } from './DashboardCongregations'
+import { DashboardJubilees } from './DashboardJubilees'
+import { DashboardKpis } from './DashboardKpis'
+import { DashboardSchoolsCard } from './DashboardSchoolsCard'
+import { DashboardSetupStepper } from './DashboardSetupStepper'
 
 export interface DashboardContentProps {
   data: Dashboard
+  actions: DashboardActions
 }
 
-/** The loaded dashboard: the count cards, the people cards (only when the role may see people), the Bishop's Message and the latest announcements. */
-export function DashboardContent({ data }: DashboardContentProps) {
+/**
+ * The loaded dashboard as a grid of separate cards: the four count cards, the Saint of the Day of Catholic Content (full width, only in a build with the widget key), the setup card (only while a step is open), Clergy And Religious beside the Bishop's Message,
+ * Community And Operations beside the Schools card (Community takes the row when there is no Schools card), the Religious Congregations card and the three Diocese Life cards side by side. Every card is as
+ * tall as its own content. The create shortcuts are the Add New menu of the heading and the buttons inside the cards.
+ */
+export function DashboardContent({ data, actions }: DashboardContentProps) {
+  //#region Hooks
+  const schoolsCard = useDashboardSchoolsCard()
+  const bishopMessageAccess = useFeatureAccess('/bishop-message')
+  const timeZone = useDashboardTimeZone(bishopMessageAccess.canRead)
+  //#endregion
+
   //#region Render
+  const steps = toSetupSteps(data.counts)
+  const setupOpen = steps.some((step) => !step.done)
   return (
-    <Stack gap={5}>
-      <DashboardStatGrid groups={toDashboardStatGroups(data.counts)} />
-      <Grid cols="2-1">
-        <BarChartCard title="Clergy And Religious Distribution" description="Current counts of the diocese" data={toClergyDistribution(data.counts)} height={220} emptyTitle="No Clergy Or Religious Recorded" emptyDescription="Figures appear here once pastors, religious and seminarians are added." />
-        <DashboardBishopMessageCard message={data.bishopMessage} />
-      </Grid>
-      <Show when={data.canSeePeople} fallback={<DashboardAnnouncementsCard announcements={data.announcements} />}>
-        <Grid cols="cards-3">
-          <DashboardBirthdaysCard birthdays={data.birthdays} />
-          <DashboardJubileesCard jubilees={data.jubilees} />
-          <DashboardAnnouncementsCard announcements={data.announcements} />
-        </Grid>
+    <CardGrid>
+      <DashboardKpis counts={data.counts} actions={actions} />
+      <Show when={catholicContentWidgetEnabled}>
+        <CardCell span="12">
+          <CatholicContentWidget id="widgetSaintOfTheDay" sections={['saint']} layout="compact" showDate={false} />
+        </CardCell>
       </Show>
-    </Stack>
+      <Show when={setupOpen}>
+        <DashboardSetupStepper steps={steps} canAdd={actions.canAddVicariate || actions.canAddInstitute || actions.all.length > 0} />
+      </Show>
+      <DashboardClergy segments={toClergySegments(data.counts)} addPastor={actions.all.find((action) => action.key === 'pastor')} />
+      <DashboardBishopMessageCard message={data.bishopMessage} canPost={actions.canWriteBishopMessage} timeZoneId={timeZone.data} />
+      <DashboardCommunity metrics={toCommunityMetrics(data.counts)} wide={!schoolsCard.visible} />
+      <Show when={schoolsCard.visible}>
+        <DashboardSchoolsCard schools={schoolsCard.schools} />
+      </Show>
+      <DashboardCongregations stats={toCongregationStats(data.counts)} />
+      <DashboardBirthdays rows={toBirthdayRows(data.birthdays)} canSeePeople={data.canSeePeople} />
+      <DashboardJubilees rows={toJubileeRows(data.jubilees)} canSeePeople={data.canSeePeople} />
+      <DashboardAnnouncements rows={toAnnouncementRows(data.announcements)} canCreate={actions.canWriteAnnouncement} />
+    </CardGrid>
   )
   //#endregion
 }

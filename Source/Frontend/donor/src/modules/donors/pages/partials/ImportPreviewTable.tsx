@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { Pencil, Trash2 } from 'lucide-react'
+import { Pencil, Trash2 } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { Text } from '@app/components/layout'
@@ -57,7 +57,6 @@ export function ImportPreviewTable({ rows, onEdit, onRemove }: ImportPreviewTabl
       columns={columns}
       data={rows}
       getRowId={(row) => idToText(row.rowNumber)}
-      searchPlaceholder="Search by name, email or error..."
       onRowClick={onEdit}
       initialPageSize={25}
       emptyTitle="No Rows To Import"

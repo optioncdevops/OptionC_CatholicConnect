@@ -368,6 +368,30 @@ namespace CatholicConnect.Event.Application.Tests.Services.Budget
         }
 
         [Fact]
+        public async Task UploadExpenseAttachmentAsync_PendingExpense_ReturnsConflictAndSavesNothing()
+        {
+            _repository.Expense = new ExpenseResult { Id = 7, Status = BudgetLimits.StatusPending };
+
+            var result = await Service().UploadExpenseAttachmentAsync(3, 7, new ExpenseAttachmentDTO { File = File("r.png") });
+
+            Assert.Equal(ErrorCodes.Conflict, result.StatusCode);
+            Assert.Equal(EventMessages.ExpenseAttachmentNeedsPaid, result.StatusMessage);
+            Assert.Empty(_repository.Attachments);
+            Assert.Empty(_files.Files);
+        }
+
+        [Fact]
+        public async Task UploadExpenseAttachmentAsync_PaidExpense_StoresTheFile()
+        {
+            _repository.Expense = new ExpenseResult { Id = 7, Status = BudgetLimits.StatusPaid };
+
+            var result = await Service().UploadExpenseAttachmentAsync(3, 7, new ExpenseAttachmentDTO { File = File("r.png") });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Single(_repository.Attachments);
+        }
+
+        [Fact]
         public async Task UploadExpenseAttachmentAsync_NoFile_ReturnsBadRequest()
         {
             var result = await Service().UploadExpenseAttachmentAsync(3, 7, new ExpenseAttachmentDTO());
@@ -385,7 +409,7 @@ namespace CatholicConnect.Event.Application.Tests.Services.Budget
             var result = await Service().UploadExpenseAttachmentAsync(3, 7, new ExpenseAttachmentDTO { File = File("r.png") });
 
             Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
-            Assert.Empty(_repository.CallNames);
+            Assert.Equal([nameof(IBudgetRepository.GetExpenseByIdAsync)], _repository.CallNames);
             Assert.Empty(_files.Deleted);
         }
 

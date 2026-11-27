@@ -22,9 +22,9 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.Announcement
             parameters.Add(Params.Common.DioceseId, user.DioceseId, DbType.Int32);
             parameters.Add(Params.Common.CallerId, user.UserId, DbType.Int32);
             parameters.Add(Params.Common.Title, input.Title, DbType.String, size: AnnouncementLimits.TitleMaxLength);
-            parameters.Add(Params.Announcement.Content, input.Content, DbType.String, size: AnnouncementLimits.ContentMaxLength);
-            parameters.Add(Params.Announcement.DateFrom, input.DateFrom, DbType.Date);
-            parameters.Add(Params.Announcement.DateTo, input.DateTo, DbType.Date);
+            parameters.Add(Params.Common.Content, input.Content, DbType.String, size: AnnouncementLimits.ContentMaxLength);
+            parameters.Add(Params.Common.DateFrom, input.DateFrom, DbType.Date);
+            parameters.Add(Params.Common.DateTo, input.DateTo, DbType.Date);
             parameters.Add(Params.Announcement.Audiences, CommonMethods.SerializeObject(input.AudienceIds), DbType.String);
             return parameters;
         }

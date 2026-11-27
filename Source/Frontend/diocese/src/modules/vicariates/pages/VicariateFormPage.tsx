@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { Save, X } from 'lucide-react'
+import { Save, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/form'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormRichTextEditor } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -86,7 +86,7 @@ export default function VicariateFormPage() {
               <FormTextField id="txtCode" control={control} name="code" label="Id" required={!isEdit} disabled={isEdit} autoFocus={showCode && !isEdit} placeholder="Enter id" maxLength={VICARIATE_FIELD_LIMITS.code} />
             </Show>
             <FormTextField id="txtName" control={control} name="name" label="Name" required autoFocus={!(showCode && !isEdit)} placeholder="Enter name" maxLength={VICARIATE_FIELD_LIMITS.name} />
-            <FormSelect id="ddlVicarGeneral" control={control} name="vicarId" label="Vicar General" required placeholder="Select vicar general" options={toVicarOptions(vicars)} />
+            <FormSelect id="ddlVicarGeneral" control={control} name="vicarId" label="Vicar General" placeholder="Select vicar general" options={toVicarOptions(vicars)} />
             <FormTextField id="dtpStartDate" control={control} name="startedOn" label="Start Date" type="date" required placeholder="Select start date" max={today} />
             <FormTextField id="dtpEstablishmentDate" control={control} name="establishedOn" label="Establishment Date" type="date" required placeholder="Select establishment date" max={today} />
           </FormGrid>
@@ -101,12 +101,12 @@ export default function VicariateFormPage() {
         </FormSection>
 
         <FormSection id="sectionNotes" title="Notes">
-          <FormSpan><FormTextarea id="txtaNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" rows={5} /></FormSpan>
+          <FormSpan><FormRichTextEditor id="txtaNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" minHeight={140} /></FormSpan>
         </FormSection>
 
         <Show when={isEdit && id !== undefined && parishAccess.canRead}>
           <FormSection id="sectionParishDetails" title="Parish Details">
-            <VicariateParishGrid vicariateId={id ?? 0} title={PAGE_TITLE} />
+            <VicariateParishGrid vicariateId={id ?? 0} title={PAGE_TITLE} canWrite={access.canWrite} />
           </FormSection>
         </Show>
 

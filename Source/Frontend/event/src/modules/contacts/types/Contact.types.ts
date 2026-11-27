@@ -1,6 +1,6 @@
 import type { PageQuery } from '@app/api/unwrapEnvelope'
 
-/** One contact of the parish directory (`ContactResult`); contacts belong to the parish, not to an event. */
+/** One contact of the parish directory (`ContactResult`): an address book entry of the parish (a vendor, a speaker, a helper), not tied to an event. */
 export interface Contact {
   id: number
   firstName: string
@@ -31,16 +31,7 @@ export interface ContactForm {
   categories: ContactLookup[]
 }
 
-/** One active user of the parish as the Parish Users tab shows it, read only (`ParishUserContactResult`); the user record has no phone. */
-export interface ParishUser {
-  userId: number
-  name: string
-  email: string
-  roleName: string | null
-  isFavourite: boolean
-}
-
-/** The query of both lists: the page, sort and search. Contacts sort by `name` (default, favourites first), `company`, `email`; users by `name`, `email`. */
+/** The query of the list: the page, sort and search. Contacts sort by `name` (default, favourites first), `company`, `email`. */
 export type ContactQuery = PageQuery
 
 /** The body of `Contact/SaveContact` and `Contact/UpdateContact`; the contact id travels in the query string. */

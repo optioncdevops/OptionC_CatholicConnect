@@ -102,7 +102,19 @@ namespace CatholicConnect.Event.Application.Constants
         LiveStreaming = 39,
 
         /// <summary>The surveys: event and default surveys, their results and the share (menu "Surveys", script 103).</summary>
-        Surveys = 40
+        Surveys = 40,
+
+        /// <summary>The staff users of the organisation: list, add, edit, set password and delete (menu "Users", script 130).</summary>
+        Users = 41,
+
+        /// <summary>The budget categories lookup (menu "Budget Categories", script 150).</summary>
+        BudgetCategories = 42,
+
+        /// <summary>The role rights: the page access of each role (menu "User Rights", script 160).</summary>
+        RoleRights = 43,
+
+        /// <summary>The roles of the organisation: list, add, rename and delete (menu "Roles", script 161).</summary>
+        Roles = 44
     }
 
     /// <summary>

@@ -100,6 +100,20 @@ namespace CatholicConnect.Donor.Infrastructure.Interfaces.Donor
         /// <returns>The page.</returns>
         Task<PagedResult<DonorRightResult>> GetRightsAsync(DonorQueryDTO query);
 
+        /// <summary>
+        /// Returns the default date range of the donor list: the earliest and latest join date of the listed members.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The default Date From / Date To of the donor list's join-date filter.
+        /// Request Flow: DonorService.GetDateRangeAsync() -> IDonorRepository.GetDateRangeAsync() -> SQL Server.
+        /// Validation Details: None.
+        /// Business Logic: The rows of the list with no date or search filter (the active members of the token organisation), MemberSince.
+        /// Repository Interaction: Donor.usp_Donor_Manage ActionId DefaultNumber.Thirteen.
+        /// Response Details: The range; both dates null when the organisation has no listed member.
+        /// </remarks>
+        /// <returns>The range.</returns>
+        Task<ListDateRangeResult> GetDateRangeAsync();
+
         #endregion GET Methods
 
         #region POST Methods

@@ -64,8 +64,8 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Registration
         /// Purpose: The sign-up form.
         /// Request Flow: RegistrationService.SignUpAsync() -> RegistrationRepository.SignUpAsync() -> Donor.usp_Registration_Manage.
         /// Validation Details: None; SignUpDTOValidator ran before.
-        /// Business Logic: Passes the names and the e-mail trimmed, as varchar(50); the password as typed, as nvarchar(50). No role is passed.
-        /// Repository Interaction: Donor.usp_Registration_Manage ActionId 3 (DefaultNumber.Three) with @OrgId, @Email, @FirstName, @LastName and @Password.
+        /// Business Logic: Passes the names and the e-mail trimmed, as varchar(50); the password as typed, as nvarchar(50); the phone number (10 digits) as varchar(10). No role is passed.
+        /// Repository Interaction: Donor.usp_Registration_Manage ActionId 3 (DefaultNumber.Three) with @OrgId, @Email, @FirstName, @LastName, @Password and @PhoneNumber (050).
         /// Response Details: The outcome code (SignUpOutcome).
         /// </remarks>
         /// <param name="input">The sign-up form.</param>
@@ -80,6 +80,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Registration
             parameters.Add(Params.Common.FirstName, input.FirstName.Trim(), DbType.AnsiString, size: AuthenticationLimits.NameMaxLength);
             parameters.Add(Params.Common.LastName, input.LastName.Trim(), DbType.AnsiString, size: AuthenticationLimits.NameMaxLength);
             parameters.Add(Params.Common.Password, input.Password, DbType.String, size: AuthenticationLimits.PasswordMaxLength);
+            parameters.Add(Params.Common.PhoneNumber, input.PhoneNumber, DbType.AnsiString, size: ProfileLimits.PhoneDigits);
             int outcome = await dapperHandler.ExecuteScalarAsync<int>(StoredProcedure.RegistrationManage, parameters, CommandType.StoredProcedure);
             return outcome;
         }

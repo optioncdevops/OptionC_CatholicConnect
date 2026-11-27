@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChevronDown, ChevronUp } from 'lucide-react'
+import { ChevronDown, ChevronUp } from '@app/components/icons/fontAwesome'
 import { Show, Stack, Text } from '@app/components/layout'
 import { Button, PrimaryCard, Icon, ProgressBar } from '@app/components/ui'
 import { idToText } from '@app/utilities/valueConvert'
@@ -33,7 +33,7 @@ export function QuestionResultCard({ pageTitle, surveyId, question, responseCoun
 
   //#region Render
   return (
-    <PrimaryCard title={question.text} description={`${String(question.answerCount)} Of ${String(responseCount)} Responses Answered This Question`}>
+    <PrimaryCard title={question.text}>
       <Show when={isChoice}>
         <Stack gap={3}>
           {question.options.map((option) => (

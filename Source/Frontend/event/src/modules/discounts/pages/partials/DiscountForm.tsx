@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Save, X } from 'lucide-react'
+import { Save, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
@@ -7,8 +7,9 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormGrid, FormRadioGroup, FormNativeSelect, FormRequiredNote, FormSection, FormSpan, FormTextField } from '@app/components/form'
 import { Show } from '@app/components/layout'
-import { Button, Icon } from '@app/components/ui'
+import { Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
+import { useUnsavedChangesGuard } from '@modules/event-context'
 import { useCreateDiscount, useUpdateDiscount } from '../../hooks/useDiscounts'
 import type { Discount, DiscountFormValues, DiscountTicket } from '../../types/Discount.types'
 import { APPLIES_TO_CHOICES, OFFER_TYPES, discountListPath, emptyDiscount, toChoiceOptions, toDiscountTicketOptions, toFormValues, toInput } from '../../utils/discountUtils'
@@ -43,7 +44,7 @@ export function DiscountForm({ eventId, discount, tickets, canChange, pageTitle 
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<DiscountFormValues>({
+  const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<DiscountFormValues>({
     resolver: zodResolver(discountSchema),
     defaultValues: discount ? toFormValues(discount) : emptyDiscount(),
   })
@@ -58,6 +59,7 @@ export function DiscountForm({ eventId, discount, tickets, canChange, pageTitle 
   const offerOptions = useMemo(() => toChoiceOptions(OFFER_TYPES).map((option) => ({ ...option, disabled: !canChange })), [canChange])
   const appliesToOptions = useMemo(() => toChoiceOptions(APPLIES_TO_CHOICES).map((option) => ({ ...option, disabled: !canChange })), [canChange])
   const goToList = () => { void navigate(discountListPath(eventId)) }
+  const guard = useUnsavedChangesGuard(isDirty, goToList)
   //#endregion
 
   //#region Handlers
@@ -83,7 +85,7 @@ export function DiscountForm({ eventId, discount, tickets, canChange, pageTitle 
       <FormRequiredNote id="txtDiscountRequiredNote" />
       <FormSection id="sectionDiscount" title="Discount">
         <FormGrid>
-          <FormNativeSelect control={control} id="ddlDiscountTicket" name="ticketId" label="Ticket" required autoFocus placeholder="Select ticket" options={toDiscountTicketOptions(tickets)} disabled={!canChange} />
+          <FormNativeSelect control={control} id="ddlDiscountTicket" name="ticketId" label="Ticket" required autoFocus placeholder="Select ticket" options={toDiscountTicketOptions(tickets)} disabled={!canChange || discount !== undefined} />
           <FormTextField control={control} id="txtDiscountCode" name="code" label="Discount Code" required placeholder="Enter discount code" maxLength={DISCOUNT_FIELD_LIMITS.code} disabled={!canChange} />
         </FormGrid>
       </FormSection>
@@ -128,7 +130,6 @@ export function DiscountForm({ eventId, discount, tickets, canChange, pageTitle 
               type="number"
               required
               placeholder={isPercentage ? 'Enter discount percentage' : 'Enter discount value'}
-              hint={isPercentage ? undefined : 'Per ticket, less than the ticket price.'}
               min={isPercentage ? DISCOUNT_FIELD_LIMITS.percentageMin : DISCOUNT_FIELD_LIMITS.reductionMin}
               max={isPercentage ? DISCOUNT_FIELD_LIMITS.percentageMax : DISCOUNT_FIELD_LIMITS.reductionMax}
               step={isPercentage ? DISCOUNT_FIELD_LIMITS.percentageStep : DISCOUNT_FIELD_LIMITS.reductionStep}
@@ -144,7 +145,6 @@ export function DiscountForm({ eventId, discount, tickets, canChange, pageTitle 
                   label={appliesTo === DISCOUNT_CODES.ticketRange ? 'Ticket Range' : 'Ticket Numbers'}
                   required
                   placeholder={appliesTo === DISCOUNT_CODES.ticketRange ? 'Enter ticket range, like 1-10' : 'Enter ticket numbers, like 1,2,5'}
-                  hint="A ticket number is the place of the ticket in its sale: 1 is the first ticket sold."
                   maxLength={DISCOUNT_FIELD_LIMITS.ticketNumbers}
                   disabled={!canChange}
                 />
@@ -154,7 +154,7 @@ export function DiscountForm({ eventId, discount, tickets, canChange, pageTitle 
         </FormGrid>
       </FormSection>
 
-      <FormSection id="sectionDiscountValidity" title="Validity" description="Dates are in the time zone of the event and included. Leave them empty for no limit.">
+      <FormSection id="sectionDiscountValidity" title="Validity">
         <FormGrid cols={3}>
           <FormTextField control={control} id="dtpDiscountValidFrom" name="validFrom" label="Valid From" type="date" placeholder="Select valid from" disabled={!canChange} />
           <FormTextField control={control} id="dtpDiscountValidTo" name="validTo" label="Valid To" type="date" placeholder="Select valid to" disabled={!canChange} />
@@ -165,7 +165,6 @@ export function DiscountForm({ eventId, discount, tickets, canChange, pageTitle 
             label="Usage Limit"
             type="number"
             placeholder="Enter usage limit"
-            hint="The most tickets the discount applies to."
             min={DISCOUNT_FIELD_LIMITS.usageLimitMin}
             max={DISCOUNT_FIELD_LIMITS.usageLimitMax}
             step={DISCOUNT_FIELD_LIMITS.usageLimitStep}
@@ -178,8 +177,9 @@ export function DiscountForm({ eventId, discount, tickets, canChange, pageTitle 
         <Show when={canChange}>
           <Button startIcon={<Icon as={Save} />} id="btnSaveDiscount" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         </Show>
-        <Button startIcon={<Icon as={X} />} id="btnCancelDiscount" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
+        <Button startIcon={<Icon as={X} />} id="btnCancelDiscount" variant="outline" onClick={guard.requestLeave} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
+      <ConfirmDialog id="dlgDiscardDiscount" {...guard.dialogProps} />
     </Form>
   )
   //#endregion

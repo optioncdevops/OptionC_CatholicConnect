@@ -54,6 +54,48 @@ namespace CatholicConnect.Event.Application.Services.Donation
         }
 
         /// <summary>
+        /// Returns one page of the pledges visitors made to an event with the header and the pledged total.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the Pledges tab of the Donations page.
+        /// Request Flow: DonationController.GetPledges() -> DonationService.GetPledgeListAsync() -> IDonationRepository.GetPledgeListAsync().
+        /// Validation Details: EventContentQueryDTOValidator ran before the action; the request must carry a user.
+        /// Business Logic: An event of another parish (no header) answers NotFound with "No Record Found.".
+        /// Repository Interaction: Calls IDonationRepository.GetPledgeListAsync().
+        /// Response Details: Success with "Data Retrieved Successfully." and the PledgePage; UnAuthorized; NotFound; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="query">The event, paging, search and sort values.</param>
+        /// <returns>ResultArgs containing the page.</returns>
+        public async Task<ResultArgs> GetPledgeListAsync(EventContentQueryDTO query)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else
+                {
+                    var page = await repository.GetPledgeListAsync(query);
+                    result.StatusCode = page is null ? ErrorCodes.NotFound : ErrorCodes.Success;
+                    result.StatusMessage = page is null ? ErrorMessages.NoRecordFound : ErrorMessages.DataRetrievedSuccessfully;
+                    result.ResultData = page;
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, EventLogMessages.GetPledgesFailed, query.EventId, userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
         /// Returns one donation with the form options, or the blank form for id 0.
         /// </summary>
         /// <remarks>
@@ -254,6 +296,54 @@ namespace CatholicConnect.Event.Application.Services.Donation
             catch (Exception ex)
             {
                 AppLogger.LogError(logger, ex, EventLogMessages.DeleteDonationFailed, id, eventId, userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Deletes a pledge a visitor made.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The delete button of the Pledges tab.
+        /// Request Flow: DonationController.DeletePledge() -> DonationService.DeletePledgeAsync() -> IDonationRepository.DeletePledgeAsync().
+        /// Validation Details: The request must carry a user.
+        /// Business Logic: Maps the procedure outcome (DonationSaveStatus) to a status code and catalog message; the parish is the signed-in user's, so another parish's pledge answers NotFound.
+        /// Repository Interaction: Calls IDonationRepository.DeletePledgeAsync().
+        /// Response Details: Success with "Deleted Successfully."; UnAuthorized; NotFound; Conflict (Completed or module off); InternalServerError (logged).
+        /// </remarks>
+        /// <param name="eventId">The event identifier.</param>
+        /// <param name="id">The pledge identifier.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        public async Task<ResultArgs> DeletePledgeAsync(int eventId, int id)
+        {
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else
+                {
+                    var deleted = await repository.DeletePledgeAsync(eventId, id);
+                    (result.StatusCode, result.StatusMessage) = (PledgeSaveStatus)deleted.Result switch
+                    {
+                        PledgeSaveStatus.Done => (ErrorCodes.Success, ErrorMessages.DeleteSuccess),
+                        PledgeSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
+                        PledgeSaveStatus.Completed => (ErrorCodes.Conflict, EventMessages.EventCompleted),
+                        PledgeSaveStatus.ModuleDisabled => (ErrorCodes.Conflict, EventMessages.DonationsDisabled),
+                        PledgeSaveStatus.NotFundRaising or PledgeSaveStatus.TooSoon or PledgeSaveStatus.TooMany => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
+                        _ => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed)
+                    };
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, EventLogMessages.DeletePledgeFailed, id, eventId, userContext.UserId);
                 result.StatusCode = ErrorCodes.InternalServerError;
                 result.StatusMessage = ErrorMessages.InternalServerError;
             }

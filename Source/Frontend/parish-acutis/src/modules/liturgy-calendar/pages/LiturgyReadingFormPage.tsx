@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Save, X } from 'lucide-react'
+import { Save, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormTextField, FormTextarea } from '@app/components/form'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormTextField, FormTextarea } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -83,13 +83,14 @@ export default function LiturgyReadingFormPage() {
 
   //#region Render
   if (isEdit && id === undefined) return <Navigate to={LITURGY_PATHS.list} replace />
+  if (!isEdit && !access.canWrite) return <Navigate to={LITURGY_PATHS.list} replace />
   if (isEdit && existing.isLoading) return <PageSpinner />
   if (isEdit && existing.error) return <Alert tone="danger" title={pageTitle}>{errorMessage(existing.error)}</Alert>
 
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={pageTitle} />
-      <Form id="formLiturgyReading" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={pageTitle}>
+      <Form id="formLiturgyReading" readOnly={!access.canWrite} onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={pageTitle}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionReadingDetails" title="Reading Details">
           <FormGrid>

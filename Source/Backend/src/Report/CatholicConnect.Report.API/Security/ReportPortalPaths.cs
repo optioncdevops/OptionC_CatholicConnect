@@ -2,7 +2,7 @@ namespace CatholicConnect.Report.API.Security
 {
     /// <summary>
     /// The routes of the Report Portal pages and the relative redirects between them. Every redirect and link is relative, so the pages work both
-    /// directly (http://localhost:5087/reports) and behind the gateway, which removes its /report prefix (https://localhost:5080/report/reports).
+    /// directly (http://localhost:5088/reports) and behind the gateway, which removes its /report prefix (https://localhost:5080/report/reports).
     /// </summary>
     public static class ReportPortalPaths
     {

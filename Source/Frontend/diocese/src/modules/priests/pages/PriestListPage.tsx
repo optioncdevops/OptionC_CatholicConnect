@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Eye, Pencil, Plus, Trash2 } from 'lucide-react'
+import { Eye, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -49,6 +49,7 @@ export default function PriestListPage() {
     { id: 'parishName', header: 'Current Parish', accessorFn: (priest) => priest.parishName ?? '-' },
     { id: 'roleName', header: 'Role', accessorKey: 'roleName' },
     { id: 'designationName', header: 'Designation', accessorFn: (priest) => priest.designationName ?? '-' },
+    { id: 'congregation', header: 'Congregation', accessorFn: (priest) => priest.congregationAbbreviation ?? priest.congregationName ?? 'Diocesan', enableSorting: false },
     { id: 'email', header: 'Email', accessorFn: (priest) => priest.contactEmail ?? priest.email },
     { id: 'mobile', header: 'Mobile Number', accessorFn: (priest) => priest.mobile ?? '-' },
     actionsColumn<PriestSummary>((priest) => [
@@ -81,7 +82,6 @@ export default function PriestListPage() {
         loading={isLoading || isFetching}
         error={error ? errorMessage(error) : undefined}
         onRetry={() => { void refetch() }}
-        searchPlaceholder="Search by name or email..."
         exportFileName="pastors-details"
         onRowClick={(row) => { void navigate(PRIEST_PATHS.edit, { state: { id: row.id } }) }}
         emptyTitle="No Pastors Found"

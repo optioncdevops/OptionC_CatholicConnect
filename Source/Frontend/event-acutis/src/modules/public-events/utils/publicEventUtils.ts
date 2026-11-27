@@ -1,8 +1,9 @@
-﻿import type { TableState } from '@app/components/dataTable'
-import { formatDate } from '@app/utilities/dateFormat'
+import type { TableState } from '@app/components/dataTable'
+import type { TabItem } from '@app/components/ui'
+import { formatDate, type TimeLeft } from '@app/utilities/dateFormat'
 import { formatMoney } from '@app/utilities/format'
-import { emptyToUndefined, toPositiveInt } from '@app/utilities/valueConvert'
-import type { CheckoutLine, CheckoutSignInState, CheckoutState, LinePreview, PublicEventBase, PublicEventQuery, PublicOffer, PublicSpeaker, PublicSponsor } from '../types/PublicEvent.types'
+import { emptyToUndefined, toNumberOrUndefined, toPositiveInt } from '@app/utilities/valueConvert'
+import type { CheckoutLine, CheckoutSignInState, CheckoutState, LinePreview, PledgeFormValues, PledgeInput, PublicEventBase, PublicEventDetail, PublicEventQuery, PublicOffer, PublicSpeaker, PublicSponsor } from '../types/PublicEvent.types'
 
 /** The offer types of the API (`PublicOfferResult.OfferType`). */
 const OFFER_BUY_GET_FREE = 1
@@ -16,6 +17,25 @@ export const eventIdFromQuery = (value: string | null): number | undefined => to
 
 /** The address of the landing page of an event (the legacy-compatible public link: the one id on the query string, rule F-22). */
 export const landingPath = (eventId: number): string => `/registration?eventId=${String(eventId)}`
+
+/** The address of the Donate Now page of an event (a public link like the landing page: the id on the query string, the same exception to rule F-22). */
+export const donatePath = (eventId: number): string => `/donate?eventId=${String(eventId)}`
+
+/** True when the Donate Now button shows: the event raises funds, takes donations and is not completed. */
+export const canDonate = (event: PublicEventDetail): boolean => event.isFundRaising && event.donationEnabled && !event.isCompleted
+
+/** The values of an empty Donate Now form. */
+export const emptyPledge = (): PledgeFormValues => ({ firstName: '', lastName: '', email: '', amount: '', message: '' })
+
+/** The body of Donate Now from the form values and the event: texts trimmed, the amount as a number, an empty message as null. */
+export const toPledgeInput = (eventId: number, values: PledgeFormValues): PledgeInput => ({
+  eventId,
+  firstName: values.firstName.trim(),
+  lastName: values.lastName.trim(),
+  email: values.email.trim(),
+  amount: toNumberOrUndefined(values.amount) ?? 0,
+  message: emptyToUndefined(values.message) ?? null,
+})
 
 /** The query of the find-events list from the table state; the API sorts by start date, so no sort key is sent. */
 export const toPublicEventQuery = (state: TableState): PublicEventQuery => ({
@@ -85,3 +105,32 @@ export const previewTotal = (previews: readonly LinePreview[]): number => previe
 export const previewOf = (previews: readonly LinePreview[], ticketId: number): LinePreview | undefined => previews.find((preview) => preview.ticketId === ticketId)
 
 
+
+/** How often the countdown of the landing page is read again, in milliseconds. */
+export const COUNTDOWN_TICK_MS = 1000
+
+/** One tile of the countdown: its label (`Day`, `Hour`, `Minutes`, `Seconds`) and its value with two digits (more for many days). */
+export interface CountdownTile {
+  label: string
+  value: string
+}
+
+const TWO_DIGITS = 2
+
+/** The four tiles of the countdown from the time left, as the legacy preview page labelled them. */
+export const countdownTiles = (left: TimeLeft): CountdownTile[] => [
+  { label: 'Day', value: String(left.days).padStart(TWO_DIGITS, '0') },
+  { label: 'Hour', value: String(left.hours).padStart(TWO_DIGITS, '0') },
+  { label: 'Minutes', value: String(left.minutes).padStart(TWO_DIGITS, '0') },
+  { label: 'Seconds', value: String(left.seconds).padStart(TWO_DIGITS, '0') },
+]
+
+/** The sections of the tab bar of the landing page. */
+export type EventSection = 'speakers' | 'sponsors' | 'photos'
+
+/** The tabs of the landing page: one for each section the event has something in, in the legacy order (Speakers, Sponsors, Photo Gallery). */
+export const sectionTabs = (event: PublicEventDetail): TabItem<EventSection>[] => [
+  ...(event.speakers.length > 0 ? [{ key: 'speakers' as const, id: 'tabEventSpeakers', label: 'Speakers' }] : []),
+  ...(event.sponsors.length > 0 ? [{ key: 'sponsors' as const, id: 'tabEventSponsors', label: 'Sponsors' }] : []),
+  ...(event.photos.length > 0 ? [{ key: 'photos' as const, id: 'tabEventPhotoGallery', label: 'Photo Gallery' }] : []),
+]

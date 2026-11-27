@@ -24,6 +24,9 @@ namespace CatholicConnect.Diocese.Infrastructure
         /// <summary>One account (by e-mail or id) with PasswordMatches, its held roles and its menu, three result sets. Parameters: @Email, @UserId, @RoleId, @Password.</summary>
         public const string AuthenticationGetUser = "Diocese.usp_Authentication_GetUser";
 
+        /// <summary>The id of the live account with an e-mail in the diocese CFR named, allowed to use the Diocese portal (script 159). Parameters: @Email, @DioceseId.</summary>
+        public const string AuthenticationFindLaunchUser = "Diocese.usp_Authentication_FindLaunchUser";
+
         /// <summary>Replaces the password when the current one is right (encrypted in SQL). Parameters: @UserId, @CurrentPassword, @NewPassword, @UpdatedBy. Returns RowsAffected.</summary>
         public const string AuthenticationChangePassword = "Diocese.usp_Authentication_ChangePassword";
 
@@ -44,7 +47,8 @@ namespace CatholicConnect.Diocese.Infrastructure
 
         /// <summary>
         /// Vicariate operations selected by @ActionId: 1 insert, 2 update, 3 delete, 4 get by id, 5 get list (page + total count),
-        /// 6 form lists (vicars + code setting). Parameters: @ActionId, @DioceseId, @Id, the form fields, @CreatedBy, @UpdatedBy and the paging parameters.
+        /// 6 form lists (vicars + code setting), 7 the parishes that can be added to the vicariate, 8 add parishes to the vicariate (@ParishIds, JSON array).
+        /// Parameters: @ActionId, @DioceseId, @Id, the form fields, @ParishIds, @CreatedBy, @UpdatedBy and the paging parameters.
         /// </summary>
         public const string VicariateManage = "Diocese.usp_Vicariate_Manage";
 
@@ -149,6 +153,12 @@ namespace CatholicConnect.Diocese.Infrastructure
         public const string MinistryManage = "Diocese.usp_Ministry_Manage";
 
         /// <summary>
+        /// One page of every ministry body of the diocese, all kinds or one (the "Ministries" page, feature 50). Read only. Parameters: @DioceseId, @Kind (NULL = every kind) and the
+        /// paging parameters. Result 1: the page with the kind; result 2: TotalCount.
+        /// </summary>
+        public const string MinistryListAll = "Diocese.usp_Ministry_ListAll";
+
+        /// <summary>
         /// Association process operations selected by @ActionId: 1 insert, 2 update, 3 delete, 4 list, 5 activate, 6 deactivate. Parameters: @ActionId, @DioceseId, @MinistryId, @Id,
         /// @Title, @Description, @CreatedBy, @UpdatedBy.
         /// </summary>
@@ -164,8 +174,8 @@ namespace CatholicConnect.Diocese.Infrastructure
         public const string UserRightType = "Diocese.UserRightType";
 
         /// <summary>
-        /// Data Acquisition operations selected by @ActionId over the node @SupportDataId (1 User Role, 2 Designation, 3 Education Level, 4 Program, 5 Ministries Role): 1 insert, 2 update, 3 delete
-        /// (node 1 only), 4 get by id, 5 get list (page + total count), script 095. Parameters: @ActionId, @DioceseId, @SupportDataId, @Id, @Name, @CreatedBy, @UpdatedBy and the paging parameters.
+        /// Data Acquisition operations selected by @ActionId over the node @SupportDataId (1 User Role, 2 Designation, 3 Education Level, 4 Program, 5 Ministries Role, 6 News Category, 7 Event Category, 8 Newsletter Publication, 9 Circular Issuer, 10 Circular Category): 1 insert, 2 update, 3 delete
+        /// (nodes 1 and 6 to 10), 4 get by id, 5 get list (page + total count), script 095, latest version script 166. Parameters: @ActionId, @DioceseId, @SupportDataId, @Id, @Name, @CreatedBy, @UpdatedBy and the paging parameters.
         /// </summary>
         public const string SupportDataManage = "Diocese.usp_SupportData_Manage";
 
@@ -189,9 +199,14 @@ namespace CatholicConnect.Diocese.Infrastructure
         public const string AnnouncementManage = "Diocese.usp_Announcement_Manage";
 
         /// <summary>
-        /// Bishop's message operations selected by @ActionId: 1 get, 2 save (insert or update the diocese's one row) (script 100). Parameters: @ActionId, @DioceseId, @Message, @CreatedBy, @UpdatedBy.
+        /// Bishop's message operations selected by @ActionId: 1 get, 2 save, 3 history, 4 version, 5 restore, 6 diocese time zone (scripts 158, 159). The history filter takes UTC instants (@UpdatedFromUtc inclusive, @UpdatedToUtc exclusive); save requires @ExpectedVersionNo.
         /// </summary>
         public const string BishopMessageManage = "Diocese.usp_BishopMessage_Manage";
+
+        /// <summary>
+        /// Diocese time zone operations selected by @ActionId (script 159): 1 get, 2 save. Parameters: @ActionId, @DioceseId, @TimeZoneId, @UpdatedBy.
+        /// </summary>
+        public const string DioceseTimeZoneManage = "Diocese.usp_DioceseTimeZone_Manage";
 
         /// <summary>
         /// The dashboard read (script 101), six result sets: the counts, the personal-data flag, the birthdays, the jubilees, the Bishop's message and the text of the announcements named by
@@ -216,5 +231,20 @@ namespace CatholicConnect.Diocese.Infrastructure
         /// Runs a custom report (script 103): the cells of one page of the people of the type and the total count. Parameters: @DioceseId, @TypeId, @Columns (JSON array) and the paging parameters.
         /// </summary>
         public const string CustomReportRun = "Diocese.usp_CustomReport_Run";
+
+        /// <summary>
+        /// Parish notification operations selected by @ActionId (script 146): 1 insert and deliver (the header, the target parishes and one Parish.Notification per recipient, in one
+        /// transaction), 2 cancel (the bell rows soft-deleted), 3 get list (page + total count), 4 get by id (row, then target parishes), 5 options (vicariates, then parishes).
+        /// Parameters: @ActionId, @DioceseId, @Id, @Title, @Content, @ToAdministrators, @ToStaff, @Scope, @VicariateId, @ParishIds (JSON array), @CreatedBy, @UpdatedBy and the paging parameters.
+        /// </summary>
+        public const string ParishNotificationManage = "Diocese.usp_ParishNotification_Manage";
+
+        /// <summary>
+        /// The legacy school system link of the signed-in account (script 157, owner decision O17): LegacyDioceseId of its live, not closed, linked diocese, the
+        /// account's own LegacySiteLoginId (or NULL), UserSyncDue (version 3, script 157); no row when the diocese is not linked.
+        /// Parameters: @DioceseId and @UserId (always UserContextData).
+        /// </summary>
+        public const string LegacyLinkGet = "Diocese.usp_LegacyLink_Get";
+
     }
 }

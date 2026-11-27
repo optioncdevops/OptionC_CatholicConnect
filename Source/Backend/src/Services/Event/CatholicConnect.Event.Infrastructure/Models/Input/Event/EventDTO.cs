@@ -99,19 +99,14 @@ namespace CatholicConnect.Event.Infrastructure.Models.Input.Event
         public decimal? TargetAmount { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether volunteers are required.
-        /// </summary>
-        public bool IsVolunteerRequired { get; set; }
-
-        /// <summary>
-        /// Gets or sets the largest number of volunteers (0 to 999).
-        /// </summary>
-        public int MaxVolunteers { get; set; }
-
-        /// <summary>
         /// Gets or sets a value indicating whether the event is shared globally.
         /// </summary>
         public bool IsGlobalShare { get; set; }
+
+        /// <summary>
+        /// Gets or sets the currency of the event (a three-letter code of an active Event.Currency), or null: an add then uses the default currency of the organization and an update keeps the current one.
+        /// </summary>
+        public string? CurrencyCode { get; set; }
 
         /// <summary>
         /// Gets or sets the location (a row of node 1 of the parish's support data).

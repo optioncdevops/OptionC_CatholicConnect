@@ -276,6 +276,47 @@ namespace CatholicConnect.Event.Application.Services.Survey
             return result;
         }
 
+        /// <summary>
+        /// Returns one page of the attendees who were sent a survey and have not answered it.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The "Not Answered" list of the Survey Results page.
+        /// Request Flow: SurveyController.GetSurveyPending() -> SurveyService.GetSurveyPendingAsync() -> IEventSurveyRepository.GetSurveyPendingAsync().
+        /// Validation Details: SurveyPendingQueryDTOValidator ran before the action; the request must carry a user.
+        /// Business Logic: Sorted by invitation time, name or e-mail, paged in SQL; a survey that is not of the parish gives an empty page.
+        /// Repository Interaction: Calls IEventSurveyRepository.GetSurveyPendingAsync().
+        /// Response Details: Success with a PagedResult of SurveyPendingResult; UnAuthorized; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="query">The survey, event and paging.</param>
+        /// <returns>ResultArgs containing the page.</returns>
+        public async Task<ResultArgs> GetSurveyPendingAsync(SurveyPendingQueryDTO query)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else
+                {
+                    result.ResultData = await eventRepository.GetSurveyPendingAsync(query);
+                    result.StatusCode = ErrorCodes.Success;
+                    result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, EventLogMessages.GetSurveyPendingFailed, query.Id, userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
         #endregion GET Methods
 
         #region POST Methods
@@ -668,6 +709,54 @@ namespace CatholicConnect.Event.Application.Services.Survey
                 {
                     AppLogger.LogWarning(logger, ex, EventLogMessages.EventFileCleanupFailed, staleFile);
                 }
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Deletes one question, with its options, of a survey.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The delete button of one question in the survey builder.
+        /// Request Flow: SurveyController.DeleteSurveyQuestion() -> SurveyService.DeleteSurveyQuestionAsync() -> IEventSurveyRepository.DeleteSurveyQuestionAsync().
+        /// Validation Details: The request must carry a user.
+        /// Business Logic: Success with "Deleted Successfully."; a survey that already has answers is locked (Conflict) and a survey with one question keeps it (UnprocessableEntity).
+        /// Repository Interaction: Calls IEventSurveyRepository.DeleteSurveyQuestionAsync() (Event.usp_EventSurvey_Manage ActionId 7).
+        /// Response Details: Success; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="id">The survey identifier.</param>
+        /// <param name="questionId">The question identifier.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        public async Task<ResultArgs> DeleteSurveyQuestionAsync(int id, int questionId)
+        {
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else
+                {
+                    var deleted = await eventRepository.DeleteSurveyQuestionAsync(id, questionId);
+                    (result.StatusCode, result.StatusMessage) = (SurveySaveStatus)deleted.Result switch
+                    {
+                        SurveySaveStatus.Done => (ErrorCodes.Success, ErrorMessages.DeleteSuccess),
+                        SurveySaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
+                        SurveySaveStatus.Locked => (ErrorCodes.Conflict, EventMessages.SurveyLocked),
+                        SurveySaveStatus.InvalidReference => (ErrorCodes.UnprocessableEntity, EventMessages.SurveyQuestionLast),
+                        SurveySaveStatus.Exists or SurveySaveStatus.NoRecipient or SurveySaveStatus.Limit or SurveySaveStatus.RequiredUnanswered or SurveySaveStatus.NotPublished => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
+                        _ => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed)
+                    };
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, EventLogMessages.DeleteSurveyQuestionFailed, questionId, id, userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
             }
 
             return result;

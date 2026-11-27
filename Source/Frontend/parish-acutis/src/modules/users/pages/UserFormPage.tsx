@@ -1,11 +1,11 @@
 import { useCallback, useMemo, useState } from 'react'
-import { Save, Trash2, Undo2, X } from 'lucide-react'
+import { Save, Trash2, Undo2, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormFileUpload, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormTextField, FormAddressLines } from '@app/components/form'
+import { Form, FormActions, FormFileDropzone, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormTextField, FormAddressLines } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Avatar, Button, PageSpinner, Icon } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
@@ -85,6 +85,7 @@ export default function UserFormPage() {
 
   //#region Render
   if (isEdit && id === undefined) return <Navigate to={USER_PATHS.list} replace />
+  if (!isEdit && !access.canWrite) return <Navigate to={USER_PATHS.list} replace />
   if ((isEdit && existing.isLoading) || roles.isLoading || countries.isLoading) return <PageSpinner />
   if (isEdit && existing.error) return <Alert tone="danger" title={pageTitle}>{errorMessage(existing.error)}</Alert>
   if (roles.error) return <Alert tone="danger" title={pageTitle}>{errorMessage(roles.error)}</Alert>
@@ -93,11 +94,11 @@ export default function UserFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={pageTitle} />
-      <Form id="formUser" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle}>
+      <Form id="formUser" readOnly={!access.canWrite} onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionBasicInformation" title="Basic Information">
           <Stack gap={2}>
-            <FormFileUpload id="filePhoto" control={control} name="photo" label="Upload Image" extensions={USER_FILE_LIMITS.extensions} maxSizeMb={USER_FILE_LIMITS.maxSizeMb} preview={<Avatar name={`${firstName} ${lastName}`.trim() || 'User'} src={shownPhotoUrl} size="lg" />} />
+            <FormFileDropzone id="filePhoto" control={control} name="photo" label="Upload Image" extensions={USER_FILE_LIMITS.extensions} maxSizeMb={USER_FILE_LIMITS.maxSizeMb} preview={<Avatar name={`${firstName} ${lastName}`.trim() || 'User'} src={shownPhotoUrl} size="lg" />} />
             <Show when={isEdit && existing.data?.hasPhoto && photo.length === 0}>
               <Button startIcon={<Icon as={removePhoto ? Undo2 : Trash2} />} id="btnRemovePhoto" variant="outline" onClick={handleTogglePhoto}>{removePhoto ? 'Keep Photo' : 'Remove Photo'}</Button>
             </Show>

@@ -27,23 +27,23 @@ export default function PublicRegistrationPage() {
 
   //#region States
   const [kind, setKind] = useState<RegistrationKind>('family')
-  const [sent, setSent] = useState(false)
+  const [sentMessage, setSentMessage] = useState<string>()
   const [round, setRound] = useState(0)
   //#endregion
 
   //#region Functions
   const options = useMemo(() => (form.data ? personOptions(form.data) : undefined), [form.data])
-  const again = () => { setSent(false); setRound((current) => current + 1) }
+  const again = () => { setSentMessage(undefined); setRound((current) => current + 1) }
   //#endregion
 
   //#region Render
   if (key !== '' && form.isLoading) return <PageSpinner />
 
   return (
-    <AuthShell title={PAGE_TITLE} subtitle={form.data?.parish.parishName ?? 'Online registration'}>
+    <AuthShell title={PAGE_TITLE} subtitle={form.data?.parish.parishName ?? 'Online Registration'}>
       <Stack gap={5}>
         <Show when={key === '' || form.error}>
-          <Alert tone="danger" title={PAGE_TITLE}>{key === '' ? 'Open the registration link your parish gave you.' : errorMessage(form.error)}</Alert>
+          <Alert tone="danger" title={PAGE_TITLE}>{key === '' ? 'Open The Registration Link Your Parish Gave You.' : errorMessage(form.error)}</Alert>
         </Show>
         <Show when={form.data}>
           <Stack gap={1}>
@@ -53,15 +53,15 @@ export default function PublicRegistrationPage() {
             </Show>
           </Stack>
           <Show when={form.data && !form.data.parish.isOpen}>
-            <Alert tone="warning" title="Registration Closed">This parish is not taking online registrations at the moment.</Alert>
+            <Alert tone="warning" title="Registration Closed">This Parish Is Not Taking Online Registrations At The Moment.</Alert>
           </Show>
-          <Show when={sent}>
+          <Show when={sentMessage !== undefined}>
             <Stack gap={4}>
-              <Alert tone="success" title={PAGE_TITLE}>The parish has your registration and will contact you.</Alert>
+              <Alert tone="success" title={PAGE_TITLE}>{sentMessage}</Alert>
               <Button id="btnRegisterAnother" variant="outline" onClick={again}>Register Another</Button>
             </Stack>
           </Show>
-          <Show when={form.data?.parish.isOpen && !sent && options}>
+          <Show when={form.data?.parish.isOpen && sentMessage === undefined && options}>
             <Tabs<RegistrationKind>
               id="tabsRegistrationKind"
               items={REGISTRATION_KINDS.map((item) => ({ key: item.value as RegistrationKind, id: item.value === 'family' ? 'tabFamilyRegistration' : 'tabMemberRegistration', label: item.label }))}
@@ -69,8 +69,8 @@ export default function PublicRegistrationPage() {
               onChange={setKind}
             />
             {form.data && options && (kind === 'family'
-              ? <FamilyRegistrationForm key={`family-${String(round)}`} registrationKey={key} form={form.data} options={options} pageTitle={PAGE_TITLE} onSent={() => { setSent(true) }} />
-              : <MemberRegistrationForm key={`member-${String(round)}`} registrationKey={key} form={form.data} options={options} pageTitle={PAGE_TITLE} onSent={() => { setSent(true) }} />)}
+              ? <FamilyRegistrationForm key={`family-${String(round)}`} registrationKey={key} form={form.data} options={options} pageTitle={PAGE_TITLE} onSent={setSentMessage} />
+              : <MemberRegistrationForm key={`member-${String(round)}`} registrationKey={key} form={form.data} options={options} pageTitle={PAGE_TITLE} onSent={setSentMessage} />)}
           </Show>
         </Show>
         <TextLink id="lnkSignIn" to="/login">Already Registered? Sign In</TextLink>

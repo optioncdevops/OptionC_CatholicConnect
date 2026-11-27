@@ -53,6 +53,47 @@ namespace CatholicConnect.Diocese.Application.Services.Ministry
         }
 
         /// <summary>
+        /// Returns one page of every ministry body of the diocese, all kinds or one.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The "Ministries" page (server-side paging, search, sort and a kind filter).
+        /// Request Flow: MinistryOverviewController.GetMinistryOverview() -> MinistryService.GetAllMinistryListAsync() -> IMinistryRepository.GetAllMinistryListAsync().
+        /// Validation Details: MinistryOverviewQueryDTOValidator ran before the action; the request must carry a user.
+        /// Business Logic: Passes the kind, paging, search and sort on as given (the validator owns the limits).
+        /// Repository Interaction: Calls IMinistryRepository.GetAllMinistryListAsync().
+        /// Response Details: Success with "Data Retrieved Successfully." and the page; UnAuthorized; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="query">The kind, paging, search and sort values.</param>
+        /// <returns>ResultArgs containing the page.</returns>
+        public async Task<ResultArgs> GetAllMinistryListAsync(MinistryOverviewQueryDTO query)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else
+                {
+                    result.ResultData = await repository.GetAllMinistryListAsync(query);
+                    result.StatusCode = ErrorCodes.Success;
+                    result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, DioceseLogMessages.GetAllMinistryListFailed, userContext.DioceseId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
         /// Returns one body of a kind with its members.
         /// </summary>
         /// <remarks>

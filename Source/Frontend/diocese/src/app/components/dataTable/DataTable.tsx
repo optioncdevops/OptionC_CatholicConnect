@@ -15,7 +15,7 @@ import {
   type VisibilityState,
 } from '@tanstack/react-table'
 import { useQueryClient } from '@tanstack/react-query'
-import { AlertTriangle, ArrowDown, ArrowUp, ArrowUpDown, Columns3, Download, Eye, Loader2, Maximize2, Minimize2, Printer, RefreshCw, Search } from 'lucide-react'
+import { AlertTriangle, ArrowDown, ArrowUp, ArrowUpDown, Columns3, Eye, FileSpreadsheet, FileWord, Loader2, Maximize2, Minimize2, Printer, RefreshCw, Search } from '@app/components/icons/fontAwesome'
 import { appConfig } from '@app/config/app.config'
 import { useClickOutside } from '@app/hooks/useClickOutside'
 import { useDebounce } from '@app/hooks/useDebounce'
@@ -27,8 +27,11 @@ import { IconButton } from '@app/components/ui/IconButton'
 import { EmptyState } from '@app/components/ui/EmptyState'
 import { Skeleton } from '@app/components/ui/Skeleton'
 import { DataTablePagination } from './DataTablePagination'
-import { columnTitle, downloadCsv, toCsv, toCsvFromItems } from './exportCsv'
+import { columnTitle } from './exportCsv'
+import { downloadDocx, downloadXlsx, toExportTable, toExportTableFromItems, type ExportTable } from './exportOffice'
 import type { ExportAllConfig, ServerSideConfig } from './types'
+import { claimFilterSlot, claimTitleSlot } from '../layout/pageHeaderSlot'
+import { SEARCH_PLACEHOLDER, searchAllColumns } from './searchAllColumns'
 
 export interface DataTableProps<T> {
   /**
@@ -43,17 +46,24 @@ export interface DataTableProps<T> {
   loading?: boolean
   /** Show the search box. Client mode filters all columns; server mode reports the text. */
   searchable?: boolean
-  searchPlaceholder?: string
   selectable?: boolean
   onSelectionChange?: (rows: T[]) => void
   /** Adds the column menu and the CSV button. */
   exportFileName?: string
+  /** Column ids that start hidden (the person can show them again from the column menu): keeps a wide table inside a laptop screen. */
+  initiallyHidden?: readonly string[]
+  /** Where the actions column sits: `start` (the default, the first column) or `end` (the last column, for a short list whose name should be read first). */
+  actionsPlacement?: 'start' | 'end'
   /** Leave out the toolbar's Print icon: the page prints through its own Print button (all rows, with the report's title and filters). */
   hidePrint?: boolean
   columnMenu?: boolean
   onRowClick?: (row: T) => void
   /** Buttons at the right of the toolbar. */
   toolbarActions?: ReactNode
+  /** The table sits inside a card the page already draws (its own frame, shadow and the title and filter slots are left out), so the card is the only frame. */
+  embedded?: boolean
+  /** A filter select (or two, with their labels) in a row of their own at the top of the panel, above the toolbar: the list is filtered by a control that belongs to the table, not one floating above its panel. */
+  filters?: ReactNode
   /** Shown while a row selection exists (bulk actions). */
   bulkActions?: (rows: T[]) => ReactNode
   emptyTitle?: string
@@ -74,7 +84,11 @@ export interface DataTableProps<T> {
 }
 
 /** The row-actions column (`actionsColumn`) always leads the table, so the buttons sit at the same place on every list; the other columns keep their order. */
-const actionsFirst = <T,>(columns: ColumnDef<T>[]): ColumnDef<T>[] => [...columns.filter((c) => c.id === 'actions'), ...columns.filter((c) => c.id !== 'actions')]
+const placeActions = <T,>(columns: ColumnDef<T>[], placement: 'start' | 'end'): ColumnDef<T>[] => {
+  const actions = columns.filter((c) => c.id === 'actions')
+  const others = columns.filter((c) => c.id !== 'actions')
+  return placement === 'end' ? [...others, ...actions] : [...actions, ...others]
+}
 
 const ALIGN = { left: 'text-left', right: 'text-right', center: 'text-center' }
 
@@ -86,13 +100,13 @@ const ALIGN = { left: 'text-left', right: 'text-right', center: 'text-center' }
 const isInteractiveTarget = (target: EventTarget): boolean => target instanceof Element && target.closest('button, a, input, select, textarea, [role="menu"], [role="menuitem"]') !== null
 
 export function DataTable<T>({
-  id, columns, data, getRowId, loading, searchable = true, searchPlaceholder = 'Search...', selectable, onSelectionChange, exportFileName, hidePrint, columnMenu = true,
-  onRowClick, toolbarActions, bulkActions, emptyTitle = 'Nothing to show', emptyDescription, emptyAction, error, onRetry, initialPageSize = appConfig.defaultPageSize, server, exportAll, level = 'primary',
+  id, columns, data, getRowId, loading, searchable = true, selectable, onSelectionChange, exportFileName, initiallyHidden, actionsPlacement = 'start', hidePrint, columnMenu = true,
+  onRowClick, toolbarActions, embedded = false, filters, bulkActions, emptyTitle = 'Nothing To Show', emptyDescription, emptyAction, error, onRetry, initialPageSize = appConfig.defaultPageSize, server, exportAll, level = 'primary',
 }: DataTableProps<T>) {
   const [sorting, setSorting] = useState<SortingState>([])
   const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize: initialPageSize })
   const [globalFilter, setGlobalFilter] = useState('')
-  const [visibility, setVisibility] = useState<VisibilityState>({})
+  const [visibility, setVisibility] = useState<VisibilityState>(() => Object.fromEntries((initiallyHidden ?? []).map((columnId) => [columnId, false])))
   const [selection, setSelection] = useState<RowSelectionState>({})
   const [exporting, setExporting] = useState(false)
   const [fullscreen, setFullscreen] = useState(false)
@@ -139,9 +153,9 @@ export function DataTable<T>({
             <input id={id ? `${id}SelectAll` : undefined} type="checkbox" aria-label="Select All Rows" className="size-4 accent-primary-600" checked={t.getIsAllPageRowsSelected()} ref={(el) => { if (el) el.indeterminate = t.getIsSomePageRowsSelected() }} onChange={t.getToggleAllPageRowsSelectedHandler()} />
           ),
           cell: ({ row }) => <input id={id ? `${id}Row${row.id}Select` : undefined} type="checkbox" aria-label="Select Row" className="size-4 accent-primary-600" checked={row.getIsSelected()} onChange={row.getToggleSelectedHandler()} onClick={(e) => { e.stopPropagation() }} />,
-        }, ...actionsFirst(columns)]
-      : actionsFirst(columns),
-    [columns, selectable, id],
+        }, ...placeActions(columns, actionsPlacement)]
+      : placeActions(columns, actionsPlacement),
+    [columns, selectable, id, actionsPlacement],
   )
 
   const table = useReactTable({
@@ -156,6 +170,8 @@ export function DataTable<T>({
     onColumnVisibilityChange: setVisibility,
     onRowSelectionChange,
     enableRowSelection: Boolean(selectable),
+    globalFilterFn: searchAllColumns,
+    getColumnCanGlobalFilter: () => true,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: server ? undefined : getSortedRowModel(),
     getFilteredRowModel: server ? undefined : getFilteredRowModel(),
@@ -184,11 +200,13 @@ export function DataTable<T>({
     return () => { window.removeEventListener('keydown', onKey) }
   }, [fullscreen])
 
-  const exportCsv = async () => {
+  /** Writes the table to a file: the whole filtered list in server mode when the page gave `exportAll`, else the rows on screen. */
+  const exportAs = async (write: (exported: ExportTable, fileName: string) => void) => {
+    const fileName = exportFileName ?? 'export'
     if (server && exportAll) {
       setExporting(true)
       try {
-        downloadCsv(toCsvFromItems(table.getVisibleLeafColumns(), await exportAll.load()), exportFileName ?? 'export')
+        write(toExportTableFromItems(table.getVisibleLeafColumns(), await exportAll.load()), fileName)
       } catch (error) {
         exportAll.onError(error)
       } finally {
@@ -197,23 +215,28 @@ export function DataTable<T>({
       return
     }
     const exportRows = server ? table.getRowModel().rows : table.getSortedRowModel().rows
-    downloadCsv(toCsv(table.getVisibleLeafColumns(), exportRows), exportFileName ?? 'export')
+    write(toExportTable(table.getVisibleLeafColumns(), exportRows), fileName)
   }
 
   return (
     <>
     {/* Layers: the full-screen table (backdrop z-40, table z-41) must stay BELOW a Modal (z-50), so a dialog opened from a full-screen table draws on top of it. */}
     {fullscreen && <div className="fixed inset-0 z-40 bg-slate-900/70 backdrop-blur-[1px] print:hidden" onClick={() => { setFullscreen(false) }} aria-hidden />}
-    <div className={cn('relative min-w-0 overflow-hidden print:overflow-visible', CARD_SURFACE[level], 'bg-surface dark:bg-surface-raised', fullscreen && 'fixed inset-4 z-[41] flex flex-col print:static print:inset-auto')}>
+    <div className={cn('relative min-w-0 overflow-hidden print:overflow-visible', !embedded && CARD_SURFACE[level], 'bg-surface dark:bg-surface-raised', fullscreen && 'fixed inset-4 z-[41] flex flex-col print:static print:inset-auto')}>
       {loading && <div className="absolute inset-x-0 top-0 z-10 h-1 animate-pulse bg-primary-600" role="progressbar" aria-label="Loading" />}
+      {!fullscreen && !embedded && level === 'primary' && <div ref={claimTitleSlot} className="border-b border-line empty:hidden" />}
+      {!fullscreen && !embedded && level === 'primary' && <div ref={claimFilterSlot} className="border-b border-line bg-surface px-3 py-2.5 sm:px-4 empty:hidden print:hidden" />}
+      {filters && <div className="flex flex-wrap items-end gap-4 border-b border-line bg-surface px-3 py-2.5 sm:px-4 print:hidden [&>*:not([data-auto-width])]:w-full sm:[&>*:not([data-auto-width])]:w-72">{filters}</div>}
       {(searchable || columnMenu || exportFileName || toolbarActions) && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface px-3 py-2.5 print:hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface px-3 py-2 sm:px-4 print:hidden">
           <div className="flex flex-wrap items-center gap-2">
             {exportFileName && (
-              <div className="flex items-center gap-1">
-                <span className="text-xs font-medium text-fg-muted">Export:</span>
-                <IconButton id={id ? `${id}Export` : undefined} label="Download CSV" size="sm" tone="primary" icon={exporting ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />} disabled={rows.length === 0 || exporting} onClick={() => { void exportCsv() }} />
+              <div className="inline-flex h-8 items-center gap-0.5" role="group" aria-label="Export">
+                <span className="mr-1 text-sm font-medium text-fg-muted">Export</span>
+                <span className="mr-0.5 h-4 w-px bg-line" aria-hidden />
                 {!hidePrint && <IconButton id={id ? `${id}Print` : undefined} label="Print" size="sm" tone="primary" icon={<Printer className="size-4" />} disabled={rows.length === 0} onClick={() => { window.print() }} />}
+                <IconButton id={id ? `${id}ExportExcel` : undefined} label="Export To Excel" size="sm" tone="primary" icon={exporting ? <Loader2 className="size-4 animate-spin" /> : <FileSpreadsheet className="size-4" />} disabled={rows.length === 0 || exporting} onClick={() => { void exportAs(downloadXlsx) }} />
+                <IconButton id={id ? `${id}ExportWord` : undefined} label="Export To Word" size="sm" tone="primary" icon={<FileWord className="size-4" />} disabled={rows.length === 0 || exporting} onClick={() => { void exportAs(downloadDocx) }} />
               </div>
             )}
             {selectedRows.length > 0 && bulkActions?.(selectedRows)}
@@ -223,13 +246,13 @@ export function DataTable<T>({
             {columnMenu && <ColumnMenu id={id} columns={table.getAllLeafColumns().filter((c) => c.getCanHide() && !c.columnDef.meta?.system)} />}
             <IconButton id={id ? `${id}Fullscreen` : undefined} label={fullscreen ? 'Exit Fullscreen' : 'Fullscreen'} size="sm" icon={fullscreen ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />} onClick={() => { setFullscreen((v) => !v) }} className="border border-line-strong bg-surface" />
             {searchable && (
-              <div className="relative w-full sm:w-56">
+              <div className="relative w-full sm:w-80">
                 <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-fg-subtle" aria-hidden />
                 <input
                   id={id ? `${id}Search` : undefined}
                   type="search"
                   aria-label="Search Table"
-                  placeholder={searchPlaceholder}
+                  placeholder={SEARCH_PLACEHOLDER}
                   value={server ? searchText : globalFilter}
                   onChange={(e) => { if (server) setSearchText(e.target.value); else { setGlobalFilter(e.target.value) } }}
                   className="h-8 w-full rounded-lg border border-field-border bg-surface pr-3 pl-9 text-base text-fg md:text-sm placeholder:text-fg-subtle focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 focus:outline-none"
@@ -241,9 +264,11 @@ export function DataTable<T>({
       )}
 
       {/* The box scrolls in both directions up to 70% of the screen, so the sticky header row stays in view while a long page scrolls inside it. */}
+      <div className={cn('px-3 py-2.5 sm:px-4 print:p-0', fullscreen && 'flex min-h-0 flex-1 flex-col')}>
+      <div className={cn('overflow-hidden rounded-xl border border-line-strong print:overflow-visible print:rounded-none print:border-0', fullscreen && 'flex min-h-0 flex-1 flex-col')}>
       <div className={cn('max-h-[70dvh] overflow-auto print:max-h-none print:overflow-visible', fullscreen && 'max-h-none min-h-0 flex-1')}>
         <table id={id} className="w-full border-collapse text-sm">
-          <thead className="sticky top-0 z-[1] bg-surface-muted text-sm text-fg-muted">
+          <thead className="sticky top-0 z-[1] bg-[color-mix(in_srgb,var(--line-strong)_28%,var(--surface))] text-[13px] text-fg">
             {table.getHeaderGroups().map((group) => (
               <tr key={group.id}>
                 {group.headers.map((header) => {
@@ -251,11 +276,11 @@ export function DataTable<T>({
                   const canSort = header.column.getCanSort()
                   const align = header.column.columnDef.meta?.align ?? 'left'
                   return (
-                    <th key={header.id} scope="col" aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined} className={cn('border-b border-line px-3 py-2.5 font-semibold whitespace-nowrap print:whitespace-normal', ALIGN[align], printHidden(header.column.id))}>
+                    <th key={header.id} scope="col" aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined} className={cn('group/th border-b-2 border-r border-line-strong last:border-r-0 px-3 py-2.5 font-semibold whitespace-nowrap print:whitespace-normal', ALIGN[align], printHidden(header.column.id))}>
                       {header.isPlaceholder ? null : canSort ? (
                         <button id={id ? `${id}Sort${toPascalCase(header.column.id)}` : undefined} type="button" onClick={header.column.getToggleSortingHandler()} className="flex w-full items-center justify-between gap-1.5 font-semibold hover:text-primary-700 dark:hover:text-primary-300">
                           {flexRender(header.column.columnDef.header, header.getContext())}
-                          {sorted === 'asc' ? <ArrowUp className="size-3.5" aria-hidden /> : sorted === 'desc' ? <ArrowDown className="size-3.5" aria-hidden /> : <ArrowUpDown className="size-3.5 opacity-40" aria-hidden />}
+                          {sorted === 'asc' ? <ArrowUp className="size-3.5 text-primary-700 dark:text-primary-300" aria-hidden /> : sorted === 'desc' ? <ArrowDown className="size-3.5 text-primary-700 dark:text-primary-300" aria-hidden /> : <ArrowUpDown className="size-3.5 text-fg-subtle transition-colors group-hover/th:text-primary-700 group-focus-within/th:text-primary-700 dark:group-hover/th:text-primary-300 dark:group-focus-within/th:text-primary-300" aria-hidden />}
                         </button>
                       ) : flexRender(header.column.columnDef.header, header.getContext())}
                     </th>
@@ -267,7 +292,7 @@ export function DataTable<T>({
           <tbody className="[&>tr:last-child>td]:border-b-0">
             {failed ? null : loading
               ? Array.from({ length: Math.min(effPagination.pageSize, 6) }, (_, i) => (
-                  <tr key={i}>{Array.from({ length: visibleColumnCount }, (_, c) => <td key={c} className="border-b border-line px-3 py-3"><Skeleton className="h-4 w-full max-w-40" /></td>)}</tr>
+                  <tr key={i}>{Array.from({ length: visibleColumnCount }, (_, c) => <td key={c} className="border border-line-strong border-t-0 first:border-l-0 last:border-r-0 px-3 py-3"><Skeleton className="h-4 w-full max-w-40" /></td>)}</tr>
                 ))
               : rows.map((row) => (
                   <tr
@@ -283,10 +308,10 @@ export function DataTable<T>({
                       event.preventDefault()
                       onRowClick(row.original)
                     } : undefined}
-                    className={cn('bg-surface transition-colors hover:bg-primary-50/60 data-selected:bg-primary-50 dark:hover:bg-primary-400/10 dark:data-selected:bg-primary-950/60', onRowClick && 'cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring')}
+                    className={cn('bg-surface transition-colors even:bg-line-strong/10 hover:bg-line-strong/20 even:hover:bg-line-strong/20 data-selected:bg-primary-100/70 dark:even:bg-white/5 dark:hover:bg-primary-400/10 dark:even:hover:bg-primary-400/10 dark:data-selected:bg-primary-950/60', onRowClick && 'cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring')}
                   >
                     {row.getVisibleCells().map((cell) => (
-                      <td key={cell.id} className={cn('min-w-24 border-b border-line px-3 py-2.5 text-fg', ALIGN[cell.column.columnDef.meta?.align ?? 'left'], printHidden(cell.column.id))}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                      <td key={cell.id} className={cn('min-w-20 max-w-xs truncate border border-line-strong border-t-0 first:border-l-0 last:border-r-0 px-3 py-2 align-middle text-fg print:max-w-none print:whitespace-normal', ALIGN[cell.column.columnDef.meta?.align ?? 'left'], printHidden(cell.column.id))}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
                     ))}
                   </tr>
                 ))}
@@ -303,6 +328,8 @@ export function DataTable<T>({
           !loading && rows.length === 0 && <EmptyState title={emptyTitle} description={emptyDescription} action={emptyAction} />
         )}
       </div>
+      </div>
+      </div>
 
       <DataTablePagination
         id={id}
@@ -312,6 +339,7 @@ export function DataTable<T>({
         onPageChange={(pageIndex) => { table.setPageIndex(pageIndex) }}
         onPageSizeChange={(pageSize) => { table.setPagination({ pageIndex: 0, pageSize }) }}
         onRefresh={() => { void queryClient.invalidateQueries() }}
+        allowAll={!server}
       />
     </div>
     </>
@@ -331,7 +359,7 @@ function ColumnMenu<T>({ id, columns }: { id?: string; columns: Column<T, unknow
         <div className="absolute right-0 z-30 mt-2 flex max-h-96 w-60 animate-pop-in flex-col rounded-lg border border-line bg-surface-raised py-2 shadow-pop">
           <div className="flex items-center justify-between px-3 pb-2">
             <span className="text-sm font-semibold text-fg">Columns</span>
-            <button id={id ? `${id}ColumnsShowAll` : undefined} type="button" disabled={hiddenCount === 0} onClick={() => { columns.forEach((column) => { column.toggleVisibility(true) }) }} className="inline-flex items-center gap-1.5 rounded-md text-xs text-primary-600 hover:underline disabled:pointer-events-none disabled:opacity-50 dark:text-primary-300">
+            <button id={id ? `${id}ColumnsShowAll` : undefined} type="button" disabled={hiddenCount === 0} onClick={() => { columns.forEach((column) => { column.toggleVisibility(true) }) }} className="inline-flex items-center gap-1.5 rounded-md text-xs text-primary-600 hover:underline disabled:cursor-not-allowed disabled:opacity-50 dark:text-primary-300">
               <Eye className="size-3.5" aria-hidden />
               Show All
             </button>

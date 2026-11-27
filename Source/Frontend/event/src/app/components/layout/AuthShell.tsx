@@ -1,50 +1,125 @@
 import type { ReactNode } from 'react'
-import { Building2, Network, UsersRound } from 'lucide-react'
+import { CalendarDays, HandHeart, Ticket, TrendingUp } from '@app/components/icons/fontAwesome'
 import { usePageTitle } from '@app/hooks/usePageTitle'
 import { AppFooter } from './AppFooter'
 import { BrandLogo } from './BrandLogo'
 
-const VALUES = [
-  { label: 'Diocese Management', icon: Building2 },
-  { label: 'Parish Management', icon: Network },
-  { label: 'People & Access', icon: UsersRound },
+/** Sample content of the product preview (illustrative only: the public sign-in page never shows real data). Every total and percentage is derived from the rows, so the bars and the figures always agree. */
+const PREVIEW_EVENTS = [
+  { title: 'Community Gathering', date: 'Dec 14', registered: 212, capacity: 260 },
+  { title: 'Annual Fundraiser Gala', date: 'Jan 18', registered: 148, capacity: 200 },
+  { title: 'Leadership Conference', date: 'Feb 06', registered: 96, capacity: 180 },
+]
+const CAMPAIGN = { raised: 86400, goal: 120000 }
+const money = (amount: number) => `$${amount.toLocaleString('en-US')}`
+const CAMPAIGN_PERCENT = Math.round((CAMPAIGN.raised / CAMPAIGN.goal) * 100)
+const PREVIEW_METRICS = [
+  { label: 'Events', value: String(PREVIEW_EVENTS.length), icon: CalendarDays },
+  { label: 'Registrations', value: PREVIEW_EVENTS.reduce((sum, e) => sum + e.registered, 0).toLocaleString('en-US'), icon: Ticket },
+  { label: 'Donations', value: money(CAMPAIGN.raised), icon: HandHeart },
+  { label: 'Campaign Progress', value: `${String(CAMPAIGN_PERCENT)}%`, icon: TrendingUp },
+]
+const PREVIEW_GIFTS = [
+  { label: 'Online gift', when: 'Today', amount: '$250' },
+  { label: 'Pledge', when: 'Yesterday', amount: '$1,000' },
+  { label: 'Event donation', when: 'Mon', amount: '$75' },
 ]
 
-/** Split sign-in layout on a light background: the product message on the left (large screens), the form card on the right, optional footer links below. */
-export function AuthShell({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
-  usePageTitle(title)
+/** A faint grid in the line colour: the quiet texture of the brand panel. */
+function PanelTexture() {
   return (
-    <div className="relative flex min-h-dvh flex-col overflow-x-hidden bg-gradient-to-b from-primary-50 to-page dark:from-page dark:to-page">
-      <svg className="pointer-events-none absolute inset-x-0 bottom-0 w-full text-primary-100 opacity-70 dark:text-primary-900 dark:opacity-35" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden>
-        <path d="M0 150C240 80 480 80 720 130s480 70 720-10v100H0z" fill="currentColor" opacity="0.5" />
-        <path d="M0 185C260 125 520 135 760 175s460 20 680-35v80H0z" fill="currentColor" />
-      </svg>
-      <div className="relative mx-auto grid w-full max-w-6xl flex-1 items-center gap-8 px-4 py-8 sm:px-8 lg:grid-cols-[minmax(0,1fr)_28rem] lg:gap-16">
-        <div className="hidden space-y-6 lg:block">
-          <BrandLogo size="lg" tagline />
-          <h2 className="font-heading text-3xl leading-tight font-bold tracking-tight text-fg xl:text-4xl">
-            One Connected Platform for&nbsp;Your <span className="block text-primary-700 dark:text-primary-300">Diocese and Parishes</span>
-          </h2>
-          <p className="max-w-lg text-lg text-fg">Manage dioceses, parishes, people, and access through one secure, connected platform.</p>
-          <ul className="flex flex-wrap gap-3">
-            {VALUES.map(({ label, icon: Icon }) => (
-              <li key={label} className="flex cursor-default items-center gap-2 rounded-lg border border-line bg-surface-muted px-3 py-1.5 text-[15px] font-medium text-fg">
-                <Icon className="size-4 text-primary-700 dark:text-primary-300" aria-hidden />
-                {label}
+    <>
+      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,var(--line)_1px,transparent_1px),linear-gradient(to_bottom,var(--line)_1px,transparent_1px)] bg-[size:36px_36px] opacity-35 [mask-image:linear-gradient(to_bottom_right,black,transparent_65%)]" />
+    </>
+  )
+}
+
+const sectionLabel = 'text-xs font-semibold tracking-wide text-fg-subtle uppercase'
+
+/** One integrated, miniature product window with equal weight for events, registrations, donations and the campaign. */
+function ProductPreview() {
+  return (
+    <figure aria-label="Sample product overview" className="w-full max-w-[34rem] overflow-hidden rounded-xl border border-line bg-surface shadow-[0_8px_30px_rgb(var(--shadow-color)/0.06)]">
+      <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
+        <span className="text-sm font-semibold text-fg">Overview</span>
+        <span className="rounded-md bg-surface-muted px-2 py-0.5 text-xs font-medium text-fg-subtle">Sample overview</span>
+      </div>
+      <div className="grid grid-cols-[0.8fr_1.1fr_1fr_1.5fr] divide-x divide-line border-b border-line">
+        {PREVIEW_METRICS.map(({ label, value, icon: Glyph }) => (
+          <div key={label} className="px-3 py-3">
+            <p className="flex items-center gap-1.5 text-xs font-medium text-fg-subtle"><Glyph className="size-3.5 text-primary-700 dark:text-primary-300" aria-hidden />{label}</p>
+            <p className="mt-1 text-xl font-semibold tracking-tight text-fg tabular-nums">{value}</p>
+          </div>
+        ))}
+      </div>
+      <div className="grid grid-cols-[1.2fr_1fr] divide-x divide-line">
+        <div className="px-4 py-3">
+          <p className={sectionLabel}>Upcoming Events</p>
+          <ul className="mt-2.5 space-y-3">
+            {PREVIEW_EVENTS.map((e) => (
+              <li key={e.title}>
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="truncate text-sm font-medium text-fg">{e.title}</span>
+                  <span className="shrink-0 text-xs text-fg-subtle">{e.date}</span>
+                </div>
+                <div className="mt-1 flex items-center gap-2">
+                  <span className="h-1 flex-1 overflow-hidden rounded-full bg-line"><span className="block h-full rounded-full bg-primary-600" style={{ width: `${(e.registered / e.capacity) * 100}%` }} /></span>
+                  <span className="text-xs whitespace-nowrap text-fg-subtle tabular-nums">{e.registered} of {e.capacity} registered</span>
+                </div>
               </li>
             ))}
           </ul>
         </div>
-        <main className="mx-auto w-full max-w-md space-y-6 rounded-2xl border border-line-strong/50 bg-surface p-8 shadow-[0_1px_2px_rgb(var(--shadow-color)/0.05),0_1px_3px_rgb(var(--shadow-color)/0.05)] lg:max-w-none lg:-translate-y-2 dark:border-line-strong dark:bg-surface-raised">
-          <div className="flex flex-col items-center space-y-2 text-center">
-            <BrandLogo className="lg:hidden" />
-            <h1 className="font-heading text-3xl font-bold tracking-tight text-fg">{title}</h1>
-            {subtitle && <p className="text-base text-fg-muted">{subtitle}</p>}
-          </div>
-          {children}
-        </main>
+        <div className="px-4 py-3">
+          <p className={sectionLabel}>Annual Giving Campaign</p>
+          <p className="mt-2 text-sm text-fg"><span className="font-semibold tabular-nums">{money(CAMPAIGN.raised)}</span> <span className="text-fg-muted">of {money(CAMPAIGN.goal)}</span></p>
+          <span className="mt-1.5 block h-1 overflow-hidden rounded-full bg-line"><span className="block h-full rounded-full bg-primary-600" style={{ width: `${String(CAMPAIGN_PERCENT)}%` }} /></span>
+          <p className={`${sectionLabel} mt-3`}>Recent Donations</p>
+          <ul className="mt-2 space-y-1.5">
+            {PREVIEW_GIFTS.map((g) => (
+              <li key={g.label} className="flex items-baseline justify-between gap-2 text-sm">
+                <span className="truncate text-fg">{g.label} <span className="text-fg-subtle">&middot; {g.when}</span></span>
+                <span className="font-semibold text-fg tabular-nums">{g.amount}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
-      <AppFooter className="relative mx-auto w-full max-w-6xl" />
+    </figure>
+  )
+}
+
+/** Sign-in layout: an inset product panel on the left (large screens, about half the width) and the open, borderless sign-in form on the right with the copyright at the bottom of that column. */
+export function AuthShell({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
+  usePageTitle(title)
+  return (
+    <div className="grid min-h-dvh bg-surface font-sans lg:grid-cols-2 lg:gap-4 lg:p-4">
+      <section aria-label="About EventGive" className="relative hidden overflow-hidden rounded-2xl bg-brand-panel lg:flex lg:flex-col lg:justify-center lg:gap-8 lg:px-12 xl:px-16">
+        <PanelTexture />
+        <div className="relative max-w-lg space-y-4">
+          <p className="text-xs font-semibold tracking-[0.18em] text-primary-700 uppercase dark:text-primary-300">Event &amp; donor management</p>
+          <h2 className="text-4xl leading-[1.1] font-semibold tracking-tight text-fg xl:text-[2.75rem]">
+            Meaningful events.<br />Purposeful giving.
+          </h2>
+          <p className="text-base leading-relaxed text-fg-muted xl:text-lg">One connected platform to manage events, strengthen donor relationships and advance your Catholic mission.</p>
+        </div>
+        <div className="relative"><ProductPreview /></div>
+      </section>
+      <div className="flex min-h-dvh flex-col lg:min-h-0">
+        <main className="flex flex-1 items-center justify-center px-6 py-8 sm:px-10">
+          <div className="w-full max-w-[26rem]">
+            <BrandLogo size="lg" className="max-w-72" />
+            <div className="mt-6 mb-5 space-y-1">
+              <h1 className="text-3xl font-semibold tracking-tight text-fg">{title}</h1>
+              {subtitle && <p className="text-base text-fg-muted">{subtitle}</p>}
+            </div>
+            {children}
+          </div>
+        </main>
+        <div className="px-6 sm:px-10">
+          <div className="mx-auto w-full max-w-[26rem]"><AppFooter className="px-0 py-5 sm:px-0 lg:px-0" /></div>
+        </div>
+      </div>
     </div>
   )
 }

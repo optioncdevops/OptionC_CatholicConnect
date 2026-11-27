@@ -2,7 +2,8 @@ namespace CatholicConnect.Parish.API.Controllers.Notification
 {
     /// <summary>
     /// API controller for the in-app notifications of the Parish microservice (the bell of the header and the Notifications page). Every action needs a signed-in user
-    /// and acts on that user's notifications of the parish only; there is no menu feature and no right to check (any signed-in user has notifications).
+    /// and acts on that user's notifications of the parish only. No right is checked (no FeatureAccess): the menu feature 112 Notifications (script 148) controls
+    /// only the menu entry, while the bell must work for every role and the data is per user (any signed-in user has notifications).
     /// Service Responsibility:
     /// - INotificationService applies the business rules and returns ResultArgs; the user is the signed-in one, never a value of the request (the legacy read and
     ///   marked the notifications of a user id sent from the browser).

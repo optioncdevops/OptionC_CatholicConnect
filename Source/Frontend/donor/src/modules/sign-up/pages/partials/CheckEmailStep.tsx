@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ArrowRight, Building2, Mail, X } from 'lucide-react'
+import { ArrowRight, Building2, Mail, X } from '@app/components/icons/fontAwesome'
 import { useForm, type FieldErrors } from 'react-hook-form'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormSelect, FormTextField } from '@app/components/form'
@@ -32,6 +32,7 @@ interface CheckEmailStepProps {
 export function CheckEmailStep({ pageTitle, organizations, loading, previous, onChecked }: CheckEmailStepProps) {
   //#region Hooks
   const navigate = useNavigate()
+  const { state: routeState } = useLocation()
   const check = useCheckEmail()
   //#endregion
 
@@ -85,7 +86,7 @@ export function CheckEmailStep({ pageTitle, organizations, loading, previous, on
       <FormTextField control={control} id="txtEmail" name="email" size="lg" label="Email" type="email" placeholder="Enter your email address" autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false} startIcon={<Icon as={Mail} />} maxLength={SIGN_UP_FIELD_LIMITS.email} required />
       <FormActions variant="inline">
         <Button id="btnCheckEmail" startIcon={<Icon as={ArrowRight} />} type="submit" variant="primary" loading={isSubmitting}>Continue</Button>
-        <Button id="btnCancelSignUp" startIcon={<Icon as={X} />} variant="outline" onClick={() => { void navigate(SIGN_UP_PATHS.login) }}>Cancel</Button>
+        <Button id="btnCancelSignUp" startIcon={<Icon as={X} />} variant="outline" onClick={() => { void navigate(SIGN_UP_PATHS.login, { state: routeState }) }}>Cancel</Button>
       </FormActions>
     </Form>
   )

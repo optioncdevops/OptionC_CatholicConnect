@@ -1,18 +1,20 @@
 import { useState } from 'react'
-import { Eye, Save, X } from 'lucide-react'
+import { Eye, Save, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm, type FieldErrors } from 'react-hook-form'
+import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormFileUpload, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSpan, FormTextField, FormTextarea } from '@app/components/form'
-import { Row } from '@app/components/layout'
-import { Button, Icon } from '@app/components/ui'
+import { Row, Show } from '@app/components/layout'
+import { Alert, Avatar, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
+import { useUnsavedChangesGuard } from '@modules/event-context'
 import { usePreviewBadge, useSaveBadgeTemplate } from '../../hooks/useBadges'
 import type { BadgeTemplateFormValues } from '../../types/Badge.types'
-import { BADGE_ALIGNMENT_CHOICES, appendPlaceholder, badgeTemplatesPath, emptyBadgeTemplate, openBadgeDocument, placeholderButtonId, toTemplateInput } from '../../utils/badgeUtils'
-import { BADGE_FIELD_LIMITS, BADGE_FILE_LIMITS, BADGE_PLACEHOLDERS, badgeTemplateSchema } from '../../validators/Badge.validator'
+import { BADGE_ALIGNMENT_CHOICES, appendPlaceholder, badgeTemplatesPath, emptyBadgeTemplate, lacksPlaceholder, openBadgeDocument, placeholderButtonId, toTemplateInput } from '../../utils/badgeUtils'
+import { BADGE_FIELD_LIMITS, BADGE_FILE_LIMITS, BADGE_NO_PLACEHOLDER_WARNING, BADGE_PLACEHOLDERS, badgeTemplateSchema } from '../../validators/Badge.validator'
 
 export interface BadgeTemplateFormProps {
   eventId: number
@@ -38,14 +40,18 @@ export function BadgeTemplateForm({ eventId, pageTitle }: BadgeTemplateFormProps
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, getValues, setValue, formState: { isSubmitting } } = useForm<BadgeTemplateFormValues>({
+  const { control, handleSubmit, getValues, setValue, formState: { isSubmitting, isDirty } } = useForm<BadgeTemplateFormValues>({
     resolver: zodResolver(badgeTemplateSchema),
     defaultValues: emptyBadgeTemplate(),
   })
+  const files = useWatch({ control, name: 'image' })
+  const bodyText = useWatch({ control, name: 'bodyText' })
   //#endregion
 
   //#region Functions
+  const chosenImageUrl = useObjectUrl(files[0])
   const goToList = () => { void navigate(badgeTemplatesPath(eventId)) }
+  const guard = useUnsavedChangesGuard(isDirty, goToList)
 
   const saveTemplate = async (values: BadgeTemplateFormValues, showPreview: boolean) => {
     setFormError(undefined)
@@ -100,11 +106,15 @@ export function BadgeTemplateForm({ eventId, pageTitle }: BadgeTemplateFormProps
               label="Badge Text"
               required
               placeholder="Enter badge text"
-              hint={`Plain text only. ${BADGE_PLACEHOLDERS.join(', ')} are replaced when the badge is printed.`}
               rows={4}
               maxLength={BADGE_FIELD_LIMITS.bodyText}
               showCount
             />
+          </FormSpan>
+          <FormSpan>
+            <Show when={lacksPlaceholder(bodyText)}>
+              <Alert tone="warning" title="No Placeholder">{BADGE_NO_PLACEHOLDER_WARNING}</Alert>
+            </Show>
           </FormSpan>
           <FormSpan>
             <Row gap={2} wrap>
@@ -140,15 +150,17 @@ export function BadgeTemplateForm({ eventId, pageTitle }: BadgeTemplateFormProps
           label="Upload Background Image"
           extensions={BADGE_FILE_LIMITS.extensions}
           maxSizeMb={BADGE_FILE_LIMITS.imageMaxSizeMb}
+          preview={chosenImageUrl ? <Avatar name="Chosen Background" src={chosenImageUrl} size="lg" /> : undefined}
           onReject={(message) => { notify.warning(pageTitle, message) }}
         />
       </FormSection>
 
       <FormActions>
         <Button startIcon={<Icon as={Save} />} id="btnSaveBadgeTemplate" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
-        <Button startIcon={<Icon as={Eye} />} id="btnSaveAndPreviewBadgeTemplate" variant="outline" disabled={isSubmitting} onClick={() => { void handleSubmit(onValidPreview, onInvalid)() }}>Save And Preview</Button>
-        <Button startIcon={<Icon as={X} />} id="btnCancelBadgeTemplate" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
+        <Button startIcon={<Icon as={Eye} />} id="btnSaveAndPreviewBadgeTemplate" variant="outline" disabled={isSubmitting} onClick={() => { void handleSubmit(onValidPreview, onInvalid)() }}>Save And Preview In New Tab</Button>
+        <Button startIcon={<Icon as={X} />} id="btnCancelBadgeTemplate" variant="outline" onClick={guard.requestLeave} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
+      <ConfirmDialog id="dlgDiscardBadgeTemplate" {...guard.dialogProps} />
     </Form>
   )
   //#endregion

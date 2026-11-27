@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
@@ -65,14 +65,14 @@ export default function SupportDataListPage({ node }: SupportDataListPageProps) 
       ? [actionsColumn<SupportDataRow>((row) => [
           { key: 'edit', id: 'menuItemEditSupportData', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { setModal({ editId: row.id }) } },
           { key: 'delete', id: 'menuItemDeleteSupportData', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', onSelect: () => { setToDelete(row) } },
-        ])]
+        ], (row) => row.name)]
       : []),
   ], [node.label, access.canWrite])
   //#endregion
 
   //#region Render
   return (
-    <Stack gap={6}>
+    <Stack gap={4}>
       <PageHeader
         title={node.title}
         actions={
@@ -90,7 +90,6 @@ export default function SupportDataListPage({ node }: SupportDataListPageProps) 
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name"
         emptyTitle={`No ${node.title} Found`}
         emptyDescription={access.canWrite ? 'Try a different search, or add the first one.' : 'Try a different search.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}

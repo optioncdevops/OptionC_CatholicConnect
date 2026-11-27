@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
-import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
+import { actionsColumn, DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { PageHeader, Row, Show, Stack } from '@app/components/layout'
+import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
@@ -19,8 +19,8 @@ const PAGE_TITLE = 'My Commitments'
 
 /**
  * My Commitments (`/my-commitments`, Donor; legacy `my-commitments`): the caller's open item pledges (any organisation) and unpaid money
- * pledges, paged and sorted on the server (`date`, the default newest first, `event`). An item pledge can be edited (the pledge page of its
- * event) or deleted; a money pledge can only be deleted here (its edit is Make Donation, phase 3). Each delete is confirmed first.
+ * pledges, paged and sorted on the server (`date`, the default newest first, `event`). An item pledge is edited on the pledge page of its
+ * event, a money pledge on Make Donation in edit mode (`{ donationId }`); either can be deleted. Each delete is confirmed first.
  */
 export default function CommitmentListPage() {
   //#region Hooks
@@ -55,28 +55,19 @@ export default function CommitmentListPage() {
 
   //#region Columns
   const columns = useMemo<ColumnDef<Commitment>[]>(() => {
-    const action: ColumnDef<Commitment> = {
-      id: 'action',
-      header: 'Action',
-      enableSorting: false,
-      meta: { system: true },
-      cell: ({ row }) => (
-        <Row gap={2}>
-          <Show when={isItemPledge(row.original)}>
-            <Button
-              id={`btnEditCommitment${row.id}`}
-              size="sm"
-              variant="outline"
-              startIcon={<Icon as={Pencil} />}
-              onClick={() => { void navigate(COMMITMENT_PATHS.pledge, { state: { eventId: row.original.eventId } }) }}
-            >
-              Edit
-            </Button>
-          </Show>
-          <Button id={`btnDeleteCommitment${row.id}`} size="sm" variant="danger" startIcon={<Icon as={Trash2} />} onClick={() => { setToDelete(row.original) }}>Delete</Button>
-        </Row>
-      ),
-    }
+    const action = actionsColumn<Commitment>((row) => [
+      {
+        key: 'edit',
+        id: 'menuItemEditCommitment',
+        label: 'Edit',
+        icon: <Icon as={Pencil} />,
+        onSelect: () => {
+          if (isItemPledge(row)) void navigate(COMMITMENT_PATHS.pledge, { state: { eventId: row.eventId } })
+          else void navigate(COMMITMENT_PATHS.donation, { state: { donationId: row.donationId } })
+        },
+      },
+      { key: 'delete', id: 'menuItemDeleteCommitment', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', onSelect: () => { setToDelete(row) } },
+    ])
     return [
       ...(access.canWrite ? [action] : []),
       { id: 'event', header: 'Event Name', accessorFn: (row) => orDash(row.eventName) },

@@ -82,9 +82,9 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Input.User
         public int RoleId { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether the user is active; a new user is active unless the form says otherwise.
+        /// Gets or sets a value indicating whether the user is active; null keeps the current status on an update and means active on a new user (an omitted field never re-activates anyone).
         /// </summary>
-        public bool IsActive { get; set; } = true;
+        public bool? IsActive { get; set; }
 
         /// <summary>
         /// Gets or sets the photo (PNG or JPEG, at most 1 MB), or null for none.

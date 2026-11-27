@@ -1,4 +1,4 @@
-import { ArrowRight, Download, X } from 'lucide-react'
+import { ArrowRight, Download, X } from '@app/components/icons/fontAwesome'
 import { notify } from '@app/components/feedback'
 import { FormActions } from '@app/components/form'
 import { Stack, Text } from '@app/components/layout'
@@ -33,7 +33,7 @@ export function ImportTemplateStep({ eventId, pageTitle, onNext, onCancel }: Imp
 
   //#region Render
   return (
-    <PrimaryCard title="Download Template" description="The template has one column for each registration question of this event.">
+    <PrimaryCard title="Download Template">
       <Stack gap={4}>
         <Text>{`Fill in one row for each attendee, then upload the file in the next step. The file can have at most ${String(ATTENDEE_FILE_LIMITS.maxRows)} rows. The Instructions sheet lists the tickets and the allowed answers.`}</Text>
         <Button id="btnDownloadAttendeeTemplate" variant="outline" startIcon={<Icon as={Download} />} loading={download.isPending} onClick={downloadTemplate}>Download Template</Button>

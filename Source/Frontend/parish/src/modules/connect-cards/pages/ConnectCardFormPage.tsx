@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
-import { Save, X } from 'lucide-react'
+import { Save, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormCheckbox, FormFileUpload, FormGrid, FormMultiSelect, FormRequiredNote, FormRichTextEditor, FormSection, FormSelect, FormSpan, FormTextField } from '@app/components/form'
+import { Form, FormActions, FormCheckbox, FormFileDropzone, FormGrid, FormMultiSelect, FormRequiredNote, FormRichTextEditor, FormSection, FormSelect, FormSpan, FormTextField } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -49,7 +49,7 @@ function ConnectCardForm({ id }: { id: number | undefined }) {
   const hasBackground = existing.data?.hasBackground === true
   const schema = useMemo(() => connectCardSchema(hasBackground), [hasBackground])
   const values = useMemo(() => (existing.data ? toConnectCardFormValues(existing.data) : undefined), [existing.data])
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<ConnectCardFormValues>({ resolver: zodResolver(schema), defaultValues: emptyConnectCard(), values })
+  const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<ConnectCardFormValues>({ resolver: zodResolver(schema), defaultValues: emptyConnectCard(), values })
   const typeId = useWatch({ control, name: 'typeId' })
   const used = fieldsOfType(typeId)
   const types = useMemo(() => lookupOptions(options.data?.types ?? []), [options.data])
@@ -92,7 +92,7 @@ function ConnectCardForm({ id }: { id: number | undefined }) {
       <Show when={id !== undefined && !canWrite}>
         <Alert tone="info" title={PAGE_TITLE}>Only the author or the pastor can change this card.</Alert>
       </Show>
-      <Form id="formConnectCard" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
+      <Form id="formConnectCard" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionConnectCard" title="Card">
           <FormGrid cols={2}>
@@ -118,7 +118,7 @@ function ConnectCardForm({ id }: { id: number | undefined }) {
             </Show>
             <Show when={used.background && canWrite}>
               <FormSpan>
-                <FormFileUpload
+                <FormFileDropzone
                   control={control}
                   id="fileCardBackground"
                   name="background"

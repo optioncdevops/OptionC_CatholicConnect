@@ -40,6 +40,9 @@ export const TICKET_MESSAGES = Object.freeze({
   perOrderRange: 'Tickets Per Order Must Be Between 1 And 100.',
   minAboveMax: 'Minimum Tickets Per Order Cannot Be More Than The Maximum.',
   maxAboveQuantity: 'Maximum Tickets Per Order Cannot Be More Than The Available Quantity.',
+  quantityAboveParticipants: 'Ticket Quantity Cannot Be More Than The Number Of Participants Of The Event.',
+  quantityAbovePlacesLeft: (placesLeft: number): string => `The Other Tickets Already Use The Places Of The Event: Only ${String(placesLeft)} Left For This Ticket.`,
+  salesEndAfterEvent: 'The Sales Period Must End No Later Than The End Of The Event.',
 } as const)
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
@@ -88,3 +91,24 @@ export const ticketSchema = z
     if (min !== undefined && max !== undefined && min > max) ctx.addIssue({ code: 'custom', path: ['minPerOrder'], message: TICKET_MESSAGES.minAboveMax })
     if (max !== undefined && quantity !== undefined && quantity > 0 && max > quantity) ctx.addIssue({ code: 'custom', path: ['maxPerOrder'], message: TICKET_MESSAGES.maxAboveQuantity })
   })
+
+/** What the event gives the ticket rules: its participant limit and the end of the event in its own time zone (`yyyy-MM-dd` and `HH:mm`). */
+export interface TicketEventLimits {
+  numberOfParticipants: number
+  eventEndDate: string
+  eventEndTime: string
+}
+
+/**
+ * The warnings of the inline preview: the quantity is above the participants of the event, or the sales end after the event ends. They are only a
+ * hint shown while the person types; the API refuses the save with its own message and stays authoritative.
+ */
+export const ticketWarnings = (values: { quantity?: number | undefined; salesEndDate: string; salesEndTime: string }, event: TicketEventLimits, placesLeft: number): string[] => {
+  const warnings: string[] = []
+  if (values.quantity !== undefined && values.quantity > event.numberOfParticipants) warnings.push(TICKET_MESSAGES.quantityAboveParticipants)
+  else if (values.quantity !== undefined && values.quantity > placesLeft) warnings.push(TICKET_MESSAGES.quantityAbovePlacesLeft(placesLeft))
+  if (DATE_PATTERN.test(values.salesEndDate) && TIME_PATTERN.test(values.salesEndTime) && momentOf(values.salesEndDate, values.salesEndTime) > momentOf(event.eventEndDate, event.eventEndTime)) {
+    warnings.push(TICKET_MESSAGES.salesEndAfterEvent)
+  }
+  return warnings
+}

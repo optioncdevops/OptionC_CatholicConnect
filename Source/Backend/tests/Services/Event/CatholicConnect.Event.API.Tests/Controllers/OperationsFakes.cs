@@ -295,6 +295,23 @@ namespace CatholicConnect.Event.API.Tests.Controllers
         {
             return Record(nameof(DeleteContactAsync), 0, id);
         }
+
+        /// <summary>Records GetEventContactListAsync.</summary>
+        /// <param name="eventId">The event identifier.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetEventContactListAsync(int eventId)
+        {
+            return Record(nameof(GetEventContactListAsync), 0, eventId);
+        }
+
+        /// <summary>Records SaveEventContactsAsync.</summary>
+        /// <param name="input">The body.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> SaveEventContactsAsync(EventContactsDTO input)
+        {
+            LastArgument = input;
+            return Record(nameof(SaveEventContactsAsync), 0, 0);
+        }
     }
 
     /// <summary>
@@ -406,6 +423,15 @@ namespace CatholicConnect.Event.API.Tests.Controllers
         public Task<ResultArgs> StartPaymentAsync(int id)
         {
             return Record(nameof(StartPaymentAsync), 0, id);
+        }
+
+        /// <summary>Records CompletePaymentAsync.</summary>
+        /// <param name="input">The body.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> CompletePaymentAsync(PaymentReturnDTO input)
+        {
+            LastArgument = input;
+            return Record(nameof(CompletePaymentAsync), 0, 0);
         }
 
         /// <summary>Records UpdateAttendeesAsync.</summary>

@@ -1,11 +1,12 @@
 import { z } from 'zod'
+import { EMAIL_MAX_LENGTH, EMAIL_MESSAGES, EMAIL_PATTERN } from '@app/utilities/email'
 
 /** Column sizes of Donor.GroupsDetails (GroupName varchar(100), Purpose varchar(1000)) and Donor.DonorGroupMembers.Email varchar(50), and the
  * invitation batch of the API (`GroupLimits`); the API validator is authoritative. */
 export const GROUP_FIELD_LIMITS = Object.freeze({
   groupName: 100,
   purpose: 1000,
-  email: 50,
+  email: EMAIL_MAX_LENGTH,
   inviteMax: 50,
 } as const)
 
@@ -24,8 +25,9 @@ export const GROUP_MESSAGES = Object.freeze({
   purposeTooLong: `Purpose Must Be At Most ${String(GROUP_FIELD_LIMITS.purpose)} Characters.`,
   emailsRequired: 'Enter At Least One Email Address.',
   emailsTooMany: `At Most ${String(GROUP_FIELD_LIMITS.inviteMax)} Email Addresses Can Be Invited At Once.`,
-  emailInvalid: 'Enter A Valid Email Address.',
-  emailTooLong: `Email Must Be At Most ${String(GROUP_FIELD_LIMITS.email)} Characters.`,
+  emailInvalid: EMAIL_MESSAGES.invalid,
+  emailTooLong: EMAIL_MESSAGES.tooLong,
+  emailsDuplicate: 'Each Email Address Can Be Invited Only Once.',
   relationTypeInvalid: 'Select A Valid Relation Type.',
 } as const)
 
@@ -39,12 +41,14 @@ export const groupSchema = z.object({
   purpose: z.string().trim().min(1, GROUP_MESSAGES.purposeRequired).max(GROUP_FIELD_LIMITS.purpose, GROUP_MESSAGES.purposeTooLong),
 })
 
-/** The schema of the invite form (legacy validateMultipleMailId): 1 to 50 valid e-mails of at most 50 characters. */
+/** The schema of the invite form (legacy validateMultipleMailId): 1 to 50 valid e-mails of at most 50 characters, each one once (ignoring case and spaces). */
 export const groupInviteSchema = z
   .object({ emails: z.array(z.string()) })
   .superRefine((values, ctx) => {
+    const lower = values.emails.map((email) => email.trim().toLowerCase())
     if (values.emails.length === 0) ctx.addIssue({ code: 'custom', path: ['emails'], message: GROUP_MESSAGES.emailsRequired })
     else if (values.emails.length > GROUP_FIELD_LIMITS.inviteMax) ctx.addIssue({ code: 'custom', path: ['emails'], message: GROUP_MESSAGES.emailsTooMany })
-    else if (values.emails.some((email) => email.length > GROUP_FIELD_LIMITS.email)) ctx.addIssue({ code: 'custom', path: ['emails'], message: GROUP_MESSAGES.emailTooLong })
-    else if (values.emails.some((email) => !z.email().safeParse(email).success)) ctx.addIssue({ code: 'custom', path: ['emails'], message: GROUP_MESSAGES.emailInvalid })
+    else if (values.emails.some((email) => email.trim().length > GROUP_FIELD_LIMITS.email)) ctx.addIssue({ code: 'custom', path: ['emails'], message: GROUP_MESSAGES.emailTooLong })
+    else if (values.emails.some((email) => !EMAIL_PATTERN.test(email.trim()))) ctx.addIssue({ code: 'custom', path: ['emails'], message: GROUP_MESSAGES.emailInvalid })
+    else if (new Set(lower).size !== lower.length) ctx.addIssue({ code: 'custom', path: ['emails'], message: GROUP_MESSAGES.emailsDuplicate })
   })

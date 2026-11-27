@@ -2,7 +2,8 @@ import type { TableState } from '@app/components/dataTable'
 import type { Option } from '@app/components/form'
 import { emptyToUndefined, idToText, toPascalCase, toPositiveInt } from '@app/utilities/valueConvert'
 import type { BadgeChoice, BadgeEventPick, BadgeEventPickQuery, BadgeFormState, BadgePeopleQuery, BadgePerson, BadgeRoleFilter, BadgeTemplate, BadgeTemplateFormValues, BadgeTemplateInput } from '../types/Badge.types'
-import { BADGE_ALIGNMENT, BADGE_DEFAULT_COLOR, BADGE_DEFAULT_FONT_SIZE, BADGE_FIELD_LIMITS } from '../validators/Badge.validator'
+import { BADGE_ALIGNMENT, BADGE_DEFAULT_COLOR, BADGE_DEFAULT_FONT_SIZE, BADGE_FIELD_LIMITS, BADGE_PLACEHOLDERS } from '../validators/Badge.validator'
+import { eventPickLabel } from '@modules/event-context'
 
 /** The page size of the server search of the event picker. */
 export const BADGE_PICK_PAGE_SIZE = 25
@@ -55,8 +56,8 @@ export const toBadgePeopleQuery = (eventId: number | undefined, filter: BadgeRol
 })
 
 /** The query of the event picker: every event, searched by the start of the typed name, the first page, by name. */
-export const toBadgeEventPickQuery = (search: string): BadgeEventPickQuery => ({
-  tab: 0,
+export const toBadgeEventPickQuery = (search: string, tab: 0 | 1 = 0): BadgeEventPickQuery => ({
+  tab,
   pageNumber: 1,
   pageSize: BADGE_PICK_PAGE_SIZE,
   search: emptyToUndefined(search),
@@ -65,7 +66,7 @@ export const toBadgeEventPickQuery = (search: string): BadgeEventPickQuery => ({
 })
 
 /** The events of the search as the options of a select (the id as text). */
-export const toBadgeEventOptions = (items: readonly BadgeEventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: item.name }))
+export const toBadgeEventOptions = (items: readonly BadgeEventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: eventPickLabel(item) }))
 
 /** The templates as the options of the template select (the id as text); a system template says so. */
 export const toBadgeTemplateOptions = (items: readonly BadgeTemplate[] | undefined): Option[] =>
@@ -101,6 +102,9 @@ export const toTemplateInput = (values: BadgeTemplateFormValues): BadgeTemplateI
   alignment: toPositiveInt(values.alignment) ?? 2,
   image: values.image[0],
 })
+
+/** True when the badge text has text but none of the placeholders the API replaces: every badge would print the same text, whoever it is for. */
+export const lacksPlaceholder = (text: string): boolean => text.trim() !== '' && !BADGE_PLACEHOLDERS.some((placeholder) => text.toUpperCase().includes(placeholder))
 
 /** The text with the placeholder added at the end; the text is left as it is when the placeholder would not fit in the limit. */
 export const appendPlaceholder = (text: string, placeholder: string): string =>

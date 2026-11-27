@@ -62,7 +62,6 @@ export default function FuneralReportPage() {
         data={data?.items ?? []}
         getRowId={(row) => intToText(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name or funeral id"
         toolbarActions={<ReportActions request={{ kind: 'funerals', filter: toRangeFilter(filters, state) }} pageTitle={PAGE_TITLE} backTo={REPORT_PATHS.funerals} disabled={!data || data.totalCount === 0} />}
         emptyTitle="No Funerals Found"
         emptyDescription="No entry is dated in this range. Try a different range or search."

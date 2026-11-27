@@ -34,9 +34,11 @@ const COLS = {
   2: 'grid-cols-1 sm:grid-cols-2',
   3: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3',
   4: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4',
+  5: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-5',
   kpi: 'grid-cols-2 xl:grid-cols-4',
   'cards-3': 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3',
   'kpi-5': 'grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5',
+  'kpi-6': 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 2xl:grid-cols-6',
   '2-1': 'grid-cols-1 lg:grid-cols-3 [&>:first-child]:lg:col-span-2',
 }
 
@@ -72,12 +74,14 @@ export interface TextProps {
   tone?: keyof typeof TEXT_TONE
   weight?: keyof typeof WEIGHT
   mono?: boolean
+  /** Break a long unbroken word (an e-mail address, a URL) inside the box instead of running past it. */
+  breakWords?: boolean
   as?: 'p' | 'span' | 'strong' | 'code'
   children?: ReactNode
 }
 
-export function Text({ id, size = 'sm', tone = 'default', weight = 'normal', mono, as: Tag = 'p', children }: TextProps) {
-  return <Tag id={id} className={cn(TEXT_SIZE[size], TEXT_TONE[tone], WEIGHT[weight], mono && 'font-mono')}>{children}</Tag>
+export function Text({ id, size = 'sm', tone = 'default', weight = 'normal', mono, breakWords, as: Tag = 'p', children }: TextProps) {
+  return <Tag id={id} className={cn(TEXT_SIZE[size], TEXT_TONE[tone], WEIGHT[weight], mono && 'font-mono', breakWords && '[overflow-wrap:anywhere]')}>{children}</Tag>
 }
 
 const HEADING = { 1: 'text-2xl font-bold tracking-tight', 2: 'text-xl font-semibold tracking-tight', 3: 'text-base font-semibold', 4: 'text-sm font-semibold' }
@@ -94,13 +98,20 @@ export function Show({ when, fallback = null, children }: { when: unknown; fallb
 
 /**
  * The filter row above a list or a form (Unified Directory look): the controls side by side, three to a row on a large screen (two on a
- * medium one, one on a phone), each filling its column and lined up on the bottom edge of its field. No card around it.
+ * medium one, one on a phone; `cols={4}` makes it four to a row on a large screen), each filling its column and lined up on the bottom edge of its field. No card around it.
  */
-export function FilterBar({ children }: { children?: ReactNode }) {
-  return <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-2 lg:grid-cols-3">{children}</div>
+export function FilterBar({ cols = 3, children }: { cols?: 3 | 4; children?: ReactNode }) {
+  return <div className={`grid grid-cols-1 items-end gap-3 md:grid-cols-2 ${cols === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>{children}</div>
 }
 
-/** A button or a short note in a `FilterBar` cell, as high as a field (36 px) so it lines up with the fields beside it. */
+/** A button or a short note in a `FilterBar` cell, as high as a field (36 px) and lifted by the line every field reserves for its message (26 px), so it lines up with the input boxes beside it. */
 export function FilterAction({ children }: { children?: ReactNode }) {
-  return <div className="flex h-9 items-center gap-2">{children}</div>
+  return <div className="mb-6.5 flex h-9 items-center gap-2">{children}</div>
 }
+
+/** A centred column of a readable width for a short page (a sign-in form, a confirmation): the content never stretches across a wide screen. */
+export function NarrowColumn({ children }: { children?: ReactNode }) {
+  return <div className="mx-auto flex w-full max-w-2xl flex-col gap-4">{children}</div>
+}
+
+Show.displayName = 'Show'

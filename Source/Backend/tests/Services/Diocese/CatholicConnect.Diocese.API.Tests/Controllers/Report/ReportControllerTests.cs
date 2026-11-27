@@ -15,9 +15,9 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers.Report
             { nameof(ReportController.GetDirectoryMissionParishes), DioceseFeature.DirectoryReport, nameof(IReportService.GetDirectoryMissionParishListAsync) },
             { nameof(ReportController.GetDirectoryAssociations), DioceseFeature.DirectoryReport, nameof(IReportService.GetDirectoryAssociationListAsync) },
             { nameof(ReportController.GetDirectoryCommunities), DioceseFeature.DirectoryReport, nameof(IReportService.GetDirectoryCommunityListAsync) },
-            { nameof(ReportController.GetInstituteReport), DioceseFeature.InstituteReport, nameof(IReportService.GetInstituteReportListAsync) },
-            { nameof(ReportController.GetInstituteMemberReport), DioceseFeature.InstituteReport, nameof(IReportService.GetInstituteMemberReportListAsync) },
-            { nameof(ReportController.GetInstitutionReport), DioceseFeature.InstituteReport, nameof(IReportService.GetInstitutionReportListAsync) },
+            { nameof(ReportController.GetInstituteReport), DioceseFeature.CongregationReport, nameof(IReportService.GetInstituteReportListAsync) },
+            { nameof(ReportController.GetInstituteMemberReport), DioceseFeature.CongregationReport, nameof(IReportService.GetInstituteMemberReportListAsync) },
+            { nameof(ReportController.GetInstitutionReport), DioceseFeature.CongregationReport, nameof(IReportService.GetInstitutionReportListAsync) },
             { nameof(ReportController.GetPastorTransferReport), DioceseFeature.PastorTransferReport, nameof(IReportService.GetPastorTransferReportListAsync) },
             { nameof(ReportController.GetPastorTransferReportOptions), DioceseFeature.PastorTransferReport, nameof(IReportService.GetPastorTransferReportOptionsAsync) }
         };
@@ -28,7 +28,7 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers.Report
             Assert.NotNull(typeof(ReportController).GetCustomAttribute<AuthorizeAttribute>());
             Assert.Null(typeof(ReportController).GetCustomAttribute<FeatureAccessAttribute>());
             Assert.Equal(32, (int)DioceseFeature.DirectoryReport);
-            Assert.Equal(37, (int)DioceseFeature.InstituteReport);
+            Assert.Equal(37, (int)DioceseFeature.CongregationReport);
             Assert.Equal(44, (int)DioceseFeature.PastorTransferReport);
         }
 

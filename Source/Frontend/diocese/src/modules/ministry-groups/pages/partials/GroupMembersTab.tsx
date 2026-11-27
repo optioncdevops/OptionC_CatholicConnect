@@ -50,7 +50,6 @@ export function GroupMembersTab({ ministryId }: GroupMembersTabProps) {
         data={data?.items ?? []}
         getRowId={(member) => String(member.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by member..."
         columnMenu={false}
         emptyTitle="No Members Found"
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}

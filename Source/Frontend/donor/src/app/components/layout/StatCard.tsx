@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronRight, TrendingDown, TrendingUp } from 'lucide-react'
+import { ChevronRight, TrendingDown, TrendingUp } from '@app/components/icons/fontAwesome'
 import { cn } from '@app/utilities/cn'
 
 export interface StatCardProps {
@@ -18,24 +18,32 @@ export interface StatCardProps {
   muted?: boolean
   /** Colour of the icon tile. */
   tone?: 'primary' | 'info' | 'warning' | 'danger'
+  /** More figures of the same card under the main one (`Overall` and its amount), each a label and its value on one line. */
+  facts?: readonly StatFact[]
+}
+
+/** One more figure of a `StatCard`: a label and its formatted value. */
+export interface StatFact {
+  label: string
+  value: string
 }
 
 const TILE = {
   primary: 'bg-primary-50 text-primary-700 dark:bg-primary-950 dark:text-primary-300',
-  info: 'bg-info-50 text-info-700 dark:bg-info-700/20 dark:text-info-400',
-  warning: 'bg-gold-400/20 text-gold-700 dark:bg-gold-500/20 dark:text-gold-400',
-  danger: 'bg-danger-50 text-danger-700 dark:bg-danger-700/20 dark:text-danger-400',
+  info: 'bg-surface-muted text-primary-700 dark:text-primary-300',
+  warning: 'bg-surface-muted text-warning-700 dark:text-warning-400',
+  danger: 'bg-surface-muted text-danger-700 dark:text-danger-400',
 } as const
 
 /** One figure of a dashboard: icon tile, label, the figure (24 px, tabular) and an optional trend. With `to` the whole card is a link with a hover, a keyboard ring and a chevron. */
-export function StatCard({ label, value, icon, trend, hint, to, id, muted, tone = 'primary' }: StatCardProps) {
+export function StatCard({ label, value, icon, trend, hint, to, id, muted, tone = 'primary', facts }: StatCardProps) {
   const up = (trend ?? 0) >= 0
   const body = (
     <>
       {icon && <span className={cn('flex size-10 shrink-0 items-center justify-center rounded-lg', TILE[tone])}>{icon}</span>}
       <div className="min-w-0 flex-1">
         <p className="text-sm leading-5 font-medium text-fg-muted">{label}</p>
-        <p className={cn('font-heading text-3xl leading-8 font-semibold tracking-tight tabular-nums', muted ? 'text-fg-subtle' : 'text-fg')}>{value}</p>
+        <p className={cn('font-sans text-3xl leading-8 font-semibold tracking-tight whitespace-nowrap tabular-nums', muted ? 'text-fg-subtle' : 'text-fg')}>{value}</p>
         {(trend !== undefined || hint) && (
           <div className="mt-0.5 flex items-center gap-2 text-xs">
             {trend !== undefined && (
@@ -46,6 +54,16 @@ export function StatCard({ label, value, icon, trend, hint, to, id, muted, tone 
             )}
             {hint && <span className="text-fg-subtle">{hint}</span>}
           </div>
+        )}
+        {facts && facts.length > 0 && (
+          <dl className="mt-1 space-y-0.5 text-xs">
+            {facts.map((fact) => (
+              <div key={fact.label} className="flex gap-1.5">
+                <dt className="text-fg-subtle">{fact.label}</dt>
+                <dd className="font-semibold text-fg tabular-nums">{fact.value}</dd>
+              </div>
+            ))}
+          </dl>
         )}
       </div>
       {to && <ChevronRight className="hidden size-4 shrink-0 sm:block self-center text-fg-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-primary-700 dark:group-hover:text-primary-300" aria-hidden />}

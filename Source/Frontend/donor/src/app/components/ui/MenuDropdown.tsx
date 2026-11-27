@@ -1,5 +1,5 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { useClickOutside } from '@app/hooks/useClickOutside'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { useDisclosure } from '@app/hooks/useDisclosure'
 import { cn } from '@app/utilities/cn'
 
@@ -45,7 +45,40 @@ export function MenuDropdown({ id, render, items, align = 'right', header }: Men
   const menuRef = useRef<HTMLDivElement>(null)
   const pending = useRef<'first' | 'last' | null>(null)
   const [current, setCurrent] = useState<string | null>(null)
-  useClickOutside(ref, onClose, open)
+  const [position, setPosition] = useState<CSSProperties>()
+
+  /** The menu is drawn in the page body, so a table or card that scrolls never cuts it off; it sits under the trigger (above it when there is no room below). */
+  useLayoutEffect(() => {
+    if (!open) return
+    const box = ref.current?.getBoundingClientRect()
+    const height = menuRef.current?.offsetHeight ?? 0
+    const width = menuRef.current?.offsetWidth ?? 0
+    if (!box) return
+    const below = box.bottom + 8
+    const top = below + height > window.innerHeight && box.top - 8 - height >= 0 ? box.top - 8 - height : below
+    const left = align === 'right' ? Math.max(8, box.right - width) : Math.min(box.left, Math.max(8, window.innerWidth - width - 8))
+    setPosition({ position: 'fixed', top, left })
+  }, [open, align])
+
+  useEffect(() => {
+    if (!open) return
+    const onOutside = (e: PointerEvent) => {
+      const target = e.target as Node
+      if (!ref.current?.contains(target) && !menuRef.current?.contains(target)) onClose()
+    }
+    const onEscape = (e: globalThis.KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    const onMove = () => { onClose() }
+    document.addEventListener('pointerdown', onOutside)
+    document.addEventListener('keydown', onEscape)
+    window.addEventListener('resize', onMove)
+    window.addEventListener('scroll', onMove, true)
+    return () => {
+      document.removeEventListener('pointerdown', onOutside)
+      document.removeEventListener('keydown', onEscape)
+      window.removeEventListener('resize', onMove)
+      window.removeEventListener('scroll', onMove, true)
+    }
+  }, [open, onClose])
 
   const trigger = () => ref.current?.querySelector<HTMLElement>('[aria-haspopup="menu"]') ?? null
   const enabled = () => Array.from(menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]:not(:disabled)') ?? [])
@@ -93,9 +126,9 @@ export function MenuDropdown({ id, render, items, align = 'right', header }: Men
         'aria-haspopup': 'menu',
         'aria-controls': open ? menuId : undefined,
       })}
-      {open && (
-        <div ref={menuRef} id={menuId} role="menu" onKeyDown={onMenuKey} className={cn('absolute z-40 mt-2 min-w-48 animate-pop-in rounded-lg border border-line bg-surface-raised p-1 shadow-pop', align === 'right' ? 'right-0' : 'left-0')}>
-          {header && <div className="border-b border-line px-3 py-2">{header}</div>}
+      {open && createPortal(
+        <div ref={menuRef} id={menuId} role="menu" onKeyDown={onMenuKey} style={position ?? { position: 'fixed', top: 0, left: 0, visibility: 'hidden' }} className="z-50 w-max min-w-48 max-w-[min(20rem,calc(100vw-2rem))] animate-pop-in rounded-lg border border-line bg-surface-raised p-1 shadow-pop">
+          {header && <div className="border-b border-line px-3 py-2 [overflow-wrap:anywhere]">{header}</div>}
           {items.map((item) => (
             <button
               key={item.key}
@@ -115,7 +148,8 @@ export function MenuDropdown({ id, render, items, align = 'right', header }: Men
               {item.label}
             </button>
           ))}
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   )

@@ -169,6 +169,37 @@ namespace CatholicConnect.Donor.Application.Services.Event
             return result;
         }
 
+        /// <summary>
+        /// Returns the default date range of the event list.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The default Date From / Date To of the Event List filter (legacy: the earliest and latest event date, every row shows).
+        /// Request Flow: EventController.GetDateRange() -> EventService.GetDateRangeAsync() -> IEventRepository.GetDateRangeAsync().
+        /// Validation Details: None.
+        /// Business Logic: Passes the result as given; an organisation without events is a success with both dates null.
+        /// Repository Interaction: Calls IEventRepository.GetDateRangeAsync() (Donor.usp_Event_Manage ActionId 10).
+        /// Response Details: Success with "Data Retrieved Successfully." and a ListDateRangeResult; InternalServerError (logged).
+        /// </remarks>
+        /// <returns>ResultArgs with the range.</returns>
+        public async Task<ResultArgs> GetDateRangeAsync()
+        {
+            var result = new ResultArgs();
+            try
+            {
+                result.ResultData = await repository.GetDateRangeAsync();
+                result.StatusCode = ErrorCodes.Success;
+                result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, DonorLogMessages.GetEventsFailed, userContext.OrganizationId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
         #endregion GET Methods
 
         #region POST Methods

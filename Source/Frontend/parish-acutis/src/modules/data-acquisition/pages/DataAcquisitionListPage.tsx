@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react'
-import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Select } from '@app/components/form'
+import { Select } from '@app/components/formControls'
 import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -108,6 +108,7 @@ export default function DataAcquisitionListPage() {
   return (
     <Stack gap={6}>
       <PageHeader
+        id="txtPageTitle"
         title={PAGE_TITLE}
         actions={
           <Show when={access.canWrite}>
@@ -124,7 +125,7 @@ export default function DataAcquisitionListPage() {
           <Select
             id="filterCountry"
             label="Filter By Country"
-            placeholder="All countries"
+            placeholder="All Countries"
             value={countryFilter}
             loading={countries.isLoading}
             options={(countries.data ?? []).map((country) => ({ value: String(country.id), label: country.name }))}
@@ -139,7 +140,6 @@ export default function DataAcquisitionListPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name"
         emptyTitle={`No ${node.label} Found`}
         emptyDescription={access.canWrite ? 'Try a different search, or add the first one.' : 'Try a different search.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}

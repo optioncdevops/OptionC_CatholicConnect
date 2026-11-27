@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Eye, Pencil, Plus, Trash2 } from 'lucide-react'
+import { Eye, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -82,7 +82,6 @@ function MinistryList({ kind }: { kind: MinistryKindConfig }) {
         loading={isLoading || isFetching}
         error={error ? errorMessage(error) : undefined}
         onRetry={() => { void refetch() }}
-        searchPlaceholder={kind.searchPlaceholder}
         exportFileName={kind.exportFileName}
         onRowClick={(row) => { void navigate(kind.paths.edit, { state: { id: row.id } }) }}
         emptyTitle={kind.emptyTitle}

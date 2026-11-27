@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ChartColumn, Pencil, Plus, Trash2 } from 'lucide-react'
+import { ChartColumn, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -87,8 +87,8 @@ export default function SurveyListPage() {
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
+        onRowClick={(row) => { void navigate('/edit-survey', { state: { id: row.id } }) }}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by survey name"
         exportFileName="surveys"
         emptyTitle="No Surveys Found"
         emptyDescription={access.canWrite ? 'Try a different search, or add the first survey.' : 'Try a different search.'}

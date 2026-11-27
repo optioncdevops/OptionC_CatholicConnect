@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Save, X } from 'lucide-react'
+import { Save, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
@@ -7,8 +7,9 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormGrid, FormNativeSelect, FormRequiredNote, FormSection, FormSpan, FormTextField, FormTextarea } from '@app/components/form'
 import { Fact, Grid, Show } from '@app/components/layout'
-import { Button, Icon } from '@app/components/ui'
+import { Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
+import { useUnsavedChangesGuard } from '@modules/event-context'
 import { useCreateBudget, useUpdateBudget } from '../../hooks/useBudgets'
 import type { BudgetDetail, BudgetFormState, BudgetFormValues, BudgetLookup } from '../../types/Budget.types'
 import { amountText, budgetListPath, budgetStatusLabel, emptyBudget, toCategoryOptions, toFormValues, toInput } from '../../utils/budgetUtils'
@@ -45,7 +46,7 @@ export function BudgetForm({ eventId, budget, categories, currencyCode, canChang
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<BudgetFormValues>({
+  const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<BudgetFormValues>({
     resolver: zodResolver(budgetSchema),
     defaultValues: budget ? toFormValues(budget) : emptyBudget(),
   })
@@ -54,6 +55,7 @@ export function BudgetForm({ eventId, budget, categories, currencyCode, canChang
   //#region Functions
   const categoryOptions = useMemo(() => toCategoryOptions(categories), [categories])
   const goToList = () => { void navigate(budgetListPath(eventId)) }
+  const guard = useUnsavedChangesGuard(isDirty, goToList)
   //#endregion
 
   //#region Handlers
@@ -95,7 +97,6 @@ export function BudgetForm({ eventId, budget, categories, currencyCode, canChang
             type="number"
             required
             placeholder="Enter estimated cost"
-            hint={currencyCode === '' ? undefined : `In ${currencyCode}.`}
             min={BUDGET_FIELD_LIMITS.amountMin}
             max={BUDGET_FIELD_LIMITS.amountMax}
             step={BUDGET_FIELD_LIMITS.amountStep}
@@ -109,7 +110,6 @@ export function BudgetForm({ eventId, budget, categories, currencyCode, canChang
             type="number"
             required
             placeholder="Enter fund allotted"
-            hint="Cannot be less than the expenses of this budget."
             min={BUDGET_FIELD_LIMITS.amountMin}
             max={BUDGET_FIELD_LIMITS.amountMax}
             step={BUDGET_FIELD_LIMITS.amountStep}
@@ -122,7 +122,7 @@ export function BudgetForm({ eventId, budget, categories, currencyCode, canChang
       </FormSection>
 
       <Show when={budget}>
-        <FormSection id="sectionBudgetTotals" title="Totals" description="Worked out by the system from the expenses of this budget.">
+        <FormSection id="sectionBudgetTotals" title="Totals">
           <Grid cols={4}>
             <Fact id="txtBudgetExpenseTotal" label="Expenses" value={amountText(budget?.expenseTotal ?? 0, currencyCode)} />
             <Fact id="txtBudgetPaidTotal" label="Paid" value={amountText(budget?.paidTotal ?? 0, currencyCode)} />
@@ -136,8 +136,9 @@ export function BudgetForm({ eventId, budget, categories, currencyCode, canChang
         <Show when={canChange}>
           <Button startIcon={<Icon as={Save} />} id="btnSaveBudget" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         </Show>
-        <Button startIcon={<Icon as={X} />} id="btnCancelBudget" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
+        <Button startIcon={<Icon as={X} />} id="btnCancelBudget" variant="outline" onClick={guard.requestLeave} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
+      <ConfirmDialog id="dlgDiscardBudget" {...guard.dialogProps} />
     </Form>
   )
   //#endregion

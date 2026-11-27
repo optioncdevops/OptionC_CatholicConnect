@@ -40,11 +40,11 @@ namespace CatholicConnect.Parish.Application.Contracts.Ministry
         /// <returns>ResultArgs with the outcome.</returns>
         Task<ResultArgs> DeleteMinistryAsync(MinistryKind kind, int id);
 
-        /// <summary>Returns the members of one ministry of a kind.</summary>
+        /// <summary>Returns one page of the members of one ministry of a kind.</summary>
         /// <param name="kind">The kind.</param>
-        /// <param name="ministryId">The ministry.</param>
-        /// <returns>ResultArgs containing the members.</returns>
-        Task<ResultArgs> GetMembersAsync(MinistryKind kind, int ministryId);
+        /// <param name="query">The ministry, the paging, search and sort values.</param>
+        /// <returns>ResultArgs containing the page.</returns>
+        Task<ResultArgs> GetMembersAsync(MinistryKind kind, MinistryMemberQueryDTO query);
 
         /// <summary>Returns one member of a ministry of a kind.</summary>
         /// <param name="kind">The kind.</param>

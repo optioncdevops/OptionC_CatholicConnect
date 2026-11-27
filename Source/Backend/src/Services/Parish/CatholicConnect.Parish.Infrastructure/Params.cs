@@ -67,6 +67,15 @@ namespace CatholicConnect.Parish.Infrastructure
             /// <summary>The identifier of the row a procedure reads, updates or deletes.</summary>
             public const string Id = "@Id";
 
+            /// <summary>The category of a Virtual Store item, or the category filter of the item lists (the staff list and the member catalogue).</summary>
+            public const string CategoryId = "@CategoryId";
+
+            /// <summary>The availability filter of the Virtual Store item lists: 1 Available, 2 Low Stock, 3 Out Of Stock, or NULL (the staff list and the member catalogue).</summary>
+            public const string AvailabilityId = "@AvailabilityId";
+
+            /// <summary>The Virtual Store photo read, removed or chosen as the main one (the staff actions and the member catalogue).</summary>
+            public const string ImageId = "@ImageId";
+
             /// <summary>The code of a mission parish, family or member (typed when the codes are not generated).</summary>
             public const string Code = "@Code";
 
@@ -1104,6 +1113,55 @@ namespace CatholicConnect.Parish.Infrastructure
         }
 
         /// <summary>
+        /// Parameters of the MassRequestController and MassRequestReportController procedure (Parish.usp_MassRequest_Manage) that no other controller uses; the
+        /// caller is `Authentication.UserId`, the e-mail, mobile, family and member are `Common.Email`, `Common.Mobile`, `Common.FamilyId`, `Common.MemberId`.
+        /// </summary>
+        public static class MassRequest
+        {
+            /// <summary>The church of the mass: the parish or one of its mission parishes (NULL = the parish).</summary>
+            public const string ChurchId = "@ChurchId";
+
+            /// <summary>The requester kind (tinyint: 1 Family, 2 Visitor, 3 Member).</summary>
+            public const string RequesterKind = "@RequesterKind";
+
+            /// <summary>The visitor's first name (nvarchar(100)).</summary>
+            public const string FirstName = "@FirstName";
+
+            /// <summary>The visitor's last name (nvarchar(100)).</summary>
+            public const string LastName = "@LastName";
+
+            /// <summary>Whom the mass is dedicated to (nvarchar(100)).</summary>
+            public const string DedicatedTo = "@DedicatedTo";
+
+            /// <summary>The intention (nvarchar(100)).</summary>
+            public const string Intention = "@Intention";
+
+            /// <summary>The first choice date (date).</summary>
+            public const string FirstChoiceDate = "@FirstChoiceDate";
+
+            /// <summary>The second choice date (date), or NULL.</summary>
+            public const string SecondChoiceDate = "@SecondChoiceDate";
+
+            /// <summary>The additional information (nvarchar(255)).</summary>
+            public const string AdditionalInformation = "@AdditionalInformation";
+
+            /// <summary>The status: the filter of the list, or the decision (2 approve, 3 reject).</summary>
+            public const string Status = "@Status";
+
+            /// <summary>The amount recorded with an approval (decimal(18,2)).</summary>
+            public const string PaymentAmount = "@PaymentAmount";
+
+            /// <summary>The reason of a rejection (nvarchar(500)).</summary>
+            public const string DecisionReason = "@DecisionReason";
+
+            /// <summary>The first request date of the list (date), or NULL.</summary>
+            public const string FromDate = "@FromDate";
+
+            /// <summary>The last request date of the list (date), or NULL.</summary>
+            public const string ToDate = "@ToDate";
+        }
+
+        /// <summary>
         /// Parameters of LiturgyCalendarController's procedure (Parish.usp_LiturgyCalendar_Get).
         /// </summary>
         public static class LiturgyCalendar
@@ -1253,37 +1311,6 @@ namespace CatholicConnect.Parish.Infrastructure
         }
 
         /// <summary>
-        /// Parameters of NewsletterController's procedure (Parish.usp_Newsletter_Manage) that no other controller uses; the parish, the identifier, the name,
-        /// the audit columns and the paging are those of <see cref="Common"/>.
-        /// </summary>
-        public static class Newsletter
-        {
-            /// <summary>The first day of the newsletter (date).</summary>
-            public const string DateFrom = "@DateFrom";
-
-            /// <summary>The last day of the newsletter (date), or NULL.</summary>
-            public const string DateTo = "@DateTo";
-
-            /// <summary>The client's file name (nvarchar(255)), or NULL on an update that keeps the file.</summary>
-            public const string OriginalFileName = "@OriginalFileName";
-
-            /// <summary>The file name the server chose (nvarchar(100)), or NULL on an update that keeps the file.</summary>
-            public const string StoredFileName = "@StoredFileName";
-
-            /// <summary>The content type taken from the file's signature (nvarchar(50)), or NULL on an update that keeps the file.</summary>
-            public const string ContentType = "@ContentType";
-
-            /// <summary>The size of the file in bytes (int), or NULL on an update that keeps the file.</summary>
-            public const string SizeBytes = "@SizeBytes";
-
-            /// <summary>The first day of the list filter (date), or NULL for all the newsletters.</summary>
-            public const string FromDate = "@FromDate";
-
-            /// <summary>The last day of the list filter (date), or NULL for all the newsletters.</summary>
-            public const string ToDate = "@ToDate";
-        }
-
-        /// <summary>
         /// Parameters of ConnectCardController's procedure (Parish.usp_ConnectCard_Manage) that no other controller uses; the parish, the role, the identifier,
         /// the name and the paging are those of <see cref="Common"/>, the caller is <see cref="Authentication.UserId"/>.
         /// </summary>
@@ -1330,6 +1357,151 @@ namespace CatholicConnect.Parish.Infrastructure
 
             /// <summary>The size of a gallery image in bytes (int).</summary>
             public const string SizeBytes = "@SizeBytes";
+        }
+
+        /// <summary>
+        /// Parameters of StoreCategoryController's procedure (Parish.usp_StoreCategory_Manage) that no other controller uses; the parish, the identifier, the name
+        /// and the paging are those of <see cref="Common"/>, the caller is <see cref="Authentication.UserId"/>.
+        /// </summary>
+        public static class StoreCategory
+        {
+            /// <summary>The description of a category (nvarchar(500)), or NULL.</summary>
+            public const string Description = "@Description";
+
+            /// <summary>The position of a category on the page (smallint, 1 to 999), or NULL.</summary>
+            public const string DisplayOrder = "@DisplayOrder";
+
+            /// <summary>1 when the category is in use (shown to the members).</summary>
+            public const string IsInUse = "@IsInUse";
+        }
+
+        /// <summary>
+        /// Parameters of StoreItemController's procedure (Parish.usp_StoreItem_Manage) that the member catalogue does not use; the parish, the identifier, the name,
+        /// the item code (Common.Code), the category, the availability, the photo and the paging are those of <see cref="Common"/>, the caller is
+        /// <see cref="Authentication.UserId"/>.
+        /// </summary>
+        public static class StoreItem
+        {
+            /// <summary>The short description (nvarchar(250)), or NULL.</summary>
+            public const string ShortDescription = "@ShortDescription";
+
+            /// <summary>The full description (nvarchar(2000)), or NULL.</summary>
+            public const string FullDescription = "@FullDescription";
+
+            /// <summary>The quantity available (int), or the adjustment of a quantity change.</summary>
+            public const string Quantity = "@Quantity";
+
+            /// <summary>The unit of an item (tinyint, 1 to 5), or NULL.</summary>
+            public const string UnitId = "@UnitId";
+
+            /// <summary>The low stock level (int), or NULL.</summary>
+            public const string LowStockLevel = "@LowStockLevel";
+
+            /// <summary>The price (decimal(9, 2)), or NULL.</summary>
+            public const string Price = "@Price";
+
+            /// <summary>The note of the price (nvarchar(50)), or NULL.</summary>
+            public const string PriceNote = "@PriceNote";
+
+            /// <summary>1 when the item is featured.</summary>
+            public const string IsFeatured = "@IsFeatured";
+
+            /// <summary>The last day of the New tag (date), or NULL.</summary>
+            public const string NewUntil = "@NewUntil";
+
+            /// <summary>The note for the office (nvarchar(1000)), or NULL.</summary>
+            public const string NotesForOffice = "@NotesForOffice";
+
+            /// <summary>The publish status (tinyint): the status of an add (Draft or Published), or the list filter (NULL for every status but Archived).</summary>
+            public const string PublishStatus = "@PublishStatus";
+
+            /// <summary>The row version of the item as the form read it (bigint).</summary>
+            public const string RowVersion = "@RowVersion";
+
+            /// <summary>The reason written to the history of a quantity change (nvarchar(100)), or NULL.</summary>
+            public const string Reason = "@Reason";
+
+            /// <summary>1 when the quantity is an adjustment added to the current one.</summary>
+            public const string IsAdjustment = "@IsAdjustment";
+
+            /// <summary>The status operation: 1 Publish, 2 Unpublish, 3 Archive, 4 Restore, 5 Feature, 6 Unfeature (tinyint).</summary>
+            public const string Operation = "@Operation";
+
+            /// <summary>The items of a status change: a table-valued parameter of Parish.StoreIdType (empty for the other actions).</summary>
+            public const string Ids = "@Ids";
+
+            /// <summary>The rows of the quantity grid: a table-valued parameter of Parish.StoreQuantityType (empty for the other actions).</summary>
+            public const string Quantities = "@Quantities";
+
+            /// <summary>The client's file name of a photo (nvarchar(255)).</summary>
+            public const string OriginalFileName = "@OriginalFileName";
+
+            /// <summary>The file name the server chose for a photo (nvarchar(100)).</summary>
+            public const string StoredFileName = "@StoredFileName";
+
+            /// <summary>The size of a photo in bytes (int).</summary>
+            public const string SizeBytes = "@SizeBytes";
+
+            /// <summary>1 to list only the featured items.</summary>
+            public const string FeaturedOnly = "@FeaturedOnly";
+
+            /// <summary>1 to list only the items not updated within the store's Stale After days.</summary>
+            public const string StaleOnly = "@StaleOnly";
+        }
+
+        /// <summary>
+        /// Parameters of StoreSettingController's procedure (Parish.usp_StoreSetting_Manage) that no other controller uses; the parish is
+        /// <see cref="Common.ParishId"/>, the caller is <see cref="Authentication.UserId"/>.
+        /// </summary>
+        public static class StoreSetting
+        {
+            /// <summary>1 when the members see the store.</summary>
+            public const string IsEnabled = "@IsEnabled";
+
+            /// <summary>The store name (nvarchar(100)).</summary>
+            public const string StoreName = "@StoreName";
+
+            /// <summary>The about text (nvarchar(1000)), or NULL.</summary>
+            public const string About = "@About";
+
+            /// <summary>The location (nvarchar(250)), or NULL.</summary>
+            public const string Location = "@Location";
+
+            /// <summary>The map link (nvarchar(250)), or NULL.</summary>
+            public const string MapLink = "@MapLink";
+
+            /// <summary>The contact phone (nvarchar(30)), or NULL.</summary>
+            public const string ContactPhone = "@ContactPhone";
+
+            /// <summary>The contact e-mail address (nvarchar(150)), or NULL.</summary>
+            public const string ContactEmail = "@ContactEmail";
+
+            /// <summary>The note under the hours (nvarchar(250)), or NULL.</summary>
+            public const string HoursNote = "@HoursNote";
+
+            /// <summary>The temporary notice (nvarchar(250)), or NULL.</summary>
+            public const string NoticeText = "@NoticeText";
+
+            /// <summary>The first day of the notice (date), or NULL.</summary>
+            public const string NoticeFrom = "@NoticeFrom";
+
+            /// <summary>The last day of the notice (date), or NULL.</summary>
+            public const string NoticeTo = "@NoticeTo";
+
+            /// <summary>1 when the members see the prices.</summary>
+            public const string ShowPrices = "@ShowPrices";
+
+            /// <summary>The currency code of the prices (nchar(3)), or NULL.</summary>
+            public const string Currency = "@Currency";
+
+            /// <summary>1 when the members see the exact quantity.</summary>
+            public const string ShowQuantity = "@ShowQuantity";
+
+            /// <summary>The days after which an item not updated gets the stale hint (smallint).</summary>
+            public const string StaleAfterDays = "@StaleAfterDays";
+
+            /// <summary>The opening hours: a table-valued parameter of Parish.StoreHourType (empty for the get).</summary>
+            public const string Hours = "@Hours";
         }
 
         /// <summary>

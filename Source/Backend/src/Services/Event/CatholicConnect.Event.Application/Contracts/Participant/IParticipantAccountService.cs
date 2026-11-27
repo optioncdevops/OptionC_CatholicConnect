@@ -27,18 +27,18 @@ namespace CatholicConnect.Event.Application.Contracts.Participant
         #region POST Methods
 
         /// <summary>
-        /// Creates a participant account and signs it in.
+        /// Creates a participant account (security review M3: the answer never tells whether the e-mail address already had one).
         /// </summary>
         /// <remarks>
         /// Purpose: The sign-up form.
         /// Request Flow: ParticipantAccountController.SignUp() -> IParticipantAccountService.SignUpAsync() -> IParticipantRepository.AddParticipantAsync().
         /// Validation Details: ParticipantSignUpDTOValidator ran before the action.
-        /// Business Logic: A used e-mail answers Conflict; a new account is signed in at once (the verification code is sent separately).
+        /// Business Logic: A new account and a used e-mail answer the same Created text with no data and no token; the participant signs in next.
         /// Repository Interaction: Calls IParticipantRepository.AddParticipantAsync().
-        /// Response Details: Created with a ParticipantSignInResult; Conflict; InternalServerError (logged).
+        /// Response Details: Created with the neutral text and no data; InternalServerError (logged).
         /// </remarks>
         /// <param name="input">The sign-up form.</param>
-        /// <returns>ResultArgs containing the token and the participant.</returns>
+        /// <returns>ResultArgs with the neutral outcome and no data.</returns>
         Task<ResultArgs> SignUpAsync(ParticipantSignUpDTO input);
 
         /// <summary>

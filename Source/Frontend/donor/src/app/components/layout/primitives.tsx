@@ -37,12 +37,14 @@ const COLS = {
   kpi: 'grid-cols-2 xl:grid-cols-4',
   'cards-3': 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3',
   'kpi-5': 'grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5',
+  /** A picker and four figures in one row from xl (Donor Giving / Invited Tree, 2026-11-25). */
+  'picker-kpi': 'grid-cols-1 md:grid-cols-2 xl:grid-cols-5',
   '2-1': 'grid-cols-1 lg:grid-cols-3 [&>:first-child]:lg:col-span-2',
 }
 
 /** Responsive grid: `cols` is the column count from a large screen up; it collapses on a phone. */
-export function Grid({ cols = 2, gap = 4, children, ...rest }: Omit<BoxProps, 'align' | 'justify' | 'as'> & { cols?: keyof typeof COLS }) {
-  return <div className={cn('grid', COLS[cols], GAP[gap])} {...rest}>{children}</div>
+export function Grid({ cols = 2, gap = 4, align, children, ...rest }: Omit<BoxProps, 'justify' | 'as'> & { cols?: keyof typeof COLS }) {
+  return <div className={cn('grid', COLS[cols], GAP[gap], align && ALIGN[align])} {...rest}>{children}</div>
 }
 
 /** A grid item spanning the whole row. */
@@ -72,12 +74,14 @@ export interface TextProps {
   tone?: keyof typeof TEXT_TONE
   weight?: keyof typeof WEIGHT
   mono?: boolean
+  /** Break a long unbroken word (an e-mail address, a URL) inside the box instead of running past it. */
+  breakWords?: boolean
   as?: 'p' | 'span' | 'strong' | 'code'
   children?: ReactNode
 }
 
-export function Text({ id, size = 'sm', tone = 'default', weight = 'normal', mono, as: Tag = 'p', children }: TextProps) {
-  return <Tag id={id} className={cn(TEXT_SIZE[size], TEXT_TONE[tone], WEIGHT[weight], mono && 'font-mono')}>{children}</Tag>
+export function Text({ id, size = 'sm', tone = 'default', weight = 'normal', mono, breakWords, as: Tag = 'p', children }: TextProps) {
+  return <Tag id={id} className={cn(TEXT_SIZE[size], TEXT_TONE[tone], WEIGHT[weight], mono && 'font-mono', breakWords && '[overflow-wrap:anywhere]')}>{children}</Tag>
 }
 
 const HEADING = { 1: 'text-2xl font-bold tracking-tight', 2: 'text-xl font-semibold tracking-tight', 3: 'text-base font-semibold', 4: 'text-sm font-semibold' }
@@ -93,14 +97,24 @@ export function Show({ when, fallback = null, children }: { when: unknown; fallb
 }
 
 /**
- * The filter row above a list or a form (Unified Directory look): the controls side by side, three to a row on a large screen (two on a
- * medium one, one on a phone), each filling its column and lined up on the bottom edge of its field. No card around it.
+ * The filter row above a list or a form (Unified Directory look): the controls side by side, four to a row on a wide screen (three on a
+ * large one, two on a medium one, one on a phone), each filling its column and lined up on the bottom edge of its field. No card around it.
  */
-export function FilterBar({ children }: { children?: ReactNode }) {
-  return <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-2 lg:grid-cols-3">{children}</div>
+export function FilterBar({ actions, children }: { actions?: ReactNode; children?: ReactNode }) {
+  // Donor (2026-11-25): four filters per row from a wide screen (xl) up, three on a large one, two on a tablet, on every page.
+  // `actions` (Donor, 2026-11-25): the buttons of the filters, in the cell right after the last filter (the first cell of the next row when
+  // that row is full), at its start and lined up with the input boxes; on a phone a row of their own.
+  return (
+    <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      {children}
+      {actions && <div className="flex min-h-9 flex-wrap items-center gap-2 md:mb-6.5">{actions}</div>}
+    </div>
+  )
 }
 
-/** A button or a short note in a `FilterBar` cell, as high as a field (36 px) so it lines up with the fields beside it. */
+/** A button or a short note in a `FilterBar` cell, as high as a field (36 px) and lifted by the line every field reserves for its message (26 px), so it lines up with the input boxes beside it. */
 export function FilterAction({ children }: { children?: ReactNode }) {
-  return <div className="flex h-9 items-center gap-2">{children}</div>
+  return <div className="mb-6.5 flex h-9 items-center gap-2">{children}</div>
 }
+
+Show.displayName = 'Show'

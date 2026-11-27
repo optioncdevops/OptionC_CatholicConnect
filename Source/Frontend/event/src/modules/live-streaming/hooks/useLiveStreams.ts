@@ -1,7 +1,7 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { liveStreamService } from '../services/liveStreamService'
-import type { LiveStreamEventPickQuery, LiveStreamInput } from '../types/LiveStream.types'
+import type { LiveStreamInput } from '../types/LiveStream.types'
 
 /** Query keys of the live streaming module: one place, so a mutation invalidates exactly what it changed. */
 export const liveStreamKeys = {
@@ -9,7 +9,6 @@ export const liveStreamKeys = {
   list: (eventId: number) => ['live-streams', 'list', eventId] as const,
   details: ['live-streams', 'detail'] as const,
   detail: (eventId: number, id: number) => ['live-streams', 'detail', eventId, id] as const,
-  events: (query: LiveStreamEventPickQuery) => ['live-streams', 'events', query] as const,
 }
 
 /** Refetches the list and the open live stream after a change. */
@@ -31,10 +30,6 @@ export const useLiveStream = (eventId: number, id: number | undefined) =>
     gcTime: 0,
     refetchOnWindowFocus: false,
   })
-
-/** The first page of the events that match the typed text, for the event picker; the previous page stays while the next one loads. */
-export const useLiveStreamEventPicks = (query: LiveStreamEventPickQuery) =>
-  useQuery({ queryKey: liveStreamKeys.events(query), queryFn: () => liveStreamService.events(query), select: (result) => result.data.items, placeholderData: keepPreviousData })
 
 /** An add answers with the `ApiResult` (and the new id) for the page's toast; the list refetches. */
 export function useCreateLiveStream() {

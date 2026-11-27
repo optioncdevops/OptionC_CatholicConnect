@@ -9,5 +9,10 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Input.BishopMessage
         /// Gets or sets the message (plain text, shown as text, never as HTML).
         /// </summary>
         public string Message { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the version number the administrator saw when the page loaded, or null to save without the check. A newer saved version is a conflict (409).
+        /// </summary>
+        public int? ExpectedVersionNo { get; set; }
     }
 }

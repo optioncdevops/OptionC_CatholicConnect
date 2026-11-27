@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Pencil, Plus } from 'lucide-react'
+import { Pencil, Plus } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage, type PageQuery } from '@app/api/unwrapEnvelope'
@@ -57,6 +57,13 @@ export default function OrganizationListPage() {
       accessorFn: (row) => (row.isDmsAccess ? 'Yes' : 'No'),
       cell: ({ row }) => <Badge tone={row.original.isDmsAccess ? 'success' : 'neutral'} dot>{row.original.isDmsAccess ? 'Yes' : 'No'}</Badge>,
     },
+    {
+      id: 'eventAccess',
+      header: 'Event Access',
+      enableSorting: false,
+      accessorFn: (row) => (row.isEventAccess ? 'Yes' : 'No'),
+      cell: ({ row }) => <Badge tone={row.original.isEventAccess ? 'success' : 'neutral'} dot>{row.original.isEventAccess ? 'Yes' : 'No'}</Badge>,
+    },
     { id: 'startDate', header: 'Start Date', accessorFn: (row) => formatDate(row.dmsStartDate), enableSorting: false },
     { id: 'endDate', header: 'End Date', accessorFn: (row) => formatDate(row.dmsEndDate) },
     { id: 'activeDonorCount', header: 'Active Donors', accessorKey: 'activeDonorCount', enableSorting: false, meta: { align: 'right' } },
@@ -85,7 +92,6 @@ export default function OrganizationListPage() {
         data={data?.items ?? []}
         getRowId={(row) => idToText(row.organizationId)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by organization name or id..."
         exportFileName="organizations"
         onRowClick={access.canWrite ? handleEdit : undefined}
         emptyTitle="No Organizations Found"

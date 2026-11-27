@@ -7,10 +7,11 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.Parish
     public class ParishServiceTests
     {
         private readonly FakeParishRepository _repository = new();
+        private readonly FakeLegacySyncQueueService _sync = new();
 
         private ParishService Service(UserContextData? user = null)
         {
-            return new ParishService(_repository, user ?? TestUsers.SignedIn(), NullLogger<ParishService>.Instance);
+            return new ParishService(_repository, user ?? TestUsers.SignedIn(), _sync, NullLogger<ParishService>.Instance);
         }
 
         [Fact]
@@ -125,31 +126,33 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.Parish
         }
 
         [Fact]
-        public async Task UpdateParishAsync_EmptyPassword_KeepsTheCurrentPassword()
+        public async Task UpdateParishAsync_Done_SendsNoAdministratorPasswordToTheDatabase()
         {
-            var result = await Service().UpdateParishAsync(new ParishUpdateDTO { Id = 4, AdminPassword = string.Empty });
+            var result = await Service().UpdateParishAsync(new ParishUpdateDTO { Id = 4 });
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(ErrorMessages.UpdatedSuccessfully, result.StatusMessage);
+            Assert.Equal(1, _repository.UpdateCalls);
             Assert.Null(_repository.ReceivedPassword);
         }
 
         [Fact]
-        public async Task UpdateParishAsync_NewPassword_PassesItToTheDatabase()
+        public void UpdateParishInput_CarriesNoAdministratorAccount()
         {
-            await Service().UpdateParishAsync(new ParishUpdateDTO { Id = 4, AdminPassword = "N3w!Password" });
+            string[] names = [.. typeof(ParishUpdateDTO).GetProperties().Select(property => property.Name)];
 
-            Assert.Equal("N3w!Password", _repository.ReceivedPassword);
+            Assert.DoesNotContain(names, name => name.StartsWith("Admin", StringComparison.Ordinal) || name.Contains("Password", StringComparison.Ordinal));
+            Assert.Contains(nameof(ParishDTO.AdminEmail), typeof(ParishDTO).GetProperties().Select(property => property.Name));
         }
 
         [Theory]
         [InlineData(ParishSaveStatus.NotFound, ErrorCodes.NotFound, ErrorMessages.NoRecordFound)]
         [InlineData(ParishSaveStatus.EmailExists, ErrorCodes.Conflict, DioceseMessages.ParishEmailExists)]
-        [InlineData(ParishSaveStatus.AdminEmailExists, ErrorCodes.Conflict, DioceseMessages.ParishAdminEmailExists)]
-        [InlineData(ParishSaveStatus.AdminPasswordRequired, ErrorCodes.UnprocessableEntity, DioceseMessages.ParishAdminPasswordRequired)]
         [InlineData(ParishSaveStatus.StateNotInCountry, ErrorCodes.UnprocessableEntity, DioceseMessages.StateNotInCountry)]
         [InlineData(ParishSaveStatus.InvalidParent, ErrorCodes.UnprocessableEntity, DioceseMessages.ParishVicariateInvalid)]
         [InlineData(ParishSaveStatus.CodeExists, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
+        [InlineData(ParishSaveStatus.AdminEmailExists, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
+        [InlineData(ParishSaveStatus.AdminPasswordRequired, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
         public async Task UpdateParishAsync_ProcedureResult_MapsToStatusAndMessage(ParishSaveStatus status, int expectedCode, string expectedMessage)
         {
             _repository.Status = status;
@@ -196,6 +199,83 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.Parish
             _repository.Throws = true;
 
             Assert.Equal(ErrorCodes.InternalServerError, (await Service().DeleteParishAsync(4)).StatusCode);
+        }
+
+        [Fact]
+        public async Task AddParishAsync_NewId_CopiesTheNewParishToTheLegacySystem()
+        {
+            _repository.AddResult = 42;
+
+            var result = await Service().AddParishAsync(new ParishDTO { AdminPassword = "Adm1n!Password" });
+
+            Assert.Equal(ErrorCodes.Created, result.StatusCode);
+            Assert.Equal("EnqueueAsync:Parish:42", Assert.Single(_sync.Calls));
+        }
+
+        [Fact]
+        public async Task AddParishAsync_LegacyFailure_StillReturnsCreated()
+        {
+            _repository.AddResult = 42;
+            _sync.Result = false;
+
+            var result = await Service().AddParishAsync(new ParishDTO { AdminPassword = "Adm1n!Password" });
+
+            Assert.Equal(ErrorCodes.Created, result.StatusCode);
+            Assert.Equal(ErrorMessages.SavedSuccessfully, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task AddParishAsync_Refused_DoesNotCallTheLegacySystem()
+        {
+            _repository.AddResult = (int)ParishSaveStatus.CodeExists;
+
+            _ = await Service().AddParishAsync(new ParishDTO { AdminPassword = "Adm1n!Password" });
+
+            Assert.Empty(_sync.Calls);
+        }
+
+        [Fact]
+        public async Task UpdateParishAsync_Done_RetriesTheLegacyLink()
+        {
+            _repository.Status = ParishSaveStatus.Done;
+
+            var result = await Service().UpdateParishAsync(new ParishUpdateDTO { Id = 5 });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal("EnqueueAsync:Parish:5", Assert.Single(_sync.Calls));
+        }
+
+        [Fact]
+        public async Task UpdateParishAsync_NotFound_DoesNotCallTheLegacySystem()
+        {
+            _repository.Status = ParishSaveStatus.NotFound;
+
+            _ = await Service().UpdateParishAsync(new ParishUpdateDTO { Id = 5 });
+
+            Assert.Empty(_sync.Calls);
+        }
+
+        [Fact]
+        public async Task DeleteParishAsync_Done_DeletesTheLegacyParishAndAFailureKeepsTheAnswer()
+        {
+            _repository.Status = ParishSaveStatus.Done;
+            _sync.Result = false;
+
+            var result = await Service().DeleteParishAsync(5);
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.DeleteSuccess, result.StatusMessage);
+            Assert.Equal("EnqueueAsync:ParishDelete:5", Assert.Single(_sync.Calls));
+        }
+
+        [Fact]
+        public async Task DeleteParishAsync_HasMissionParishes_DoesNotCallTheLegacySystem()
+        {
+            _repository.Status = ParishSaveStatus.HasMissionParishes;
+
+            _ = await Service().DeleteParishAsync(5);
+
+            Assert.Empty(_sync.Calls);
         }
     }
 }

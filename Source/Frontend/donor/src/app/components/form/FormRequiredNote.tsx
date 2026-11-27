@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import { PAGE_HEADER_NOTE_SLOT_ID } from '@app/components/layout/pageHeaderSlot'
-import { Text } from '@app/components/layout/primitives'
+import { Row, Text } from '@app/components/layout/primitives'
 import { useFormReadOnly } from './FormReadOnly'
 
 export interface FormRequiredNoteProps {
@@ -27,5 +27,12 @@ export function FormRequiredNote({ id, placement = 'header' }: FormRequiredNoteP
   if (placement === 'header' && slot) {
     return createPortal(<span id={id} className="text-sm whitespace-nowrap text-fg-muted"><span className="text-danger-700 dark:text-danger-400">*</span> Indicates A Required Field</span>, slot)
   }
-  return <Text id={id} size="xs" tone="subtle">* Indicates A Required Field</Text>
+  // At the right corner of the form, as in the title band (Donor, 2026-11-25).
+  return (
+    <Row justify="end">
+      <Text id={id} size="xs" tone="subtle">* Indicates A Required Field</Text>
+    </Row>
+  )
 }
+
+FormRequiredNote.displayName = 'FormRequiredNote'

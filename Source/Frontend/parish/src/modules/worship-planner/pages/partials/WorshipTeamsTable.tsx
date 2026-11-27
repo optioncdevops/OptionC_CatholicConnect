@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -67,7 +67,6 @@ export function WorshipTeamsTable({ serviceId, canWrite, pageTitle }: WorshipTea
           data={teams.data ?? []}
           getRowId={(row) => String(row.id)}
           loading={teams.isLoading || teams.isFetching}
-          searchPlaceholder="Search by team name"
           exportFileName="teams-and-roles"
           emptyTitle="No Teams Found"
           emptyDescription={canWrite ? 'Add the first team.' : 'No teams are recorded.'}

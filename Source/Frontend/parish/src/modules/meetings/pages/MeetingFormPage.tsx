@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
-import { Save, X } from 'lucide-react'
+import { Save, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSpan, FormTextField, FormTextarea } from '@app/components/form'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSpan, FormTextField, FormTextarea } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -56,7 +56,7 @@ function MeetingForm({ route }: { route: MeetingRouteState }) {
   const establishedOn = isoDatePart(options.data?.ministry.establishedOn)
   const schema = useMemo(() => meetingSchema(establishedOn), [establishedOn])
   const values = useMemo(() => (existing.data ? toMeetingFormValues(existing.data) : undefined), [existing.data])
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<MeetingFormValues>({
+  const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<MeetingFormValues>({
     resolver: zodResolver(schema),
     defaultValues: emptyMeeting(),
     values,
@@ -118,7 +118,7 @@ function MeetingForm({ route }: { route: MeetingRouteState }) {
       <Show when={!options.data.ministry.isActive}>
         <Alert tone="info" title={PAGE_TITLE}>This group is inactive, so its meetings are read only.</Alert>
       </Show>
-      <Form id="formMeeting" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
+      <Form id="formMeeting" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionMeeting" title={options.data.ministry.name}>
           <FormGrid>

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Eye, Pencil, Plus, Trash2, X } from 'lucide-react'
+import { Eye, Pencil, Plus, Trash2, X } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
@@ -103,15 +103,14 @@ export function InKindGiftsModal({ eventId, item, canChange, pageTitle, onClose 
           data={data?.items ?? []}
           getRowId={(row) => String(row.id)}
           loading={isLoading || isFetching}
-          searchPlaceholder="Search By Donor Name"
           exportFileName="in-kind-gifts"
           emptyTitle="No Gifts Found"
-          emptyDescription={canAdd ? 'Try a different search, or add the first gift.' : 'Try a different search.'}
+          emptyDescription={state.search !== '' ? 'Try a different search.' : (canAdd ? 'Add the first gift to get started.' : 'No gifts have been recorded for this item.')}
           initialPageSize={INKIND_GIFT_PAGE_SIZE}
           server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
         />
         <Row gap={2}>
-          <Button id="btnCloseInKindGifts" variant="outline" startIcon={<Icon as={X} />} onClick={onClose}>Cancel</Button>
+          <Button id="btnCloseInKindGifts" variant="outline" startIcon={<Icon as={X} />} onClick={onClose}>Close</Button>
         </Row>
       </Stack>
       <Show when={editing.kind !== 'none'}>

@@ -15,7 +15,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.SacramentMember
 
         private static UserContextData Parishioner()
         {
-            return new UserContextData { UserId = 9, DioceseId = 1, ParishId = 12, RoleId = SacramentLimits.MemberRoleId };
+            return new UserContextData { UserId = 9, DioceseId = 1, ParishId = 12, RoleId = ParishRoleIds.Member };
         }
 
         [Fact]

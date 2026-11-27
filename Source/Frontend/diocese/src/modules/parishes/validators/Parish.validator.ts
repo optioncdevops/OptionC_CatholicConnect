@@ -76,8 +76,8 @@ const PASSWORD_STRENGTH_PATTERN = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\
 
 /**
  * The schema of the parish form (every field is text; `toInput` of the module turns it into the API body). On an add the administrator
- * password is required and the clergy are chosen; on an edit the password is typed only to change it (left empty, the current one is
- * kept) and the clergy are not edited here.
+ * account (names, gender, e-mail and the password typed twice) is required and the clergy are chosen; an edit neither shows nor sends the
+ * account (the API keeps it), so none of its rules apply, and the clergy are not edited here.
  */
 export const parishSchema = (isNew: boolean) =>
   z
@@ -104,19 +104,21 @@ export const parishSchema = (isNew: boolean) =>
       pastorId: z.string(),
       associatePastorIds: z.array(z.string()),
       assistantPastorIds: z.array(z.string()),
-      adminFirstName: z.string().trim().min(1, PARISH_MESSAGES.adminFirstNameRequired).max(PARISH_FIELD_LIMITS.adminName, PARISH_MESSAGES.adminFirstNameInvalid).regex(PERSON_NAME_PATTERN, PARISH_MESSAGES.adminFirstNameInvalid),
-      adminLastName: z.string().trim().min(1, PARISH_MESSAGES.adminLastNameRequired).max(PARISH_FIELD_LIMITS.adminName, PARISH_MESSAGES.adminLastNameInvalid).regex(PERSON_NAME_PATTERN, PARISH_MESSAGES.adminLastNameInvalid),
-      adminGender: z.string().min(1, PARISH_MESSAGES.adminGenderRequired),
-      adminEmail: z.string().trim().min(1, PARISH_MESSAGES.adminEmailRequired).max(PARISH_FIELD_LIMITS.email, PARISH_MESSAGES.adminEmailInvalid).pipe(z.email(PARISH_MESSAGES.adminEmailInvalid)),
+      adminFirstName: isNew ? z.string().trim().min(1, PARISH_MESSAGES.adminFirstNameRequired).max(PARISH_FIELD_LIMITS.adminName, PARISH_MESSAGES.adminFirstNameInvalid).regex(PERSON_NAME_PATTERN, PARISH_MESSAGES.adminFirstNameInvalid) : z.string(),
+      adminLastName: isNew ? z.string().trim().min(1, PARISH_MESSAGES.adminLastNameRequired).max(PARISH_FIELD_LIMITS.adminName, PARISH_MESSAGES.adminLastNameInvalid).regex(PERSON_NAME_PATTERN, PARISH_MESSAGES.adminLastNameInvalid) : z.string(),
+      adminGender: isNew ? z.string().min(1, PARISH_MESSAGES.adminGenderRequired) : z.string(),
+      adminEmail: isNew ? z.string().trim().min(1, PARISH_MESSAGES.adminEmailRequired).max(PARISH_FIELD_LIMITS.email, PARISH_MESSAGES.adminEmailInvalid).pipe(z.email(PARISH_MESSAGES.adminEmailInvalid)) : z.string(),
       adminPassword: z.string(),
       adminConfirmPassword: z.string(),
     })
     .superRefine((v, ctx) => {
       if (v.startedOn !== '' && v.establishedOn !== '' && v.establishedOn < v.startedOn) ctx.addIssue({ code: 'custom', path: ['establishedOn'], message: PARISH_MESSAGES.establishedOnBeforeStart })
-      if (isNew && v.adminPassword === '') ctx.addIssue({ code: 'custom', path: ['adminPassword'], message: PARISH_MESSAGES.passwordRequired })
-      if (v.adminPassword !== '' && (v.adminPassword.length < PARISH_FIELD_LIMITS.passwordMin || v.adminPassword.length > PARISH_FIELD_LIMITS.passwordMax)) ctx.addIssue({ code: 'custom', path: ['adminPassword'], message: PARISH_MESSAGES.passwordLength })
-      else if (v.adminPassword !== '' && !PASSWORD_STRENGTH_PATTERN.test(v.adminPassword)) ctx.addIssue({ code: 'custom', path: ['adminPassword'], message: PARISH_MESSAGES.passwordWeak })
-      if (v.adminPassword !== v.adminConfirmPassword) ctx.addIssue({ code: 'custom', path: ['adminConfirmPassword'], message: PARISH_MESSAGES.passwordMismatch })
+      if (isNew) {
+        if (v.adminPassword === '') ctx.addIssue({ code: 'custom', path: ['adminPassword'], message: PARISH_MESSAGES.passwordRequired })
+        else if (v.adminPassword.length < PARISH_FIELD_LIMITS.passwordMin || v.adminPassword.length > PARISH_FIELD_LIMITS.passwordMax) ctx.addIssue({ code: 'custom', path: ['adminPassword'], message: PARISH_MESSAGES.passwordLength })
+        else if (!PASSWORD_STRENGTH_PATTERN.test(v.adminPassword)) ctx.addIssue({ code: 'custom', path: ['adminPassword'], message: PARISH_MESSAGES.passwordWeak })
+        if (v.adminPassword !== v.adminConfirmPassword) ctx.addIssue({ code: 'custom', path: ['adminConfirmPassword'], message: PARISH_MESSAGES.passwordMismatch })
+      }
       const chosen = [v.pastorId, ...v.associatePastorIds, ...v.assistantPastorIds].filter((id) => id !== '')
       if (new Set(chosen).size !== chosen.length) ctx.addIssue({ code: 'custom', path: ['assistantPastorIds'], message: PARISH_MESSAGES.clergyDuplicate })
     })

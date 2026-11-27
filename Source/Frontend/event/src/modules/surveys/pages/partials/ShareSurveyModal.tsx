@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { Send, X } from 'lucide-react'
+import { Send, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormRequiredNote, FormTextField, FormTextarea, MultiSelect, TextField } from '@app/components/form'
 import { Show } from '@app/components/layout'
-import { Button, Icon, Modal } from '@app/components/ui'
+import { Alert, Button, Icon, Modal } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
 import { useDebounce } from '@app/hooks/useDebounce'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -86,6 +86,7 @@ function ShareSurveyForm({ survey, pageTitle, onClose }: ShareSurveyFormProps) {
   //#region Render
   return (
     <Form id="formShareSurvey" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
+      <Alert tone="warning" title="No Mail Is Sent">E-mail sending is switched off. Sharing only records the invitation of each attendee as Not Sent; nobody receives a message yet.</Alert>
       <FormRequiredNote id="txtShareSurveyRequiredNote" placement="inline" />
       <Show when={survey.eventId !== null}>
         <TextField id="txtShareSurveyEvent" label="Event" value={survey.eventName ?? ''} readOnly disabled />
@@ -106,7 +107,6 @@ function ShareSurveyForm({ survey, pageTitle, onClose }: ShareSurveyFormProps) {
         id="ddlShareSurveyAttendees"
         label="Attendees"
         placeholder="Select attendees"
-        hint="Attendees without an email address are skipped."
         required
         disabled={eventId === 0}
         options={options}

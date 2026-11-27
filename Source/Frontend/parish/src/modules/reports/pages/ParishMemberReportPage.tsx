@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react'
-import { ChartColumn } from 'lucide-react'
+import { ChartColumn } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Form, FormNativeSelect, FormTextField } from '@app/components/form'
+import { Form, FormSelect, FormTextField } from '@app/components/formControls'
 import { FilterAction, FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, Icon } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
@@ -78,8 +78,8 @@ export default function ParishMemberReportPage() {
           <FormTextField control={control} id="dtpRegisteredTo" name="toDate" label="Registered To" type="date" placeholder="Select registered to" />
           <FormTextField control={control} id="dtpBirthFrom" name="birthFromDate" label="Date Of Birth From" type="date" placeholder="Select date of birth from" />
           <FormTextField control={control} id="dtpBirthTo" name="birthToDate" label="Date Of Birth To" type="date" placeholder="Select date of birth to" />
-          <FormNativeSelect control={control} id="ddlGender" name="gender" label="Gender" placeholder="All" options={GENDER_FILTER_OPTIONS} />
-          <FormNativeSelect control={control} id="ddlMaritalStatus" name="maritalStatus" label="Marital Status" placeholder="All" options={MARITAL_FILTER_OPTIONS} />
+          <FormSelect control={control} id="ddlGender" name="gender" label="Gender" placeholder="All" options={GENDER_FILTER_OPTIONS} />
+          <FormSelect control={control} id="ddlMaritalStatus" name="maritalStatus" label="Marital Status" placeholder="All" options={MARITAL_FILTER_OPTIONS} />
           <FilterAction>
             <Button startIcon={<Icon as={ChartColumn} />} id="btnShowReport" type="submit" variant="primary" loading={isFetching}>Show Report</Button>
           </FilterAction>
@@ -94,7 +94,6 @@ export default function ParishMemberReportPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name, id or family"
         toolbarActions={<ReportActions request={{ kind: 'parishMembers', filter: toParishMemberFilter(filters, state) }} pageTitle={PAGE_TITLE} backTo={REPORT_PATHS.parishMembers} disabled={!data || data.totalCount === 0} />}
         emptyTitle="No Members Found"
         emptyDescription="Try different filters or search."

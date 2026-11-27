@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
@@ -75,7 +75,6 @@ export function RehearsalsCard({ serviceId, defaults, canWrite, pageTitle }: Reh
           data={rehearsals.data ?? []}
           getRowId={(row) => String(row.id)}
           loading={rehearsals.isLoading || rehearsals.isFetching}
-          searchPlaceholder="Search the rehearsals"
           exportFileName="rehearsals"
           emptyTitle="No Rehearsals Found"
           emptyDescription={canWrite ? 'Add a schedule item first, then its rehearsals.' : 'No rehearsals are recorded.'}

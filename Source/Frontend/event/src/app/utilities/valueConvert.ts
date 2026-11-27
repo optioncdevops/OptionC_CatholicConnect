@@ -54,3 +54,39 @@ export const toPascalCase = (text: string | null | undefined): string =>
     .filter(Boolean)
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join('')
+
+/** A value that may be one item, a list or nothing, as a list: `null` and `undefined` give `[]`, one item gives `[item]`, a list stays itself (a legacy XML answer sends a one-item list as the item). */
+export function toArray<T>(value: T | T[] | null | undefined): T[] {
+  if (value === null || value === undefined) return []
+  return Array.isArray(value) ? value : [value]
+}
+
+/** A flag sent as text as a boolean: `'1'` and `'true'` (any case, spaces ignored) give `true`; anything else (`'0'`, `'false'`, blank, `null`, `undefined`) gives `false`. */
+export const flagToBoolean = (text: string | null | undefined): boolean => {
+  const flag = text?.trim().toLowerCase() ?? ''
+  return flag === '1' || flag === 'true'
+}
+
+/** A comma-joined list (`-1,G5,8601`) as its values, each trimmed, blank parts left out; `null`, `undefined` and blank input give `[]`. */
+export const splitList = (text: string | null | undefined): string[] => (text ?? '').split(',').map((part) => part.trim()).filter((part) => part !== '')
+
+/** A value of unknown type as display text: text unchanged, a finite number as written, a flag as `Yes` or `No`, anything else (`null`, `undefined`, an object) as `''`. */
+export const valueToText = (value: unknown): string => {
+  if (typeof value === 'string') return value
+  if (typeof value === 'number' && Number.isFinite(value)) return String(value)
+  if (typeof value === 'boolean') return value ? 'Yes' : 'No'
+  return ''
+}
+
+/** A text escaped for an XML element or attribute (`&`, `<`, `>`, `"` and `'`); `null` and `undefined` give `''`. */
+export const escapeXml = (text: string | null | undefined): string =>
+  (text ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&apos;')
+
+/** The text without the slashes at its end (`'https://host/'` becomes `'https://host'`); `''` for `null`, `undefined` or blank text. */
+/** The text trimmed and cut to at most `maxLength` characters (no marker added), for a value that must fit a column; `''` for `null`, `undefined` or blank text. */
+export const limitText = (text: string | null | undefined, maxLength: number): string => (text ?? '').trim().slice(0, maxLength)
+
+export const withoutTrailingSlash = (text: string | null | undefined): string => (text ?? '').trim().replace(/\/+$/, '')
+
+/** The value of one name of a query string (`'?eventId=5'` and `'eventId'` give `'5'`); `null` when the name is not there. */
+export const queryParam = (search: string, name: string): string | null => new URLSearchParams(search).get(name)

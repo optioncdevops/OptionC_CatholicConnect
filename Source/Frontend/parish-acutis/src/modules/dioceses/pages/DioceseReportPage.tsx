@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState } from 'react'
-import { Printer } from 'lucide-react'
-import { TextField, Select } from '@app/components/form'
+import { Printer } from '@app/components/icons/fontAwesome'
+import { InputField, Select } from '@app/components/formControls'
 import { FilterAction, FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
 import { Button, Icon, PrimaryCard, Skeleton } from '@app/components/ui'
 import type { DioceseReportFilters } from '../types/Diocese.types'
@@ -36,7 +36,7 @@ export default function DioceseReportPage() {
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} description="Choose the dioceses and print the list." />
       <FilterBar>
-        <TextField
+        <InputField
           id="txtSearchDioceseReport"
           label="Search"
           placeholder="Enter code or name"

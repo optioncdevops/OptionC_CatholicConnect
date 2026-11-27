@@ -45,6 +45,23 @@ namespace CatholicConnect.DPCommon.Application.Tests.Services.ReligiousPerson
         }
 
         [Fact]
+        public async Task GetListAsync_Page_CarriesTheCongregationColumnUnchanged()
+        {
+            _repository.Page = new PagedResult<ReligiousPersonBaseResult>
+            {
+                Items = [new ReligiousPersonBaseResult { Id = 3, CongregationName = "Society of Jesus", CongregationAbbreviation = "SJ" }, new ReligiousPersonBaseResult { Id = 4 }],
+                TotalCount = 2
+            };
+
+            var result = await Service().GetListAsync(ReligiousPersonType.Men, new ReligiousPersonQueryDTO());
+
+            var page = Assert.IsType<PagedResult<ReligiousPersonBaseResult>>(result.ResultData);
+            Assert.Equal("Society of Jesus", page.Items[0].CongregationName);
+            Assert.Equal("SJ", page.Items[0].CongregationAbbreviation);
+            Assert.Null(page.Items[1].CongregationName);
+        }
+
+        [Fact]
         public async Task GetListAsync_NoUser_ReturnsUnAuthorizedWithoutReadingData()
         {
             var result = await Service(TestUsers.Anonymous()).GetListAsync(ReligiousPersonType.Men, new ReligiousPersonQueryDTO());
@@ -91,6 +108,20 @@ namespace CatholicConnect.DPCommon.Application.Tests.Services.ReligiousPerson
 
             Assert.Equal(ErrorCodes.NotFound, result.StatusCode);
             Assert.Equal(ErrorMessages.NoRecordFound, result.StatusMessage);
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-3)]
+        public async Task GetByIdPhotoAndDelete_IdentifierBelowOne_ReturnBadRequestWithoutReadingData(int id)
+        {
+            var read = await Service().GetByIdAsync(ReligiousPersonType.Men, id);
+            var photo = await Service().GetPhotoAsync(ReligiousPersonType.Men, id);
+            var deleted = await Service().DeleteAsync(ReligiousPersonType.Men, id);
+
+            Assert.All([read, photo, deleted], result => Assert.Equal(ErrorCodes.BadRequest, result.StatusCode));
+            Assert.All([read, photo, deleted], result => Assert.Equal(ErrorMessages.BadRequest, result.StatusMessage));
+            Assert.Equal(0, _repository.Calls);
         }
 
         [Fact]

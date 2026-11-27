@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage, type PageQuery } from '@app/api/unwrapEnvelope'
@@ -83,7 +83,6 @@ export default function DioceseUsersPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.userId)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name or email..."
         exportFileName="diocese-users"
         emptyTitle="No Users Found"
         emptyDescription="Try a different search."

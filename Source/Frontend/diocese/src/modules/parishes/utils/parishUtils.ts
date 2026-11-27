@@ -1,8 +1,12 @@
 import type { TableState } from '@app/components/dataTable'
 import { ApiError } from '@app/config/httpClient'
 import { isoDatePart, todayIsoDate } from '@app/utilities/dateFormat'
+import { digitsOnly, formatUsPhone } from '@app/utilities/inputFormat'
 import { emptyToUndefined, idToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
-import type { Gender, ParishClergyMember, ParishDetail, ParishFormValues, ParishImportResult, ParishInput, ParishLookup, ParishQuery, ParishStateOption } from '../types/Parish.types'
+import type { Gender, ParishClergyMember, ParishDetail, ParishFormValues, ParishImportResult, ParishInput, ParishLookup, ParishQuery, ParishStateOption, ParishSummary } from '../types/Parish.types'
+
+/** Digits of a US phone number: a stored phone is shaped as `(999) 999-9999` only when it has exactly ten. */
+const US_PHONE_DIGITS = 10
 
 /** The routes of the parish screens (rule F-22): the list, the profile, and the add and edit form (the id travels in `location.state`). */
 export const PARISH_PATHS = Object.freeze({
@@ -62,6 +66,15 @@ export const toStateOptions = (states: readonly ParishStateOption[], countryId: 
 export const clergyNames = (clergy: readonly ParishClergyMember[], roleId: number): string =>
   clergy.filter((member) => member.roleId === roleId).map((member) => member.name).join(', ')
 
+/** The two address lines of a parish on one line for the list (`-` when both are empty). */
+export const parishAddressLines = (parish: ParishSummary): string => joinFilled([parish.addressLine1, parish.addressLine2])
+
+/** The state of a parish for the list (`-` when the parish has none: the state is optional). */
+export const parishStateName = (parish: ParishSummary): string => joinFilled([parish.stateName])
+
+/** A phone as the masked field shows it: `(555) 123-4567` for ten digits (the mask is applied only while typing, so a stored value is shaped here), else as stored. */
+const toPhoneFieldValue = (phone: string | null | undefined): string => (digitsOnly(phone).length === US_PHONE_DIGITS ? formatUsPhone(phone) : (phone ?? '').trim())
+
 /** The address of a parish on one line for the profile page. */
 export const parishAddress = (detail: ParishDetail): string => {
   const { parish } = detail
@@ -75,8 +88,8 @@ export const emptyParish = (): ParishFormValues => ({
   adminFirstName: '', adminLastName: '', adminGender: '', adminEmail: '', adminPassword: '', adminConfirmPassword: '',
 })
 
-/** The edit form of an existing parish; the password fields start empty (the API never sends a password). */
-export const toFormValues = ({ parish, administrator }: ParishDetail): ParishFormValues => ({
+/** The edit form of an existing parish; the administrator fields stay empty (an edit neither shows nor sends the account). */
+export const toFormValues = ({ parish }: ParishDetail): ParishFormValues => ({
   ...emptyParish(),
   code: parish.code,
   name: parish.name,
@@ -89,8 +102,8 @@ export const toFormValues = ({ parish, administrator }: ParishDetail): ParishFor
   countryId: idToText(parish.countryId),
   stateId: idToText(parish.stateId),
   zipCode: parish.zipCode,
-  mobile: parish.mobile,
-  landline: parish.landline ?? '',
+  mobile: toPhoneFieldValue(parish.mobile),
+  landline: toPhoneFieldValue(parish.landline),
   email: parish.email,
   website: parish.website ?? '',
   history: parish.history ?? '',
@@ -98,10 +111,6 @@ export const toFormValues = ({ parish, administrator }: ParishDetail): ParishFor
   vicariateId: idToText(parish.vicariateId),
   landmark: parish.landmark ?? '',
   pastorId: idToText(parish.pastorId),
-  adminFirstName: administrator?.firstName ?? '',
-  adminLastName: administrator?.lastName ?? '',
-  adminGender: administrator?.gender === null || administrator?.gender === undefined ? '' : String(administrator.gender),
-  adminEmail: administrator?.email ?? '',
 })
 
 /** The administrator gender the form holds (`'0'` or `'1'`, checked by the validator) as the API's value. */
@@ -110,7 +119,7 @@ const toGender = (value: string): Gender => (value === '1' ? 1 : 0)
 /** The ids of a multi-select as numbers (a value that is not a positive whole number is left out). */
 const toIdList = (values: readonly string[]): number[] => values.flatMap((value) => toPositiveInt(value) ?? [])
 
-/** The body of an add or update call: the code and the clergy only on an add, the password only when typed. */
+/** The body of an add or update call: the code, the clergy and the administrator account only on an add (an update keeps the account). */
 export const toInput = (v: ParishFormValues, isNew: boolean): ParishInput => ({
   name: v.name.trim(),
   patron: v.patron.trim(),
@@ -130,14 +139,19 @@ export const toInput = (v: ParishFormValues, isNew: boolean): ParishInput => ({
   notes: emptyToUndefined(v.notes) ?? null,
   vicariateId: toPositiveInt(v.vicariateId) ?? null,
   landmark: emptyToUndefined(v.landmark) ?? null,
-  adminFirstName: v.adminFirstName.trim(),
-  adminLastName: v.adminLastName.trim(),
-  adminGender: toGender(v.adminGender),
-  adminEmail: v.adminEmail.trim(),
-  adminPassword: v.adminPassword === '' ? null : v.adminPassword,
-  adminConfirmPassword: v.adminConfirmPassword === '' ? null : v.adminConfirmPassword,
   ...(isNew
-    ? { code: emptyToUndefined(v.code) ?? null, pastorId: toPositiveInt(v.pastorId) ?? null, associatePastorIds: toIdList(v.associatePastorIds), assistantPastorIds: toIdList(v.assistantPastorIds) }
+    ? {
+        code: emptyToUndefined(v.code) ?? null,
+        pastorId: toPositiveInt(v.pastorId) ?? null,
+        associatePastorIds: toIdList(v.associatePastorIds),
+        assistantPastorIds: toIdList(v.assistantPastorIds),
+        adminFirstName: v.adminFirstName.trim(),
+        adminLastName: v.adminLastName.trim(),
+        adminGender: toGender(v.adminGender),
+        adminEmail: v.adminEmail.trim(),
+        adminPassword: v.adminPassword,
+        adminConfirmPassword: v.adminConfirmPassword,
+      }
     : {}),
 })
 

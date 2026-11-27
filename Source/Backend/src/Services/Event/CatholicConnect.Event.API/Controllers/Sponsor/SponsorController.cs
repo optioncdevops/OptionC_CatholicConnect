@@ -75,7 +75,7 @@ namespace CatholicConnect.Event.API.Controllers.Sponsor
         /// Validation Details: FeatureAccessFilter checks the right on the Sponsors feature.
         /// Business Logic: None at the controller level; delegates to the service layer.
         /// Service Interaction: Calls ISponsorService.GetSponsorLogoAsync().
-        /// Response Details: The image file (image/png or image/jpeg), or the ResultArgs of 401, 403, 404, 500.
+        /// Response Details: The image file (image/png, image/jpeg or image/gif), or the ResultArgs of 401, 403, 404, 500.
         /// </remarks>
         /// <param name="eventId">The event identifier.</param>
         /// <param name="id">The sponsor identifier.</param>
@@ -140,7 +140,7 @@ namespace CatholicConnect.Event.API.Controllers.Sponsor
         /// <param name="input">The file.</param>
         /// <returns>The outcome.</returns>
         /// <response code="200">Saved.</response>
-        /// <response code="400">The file is missing, too large or not a PNG or JPEG image.</response>
+        /// <response code="400">The file is missing, too large or not a PNG, JPEG or GIF image.</response>
         /// <response code="403">No Read/Write right on the Sponsors feature.</response>
         /// <response code="404">No such sponsor of the event in the parish.</response>
         /// <response code="409">The event is Completed or the Sponsors module is off.</response>

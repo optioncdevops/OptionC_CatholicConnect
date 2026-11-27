@@ -9,10 +9,11 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Donor
     {
         private readonly FakeDonorRepository _repository = new();
         private readonly FakeFileHandler _files = new();
+        private readonly FakeCfrSyncService _cfr = new();
 
         private DonorService Service()
         {
-            return new DonorService(_repository, _files, new UserContextData { UserId = 10, OrganizationId = 1104, RoleId = (int)DonorRole.Admin }, NullLogger<DonorService>.Instance);
+            return new DonorService(_repository, _files, _cfr, new UserContextData { UserId = 10, OrganizationId = 1104, RoleId = (int)DonorRole.Admin }, NullLogger<DonorService>.Instance);
         }
 
         private static DonorCreateDTO Form()
@@ -142,6 +143,43 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Donor
             Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
         }
 
+        [Fact]
+        public async Task GetDateRangeAsync_Members_ReturnsTheRange()
+        {
+            _repository.DateRange = new ListDateRangeResult { DateFrom = new DateTime(2000, 12, 12, 0, 0, 0, DateTimeKind.Unspecified), DateTo = new DateTime(2024, 3, 9, 0, 0, 0, DateTimeKind.Unspecified) };
+
+            var result = await Service().GetDateRangeAsync();
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
+            var range = Assert.IsType<ListDateRangeResult>(result.ResultData);
+            Assert.Equal(new DateTime(2000, 12, 12, 0, 0, 0, DateTimeKind.Unspecified), range.DateFrom);
+            Assert.Equal(new DateTime(2024, 3, 9, 0, 0, 0, DateTimeKind.Unspecified), range.DateTo);
+        }
+
+        [Fact]
+        public async Task GetDateRangeAsync_NoMember_ReturnsSuccessWithNullDates()
+        {
+            var result = await Service().GetDateRangeAsync();
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
+            var range = Assert.IsType<ListDateRangeResult>(result.ResultData);
+            Assert.Null(range.DateFrom);
+            Assert.Null(range.DateTo);
+        }
+
+        [Fact]
+        public async Task GetDateRangeAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service().GetDateRangeAsync();
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+        }
+
         [Theory]
         [InlineData(DirectoryOutcome.Done, ErrorCodes.Created, ErrorMessages.SavedSuccessfully)]
         [InlineData(DirectoryOutcome.Joined, ErrorCodes.Success, DonorMessages.DonorJoined)]
@@ -239,6 +277,30 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Donor
 
             Assert.Equal(status, result.StatusCode);
             Assert.Equal(message, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task ChangeRoleAsync_PromotedToAdmin_SendsTheUserToCfr()
+        {
+            _repository.Outcome = (int)DirectoryOutcome.Done;
+
+            var result = await Service().ChangeRoleAsync(new DonorRoleDTO { DonorId = 5, RoleId = (int)DonorRole.Admin });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal([(1104, 5)], _cfr.SavedUsers);
+        }
+
+        [Theory]
+        [InlineData(DirectoryOutcome.Done, DonorRole.Donor)]
+        [InlineData(DirectoryOutcome.NotFound, DonorRole.Admin)]
+        [InlineData(DirectoryOutcome.NotPromotable, DonorRole.Admin)]
+        public async Task ChangeRoleAsync_DemotedOrRefused_SendsNothingToCfr(DirectoryOutcome outcome, DonorRole role)
+        {
+            _repository.Outcome = (int)outcome;
+
+            await Service().ChangeRoleAsync(new DonorRoleDTO { DonorId = 5, RoleId = (int)role });
+
+            Assert.Empty(_cfr.SavedUsers);
         }
 
         [Fact]

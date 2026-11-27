@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ArchiveRestore } from 'lucide-react'
+import { ArchiveRestore } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
@@ -71,12 +71,12 @@ export function ArchivedStaffTable({ canWrite, pageTitle }: ArchivedStaffTablePr
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
       <DataTable
+        level="secondary"
         id="tblArchivedStaff"
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name, id or sign-in email"
         exportFileName="archived-staff"
         emptyTitle="No Archived Staff Found"
         emptyDescription="Try a different search."

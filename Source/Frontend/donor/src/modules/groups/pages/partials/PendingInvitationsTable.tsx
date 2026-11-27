@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Trash2 } from 'lucide-react'
+import { Trash2 } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
@@ -61,7 +61,6 @@ export function PendingInvitationsTable({ groupId, pageTitle }: PendingInvitatio
         data={pending.data ?? []}
         getRowId={(row) => idToText(row.invitationId)}
         loading={pending.isLoading}
-        searchPlaceholder="Search by email..."
         emptyTitle="No Pending Invitations"
       />
       <ConfirmDialog

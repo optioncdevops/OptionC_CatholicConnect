@@ -11,7 +11,7 @@ namespace CatholicConnect.Donor.API.Validators.Authentication
         public ForgotPasswordDTOValidator()
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
-            RuleFor(input => input.Email).NotEmpty().WithMessage(DonorMessages.EmailRequired).MaximumLength(AuthenticationLimits.EmailMaxLength).WithMessage(DonorMessages.EmailTooLong).EmailAddress().WithMessage(DonorMessages.EmailInvalid);
+            RuleFor(input => input.Email).NotEmpty().WithMessage(DonorMessages.EmailRequired).MaximumLength(AuthenticationLimits.EmailMaxLength).WithMessage(DonorMessages.EmailTooLong).Matches(AuthenticationLimits.EmailPattern).WithMessage(DonorMessages.EmailInvalid);
         }
     }
 
@@ -29,6 +29,23 @@ namespace CatholicConnect.Donor.API.Validators.Authentication
             RuleLevelCascadeMode = CascadeMode.Stop;
             Include(new ForgotPasswordDTOValidator());
             RuleFor(input => input.Password).NotEmpty().WithMessage(DonorMessages.PasswordRequired).MaximumLength(AuthenticationLimits.PasswordMaxLength).WithMessage(DonorMessages.PasswordTooLong);
+        }
+    }
+
+    /// <summary>
+    /// FluentValidation validator for CfrLaunchDTO: exactly one of the launch code and the hand-over token is required, each with a maximum length.
+    /// </summary>
+    public class CfrLaunchDTOValidator: AbstractValidator<CfrLaunchDTO>
+    {
+        /// <summary>
+        /// Declares the rules of the CFR launch request.
+        /// </summary>
+        public CfrLaunchDTOValidator()
+        {
+            RuleLevelCascadeMode = CascadeMode.Stop;
+            RuleFor(input => input).Must(input => string.IsNullOrWhiteSpace(input.Code) != string.IsNullOrWhiteSpace(input.Transfer)).WithMessage(DonorMessages.LaunchCodeRequired);
+            RuleFor(input => input.Code).MaximumLength(AuthenticationLimits.LaunchCodeMaxLength).WithMessage(DonorMessages.LaunchCodeTooLong);
+            RuleFor(input => input.Transfer).MaximumLength(AuthenticationLimits.LaunchCodeMaxLength).WithMessage(DonorMessages.LaunchCodeTooLong);
         }
     }
 

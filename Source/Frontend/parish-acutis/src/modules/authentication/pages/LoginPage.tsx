@@ -1,24 +1,16 @@
 import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Lock, LogIn, Mail } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { useLocation, useNavigate, useNavigation } from 'react-router-dom'
-import { z } from 'zod'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { AuthShell, Show, Stack, Text } from '@app/components/layout'
-import { Form, FormTextField } from '@app/components/form'
-import { Alert, Button, Icon, TextLink } from '@app/components/ui'
+import { Show, Stack } from '@app/components/layout'
+import { InsetPanelAuthShell } from '@app/components/layout/InsetPanelAuthShell'
+import { Form, FormTextField } from '@app/components/formControls'
+import { Alert, Button, TextLink } from '@app/components/ui'
 import { authService } from '@app/services/authService'
 import { useSession } from '@app/stores/sessionStore'
 import { takeSessionNotice } from '@app/utilities/sessionNotice'
-
-// A preview of the server rules (the API validator is authoritative): the password strength rule applies when a password is set, not at
-// sign-in, so an account with an older password can still sign in.
-const schema = z.object({
-  email: z.email('Enter a valid email address'),
-  password: z.string().min(1, 'Enter your password').max(40, 'At most 40 characters'),
-})
-type Values = z.infer<typeof schema>
+import { AUTHENTICATION_FIELD_LIMITS, signInSchema, type SignInFormValues } from '../validators/Authentication.validator'
 
 export default function LoginPage() {
   const navigate = useNavigate()
@@ -27,7 +19,7 @@ export default function LoginPage() {
   const login = useSession((s) => s.login)
   const [error, setError] = useState<string>()
   const [notice] = useState(takeSessionNotice)
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<Values>({ resolver: zodResolver(schema), mode: 'onBlur', defaultValues: { email: '', password: '' } })
+  const { control, handleSubmit, formState: { isSubmitting } } = useForm<SignInFormValues>({ resolver: zodResolver(signInSchema), mode: 'onBlur', defaultValues: { email: '', password: '' } })
 
   const busy = isSubmitting || navigation.state !== 'idle'
 
@@ -44,18 +36,17 @@ export default function LoginPage() {
   })
 
   return (
-    <AuthShell title="Welcome Back" subtitle="Sign in to Catholic Manager">
+    <InsetPanelAuthShell title="Welcome Back" subtitle="Sign in to your Parish Acutis administration portal.">
       <Stack gap={5}>
         <Show when={notice}>
           <Alert tone="warning" title="Session Expired">{notice}</Alert>
         </Show>
-        <Form onSubmit={(e) => { void submit(e) }} error={error} errorTitle="Welcome Back">
-          <FormTextField control={control} id="txtEmail" name="email" size="lg" label="Email" type="email" placeholder="Enter your email address" autoComplete="username" inputMode="email" autoCapitalize="none" spellCheck={false} startIcon={<Icon as={Mail} />} required />
-          <FormTextField control={control} id="txtPassword" name="password" size="lg" label="Password" type="password" placeholder="Enter your password" autoComplete="current-password" autoCapitalize="none" spellCheck={false} startIcon={<Icon as={Lock} />} action={<TextLink id="lnkForgotPassword" to="/forgot-password">Forgot Password?</TextLink>} required />
-          <Button id="btnSignIn" startIcon={<Icon as={LogIn} />} type="submit" loading={busy} size="lg" fullWidth>{busy ? 'Signing In…' : 'Sign In'}</Button>
+        <Form id="formSignIn" onSubmit={(e) => { void submit(e) }} error={error} errorTitle="Welcome Back">
+          <FormTextField control={control} id="txtEmail" name="email" size="lg" startIcon={null} label="Email" type="email" placeholder="Enter your email address" autoComplete="username" inputMode="email" maxLength={AUTHENTICATION_FIELD_LIMITS.email} autoCapitalize="none" spellCheck={false} required />
+          <FormTextField control={control} id="txtPassword" name="password" size="lg" label="Password" type="password" placeholder="Enter your password" autoComplete="current-password" maxLength={AUTHENTICATION_FIELD_LIMITS.passwordMax} autoCapitalize="none" spellCheck={false} startIcon={null} action={<TextLink id="lnkForgotPassword" to="/forgot-password">Forgot Password?</TextLink>} required />
+          <Button id="btnSignIn" type="submit" loading={busy} size="lg" fullWidth>{busy ? 'Signing In…' : 'Sign In'}</Button>
         </Form>
-        <Text tone="muted" size="sm">Secure access for authorized Catholic Manager users.</Text>
       </Stack>
-    </AuthShell>
+    </InsetPanelAuthShell>
   )
 }

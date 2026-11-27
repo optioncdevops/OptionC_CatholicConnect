@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { UploadCloud } from 'lucide-react'
+import { UploadCloud } from '@app/components/icons/fontAwesome'
 import { notify } from '@app/components/feedback'
 import { FileUpload } from '@app/components/form'
 import { Show, Stack } from '@app/components/layout'
@@ -57,7 +57,7 @@ export function PhotoUploadCard({ eventId, stored, pageTitle, onUploaded }: Phot
 
   //#region Render
   return (
-    <PrimaryCard title="Upload Photos" description={`Up to ${String(PHOTO_GALLERY_FILE_LIMITS.maxFilesPerUpload)} photos at once and ${String(PHOTO_GALLERY_FILE_LIMITS.maxPhotosPerEvent)} per event.`}>
+    <PrimaryCard title="Upload Photos">
       <Stack gap={4}>
         <FileUpload
           id="filePhotos"

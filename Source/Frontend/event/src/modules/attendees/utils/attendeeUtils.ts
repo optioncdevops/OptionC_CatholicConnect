@@ -2,12 +2,10 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import type { TableState } from '@app/components/dataTable'
 import type { Option } from '@app/components/form'
 import { ApiError } from '@app/config/httpClient'
-import { formatDateTime } from '@app/utilities/dateFormat'
-import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
+import { formatUtcDateTime } from '@app/utilities/dateFormat'
+import { emptyToUndefined, idToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   AttendeeDetail,
-  AttendeeEventPick,
-  AttendeeEventPickQuery,
   AttendeeFormState,
   AttendeeFormValues,
   AttendeeInput,
@@ -20,9 +18,6 @@ import type {
   ImportRowError,
 } from '../types/Attendee.types'
 import { splitQuestionOptions } from '../validators/Attendee.validator'
-
-/** The page size of the server search of the event picker. */
-export const ATTENDEE_PICK_PAGE_SIZE = 25
 
 /** The HTTP status of an import the API refused with the list of row errors. */
 const ROW_ERRORS_STATUS = 422
@@ -44,9 +39,6 @@ export const ATTENDEE_PAID_OPTIONS: readonly Option[] = [
   { value: ATTENDEE_PAID_FILTER.paid, label: 'Paid' },
   { value: ATTENDEE_PAID_FILTER.free, label: 'Free' },
 ]
-
-/** The id of the event in the address (`?eventId=12`), or `undefined` when there is none or it is not a positive whole number. */
-export const eventIdFromQuery = (value: string | null): number | undefined => toPositiveInt(value)
 
 /** The address of the attendee list of an event. */
 export const attendeeListPath = (eventId: number): string => `/attendees?eventId=${String(eventId)}`
@@ -71,19 +63,6 @@ export const toAttendeeQuery = (eventId: number | undefined, state: TableState, 
   isPaid: paidFilter === null ? undefined : paidFilter === ATTENDEE_PAID_FILTER.paid,
 })
 
-/** The query of the event picker: every event, searched by the start of the typed name, the first page, by name. */
-export const toAttendeeEventPickQuery = (search: string): AttendeeEventPickQuery => ({
-  tab: 0,
-  pageNumber: 1,
-  pageSize: ATTENDEE_PICK_PAGE_SIZE,
-  search: emptyToUndefined(search),
-  sortBy: 'name',
-  sortDescending: false,
-})
-
-/** The events of the search as the options of a select (the id as text). */
-export const toAttendeeEventOptions = (items: readonly AttendeeEventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: item.name }))
-
 /** The tickets of the event as the options of a select (the id as text). */
 export const toTicketOptions = (items: readonly AttendeeTicket[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: item.name }))
 
@@ -102,11 +81,14 @@ export const sourceText = (row: AttendeeRow): string => SOURCE_TEXT[row.source] 
 /** Free or Paid, as the grid shows it. */
 export const pricingText = (row: AttendeeRow): string => (row.isPaid ? 'Paid' : 'Free')
 
-/** The check-in moment as the grid shows it, or `Not Checked In`. */
-export const checkedInText = (row: AttendeeRow): string => (row.checkedInAt === null ? 'Not Checked In' : formatDateTime(row.checkedInAt))
+/** The check-in moment as the grid shows it, or `Not Checked In`: the API time is UTC without a zone suffix, shown in the local time zone (as on the Check-In page). */
+export const checkedInText = (row: AttendeeRow): string => (row.checkedInAt === null ? 'Not Checked In' : formatUtcDateTime(row.checkedInAt))
 
-/** The full name of an attendee. */
+/** The full name of an attendee (`Mary Jones`), for a sentence. */
 export const attendeeName = (row: AttendeeRow): string => `${row.firstName} ${row.lastName}`
+
+/** The full name of an attendee as the grid shows it (`Jones, Mary`), the same as the Check-In grid. */
+export const attendeeListName = (row: AttendeeRow): string => joinFilled([row.lastName, row.firstName])
 
 /** True when the attendee may be deleted: added by staff or imported (not booked by a participant) and not checked in. The API checks it again. */
 export const canDeleteAttendee = (row: AttendeeRow): boolean => row.source !== 1 && row.checkedInAt === null

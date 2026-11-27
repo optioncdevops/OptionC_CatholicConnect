@@ -38,39 +38,6 @@ export interface DirectoryCommunity {
   president: string | null
 }
 
-/** One institute of the Institute Report, Institutes tab: `memberCount` is the live pastors whose institute it is. */
-export interface InstituteReportRow {
-  id: number
-  name: string
-  code: string | null
-  manageByName: string | null
-  isActive: boolean
-  memberCount: number
-}
-
-/** One person of the Institute Report, Members tab (a pastor who belongs to an institute). */
-export interface InstituteMemberReportRow {
-  id: number
-  name: string
-  roleName: string | null
-  instituteName: string | null
-  parishName: string | null
-  mobile: string | null
-  email: string | null
-}
-
-/** One institution of the Institute Report, Institutions tab (an institution of a parish of the diocese). */
-export interface InstitutionReportRow {
-  id: number
-  name: string
-  code: string | null
-  parishName: string | null
-  city: string | null
-  isManagedByParish: boolean
-  mobile: string | null
-  memberCount: number
-}
-
 /** One posting of the Pastor Transfer report: `dateTo` is `null` while the posting is in force. */
 export interface PastorTransferReportRow {
   id: number
@@ -85,11 +52,6 @@ export interface PastorTransferReportRow {
 export interface ReportParishOption {
   id: number
   name: string
-}
-
-/** The query of the Members tab of the Institute Report: the paging, sort and search of every list and an optional institute. */
-export interface InstituteMemberQuery extends PageQuery {
-  instituteId?: number
 }
 
 /** The query of the Pastor Transfer report: the paging and sort of every list, an optional parish and the date range (both dates or neither, `yyyy-MM-dd`). */
@@ -108,6 +70,3 @@ export interface PastorTransferReportFilter {
 
 /** The tabs of the Directory report. */
 export type DirectoryTabKey = 'parishes' | 'missionParishes' | 'associations' | 'communities'
-
-/** The tabs of the Institute Report. */
-export type InstituteTabKey = 'institutes' | 'members' | 'institutions'

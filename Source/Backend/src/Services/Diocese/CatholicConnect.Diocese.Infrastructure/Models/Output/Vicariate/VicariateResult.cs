@@ -95,7 +95,29 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.Vicariate
     }
 
     /// <summary>
-    /// The result codes of the add, update and delete actions of Diocese.usp_Vicariate_Manage (an add returns the new id when positive).
+    /// A parish that can be added to a vicariate, as the picker of the vicariate edit page lists it (Diocese.usp_Vicariate_Manage ActionId 7):
+    /// the identifier and the name of LookupResult plus the columns the picker shows.
+    /// </summary>
+    public class VicariateParishOptionResult: LookupResult
+    {
+        /// <summary>
+        /// Gets or sets the parish code (Id on the screens).
+        /// </summary>
+        public string Code { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the pastor's name, or null when the parish has no pastor.
+        /// </summary>
+        public string? PastorName { get; set; }
+
+        /// <summary>
+        /// Gets or sets the city.
+        /// </summary>
+        public string City { get; set; } = string.Empty;
+    }
+
+    /// <summary>
+    /// The result codes of the add, update, delete and add-parishes actions of Diocese.usp_Vicariate_Manage (an add returns the new id when positive).
     /// </summary>
     public enum VicariateSaveStatus
     {
@@ -119,6 +141,12 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.Vicariate
 
         /// <summary>The vicariate is used by a parish or mission parish and cannot be deleted.</summary>
         InUse = -4,
+
+        /// <summary>A parish to add is not a live main parish of the diocese, or no parish was given (ActionId 8).</summary>
+        InvalidParish = -5,
+
+        /// <summary>A parish to add already belongs to another vicariate; it is not moved (ActionId 8).</summary>
+        ParishInOtherVicariate = -6,
 
         /// <summary>The vicariate was updated or deleted.</summary>
         Done = 1

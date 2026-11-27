@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
-import { Save, X } from 'lucide-react'
+import { Save, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
@@ -7,9 +7,9 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormCheckbox, FormGrid, FormSection, FormSelect, FormTextField } from '@app/components/form'
+import { Form, FormActions, FormCheckbox, FormGrid, FormSection, FormSelect, FormTextField } from '@app/components/formControls'
 import { PageHeader, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, Icon, PageSpinner } from '@app/components/ui'
+import { Alert, Badge, Button, ConfirmDialog, Icon, PageSpinner } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -40,6 +40,7 @@ export default function BulkEditFamiliesPage() {
   //#region States
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   const [formError, setFormError] = useState<string>()
+  const [pending, setPending] = useState<FamilyBulkFormValues | null>(null)
   const { data, isLoading, isFetching, error } = useFamilyList(toFamilyQuery(state))
   //#endregion
 
@@ -47,7 +48,7 @@ export default function BulkEditFamiliesPage() {
   const countries = options.data?.countries
   const stateRequired = useCallback((countryId: string) => countries?.find((country) => idToText(country.countryId) === countryId)?.hasStates ?? false, [countries])
   const schema = useMemo(() => familyBulkSchema(), [])
-  const { control, handleSubmit, setValue, formState: { isSubmitting } } = useForm<FamilyBulkFormValues>({
+  const { control, handleSubmit, setValue, formState: { isSubmitting, isDirty } } = useForm<FamilyBulkFormValues>({
     resolver: zodResolver(schema),
     defaultValues: emptyFamilyBulk(),
   })
@@ -77,12 +78,19 @@ export default function BulkEditFamiliesPage() {
     setValue('familyIds', [...kept, ...rows.map((row) => row.id)], { shouldDirty: true })
   }
 
-  const handleValid = async (values: FamilyBulkFormValues) => {
+  /** A valid form is not sent at once: the person confirms the change of the chosen families first (a bulk change is wide; a status change hides families). */
+  const handleValid = (values: FamilyBulkFormValues) => {
     setFormError(undefined)
+    setPending(values)
+  }
+
+  const confirmSave = async () => {
+    if (pending === null) return
     try {
-      notify.result(PAGE_TITLE, await bulkUpdate.mutateAsync(toFamilyBulkInput(values)))
+      notify.result(PAGE_TITLE, await bulkUpdate.mutateAsync(toFamilyBulkInput(pending)))
       goToList()
     } catch (e) {
+      setPending(null)
       setFormError(errorMessage(e))
     }
   }
@@ -118,7 +126,6 @@ export default function BulkEditFamiliesPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by id or name"
         selectable
         onSelectionChange={handleSelection}
         columnMenu={false}
@@ -127,7 +134,7 @@ export default function BulkEditFamiliesPage() {
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />
       <Text id="txtSelectedFamilies" tone="muted">{`${String(familyIds.length)} Families Selected`}</Text>
-      <Form id="formBulkEditFamilies" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
+      <Form id="formBulkEditFamilies" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormSection id="sectionBulkFields" title="Fields To Change">
           <Stack gap={4}>
             <FormGrid>
@@ -135,7 +142,7 @@ export default function BulkEditFamiliesPage() {
               <FormSelect control={control} id="ddlBulkMissionParish" name="missionParishId" label="Mission Parish" placeholder="Select mission parish" options={options.data.missionParishes.map((item) => ({ value: idToText(item.id), label: item.name }))} />
               <FormSelect control={control} id="ddlBulkStatus" name="isActive" label="Status" placeholder="Select status" options={STATUS_OPTIONS} />
             </FormGrid>
-            <FormCheckbox control={control} id="chkCopyPhysicalToMailing" name="copyPhysicalToMailing" label="Copy The Physical Address To The Mailing Address" description="The mailing fields below are then ignored." />
+            <FormCheckbox control={control} id="chkCopyPhysicalToMailing" name="copyPhysicalToMailing" label="Copy The Physical Address To The Mailing Address" hint="The mailing fields below are then ignored." />
             <Show when={!copyPhysicalToMailing}>
               <FormGrid>
                 <FormTextField control={control} id="txtBulkMailingCity" name="mailingCity" label="Mailing City" placeholder="Enter mailing city" maxLength={FAMILY_FIELD_LIMITS.city} />
@@ -155,6 +162,17 @@ export default function BulkEditFamiliesPage() {
           <Button startIcon={<Icon as={X} />} id="btnCancelBulkEdit" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
       </Form>
+      <ConfirmDialog
+        id="dlgBulkEditFamilies"
+        open={pending !== null}
+        title="Update Families"
+        message={pending ? `${String(pending.familyIds.length)} Families Will Be Updated.${pending.isActive === '0' ? ' They Will Be Made Inactive.' : ''}` : ''}
+        confirmLabel="Update"
+        tone={pending?.isActive === '0' ? 'warning' : 'primary'}
+        loading={bulkUpdate.isPending}
+        onConfirm={() => { void confirmSave() }}
+        onCancel={() => { setPending(null) }}
+      />
     </Stack>
   )
   //#endregion

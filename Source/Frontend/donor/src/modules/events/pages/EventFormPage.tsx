@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Save, X } from 'lucide-react'
+import { Save, X, CalendarDays, HandCoins, ListChecks } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
@@ -50,6 +50,7 @@ export default function EventFormPage() {
     values: event ? toFormValues(event) : undefined,
   })
   const isFundRaising = useWatch({ control, name: 'isFundRaising' })
+  const startDate = useWatch({ control, name: 'startDate' })
   //#endregion
 
   //#region Handlers
@@ -84,13 +85,13 @@ export default function EventFormPage() {
       <PageHeader id="txtPageTitle" title={pageTitle} />
       <Form id="formEvent" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle}>
         <FormRequiredNote id="txtRequiredNote" />
-        <FormSection id="sectionEventDetails" title="Event Details">
+        <FormSection id="sectionEventDetails" icon={<Icon as={CalendarDays} />} title="Event Details">
           <FormGrid cols={4}>
             <FormTextField id="txtEventName" control={control} name="eventName" label="Event Name" required autoFocus placeholder="Enter event name" maxLength={EVENT_FIELD_LIMITS.eventName} />
             <FormTextField id="txtLocation" control={control} name="location" label="Location" required placeholder="Enter location" maxLength={EVENT_FIELD_LIMITS.location} />
             <FormTextField id="dtpStartDate" control={control} name="startDate" label="Start Date" type="date" required placeholder="Select start date" min={isEdit ? undefined : today} />
             <FormTextField id="txtStartTime" control={control} name="startTime" label="Start Time" type="time" required placeholder="Select start time" />
-            <FormTextField id="dtpEndDate" control={control} name="endDate" label="End Date" type="date" required placeholder="Select end date" />
+            <FormTextField id="dtpEndDate" control={control} name="endDate" label="End Date" type="date" required placeholder="Select end date" min={startDate || undefined} />
             <FormTextField id="txtEndTime" control={control} name="endTime" label="End Time" type="time" required placeholder="Select end time" />
             <FormNativeSelect id="ddlStatus" control={control} name="statusId" label="Status" required placeholder="Select status" options={[...EVENT_STATUS_OPTIONS]} />
           </FormGrid>
@@ -99,28 +100,26 @@ export default function EventFormPage() {
           </FormGrid>
         </FormSection>
 
-        <FormSection id="sectionEventOptions" title="Fund Raising And Sharing">
-          <FormSwitch id="chkFundRaising" control={control} name="isFundRaising" label="Is A Fund Raising Event?" />
-          <Show when={isFundRaising}>
-            <FormGrid>
+        <FormSection id="sectionEventOptions" icon={<Icon as={HandCoins} />} title="Fund Raising And Sharing">
+          <FormGrid>
+            <FormSwitch id="chkFundRaising" field control={control} name="isFundRaising" label="Is A Fund Raising Event?" />
+            <FormSwitch id="chkGlobalShare" field control={control} name="isGlobalShare" label="Is A Global Share Event?" />
+            <Show when={isFundRaising}>
               <FormTextField
                 id="txtTargetAmount"
                 control={control}
                 name="targetAmount"
                 label="Target Amount"
-                type="number"
+                inputFormat="money"
+                startSymbol="$"
                 required
-                min={EVENT_FIELD_LIMITS.targetAmountMin}
-                max={EVENT_FIELD_LIMITS.targetAmountMax}
-                step={0.01}
                 placeholder="Enter target amount"
               />
-            </FormGrid>
-          </Show>
-          <FormSwitch id="chkGlobalShare" control={control} name="isGlobalShare" label="Is A Global Share Event?" />
+            </Show>
+          </FormGrid>
         </FormSection>
 
-        <FormSection id="sectionEventItems" title="Event Items">
+        <FormSection id="sectionEventItems" icon={<Icon as={ListChecks} />} title="Event Items">
           <EventItemsTable control={control} canWrite={access.canWrite} />
         </FormSection>
 

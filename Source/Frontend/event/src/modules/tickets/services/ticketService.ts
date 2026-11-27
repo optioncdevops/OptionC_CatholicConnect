@@ -1,7 +1,7 @@
-import { unwrapEnvelope, type ApiResponse, type ApiResult, type PagedResult } from '@app/api/unwrapEnvelope'
+import { unwrapEnvelope, type ApiResponse, type ApiResult } from '@app/api/unwrapEnvelope'
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
-import type { Ticket, TicketEventPick, TicketEventPickQuery, TicketInput, TicketPage, TicketQuery, TicketType } from '../types/Ticket.types'
+import type { Ticket, TicketInput, TicketPage, TicketQuery, TicketType } from '../types/Ticket.types'
 
 const route = (action: string) => apiPath('event', 'Ticket', action)
 
@@ -31,8 +31,4 @@ export const ticketService = {
   /** Deletes a ticket; the API deletes its discounts with it. */
   remove: async (eventId: number, id: number): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.delete<ApiResponse<null>>(route('DeleteTicket'), { params: { eventId, id } })),
-
-  /** One page of the events of the parish for the event picker (`Event/GetEvents`). */
-  events: async (query: TicketEventPickQuery): Promise<ApiResult<PagedResult<TicketEventPick>>> =>
-    unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<TicketEventPick>>>(apiPath('event', 'Event', 'GetEvents'), { params: query })),
 }

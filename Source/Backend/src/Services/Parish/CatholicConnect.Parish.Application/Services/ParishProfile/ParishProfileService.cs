@@ -6,7 +6,7 @@ namespace CatholicConnect.Parish.Application.Services.ParishProfile
     /// - Owns the ResultArgs responses of the Parish profile pages, stores and removes the logo files under the service file root, maps the typed procedure
     ///   outcomes to catalog messages and explicit status codes, and logs failures; the parish is the signed-in user's.
     /// </summary>
-    public class ParishProfileService(IParishProfileRepository repository, IFileHandlerService fileHandler, UserContextData userContext, ILogger<ParishProfileService> logger): IParishProfileService
+    public class ParishProfileService(IParishProfileRepository repository, IFileHandlerService fileHandler, UserContextData userContext, ILegacySyncQueueService legacySyncQueue, ILogger<ParishProfileService> logger): IParishProfileService
     {
         #region GET Methods
 
@@ -17,7 +17,8 @@ namespace CatholicConnect.Parish.Application.Services.ParishProfile
         /// Purpose: Fill the Parish page and the edit form.
         /// Request Flow: ParishProfileController.GetProfile() -> ParishProfileService.GetProfileAsync() -> IParishProfileRepository.GetProfileAsync().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: A parish that is gone answers NotFound with "No Record Found.".
+        /// Business Logic: A parish that is gone answers NotFound with "No Record Found.". The parish notes are internal to the parish staff: a parishioner of
+        /// role 10 (ParishRoleIds.Member, Read Only on the Parish page since script 148) gets the profile with Notes blanked.
         /// Repository Interaction: Calls IParishProfileRepository.GetProfileAsync().
         /// Response Details: Success with "Data Retrieved Successfully." and the profile; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
@@ -35,6 +36,11 @@ namespace CatholicConnect.Parish.Application.Services.ParishProfile
                 else
                 {
                     var profile = await repository.GetProfileAsync();
+                    if (profile is not null && userContext.RoleId == ParishRoleIds.Member)
+                    {
+                        profile.Parish.Notes = null;
+                    }
+
                     result.StatusCode = profile is null ? ErrorCodes.NotFound : ErrorCodes.Success;
                     result.StatusMessage = profile is null ? ErrorMessages.NoRecordFound : ErrorMessages.DataRetrievedSuccessfully;
                     result.ResultData = profile;
@@ -199,7 +205,9 @@ namespace CatholicConnect.Parish.Application.Services.ParishProfile
         /// Validation Details: ParishProfileUpdateDTOValidator ran before the action; the request must carry a user.
         /// Business Logic: History (rich text) is sanitised with ConversionHelper.ToSafeRichText before the save (null when no text is left). Stores a new logo under a server-chosen name before the save, maps the procedure outcome (Success "Updated Successfully.", NotFound, Conflict for the e-mail,
         /// UnprocessableEntity for the vicariate, the state or the clergy) and removes the previous logo after a successful replacement or removal, or the new file after a failure.
-        /// Repository Interaction: Calls IParishProfileRepository.UpdateParishAsync().
+        /// After Done, the parish is queued for the background worker of the Diocese API, which writes the new values over its legacy parish (owner decisions
+        /// O17 and O18; this API holds no legacy key); queueing never changes this answer.
+        /// Repository Interaction: Calls IParishProfileRepository.UpdateParishAsync(); after an update, ILegacySyncQueueService.EnqueueAsync(LegacySyncKind.Parish).
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
         /// </remarks>
         /// <param name="input">The form.</param>
@@ -238,6 +246,10 @@ namespace CatholicConnect.Parish.Application.Services.ParishProfile
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                     staleFile = (ParishSaveStatus)saved.Result == ParishSaveStatus.Done ? saved.PreviousLogoFileName : logoName;
+                    if ((ParishSaveStatus)saved.Result == ParishSaveStatus.Done)
+                    {
+                        _ = await legacySyncQueue.EnqueueAsync(LegacySyncKind.Parish, userContext.ParishId);
+                    }
                 }
             }
             catch (Exception ex)

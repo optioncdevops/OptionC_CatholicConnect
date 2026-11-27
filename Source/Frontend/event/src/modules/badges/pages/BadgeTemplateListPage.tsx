@@ -1,13 +1,14 @@
 import { useMemo, useState } from 'react'
-import { ArrowLeftRight, Plus, Printer, Trash2 } from 'lucide-react'
+import { ArrowLeftRight, Plus, Printer, Trash2 } from '@app/components/icons/fontAwesome'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Heading, PageHeader, Show, Stack } from '@app/components/layout'
+import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon, IconButton } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
+import { EventBand, EventMoreMenu } from '@modules/event-context'
 import { useBadgeTemplates, useDeleteBadgeTemplate } from '../hooks/useBadges'
 import type { BadgeFormState, BadgeTemplate } from '../types/Badge.types'
 import { badgeListPath, eventIdFromQuery } from '../utils/badgeUtils'
@@ -72,14 +73,19 @@ export default function BadgeTemplateListPage() {
 
   //#region Render
   return (
-    <Stack gap={6}>
+    <Stack gap={4}>
       <PageHeader
         id="txtPageTitle"
         title={PAGE_TITLE}
         actions={
           <Show when={eventId !== undefined}>
-            <Button id="btnChooseAnotherEvent" variant="outline" startIcon={<Icon as={ArrowLeftRight} />} onClick={() => { setParams({}) }}>Choose Another Event</Button>
-            <Button id="btnPrintBadges" variant="outline" startIcon={<Icon as={Printer} />} onClick={() => { void navigate(badgeListPath(eventId ?? 0)) }}>Print Badges</Button>
+            <EventMoreMenu
+              id="menuBadgeTemplateMore"
+              items={[
+                { key: 'chooseEvent', id: 'menuItemChooseAnotherEvent', label: 'Choose Another Event', icon: <Icon as={ArrowLeftRight} />, onSelect: () => { setParams({}) } },
+                { key: 'print', id: 'menuItemPrintBadges', label: 'Print Badges', icon: <Icon as={Printer} />, onSelect: () => { void navigate(badgeListPath(eventId ?? 0)) } },
+              ]}
+            />
             <Show when={access.canWrite}>
               <Button id="btnAddBadgeTemplate" startIcon={<Icon as={Plus} />} onClick={addTemplate}>Add Badge Template</Button>
             </Show>
@@ -94,7 +100,7 @@ export default function BadgeTemplateListPage() {
           <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
         </Show>
         <Show when={data}>
-          <Heading id="txtBadgeTemplateEventName" level={3}>{data?.eventName}</Heading>
+          <EventBand id="txtBadgeTemplateEventName" eventId={eventId} name={data?.eventName} />
         </Show>
         <DataTable
           id="tblBadgeTemplates"
@@ -102,7 +108,6 @@ export default function BadgeTemplateListPage() {
           data={data?.items ?? []}
           getRowId={(row) => String(row.id)}
           loading={isLoading || isFetching}
-          searchPlaceholder="Search Templates"
           emptyTitle="No Badge Templates Found"
           emptyDescription={access.canWrite ? 'Try a different search, or add a badge template.' : 'Try a different search.'}
         />

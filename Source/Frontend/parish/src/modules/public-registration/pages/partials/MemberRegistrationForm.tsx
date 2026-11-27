@@ -1,10 +1,10 @@
 import { useCallback, useMemo, useState } from 'react'
-import { Send } from 'lucide-react'
+import { Send } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormRequiredNote } from '@app/components/form'
+import { Form, FormActions, FormRequiredNote } from '@app/components/formControls'
 import { Button, Icon } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { idToText } from '@app/utilities/valueConvert'
@@ -21,7 +21,7 @@ export interface MemberRegistrationFormProps {
   options: PersonFieldOptions
   pageTitle: string
   /** Called after the parish has the registration. */
-  onSent: () => void
+  onSent: (message: string) => void
 }
 
 /**
@@ -48,8 +48,9 @@ export function MemberRegistrationForm({ registrationKey, form, options, pageTit
   const onValid = async (values: PersonFormValues) => {
     setFormError(undefined)
     try {
-      notify.result(pageTitle, await send.mutateAsync(toMemberRegistrationInput(registrationKey, values)))
-      onSent()
+      const result = await send.mutateAsync(toMemberRegistrationInput(registrationKey, values))
+      notify.result(pageTitle, result)
+      onSent(result.statusMessage)
     } catch (e) {
       setFormError(errorMessage(e))
     }

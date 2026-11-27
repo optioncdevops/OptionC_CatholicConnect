@@ -38,6 +38,8 @@ export interface Ticket {
   maxPerOrder: number
   /** The code the server generated; it never changes. */
   barcode: string
+  /** The tickets sold: the attendees of the bookings that are not cancelled (the list only; 0 on the edit form). */
+  soldCount: number
 }
 
 /** The query of the ticket list: the event and the page, sort (`name`, `price`, `salesStart`) and search (start of the name). */
@@ -94,13 +96,3 @@ export interface TicketFormState {
   id?: number
 }
 
-/** An event of the picker (`Event/GetEvents`, all tabs): only the id and the name are read. */
-export interface TicketEventPick {
-  id: number
-  name: string
-}
-
-/** The query of the event picker: every event (tab 0), searched by the start of the name, sorted by name. */
-export interface TicketEventPickQuery extends PageQuery {
-  tab: 0
-}

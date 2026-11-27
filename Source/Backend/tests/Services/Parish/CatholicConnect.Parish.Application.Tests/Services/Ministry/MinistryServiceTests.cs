@@ -55,13 +55,15 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Ministry
         public async Task OptionsMembersAndMember_ReturnSuccessWithTheData()
         {
             var options = await Service().GetOptionsAsync(MinistryKind.Association);
-            var members = await Service().GetMembersAsync(MinistryKind.Association, 4);
+            var membersQuery = new MinistryMemberQueryDTO { MinistryId = 4 };
+            var members = await Service().GetMembersAsync(MinistryKind.Association, membersQuery);
             var member = await Service().GetMemberAsync(MinistryKind.Association, 9);
 
             Assert.Same(_repository.Options, options.ResultData);
             Assert.Same(_repository.Members, members.ResultData);
             Assert.Same(_repository.Member, member.ResultData);
             Assert.Equal(MinistryKind.Association, _repository.ReceivedKind);
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().GetMembersAsync(MinistryKind.Association, null!));
         }
 
         [Fact]
@@ -182,7 +184,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Ministry
             ResultArgs[] results =
             [
                 await service.GetMinistriesAsync(MinistryKind.Council, new MinistryQueryDTO()), await service.GetMinistryAsync(MinistryKind.Council, 3),
-                await service.GetOptionsAsync(MinistryKind.Council), await service.GetMembersAsync(MinistryKind.Council, 3), await service.GetMemberAsync(MinistryKind.Council, 3),
+                await service.GetOptionsAsync(MinistryKind.Council), await service.GetMembersAsync(MinistryKind.Council, new MinistryMemberQueryDTO { MinistryId = 3 }), await service.GetMemberAsync(MinistryKind.Council, 3),
                 await service.SearchPeopleAsync(new PersonSearchQueryDTO()), await service.AddMinistryAsync(MinistryKind.Council, new MinistryDTO()),
                 await service.UpdateMinistryAsync(MinistryKind.Council, new MinistryUpdateDTO()), await service.DeleteMinistryAsync(MinistryKind.Council, 3),
                 await service.AddMemberAsync(MinistryKind.Council, new MinistryMemberDTO()), await service.UpdateMemberAsync(MinistryKind.Council, new MinistryMemberUpdateDTO()),
@@ -204,7 +206,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Ministry
             ResultArgs[] results =
             [
                 await service.GetMinistriesAsync(MinistryKind.Council, new MinistryQueryDTO()), await service.GetMinistryAsync(MinistryKind.Council, 3),
-                await service.GetOptionsAsync(MinistryKind.Council), await service.GetMembersAsync(MinistryKind.Council, 3), await service.GetMemberAsync(MinistryKind.Council, 3),
+                await service.GetOptionsAsync(MinistryKind.Council), await service.GetMembersAsync(MinistryKind.Council, new MinistryMemberQueryDTO { MinistryId = 3 }), await service.GetMemberAsync(MinistryKind.Council, 3),
                 await service.SearchPeopleAsync(new PersonSearchQueryDTO()), await service.AddMinistryAsync(MinistryKind.Council, new MinistryDTO()),
                 await service.UpdateMinistryAsync(MinistryKind.Council, new MinistryUpdateDTO()), await service.DeleteMinistryAsync(MinistryKind.Council, 3),
                 await service.AddMemberAsync(MinistryKind.Council, new MinistryMemberDTO()), await service.UpdateMemberAsync(MinistryKind.Council, new MinistryMemberUpdateDTO()),

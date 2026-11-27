@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Eye, Pencil, Plus, Trash2 } from 'lucide-react'
+import { Eye, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
@@ -22,9 +22,10 @@ interface ModalTarget {
 }
 
 /**
- * Data Acquisition (legacy `/data-acquisition`): the five support lists of the Diocese portal (User Role, Designation, Education Level, Program and
- * Ministries Role). One list is shown at a time, bound on the server (rule F-14; sort keys `name` and, for Program, `educationLevel`). User Role is the only list the diocese edits: it has Add, Edit and
- * Delete, a global role is read only and a role in use cannot be deleted (the page disables the actions from the flags the API sends, and the API
+ * Data Acquisition (legacy `/data-acquisition`): the ten support lists of the Diocese portal (User Role, Designation, Education Level, Program,
+ * Ministries Role, News Category, Event Category, Newsletter Publication, Circular Issuer and Circular Category). One list is shown at a time, bound on the server
+ * (rule F-14; sort keys `name` and, for Program, `educationLevel`). User Role, News Category, Event Category, Newsletter Publication, Circular Issuer and Circular
+ * Category are the lists the diocese edits: they have Add, Edit and Delete, a global role or system category, publication or issuer is read only and a row in use cannot be deleted (the page disables the actions from the flags the API sends, and the API
  * enforces both again). The other four lists are global and shared by every diocese: they are read only here, with no Add and no row actions.
  */
 export default function DataAcquisitionListPage() {
@@ -130,7 +131,6 @@ export default function DataAcquisitionListPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name"
         onRowClick={node.editable ? (row) => { if (canEdit) { if (!row.isSystem) setModal({ editId: row.id }) } else setModal({ editId: row.id, readOnly: true }) } : undefined}
         error={error ? errorMessage(error) : undefined}
         onRetry={() => { void refetch() }}

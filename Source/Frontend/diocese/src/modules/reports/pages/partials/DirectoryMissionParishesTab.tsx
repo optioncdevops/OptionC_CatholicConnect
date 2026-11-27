@@ -40,10 +40,9 @@ export function DirectoryMissionParishesTab({ onPrintChange }: ReportTabProps) {
       loadAll={loadAll}
       exportFileName="directory-mission-parishes"
       getRowId={(row) => String(row.id)}
-      searchPlaceholder="Search by mission parish name..."
-      printSubtitle={['Mission Parishes']}
+      printSubtitle={['Clusters']}
       onPrintChange={onPrintChange}
-      emptyTitle="No Mission Parishes Found"
+      emptyTitle="No Clusters Found"
       emptyDescription="Try a different search."
     />
   )

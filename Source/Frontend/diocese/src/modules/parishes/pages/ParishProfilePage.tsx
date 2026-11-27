@@ -1,4 +1,4 @@
-import { ArrowLeft, Pencil } from 'lucide-react'
+import { ArrowLeft, Pencil } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Fact, Grid, PageHeader, Row, Stack } from '@app/components/layout'
@@ -83,7 +83,7 @@ export default function ParishProfilePage() {
       <PrimaryCard title="History">
         <RichTextView id="txtParishHistory" value={parish.history} emptyText="No history recorded." />
       </PrimaryCard>
-      <PrimaryCard title="Mission Parish Details" flush>
+      <PrimaryCard title="Cluster Details" flush>
         <MissionParishGrid rows={missionParishes} canOpen={missionAccess.canRead} />
       </PrimaryCard>
     </Stack>

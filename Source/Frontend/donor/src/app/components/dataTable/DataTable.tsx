@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
   flexRender,
   getCoreRowModel,
@@ -15,11 +15,12 @@ import {
   type VisibilityState,
 } from '@tanstack/react-table'
 import { useQueryClient } from '@tanstack/react-query'
-import { AlertTriangle, ArrowDown, ArrowUp, ArrowUpDown, Columns3, Download, Eye, Loader2, Maximize2, Minimize2, Printer, RefreshCw, Search } from 'lucide-react'
+import { AlertTriangle, ArrowDown, ArrowUp, ArrowUpDown, Columns3, Eye, FileSpreadsheet, FileText, Loader2, Maximize2, Minimize2, Printer, RefreshCw, Search } from '@app/components/icons/fontAwesome'
 import { appConfig } from '@app/config/app.config'
 import { useClickOutside } from '@app/hooks/useClickOutside'
 import { useDebounce } from '@app/hooks/useDebounce'
-import { CARD_SURFACE, type CardLevel } from '@app/components/ui/Card'
+import { CARD_SURFACE, CardLevelContext, type CardLevel } from '@app/components/ui/Card'
+import { claimTitleSlot } from '@app/components/layout/pageHeaderSlot'
 import { cn } from '@app/utilities/cn'
 import { toPascalCase } from '@app/utilities/valueConvert'
 import { Button } from '@app/components/ui/Button'
@@ -27,8 +28,10 @@ import { IconButton } from '@app/components/ui/IconButton'
 import { EmptyState } from '@app/components/ui/EmptyState'
 import { Skeleton } from '@app/components/ui/Skeleton'
 import { DataTablePagination } from './DataTablePagination'
-import { columnTitle, downloadCsv, toCsv, toCsvFromItems } from './exportCsv'
+import { columnTitle } from './exportCsv'
+import { downloadDocx, downloadXlsx, toExportTable, toExportTableFromItems, type ExportTable } from './exportOffice'
 import type { ExportAllConfig, ServerSideConfig } from './types'
+import { SEARCH_PLACEHOLDER, searchAllColumns } from './searchAllColumns'
 
 export interface DataTableProps<T> {
   /**
@@ -43,11 +46,14 @@ export interface DataTableProps<T> {
   loading?: boolean
   /** Show the search box. Client mode filters all columns; server mode reports the text. */
   searchable?: boolean
-  searchPlaceholder?: string
   selectable?: boolean
   onSelectionChange?: (rows: T[]) => void
   /** Adds the column menu and the CSV button. */
   exportFileName?: string
+  /** Column ids that start hidden (the person can show them again from the column menu): keeps a wide table inside a laptop screen. */
+  initiallyHidden?: readonly string[]
+  /** Where the actions column sits: `start` (the default, the first column) or `end` (the last column, for a short list whose name should be read first). */
+  actionsPlacement?: 'start' | 'end'
   /** Leave out the toolbar's Print icon: the page prints through its own Print button (all rows, with the report's title and filters). */
   hidePrint?: boolean
   columnMenu?: boolean
@@ -71,12 +77,27 @@ export interface DataTableProps<T> {
   exportAll?: ExportAllConfig<T>
   /** The card level the table is drawn as: `primary` on a page (the default), `secondary` inside a primary card or form section, `tertiary` one level deeper. */
   level?: CardLevel
+  /**
+   * Content of a full-width row under a row (an expanded row, id `{id}Row{rowId}Detail`); `null` or `undefined` shows none. The owner decides
+   * which rows are expanded (for example a toggle button in a column).
+   */
+  renderSubRow?: (row: T) => ReactNode
 }
 
 /** The row-actions column (`actionsColumn`) always leads the table, so the buttons sit at the same place on every list; the other columns keep their order. */
-const actionsFirst = <T,>(columns: ColumnDef<T>[]): ColumnDef<T>[] => [...columns.filter((c) => c.id === 'actions'), ...columns.filter((c) => c.id !== 'actions')]
+const placeActions = <T,>(columns: ColumnDef<T>[], placement: 'start' | 'end'): ColumnDef<T>[] => {
+  const actions = columns.filter((c) => c.id === 'actions')
+  const others = columns.filter((c) => c.id !== 'actions')
+  return placement === 'end' ? [...others, ...actions] : [...actions, ...others]
+}
 
 const ALIGN = { left: 'text-left', right: 'text-right', center: 'text-center' }
+
+/** A `fit` column (row actions, selection) is as narrow as its buttons (`w-px` lets the table shrink it to its content and the cell's `min-w-24`), so with few data columns it does not take an equal share of the width (Donor, 2026-11-25). */
+const FIT_WIDTH = 'w-px whitespace-nowrap'
+
+/** The least width of a column that holds a control (`meta.minWidth`). */
+const MIN_WIDTH = { sm: 'min-w-32', md: 'min-w-40', lg: 'min-w-56' }
 
 /**
  * The one data table (TanStack Table): sort, search, paging, column visibility, row selection and CSV export, over a full list
@@ -86,13 +107,16 @@ const ALIGN = { left: 'text-left', right: 'text-right', center: 'text-center' }
 const isInteractiveTarget = (target: EventTarget): boolean => target instanceof Element && target.closest('button, a, input, select, textarea, [role="menu"], [role="menuitem"]') !== null
 
 export function DataTable<T>({
-  id, columns, data, getRowId, loading, searchable = true, searchPlaceholder = 'Search...', selectable, onSelectionChange, exportFileName, hidePrint, columnMenu = true,
-  onRowClick, toolbarActions, bulkActions, emptyTitle = 'Nothing to show', emptyDescription, emptyAction, error, onRetry, initialPageSize = appConfig.defaultPageSize, server, exportAll, level = 'primary',
+  id, columns, data, getRowId, loading, searchable = true, selectable, onSelectionChange, exportFileName, initiallyHidden, actionsPlacement = 'start', hidePrint, columnMenu = true,
+  onRowClick, toolbarActions, bulkActions, emptyTitle = 'Nothing To Show', emptyDescription, emptyAction, error, onRetry, initialPageSize = appConfig.defaultPageSize, server, exportAll, level: levelProp,
+  renderSubRow,
 }: DataTableProps<T>) {
+  const panelLevel = useContext(CardLevelContext)
+  const level = levelProp ?? panelLevel
   const [sorting, setSorting] = useState<SortingState>([])
   const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize: initialPageSize })
   const [globalFilter, setGlobalFilter] = useState('')
-  const [visibility, setVisibility] = useState<VisibilityState>({})
+  const [visibility, setVisibility] = useState<VisibilityState>(() => Object.fromEntries((initiallyHidden ?? []).map((columnId) => [columnId, false])))
   const [selection, setSelection] = useState<RowSelectionState>({})
   const [exporting, setExporting] = useState(false)
   const [fullscreen, setFullscreen] = useState(false)
@@ -134,14 +158,14 @@ export function DataTable<T>({
           id: 'select',
           enableSorting: false,
           enableHiding: false,
-          meta: { system: true },
+          meta: { system: true, fit: true },
           header: ({ table: t }) => (
             <input id={id ? `${id}SelectAll` : undefined} type="checkbox" aria-label="Select All Rows" className="size-4 accent-primary-600" checked={t.getIsAllPageRowsSelected()} ref={(el) => { if (el) el.indeterminate = t.getIsSomePageRowsSelected() }} onChange={t.getToggleAllPageRowsSelectedHandler()} />
           ),
           cell: ({ row }) => <input id={id ? `${id}Row${row.id}Select` : undefined} type="checkbox" aria-label="Select Row" className="size-4 accent-primary-600" checked={row.getIsSelected()} onChange={row.getToggleSelectedHandler()} onClick={(e) => { e.stopPropagation() }} />,
-        }, ...actionsFirst(columns)]
-      : actionsFirst(columns),
-    [columns, selectable, id],
+        }, ...placeActions(columns, actionsPlacement)]
+      : placeActions(columns, actionsPlacement),
+    [columns, selectable, id, actionsPlacement],
   )
 
   const table = useReactTable({
@@ -156,6 +180,8 @@ export function DataTable<T>({
     onColumnVisibilityChange: setVisibility,
     onRowSelectionChange,
     enableRowSelection: Boolean(selectable),
+    globalFilterFn: searchAllColumns,
+    getColumnCanGlobalFilter: () => true,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: server ? undefined : getSortedRowModel(),
     getFilteredRowModel: server ? undefined : getFilteredRowModel(),
@@ -184,11 +210,13 @@ export function DataTable<T>({
     return () => { window.removeEventListener('keydown', onKey) }
   }, [fullscreen])
 
-  const exportCsv = async () => {
+  /** Writes the table to a file (as Parish): the whole filtered list in server mode when the page gave `exportAll`, else the rows on screen. */
+  const exportAs = async (write: (exported: ExportTable, fileName: string) => void) => {
+    const fileName = exportFileName ?? 'export'
     if (server && exportAll) {
       setExporting(true)
       try {
-        downloadCsv(toCsvFromItems(table.getVisibleLeafColumns(), await exportAll.load()), exportFileName ?? 'export')
+        write(toExportTableFromItems(table.getVisibleLeafColumns(), await exportAll.load()), fileName)
       } catch (error) {
         exportAll.onError(error)
       } finally {
@@ -197,7 +225,7 @@ export function DataTable<T>({
       return
     }
     const exportRows = server ? table.getRowModel().rows : table.getSortedRowModel().rows
-    downloadCsv(toCsv(table.getVisibleLeafColumns(), exportRows), exportFileName ?? 'export')
+    write(toExportTable(table.getVisibleLeafColumns(), exportRows), fileName)
   }
 
   return (
@@ -206,14 +234,16 @@ export function DataTable<T>({
     {fullscreen && <div className="fixed inset-0 z-40 bg-slate-900/70 backdrop-blur-[1px] print:hidden" onClick={() => { setFullscreen(false) }} aria-hidden />}
     <div className={cn('relative min-w-0 overflow-hidden print:overflow-visible', CARD_SURFACE[level], 'bg-surface dark:bg-surface-raised', fullscreen && 'fixed inset-4 z-[41] flex flex-col print:static print:inset-auto')}>
       {loading && <div className="absolute inset-x-0 top-0 z-10 h-1 animate-pulse bg-primary-600" role="progressbar" aria-label="Loading" />}
+      {!fullscreen && level === 'primary' && <div ref={claimTitleSlot} className="border-b border-line empty:hidden" />}
       {(searchable || columnMenu || exportFileName || toolbarActions) && (
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface px-3 py-2.5 print:hidden">
           <div className="flex flex-wrap items-center gap-2">
             {exportFileName && (
-              <div className="flex items-center gap-1">
-                <span className="text-xs font-medium text-fg-muted">Export:</span>
-                <IconButton id={id ? `${id}Export` : undefined} label="Download CSV" size="sm" tone="primary" icon={exporting ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />} disabled={rows.length === 0 || exporting} onClick={() => { void exportCsv() }} />
+              <div className="inline-flex h-8 items-center gap-0.5" role="group" aria-label="Export">
+                <span className="mr-1 text-sm font-medium text-fg-muted">Export</span>
                 {!hidePrint && <IconButton id={id ? `${id}Print` : undefined} label="Print" size="sm" tone="primary" icon={<Printer className="size-4" />} disabled={rows.length === 0} onClick={() => { window.print() }} />}
+                <IconButton id={id ? `${id}ExportExcel` : undefined} label="Export To Excel" size="sm" tone="primary" icon={exporting ? <Loader2 className="size-4 animate-spin" /> : <FileSpreadsheet className="size-4" />} disabled={rows.length === 0 || exporting} onClick={() => { void exportAs(downloadXlsx) }} />
+                <IconButton id={id ? `${id}ExportWord` : undefined} label="Export To Word" size="sm" tone="primary" icon={<FileText className="size-4" />} disabled={rows.length === 0 || exporting} onClick={() => { void exportAs(downloadDocx) }} />
               </div>
             )}
             {selectedRows.length > 0 && bulkActions?.(selectedRows)}
@@ -223,13 +253,13 @@ export function DataTable<T>({
             {columnMenu && <ColumnMenu id={id} columns={table.getAllLeafColumns().filter((c) => c.getCanHide() && !c.columnDef.meta?.system)} />}
             <IconButton id={id ? `${id}Fullscreen` : undefined} label={fullscreen ? 'Exit Fullscreen' : 'Fullscreen'} size="sm" icon={fullscreen ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />} onClick={() => { setFullscreen((v) => !v) }} className="border border-line-strong bg-surface" />
             {searchable && (
-              <div className="relative w-full sm:w-56">
+              <div className="relative w-full sm:w-80">
                 <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-fg-subtle" aria-hidden />
                 <input
                   id={id ? `${id}Search` : undefined}
                   type="search"
                   aria-label="Search Table"
-                  placeholder={searchPlaceholder}
+                  placeholder={SEARCH_PLACEHOLDER}
                   value={server ? searchText : globalFilter}
                   onChange={(e) => { if (server) setSearchText(e.target.value); else { setGlobalFilter(e.target.value) } }}
                   className="h-8 w-full rounded-lg border border-field-border bg-surface pr-3 pl-9 text-base text-fg md:text-sm placeholder:text-fg-subtle focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 focus:outline-none"
@@ -251,7 +281,7 @@ export function DataTable<T>({
                   const canSort = header.column.getCanSort()
                   const align = header.column.columnDef.meta?.align ?? 'left'
                   return (
-                    <th key={header.id} scope="col" aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined} className={cn('border-b border-line px-3 py-2.5 font-semibold whitespace-nowrap print:whitespace-normal', ALIGN[align], printHidden(header.column.id))}>
+                    <th key={header.id} scope="col" aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined} className={cn('border border-line-strong border-t-0 first:border-l-0 last:border-r-0 px-3 py-2.5 font-semibold whitespace-nowrap print:whitespace-normal', ALIGN[align], header.column.columnDef.meta?.fit && FIT_WIDTH, header.column.columnDef.meta?.minWidth && MIN_WIDTH[header.column.columnDef.meta.minWidth], printHidden(header.column.id))}>
                       {header.isPlaceholder ? null : canSort ? (
                         <button id={id ? `${id}Sort${toPascalCase(header.column.id)}` : undefined} type="button" onClick={header.column.getToggleSortingHandler()} className="flex w-full items-center justify-between gap-1.5 font-semibold hover:text-primary-700 dark:hover:text-primary-300">
                           {flexRender(header.column.columnDef.header, header.getContext())}
@@ -267,29 +297,38 @@ export function DataTable<T>({
           <tbody className="[&>tr:last-child>td]:border-b-0">
             {failed ? null : loading
               ? Array.from({ length: Math.min(effPagination.pageSize, 6) }, (_, i) => (
-                  <tr key={i}>{Array.from({ length: visibleColumnCount }, (_, c) => <td key={c} className="border-b border-line px-3 py-3"><Skeleton className="h-4 w-full max-w-40" /></td>)}</tr>
+                  <tr key={i}>{Array.from({ length: visibleColumnCount }, (_, c) => <td key={c} className="border border-line-strong border-t-0 first:border-l-0 last:border-r-0 px-3 py-3"><Skeleton className="h-4 w-full max-w-40" /></td>)}</tr>
                 ))
-              : rows.map((row) => (
-                  <tr
-                    key={row.id}
-                    id={id ? `${id}Row${row.id}` : undefined}
-                    data-selected={row.getIsSelected() || undefined}
-                    data-clickable={onRowClick ? '' : undefined}
-                    tabIndex={onRowClick ? 0 : undefined}
-                    onClick={onRowClick ? (event) => { if (!isInteractiveTarget(event.target)) onRowClick(row.original) } : undefined}
-                    onKeyDown={onRowClick ? (event) => {
-                      // Enter or Space on the row itself (not on a button, link or checkbox inside it) does what a click does.
-                      if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return
-                      event.preventDefault()
-                      onRowClick(row.original)
-                    } : undefined}
-                    className={cn('bg-surface transition-colors hover:bg-primary-50/60 data-selected:bg-primary-50 dark:hover:bg-primary-400/10 dark:data-selected:bg-primary-950/60', onRowClick && 'cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring')}
-                  >
-                    {row.getVisibleCells().map((cell) => (
-                      <td key={cell.id} className={cn('min-w-24 border-b border-line px-3 py-2.5 text-fg', ALIGN[cell.column.columnDef.meta?.align ?? 'left'], printHidden(cell.column.id))}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                    ))}
-                  </tr>
-                ))}
+              : rows.map((row) => {
+                  const subRow = renderSubRow?.(row.original)
+                  return (
+                    <Fragment key={row.id}>
+                      <tr
+                        id={id ? `${id}Row${row.id}` : undefined}
+                        data-selected={row.getIsSelected() || undefined}
+                        data-clickable={onRowClick ? '' : undefined}
+                        tabIndex={onRowClick ? 0 : undefined}
+                        onClick={onRowClick ? (event) => { if (!isInteractiveTarget(event.target)) onRowClick(row.original) } : undefined}
+                        onKeyDown={onRowClick ? (event) => {
+                          // Enter or Space on the row itself (not on a button, link or checkbox inside it) does what a click does.
+                          if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return
+                          event.preventDefault()
+                          onRowClick(row.original)
+                        } : undefined}
+                        className={cn('bg-surface transition-colors hover:bg-primary-50/60 data-selected:bg-primary-50 dark:hover:bg-primary-400/10 dark:data-selected:bg-primary-950/60', onRowClick && 'cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring')}
+                      >
+                        {row.getVisibleCells().map((cell) => (
+                          <td key={cell.id} className={cn('min-w-24 border border-line-strong border-t-0 first:border-l-0 last:border-r-0 px-3 py-2.5 text-fg', ALIGN[cell.column.columnDef.meta?.align ?? 'left'], cell.column.columnDef.meta?.fit && FIT_WIDTH, cell.column.columnDef.meta?.minWidth && MIN_WIDTH[cell.column.columnDef.meta.minWidth], printHidden(cell.column.id))}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                        ))}
+                      </tr>
+                      {subRow !== null && subRow !== undefined && (
+                        <tr id={id ? `${id}Row${row.id}Detail` : undefined}>
+                          <td colSpan={visibleColumnCount} className="border-b border-line bg-surface-muted/40 px-3 py-3">{subRow}</td>
+                        </tr>
+                      )}
+                    </Fragment>
+                  )
+                })}
           </tbody>
         </table>
         {failed ? (

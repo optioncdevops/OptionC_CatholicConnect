@@ -135,8 +135,9 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.Ministry
             Assert.Equal(5, _service.LastArgument);
             await controller.GetMinistryOptions();
             Assert.Equal(MinistryKind.Council, _service.LastKind);
-            await controller.GetMinistryMembers(6);
-            Assert.Equal(6, _service.LastArgument);
+            var membersQuery = new MinistryMemberQueryDTO { MinistryId = 6 };
+            await controller.GetMinistryMembers(membersQuery);
+            Assert.Same(membersQuery, _service.LastArgument);
             await controller.GetMinistryMember(7);
             Assert.Equal(7, _service.LastArgument);
             var query = new PersonSearchQueryDTO { PersonType = 10 };

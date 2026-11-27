@@ -82,6 +82,16 @@ namespace CatholicConnect.Unified.Tests
             Assert.Equal(expected, ConversionHelper.RichTextHasText(html));
         }
 
+        [Theory]
+        [InlineData("<p>Peace  be</p><p>with&nbsp;you</p>", "Peace be with you")]
+        [InlineData("Plain text", "Plain text")]
+        [InlineData("<p><br></p>", "")]
+        [InlineData(null, "")]
+        public void RichTextToText_Html_ReturnsTheVisibleTextOnOneLine(string? html, string expected)
+        {
+            Assert.Equal(expected, ConversionHelper.RichTextToText(html));
+        }
+
         [Fact]
         public void RichTextSanitizer_AllowLists_AreTheEditorTools()
         {

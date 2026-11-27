@@ -1,7 +1,9 @@
+import { useCallback } from 'react'
 import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import type { ApiResult } from '@app/api/unwrapEnvelope'
+import { loadAllPages } from '@modules/event-context'
 import { attendeeService } from '../services/attendeeService'
-import type { AttendeeEventPickQuery, AttendeeInput, AttendeeQuery, ImportResult } from '../types/Attendee.types'
+import type { AttendeeInput, AttendeeQuery, ImportResult } from '../types/Attendee.types'
 
 /** Query keys of the attendees module: one place, so a mutation invalidates exactly what it changed. The list keys hold the whole query. */
 export const attendeeKeys = {
@@ -9,7 +11,6 @@ export const attendeeKeys = {
   list: (query: AttendeeQuery) => ['attendees', 'list', query] as const,
   details: ['attendees', 'detail'] as const,
   detail: (eventId: number, id: number) => ['attendees', 'detail', eventId, id] as const,
-  events: (query: AttendeeEventPickQuery) => ['attendees', 'events', query] as const,
 }
 
 /** Refetches the lists and the open attendee after a change. */
@@ -31,10 +32,6 @@ export const useAttendeeDetail = (eventId: number, id: number | undefined) =>
     gcTime: 0,
     refetchOnWindowFocus: false,
   })
-
-/** The first page of the events that match the typed text, for the event picker; the previous page stays while the next one loads. */
-export const useAttendeeEventPicks = (query: AttendeeEventPickQuery) =>
-  useQuery({ queryKey: attendeeKeys.events(query), queryFn: () => attendeeService.events(query), select: (result) => result.data.items, placeholderData: keepPreviousData })
 
 /** An add answers with the `ApiResult` (and the new id) for the page's toast; the lists refetch. */
 export function useCreateAttendee() {
@@ -74,3 +71,11 @@ export function useImportAttendees() {
     onSuccess: () => invalidateAttendees(client),
   })
 }
+
+/** Every attendee of the current filter for the CSV export of the list: all pages are read, and their answers are written into `store`, which the answer columns read. */
+export const useAttendeeExport = () =>
+  useCallback(
+    (query: AttendeeQuery, store: Map<string, string>) =>
+      loadAllPages((pageNumber, pageSize) => attendeeService.list({ ...query, pageNumber, pageSize }).then((result) => result.data), store),
+    [],
+  )

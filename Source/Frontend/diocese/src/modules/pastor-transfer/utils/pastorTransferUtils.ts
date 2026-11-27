@@ -1,5 +1,5 @@
 import type { TableState } from '@app/components/dataTable'
-import type { Option } from '@app/components/form'
+import type { Option } from '@app/components/formControls'
 import { emptyToUndefined, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
 import type { PastorTransferMove, PastorTransferQuery, TransferChoice, TransferParish, TransferPastor, TransferReviewRow } from '../types/PastorTransfer.types'
 
@@ -10,7 +10,9 @@ export const PASTOR_TRANSFER_PATHS = Object.freeze({ list: '/pastor-transfer' } 
 export const PASTOR_TRANSFER_ROLE_OPTIONS: Option[] = [{ value: '6', label: 'Pastor' }, { value: '11', label: 'Associate Pastor' }, { value: '12', label: 'Assistant Pastor' }]
 
 /** The first option of the Transfer To select: no move for this person. */
-export const SAME_PARISH_LABEL = 'Same As Current Parish'
+/** The row choice that undoes a pending move, and the placeholder of a row that has none. */
+export const SAME_PARISH_LABEL = 'Keep Current Parish'
+export const NEW_PARISH_PLACEHOLDER = 'Select New Parish'
 
 /** What the review shows for a person who is not posted to a parish now. */
 export const NOT_POSTED_LABEL = 'Not Posted'

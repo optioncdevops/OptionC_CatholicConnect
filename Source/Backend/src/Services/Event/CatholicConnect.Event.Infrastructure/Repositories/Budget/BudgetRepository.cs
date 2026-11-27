@@ -17,7 +17,7 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Budget
         /// Request Flow: IBudgetService.GetBudgetListAsync() -> BudgetRepository.GetBudgetListAsync() -> SQL Server.
         /// Validation Details: None; the query DTO was validated before the action ran.
         /// Business Logic: Passes the paging, search and sort as given; the header, the page and the count are read in one round trip; no header row answers null.
-        /// Repository Interaction: Runs StoredProcedure.BudgetManage with ActionId DefaultNumber.Five (list) through IDapperHandler.QueryMultipleAsync.
+        /// Repository Interaction: Runs StoredProcedure.BudgetManage with ActionId DefaultNumber.Five (list) through IDapperHandler.QueryMultipleAsync, then QueryText.BudgetFundRaised for the Fund Raised total.
         /// Response Details: A BudgetPage, or null.
         /// </remarks>
         /// <param name="query">The event, paging, search and sort values.</param>
@@ -45,6 +45,9 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Budget
                 header?.PageSize = query.PageSize;
                 return header;
             }, CommandType.StoredProcedure);
+            var funds = page is null ? null : await dapperHandler.QueryFirstOrDefaultAsync<EventFundsResult>(QueryText.EventFunds, new { query.EventId }, CommandType.Text);
+            page?.FundRaised = (funds?.DonationAmount ?? 0) + (funds?.SponsorshipAmount ?? 0);
+            page?.TargetAmount = funds?.TargetAmount;
             return page;
         }
 
@@ -89,11 +92,11 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Budget
         /// Purpose: The expense table of the budget form.
         /// Request Flow: IBudgetService.GetExpenseListAsync() -> BudgetRepository.GetExpenseListAsync() -> SQL Server.
         /// Validation Details: None; the query DTO was validated before the action ran.
-        /// Business Logic: Passes the paging and sort as given; a budget that is not of the event (or an event of another parish) gives an empty page.
+        /// Business Logic: Passes the paging, search and sort as given; a budget that is not of the event (or an event of another parish) gives an empty page.
         /// Repository Interaction: Runs StoredProcedure.BudgetManage with ActionId DefaultNumber.Ten (expenses) through IDapperHandler.QueryMultipleAsync.
         /// Response Details: A PagedResult of ExpenseResult.
         /// </remarks>
-        /// <param name="query">The event, the budget, paging and sort values.</param>
+        /// <param name="query">The event, the budget, paging, search and sort values.</param>
         /// <returns>The page and the total count.</returns>
         public async Task<PagedResult<ExpenseResult>> GetExpenseListAsync(ExpenseQueryDTO query)
         {
@@ -105,6 +108,7 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Budget
             parameters.Add(Params.Budget.BudgetId, query.BudgetId, DbType.Int32);
             parameters.Add(Params.Common.PageNumber, query.PageNumber, DbType.Int32);
             parameters.Add(Params.Common.PageSize, query.PageSize, DbType.Int32);
+            parameters.Add(Params.Common.Search, query.Search, DbType.String, size: Constant.Paging.MaxSearchLength);
             parameters.Add(Params.Common.SortBy, query.SortBy, DbType.String, size: Constant.Paging.MaxSortByLength);
             parameters.Add(Params.Common.SortDescending, query.SortDescending, DbType.Boolean);
             var page = await dapperHandler.QueryMultipleAsync(StoredProcedure.BudgetManage, parameters, async grid => new PagedResult<ExpenseResult>

@@ -107,7 +107,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Giving
             parameters.Add(Params.Giving.StatusGroupId, query.StatusGroupId, DbType.Int32);
             parameters.Add(Params.Common.PageNumber, query.PageNumber, DbType.Int32);
             parameters.Add(Params.Common.PageSize, query.PageSize, DbType.Int32);
-            parameters.Add(Params.Common.Search, string.IsNullOrWhiteSpace(query.Search) ? null : query.Search.Trim(), DbType.AnsiString, size: Constant.Paging.MaxSearchLength);
+            parameters.Add(Params.Common.Search, string.IsNullOrWhiteSpace(query.Search) ? null : query.Search.Trim(), DbType.String, size: Constant.Paging.MaxSearchLength);
             parameters.Add(Params.Common.SortBy, query.SortBy, DbType.AnsiString, size: Constant.Paging.MaxSortByLength);
             parameters.Add(Params.Common.SortDescending, query.SortDescending, DbType.Boolean);
             var page = await dapperHandler.QueryMultipleAsync(StoredProcedure.GivingManage, parameters, async grid =>
@@ -140,10 +140,10 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Giving
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Seven, DbType.Int32);
             parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
             parameters.Add(Params.Common.DonorTypeId, query.DonorTypeId, DbType.Int32);
-            parameters.Add(Params.Giving.IsActive, query.IsActive, DbType.Boolean);
+            parameters.Add(Params.Common.IsActive, query.IsActive, DbType.Boolean);
             parameters.Add(Params.Common.PageNumber, query.PageNumber, DbType.Int32);
             parameters.Add(Params.Common.PageSize, query.PageSize, DbType.Int32);
-            parameters.Add(Params.Common.Search, string.IsNullOrWhiteSpace(query.Search) ? null : query.Search.Trim(), DbType.AnsiString, size: Constant.Paging.MaxSearchLength);
+            parameters.Add(Params.Common.Search, string.IsNullOrWhiteSpace(query.Search) ? null : query.Search.Trim(), DbType.String, size: Constant.Paging.MaxSearchLength);
             parameters.Add(Params.Common.SortBy, query.SortBy, DbType.AnsiString, size: Constant.Paging.MaxSortByLength);
             parameters.Add(Params.Common.SortDescending, query.SortDescending, DbType.Boolean);
             var page = await dapperHandler.QueryMultipleAsync(StoredProcedure.GivingManage, parameters, async grid =>
@@ -183,7 +183,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Giving
             parameters.Add(Params.Giving.ListKind, query.ListKind, DbType.Int32);
             parameters.Add(Params.Common.PageNumber, query.PageNumber, DbType.Int32);
             parameters.Add(Params.Common.PageSize, query.PageSize, DbType.Int32);
-            parameters.Add(Params.Common.Search, string.IsNullOrWhiteSpace(query.Search) ? null : query.Search.Trim(), DbType.AnsiString, size: Constant.Paging.MaxSearchLength);
+            parameters.Add(Params.Common.Search, string.IsNullOrWhiteSpace(query.Search) ? null : query.Search.Trim(), DbType.String, size: Constant.Paging.MaxSearchLength);
             parameters.Add(Params.Common.SortBy, query.SortBy, DbType.AnsiString, size: Constant.Paging.MaxSortByLength);
             parameters.Add(Params.Common.SortDescending, query.SortDescending, DbType.Boolean);
             var page = await dapperHandler.QueryMultipleAsync(StoredProcedure.GivingManage, parameters, async grid =>
@@ -234,7 +234,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Giving
             parameters.Add(Params.Giving.AuthorizedUntil, isRecurring ? input.AuthorizedUntil?.Date : null, DbType.Date);
             parameters.Add(Params.Giving.RecurringDays, input.DonationFrequency == GivingLimits.FrequencyWeekly ? input.RecurringDays : null, DbType.AnsiStringFixedLength, size: GivingLimits.RecurringDaysLength);
             parameters.Add(Params.Giving.RecurringDate, input.DonationFrequency is GivingLimits.FrequencyMonthly or GivingLimits.FrequencyAnnual ? (byte?)input.RecurringDate : null, DbType.Byte);
-            parameters.Add(Params.Giving.PrayerIntention, string.IsNullOrWhiteSpace(input.PrayerIntention) ? null : input.PrayerIntention.Trim(), DbType.AnsiString, size: GivingLimits.PrayerIntentionMaxLength);
+            parameters.Add(Params.Giving.PrayerIntention, string.IsNullOrWhiteSpace(input.PrayerIntention) ? null : input.PrayerIntention.Trim(), DbType.String, size: GivingLimits.PrayerIntentionMaxLength);
             var outcome = await dapperHandler.QuerySingleAsync<GivingSaveResult>(StoredProcedure.GivingManage, parameters, CommandType.StoredProcedure);
             return outcome;
         }
@@ -277,7 +277,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Giving
             parameters.Add(Params.Giving.AuthorizedUntil, isRecurring ? input.AuthorizedUntil?.Date : null, DbType.Date);
             parameters.Add(Params.Giving.RecurringDays, input.DonationFrequency == GivingLimits.FrequencyWeekly ? input.RecurringDays : null, DbType.AnsiStringFixedLength, size: GivingLimits.RecurringDaysLength);
             parameters.Add(Params.Giving.RecurringDate, input.DonationFrequency is GivingLimits.FrequencyMonthly or GivingLimits.FrequencyAnnual ? (byte?)input.RecurringDate : null, DbType.Byte);
-            parameters.Add(Params.Giving.PrayerIntention, string.IsNullOrWhiteSpace(input.PrayerIntention) ? null : input.PrayerIntention.Trim(), DbType.AnsiString, size: GivingLimits.PrayerIntentionMaxLength);
+            parameters.Add(Params.Giving.PrayerIntention, string.IsNullOrWhiteSpace(input.PrayerIntention) ? null : input.PrayerIntention.Trim(), DbType.String, size: GivingLimits.PrayerIntentionMaxLength);
             var outcome = await dapperHandler.QuerySingleAsync<GivingSaveResult>(StoredProcedure.GivingManage, parameters, CommandType.StoredProcedure);
             return outcome;
         }
@@ -303,7 +303,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Giving
             parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
             parameters.Add(Params.Giving.ScheduleId, input.ScheduleId, DbType.Int32);
             parameters.Add(Params.Giving.StopOn, input.StopOn?.Date, DbType.Date);
-            parameters.Add(Params.Giving.Comments, string.IsNullOrWhiteSpace(input.Comments) ? null : input.Comments.Trim(), DbType.AnsiString, size: GivingLimits.StopCommentsMaxLength);
+            parameters.Add(Params.Giving.Comments, string.IsNullOrWhiteSpace(input.Comments) ? null : input.Comments.Trim(), DbType.String, size: GivingLimits.StopCommentsMaxLength);
             var outcome = await dapperHandler.QuerySingleAsync<GivingSaveResult>(StoredProcedure.GivingManage, parameters, CommandType.StoredProcedure);
             return outcome;
         }

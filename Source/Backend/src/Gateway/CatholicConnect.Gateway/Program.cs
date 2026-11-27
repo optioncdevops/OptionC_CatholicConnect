@@ -15,7 +15,7 @@ builder.Services.AddReverseProxy()
 builder.Services.AddSingleton<GatewayDocsCatalog>();
 
 builder.Services.Configure<ForwardedHeadersOptions>(options => options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto);
-builder.Services.AddCorsSetup(builder.Configuration);
+builder.Services.AddCorsSetup(builder.Configuration, builder.Environment);
 
 // Limits the request body size to prevent denial of service through huge uploads.
 builder.Services.Configure<KestrelServerOptions>(options => options.Limits.MaxRequestBodySize = 10 * 1024 * 1024);

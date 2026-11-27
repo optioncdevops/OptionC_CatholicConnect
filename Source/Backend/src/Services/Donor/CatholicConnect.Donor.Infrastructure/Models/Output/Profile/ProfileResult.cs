@@ -33,4 +33,22 @@ namespace CatholicConnect.Donor.Infrastructure.Models.Output.Profile
         /// </summary>
         public string? FileName { get; set; }
     }
+
+    /// <summary>
+    /// The default date range of an Admin list (Donor.usp_Event_Manage ActionId 10, Donor.usp_Donor_Manage ActionId 13; script 047): the
+    /// earliest and latest value of the column the list's date filter uses, over the rows the list shows with no filter. Both are null when the
+    /// list has no row.
+    /// </summary>
+    public class ListDateRangeResult
+    {
+        /// <summary>
+        /// Gets or sets the earliest date, or null when the list has no row.
+        /// </summary>
+        public DateTime? DateFrom { get; set; }
+
+        /// <summary>
+        /// Gets or sets the latest date, or null when the list has no row.
+        /// </summary>
+        public DateTime? DateTo { get; set; }
+    }
 }

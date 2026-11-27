@@ -24,6 +24,8 @@ namespace CatholicConnect.Event.API
             services.AddScoped<IEventRepository, EventRepository>();
             services.AddScoped<IEventFileRepository, EventFileRepository>();
             services.AddScoped<IEventSettingRepository, EventSettingRepository>();
+            services.AddScoped<IRoleRightRepository, RoleRightRepository>();
+            services.AddScoped<IRoleRepository, RoleRepository>();
             services.AddScoped<IOrganizationProfileRepository, OrganizationProfileRepository>();
             services.AddScoped<ISpeakerRepository, SpeakerRepository>();
             services.AddScoped<ISponsorRepository, SponsorRepository>();
@@ -43,6 +45,7 @@ namespace CatholicConnect.Event.API
             services.AddScoped<IChecklistRepository, ChecklistRepository>();
             services.AddScoped<IDashboardRepository, DashboardRepository>();
             services.AddScoped<IContactRepository, ContactRepository>();
+            services.AddScoped<IUserRepository, UserRepository>();
             services.AddScoped<ILiveStreamRepository, LiveStreamRepository>();
             services.AddScoped<IDonationRepository, DonationRepository>();
             services.AddScoped<IInKindItemRepository, InKindItemRepository>();
@@ -54,6 +57,8 @@ namespace CatholicConnect.Event.API
             services.AddScoped<IEventService, EventService>();
             services.AddScoped<IEventFileService, EventFileService>();
             services.AddScoped<IEventSettingService, EventSettingService>();
+            services.AddScoped<IRoleRightService, RoleRightService>();
+            services.AddScoped<IRoleService, RoleService>();
             services.AddScoped<IOrganizationProfileService, OrganizationProfileService>();
             services.AddScoped<ISpeakerService, SpeakerService>();
             services.AddScoped<ISponsorService, SponsorService>();
@@ -76,6 +81,7 @@ namespace CatholicConnect.Event.API
             services.AddScoped<IChecklistService, ChecklistService>();
             services.AddScoped<IDashboardService, DashboardService>();
             services.AddScoped<IContactService, ContactService>();
+            services.AddScoped<IUserService, UserService>();
             services.AddScoped<ILiveStreamService, LiveStreamService>();
             services.AddScoped<IDonationService, DonationService>();
             services.AddScoped<IInKindItemService, InKindItemService>();
@@ -83,8 +89,9 @@ namespace CatholicConnect.Event.API
             services.AddScoped<IEvaluationService, EvaluationService>();
             services.AddScoped<IParticipantSurveyService, ParticipantSurveyService>();
 
-            // Payment provider of the bookings: none until the owner supplies it (decision EV6); replace this registration with the provider's gateway
-            services.AddScoped<IPaymentGateway, NotConfiguredPaymentGateway>();
+            // Payment provider of the bookings: MattMoney as in the legacy portal (MattMoney:BaseUrl; empty = no provider, a paid booking stays Pending Payment)
+            services.Configure<MattMoneySetting>(configuration.GetSection(MattMoneySetting.SectionName));
+            services.AddHttpClient<IPaymentGateway, MattMoneyPaymentGateway>(client => client.Timeout = TimeSpan.FromSeconds(PaymentLimits.ProviderTimeoutSeconds));
 
             // Security: the Event service issues the portal's tokens (JWTSetting) and checks the menu rights on the server before every action
             services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
@@ -94,6 +101,9 @@ namespace CatholicConnect.Event.API
 
             // Shared library of the Event and Donor services (CatholicConnect.EDCommon): its repositories and services
             services.AddEDCommonSetup();
+
+            // CFR sync shared with the Donor service (CfrSync:BaseUrl, ClientId, ClientSecret; the secret comes from user secrets or the environment, never a committed file); Event only sends the users it saves
+            services.AddCfrSyncSetup(configuration);
 
             // FluentValidation - validators run before controller actions
             services.AddValidatorsFromAssembly(typeof(ServiceExtension).Assembly);

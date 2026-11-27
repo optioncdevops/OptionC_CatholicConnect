@@ -28,7 +28,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.Parish
             var parameters = new DynamicParameters();
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Five, DbType.Int32);
             parameters.Add(Params.Common.DioceseId, userContext.DioceseId, DbType.Int32);
-            parameters.Add(Params.Parish.VicariateId, query.VicariateId, DbType.Int32);
+            parameters.Add(Params.Common.VicariateId, query.VicariateId, DbType.Int32);
             parameters.Add(Params.Common.PageNumber, query.PageNumber, DbType.Int32);
             parameters.Add(Params.Common.PageSize, query.PageSize, DbType.Int32);
             parameters.Add(Params.Common.Search, query.Search, DbType.String, size: Constant.Paging.MaxSearchLength);
@@ -135,7 +135,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.Parish
             parameters.Add(Params.Parish.AssistantPastorIds, CommonMethods.SerializeObject(input.AssistantPastorIds), DbType.String, size: SqlSize.Max);
             parameters.Add(Params.Common.Name, input.Name, DbType.String, size: ParishLimits.NameMaxLength);
             parameters.Add(Params.Common.Patron, input.Patron, DbType.String, size: ParishLimits.NameMaxLength);
-            parameters.Add(Params.Parish.VicariateId, input.VicariateId, DbType.Int32);
+            parameters.Add(Params.Common.VicariateId, input.VicariateId, DbType.Int32);
             parameters.Add(Params.Common.StartedOn, input.StartedOn, DbType.Date);
             parameters.Add(Params.Common.EstablishedOn, input.EstablishedOn, DbType.Date);
             parameters.Add(Params.Common.AddressLine1, input.AddressLine1, DbType.String, size: ParishLimits.TextMaxLength);
@@ -172,14 +172,13 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.Parish
         /// Purpose: Save the edit form.
         /// Request Flow: IParishService.UpdateParishAsync() -> IParishRepository.UpdateParishAsync() -> SQL Server.
         /// Validation Details: Parameter mapping only.
-        /// Business Logic: Passes UserContextData.DioceseId as the diocese and UserContextData.UserId as UpdatedBy; a null password keeps the current one; the procedure encrypts a new one.
+        /// Business Logic: Passes UserContextData.DioceseId as the diocese and UserContextData.UserId as UpdatedBy and no administrator value: the procedure (script 492) keeps dbo.Parish.AdminUserId and the administrator's dbo.UserDetails row as they are.
         /// Repository Interaction: Runs StoredProcedure.ParishManage with ActionId DefaultNumber.Two (update) through IDapperHandler.ExecuteScalarAsync.
         /// Response Details: A ParishSaveStatus.
         /// </remarks>
         /// <param name="input">The identifier and the new values.</param>
-        /// <param name="adminPassword">A new administrator password as typed, or null to keep the current one.</param>
         /// <returns>The result code of the procedure.</returns>
-        public async Task<ParishSaveStatus> UpdateParishAsync(ParishUpdateDTO input, string? adminPassword)
+        public async Task<ParishSaveStatus> UpdateParishAsync(ParishUpdateDTO input)
         {
             ArgumentNullException.ThrowIfNull(input);
             var parameters = new DynamicParameters();
@@ -188,7 +187,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.Parish
             parameters.Add(Params.Common.Id, input.Id, DbType.Int32);
             parameters.Add(Params.Common.Name, input.Name, DbType.String, size: ParishLimits.NameMaxLength);
             parameters.Add(Params.Common.Patron, input.Patron, DbType.String, size: ParishLimits.NameMaxLength);
-            parameters.Add(Params.Parish.VicariateId, input.VicariateId, DbType.Int32);
+            parameters.Add(Params.Common.VicariateId, input.VicariateId, DbType.Int32);
             parameters.Add(Params.Common.StartedOn, input.StartedOn, DbType.Date);
             parameters.Add(Params.Common.EstablishedOn, input.EstablishedOn, DbType.Date);
             parameters.Add(Params.Common.AddressLine1, input.AddressLine1, DbType.String, size: ParishLimits.TextMaxLength);
@@ -204,11 +203,6 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.Parish
             parameters.Add(Params.Parish.Landmark, input.Landmark, DbType.String, size: ParishLimits.TextMaxLength);
             parameters.Add(Params.Common.History, input.History, DbType.String, size: SqlSize.Max);
             parameters.Add(Params.Common.Notes, input.Notes, DbType.String, size: SqlSize.Max);
-            parameters.Add(Params.Parish.AdminFirstName, input.AdminFirstName, DbType.String, size: ParishLimits.PersonNameMaxLength);
-            parameters.Add(Params.Parish.AdminLastName, input.AdminLastName, DbType.String, size: ParishLimits.PersonNameMaxLength);
-            parameters.Add(Params.Parish.AdminGender, input.AdminGender, DbType.Byte);
-            parameters.Add(Params.Parish.AdminEmail, input.AdminEmail, DbType.String, size: AuthenticationLimits.EmailMaxLength);
-            parameters.Add(Params.Parish.AdminPassword, adminPassword, DbType.String, size: AuthenticationLimits.PasswordMaxLength);
             parameters.Add(Params.Common.UpdatedBy, userContext.UserId, DbType.Int32);
             int status = await dapperHandler.ExecuteScalarAsync<int>(StoredProcedure.ParishManage, parameters, CommandType.StoredProcedure);
             return (ParishSaveStatus)status;

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Mail } from 'lucide-react'
 import { useForm, type FieldErrors } from 'react-hook-form'
@@ -6,8 +6,8 @@ import { Link, useLocation, useNavigate, useNavigation } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormTextField } from '@app/components/form'
-import { PageHeader, Stack, Text } from '@app/components/layout'
-import { Button, Icon } from '@app/components/ui'
+import { PageHeader, Show, Stack, Text } from '@app/components/layout'
+import { Alert, Button, Icon } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useSignIn } from '../hooks/useAccount'
 import type { SignInFormValues } from '../types/Account.types'
@@ -37,6 +37,11 @@ export default function SignInPage() {
   const returnState = toReturnState(location.state)
   //#endregion
 
+  //#region Effects
+  // A toast of the page the visitor came from (a refused ticket choice) must not follow them here.
+  useEffect(() => { notify.dismissAll() }, [])
+  //#endregion
+
   //#region Handlers
   const onValid = async (values: SignInFormValues) => {
     setFormError(undefined)
@@ -57,6 +62,9 @@ export default function SignInPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      <Show when={returnState.from !== undefined}>
+        <Alert tone="info" title="One More Step">Sign in, or create a free account with just your name, email and a password, to finish. Your choice is kept.</Alert>
+      </Show>
       <Form id="formSignIn" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
         <FormRequiredNote id="txtSignInRequiredNote" />
         <FormSection id="sectionSignIn" title="Sign In Details" description="Sign in to book tickets and see your events.">

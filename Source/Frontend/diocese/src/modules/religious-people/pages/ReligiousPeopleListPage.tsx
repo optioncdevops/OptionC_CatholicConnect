@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import { useLocation, useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -12,7 +12,7 @@ import { joinFilled } from '@app/utilities/valueConvert'
 import { useDeleteReligiousPerson, useReligiousPeople } from '../hooks/useReligiousPeople'
 import type { ReligiousKind, ReligiousPersonRow } from '../types/ReligiousPerson.types'
 import { RELIGIOUS_CHOOSES_PARISH } from '../utils/religiousPortal'
-import { RELIGIOUS_KINDS, religiousKindFromPath, toReligiousPersonQuery } from '../utils/religiousPersonUtils'
+import { RELIGIOUS_KINDS, congregationText, religiousKindFromPath, toReligiousPersonQuery } from '../utils/religiousPersonUtils'
 
 /**
  * Religious Men, Religious Women and Seminarians (legacy "Religious Men Details", "Religious Women Details", "Semenarian Details"): the people of the page's
@@ -61,7 +61,8 @@ function ReligiousPeopleList({ kind }: { kind: ReligiousKind }) {
     { id: 'designation', header: 'Designation', accessorKey: 'designationName' },
     ...(RELIGIOUS_CHOOSES_PARISH || kind === 'seminarians'
       ? [{ id: 'parishName', header: 'Parish', accessorFn: (row: ReligiousPersonRow) => joinFilled([row.parishName, row.missionParishName], ' / ') || '-' }]
-      : [{ id: 'missionParish', header: 'Mission Parish', accessorFn: (row: ReligiousPersonRow) => row.missionParishName ?? '-', enableSorting: false }]),
+      : [{ id: 'missionParish', header: 'Cluster', accessorFn: (row: ReligiousPersonRow) => row.missionParishName ?? '-', enableSorting: false }]),
+    { id: 'congregation', header: 'Congregation', accessorFn: (row) => congregationText(row), enableSorting: false },
     { id: 'email', header: 'Email', accessorKey: 'email' },
     { id: 'mobile', header: 'Mobile Number', accessorKey: 'mobile', enableSorting: false },
     { id: 'signIn', header: 'Sign-In', accessorFn: (row) => (row.hasPortalAccess ? 'Yes' : 'No'), enableSorting: false, cell: ({ row }) => (
@@ -99,7 +100,6 @@ function ReligiousPeopleList({ kind }: { kind: ReligiousKind }) {
         loading={isLoading || isFetching}
         error={error ? errorMessage(error) : undefined}
         onRetry={() => { void refetch() }}
-        searchPlaceholder="Search by last name, first name or email"
         exportFileName={config.exportName}
         onRowClick={(row) => { void navigate(config.editPath, { state: { id: row.id } }) }}
         emptyTitle="No Records Found"

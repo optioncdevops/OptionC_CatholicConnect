@@ -1,0 +1,5 @@
+export { workRoutes } from './routes'
+export * from './types/Work.types'
+export * from './services/workService'
+export * from './utils/workUtils'
+export * from './validators/Work.validator'

@@ -1,7 +1,7 @@
 namespace CatholicConnect.Event.Infrastructure.Constants
 {
     /// <summary>
-    /// The eight editable lists of the Event support data, the value of NodeId. The values are stored in Event.SupportData.NodeId and passed to
+    /// The nine editable lists of the Event support data, the value of NodeId. The values are stored in Event.SupportData.NodeId and passed to
     /// Event.usp_SupportData_Manage and never change.
     /// </summary>
     public enum SupportDataNode
@@ -28,7 +28,10 @@ namespace CatholicConnect.Event.Infrastructure.Constants
         TaskCategory = 7,
 
         /// <summary>Ticket Type (menu "Ticket Types").</summary>
-        TicketType = 8
+        TicketType = 8,
+
+        /// <summary>Budget Category: the cost types of a budget line, such as Venue or Food And Drink (menu "Budget Categories", script 150).</summary>
+        BudgetCategory = 9
     }
 
     /// <summary>
@@ -40,7 +43,7 @@ namespace CatholicConnect.Event.Infrastructure.Constants
         /// <summary>The longest name of a row (Event.SupportData.Name nvarchar(50)).</summary>
         public const int NameMaxLength = 50;
 
-        /// <summary>The characters a name may hold (decision P1-2): letters, spaces, the apostrophe, the hyphen, the ampersand and the period.</summary>
-        public const string NamePattern = @"^[\p{L} '\-&.]+$";
+        /// <summary>The characters a name may hold (decision P1-2, widened 2026-11-18 to the legacy input rule): letters, spaces, the apostrophe, the hyphen, the ampersand, the period, the comma, the slash and the parentheses.</summary>
+        public const string NamePattern = @"^[\p{L} '\-&.,/()]+$";
     }
 }

@@ -413,5 +413,347 @@ namespace CatholicConnect.ParishAcutis.API.Constants
             /// <summary>Description of ImportCommit.</summary>
             public const string ImportCommitDescription = "Checks an uploaded Excel workbook again and saves every reading in one transaction, or none when the file has an error or a date is taken.";
         }
+
+        /// <summary>
+        /// Swagger texts of CongregationController.
+        /// </summary>
+        public static class Congregation
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The global master of the religious congregations of men and women, kept by the Acutis portal: list, add, edit, delete and logo.";
+
+            /// <summary>Summary of GetCongregations.</summary>
+            public const string GetCongregationsSummary = "Get congregations";
+
+            /// <summary>Description of GetCongregations.</summary>
+            public const string GetCongregationsDescription = "Returns one page of the congregation master, searched by the start of the name or abbreviation, filtered by type, canonical right and active, and sorted by name, abbreviation, type, right or number of dioceses.";
+
+            /// <summary>Summary of GetCongregation.</summary>
+            public const string GetCongregationSummary = "Get congregation";
+
+            /// <summary>Description of GetCongregation.</summary>
+            public const string GetCongregationDescription = "Returns one congregation with every field of the form, its home diocese, generalate country, logo flag and the number of its dioceses and provinces.";
+
+            /// <summary>Summary of GetCongregationOptions.</summary>
+            public const string GetCongregationOptionsSummary = "Get congregation options";
+
+            /// <summary>Description of GetCongregationOptions.</summary>
+            public const string GetCongregationOptionsDescription = "Returns the active congregations whose name or abbreviation starts with the search text (at most the page size, optionally of one type) and the live dioceses.";
+
+            /// <summary>Summary of SaveCongregation.</summary>
+            public const string SaveCongregationSummary = "Add a congregation";
+
+            /// <summary>Description of SaveCongregation.</summary>
+            public const string SaveCongregationDescription = "Adds a congregation to the master; refuses a name already used by a congregation of the same type.";
+
+            /// <summary>Summary of UpdateCongregation.</summary>
+            public const string UpdateCongregationSummary = "Update a congregation";
+
+            /// <summary>Description of UpdateCongregation.</summary>
+            public const string UpdateCongregationDescription = "Saves the changes to a congregation; refuses a used name and a change of type while the congregation is present in a diocese.";
+
+            /// <summary>Summary of DeleteCongregation.</summary>
+            public const string DeleteCongregationSummary = "Delete a congregation";
+
+            /// <summary>Description of DeleteCongregation.</summary>
+            public const string DeleteCongregationDescription = "Deletes a congregation (a soft delete) and its logo; refused while a diocese or a province uses it.";
+
+            /// <summary>Summary of GetCongregationLogo.</summary>
+            public const string GetCongregationLogoSummary = "Get congregation logo";
+
+            /// <summary>Description of GetCongregationLogo.</summary>
+            public const string GetCongregationLogoDescription = "Returns the logo of a congregation as a PNG or JPEG file.";
+
+            /// <summary>Summary of SaveCongregationLogo.</summary>
+            public const string SaveCongregationLogoSummary = "Upload congregation logo";
+
+            /// <summary>Description of SaveCongregationLogo.</summary>
+            public const string SaveCongregationLogoDescription = "Stores a PNG or JPEG logo of at most 1 MB under a name chosen by the server and replaces the previous logo.";
+
+            /// <summary>Summary of DeleteCongregationLogo.</summary>
+            public const string DeleteCongregationLogoSummary = "Remove congregation logo";
+
+            /// <summary>Description of DeleteCongregationLogo.</summary>
+            public const string DeleteCongregationLogoDescription = "Removes the logo of a congregation and its file.";
+        }
+
+        /// <summary>
+        /// Swagger texts of CongregationProvinceController.
+        /// </summary>
+        public static class CongregationProvince
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The provinces of a congregation of the master: list, add, edit and delete.";
+
+            /// <summary>Summary of GetProvinces.</summary>
+            public const string GetProvincesSummary = "Get provinces";
+
+            /// <summary>Description of GetProvinces.</summary>
+            public const string GetProvincesDescription = "Returns one page of the provinces of a congregation, searched by the start of the name and sorted by name, city, provincial superior or active.";
+
+            /// <summary>Summary of GetProvince.</summary>
+            public const string GetProvinceSummary = "Get province";
+
+            /// <summary>Description of GetProvince.</summary>
+            public const string GetProvinceDescription = "Returns one province with its address and contact.";
+
+            /// <summary>Summary of SaveProvince.</summary>
+            public const string SaveProvinceSummary = "Add a province";
+
+            /// <summary>Description of SaveProvince.</summary>
+            public const string SaveProvinceDescription = "Adds a province to a congregation; refuses a name the congregation already has.";
+
+            /// <summary>Summary of UpdateProvince.</summary>
+            public const string UpdateProvinceSummary = "Update a province";
+
+            /// <summary>Description of UpdateProvince.</summary>
+            public const string UpdateProvinceDescription = "Saves the changes to a province; refuses a name the congregation already has.";
+
+            /// <summary>Summary of DeleteProvince.</summary>
+            public const string DeleteProvinceSummary = "Delete a province";
+
+            /// <summary>Description of DeleteProvince.</summary>
+            public const string DeleteProvinceDescription = "Deletes a province (a soft delete); refused while a diocese uses it.";
+        }
+
+        /// <summary>
+        /// Swagger texts of CongregationRequestController.
+        /// </summary>
+        public static class CongregationRequest
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The review of the dioceses' requests for a new congregation: list, read with similar congregations, approve as new or linked to an existing one, reject.";
+
+            /// <summary>Summary of GetRequests.</summary>
+            public const string GetRequestsSummary = "Get congregation requests";
+
+            /// <summary>Description of GetRequests.</summary>
+            public const string GetRequestsDescription = "Returns one page of the requests of every diocese, pending first, filtered by status, type and diocese.";
+
+            /// <summary>Summary of GetRequest.</summary>
+            public const string GetRequestSummary = "Get congregation request";
+
+            /// <summary>Description of GetRequest.</summary>
+            public const string GetRequestDescription = "Returns one request and up to ten congregations of the same type with the same abbreviation or a similar name.";
+
+            /// <summary>Summary of ApproveRequest.</summary>
+            public const string ApproveRequestSummary = "Approve a congregation request";
+
+            /// <summary>Description of ApproveRequest.</summary>
+            public const string ApproveRequestDescription = "Approves a pending request in one transaction: creates the congregation (or links an existing one of the same type), adds it to the requesting diocese and marks the request approved.";
+
+            /// <summary>Summary of RejectRequest.</summary>
+            public const string RejectRequestSummary = "Reject a congregation request";
+
+            /// <summary>Description of RejectRequest.</summary>
+            public const string RejectRequestDescription = "Rejects a pending request with a note the diocese reads.";
+        }
+
+        /// <summary>
+        /// Operation summaries and descriptions of the CongregationUserController (the Users tab of the congregation form).
+        /// </summary>
+        public static class CongregationUser
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The Congregation portal accounts of a congregation of the master: onboard its Provincials, edit, deactivate and reset the password of its accounts.";
+
+            /// <summary>Summary of GetUsers.</summary>
+            public const string GetUsersSummary = "List the portal accounts of a congregation";
+
+            /// <summary>Description of GetUsers.</summary>
+            public const string GetUsersDescription = "Returns one page of the Provincials and Local Superiors of a congregation; search by first name, last name or e-mail prefix, sort by name, email, role, province, house, diocese, status or lastSignInAt, optional role and isActive filters.";
+
+            /// <summary>Summary of SaveUser.</summary>
+            public const string SaveUserSummary = "Add a Provincial";
+
+            /// <summary>Description of SaveUser.</summary>
+            public const string SaveUserDescription = "Creates the Provincial of a congregation, or of one of its provinces (required when the congregation has provinces), with a starting password; the e-mail must not be used by another account.";
+
+            /// <summary>Summary of UpdateUser.</summary>
+            public const string UpdateUserSummary = "Update a portal account";
+
+            /// <summary>Description of UpdateUser.</summary>
+            public const string UpdateUserDescription = "Updates the names, e-mail, status and (for a Provincial) the province of a portal account of the congregation.";
+
+            /// <summary>Summary of DeactivateUser.</summary>
+            public const string DeactivateUserSummary = "Deactivate a portal account";
+
+            /// <summary>Description of DeactivateUser.</summary>
+            public const string DeactivateUserDescription = "Deactivates a portal account of the congregation: it can no longer sign in and its open session is refused on the next request.";
+
+            /// <summary>Summary of ResetUserPassword.</summary>
+            public const string ResetUserPasswordSummary = "Set a new password of a portal account";
+
+            /// <summary>Description of ResetUserPassword.</summary>
+            public const string ResetUserPasswordDescription = "Sets a new password (typed twice, the password rules) of a portal account of the congregation; earlier reset links stop working.";
+        }
+
+        /// <summary>
+        /// Swagger text of CfrSyncController.
+        /// </summary>
+        public static class CfrSync
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string DioceseControllerDescription = "Manual sync of the dioceses and their users to CFR with the Diocese identity: overview, list, one bounded batch at a time, retry of one row and the audit history.";
+
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ParishControllerDescription = "Manual sync of the parishes, mission parishes and their users to CFR with the Parish identity: overview, list, one bounded batch at a time, retry of one row and the audit history.";
+
+            /// <summary>Summary of GetCfrSyncStatus.</summary>
+            public const string GetCfrSyncStatusSummary = "Get CFR sync overview";
+
+            /// <summary>Description of GetCfrSyncStatus.</summary>
+            public const string GetCfrSyncStatusDescription = "Returns whether CFR is configured for this page (never the secret), the batch size, the time of the last push and the counts of synced, failed, skipped and not synced entities per type.";
+
+            /// <summary>Summary of GetCfrSyncList.</summary>
+            public const string GetCfrSyncListSummary = "List CFR sync rows";
+
+            /// <summary>Description of GetCfrSyncList.</summary>
+            public const string GetCfrSyncListDescription = "Returns one page of the entities of this page with the status of their latest push, filtered by type and status, searched by name and sorted on the server.";
+
+            /// <summary>Summary of GetCfrSyncAudit.</summary>
+            public const string GetCfrSyncAuditSummary = "Get CFR sync history";
+
+            /// <summary>Description of GetCfrSyncAudit.</summary>
+            public const string GetCfrSyncAuditDescription = "Returns the latest audit rows of one entity, newest first; an audit row never holds a password.";
+
+            /// <summary>Summary of RunCfrSync.</summary>
+            public const string RunCfrSyncSummary = "Sync next batch to CFR";
+
+            /// <summary>Description of RunCfrSync.</summary>
+            public const string RunCfrSyncDescription = "Pushes one bounded batch of the entities of this page to CFR in the fixed order and returns the counts, the rows and the cursor of the next batch; a dry run only checks and reports what would be sent.";
+
+            /// <summary>Summary of RetryCfrSyncRow.</summary>
+            public const string RetryCfrSyncRowSummary = "Retry one CFR sync row";
+
+            /// <summary>Description of RetryCfrSyncRow.</summary>
+            public const string RetryCfrSyncRowDescription = "Pushes one entity of this page to CFR again and returns the result of that row.";
+        }
+
+        /// <summary>
+        /// Swagger texts of OrganizationController.
+        /// </summary>
+        public static class Organization
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The Donor and Event organisations, kept by the Acutis portal since they moved from the Donor SuperAdmin: list, details, add and update.";
+
+            /// <summary>Summary of GetOrganizations.</summary>
+            public const string GetOrganizationsSummary = "Get organizations";
+
+            /// <summary>Description of GetOrganizations.</summary>
+            public const string GetOrganizationsDescription = "Returns one page of the Donor and Event organisations, searched on every column the list shows and sorted by name, Org ID or end date.";
+
+            /// <summary>Summary of GetOrganization.</summary>
+            public const string GetOrganizationSummary = "Get organization";
+
+            /// <summary>Description of GetOrganization.</summary>
+            public const string GetOrganizationDescription = "Returns one Donor and Event organisation with its address, contacts, access and Donor licence dates.";
+
+            /// <summary>Summary of GetOrganizationOptions.</summary>
+            public const string GetOrganizationOptionsSummary = "Get organization form options";
+
+            /// <summary>Description of GetOrganizationOptions.</summary>
+            public const string GetOrganizationOptionsDescription = "Returns the states and countries the organisation form offers, the lists of the Donor and Event database.";
+
+            /// <summary>Summary of SaveOrganization.</summary>
+            public const string SaveOrganizationSummary = "Add organization";
+
+            /// <summary>Description of SaveOrganization.</summary>
+            public const string SaveOrganizationDescription = "Adds a Donor and Event organisation with its first Admin account, whose sign-in is the organisation e-mail.";
+
+            /// <summary>Summary of UpdateOrganization.</summary>
+            public const string UpdateOrganizationSummary = "Update organization";
+
+            /// <summary>Description of UpdateOrganization.</summary>
+            public const string UpdateOrganizationDescription = "Updates the details, access and Donor licence dates of a Donor and Event organisation.";
+
+            /// <summary>Summary of GetOrganizationLogo.</summary>
+            public const string GetOrganizationLogoSummary = "Get organization logo";
+
+            /// <summary>Description of GetOrganizationLogo.</summary>
+            public const string GetOrganizationLogoDescription = "Returns the logo image of an organisation for the organisation form.";
+
+            /// <summary>Summary of SaveOrganizationLogo.</summary>
+            public const string SaveOrganizationLogoSummary = "Upload organization logo";
+
+            /// <summary>Description of SaveOrganizationLogo.</summary>
+            public const string SaveOrganizationLogoDescription = "Uploads the logo of an organisation (PNG or JPEG, at most 1 MB); it replaces the previous one and is shown by Donor.";
+
+            /// <summary>Summary of DeleteOrganizationLogo.</summary>
+            public const string DeleteOrganizationLogoSummary = "Remove organization logo";
+
+            /// <summary>Description of DeleteOrganizationLogo.</summary>
+            public const string DeleteOrganizationLogoDescription = "Removes the logo of an organisation uploaded in the Acutis portal.";
+        }
+
+        /// <summary>
+        /// Swagger texts of OrganizationLogoController.
+        /// </summary>
+        public static class OrganizationLogo
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The logo images of the Donor and Event organisations, read without a sign-in by Donor's server to show them on its Subscribe page.";
+
+            /// <summary>Summary of GetOrganizationLogoImage.</summary>
+            public const string GetOrganizationLogoImageSummary = "Get organization logo image";
+
+            /// <summary>Description of GetOrganizationLogoImage.</summary>
+            public const string GetOrganizationLogoImageDescription = "Returns only the logo image of an organisation, or 404 when it has none; no other data.";
+        }
+
+        /// <summary>
+        /// Swagger texts of OrganizationCfrSyncController.
+        /// </summary>
+        public static class OrganizationCfrSync
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The CFR sync of a Donor and Event organisation (the CFR Sync tab of Edit Organization): the Enable CFR switch, the push of the organisation and its users to CFR, who is already migrated, and the status of each push.";
+
+            /// <summary>Summary of GetCfrSyncStatus.</summary>
+            public const string GetCfrSyncStatusSummary = "Get the CFR sync status of an organization";
+
+            /// <summary>Description of GetCfrSyncStatus.</summary>
+            public const string GetCfrSyncStatusDescription = "Returns whether CFR is enabled for the organisation, whether it was synced, the primary administrator, the counts of synced, failed and not yet synced rows and the latest result of each push.";
+
+            /// <summary>Summary of GetCfrSyncList.</summary>
+            public const string GetCfrSyncListSummary = "List the CFR sync rows of an organization";
+
+            /// <summary>Description of GetCfrSyncList.</summary>
+            public const string GetCfrSyncListDescription = "Returns one page of the organisation and its eligible users with the CFR status of each (Success, Failed or Yet To Sync), searched by name or e-mail and sorted on the server.";
+
+            /// <summary>Summary of UpdateCfrEnabled.</summary>
+            public const string UpdateCfrEnabledSummary = "Enable or disable CFR for an organization";
+
+            /// <summary>Description of UpdateCfrEnabled.</summary>
+            public const string UpdateCfrEnabledDescription = "Turns CFR on or off for the organisation; turning it on needs an Admin account and pushes the organisation and the Admin account to CFR.";
+
+            /// <summary>Summary of RunCfrSync.</summary>
+            public const string RunCfrSyncSummary = "Sync the users of an organization with CFR";
+
+            /// <summary>Description of RunCfrSync.</summary>
+            public const string RunCfrSyncDescription = "Sends the organisation, when it is not synced, and then the chosen users, or the next batch of users that are not synced yet, to CFR; users that already succeeded are skipped.";
+        }
+
+        /// <summary>
+        /// Swagger texts of OrganizationAccessRightController.
+        /// </summary>
+        public static class OrganizationAccessRight
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The Donor and Event access of the organisations whose Donor licence has not ended, kept by the Acutis portal: list and save.";
+
+            /// <summary>Summary of GetOrganizationAccessRights.</summary>
+            public const string GetOrganizationAccessRightsSummary = "Get organization access rights";
+
+            /// <summary>Description of GetOrganizationAccessRights.</summary>
+            public const string GetOrganizationAccessRightsDescription = "Returns one page of the organisations whose Donor licence has not ended, with their Donor and Event access.";
+
+            /// <summary>Summary of SaveOrganizationAccessRights.</summary>
+            public const string SaveOrganizationAccessRightsSummary = "Save organization access rights";
+
+            /// <summary>Description of SaveOrganizationAccessRights.</summary>
+            public const string SaveOrganizationAccessRightsDescription = "Saves the Donor and Event access of the organisations of one page.";
+        }
     }
 }

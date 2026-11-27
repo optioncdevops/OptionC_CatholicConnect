@@ -1,11 +1,11 @@
 import { useCallback, useMemo, useState } from 'react'
-import { Save, X } from 'lucide-react'
+import { Save, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/form'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
@@ -55,7 +55,7 @@ export default function AnointingFormPage() {
   const codeRequired = !isEdit && options.data?.isAutomaticCode === false
   const schema = useMemo(() => anointingSchema(codeRequired), [codeRequired])
   const stored = useMemo(() => (isEdit ? (existing.data ? toAnointingFormValues(existing.data) : undefined) : (options.data ? emptyAnointing(options.data) : undefined)), [isEdit, existing.data, options.data])
-  const { control, handleSubmit, setValue, formState: { isSubmitting } } = useForm<AnointingFormValues>({
+  const { control, handleSubmit, setValue, formState: { isSubmitting, isDirty } } = useForm<AnointingFormValues>({
     resolver: zodResolver(schema),
     defaultValues: emptyAnointing(),
     values: stored,
@@ -117,7 +117,7 @@ export default function AnointingFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Form id="formAnointing" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
+      <Form id="formAnointing" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionPerson" title="Person" description="Choose a member of the parish, or leave Member empty and type the details of a non-member.">
           <FormGrid>

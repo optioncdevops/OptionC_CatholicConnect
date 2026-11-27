@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
-import { Pencil, Plus, Save, Trash2, X } from 'lucide-react'
+import { Pencil, Plus, Save, Trash2, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
@@ -7,7 +7,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormCheckbox, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSwitch, FormTextField, FormAddressLines } from '@app/components/form'
+import { Form, FormActions, FormCheckbox, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSwitch, FormTextField, FormAddressLines } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, Icon, PageSpinner, SecondaryCard } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
@@ -57,7 +57,7 @@ export default function FamilyFormPage() {
   const stateRequired = useCallback((countryId: string) => countries?.find((country) => idToText(country.countryId) === countryId)?.hasStates ?? false, [countries])
   const schema = useMemo(() => familySchema(codeShown, stateRequired), [codeShown, stateRequired])
   const stored = useMemo(() => (isEdit ? (existing.data ? toFamilyFormValues(existing.data.family) : undefined) : (setting ? emptyFamily(setting) : undefined)), [isEdit, existing.data, setting])
-  const { control, handleSubmit, setValue, formState: { isSubmitting } } = useForm<FamilyFormValues>({
+  const { control, handleSubmit, setValue, formState: { isSubmitting, isDirty } } = useForm<FamilyFormValues>({
     resolver: zodResolver(schema),
     defaultValues: emptyFamily(),
     values: stored,
@@ -105,6 +105,11 @@ export default function FamilyFormPage() {
     if (!isEdit && drafts.length === 0) {
       setFormError(FAMILY_MESSAGES.noMember)
       notify.error(PAGE_TITLE, FAMILY_MESSAGES.noMember)
+      return
+    }
+    if (!isEdit && drafts.length > FAMILY_FIELD_LIMITS.newFamilyMaxMembers) {
+      setFormError(FAMILY_MESSAGES.tooManyMembers)
+      notify.error(PAGE_TITLE, FAMILY_MESSAGES.tooManyMembers)
       return
     }
     try {
@@ -166,7 +171,7 @@ export default function FamilyFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Form id="formFamily" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
+      <Form id="formFamily" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionBasicInformation" title="Basic Information">
           <FormGrid>
@@ -219,7 +224,7 @@ export default function FamilyFormPage() {
         <FormSection id="sectionMembers" title="Members">
           <Stack gap={4}>
             <Show when={!isEdit}>
-              <SecondaryCard title="Members" actions={<Button size="sm" id="btnAddFamilyMember" startIcon={<Icon as={Plus} />} onClick={() => { setEditingDraft(null); setDialogOpen(true) }}>Add Member</Button>}>
+              <SecondaryCard title="Members" actions={<Button size="sm" id="btnAddFamilyMember" startIcon={<Icon as={Plus} />} disabled={drafts.length >= FAMILY_FIELD_LIMITS.newFamilyMaxMembers} onClick={() => { setEditingDraft(null); setDialogOpen(true) }}>Add Member</Button>}>
                 <DataTable level="tertiary"
                   id="tblDraftMembers"
                   columns={draftColumns}

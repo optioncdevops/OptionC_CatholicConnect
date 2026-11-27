@@ -52,6 +52,20 @@ namespace CatholicConnect.Diocese.Infrastructure.Interfaces.DioceseSetting
         /// <returns>The stored file names, or null.</returns>
         Task<DioceseImageFilesResult?> GetImageFilesAsync();
 
+        /// <summary>
+        /// Reads the time zone of the diocese of the token.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the Time Zone field of General Settings.
+        /// Request Flow: IDioceseSettingService.GetTimeZoneAsync() -> IDioceseSettingRepository.GetTimeZoneAsync() -> SQL Server.
+        /// Validation Details: None.
+        /// Business Logic: Passes the diocese of the token.
+        /// Repository Interaction: Runs StoredProcedure.DioceseTimeZoneManage with ActionId DefaultNumber.One.
+        /// Response Details: The zone (TimeZoneId null when none is configured), or null when the diocese does not exist.
+        /// </remarks>
+        /// <returns>The time zone result or null.</returns>
+        Task<DioceseTimeZoneResult?> GetTimeZoneAsync();
+
         #endregion GET Methods
 
         #region POST Methods
@@ -120,6 +134,21 @@ namespace CatholicConnect.Diocese.Infrastructure.Interfaces.DioceseSetting
         /// <param name="storedFileName">The name the service stored the file under.</param>
         /// <returns>The outcome of the save.</returns>
         Task<DioceseFileOutcomeResult> SaveSignatureAsync(string storedFileName);
+
+        /// <summary>
+        /// Saves the time zone of the diocese of the token.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Time Zone field of General Settings.
+        /// Request Flow: IDioceseSettingService.SaveTimeZoneAsync() -> IDioceseSettingRepository.SaveTimeZoneAsync() -> SQL Server.
+        /// Validation Details: None; the validator checked the zone.
+        /// Business Logic: Passes the diocese and the user of the token.
+        /// Repository Interaction: Runs StoredProcedure.DioceseTimeZoneManage with ActionId DefaultNumber.Two.
+        /// Response Details: Result 1 saved, 0 diocese not found, 2 zone not supported.
+        /// </remarks>
+        /// <param name="input">The zone.</param>
+        /// <returns>The outcome.</returns>
+        Task<DioceseSettingSaveResult> SaveTimeZoneAsync(DioceseTimeZoneDTO input);
 
         #endregion PUT Methods
 

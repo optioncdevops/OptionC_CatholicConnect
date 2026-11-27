@@ -425,5 +425,15 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.UserRight
                 Assert.All(message.TrimEnd('.').Split(' '), word => Assert.True(!char.IsLetter(word[0]) || char.IsUpper(word[0]), message));
             }
         }
+
+        [Fact]
+        public async Task Methods_NullInput_ThrowArgumentNullException()
+        {
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().GetRightRoleListAsync(null!));
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().GetRightDioceseListAsync(null!));
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().GetRightsAsync(null!));
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().GetRightParishListAsync(null!));
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().SaveRightsAsync(null!));
+        }
     }
 }

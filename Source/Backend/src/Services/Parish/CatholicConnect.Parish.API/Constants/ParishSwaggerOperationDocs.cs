@@ -44,6 +44,12 @@ namespace CatholicConnect.Parish.API.Constants
             /// <summary>Description of ChangePassword.</summary>
             public const string ChangePasswordDescription = "Changes the signed-in user's password after checking the current one.";
 
+            /// <summary>Summary of AuthenticateLaunch.</summary>
+            public const string AuthenticateLaunchSummary = "Sign in from CFR";
+
+            /// <summary>Description of AuthenticateLaunch.</summary>
+            public const string AuthenticateLaunchDescription = "Signs a parish user in with the one-time code CFR put in the launch URL: the API exchanges the code with CFR, which proves the e-mail and the parish the person chose, and signs in the matching Parish portal account without a password.";
+
             /// <summary>Summary of ConsumeLoginTransfer.</summary>
             public const string ConsumeLoginTransferSummary = "Sign in with a transfer";
 
@@ -2174,6 +2180,96 @@ namespace CatholicConnect.Parish.API.Constants
         }
 
         /// <summary>
+        /// Swagger text of MassRequestController.
+        /// </summary>
+        public static class MassRequest
+        {
+            /// <summary>Text shown under the controller on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The mass requests of the parish: staff ask for a family, member or visitor and approve or reject; a parishioner (role 10) asks for a mass and sees only the own requests (menu Mass Requests).";
+
+            /// <summary>Summary of GetMassRequests.</summary>
+            public const string GetMassRequestsSummary = "Get the mass requests";
+
+            /// <summary>Description of GetMassRequests.</summary>
+            public const string GetMassRequestsDescription = "Returns one page of the mass requests of the parish (a parishioner of role 10: the own requests), filtered by status, church and request date, searched and sorted on the server.";
+
+            /// <summary>Summary of GetMassRequest.</summary>
+            public const string GetMassRequestSummary = "Get a mass request";
+
+            /// <summary>Description of GetMassRequest.</summary>
+            public const string GetMassRequestDescription = "Returns one mass request of the parish (a parishioner of role 10: an own request only).";
+
+            /// <summary>Summary of GetMassRequestOptions.</summary>
+            public const string GetMassRequestOptionsSummary = "Get the mass request form lists";
+
+            /// <summary>Description of GetMassRequestOptions.</summary>
+            public const string GetMassRequestOptionsDescription = "Returns the parish and its mission parishes, whether the caller has the member view, and the caller's own member for role 10.";
+
+            /// <summary>Summary of SearchMassRequestMembers.</summary>
+            public const string SearchMassRequestMembersSummary = "Search the members for a mass request";
+
+            /// <summary>Description of SearchMassRequestMembers.</summary>
+            public const string SearchMassRequestMembersDescription = "Returns one page of the live members of the parish by a prefix of the last name, member code or family name; refused to role 10.";
+
+            /// <summary>Summary of SaveMassRequest.</summary>
+            public const string SaveMassRequestSummary = "Add a mass request";
+
+            /// <summary>Description of SaveMassRequest.</summary>
+            public const string SaveMassRequestDescription = "Adds a mass request for a family, member or visitor; a parishioner of role 10 always asks for the own member.";
+
+            /// <summary>Summary of UpdateMassRequest.</summary>
+            public const string UpdateMassRequestSummary = "Update a mass request";
+
+            /// <summary>Description of UpdateMassRequest.</summary>
+            public const string UpdateMassRequestDescription = "Updates a mass request while it is Requested (a parishioner of role 10: an own request only).";
+
+            /// <summary>Summary of DeleteMassRequest.</summary>
+            public const string DeleteMassRequestSummary = "Delete a mass request";
+
+            /// <summary>Description of DeleteMassRequest.</summary>
+            public const string DeleteMassRequestDescription = "Deletes (soft delete) a mass request while it is Requested (a parishioner of role 10: an own request only).";
+
+            /// <summary>Summary of ApproveMassRequest.</summary>
+            public const string ApproveMassRequestSummary = "Approve a mass request";
+
+            /// <summary>Description of ApproveMassRequest.</summary>
+            public const string ApproveMassRequestDescription = "Approves a Requested mass request with the amount recorded and sends the decision mail; staff only.";
+
+            /// <summary>Summary of RejectMassRequest.</summary>
+            public const string RejectMassRequestSummary = "Reject a mass request";
+
+            /// <summary>Description of RejectMassRequest.</summary>
+            public const string RejectMassRequestDescription = "Rejects a Requested mass request with the reason and sends the decision mail; staff only.";
+        }
+
+        /// <summary>
+        /// Swagger text of MassRequestReportController.
+        /// </summary>
+        public static class MassRequestReport
+        {
+            /// <summary>Text shown under the controller on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The mass request report of the parish: list, print and Excel export (menu Mass Requests under the reports).";
+
+            /// <summary>Summary of GetMassRequestReport.</summary>
+            public const string GetMassRequestReportSummary = "Get the mass request report";
+
+            /// <summary>Description of GetMassRequestReport.</summary>
+            public const string GetMassRequestReportDescription = "Returns one page of the mass requests of the parish by request date, status and church.";
+
+            /// <summary>Summary of PrintMassRequestReport.</summary>
+            public const string PrintMassRequestReportSummary = "Print the mass request report";
+
+            /// <summary>Description of PrintMassRequestReport.</summary>
+            public const string PrintMassRequestReportDescription = "Returns every row of the mass request report with the parish letterhead for printing.";
+
+            /// <summary>Summary of ExportMassRequestReport.</summary>
+            public const string ExportMassRequestReportSummary = "Export the mass request report";
+
+            /// <summary>Description of ExportMassRequestReport.</summary>
+            public const string ExportMassRequestReportDescription = "Returns the mass request report as an Excel workbook.";
+        }
+
+        /// <summary>
         /// Swagger text of LiturgyCalendarController.
         /// </summary>
         public static class LiturgyCalendar
@@ -2523,44 +2619,185 @@ namespace CatholicConnect.Parish.API.Constants
         /// </summary>
         public static class Newsletter
         {
-            /// <summary>Text shown under the controller on the Swagger and Scalar pages.</summary>
-            public const string ControllerDescription = "The newsletters of the parish, each a PDF, JPEG or PNG file with a name and its days (menu Newsletters).";
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The newsletters of the signed-in user's parish (issues of a publication given as a file or an external link, with a cover, one current issue per publication, targeted to roles) and, read only, the diocese newsletters targeted to the parish and to one of the user's roles (menu Newsletters).";
 
-            /// <summary>Summary of GetNewsletters.</summary>
-            public const string GetNewslettersSummary = "Get the newsletters";
+            /// <summary>Summary of GetNewsletterList.</summary>
+            public const string GetNewsletterListSummary = "List newsletters";
 
-            /// <summary>Description of GetNewsletters.</summary>
-            public const string GetNewslettersDescription = "Returns one page of the newsletters of the parish, all of them or those whose first or last day falls inside a range of at most one year (search by the prefix of the name; sort dateFrom, name).";
+            /// <summary>Description of GetNewsletterList.</summary>
+            public const string GetNewsletterListDescription = "Returns one page of the newsletters the signed-in user may see (latest issue first by default), filtered by publication, status, featured, current and year, searched and sorted on the server, with the total count.";
 
-            /// <summary>Summary of GetNewsletter.</summary>
-            public const string GetNewsletterSummary = "Get one newsletter";
+            /// <summary>Summary of GetNewsletterById.</summary>
+            public const string GetNewsletterByIdSummary = "Get a newsletter";
 
-            /// <summary>Description of GetNewsletter.</summary>
-            public const string GetNewsletterDescription = "Returns one newsletter of the parish with its days and its file's name, type and size.";
+            /// <summary>Description of GetNewsletterById.</summary>
+            public const string GetNewsletterByIdDescription = "Returns one newsletter the signed-in user may see with its target parishes, audience roles and issue file.";
 
-            /// <summary>Summary of GetNewsletterFile.</summary>
-            public const string GetNewsletterFileSummary = "Get a newsletter file";
+            /// <summary>Summary of GetNewsletterOptions.</summary>
+            public const string GetNewsletterOptionsSummary = "List newsletter form options";
 
-            /// <summary>Description of GetNewsletterFile.</summary>
-            public const string GetNewsletterFileDescription = "Returns the file of one newsletter of the parish (PDF, JPEG or PNG) with its content type.";
+            /// <summary>Description of GetNewsletterOptions.</summary>
+            public const string GetNewsletterOptionsDescription = "Returns the publications, the audience roles and (Diocese portal) the parishes the newsletter form and filters offer.";
 
             /// <summary>Summary of SaveNewsletter.</summary>
             public const string SaveNewsletterSummary = "Add a newsletter";
 
             /// <summary>Description of SaveNewsletter.</summary>
-            public const string SaveNewsletterDescription = "Adds a newsletter with its file (a PDF, JPEG or PNG file of at most 5 MB, checked by its signature and stored outside any public folder under a server-chosen name); the name must be free in the parish.";
+            public const string SaveNewsletterDescription = "Adds a newsletter in the signed-in user's scope and returns its identifier; a File newsletter is published only once its file is uploaded.";
 
             /// <summary>Summary of UpdateNewsletter.</summary>
             public const string UpdateNewsletterSummary = "Update a newsletter";
 
             /// <summary>Description of UpdateNewsletter.</summary>
-            public const string UpdateNewsletterDescription = "Updates a newsletter of the parish; a new file replaces the current one, without one the current file is kept.";
+            public const string UpdateNewsletterDescription = "Updates a newsletter of the signed-in user's scope and replaces its audience.";
 
             /// <summary>Summary of DeleteNewsletter.</summary>
             public const string DeleteNewsletterSummary = "Delete a newsletter";
 
             /// <summary>Description of DeleteNewsletter.</summary>
-            public const string DeleteNewsletterDescription = "Deletes (soft delete) a newsletter of the parish; its file is kept with the row.";
+            public const string DeleteNewsletterDescription = "Deletes (soft delete) a newsletter of the signed-in user's scope.";
+
+            /// <summary>Summary of SetCurrentNewsletter.</summary>
+            public const string SetCurrentNewsletterSummary = "Set the current issue";
+
+            /// <summary>Description of SetCurrentNewsletter.</summary>
+            public const string SetCurrentNewsletterDescription = "Makes a newsletter the current issue of its publication (the previous current issue of the same owner is cleared), or not current.";
+
+            /// <summary>Summary of UploadCover.</summary>
+            public const string UploadCoverSummary = "Upload a newsletter cover";
+
+            /// <summary>Description of UploadCover.</summary>
+            public const string UploadCoverDescription = "Stores the cover of a newsletter (a PNG or JPEG image of at most 5 MB), replacing the previous one.";
+
+            /// <summary>Summary of RemoveCover.</summary>
+            public const string RemoveCoverSummary = "Remove a newsletter cover";
+
+            /// <summary>Description of RemoveCover.</summary>
+            public const string RemoveCoverDescription = "Removes the cover of a newsletter and its file.";
+
+            /// <summary>Summary of GetCover.</summary>
+            public const string GetCoverSummary = "Get a newsletter cover";
+
+            /// <summary>Description of GetCover.</summary>
+            public const string GetCoverDescription = "Returns the cover of a newsletter the signed-in user may see as an image file.";
+
+            /// <summary>Summary of UploadIssueFile.</summary>
+            public const string UploadIssueFileSummary = "Upload a newsletter file";
+
+            /// <summary>Description of UploadIssueFile.</summary>
+            public const string UploadIssueFileDescription = "Stores the issue file of a newsletter (a PDF, PNG or JPEG file of at most 10 MB), replacing the previous one, and returns its identifier.";
+
+            /// <summary>Summary of DeleteIssueFile.</summary>
+            public const string DeleteIssueFileSummary = "Delete a newsletter file";
+
+            /// <summary>Description of DeleteIssueFile.</summary>
+            public const string DeleteIssueFileDescription = "Removes the issue file of a newsletter that is not a published File newsletter, and its file.";
+
+            /// <summary>Summary of GetIssueFile.</summary>
+            public const string GetIssueFileSummary = "Get a newsletter file";
+
+            /// <summary>Description of GetIssueFile.</summary>
+            public const string GetIssueFileDescription = "Returns the issue file of a newsletter the signed-in user may see (a PDF as a download, an image inline).";
+        }
+
+        /// <summary>
+        /// Swagger text of the Circular controller.
+        /// </summary>
+        public static class Circular
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The circulars of the signed-in user's parish and, read only, the diocese circulars targeted to the parish and to one of the user's roles, with their PDF and attachments; a diocese circular that requires it is acknowledged once for the parish (menu Circulars).";
+
+            /// <summary>Summary of GetCircularList.</summary>
+            public const string GetCircularListSummary = "List circulars";
+
+            /// <summary>Description of GetCircularList.</summary>
+            public const string GetCircularListDescription = "Returns one page of the circulars the signed-in user may see (latest issue first by default), filtered by category, issuer, year, status, language, featured, source and pending acknowledgment, searched by number or title and sorted on the server, with the total count.";
+
+            /// <summary>Summary of GetCircularById.</summary>
+            public const string GetCircularByIdSummary = "Get a circular";
+
+            /// <summary>Description of GetCircularById.</summary>
+            public const string GetCircularByIdDescription = "Returns one circular the signed-in user may see with its target parishes, audience roles, files and the acknowledgment (the parish's own, or the summary for a diocese manager).";
+
+            /// <summary>Summary of GetCircularOptions.</summary>
+            public const string GetCircularOptionsSummary = "List circular form options";
+
+            /// <summary>Description of GetCircularOptions.</summary>
+            public const string GetCircularOptionsDescription = "Returns the categories, issuers, languages, audience roles and (Diocese portal) parishes the circular form and filters offer.";
+
+            /// <summary>Summary of GetSupersedeOptions.</summary>
+            public const string GetSupersedeOptionsSummary = "List supersede options";
+
+            /// <summary>Description of GetSupersedeOptions.</summary>
+            public const string GetSupersedeOptionsDescription = "Returns at most 20 circulars of the same owner that the edited or a new circular can supersede, searched by number or title.";
+
+            /// <summary>Summary of SaveCircular.</summary>
+            public const string SaveCircularSummary = "Add a circular";
+
+            /// <summary>Description of SaveCircular.</summary>
+            public const string SaveCircularDescription = "Adds a circular in the signed-in user's scope and returns its identifier; an empty number is assigned as year/sequence, and a circular is published only once its PDF is uploaded.";
+
+            /// <summary>Summary of UpdateCircular.</summary>
+            public const string UpdateCircularSummary = "Update a circular";
+
+            /// <summary>Description of UpdateCircular.</summary>
+            public const string UpdateCircularDescription = "Updates a circular of the signed-in user's scope and replaces its audience; an empty number keeps the number.";
+
+            /// <summary>Summary of DeleteCircular.</summary>
+            public const string DeleteCircularSummary = "Delete a circular";
+
+            /// <summary>Description of DeleteCircular.</summary>
+            public const string DeleteCircularDescription = "Deletes (soft delete) a circular of the signed-in user's scope.";
+
+            /// <summary>Summary of SetCircularStatus.</summary>
+            public const string SetCircularStatusSummary = "Withdraw or republish a circular";
+
+            /// <summary>Description of SetCircularStatus.</summary>
+            public const string SetCircularStatusDescription = "Withdraws a published circular (it stays visible with a Withdrawn badge) or republishes a withdrawn one.";
+
+            /// <summary>Summary of UploadCircularFile.</summary>
+            public const string UploadCircularFileSummary = "Upload the circular file";
+
+            /// <summary>Description of UploadCircularFile.</summary>
+            public const string UploadCircularFileDescription = "Stores the PDF of a circular, replacing the previous one.";
+
+            /// <summary>Summary of DeleteCircularFile.</summary>
+            public const string DeleteCircularFileSummary = "Remove the circular file";
+
+            /// <summary>Description of DeleteCircularFile.</summary>
+            public const string DeleteCircularFileDescription = "Removes the PDF of a draft circular; the PDF of a published or withdrawn circular can only be replaced.";
+
+            /// <summary>Summary of GetCircularFile.</summary>
+            public const string GetCircularFileSummary = "Get the circular file";
+
+            /// <summary>Description of GetCircularFile.</summary>
+            public const string GetCircularFileDescription = "Returns the PDF of a circular the signed-in user may see, with its file name.";
+
+            /// <summary>Summary of UploadAttachment.</summary>
+            public const string UploadAttachmentSummary = "Upload an attachment";
+
+            /// <summary>Description of UploadAttachment.</summary>
+            public const string UploadAttachmentDescription = "Stores an attachment (PDF, PNG or JPEG) of a circular; a circular holds at most 10.";
+
+            /// <summary>Summary of DeleteAttachment.</summary>
+            public const string DeleteAttachmentSummary = "Remove an attachment";
+
+            /// <summary>Description of DeleteAttachment.</summary>
+            public const string DeleteAttachmentDescription = "Removes an attachment of a circular of the signed-in user's scope.";
+
+            /// <summary>Summary of GetAttachment.</summary>
+            public const string GetAttachmentSummary = "Get an attachment";
+
+            /// <summary>Description of GetAttachment.</summary>
+            public const string GetAttachmentDescription = "Returns an attachment of a circular the signed-in user may see.";
+
+            /// <summary>Summary of AcknowledgeCircular.</summary>
+            public const string AcknowledgeCircularSummary = "Acknowledge a circular";
+
+            /// <summary>Description of AcknowledgeCircular.</summary>
+            public const string AcknowledgeCircularDescription = "Records that the signed-in user's parish acknowledged a published diocese circular that requires it; a parish acknowledges once.";
         }
 
         /// <summary>
@@ -2871,6 +3108,21 @@ namespace CatholicConnect.Parish.API.Constants
 
             /// <summary>Description of GetDashboardBanner.</summary>
             public const string GetDashboardBannerDescription = "Returns one banner image of the parish (image/png or image/jpeg); a banner of another parish answers 404.";
+        }
+
+        /// <summary>
+        /// Swagger texts of Parish360Controller.
+        /// </summary>
+        public static class Parish360
+        {
+            /// <summary>Text shown under Parish360Controller on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The Parish 360 View: a read-only summary of the signed-in parish with its profile, clergy, cluster, counts, recent sacraments and upcoming activities (menu Parish 360 View).";
+
+            /// <summary>Summary of GetParish360.</summary>
+            public const string GetParish360Summary = "Get the Parish 360 View";
+
+            /// <summary>Description of GetParish360.</summary>
+            public const string GetParish360Description = "Returns the parish header with its logo, the counts of families, members and ministries, and the clergy, mission parishes, latest register entries and next activities the caller's role may read.";
         }
 
         /// <summary>
@@ -3243,6 +3495,427 @@ namespace CatholicConnect.Parish.API.Constants
 
             /// <summary>Description of DeleteCustomReport.</summary>
             public const string DeleteCustomReportDescription = "Deletes (soft delete) the report; its code is never given again.";
+        }
+
+        /// <summary>
+        /// Swagger text of ParishCongregationController (the read-only Religious Congregations page, decision RC12, shared DPCommon service).
+        /// </summary>
+        public static class ParishCongregation
+        {
+            /// <summary>Text shown under the ParishCongregation controller name on the Swagger and Scalar pages.</summary>
+            public const string ParishCongregationControllerDescription = "The religious congregations related to the signed-in user's parish (an open Serves In or Entrusted link, a house or a work located in the parish) and the religious serving there (menu Religious Congregations, feature 113): read only.";
+
+            /// <summary>Summary of GetCongregations.</summary>
+            public const string GetCongregationsSummary = "Get the congregations of the parish";
+
+            /// <summary>Description of GetCongregations.</summary>
+            public const string GetCongregationsDescription = "Returns one page of the active congregations of the diocese related to the signed-in user's parish (an open parish link, a house or a work located in it) with the link, the houses, works and religious serving there (server-side paging, search by name or abbreviation prefix, sort by name, type or link, optional type filter).";
+
+            /// <summary>Summary of GetReligiousServing.</summary>
+            public const string GetReligiousServingSummary = "Get the religious serving in the parish";
+
+            /// <summary>Description of GetReligiousServing.</summary>
+            public const string GetReligiousServingDescription = "Returns one page of the current assignments of religious to the signed-in user's parish, its institutions or the works located in it: member, congregation, place, role, temporary, start, expected end and status (server-side paging, search by member or congregation prefix, sort, optional type filter).";
+
+            /// <summary>Summary of GetCongregation.</summary>
+            public const string GetCongregationSummary = "Get a congregation of the parish";
+
+            /// <summary>Description of GetCongregation.</summary>
+            public const string GetCongregationDescription = "Returns the profile of a congregation related to the signed-in user's parish with its houses and works located in the parish; any other congregation is not found.";
+        }
+
+        /// <summary>
+        /// Swagger text of NewsController.
+        /// </summary>
+        public static class News
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The news of the signed-in user's parish, with a banner, a gallery and attachments, and, read only, the diocese's news targeted to the parish and the user's role.";
+
+            /// <summary>Summary of GetNewsList.</summary>
+            public const string GetNewsListSummary = "List news";
+
+            /// <summary>Description of GetNewsList.</summary>
+            public const string GetNewsListDescription = "Returns one page of the news items the signed-in user may see, latest first by default, filtered, searched and sorted on the server, with the total count.";
+
+            /// <summary>Summary of GetNewsById.</summary>
+            public const string GetNewsByIdSummary = "Get a news item";
+
+            /// <summary>Description of GetNewsById.</summary>
+            public const string GetNewsByIdDescription = "Returns one news item the signed-in user may see with its target parishes, audience roles, tags, gallery images and attachments.";
+
+            /// <summary>Summary of GetNewsOptions.</summary>
+            public const string GetNewsOptionsSummary = "List news form options";
+
+            /// <summary>Description of GetNewsOptions.</summary>
+            public const string GetNewsOptionsDescription = "Returns the categories, the audience roles and (Diocese portal) the parishes the news form offers.";
+
+            /// <summary>Summary of SaveNews.</summary>
+            public const string SaveNewsSummary = "Add a news item";
+
+            /// <summary>Description of SaveNews.</summary>
+            public const string SaveNewsDescription = "Adds a news item in the signed-in user's parish and returns its identifier.";
+
+            /// <summary>Summary of UpdateNews.</summary>
+            public const string UpdateNewsSummary = "Update a news item";
+
+            /// <summary>Description of UpdateNews.</summary>
+            public const string UpdateNewsDescription = "Updates a news item of the signed-in user's parish and replaces its audience and tags.";
+
+            /// <summary>Summary of DeleteNews.</summary>
+            public const string DeleteNewsSummary = "Delete a news item";
+
+            /// <summary>Description of DeleteNews.</summary>
+            public const string DeleteNewsDescription = "Deletes (soft delete) a news item of the signed-in user's parish.";
+
+            /// <summary>Summary of UploadBanner.</summary>
+            public const string UploadBannerSummary = "Upload a news banner";
+
+            /// <summary>Description of UploadBanner.</summary>
+            public const string UploadBannerDescription = "Stores the banner of a news item (a PNG or JPEG image of at most 5 MB), replacing the previous one.";
+
+            /// <summary>Summary of RemoveBanner.</summary>
+            public const string RemoveBannerSummary = "Remove a news banner";
+
+            /// <summary>Description of RemoveBanner.</summary>
+            public const string RemoveBannerDescription = "Removes the banner of a news item and its file.";
+
+            /// <summary>Summary of GetBanner.</summary>
+            public const string GetBannerSummary = "Get a news banner";
+
+            /// <summary>Description of GetBanner.</summary>
+            public const string GetBannerDescription = "Returns the banner of a news item the signed-in user may see as an image file.";
+
+            /// <summary>Summary of UploadFile.</summary>
+            public const string UploadFileSummary = "Upload a news file";
+
+            /// <summary>Description of UploadFile.</summary>
+            public const string UploadFileDescription = "Stores a gallery image (PNG or JPEG, at most 5 MB, 20 per item) or a PDF attachment (at most 10 MB, 10 per item) of a news item and returns its identifier.";
+
+            /// <summary>Summary of ConvertEventToNews.</summary>
+            public const string ConvertEventToNewsSummary = "Convert an event to news";
+
+            /// <summary>Description of ConvertEventToNews.</summary>
+            public const string ConvertEventToNewsDescription = "Creates a draft news item from a finished, published event of the caller's scope (title, descriptions, date, audience, banner, gallery and flyer copied; the event is not changed) and returns its identifier, or the news item already made from the event.";
+
+            /// <summary>Summary of DeleteFile.</summary>
+            public const string DeleteFileSummary = "Delete a news file";
+
+            /// <summary>Description of DeleteFile.</summary>
+            public const string DeleteFileDescription = "Removes a gallery image or attachment of a news item and its file.";
+
+            /// <summary>Summary of GetFile.</summary>
+            public const string GetFileSummary = "Get a news file";
+
+            /// <summary>Description of GetFile.</summary>
+            public const string GetFileDescription = "Returns a gallery image or attachment of a news item the signed-in user may see.";
+        }
+
+        /// <summary>
+        /// Swagger text of ChurchEventController.
+        /// </summary>
+        public static class ChurchEvent
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The events of the signed-in user's parish, and read only the diocese's events targeted to the parish and the user's role: one-day, multi-day and weekly or monthly repeating events with a banner, a gallery and a flyer, and their calendar.";
+
+            /// <summary>Summary of GetEventList.</summary>
+            public const string GetEventListSummary = "List events";
+
+            /// <summary>Description of GetEventList.</summary>
+            public const string GetEventListDescription = "Returns one page of the events the signed-in user may see (upcoming first or latest first by default), filtered, searched and sorted on the server, with the total count.";
+
+            /// <summary>Summary of GetEventById.</summary>
+            public const string GetEventByIdSummary = "Get an event";
+
+            /// <summary>Description of GetEventById.</summary>
+            public const string GetEventByIdDescription = "Returns one event the signed-in user may see with its target parishes, audience roles, gallery images, flyer and up to five related upcoming events of the same category.";
+
+            /// <summary>Summary of GetEventOptions.</summary>
+            public const string GetEventOptionsSummary = "List event form options";
+
+            /// <summary>Description of GetEventOptions.</summary>
+            public const string GetEventOptionsDescription = "Returns the categories, the audience roles and (Diocese portal) the parishes the event form and filters offer.";
+
+            /// <summary>Summary of GetEventCalendar.</summary>
+            public const string GetEventCalendarSummary = "Get the event calendar";
+
+            /// <summary>Description of GetEventCalendar.</summary>
+            public const string GetEventCalendarDescription = "Returns one row per occurrence (repeating events expanded) of the published events the signed-in user may see between two days at most 62 days apart.";
+
+            /// <summary>Summary of SaveEvent.</summary>
+            public const string SaveEventSummary = "Add an event";
+
+            /// <summary>Description of SaveEvent.</summary>
+            public const string SaveEventDescription = "Adds an event in the signed-in user's scope and returns its identifier.";
+
+            /// <summary>Summary of UpdateEvent.</summary>
+            public const string UpdateEventSummary = "Update an event";
+
+            /// <summary>Description of UpdateEvent.</summary>
+            public const string UpdateEventDescription = "Updates an event of the signed-in user's scope and replaces its audience.";
+
+            /// <summary>Summary of DeleteEvent.</summary>
+            public const string DeleteEventSummary = "Delete an event";
+
+            /// <summary>Description of DeleteEvent.</summary>
+            public const string DeleteEventDescription = "Deletes (soft delete) an event of the signed-in user's scope.";
+
+            /// <summary>Summary of UploadBanner.</summary>
+            public const string UploadBannerSummary = "Upload an event banner";
+
+            /// <summary>Description of UploadBanner.</summary>
+            public const string UploadBannerDescription = "Stores the banner of an event (a PNG or JPEG image of at most 5 MB), replacing the previous one.";
+
+            /// <summary>Summary of RemoveBanner.</summary>
+            public const string RemoveBannerSummary = "Remove an event banner";
+
+            /// <summary>Description of RemoveBanner.</summary>
+            public const string RemoveBannerDescription = "Removes the banner of an event and its file.";
+
+            /// <summary>Summary of GetBanner.</summary>
+            public const string GetBannerSummary = "Get an event banner";
+
+            /// <summary>Description of GetBanner.</summary>
+            public const string GetBannerDescription = "Returns the banner of an event the signed-in user may see as an image file.";
+
+            /// <summary>Summary of UploadFile.</summary>
+            public const string UploadFileSummary = "Upload an event file";
+
+            /// <summary>Description of UploadFile.</summary>
+            public const string UploadFileDescription = "Stores a gallery image (PNG or JPEG, at most 5 MB, 20 per event) or the flyer (PNG, JPEG or PDF, at most 10 MB, replacing the previous flyer) of an event and returns its identifier.";
+
+            /// <summary>Summary of DeleteFile.</summary>
+            public const string DeleteFileSummary = "Delete an event file";
+
+            /// <summary>Description of DeleteFile.</summary>
+            public const string DeleteFileDescription = "Removes a gallery image or the flyer of an event and its file.";
+
+            /// <summary>Summary of GetFile.</summary>
+            public const string GetFileSummary = "Get an event file";
+
+            /// <summary>Description of GetFile.</summary>
+            public const string GetFileDescription = "Returns a gallery image or the flyer of an event the signed-in user may see.";
+        }
+
+        /// <summary>Swagger text of StoreCategoryController (menu Administration > Virtual Store, Categories tab).</summary>
+        public static class StoreCategory
+        {
+            /// <summary>Text shown under the controller on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The categories of the Virtual Store of the parish (Devotional Items, Books And Resources and so on), kept by the staff with Read/Write on the Virtual Store.";
+
+            /// <summary>Summary of GetStoreCategories.</summary>
+            public const string GetStoreCategoriesSummary = "List store categories";
+
+            /// <summary>Description of GetStoreCategories.</summary>
+            public const string GetStoreCategoriesDescription = "Returns one page of the Virtual Store categories of the signed-in user's parish with the number of items in each, searched by the start of the name and sorted by name or display order.";
+
+            /// <summary>Summary of GetStoreCategory.</summary>
+            public const string GetStoreCategorySummary = "Get a store category";
+
+            /// <summary>Description of GetStoreCategory.</summary>
+            public const string GetStoreCategoryDescription = "Returns one Virtual Store category of the signed-in user's parish with the number of its published and total items.";
+
+            /// <summary>Summary of GetStoreCategoryOptions.</summary>
+            public const string GetStoreCategoryOptionsSummary = "List store categories in use";
+
+            /// <summary>Description of GetStoreCategoryOptions.</summary>
+            public const string GetStoreCategoryOptionsDescription = "Returns the Virtual Store categories in use, for the Category select.";
+
+            /// <summary>Summary of SaveStoreCategory.</summary>
+            public const string SaveStoreCategorySummary = "Add a store category";
+
+            /// <summary>Description of SaveStoreCategory.</summary>
+            public const string SaveStoreCategoryDescription = "Adds a Virtual Store category to the signed-in user's parish; the name must be new in the parish.";
+
+            /// <summary>Summary of UpdateStoreCategory.</summary>
+            public const string UpdateStoreCategorySummary = "Update a store category";
+
+            /// <summary>Description of UpdateStoreCategory.</summary>
+            public const string UpdateStoreCategoryDescription = "Updates a Virtual Store category; setting it to not in use hides it and its items from the members.";
+
+            /// <summary>Summary of DeleteStoreCategory.</summary>
+            public const string DeleteStoreCategorySummary = "Delete a store category";
+
+            /// <summary>Description of DeleteStoreCategory.</summary>
+            public const string DeleteStoreCategoryDescription = "Deletes a Virtual Store category that holds no item, archived ones included.";
+        }
+
+        /// <summary>Swagger text of StoreItemController (menu Administration > Virtual Store, Items tab).</summary>
+        public static class StoreItem
+        {
+            /// <summary>Text shown under the controller on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The items of the Virtual Store of the parish for the staff: the list with its filters, the item form with its photos and history, the publish status, the quantity, the print and the export. Needs Read/Write on the Virtual Store.";
+
+            /// <summary>Summary of GetStoreItems.</summary>
+            public const string GetStoreItemsSummary = "List store items";
+
+            /// <summary>Description of GetStoreItems.</summary>
+            public const string GetStoreItemsDescription = "Returns one page of the Virtual Store items of the signed-in user's parish with the category, availability, publish status, featured and stale filters.";
+
+            /// <summary>Summary of GetStoreItem.</summary>
+            public const string GetStoreItemSummary = "Get a store item";
+
+            /// <summary>Description of GetStoreItem.</summary>
+            public const string GetStoreItemDescription = "Returns one Virtual Store item with its photos, its note for the office and the row version the update must send back.";
+
+            /// <summary>Summary of GetStoreItemOptions.</summary>
+            public const string GetStoreItemOptionsSummary = "List item form options";
+
+            /// <summary>Description of GetStoreItemOptions.</summary>
+            public const string GetStoreItemOptionsDescription = "Returns the categories in use, the units, the publish statuses and the availabilities for the item form and the filters.";
+
+            /// <summary>Summary of GetStoreItemOverview.</summary>
+            public const string GetStoreItemOverviewSummary = "Get the store dashboard";
+
+            /// <summary>Description of GetStoreItemOverview.</summary>
+            public const string GetStoreItemOverviewDescription = "Returns the counts of the items by publish status and availability, the items by category and the ten recently updated items for the Virtual Store tab of the staff.";
+
+            /// <summary>Summary of GetStoreItemImage.</summary>
+            public const string GetStoreItemImageSummary = "Get a store item photo";
+
+            /// <summary>Description of GetStoreItemImage.</summary>
+            public const string GetStoreItemImageDescription = "Returns one photo of a Virtual Store item of the signed-in user's parish as an image file.";
+
+            /// <summary>Summary of GetStoreItemHistory.</summary>
+            public const string GetStoreItemHistorySummary = "Get the history of a store item";
+
+            /// <summary>Description of GetStoreItemHistory.</summary>
+            public const string GetStoreItemHistoryDescription = "Returns the last 20 changes of a Virtual Store item: created, quantity and publish status, with the user and the reason.";
+
+            /// <summary>Summary of GetStoreItemAnnouncement.</summary>
+            public const string GetStoreItemAnnouncementSummary = "Get the announcement text of a store item";
+
+            /// <summary>Description of GetStoreItemAnnouncement.</summary>
+            public const string GetStoreItemAnnouncementDescription = "Returns the title, the text and the photo that fill a new parish announcement about a published item; nothing is saved.";
+
+            /// <summary>Summary of PrintStoreItems.</summary>
+            public const string PrintStoreItemsSummary = "Print the store items";
+
+            /// <summary>Description of PrintStoreItems.</summary>
+            public const string PrintStoreItemsDescription = "Returns the Virtual Store items that match the filters with the parish letterhead, ready to print.";
+
+            /// <summary>Summary of ExportStoreItems.</summary>
+            public const string ExportStoreItemsSummary = "Export the store items";
+
+            /// <summary>Description of ExportStoreItems.</summary>
+            public const string ExportStoreItemsDescription = "Returns the Virtual Store items that match the filters as an Excel workbook.";
+
+            /// <summary>Summary of SaveStoreItem.</summary>
+            public const string SaveStoreItemSummary = "Add a store item";
+
+            /// <summary>Description of SaveStoreItem.</summary>
+            public const string SaveStoreItemDescription = "Adds a Virtual Store item as a Draft, or as Published when PublishAfterSave is set; the name must be new in the category and the code in the parish.";
+
+            /// <summary>Summary of SaveStoreItemImage.</summary>
+            public const string SaveStoreItemImageSummary = "Add a store item photo";
+
+            /// <summary>Description of SaveStoreItemImage.</summary>
+            public const string SaveStoreItemImageDescription = "Stores a JPEG or PNG photo of at most 2 MB for a Virtual Store item (five at most; the first one is the main photo) and returns its identifier.";
+
+            /// <summary>Summary of UpdateStoreItem.</summary>
+            public const string UpdateStoreItemSummary = "Update a store item";
+
+            /// <summary>Description of UpdateStoreItem.</summary>
+            public const string UpdateStoreItemDescription = "Updates a Virtual Store item; a change made by someone else since the form was read answers 409.";
+
+            /// <summary>Summary of UpdateStoreItemStatus.</summary>
+            public const string UpdateStoreItemStatusSummary = "Change the status of store items";
+
+            /// <summary>Description of UpdateStoreItemStatus.</summary>
+            public const string UpdateStoreItemStatusDescription = "Publishes, unpublishes, archives, restores, features or unfeatures one item or many ticked items.";
+
+            /// <summary>Summary of UpdateStoreItemQuantity.</summary>
+            public const string UpdateStoreItemQuantitySummary = "Update the quantity of a store item";
+
+            /// <summary>Description of UpdateStoreItemQuantity.</summary>
+            public const string UpdateStoreItemQuantityDescription = "Sets the quantity of a Virtual Store item, or adds an adjustment to it, with a reason written to the history.";
+
+            /// <summary>Summary of UpdateStoreItemQuantities.</summary>
+            public const string UpdateStoreItemQuantitiesSummary = "Update the quantity of many store items";
+
+            /// <summary>Description of UpdateStoreItemQuantities.</summary>
+            public const string UpdateStoreItemQuantitiesDescription = "Saves the quantity grid: the new quantity of many Virtual Store items in one transaction.";
+
+            /// <summary>Summary of UpdateStoreItemMainImage.</summary>
+            public const string UpdateStoreItemMainImageSummary = "Choose the main photo of a store item";
+
+            /// <summary>Description of UpdateStoreItemMainImage.</summary>
+            public const string UpdateStoreItemMainImageDescription = "Makes one photo of a Virtual Store item its main photo.";
+
+            /// <summary>Summary of DeleteStoreItem.</summary>
+            public const string DeleteStoreItemSummary = "Delete a store item";
+
+            /// <summary>Description of DeleteStoreItem.</summary>
+            public const string DeleteStoreItemDescription = "Deletes a Virtual Store item that is a Draft and was never published; any other item is archived instead.";
+
+            /// <summary>Summary of DeleteStoreItemImage.</summary>
+            public const string DeleteStoreItemImageSummary = "Delete a store item photo";
+
+            /// <summary>Description of DeleteStoreItemImage.</summary>
+            public const string DeleteStoreItemImageDescription = "Removes a photo of a Virtual Store item and its file; the next photo becomes the main one when the main photo is removed.";
+        }
+
+        /// <summary>Swagger text of StoreCatalogController (menu Administration > Virtual Store, the member page).</summary>
+        public static class StoreCatalog
+        {
+            /// <summary>Text shown under the controller on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The Virtual Store as the members see it: the banner with the hours and contact, the published items with their quantity and status, and their photos. Information only; nothing can be bought.";
+
+            /// <summary>Summary of GetCatalogBanner.</summary>
+            public const string GetCatalogBannerSummary = "Get the store banner";
+
+            /// <summary>Description of GetCatalogBanner.</summary>
+            public const string GetCatalogBannerDescription = "Returns the store name, contact, notice and opening hours; answered while the store is switched off too, so the page can say it is not available.";
+
+            /// <summary>Summary of GetCatalogItems.</summary>
+            public const string GetCatalogItemsSummary = "List catalogue items";
+
+            /// <summary>Description of GetCatalogItems.</summary>
+            public const string GetCatalogItemsDescription = "Returns one page of the published items of the categories in use, with the quantity and the price only as the store settings allow.";
+
+            /// <summary>Summary of GetCatalogItem.</summary>
+            public const string GetCatalogItemSummary = "Get a catalogue item";
+
+            /// <summary>Description of GetCatalogItem.</summary>
+            public const string GetCatalogItemDescription = "Returns one published item with its full description and photos.";
+
+            /// <summary>Summary of GetCatalogHighlights.</summary>
+            public const string GetCatalogHighlightsSummary = "List featured and new items";
+
+            /// <summary>Description of GetCatalogHighlights.</summary>
+            public const string GetCatalogHighlightsDescription = "Returns the featured items and the new arrivals, at most twelve of each.";
+
+            /// <summary>Summary of GetCatalogOptions.</summary>
+            public const string GetCatalogOptionsSummary = "List catalogue categories";
+
+            /// <summary>Description of GetCatalogOptions.</summary>
+            public const string GetCatalogOptionsDescription = "Returns the categories that hold a published item, with the number of items.";
+
+            /// <summary>Summary of GetCatalogImage.</summary>
+            public const string GetCatalogImageSummary = "Get a catalogue item photo";
+
+            /// <summary>Description of GetCatalogImage.</summary>
+            public const string GetCatalogImageDescription = "Returns one photo of a published item as an image file.";
+        }
+
+        /// <summary>Swagger text of StoreSettingController (the Store Settings tab of the Virtual Store page).</summary>
+        public static class StoreSetting
+        {
+            /// <summary>Text shown under the controller on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The Virtual Store settings of the parish: switching the store on or off, its name, contact, opening hours, notice, and whether members see the prices and the exact quantity. The Admin by default.";
+
+            /// <summary>Summary of GetStoreSetting.</summary>
+            public const string GetStoreSettingSummary = "Get the store settings";
+
+            /// <summary>Description of GetStoreSetting.</summary>
+            public const string GetStoreSettingDescription = "Returns the Virtual Store settings of the parish with the seven opening hours; a parish that never saved them gets the defaults.";
+
+            /// <summary>Summary of SaveStoreSetting.</summary>
+            public const string SaveStoreSettingSummary = "Save the store settings";
+
+            /// <summary>Description of SaveStoreSetting.</summary>
+            public const string SaveStoreSettingDescription = "Saves the Virtual Store settings and the opening hours of the parish; turning the store off never deletes items.";
         }
     }
 }

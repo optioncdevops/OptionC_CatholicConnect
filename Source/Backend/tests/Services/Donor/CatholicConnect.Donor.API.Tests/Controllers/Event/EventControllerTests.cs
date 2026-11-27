@@ -34,6 +34,7 @@ namespace CatholicConnect.Donor.API.Tests.Controllers.Event
         [InlineData(nameof(EventController.GetById), typeof(HttpGetAttribute))]
         [InlineData(nameof(EventController.GetImage), typeof(HttpGetAttribute))]
         [InlineData(nameof(EventController.GetPicker), typeof(HttpGetAttribute))]
+        [InlineData(nameof(EventController.GetDateRange), typeof(HttpGetAttribute))]
         [InlineData(nameof(EventController.Create), typeof(HttpPostAttribute))]
         [InlineData(nameof(EventController.UploadImage), typeof(HttpPostAttribute))]
         [InlineData(nameof(EventController.Update), typeof(HttpPutAttribute))]
@@ -54,6 +55,19 @@ namespace CatholicConnect.Donor.API.Tests.Controllers.Event
             Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
             Assert.Equal([nameof(IEventService.GetListAsync)], _service.Calls);
             Assert.Same(query, _service.LastArguments[0]);
+        }
+
+        [Theory]
+        [InlineData(ErrorCodes.Success, StatusCodes.Status200OK)]
+        [InlineData(ErrorCodes.InternalServerError, StatusCodes.Status500InternalServerError)]
+        public async Task GetDateRange_ServiceStatus_BecomesTheHttpStatus(int status, int http)
+        {
+            _service.Answer = new ResultArgs { StatusCode = status, StatusMessage = ErrorMessages.Success };
+
+            var result = await Controller().GetDateRange();
+
+            Assert.Equal(http, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(IEventService.GetDateRangeAsync)], _service.Calls);
         }
 
         [Theory]

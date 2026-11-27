@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage, type PageQuery } from '@app/api/unwrapEnvelope'
@@ -46,8 +46,13 @@ export default function UserListPage() {
 
   const handleConfirmDelete = () => {
     if (!toDelete) return
+    const lastOnPage = data?.items.length === 1 && state.pageIndex > 0
     remove.mutate(toDelete.userId, {
-      onSuccess: (result) => { notify.result(PAGE_TITLE, result); setToDelete(null) },
+      onSuccess: (result) => {
+        notify.result(PAGE_TITLE, result)
+        setToDelete(null)
+        if (lastOnPage) setState((current) => ({ ...current, pageIndex: current.pageIndex - 1 }))
+      },
       onError: (e) => { notify.failure(PAGE_TITLE, e); setToDelete(null) },
     })
   }
@@ -91,7 +96,6 @@ export default function UserListPage() {
         data={data?.items ?? []}
         getRowId={(row) => idToText(row.userId)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name or email..."
         exportFileName="user-details"
         onRowClick={access.canWrite ? handleRowClick : undefined}
         emptyTitle="No Users Found"

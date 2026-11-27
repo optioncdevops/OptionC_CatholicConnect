@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
@@ -71,7 +71,6 @@ export function MassPlacesCard({ canWrite, pageTitle }: MassPlacesCardProps) {
           data={places.data ?? []}
           getRowId={(row) => String(row.id)}
           loading={places.isLoading || places.isFetching}
-          searchPlaceholder="Search by place name"
           emptyTitle="No Places Found"
           emptyDescription={canWrite ? 'Add the places where mass is celebrated.' : 'No places are recorded.'}
         />

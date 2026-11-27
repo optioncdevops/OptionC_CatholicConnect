@@ -10,10 +10,12 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Authentication
 
         private readonly FakeAuthenticationRepository _repository = new() { AccountPassword = Password };
         private readonly FakeJwtTokenGenerator _tokens = new();
+        private readonly FakeCfrLaunchClient _launch = new();
+        private readonly FakeCfrLaunchRouter _router = new();
 
         private AuthenticationService Service(UserContextData? user = null)
         {
-            return new AuthenticationService(_repository, _tokens, user ?? TestUsers.Admin(), NullLogger<AuthenticationService>.Instance);
+            return new AuthenticationService(_repository, _tokens, _launch, _router, user ?? TestUsers.Admin(), NullLogger<AuthenticationService>.Instance);
         }
 
         private static AccountLookupResult Account(int roleId = 2, int organizationId = 1047, bool isDeactivated = false, bool canSignIn = true, bool requiresOrganization = false)
@@ -379,6 +381,260 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Authentication
             var result = await Service().ChangePasswordAsync(new ChangePasswordDTO { CurrentPassword = Password, NewPassword = "N3w!Password" });
 
             Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+        }
+
+        [Fact]
+        public async Task AuthenticateLaunchAsync_CodeRefusedByCfr_ReturnsUnAuthorizedWithLaunchFailed()
+        {
+            _launch.Answer = null;
+
+            var result = await Service(TestUsers.Anonymous()).AuthenticateLaunchAsync(new CfrLaunchDTO { Code = "bad" });
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(DonorMessages.LaunchFailed, result.StatusMessage);
+            Assert.Null(_tokens.SignedAccount);
+        }
+
+        [Fact]
+        public async Task AuthenticateLaunchAsync_NoAccountForTheCfrEmail_ReturnsNotFound()
+        {
+            var result = await Service(TestUsers.Anonymous()).AuthenticateLaunchAsync(new CfrLaunchDTO { Code = "code" });
+
+            Assert.Equal(ErrorCodes.NotFound, result.StatusCode);
+            Assert.Equal(DonorMessages.LaunchAccountNotFound, result.StatusMessage);
+            Assert.Null(_tokens.SignedAccount);
+        }
+
+        [Fact]
+        public async Task AuthenticateLaunchAsync_EmailLongerThanTheColumn_ReturnsNotFoundWithoutReadingTheDatabase()
+        {
+            _repository.Lookup = Account();
+            _launch.Answer = new CfrLaunchExchangeResult { CfrUserId = Guid.NewGuid(), Email = new string('a', AuthenticationLimits.EmailMaxLength) + "@example.org", Token = "t", ProductId = Guid.NewGuid() };
+
+            var result = await Service(TestUsers.Anonymous()).AuthenticateLaunchAsync(new CfrLaunchDTO { Code = "code" });
+
+            Assert.Equal(ErrorCodes.NotFound, result.StatusCode);
+            Assert.Null(_repository.SignInPassword);
+        }
+
+        [Fact]
+        public async Task AuthenticateLaunchAsync_DeactivatedAccount_ReturnsForbiddenWithAccountDeactivated()
+        {
+            _repository.Lookup = Account(isDeactivated: true, canSignIn: false);
+
+            var result = await Service(TestUsers.Anonymous()).AuthenticateLaunchAsync(new CfrLaunchDTO { Code = "code" });
+
+            Assert.Equal(ErrorCodes.Forbidden, result.StatusCode);
+            Assert.Equal(DonorMessages.AccountDeactivated, result.StatusMessage);
+            Assert.Null(_tokens.SignedAccount);
+        }
+
+        [Fact]
+        public async Task AuthenticateLaunchAsync_NoActiveLicence_ReturnsForbiddenWithLicenceInactive()
+        {
+            _repository.Lookup = Account(canSignIn: false);
+
+            var result = await Service(TestUsers.Anonymous()).AuthenticateLaunchAsync(new CfrLaunchDTO { Code = "code" });
+
+            Assert.Equal(ErrorCodes.Forbidden, result.StatusCode);
+            Assert.Equal(DonorMessages.LicenceInactive, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task AuthenticateLaunchAsync_MatchingAccount_ReturnsTokenSessionAndCfrValuesWithoutAPassword()
+        {
+            _repository.Lookup = Account();
+
+            var result = await Service(TestUsers.Anonymous()).AuthenticateLaunchAsync(new CfrLaunchDTO { Code = " code " });
+
+            Assert.Equal("code", Assert.Single(_launch.Codes));
+            Assert.Equal("user@example.org", _repository.SignInEmail);
+            Assert.Equal(string.Empty, _repository.SignInPassword);
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(DonorMessages.SignedInSuccessfully, result.StatusMessage);
+            var data = Assert.IsType<LaunchSignInResult>(result.ResultData);
+            Assert.Equal("token", data.Token);
+            Assert.Single(data.Menu);
+            Assert.Equal(_launch.Answer!.CfrUserId, data.CfrUserId);
+            Assert.Equal("cfr-token", data.CfrLaunchToken);
+            Assert.Equal(_launch.Answer.ProductId, data.CfrProductId);
+            Assert.Same(data.User, _tokens.SignedAccount);
+        }
+
+        [Fact]
+        public async Task AuthenticateLaunchAsync_AdminOfSeveralOrganizations_ReturnsTheOrganizationChoice()
+        {
+            _repository.Lookup = Account(requiresOrganization: true);
+
+            var result = await Service(TestUsers.Anonymous()).AuthenticateLaunchAsync(new CfrLaunchDTO { Code = "code" });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(DonorMessages.ChooseOrganization, result.StatusMessage);
+            var data = Assert.IsType<LaunchSignInResult>(result.ResultData);
+            Assert.True(data.RequiresOrganization);
+            Assert.Equal(2, data.Organizations.Count);
+        }
+
+        [Fact]
+        public async Task AuthenticateLaunchAsync_CfrExchangeThrows_ReturnsInternalServerError()
+        {
+            _launch.Throws = true;
+
+            var result = await Service(TestUsers.Anonymous()).AuthenticateLaunchAsync(new CfrLaunchDTO { Code = "code" });
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task AuthenticateLaunchAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service(TestUsers.Anonymous()).AuthenticateLaunchAsync(new CfrLaunchDTO { Code = "code" });
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task AuthenticateLaunchAsync_MatchingAccount_AsksTheRouterWhereThePersonBelongsWithTheCfrToken()
+        {
+            _repository.Lookup = Account();
+
+            await Service(TestUsers.Anonymous()).AuthenticateLaunchAsync(new CfrLaunchDTO { Code = "code" });
+
+            var (userId, app, exchange) = Assert.Single(_router.Launches);
+            Assert.Equal(7, userId);
+            Assert.Equal(EDApp.Donor, app);
+            Assert.Equal("cfr-token", exchange.Token);
+            Assert.Equal("user@example.org", exchange.Email);
+        }
+
+        [Fact]
+        public async Task AuthenticateLaunchAsync_PersonBelongsInTheOtherApp_ReturnsTheRedirectAndIssuesNothing()
+        {
+            _repository.Lookup = Account();
+            _router.Redirect = "https://other.example.org/sso/authorization?code=next";
+
+            var result = await Service(TestUsers.Anonymous()).AuthenticateLaunchAsync(new CfrLaunchDTO { Code = "code" });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            var data = Assert.IsType<LaunchSignInResult>(result.ResultData);
+            Assert.Equal("https://other.example.org/sso/authorization?code=next", data.RedirectUrl);
+            Assert.Equal(string.Empty, data.Token);
+            Assert.Null(_tokens.SignedAccount);
+            Assert.Equal("cfr-token", data.CfrLaunchToken);
+        }
+
+        [Fact]
+        public async Task AuthenticateLaunchAsync_PersonStays_ReturnsNoRedirect()
+        {
+            _repository.Lookup = Account();
+
+            var result = await Service(TestUsers.Anonymous()).AuthenticateLaunchAsync(new CfrLaunchDTO { Code = "code" });
+
+            Assert.Null(Assert.IsType<LaunchSignInResult>(result.ResultData).RedirectUrl);
+        }
+
+        [Fact]
+        public async Task SignInAsync_ValidCredentials_RecordsTheAppForTheNextLaunch()
+        {
+            _repository.Lookup = Account();
+
+            await Service(TestUsers.Anonymous()).SignInAsync(new SignInDTO { Email = "user@example.org", Password = Password });
+
+            Assert.Equal((7, EDApp.Donor), Assert.Single(_router.Recorded));
+        }
+
+        [Fact]
+        public async Task SignInAsync_WrongPassword_RecordsNothing()
+        {
+            _repository.Lookup = Account();
+
+            await Service(TestUsers.Anonymous()).SignInAsync(new SignInDTO { Email = "user@example.org", Password = "Wrong!Passw0rd" });
+
+            Assert.Empty(_router.Recorded);
+        }
+
+        [Fact]
+        public async Task AuthenticateLaunchAsync_TransferFromTheOtherApp_SignsInWithoutCfrAndRecordsThisApp()
+        {
+            _repository.Lookup = Account();
+
+            var result = await Service(TestUsers.Anonymous()).AuthenticateLaunchAsync(new CfrLaunchDTO { Transfer = " hand-over " });
+
+            Assert.Equal("hand-over", Assert.Single(_router.Redeemed));
+            Assert.Empty(_launch.Codes);
+            Assert.Empty(_router.Launches);
+            Assert.Equal((7, EDApp.Donor), Assert.Single(_router.Recorded));
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            var data = Assert.IsType<LaunchSignInResult>(result.ResultData);
+            Assert.Equal("token", data.Token);
+            Assert.Null(data.RedirectUrl);
+            Assert.Equal("cfr-token", data.CfrLaunchToken);
+        }
+
+        [Fact]
+        public async Task AuthenticateLaunchAsync_TransferUnknownUsedOrExpired_ReturnsUnAuthorizedWithLaunchFailed()
+        {
+            _router.TransferAnswer = null;
+
+            var result = await Service(TestUsers.Anonymous()).AuthenticateLaunchAsync(new CfrLaunchDTO { Transfer = "old" });
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(DonorMessages.LaunchFailed, result.StatusMessage);
+            Assert.Empty(_router.Recorded);
+        }
+
+        [Fact]
+        public async Task AuthenticateLaunchAsync_TransferForAnAccountWithoutAccessHere_ReturnsNotFound()
+        {
+            var result = await Service(TestUsers.Anonymous()).AuthenticateLaunchAsync(new CfrLaunchDTO { Transfer = "hand-over" });
+
+            Assert.Equal(ErrorCodes.NotFound, result.StatusCode);
+            Assert.Empty(_router.Recorded);
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(1)]
+        [InlineData(2)]
+        public async Task AuthenticateLaunchAsync_NoDonorAccessButTheOtherAppHasOne_HandsOverInsteadOfRefusing(int kind)
+        {
+            _repository.Lookup = kind == 0 ? new AccountLookupResult() : kind == 1 ? Account(isDeactivated: true, canSignIn: false) : Account(canSignIn: false);
+            _router.HandOver = "https://event.example.org/sso/authorization?transfer=abc";
+
+            var result = await Service(TestUsers.Anonymous()).AuthenticateLaunchAsync(new CfrLaunchDTO { Code = "code" });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            var data = Assert.IsType<LaunchSignInResult>(result.ResultData);
+            Assert.Equal("https://event.example.org/sso/authorization?transfer=abc", data.RedirectUrl);
+            Assert.Equal(EDApp.Donor, Assert.Single(_router.HandOvers));
+            Assert.Null(_tokens.SignedAccount);
+        }
+
+        [Fact]
+        public async Task AuthenticateLaunchAsync_NoDonorAccessAndNoHandOver_StillRefuses()
+        {
+            _repository.Lookup = Account(isDeactivated: true, canSignIn: false);
+
+            var result = await Service(TestUsers.Anonymous()).AuthenticateLaunchAsync(new CfrLaunchDTO { Code = "code" });
+
+            Assert.Equal(ErrorCodes.Forbidden, result.StatusCode);
+            Assert.Equal(DonorMessages.AccountDeactivated, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task AuthenticateLaunchAsync_TransferWithoutAccessHere_IsRefusedAndNeverHandedBack()
+        {
+            _repository.Lookup = Account(isDeactivated: true, canSignIn: false);
+            _router.HandOver = "https://event.example.org/sso/authorization?transfer=abc";
+
+            var result = await Service(TestUsers.Anonymous()).AuthenticateLaunchAsync(new CfrLaunchDTO { Transfer = "hand-over" });
+
+            Assert.Equal(ErrorCodes.Forbidden, result.StatusCode);
+            Assert.Empty(_router.HandOvers);
         }
     }
 }

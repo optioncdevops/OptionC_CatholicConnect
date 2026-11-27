@@ -1,4 +1,5 @@
 export { budgetRoutes } from './routes'
+export { BudgetsPanel, type BudgetsPanelProps } from './pages/partials/BudgetsPanel'
 export * from './types/Budget.types'
 export * from './services/budgetService'
 export * from './utils/budgetUtils'

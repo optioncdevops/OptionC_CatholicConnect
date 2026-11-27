@@ -17,6 +17,10 @@ declare module '@tanstack/react-table' {
     system?: boolean
     /** Header text for the visibility menu and CSV when `header` is not a plain string. */
     title?: string
+    /** As narrow as its content (the row actions and the selection box), instead of a share of the table width. */
+    fit?: boolean
+    /** The least width of a column that holds a control (an amount box, a picker), so the control stays readable: sm 8rem, md 10rem, lg 14rem. */
+    minWidth?: 'sm' | 'md' | 'lg'
   }
 }
 
@@ -28,7 +32,7 @@ export interface TableState {
   search: string
 }
 
-export const INITIAL_TABLE_STATE: TableState = { pageIndex: 0, pageSize: 10, sorting: [], search: '' }
+export const INITIAL_TABLE_STATE: TableState = { pageIndex: 0, pageSize: 25, sorting: [], search: '' }
 
 /** Server-side mode: the rows are one page, `total` is the whole count, and every change goes back through `onStateChange`. */
 export interface ServerSideConfig {

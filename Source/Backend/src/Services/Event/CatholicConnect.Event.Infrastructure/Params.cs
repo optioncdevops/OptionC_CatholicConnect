@@ -34,6 +34,9 @@ namespace CatholicConnect.Event.Infrastructure
             /// <summary>The action the stored procedure performs; pass a DefaultNumber member, for example (int)DefaultNumber.One for an insert.</summary>
             public const string ActionId = "@ActionId";
 
+            /// <summary>The ISO 4217 currency code (three letters) of an event or of an organization.</summary>
+            public const string CurrencyCode = "@CurrencyCode";
+
             /// <summary>The page to return, starting at 1 (PagedQueryDTO.PageNumber).</summary>
             public const string PageNumber = "@PageNumber";
 
@@ -237,12 +240,6 @@ namespace CatholicConnect.Event.Infrastructure
             /// <summary>The fund-raising target, or NULL.</summary>
             public const string TargetAmount = "@TargetAmount";
 
-            /// <summary>Whether volunteers are required.</summary>
-            public const string IsVolunteerRequired = "@IsVolunteerRequired";
-
-            /// <summary>The maximum number of volunteers.</summary>
-            public const string MaxVolunteers = "@MaxVolunteers";
-
             /// <summary>Whether the event is shared globally.</summary>
             public const string IsGlobalShare = "@IsGlobalShare";
 
@@ -299,6 +296,18 @@ namespace CatholicConnect.Event.Infrastructure
         }
 
         /// <summary>
+        /// Parameters of the DashboardController procedure (Event.usp_Dashboard_Get) that no other controller uses; the parish is Params.Common.ParishId.
+        /// </summary>
+        public static class Dashboard
+        {
+            /// <summary>The year of the month filter.</summary>
+            public const string Year = "@Year";
+
+            /// <summary>The month of the month filter.</summary>
+            public const string Month = "@Month";
+        }
+
+        /// <summary>
         /// Parameters of the OrganizationProfileController procedure (Event.usp_OrganizationProfile_Manage) that no other controller uses.
         /// </summary>
         public static class OrganizationProfile
@@ -314,6 +323,12 @@ namespace CatholicConnect.Event.Infrastructure
 
             /// <summary>The Facebook link.</summary>
             public const string Facebook = "@Facebook";
+
+            /// <summary>The industry identifier.</summary>
+            public const string IndustryId = "@IndustryId";
+
+            /// <summary>The business type identifier.</summary>
+            public const string BusinessTypeId = "@BusinessTypeId";
         }
 
         /// <summary>
@@ -347,6 +362,23 @@ namespace CatholicConnect.Event.Infrastructure
 
             /// <summary>The number of donated items (donation type 2), or NULL.</summary>
             public const string ItemCount = "@ItemCount";
+        }
+
+        /// <summary>
+        /// Parameters of the UserController procedure (Event.usp_User_Manage) that no other controller uses: none, its parameters (ActionId, ParishId, UserId, Id, FirstName,
+        /// LastName, Email, Phone, RoleId, Password and the paging values) are all in Params.Common.
+        /// </summary>
+        public static class User
+        {
+        }
+
+        /// <summary>
+        /// Parameters of the RoleController procedure (Event.usp_Role_Manage) that no other controller uses; the others (ActionId, ParishId, UserId, Id and the paging values) are in Params.Common.
+        /// </summary>
+        public static class Role
+        {
+            /// <summary>The name of the role.</summary>
+            public const string RoleName = "@RoleName";
         }
 
         /// <summary>
@@ -479,6 +511,21 @@ namespace CatholicConnect.Event.Infrastructure
 
             /// <summary>The attendees of a booking with their answers: a JSON array.</summary>
             public const string Attendees = "@Attendees";
+
+            /// <summary>The payment of a booking (Event.BookingPayment.Id).</summary>
+            public const string PaymentId = "@PaymentId";
+
+            /// <summary>The reference of the payment at the provider.</summary>
+            public const string ProviderReference = "@ProviderReference";
+
+            /// <summary>The result code the provider sent back (0 = paid).</summary>
+            public const string ResultCode = "@ResultCode";
+
+            /// <summary>The result text the provider sent back.</summary>
+            public const string ResultDetails = "@ResultDetails";
+
+            /// <summary>The amount the provider reports as paid.</summary>
+            public const string Amount = "@Amount";
         }
 
         /// <summary>
@@ -501,6 +548,9 @@ namespace CatholicConnect.Event.Infrastructure
 
             /// <summary>Whether the list is limited to checked-in attendees (1) or not checked in (0), or NULL for both.</summary>
             public const string CheckedIn = "@CheckedIn";
+
+            /// <summary>The attendees of one page of the list: a comma separated list of attendee ids (Event.usp_AttendeeAnswer_List).</summary>
+            public const string AttendeeIds = "@AttendeeIds";
         }
 
         /// <summary>
@@ -579,6 +629,9 @@ namespace CatholicConnect.Event.Infrastructure
 
             /// <summary>Whether a contact or a user is a favourite.</summary>
             public const string IsFavourite = "@IsFavourite";
+
+            /// <summary>The picked contacts of an event as a comma separated list of ids (ActionId 11).</summary>
+            public const string ContactIds = "@ContactIds";
         }
 
         /// <summary>
@@ -613,6 +666,12 @@ namespace CatholicConnect.Event.Infrastructure
 
             /// <summary>The date of a donation (a date, in the event's time zone).</summary>
             public const string DonationDate = "@DonationDate";
+
+            /// <summary>The minutes during which the same e-mail address cannot pledge to the same event again (Event.usp_DonationPledge_Manage).</summary>
+            public const string CooldownMinutes = "@CooldownMinutes";
+
+            /// <summary>The most pledges one event takes in an hour (Event.usp_DonationPledge_Manage).</summary>
+            public const string MaxPerHour = "@MaxPerHour";
         }
 
         /// <summary>
@@ -661,6 +720,15 @@ namespace CatholicConnect.Event.Infrastructure
 
             /// <summary>The identifier of the respondent in the table of its kind (the signed-in staff user for an evaluation).</summary>
             public const string RespondentId = "@RespondentId";
+        }
+
+        /// <summary>
+        /// Parameters of the RoleRightController procedure (Event.usp_RoleRight_Manage) that no other controller uses; the role and the organisation are Params.Common.RoleId and Params.Common.ParishId.
+        /// </summary>
+        public static class RoleRight
+        {
+            /// <summary>The page rights to save as a JSON array of { featureId, accessRight }.</summary>
+            public const string Rights = "@Rights";
         }
     }
 }

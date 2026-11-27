@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concept B - Intelligent Bento Workspace</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  /* Concept B: an asymmetric 12-column bento. Panels differ in surface and weight; heights follow content (align-items: start). */
+  .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .head h1 { margin: 0; font: 600 28px/1.15 var(--serif); }
+  .head .cap { font-size: 15px; color: var(--fg-muted); }
+  .bento { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; align-items: start; }
+  .tile { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px 22px; }
+  .tile.warm { background: var(--warm); border-color: #eee5d2; }
+  .tile.flat { background: var(--surface-muted); border-color: transparent; }
+  .tile h2 { margin: 0 0 14px; font: 700 15px var(--sans); letter-spacing: .01em; display: flex; justify-content: space-between; align-items: baseline; }
+  .tile h2 a { font-weight: 600; font-size: 14px; }
+  .c12 { grid-column: span 12; } .c8 { grid-column: span 8; } .c7 { grid-column: span 7; } .c5 { grid-column: span 5; } .c4 { grid-column: span 4; } .c3 { grid-column: span 3; }
+  /* Overview band: one surface, a lead figure and three smaller ones */
+  .band { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; padding: 0; overflow: hidden; }
+  .band > a { padding: 20px 24px; border-left: 1px solid var(--line); display: block; }
+  .band > a:first-child { border-left: 0; background: linear-gradient(0deg, var(--p50), var(--p50)); }
+  .band > a:hover { background: var(--surface-muted); } .band > a:first-child:hover { background: var(--p100); }
+  .band .n { font-size: 44px; line-height: 1; display: block; }
+  .band > a:first-child .n { font-size: 64px; color: var(--p700); }
+  .band .l { display: block; margin-top: 6px; font-weight: 600; }
+  .band .a { display: block; margin-top: 4px; font-size: 14px; color: var(--p700); font-weight: 600; }
+  /* Setup strip */
+  .strip { display: flex; align-items: center; gap: 18px; padding: 10px 18px; font-size: 15px; }
+  .strip .ring { width: 28px; height: 28px; }
+  .strip .grow { flex: 1; }
+  /* Clergy donut */
+  .donutwrap { display: grid; grid-template-columns: 200px 1fr; gap: 24px; align-items: center; }
+  .donut { position: relative; width: 200px; height: 200px; }
+  .donut svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .donut .mid { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+  .donut .mid .num { font-size: 44px; line-height: 1; } .donut .mid span { font-size: 14px; color: var(--fg-muted); }
+  .leg { list-style: none; margin: 0; padding: 0; }
+  .leg li { display: grid; grid-template-columns: 12px 1fr auto 44px; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); }
+  .leg li:first-child { border-top: 0; }
+  .leg i { width: 10px; height: 10px; border-radius: 50%; display: block; }
+  .leg a { font-weight: 600; } .leg a:hover { color: var(--p700); text-decoration: underline; }
+  .leg .c { font: 600 20px var(--serif); } .leg .p { text-align: right; color: var(--fg-muted); font-size: 14px; }
+  /* Bishop */
+  .quote p { margin: 0 0 12px; font: 400 19px/1.55 var(--serif); }
+  .quote .by { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--fg-muted); align-items: center; }
+  /* Community ribbon */
+  .rib { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; } .rib a { border-left: 1px solid var(--line); border-radius: 0; padding-left: 18px; } .rib a:first-child { border-left: 0; padding-left: 8px; }
+  .rib a { display: block; padding: 6px 8px; border-radius: 6px; } .rib a:hover { background: var(--surface); }
+  .rib .n { font-size: 26px; line-height: 1.1; display: block; } .rib .l { font-size: 14px; color: var(--fg-muted); }
+  /* Life: three columns in one surface, all visible */
+  .life { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .life > div { padding: 0 20px; border-left: 1px solid var(--line); } .life > div:first-child { padding-left: 0; border-left: 0; } .life > div:last-child { padding-right: 0; }
+  .life h3 { margin: 0 0 8px; font-size: 14px; display: flex; justify-content: space-between; } .life h3 b { color: var(--p700); }
+  .life ul { list-style: none; margin: 0; padding: 0; } .life li { padding: 7px 0; border-top: 1px solid var(--line); font-size: 15px; display: flex; justify-content: space-between; gap: 10px; }
+  .life li small { color: var(--fg-muted); font-size: 13px; display: block; } .life li time { color: var(--p700); font-weight: 600; white-space: nowrap; }
+  .sch { display: grid; grid-template-columns: auto repeat(4, 1fr); gap: 24px; align-items: baseline; }
+  .sch .n { font-size: 28px; } .sch small { display: block; color: var(--fg-muted); font-size: 14px; }
+  @media (max-width: 1100px) { .c8, .c7, .c5, .c4, .c3 { grid-column: span 12; } .band { grid-template-columns: 1fr 1fr; } .band > a:nth-child(3) { border-left: 0; } .sch { grid-template-columns: 1fr 1fr; } .life { grid-template-columns: 1fr; } .life > div { padding: 12px 0; border-left: 0; } }
+  @media (max-width: 640px) { .donutwrap { grid-template-columns: 1fr; justify-items: center; } .rib { grid-template-columns: 1fr 1fr; } .band { grid-template-columns: 1fr; } .band > a { border-left: 0; border-top: 1px solid var(--line); } }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="side" aria-label="Main menu (stand-in)"><div class="brand">Catholic Manager</div><a class="on" href="#">Dashboard</a><a href="#">Parishes</a><a href="#">Pastors</a><a href="#">Vicariates</a><a href="#">Institutes</a><small>Communication</small><a href="#">Announcements</a><a href="#">Bishop's Message</a></aside>
+  <div>
+    <div class="top"><span>Diocese portal</span><span class="proto">Prototype B: sample data, stand-in sidebar and header</span></div>
+    <main class="main">
+      <div class="head"><div><div class="cap">Tuesday, November 24, 2026</div><h1>Diocese of Springfield</h1></div><a class="btn primary" href="#">+ Add new</a></div>
+
+      <div class="bento">
+        <nav class="tile band c12" aria-label="Diocese at a glance">
+          <a href="#"><span class="n num">42</span><span class="l">Parishes</span><span class="a">View all</span></a>
+          <a href="#"><span class="n num">38</span><span class="l">Pastors</span><span class="a">View all</span></a>
+          <a href="#"><span class="n num">6</span><span class="l">Vicariates</span><span class="a">View all</span></a>
+          <a href="#"><span class="n num zero">0</span><span class="l">Institutes</span><span class="a">+ Add institute</span></a>
+        </nav>
+
+        <div class="tile flat strip c12" role="group" aria-label="Diocese setup">
+          <svg class="ring" viewBox="0 0 36 36" role="img" aria-label="2 of 4 steps done"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--line-strong)" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--p600)" stroke-width="4" stroke-dasharray="47 94.2" transform="rotate(-90 18 18)" stroke-linecap="round"/></svg>
+          <span class="grow"><strong>Setup, 2 of 4 done.</strong> Next: <a class="link" href="#">Add an institute</a></span>
+          <a class="link" href="#">Show steps</a>
+        </div>
+
+        <section class="tile c7" aria-labelledby="bCl">
+          <h2 id="bCl">Clergy and religious <a href="#">View pastors</a></h2>
+          <div class="donutwrap">
+            <div class="donut">
+              <svg viewBox="-1.5 -1.5 39 39" role="img" aria-label="Clergy and religious distribution: 218 in total. Religious women 112, 51%. Religious men 54, 25%. Pastors 38, 17%. Seminarians 14, 6%.">
+                <circle cx="18" cy="18" r="15.9155" fill="none" stroke="var(--p700)" stroke-width="4.5" stroke-dasharray="16.8 83.2" stroke-dashoffset="25"/>
+                <circle cx="18" cy="18" r="15.9155" fill="none" stroke="var(--gold)" stroke-width="4.5" stroke-dasharray="24.2 75.8" stroke-dashoffset="7.6"/>
+                <circle cx="18" cy="18" r="15.9155" fill="none" stroke="var(--p300)" stroke-width="4.5" stroke-dasharray="50.8 49.2" stroke-dashoffset="-17.2"/>
+                <circle cx="18" cy="18" r="15.9155" fill="none" stroke="#5b6579" stroke-width="4.5" stroke-dasharray="5.8 94.2" stroke-dashoffset="-68.6"/>
+              </svg>
+              <div class="mid"><span class="num">218</span><span>in total</span></div>
+            </div>
+            <ul class="leg">
+              <li><i style="background:var(--p700)"></i><a href="#">Pastors</a><span class="c">38</span><span class="p">17%</span></li>
+              <li><i style="background:var(--gold)"></i><a href="#">Religious men</a><span class="c">54</span><span class="p">25%</span></li>
+              <li><i style="background:var(--p300)"></i><a href="#">Religious women</a><span class="c">112</span><span class="p">51%</span></li>
+              <li><i style="background:#5b6579"></i><a href="#">Seminarians</a><span class="c">14</span><span class="p">6%</span></li>
+            </ul>
+          </div>
+        </section>
+
+        <div class="c5">
+          <section class="tile warm quote" aria-labelledby="bMsg">
+            <h2 id="bMsg">Bishop's message <span class="muted" style="font-weight:400">Nov 18, 2026</span></h2>
+            <p>Dear brothers and sisters, as Advent begins let us prepare our hearts with prayer, generosity toward our neighbours, and a renewed commitment to every parish.</p>
+            <div class="by"><a class="link" href="#">Read full message</a><a class="link" href="#">Message history</a><a class="link" href="#">Edit message</a></div>
+          </section>
+        </div>
+
+        <section class="tile flat c12" aria-labelledby="bCom">
+  <h2 id="bCom" style="margin-bottom:8px">Community and operations</h2>
+  <div class="rib">
+    <a href="#"><span class="n num">27</span><span class="l">Staff</span></a>
+    <a href="#"><span class="n num">18,420</span><span class="l">Members</span></a>
+    <a href="#"><span class="n num">6,912</span><span class="l">Families</span></a>
+    <a href="#"><span class="n num">31</span><span class="l">Ministries</span></a>
+    <a href="#"><span class="n num zero">0</span><span class="l">Programs</span></a>
+  </div>
+</section>
+
+        <section class="tile c12" aria-labelledby="bLife">
+          <h2 id="bLife">Diocese life <a href="#">Create announcement</a></h2>
+          <div class="life">
+            <div><h3>Birthdays <b>3</b></h3><ul><li><div>Fr. Thomas Reilly<small>Turning 61</small></div><time>Nov 26</time></li><li><div>Sr. Anne Marie<small>Turning 74</small></div><time>Dec 02</time></li><li><div>Fr. Paul Okafor<small>Turning 48</small></div><time>Dec 11</time></li></ul></div>
+            <div><h3>Jubilees this year <b>2</b></h3><ul><li><div>Fr. James Whelan<small>Silver, 25 years</small></div><time>Dec 08</time></li><li><div>Msgr. Peter Dunn<small>Golden, 50 years</small></div><time>Dec 20</time></li></ul></div>
+            <div><h3>Latest announcements <b>2</b></h3><ul><li><div>Advent schedule<small>To all parishes, until Dec 25</small></div><time>Nov 22</time></li><li><div>Clergy retreat<small>To pastors, until Dec 01</small></div><time>Nov 19</time></li></ul></div>
+          </div>
+        </section>
+
+        <section class="tile flat c12" aria-labelledby="bSch">
+          <div class="sch"><h2 id="bSch" style="margin:0">Catholic schools</h2>
+            <div><span class="n num">24</span><small>schools</small></div><div><span class="n num">19</span><small>use OptionC</small></div><div><span class="n num">14</span><small>share data</small></div><div><span class="n num">9,860</span><small>students</small></div></div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>

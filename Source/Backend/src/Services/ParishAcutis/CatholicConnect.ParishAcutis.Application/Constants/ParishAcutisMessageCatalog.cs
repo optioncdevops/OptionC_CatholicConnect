@@ -20,6 +20,21 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
         /// <summary>Sign-in succeeded.</summary>
         public const string SignedInSuccessfully = "Signed In Successfully.";
 
+        /// <summary>The text of the start-up failure when JWTSetting:Audience is empty or is not the audience of the ParishAcutis API.</summary>
+        public const string JwtAudienceMissing = "The JWTSetting:Audience Setting Of The ParishAcutis API Must End With \".ParishAcutis\".";
+
+        /// <summary>The rate limit of the anonymous and password endpoints refused the call (status 429).</summary>
+        public const string TooManyRequests = "Too Many Requests. Try Again In A Minute.";
+
+        /// <summary>Only an Acutis Admin may give, change or take away the Acutis Admin role (status 403).</summary>
+        public const string AdminRoleRestricted = "Only An Acutis Admin Can Grant, Change Or Remove The Acutis Admin Role.";
+
+        /// <summary>Nobody may change the role of their own account (status 403).</summary>
+        public const string OwnRoleChangeForbidden = "You Cannot Change The Role Of Your Own Account.";
+
+        /// <summary>The uploaded liturgy workbook expands to more than the allowed size or has too many parts (status 422).</summary>
+        public const string LiturgyImportArchiveTooLarge = "The Workbook Is Too Large When Unpacked Or Has Too Many Parts. Upload A Smaller File.";
+
         /// <summary>The account is locked.</summary>
         public const string AccountLocked = "Your Account Is Locked. Contact Your Administrator.";
 
@@ -278,9 +293,6 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
         /// <summary>A diocese with parishes, vicariates or other users cannot be deleted.</summary>
         public const string DioceseInUse = "This Diocese Cannot Be Deleted Because It Still Has Parishes, Vicariates, Mission Parishes Or Users.";
 
-        /// <summary>The diocese has no administrator account and an update gave no password to create one.</summary>
-        public const string DioceseAdminPasswordRequired = "A Password Is Required To Create The Administrator Account Of This Diocese.";
-
         /// <summary>Validation: the parish code is missing.</summary>
         public const string ParishCodeRequired = "Parish Code Is Required.";
 
@@ -331,9 +343,6 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
 
         /// <summary>The pastor or a clergy selection is not valid for the diocese.</summary>
         public const string ParishClergyInvalid = "The Selected Pastor, Associate Pastors Or Assistant Pastors Are Not Valid For This Diocese.";
-
-        /// <summary>The parish has no administrator account and an update gave no password to create one.</summary>
-        public const string ParishAdminPasswordRequired = "A Password Is Required To Create The Administrator Account Of This Parish.";
 
         /// <summary>A parish with mission parishes cannot be deleted.</summary>
         public const string ParishHasMissionParishes = "This Parish Has Mission Parishes And Cannot Be Deleted.";
@@ -544,6 +553,213 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
 
         /// <summary>Reset password: the token is longer than any real token.</summary>
         public const string ResetTokenTooLong = "Reset Token Is Too Long.";
+
+        /// <summary>Congregation form: the type is not Men or Women.</summary>
+        public const string CongregationTypeRequired = "Type Is Required.";
+
+        /// <summary>Congregation list and options: a type filter other than Men or Women.</summary>
+        public const string CongregationTypeInvalid = "Enter A Valid Type.";
+
+        /// <summary>Congregation form: the name is missing.</summary>
+        public const string CongregationNameRequired = "Congregation Name Is Required.";
+
+        /// <summary>Congregation form: the name is longer than the column.</summary>
+        public const string CongregationNameTooLong = "Congregation Name Must Be At Most 250 Characters.";
+
+        /// <summary>Congregation form: the abbreviation is longer than the column.</summary>
+        public const string AbbreviationTooLong = "Abbreviation Must Be At Most 20 Characters.";
+
+        /// <summary>Congregation form: the canonical right is not Pontifical or Diocesan.</summary>
+        public const string CanonicalRightRequired = "Canonical Right Is Required.";
+
+        /// <summary>Congregation list: a right filter other than Pontifical or Diocesan.</summary>
+        public const string CanonicalRightInvalid = "Enter A Valid Canonical Right.";
+
+        /// <summary>Congregation form: the form is not Religious Institute or Society Of Apostolic Life.</summary>
+        public const string InstituteFormRequired = "Form Is Required.";
+
+        /// <summary>Congregation form: a men's congregation without Clerical or Lay.</summary>
+        public const string IsClericalRequired = "Clerical Or Lay Is Required For A Men's Congregation.";
+
+        /// <summary>Congregation form: Clerical or Lay given for a women's congregation.</summary>
+        public const string IsClericalNotForWomen = "Clerical Or Lay Applies Only To A Men's Congregation.";
+
+        /// <summary>Congregation form: diocesan right without a home diocese.</summary>
+        public const string HomeDioceseRequired = "Home Diocese Is Required For A Congregation Of Diocesan Right.";
+
+        /// <summary>Congregation form: the founder is longer than the column.</summary>
+        public const string FounderTooLong = "Founder Must Be At Most 150 Characters.";
+
+        /// <summary>Congregation form: the place of foundation is longer than the column.</summary>
+        public const string FoundedPlaceTooLong = "Founded Place Must Be At Most 150 Characters.";
+
+        /// <summary>Congregation form: the founding year is before 1000 or after the current year.</summary>
+        public const string FoundedYearInvalid = "Founded Year Must Be Between 1000 And The Current Year.";
+
+        /// <summary>Congregation form: the charism is longer than the column.</summary>
+        public const string CharismTooLong = "Charism Must Be At Most 1000 Characters.";
+
+        /// <summary>Congregation form: the feast day is longer than the column.</summary>
+        public const string FeastDayTooLong = "Feast Day Must Be At Most 100 Characters.";
+
+        /// <summary>Congregation form: the generalate address is longer than the column.</summary>
+        public const string GeneralateAddressTooLong = "Generalate Address Must Be At Most 255 Characters.";
+
+        /// <summary>Congregation form: the generalate city is longer than the column.</summary>
+        public const string GeneralateCityTooLong = "Generalate City Must Be At Most 100 Characters.";
+
+        /// <summary>A country identifier that is not positive.</summary>
+        public const string CountryInvalidValue = "Enter A Valid Country.";
+
+        /// <summary>A congregation identifier that is not positive.</summary>
+        public const string CongregationIdRequired = "Congregation Id Is Required.";
+
+        /// <summary>Logo upload without a file.</summary>
+        public const string LogoRequired = "Logo Is Required.";
+
+        /// <summary>Province form: the name is missing.</summary>
+        public const string ProvinceNameRequired = "Province Name Is Required.";
+
+        /// <summary>Province form: the name is longer than the column.</summary>
+        public const string ProvinceNameTooLong = "Province Name Must Be At Most 150 Characters.";
+
+        /// <summary>Province form: the provincial superior is longer than the column.</summary>
+        public const string ProvincialSuperiorTooLong = "Provincial Superior Must Be At Most 150 Characters.";
+
+        /// <summary>A province identifier that is not positive.</summary>
+        public const string ProvinceIdRequired = "Province Id Is Required.";
+
+        /// <summary>A request identifier that is not positive.</summary>
+        public const string RequestIdRequired = "Request Id Is Required.";
+
+        /// <summary>Request list: a status filter outside 1 to 4.</summary>
+        public const string RequestStatusInvalid = "Enter A Valid Status.";
+
+        /// <summary>Reject: the note is missing.</summary>
+        public const string ReviewNoteRequired = "A Note Is Required To Reject A Request.";
+
+        /// <summary>Reject: the note is longer than the column.</summary>
+        public const string ReviewNoteTooLong = "Note Must Be At Most 500 Characters.";
+
+        /// <summary>A congregation of the same type and name exists in the master.</summary>
+        public const string CongregationNameExists = "A Congregation With This Name Already Exists.";
+
+        /// <summary>The home diocese does not exist or is deleted.</summary>
+        public const string HomeDioceseInvalid = "The Selected Home Diocese Is Not Valid.";
+
+        /// <summary>The type of a congregation present in a diocese, or with portal users (their role follows the type), cannot change (script 480).</summary>
+        public const string CongregationTypeLocked = "The Type Cannot Change While The Congregation Is Present In A Diocese Or Has Portal Users.";
+
+        /// <summary>A congregation a diocese, a province or an active portal user uses cannot be deleted (script 480).</summary>
+        public const string CongregationInUse = "This Congregation Cannot Be Deleted Because It Still Has Dioceses, Provinces Or Active Portal Users.";
+
+        /// <summary>The congregation of a new province does not exist.</summary>
+        public const string CongregationNotFound = "The Selected Congregation Does Not Exist.";
+
+        /// <summary>A province of the congregation has the same name.</summary>
+        public const string ProvinceNameExists = "A Province With This Name Already Exists In This Congregation.";
+
+        /// <summary>A province a diocese or an active portal user uses cannot be deleted (script 481).</summary>
+        public const string ProvinceInUse = "This Province Cannot Be Deleted Because It Still Has Dioceses Or Active Portal Users.";
+
+        /// <summary>A request was approved.</summary>
+        public const string RequestApproved = "Request Approved Successfully.";
+
+        /// <summary>A request was rejected.</summary>
+        public const string RequestRejected = "Request Rejected Successfully.";
+
+        /// <summary>A request is no longer pending (approved, rejected or withdrawn meanwhile).</summary>
+        public const string RequestNotPending = "This Request Is No Longer Pending.";
+
+        /// <summary>Link To Existing: the congregation is of the other type.</summary>
+        public const string RequestTypeMismatch = "The Selected Congregation Is Of The Other Type.";
+
+        /// <summary>Link To Existing: the congregation does not exist or is inactive.</summary>
+        public const string RequestCongregationNotValid = "The Selected Congregation Does Not Exist Or Is Inactive.";
+
+        /// <summary>Approve As New: a congregation of that type and name exists.</summary>
+        public const string RequestNameExists = "A Congregation With This Name Already Exists. Link The Request To It.";
+
+        /// <summary>CFR sync: the CfrSync settings (base URL, client id or client secret) are not set, so nothing can be sent.</summary>
+        public const string CfrSyncNotConfigured = "CFR Sync Is Not Configured. Contact Your Administrator.";
+
+        /// <summary>CFR sync: one batch was processed.</summary>
+        public const string CfrSyncBatchCompleted = "CFR Sync Batch Completed.";
+
+        /// <summary>CFR sync: a dry run was processed (nothing was sent, nothing was recorded).</summary>
+        public const string CfrSyncPreviewCompleted = "CFR Sync Preview Completed. Nothing Was Sent.";
+
+        /// <summary>CFR sync: one entity was pushed again.</summary>
+        public const string CfrSyncRetryCompleted = "CFR Sync Retry Completed.";
+
+        /// <summary>CFR sync validation: the scope is not one of All, Diocese, Parish or FailedOnly.</summary>
+        public const string CfrSyncScopeInvalid = "Scope Is Not Valid.";
+
+        /// <summary>CFR sync validation: the scope Diocese or Parish needs the diocese or parish.</summary>
+        public const string CfrSyncEntityRequired = "Entity Id Is Required For This Scope.";
+
+        /// <summary>CFR sync validation: an entity id is not a positive whole number.</summary>
+        public const string CfrSyncEntityIdInvalid = "Entity Id Must Be A Positive Number.";
+
+        /// <summary>CFR sync validation: the cursor is not the text of a previous answer.</summary>
+        public const string CfrSyncCursorInvalid = "Cursor Is Not Valid.";
+
+        /// <summary>CFR sync validation: the run id is an empty identifier.</summary>
+        public const string CfrSyncRunIdInvalid = "Run Id Is Not Valid.";
+
+        /// <summary>CFR sync validation: the entity type is not Diocese, Parish, Mission or User.</summary>
+        public const string CfrSyncEntityTypeInvalid = "Entity Type Is Not Valid.";
+
+        /// <summary>CFR sync validation: the status is not Synced, Failed, Skipped or NotSynced.</summary>
+        public const string CfrSyncStatusInvalid = "Status Is Not Valid.";
+
+        /// <summary>CFR sync row: a diocese has no name, so CFR would refuse it.</summary>
+        public const string CfrSyncDioceseNameMissing = "Diocese Name Is Missing.";
+
+        /// <summary>CFR sync row: a parish has no name, so CFR would refuse it.</summary>
+        public const string CfrSyncParishNameMissing = "Parish Name Is Missing.";
+
+        /// <summary>CFR sync row: the e-mail of an administrator is not a valid address.</summary>
+        public const string CfrSyncEmailInvalid = "Email Is Not Valid.";
+
+        /// <summary>CFR sync row: the password of an administrator is longer than CFR accepts.</summary>
+        public const string CfrSyncPasswordTooLong = "Password Is Too Long For CFR.";
+
+        /// <summary>CFR sync row skipped: the administrator has no e-mail.</summary>
+        public const string CfrSyncUserEmailMissing = "Skipped: Email Is Missing.";
+
+        /// <summary>CFR sync row skipped: the administrator has no first name.</summary>
+        public const string CfrSyncUserFirstNameMissing = "Skipped: First Name Is Missing.";
+
+        /// <summary>CFR sync row skipped: the administrator has no last name (CFR refuses a user without one).</summary>
+        public const string CfrSyncUserLastNameMissing = "Skipped: Last Name Is Missing.";
+
+        /// <summary>CFR sync row skipped: the password of the administrator could not be read (CFR would send a generated password by e-mail instead).</summary>
+        public const string CfrSyncUserPasswordUnavailable = "Skipped: Password Could Not Be Read.";
+
+        /// <summary>CFR sync row skipped: the diocese of the row was not synced.</summary>
+        public const string CfrSyncDioceseNotSynced = "Skipped: Diocese Not Synced.";
+
+        /// <summary>CFR sync row skipped: the batch deadline passed before the row was started.</summary>
+        public const string CfrSyncTimeLimitReached = "Skipped: Time Limit Reached, Run Again To Continue.";
+
+        /// <summary>CFR sync row skipped: the main parish of a mission was not synced.</summary>
+        public const string CfrSyncMainParishNotSynced = "Skipped: Main Parish Not Synced.";
+
+        /// <summary>CFR sync row skipped: the parish of an administrator was not synced.</summary>
+        public const string CfrSyncParishNotSynced = "Skipped: Parish Not Synced.";
+
+        /// <summary>CFR sync row note: a value was longer than CFR accepts and was cut. {0} is the field, {1} the limit.</summary>
+        public const string CfrSyncValueCut = "{0} Cut To {1} Characters.";
+
+        /// <summary>CFR sync row: CFR refused the request. {0} is the HTTP status, {1} the start of its answer.</summary>
+        public const string CfrSyncHttpFailed = "CFR Answered With Status {0}. {1}";
+
+        /// <summary>CFR sync row: the request could not be made (CFR could not be reached, or the sign-in failed).</summary>
+        public const string CfrSyncRequestFailed = "The Request To CFR Failed.";
+
+        /// <summary>CFR sync row: CFR asked for the diocese first and the diocese could not be synced.</summary>
+        public const string CfrSyncDioceseFirstFailed = "The Diocese Could Not Be Synced First.";
     }
 
     /// <summary>
@@ -757,5 +973,119 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
 
         /// <summary>The auto-login address of a portal is not configured.</summary>
         public const string LoginTransferUrlMissing = "LoginTransfer URL of portal {Portal} is not set, so no transfer was made";
+
+        /// <summary>Reading the congregation list failed with an exception.</summary>
+        public const string GetCongregationsFailed = "Error while reading the congregations for user {UserId}";
+
+        /// <summary>Reading one congregation failed with an exception.</summary>
+        public const string GetCongregationFailed = "Error while reading congregation {Id}";
+
+        /// <summary>Reading the congregation options failed with an exception.</summary>
+        public const string GetCongregationOptionsFailed = "Error while reading the congregation options for user {UserId}";
+
+        /// <summary>Saving a new congregation failed with an exception.</summary>
+        public const string SaveCongregationFailed = "Error while saving a congregation by user {UserId}";
+
+        /// <summary>Updating a congregation failed with an exception.</summary>
+        public const string UpdateCongregationFailed = "Error while updating congregation {Id} by user {UserId}";
+
+        /// <summary>Deleting a congregation failed with an exception.</summary>
+        public const string DeleteCongregationFailed = "Error while deleting congregation {Id} by user {UserId}";
+
+        /// <summary>Reading, saving or removing the logo of a congregation failed with an exception.</summary>
+        public const string CongregationLogoFailed = "Error while handling the logo of congregation {Id} by user {UserId}";
+
+        /// <summary>The logo file of a congregation is missing from the file folder.</summary>
+        public const string CongregationLogoFileMissing = "The logo file of congregation {Id} is missing from the file folder";
+
+        /// <summary>Reading the provinces failed with an exception.</summary>
+        public const string GetProvincesFailed = "Error while reading the provinces of congregation {CongregationId}";
+
+        /// <summary>Reading one province failed with an exception.</summary>
+        public const string GetProvinceFailed = "Error while reading province {Id}";
+
+        /// <summary>Saving a province failed with an exception.</summary>
+        public const string SaveProvinceFailed = "Error while saving a province of congregation {CongregationId} by user {UserId}";
+
+        /// <summary>Updating a province failed with an exception.</summary>
+        public const string UpdateProvinceFailed = "Error while updating province {Id} by user {UserId}";
+
+        /// <summary>Deleting a province failed with an exception.</summary>
+        public const string DeleteProvinceFailed = "Error while deleting province {Id} by user {UserId}";
+
+        /// <summary>Reading the congregation requests failed with an exception.</summary>
+        public const string GetCongregationRequestsFailed = "Error while reading the congregation requests for user {UserId}";
+
+        /// <summary>Reading one congregation request failed with an exception.</summary>
+        public const string GetCongregationRequestFailed = "Error while reading congregation request {Id}";
+
+        /// <summary>Approving a congregation request failed with an exception.</summary>
+        public const string ApproveCongregationRequestFailed = "Error while approving congregation request {Id} by user {UserId}";
+
+        /// <summary>Rejecting a congregation request failed with an exception.</summary>
+        public const string RejectCongregationRequestFailed = "Error while rejecting congregation request {Id} by user {UserId}";
+
+        /// <summary>A congregation request was approved (the audit line).</summary>
+        public const string CongregationRequestApproved = "User {UserId} approved congregation request {Id} as congregation {CongregationId}";
+
+        /// <summary>Reading the CFR sync overview failed with an exception.</summary>
+        public const string GetCfrSyncStatusFailed = "Error while reading the CFR sync status for user {UserId}";
+
+        /// <summary>Reading the CFR sync list failed with an exception.</summary>
+        public const string GetCfrSyncListFailed = "Error while reading the CFR sync list for user {UserId}";
+
+        /// <summary>Reading the CFR sync audit history failed with an exception.</summary>
+        public const string GetCfrSyncAuditFailed = "Error while reading the CFR sync audit of {EntityType} {EntityId} for user {UserId}";
+
+        /// <summary>Running one CFR sync batch failed with an exception.</summary>
+        public const string RunCfrSyncFailed = "Error while running a CFR sync batch (scope {Scope}) by user {UserId}";
+
+        /// <summary>Pushing one entity again failed with an exception.</summary>
+        public const string RetryCfrSyncFailed = "Error while retrying the CFR sync of {EntityType} {EntityId} by user {UserId}";
+
+        /// <summary>A CFR sync was refused because the CfrSync settings are not configured.</summary>
+        public const string CfrSyncNotConfigured = "User {UserId} was refused a CFR sync: the CfrSync settings (BaseUrl, ClientId, ClientSecret) are not all set";
+
+        /// <summary>Pushing one row to CFR failed with an exception (the row and the payload are never logged, only the kind and the id).</summary>
+        public const string CfrPushFailed = "Error while pushing {EntityType} {EntityId} to CFR";
+
+        /// <summary>Writing the audit row of a CFR push failed with an exception.</summary>
+        public const string CfrAuditWriteFailed = "Error while writing the CFR sync audit row of {EntityType} {EntityId}";
+
+        /// <summary>The inline legacy create of a new diocese failed (refused, unreachable, no ids, or the link was not stored: link result); it is queued for the background worker.</summary>
+        public const string LegacyDioceseCreateFailed = "Diocese {DioceseId} was not created in the legacy school system inline (link result {LinkResult}); it is queued for the background worker";
+
+        /// <summary>The legacy sync of a diocese (owner decisions O16 to O18) failed with an exception; the user's save stands.</summary>
+        public const string LegacySyncFailed = "Legacy sync {Operation} of {Id} failed; the save in Catholic Connect stands";
+
+        /// <summary>A copy to the legacy system could not be queued (owner decision O18); the user's save stands.</summary>
+        public const string LegacyQueueAddFailed = "Legacy sync {Kind} of {EntityId} could not be queued";
+
+        /// <summary>Reading the organisation list (optionccom_ed) failed with an exception.</summary>
+        public const string GetOrganizationsFailed = "Error while reading the organizations for user {UserId}";
+
+        /// <summary>Reading one organisation (optionccom_ed) failed with an exception.</summary>
+        public const string GetOrganizationFailed = "Error while reading organization {Id}";
+
+        /// <summary>Reading the states and countries of the organisation form (optionccom_ed) failed with an exception.</summary>
+        public const string GetOrganizationOptionsFailed = "Error while reading the organization form options for user {UserId}";
+
+        /// <summary>Adding an organisation (optionccom_ed) failed with an exception.</summary>
+        public const string AddOrganizationFailed = "Error while adding an organization for user {UserId}";
+
+        /// <summary>Updating an organisation (optionccom_ed) failed with an exception.</summary>
+        public const string SaveOrganizationFailed = "Error while saving organization {Id}";
+
+        /// <summary>Reading the organisation access-rights list (optionccom_ed) failed with an exception.</summary>
+        public const string GetOrganizationAccessRightsFailed = "Error while reading the organization access rights for user {UserId}";
+
+        /// <summary>Reading, saving or removing an organisation logo failed with an exception.</summary>
+        public const string OrganizationLogoFailed = "Error while handling the logo of organization {Id} for user {UserId}";
+
+        /// <summary>The logo file of an organisation is recorded but missing from the file folder.</summary>
+        public const string OrganizationLogoFileMissing = "The logo file of organization {Id} is missing from the file folder";
+
+        /// <summary>Saving the organisation access rights (optionccom_ed) failed with an exception.</summary>
+        public const string SaveOrganizationAccessRightsFailed = "Error while saving the organization access rights for user {UserId}";
     }
 }

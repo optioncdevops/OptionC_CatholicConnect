@@ -61,7 +61,6 @@ export default function ConfirmationReportPage() {
         data={data?.items ?? []}
         getRowId={(row) => intToText(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name or confirmation id"
         toolbarActions={<ReportActions request={{ kind: 'confirmations', filter: toRangeFilter(filters, state) }} pageTitle={PAGE_TITLE} backTo={REPORT_PATHS.confirmations} disabled={!data || data.totalCount === 0} />}
         emptyTitle="No Confirmations Found"
         emptyDescription="No entry is dated in this range. Try a different range or search."

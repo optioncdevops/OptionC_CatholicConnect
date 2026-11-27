@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Plus, Save, Trash2, X } from 'lucide-react'
+import { Plus, Save, Trash2, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useFieldArray, useForm, type FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
@@ -9,8 +9,9 @@ import { FileUpload, Form, FormActions, FormGrid, FormRadioGroup, FormRequiredNo
 import { Grid, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon, IconButton, SecondaryCard } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
+import { useUnsavedChangesGuard } from '@modules/event-context'
 import { SurveyImageTile } from '../../components/SurveyImage'
-import { useCreateSurvey, useDeleteSurveyImage, useUpdateSurvey, useUploadSurveyImage } from '../../hooks/useSurveys'
+import { useCreateSurvey, useDeleteSurveyImage, useDeleteSurveyQuestion, useUpdateSurvey, useUploadSurveyImage } from '../../hooks/useSurveys'
 import type { SurveyDetail, SurveyEventLookup, SurveyFormState, SurveyFormValues } from '../../types/Survey.types'
 import { SURVEY_AUDIENCES, SURVEY_STATUSES, emptyQuestion, emptySurvey, toFormEventOptions, toFormValues, toInput } from '../../utils/surveyUtils'
 import { SURVEY_FIELD_LIMITS, SURVEY_FILE_LIMITS, surveySchema, validateSurveyImage } from '../../validators/Survey.validator'
@@ -40,6 +41,7 @@ export function SurveyForm({ survey, events, canChange, pageTitle }: SurveyFormP
   const update = useUpdateSurvey()
   const uploadImage = useUploadSurveyImage()
   const removeImage = useDeleteSurveyImage()
+  const removeStoredQuestion = useDeleteSurveyQuestion()
   //#endregion
 
   //#region States
@@ -49,7 +51,7 @@ export function SurveyForm({ survey, events, canChange, pageTitle }: SurveyFormP
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, formState: { errors, isSubmitting } } = useForm<SurveyFormValues>({
+  const { control, handleSubmit, getValues, formState: { errors, isSubmitting, isDirty } } = useForm<SurveyFormValues>({
     resolver: zodResolver(surveySchema),
     defaultValues: survey ? toFormValues(survey) : emptySurvey(),
   })
@@ -63,6 +65,7 @@ export function SurveyForm({ survey, events, canChange, pageTitle }: SurveyFormP
   const audienceOptions = useMemo(() => SURVEY_AUDIENCES.map((option) => ({ ...option, disabled: !canChangeStructure })), [canChangeStructure])
   const questionsError = errors.questions?.root?.message ?? errors.questions?.message
   const goToList = () => { void navigate('/surveys') }
+  const guard = useUnsavedChangesGuard(isDirty, goToList)
   //#endregion
 
   //#region Handlers
@@ -100,6 +103,20 @@ export function SurveyForm({ survey, events, canChange, pageTitle }: SurveyFormP
     goToList()
   }
 
+  // A question that is already saved is deleted on the server at once (the API refuses when the survey has answers or this is its last question); a new one is only dropped from the form.
+  const removeQuestion = (index: number) => {
+    const questionId = getValues('questions')[index]?.serverId ?? 0
+    if (!survey || questionId <= 0) {
+      remove(index)
+      return
+    }
+
+    removeStoredQuestion.mutate({ id: survey.id, questionId }, {
+      onSuccess: (result) => { notify.result(pageTitle, result); remove(index) },
+      onError: (e) => { notify.failure(pageTitle, e) },
+    })
+  }
+
   const onInvalid = (invalid: FieldErrors<SurveyFormValues>) => {
     notify.error(pageTitle, collectFieldErrorMessages(invalid))
   }
@@ -121,7 +138,7 @@ export function SurveyForm({ survey, events, canChange, pageTitle }: SurveyFormP
         <Alert tone="warning" title={pageTitle}>This survey already has answers: only its title, its image and its status can change.</Alert>
       </Show>
       <FormSection id="sectionSurvey" title="Survey">
-        <FormGrid cols={2}>
+        <FormGrid cols={4}>
           <FormTextField control={control} id="txtSurveyTitle" name="title" label="Survey Title" required autoFocus placeholder="Enter survey title" maxLength={SURVEY_FIELD_LIMITS.title} disabled={!canChange} autoComplete="off" />
           <FormSelect control={control} id="ddlSurveyStatus" name="status" label="Status" required clearable={false} searchable={false} placeholder="Select status" options={[...SURVEY_STATUSES]} disabled={!canChange} />
           <FormSelect control={control} id="ddlSurveyEvent" name="eventId" label="Event" required clearable={false} placeholder="Select event" options={eventOptions} disabled={!canChangeStructure} />
@@ -130,8 +147,8 @@ export function SurveyForm({ survey, events, canChange, pageTitle }: SurveyFormP
       </FormSection>
 
       <FormSection id="sectionSurveyImage" title="Cover Image">
-        {survey && (
-          <Grid cols={2}>
+        {survey?.hasImage ? (
+          <Grid cols={4}>
             <SurveyImageTile
               id={survey.id}
               title={survey.title}
@@ -139,7 +156,10 @@ export function SurveyForm({ survey, events, canChange, pageTitle }: SurveyFormP
               actions={canChange && survey.hasImage ? <IconButton id="btnRemoveSurveyImage" label="Remove Image" tone="danger" size="sm" icon={<Icon as={Trash2} />} onClick={() => { setConfirmRemoveImage(true) }} /> : undefined}
             />
           </Grid>
-        )}
+        ) : null}
+        <Show when={!canChange && !survey?.hasImage}>
+          <Text id="txtNoSurveyImage" tone="muted">No Cover Image Yet.</Text>
+        </Show>
         <Show when={canChange}>
           <FileUpload
             id="fileSurveyImage"
@@ -162,9 +182,9 @@ export function SurveyForm({ survey, events, canChange, pageTitle }: SurveyFormP
             </Show>
           }
         >
-          <Stack gap={4}>
+          <Stack gap={3}>
             {fields.map((field, index) => (
-              <SurveyQuestionFields key={field.id} control={control} index={index} count={fields.length} disabled={!canChangeStructure} onMove={move} onRemove={remove} />
+              <SurveyQuestionFields key={field.id} control={control} index={index} count={fields.length} disabled={!canChangeStructure} onMove={move} onRemove={removeQuestion} />
             ))}
             <Show when={questionsError}>
               <Text tone="danger" size="xs">{questionsError}</Text>
@@ -177,8 +197,9 @@ export function SurveyForm({ survey, events, canChange, pageTitle }: SurveyFormP
         <Show when={canChange}>
           <Button startIcon={<Icon as={Save} />} id="btnSaveSurvey" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         </Show>
-        <Button startIcon={<Icon as={X} />} id="btnCancelSurvey" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
+        <Button startIcon={<Icon as={X} />} id="btnCancelSurvey" variant="outline" onClick={guard.requestLeave} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
+      <ConfirmDialog id="dlgDiscardSurvey" {...guard.dialogProps} />
       <ConfirmDialog
         id="dlgRemoveSurveyImage"
         open={confirmRemoveImage}

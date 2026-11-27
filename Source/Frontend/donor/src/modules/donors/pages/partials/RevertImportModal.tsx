@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Undo2, X } from 'lucide-react'
+import { Undo2, X } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
@@ -78,7 +78,6 @@ export function RevertImportModal({ open, pageTitle, onClose }: RevertImportModa
           data={data?.items ?? []}
           getRowId={(row) => idToText(row.userId)}
           loading={isLoading || isFetching}
-          searchPlaceholder="Search by name or email..."
           columnMenu={false}
           emptyTitle="Nothing To Revert"
           emptyDescription="The last import has no donor left to revert."

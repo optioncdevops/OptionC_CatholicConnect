@@ -93,7 +93,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.SupportData
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.One, DbType.Int32);
             parameters.Add(Params.Common.DioceseId, userContext.DioceseId, DbType.Int32);
             parameters.Add(Params.SupportData.SupportDataId, input.SupportDataId, DbType.Int32);
-            parameters.Add(Params.Common.Name, input.Name, DbType.String, size: SupportDataLimits.RoleNameMaxLength);
+            parameters.Add(Params.Common.Name, input.Name, DbType.String, size: SupportDataLimits.NewsCategoryNameMaxLength);
             parameters.Add(Params.Common.CreatedBy, userContext.UserId, DbType.Int32);
             var outcome = await dapperHandler.QuerySingleAsync<SupportDataSaveResult>(StoredProcedure.SupportDataManage, parameters, CommandType.StoredProcedure);
             return outcome;
@@ -124,7 +124,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.SupportData
             parameters.Add(Params.Common.DioceseId, userContext.DioceseId, DbType.Int32);
             parameters.Add(Params.SupportData.SupportDataId, input.SupportDataId, DbType.Int32);
             parameters.Add(Params.Common.Id, input.Id, DbType.Int32);
-            parameters.Add(Params.Common.Name, input.Name, DbType.String, size: SupportDataLimits.RoleNameMaxLength);
+            parameters.Add(Params.Common.Name, input.Name, DbType.String, size: SupportDataLimits.NewsCategoryNameMaxLength);
             parameters.Add(Params.Common.UpdatedBy, userContext.UserId, DbType.Int32);
             var outcome = await dapperHandler.QuerySingleAsync<SupportDataSaveResult>(StoredProcedure.SupportDataManage, parameters, CommandType.StoredProcedure);
             return outcome;

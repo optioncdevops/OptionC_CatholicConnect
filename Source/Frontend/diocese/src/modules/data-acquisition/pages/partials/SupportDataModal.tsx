@@ -1,17 +1,17 @@
 import { useState } from 'react'
-import { Save, X } from 'lucide-react'
+import { Save, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormRequiredNote, FormTextField } from '@app/components/form'
+import { Form, FormActions, FormRequiredNote, FormTextField } from '@app/components/formControls'
 import { Show } from '@app/components/layout'
 import { Alert, Button, Icon, Modal, PageSpinner } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useCreateSupportData, useSupportDataRow, useUpdateSupportData } from '../../hooks/useSupportData'
 import type { SupportDataFormValues, SupportDataNode, SupportDataRow } from '../../types/DataAcquisition.types'
 import { emptySupportData, toFormValues, toInput, toUpdateInput } from '../../utils/dataAcquisitionUtils'
-import { SUPPORT_DATA_FIELD_LIMITS, supportDataSchema } from '../../validators/DataAcquisition.validator'
+import { supportDataNameLimit, supportDataSchema } from '../../validators/DataAcquisition.validator'
 
 interface SupportDataFormProps {
   node: SupportDataNode
@@ -36,7 +36,7 @@ function SupportDataForm({ node, row, pageTitle, readOnly = false, onClose }: Su
 
   //#region Form
   const { control, handleSubmit, formState: { isSubmitting } } = useForm<SupportDataFormValues>({
-    resolver: zodResolver(supportDataSchema),
+    resolver: zodResolver(supportDataSchema(node.id)),
     defaultValues: row ? toFormValues(row) : emptySupportData(),
   })
   //#endregion
@@ -67,7 +67,7 @@ function SupportDataForm({ node, row, pageTitle, readOnly = false, onClose }: Su
         label={node.label}
         placeholder={node.namePlaceholder}
         required
-        maxLength={SUPPORT_DATA_FIELD_LIMITS.roleName}
+        maxLength={supportDataNameLimit(node.id)}
         autoFocus
         autoComplete="off"
       />

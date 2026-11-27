@@ -1,7 +1,7 @@
 import { unwrapEnvelope, type ApiResponse, type ApiResult, type PagedResult } from '@app/api/unwrapEnvelope'
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
-import type { PricePreview, PricePreviewQuery, PublicEventCard, PublicEventDetail, PublicEventQuery, PublicFileKind, PublicTicketPage } from '../types/PublicEvent.types'
+import type { PledgeInput, PricePreview, PricePreviewQuery, PublicEventCard, PublicEventDetail, PublicEventQuery, PublicFileKind, PublicTicketPage } from '../types/PublicEvent.types'
 
 const route = (action: string) => apiPath('event', 'PublicEvent', action)
 
@@ -25,6 +25,10 @@ export const publicEventService = {
   /** The server price of one line (the quantity must be within the tickets per order, else a 422). */
   pricePreview: async (query: PricePreviewQuery): Promise<ApiResult<PricePreview>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<PricePreview>>(route('GetPricePreview'), { params: query })),
+
+  /** Records a pledge (Donate Now); nothing is charged. A 201 answers the new pledge id; a 409 says why the event takes no pledge now. */
+  donate: async (input: PledgeInput): Promise<ApiResult<number>> =>
+    unwrapEnvelope(await httpClient.post<ApiResponse<number>>(route('Donate'), input)),
 
   /** A public image as an image file (anonymous, but fetched as a blob like every file of the apps). */
   file: async (eventId: number, kind: PublicFileKind, id: number): Promise<Blob> =>

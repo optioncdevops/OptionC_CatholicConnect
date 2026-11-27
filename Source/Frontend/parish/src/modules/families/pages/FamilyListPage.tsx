@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ArrowRightLeft, History, Pencil, Plus, SlidersHorizontal, Trash2, Upload } from 'lucide-react'
+import { ArrowRightLeft, History, Pencil, Plus, SlidersHorizontal, Trash2, Upload } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -96,8 +96,8 @@ export default function FamilyListPage() {
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
+        onRowClick={(row) => { void navigate('/edit-family', { state: { id: row.id } }) }}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by id or name"
         exportFileName="families"
         emptyTitle="No Families Found"
         emptyDescription={access.canWrite ? 'Try a different search, or add the first family.' : 'Try a different search.'}

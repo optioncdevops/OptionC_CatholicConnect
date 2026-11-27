@@ -1,7 +1,8 @@
 import { useId, type ReactNode } from 'react'
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, RefreshCw } from 'lucide-react'
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, RefreshCw } from '@app/components/icons/fontAwesome'
 import { appConfig } from '@app/config/app.config'
 import { cn } from '@app/utilities/cn'
+import { Tooltip } from '@app/components/ui/Tooltip'
 import { toPositiveInt } from '@app/utilities/valueConvert'
 
 export interface DataTablePaginationProps {
@@ -22,10 +23,12 @@ const PAGE_BUTTON =
 
 function PageButton({ id, label, icon, text, disabled, onClick }: { id?: string; label: string; icon: ReactNode; text?: string; disabled?: boolean; onClick: () => void }) {
   return (
-    <button id={id} type="button" aria-label={label} title={label} disabled={disabled} onClick={onClick} className={cn(PAGE_BUTTON, text ? 'w-7 sm:w-auto sm:px-3' : 'w-7')}>
-      {icon}
-      {text && <span className="hidden sm:inline">{text}</span>}
-    </button>
+    <Tooltip text={label}>
+      <button id={id} type="button" aria-label={label} disabled={disabled} onClick={onClick} className={cn(PAGE_BUTTON, text ? 'w-7 sm:w-auto sm:px-3' : 'w-7')}>
+        {icon}
+        {text && <span className="hidden sm:inline">{text}</span>}
+      </button>
+    </Tooltip>
   )
 }
 
@@ -43,10 +46,14 @@ export function DataTablePagination({ id, pageIndex, pageSize, total, onPageChan
         <span aria-live="polite">Rows: {total} • Page {pageIndex + 1} of {pageCount}</span>
       </div>
       <div className="flex flex-wrap items-center gap-1">
-        <PageButton id={id ? `${id}First` : undefined} label="First Page" icon={<ChevronsLeft className="size-3.5" />} disabled={pageIndex === 0} onClick={() => { onPageChange(0) }} />
-        <PageButton id={id ? `${id}Previous` : undefined} label="Previous Page" icon={<ChevronLeft className="size-3.5" />} text="Prev" disabled={pageIndex === 0} onClick={() => { onPageChange(pageIndex - 1) }} />
-        <PageButton id={id ? `${id}Next` : undefined} label="Next Page" icon={<ChevronRight className="size-3.5" />} text="Next" disabled={pageIndex >= pageCount - 1} onClick={() => { onPageChange(pageIndex + 1) }} />
-        <PageButton id={id ? `${id}Last` : undefined} label="Last Page" icon={<ChevronsRight className="size-3.5" />} disabled={pageIndex >= pageCount - 1} onClick={() => { onPageChange(pageCount - 1) }} />
+        {pageCount > 1 && (
+          <>
+          <PageButton id={id ? `${id}First` : undefined} label="First Page" icon={<ChevronsLeft className="size-3.5" />} disabled={pageIndex === 0} onClick={() => { onPageChange(0) }} />
+          <PageButton id={id ? `${id}Previous` : undefined} label="Previous Page" icon={<ChevronLeft className="size-3.5" />} text="Prev" disabled={pageIndex === 0} onClick={() => { onPageChange(pageIndex - 1) }} />
+          <PageButton id={id ? `${id}Next` : undefined} label="Next Page" icon={<ChevronRight className="size-3.5" />} text="Next" disabled={pageIndex >= pageCount - 1} onClick={() => { onPageChange(pageIndex + 1) }} />
+          <PageButton id={id ? `${id}Last` : undefined} label="Last Page" icon={<ChevronsRight className="size-3.5" />} disabled={pageIndex >= pageCount - 1} onClick={() => { onPageChange(pageCount - 1) }} />
+          </>
+        )}
         {onRefresh && <PageButton id={id ? `${id}Refresh` : undefined} label="Refresh" icon={<RefreshCw className="size-3.5" />} text="Refresh" onClick={onRefresh} />}
       </div>
     </div>

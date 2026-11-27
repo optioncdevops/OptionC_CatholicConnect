@@ -443,6 +443,37 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.Survey
     }
 
     /// <summary>
+    /// One attendee who was sent a survey and has not answered it (the pending list of the survey results page).
+    /// </summary>
+    public class SurveyPendingResult
+    {
+        /// <summary>
+        /// Gets or sets the attendee identifier.
+        /// </summary>
+        public int AttendeeId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the attendee name.
+        /// </summary>
+        public string Name { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the attendee e-mail address, or null.
+        /// </summary>
+        public string? Email { get; set; }
+
+        /// <summary>
+        /// Gets or sets the name of the event of the invitation.
+        /// </summary>
+        public string EventName { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the time of the latest invitation (UTC).
+        /// </summary>
+        public DateTime InvitedAt { get; set; }
+    }
+
+    /// <summary>
     /// One respondent in the paged respondents of a survey.
     /// </summary>
     public class SurveyRespondentResult

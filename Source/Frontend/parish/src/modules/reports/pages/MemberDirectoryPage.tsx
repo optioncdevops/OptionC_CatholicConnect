@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react'
-import { Users } from 'lucide-react'
+import { Users } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
-import { NativeSelect } from '@app/components/form'
+import { Select } from '@app/components/formControls'
 import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Icon } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
@@ -89,7 +89,7 @@ export default function MemberDirectoryPage() {
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <FilterBar>
-        <NativeSelect id="ddlDirectoryType" label="Directory" value={intToText(type)} options={[...DIRECTORY_TYPE_OPTIONS]} onChange={(e) => { changeType(e.target.value) }} />
+        <Select id="ddlDirectoryType" label="Directory" value={intToText(type)} options={[...DIRECTORY_TYPE_OPTIONS]} searchable={false} clearable={false} onChange={(value) => { changeType((value ?? '')) }} />
       </FilterBar>
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
@@ -100,7 +100,6 @@ export default function MemberDirectoryPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder={type === 6 ? 'Search by family name or id' : 'Search by name'}
         toolbarActions={<ReportActions request={{ kind: 'directory', filter: toDirectoryFilter(type, state) }} pageTitle={PAGE_TITLE} backTo={REPORT_PATHS.directory} disabled={!data || data.totalCount === 0} />}
         emptyTitle={`No ${directoryTitle(type)} Found`}
         emptyDescription="Try a different directory or search."

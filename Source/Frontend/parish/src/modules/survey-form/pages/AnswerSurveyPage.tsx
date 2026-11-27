@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
-import { Send, X } from 'lucide-react'
+import { Send, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormCheckboxGroup, FormRadioGroup, FormRequiredNote, FormSection, FormTextarea } from '@app/components/form'
+import { Form, FormActions, FormCheckboxGroup, FormRadioGroup, FormRequiredNote, FormSection, FormTextarea } from '@app/components/formControls'
 import { PageHeader, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
@@ -34,7 +34,7 @@ function AnswerForm({ survey, onDone }: AnswerFormProps) {
 
   //#region Form
   const schema = useMemo(() => surveyAnswerSchema(survey.questions), [survey.questions])
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<SurveyAnswerFormValues>({ resolver: zodResolver(schema), defaultValues: emptyAnswers(survey.questions) })
+  const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<SurveyAnswerFormValues>({ resolver: zodResolver(schema), defaultValues: emptyAnswers(survey.questions) })
   //#endregion
 
   //#region Handlers
@@ -55,14 +55,14 @@ function AnswerForm({ survey, onDone }: AnswerFormProps) {
 
   //#region Render
   return (
-    <Form id="formSurveyAnswers" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
+    <Form id="formSurveyAnswers" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting}>
       <FormRequiredNote id="txtRequiredNote" />
       {survey.questions.map((question, index) => {
         const key = questionKey(question)
         return (
           <FormSection key={key} id={`sectionQuestion${index + 1}`} title={`Question ${index + 1}`}>
             <Show when={question.fieldType === SURVEY_FORM_FIELD_TYPE.text}>
-              <FormTextarea control={control} id={`txtaAnswer${index + 1}`} name={`text.${key}`} label={question.questionText} required={question.isRequired} autoFocus={index === 0} placeholder="Enter your answer" rows={3} maxLength={SURVEY_ANSWER_LIMITS.text} />
+              <FormTextarea control={control} id={`txtaAnswer${index + 1}`} name={`text.${key}`} label={question.questionText} required={question.isRequired} placeholder="Enter your answer" rows={3} maxLength={SURVEY_ANSWER_LIMITS.text} />
             </Show>
             <Show when={question.fieldType === SURVEY_FORM_FIELD_TYPE.single}>
               <FormRadioGroup control={control} id={`rdoAnswer${index + 1}`} name={`single.${key}`} legend={question.questionText} required={question.isRequired} options={optionChoices(question.options)} />

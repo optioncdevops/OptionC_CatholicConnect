@@ -91,5 +91,22 @@ namespace CatholicConnect.Unified
             string text = WebUtility.HtmlDecode(Regex.Replace(html, "<[^>]*>", " ", RegexOptions.None, TimeSpan.FromSeconds(1)));
             return !string.IsNullOrWhiteSpace(text);
         }
+
+        /// <summary>
+        /// Returns the visible text of rich text: the tags are replaced by a space, entities are decoded and runs of white space become one space. Used to compare two
+        /// versions of a message by words.
+        /// </summary>
+        /// <param name="html">The HTML or plain text, or null.</param>
+        /// <returns>The text, or an empty string when there is none.</returns>
+        public static string RichTextToText(string? html)
+        {
+            if (string.IsNullOrWhiteSpace(html))
+            {
+                return string.Empty;
+            }
+
+            string text = WebUtility.HtmlDecode(Regex.Replace(html, "<[^>]*>", " ", RegexOptions.None, TimeSpan.FromSeconds(1)));
+            return Regex.Replace(text, @"\s+", " ", RegexOptions.None, TimeSpan.FromSeconds(1)).Trim();
+        }
     }
 }

@@ -19,6 +19,15 @@ namespace CatholicConnect.Unified
         public static class ApiRouteConstants
         {
             public const string APIController = "api/v1/[controller]/[action]";
+
+            /// <summary>
+            /// The route of the Diocese calls forwarded to the legacy OptionC Diocese API (LegacyDioceseController): absolute, so the APIController
+            /// route of BaseController is not combined with it; the legacy controller and action are route values.
+            /// </summary>
+            public const string LegacyForward = "~/api/v1/Legacy/{legacyController}/{legacyAction}";
+
+            /// <summary>The start of every route of the legacy OptionC APIs; a forwarded call goes to LegacyApiPrefix + "{Controller}/{Action}".</summary>
+            public const string LegacyApiPrefix = "/api/v1/";
             public const string VersionV1 = "1";
         }
 
@@ -29,6 +38,11 @@ namespace CatholicConnect.Unified
         {
             public const string ConnString = "ConnString";
             public const string AuditLogDB = "AuditLogDB";
+
+            /// <summary>
+            /// The Event and Donor database (optionccom_ed) for a service whose own ConnString points elsewhere: ParishAcutis manages the organisations there through IEdDapperHandler.
+            /// </summary>
+            public const string EdConnString = "EdConnString";
         }
 
         /// <summary>
@@ -37,6 +51,10 @@ namespace CatholicConnect.Unified
         public static class Paging
         {
             public const int DefaultPageNumber = 1;
+
+            /// <summary>The highest page number a list accepts; with <see cref="MaxPageSize"/> it keeps (PageNumber - 1) * PageSize far below the int range of OFFSET.</summary>
+            public const int MaxPageNumber = 100000;
+
             public const int DefaultPageSize = 10;
             public const int MinPageSize = 1;
             public const int MaxPageSize = 100;
@@ -89,6 +107,7 @@ namespace CatholicConnect.Unified
             public const string Parish = "Parish";
             public const string Event = "Event";
             public const string Donor = "Donor";
+            public const string Congregation = "Congregation";
             public const string Report = "Report";
         }
 
@@ -104,6 +123,7 @@ namespace CatholicConnect.Unified
             public const string Parish = "Parish";
             public const string Event = "Event";
             public const string Donor = "Donor";
+            public const string Congregation = "Congregation";
             public const string Report = "Report";
         }
 
@@ -154,6 +174,18 @@ namespace CatholicConnect.Unified
 
             /// <summary>Claim holding the identifier of the organisation the signed-in user works in (0 for none, for example a Donor SuperAdmin); it scopes every Donor API query. Only the Donor service writes it.</summary>
             public const string OrganizationId = "OrganizationId";
+
+            /// <summary>Claim holding the congregation of a Congregation portal account; it scopes every portal query. Only the Congregation service writes it, in its own tokens (audience {Audience}.Congregation).</summary>
+            public const string CongregationId = "CongregationId";
+
+            /// <summary>Claim holding the province a Congregation portal account works in (0 for every presence of the congregation). Only the Congregation service writes it.</summary>
+            public const string ProvinceId = "ProvinceId";
+
+            /// <summary>Claim holding the house of a Local Superior of the Congregation portal (0 for a Provincial). Only the Congregation service writes it.</summary>
+            public const string HouseId = "HouseId";
+
+            /// <summary>Claim holding the role of a Congregation portal account (1 Provincial, 2 Local Superior). Only the Congregation service writes it.</summary>
+            public const string PortalRole = "PortalRole";
         }
     }
 }

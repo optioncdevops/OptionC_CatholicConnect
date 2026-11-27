@@ -101,6 +101,40 @@ namespace CatholicConnect.Event.Infrastructure.Interfaces.PublicEvent
         /// <returns>The file name, or null.</returns>
         Task<string?> GetFileNameAsync(int eventId, PublicFileKind kind, int id);
 
+        /// <summary>
+        /// Reads the people in charge of a public event.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The contacts block of the landing page.
+        /// Request Flow: IPublicEventService.GetEventContactsAsync() -> IPublicEventRepository.GetEventContactsAsync() -> SQL Server.
+        /// Validation Details: None.
+        /// Business Logic: Reads the public check and the contacts in one round trip; no event row answers null.
+        /// Repository Interaction: Runs StoredProcedure.ContactManage with ActionId DefaultNumber.Nine (public list) through IDapperHandler.QueryMultipleAsync.
+        /// Response Details: The contacts (name, job title, company, phone, e-mail), or null.
+        /// </remarks>
+        /// <param name="eventId">The event identifier.</param>
+        /// <returns>The contacts, or null when the event is not public.</returns>
+        Task<List<PublicContactResult>?> GetEventContactsAsync(int eventId);
+
         #endregion GET Methods
+
+        #region POST Methods
+
+        /// <summary>
+        /// Records a pledge a visitor made on the public event page.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Donate Now on the landing page (nothing is charged).
+        /// Request Flow: IPublicEventService.DonateAsync() -> IPublicEventRepository.AddPledgeAsync() -> SQL Server.
+        /// Validation Details: None; PledgeDTOValidator ran before the action.
+        /// Business Logic: The procedure checks that the event is public, not Completed, fund-raising and takes donations, and refuses a repeat from the same e-mail address and an hour that is full.
+        /// Repository Interaction: Runs StoredProcedure.DonationPledgeManage with ActionId DefaultNumber.One through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The outcome row: the new id, or a DonationSaveStatus.
+        /// </remarks>
+        /// <param name="input">The pledge.</param>
+        /// <returns>The outcome row.</returns>
+        Task<ContentSaveResult> AddPledgeAsync(PledgeDTO input);
+
+        #endregion POST Methods
     }
 }

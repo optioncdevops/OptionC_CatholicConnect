@@ -329,6 +329,39 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The value of a filter that is not applied.</summary>
         public const string AllValue = "All";
 
+        /// <summary>Title of the mass request report (feature 75).</summary>
+        public const string MassRequestReportTitle = "Mass Request Report";
+
+        /// <summary>Header: whom a mass is dedicated to.</summary>
+        public const string DedicatedToHeader = "Dedicated To";
+
+        /// <summary>Header: the mass intention.</summary>
+        public const string MassIntentionHeader = "Mass Intention";
+
+        /// <summary>Header: the first choice date of a mass request.</summary>
+        public const string FirstChoiceDateHeader = "First Choice Date";
+
+        /// <summary>Header: the second choice date of a mass request.</summary>
+        public const string SecondChoiceDateHeader = "Second Choice Date";
+
+        /// <summary>Header and filter label: the day a mass request was made.</summary>
+        public const string RequestDateHeader = "Request Date";
+
+        /// <summary>Header: the church of a mass request.</summary>
+        public const string ChurchHeader = "Parish";
+
+        /// <summary>Header: the amount recorded with an approved mass request.</summary>
+        public const string AmountHeader = "Amount";
+
+        /// <summary>The word of a Requested mass request.</summary>
+        public const string RequestedText = "Requested";
+
+        /// <summary>The word of an Approved mass request.</summary>
+        public const string ApprovedText = "Approved";
+
+        /// <summary>The word of a Rejected mass request.</summary>
+        public const string RejectedText = "Rejected";
+
         /// <summary>
         /// The filter line of a date range ("Date From 01/11/2026 To 30/11/2026", "Date From 01/11/2026", "Date To 30/11/2026"), or null when neither day is given.
         /// </summary>
@@ -445,6 +478,22 @@ namespace CatholicConnect.Parish.Application.Constants
         }
 
         /// <summary>
+        /// The word of a mass request status (1 Requested, 2 Approved, 3 Rejected).
+        /// </summary>
+        /// <param name="status">The status, or null.</param>
+        /// <returns>The word, or null for no or an unknown value.</returns>
+        public static string? MassRequestStatusText(int? status)
+        {
+            return status switch
+            {
+                (int)MassRequestStatus.Requested => RequestedText,
+                (int)MassRequestStatus.Approved => ApprovedText,
+                (int)MassRequestStatus.Rejected => RejectedText,
+                _ => null
+            };
+        }
+
+        /// <summary>
         /// The filter line of the year of the family statistics ("Year: 2025").
         /// </summary>
         /// <param name="year">The year.</param>
@@ -527,6 +576,78 @@ namespace CatholicConnect.Parish.Application.Constants
                 MinistryMemberStatus.Active => ActiveText,
                 MinistryMemberStatus.Inactive => InactiveText,
                 MinistryMemberStatus.Exit => ExitText,
+                _ => null
+            };
+        }
+
+        /// <summary>Title of the Virtual Store items list (feature 117, print and export).</summary>
+        public const string StoreItemsTitle = "Virtual Store Items";
+
+        /// <summary>Column header of the item name.</summary>
+        public const string ItemNameHeader = "Item Name";
+
+        /// <summary>Column header of the item code.</summary>
+        public const string ItemCodeHeader = "Code";
+
+        /// <summary>Column header of the category.</summary>
+        public const string CategoryHeader = "Category";
+
+        /// <summary>Column header of the quantity available.</summary>
+        public const string QuantityHeader = "Quantity Available";
+
+        /// <summary>Column header of the unit.</summary>
+        public const string UnitHeader = "Unit";
+
+        /// <summary>Column header of the availability.</summary>
+        public const string AvailabilityHeader = "Availability";
+
+        /// <summary>Column header of the publish status.</summary>
+        public const string PublishStatusHeader = "Publish Status";
+
+        /// <summary>Column header of the Featured flag.</summary>
+        public const string FeaturedHeader = "Featured";
+
+        /// <summary>Column header of the price.</summary>
+        public const string PriceHeader = "Price";
+
+        /// <summary>Column header of the last update of the quantity.</summary>
+        public const string LastUpdatedHeader = "Last Updated";
+
+        /// <summary>The word of a Yes value.</summary>
+        public const string YesText = "Yes";
+
+        /// <summary>The word of a No value.</summary>
+        public const string NoText = "No";
+
+        /// <summary>
+        /// The word of an availability value (1 Available, 2 Low Stock, 3 Out Of Stock).
+        /// </summary>
+        /// <param name="availabilityId">The availability.</param>
+        /// <returns>The word, or null for an unknown value.</returns>
+        public static string? AvailabilityText(byte availabilityId)
+        {
+            return availabilityId switch
+            {
+                StoreLimits.AvailabilityAvailable => "Available",
+                StoreLimits.AvailabilityLowStock => "Low Stock",
+                StoreLimits.AvailabilityOutOfStock => "Out Of Stock",
+                _ => null
+            };
+        }
+
+        /// <summary>
+        /// The word of a publish status value (1 Draft, 2 Published, 3 Unpublished, 4 Archived).
+        /// </summary>
+        /// <param name="publishStatus">The publish status.</param>
+        /// <returns>The word, or null for an unknown value.</returns>
+        public static string? PublishStatusText(byte publishStatus)
+        {
+            return publishStatus switch
+            {
+                StoreLimits.PublishStatusDraft => "Draft",
+                StoreLimits.PublishStatusPublished => "Published",
+                StoreLimits.PublishStatusUnpublished => "Unpublished",
+                StoreLimits.PublishStatusArchived => "Archived",
                 _ => null
             };
         }

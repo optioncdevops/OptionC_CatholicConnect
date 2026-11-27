@@ -10,10 +10,11 @@ namespace CatholicConnect.Parish.Application.Tests.Services.ParishProfile
 
         private readonly FakeParishProfileRepository _repository = new();
         private readonly FakeFileHandlerService _files = new();
+        private readonly FakeLegacySyncQueueService _sync = new();
 
         private ParishProfileService Service(UserContextData? user = null)
         {
-            return new ParishProfileService(_repository, _files, user ?? TestUsers.SignedIn(), NullLogger<ParishProfileService>.Instance);
+            return new ParishProfileService(_repository, _files, user ?? TestUsers.SignedIn(), _sync, NullLogger<ParishProfileService>.Instance);
         }
 
         private static FormFile Logo(string name)
@@ -36,6 +37,25 @@ namespace CatholicConnect.Parish.Application.Tests.Services.ParishProfile
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
             Assert.Same(_repository.Profile, result.ResultData);
+        }
+
+        /// <summary>A parishioner of role 10 gets the profile without the internal Notes; a staff role gets them.</summary>
+        /// <returns>A task.</returns>
+        [Fact]
+        public async Task GetProfileAsync_Member_BlanksTheNotes()
+        {
+            _repository.Profile = new ParishProfileDetailResult { Parish = new ParishProfileResult { Id = 12, Name = "St. Mary", Notes = "Internal note" } };
+            var staff = Assert.IsType<ParishProfileDetailResult>((await Service().GetProfileAsync()).ResultData);
+            Assert.Equal("Internal note", staff.Parish.Notes);
+
+            var member = new UserContextData { UserId = 8, DioceseId = 1, ParishId = 12, RoleId = ParishRoleIds.Member };
+            var result = await Service(member).GetProfileAsync();
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
+            var profile = Assert.IsType<ParishProfileDetailResult>(result.ResultData);
+            Assert.Null(profile.Parish.Notes);
+            Assert.Equal("St. Mary", profile.Parish.Name);
         }
 
         [Fact]
@@ -177,6 +197,18 @@ namespace CatholicConnect.Parish.Application.Tests.Services.ParishProfile
             Assert.Null(_repository.ReceivedLogoFileName);
             Assert.Empty(_files.Files);
             Assert.Empty(_files.Deleted);
+            Assert.Equal("EnqueueAsync:Parish:12", Assert.Single(_sync.Calls));
+        }
+
+        [Fact]
+        public async Task UpdateParishAsync_QueueFails_KeepsTheSuccessAnswer()
+        {
+            _sync.Result = false;
+
+            var result = await Service().UpdateParishAsync(new ParishProfileUpdateDTO { Name = "St. Mary" });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.UpdatedSuccessfully, result.StatusMessage);
         }
 
         [Fact]
@@ -224,6 +256,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.ParishProfile
             Assert.Equal(message, result.StatusMessage);
             Assert.Empty(_files.Files);
             Assert.Single(_files.Deleted);
+            Assert.Empty(_sync.Calls);
         }
 
         [Fact]

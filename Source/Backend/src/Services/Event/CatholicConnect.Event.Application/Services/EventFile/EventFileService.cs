@@ -19,7 +19,7 @@ namespace CatholicConnect.Event.Application.Services.EventFile
         /// Validation Details: The request must carry a user.
         /// Business Logic: Reads under the service file root only; an image of another parish, or a missing file, answers NotFound.
         /// Repository Interaction: Calls IEventFileRepository.GetImageFileNameAsync().
-        /// Response Details: Success with a FileDownloadResult (image/png or image/jpeg); UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with a FileDownloadResult (image/png, image/jpeg or image/gif); UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="eventId">The event identifier.</param>
         /// <param name="imageId">The image identifier.</param>
@@ -55,7 +55,7 @@ namespace CatholicConnect.Event.Application.Services.EventFile
                         result.ResultData = new FileDownloadResult
                         {
                             Content = content,
-                            ContentType = string.Equals(Path.GetExtension(found.FileName), EventLimits.PngExtension, StringComparison.OrdinalIgnoreCase) ? EventFilePaths.PngContentType : EventFilePaths.JpegContentType
+                            ContentType = string.Equals(Path.GetExtension(found.FileName), EventLimits.PngExtension, StringComparison.OrdinalIgnoreCase) ? EventFilePaths.PngContentType : string.Equals(Path.GetExtension(found.FileName), EventLimits.GifExtension, StringComparison.OrdinalIgnoreCase) ? EventFilePaths.GifContentType : EventFilePaths.JpegContentType
                         };
                     }
                 }
@@ -79,7 +79,7 @@ namespace CatholicConnect.Event.Application.Services.EventFile
         /// Validation Details: The request must carry a user.
         /// Business Logic: Reads under the service file root only; no logo, another parish or a missing file answers NotFound.
         /// Repository Interaction: Calls IEventFileRepository.GetLogoFileNameAsync().
-        /// Response Details: Success with a FileDownloadResult (image/png or image/jpeg); UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with a FileDownloadResult (image/png, image/jpeg or image/gif); UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="eventId">The event identifier.</param>
         /// <returns>ResultArgs containing the file.</returns>
@@ -114,7 +114,7 @@ namespace CatholicConnect.Event.Application.Services.EventFile
                         result.ResultData = new FileDownloadResult
                         {
                             Content = content,
-                            ContentType = string.Equals(Path.GetExtension(found.FileName), EventLimits.PngExtension, StringComparison.OrdinalIgnoreCase) ? EventFilePaths.PngContentType : EventFilePaths.JpegContentType
+                            ContentType = string.Equals(Path.GetExtension(found.FileName), EventLimits.PngExtension, StringComparison.OrdinalIgnoreCase) ? EventFilePaths.PngContentType : string.Equals(Path.GetExtension(found.FileName), EventLimits.GifExtension, StringComparison.OrdinalIgnoreCase) ? EventFilePaths.GifContentType : EventFilePaths.JpegContentType
                         };
                     }
                 }
@@ -174,7 +174,7 @@ namespace CatholicConnect.Event.Application.Services.EventFile
                                 EventSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                                 EventSaveStatus.Completed => (ErrorCodes.Conflict, EventMessages.EventCompleted),
                                 EventSaveStatus.ImageLimit => (ErrorCodes.UnprocessableEntity, EventMessages.EventImageLimit),
-                                EventSaveStatus.NameExists or EventSaveStatus.LookupInvalid or EventSaveStatus.CoordinatorInvalid or EventSaveStatus.InUse or EventSaveStatus.DateInvalid or EventSaveStatus.NotStarted or EventSaveStatus.Done => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                                EventSaveStatus.NameExists or EventSaveStatus.LookupInvalid or EventSaveStatus.CoordinatorInvalid or EventSaveStatus.InUse or EventSaveStatus.DateInvalid or EventSaveStatus.NotStarted or EventSaveStatus.Done or EventSaveStatus.NotUpcoming or EventSaveStatus.CurrencyInvalid or EventSaveStatus.CurrencyLocked or EventSaveStatus.OngoingNotStarted => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                                 _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                             };
                             stopped = true;
@@ -253,7 +253,7 @@ namespace CatholicConnect.Event.Application.Services.EventFile
                         EventSaveStatus.Done => (ErrorCodes.Success, ErrorMessages.SavedSuccessfully),
                         EventSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                         EventSaveStatus.Completed => (ErrorCodes.Conflict, EventMessages.EventCompleted),
-                        EventSaveStatus.NameExists or EventSaveStatus.LookupInvalid or EventSaveStatus.CoordinatorInvalid or EventSaveStatus.InUse or EventSaveStatus.DateInvalid or EventSaveStatus.NotStarted or EventSaveStatus.ImageLimit => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        EventSaveStatus.NameExists or EventSaveStatus.LookupInvalid or EventSaveStatus.CoordinatorInvalid or EventSaveStatus.InUse or EventSaveStatus.DateInvalid or EventSaveStatus.NotStarted or EventSaveStatus.ImageLimit or EventSaveStatus.NotUpcoming or EventSaveStatus.CurrencyInvalid or EventSaveStatus.CurrencyLocked or EventSaveStatus.OngoingNotStarted => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                     if ((EventSaveStatus)set.Result == EventSaveStatus.Done)
@@ -331,7 +331,7 @@ namespace CatholicConnect.Event.Application.Services.EventFile
                         EventSaveStatus.Done => (ErrorCodes.Success, ErrorMessages.DeleteSuccess),
                         EventSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                         EventSaveStatus.Completed => (ErrorCodes.Conflict, EventMessages.EventCompleted),
-                        EventSaveStatus.NameExists or EventSaveStatus.LookupInvalid or EventSaveStatus.CoordinatorInvalid or EventSaveStatus.InUse or EventSaveStatus.DateInvalid or EventSaveStatus.NotStarted or EventSaveStatus.ImageLimit => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
+                        EventSaveStatus.NameExists or EventSaveStatus.LookupInvalid or EventSaveStatus.CoordinatorInvalid or EventSaveStatus.InUse or EventSaveStatus.DateInvalid or EventSaveStatus.NotStarted or EventSaveStatus.ImageLimit or EventSaveStatus.NotUpcoming or EventSaveStatus.CurrencyInvalid or EventSaveStatus.CurrencyLocked or EventSaveStatus.OngoingNotStarted => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed)
                     };
                     staleFile = (EventSaveStatus)deleted.Result == EventSaveStatus.Done ? deleted.FileName : null;

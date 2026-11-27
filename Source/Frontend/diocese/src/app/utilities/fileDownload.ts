@@ -28,3 +28,15 @@ export async function readJsonBlob(value: unknown): Promise<unknown> {
     return value
   }
 }
+
+/** The bytes of a file sent inside JSON as base64 text (a legacy report export); undefined when the text is `null`, `undefined`, blank or not valid base64. */
+export function base64ToBytes(text: string | null | undefined): Uint8Array<ArrayBuffer> | undefined {
+  const value = text?.trim() ?? ''
+  if (value === '') return undefined
+  try {
+    const binary = atob(value)
+    return Uint8Array.from(binary, (character) => character.charCodeAt(0))
+  } catch {
+    return undefined
+  }
+}

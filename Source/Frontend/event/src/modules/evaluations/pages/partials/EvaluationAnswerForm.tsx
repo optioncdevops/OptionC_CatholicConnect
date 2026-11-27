@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Save, X } from 'lucide-react'
+import { Save, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
@@ -7,8 +7,9 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormRequiredNote, FormSection } from '@app/components/form'
 import { Show } from '@app/components/layout'
-import { Button, Icon } from '@app/components/ui'
+import { Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
+import { useUnsavedChangesGuard } from '@modules/event-context'
 import { useSaveEvaluation } from '../../hooks/useEvaluations'
 import type { EvaluationForm, EvaluationFormValues } from '../../types/Evaluation.types'
 import { toFormValues, toInput } from '../../utils/evaluationUtils'
@@ -42,7 +43,7 @@ export function EvaluationAnswerForm({ eventId, form, canChange, pageTitle }: Ev
 
   //#region Form
   const schema = useMemo(() => evaluationSchema(form.survey.questions), [form.survey.questions])
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<EvaluationFormValues>({
+  const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<EvaluationFormValues>({
     resolver: zodResolver(schema),
     defaultValues: toFormValues(form),
   })
@@ -50,6 +51,7 @@ export function EvaluationAnswerForm({ eventId, form, canChange, pageTitle }: Ev
 
   //#region Functions
   const goToList = () => { void navigate('/event-evaluations') }
+  const guard = useUnsavedChangesGuard(isDirty, goToList)
   //#endregion
 
   //#region Handlers
@@ -81,8 +83,9 @@ export function EvaluationAnswerForm({ eventId, form, canChange, pageTitle }: Ev
         <Show when={canChange}>
           <Button startIcon={<Icon as={Save} />} id="btnSaveEventEvaluation" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         </Show>
-        <Button startIcon={<Icon as={X} />} id="btnCancelEventEvaluation" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
+        <Button startIcon={<Icon as={X} />} id="btnCancelEventEvaluation" variant="outline" onClick={guard.requestLeave} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
+      <ConfirmDialog id="dlgDiscardEventEvaluation" {...guard.dialogProps} />
     </Form>
   )
   //#endregion

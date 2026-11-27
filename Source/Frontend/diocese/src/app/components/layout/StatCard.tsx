@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronRight, TrendingDown, TrendingUp } from 'lucide-react'
+import { ChevronRight, TrendingDown, TrendingUp } from '@app/components/icons/fontAwesome'
 import { cn } from '@app/utilities/cn'
 
 export interface StatCardProps {
@@ -35,7 +35,7 @@ export function StatCard({ label, value, icon, trend, hint, to, id, muted, tone 
       {icon && <span className={cn('flex size-10 shrink-0 items-center justify-center rounded-lg', TILE[tone])}>{icon}</span>}
       <div className="min-w-0 flex-1">
         <p className="text-sm leading-5 font-medium text-fg-muted">{label}</p>
-        <p className={cn('font-heading text-3xl leading-8 font-semibold tracking-tight tabular-nums', muted ? 'text-fg-subtle' : 'text-fg')}>{value}</p>
+        <p className={cn('font-heading text-3xl leading-8 font-semibold tracking-tight whitespace-nowrap tabular-nums', muted ? 'text-fg-subtle' : 'text-fg')}>{value}</p>
         {(trend !== undefined || hint) && (
           <div className="mt-0.5 flex items-center gap-2 text-xs">
             {trend !== undefined && (
@@ -51,10 +51,10 @@ export function StatCard({ label, value, icon, trend, hint, to, id, muted, tone 
       {to && <ChevronRight className="hidden size-4 shrink-0 sm:block self-center text-fg-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-primary-700 dark:group-hover:text-primary-300" aria-hidden />}
     </>
   )
-  const surface = 'group flex items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3 shadow-card dark:bg-surface-raised'
+  const surface = 'group flex items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3 shadow-card dark:bg-surface-raised animate-rise'
   if (to) {
     return (
-      <Link id={id} to={to} className={cn(surface, 'transition-colors hover:border-primary-200 hover:bg-primary-50/40 focus-visible:border-primary-500 dark:hover:bg-surface-muted')}>
+      <Link id={id} to={to} className={cn(surface, 'transition hover:-translate-y-0.5 hover:border-primary-200 hover:bg-primary-50/40 hover:shadow-pop motion-reduce:hover:translate-y-0 focus-visible:border-primary-500 dark:hover:bg-surface-muted')}>
         {body}
       </Link>
     )

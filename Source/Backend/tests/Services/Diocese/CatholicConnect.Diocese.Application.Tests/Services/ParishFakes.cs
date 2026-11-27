@@ -20,8 +20,11 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
         /// <summary>Gets or sets a value indicating whether every call throws.</summary>
         public bool Throws { get; set; }
 
-        /// <summary>Gets the password of the last add or update.</summary>
+        /// <summary>Gets the password of the last add (an update sends none).</summary>
         public string? ReceivedPassword { get; private set; }
+
+        /// <summary>Gets the number of update calls.</summary>
+        public int UpdateCalls { get; private set; }
 
         /// <summary>Gets the history of the last add or update.</summary>
         public string? ReceivedHistory { get; private set; }
@@ -62,15 +65,14 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(AddResult);
         }
 
-        /// <summary>Records the password and returns the configured status.</summary>
+        /// <summary>Records the update and returns the configured status (an update carries no administrator password).</summary>
         /// <param name="input">The input; its text is recorded.</param>
-        /// <param name="adminPassword">The password or null.</param>
         /// <returns>The configured status.</returns>
-        public Task<ParishSaveStatus> UpdateParishAsync(ParishUpdateDTO input, string? adminPassword)
+        public Task<ParishSaveStatus> UpdateParishAsync(ParishUpdateDTO input)
         {
             ArgumentNullException.ThrowIfNull(input);
             ReceivedHistory = input.History;
-            ReceivedPassword = adminPassword;
+            UpdateCalls++;
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Status);
         }
 

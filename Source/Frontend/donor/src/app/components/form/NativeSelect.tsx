@@ -1,5 +1,5 @@
 import { useId, type ReactNode, type Ref, type SelectHTMLAttributes } from 'react'
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown } from '@app/components/icons/fontAwesome'
 import { cn } from '@app/utilities/cn'
 import { describedBy, FieldShell, fieldBase, fieldBorder, fieldHeight } from './FieldShell'
 
@@ -16,6 +16,8 @@ export interface Option<V extends string = string> {
 
 export interface NativeSelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement>, 'className'> {
   label?: string
+  /** Hide the label visually (still read by a screen reader) and reserve no message line: a select inside a table cell. */
+  hideLabel?: boolean
   hint?: string
   error?: string
   options: Option[]
@@ -39,11 +41,11 @@ const groupOptions = (options: Option[]): { group: string | undefined; options: 
 const renderOption = (o: Option) => <option key={o.value} value={o.value} disabled={o.disabled}>{o.label}</option>
 
 /** The browser's own select, styled: best on a phone and for short lists. Use `Select` for search and long lists. */
-export function NativeSelect({ label, hint, error, options, placeholder, startIcon, id, required, ref, ...rest }: NativeSelectProps) {
+export function NativeSelect({ label, hideLabel, hint, error, options, placeholder, startIcon, id, required, ref, ...rest }: NativeSelectProps) {
   const autoId = useId()
   const fieldId = id ?? autoId
   return (
-    <FieldShell id={fieldId} label={label} required={required} hint={hint} error={error}>
+    <FieldShell id={fieldId} label={label} required={required} hint={hint} error={error} hideLabel={hideLabel}>
       <div className="relative">
         {startIcon && <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-fg-subtle">{startIcon}</span>}
         <select

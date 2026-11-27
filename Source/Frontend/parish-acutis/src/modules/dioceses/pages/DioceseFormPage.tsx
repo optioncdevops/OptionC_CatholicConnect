@@ -1,11 +1,11 @@
 import { useCallback, useMemo, useState } from 'react'
-import { Save, Trash2, Undo2, X } from 'lucide-react'
+import { Save, Trash2, Undo2, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormFileUpload, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormSwitch, FormTextField, FormAddressLines } from '@app/components/form'
+import { Form, FormActions, FormFileDropzone, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormSwitch, FormTextField, FormAddressLines } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Avatar, Button, PageSpinner, Icon } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
@@ -21,7 +21,7 @@ import { DIOCESE_FIELD_LIMITS, DIOCESE_FILE_LIMITS, DIOCESE_UNITED_STATES_ID, di
 
 const PAGE_TITLE = 'Diocese Details'
 
-/** Add (`/add-diocese-details`) and edit (`/edit-diocese-details`, the id in `location.state`) a diocese with its administrator (legacy `/add-diocese-details/:id`). */
+/** Add (`/add-diocese-details`, with its administrator account) and edit (`/edit-diocese-details`, the id in `location.state`; no account fields) a diocese (legacy `/add-diocese-details/:id`). */
 export default function DioceseFormPage() {
   //#region Hooks
   const navigate = useNavigate()
@@ -44,9 +44,8 @@ export default function DioceseFormPage() {
   //#region Form
   const countries = options.data?.countries
   const statesRequired = useCallback((countryId: string) => countries?.find((country) => idToText(country.countryId) === countryId)?.hasStates ?? false, [countries])
-  // The administrator's password is required on an add, and on the edit of a diocese that has no administrator account yet.
-  const passwordRequired = !isEdit || (existing.data !== undefined && existing.data.adminEmail === null)
-  const schema = useMemo(() => dioceseSchema(passwordRequired, statesRequired), [passwordRequired, statesRequired])
+  // The administrator account is asked for on an add only; an edit neither shows nor sends it, so the API keeps it as it is.
+  const schema = useMemo(() => dioceseSchema(!isEdit, statesRequired), [isEdit, statesRequired])
 
   const { control, handleSubmit, setValue, formState: { isSubmitting } } = useForm<DioceseFormValues>({
     resolver: zodResolver(schema),
@@ -93,6 +92,7 @@ export default function DioceseFormPage() {
 
   //#region Render
   if (isEdit && id === undefined) return <Navigate to={DIOCESE_PATHS.list} replace />
+  if (!isEdit && !access.canWrite) return <Navigate to={DIOCESE_PATHS.list} replace />
   if ((isEdit && existing.isLoading) || options.isLoading) return <PageSpinner />
   if (isEdit && existing.error) return <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(existing.error)}</Alert>
   if (options.error) return <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(options.error)}</Alert>
@@ -100,11 +100,11 @@ export default function DioceseFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Form id="formDiocese" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE}>
+      <Form id="formDiocese" readOnly={!access.canWrite} onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionBasicInformation" title="Basic Information">
           <Stack gap={2}>
-            <FormFileUpload id="fileDioceseLogo" control={control} name="logo" label="Upload Diocese Logo" extensions={DIOCESE_FILE_LIMITS.extensions} maxSizeMb={DIOCESE_FILE_LIMITS.maxSizeMb} preview={<Avatar name={name.trim() || 'Diocese'} src={shownLogoUrl} size="lg" />} />
+            <FormFileDropzone id="fileDioceseLogo" control={control} name="logo" label="Upload Diocese Logo" extensions={DIOCESE_FILE_LIMITS.extensions} maxSizeMb={DIOCESE_FILE_LIMITS.maxSizeMb} preview={<Avatar name={name.trim() || 'Diocese'} src={shownLogoUrl} size="lg" />} />
             <Show when={isEdit && existing.data?.hasLogo && logo.length === 0}>
               <Button startIcon={<Icon as={removeLogo ? Undo2 : Trash2} />} id="btnRemoveLogo" variant="outline" onClick={() => { setValue('removeLogo', !removeLogo, { shouldDirty: true }) }}>{removeLogo ? 'Keep Logo' : 'Remove Logo'}</Button>
             </Show>
@@ -141,24 +141,20 @@ export default function DioceseFormPage() {
           </FormGrid>
         </FormSection>
 
-        <FormSection id="sectionUserAccount" title="User Account" description="The administrator of the diocese signs in to the Diocese portal with this account.">
-          <FormGrid>
-            <FormTextField id="txtAdminFirstName" control={control} name="adminFirstName" label="First Name" required placeholder="Enter first name" maxLength={DIOCESE_FIELD_LIMITS.adminName} />
-            <FormTextField id="txtAdminLastName" control={control} name="adminLastName" label="Last Name" required placeholder="Enter last name" maxLength={DIOCESE_FIELD_LIMITS.adminName} />
-          </FormGrid>
-          <FormRadioGroup id="rdoAdminGender" control={control} name="adminGender" legend="Gender" required inline options={[...DIOCESE_GENDER_OPTIONS]} />
-          <FormGrid>
-            <FormTextField id="txtAdminEmail" control={control} name="adminEmail" label="Email" type="email" required placeholder="Enter email" maxLength={DIOCESE_FIELD_LIMITS.email} autoComplete="off" />
-            <Show when={passwordRequired}>
+        <Show when={!isEdit}>
+          <FormSection id="sectionUserAccount" title="User Account" description="The administrator of the diocese signs in to the Diocese portal with this account.">
+            <FormGrid>
+              <FormTextField id="txtAdminFirstName" control={control} name="adminFirstName" label="First Name" required placeholder="Enter first name" maxLength={DIOCESE_FIELD_LIMITS.adminName} />
+              <FormTextField id="txtAdminLastName" control={control} name="adminLastName" label="Last Name" required placeholder="Enter last name" maxLength={DIOCESE_FIELD_LIMITS.adminName} />
+            </FormGrid>
+            <FormRadioGroup id="rdoAdminGender" control={control} name="adminGender" legend="Gender" required inline options={[...DIOCESE_GENDER_OPTIONS]} />
+            <FormGrid>
+              <FormTextField id="txtAdminEmail" control={control} name="adminEmail" label="Email" type="email" required placeholder="Enter email" maxLength={DIOCESE_FIELD_LIMITS.email} autoComplete="off" />
               <FormTextField id="txtPassword" control={control} name="password" label="Password" type="password" required placeholder="Enter password" maxLength={DIOCESE_FIELD_LIMITS.passwordMax} autoComplete="new-password" hint="8 to 40 characters with an upper-case letter, a lower-case letter, a digit and a special character." />
               <FormTextField id="txtConfirmPassword" control={control} name="confirmPassword" label="Confirm Password" type="password" required placeholder="Re-enter password" maxLength={DIOCESE_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
-            </Show>
-            <Show when={!passwordRequired}>
-              <FormTextField id="txtNewPassword" control={control} name="password" label="New Password" type="password" placeholder="Enter new password" maxLength={DIOCESE_FIELD_LIMITS.passwordMax} autoComplete="new-password" hint="Leave empty to keep the current password." />
-              <FormTextField id="txtConfirmNewPassword" control={control} name="confirmPassword" label="Confirm New Password" type="password" placeholder="Re-enter new password" maxLength={DIOCESE_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
-            </Show>
-          </FormGrid>
-        </FormSection>
+            </FormGrid>
+          </FormSection>
+        </Show>
 
         <FormActions>
           <Show when={access.canWrite}>

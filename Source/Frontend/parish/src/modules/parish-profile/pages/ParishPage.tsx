@@ -1,8 +1,9 @@
-import { House, Pencil } from 'lucide-react'
+import { Church, History, House, MapPin, NotebookPen, Pencil, UserRound } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Fact, Grid, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Avatar, Badge, Button, PrimaryCard, Icon, PageSpinner, RichTextView } from '@app/components/ui'
+import { Alert, Avatar, Badge, Button, EmptyState, Icon, PageSpinner, RichTextView, TertiaryCard } from '@app/components/ui'
+import { CardLink, RowList, Section, SectionPanel, SectionRow } from '@app/components/workspace'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { formatDate } from '@app/utilities/dateFormat'
@@ -14,6 +15,8 @@ const PAGE_TITLE = 'Parish'
 /**
  * Parish (legacy `parish-details` and `parish-profile`, one page): the parish of the signed-in user with its logo, the names of the diocese, vicariate and
  * pastor, the contact details, the pastor and clergy, the mission parishes and the history. A Read/Write role gets the Edit button (`/edit-parish`).
+ * Laid out like the Parish 360 View and the form pages: one `SectionPanel` (title band on top, light surface) of hairline `Section`s with a soft icon tile,
+ * a bold title and one description line; the identity shows the Id and the diocese and vicariate as pills.
  */
 export default function ParishPage() {
   //#region Hooks
@@ -27,7 +30,6 @@ export default function ParishPage() {
 
   //#region Handlers
   const openEdit = () => { void navigate('/edit-parish') }
-  const openMissionParishes = () => { void navigate('/mission-parishes') }
   //#endregion
 
   //#region Render
@@ -35,6 +37,7 @@ export default function ParishPage() {
   if (detail.error || !detail.data) return <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(detail.error)}</Alert>
 
   const { parish, clergy, missionParishes } = detail.data
+  const pills = [parish.dioceseName, parish.vicariateName].filter((pill): pill is string => Boolean(pill))
 
   return (
     <Stack gap={6}>
@@ -47,82 +50,95 @@ export default function ParishPage() {
           </Show>
         }
       />
-      <PrimaryCard title="Parish Information">
-        <Stack gap={5}>
-          <Row gap={4} wrap>
-            <Avatar name={parish.name} src={logoUrl} size="lg" />
-            <Stack gap={1}>
-              <Text id="txtParishName" size="md" weight="semibold">{parish.name}</Text>
-              <Text id="txtParishCode" tone="muted">{`Id: ${parish.code}`}</Text>
-            </Stack>
-          </Row>
-          <Grid cols={3}>
-            <Fact id="txtParishPatron" label="Patron" value={parish.patron} />
-            <Fact id="txtParishDiocese" label="Diocese" value={parish.dioceseName} />
-            <Fact id="txtParishVicariate" label="Vicariate" value={parish.vicariateName} />
-            <Fact id="txtParishPastor" label="Pastor" value={parish.pastorName} />
-            <Fact id="txtParishStartDate" label="Start Date" value={formatDate(parish.startedOn)} />
-            <Fact id="txtParishEstablishmentDate" label="Establishment Date" value={formatDate(parish.establishedOn)} />
-          </Grid>
-        </Stack>
-      </PrimaryCard>
-      <PrimaryCard title="Contact Details">
-        <Grid cols={3}>
-          <Fact id="txtParishAddress" label="Address" value={parishAddressLine(parish)} />
-          <Fact id="txtParishLandmark" label="Landmark" value={parish.landmark} />
-          <Fact id="txtParishMobile" label="Mobile Number" value={parish.mobile} />
-          <Fact id="txtParishLandline" label="Phone (Landline)" value={parish.landline} />
-          <Fact id="txtParishEmail" label="Email" value={parish.email} />
-          <Fact id="txtParishWebsite" label="Website" value={parish.website} />
-        </Grid>
-      </PrimaryCard>
-      <Grid cols={2}>
-        <PrimaryCard title="Pastor And Clergy">
-          <Show when={clergy.length === 0}>
-            <Text id="txtNoClergy" tone="muted">No Pastor Or Clergy Assigned.</Text>
-          </Show>
-          <Stack gap={3}>
-            {clergy.map((member) => (
-              <Row key={member.userId} gap={3} wrap>
-                <Badge tone={clergyRoleTone(member.roleId)}>{member.roleName}</Badge>
-                <Text id={`txtClergy${String(member.userId)}`} weight="medium">{member.name}</Text>
-                <Text tone="muted">{member.email}</Text>
-              </Row>
-            ))}
+      <SectionPanel>
+        <Section id="secParishInformation" title="Parish Information" description="Identity, patron and key dates" icon={<Icon as={Church} size="lg" />}>
+          <Stack gap={5}>
+            <Row gap={4} wrap>
+              <Avatar name={parish.name} src={logoUrl} size="lg" />
+              <Stack gap={1}>
+                <Text id="txtParishName" size="lg" weight="semibold">{parish.name}</Text>
+                <Row gap={2} wrap>
+                  <Badge tone="neutral">{`Id: ${parish.code}`}</Badge>
+                  {pills.map((pill) => <Badge key={pill} tone="primary">{pill}</Badge>)}
+                </Row>
+              </Stack>
+            </Row>
+            <TertiaryCard>
+              <Grid cols={3}>
+                <Fact id="txtParishPatron" label="Patron" value={parish.patron} />
+                <Fact id="txtParishDiocese" label="Diocese" value={parish.dioceseName} />
+                <Fact id="txtParishVicariate" label="Vicariate" value={parish.vicariateName} />
+                <Fact id="txtParishPastor" label="Pastor" value={parish.pastorName} />
+                <Fact id="txtParishStartDate" label="Start Date" value={formatDate(parish.startedOn)} />
+                <Fact id="txtParishEstablishmentDate" label="Establishment Date" value={formatDate(parish.establishedOn)} />
+              </Grid>
+            </TertiaryCard>
           </Stack>
-        </PrimaryCard>
-        <PrimaryCard
-          title="Mission Parishes"
-          description={`${String(parish.missionParishCount)} mission ${parish.missionParishCount === 1 ? 'parish' : 'parishes'}`}
-          actions={
-            <Show when={missionAccess.canRead}>
-              <Button id="btnMissionParishes" variant="outline" size="sm" startIcon={<Icon as={House} />} onClick={openMissionParishes}>View Mission Parishes</Button>
-            </Show>
-          }
-        >
-          <Show when={missionParishes.length === 0}>
-            <Text id="txtNoMissionParishes" tone="muted">No Mission Parishes Yet.</Text>
-          </Show>
-          <Stack gap={3}>
-            {missionParishes.map((mission) => (
-              <Row key={mission.id} gap={3} wrap>
-                <Text id={`txtMissionParish${String(mission.id)}`} weight="medium">{mission.name}</Text>
-                <Text tone="muted">{`${mission.code} - ${mission.patron} - ${mission.city}`}</Text>
-              </Row>
-            ))}
-          </Stack>
-        </PrimaryCard>
-      </Grid>
-      <Show when={parish.history || parish.notes}>
-        <Grid cols={2}>
-          <PrimaryCard title="History">
-            <RichTextView id="txtParishHistory" value={parish.history} />
-          </PrimaryCard>
-          <PrimaryCard title="Notes">
-            <Text id="txtParishNotes">{parish.notes ?? '-'}</Text>
-          </PrimaryCard>
-        </Grid>
-      </Show>
+        </Section>
+
+        <Section id="secParishContact" title="Contact Details" description="Where to find and how to reach the parish" icon={<Icon as={MapPin} size="lg" />}>
+          <TertiaryCard>
+            <Grid cols={3}>
+              <Fact id="txtParishAddress" label="Address" value={parishAddressLine(parish)} />
+              <Fact id="txtParishLandmark" label="Landmark" value={parish.landmark} />
+              <Fact id="txtParishMobile" label="Mobile Number" value={parish.mobile} />
+              <Fact id="txtParishLandline" label="Phone (Landline)" value={parish.landline} />
+              <Fact id="txtParishEmail" label="Email" value={parish.email} />
+              <Fact id="txtParishWebsite" label="Website" value={parish.website} />
+            </Grid>
+          </TertiaryCard>
+        </Section>
+
+        <SectionRow>
+          <Section id="secParishClergy" title="Pastor And Clergy" description="Pastors serving the parish" icon={<Icon as={UserRound} size="lg" />}>
+            {clergy.length === 0 ? (
+              <EmptyState compact title="No Pastor Or Clergy Assigned." icon={<Icon as={UserRound} size="md" />} />
+            ) : (
+              <RowList
+                id="ParishClergy"
+                items={clergy.map((member) => ({
+                  id: String(member.userId),
+                  leading: <Avatar name={member.name} size="md" />,
+                  primary: member.name,
+                  secondary: member.email,
+                  action: <Badge tone={clergyRoleTone(member.roleId)}>{member.roleName}</Badge>,
+                }))}
+              />
+            )}
+          </Section>
+          <Section
+            id="secParishMissionParishes"
+            title="Mission Parishes"
+            description={`${String(parish.missionParishCount)} mission ${parish.missionParishCount === 1 ? 'parish' : 'parishes'}`}
+            icon={<Icon as={House} size="lg" />}
+            actions={missionAccess.canRead ? <CardLink id="lnkMissionParishes" to="/mission-parishes" arrow description="View mission parishes">View All</CardLink> : undefined}
+          >
+            {missionParishes.length === 0 ? (
+              <EmptyState compact title="No Mission Parishes Yet." icon={<Icon as={House} size="md" />} />
+            ) : (
+              <RowList
+                id="ParishMission"
+                items={missionParishes.map((mission) => ({
+                  id: String(mission.id),
+                  primary: mission.name,
+                  secondary: `${mission.code} - ${mission.patron} - ${mission.city}`,
+                }))}
+              />
+            )}
+          </Section>
+        </SectionRow>
+
+        <Show when={parish.history || parish.notes}>
+          <SectionRow>
+            <Section id="secParishHistory" title="History" description="The story of the parish" icon={<Icon as={History} size="lg" />}>
+              <RichTextView id="txtParishHistory" value={parish.history} />
+            </Section>
+            <Section id="secParishNotes" title="Notes" description="Remarks kept with the record" icon={<Icon as={NotebookPen} size="lg" />}>
+              <Text id="txtParishNotes">{parish.notes ?? '-'}</Text>
+            </Section>
+          </SectionRow>
+        </Show>
+      </SectionPanel>
     </Stack>
   )
   //#endregion

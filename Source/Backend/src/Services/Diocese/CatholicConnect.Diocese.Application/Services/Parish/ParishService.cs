@@ -5,7 +5,7 @@ namespace CatholicConnect.Diocese.Application.Services.Parish
     /// Service Responsibility:
     /// - Owns the ResultArgs responses of the parish screens, hashes the administrator password, maps the procedure results and logs failures.
     /// </summary>
-    public class ParishService(IParishRepository repository, UserContextData userContext, ILogger<ParishService> logger): IParishService
+    public class ParishService(IParishRepository repository, UserContextData userContext, ILegacySyncQueueService legacySyncQueue, ILogger<ParishService> logger): IParishService
     {
         #region GET Methods
 
@@ -144,7 +144,7 @@ namespace CatholicConnect.Diocese.Application.Services.Parish
         /// Business Logic: History (rich text) is sanitised with ConversionHelper.ToSafeRichText before the save (null when no text is left). Passes the administrator password to the procedure, which encrypts it in SQL Server (never returned). A positive
         /// result is the new id (Created, "Saved Successfully."); duplicates are Conflict; a missing code, an invalid vicariate, state, pastor or
         /// clergy is UnprocessableEntity, each with its message.
-        /// Repository Interaction: Calls IParishRepository.AddParishAsync().
+        /// Repository Interaction: Calls IParishRepository.AddParishAsync(); after a save, ILegacySyncQueueService.EnqueueAsync(LegacySyncKind.Parish) (owner decisions O16 to O18: the background worker creates the parish in the legacy school system; queueing never changes this answer).
         /// Response Details: Created with the new id; UnAuthorized; Conflict; UnprocessableEntity; InternalServerError (logged).
         /// </remarks>
         /// <param name="input">The values of the new parish.</param>
@@ -163,6 +163,7 @@ namespace CatholicConnect.Diocese.Application.Services.Parish
                 else
                 {
                     input.History = ConversionHelper.ToSafeRichText(input.History);
+                    input.Notes = ConversionHelper.ToSafeRichText(input.Notes);
                     int saved = await repository.AddParishAsync(input, input.AdminPassword ?? string.Empty);
                     (result.StatusCode, result.StatusMessage) = saved > 0 ? (ErrorCodes.Created, ErrorMessages.SavedSuccessfully) : (ParishSaveStatus)saved switch
                     {
@@ -177,6 +178,10 @@ namespace CatholicConnect.Diocese.Application.Services.Parish
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                     result.ResultData = saved > 0 ? saved : null;
+                    if (saved > 0)
+                    {
+                        _ = await legacySyncQueue.EnqueueAsync(LegacySyncKind.Parish, saved);
+                    }
                 }
             }
             catch (Exception ex)
@@ -194,16 +199,15 @@ namespace CatholicConnect.Diocese.Application.Services.Parish
         #region PUT Methods
 
         /// <summary>
-        /// Updates a parish of the diocese and its administrator account.
+        /// Updates a parish of the diocese; its administrator account is kept as it is.
         /// </summary>
         /// <remarks>
         /// Purpose: Save the edit form.
         /// Request Flow: ParishController.UpdateParish() -> ParishService.UpdateParishAsync() -> IParishRepository.UpdateParishAsync().
         /// Validation Details: ParishUpdateDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: History (rich text) is sanitised with ConversionHelper.ToSafeRichText before the save (null when no text is left). A new administrator password is passed on and encrypted by the procedure, an empty one keeps the current password. Done is "Updated Successfully.";
-        /// NotFound is "No Record Found."; duplicates are Conflict; an invalid vicariate or state, or a new administrator without a password, is
-        /// UnprocessableEntity.
-        /// Repository Interaction: Calls IParishRepository.UpdateParishAsync().
+        /// Business Logic: History (rich text) is sanitised with ConversionHelper.ToSafeRichText before the save (null when no text is left). The edit form carries no administrator account (owner request 2026-11-26), so the update never changes it. Done is "Updated Successfully.";
+        /// NotFound is "No Record Found."; a used parish e-mail is Conflict; an invalid vicariate or state is UnprocessableEntity.
+        /// Repository Interaction: Calls IParishRepository.UpdateParishAsync(); after an update, ILegacySyncQueueService.EnqueueAsync(LegacySyncKind.Parish) (owner decisions O16 to O18: the background worker updates the legacy parish, or creates it when not linked yet; queueing never changes this answer).
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
         /// </remarks>
         /// <param name="input">The identifier and the new values.</param>
@@ -222,19 +226,22 @@ namespace CatholicConnect.Diocese.Application.Services.Parish
                 else
                 {
                     input.History = ConversionHelper.ToSafeRichText(input.History);
-                    var status = await repository.UpdateParishAsync(input, string.IsNullOrEmpty(input.AdminPassword) ? null : input.AdminPassword);
+                    input.Notes = ConversionHelper.ToSafeRichText(input.Notes);
+                    var status = await repository.UpdateParishAsync(input);
                     (result.StatusCode, result.StatusMessage) = status switch
                     {
                         ParishSaveStatus.Done => (ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully),
                         ParishSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                         ParishSaveStatus.EmailExists => (ErrorCodes.Conflict, DioceseMessages.ParishEmailExists),
-                        ParishSaveStatus.AdminEmailExists => (ErrorCodes.Conflict, DioceseMessages.ParishAdminEmailExists),
-                        ParishSaveStatus.AdminPasswordRequired => (ErrorCodes.UnprocessableEntity, DioceseMessages.ParishAdminPasswordRequired),
                         ParishSaveStatus.StateNotInCountry => (ErrorCodes.UnprocessableEntity, DioceseMessages.StateNotInCountry),
                         ParishSaveStatus.InvalidParent => (ErrorCodes.UnprocessableEntity, DioceseMessages.ParishVicariateInvalid),
-                        ParishSaveStatus.CodeExists or ParishSaveStatus.CodeRequired or ParishSaveStatus.InvalidClergy or ParishSaveStatus.HasMissionParishes or ParishSaveStatus.HasFamilies => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        ParishSaveStatus.CodeExists or ParishSaveStatus.CodeRequired or ParishSaveStatus.InvalidClergy or ParishSaveStatus.HasMissionParishes or ParishSaveStatus.HasFamilies or ParishSaveStatus.AdminEmailExists or ParishSaveStatus.AdminPasswordRequired => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
+                    if (status == ParishSaveStatus.Done)
+                    {
+                        _ = await legacySyncQueue.EnqueueAsync(LegacySyncKind.Parish, input.Id);
+                    }
                 }
             }
             catch (Exception ex)
@@ -260,7 +267,7 @@ namespace CatholicConnect.Diocese.Application.Services.Parish
         /// Validation Details: The request must carry a user.
         /// Business Logic: Done is "Deleted Successfully."; NotFound is "No Record Found."; a parish with mission parishes is Conflict with
         /// "This Parish Has Mission Parishes And Cannot Be Deleted.".
-        /// Repository Interaction: Calls IParishRepository.DeleteParishAsync().
+        /// Repository Interaction: Calls IParishRepository.DeleteParishAsync(); after a delete, ILegacySyncQueueService.EnqueueAsync(LegacySyncKind.ParishDelete) (owner decisions O16 to O18: the background worker soft-deletes the legacy parish; queueing never changes this answer).
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; InternalServerError (logged).
         /// </remarks>
         /// <param name="id">The parish identifier.</param>
@@ -287,6 +294,10 @@ namespace CatholicConnect.Diocese.Application.Services.Parish
                         ParishSaveStatus.CodeExists or ParishSaveStatus.EmailExists or ParishSaveStatus.AdminEmailExists or ParishSaveStatus.AdminPasswordRequired or ParishSaveStatus.StateNotInCountry or ParishSaveStatus.InvalidParent or ParishSaveStatus.CodeRequired or ParishSaveStatus.InvalidClergy => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed)
                     };
+                    if (status == ParishSaveStatus.Done)
+                    {
+                        _ = await legacySyncQueue.EnqueueAsync(LegacySyncKind.ParishDelete, id);
+                    }
                 }
             }
             catch (Exception ex)

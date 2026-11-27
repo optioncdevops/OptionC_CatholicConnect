@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { Link, NavLink, Outlet, useLocation, useNavigate, useNavigation } from 'react-router-dom'
-import { Church, ChevronDown, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Repeat, ShieldCheck, Sun, UserRound, X } from 'lucide-react'
+import { Link, Outlet, useLocation, useNavigate, useNavigation } from 'react-router-dom'
+import { Church, ChevronDown, KeyRound, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Repeat, Sun, UserRound, X } from '@app/components/icons/fontAwesome'
 import { appConfig } from '@app/config/app.config'
 import { useAccountPhoto } from '@app/hooks/useAccountPhoto'
 import { useDialogFocus } from '@app/hooks/useDialogFocus'
@@ -9,22 +9,25 @@ import { useDisclosure } from '@app/hooks/useDisclosure'
 import { authService } from '@app/services/authService'
 import { useSession } from '@app/stores/sessionStore'
 import { useTheme } from '@app/stores/themeStore'
+import { getCfrSignOutTarget } from '@app/utilities/cfrSession'
 import { cn } from '@app/utilities/cn'
 import { toPascalCase } from '@app/utilities/valueConvert'
-import { Avatar, Badge, IconButton, MenuDropdown, PageSpinner, Tooltip, type MenuItemDef } from '@app/components/ui'
+import { Avatar, IconButton, MenuDropdown, PageSpinner, Tooltip, type MenuItemDef } from '@app/components/ui'
 import { notify } from '@app/components/feedback'
 import { AppFooter } from './AppFooter'
+import { AppSwitcherSlot } from './AppSwitcherSlot'
 import { BrandLogo } from './BrandLogo'
-import { NAV_ITEMS } from './nav'
+import { NAV_ACTIVE_FOR, NAV_ITEMS } from './nav'
+import { findActiveNavPath } from './navActive'
 import { navIcon } from './navIcons'
 import { buildNav, buildSections, isTopNav, type NavGroupNode, type NavLinkNode, type NavNode } from './navTree'
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   cn(
-    'relative flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors duration-150',
+    'relative flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors duration-150',
     isActive
-      ? 'bg-primary-50 font-semibold text-primary-700 before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-primary-600 dark:bg-primary-950 dark:text-primary-200 dark:before:bg-primary-300'
-      : 'text-fg-muted hover:bg-surface-muted hover:text-fg',
+      ? 'bg-primary-100/80 font-semibold text-primary-700 before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-primary-600 dark:bg-primary-950 dark:text-primary-200 dark:before:bg-primary-300'
+      : 'text-fg-muted hover:bg-line-strong/25 hover:text-fg dark:hover:bg-surface-muted',
   )
 
 function Brand({ place, iconOnly }: { place: string; iconOnly?: boolean }) {
@@ -38,19 +41,19 @@ function Brand({ place, iconOnly }: { place: string; iconOnly?: boolean }) {
 /** The id of a sidebar link: `lnk`, the sidebar it is in (`Side` or `Mobile`), `Nav` and the path (`lnkSideNavParishes`; the dashboard is `Home`). */
 const navLinkId = (place: string, to: string) => `lnk${place}Nav${toPascalCase(to) || 'Home'}`
 
-function SideLink({ place, node, nested, onNavigate }: { place: string; node: NavLinkNode; nested?: boolean; onNavigate?: () => void }) {
+function SideLink({ place, node, nested, activePath, onNavigate }: { place: string; node: NavLinkNode; nested?: boolean; activePath?: string; onNavigate?: () => void }) {
   const Icon = navIcon(node.icon)
+  const isActive = node.to === activePath
   return (
-    <NavLink id={navLinkId(place, node.to)} to={node.to} end={node.to === '/'} onClick={onNavigate} className={(state) => cn(linkClass(state), nested && 'py-1 pl-3 font-normal')}>
-      {!nested && <Icon className="size-5" aria-hidden />}
-      {node.label}
-    </NavLink>
+    <Link id={navLinkId(place, node.to)} to={node.to} onClick={onNavigate} aria-current={isActive ? 'page' : undefined} className={cn(linkClass({ isActive }), nested && 'gap-2.5 py-1 pr-2 pl-2.5 text-[13px] font-normal')}>
+      <Icon className={nested ? 'size-4 shrink-0' : 'size-5 shrink-0'} aria-hidden />
+      <span className="min-w-0 truncate">{node.label}</span>
+    </Link>
   )
 }
 
-function SideGroup({ place, node, onNavigate }: { place: string; node: NavGroupNode; onNavigate?: () => void }) {
-  const { pathname } = useLocation()
-  const active = node.children.some((child) => (child.to === '/' ? pathname === '/' : pathname === child.to || pathname.startsWith(`${child.to}/`)))
+function SideGroup({ place, node, activePath, onNavigate }: { place: string; node: NavGroupNode; activePath?: string; onNavigate?: () => void }) {
+  const active = node.children.some((child) => child.to === activePath)
   const [open, setOpen] = useState(active)
   useEffect(() => {
     if (active) setOpen(true)
@@ -63,19 +66,19 @@ function SideGroup({ place, node, onNavigate }: { place: string; node: NavGroupN
         type="button"
         aria-expanded={open}
         onClick={() => { setOpen((value) => !value) }}
-        className={cn('flex w-full items-center gap-3 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors hover:bg-surface-muted hover:text-fg', active ? 'text-fg' : 'text-fg-muted')}
+        className={cn('flex w-full items-center gap-3 rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors hover:bg-primary-100/50 dark:hover:bg-surface-muted hover:text-fg', active ? 'text-fg' : 'text-fg-muted')}
       >
         <Icon className="size-5" aria-hidden />
         <span className="flex-1 text-left">{node.label}</span>
         <ChevronDown className={cn('size-4 transition-transform', open && 'rotate-180')} aria-hidden />
       </button>
-      {open && <div className="mt-0.5 ml-[1.375rem] flex flex-col gap-0.5 border-l border-line pl-2">{node.children.map((child) => <SideLink key={child.key} place={place} node={child} nested onNavigate={onNavigate} />)}</div>}
+      {open && <div className="mt-0.5 ml-3 flex flex-col gap-0.5 border-l border-line pl-1">{node.children.map((child) => <SideLink key={child.key} place={place} node={child} nested activePath={activePath} onNavigate={onNavigate} />)}</div>}
     </div>
   )
 }
 
 /** The menu the API sent with the session (grouped, with section headers); the app's static menu when it sent none. */
-function useNavNodes() {
+export function useNavNodes() {
   const menu = useSession((state) => state.menu)
   const nodes = useMemo<NavNode[]>(
     () => (menu.length > 0
@@ -89,29 +92,35 @@ function useNavNodes() {
   return { menu, nodes }
 }
 
-/** True when the current path is the link's page or a page under it. */
-const isCurrent = (pathname: string, to: string) => (to === '/' ? pathname === '/' : pathname === to || pathname.startsWith(`${to}/`))
+/** The routes of every link of the menu (the children of its groups included). */
+const linkPaths = (nodes: NavNode[]) => nodes.flatMap((node) => (node.type === 'link' ? [node.to] : node.type === 'group' ? node.children.map((child) => child.to) : []))
+
+/** The one menu link that is highlighted for the current page (its own page, a registered `NAV_ACTIVE_FOR` page or an add / edit page of the same feature). */
+export function useActivePath(nodes: NavNode[]) {
+  const { pathname } = useLocation()
+  return useMemo(() => findActiveNavPath(pathname, linkPaths(nodes), NAV_ACTIVE_FOR), [pathname, nodes])
+}
 
 /** The menu as a bar under the top bar (large screens, `appConfig.navLayout` 'top'): each section header opens a dropdown of its pages; links before the first header stand alone. */
 function TopNav() {
   const { nodes } = useNavNodes()
   const navigate = useNavigate()
-  const { pathname } = useLocation()
+  const activePath = useActivePath(nodes)
   return (
-    <nav aria-label="Main" className="hidden flex-wrap items-center gap-1 border-b border-line bg-surface px-4 py-1.5 sm:px-6 lg:flex">
+    <nav aria-label="Main" className="relative z-20 hidden flex-wrap items-center gap-1 border-b border-line bg-surface px-4 py-1.5 sm:px-6 lg:flex">
       {buildSections(nodes).map((section) => {
         if (!section.label) {
           return section.links.map((link) => {
             const Icon = navIcon(link.icon)
             return (
-              <NavLink key={link.key} id={navLinkId('Top', link.to)} to={link.to} end={link.to === '/'} className={linkClass}>
+              <Link key={link.key} id={navLinkId('Top', link.to)} to={link.to} aria-current={link.to === activePath ? 'page' : undefined} className={linkClass({ isActive: link.to === activePath })}>
                 <Icon className="size-5" aria-hidden />
                 {link.label}
-              </NavLink>
+              </Link>
             )
           })
         }
-        const active = section.links.some((link) => isCurrent(pathname, link.to))
+        const active = section.links.some((link) => link.to === activePath)
         const items: MenuItemDef[] = section.links.map((link) => {
           const Icon = navIcon(link.icon)
           return { key: link.key, id: navLinkId('Top', link.to), label: link.label, icon: <Icon className="size-4" aria-hidden />, onSelect: () => { void navigate(link.to) } }
@@ -139,6 +148,7 @@ function TopNav() {
 function SideNav({ place, onNavigate, collapsed = false, onExpand }: { place: string; onNavigate?: () => void; collapsed?: boolean; onExpand?: () => void }) {
   const { menu, nodes } = useNavNodes()
   const staticIcons = new Map(NAV_ITEMS.map(({ to, icon }) => [to, icon]))
+  const activePath = useActivePath(nodes)
   return (
     <nav aria-label="Main" className={cn('flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto p-3', collapsed && 'items-center')}>
       {nodes.map((node) => {
@@ -157,24 +167,24 @@ function SideNav({ place, onNavigate, collapsed = false, onExpand }: { place: st
           const LinkIcon = staticIcons.get(node.to) ?? navIcon(node.icon)
           return (
             <Tooltip key={node.key} text={node.label} side="right">
-              <NavLink id={navLinkId(place, node.to)} to={node.to} end={node.to === '/'} aria-label={node.label} className={(state) => cn(linkClass(state), 'size-10 justify-center px-0')}>
+              <Link id={navLinkId(place, node.to)} to={node.to} aria-label={node.label} aria-current={node.to === activePath ? 'page' : undefined} className={cn(linkClass({ isActive: node.to === activePath }), 'size-10 justify-center px-0')}>
                 <LinkIcon className="size-5" aria-hidden />
-              </NavLink>
+              </Link>
             </Tooltip>
           )
         }
         if (node.type === 'header') return <p key={node.key} className={cn('px-3 pb-1.5 text-xs font-medium uppercase tracking-wider text-fg-muted', nodes.indexOf(node) === 0 ? 'pt-1' : 'pt-5')}>{node.label}</p>
-        if (node.type === 'group') return <SideGroup key={node.key} place={place} node={node} onNavigate={onNavigate} />
+        if (node.type === 'group') return <SideGroup key={node.key} place={place} node={node} activePath={activePath} onNavigate={onNavigate} />
         const StaticIcon = staticIcons.get(node.to)
         if (menu.length === 0 && StaticIcon) {
           return (
-            <NavLink key={node.key} id={navLinkId(place, node.to)} to={node.to} end={node.to === '/'} onClick={onNavigate} className={linkClass}>
+            <Link key={node.key} id={navLinkId(place, node.to)} to={node.to} onClick={onNavigate} aria-current={node.to === activePath ? 'page' : undefined} className={linkClass({ isActive: node.to === activePath })}>
               <StaticIcon className="size-5" aria-hidden />
               {node.label}
-            </NavLink>
+            </Link>
           )
         }
-        return <SideLink key={node.key} place={place} node={node} onNavigate={onNavigate} />
+        return <SideLink key={node.key} place={place} node={node} activePath={activePath} onNavigate={onNavigate} />
       })}
     </nav>
   )
@@ -222,6 +232,7 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
   const { mode, toggle } = useTheme()
   const photo = useAccountPhoto()
   const profilePath = appConfig.profilePath
+  const changePasswordPath = appConfig.changePasswordPath
   const drawerRef = useRef<HTMLElement>(null)
   /** The slide-over menu is a real dialog: focus moves in, is trapped and returns to the Open Menu button; Escape closes it (it is navigation, not a form). */
   useDialogFocus(mobile.open, drawerRef, { onEscape: mobile.onClose })
@@ -252,8 +263,12 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
     ? [{ key: 'profile', id: 'menuItemProfile', label: 'Profile', icon: <UserRound className="size-4" />, onSelect: () => { void navigate(profilePath) } }]
     : []
 
+  const passwordItems: MenuItemDef[] = changePasswordPath
+    ? [{ key: 'password', id: 'menuItemChangePassword', label: 'Change Password', icon: <KeyRound className="size-4" />, onSelect: () => { void navigate(changePasswordPath) } }]
+    : []
+
   return (
-    <div className={cn('flex min-h-dvh flex-col print:pl-0', !topNav && (collapsed ? 'lg:pl-[4.5rem]' : 'lg:pl-64'))}>
+    <div className={cn('flex min-h-dvh flex-col print:pl-0', !topNav && (collapsed ? 'lg:pl-[4.5rem]' : 'lg:pl-72'))}>
       <a
         id="lnkSkipToMain"
         href="#main-content"
@@ -263,12 +278,9 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
         Skip To Main Content
       </a>
       {!topNav && (
-        <aside className={cn('fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-line bg-surface transition-[width] duration-200 print:hidden lg:flex', collapsed ? 'w-[4.5rem]' : 'w-64')}>
-          <div className={cn('flex h-16 shrink-0 items-center', collapsed ? 'justify-center' : 'px-5')}><Brand place="Side" iconOnly={collapsed} /></div>
+        <aside className={cn('fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-line bg-line-strong/15 shadow-[1px_0_6px_rgb(16_24_40/0.04)] dark:bg-surface transition-[width] duration-200 print:hidden lg:flex', collapsed ? 'w-[4.5rem]' : 'w-72')}>
+          <div className={cn('flex h-16 shrink-0 items-center border-b border-line/60 bg-white shadow-[0_2px_12px_rgb(16_24_40/0.08)] dark:bg-surface', collapsed ? 'justify-center' : 'px-5')}><Brand place="Side" iconOnly={collapsed} /></div>
           <div className="flex min-h-0 flex-1 flex-col"><SideNav place="Side" collapsed={collapsed} onExpand={toggleCollapsed} /></div>
-          <div className={cn('flex shrink-0 border-t border-line p-3', collapsed ? 'justify-center' : 'justify-end')}>
-            <IconButton id="ibtnToggleSidebar" label={collapsed ? 'Expand Sidebar' : 'Collapse Sidebar'} size="sm" icon={collapsed ? <PanelLeftOpen className="size-5" /> : <PanelLeftClose className="size-5" />} onClick={toggleCollapsed} />
-          </div>
         </aside>
       )}
 
@@ -287,11 +299,12 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
       )}
 
       <div className="sticky top-0 z-20 print:hidden">
-        <header className="flex h-16 items-center justify-between gap-3 border-b border-line bg-surface px-4 sm:px-6 lg:px-8">
+        <header className="relative z-30 flex h-16 items-center justify-between gap-3 border-b border-line/60 bg-white shadow-[0_2px_12px_rgb(16_24_40/0.08)] dark:bg-surface px-4 sm:px-6 lg:px-8">
           <IconButton id="ibtnOpenMenu" label="Open Menu" icon={<Menu className="size-5" />} onClick={mobile.onOpen} className="lg:hidden" />
           {topNav && <div className="hidden lg:block"><Brand place="Top" /></div>}
-          <div className="hidden min-w-0 max-w-72 items-center gap-2.5 rounded-lg border border-line bg-surface py-1 pr-3 pl-1.5 text-sm font-semibold text-fg sm:flex">
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary-50 text-primary-700 dark:bg-primary-950 dark:text-primary-300"><Church className="size-4" aria-hidden /></span>
+          {!topNav && <IconButton id="ibtnToggleSidebar" label={collapsed ? 'Expand Sidebar' : 'Collapse Sidebar'} icon={collapsed ? <PanelLeftOpen className="size-5" /> : <PanelLeftClose className="size-5" />} onClick={toggleCollapsed} className="hidden lg:inline-flex" />}
+          <div className="hidden min-w-0 max-w-80 items-center gap-3 rounded-xl border border-line/70 bg-white px-3 py-1.5 text-sm font-semibold text-fg shadow-[0_1px_6px_rgb(16_24_40/0.06)] sm:flex dark:bg-surface-raised">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-primary-50 to-primary-100 text-primary-700 ring-1 ring-primary-200/60 dark:from-primary-950 dark:to-primary-900 dark:text-primary-300 dark:ring-primary-800"><Church className="size-[1.125rem]" aria-hidden /></span>
             <span className="flex min-w-0 flex-col leading-tight">
               <span className="text-xs font-medium text-fg-muted">Organization</span>
               <span className="truncate">{user?.organizationName ?? user?.parishName ?? user?.dioceseName ?? `All ${appConfig.moduleTitle}`}</span>
@@ -299,7 +312,6 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
           </div>
           <div className="ml-auto flex items-center gap-2">
             {headerActions}
-            {user?.role && <span className="hidden md:inline-flex"><Badge tone="gold"><ShieldCheck className="size-3.5" aria-hidden />{user.role}</Badge></span>}
             <IconButton id="ibtnToggleTheme" label={mode === 'dark' ? 'Switch To Light Mode' : 'Switch To Dark Mode'} icon={mode === 'dark' ? <Sun className="size-5" /> : <Moon className="size-5" />} onClick={toggle} />
             <MenuDropdown
               id="menuAccount"
@@ -313,7 +325,7 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
                   </dl>
                 </>
               )}
-              items={[...profileItems, ...roleItems, { key: 'out', id: 'menuItemSignOut', label: 'Sign Out', icon: <LogOut className="size-4" />, tone: 'danger', onSelect: () => { logout(); void navigate('/login') } }]}
+              items={[...profileItems, ...passwordItems, ...roleItems, { key: 'out', id: 'menuItemSignOut', label: 'Sign Out', icon: <LogOut className="size-4" />, tone: 'danger', onSelect: () => { const cfrLoginUrl = getCfrSignOutTarget(); logout(); if (cfrLoginUrl) globalThis.location.replace(cfrLoginUrl); else void navigate('/login') } }]}
               render={(props) => (
                 <button id="btnAccountMenu" type="button" aria-label="Account Menu" className="flex items-center gap-2 rounded-full" {...props}>
                   <span className="hidden text-right leading-tight md:block">
@@ -324,12 +336,13 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
                 </button>
               )}
             />
+            <AppSwitcherSlot />
           </div>
         </header>
         {topNav && <TopNav />}
       </div>
 
-      <main id="main-content" tabIndex={-1} className="w-full min-w-0 flex-1 px-4 py-6 outline-none sm:px-6 lg:px-8 print:p-0">
+      <main id="main-content" tabIndex={-1} className="w-full min-w-0 flex-1 px-3 py-3 outline-none sm:px-4 lg:px-4 print:p-0">
         {/* No outer card: the page's own headings and cards sit on the light page background. The shared loader shows while the next page chunk loads and while a page suspends. */}
         <div className="min-w-0">
           {navigation.state === 'loading' ? <PageSpinner /> : (

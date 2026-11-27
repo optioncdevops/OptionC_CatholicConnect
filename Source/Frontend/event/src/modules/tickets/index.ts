@@ -1,4 +1,5 @@
 export { ticketRoutes } from './routes'
+export { TicketsPanel, type TicketsPanelProps } from './pages/partials/TicketsPanel'
 export * from './types/Ticket.types'
 export * from './services/ticketService'
 export * from './utils/ticketUtils'

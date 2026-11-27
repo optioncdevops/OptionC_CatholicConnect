@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react'
-import { Save } from 'lucide-react'
+import { Save } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormRequiredNote, FormRichTextEditor, FormSection } from '@app/components/form'
+import { Form, FormActions, FormRequiredNote, FormRichTextEditor, FormSection } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -17,7 +17,7 @@ import { pastorMessageSchema } from '../validators/PastorMessage.validator'
 
 const PAGE_TITLE = 'Pastor Message'
 
-/** Pastor Message (legacy `pastor-message`): the one current "Message From The Pastor" of the parish, plain text (P56), saved over the previous one. */
+/** Pastor Message (legacy `pastor-message`): the one current "Message From The Pastor" of the parish, rich text (sanitised by the API, P56), saved over the previous one. */
 export default function PastorMessagePage() {
   //#region Hooks
   const access = useFeatureAccess('/pastor-message')
@@ -31,7 +31,7 @@ export default function PastorMessagePage() {
 
   //#region Form
   const values = useMemo(() => (message.data ? toPastorMessageFormValues(message.data) : undefined), [message.data])
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<PastorMessageFormValues>({
+  const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<PastorMessageFormValues>({
     resolver: zodResolver(pastorMessageSchema),
     defaultValues: toPastorMessageFormValues(undefined),
     values,
@@ -60,7 +60,7 @@ export default function PastorMessagePage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} description={message.data?.changedAt ? `Last changed ${formatDateTime(message.data.changedAt)}` : undefined} />
-      <Form id="formPastorMessage" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
+      <Form id="formPastorMessage" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionPastorMessage" title="Message From The Pastor">
           <FormRichTextEditor control={control} id="txtaPastorMessage" name="message" label="Message" required autoFocus placeholder="Enter message" minHeight={300} disabled={!access.canWrite} />

@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react'
+import { Eye } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
+import { actionsColumn, DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { Show, Stack } from '@app/components/layout'
-import { Alert, LinkButton } from '@app/components/ui'
+import { Alert, Icon } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { formatMoney } from '@app/utilities/money'
 import { usePledgeList } from '../../hooks/usePledges'
@@ -32,15 +33,7 @@ export function PledgesTable({ filter, pageTitle, onConfirm }: PledgesTableProps
 
   //#region Columns
   const columns = useMemo<ColumnDef<Pledge>[]>(() => [
-    {
-      id: 'action',
-      header: 'Action',
-      enableSorting: false,
-      meta: { system: true },
-      cell: ({ row }) => (isItemPledge(row.original)
-        ? <LinkButton id={`lnkConfirmPledge${row.id}`} onClick={() => { onConfirm(row.original) }}>View/Confirm</LinkButton>
-        : '-'),
-    },
+    actionsColumn<Pledge>((row) => (isItemPledge(row) ? [{ key: 'view', id: 'menuItemViewPledge', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { onConfirm(row) } }] : [])),
     { id: 'event', header: 'Event Name', accessorFn: (row) => orDash(row.eventName) },
     ...(isGroup ? [{ id: 'groupName', header: 'Group Name', accessorFn: (row: Pledge) => orDash(row.groupName), enableSorting: false }] : []),
     { id: 'donor', header: 'Donor Name', accessorFn: (row) => orDash(row.donorName) },

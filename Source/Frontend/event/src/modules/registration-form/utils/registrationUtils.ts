@@ -1,4 +1,5 @@
 import type { Option } from '@app/components/form'
+import { todayIsoDate } from '@app/utilities/dateFormat'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   RegistrationChoice,
@@ -11,9 +12,9 @@ import type {
   RegistrationSettings,
   RegistrationSettingsFormValues,
   RegistrationSettingsInput,
-  RegistrationTab,
 } from '../types/Registration.types'
 import { REGISTRATION_INPUT_TYPES, REGISTRATION_OPTION_SEPARATOR, needsOptions } from '../validators/Registration.validator'
+import { eventPickLabel } from '@modules/event-context'
 
 /** The page size of the server search of the event picker. */
 export const REGISTRATION_PICK_PAGE_SIZE = 25
@@ -24,12 +25,9 @@ export const INPUT_TYPES: readonly RegistrationChoice[] = [
   { value: REGISTRATION_INPUT_TYPES.radio, label: 'Radio Button' },
   { value: REGISTRATION_INPUT_TYPES.dropdown, label: 'Dropdown' },
   { value: REGISTRATION_INPUT_TYPES.date, label: 'Date' },
-]
-
-/** The tabs of the page, in the order shown. */
-export const REGISTRATION_TABS: readonly { key: RegistrationTab; id: string; label: string }[] = [
-  { key: 'form', id: 'tabRegistrationForm', label: 'Registration Form' },
-  { key: 'settings', id: 'tabRegistrationSettings', label: 'Registration Settings' },
+  { value: REGISTRATION_INPUT_TYPES.email, label: 'Email' },
+  { value: REGISTRATION_INPUT_TYPES.phone, label: 'Phone' },
+  { value: REGISTRATION_INPUT_TYPES.number, label: 'Number' },
 ]
 
 /** The id of the event in the address (`?eventId=12`), or `undefined` when there is none or it is not a positive whole number. */
@@ -46,7 +44,7 @@ export const toRegistrationEventPickQuery = (search: string): RegistrationEventP
 })
 
 /** The events of the search as the options of a select (the id as text). */
-export const toRegistrationEventOptions = (items: readonly RegistrationEventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: item.name }))
+export const toRegistrationEventOptions = (items: readonly RegistrationEventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: eventPickLabel(item) }))
 
 /** The input types as the options of a select. */
 export const toInputTypeOptions = (): Option[] => INPUT_TYPES.map((choice) => ({ value: choice.value, label: choice.label }))
@@ -93,6 +91,17 @@ export const toSettingsFormValues = (settings: RegistrationSettings): Registrati
   endDate: settings.endDate ?? '',
   maxRegistrations: settings.maxRegistrations,
 })
+
+/**
+ * The registration period offered when registration is switched on and no dates were entered: from today until the event starts (until the event ends
+ * when it has started already); never later than the end of the event, so the organiser only changes it when needed.
+ */
+export const defaultRegistrationPeriod = (settings: Pick<RegistrationSettings, 'eventStartDate' | 'eventEndDate'>, today: string = todayIsoDate()): { startDate: string; endDate: string } => {
+  const lastDay = settings.eventEndDate
+  const startDate = today > lastDay ? lastDay : today
+  const endDate = settings.eventStartDate >= startDate ? settings.eventStartDate : lastDay
+  return { startDate, endDate }
+}
 
 /** The body of a save of the settings: the dates only when registration is on (the API clears them when it is off). */
 export const toSettingsInput = (values: RegistrationSettingsFormValues): RegistrationSettingsInput => ({

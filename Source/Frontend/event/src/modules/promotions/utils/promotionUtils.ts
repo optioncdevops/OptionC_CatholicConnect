@@ -3,9 +3,13 @@ import type { Option } from '@app/components/form'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type { Invitation, InvitationFormValues, InvitationInput, InvitationQuery, PromotionEventPick, PromotionEventPickQuery } from '../types/Promotion.types'
 import { splitRecipients } from '../validators/Promotion.validator'
+import { eventPickLabel } from '@modules/event-context'
 
 /** The page size of the server search of the event picker. */
 export const PROMOTION_PICK_PAGE_SIZE = 25
+
+/** How long a Copy button shows Copied before it shows Copy again (milliseconds). */
+export const COPIED_RESET_MS = 2000
 
 /** The recipient status Sent of the API (1 is Not Sent). */
 const STATUS_SENT = 2
@@ -24,7 +28,7 @@ export const toPromotionEventPickQuery = (search: string): PromotionEventPickQue
 })
 
 /** The events of the search as the options of a select (the id as text). */
-export const toPromotionEventOptions = (items: readonly PromotionEventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: item.name }))
+export const toPromotionEventOptions = (items: readonly PromotionEventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: eventPickLabel(item) }))
 
 /** The query of the history from the event and the table state (sort keys `createdAt` and `email`; newest first when none is chosen). */
 export const toInvitationQuery = (eventId: number | undefined, state: TableState): InvitationQuery => ({
@@ -48,9 +52,6 @@ export const toInvitationInput = (values: InvitationFormValues): InvitationInput
   message: emptyToUndefined(values.message) ?? null,
   recipients: splitRecipients(values.recipients),
 })
-
-/** The address of a page of the module for an event (`/marketing?eventId=12`). */
-export const promotionPath = (page: 'marketing' | 'send-invitations', eventId: number): string => `/${page}?eventId=${String(eventId)}`
 
 /** Puts a text on the clipboard of the browser; rejects when the browser refuses. */
 export const copyText = (text: string): Promise<void> => navigator.clipboard.writeText(text)

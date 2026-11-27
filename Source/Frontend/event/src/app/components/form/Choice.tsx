@@ -1,5 +1,6 @@
 import { useId, type InputHTMLAttributes, type ReactNode, type Ref } from 'react'
 import { cn } from '@app/utilities/cn'
+import { displayFieldError } from '@app/utilities/formErrors'
 import { toPascalCase } from '@app/utilities/valueConvert'
 import type { Option } from './NativeSelect'
 
@@ -22,7 +23,7 @@ export function Checkbox({ label, description, error, id, ref, ...rest }: Checkb
           {description && <span className="block text-xs text-fg-muted">{description}</span>}
         </span>
       </label>
-      {error && <p role="alert" className="text-xs text-danger-700 dark:text-danger-400">{error}</p>}
+      {error && <p role="alert" className="text-xs text-danger-700 dark:text-danger-400">{displayFieldError(error)}</p>}
     </div>
   )
 }
@@ -44,9 +45,9 @@ interface GroupShellProps {
 function GroupShell({ id, legend, hint, error, required, inline, children }: GroupShellProps) {
   return (
     <fieldset id={id} className="flex min-w-0 flex-col gap-2">
-      {legend && <legend className="mb-1 text-sm font-medium text-fg">{legend}{required && <span className="ml-0.5 text-danger-600 dark:text-danger-400" aria-hidden>*</span>}</legend>}
-      <div className={cn('flex gap-x-6 gap-y-2', inline ? 'flex-row flex-wrap' : 'flex-col')}>{children}</div>
-      {error ? <p role="alert" className="text-xs text-danger-700 dark:text-danger-400">{error}</p> : hint && <p className="text-xs text-fg-muted">{hint}</p>}
+      {legend && <legend className="mb-1.5 text-[15px] font-medium text-fg">{legend}{required && <span className="ml-0.5 text-danger-600 dark:text-danger-400" aria-hidden>*</span>}</legend>}
+      <div className={cn('flex gap-x-6 gap-y-2', inline ? 'min-h-9 flex-row flex-wrap items-center' : 'flex-col')}>{children}</div>
+      {error ? <p role="alert" className="text-xs text-danger-700 dark:text-danger-400">{displayFieldError(error)}</p> : hint && <p className="text-xs text-fg-muted">{hint}</p>}
     </fieldset>
   )
 }
@@ -79,7 +80,7 @@ export function RadioGroup({ name, options, value, onChange, ...shell }: RadioGr
     <GroupShell {...shell}>
       {options.map((o) => (
         <label key={o.value} className="flex cursor-pointer items-start gap-2.5 has-disabled:cursor-not-allowed has-disabled:opacity-60">
-          <input id={optionId(shell.id, o)} type="radio" name={name} value={o.value} disabled={o.disabled} checked={value === o.value} onChange={() => { onChange(o.value) }} className="mt-0.5 size-4 shrink-0 cursor-pointer border-field-border accent-primary-600 dark:accent-primary-400" />
+          <input id={optionId(shell.id, o)} type="radio" name={name} value={o.value} aria-label={o.label} disabled={o.disabled} checked={value === o.value} onChange={() => { onChange(o.value) }} className="mt-0.5 size-4 shrink-0 cursor-pointer border-field-border accent-primary-600 dark:accent-primary-400" />
           <span className="text-sm text-fg">
             {o.label}
             {o.description && <span className="block text-xs text-fg-muted">{o.description}</span>}

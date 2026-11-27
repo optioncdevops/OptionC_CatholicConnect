@@ -1,6 +1,6 @@
-import { Navigate, useLocation } from 'react-router-dom'
+import { Navigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Heading, PageHeader, Show, Stack } from '@app/components/layout'
+import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { BudgetLockNotice } from '../components/BudgetLockNotice'
@@ -8,6 +8,7 @@ import { useBudgetForm } from '../hooks/useBudgets'
 import { budgetListPath, toBudgetFormState } from '../utils/budgetUtils'
 import { BudgetForm } from './partials/BudgetForm'
 import { ExpensesCard } from './partials/ExpensesCard'
+import { EventBand, useRouteIdentity } from '@modules/event-context'
 
 const PAGE_TITLE = 'Budget Details'
 
@@ -19,9 +20,8 @@ const PAGE_TITLE = 'Budget Details'
  */
 export default function BudgetFormPage() {
   //#region Hooks
-  const location = useLocation()
   const access = useFeatureAccess('/budgets')
-  const formState = toBudgetFormState(location.state)
+  const formState = toBudgetFormState(useRouteIdentity())
   const eventId = formState?.eventId ?? 0
   const form = useBudgetForm(eventId, formState?.id ?? 0)
   //#endregion
@@ -36,13 +36,13 @@ export default function BudgetFormPage() {
   const canChange = access.canWrite && !data.isCompleted && data.isModuleEnabled
   if (formState.id === undefined && !canChange) return <Navigate to={budgetListPath(eventId)} replace />
   return (
-    <Stack gap={6}>
+    <Stack gap={4}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Heading id="txtBudgetEventName" level={3}>{data.eventName}</Heading>
+      <EventBand id="txtBudgetEventName" eventId={eventId} name={data.eventName} />
       <BudgetLockNotice pageTitle={PAGE_TITLE} isCompleted={data.isCompleted} isModuleEnabled={data.isModuleEnabled} />
       <BudgetForm key={data.budget?.id ?? 0} eventId={eventId} budget={data.budget} categories={data.categories} currencyCode={data.currencyCode} canChange={canChange} pageTitle={PAGE_TITLE} />
       <Show when={data.budget}>
-        <ExpensesCard eventId={eventId} budgetId={data.budget?.id ?? 0} currencyCode={data.currencyCode} canChange={canChange} pageTitle={PAGE_TITLE} />
+        <ExpensesCard eventId={eventId} budgetId={data.budget?.id ?? 0} balanceAmount={data.budget?.balanceAmount ?? 0} currencyCode={data.currencyCode} canChange={canChange} pageTitle={PAGE_TITLE} />
       </Show>
     </Stack>
   )

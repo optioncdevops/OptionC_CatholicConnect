@@ -23,7 +23,6 @@ export interface MinistryKindConfig {
   /** The same word for running text ("council"): a placeholder or a hint. */
   noun: string
   addLabel: string
-  searchPlaceholder: string
   exportFileName: string
   emptyTitle: string
   emptyDescription: string
@@ -42,7 +41,6 @@ export const MINISTRY_KINDS: readonly MinistryKindConfig[] = Object.freeze([
     label: 'Council',
     noun: 'council',
     addLabel: 'Add Council',
-    searchPlaceholder: 'Search by name...',
     exportFileName: 'council-details',
     emptyTitle: 'No Councils Found',
     emptyDescription: 'the first council',
@@ -57,7 +55,6 @@ export const MINISTRY_KINDS: readonly MinistryKindConfig[] = Object.freeze([
     label: 'Commission',
     noun: 'commission',
     addLabel: 'Add Commission',
-    searchPlaceholder: 'Search by name...',
     exportFileName: 'commission-details',
     emptyTitle: 'No Commissions Found',
     emptyDescription: 'the first commission',
@@ -72,7 +69,6 @@ export const MINISTRY_KINDS: readonly MinistryKindConfig[] = Object.freeze([
     label: 'Association',
     noun: 'association',
     addLabel: 'Add Association',
-    searchPlaceholder: 'Search by name...',
     exportFileName: 'association-details',
     emptyTitle: 'No Associations Found',
     emptyDescription: 'the first association',
@@ -87,7 +83,6 @@ export const MINISTRY_KINDS: readonly MinistryKindConfig[] = Object.freeze([
     label: 'Community',
     noun: 'community',
     addLabel: 'Add Community',
-    searchPlaceholder: 'Search by name...',
     exportFileName: 'community-details',
     emptyTitle: 'No Communities Found',
     emptyDescription: 'the first community',
@@ -201,3 +196,21 @@ export const toPersonOptions = (people: readonly MinistryPersonOption[], chosen?
   const options = people.map((person) => ({ value: idToText(person.id), label: person.personGroup ? `${person.name} (${person.personGroup})` : person.name }))
   return chosen && chosen.userId !== '' && !options.some((option) => option.value === chosen.userId) ? [{ value: chosen.userId, label: chosen.personName }, ...options] : options
 }
+
+/** The API's number of each kind (`MinistryKind` of the Diocese API: 1 association, 2 council, 3 commission, 4 community). */
+export const MINISTRY_KIND_NUMBERS: Readonly<Record<MinistryKindKey, number>> = Object.freeze({ association: 1, council: 2, commission: 3, community: 4 })
+
+/** The kind with the API number, or `undefined` for a number the table does not know. */
+export const ministryKindFromNumber = (value: number): MinistryKindConfig | undefined => MINISTRY_KINDS.find((kind) => MINISTRY_KIND_NUMBERS[kind.key] === value)
+
+/** The "Ministries" page (menu "Ministries" > "Ministries", feature 50): every body of the diocese in one list. */
+export const MINISTRY_OVERVIEW_PATH = '/ministries'
+
+/** The page title of the "Ministries" page. */
+export const MINISTRY_OVERVIEW_TITLE = 'Ministries'
+
+/** The kind filter of the "Ministries" page: the four kinds in menu order. */
+export const MINISTRY_KIND_OPTIONS = MINISTRY_KINDS.map((kind) => ({ value: String(MINISTRY_KIND_NUMBERS[kind.key]), label: kind.label }))
+
+/** The query of the "Ministries" page from the table state and the chosen kind (`null` for every kind). */
+export const toMinistryOverviewQuery = (state: TableState, kind: string | null) => ({ ...toMinistryQuery(state), kind: toPositiveInt(kind) })

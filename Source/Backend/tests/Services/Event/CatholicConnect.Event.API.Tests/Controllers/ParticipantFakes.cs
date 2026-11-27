@@ -111,6 +111,14 @@ namespace CatholicConnect.Event.API.Tests.Controllers
             return Record(nameof(GetEventAsync), eventId, 0);
         }
 
+        /// <summary>Records GetEventContactsAsync.</summary>
+        /// <param name="eventId">The event identifier.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetEventContactsAsync(int eventId)
+        {
+            return Record(nameof(GetEventContactsAsync), eventId, 0);
+        }
+
         /// <summary>Records GetTicketsAsync.</summary>
         /// <param name="eventId">The event identifier.</param>
         /// <returns>The configured answer.</returns>
@@ -145,6 +153,16 @@ namespace CatholicConnect.Event.API.Tests.Controllers
         {
             LastKind = kind;
             return Record(nameof(GetEventFileAsync), eventId, id);
+        }
+
+        /// <summary>Records DonateAsync.</summary>
+        /// <param name="input">The pledge.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> DonateAsync(PledgeDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            LastArgument = input;
+            return Record(nameof(DonateAsync), input.EventId, 0);
         }
 
         /// <summary>Records GetCountryListAsync.</summary>

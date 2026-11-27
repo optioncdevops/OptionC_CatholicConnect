@@ -1,18 +1,19 @@
-import { Navigate, useLocation } from 'react-router-dom'
+import { Navigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { INITIAL_TABLE_STATE } from '@app/components/dataTable'
-import { Heading, PageHeader, Stack } from '@app/components/layout'
+import { PageHeader, Stack } from '@app/components/layout'
 import { Alert, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { TicketLockNotice } from '../components/TicketLockNotice'
 import { useTicket, useTicketList, useTicketTypes } from '../hooks/useTickets'
-import { ticketListPath, toTicketFormState, toTicketQuery } from '../utils/ticketUtils'
+import { ticketListPath, toTicketFormState, toTicketQuery, usedPlaces } from '../utils/ticketUtils'
 import { TicketForm } from './partials/TicketForm'
+import { EventBand, useRouteIdentity } from '@modules/event-context'
 
 const PAGE_TITLE = 'Ticket Details'
 
-/** The first page of one row: the call only reads the event header (name, Completed, module switch, end and time zone) of the list. */
-const HEADER_STATE = { ...INITIAL_TABLE_STATE, pageSize: 1 }
+/** The first page of the list, up to the 50 tickets an event can have: the event header (name, Completed, module switch, end and time zone) and the places the tickets use. */
+const HEADER_STATE = { ...INITIAL_TABLE_STATE, pageSize: 50 }
 
 /**
  * Add (`/add-ticket`) and edit (`/edit-ticket`) a ticket of one event; the event and the ticket id travel in the router state (rule F-22), a page
@@ -21,9 +22,8 @@ const HEADER_STATE = { ...INITIAL_TABLE_STATE, pageSize: 1 }
  */
 export default function TicketFormPage() {
   //#region Hooks
-  const location = useLocation()
   const access = useFeatureAccess('/tickets')
-  const formState = toTicketFormState(location.state)
+  const formState = toTicketFormState(useRouteIdentity())
   const eventId = formState?.eventId ?? 0
   const header = useTicketList(toTicketQuery(eventId, HEADER_STATE))
   const existing = useTicket(eventId, formState?.id)
@@ -39,14 +39,15 @@ export default function TicketFormPage() {
   if (!header.data || !types.data || (formState.id !== undefined && !existing.data)) return <PageSpinner />
 
   const event = header.data
+  const placesLeft = Math.max(0, event.numberOfParticipants - usedPlaces(event.items, formState.id))
   const canChange = access.canWrite && !event.isCompleted && event.isModuleEnabled
   if (formState.id === undefined && !canChange) return <Navigate to={ticketListPath(eventId)} replace />
   return (
-    <Stack gap={6}>
+    <Stack gap={4}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Heading id="txtTicketEventName" level={3}>{event.eventName}</Heading>
+      <EventBand id="txtTicketEventName" eventId={eventId} name={event.eventName} />
       <TicketLockNotice pageTitle={PAGE_TITLE} isCompleted={event.isCompleted} isModuleEnabled={event.isModuleEnabled} />
-      <TicketForm key={existing.data?.id ?? 0} eventId={eventId} event={event} ticket={existing.data} types={types.data} canChange={canChange} pageTitle={PAGE_TITLE} />
+      <TicketForm key={existing.data?.id ?? 0} eventId={eventId} event={event} placesLeft={placesLeft} ticket={existing.data} types={types.data} canChange={canChange} pageTitle={PAGE_TITLE} />
     </Stack>
   )
   //#endregion

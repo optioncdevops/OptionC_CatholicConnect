@@ -41,7 +41,7 @@ namespace CatholicConnect.Event.API.Controllers.ParticipantAccount
         #region POST Methods
 
         /// <summary>
-        /// Creates a participant account and signs it in. Anonymous on purpose: it creates the account that gets the token.
+        /// Creates a participant account. Anonymous on purpose: the account needs no token to be created. The answer is the same for a new e-mail address and for one that already has an account (security review M3); the participant signs in next.
         /// </summary>
         /// <remarks>
         /// Purpose: The sign-up form.
@@ -49,15 +49,15 @@ namespace CatholicConnect.Event.API.Controllers.ParticipantAccount
         /// Validation Details: ParticipantSignUpDTOValidator runs before the action.
         /// Business Logic: None at the controller level; delegates to the service layer.
         /// Service Interaction: Calls IParticipantAccountService.SignUpAsync().
-        /// Response Details: Standard ResultArgs holding a ParticipantSignInResult with status 201, or 400, 409, 500.
+        /// Response Details: Standard ResultArgs with status 201 and no data, or 400, 500.
         /// </remarks>
         /// <param name="input">The sign-up form.</param>
-        /// <returns>The participant token and the participant.</returns>
-        /// <response code="201">Registered and signed in.</response>
+        /// <returns>The neutral outcome.</returns>
+        /// <response code="201">Registration received (also when the e-mail address already has an account); sign in next.</response>
         /// <response code="400">The body is invalid.</response>
-        /// <response code="409">An account with the e-mail address exists.</response>
         /// <response code="500">Internal server error occurred.</response>
         [AllowAnonymous]
+        [EnableRateLimiting(PublicRateLimit.CredentialsPolicy)]
         [HttpPost]
         [ActionName(ApiActionName.Event.SignUp)]
         [SwaggerOperation(Summary = EventSwaggerOperationDocs.ParticipantAccount.SignUpSummary, Description = EventSwaggerOperationDocs.ParticipantAccount.SignUpDescription)]
@@ -85,6 +85,7 @@ namespace CatholicConnect.Event.API.Controllers.ParticipantAccount
         /// <response code="403">The account is disabled.</response>
         /// <response code="500">Internal server error occurred.</response>
         [AllowAnonymous]
+        [EnableRateLimiting(PublicRateLimit.CredentialsPolicy)]
         [HttpPost]
         [ActionName(ApiActionName.Event.SignIn)]
         [SwaggerOperation(Summary = EventSwaggerOperationDocs.ParticipantAccount.SignInSummary, Description = EventSwaggerOperationDocs.ParticipantAccount.SignInDescription)]
@@ -135,6 +136,7 @@ namespace CatholicConnect.Event.API.Controllers.ParticipantAccount
         /// <response code="401">No valid participant token.</response>
         /// <response code="409">The e-mail address is already verified.</response>
         /// <response code="500">Internal server error occurred.</response>
+        [EnableRateLimiting(PublicRateLimit.CredentialsPolicy)]
         [HttpPost]
         [ActionName(ApiActionName.Event.SendVerificationCode)]
         [SwaggerOperation(Summary = EventSwaggerOperationDocs.ParticipantAccount.SendVerificationCodeSummary, Description = EventSwaggerOperationDocs.ParticipantAccount.SendVerificationCodeDescription)]

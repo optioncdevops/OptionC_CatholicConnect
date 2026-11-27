@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Download, Eye, Pencil, Plus, Trash2 } from 'lucide-react'
+import { Download, Eye, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
@@ -11,11 +11,14 @@ import { formatDate } from '@app/utilities/dateFormat'
 import { useDeleteExpense, useDownloadExpenseAttachment, useExpenseList } from '../../hooks/useBudgets'
 import type { Expense } from '../../types/Budget.types'
 import { EXPENSE_PAGE_SIZE, amountText, expenseStatusLabel, isPaid, toExpenseQuery } from '../../utils/budgetUtils'
+import { hasBalance } from '../../validators/Budget.validator'
 import { ExpenseModal } from './ExpenseModal'
 
 export interface ExpensesCardProps {
   eventId: number
   budgetId: number
+  /** What is left of the fund allotted of the budget (fund allotted minus the expenses): a new expense cannot be more, and with nothing left Add Expense is off. */
+  balanceAmount: number
   /** The currency of the event, shown with the amounts. */
   currencyCode: string
   /** False for a Read Only role, a Completed event or a switched-off module: no Add Expense, no Delete, the dialog is read only. */
@@ -31,7 +34,7 @@ type Editing = { kind: 'none' } | { kind: 'add' } | { kind: 'row'; expense: Expe
  * The Expenses card of the budget form: the expenses of the budget (paged, sorted by Payment For, Amount or Payment Date and searched on the server),
  * the expense dialog (add, edit or view) and the attachment of a row, downloaded with the token. Delete asks first and removes the attachment too.
  */
-export function ExpensesCard({ eventId, budgetId, currencyCode, canChange, pageTitle }: ExpensesCardProps) {
+export function ExpensesCard({ eventId, budgetId, balanceAmount, currencyCode, canChange, pageTitle }: ExpensesCardProps) {
   //#region Hooks
   const remove = useDeleteExpense()
   const { mutate: fetchAttachment, isPending: isDownloading } = useDownloadExpenseAttachment()
@@ -42,6 +45,10 @@ export function ExpensesCard({ eventId, budgetId, currencyCode, canChange, pageT
   const [editing, setEditing] = useState<Editing>({ kind: 'none' })
   const [toDelete, setToDelete] = useState<Expense | null>(null)
   const { data, isLoading, isFetching, error } = useExpenseList(toExpenseQuery(eventId, budgetId, state))
+  //#endregion
+
+  //#region Functions
+  const noBalance = !hasBalance(balanceAmount)
   //#endregion
 
   //#region Handlers
@@ -96,10 +103,9 @@ export function ExpensesCard({ eventId, budgetId, currencyCode, canChange, pageT
   return (
     <PrimaryCard
       title="Expenses"
-      description="The payments made against this budget. An expense cannot take the budget above its fund allotted."
       actions={
         <Show when={canChange}>
-          <Button id="btnAddExpense" size="sm" startIcon={<Icon as={Plus} />} onClick={() => { setEditing({ kind: 'add' }) }}>Add Expense</Button>
+          <Button id="btnAddExpense" size="sm" startIcon={<Icon as={Plus} />} disabled={noBalance} onClick={() => { setEditing({ kind: 'add' }) }}>Add Expense</Button>
         </Show>
       }
     >
@@ -113,7 +119,6 @@ export function ExpensesCard({ eventId, budgetId, currencyCode, canChange, pageT
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching || isDownloading}
-        searchPlaceholder="Search By Payment For"
         exportFileName="expenses"
         emptyTitle="No Expenses Found"
         emptyDescription={canChange ? 'Add the first expense of this budget.' : undefined}
@@ -125,8 +130,8 @@ export function ExpensesCard({ eventId, budgetId, currencyCode, canChange, pageT
           key={editing.kind === 'row' ? editing.expense.id : 0}
           eventId={eventId}
           budgetId={budgetId}
+          balanceAmount={balanceAmount}
           expense={editing.kind === 'row' ? editing.expense : null}
-          currencyCode={currencyCode}
           canChange={canChange}
           pageTitle={pageTitle}
           onClose={() => { setEditing({ kind: 'none' }) }}

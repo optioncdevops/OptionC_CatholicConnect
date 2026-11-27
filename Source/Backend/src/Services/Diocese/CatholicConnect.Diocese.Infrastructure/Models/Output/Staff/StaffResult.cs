@@ -1,20 +1,14 @@
 namespace CatholicConnect.Diocese.Infrastructure.Models.Output.Staff
 {
     /// <summary>
-    /// One row of the staff list (Diocese.usp_Staff_Manage ActionId 5). A different class from the detail row on purpose: Dapper caches the parameter reader per result type, so a list row
-    /// and a detail row of one procedure must not share a class.
+    /// The columns a row of the staff directory and the staff member of the edit form share: the account id, the names, the mobile number and the status.
     /// </summary>
-    public class StaffSummaryResult
+    public class StaffBaseResult
     {
         /// <summary>
-        /// Gets or sets the account id of the staff member.
+        /// Gets or sets the account id (dbo.UserDetails.Id; the id Edit and Delete use).
         /// </summary>
         public int Id { get; set; }
-
-        /// <summary>
-        /// Gets or sets the staff code.
-        /// </summary>
-        public string Code { get; set; } = string.Empty;
 
         /// <summary>
         /// Gets or sets the first name.
@@ -32,21 +26,59 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.Staff
         public string? Mobile { get; set; }
 
         /// <summary>
-        /// Gets or sets the login e-mail.
-        /// </summary>
-        public string Email { get; set; } = string.Empty;
-
-        /// <summary>
         /// Gets or sets a value indicating whether the account is active.
         /// </summary>
         public bool IsActive { get; set; }
     }
 
     /// <summary>
-    /// The staff member of the edit form (Diocese.usp_Staff_Manage ActionId 4, first result set): the list columns plus the account, profile and address columns. The password is never part of it.
+    /// One row of the staff directory (Diocese.usp_Staff_Manage ActionId 5, script 493): every diocese-portal account of the diocese, the administrator and the staff, with the role. A
+    /// different class from the detail row on purpose: Dapper caches the parameter reader per result type, so a list row and a detail row of one procedure must not share a class.
     /// </summary>
-    public class StaffResult: StaffSummaryResult
+    public class StaffSummaryResult: StaffBaseResult
     {
+        /// <summary>
+        /// Gets or sets the staff code, or null for an account without a staff record (the administrator, a migrated diocese user).
+        /// </summary>
+        public string? Code { get; set; }
+
+        /// <summary>
+        /// Gets or sets the login e-mail, or null for an account that has none.
+        /// </summary>
+        public string? Email { get; set; }
+
+        /// <summary>
+        /// Gets or sets the name of the primary role (dbo.Role.Name), or null when the role is missing.
+        /// </summary>
+        public string? RoleName { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the account is the administrator of the diocese (dbo.Diocese.AdminUserId).
+        /// </summary>
+        public bool IsAdministrator { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the account has a live staff record (Diocese.Staff): only then can it be edited or deleted on the Staff screens.
+        /// </summary>
+        public bool HasStaffRecord { get; set; }
+    }
+
+    /// <summary>
+    /// The staff member of the edit form (Diocese.usp_Staff_Manage ActionId 4, first result set): the shared columns plus the code, the account, profile and address columns. The password is
+    /// never part of it.
+    /// </summary>
+    public class StaffResult: StaffBaseResult
+    {
+        /// <summary>
+        /// Gets or sets the staff code.
+        /// </summary>
+        public string Code { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the login e-mail.
+        /// </summary>
+        public string Email { get; set; } = string.Empty;
+
         /// <summary>
         /// Gets or sets the gender (0 Male, 1 Female), or null.
         /// </summary>

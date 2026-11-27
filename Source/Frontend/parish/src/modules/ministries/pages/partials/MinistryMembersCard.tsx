@@ -1,15 +1,15 @@
 import { useMemo, useState } from 'react'
-import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { DataTable, actionsColumn } from '@app/components/dataTable'
+import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon, SecondaryCard } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useDeleteMinistryMember, useMinistryMembers } from '../../hooks/useMinistryMembers'
 import type { MinistryKind, MinistryMember } from '../../types/Ministry.types'
-import { memberStatusText, memberStatusTone } from '../../utils/ministryUtils'
+import { memberStatusText, memberStatusTone, toMinistryMemberQuery } from '../../utils/ministryUtils'
 import { MinistryMemberDialog } from './MinistryMemberDialog'
 
 export interface MinistryMembersCardProps {
@@ -24,17 +24,21 @@ export interface MinistryMembersCardProps {
   pageTitle: string
 }
 
-/** The Members card of the ministry form (edit only): the members, the active first, with the add and edit dialog and the removal. */
+/**
+ * The Members card of the ministry form (edit only): the members, the active first, with the add and edit dialog and the removal; paged, searched (prefix of the
+ * person's last or first name) and sorted on the server (`name`, `type`, `role`, `dateFrom`, `status`).
+ */
 export function MinistryMembersCard({ kind, ministryId, establishedOn, canWrite, viaGroups = false, pageTitle }: MinistryMembersCardProps) {
-  //#region Hooks
-  const members = useMinistryMembers(kind, ministryId, viaGroups)
-  const remove = useDeleteMinistryMember(kind, viaGroups)
-  //#endregion
-
   //#region States
+  const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editId, setEditId] = useState<number>()
   const [toDelete, setToDelete] = useState<MinistryMember | null>(null)
+  //#endregion
+
+  //#region Hooks
+  const members = useMinistryMembers(kind, toMinistryMemberQuery(ministryId, state), viaGroups)
+  const remove = useDeleteMinistryMember(kind, viaGroups)
   //#endregion
 
   //#region Handlers
@@ -49,12 +53,12 @@ export function MinistryMembersCard({ kind, ministryId, establishedOn, canWrite,
 
   //#region Columns
   const columns = useMemo<ColumnDef<MinistryMember>[]>(() => [
-    { id: 'member', header: 'Member', accessorKey: 'personName', enableSorting: false },
-    { id: 'memberType', header: 'Member Type', accessorKey: 'personTypeName', enableSorting: false },
-    { id: 'role', header: 'Role', accessorKey: 'managementRoleName', enableSorting: false },
-    { id: 'dateFrom', header: 'Date Of Joining', accessorFn: (row) => formatDate(row.dateFrom), enableSorting: false },
+    { id: 'name', header: 'Member', accessorKey: 'personName' },
+    { id: 'type', header: 'Member Type', accessorKey: 'personTypeName' },
+    { id: 'role', header: 'Role', accessorKey: 'managementRoleName' },
+    { id: 'dateFrom', header: 'Date Of Joining', accessorFn: (row) => formatDate(row.dateFrom) },
     { id: 'dateTo', header: 'Date Of Exit', accessorFn: (row) => (row.dateTo ? formatDate(row.dateTo) : '-'), enableSorting: false },
-    { id: 'status', header: 'Status', accessorFn: (row) => memberStatusText(row.status), enableSorting: false, cell: ({ row }) => (
+    { id: 'status', header: 'Status', accessorFn: (row) => memberStatusText(row.status), cell: ({ row }) => (
       <Badge tone={memberStatusTone(row.original.status)} dot>{memberStatusText(row.original.status)}</Badge>
     ) },
     actionsColumn<MinistryMember>((row) => (canWrite
@@ -79,13 +83,13 @@ export function MinistryMembersCard({ kind, ministryId, establishedOn, canWrite,
         <DataTable level="tertiary"
           id="tblMinistryMembers"
           columns={columns}
-          data={members.data ?? []}
+          data={members.data?.items ?? []}
           getRowId={(row) => String(row.id)}
           loading={members.isLoading || members.isFetching}
-          searchable={false}
           columnMenu={false}
           emptyTitle="No Members Found"
           emptyDescription={canWrite ? 'Add the members and their roles.' : 'No members are listed.'}
+          server={{ total: members.data?.totalCount ?? 0, state, onStateChange: setState }}
         />
       </SecondaryCard>
       <Show when={dialogOpen}>

@@ -5,7 +5,7 @@ All SQL of the system is kept here, in **two folders**, and **not** inside the b
 | Folder | What it holds | Run against |
 |---|---|---|
 | `1.GoLiveScript/` | One-time go-live scripts, run by hand on the target database after a backup, never as part of a deployment | `CatholicConnect` |
-| `2.Script/` | Every table, schema, index, constraint, view, function, stored procedure and seed row, as numbered, re-runnable T-SQL scripts applied in number order | `CatholicConnect` |
+| `2.Script/` | Every table, schema, index, constraint, view, function, stored procedure and seed row, as numbered, re-runnable T-SQL scripts applied in number order (except the Religious Congregations scripts: their own order, applied by `ReligiousCongregation-RunScripts.ps1`, see `2.Script/README.md`) | `CatholicConnect` |
 
 Two databases are used (`ConnectionStrings:ConnString` and `AuditLogDB`). Only `CatholicConnect` has scripts: the audit tables (`{Name}_audit_log`, `_error_logs`, `_warning_logs`, `_debug_logs`) are created by Serilog at start-up.
 

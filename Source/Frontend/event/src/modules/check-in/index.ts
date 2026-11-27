@@ -1,4 +1,5 @@
 export { checkInRoutes } from './routes'
+export { CheckInPanel, type CheckInPanelProps } from './pages/partials/CheckInPanel'
 export * from './types/CheckIn.types'
 export * from './services/checkInService'
 export * from './utils/checkInUtils'

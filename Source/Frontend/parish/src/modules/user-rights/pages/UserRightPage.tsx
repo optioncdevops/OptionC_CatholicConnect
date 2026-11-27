@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Save, X } from 'lucide-react'
+import { Save, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormRequiredNote, RadioGroup, Select, type Option } from '@app/components/form'
+import { Form, FormActions, FormRequiredNote, RadioGroup, Select, toDropdownOptions, type Option } from '@app/components/formControls'
 import { FilterBar, PageHeader, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, Icon } from '@app/components/ui'
+import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useSession } from '@app/stores/sessionStore'
@@ -17,8 +17,8 @@ import { idToText } from '@app/utilities/valueConvert'
 import { useRightRoles, useRights, useSaveRights } from '../hooks/useUserRights'
 import type { UserRightFormValues, UserRightRow } from '../types/UserRight.types'
 import {
-  USER_RIGHTS_PATH, USER_RIGHT_GRID_PAGE_SIZE, accessGroupId, accessGroupName, accessOptions, accessText, applyAccess, commitChanges, discardChanges, emptyUserRights,
-  hasLockedRow, sourceText, textToAccess, toRightsQuery, toRows, toSaveInput,
+  USER_RIGHTS_PATH, USER_RIGHT_GRID_PAGE_SIZE, accessGroupName, accessOptions, accessText, applyAccess, commitChanges, discardChanges, emptyUserRights,
+  changedRights, hasLockedRow, sourceText, textToAccess, toRightsQuery, toRows, toSaveInput,
 } from '../utils/userRightUtils'
 import { userRightSchema } from '../validators/UserRight.validator'
 
@@ -39,6 +39,7 @@ export default function UserRightPage() {
 
   //#region States
   const [formError, setFormError] = useState<string>()
+  const [nextRole, setNextRole] = useState<string | null>(null)
   //#endregion
 
   //#region Form
@@ -70,9 +71,15 @@ export default function UserRightPage() {
   //#endregion
 
   //#region Handlers
-  const selectRole = (value: string | null) => {
+  const applyRole = (value: string | null) => {
     setValue('roleId', value ?? '')
     setFormError(undefined)
+  }
+
+  /** Choosing another role throws the unsaved edits of the grid away, so the person confirms first. */
+  const selectRole = (value: string | null) => {
+    if (changedRights(rights).length > 0 && (value ?? '') !== roleId) setNextRole(value ?? '')
+    else applyRole(value)
   }
 
   const changeAccess = useCallback((featureId: number, value: string) => {
@@ -121,12 +128,13 @@ export default function UserRightPage() {
       cell: ({ row }) =>
         row.original.kind === 0 ? null : (
           <RadioGroup
-            id={accessGroupId(row.original)}
             name={accessGroupName(row.original)}
-            inline
-            options={accessOptions(row.original, access.canWrite)}
-            value={accessText(row.original)}
-            onChange={(value) => { changeAccess(row.original.featureId, value) }}
+            label={`Access Of ${row.original.title}`}
+            hideLabel
+            direction="horizontal"
+            options={toDropdownOptions(accessOptions(row.original, access.canWrite))}
+            value={accessText(row.original) ?? undefined}
+            onValueChange={(value) => { changeAccess(row.original.featureId, value) }}
           />
         ),
     },
@@ -168,6 +176,16 @@ export default function UserRightPage() {
           <Button startIcon={<Icon as={X} />} id="btnCancelUserRights" variant="outline" onClick={cancel} disabled={isEmpty || save.isPending}>Cancel</Button>
         </FormActions>
       </Form>
+      <ConfirmDialog
+        id="dlgChangeRole"
+        open={nextRole !== null}
+        title="Discard Changes"
+        message="The Unsaved Access Changes Of This Role Will Be Lost."
+        confirmLabel="Discard"
+        tone="warning"
+        onConfirm={() => { applyRole(nextRole); setNextRole(null) }}
+        onCancel={() => { setNextRole(null) }}
+      />
     </Stack>
   )
   //#endregion

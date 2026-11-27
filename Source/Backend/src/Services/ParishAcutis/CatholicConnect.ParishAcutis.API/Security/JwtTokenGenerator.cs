@@ -2,7 +2,8 @@ namespace CatholicConnect.ParishAcutis.API.Security
 {
     /// <summary>
     /// Signs the access tokens of the Acutis portal (decision D-A5 of Doc/Migration/ParishAcutis/README.md). It uses the shared JWTSetting
-    /// section (key, issuer, audience), so every Catholic Connect service accepts the token; the claim names are Constant.SessionField.
+    /// section: the shared key and issuer and the audience of this service (JWTSetting:Audience, which ends with ParishAcutisAudience.Suffix), so no other portal's
+    /// token is accepted here and no other service accepts this token; the claim names are Constant.SessionField.
     /// It lives in the API project because JWTSetting belongs to CatholicConnect.Core; the Application layer uses it through IJwtTokenGenerator.
     /// </summary>
     public sealed class JwtTokenGenerator(IOptions<JWTSetting> options): IJwtTokenGenerator

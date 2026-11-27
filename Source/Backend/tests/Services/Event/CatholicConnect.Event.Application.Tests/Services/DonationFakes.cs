@@ -87,6 +87,32 @@ namespace CatholicConnect.Event.Application.Tests.Services
             (ReceivedEventId, ReceivedId) = (eventId, id);
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Outcome);
         }
+
+        /// <summary>Gets or sets the pledge page answered by GetPledgeListAsync (null: the event is not of the parish).</summary>
+        public PledgePage? PledgePage { get; set; } = new();
+
+        /// <summary>Records the query and returns the configured pledge page.</summary>
+        /// <param name="query">The query.</param>
+        /// <returns>The configured pledge page.</returns>
+        public Task<PledgePage?> GetPledgeListAsync(EventContentQueryDTO query)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            CallNames.Add(nameof(GetPledgeListAsync));
+            ReceivedArgument = query;
+            ReceivedEventId = query.EventId;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(PledgePage);
+        }
+
+        /// <summary>Records the identifiers and returns the configured outcome.</summary>
+        /// <param name="eventId">The event identifier.</param>
+        /// <param name="id">The pledge identifier.</param>
+        /// <returns>The configured outcome.</returns>
+        public Task<ContentSaveResult> DeletePledgeAsync(int eventId, int id)
+        {
+            CallNames.Add(nameof(DeletePledgeAsync));
+            (ReceivedEventId, ReceivedId) = (eventId, id);
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Outcome);
+        }
     }
 
     /// <summary>

@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
-import { Save, X } from 'lucide-react'
+import { Save, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormCheckboxGroup, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField } from '@app/components/form'
+import { Form, FormActions, FormCheckboxGroup, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -54,7 +54,7 @@ function MassScheduleForm({ route }: { route: MassScheduleRouteState }) {
   const days = useMemo(() => options.data?.days ?? [], [options.data])
   const schema = useMemo(() => massScheduleSchema(days), [days])
   const values = useMemo(() => (existing.data ? toMassScheduleFormValues(existing.data) : undefined), [existing.data])
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<MassScheduleFormValues>({
+  const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<MassScheduleFormValues>({
     resolver: zodResolver(schema),
     defaultValues: emptyMassSchedule(),
     values,
@@ -97,7 +97,7 @@ function MassScheduleForm({ route }: { route: MassScheduleRouteState }) {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Form id="formMassSchedule" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
+      <Form id="formMassSchedule" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionMassSchedule" title={churchName}>
           <FormGrid>
@@ -107,7 +107,7 @@ function MassScheduleForm({ route }: { route: MassScheduleRouteState }) {
             </Show>
             <Show when={dayChoices.length > 0}>
               <FormSpan>
-                <FormCheckboxGroup control={control} id="chkMassDays" name="dayIds" legend="Days" required inline options={dayChoices} />
+                <FormCheckboxGroup control={control} id="chkMassDays" name="dayIds" legend="Days" inline options={dayChoices} />
               </FormSpan>
             </Show>
             <FormSpan>

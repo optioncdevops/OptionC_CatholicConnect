@@ -68,6 +68,33 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.Event
     }
 
     /// <summary>
+    /// One row of the event list with its summary (Event.usp_Event_Manage ActionId 5): the list columns plus the cover image, the checklist progress and the
+    /// number of participants, all computed in SQL for the rows of the page only (the legacy event cards showed the same three).
+    /// </summary>
+    public class EventListSummaryResult: EventListResult
+    {
+        /// <summary>
+        /// Gets or sets the identifier of the cover image (the image with the lowest order; the file is read through EventFile/GetEventImage), or null when the event has no image.
+        /// </summary>
+        public int? CoverImageId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the number of checklist tasks of the event.
+        /// </summary>
+        public int ChecklistTotal { get; set; }
+
+        /// <summary>
+        /// Gets or sets the number of completed checklist tasks.
+        /// </summary>
+        public int ChecklistDone { get; set; }
+
+        /// <summary>
+        /// Gets or sets the number of participants: the attendees of the bookings that are not Cancelled.
+        /// </summary>
+        public int ParticipantCount { get; set; }
+    }
+
+    /// <summary>
     /// One image of an event (Event.usp_Event_Manage ActionId 4, second result set): its identifier, server-chosen file name and order.
     /// </summary>
     public class EventImageResult
@@ -127,16 +154,6 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.Event
         /// Gets or sets the currency of the target (a three-letter code).
         /// </summary>
         public string CurrencyCode { get; set; } = string.Empty;
-
-        /// <summary>
-        /// Gets or sets a value indicating whether volunteers are required.
-        /// </summary>
-        public bool IsVolunteerRequired { get; set; }
-
-        /// <summary>
-        /// Gets or sets the largest number of volunteers.
-        /// </summary>
-        public int MaxVolunteers { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether the event is shared globally.
@@ -224,6 +241,11 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.Event
         /// Gets or sets a value indicating whether this is the Completed status (SystemKey 1).
         /// </summary>
         public bool IsCompleted { get; set; }
+
+        /// <summary>
+        /// Gets or sets the life-cycle key of the status: 1 Completed, 2 Planned, 3 Ongoing, 4 Cancelled (script 151), or null for a status the parish added. Planned and Ongoing follow the dates of the event.
+        /// </summary>
+        public int? SystemKey { get; set; }
     }
 
     /// <summary>
@@ -266,6 +288,53 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.Event
         /// Gets or sets the names of the time zones the server knows.
         /// </summary>
         public List<string> TimeZones { get; set; } = [];
+
+        /// <summary>
+        /// Gets or sets the active currencies an event can use.
+        /// </summary>
+        public List<CurrencyOptionResult> Currencies { get; set; } = [];
+
+        /// <summary>
+        /// Gets or sets the currency a new event of the organization starts with.
+        /// </summary>
+        public string DefaultCurrencyCode { get; set; } = string.Empty;
+    }
+
+    /// <summary>
+    /// The funds of an event, the one meaning every page uses (QueryText.EventFunds): the donations received, the cash sponsorships and the fund raising target.
+    /// </summary>
+    public class EventFundsResult
+    {
+        /// <summary>
+        /// Gets or sets the total of the donations received.
+        /// </summary>
+        public decimal DonationAmount { get; set; }
+
+        /// <summary>
+        /// Gets or sets the total of the cash sponsorships (an in-kind sponsor has no amount).
+        /// </summary>
+        public decimal SponsorshipAmount { get; set; }
+
+        /// <summary>
+        /// Gets or sets the fund raising target of the event, or null when it is not a fund raising event.
+        /// </summary>
+        public decimal? TargetAmount { get; set; }
+    }
+
+    /// <summary>
+    /// One currency of a select (Event.Currency): the code and its English name.
+    /// </summary>
+    public class CurrencyOptionResult
+    {
+        /// <summary>
+        /// Gets or sets the ISO 4217 code.
+        /// </summary>
+        public string Code { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the English name.
+        /// </summary>
+        public string Name { get; set; } = string.Empty;
     }
 
     /// <summary>
@@ -307,6 +376,18 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.Event
 
         /// <summary>The event already has the most images.</summary>
         ImageLimit = -8,
+
+        /// <summary>The event has started: only an upcoming event can be edited or deleted (set by the service, not by the procedure).</summary>
+        NotUpcoming = -9,
+
+        /// <summary>The currency is not an active currency.</summary>
+        CurrencyInvalid = -10,
+
+        /// <summary>The currency cannot change: the event already has donations, pledges or bookings.</summary>
+        CurrencyLocked = -11,
+
+        /// <summary>The event cannot be set to Ongoing before it has started.</summary>
+        OngoingNotStarted = -12,
 
         /// <summary>The event does not exist in the parish.</summary>
         NotFound = 0,

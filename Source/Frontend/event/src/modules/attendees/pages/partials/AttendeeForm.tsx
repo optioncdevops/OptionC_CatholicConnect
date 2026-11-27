@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Save, X } from 'lucide-react'
+import { Save, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
@@ -7,8 +7,9 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormGrid, FormNativeSelect, FormRequiredNote, FormSection, FormTextField } from '@app/components/form'
 import { Show } from '@app/components/layout'
-import { Button, Icon } from '@app/components/ui'
+import { Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
+import { useUnsavedChangesGuard } from '@modules/event-context'
 import { useCreateAttendee, useUpdateAttendee } from '../../hooks/useAttendees'
 import type { AttendeeDetail, AttendeeFormValues } from '../../types/Attendee.types'
 import { attendeeListPath, toFormValues, toInput, toTicketOptions } from '../../utils/attendeeUtils'
@@ -44,7 +45,7 @@ export function AttendeeForm({ eventId, detail, canChange, pageTitle }: Attendee
 
   //#region Form
   const schema = useMemo(() => attendeeSchema(questions, isNew), [questions, isNew])
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<AttendeeFormValues>({
+  const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<AttendeeFormValues>({
     resolver: zodResolver(schema),
     defaultValues: toFormValues(detail),
   })
@@ -52,6 +53,7 @@ export function AttendeeForm({ eventId, detail, canChange, pageTitle }: Attendee
 
   //#region Functions
   const goToList = () => { void navigate(attendeeListPath(eventId)) }
+  const guard = useUnsavedChangesGuard(isDirty, goToList)
   //#endregion
 
   //#region Handlers
@@ -99,8 +101,9 @@ export function AttendeeForm({ eventId, detail, canChange, pageTitle }: Attendee
         <Show when={canChange}>
           <Button startIcon={<Icon as={Save} />} id="btnSaveAttendee" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         </Show>
-        <Button startIcon={<Icon as={X} />} id="btnCancelAttendee" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
+        <Button startIcon={<Icon as={X} />} id="btnCancelAttendee" variant="outline" onClick={guard.requestLeave} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
+      <ConfirmDialog id="dlgDiscardAttendee" {...guard.dialogProps} />
     </Form>
   )
   //#endregion

@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react'
-import { Eye } from 'lucide-react'
+import { Eye } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
-import { Select } from '@app/components/form'
+import { Select } from '@app/components/formControls'
 import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Icon } from '@app/components/ui'
 import { formatDateTime } from '@app/utilities/dateFormat'
@@ -72,8 +72,8 @@ export default function MySacramentRequestsPage() {
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
+        onRowClick={(row) => { setViewing(row) }}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by entry id"
         exportFileName="my-requests"
         emptyTitle="No Requests Found"
         emptyDescription="Requests you send from a register list appear here."

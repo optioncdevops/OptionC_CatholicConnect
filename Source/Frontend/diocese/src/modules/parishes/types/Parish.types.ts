@@ -22,18 +22,18 @@ export interface ParishSummary {
   establishedOn: string
   pastorId: number | null
   pastorName: string | null
+  addressLine1: string
+  addressLine2: string | null
   city: string
+  stateId: number
+  stateName: string
+  zipCode: string
   mobile: string
 }
 
 /** A parish with every field of the edit form (`ParishResult`). */
 export interface Parish extends ParishSummary {
   startedOn: string
-  addressLine1: string
-  addressLine2: string | null
-  stateId: number
-  stateName: string
-  zipCode: string
   countryId: number
   countryName: string
   landline: string | null
@@ -93,8 +93,8 @@ export interface ParishOptions {
 }
 
 /**
- * What the parish form sends (`ParishDTO` on an add, `ParishUpdateDTO` on an update). The code and the clergy only on an add; the
- * administrator password is required on an add and, on an update, sent only when a new one is typed.
+ * What the parish form sends (`ParishDTO` on an add, `ParishUpdateDTO` on an update). The code, the clergy and the administrator account
+ * (with its password typed twice) only on an add: an update never sends the account, so the API keeps it as it is.
  */
 export interface ParishInput {
   name: string
@@ -115,12 +115,12 @@ export interface ParishInput {
   notes: string | null
   vicariateId: number | null
   landmark: string | null
-  adminFirstName: string
-  adminLastName: string
-  adminGender: Gender
-  adminEmail: string
-  adminPassword: string | null
-  adminConfirmPassword: string | null
+  adminFirstName?: string
+  adminLastName?: string
+  adminGender?: Gender
+  adminEmail?: string
+  adminPassword?: string
+  adminConfirmPassword?: string
   code?: string | null
   pastorId?: number | null
   associatePastorIds?: number[]

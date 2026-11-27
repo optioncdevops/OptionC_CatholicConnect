@@ -1,19 +1,31 @@
 /** The gender of a staff member (`Gender`: 0 Male, 1 Female). */
 export type StaffGender = 0 | 1
 
-/** A staff member as the list shows it (`GetStaffMembers`): the code, the name, the phone, the login e-mail and the status. */
-export interface StaffSummary {
+/** The columns a directory row and the staff member of the form share: the account id, the name, the phone and the status. */
+export interface StaffBase {
   id: number
-  code: string
   firstName: string
   lastName: string | null
   mobile: string | null
-  email: string
   isActive: boolean
 }
 
-/** The account and profile of one staff member (`GetStaff`, the `staff` part): the list columns plus every field of the form. The password is never sent. */
-export interface Staff extends StaffSummary {
+/**
+ * A row of the staff directory (`GetStaffMembers`): every diocese-portal account of the diocese, the administrator and the staff, with the role. `code` is null and `hasStaffRecord` false for an
+ * account without a staff record (the administrator, a migrated diocese user): only a row with a staff record can be edited or deleted here.
+ */
+export interface StaffSummary extends StaffBase {
+  code: string | null
+  email: string | null
+  roleName: string | null
+  isAdministrator: boolean
+  hasStaffRecord: boolean
+}
+
+/** The account and profile of one staff member (`GetStaff`, the `staff` part): the shared columns plus every field of the form. The password is never sent. */
+export interface Staff extends StaffBase {
+  code: string
+  email: string
   gender: StaffGender | null
   primaryRoleId: number
   isLocked: boolean

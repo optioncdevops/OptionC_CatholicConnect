@@ -61,7 +61,7 @@ namespace CatholicConnect.Event.Application.Services.EventSetting
         /// Purpose: Save the Event Settings page.
         /// Request Flow: EventSettingController.UpdateEventSetting() -> EventSettingService.UpdateEventSettingAsync() -> IEventSettingRepository.UpdateEventSettingAsync().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Success with "Updated Successfully.", NotFound, Conflict when the Discounts switch of a Completed event would change.
+        /// Business Logic: Maps the procedure outcome: Success with "Updated Successfully.", NotFound, Conflict (EventSettingsLocked) for a Completed event, whatever switches are sent.
         /// Repository Interaction: Calls IEventSettingRepository.UpdateEventSettingAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; InternalServerError (logged).
         /// </remarks>
@@ -86,8 +86,8 @@ namespace CatholicConnect.Event.Application.Services.EventSetting
                     {
                         EventSaveStatus.Done => (ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully),
                         EventSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
-                        EventSaveStatus.Completed => (ErrorCodes.Conflict, EventMessages.DiscountsLocked),
-                        EventSaveStatus.NameExists or EventSaveStatus.LookupInvalid or EventSaveStatus.CoordinatorInvalid or EventSaveStatus.InUse or EventSaveStatus.DateInvalid or EventSaveStatus.NotStarted or EventSaveStatus.ImageLimit => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        EventSaveStatus.Completed => (ErrorCodes.Conflict, EventMessages.EventSettingsLocked),
+                        EventSaveStatus.NameExists or EventSaveStatus.LookupInvalid or EventSaveStatus.CoordinatorInvalid or EventSaveStatus.InUse or EventSaveStatus.DateInvalid or EventSaveStatus.NotStarted or EventSaveStatus.ImageLimit or EventSaveStatus.NotUpcoming or EventSaveStatus.CurrencyInvalid or EventSaveStatus.CurrencyLocked or EventSaveStatus.OngoingNotStarted => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                 }

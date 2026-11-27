@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
@@ -76,7 +76,6 @@ export function ServiceItemsCard({ serviceId, canWrite, pageTitle }: ServiceItem
           data={rows}
           getRowId={(row) => String(row.id)}
           loading={items.isLoading || items.isFetching}
-          searchPlaceholder="Search the schedule"
           exportFileName="schedules"
           emptyTitle="No Schedule Items Found"
           emptyDescription={canWrite ? 'Add a team first, then the items of the service.' : 'No items are recorded.'}

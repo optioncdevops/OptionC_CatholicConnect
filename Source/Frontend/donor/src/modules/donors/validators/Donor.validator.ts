@@ -1,11 +1,15 @@
 import { z } from 'zod'
+import { fromUsDate, shiftIsoDate } from '@app/utilities/dateFormat'
+import { EMAIL_MAX_LENGTH, emailField, emailProblem } from '@app/utilities/email'
 import { megabytesToBytes } from '@app/utilities/fileSize'
+import { NAME_RULE_MESSAGES, hasNoDigits } from '@app/utilities/nameRule'
+import { PASSWORD_LIMITS, PASSWORD_MESSAGES, confirmPasswordProblem, passwordProblem } from '@app/utilities/passwordRule'
 
 /** Column sizes of dbo.UserDetails as the API checks them (`DonorLimits.cs`, the API's profile validators); the API validator is authoritative. */
 export const DONOR_FIELD_LIMITS = Object.freeze({
   firstName: 50,
   lastName: 50,
-  email: 50,
+  email: EMAIL_MAX_LENGTH,
   phoneDigits: 10,
   address: 100,
   city: 50,
@@ -15,8 +19,7 @@ export const DONOR_FIELD_LIMITS = Object.freeze({
   highSchoolAttended: 100,
   occupation: 200,
   interests: 200,
-  passwordMin: 8,
-  passwordMax: 50,
+  passwordMax: PASSWORD_LIMITS.max,
 } as const)
 
 /** The photo the API accepts (`Donor/UploadPhoto`, `Profile/UploadPhoto`: PNG, JPG or GIF, at most 1 MB; the server also checks the content). */
@@ -25,18 +28,12 @@ export const DONOR_FILE_LIMITS = Object.freeze({ maxSizeMb: 1, extensions: ['png
 /** The genders the API accepts (1 Male, 2 Female, 3 Others). */
 export const DONOR_GENDER_IDS = Object.freeze(['1', '2', '3'] as const)
 
-/** The special characters a password must contain one of. */
-export const DONOR_PASSWORD_SPECIALS = '!@#$%&'
-
 /** The texts of the forms: the API's own texts, Title Case sentences that name the field. */
 export const DONOR_MESSAGES = Object.freeze({
   firstNameRequired: 'First Name Is Required.',
   firstNameTooLong: `First Name Must Be At Most ${String(DONOR_FIELD_LIMITS.firstName)} Characters.`,
   lastNameRequired: 'Last Name Is Required.',
   lastNameTooLong: `Last Name Must Be At Most ${String(DONOR_FIELD_LIMITS.lastName)} Characters.`,
-  emailRequired: 'Email Is Required.',
-  emailTooLong: `Email Must Be At Most ${String(DONOR_FIELD_LIMITS.email)} Characters.`,
-  emailInvalid: 'Enter A Valid Email Address.',
   phoneRequired: 'Phone Number Is Required.',
   phoneInvalid: `Phone Number Must Be ${String(DONOR_FIELD_LIMITS.phoneDigits)} Digits.`,
   homeInvalid: `Home Number Must Be ${String(DONOR_FIELD_LIMITS.phoneDigits)} Digits.`,
@@ -51,27 +48,14 @@ export const DONOR_MESSAGES = Object.freeze({
   highSchoolAttendedTooLong: `High School Attended Must Be At Most ${String(DONOR_FIELD_LIMITS.highSchoolAttended)} Characters.`,
   occupationTooLong: `Occupation Must Be At Most ${String(DONOR_FIELD_LIMITS.occupation)} Characters.`,
   interestsTooLong: `Interests Must Be At Most ${String(DONOR_FIELD_LIMITS.interests)} Characters.`,
-  passwordRequired: 'Password Is Required.',
   newPasswordRequired: 'New Password Is Required.',
-  passwordTooShort: `Password Must Be At Least ${String(DONOR_FIELD_LIMITS.passwordMin)} Characters.`,
-  passwordTooLong: `Password Must Be At Most ${String(DONOR_FIELD_LIMITS.passwordMax)} Characters.`,
-  passwordWeak: `Password Must Contain An Upper-Case Letter, A Lower-Case Letter, A Number And One Of ${DONOR_PASSWORD_SPECIALS}.`,
-  confirmPasswordRequired: 'Confirm Password Is Required.',
-  confirmPasswordMismatch: 'Password And Confirm Password Do Not Match.',
   photoType: 'Upload A PNG, JPG Or GIF Image.',
   photoTooLarge: `Image Must Be At Most ${String(DONOR_FILE_LIMITS.maxSizeMb)} MB.`,
   dateRangeInvalid: 'End Date Cannot Be Less Than Start Date.',
 } as const)
 
-/** The hint under a password the Admin types. */
-export const DONOR_PASSWORD_HINT = `Use ${String(DONOR_FIELD_LIMITS.passwordMin)} to ${String(DONOR_FIELD_LIMITS.passwordMax)} characters with an upper-case letter, a lower-case letter, a number and one of ${DONOR_PASSWORD_SPECIALS}.`
-
 const ZIP = /^\d{5}(-\d{4})?$/
 const TEN_DIGITS = /^\d{10}$/
-const PASSWORD_UPPER = /[A-Z]/
-const PASSWORD_LOWER = /[a-z]/
-const PASSWORD_DIGIT = /\d/
-const PASSWORD_SPECIAL = /[!@#$%&]/
 
 const extensionOf = (name: string) => name.split('.').pop()?.toLowerCase() ?? ''
 
@@ -82,20 +66,17 @@ export const validateDonorPhoto = (file: File): string | undefined => {
   return undefined
 }
 
-/** The problem with a password the Admin types (required, length, strength), or `undefined` when it is acceptable. */
-export const passwordProblem = (password: string, requiredMessage: string): string | undefined => {
-  if (password === '') return requiredMessage
-  if (password.length < DONOR_FIELD_LIMITS.passwordMin) return DONOR_MESSAGES.passwordTooShort
-  if (password.length > DONOR_FIELD_LIMITS.passwordMax) return DONOR_MESSAGES.passwordTooLong
-  if (!(PASSWORD_UPPER.test(password) && PASSWORD_LOWER.test(password) && PASSWORD_DIGIT.test(password) && PASSWORD_SPECIAL.test(password))) return DONOR_MESSAGES.passwordWeak
-  return undefined
-}
+/** The latest Date Of Birth a picker offers: the day before `today` (`yyyy-MM-dd`), as the rule is a date in the past. */
+export const latestDateOfBirth = (today: string): string => shiftIsoDate(today, 0, -1)
 
 /** True when the join-date filter of the donor list is a valid range (either end may be empty). */
 export const isValidDateRange = (from: string, to: string): boolean => from === '' || to === '' || to >= from
 
 const requiredText = (required: string, tooLong: string, max: number) => z.string().trim().min(1, required).max(max, tooLong)
 const optionalText = (tooLong: string, max: number) => z.string().trim().max(max, tooLong)
+const firstNameField = () => requiredText(DONOR_MESSAGES.firstNameRequired, DONOR_MESSAGES.firstNameTooLong, DONOR_FIELD_LIMITS.firstName).refine(hasNoDigits, NAME_RULE_MESSAGES.firstName)
+const lastNameField = () => requiredText(DONOR_MESSAGES.lastNameRequired, DONOR_MESSAGES.lastNameTooLong, DONOR_FIELD_LIMITS.lastName).refine(hasNoDigits, NAME_RULE_MESSAGES.lastName)
+const cityField = () => optionalText(DONOR_MESSAGES.cityTooLong, DONOR_FIELD_LIMITS.city).refine(hasNoDigits, NAME_RULE_MESSAGES.city)
 const optionalDigits = (invalid: string) => z.string().refine((value) => value === '' || TEN_DIGITS.test(value), invalid)
 const optionalZip = z.string().trim().refine((value) => value === '' || ZIP.test(value), DONOR_MESSAGES.zipInvalid)
 
@@ -107,8 +88,8 @@ const optionalZip = z.string().trim().refine((value) => value === '' || ZIP.test
 export const donorSchema = (mode: 'create' | 'edit' | 'profile', today: string) =>
   z
     .object({
-      firstName: requiredText(DONOR_MESSAGES.firstNameRequired, DONOR_MESSAGES.firstNameTooLong, DONOR_FIELD_LIMITS.firstName),
-      lastName: requiredText(DONOR_MESSAGES.lastNameRequired, DONOR_MESSAGES.lastNameTooLong, DONOR_FIELD_LIMITS.lastName),
+      firstName: firstNameField(),
+      lastName: lastNameField(),
       email: z.string(),
       gender: z.string().refine((value) => value === '' || DONOR_GENDER_IDS.some((id) => id === value), DONOR_MESSAGES.genderInvalid),
       phoneNumber: z.string().min(1, DONOR_MESSAGES.phoneRequired).regex(TEN_DIGITS, DONOR_MESSAGES.phoneInvalid),
@@ -117,14 +98,14 @@ export const donorSchema = (mode: 'create' | 'edit' | 'profile', today: string) 
       dateOfBirth: z.string().refine((value) => value === '' || value < today, DONOR_MESSAGES.dateOfBirthFuture),
       physicalAddress1: optionalText(DONOR_MESSAGES.addressTooLong, DONOR_FIELD_LIMITS.address),
       physicalAddress2: optionalText(DONOR_MESSAGES.addressTooLong, DONOR_FIELD_LIMITS.address),
-      physicalCity: optionalText(DONOR_MESSAGES.cityTooLong, DONOR_FIELD_LIMITS.city),
+      physicalCity: cityField(),
       physicalState: z.string(),
       physicalZipCode: optionalZip,
       physicalCountry: z.string(),
       sameAsPhysicalAddress: z.boolean(),
       mailingAddress1: optionalText(DONOR_MESSAGES.addressTooLong, DONOR_FIELD_LIMITS.address),
       mailingAddress2: optionalText(DONOR_MESSAGES.addressTooLong, DONOR_FIELD_LIMITS.address),
-      mailingCity: optionalText(DONOR_MESSAGES.cityTooLong, DONOR_FIELD_LIMITS.city),
+      mailingCity: cityField(),
       mailingState: z.string(),
       mailingZipCode: optionalZip,
       mailingCountry: z.string(),
@@ -141,14 +122,12 @@ export const donorSchema = (mode: 'create' | 'edit' | 'profile', today: string) 
       const photoProblem = values.photo.map(validateDonorPhoto).find((problem) => problem !== undefined)
       if (photoProblem) ctx.addIssue({ code: 'custom', path: ['photo'], message: photoProblem })
       if (mode !== 'create') return
-      const email = values.email.trim()
-      if (email === '') ctx.addIssue({ code: 'custom', path: ['email'], message: DONOR_MESSAGES.emailRequired })
-      else if (email.length > DONOR_FIELD_LIMITS.email) ctx.addIssue({ code: 'custom', path: ['email'], message: DONOR_MESSAGES.emailTooLong })
-      else if (!z.email().safeParse(email).success) ctx.addIssue({ code: 'custom', path: ['email'], message: DONOR_MESSAGES.emailInvalid })
-      const problem = passwordProblem(values.password, DONOR_MESSAGES.passwordRequired)
+      const emailIssue = emailProblem(values.email)
+      if (emailIssue) ctx.addIssue({ code: 'custom', path: ['email'], message: emailIssue })
+      const problem = passwordProblem(values.password, PASSWORD_MESSAGES.required)
       if (problem) ctx.addIssue({ code: 'custom', path: ['password'], message: problem })
-      if (values.confirmPassword === '') ctx.addIssue({ code: 'custom', path: ['confirmPassword'], message: DONOR_MESSAGES.confirmPasswordRequired })
-      else if (values.confirmPassword !== values.password) ctx.addIssue({ code: 'custom', path: ['confirmPassword'], message: DONOR_MESSAGES.confirmPasswordMismatch })
+      const confirmProblem = confirmPasswordProblem(values.confirmPassword, values.password)
+      if (confirmProblem) ctx.addIssue({ code: 'custom', path: ['confirmPassword'], message: confirmProblem })
     })
 
 /** The schema of the Set Password dialog (the Admin sets a donor's password; the API's `SetPassword` texts). */
@@ -157,8 +136,8 @@ export const donorPasswordSchema = z
   .superRefine((values, ctx) => {
     const problem = passwordProblem(values.newPassword, DONOR_MESSAGES.newPasswordRequired)
     if (problem) ctx.addIssue({ code: 'custom', path: ['newPassword'], message: problem })
-    if (values.confirmPassword === '') ctx.addIssue({ code: 'custom', path: ['confirmPassword'], message: DONOR_MESSAGES.confirmPasswordRequired })
-    else if (values.confirmPassword !== values.newPassword) ctx.addIssue({ code: 'custom', path: ['confirmPassword'], message: DONOR_MESSAGES.confirmPasswordMismatch })
+    const confirmProblem = confirmPasswordProblem(values.confirmPassword, values.newPassword)
+    if (confirmProblem) ctx.addIssue({ code: 'custom', path: ['confirmPassword'], message: confirmProblem })
   })
 
 /** The workbook `DonorImport/Validate` accepts (`DonorImportLimits.cs`: .xlsx, at most 2 MB and 2,000 donors); the server also reads the content and the headers. */
@@ -183,6 +162,12 @@ export const DONOR_IMPORT_MESSAGES = Object.freeze({
 /** A date of an import row as the server reads it (invariant culture): MM/dd/yyyy (or M/d/yyyy) text, or yyyy-MM-dd. The calendar check is the server's. */
 const IMPORT_DATE = /^(?:(?:0?[1-9]|1[0-2])\/(?:0?[1-9]|[12]\d|3[01])\/\d{4}|\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01]))$/
 
+/** True when an import date (MM/DD/YYYY, M/D/YYYY or yyyy-MM-dd) is a real date before `today` (`yyyy-MM-dd`); a text that is not a real date is left to the format rule. */
+const isPastImportDate = (value: string, today: string): boolean => {
+  const iso = fromUsDate(value)
+  return iso === '' || iso < today
+}
+
 /** The problem with a chosen workbook (missing, type or size), or `undefined` when the file is acceptable. */
 export const validateDonorImportFile = (file: File | undefined): string | undefined => {
   if (!file || file.size === 0) return DONOR_IMPORT_MESSAGES.fileRequired
@@ -194,21 +179,27 @@ export const validateDonorImportFile = (file: File | undefined): string | undefi
 /**
  * The schema of the Edit Row dialog of the import preview, a preview of the server's row rules with the same texts (PHASE.md 2.4): the required
  * columns, the column limits, the gender letters, the date format, 10-digit numbers, a known state code (`stateCodes`, from `Lookup/GetStates`)
- * and an e-mail that no other row of the file uses (`otherEmails`). The server checks every row again on Commit (dates in the past included).
+ * an e-mail that no other row of the file uses (`otherEmails`) and a date of birth before `today` (`yyyy-MM-dd`). The server checks every row
+ * again on Commit.
  */
-export const donorImportRowSchema = (stateCodes: readonly string[], otherEmails: readonly string[]) =>
+export const donorImportRowSchema = (stateCodes: readonly string[], otherEmails: readonly string[], today: string) =>
   z
     .object({
-      firstName: requiredText(DONOR_MESSAGES.firstNameRequired, DONOR_MESSAGES.firstNameTooLong, DONOR_FIELD_LIMITS.firstName),
-      lastName: requiredText(DONOR_MESSAGES.lastNameRequired, DONOR_MESSAGES.lastNameTooLong, DONOR_FIELD_LIMITS.lastName),
+      firstName: firstNameField(),
+      lastName: lastNameField(),
       gender: z.string().min(1, DONOR_IMPORT_MESSAGES.genderRequired).refine((value) => DONOR_IMPORT_GENDERS.some((letter) => letter === value), DONOR_IMPORT_MESSAGES.genderInvalid),
-      email: z.string().trim().min(1, DONOR_MESSAGES.emailRequired).max(DONOR_FIELD_LIMITS.email, DONOR_MESSAGES.emailTooLong).pipe(z.email(DONOR_MESSAGES.emailInvalid)),
-      dateOfBirth: z.string().trim().min(1, DONOR_IMPORT_MESSAGES.dateOfBirthRequired).regex(IMPORT_DATE, DONOR_IMPORT_MESSAGES.dateInvalid),
+      email: emailField(),
+      dateOfBirth: z
+        .string()
+        .trim()
+        .min(1, DONOR_IMPORT_MESSAGES.dateOfBirthRequired)
+        .regex(IMPORT_DATE, DONOR_IMPORT_MESSAGES.dateInvalid)
+        .refine((value) => isPastImportDate(value, today), DONOR_MESSAGES.dateOfBirthFuture),
       phoneNumber: z.string().min(1, DONOR_MESSAGES.phoneRequired).regex(TEN_DIGITS, DONOR_MESSAGES.phoneInvalid),
       joinDate: z.string().trim().refine((value) => value === '' || IMPORT_DATE.test(value), DONOR_IMPORT_MESSAGES.dateInvalid),
       physicalAddress1: optionalText(DONOR_MESSAGES.addressTooLong, DONOR_FIELD_LIMITS.address),
       physicalAddress2: optionalText(DONOR_MESSAGES.addressTooLong, DONOR_FIELD_LIMITS.address),
-      physicalCity: optionalText(DONOR_MESSAGES.cityTooLong, DONOR_FIELD_LIMITS.city),
+      physicalCity: cityField(),
       physicalState: z.string().refine((value) => value === '' || stateCodes.includes(value), DONOR_IMPORT_MESSAGES.stateInvalid),
       physicalZipCode: optionalZip,
       homeNumber: optionalDigits(DONOR_MESSAGES.homeInvalid),

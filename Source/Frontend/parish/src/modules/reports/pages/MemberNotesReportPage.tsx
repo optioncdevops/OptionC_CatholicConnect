@@ -59,7 +59,6 @@ export default function MemberNotesReportPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.noteId)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name, id, family or title"
         toolbarActions={<ReportActions request={{ kind: 'memberNotes', filter: toRangeFilter(filters, state) }} pageTitle={PAGE_TITLE} backTo={REPORT_PATHS.memberNotes} disabled={!data || data.totalCount === 0} />}
         emptyTitle="No Notes Found"
         emptyDescription="No note is dated in this range. Try a different range or search."

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Save, X } from 'lucide-react'
+import { Save, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
@@ -7,8 +7,9 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormSwitch, Switch } from '@app/components/form'
 import { Show, Stack } from '@app/components/layout'
-import { Button, PrimaryCard, Icon } from '@app/components/ui'
+import { Alert, Button, PrimaryCard, Icon } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
+import { EventBand } from '@modules/event-context'
 import { useUpdateEventSetting } from '../../hooks/useEventSettings'
 import type { EventSettingDetail, EventSettingFormValues } from '../../types/EventSetting.types'
 import { EVENT_SETTING_SWITCHES, toFormValues, toInput } from '../../utils/eventSettingUtils'
@@ -23,7 +24,7 @@ export interface EventSettingFormProps {
   pageTitle: string
 }
 
-/** The switches of one event. Event Basic Info is shown on and cannot be switched off; the Discounts switch is locked for a Completed event (the API refuses a change too). */
+/** The switches of one event. Event Basic Info is shown on and cannot be switched off; every switch and Save are locked for a Completed event (the API refuses a change too). */
 export function EventSettingForm({ eventId, detail, canWrite, pageTitle }: EventSettingFormProps) {
   //#region Hooks
   const navigate = useNavigate()
@@ -59,9 +60,13 @@ export function EventSettingForm({ eventId, detail, canWrite, pageTitle }: Event
   //#region Render
   return (
     <Form id="formEventSetting" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
-      <PrimaryCard title={detail.eventName} description="Switch on the modules this event uses.">
+      <EventBand id="txtSettingEventName" eventId={eventId} name={detail.eventName} />
+      <Show when={detail.isCompleted}>
+        <Alert tone="warning" title={pageTitle}>This event is completed: its settings can be viewed but not changed.</Alert>
+      </Show>
+      <PrimaryCard title="Event Modules">
         <Stack gap={4}>
-          <Switch id="chkEventBasicInfo" label="Event Basic Info" description="Always on." checked disabled onChange={() => undefined} />
+          <Switch id="chkEventBasicInfo" label="Event Basic Info" checked disabled onChange={() => undefined} />
           {EVENT_SETTING_SWITCHES.map((item) => (
             <FormSwitch
               key={item.name}
@@ -69,13 +74,13 @@ export function EventSettingForm({ eventId, detail, canWrite, pageTitle }: Event
               id={item.id}
               name={item.name}
               label={item.label}
-              disabled={!canWrite || (item.name === 'discountsEnabled' && detail.isCompleted)}
+              disabled={!canWrite || detail.isCompleted}
             />
           ))}
         </Stack>
       </PrimaryCard>
-      <FormActions>
-        <Show when={canWrite}>
+      <FormActions variant="inline">
+        <Show when={canWrite && !detail.isCompleted}>
           <Button startIcon={<Icon as={Save} />} id="btnSaveEventSetting" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         </Show>
         <Button startIcon={<Icon as={X} />} id="btnCancelEventSetting" variant="outline" onClick={() => { void navigate('/events') }} disabled={isSubmitting}>Cancel</Button>

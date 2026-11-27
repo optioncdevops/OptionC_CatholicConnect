@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Building2, Network, UsersRound } from 'lucide-react'
+import { Building2, Network, UsersRound } from '@app/components/icons/fontAwesome'
 import { usePageTitle } from '@app/hooks/usePageTitle'
 import { AppFooter } from './AppFooter'
 import { BrandLogo } from './BrandLogo'
@@ -23,7 +23,7 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
         <div className="hidden space-y-6 lg:block">
           <BrandLogo size="lg" tagline />
           <h2 className="font-heading text-3xl leading-tight font-bold tracking-tight text-fg xl:text-4xl">
-            One Connected Platform for&nbsp;Your <span className="block text-primary-700 dark:text-primary-300">Diocese and Parishes</span>
+            One Connected Platform For&nbsp;Your <span className="block text-primary-700 dark:text-primary-300">Diocese And Parishes</span>
           </h2>
           <p className="max-w-lg text-lg text-fg">Manage dioceses, parishes, people, and access through one secure, connected platform.</p>
           <ul className="flex flex-wrap gap-3">

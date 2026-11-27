@@ -11,7 +11,7 @@ builder.Services.AddSwaggerGenSetup(SwaggerModuleDoc.Report, typeof(Program).Ass
 builder.Services.AddAuthenticationSetup(builder.Configuration);
 // Report Portal (/reports): the report list and viewer pages, their Acutis sign-in and its rate limit (ReportPortal:Enabled)
 builder.Services.AddReportPortalSetup(builder.Configuration);
-builder.Services.AddCorsSetup(builder.Configuration);
+builder.Services.AddCorsSetup(builder.Configuration, builder.Environment);
 
 var app = builder.Build();
 

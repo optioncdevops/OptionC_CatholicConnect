@@ -1,12 +1,12 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
-import { Pencil, Plus, Send, Trash2 } from 'lucide-react'
+import { Pencil, Plus, Send, Trash2 } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormCheckbox, FormGrid, FormRequiredNote, FormSection, FormSelect, FormTextField, FormAddressLines } from '@app/components/form'
+import { Form, FormActions, FormCheckbox, FormGrid, FormRequiredNote, FormSection, FormSelect, FormTextField, FormAddressLines } from '@app/components/formControls'
 import { Show, Stack } from '@app/components/layout'
 import { Badge, Button, Icon, SecondaryCard } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
@@ -25,8 +25,8 @@ export interface FamilyRegistrationFormProps {
   form: RegistrationForm
   options: PersonFieldOptions
   pageTitle: string
-  /** Called after the parish has the registration. */
-  onSent: () => void
+  /** Called after the parish has the registration, with the API message. */
+  onSent: (message: string) => void
 }
 
 /**
@@ -86,8 +86,9 @@ export function FamilyRegistrationForm({ registrationKey, form, options, pageTit
       return
     }
     try {
-      notify.result(pageTitle, await send.mutateAsync(toFamilyRegistrationInput(registrationKey, values, drafts.map((draft) => draft.values))))
-      onSent()
+      const result = await send.mutateAsync(toFamilyRegistrationInput(registrationKey, values, drafts.map((draft) => draft.values)))
+      notify.result(pageTitle, result)
+      onSent(result.statusMessage)
     } catch (e) {
       setFormError(errorMessage(e))
     }

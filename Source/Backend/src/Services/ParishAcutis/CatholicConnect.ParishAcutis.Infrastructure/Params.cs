@@ -88,6 +88,12 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
             /// <summary>The zip or postal code of an address (a user, a diocese or a parish).</summary>
             public const string ZipCode = "@ZipCode";
 
+            /// <summary>The account identifier: the signed-in user, or the account a sign-in reads.</summary>
+            public const string UserId = "@UserId";
+
+            /// <summary>The fax number (Diocese, Organization).</summary>
+            public const string Fax = "@Fax";
+
             /// <summary>The code of a diocese or a parish.</summary>
             public const string Code = "@Code";
 
@@ -129,6 +135,27 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
 
             /// <summary>The diocese (dbo.Diocese.Id): the diocese of a new parish, the diocese filter of the parish list (NULL for all) and of the clergy lists, or the diocese whose portal rights are read or saved.</summary>
             public const string DioceseId = "@DioceseId";
+
+            /// <summary>The status: 1 active, 0 inactive (a user, a congregation, a province).</summary>
+            public const string IsActive = "@IsActive";
+
+            /// <summary>The landline number (a diocese, a congregation province).</summary>
+            public const string Phone = "@Phone";
+
+            /// <summary>The congregation type: 1 Men, 2 Women (the master, its options and the request review).</summary>
+            public const string CongregationType = "@CongregationType";
+
+            /// <summary>The congregation (dbo.Congregation.Id): the congregation of a province, or the congregation a request is linked to on approval.</summary>
+            public const string CongregationId = "@CongregationId";
+
+            /// <summary>The first name (Acutis users, the portal accounts of a congregation).</summary>
+            public const string FirstName = "@FirstName";
+
+            /// <summary>The last name (Acutis users, the portal accounts of a congregation).</summary>
+            public const string LastName = "@LastName";
+
+            /// <summary>The new password of a password change, a reset or a portal account reset, encrypted by the procedure (dbo.usp_Password_Encrypt).</summary>
+            public const string NewPassword = "@NewPassword";
         }
 
         /// <summary>
@@ -136,17 +163,11 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
         /// </summary>
         public static class Authentication
         {
-            /// <summary>The account identifier.</summary>
-            public const string UserId = "@UserId";
-
             /// <summary>The feature whose access is checked (ParishAcutis.ModuleFeature.Id).</summary>
             public const string FeatureId = "@FeatureId";
 
             /// <summary>The current password of a password change, checked by the procedure.</summary>
             public const string CurrentPassword = "@CurrentPassword";
-
-            /// <summary>The new password of a password change, encrypted by the procedure (dbo.usp_Password_Encrypt).</summary>
-            public const string NewPassword = "@NewPassword";
 
             /// <summary>The SHA-256 hash (lower-case hexadecimal) of a reset token; the token itself is never sent to the database.</summary>
             public const string TokenHash = "@TokenHash";
@@ -163,14 +184,8 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
         /// </summary>
         public static class User
         {
-            /// <summary>The first name.</summary>
-            public const string FirstName = "@FirstName";
-
             /// <summary>The middle name.</summary>
             public const string MiddleName = "@MiddleName";
-
-            /// <summary>The last name.</summary>
-            public const string LastName = "@LastName";
 
             /// <summary>The gender: 0 male, 1 female.</summary>
             public const string Gender = "@Gender";
@@ -189,9 +204,6 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
 
             /// <summary>The second address line.</summary>
             public const string Address2 = "@Address2";
-
-            /// <summary>The status: 1 active, 0 inactive.</summary>
-            public const string IsActive = "@IsActive";
 
             /// <summary>The server-chosen file name of a new photo.</summary>
             public const string PhotoFileName = "@PhotoFileName";
@@ -220,12 +232,6 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
         {
             /// <summary>The motto.</summary>
             public const string Motto = "@Motto";
-
-            /// <summary>The landline number.</summary>
-            public const string Phone = "@Phone";
-
-            /// <summary>The fax number.</summary>
-            public const string Fax = "@Fax";
 
             /// <summary>The closed flag of a save, or the closed filter of the list (NULL for all).</summary>
             public const string IsClosed = "@IsClosed";
@@ -323,10 +329,228 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
         }
 
         /// <summary>
+        /// Parameters of the CongregationController procedure (dbo.usp_Congregation_Manage) that no other controller uses.
+        /// </summary>
+        public static class Congregation
+        {
+            /// <summary>The abbreviation (nvarchar(20)), or NULL.</summary>
+            public const string Abbreviation = "@Abbreviation";
+
+            /// <summary>The canonical right: 1 Pontifical, 2 Diocesan.</summary>
+            public const string CanonicalRight = "@CanonicalRight";
+
+            /// <summary>The form: 1 Religious Institute, 2 Society Of Apostolic Life.</summary>
+            public const string InstituteForm = "@InstituteForm";
+
+            /// <summary>Whether a men's congregation is clerical, or NULL.</summary>
+            public const string IsClerical = "@IsClerical";
+
+            /// <summary>The home diocese of a congregation of diocesan right, or NULL.</summary>
+            public const string HomeDioceseId = "@HomeDioceseId";
+
+            /// <summary>The founder (nvarchar(150)), or NULL.</summary>
+            public const string Founder = "@Founder";
+
+            /// <summary>The place of foundation (nvarchar(150)), or NULL.</summary>
+            public const string FoundedPlace = "@FoundedPlace";
+
+            /// <summary>The founding year (smallint), or NULL.</summary>
+            public const string FoundedYear = "@FoundedYear";
+
+            /// <summary>The charism (nvarchar(1000)), or NULL.</summary>
+            public const string Charism = "@Charism";
+
+            /// <summary>The feast day (nvarchar(100)), or NULL.</summary>
+            public const string FeastDay = "@FeastDay";
+
+            /// <summary>The address of the generalate (nvarchar(255)), or NULL.</summary>
+            public const string GeneralateAddress = "@GeneralateAddress";
+
+            /// <summary>The city of the generalate (nvarchar(100)), or NULL.</summary>
+            public const string GeneralateCity = "@GeneralateCity";
+
+            /// <summary>The country of the generalate, or NULL.</summary>
+            public const string GeneralateCountryId = "@GeneralateCountryId";
+        }
+
+        /// <summary>
+        /// Parameters of the CongregationProvinceController procedure (dbo.usp_CongregationProvince_Manage) that no other controller uses.
+        /// </summary>
+        public static class CongregationProvince
+        {
+            /// <summary>The provincial superior (nvarchar(150)), or NULL.</summary>
+            public const string ProvincialSuperior = "@ProvincialSuperior";
+        }
+
+        /// <summary>
+        /// Parameters of the CongregationRequestController procedure (dbo.usp_CongregationRequest_Manage) that no other controller uses.
+        /// </summary>
+        public static class CongregationRequest
+        {
+            /// <summary>The status filter of the request list: 1 Pending, 2 Approved, 3 Rejected, 4 Withdrawn, or NULL.</summary>
+            public const string Status = "@Status";
+
+            /// <summary>The reason of a rejection (nvarchar(500)).</summary>
+            public const string ReviewNote = "@ReviewNote";
+        }
+
+        /// <summary>
+        /// Parameters of the CongregationUserController procedure (dbo.usp_CongregationUser_Manage, script 353) that no other controller uses. The congregation, names, e-mail,
+        /// password, status and audit parameters are in <see cref="Common"/>; the portal scope parameters (@ScopeProvinceId, @ManagedRole) are left out: Acutis manages every account.
+        /// </summary>
+        public static class CongregationUser
+        {
+            /// <summary>The province of a Provincial (required when the congregation has active provinces).</summary>
+            public const string ProvinceId = "@ProvinceId";
+
+            /// <summary>The role of a new account (1 Provincial for the Acutis onboarding).</summary>
+            public const string PortalRole = "@PortalRole";
+
+            /// <summary>The role filter of the list (1 Provincial, 2 Local Superior), or NULL.</summary>
+            public const string Role = "@Role";
+        }
+
+        /// <summary>
+        /// Parameters of the CFR sync procedure that no other controller uses (@ActionId and the paging, search and sort parameters are in <see cref="Common"/>).
+        /// </summary>
+        public static class CfrSync
+        {
+            /// <summary>The kind of page: 1 Diocese (stages 1 and 4), 2 Parish (stages 2, 3 and 5) (CfrSyncKind).</summary>
+            public const string Kind = "@Kind";
+
+            /// <summary>The entity id of the last row of the previous batch (the third part of the cursor), or NULL.</summary>
+            public const string AfterEntityId = "@AfterEntityId";
+
+            /// <summary>What a batch pushes: 1 All, 2 One, 3 FailedOnly, 4 Row (CfrSyncScope).</summary>
+            public const string Scope = "@Scope";
+
+            /// <summary>The entity type: 1 Diocese, 2 Parish, 3 Mission, 4 DioceseUser, 5 ParishUser (CfrSyncEntityType); a list filter, the entity of a row scope, and the type of an audit row.</summary>
+            public const string EntityTypeId = "@EntityTypeId";
+
+            /// <summary>The Catholic Connect id of the entity: the diocese or parish of a scope, the entity of a row scope, a history or an audit row.</summary>
+            public const string EntityId = "@EntityId";
+
+            /// <summary>1 to read the administrators too, 0 for dioceses and parishes only.</summary>
+            public const string IncludeUsers = "@IncludeUsers";
+
+            /// <summary>The most source rows to read.</summary>
+            public const string BatchSize = "@BatchSize";
+
+            /// <summary>The stage of the last row of the previous batch (the cursor), or NULL.</summary>
+            public const string AfterStage = "@AfterStage";
+
+            /// <summary>The organisation id of the last row of the previous batch (the cursor), or NULL.</summary>
+            public const string AfterOrgId = "@AfterOrgId";
+
+            /// <summary>The status filter of the list: 1 Synced, 2 Failed, 3 Skipped, 4 Not Synced (CfrSyncStatus), or NULL.</summary>
+            public const string StatusId = "@StatusId";
+
+            /// <summary>The run an audit row belongs to.</summary>
+            public const string RunId = "@RunId";
+
+            /// <summary>The diocese an audit row's entity belongs to.</summary>
+            public const string ParentDioceseId = "@ParentDioceseId";
+
+            /// <summary>The identifier of an audit row: the id as text, or diocese:{id} / parish:{id} for an administrator.</summary>
+            public const string Identifier = "@Identifier";
+
+            /// <summary>The name shown for an audit row.</summary>
+            public const string DisplayName = "@DisplayName";
+
+            /// <summary>1 when CFR accepted the push.</summary>
+            public const string Success = "@Success";
+
+            /// <summary>The outcome of an audit row: Created, Updated, NoChange or Skipped.</summary>
+            public const string Outcome = "@Outcome";
+
+            /// <summary>The CFR error code of an audit row.</summary>
+            public const string ErrorCode = "@ErrorCode";
+
+            /// <summary>The reason of a failed or skipped audit row.</summary>
+            public const string ErrorMessage = "@ErrorMessage";
+
+            /// <summary>1 when the audit row records a dry run.</summary>
+            public const string DryRun = "@DryRun";
+
+            /// <summary>The Acutis user who triggered the run (UserContextData.UserId).</summary>
+            public const string TriggeredBy = "@TriggeredBy";
+        }
+
+        /// <summary>
+        /// Parameters of the legacy sync procedures (dbo.usp_LegacySync_* of script 156 and dbo.usp_LegacySyncQueue_* of script 157, owner decisions O16 to O18) that no controller of this service uses; the diocese
+        /// is Common.DioceseId.
+        /// </summary>
+        public static class LegacySync
+        {
+            /// <summary>The legacy diocese id (optionccom dbo.Diocese.DioceseID).</summary>
+            public const string LegacyDioceseId = "@LegacyDioceseId";
+
+            /// <summary>The legacy login (optionccom Access.SiteLogins.SiteLoginID) of the diocese administrator.</summary>
+            public const string LegacySiteLoginId = "@LegacySiteLoginId";
+
+            /// <summary>The legacy user row (optionccom Diocese.Users.ID) of that login; 0 when not known.</summary>
+            public const string LegacyUserId = "@LegacyUserId";
+
+            /// <summary>What a queue row asks for (LegacySyncKind, tinyint; script 157, owner decision O18).</summary>
+            public const string Kind = "@Kind";
+
+            /// <summary>The diocese or parish a queue row is about.</summary>
+            public const string EntityId = "@EntityId";
+        }
+
+        /// <summary>
         /// Parameters of the ParishAcutisController procedures that no other controller uses; constants are added per feature.
         /// </summary>
         public static class ParishAcutis
         {
+        }
+
+        /// <summary>
+        /// Parameters of the organisation procedure (optionccom_ed) that no other controller uses (@ActionId and the paging, search and sort parameters are in <see cref="Common"/>).
+        /// </summary>
+        public static class Organization
+        {
+            /// <summary>The organisation (dbo.Organizations.OrganizationId of optionccom_ed).</summary>
+            public const string OrganizationId = "@OrganizationId";
+
+            /// <summary>The stored file name of the organisation logo (dbo.Organizations.Logo, QueryText.OrganizationLogoSet).</summary>
+            public const string FileName = "@FileName";
+
+            /// <summary>The organisation name.</summary>
+            public const string OrganizationName = "@OrganizationName";
+
+            /// <summary>The street address.</summary>
+            public const string Address = "@Address";
+
+            /// <summary>The state abbreviation (dbo.States_Full.StateAbbr).</summary>
+            public const string State = "@State";
+
+            /// <summary>The country name (dbo.Countries.Country).</summary>
+            public const string Country = "@Country";
+
+            /// <summary>The phone number, 10 digits.</summary>
+            public const string PhoneNumber = "@PhoneNumber";
+
+            /// <summary>The Donor access flag (dbo.Organizations.IsDMSAccess).</summary>
+            public const string IsDmsAccess = "@IsDMSAccess";
+
+            /// <summary>The Event access flag (dbo.Organizations.IsEMSAccess).</summary>
+            public const string IsEventAccess = "@IsEMSAccess";
+
+            /// <summary>The first day of the Donor licence.</summary>
+            public const string DmsStartDate = "@DMSStartDate";
+
+            /// <summary>The last day of the Donor licence.</summary>
+            public const string DmsEndDate = "@DMSEndDate";
+        }
+
+        /// <summary>
+        /// Parameters of the organisation procedure that only OrganizationAccessRightController uses (@ActionId and the paging parameters are in <see cref="Common"/>).
+        /// </summary>
+        public static class OrganizationAccessRight
+        {
+            /// <summary>The access rights to save: a table-valued parameter of the table type ParishAcutis.OrganizationAccessRightList (OrganizationId, IsDMSAccess, IsEMSAccess).</summary>
+            public const string AccessList = "@AccessList";
         }
     }
 }

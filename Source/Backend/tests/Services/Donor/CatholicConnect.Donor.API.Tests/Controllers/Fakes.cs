@@ -48,6 +48,14 @@ namespace CatholicConnect.Donor.API.Tests.Controllers
             return Record(nameof(SignInAsync), input);
         }
 
+        /// <summary>Records AuthenticateLaunchAsync.</summary>
+        /// <param name="input">The body.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> AuthenticateLaunchAsync(CfrLaunchDTO input)
+        {
+            return Record(nameof(AuthenticateLaunchAsync), input);
+        }
+
         /// <summary>Records SelectOrganizationAsync.</summary>
         /// <param name="input">The body.</param>
         /// <returns>The configured answer.</returns>
@@ -234,6 +242,13 @@ namespace CatholicConnect.Donor.API.Tests.Controllers
         public Task<ResultArgs> GetRightsAsync(DonorQueryDTO query)
         {
             return Record(nameof(GetRightsAsync), query);
+        }
+
+        /// <summary>Records GetDateRangeAsync.</summary>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetDateRangeAsync()
+        {
+            return Record(nameof(GetDateRangeAsync));
         }
 
         /// <summary>Records CreateAsync.</summary>

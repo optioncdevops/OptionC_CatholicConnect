@@ -7,7 +7,7 @@ namespace CatholicConnect.Donor.Application.Services.Donor
     ///   (DirectoryOutcome) to a status and a catalog message, stores and serves photos through IFileHandlerService under
     ///   ApplicationFilePath:Doc_BasePath, and owns every ResultArgs.
     /// </summary>
-    public class DonorService(IDonorRepository repository, IFileHandlerService fileHandler, UserContextData userContext, ILogger<DonorService> logger): IDonorService
+    public class DonorService(IDonorRepository repository, IFileHandlerService fileHandler, ICfrSyncService cfrSyncService, UserContextData userContext, ILogger<DonorService> logger): IDonorService
     {
         #region GET Methods
 
@@ -239,6 +239,37 @@ namespace CatholicConnect.Donor.Application.Services.Donor
             try
             {
                 result.ResultData = await repository.GetRightsAsync(query);
+                result.StatusCode = ErrorCodes.Success;
+                result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, DonorLogMessages.GetDonorsFailed, userContext.OrganizationId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Returns the default date range of the donor list.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The default Date From / Date To of the donor list's join-date filter (every row shows on the first load).
+        /// Request Flow: DonorController.GetDateRange() -> DonorService.GetDateRangeAsync() -> IDonorRepository.GetDateRangeAsync().
+        /// Validation Details: None.
+        /// Business Logic: Passes the result as given; an organisation without listed members is a success with both dates null.
+        /// Repository Interaction: Calls IDonorRepository.GetDateRangeAsync() (Donor.usp_Donor_Manage ActionId 13).
+        /// Response Details: Success with "Data Retrieved Successfully." and a ListDateRangeResult; InternalServerError (logged).
+        /// </remarks>
+        /// <returns>ResultArgs with the range.</returns>
+        public async Task<ResultArgs> GetDateRangeAsync()
+        {
+            var result = new ResultArgs();
+            try
+            {
+                result.ResultData = await repository.GetDateRangeAsync();
                 result.StatusCode = ErrorCodes.Success;
                 result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
             }
@@ -550,6 +581,12 @@ namespace CatholicConnect.Donor.Application.Services.Donor
                     case DirectoryOutcome.Done:
                         result.StatusCode = ErrorCodes.Success;
                         result.StatusMessage = DonorMessages.PermissionUpdated;
+                        if (input.RoleId == (int)DonorRole.Admin)
+                        {
+                            // A donor promoted to Admin is staff: CFR gets it when the organisation is already migrated (never changes this result).
+                            await cfrSyncService.SyncSavedUserAsync(userContext.OrganizationId, input.DonorId);
+                        }
+
                         break;
                     case DirectoryOutcome.NotFound:
                         result.StatusCode = ErrorCodes.NotFound;

@@ -4,7 +4,8 @@ namespace CatholicConnect.Parish.Application.Constants
     /// The features of the Parish portal a right is granted on: the ids of Parish.ModuleFeature (seeded by
     /// Source/Database/2.Script/054_Parish_ModuleFeature.sql, the same ids as the legacy Parish.ModuleFeatures). The values are stored
     /// in Parish.ModuleRight and never change. A controller names its feature with the FeatureAccess attribute. Only the features that
-    /// have a page are listed; a member is used by a controller when its phase is built.
+    /// have a page are listed; a member is used by a controller when its phase is built. The features outside the scope of the
+    /// migration were removed (2026-11-17, script 120).
     /// </summary>
     public enum ParishFeature
     {
@@ -50,23 +51,11 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The alerts (menu "Alerts").</summary>
         Alerts = 19,
 
-        /// <summary>The newsletters (menu "Newsletters").</summary>
+        /// <summary>The newsletters of the parish and, read only, the diocese's newsletters targeted to the parish and the caller's role (menu "Communication" > "Newsletters"; the id, route and rights kept, the screen replaced by the shared DPCommon Newsletter module, script 163).</summary>
         Newsletters = 20,
 
         /// <summary>The announcements (menu "Announcements").</summary>
         Announcements = 21,
-
-        /// <summary>The buildings and rooms (menu "Buildings And Rooms").</summary>
-        BuildingsAndRooms = 26,
-
-        /// <summary>The assets (menu "Assets").</summary>
-        Assets = 27,
-
-        /// <summary>The facility requests (menu "Request Form").</summary>
-        FacilityRequests = 28,
-
-        /// <summary>The maintenance records (menu "Maintenance").</summary>
-        Maintenance = 29,
 
         /// <summary>The diocese of the parish (menu "Diocese").</summary>
         Diocese = 31,
@@ -113,9 +102,6 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The song library (menu "Song Library").</summary>
         SongLibrary = 61,
 
-        /// <summary>The mass requests (menu "Mass Requests").</summary>
-        MassRequests = 62,
-
         /// <summary>The daily readings (menu "Daily Reading").</summary>
         DailyReadings = 63,
 
@@ -139,9 +125,6 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>The member statistics (menu "Member Statistics").</summary>
         MemberStatistics = 74,
-
-        /// <summary>The mass request report (menu "Mass Requests" of General Reports).</summary>
-        MassRequestReport = 75,
 
         /// <summary>The member directory (menu "Member Directories").</summary>
         MemberDirectory = 76,
@@ -215,14 +198,45 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The programs (menu "Programs").</summary>
         Programs = 106,
 
-        /// <summary>The budget (menu "Budget").</summary>
-        Budget = 108,
-
         /// <summary>The blogs (menu "Blogs").</summary>
         Blogs = 109,
 
         /// <summary>The forums (menu "Forums").</summary>
-        Forums = 110
+        Forums = 110,
+
+        /// <summary>The read-only view of the religious congregations related to the parish (menu "Religious Congregations", decision RC12, script 335).</summary>
+        ReligiousCongregations = 113,
+
+        /// <summary>The mass requests (menu "Mass Requests" under Worship &amp; Scheduling; legacy id, brought back by owner decision O7, script 148).</summary>
+        MassRequests = 62,
+
+        /// <summary>The mass requests report (menu "Mass Requests" under General Reports; legacy id, brought back by owner decision O7, script 148).</summary>
+        MassRequestReport = 75,
+
+        /// <summary>The read-only summary of the signed-in parish (menu "Parish 360 View", owner decision O5, script 148).</summary>
+        Parish360View = 111,
+
+        /// <summary>
+        /// The parish's notifications, among them the diocese's (menu "Notifications" under Communication, script 148). The right on this feature controls only
+        /// the menu entry (and so the /notifications page in the menu): NotificationController deliberately carries no FeatureAccess, because the bell of the
+        /// header must work for every role, and its data is per user (each caller reads and marks only the notifications addressed to them).
+        /// </summary>
+        Notifications = 112,
+
+        /// <summary>The news of the parish and, read only, the diocese's news targeted to the parish and the caller's role (menu "Communication" > "News", script 158; shared DPCommon service).</summary>
+        News = 114,
+
+        /// <summary>The events of the parish and, read only, the diocese's events targeted to the parish and the caller's role (menu "Communication" > "Events", script 161; shared DPCommon service).</summary>
+        Events = 115,
+
+        /// <summary>The circulars of the parish and, read only, the diocese's circulars targeted to the parish and the caller's role, with their acknowledgment (menu "Communication" > "Circulars", script 165; shared DPCommon service).</summary>
+        Circulars = 116,
+
+        /// <summary>The Virtual Store: an information-only catalogue of the items the parish has and the quantity available (menu "Administration" > "Virtual Store", script 485). Read Only roles (the Member among them) see the catalogue; Read/Write manages categories and items.</summary>
+        VirtualStore = 117,
+
+        /// <summary>The store settings (enabled, name, contact, hours, notice, prices and quantity switches), a tab of the Virtual Store page granted on User Rights, not a menu entry of its own (script 485; Admin only by default).</summary>
+        StoreSettings = 118
     }
 
     /// <summary>

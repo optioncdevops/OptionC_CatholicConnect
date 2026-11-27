@@ -101,6 +101,10 @@ namespace CatholicConnect.Donor.API.Tests.Validators.InHand
             Assert.Equal(DonorMessages.FirstNameRequired, Error(New(input => input.FirstName = " ")));
             Assert.Equal(DonorMessages.LastNameTooLong, Error(New(input => input.LastName = new string('a', 51))));
             Assert.Equal(DonorMessages.EmailInvalid, Error(New(input => input.Email = "not-an-email")));
+            Assert.Equal(DonorMessages.EmailInvalid, Error(New(input => input.Email = "fiona@example")));
+            Assert.Equal(DonorMessages.FirstNameNoDigits, Error(New(input => input.FirstName = "Fiona1")));
+            Assert.Equal(DonorMessages.LastNameNoDigits, Error(New(input => input.LastName = "Fic7tional")));
+            Assert.True(new InHandCreateDTOValidator().Validate(New(input => input.LastName = "O'Neil-Smith")).IsValid);
             Assert.Equal(DonorMessages.PhoneNumberInvalid, Error(New(input => input.PhoneNumber = "55512")));
         }
 

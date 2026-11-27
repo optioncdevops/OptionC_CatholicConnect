@@ -11,6 +11,9 @@ namespace CatholicConnect.Donor.Infrastructure.Constants
         /// <summary>The longest e-mail address (dbo.UserDetails.Email varchar(50)).</summary>
         public const int EmailMaxLength = 50;
 
+        /// <summary>The longest one-time code CFR puts in the launch URL.</summary>
+        public const int LaunchCodeMaxLength = 200;
+
         /// <summary>The shortest new password.</summary>
         public const int PasswordMinLength = 8;
 
@@ -22,6 +25,19 @@ namespace CatholicConnect.Donor.Infrastructure.Constants
 
         /// <summary>The strength rule of a new password: a lower-case letter, an upper-case letter, a digit and one of !@#$%&amp;.</summary>
         public const string PasswordPattern = @"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%&]).+$";
+
+        /// <summary>
+        /// The one e-mail format of every Donor form (sign-in, sign-up, forgot password, add donor, organisation, import rows, in-hand new donor,
+        /// share and invite lists): letters, digits and ._%+- before the @, a domain of letters, digits, dots and hyphens, and a top-level domain of
+        /// at least two letters. The frontend uses the same expression.
+        /// </summary>
+        public const string EmailPattern = @"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$";
+
+        /// <summary>
+        /// The no-digits rule of a first name, a last name and a city (owner decision 2026-11-25, "do what legacy does": the legacy .txtOnly
+        /// rule blocks digits only): any text without a digit 0 to 9. Checked only when the value is not empty.
+        /// </summary>
+        public const string NoDigitsPattern = @"^[^0-9]*$";
     }
 
     /// <summary>
@@ -187,15 +203,15 @@ namespace CatholicConnect.Donor.Infrastructure.Constants
 
     /// <summary>
     /// Limits of the donor's groups (legacy group-add, now on the server): the columns of the reused legacy tables Donor.GroupsDetails
-    /// (GroupName varchar(100), Purpose varchar(1000)) and Donor.DonorGroupMembers (Email varchar(50)), the invitation batch and the relation
+    /// (GroupName nvarchar(100), Purpose nvarchar(1000) since 051) and Donor.DonorGroupMembers (Email varchar(50)), the invitation batch and the relation
     /// types the legacy page offers (dbo.RelationTypes 101 Mother, 102 Father).
     /// </summary>
     public static class GroupLimits
     {
-        /// <summary>The longest group name (Donor.GroupsDetails.GroupName varchar(100); legacy maxlength 100).</summary>
+        /// <summary>The longest group name (Donor.GroupsDetails.GroupName nvarchar(100); legacy maxlength 100).</summary>
         public const int NameMaxLength = 100;
 
-        /// <summary>The longest purpose (Donor.GroupsDetails.Purpose varchar(1000)).</summary>
+        /// <summary>The longest purpose (Donor.GroupsDetails.Purpose nvarchar(1000)).</summary>
         public const int PurposeMaxLength = 1000;
 
         /// <summary>The fewest e-mails of one invitation.</summary>
@@ -361,7 +377,7 @@ namespace CatholicConnect.Donor.Infrastructure.Constants
     }
 
     /// <summary>
-    /// Limits of the charitable organisation donation categories (legacy table Donor.OrgDonationPurposeCategory, CategoryName varchar(100); the
+    /// Limits of the charitable organisation donation categories (legacy table Donor.OrgDonationPurposeCategory, CategoryName nvarchar(100) since 051; the
     /// legacy form maxlength 100). The global category of every organisation has OrgId -1.
     /// </summary>
     public static class CategoryLimits
@@ -373,8 +389,8 @@ namespace CatholicConnect.Donor.Infrastructure.Constants
     /// <summary>
     /// Limits of the in-hand donations and the donation lists (PHASE.md 2.2; legacy form rules of Inhands.cshtml and ChequeRejectStatus.js, now
     /// checked on the server, defect 27). Columns: Donor.Ref_InHandCashDetails.Amount / Ref_InHandChequeDetails.ChequeAmount /
-    /// Ref_InKindOrGiftDetails.EstimatedAmount decimal(18,2), GiftType varchar(100), ChequeNumber / AccountNumber varchar(30), Reason varchar(500),
-    /// Donor.InKindOrCashInHand.Description varchar(1000) (the form takes 500).
+    /// Ref_InKindOrGiftDetails.EstimatedAmount decimal(18,2), GiftType nvarchar(100), ChequeNumber / AccountNumber varchar(30), Reason nvarchar(500),
+    /// Donor.InKindOrCashInHand.Description nvarchar(1000) (the form takes 500; the free texts are nvarchar since 051).
     /// </summary>
     public static class DonationLimits
     {
@@ -399,7 +415,7 @@ namespace CatholicConnect.Donor.Infrastructure.Constants
         /// <summary>The most item lines of one in-kind gift (as EventLimits.ItemsMax, the most items an event has).</summary>
         public const int LinesMax = 50;
 
-        /// <summary>The longest free-text gift type (Ref_InKindOrGiftDetails.GiftType varchar(100)).</summary>
+        /// <summary>The longest free-text gift type (Ref_InKindOrGiftDetails.GiftType nvarchar(100)).</summary>
         public const int GiftTypeMaxLength = 100;
 
         /// <summary>The cheque number: 1 to 20 digits (legacy form).</summary>
@@ -414,10 +430,10 @@ namespace CatholicConnect.Donor.Infrastructure.Constants
         /// <summary>The longest description of an in-hand donation (the legacy form).</summary>
         public const int DescriptionMaxLength = 500;
 
-        /// <summary>The column length of the description (Donor.InKindOrCashInHand.Description varchar(1000)).</summary>
+        /// <summary>The column length of the description (Donor.InKindOrCashInHand.Description nvarchar(1000)).</summary>
         public const int DescriptionColumnLength = 1000;
 
-        /// <summary>The longest reason of a rejected cheque (Ref_InHandChequeDetails.Reason varchar(500)).</summary>
+        /// <summary>The longest reason of a rejected cheque (Ref_InHandChequeDetails.Reason nvarchar(500)).</summary>
         public const int ReasonMaxLength = 500;
 
         /// <summary>Donor type Individual.</summary>
@@ -455,7 +471,7 @@ namespace CatholicConnect.Donor.Infrastructure.Constants
     /// <summary>
     /// Limits of Make Donation (Donor phase 3 slice A, PHASE.md 1.1 Q8, Q12 and the range cap): amounts, frequencies, the instalment dates and the
     /// prayer intention. Columns: Donor.Donations.Amount decimal(18,2) and dbo.RecurringTransactions.Amount decimal(8,2) (so at most 999,999.99),
-    /// dbo.RecurringTransactions.RecurringDays char(7), Donor.Prayers.PrayerIntention varchar(250) (the form takes 200).
+    /// dbo.RecurringTransactions.RecurringDays char(7), Donor.Prayers.PrayerIntention nvarchar(250) (the form takes 200).
     /// </summary>
     public static class GivingLimits
     {
@@ -530,6 +546,19 @@ namespace CatholicConnect.Donor.Infrastructure.Constants
     }
 
     /// <summary>
+    /// Limits of My Wishlist Pay (PHASE.md 1.1 Q10): the rows of one payment. The amount of a row follows GivingLimits (1.00 to 999,999.99, two
+    /// decimals).
+    /// </summary>
+    public static class WishlistLimits
+    {
+        /// <summary>The fewest rows of a payment.</summary>
+        public const int PayLinesMin = 1;
+
+        /// <summary>The most rows of a payment (each is charged one after another; the legacy grid had no limit).</summary>
+        public const int PayLinesMax = 50;
+    }
+
+    /// <summary>
     /// Limits of the payment model (script 019): the provider reference, the failed reason, the callback statuses and the callback request.
     /// </summary>
     public static class PaymentLimits
@@ -552,7 +581,251 @@ namespace CatholicConnect.Donor.Infrastructure.Constants
         /// <summary>The status every new donation and instalment starts with (Pending, Donor.PaymentStatus 7).</summary>
         public const int StatusPending = 7;
 
-        /// <summary>The statuses a provider may send: New 0, Processing 1, Rejected 2, Funded 3, Reversal 5, Disputed 6 (never Cancelled 4 or Pending 7).</summary>
-        public static readonly IReadOnlyList<int> CallbackStatuses = [0, 1, 2, 3, 5, 6];
+        /// <summary>The statuses a provider may send (contract 5): New 0, Processing 1, Rejected 2, Funded 3, Cancelled 4 (a card void), Reversal 5, Disputed 6 (never Pending 7).</summary>
+        public static readonly IReadOnlyList<int> CallbackStatuses = [0, 1, 2, 3, 4, 5, 6];
+
+        /// <summary>The largest age, in seconds, of a signed hosted-page return (contract 2: |now - t| at most 300 s).</summary>
+        public const int ReturnMaxAgeSeconds = 300;
+
+        /// <summary>The longest OrgKey MattMoney issues (Donor.usp_PaymentProvider_Manage @OrgKey nvarchar(200)).</summary>
+        public const int OrgKeyMaxLength = 200;
+
+        /// <summary>The longest OrgKey encryption passphrase (@EncryptionKey nvarchar(128)).</summary>
+        public const int EncryptionKeyMaxLength = 128;
+
+        /// <summary>The longest TotalAmount text of a hosted-page return.</summary>
+        public const int ReturnAmountMaxLength = 20;
+
+        /// <summary>The largest result code MattMoney answers (0 success, 1 declined or refused, 2 error).</summary>
+        public const int ResultCodeMax = 2;
+
+        /// <summary>The result code of a declined or refused MattMoney call.</summary>
+        public const int ResultCodeDeclined = 1;
+
+        /// <summary>The registration lookup code of an organisation that can be registered (Donor.usp_PaymentProvider_Manage ActionId 2, Found 1).</summary>
+        public const int RegistrationFound = 1;
+
+        /// <summary>The registration lookup code of an OptionC school, which never takes payments (Found 2).</summary>
+        public const int RegistrationOptionCSchool = 2;
+    }
+
+    /// <summary>
+    /// Limits of the donor event list and Event Settings (script 024).
+    /// </summary>
+    public static class EventDonorLimits
+    {
+        /// <summary>The lowest shown status a donor can filter on (1 Planning).</summary>
+        public const int StatusFilterMin = 1;
+
+        /// <summary>The highest shown status a donor can filter on (3 Completed; 4 Suspended is never listed).</summary>
+        public const int StatusFilterMax = 3;
+
+        /// <summary>The fewest rows of an Event Settings save.</summary>
+        public const int SettingsMin = 1;
+
+        /// <summary>The most rows of an Event Settings save (one page of the list at the largest page size).</summary>
+        public const int SettingsMax = 100;
+    }
+
+    /// <summary>
+    /// Limits and codes of event sharing (script 026; PHASE.md 1.1 Q1, Q5, Q11).
+    /// </summary>
+    public static class EventShareLimits
+    {
+        /// <summary>The random bytes of a share token (from a cryptographic generator; 43 URL-safe Base64 characters).</summary>
+        public const int TokenByteLength = 32;
+
+        /// <summary>The longest token a resolve or an accept takes; anything longer cannot be a link of this service.</summary>
+        public const int TokenMaxLength = 64;
+
+        /// <summary>The length of the SHA-256 hash of a token as hexadecimal text.</summary>
+        public const int TokenHashLength = 64;
+
+        /// <summary>The Facebook channel (legacy Sharedthrough 1).</summary>
+        public const int ChannelFacebook = 1;
+
+        /// <summary>The Twitter channel (legacy Sharedthrough 2).</summary>
+        public const int ChannelTwitter = 2;
+
+        /// <summary>The e-mail channel (legacy Sharedthrough 3).</summary>
+        public const int ChannelEmail = 3;
+
+        /// <summary>The fewest addresses of an e-mail share.</summary>
+        public const int EmailsMin = 1;
+
+        /// <summary>The most addresses of an e-mail share.</summary>
+        public const int EmailsMax = 10;
+
+        /// <summary>The longest content of an e-mail share (the legacy field).</summary>
+        public const int ContentMaxLength = 100;
+
+        /// <summary>The fewest groups of a group share.</summary>
+        public const int GroupsMin = 1;
+
+        /// <summary>The most groups of a group share.</summary>
+        public const int GroupsMax = 50;
+
+        /// <summary>The longest description of a group share (Donor.EventsSharedViaGroup.Description nvarchar(500)).</summary>
+        public const int DescriptionMaxLength = 500;
+    }
+
+    /// <summary>
+    /// Limits of donor feedback and the Admin's replies (script 028; PHASE.md 1.1 "Feedback (G7)"): the legacy browser limits (the columns
+    /// Donor.Feedback.FeedBack and Response are nvarchar(2000) since 051) and the feedback types.
+    /// </summary>
+    public static class FeedbackLimits
+    {
+        /// <summary>The longest feedback text (the legacy 500-character counter).</summary>
+        public const int TextMaxLength = 500;
+
+        /// <summary>The longest reply (the legacy 500-character counter).</summary>
+        public const int ReplyMaxLength = 500;
+
+        /// <summary>The first feedback type (1 Appreciation).</summary>
+        public const int TypeMin = 1;
+
+        /// <summary>The last feedback type (3 Positive Notes).</summary>
+        public const int TypeMax = 3;
+    }
+
+    /// <summary>
+    /// Limits and codes of the surveys (scripts 029 to 032; PHASE.md 1.1 "Builder limits", "Answering", API-CONTRACT.md slices B and C): the
+    /// columns of the reused legacy tables (Survey.SurveyDetails.SurveyTitle nvarchar(100), Survey.DonorAnsweredDetails.Answer nvarchar(100), since 051), the
+    /// legacy editor (200-character questions, 2 to 4 options of at most 100 characters) and the server caps.
+    /// </summary>
+    public static class SurveyLimits
+    {
+        /// <summary>The longest survey title (Survey.SurveyDetails.SurveyTitle nvarchar(100)).</summary>
+        public const int TitleMaxLength = 100;
+
+        /// <summary>The fewest questions of a survey.</summary>
+        public const int QuestionsMin = 1;
+
+        /// <summary>The most questions of a survey (a server cap; the legacy had none).</summary>
+        public const int QuestionsMax = 50;
+
+        /// <summary>The longest question (the legacy Admin editor; Survey.QuestionDetails.Question is nvarchar(250)).</summary>
+        public const int QuestionMaxLength = 200;
+
+        /// <summary>The question type Textbox.</summary>
+        public const int TypeTextbox = 1;
+
+        /// <summary>The question type Single Choice.</summary>
+        public const int TypeSingleChoice = 2;
+
+        /// <summary>The question type Multiple Choice.</summary>
+        public const int TypeMultipleChoice = 3;
+
+        /// <summary>The fewest options of a choice question (the two required inputs of the legacy editor).</summary>
+        public const int OptionsMin = 2;
+
+        /// <summary>The most options of a choice question (the four inputs of the legacy editor).</summary>
+        public const int OptionsMax = 4;
+
+        /// <summary>The longest option (the legacy maxlength; Donor.SurveyOption.OptionText nvarchar(100)).</summary>
+        public const int OptionMaxLength = 100;
+
+        /// <summary>The longest stored image name (Survey.SurveyDetails.ImageName varchar(100)).</summary>
+        public const int ImageNameMaxLength = 100;
+
+        /// <summary>The longest text answer (the legacy maxlength; Survey.DonorAnsweredDetails.Answer nvarchar(100)).</summary>
+        public const int AnswerMaxLength = 100;
+
+        /// <summary>The most respondents of an Excel export.</summary>
+        public const int ExportMaxRows = 10000;
+
+        /// <summary>The most donors of one survey share.</summary>
+        public const int ShareDonorsMax = 100;
+
+        /// <summary>The most groups of one survey share.</summary>
+        public const int ShareGroupsMax = 50;
+
+        /// <summary>The file name of the survey report export.</summary>
+        public const string ExportFileName = "SurveyReport.xlsx";
+
+        /// <summary>The media type of the survey report export (an Office Open XML workbook).</summary>
+        public const string ExportContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+    }
+
+    /// <summary>
+    /// Limits, codes, sort lists and export names of the Admin reports (scripts 034 to 037; PHASE.md 1.1 "Export and Print", API-CONTRACT.md of
+    /// phase 6): the export cap, the tabs, the donor status, the range bounds, the sortBy values each list takes and the legacy export titles.
+    /// </summary>
+    public static class ReportLimits
+    {
+        /// <summary>The most rows of an Excel export (more answers 422).</summary>
+        public const int ExportMaxRows = 10000;
+
+        /// <summary>The media type of every report export (an Office Open XML workbook).</summary>
+        public const string ExportContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+        /// <summary>The date format of the export cells (the legacy US dates).</summary>
+        public const string DateFormat = "MM/dd/yyyy";
+
+        /// <summary>The tab Cash / Online Transfers (legacy FilterId 1).</summary>
+        public const int KindCash = 1;
+
+        /// <summary>The tab Gifts (legacy FilterId 2).</summary>
+        public const int KindGift = 2;
+
+        /// <summary>The donor status Active (membership not deleted).</summary>
+        public const int DonorStatusActive = 0;
+
+        /// <summary>The donor status Inactive (membership deleted).</summary>
+        public const int DonorStatusInactive = 1;
+
+        /// <summary>The largest Donor's Association filter in whole years.</summary>
+        public const int AssociationYearsMax = 100;
+
+        /// <summary>The Failed Donations tab Online Donations.</summary>
+        public const int ListOnline = 1;
+
+        /// <summary>The Failed Donations tab Check Donations.</summary>
+        public const int ListCheque = 2;
+
+        /// <summary>The sortBy values of the Donor List (name is the default).</summary>
+        public static readonly IReadOnlyList<string> DonorListSorts = ["name", "joined", "events", "amount"];
+
+        /// <summary>The sortBy values of the Top Donor List (name is the default).</summary>
+        public static readonly IReadOnlyList<string> TopDonorSorts = ["name", "funds", "gifts"];
+
+        /// <summary>The sortBy values of Donation By Family (member is the default).</summary>
+        public static readonly IReadOnlyList<string> FamilySorts = ["member", "date", "amount"];
+
+        /// <summary>The sortBy values of Donation By Individuals (event is the default).</summary>
+        public static readonly IReadOnlyList<string> IndividualSorts = ["event", "date", "amount"];
+
+        /// <summary>The sortBy values of the Failed Donations report (date, newest first, is the default).</summary>
+        public static readonly IReadOnlyList<string> FailedSorts = ["date", "donor", "amount"];
+
+        /// <summary>The sortBy values of the Donor Groups report (name is the default; Family groups always first).</summary>
+        public static readonly IReadOnlyList<string> GroupSorts = ["name", "active", "inactive"];
+
+        /// <summary>The names of the shown event statuses 1 to 4, in order (the Event Status filter of an export).</summary>
+        public static readonly IReadOnlyList<string> EventStatusNames = ["Planning", "Active", "Completed", "Suspended"];
+
+        /// <summary>The file name of the Donor List export.</summary>
+        public const string DonorListFileName = "DonorList.xlsx";
+
+        /// <summary>The file name of the Top Donor List export.</summary>
+        public const string TopDonorFileName = "TopDonorList.xlsx";
+
+        /// <summary>The file name of the Event Based Donation export.</summary>
+        public const string EventBasedFileName = "EventDonations.xlsx";
+
+        /// <summary>The file name of the Organization Based Donation export.</summary>
+        public const string OrganizationBasedFileName = "OrganizationDonation.xlsx";
+
+        /// <summary>The file name of the Donation By Family export.</summary>
+        public const string FamilyFileName = "FamilyDonation.xlsx";
+
+        /// <summary>The file name of the Donation By Individuals export.</summary>
+        public const string IndividualFileName = "IndividualDonation.xlsx";
+
+        /// <summary>The file name of the Failed Donations export.</summary>
+        public const string FailedFileName = "FailedDonations.xlsx";
+
+        /// <summary>The file name of the Donor Groups export.</summary>
+        public const string GroupFileName = "DonorGroups.xlsx";
     }
 }

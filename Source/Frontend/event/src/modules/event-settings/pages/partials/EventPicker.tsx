@@ -1,13 +1,14 @@
 import { useState } from 'react'
+import { idToText } from '@app/utilities/valueConvert'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Select } from '@app/components/form'
-import { Show } from '@app/components/layout'
-import { Alert, PrimaryCard } from '@app/components/ui'
+import { Show, Text } from '@app/components/layout'
+import { Alert, Button, PrimaryCard } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
 import { useDebounce } from '@app/hooks/useDebounce'
-import { toPositiveInt } from '@app/utilities/valueConvert'
 import { useEventPicks } from '../../hooks/useEventSettings'
 import { toEventOptions, toEventPickQuery } from '../../utils/eventSettingUtils'
+import { useLastEvent } from '@modules/event-context'
 
 export interface EventPickerProps {
   /** The title of the page: the title of the error alert (rule F-11). */
@@ -25,11 +26,18 @@ export function EventPicker({ pageTitle, onPick }: EventPickerProps) {
   //#region Functions
   const search = useDebounce(text, appConfig.searchDebounceMs)
   const picks = useEventPicks(toEventPickQuery(search))
+  const happeningNow = useEventPicks(toEventPickQuery('', 1))
+  const ongoing = happeningNow.data?.[0]
+  const { lastEvent, selectedValue, withLastEvent, chooseEvent } = useLastEvent()
+  const found = withLastEvent(toEventOptions(picks.data), search)
+  const options = ongoing && !found.some((option) => option.value === idToText(ongoing.id)) ? [...toEventOptions([ongoing]), ...found] : found
+  const targetId = ongoing?.id ?? lastEvent?.id
+  const reason = ongoing ? 'Selected because this event is happening now.' : lastEvent ? 'Selected because it is the event you used last.' : undefined
   //#endregion
 
   //#region Render
   return (
-    <PrimaryCard title="Choose An Event" description="Choose the event whose modules you want to switch on or off.">
+    <PrimaryCard title="Choose An Event">
       <Show when={picks.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(picks.error)}</Alert>
       </Show>
@@ -37,13 +45,19 @@ export function EventPicker({ pageTitle, onPick }: EventPickerProps) {
         id="ddlSettingEvent"
         label="Event"
         placeholder="Select event"
-        value={null}
+        value={ongoing ? idToText(ongoing.id) : selectedValue}
         clearable={false}
-        options={toEventOptions(picks.data)}
+        options={options}
         loading={picks.isFetching}
         onSearch={setText}
-        onChange={(value) => { const id = toPositiveInt(value); if (id !== undefined) onPick(id) }}
+        onChange={(value) => { chooseEvent(value, options, onPick) }}
       />
+      <Show when={reason}>
+        <Text id="txtPickerEventReason" size="xs" tone="muted">{reason}</Text>
+      </Show>
+      <Show when={targetId}>
+        <Button id="btnOpenLastEvent" variant="primary" onClick={() => { if (targetId) onPick(targetId) }}>Continue</Button>
+      </Show>
     </PrimaryCard>
   )
   //#endregion

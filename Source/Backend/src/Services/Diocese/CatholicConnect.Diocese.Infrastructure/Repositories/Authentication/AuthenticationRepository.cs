@@ -54,7 +54,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.Authentication
         public async Task<AccountLookupResult> GetAccountByIdAsync(int userId, int roleId)
         {
             var parameters = new DynamicParameters();
-            parameters.Add(Params.Authentication.UserId, userId, DbType.Int32);
+            parameters.Add(Params.Common.UserId, userId, DbType.Int32);
             parameters.Add(Params.Common.RoleId, roleId, DbType.Int32);
             var account = await dapperHandler.QueryMultipleAsync(StoredProcedure.AuthenticationGetUser, parameters, async grid => new AccountLookupResult
             {
@@ -82,11 +82,34 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.Authentication
         {
             var parameters = new DynamicParameters();
             parameters.Add(Params.Common.DioceseId, userContext.DioceseId, DbType.Int32);
-            parameters.Add(Params.Authentication.UserId, userContext.UserId, DbType.Int32);
+            parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
             parameters.Add(Params.Common.RoleId, userContext.RoleId, DbType.Int32);
             parameters.Add(Params.Authentication.FeatureId, featureId, DbType.Int32);
             int accessRight = await dapperHandler.ExecuteScalarAsync<int>(StoredProcedure.ModuleRightGetAccess, parameters, CommandType.StoredProcedure);
             return accessRight;
+        }
+
+        /// <summary>
+        /// Finds the account a CFR launch signs in: the live account with the e-mail CFR proved in the diocese CFR named.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Match a CFR person to a Diocese portal account without a password.
+        /// Request Flow: IAuthenticationService.AuthenticateLaunchAsync() -> IAuthenticationRepository.FindLaunchUserIdAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only.
+        /// Business Logic: The procedure matches the e-mail, the diocese id and the portal-access flag; a deleted account or diocese is not found. Identity is by ids, never by name.
+        /// Repository Interaction: Runs StoredProcedure.AuthenticationFindLaunchUser through IDapperHandler.ExecuteScalarAsync.
+        /// Response Details: The account id, or 0 when none matches.
+        /// </remarks>
+        /// <param name="email">The e-mail address CFR proved.</param>
+        /// <param name="entityId">The Diocese id (dbo.Diocese.Id) CFR sent as this product's id of the diocese.</param>
+        /// <returns>The account id, or 0.</returns>
+        public async Task<int> FindLaunchUserIdAsync(string email, int entityId)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.Email, email, DbType.String, size: AuthenticationLimits.EmailMaxLength);
+            parameters.Add(Params.Common.DioceseId, entityId, DbType.Int32);
+            int userId = await dapperHandler.ExecuteScalarAsync<int>(StoredProcedure.AuthenticationFindLaunchUser, parameters, CommandType.StoredProcedure);
+            return userId;
         }
 
         #endregion GET Methods
@@ -110,9 +133,9 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.Authentication
         {
             ArgumentNullException.ThrowIfNull(input);
             var parameters = new DynamicParameters();
-            parameters.Add(Params.Authentication.UserId, userContext.UserId, DbType.Int32);
-            parameters.Add(Params.Authentication.CurrentPassword, input.CurrentPassword, DbType.String, size: AuthenticationLimits.PasswordMaxLength);
-            parameters.Add(Params.Authentication.NewPassword, input.NewPassword, DbType.String, size: AuthenticationLimits.PasswordMaxLength);
+            parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
+            parameters.Add(Params.Common.CurrentPassword, input.CurrentPassword, DbType.String, size: AuthenticationLimits.PasswordMaxLength);
+            parameters.Add(Params.Common.NewPassword, input.NewPassword, DbType.String, size: AuthenticationLimits.PasswordMaxLength);
             parameters.Add(Params.Common.UpdatedBy, userContext.UserId, DbType.Int32);
             int rows = await dapperHandler.ExecuteScalarAsync<int>(StoredProcedure.AuthenticationChangePassword, parameters, CommandType.StoredProcedure);
             return rows;

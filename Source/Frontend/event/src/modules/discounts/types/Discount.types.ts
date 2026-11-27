@@ -106,13 +106,3 @@ export interface DiscountFormState {
   id?: number
 }
 
-/** An event of the picker (`Event/GetEvents`, all tabs): only the id and the name are read. */
-export interface DiscountEventPick {
-  id: number
-  name: string
-}
-
-/** The query of the event picker: every event (tab 0), searched by the start of the name, sorted by name. */
-export interface DiscountEventPickQuery extends PageQuery {
-  tab: 0
-}

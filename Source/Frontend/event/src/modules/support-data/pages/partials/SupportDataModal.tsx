@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Save, X } from 'lucide-react'
+import { Save, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -34,7 +34,7 @@ function SupportDataForm({ node, row, pageTitle, onClose }: SupportDataFormProps
 
   //#region Form
   const { control, handleSubmit, formState: { isSubmitting } } = useForm<SupportDataFormValues>({
-    resolver: zodResolver(supportDataSchema),
+    resolver: zodResolver(supportDataSchema(node.label)),
     defaultValues: row ? toFormValues(row) : emptySupportData(),
   })
   //#endregion

@@ -18,6 +18,18 @@ namespace CatholicConnect.Donor.Application.Constants
         /// <summary>Sign-in succeeded.</summary>
         public const string SignedInSuccessfully = "Signed In Successfully.";
 
+        /// <summary>The CFR launch code was refused or is missing.</summary>
+        public const string LaunchFailed = "Sign In From CFR Failed. Open The App From CFR Again.";
+
+        /// <summary>No donor-app account has the e-mail address CFR proved.</summary>
+        public const string LaunchAccountNotFound = "No Donor Account Matches Your CFR Email. Contact Your Administrator.";
+
+        /// <summary>The launch code is empty.</summary>
+        public const string LaunchCodeRequired = "Launch Code Is Required.";
+
+        /// <summary>The launch code is longer than the limit.</summary>
+        public const string LaunchCodeTooLong = "Launch Code Is Too Long.";
+
         /// <summary>Sign-in succeeded for an Admin of several organisations, who must choose one first.</summary>
         public const string ChooseOrganization = "Choose The Organization To Work With.";
 
@@ -125,6 +137,15 @@ namespace CatholicConnect.Donor.Application.Constants
 
         /// <summary>Validation: last name too long.</summary>
         public const string LastNameTooLong = "Last Name Must Be At Most 50 Characters.";
+
+        /// <summary>Validation: a first name with a digit (AuthenticationLimits.NoDigitsPattern; the legacy .txtOnly rule, owner decision 2026-11-25).</summary>
+        public const string FirstNameNoDigits = "First Name Cannot Contain Numbers.";
+
+        /// <summary>Validation: a last name with a digit (AuthenticationLimits.NoDigitsPattern).</summary>
+        public const string LastNameNoDigits = "Last Name Cannot Contain Numbers.";
+
+        /// <summary>Validation: a city (donor physical or mailing, organisation) with a digit (AuthenticationLimits.NoDigitsPattern).</summary>
+        public const string CityNoDigits = "City Cannot Contain Numbers.";
 
         /// <summary>An organisation already has the e-mail.</summary>
         public const string OrganizationEmailInUse = "This Email Is Already Used By Another Organization.";
@@ -612,8 +633,8 @@ namespace CatholicConnect.Donor.Application.Constants
         /// <summary>A money pledge whose payment went through cannot be deleted.</summary>
         public const string PledgePaid = "A Paid Pledge Cannot Be Deleted.";
 
-        /// <summary>Validation: a confirmation without a received quantity (the legacy text, in Title Case).</summary>
-        public const string ReceiptLinesRequired = "Received Quantity Can Not Be Empty.";
+        /// <summary>Validation: a confirmation without a received quantity (field audit 2026-11-25: the standard "Is Required." wording).</summary>
+        public const string ReceiptLinesRequired = "Received Quantity Is Required.";
 
         /// <summary>Validation: more confirmation lines than an event has items.</summary>
         public const string ReceiptLinesTooMany = "At Most 50 Pledges Can Be Confirmed At Once.";
@@ -657,8 +678,8 @@ namespace CatholicConnect.Donor.Application.Constants
         /// <summary>Validation: a recurring donation without Authorized Until.</summary>
         public const string AuthorizedUntilRequired = "Authorized Until Date Is Required.";
 
-        /// <summary>Validation: Authorized Until earlier than Effective From + 6 days (weekly), + 1 month (monthly) or + 1 year (annual) (the legacy text, in Title Case).</summary>
-        public const string RecurringRangeInvalid = "Please Select Valid Date Range.";
+        /// <summary>Validation: Authorized Until earlier than Effective From + 6 days (weekly), + 1 month (monthly) or + 1 year (annual) (field audit 2026-11-25: the app's "Enter A Valid ..." wording).</summary>
+        public const string RecurringRangeInvalid = "Enter A Valid Date Range.";
 
         /// <summary>Validation: Authorized Until more than 5 years after Effective From (PHASE.md 1.1, not in the legacy).</summary>
         public const string DateRangeTooLong = "Authorized Until Date Must Be Within 5 Years Of Effective From.";
@@ -717,6 +738,75 @@ namespace CatholicConnect.Donor.Application.Constants
         /// <summary>Start-up: PaymentGateway:Provider names a provider that has no implementation (only Stub exists until MattMoney).</summary>
         public const string PaymentProviderNotSupported = "The Payment Provider Is Not Supported.";
 
+        /// <summary>Start-up: MattMoney:Enabled is true but a MattMoney setting or the callback secret is missing or invalid.</summary>
+        public const string MattMoneySettingsInvalid = "The MattMoney Settings Are Incomplete.";
+
+        /// <summary>Wishlist Pay (a charge of the saved account) by a donor who has no MattMoney account yet.</summary>
+        public const string PaymentAccountRequired = "Set Up Your Payment Account Before Paying.";
+
+        /// <summary>The reason stored when an automatic charge is declined by MattMoney (its ResultDetail is logged, never shown).</summary>
+        public const string PaymentDeclinedReason = "Declined By The Payment Provider.";
+
+        /// <summary>The reason stored, and the answer, when the hosted page was declined or cancelled without a transaction.</summary>
+        public const string PaymentNotCompleted = "Your Payment Was Not Completed.";
+
+        /// <summary>MattMoney refused to open the hosted page or could not be reached; nothing was charged.</summary>
+        public const string PaymentProviderUnavailable = "The Payment Provider Is Not Available. Please Try Again Later.";
+
+        /// <summary>The hosted-page return carries an invalid or expired signature.</summary>
+        public const string PaymentReturnInvalid = "The Payment Page Answer Could Not Be Verified.";
+
+        /// <summary>A hosted-page return of an account set-up was stored.</summary>
+        public const string PaymentAccountSaved = "Your Payment Account Has Been Saved.";
+
+        /// <summary>The hosted page opens (account set-up).</summary>
+        public const string PaymentPageOpening = "Opening The Payment Page.";
+
+        /// <summary>The provider has no hosted page for an account set-up (the stub).</summary>
+        public const string PaymentAccountNotNeeded = "No Payment Account Set-Up Is Needed.";
+
+        /// <summary>A SuperAdmin registered an organisation with MattMoney (MMUpdateOrgDetails).</summary>
+        public const string OrganizationPaymentRegistered = "Organization Registered For Online Payments.";
+
+        /// <summary>The organisation is already registered with MattMoney.</summary>
+        public const string OrganizationPaymentAlreadyRegistered = "The Organization Is Already Registered For Online Payments.";
+
+        /// <summary>An OptionC school never takes online payments.</summary>
+        public const string OrganizationPaymentNotAllowed = "This Organization Cannot Take Online Payments.";
+
+        /// <summary>MattMoney refused the registration of the organisation.</summary>
+        public const string OrganizationPaymentRefused = "The Payment Provider Refused The Organization.";
+
+        /// <summary>The MattMoney id answered for a registration already belongs to another organisation.</summary>
+        public const string OrganizationPaymentIdTaken = "The Payment Provider Id Belongs To Another Organization.";
+
+        /// <summary>A signed settings push of MattMoney was applied.</summary>
+        public const string OrganizationPaymentSettingsUpdated = "Organization Payment Settings Updated.";
+
+        /// <summary>Validation: the MattMoney organisation id of a settings push that is not above 0.</summary>
+        public const string ProviderOrganizationRequired = "MattMoney Organization Id Is Required.";
+
+        /// <summary>Validation: a payment id or MattMoney user id of a return that is negative.</summary>
+        public const string PaymentReturnIdInvalid = "Payment Id And MattMoney User Id Must Not Be Negative.";
+
+        /// <summary>Validation: the echoed payer id of a return (contract v2) that is not above 0.</summary>
+        public const string PaymentReturnPartnerRequired = "Partner User Id Is Required.";
+
+        /// <summary>Validation: the echoed donation or payer id of a callback (contract v2) that is negative.</summary>
+        public const string PaymentCallbackIdsInvalid = "Payment Id And Partner User Id Must Not Be Negative.";
+
+        /// <summary>Validation: a result code of a return that is not 0, 1 or 2.</summary>
+        public const string PaymentReturnResultInvalid = "Result Code Is Not Valid.";
+
+        /// <summary>Validation: a total amount text of a return that is too long.</summary>
+        public const string PaymentReturnAmountTooLong = "Total Amount Must Be At Most 20 Characters.";
+
+        /// <summary>Validation: a return signature that is not 64 hexadecimal characters.</summary>
+        public const string PaymentReturnSignatureInvalid = "Signature Must Be 64 Hexadecimal Characters.";
+
+        /// <summary>Validation: a return time that is not above 0.</summary>
+        public const string PaymentReturnTimeRequired = "Time Is Required.";
+
         /// <summary>A schedule or money pledge that can no longer be changed (stopped, or the pledge is paid, charged or cancelled).</summary>
         public const string ScheduleNotEditable = "This Donation Can No Longer Be Changed.";
 
@@ -746,6 +836,267 @@ namespace CatholicConnect.Donor.Application.Constants
 
         /// <summary>Validation: a Failed Donations tab other than 1 online or 2 in-hand cheques.</summary>
         public const string FailedListInvalid = "Select A Valid List.";
+
+        /// <summary>An event added to the caller's wishlist (or a removed row restored).</summary>
+        public const string WishlistAdded = "Added To Wishlist Successfully.";
+
+        /// <summary>An add of an event that is already on the caller's wishlist (legacy toast "Already Added to Wishlist.", Title Case).</summary>
+        public const string WishlistAlreadyAdded = "Already Added To Wishlist.";
+
+        /// <summary>A wishlist row removed (legacy toast).</summary>
+        public const string WishlistRemoved = "Removed Successfully.";
+
+        /// <summary>Validation: a wishlist add without an event.</summary>
+        public const string WishlistEventRequired = "Select An Event.";
+
+        /// <summary>Validation: a wishlist remove without a row.</summary>
+        public const string WishlistRowRequired = "Select A Wishlist Event.";
+
+        /// <summary>Validation: a wishlist payment without any row, or with more than 50.</summary>
+        public const string WishlistLinesRange = "Select Between 1 And 50 Events To Pay.";
+
+        /// <summary>Validation: a wishlist payment naming the same event twice.</summary>
+        public const string WishlistEventTwice = "An Event Can Be Paid Only Once.";
+
+        /// <summary>A wishlist payment whose rows were not all funded: some were rejected or could not be charged.</summary>
+        public const string WishlistPaymentPartial = "Some Of Your Payments Were Not Successful.";
+
+        /// <summary>Validation: an event read or save without an event.</summary>
+        public const string EventSelectRequired = "Select An Event.";
+
+        /// <summary>Validation: a survey read, filter or answer without an event (field audit 2026-11-25: the survey pages say "Event Is Required.").</summary>
+        public const string SurveyEventRequired = "Event Is Required.";
+
+        /// <summary>Validation: an event image read without an image.</summary>
+        public const string EventImageSelectRequired = "Select An Image.";
+
+        /// <summary>Validation: an Event Settings save without any row, or with more than 100.</summary>
+        public const string EventSettingsRange = "Select Between 1 And 100 Events To Save.";
+
+        /// <summary>Validation: an Event Settings save naming the same event twice.</summary>
+        public const string EventSettingsEventTwice = "An Event Can Be Saved Only Once.";
+
+        /// <summary>A social share link was created.</summary>
+        public const string ShareLinkCreated = "Share Link Created Successfully.";
+
+        /// <summary>An e-mail share was stored (one link per address) while mail is off: no message left the server.</summary>
+        public const string ShareMailOff = "Share Saved. Mail Is Off, So No Email Was Sent.";
+
+        /// <summary>A donor's social or e-mail share of an event that only allows group sharing (legacy: the Facebook, Email and Twitter rows hidden).</summary>
+        public const string ShareNotGlobal = "This Event Can Only Be Shared In Groups.";
+
+        /// <summary>One answer for every link that is unknown, malformed or no longer valid, so a link cannot be probed.</summary>
+        public const string ShareLinkInvalid = "This Link Is Not Valid Or Has Expired.";
+
+        /// <summary>A link accepted: the referral recorded and the organisation joined.</summary>
+        public const string ShareAccepted = "Invitation Accepted Successfully.";
+
+        /// <summary>A link of an organisation whose Admin removed the caller's membership.</summary>
+        public const string ShareMembershipRemoved = "You Are No Longer A Member Of This Organization, Please Contact Administrator.";
+
+        /// <summary>An event shared in at least one new group (legacy "This event shared successfully in below groups").</summary>
+        public const string ShareGroupsDone = "Event Shared Successfully.";
+
+        /// <summary>A group share whose groups all had the event already (legacy "This event already shared in below groups").</summary>
+        public const string ShareGroupsAlreadyShared = "This Event Is Already Shared In The Selected Groups.";
+
+        /// <summary>Validation: a share link of a channel other than 1 Facebook or 2 Twitter.</summary>
+        public const string ShareChannelInvalid = "Select A Valid Share Channel.";
+
+        /// <summary>Validation: an e-mail share without an address, or with more than 10.</summary>
+        public const string ShareEmailsRange = "Enter Between 1 And 10 Email Addresses.";
+
+        /// <summary>Validation: an e-mail share naming the same address twice.</summary>
+        public const string ShareEmailsDuplicate = "Each Email Address Can Be Entered Only Once.";
+
+        /// <summary>Validation: an e-mail share without content.</summary>
+        public const string ShareContentRequired = "Content Is Required.";
+
+        /// <summary>Validation: an e-mail share content longer than 100 characters.</summary>
+        public const string ShareContentTooLong = "Content Must Be At Most 100 Characters.";
+
+        /// <summary>Validation: a group share without a group, or with more than 50.</summary>
+        public const string ShareGroupsRange = "Select Between 1 And 50 Groups.";
+
+        /// <summary>Validation: a group share naming the same group twice.</summary>
+        public const string ShareGroupsDuplicate = "Each Group Can Be Selected Only Once.";
+
+        /// <summary>Validation: a group share description longer than 500 characters.</summary>
+        public const string ShareDescriptionTooLong = "Description Must Be At Most 500 Characters.";
+
+        /// <summary>Validation: feedback without an organisation.</summary>
+        public const string FeedbackOrganizationRequired = "Select An Organization.";
+
+        /// <summary>Validation: a feedback event or a filter id that is not a positive id.</summary>
+        public const string FeedbackEventInvalid = "Select A Valid Event.";
+
+        /// <summary>Validation: a feedback type other than 1 to 3.</summary>
+        public const string FeedbackTypeInvalid = "Select A Valid Feedback Type.";
+
+        /// <summary>Validation: empty feedback.</summary>
+        public const string FeedbackRequired = "Feedback Is Required.";
+
+        /// <summary>Validation: feedback longer than 500 characters.</summary>
+        public const string FeedbackTooLong = "Feedback Must Be At Most 500 Characters.";
+
+        /// <summary>Validation: a reply without a feedback.</summary>
+        public const string FeedbackSelectRequired = "Select A Feedback.";
+
+        /// <summary>Validation: an empty reply.</summary>
+        public const string FeedbackReplyRequired = "Reply Is Required.";
+
+        /// <summary>Validation: a reply longer than 500 characters.</summary>
+        public const string FeedbackReplyTooLong = "Reply Must Be At Most 500 Characters.";
+
+        /// <summary>Validation: a donor filter that is not a positive id.</summary>
+        public const string FeedbackDonorInvalid = "Select A Valid Donor.";
+
+        /// <summary>Validation: the end date of a filter before its start date (legacy "End Date can not be less than Start Date."; the one date-range text of the app).</summary>
+        public const string FeedbackEndDateBeforeStart = "End Date Cannot Be Less Than Start Date.";
+
+        /// <summary>A reply was saved (legacy text).</summary>
+        public const string FeedbackReplied = "Replied Successfully.";
+
+        /// <summary>The feedback has a reply already (one reply per feedback).</summary>
+        public const string FeedbackAlreadyReplied = "This Feedback Is Already Replied.";
+
+        /// <summary>Validation: a survey without a title.</summary>
+        public const string SurveyTitleRequired = "Survey Title Is Required.";
+
+        /// <summary>Validation: a survey title longer than 100 characters.</summary>
+        public const string SurveyTitleTooLong = "Survey Title Must Be At Most 100 Characters.";
+
+        /// <summary>Validation: a survey id that is missing (0).</summary>
+        public const string SurveySelectRequired = "Select A Survey.";
+
+        /// <summary>Validation: a survey without a question.</summary>
+        public const string SurveyQuestionsRequired = "Add At Least One Question.";
+
+        /// <summary>Validation: a survey with more than 50 questions.</summary>
+        public const string SurveyQuestionsTooMany = "A Survey Can Have At Most 50 Questions.";
+
+        /// <summary>Validation: an empty question.</summary>
+        public const string SurveyQuestionRequired = "Question Is Required.";
+
+        /// <summary>Validation: a question longer than 200 characters.</summary>
+        public const string SurveyQuestionTooLong = "Question Must Be At Most 200 Characters.";
+
+        /// <summary>Validation: a question type other than 1 to 3.</summary>
+        public const string SurveyQuestionTypeInvalid = "Select A Valid Question Type.";
+
+        /// <summary>Validation: the same saved question twice in one survey.</summary>
+        public const string SurveyQuestionDuplicate = "Each Question Can Be Entered Only Once.";
+
+        /// <summary>Validation: a choice question with fewer than 2 or more than 4 options.</summary>
+        public const string SurveyOptionsRange = "Enter Between 2 And 4 Options.";
+
+        /// <summary>Validation: an empty option.</summary>
+        public const string SurveyOptionRequired = "Option Is Required.";
+
+        /// <summary>Validation: an option longer than 100 characters.</summary>
+        public const string SurveyOptionTooLong = "Option Must Be At Most 100 Characters.";
+
+        /// <summary>Validation: two options of a question that match ignoring case (legacy "This option already exist.").</summary>
+        public const string SurveyOptionDuplicate = "Each Option Can Be Entered Only Once.";
+
+        /// <summary>Validation: a Textbox question with options.</summary>
+        public const string SurveyTextboxNoOptions = "A Textbox Question Has No Options.";
+
+        /// <summary>Another live survey of the organisation has the title (legacy "Already Exist Survey Title.").</summary>
+        public const string SurveyTitleExists = "Survey Title Already Exists.";
+
+        /// <summary>The event has a live survey already.</summary>
+        public const string SurveyEventHasSurvey = "This Event Already Has A Survey.";
+
+        /// <summary>The default survey exists already.</summary>
+        public const string SurveyDefaultExists = "The Default Survey Already Exists.";
+
+        /// <summary>A survey with answers cannot be deleted (the legacy page note, now enforced on the server).</summary>
+        public const string SurveyAnswered = "Surveys Once Responded Cannot Be Deleted.";
+
+        /// <summary>Validation: the survey settings must enable exactly one kind (legacy "enable any one.").</summary>
+        public const string SurveySettingExactlyOne = "Enable Exactly One Survey Type.";
+
+        /// <summary>Validation: an answer save without an answer (legacy "Please answer any one question.").</summary>
+        public const string SurveyAnswersRequired = "Answer At Least One Question.";
+
+        /// <summary>Validation: the same question answered twice in one save.</summary>
+        public const string SurveyAnswerQuestionDuplicate = "Each Question Can Be Answered Only Once.";
+
+        /// <summary>Validation: a text answer longer than 100 characters.</summary>
+        public const string SurveyAnswerTooLong = "Answer Must Be At Most 100 Characters.";
+
+        /// <summary>Validation: the same option chosen twice in one answer.</summary>
+        public const string SurveyOptionSelectedTwice = "Each Option Can Be Selected Only Once.";
+
+        /// <summary>A single-choice question answered with more than one option.</summary>
+        public const string SurveySingleOption = "Select One Option.";
+
+        /// <summary>A choice question answered without an option, or a text question answered with options.</summary>
+        public const string SurveyAnswerMismatch = "The Answers Do Not Match The Questions.";
+
+        /// <summary>The donor answered the survey for this event already (one response per donor, survey and event).</summary>
+        public const string SurveyAlreadyAnswered = "You Have Already Answered This Survey.";
+
+        /// <summary>Validation: an option id that is not a positive id.</summary>
+        public const string SurveyOptionInvalid = "Select A Valid Option.";
+
+        /// <summary>Validation: a question filter that is not a positive id.</summary>
+        public const string SurveyQuestionInvalid = "Select A Valid Question.";
+
+        /// <summary>Validation: an option filter without a question, or not a positive id.</summary>
+        public const string SurveyOptionFilterInvalid = "Select A Question Before An Option.";
+
+        /// <summary>Validation: a survey share without a donor or a group.</summary>
+        public const string SurveyShareRecipientsRequired = "Select At Least One Donor Or Group.";
+
+        /// <summary>Validation: a survey share with more than 100 donors.</summary>
+        public const string SurveyShareDonorsTooMany = "Select At Most 100 Donors.";
+
+        /// <summary>Validation: a survey share with more than 50 groups.</summary>
+        public const string SurveyShareGroupsTooMany = "Select At Most 50 Groups.";
+
+        /// <summary>Validation: a survey share naming the same donor twice.</summary>
+        public const string SurveyShareDonorDuplicate = "Each Donor Can Be Selected Only Once.";
+
+        /// <summary>A survey was shared with at least one new recipient; mail is off.</summary>
+        public const string SurveyShared = "Survey Shared. Mail Is Off, So No Email Was Sent.";
+
+        /// <summary>Every selected recipient had the survey already.</summary>
+        public const string SurveyAlreadyShared = "This Survey Is Already Shared With The Selected Donors.";
+
+        /// <summary>Validation: a report end date before its start date (the one date-range text of the app).</summary>
+        public const string ReportDateRangeInvalid = "End Date Cannot Be Less Than Start Date.";
+
+        /// <summary>Validation: a report sortBy that is not in the list of the action.</summary>
+        public const string ReportSortInvalid = "Select A Valid Sort.";
+
+        /// <summary>Validation: a Donor List donor status other than 0 Active or 1 Inactive.</summary>
+        public const string ReportDonorStatusInvalid = "Select A Valid Donor Status.";
+
+        /// <summary>Validation: a negative range bound, or a from above its to (events, amount, association).</summary>
+        public const string ReportRangeInvalid = "Select A Valid Range.";
+
+        /// <summary>Validation: an event status filter outside 1 to 4.</summary>
+        public const string ReportEventStatusInvalid = "Select A Valid Event Status.";
+
+        /// <summary>Validation: a category filter that is not a valid id.</summary>
+        public const string ReportCategoryInvalid = "Select A Valid Category.";
+
+        /// <summary>Validation: Donation By Family without a family group.</summary>
+        public const string ReportFamilyGroupRequired = "Select A Family Group.";
+
+        /// <summary>Validation: Donation By Individuals without a donor.</summary>
+        public const string ReportDonorRequired = "Select A Donor.";
+
+        /// <summary>Validation: a Donor Groups group filter that is not a positive id.</summary>
+        public const string ReportGroupInvalid = "Select A Valid Group.";
+
+        /// <summary>An export of more rows than the cap (10,000).</summary>
+        public const string ReportTooManyRows = "Too Many Rows To Export. Narrow The Filters.";
+
+        /// <summary>A client address made too many calls to an anonymous or credential endpoint in one minute (phase 8 security review).</summary>
+        public const string TooManyRequests = "Too Many Requests. Try Again In A Minute.";
     }
 
     /// <summary>
@@ -755,6 +1106,9 @@ namespace CatholicConnect.Donor.Application.Constants
     {
         /// <summary>The sign-in failed with an exception.</summary>
         public const string SignInFailed = "Donor sign-in failed.";
+
+        /// <summary>A sign-in from the CFR app hub failed with an exception.</summary>
+        public const string LaunchSignInFailed = "Donor sign-in from a CFR launch failed.";
 
         /// <summary>The session could not be read.</summary>
         public const string GetSessionFailed = "Reading the Donor session of user {UserId} failed.";
@@ -827,6 +1181,9 @@ namespace CatholicConnect.Donor.Application.Constants
 
         /// <summary>A stored logo file is not in the folder.</summary>
         public const string LogoFileMissing = "The logo file of organisation {OrganizationId} is missing.";
+
+        /// <summary>The Acutis logo of an organisation could not be read; Donor's own logo is used.</summary>
+        public const string AcutisLogoFailed = "The Acutis logo of organisation {OrganizationId} could not be read; the Donor logo is used.";
 
         /// <summary>A replaced or orphan file could not be deleted.</summary>
         public const string FileCleanupFailed = "Deleting the file {FileName} failed.";
@@ -933,6 +1290,45 @@ namespace CatholicConnect.Donor.Application.Constants
         /// <summary>A payment callback without a valid signature was refused (the body is not logged).</summary>
         public const string PaymentSignatureRefused = "A payment callback with an invalid signature was refused.";
 
+        /// <summary>A MattMoney call failed at the transport or answered a non-success HTTP status (no secret or body logged).</summary>
+        public const string MattMoneyCallFailed = "The MattMoney call {Operation} for organisation {OrganizationId} failed with HTTP status {StatusCode}.";
+
+        /// <summary>MattMoney refused a call (ResultCode 1 or 2); ResultDetail is a message for the logs (contract, Parties and keys).</summary>
+        public const string MattMoneyRefused = "MattMoney refused {Operation} for organisation {OrganizationId} with result code {ResultCode}: {ResultDetail}";
+
+        /// <summary>An organisation has no usable MattMoney key (not registered, or the key cannot be decrypted).</summary>
+        public const string MattMoneyKeyMissing = "Organisation {OrganizationId} has no usable MattMoney key.";
+
+        /// <summary>A hosted-page return with an invalid or expired signature was refused.</summary>
+        public const string PaymentReturnRefused = "A hosted-page return with an invalid or expired signature was refused for user {UserId}.";
+
+        /// <summary>A signed hosted-page return naming another payer than the signed-in user was refused (contract v2: no replay onto another account).</summary>
+        public const string PaymentReturnOtherUser = "A hosted-page return of payer {PartnerUserId} was refused for user {UserId}.";
+
+        /// <summary>A hosted-page return could not be recorded.</summary>
+        public const string PaymentReturnFailed = "Recording the hosted-page return of user {UserId} failed.";
+
+        /// <summary>A hosted-page return was not applied by the procedure.</summary>
+        public const string PaymentReturnNotApplied = "The hosted-page return of donation {DonationId} was not applied, outcome {Outcome}.";
+
+        /// <summary>The account set-up page could not be started.</summary>
+        public const string StartAccountSetupFailed = "Starting the payment account set-up of user {UserId} failed.";
+
+        /// <summary>The registration of an organisation with MattMoney failed.</summary>
+        public const string RegisterOrganizationPaymentFailed = "Registering organisation {OrganizationId} with MattMoney failed.";
+
+        /// <summary>A signed settings push could not be applied.</summary>
+        public const string OrganizationSettingsFailed = "Applying the MattMoney settings of organisation {OrganizationId} failed.";
+
+        /// <summary>The summary of one run of the daily job of the automatic instalments.</summary>
+        public const string RecurringChargeRun = "The recurring charge run claimed {Claimed}, charged {Charged} and failed {Failed} instalments.";
+
+        /// <summary>One instalment of the daily job could not be charged or applied (it is retried the next day).</summary>
+        public const string RecurringChargeItemFailed = "Charging instalment {DonationId} failed.";
+
+        /// <summary>A run of the daily job failed.</summary>
+        public const string RecurringChargeRunFailed = "The recurring charge run failed.";
+
         /// <summary>A schedule or money pledge could not be read for edit.</summary>
         public const string GetScheduleFailed = "Reading a schedule for edit of user {UserId} failed.";
 
@@ -947,5 +1343,89 @@ namespace CatholicConnect.Donor.Application.Constants
 
         /// <summary>The Failed Donations list could not be read.</summary>
         public const string GetFailedDonationsFailed = "Reading the failed donations of user {UserId} failed.";
+
+        /// <summary>The wishlist or its count could not be read.</summary>
+        public const string GetWishlistFailed = "Reading the wishlist of user {UserId} failed.";
+
+        /// <summary>A wishlist add or remove failed.</summary>
+        public const string SaveWishlistFailed = "Changing the wishlist of user {UserId} failed.";
+
+        /// <summary>A wishlist payment failed with an exception (rows already charged keep their result).</summary>
+        public const string PayWishlistFailed = "Paying the wishlist of user {UserId} failed.";
+
+        /// <summary>The save of a wishlist payment row was refused by the procedure (the row is reported as not saved; nothing was charged).</summary>
+        public const string WishlistRowRefused = "The wishlist payment row of event {EventId} was refused with outcome {Outcome}.";
+
+        /// <summary>The donor event cards could not be read.</summary>
+        public const string GetDonorEventsFailed = "Reading the event cards of user {UserId} failed.";
+
+        /// <summary>The details of an event could not be read.</summary>
+        public const string GetDonorEventDetailsFailed = "Reading the details of event {EventId} for user {UserId} failed.";
+
+        /// <summary>The upcoming events could not be read.</summary>
+        public const string GetUpcomingEventsFailed = "Reading the upcoming events of organisation {OrganizationId} failed.";
+
+        /// <summary>The Event Settings list could not be read.</summary>
+        public const string GetEventSettingsFailed = "Reading the event settings of organisation {OrganizationId} failed.";
+
+        /// <summary>An Event Settings save failed with an exception.</summary>
+        public const string SaveEventSettingsFailed = "Saving the event settings of organisation {OrganizationId} failed.";
+
+        /// <summary>A share (link, e-mail or group) failed with an exception.</summary>
+        public const string ShareEventFailed = "Sharing event {EventId} by user {UserId} failed.";
+
+        /// <summary>An e-mail share was stored while mail is off: the number of messages and the sharer only, never an address or a token.</summary>
+        public const string ShareMailNotSent = "{Count} share mails of user {UserId} would be sent, but mail is off.";
+
+        /// <summary>The group picker or the Shared Events list could not be read.</summary>
+        public const string GetSharedEventsFailed = "Reading the shared events of user {UserId} failed.";
+
+        /// <summary>A share link could not be resolved (anonymous; never the token).</summary>
+        public const string ResolveShareFailed = "Resolving a share link failed.";
+
+        /// <summary>A share link could not be accepted (never the token).</summary>
+        public const string AcceptShareFailed = "Accepting a share link by user {UserId} failed.";
+
+        /// <summary>A tree event picker could not be read.</summary>
+        public const string GetTreeEventsFailed = "Reading the tree events of user {UserId} failed.";
+
+        /// <summary>A tree of an event could not be read.</summary>
+        public const string GetEventTreeFailed = "Reading the tree of event {EventId} for user {UserId} failed.";
+
+        /// <summary>A feedback read or write failed with an exception.</summary>
+        public const string FeedbackFailed = "A feedback action of user {UserId} in organisation {OrganizationId} failed.";
+
+        /// <summary>A survey read or write of the builder failed with an exception.</summary>
+        public const string SurveyFailed = "A survey action on survey {SurveyId} by user {UserId} failed.";
+
+        /// <summary>A stored survey image file is not in the folder.</summary>
+        public const string SurveyImageFileMissing = "The image file of survey {SurveyId} is missing.";
+
+        /// <summary>The survey settings could not be read or saved.</summary>
+        public const string SurveySettingFailed = "The survey settings of organisation {OrganizationId} failed.";
+
+        /// <summary>A survey answer read or save failed with an exception.</summary>
+        public const string SurveyAnswerFailed = "A survey answer action on survey {SurveyId} for event {EventId} by user {UserId} failed.";
+
+        /// <summary>A survey report read or export failed with an exception.</summary>
+        public const string SurveyReportFailed = "A survey report on survey {SurveyId} by user {UserId} failed.";
+
+        /// <summary>A survey share read or save failed with an exception.</summary>
+        public const string SurveyShareFailed = "Sharing survey {SurveyId} by user {UserId} failed.";
+
+        /// <summary>A survey share was stored while mail is off: the number of messages and the sharer only, never an address or a token.</summary>
+        public const string SurveyShareMailNotSent = "{Count} survey share mails of user {UserId} would be sent, but mail is off.";
+
+        /// <summary>A survey share link could not be resolved (anonymous; never the token).</summary>
+        public const string ResolveSurveyShareFailed = "Resolving a survey share link failed.";
+
+        /// <summary>A survey share link could not be opened (never the token).</summary>
+        public const string OpenSurveyShareFailed = "Opening a survey share link by user {UserId} failed.";
+
+        /// <summary>A report read or export failed with an exception.</summary>
+        public const string ReportFailed = "The {Report} report of user {UserId} in organisation {OrganizationId} failed.";
+
+        /// <summary>A dashboard or notification read failed with an exception.</summary>
+        public const string DashboardFailed = "The {Dashboard} dashboard of user {UserId} in organisation {OrganizationId} failed.";
     }
 }

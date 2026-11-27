@@ -39,17 +39,23 @@ namespace CatholicConnect.Unified
             /// <summary>Creates the one-time transfer that signs an Acutis administrator in as the administrator of a diocese or a parish (DioceseController, ParishController).</summary>
             public const string CreateLoginTransfer = nameof(CreateLoginTransfer);
 
-            /// <summary>Returns a page of Acutis users (UserController).</summary>
+            /// <summary>Returns a page of Acutis users (UserController); a page of the portal accounts of a congregation (CongregationUserController).</summary>
             public const string GetUsers = nameof(GetUsers);
 
             /// <summary>Returns one Acutis user (UserController).</summary>
             public const string GetUser = nameof(GetUser);
 
-            /// <summary>Adds an Acutis user (UserController).</summary>
+            /// <summary>Adds an Acutis user (UserController); adds the Provincial of a congregation or province (CongregationUserController).</summary>
             public const string SaveUser = nameof(SaveUser);
 
-            /// <summary>Updates an Acutis user (UserController).</summary>
+            /// <summary>Updates an Acutis user (UserController); updates a portal account of a congregation (CongregationUserController).</summary>
             public const string UpdateUser = nameof(UpdateUser);
+
+            /// <summary>Deactivates a portal account of a congregation (CongregationUserController).</summary>
+            public const string DeactivateUser = nameof(DeactivateUser);
+
+            /// <summary>Sets a new password of a portal account of a congregation (CongregationUserController).</summary>
+            public const string ResetUserPassword = nameof(ResetUserPassword);
 
             /// <summary>Deletes an Acutis user (UserController).</summary>
             public const string DeleteUser = nameof(DeleteUser);
@@ -170,6 +176,77 @@ namespace CatholicConnect.Unified
 
             /// <summary>Saves the readings of an uploaded Excel workbook, all or none (LiturgyReadingController).</summary>
             public const string ImportCommit = nameof(ImportCommit);
+            /// <summary>Lists the congregation master, paged (CongregationController).</summary>
+            public const string GetCongregations = nameof(GetCongregations);
+            /// <summary>Gets one congregation of the master (CongregationController).</summary>
+            public const string GetCongregation = nameof(GetCongregation);
+            /// <summary>Gets the matching active congregations and the dioceses (CongregationController).</summary>
+            public const string GetCongregationOptions = nameof(GetCongregationOptions);
+            /// <summary>Adds a congregation to the master (CongregationController).</summary>
+            public const string SaveCongregation = nameof(SaveCongregation);
+            /// <summary>Updates a congregation of the master (CongregationController).</summary>
+            public const string UpdateCongregation = nameof(UpdateCongregation);
+            /// <summary>Deletes a congregation of the master (CongregationController).</summary>
+            public const string DeleteCongregation = nameof(DeleteCongregation);
+            /// <summary>Returns the logo of a congregation as a file (CongregationController).</summary>
+            public const string GetCongregationLogo = nameof(GetCongregationLogo);
+            /// <summary>Uploads the logo of a congregation (CongregationController).</summary>
+            public const string SaveCongregationLogo = nameof(SaveCongregationLogo);
+            /// <summary>Removes the logo of a congregation (CongregationController).</summary>
+            public const string DeleteCongregationLogo = nameof(DeleteCongregationLogo);
+            /// <summary>Lists the provinces of a congregation, paged (CongregationProvinceController).</summary>
+            public const string GetProvinces = nameof(GetProvinces);
+            /// <summary>Gets one province (CongregationProvinceController).</summary>
+            public const string GetProvince = nameof(GetProvince);
+            /// <summary>Adds a province to a congregation (CongregationProvinceController).</summary>
+            public const string SaveProvince = nameof(SaveProvince);
+            /// <summary>Updates a province (CongregationProvinceController).</summary>
+            public const string UpdateProvince = nameof(UpdateProvince);
+            /// <summary>Deletes a province (CongregationProvinceController).</summary>
+            public const string DeleteProvince = nameof(DeleteProvince);
+            /// <summary>Lists the dioceses' congregation requests, paged (CongregationRequestController).</summary>
+            public const string GetRequests = nameof(GetRequests);
+            /// <summary>Gets one congregation request with the similar congregations (CongregationRequestController).</summary>
+            public const string GetRequest = nameof(GetRequest);
+            /// <summary>Approves a congregation request as new or linked (CongregationRequestController).</summary>
+            public const string ApproveRequest = nameof(ApproveRequest);
+            /// <summary>Rejects a congregation request with a note (CongregationRequestController).</summary>
+            public const string RejectRequest = nameof(RejectRequest);
+
+            /// <summary>Returns the CFR sync overview: whether CFR is configured and the counts per entity type (CfrSyncController).</summary>
+            public const string GetCfrSyncStatus = nameof(GetCfrSyncStatus);
+            /// <summary>Returns one page of the dioceses, parishes, missions and administrators with the status of their latest CFR push (CfrSyncController).</summary>
+            public const string GetCfrSyncList = nameof(GetCfrSyncList);
+            /// <summary>Returns the audit history of one entity of the CFR sync (CfrSyncController).</summary>
+            public const string GetCfrSyncAudit = nameof(GetCfrSyncAudit);
+            /// <summary>Pushes one bounded batch of dioceses, parishes and administrators to CFR, or previews it (CfrSyncController).</summary>
+            public const string RunCfrSync = nameof(RunCfrSync);
+            /// <summary>Pushes one entity to CFR again (CfrSyncController).</summary>
+            public const string RetryCfrSyncRow = nameof(RetryCfrSyncRow);
+            /// <summary>Turns Enable CFR on or off for a Donor and Event organisation (OrganizationCfrSyncController).</summary>
+            public const string UpdateCfrEnabled = nameof(UpdateCfrEnabled);
+            /// <summary>Lists the Donor and Event organisations of optionccom_ed, paged (OrganizationController).</summary>
+            public const string GetOrganizations = nameof(GetOrganizations);
+            /// <summary>Gets one Donor and Event organisation (OrganizationController).</summary>
+            public const string GetOrganization = nameof(GetOrganization);
+            /// <summary>Gets the states and countries of the organisation form (OrganizationController).</summary>
+            public const string GetOrganizationOptions = nameof(GetOrganizationOptions);
+            /// <summary>Adds a Donor and Event organisation with its first Admin account (OrganizationController).</summary>
+            public const string SaveOrganization = nameof(SaveOrganization);
+            /// <summary>Updates a Donor and Event organisation (OrganizationController).</summary>
+            public const string UpdateOrganization = nameof(UpdateOrganization);
+            /// <summary>Lists the organisations whose Donor licence has not ended, with their Donor and Event access, paged (OrganizationAccessRightController).</summary>
+            public const string GetOrganizationAccessRights = nameof(GetOrganizationAccessRights);
+            /// <summary>Saves the Donor and Event access of a page of organisations (OrganizationAccessRightController).</summary>
+            public const string SaveOrganizationAccessRights = nameof(SaveOrganizationAccessRights);
+            /// <summary>Gets an organisation's logo for the organisation form (OrganizationController).</summary>
+            public const string GetOrganizationLogo = nameof(GetOrganizationLogo);
+            /// <summary>Uploads an organisation's logo (OrganizationController).</summary>
+            public const string SaveOrganizationLogo = nameof(SaveOrganizationLogo);
+            /// <summary>Removes an organisation's logo (OrganizationController).</summary>
+            public const string DeleteOrganizationLogo = nameof(DeleteOrganizationLogo);
+            /// <summary>Gets an organisation's logo without a sign-in, for Donor's server (OrganizationLogoController).</summary>
+            public const string GetOrganizationLogoImage = nameof(GetOrganizationLogoImage);
         }
 
         /// <summary>
@@ -199,6 +276,9 @@ namespace CatholicConnect.Unified
             /// <summary>Signs in with the one-time transfer made by an Acutis administrator (AuthenticationController); anonymous.</summary>
             public const string ConsumeLoginTransfer = nameof(ConsumeLoginTransfer);
 
+            /// <summary>Signs in with the one-time code of a CFR app hub launch (AuthenticationController); anonymous.</summary>
+            public const string AuthenticateLaunch = nameof(AuthenticateLaunch);
+
             /// <summary>Returns the signed-in user's diocese (DioceseController).</summary>
             public const string GetDiocese = nameof(GetDiocese);
 
@@ -226,22 +306,28 @@ namespace CatholicConnect.Unified
             /// <summary>Deletes a vicariate (VicariateController).</summary>
             public const string DeleteVicariate = nameof(DeleteVicariate);
 
-            /// <summary>Returns a page of parishes (ParishController).</summary>
+            /// <summary>Returns the parishes that can be added to a vicariate (VicariateController).</summary>
+            public const string GetVicariateParishOptions = nameof(GetVicariateParishOptions);
+
+            /// <summary>Adds parishes to a vicariate (VicariateController).</summary>
+            public const string AddParishesToVicariate = nameof(AddParishesToVicariate);
+
+            /// <summary>Returns a page of parishes (ParishController); one page of the parish links of a congregation (MenCongregationParish and WomenCongregationParish controllers).</summary>
             public const string GetParishes = nameof(GetParishes);
 
             /// <summary>Returns one parish with its mission parishes, administrator and clergy (ParishController).</summary>
             public const string GetParish = nameof(GetParish);
 
-            /// <summary>Returns the lists of the parish form (ParishController).</summary>
+            /// <summary>Returns the lists of the parish form (ParishController); the parishes of the diocese matching a prefix (MenCongregationParish and WomenCongregationParish controllers).</summary>
             public const string GetParishOptions = nameof(GetParishOptions);
 
-            /// <summary>Adds a parish (ParishController).</summary>
+            /// <summary>Adds a parish (ParishController); links a congregation to a parish (MenCongregationParish and WomenCongregationParish controllers).</summary>
             public const string SaveParish = nameof(SaveParish);
 
-            /// <summary>Updates a parish (ParishController).</summary>
+            /// <summary>Updates a parish (ParishController); updates a congregation parish link (MenCongregationParish and WomenCongregationParish controllers).</summary>
             public const string UpdateParish = nameof(UpdateParish);
 
-            /// <summary>Deletes a parish (ParishController).</summary>
+            /// <summary>Deletes a parish (ParishController); deletes a congregation parish link (MenCongregationParish and WomenCongregationParish controllers).</summary>
             public const string DeleteParish = nameof(DeleteParish);
 
             /// <summary>Returns a page of mission parishes (MissionParishController).</summary>
@@ -265,7 +351,13 @@ namespace CatholicConnect.Unified
             /// <summary>Saves the General Settings of the diocese (DioceseSettingController).</summary>
             public const string SaveSetting = nameof(SaveSetting);
 
-            /// <summary>Returns one banner image of the diocese (DioceseSettingController).</summary>
+            /// <summary>Returns the time zone of the diocese (DioceseSettingController).</summary>
+            public const string GetTimeZone = nameof(GetTimeZone);
+
+            /// <summary>Saves the time zone of the diocese (DioceseSettingController).</summary>
+            public const string SaveTimeZone = nameof(SaveTimeZone);
+
+            /// <summary>Returns one banner image of the diocese (DioceseSettingController), or the banner of a news item (NewsController) or an event (ChurchEventController).</summary>
             public const string GetBanner = nameof(GetBanner);
 
             /// <summary>Uploads a banner image of the diocese (DioceseSettingController).</summary>
@@ -640,6 +732,15 @@ namespace CatholicConnect.Unified
             /// <summary>Saves the Bishop's message (BishopMessageController).</summary>
             public const string SaveMessage = nameof(SaveMessage);
 
+            /// <summary>Returns a page of the version history of the Bishop's message (BishopMessageController).</summary>
+            public const string GetMessageHistory = nameof(GetMessageHistory);
+
+            /// <summary>Returns one saved version of the Bishop's message (BishopMessageController).</summary>
+            public const string GetMessageVersion = nameof(GetMessageVersion);
+
+            /// <summary>Restores a saved version of the Bishop's message as a new version (BishopMessageController).</summary>
+            public const string RestoreMessageVersion = nameof(RestoreMessageVersion);
+
             /// <summary>Returns the dashboard of the signed-in user's diocese (DashboardController).</summary>
             public const string GetDashboard = nameof(GetDashboard);
 
@@ -697,7 +798,8 @@ namespace CatholicConnect.Unified
             /// <summary>Returns one religious person with the sacraments, education and formation (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
             public const string GetPerson = nameof(GetPerson);
 
-            /// <summary>Returns the lists of the religious person form (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
+            /// <summary>Returns the lists of the religious person form (ReligiousMen, ReligiousWomen and Seminarians controllers), or the persons who can become members
+            /// of a congregation (MenCongregationMember and WomenCongregationMember controllers).</summary>
             public const string GetPersonOptions = nameof(GetPersonOptions);
 
             /// <summary>Adds a religious person (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
@@ -708,6 +810,356 @@ namespace CatholicConnect.Unified
 
             /// <summary>Deletes a religious person (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
             public const string DeletePerson = nameof(DeletePerson);
+
+            /// <summary>Returns one page of the congregations present in the diocese (MenCongregation and WomenCongregation controllers).</summary>
+            public const string GetCongregations = nameof(GetCongregations);
+
+            /// <summary>Returns the congregations of the master not yet present in the diocese that match a prefix (MenCongregation and WomenCongregation controllers).</summary>
+            public const string GetMasterOptions = nameof(GetMasterOptions);
+
+            /// <summary>Returns the provinces of a congregation of the master (MenCongregation and WomenCongregation controllers).</summary>
+            public const string GetProvinceOptions = nameof(GetProvinceOptions);
+
+            /// <summary>Adds a congregation of the master to the diocese (MenCongregation and WomenCongregation controllers).</summary>
+            public const string SaveCongregation = nameof(SaveCongregation);
+
+            /// <summary>Removes a congregation from the diocese (MenCongregation and WomenCongregation controllers).</summary>
+            public const string DeleteCongregation = nameof(DeleteCongregation);
+
+            /// <summary>Returns one page of the diocese's requests for a new congregation (MenCongregationRequest and WomenCongregationRequest controllers).</summary>
+            public const string GetRequests = nameof(GetRequests);
+
+            /// <summary>Sends a request for a new congregation (MenCongregationRequest and WomenCongregationRequest controllers).</summary>
+            public const string SaveRequest = nameof(SaveRequest);
+
+            /// <summary>Withdraws a pending request for a new congregation (MenCongregationRequest and WomenCongregationRequest controllers).</summary>
+            public const string WithdrawRequest = nameof(WithdrawRequest);
+
+            /// <summary>Returns one congregation present in the diocese with the master card (MenCongregation and WomenCongregation controllers).</summary>
+            public const string GetCongregation = nameof(GetCongregation);
+
+            /// <summary>Updates a congregation present in the diocese (MenCongregation and WomenCongregation controllers).</summary>
+            public const string UpdateCongregation = nameof(UpdateCongregation);
+
+            /// <summary>Returns the active congregations present in the diocese (MenCongregation and WomenCongregation controllers).</summary>
+            public const string GetCongregationOptions = nameof(GetCongregationOptions);
+
+            /// <summary>Returns one page of the houses of a congregation (MenCongregationHouse and WomenCongregationHouse controllers).</summary>
+            public const string GetHouses = nameof(GetHouses);
+
+            /// <summary>Returns one house of a congregation (MenCongregationHouse and WomenCongregationHouse controllers).</summary>
+            public const string GetHouse = nameof(GetHouse);
+
+            /// <summary>Returns the house types and the houses of a congregation (MenCongregationHouse and WomenCongregationHouse controllers).</summary>
+            public const string GetHouseOptions = nameof(GetHouseOptions);
+
+            /// <summary>Adds a house to a congregation (MenCongregationHouse and WomenCongregationHouse controllers).</summary>
+            public const string SaveHouse = nameof(SaveHouse);
+
+            /// <summary>Updates a house of a congregation (MenCongregationHouse and WomenCongregationHouse controllers).</summary>
+            public const string UpdateHouse = nameof(UpdateHouse);
+
+            /// <summary>Deletes a house of a congregation (MenCongregationHouse and WomenCongregationHouse controllers).</summary>
+            public const string DeleteHouse = nameof(DeleteHouse);
+
+            /// <summary>Ends a congregation parish link (MenCongregationParish and WomenCongregationParish controllers).</summary>
+            public const string EndParish = nameof(EndParish);
+
+            /// <summary>Returns one page of the documents of a congregation (MenCongregationDocument and WomenCongregationDocument controllers).</summary>
+            public const string GetDocuments = nameof(GetDocuments);
+
+            /// <summary>Returns the congregation document types (MenCongregationDocument and WomenCongregationDocument controllers).</summary>
+            public const string GetDocumentTypeOptions = nameof(GetDocumentTypeOptions);
+
+            /// <summary>Returns the file of a congregation document (MenCongregationDocument and WomenCongregationDocument controllers).</summary>
+            public const string GetDocumentFile = nameof(GetDocumentFile);
+
+            /// <summary>Uploads a document of a congregation (MenCongregationDocument and WomenCongregationDocument controllers).</summary>
+            public const string SaveDocument = nameof(SaveDocument);
+
+            /// <summary>Deletes a document of a congregation and its file (MenCongregationDocument and WomenCongregationDocument controllers).</summary>
+            public const string DeleteDocument = nameof(DeleteDocument);
+
+            /// <summary>Returns one page of the members of a congregation (MenCongregationMember and WomenCongregationMember controllers).</summary>
+            public const string GetMembers = nameof(GetMembers);
+
+            /// <summary>Returns one member of a congregation with the person summary (MenCongregationMember and WomenCongregationMember controllers).</summary>
+            public const string GetMember = nameof(GetMember);
+
+            /// <summary>Adds an existing person to a congregation as a member (MenCongregationMember and WomenCongregationMember controllers).</summary>
+            public const string SaveMember = nameof(SaveMember);
+
+            /// <summary>Updates the member fields of a congregation member (MenCongregationMember and WomenCongregationMember controllers).</summary>
+            public const string UpdateMember = nameof(UpdateMember);
+
+            /// <summary>Unlinks a member from a congregation (MenCongregationMember and WomenCongregationMember controllers).</summary>
+            public const string DeleteMember = nameof(DeleteMember);
+
+            /// <summary>Returns one page of the members in formation of a congregation (MenCongregationFormation and WomenCongregationFormation controllers).</summary>
+            public const string GetFormation = nameof(GetFormation);
+
+            /// <summary>Returns the formation history of a congregation member (MenCongregationFormation and WomenCongregationFormation controllers).</summary>
+            public const string GetMemberFormation = nameof(GetMemberFormation);
+
+            /// <summary>Returns the formation stages of the type (MenCongregationFormation and WomenCongregationFormation controllers).</summary>
+            public const string GetFormationStageOptions = nameof(GetFormationStageOptions);
+
+            /// <summary>Returns one page of the assignments of a congregation or a member (MenCongregationAssignment and WomenCongregationAssignment controllers).</summary>
+            public const string GetAssignments = nameof(GetAssignments);
+
+            /// <summary>Returns one assignment of a congregation member (MenCongregationAssignment and WomenCongregationAssignment controllers).</summary>
+            public const string GetAssignment = nameof(GetAssignment);
+
+            /// <summary>Returns the places, roles and countries of an assignment kind (MenCongregationAssignment and WomenCongregationAssignment controllers).</summary>
+            public const string GetTargetOptions = nameof(GetTargetOptions);
+
+            /// <summary>Adds an assignment to a congregation member (MenCongregationAssignment and WomenCongregationAssignment controllers).</summary>
+            public const string SaveAssignment = nameof(SaveAssignment);
+
+            /// <summary>Updates an assignment of a congregation member (MenCongregationAssignment and WomenCongregationAssignment controllers).</summary>
+            public const string UpdateAssignment = nameof(UpdateAssignment);
+
+            /// <summary>Ends an assignment of a congregation member (MenCongregationAssignment and WomenCongregationAssignment controllers).</summary>
+            public const string EndAssignment = nameof(EndAssignment);
+
+            /// <summary>Deletes an assignment of a congregation member (MenCongregationAssignment and WomenCongregationAssignment controllers).</summary>
+            public const string DeleteAssignment = nameof(DeleteAssignment);
+
+            /// <summary>Returns one page of the absences of a congregation or a member (MenCongregationAbsence and WomenCongregationAbsence controllers).</summary>
+            public const string GetAbsences = nameof(GetAbsences);
+
+            /// <summary>Returns one absence of a congregation member (MenCongregationAbsence and WomenCongregationAbsence controllers).</summary>
+            public const string GetAbsence = nameof(GetAbsence);
+
+            /// <summary>Returns the absence purposes, the countries and the diocese country (MenCongregationAbsence and WomenCongregationAbsence controllers).</summary>
+            public const string GetAbsenceOptions = nameof(GetAbsenceOptions);
+
+            /// <summary>Records an absence of a congregation member (MenCongregationAbsence and WomenCongregationAbsence controllers).</summary>
+            public const string SaveAbsence = nameof(SaveAbsence);
+
+            /// <summary>Updates an absence of a congregation member (MenCongregationAbsence and WomenCongregationAbsence controllers).</summary>
+            public const string UpdateAbsence = nameof(UpdateAbsence);
+
+            /// <summary>Records the return of an absence of a congregation member (MenCongregationAbsence and WomenCongregationAbsence controllers).</summary>
+            public const string RecordReturn = nameof(RecordReturn);
+
+            /// <summary>Deletes an absence of a congregation member (MenCongregationAbsence and WomenCongregationAbsence controllers).</summary>
+            public const string DeleteAbsence = nameof(DeleteAbsence);
+
+            /// <summary>Returns one page of the works of a congregation (MenCongregationWork and WomenCongregationWork controllers).</summary>
+            public const string GetWorks = nameof(GetWorks);
+
+            /// <summary>Returns one work of a congregation (MenCongregationWork and WomenCongregationWork controllers).</summary>
+            public const string GetWork = nameof(GetWork);
+
+            /// <summary>Returns one page of the congregation summary report (CongregationReportController; PortalReportController, Congregation portal).</summary>
+            public const string GetSummary = nameof(GetSummary);
+
+            /// <summary>Returns one page of the members away now and overdue (CongregationReportController; PortalReportController, Congregation portal).</summary>
+            public const string GetAwayMembers = nameof(GetAwayMembers);
+
+            /// <summary>Returns one page of the temporary assignments ending soon or overdue (CongregationReportController; PortalReportController, Congregation portal).</summary>
+            public const string GetAssignmentsEnding = nameof(GetAssignmentsEnding);
+
+            /// <summary>Returns the work types and the works of every congregation in the diocese (MenCongregationWork and WomenCongregationWork controllers).</summary>
+            public const string GetWorkOptions = nameof(GetWorkOptions);
+
+            /// <summary>Adds a work to a congregation (MenCongregationWork and WomenCongregationWork controllers).</summary>
+            public const string SaveWork = nameof(SaveWork);
+
+            /// <summary>Updates a work of a congregation (MenCongregationWork and WomenCongregationWork controllers).</summary>
+            public const string UpdateWork = nameof(UpdateWork);
+
+            /// <summary>Deletes a work of a congregation (MenCongregationWork and WomenCongregationWork controllers).</summary>
+            public const string DeleteWork = nameof(DeleteWork);
+
+            /// <summary>Returns one page of the Approvals inbox ({Men|Women}CongregationApprovalController).</summary>
+            public const string GetApprovals = nameof(GetApprovals);
+
+            /// <summary>Returns one item of the Approvals inbox ({Men|Women}CongregationApprovalController).</summary>
+            public const string GetApproval = nameof(GetApproval);
+
+            /// <summary>Returns the pending approval counts per congregation ({Men|Women}CongregationApprovalController).</summary>
+            public const string GetPendingCounts = nameof(GetPendingCounts);
+
+            /// <summary>Returns the read-only switch of a congregation ({Men|Women}CongregationApprovalController).</summary>
+            public const string GetPortalManaged = nameof(GetPortalManaged);
+
+            /// <summary>Approves a pending item ({Men|Women}CongregationApprovalController).</summary>
+            public const string ApproveItem = nameof(ApproveItem);
+
+            /// <summary>Declines a pending item with a note ({Men|Women}CongregationApprovalController).</summary>
+            public const string DeclineItem = nameof(DeclineItem);
+
+            /// <summary>Returns one page of every ministry body of the diocese, all kinds or one (MinistryOverviewController).</summary>
+            public const string GetMinistryOverview = nameof(GetMinistryOverview);
+
+            /// <summary>Forwards a GET call to the legacy OptionC Diocese API (LegacyDioceseController).</summary>
+            public const string ForwardLegacyGet = nameof(ForwardLegacyGet);
+
+            /// <summary>Forwards a POST call to the legacy OptionC Diocese API (LegacyDioceseController).</summary>
+            public const string ForwardLegacyPost = nameof(ForwardLegacyPost);
+
+            /// <summary>Forwards a PUT call to the legacy OptionC Diocese API (LegacyDioceseController).</summary>
+            public const string ForwardLegacyPut = nameof(ForwardLegacyPut);
+
+            /// <summary>Forwards a DELETE call to the legacy OptionC Diocese API (LegacyDioceseController).</summary>
+            public const string ForwardLegacyDelete = nameof(ForwardLegacyDelete);
+
+            /// <summary>Returns one page of the notifications the diocese sent to parishes (ParishNotificationController).</summary>
+            public const string GetParishNotifications = nameof(GetParishNotifications);
+
+            /// <summary>Returns one notification sent to parishes, with its text and its parishes (ParishNotificationController).</summary>
+            public const string GetParishNotification = nameof(GetParishNotification);
+
+            /// <summary>Returns the vicariates and the parishes of the notification form (ParishNotificationController).</summary>
+            public const string GetParishNotificationOptions = nameof(GetParishNotificationOptions);
+
+            /// <summary>Sends a notification to parishes (ParishNotificationController).</summary>
+            public const string SaveParishNotification = nameof(SaveParishNotification);
+
+            /// <summary>Cancels a notification sent to parishes (ParishNotificationController).</summary>
+            public const string CancelParishNotification = nameof(CancelParishNotification);
+            /// <summary>Returns one page of the news items the caller may see (NewsController).</summary>
+            public const string GetNewsList = nameof(GetNewsList);
+
+            /// <summary>Returns one news item with its parishes, roles, tags and files (NewsController).</summary>
+            public const string GetNewsById = nameof(GetNewsById);
+
+            /// <summary>Returns the categories, roles and parishes of the news form (NewsController).</summary>
+            public const string GetNewsOptions = nameof(GetNewsOptions);
+
+            /// <summary>Adds a news item (NewsController).</summary>
+            public const string SaveNews = nameof(SaveNews);
+
+            /// <summary>Updates a news item (NewsController).</summary>
+            public const string UpdateNews = nameof(UpdateNews);
+
+            /// <summary>Deletes a news item (NewsController).</summary>
+            public const string DeleteNews = nameof(DeleteNews);
+
+            /// <summary>Uploads the banner of a news item (NewsController) or an event (ChurchEventController); GetBanner serves it.</summary>
+            public const string UploadBanner = nameof(UploadBanner);
+
+            /// <summary>Removes the banner of a news item (NewsController) or an event (ChurchEventController).</summary>
+            public const string RemoveBanner = nameof(RemoveBanner);
+
+            /// <summary>Uploads a gallery image or attachment of a news item (NewsController), or a gallery image or the flyer of an event (ChurchEventController).</summary>
+            public const string UploadFile = nameof(UploadFile);
+
+            /// <summary>Converts a finished, published event into a draft news item (NewsController).</summary>
+            public const string ConvertEventToNews = nameof(ConvertEventToNews);
+
+            /// <summary>Removes a gallery image or attachment of a news item (NewsController), or a gallery image or the flyer of an event (ChurchEventController).</summary>
+            public const string DeleteFile = nameof(DeleteFile);
+
+            /// <summary>Returns a gallery image or attachment of a news item (NewsController), or a gallery image or the flyer of an event (ChurchEventController).</summary>
+            public const string GetFile = nameof(GetFile);
+
+            /// <summary>Returns one page of the events the caller may see (ChurchEventController).</summary>
+            public const string GetEventList = nameof(GetEventList);
+
+            /// <summary>Returns one event with its parishes, roles, files and related events (ChurchEventController).</summary>
+            public const string GetEventById = nameof(GetEventById);
+
+            /// <summary>Returns the categories, roles and parishes of the event form (ChurchEventController).</summary>
+            public const string GetEventOptions = nameof(GetEventOptions);
+
+            /// <summary>Returns the occurrences of the visible events in a date range (ChurchEventController).</summary>
+            public const string GetEventCalendar = nameof(GetEventCalendar);
+
+            /// <summary>Adds an event (ChurchEventController).</summary>
+            public const string SaveEvent = nameof(SaveEvent);
+
+            /// <summary>Updates an event (ChurchEventController).</summary>
+            public const string UpdateEvent = nameof(UpdateEvent);
+
+            /// <summary>Deletes an event (ChurchEventController).</summary>
+            public const string DeleteEvent = nameof(DeleteEvent);
+
+            /// <summary>Returns one page of the newsletters the caller may see (NewsletterController).</summary>
+            public const string GetNewsletterList = nameof(GetNewsletterList);
+
+            /// <summary>Returns one newsletter with its parishes, roles and issue file (NewsletterController).</summary>
+            public const string GetNewsletterById = nameof(GetNewsletterById);
+
+            /// <summary>Returns the publications, roles and parishes of the newsletter form (NewsletterController).</summary>
+            public const string GetNewsletterOptions = nameof(GetNewsletterOptions);
+
+            /// <summary>Adds a newsletter (NewsletterController).</summary>
+            public const string SaveNewsletter = nameof(SaveNewsletter);
+
+            /// <summary>Updates a newsletter (NewsletterController).</summary>
+            public const string UpdateNewsletter = nameof(UpdateNewsletter);
+
+            /// <summary>Deletes a newsletter (NewsletterController).</summary>
+            public const string DeleteNewsletter = nameof(DeleteNewsletter);
+
+            /// <summary>Makes a newsletter the current issue of its publication, or not current (NewsletterController).</summary>
+            public const string SetCurrentNewsletter = nameof(SetCurrentNewsletter);
+
+            /// <summary>Uploads the cover of a newsletter (NewsletterController); GetCover serves it.</summary>
+            public const string UploadCover = nameof(UploadCover);
+
+            /// <summary>Removes the cover of a newsletter (NewsletterController).</summary>
+            public const string RemoveCover = nameof(RemoveCover);
+
+            /// <summary>Returns the cover of a newsletter (NewsletterController).</summary>
+            public const string GetCover = nameof(GetCover);
+
+            /// <summary>Uploads the issue file of a newsletter, replacing the previous one (NewsletterController).</summary>
+            public const string UploadIssueFile = nameof(UploadIssueFile);
+
+            /// <summary>Removes the issue file of a newsletter (NewsletterController).</summary>
+            public const string DeleteIssueFile = nameof(DeleteIssueFile);
+
+            /// <summary>Returns the issue file of a newsletter (NewsletterController).</summary>
+            public const string GetIssueFile = nameof(GetIssueFile);
+
+            /// <summary>Returns one page of the circulars the caller may see (CircularController).</summary>
+            public const string GetCircularList = nameof(GetCircularList);
+
+            /// <summary>Returns one circular with its parishes, roles, files and acknowledgment (CircularController).</summary>
+            public const string GetCircularById = nameof(GetCircularById);
+
+            /// <summary>Returns the categories, issuers, languages, roles and parishes of the circular form (CircularController).</summary>
+            public const string GetCircularOptions = nameof(GetCircularOptions);
+
+            /// <summary>Returns the circulars a circular can supersede (CircularController).</summary>
+            public const string GetSupersedeOptions = nameof(GetSupersedeOptions);
+
+            /// <summary>Adds a circular (CircularController).</summary>
+            public const string SaveCircular = nameof(SaveCircular);
+
+            /// <summary>Updates a circular (CircularController).</summary>
+            public const string UpdateCircular = nameof(UpdateCircular);
+
+            /// <summary>Deletes a circular (CircularController).</summary>
+            public const string DeleteCircular = nameof(DeleteCircular);
+
+            /// <summary>Withdraws or republishes a circular (CircularController).</summary>
+            public const string SetCircularStatus = nameof(SetCircularStatus);
+
+            /// <summary>Uploads the circular file, replacing the previous one (CircularController).</summary>
+            public const string UploadCircularFile = nameof(UploadCircularFile);
+
+            /// <summary>Removes the circular file (CircularController).</summary>
+            public const string DeleteCircularFile = nameof(DeleteCircularFile);
+
+            /// <summary>Returns the circular file (CircularController).</summary>
+            public const string GetCircularFile = nameof(GetCircularFile);
+
+            /// <summary>Uploads an attachment of a circular (CircularController).</summary>
+            public const string UploadAttachment = nameof(UploadAttachment);
+
+            /// <summary>Removes an attachment of a circular (CircularController).</summary>
+            public const string DeleteAttachment = nameof(DeleteAttachment);
+
+            /// <summary>Returns an attachment of a circular (CircularController).</summary>
+            public const string GetAttachment = nameof(GetAttachment);
+
+            /// <summary>Returns the acknowledgment report of a diocese circular (CircularController).</summary>
+            public const string GetAcknowledgmentReport = nameof(GetAcknowledgmentReport);
         }
 
         /// <summary>
@@ -729,6 +1181,9 @@ namespace CatholicConnect.Unified
 
             /// <summary>Signs in with the one-time transfer made by an Acutis administrator (AuthenticationController); anonymous.</summary>
             public const string ConsumeLoginTransfer = nameof(ConsumeLoginTransfer);
+
+            /// <summary>Signs in with the one-time code of a CFR app hub launch (AuthenticationController); anonymous.</summary>
+            public const string AuthenticateLaunch = nameof(AuthenticateLaunch);
 
             /// <summary>Returns the roles the signed-in user's parish can grant rights to (UserRightController).</summary>
             public const string GetRightRoles = nameof(GetRightRoles);
@@ -763,7 +1218,7 @@ namespace CatholicConnect.Unified
             /// <summary>Saves the General Settings of the parish (ParishSettingController).</summary>
             public const string SaveSetting = nameof(SaveSetting);
 
-            /// <summary>Returns one banner image of the parish (ParishSettingController).</summary>
+            /// <summary>Returns one banner image of the parish (ParishSettingController), or the banner of a news item (NewsController) or an event (ChurchEventController).</summary>
             public const string GetBanner = nameof(GetBanner);
 
             /// <summary>Uploads a banner image of the parish (ParishSettingController).</summary>
@@ -1561,6 +2016,42 @@ namespace CatholicConnect.Unified
             /// <summary>Deletes a place of the mass schedule.</summary>
             public const string DeleteMassPlace = nameof(DeleteMassPlace);
 
+            /// <summary>Lists one page of the mass requests (a parishioner of role 10: the own requests only).</summary>
+            public const string GetMassRequests = nameof(GetMassRequests);
+
+            /// <summary>Reads one mass request.</summary>
+            public const string GetMassRequest = nameof(GetMassRequest);
+
+            /// <summary>Reads the lists of the mass request form (the churches, and the own member of a parishioner).</summary>
+            public const string GetMassRequestOptions = nameof(GetMassRequestOptions);
+
+            /// <summary>Searches the members a mass request can be made for (staff only).</summary>
+            public const string SearchMassRequestMembers = nameof(SearchMassRequestMembers);
+
+            /// <summary>Adds a mass request.</summary>
+            public const string SaveMassRequest = nameof(SaveMassRequest);
+
+            /// <summary>Updates a mass request while it is Requested.</summary>
+            public const string UpdateMassRequest = nameof(UpdateMassRequest);
+
+            /// <summary>Deletes a mass request while it is Requested.</summary>
+            public const string DeleteMassRequest = nameof(DeleteMassRequest);
+
+            /// <summary>Approves a mass request with the amount (staff only).</summary>
+            public const string ApproveMassRequest = nameof(ApproveMassRequest);
+
+            /// <summary>Rejects a mass request with the reason (staff only).</summary>
+            public const string RejectMassRequest = nameof(RejectMassRequest);
+
+            /// <summary>Lists one page of the mass request report (feature 75).</summary>
+            public const string GetMassRequestReport = nameof(GetMassRequestReport);
+
+            /// <summary>Reads every row of the mass request report for printing.</summary>
+            public const string PrintMassRequestReport = nameof(PrintMassRequestReport);
+
+            /// <summary>Exports the mass request report to Excel.</summary>
+            public const string ExportMassRequestReport = nameof(ExportMassRequestReport);
+
             /// <summary>Lists the liturgy readings of a date range.</summary>
             public const string GetLiturgyCalendar = nameof(GetLiturgyCalendar);
 
@@ -1687,24 +2178,6 @@ namespace CatholicConnect.Unified
             /// <summary>Deletes an announcement of the parish.</summary>
             public const string DeleteAnnouncement = nameof(DeleteAnnouncement);
 
-            /// <summary>Lists the newsletters of the parish.</summary>
-            public const string GetNewsletters = nameof(GetNewsletters);
-
-            /// <summary>Reads one newsletter of the parish.</summary>
-            public const string GetNewsletter = nameof(GetNewsletter);
-
-            /// <summary>Reads the file of one newsletter of the parish.</summary>
-            public const string GetNewsletterFile = nameof(GetNewsletterFile);
-
-            /// <summary>Adds a newsletter of the parish with its file.</summary>
-            public const string SaveNewsletter = nameof(SaveNewsletter);
-
-            /// <summary>Updates a newsletter of the parish, optionally with a new file.</summary>
-            public const string UpdateNewsletter = nameof(UpdateNewsletter);
-
-            /// <summary>Deletes a newsletter of the parish.</summary>
-            public const string DeleteNewsletter = nameof(DeleteNewsletter);
-
             /// <summary>Lists the connect cards the caller may see.</summary>
             public const string GetConnectCards = nameof(GetConnectCards);
 
@@ -1734,6 +2207,102 @@ namespace CatholicConnect.Unified
 
             /// <summary>Removes an image of a Gallery Card.</summary>
             public const string DeleteConnectCardImage = nameof(DeleteConnectCardImage);
+
+            /// <summary>Reads one page of the Virtual Store categories of the parish (StoreCategoryController).</summary>
+            public const string GetStoreCategories = nameof(GetStoreCategories);
+
+            /// <summary>Reads one Virtual Store category with the number of its items (StoreCategoryController).</summary>
+            public const string GetStoreCategory = nameof(GetStoreCategory);
+
+            /// <summary>Reads the Virtual Store categories in use (StoreCategoryController).</summary>
+            public const string GetStoreCategoryOptions = nameof(GetStoreCategoryOptions);
+
+            /// <summary>Adds a Virtual Store category (StoreCategoryController).</summary>
+            public const string SaveStoreCategory = nameof(SaveStoreCategory);
+
+            /// <summary>Updates a Virtual Store category (StoreCategoryController).</summary>
+            public const string UpdateStoreCategory = nameof(UpdateStoreCategory);
+
+            /// <summary>Deletes a Virtual Store category that holds no item (StoreCategoryController).</summary>
+            public const string DeleteStoreCategory = nameof(DeleteStoreCategory);
+
+            /// <summary>Reads one page of the Virtual Store items for the staff (StoreItemController).</summary>
+            public const string GetStoreItems = nameof(GetStoreItems);
+
+            /// <summary>Reads one Virtual Store item with its photos for the staff (StoreItemController).</summary>
+            public const string GetStoreItem = nameof(GetStoreItem);
+
+            /// <summary>Reads the lists of the Virtual Store item form and filters (StoreItemController).</summary>
+            public const string GetStoreItemOptions = nameof(GetStoreItemOptions);
+
+            /// <summary>Reads one photo of a Virtual Store item for the staff (StoreItemController).</summary>
+            public const string GetStoreItemImage = nameof(GetStoreItemImage);
+
+            /// <summary>Reads the last 20 changes of a Virtual Store item (StoreItemController).</summary>
+            public const string GetStoreItemHistory = nameof(GetStoreItemHistory);
+
+            /// <summary>Reads the figures of the Virtual Store dashboard for the staff (StoreItemController).</summary>
+            public const string GetStoreItemOverview = nameof(GetStoreItemOverview);
+
+            /// <summary>Reads the text and the photo for an announcement about a Virtual Store item (StoreItemController).</summary>
+            public const string GetStoreItemAnnouncement = nameof(GetStoreItemAnnouncement);
+
+            /// <summary>Reads the Virtual Store items ready to print (StoreItemController).</summary>
+            public const string PrintStoreItems = nameof(PrintStoreItems);
+
+            /// <summary>Exports the Virtual Store items to Excel (StoreItemController).</summary>
+            public const string ExportStoreItems = nameof(ExportStoreItems);
+
+            /// <summary>Adds a Virtual Store item (StoreItemController).</summary>
+            public const string SaveStoreItem = nameof(SaveStoreItem);
+
+            /// <summary>Adds a photo to a Virtual Store item (StoreItemController).</summary>
+            public const string SaveStoreItemImage = nameof(SaveStoreItemImage);
+
+            /// <summary>Updates a Virtual Store item (StoreItemController).</summary>
+            public const string UpdateStoreItem = nameof(UpdateStoreItem);
+
+            /// <summary>Publishes, unpublishes, archives, restores, features or unfeatures one or many Virtual Store items (StoreItemController).</summary>
+            public const string UpdateStoreItemStatus = nameof(UpdateStoreItemStatus);
+
+            /// <summary>Sets or adjusts the quantity of a Virtual Store item (StoreItemController).</summary>
+            public const string UpdateStoreItemQuantity = nameof(UpdateStoreItemQuantity);
+
+            /// <summary>Sets the quantity of many Virtual Store items at once (StoreItemController).</summary>
+            public const string UpdateStoreItemQuantities = nameof(UpdateStoreItemQuantities);
+
+            /// <summary>Makes a photo the main photo of a Virtual Store item (StoreItemController).</summary>
+            public const string UpdateStoreItemMainImage = nameof(UpdateStoreItemMainImage);
+
+            /// <summary>Deletes a Virtual Store item that is a Draft never published (StoreItemController).</summary>
+            public const string DeleteStoreItem = nameof(DeleteStoreItem);
+
+            /// <summary>Removes a photo of a Virtual Store item (StoreItemController).</summary>
+            public const string DeleteStoreItemImage = nameof(DeleteStoreItemImage);
+
+            /// <summary>Reads the banner of the Virtual Store as the members see it (StoreCatalogController).</summary>
+            public const string GetCatalogBanner = nameof(GetCatalogBanner);
+
+            /// <summary>Reads one page of the published Virtual Store items (StoreCatalogController).</summary>
+            public const string GetCatalogItems = nameof(GetCatalogItems);
+
+            /// <summary>Reads one published Virtual Store item with its photos (StoreCatalogController).</summary>
+            public const string GetCatalogItem = nameof(GetCatalogItem);
+
+            /// <summary>Reads the featured Virtual Store items and the new arrivals (StoreCatalogController).</summary>
+            public const string GetCatalogHighlights = nameof(GetCatalogHighlights);
+
+            /// <summary>Reads the categories of the Virtual Store catalogue (StoreCatalogController).</summary>
+            public const string GetCatalogOptions = nameof(GetCatalogOptions);
+
+            /// <summary>Reads one photo of a published Virtual Store item (StoreCatalogController).</summary>
+            public const string GetCatalogImage = nameof(GetCatalogImage);
+
+            /// <summary>Reads the Virtual Store settings of the parish (StoreSettingController).</summary>
+            public const string GetStoreSetting = nameof(GetStoreSetting);
+
+            /// <summary>Saves the Virtual Store settings of the parish (StoreSettingController).</summary>
+            public const string SaveStoreSetting = nameof(SaveStoreSetting);
 
             /// <summary>Reads one page of the blog or forum posts of the parish.</summary>
             public const string GetPosts = nameof(GetPosts);
@@ -1824,6 +2393,9 @@ namespace CatholicConnect.Unified
 
             /// <summary>Returns one banner image of the parish for the dashboard.</summary>
             public const string GetDashboardBanner = nameof(GetDashboardBanner);
+
+            /// <summary>Returns the Parish 360 View of the parish.</summary>
+            public const string GetParish360 = nameof(GetParish360);
 
             /// <summary>Returns one page of the birthday report.</summary>
             public const string GetBirthdays = nameof(GetBirthdays);
@@ -1974,6 +2546,156 @@ namespace CatholicConnect.Unified
 
             /// <summary>Deletes a custom report (CustomReportController).</summary>
             public const string DeleteCustomReport = nameof(DeleteCustomReport);
+
+            /// <summary>Returns one page of the congregations related to the parish (ParishCongregationController).</summary>
+            public const string GetCongregations = nameof(GetCongregations);
+
+            /// <summary>Returns one page of the religious serving in the parish (ParishCongregationController).</summary>
+            public const string GetReligiousServing = nameof(GetReligiousServing);
+
+            /// <summary>Returns one congregation related to the parish with its houses and works there (ParishCongregationController).</summary>
+            public const string GetCongregation = nameof(GetCongregation);
+
+            /// <summary>Returns one page of the news items the caller may see (NewsController).</summary>
+            public const string GetNewsList = nameof(GetNewsList);
+
+            /// <summary>Returns one news item with its parishes, roles, tags and files (NewsController).</summary>
+            public const string GetNewsById = nameof(GetNewsById);
+
+            /// <summary>Returns the categories, roles and parishes of the news form (NewsController).</summary>
+            public const string GetNewsOptions = nameof(GetNewsOptions);
+
+            /// <summary>Adds a news item (NewsController).</summary>
+            public const string SaveNews = nameof(SaveNews);
+
+            /// <summary>Updates a news item (NewsController).</summary>
+            public const string UpdateNews = nameof(UpdateNews);
+
+            /// <summary>Deletes a news item (NewsController).</summary>
+            public const string DeleteNews = nameof(DeleteNews);
+
+            /// <summary>Uploads the banner of a news item (NewsController) or an event (ChurchEventController); GetBanner serves it.</summary>
+            public const string UploadBanner = nameof(UploadBanner);
+
+            /// <summary>Removes the banner of a news item (NewsController) or an event (ChurchEventController).</summary>
+            public const string RemoveBanner = nameof(RemoveBanner);
+
+            /// <summary>Uploads a gallery image or attachment of a news item (NewsController), or a gallery image or the flyer of an event (ChurchEventController).</summary>
+            public const string UploadFile = nameof(UploadFile);
+
+            /// <summary>Converts a finished, published event into a draft news item (NewsController).</summary>
+            public const string ConvertEventToNews = nameof(ConvertEventToNews);
+
+            /// <summary>Removes a gallery image or attachment of a news item (NewsController), or a gallery image or the flyer of an event (ChurchEventController).</summary>
+            public const string DeleteFile = nameof(DeleteFile);
+
+            /// <summary>Returns a gallery image or attachment of a news item (NewsController), or a gallery image or the flyer of an event (ChurchEventController).</summary>
+            public const string GetFile = nameof(GetFile);
+
+            /// <summary>Returns one page of the events the caller may see (ChurchEventController).</summary>
+            public const string GetEventList = nameof(GetEventList);
+
+            /// <summary>Returns one event with its parishes, roles, files and related events (ChurchEventController).</summary>
+            public const string GetEventById = nameof(GetEventById);
+
+            /// <summary>Returns the categories, roles and parishes of the event form (ChurchEventController).</summary>
+            public const string GetEventOptions = nameof(GetEventOptions);
+
+            /// <summary>Returns the occurrences of the visible events in a date range (ChurchEventController).</summary>
+            public const string GetEventCalendar = nameof(GetEventCalendar);
+
+            /// <summary>Adds an event (ChurchEventController).</summary>
+            public const string SaveEvent = nameof(SaveEvent);
+
+            /// <summary>Updates an event (ChurchEventController).</summary>
+            public const string UpdateEvent = nameof(UpdateEvent);
+
+            /// <summary>Deletes an event (ChurchEventController).</summary>
+            public const string DeleteEvent = nameof(DeleteEvent);
+
+            /// <summary>Returns one page of the newsletters the caller may see (NewsletterController).</summary>
+            public const string GetNewsletterList = nameof(GetNewsletterList);
+
+            /// <summary>Returns one newsletter with its parishes, roles and issue file (NewsletterController).</summary>
+            public const string GetNewsletterById = nameof(GetNewsletterById);
+
+            /// <summary>Returns the publications, roles and parishes of the newsletter form (NewsletterController).</summary>
+            public const string GetNewsletterOptions = nameof(GetNewsletterOptions);
+
+            /// <summary>Adds a newsletter (NewsletterController).</summary>
+            public const string SaveNewsletter = nameof(SaveNewsletter);
+
+            /// <summary>Updates a newsletter (NewsletterController).</summary>
+            public const string UpdateNewsletter = nameof(UpdateNewsletter);
+
+            /// <summary>Deletes a newsletter (NewsletterController).</summary>
+            public const string DeleteNewsletter = nameof(DeleteNewsletter);
+
+            /// <summary>Makes a newsletter the current issue of its publication, or not current (NewsletterController).</summary>
+            public const string SetCurrentNewsletter = nameof(SetCurrentNewsletter);
+
+            /// <summary>Uploads the cover of a newsletter (NewsletterController); GetCover serves it.</summary>
+            public const string UploadCover = nameof(UploadCover);
+
+            /// <summary>Removes the cover of a newsletter (NewsletterController).</summary>
+            public const string RemoveCover = nameof(RemoveCover);
+
+            /// <summary>Returns the cover of a newsletter (NewsletterController).</summary>
+            public const string GetCover = nameof(GetCover);
+
+            /// <summary>Uploads the issue file of a newsletter, replacing the previous one (NewsletterController).</summary>
+            public const string UploadIssueFile = nameof(UploadIssueFile);
+
+            /// <summary>Removes the issue file of a newsletter (NewsletterController).</summary>
+            public const string DeleteIssueFile = nameof(DeleteIssueFile);
+
+            /// <summary>Returns the issue file of a newsletter (NewsletterController).</summary>
+            public const string GetIssueFile = nameof(GetIssueFile);
+
+            /// <summary>Returns one page of the circulars the caller may see (CircularController).</summary>
+            public const string GetCircularList = nameof(GetCircularList);
+
+            /// <summary>Returns one circular with its parishes, roles, files and acknowledgment (CircularController).</summary>
+            public const string GetCircularById = nameof(GetCircularById);
+
+            /// <summary>Returns the categories, issuers, languages, roles and parishes of the circular form (CircularController).</summary>
+            public const string GetCircularOptions = nameof(GetCircularOptions);
+
+            /// <summary>Returns the circulars a circular can supersede (CircularController).</summary>
+            public const string GetSupersedeOptions = nameof(GetSupersedeOptions);
+
+            /// <summary>Adds a circular (CircularController).</summary>
+            public const string SaveCircular = nameof(SaveCircular);
+
+            /// <summary>Updates a circular (CircularController).</summary>
+            public const string UpdateCircular = nameof(UpdateCircular);
+
+            /// <summary>Deletes a circular (CircularController).</summary>
+            public const string DeleteCircular = nameof(DeleteCircular);
+
+            /// <summary>Withdraws or republishes a circular (CircularController).</summary>
+            public const string SetCircularStatus = nameof(SetCircularStatus);
+
+            /// <summary>Uploads the circular file, replacing the previous one (CircularController).</summary>
+            public const string UploadCircularFile = nameof(UploadCircularFile);
+
+            /// <summary>Removes the circular file (CircularController).</summary>
+            public const string DeleteCircularFile = nameof(DeleteCircularFile);
+
+            /// <summary>Returns the circular file (CircularController).</summary>
+            public const string GetCircularFile = nameof(GetCircularFile);
+
+            /// <summary>Uploads an attachment of a circular (CircularController).</summary>
+            public const string UploadAttachment = nameof(UploadAttachment);
+
+            /// <summary>Removes an attachment of a circular (CircularController).</summary>
+            public const string DeleteAttachment = nameof(DeleteAttachment);
+
+            /// <summary>Returns an attachment of a circular (CircularController).</summary>
+            public const string GetAttachment = nameof(GetAttachment);
+
+            /// <summary>Acknowledges a diocese circular for the caller's parish (CircularController).</summary>
+            public const string AcknowledgeCircular = nameof(AcknowledgeCircular);
         }
 
         /// <summary>
@@ -1983,6 +2705,9 @@ namespace CatholicConnect.Unified
         {
             /// <summary>Signs an Event portal user in and issues the access token (AuthenticationController).</summary>
             public const string SignIn = nameof(SignIn);
+
+            /// <summary>Signs an Event portal user in from the CFR app hub with a one-time launch code; anonymous (AuthenticationController).</summary>
+            public const string AuthenticateLaunch = nameof(AuthenticateLaunch);
 
             /// <summary>Issues a new token for another role the signed-in user holds (AuthenticationController).</summary>
             public const string SwitchRole = nameof(SwitchRole);
@@ -2061,6 +2786,33 @@ namespace CatholicConnect.Unified
 
             /// <summary>Updates the module switches of an event (EventSettingController).</summary>
             public const string UpdateEventSetting = nameof(UpdateEventSetting);
+
+            /// <summary>Returns one page of the roles of the organisation (RoleController).</summary>
+            public const string GetRoles = nameof(GetRoles);
+
+            /// <summary>Returns one role of the organisation (RoleController).</summary>
+            public const string GetRoleById = nameof(GetRoleById);
+
+            /// <summary>Returns every role of the organisation for a pick list (RoleController).</summary>
+            public const string GetRoleOptions = nameof(GetRoleOptions);
+
+            /// <summary>Adds a role (RoleController).</summary>
+            public const string SaveRole = nameof(SaveRole);
+
+            /// <summary>Renames a role (RoleController).</summary>
+            public const string UpdateRole = nameof(UpdateRole);
+
+            /// <summary>Deletes a role (RoleController).</summary>
+            public const string DeleteRole = nameof(DeleteRole);
+
+            /// <summary>Returns the roles whose page rights can be edited (RoleRightController).</summary>
+            public const string GetRoleRightRoles = nameof(GetRoleRightRoles);
+
+            /// <summary>Returns the effective page rights of a role (RoleRightController).</summary>
+            public const string GetRoleRights = nameof(GetRoleRights);
+
+            /// <summary>Saves the page rights of a role (RoleRightController).</summary>
+            public const string UpdateRoleRights = nameof(UpdateRoleRights);
 
             /// <summary>Returns the organization profile of the parish (OrganizationProfileController).</summary>
             public const string GetOrganizationProfile = nameof(GetOrganizationProfile);
@@ -2230,6 +2982,9 @@ namespace CatholicConnect.Unified
             /// <summary>Starts the payment of a booking that waits for payment (ParticipantBookingController).</summary>
             public const string StartPayment = nameof(StartPayment);
 
+            /// <summary>Takes the result the payment provider sent back (ParticipantBookingController).</summary>
+            public const string CompletePayment = nameof(CompletePayment);
+
             /// <summary>Returns one page of the notifications of the signed-in participant (ParticipantNotificationController).</summary>
             public const string GetNotifications = nameof(GetNotifications);
 
@@ -2392,6 +3147,33 @@ namespace CatholicConnect.Unified
             /// <summary>Sets the favourite flag of a user of the parish (ContactController).</summary>
             public const string SetUserFavourite = nameof(SetUserFavourite);
 
+            /// <summary>Returns the people in charge of a public event (PublicEventController).</summary>
+            public const string GetEventContacts = nameof(GetEventContacts);
+
+            /// <summary>Returns the contacts picked for an event, for the event form (ContactController).</summary>
+            public const string GetEventContactList = nameof(GetEventContactList);
+
+            /// <summary>Replaces the contacts picked for an event (ContactController).</summary>
+            public const string SaveEventContacts = nameof(SaveEventContacts);
+
+            /// <summary>Returns one page of the staff users of the organisation (UserController).</summary>
+            public const string GetUsers = nameof(GetUsers);
+
+            /// <summary>Returns one staff user of the organisation (UserController).</summary>
+            public const string GetUserById = nameof(GetUserById);
+
+            /// <summary>Adds a staff user (UserController).</summary>
+            public const string SaveUser = nameof(SaveUser);
+
+            /// <summary>Updates the name and the phone of a staff user (UserController).</summary>
+            public const string UpdateUser = nameof(UpdateUser);
+
+            /// <summary>Sets the password of a staff user (UserController).</summary>
+            public const string SetUserPassword = nameof(SetUserPassword);
+
+            /// <summary>Deletes a staff user (UserController).</summary>
+            public const string DeleteUser = nameof(DeleteUser);
+
             /// <summary>Returns the live streams of an event (LiveStreamController).</summary>
             public const string GetLiveStreams = nameof(GetLiveStreams);
 
@@ -2415,6 +3197,15 @@ namespace CatholicConnect.Unified
 
             /// <summary>Returns one donation, or the blank form (DonationController of the Event service).</summary>
             public const string GetDonationById = nameof(GetDonationById);
+
+            /// <summary>Returns one page of the pledges visitors made to an event (DonationController of the Event service).</summary>
+            public const string GetPledges = nameof(GetPledges);
+
+            /// <summary>Deletes a pledge a visitor made (DonationController of the Event service).</summary>
+            public const string DeletePledge = nameof(DeletePledge);
+
+            /// <summary>Records a pledge from the public event page, Donate Now (PublicEventController of the Event service).</summary>
+            public const string Donate = nameof(Donate);
 
             /// <summary>Adds a donation to an event (DonationController of the Event service).</summary>
             public const string SaveDonation = nameof(SaveDonation);
@@ -2476,6 +3267,9 @@ namespace CatholicConnect.Unified
             /// <summary>Returns one page of the respondents of a survey (SurveyController).</summary>
             public const string GetSurveyRespondents = nameof(GetSurveyRespondents);
 
+            /// <summary>Returns one page of the attendees who were sent a survey and have not answered it (SurveyController).</summary>
+            public const string GetSurveyPending = nameof(GetSurveyPending);
+
             /// <summary>Adds a survey (SurveyController).</summary>
             public const string SaveSurvey = nameof(SaveSurvey);
 
@@ -2493,6 +3287,9 @@ namespace CatholicConnect.Unified
 
             /// <summary>Deletes a survey (SurveyController).</summary>
             public const string DeleteSurvey = nameof(DeleteSurvey);
+
+            /// <summary>Deletes one question of a survey (SurveyController).</summary>
+            public const string DeleteSurveyQuestion = nameof(DeleteSurveyQuestion);
 
             /// <summary>Removes the cover image of a survey (SurveyController).</summary>
             public const string DeleteSurveyImage = nameof(DeleteSurveyImage);
@@ -2529,6 +3326,9 @@ namespace CatholicConnect.Unified
         {
             /// <summary>Signs a donor-app user in and issues the access token, or a token limited to choosing an organisation (AuthenticationController); anonymous.</summary>
             public const string SignIn = nameof(SignIn);
+
+            /// <summary>Signs a donor-app user in from the CFR app hub with a one-time launch code; anonymous (AuthenticationController).</summary>
+            public const string AuthenticateLaunch = nameof(AuthenticateLaunch);
 
             /// <summary>Issues a new token for the organisation an Admin chooses (AuthenticationController).</summary>
             public const string SelectOrganization = nameof(SelectOrganization);
@@ -2689,6 +3489,9 @@ namespace CatholicConnect.Unified
             /// <summary>Returns a bounded picker list (EventController, CategoryController).</summary>
             public const string GetPicker = nameof(GetPicker);
 
+            /// <summary>Returns the default date range of a list's date filter (EventController, DonorController).</summary>
+            public const string GetDateRange = nameof(GetDateRange);
+
             /// <summary>Returns the lists of the in-hand form: donors, groups, events and categories (InHandController).</summary>
             public const string GetFormData = nameof(GetFormData);
 
@@ -2766,6 +3569,357 @@ namespace CatholicConnect.Unified
 
             /// <summary>Records and applies a signed callback of the payment provider (PaymentController); anonymous, signature required.</summary>
             public const string Callback = nameof(Callback);
+
+            /// <summary>Applies a signed MattMoney settings push of an organisation (PaymentController); anonymous, signature required.</summary>
+            public const string OrganizationSettings = nameof(OrganizationSettings);
+
+            /// <summary>Opens the MattMoney page to add or change the caller's saved account (PaymentAccountController).</summary>
+            public const string StartSetup = nameof(StartSetup);
+
+            /// <summary>Records a signed MattMoney hosted-page return of the caller (PaymentAccountController).</summary>
+            public const string Return = nameof(Return);
+
+            /// <summary>Registers an organisation with MattMoney (PaymentAccountController, SuperAdmin).</summary>
+            public const string RegisterOrganization = nameof(RegisterOrganization);
+
+            /// <summary>Adds an event to the caller's wishlist (WishlistController).</summary>
+            public const string Add = nameof(Add);
+
+            /// <summary>Removes a row of the caller's wishlist (WishlistController).</summary>
+            public const string Remove = nameof(Remove);
+
+            /// <summary>Returns the number of rows of the caller's wishlist (WishlistController).</summary>
+            public const string GetCount = nameof(GetCount);
+
+            /// <summary>Pays rows of the caller's wishlist, each as a one-time donation charged through the payment gateway (WishlistController).</summary>
+            public const string Pay = nameof(Pay);
+
+            /// <summary>Returns one page of the event cards of the signed-in donor's organisations (EventDonorController).</summary>
+            public const string GetEvents = nameof(GetEvents);
+
+            /// <summary>Returns the details of an event the caller may see, with its images (EventDonorController).</summary>
+            public const string GetEventDetails = nameof(GetEventDetails);
+
+            /// <summary>Returns one page of the upcoming fund-raising events of the Admin's organisation (EventSettingController).</summary>
+            public const string GetUpcoming = nameof(GetUpcoming);
+
+            /// <summary>Returns one page of the Event Settings switches of the Admin's organisation (EventSettingController).</summary>
+            public const string GetSettings = nameof(GetSettings);
+
+            /// <summary>Saves the Event Settings switches of events of the Admin's organisation (EventSettingController).</summary>
+            public const string SaveSettings = nameof(SaveSettings);
+
+            /// <summary>Creates a share link of an event for Facebook or Twitter (EventShareController).</summary>
+            public const string CreateLink = nameof(CreateLink);
+
+            /// <summary>Shares an event by e-mail, one link per address; mail is off (EventShareController).</summary>
+            public const string ShareByEmail = nameof(ShareByEmail);
+
+            /// <summary>Shares an event to groups the caller has joined (EventShareController).</summary>
+            public const string ShareToGroups = nameof(ShareToGroups);
+
+            /// <summary>Returns one page of the events shared in the caller's joined groups (EventShareController).</summary>
+            public const string GetGroupSharedEvents = nameof(GetGroupSharedEvents);
+
+            /// <summary>Resolves a share link to the event and organisation names; anonymous (EventShareController).</summary>
+            public const string Resolve = nameof(Resolve);
+
+            /// <summary>Accepts a share link: records the referral and joins the event's organisation (EventShareController).</summary>
+            public const string Accept = nameof(Accept);
+
+            /// <summary>Returns the events of the signed-in donor's Invited Tree picker (EventTreeController).</summary>
+            public const string GetInvitedEvents = nameof(GetInvitedEvents);
+
+            /// <summary>Returns the Invited Tree of an event for the signed-in donor (EventTreeController).</summary>
+            public const string GetInvitedTree = nameof(GetInvitedTree);
+
+            /// <summary>Returns the events of the Giving Tree picker of the Admin's organisation (EventTreeController).</summary>
+            public const string GetGivingTreeEvents = nameof(GetGivingTreeEvents);
+
+            /// <summary>Returns the Giving Tree of an event of the Admin's organisation (EventTreeController).</summary>
+            public const string GetGivingTree = nameof(GetGivingTree);
+
+            /// <summary>Returns the signed-in donor's organisations with his feedback counts (FeedbackController).</summary>
+            public const string GetMyOrganizations = nameof(GetMyOrganizations);
+
+            /// <summary>Saves a record (FeedbackController: a donor's feedback; SurveyAnswerController: a donor's answers; SurveySettingController: the survey settings).</summary>
+            public const string Save = nameof(Save);
+
+            /// <summary>Returns one page of the donors with feedback to the Admin's organisation, with their counts (FeedbackController).</summary>
+            public const string GetDonorSummary = nameof(GetDonorSummary);
+
+            /// <summary>Returns a donor picker (FeedbackController: the donors who posted feedback; SurveyShareController: the donors a survey can be sent to).</summary>
+            public const string GetDonors = nameof(GetDonors);
+
+            /// <summary>Replies to a donor's feedback (FeedbackController).</summary>
+            public const string Reply = nameof(Reply);
+
+            /// <summary>Returns one page of the Admin organisation's events with answers to the default survey (SurveyController).</summary>
+            public const string GetDefaultSurveyEvents = nameof(GetDefaultSurveyEvents);
+
+            /// <summary>Returns the id of the default survey for the SuperAdmin (SurveyController).</summary>
+            public const string GetDefault = nameof(GetDefault);
+
+            /// <summary>Returns the survey offered to the signed-in donor for an event (SurveyAnswerController).</summary>
+            public const string GetForEvent = nameof(GetForEvent);
+
+            /// <summary>Returns the signed-in donor's answers of one survey and event (SurveyAnswerController).</summary>
+            public const string GetMyAnswers = nameof(GetMyAnswers);
+
+            /// <summary>Returns the surveys of the report picker (SurveyReportController).</summary>
+            public const string GetSurveys = nameof(GetSurveys);
+
+            /// <summary>Returns the summary of a survey: its questions with the answered counts and option percentages (SurveyReportController).</summary>
+            public const string GetSummary = nameof(GetSummary);
+
+            /// <summary>Returns one page of the respondents of a survey with their answers (SurveyReportController).</summary>
+            public const string GetRespondents = nameof(GetRespondents);
+
+            /// <summary>Returns the survey report as an Excel workbook (SurveyReportController).</summary>
+            public const string Export = nameof(Export);
+
+            /// <summary>Shares a survey with donors and groups (SurveyShareController).</summary>
+            public const string Share = nameof(Share);
+
+            /// <summary>Opens a survey share link for its recipient (SurveyShareController).</summary>
+            public const string Open = nameof(Open);
+
+            /// <summary>Returns the bounds of the Donor List range filters (DonorReportController).</summary>
+            public const string GetFilters = nameof(GetFilters);
+
+            /// <summary>Returns one page of the Top Donor List (DonorReportController).</summary>
+            public const string GetTopDonors = nameof(GetTopDonors);
+
+            /// <summary>Returns the Top Donor List as an Excel workbook (DonorReportController).</summary>
+            public const string ExportTopDonors = nameof(ExportTopDonors);
+
+            /// <summary>Returns one page of the Event Based Donation report (DonationReportController).</summary>
+            public const string GetEventBased = nameof(GetEventBased);
+
+            /// <summary>Returns the Event Based Donation report as an Excel workbook (DonationReportController).</summary>
+            public const string ExportEventBased = nameof(ExportEventBased);
+
+            /// <summary>Returns one page of the Organization Based Donation report (DonationReportController).</summary>
+            public const string GetOrganizationBased = nameof(GetOrganizationBased);
+
+            /// <summary>Returns the Organization Based Donation report as an Excel workbook (DonationReportController).</summary>
+            public const string ExportOrganizationBased = nameof(ExportOrganizationBased);
+
+            /// <summary>Returns one page of Donation By Family (DonationReportController).</summary>
+            public const string GetFamily = nameof(GetFamily);
+
+            /// <summary>Returns Donation By Family as an Excel workbook (DonationReportController).</summary>
+            public const string ExportFamily = nameof(ExportFamily);
+
+            /// <summary>Returns one page of Donation By Individuals (DonationReportController).</summary>
+            public const string GetIndividual = nameof(GetIndividual);
+
+            /// <summary>Returns Donation By Individuals as an Excel workbook (DonationReportController).</summary>
+            public const string ExportIndividual = nameof(ExportIndividual);
+
+            /// <summary>Returns the CFR sync status of an organisation (CfrSyncController).</summary>
+            public const string GetCfrSyncStatus = nameof(GetCfrSyncStatus);
+
+            /// <summary>Returns one page of the organisation and its users with their CFR status (CfrSyncController).</summary>
+            public const string GetCfrSyncList = nameof(GetCfrSyncList);
+
+            /// <summary>Turns Enable CFR on or off for an organisation (CfrSyncController).</summary>
+            public const string UpdateCfrEnabled = nameof(UpdateCfrEnabled);
+
+            /// <summary>Sends an organisation and its users to CFR (CfrSyncController).</summary>
+            public const string RunCfrSync = nameof(RunCfrSync);
+
+            /// <summary>Returns the Donor dashboard of the signed-in donor (DashboardController).</summary>
+            public const string GetDonorDashboard = nameof(GetDonorDashboard);
+
+            /// <summary>Returns the Admin dashboard of the token's organisation (DashboardController).</summary>
+            public const string GetAdminDashboard = nameof(GetAdminDashboard);
+
+            /// <summary>Returns the Super Admin organisation counters (DashboardController).</summary>
+            public const string GetSuperAdminDashboard = nameof(GetSuperAdminDashboard);
+
+            /// <summary>Returns the signed-in donor's unread group invitations of the notification bell (DashboardController).</summary>
+            public const string GetNotifications = nameof(GetNotifications);
+        }
+
+        /// <summary>
+        /// Action names of the Congregation microservice (the Congregation portal, RC10).
+        /// </summary>
+        public static class Congregation
+        {
+            /// <summary>Changes the signed-in user's password (AuthenticationController).</summary>
+            public const string ChangePassword = nameof(ChangePassword);
+
+            /// <summary>Deactivates a Local Superior (UserController).</summary>
+            public const string DeactivateUser = nameof(DeactivateUser);
+
+            /// <summary>Deletes an absence of a congregation member (MenCongregationAbsence and WomenCongregationAbsence controllers).</summary>
+            public const string DeleteAbsence = nameof(DeleteAbsence);
+
+            /// <summary>Deletes an assignment of a congregation member (MenCongregationAssignment and WomenCongregationAssignment controllers).</summary>
+            public const string DeleteAssignment = nameof(DeleteAssignment);
+
+            /// <summary>Deletes a house of a congregation (MenCongregationHouse and WomenCongregationHouse controllers).</summary>
+            public const string DeleteHouse = nameof(DeleteHouse);
+
+            /// <summary>Unlinks a member from a congregation (MenCongregationMember and WomenCongregationMember controllers).</summary>
+            public const string DeleteMember = nameof(DeleteMember);
+
+            /// <summary>Deletes a formation row of a member (FormationController).</summary>
+            public const string DeleteMemberFormation = nameof(DeleteMemberFormation);
+
+            /// <summary>Deletes a work of a congregation (MenCongregationWork and WomenCongregationWork controllers).</summary>
+            public const string DeleteWork = nameof(DeleteWork);
+
+            /// <summary>Ends an assignment of a congregation member (MenCongregationAssignment and WomenCongregationAssignment controllers).</summary>
+            public const string EndAssignment = nameof(EndAssignment);
+
+            /// <summary>Starts the forgot-password flow for an e-mail; anonymous, always the same neutral answer (AuthenticationController).</summary>
+            public const string ForgotPassword = nameof(ForgotPassword);
+
+            /// <summary>Returns one absence of a congregation member (MenCongregationAbsence and WomenCongregationAbsence controllers).</summary>
+            public const string GetAbsence = nameof(GetAbsence);
+
+            /// <summary>Returns the absence purposes, the countries and the diocese country (MenCongregationAbsence and WomenCongregationAbsence controllers).</summary>
+            public const string GetAbsenceOptions = nameof(GetAbsenceOptions);
+
+            /// <summary>Returns one page of the absences of a congregation or a member (MenCongregationAbsence and WomenCongregationAbsence controllers).</summary>
+            public const string GetAbsences = nameof(GetAbsences);
+
+            /// <summary>Returns one assignment of a congregation member (MenCongregationAssignment and WomenCongregationAssignment controllers).</summary>
+            public const string GetAssignment = nameof(GetAssignment);
+
+            /// <summary>Returns one page of the assignments of a congregation or a member (MenCongregationAssignment and WomenCongregationAssignment controllers).</summary>
+            public const string GetAssignments = nameof(GetAssignments);
+
+            /// <summary>Returns one page of the temporary assignments ending soon or overdue (CongregationReportController; ReportController).</summary>
+            public const string GetAssignmentsEnding = nameof(GetAssignmentsEnding);
+
+            /// <summary>Returns one page of the members away now and overdue (CongregationReportController; ReportController).</summary>
+            public const string GetAwayMembers = nameof(GetAwayMembers);
+
+            /// <summary>Returns the dashboard of the signed-in user's diocese (DashboardController).</summary>
+            public const string GetDashboard = nameof(GetDashboard);
+
+            /// <summary>Returns one page of the members in formation of a congregation (MenCongregationFormation and WomenCongregationFormation controllers).</summary>
+            public const string GetFormation = nameof(GetFormation);
+
+            /// <summary>Returns the formation stages of the type (MenCongregationFormation and WomenCongregationFormation controllers).</summary>
+            public const string GetFormationStageOptions = nameof(GetFormationStageOptions);
+
+            /// <summary>Returns one house of a congregation (MenCongregationHouse and WomenCongregationHouse controllers).</summary>
+            public const string GetHouse = nameof(GetHouse);
+
+            /// <summary>Returns the house types and the houses of a congregation (MenCongregationHouse and WomenCongregationHouse controllers).</summary>
+            public const string GetHouseOptions = nameof(GetHouseOptions);
+
+            /// <summary>Returns one page of the houses of a congregation (MenCongregationHouse and WomenCongregationHouse controllers).</summary>
+            public const string GetHouses = nameof(GetHouses);
+
+            /// <summary>Returns one member of a congregation with the person summary (MenCongregationMember and WomenCongregationMember controllers).</summary>
+            public const string GetMember = nameof(GetMember);
+
+            /// <summary>Returns the formation history of a congregation member (MenCongregationFormation and WomenCongregationFormation controllers).</summary>
+            public const string GetMemberFormation = nameof(GetMemberFormation);
+
+            /// <summary>Returns one page of the members of a congregation (MenCongregationMember and WomenCongregationMember controllers).</summary>
+            public const string GetMembers = nameof(GetMembers);
+
+            /// <summary>Returns a page of parishes (ParishController); one page of the parish links of a congregation (MenCongregationParish and WomenCongregationParish controllers).</summary>
+            public const string GetParishes = nameof(GetParishes);
+
+            /// <summary>Returns one presence of the signed-in account's congregation (PresenceController).</summary>
+            public const string GetPresence = nameof(GetPresence);
+
+            /// <summary>Returns one page of the dioceses where the signed-in account's congregation is present (PresenceController).</summary>
+            public const string GetPresences = nameof(GetPresences);
+
+            /// <summary>Reads the profile of the signed-in user (ProfileController).</summary>
+            public const string GetProfile = nameof(GetProfile);
+
+            /// <summary>Returns the signed-in user, roles and menu (AuthenticationController).</summary>
+            public const string GetSession = nameof(GetSession);
+
+            /// <summary>Returns one page of the congregation summary report (CongregationReportController; ReportController).</summary>
+            public const string GetSummary = nameof(GetSummary);
+
+            /// <summary>Returns the places, roles and countries of an assignment kind (MenCongregationAssignment and WomenCongregationAssignment controllers).</summary>
+            public const string GetTargetOptions = nameof(GetTargetOptions);
+
+            /// <summary>Returns the moves of a member between dioceses (MemberController).</summary>
+            public const string GetTransferHistory = nameof(GetTransferHistory);
+
+            /// <summary>Returns one account a Provincial manages (UserController).</summary>
+            public const string GetUser = nameof(GetUser);
+
+            /// <summary>Returns one page of the accounts a Provincial manages (UserController).</summary>
+            public const string GetUsers = nameof(GetUsers);
+
+            /// <summary>Returns one work of a congregation (MenCongregationWork and WomenCongregationWork controllers).</summary>
+            public const string GetWork = nameof(GetWork);
+
+            /// <summary>Returns the work types and the works of every congregation in the diocese (MenCongregationWork and WomenCongregationWork controllers).</summary>
+            public const string GetWorkOptions = nameof(GetWorkOptions);
+
+            /// <summary>Returns one page of the works of a congregation (MenCongregationWork and WomenCongregationWork controllers).</summary>
+            public const string GetWorks = nameof(GetWorks);
+
+            /// <summary>Proposes a parish link, Pending until the diocese approves it (ParishController, Congregation portal, RC19).</summary>
+            public const string ProposeParish = nameof(ProposeParish);
+
+            /// <summary>Records the return of an absence of a congregation member (MenCongregationAbsence and WomenCongregationAbsence controllers).</summary>
+            public const string RecordReturn = nameof(RecordReturn);
+
+            /// <summary>Sets a new password with a reset-password token; anonymous (AuthenticationController).</summary>
+            public const string ResetPassword = nameof(ResetPassword);
+
+            /// <summary>Mails a new password reset link to a Local Superior (UserController).</summary>
+            public const string ResetUserPassword = nameof(ResetUserPassword);
+
+            /// <summary>Records an absence of a congregation member (MenCongregationAbsence and WomenCongregationAbsence controllers).</summary>
+            public const string SaveAbsence = nameof(SaveAbsence);
+
+            /// <summary>Adds an assignment to a congregation member (MenCongregationAssignment and WomenCongregationAssignment controllers).</summary>
+            public const string SaveAssignment = nameof(SaveAssignment);
+
+            /// <summary>Adds a house to a congregation (MenCongregationHouse and WomenCongregationHouse controllers).</summary>
+            public const string SaveHouse = nameof(SaveHouse);
+
+            /// <summary>Adds an existing person to a congregation as a member (MenCongregationMember and WomenCongregationMember controllers).</summary>
+            public const string SaveMember = nameof(SaveMember);
+
+            /// <summary>Adds or changes a formation row of a member (FormationController).</summary>
+            public const string SaveMemberFormation = nameof(SaveMemberFormation);
+
+            /// <summary>Invites a Local Superior of a house (UserController).</summary>
+            public const string SaveUser = nameof(SaveUser);
+
+            /// <summary>Adds a work to a congregation (MenCongregationWork and WomenCongregationWork controllers).</summary>
+            public const string SaveWork = nameof(SaveWork);
+
+            /// <summary>Signs a diocese user in and issues the access token (AuthenticationController).</summary>
+            public const string SignIn = nameof(SignIn);
+
+            /// <summary>Moves a member to the congregation's presence in another diocese (MemberController, Congregation portal, RC18).</summary>
+            public const string TransferMember = nameof(TransferMember);
+
+            /// <summary>Updates an absence of a congregation member (MenCongregationAbsence and WomenCongregationAbsence controllers).</summary>
+            public const string UpdateAbsence = nameof(UpdateAbsence);
+
+            /// <summary>Updates an assignment of a congregation member (MenCongregationAssignment and WomenCongregationAssignment controllers).</summary>
+            public const string UpdateAssignment = nameof(UpdateAssignment);
+
+            /// <summary>Updates a house of a congregation (MenCongregationHouse and WomenCongregationHouse controllers).</summary>
+            public const string UpdateHouse = nameof(UpdateHouse);
+
+            /// <summary>Updates the member fields of a congregation member (MenCongregationMember and WomenCongregationMember controllers).</summary>
+            public const string UpdateMember = nameof(UpdateMember);
+
+            /// <summary>Updates a Local Superior (UserController).</summary>
+            public const string UpdateUser = nameof(UpdateUser);
+
+            /// <summary>Updates a work of a congregation (MenCongregationWork and WomenCongregationWork controllers).</summary>
+            public const string UpdateWork = nameof(UpdateWork);
         }
 
         /// <summary>

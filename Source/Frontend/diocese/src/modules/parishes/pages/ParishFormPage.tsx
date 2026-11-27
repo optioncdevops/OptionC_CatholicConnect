@@ -1,13 +1,13 @@
 import { useCallback, useMemo, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Plus, Save, X } from 'lucide-react'
+import { Plus, Save, X } from '@app/components/icons/fontAwesome'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormAddressLines, FormGrid, FormMultiSelect, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea, FormRichTextEditor } from '@app/components/form'
+import { Form, FormActions, FormAddressLines, FormGrid, FormMultiSelect, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormRichTextEditor } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, Icon, PageSpinner, SecondaryCard, Tabs } from '@app/components/ui'
+import { Alert, Button, Icon, PageSpinner, SecondaryCard } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { todayIsoDate } from '@app/utilities/dateFormat'
@@ -25,8 +25,8 @@ const PAGE_TITLE = 'Parish Details'
 
 /**
  * Add (`/add-parish`) and edit (`/edit-parish`, the id in `location.state`) a parish (legacy `/add-parish-details`,
- * `/edit-parish-details/:id`). An add also creates the parish administrator's login and sets the pastor and clergy; an edit never shows
- * a password and keeps it unless a new one is typed. The edit page lists the parish's mission parishes. Save and Cancel return to the
+ * `/edit-parish-details/:id`). An add also creates the parish administrator's login and sets the pastor and clergy; an edit neither shows
+ * nor sends the administrator account (the API keeps it). The edit page lists the parish's mission parishes. Save and Cancel return to the
  * page that opened the form (the vicariate edit page) or to the parish list.
  */
 export default function ParishFormPage() {
@@ -45,7 +45,6 @@ export default function ParishFormPage() {
 
   //#region States
   const [formError, setFormError] = useState<string>()
-  const [tab, setTab] = useState<'history' | 'landmark' | 'notes'>('history')
   //#endregion
 
   //#region Form
@@ -135,31 +134,32 @@ export default function ParishFormPage() {
           </FormGrid>
         </FormSection>
 
-        <FormSection id="sectionUserAccount" title="User Account" description={isEdit ? 'Leave the password empty to keep the current one.' : 'The login of the parish administrator. It signs in to the Parish portal, not to this portal.'}>
-          <FormGrid>
-            <FormTextField id="txtAdminFirstName" control={control} name="adminFirstName" label="First Name" required placeholder="Enter first name" maxLength={PARISH_FIELD_LIMITS.adminName} />
-            <FormTextField id="txtAdminLastName" control={control} name="adminLastName" label="Last Name" required placeholder="Enter last name" maxLength={PARISH_FIELD_LIMITS.adminName} />
-            <FormRadioGroup id="rdoAdminGender" control={control} name="adminGender" legend="Gender" required inline options={[...PARISH_GENDER_OPTIONS]} />
-            <FormTextField id="txtAdminEmail" control={control} name="adminEmail" label="Email" type="email" required placeholder="Enter email" maxLength={PARISH_FIELD_LIMITS.email} autoComplete="off" />
-            <FormTextField id="txtAdminPassword" control={control} name="adminPassword" label={isEdit ? 'New Password' : 'Password'} type="password" required={!isEdit} placeholder={isEdit ? 'Enter new password' : 'Enter password'} maxLength={PARISH_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
-            <FormTextField id="txtAdminConfirmPassword" control={control} name="adminConfirmPassword" label="Confirm Password" type="password" required={!isEdit} placeholder="Re-enter password" maxLength={PARISH_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
-          </FormGrid>
-        </FormSection>
+        <Show when={!isEdit}>
+          <FormSection id="sectionUserAccount" title="User Account" description="The login of the parish administrator. It signs in to the Parish portal, not to this portal.">
+            <FormGrid>
+              <FormTextField id="txtAdminFirstName" control={control} name="adminFirstName" label="First Name" required placeholder="Enter first name" maxLength={PARISH_FIELD_LIMITS.adminName} />
+              <FormTextField id="txtAdminLastName" control={control} name="adminLastName" label="Last Name" required placeholder="Enter last name" maxLength={PARISH_FIELD_LIMITS.adminName} />
+              <FormRadioGroup id="rdoAdminGender" control={control} name="adminGender" legend="Gender" required inline options={[...PARISH_GENDER_OPTIONS]} />
+              <FormTextField id="txtAdminEmail" control={control} name="adminEmail" label="Email" type="email" required placeholder="Enter email" maxLength={PARISH_FIELD_LIMITS.email} autoComplete="off" />
+              <FormTextField id="txtAdminPassword" control={control} name="adminPassword" label="Password" type="password" required placeholder="Enter password" maxLength={PARISH_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
+              <FormTextField id="txtAdminConfirmPassword" control={control} name="adminConfirmPassword" label="Confirm Password" type="password" required placeholder="Re-enter password" maxLength={PARISH_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
+            </FormGrid>
+          </FormSection>
+        </Show>
 
         <FormSection id="sectionHistoryAndLandmark" title="History And Landmark">
-          <Stack gap={3}>
-            <Tabs id="tabsHistoryAndLandmark" items={[{ key: 'history', id: 'tabHistory', label: 'History' }, { key: 'landmark', id: 'tabLandmark', label: 'Landmark' }, { key: 'notes', id: 'tabNotes', label: 'Notes' }]} value={tab} onChange={setTab} />
-            <Show when={tab === 'history'}><FormRichTextEditor id="txtaHistory" control={control} name="history" label="History" placeholder="Enter history" minHeight={160} /></Show>
-            <Show when={tab === 'landmark'}><FormTextField id="txtLandmark" control={control} name="landmark" label="Landmark" placeholder="Enter landmark" maxLength={PARISH_FIELD_LIMITS.landmark} /></Show>
-            <Show when={tab === 'notes'}><FormTextarea id="txtaNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" rows={6} /></Show>
+          <Stack gap={4}>
+            <FormRichTextEditor id="txtaHistory" control={control} name="history" label="History" placeholder="Enter history" minHeight={160} />
+            <FormTextField id="txtLandmark" control={control} name="landmark" label="Landmark" placeholder="Enter landmark" maxLength={PARISH_FIELD_LIMITS.landmark} />
+            <FormRichTextEditor id="txtaNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" minHeight={140} />
           </Stack>
         </FormSection>
 
         <Show when={isEdit && existing.data}>
-          <FormSection id="sectionMissionParishDetails" title="Mission Parish Details">
+          <FormSection id="sectionMissionParishDetails" title="Cluster Details">
             <SecondaryCard
-              title="Mission Parishes"
-              actions={missionAccess.canWrite ? <Button size="sm" id="btnAddMissionParish" startIcon={<Icon as={Plus} />} onClick={() => { void navigate(PARISH_MISSION_PATHS.add, { state: { mainParishId: id, returnTo: PARISH_PATHS.edit, returnId: id } }) }}>Add Mission Parish</Button> : undefined}
+              title="Clusters"
+              actions={missionAccess.canWrite ? <Button size="sm" id="btnAddMissionParish" startIcon={<Icon as={Plus} />} onClick={() => { void navigate(PARISH_MISSION_PATHS.add, { state: { mainParishId: id, returnTo: PARISH_PATHS.edit, returnId: id } }) }}>Add Cluster</Button> : undefined}
             >
               <MissionParishGrid rows={existing.data?.missionParishes ?? []} canOpen={missionAccess.canRead} />
             </SecondaryCard>

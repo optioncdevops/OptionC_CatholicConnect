@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Eye, Pencil, Plus, Trash2, Upload } from 'lucide-react'
+import { Eye, Pencil, Plus, Trash2, Upload } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -11,7 +11,7 @@ import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useDeleteParish, useParishList } from '../hooks/useParishes'
 import type { ParishSummary } from '../types/Parish.types'
-import { PARISH_PATHS, toParishQuery } from '../utils/parishUtils'
+import { PARISH_PATHS, parishAddressLines, parishStateName, toParishQuery } from '../utils/parishUtils'
 
 const PAGE_TITLE = 'Parish Details'
 
@@ -50,7 +50,10 @@ export default function ParishListPage() {
     { id: 'vicariateName', header: 'Vicariate Name', accessorFn: (parish) => parish.vicariateName ?? '-' },
     { id: 'establishedOn', header: 'Establishment Date', accessorFn: (parish) => formatDate(parish.establishedOn) },
     { id: 'pastorName', header: 'Pastor', accessorFn: (parish) => parish.pastorName ?? '-' },
+    { id: 'address', header: 'Address', accessorFn: (parish) => parishAddressLines(parish) },
     { id: 'city', header: 'City', accessorKey: 'city' },
+    { id: 'stateName', header: 'State', accessorFn: (parish) => parishStateName(parish) },
+    { id: 'zipCode', header: 'Zip Code', accessorKey: 'zipCode' },
     { id: 'mobile', header: 'Mobile Number', accessorKey: 'mobile', enableSorting: false },
     actionsColumn<ParishSummary>((parish) => [
       { key: 'view', id: 'menuItemViewParish', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { void navigate(PARISH_PATHS.profile, { state: { id: parish.id } }) } },
@@ -86,7 +89,6 @@ export default function ParishListPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name or id..."
         exportFileName="parish-details"
         onRowClick={(row) => { void navigate(PARISH_PATHS.profile, { state: { id: row.id } }) }}
         error={error ? errorMessage(error) : undefined}

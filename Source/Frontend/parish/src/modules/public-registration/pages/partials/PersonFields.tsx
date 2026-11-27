@@ -1,5 +1,5 @@
 import type { Control } from 'react-hook-form'
-import { FormGrid, FormSelect, FormTextField } from '@app/components/form'
+import { FormGrid, FormSelect, FormTextField } from '@app/components/formControls'
 import { todayIsoDate } from '@app/utilities/dateFormat'
 import type { PersonFormValues } from '../../types/PublicRegistration.types'
 import { GENDER_OPTIONS, HISPANIC_OPTIONS, MARITAL_OPTIONS } from '../../utils/publicRegistrationUtils'

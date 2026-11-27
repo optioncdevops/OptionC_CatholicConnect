@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ArrowLeft, ArrowRight, Download, Save, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Download, Save, X } from '@app/components/icons/fontAwesome'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { FileUpload, FormGrid, FormRequiredNote, FormTextField } from '@app/components/form'
+import { FileDropzone, FormGrid, FormRequiredNote, FormTextField } from '@app/components/formControls'
 import { Fact, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, PrimaryCard, Icon, Skeleton, Stepper } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -142,7 +142,7 @@ export default function StaffImportPage() {
             </Row>
           </Show>
           <Show when={step === STEP_UPLOAD}>
-            <FileUpload
+            <FileDropzone
               id="fileStaffImport"
               label="Upload Staff Excel File"
               required

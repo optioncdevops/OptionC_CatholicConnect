@@ -1,9 +1,13 @@
 import { unwrapEnvelope, type ApiResponse, type ApiResult, type PagedResult } from '@app/api/unwrapEnvelope'
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
+import type { SignInAnswer } from '@app/types/session'
 import type { RightDiocese, RightDiocesesQuery, RightParish, RightParishesQuery, RightRole, RightRolesQuery, RightsQuery, RightsTree, SaveRightsInput } from '../types/UserRight.types'
 
 const route = (action: string) => apiPath('parishAcutis', 'UserRight', action)
+
+/** What `Authentication/GetSession` answers: the sign-in answer without the token. */
+export type SessionAnswer = Omit<SignInAnswer, 'token' | 'expiresAt'>
 
 /**
  * User Rights (ParishAcutis API, `UserRightController`): the menu rights of a role in the Acutis, the Diocese or the Parish portal. The reads
@@ -30,4 +34,8 @@ export const userRightService = {
   /** Saves the rights in one transaction; the data of the answer is the number of rights inserted or updated. */
   save: async (input: SaveRightsInput): Promise<ApiResult<number>> =>
     unwrapEnvelope(await httpClient.put<ApiResponse<number>>(route('SaveRights'), input)),
+
+  /** The signed-in user, the role and the menu read fresh from the database (`Authentication/GetSession`), to refresh the session after the rights changed. */
+  session: async (): Promise<ApiResult<SessionAnswer>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<SessionAnswer>>(apiPath('parishAcutis', 'Authentication', 'GetSession'))),
 }

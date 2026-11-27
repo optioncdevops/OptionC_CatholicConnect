@@ -1,13 +1,14 @@
-import { ArrowLeftRight } from 'lucide-react'
+import { ArrowLeftRight } from '@app/components/icons/fontAwesome'
 import { useSearchParams } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, PageSpinner, Icon } from '@app/components/ui'
+import { PageHeader, Show, Stack, PagePanel } from '@app/components/layout'
+import { Alert, PageSpinner, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useEventSetting } from '../hooks/useEventSettings'
 import { eventIdFromQuery } from '../utils/eventSettingUtils'
 import { EventPicker } from './partials/EventPicker'
 import { EventSettingForm } from './partials/EventSettingForm'
+import { EventMoreMenu } from '@modules/event-context'
 
 const PAGE_TITLE = 'Event Settings'
 
@@ -25,16 +26,17 @@ export default function EventSettingPage() {
 
   //#region Render
   return (
-    <Stack gap={6}>
+    <Stack gap={4}>
       <PageHeader
         id="txtPageTitle"
         title={PAGE_TITLE}
         actions={
           <Show when={eventId !== undefined}>
-            <Button id="btnChooseAnotherEvent" variant="outline" startIcon={<Icon as={ArrowLeftRight} />} onClick={() => { setParams({}) }}>Choose Another Event</Button>
+            <EventMoreMenu id="menuEventSettingMore" items={[{ key: 'chooseEvent', id: 'menuItemChooseAnotherEvent', label: 'Choose Another Event', icon: <Icon as={ArrowLeftRight} />, onSelect: () => { setParams({}) } }]} />
           </Show>
         }
       />
+      <PagePanel>
       <Show when={eventId === undefined}>
         <EventPicker pageTitle={PAGE_TITLE} onPick={(id) => { setParams({ eventId: String(id) }) }} />
       </Show>
@@ -45,6 +47,7 @@ export default function EventSettingPage() {
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(setting.error)}</Alert>
       </Show>
       {eventId !== undefined && setting.data && <EventSettingForm key={eventId} eventId={eventId} detail={setting.data} canWrite={access.canWrite} pageTitle={PAGE_TITLE} />}
+      </PagePanel>
     </Stack>
   )
   //#endregion

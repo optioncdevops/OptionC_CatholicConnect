@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Pencil, Plus, Printer, Trash2 } from 'lucide-react'
+import { Pencil, Plus, Printer, Trash2 } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -82,7 +82,6 @@ export function MeetingsTable({ kind, ministryId, canWrite, pageTitle }: Meeting
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by meeting name"
         exportFileName="meetings"
         emptyTitle="No Meetings Found"
         emptyDescription={canWrite ? 'Try a different search, or add the first meeting.' : 'Try a different search.'}

@@ -1,9 +1,9 @@
-import { useEffect } from 'react'
-import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { ArrowDown, ArrowUp, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import { useFieldArray, useFormState, useWatch, type Control } from 'react-hook-form'
 import { FormCheckbox, FormSelect, FormTextField } from '@app/components/form'
-import { Grid, Row, Show, Stack, Text } from '@app/components/layout'
-import { Button, Icon, IconButton, TertiaryCard } from '@app/components/ui'
+import { FilterAction, FilterBar, Row, Show, Stack, Text } from '@app/components/layout'
+import { Button, ConfirmDialog, Icon, IconButton, TertiaryCard } from '@app/components/ui'
 import type { SurveyFormValues } from '../../types/Survey.types'
 import { SURVEY_QUESTION_TYPES, emptyOption, isChoiceType } from '../../utils/surveyUtils'
 import { SURVEY_FIELD_LIMITS } from '../../validators/Survey.validator'
@@ -33,6 +33,10 @@ export function SurveyQuestionFields({ control, index, count, disabled, onMove, 
   const { errors } = useFormState({ control, name: 'questions' })
   //#endregion
 
+  //#region States
+  const [confirmRemove, setConfirmRemove] = useState(false)
+  //#endregion
+
   //#region Functions
   const isChoice = isChoiceType(questionType)
   const optionsError = errors.questions?.[index]?.options?.root?.message ?? errors.questions?.[index]?.options?.message
@@ -52,16 +56,18 @@ export function SurveyQuestionFields({ control, index, count, disabled, onMove, 
         <Show when={!disabled}>
           <IconButton id={`ibtnMoveQuestionUp${number}`} label="Move Question Up" size="sm" icon={<Icon as={ArrowUp} />} disabled={index === 0} onClick={() => { onMove(index, index - 1) }} />
           <IconButton id={`ibtnMoveQuestionDown${number}`} label="Move Question Down" size="sm" icon={<Icon as={ArrowDown} />} disabled={index === count - 1} onClick={() => { onMove(index, index + 1) }} />
-          <IconButton id={`ibtnRemoveQuestion${number}`} label="Remove Question" tone="danger" size="sm" icon={<Icon as={Trash2} />} onClick={() => { onRemove(index) }} />
+          <IconButton id={`ibtnRemoveQuestion${number}`} label="Remove Question" tone="danger" size="sm" icon={<Icon as={Trash2} />} onClick={() => { setConfirmRemove(true) }} />
         </Show>
       }
     >
-      <Stack gap={4}>
-        <Grid cols={2}>
+      <Stack gap={3}>
+        <FilterBar cols={3}>
           <FormTextField control={control} id={`txtQuestionText${number}`} name={`questions.${index}.text`} label="Question Text" required placeholder="Enter question text" maxLength={SURVEY_FIELD_LIMITS.questionText} disabled={disabled} autoComplete="off" />
           <FormSelect control={control} id={`ddlQuestionType${number}`} name={`questions.${index}.questionType`} label="Question Type" required clearable={false} searchable={false} placeholder="Select question type" options={[...SURVEY_QUESTION_TYPES]} disabled={disabled} />
-        </Grid>
-        <FormCheckbox control={control} id={`chkQuestionRequired${number}`} name={`questions.${index}.isRequired`} label="Required" disabled={disabled} />
+          <FilterAction>
+            <FormCheckbox control={control} id={`chkQuestionRequired${number}`} name={`questions.${index}.isRequired`} label="Required" disabled={disabled} />
+          </FilterAction>
+        </FilterBar>
         <Show when={isChoice}>
           <Stack gap={3}>
             <Text weight="medium">Options</Text>
@@ -79,7 +85,9 @@ export function SurveyQuestionFields({ control, index, count, disabled, onMove, 
                   autoComplete="off"
                 />
                 <Show when={!disabled}>
+                  <FilterAction>
                   <IconButton id={`ibtnRemoveQuestion${number}Option${String(optionIndex + 1)}`} label="Remove Option" tone="danger" size="sm" icon={<Icon as={Trash2} />} onClick={() => { remove(optionIndex) }} />
+                  </FilterAction>
                 </Show>
               </Row>
             ))}
@@ -94,6 +102,16 @@ export function SurveyQuestionFields({ control, index, count, disabled, onMove, 
           </Stack>
         </Show>
       </Stack>
+      <ConfirmDialog
+        id={`dlgRemoveQuestion${number}`}
+        open={confirmRemove}
+        title="Remove Question"
+        message={`Question ${number} And Its Options Will Be Removed From The Survey.`}
+        confirmLabel="Remove"
+        tone="danger"
+        onConfirm={() => { setConfirmRemove(false); onRemove(index) }}
+        onCancel={() => { setConfirmRemove(false) }}
+      />
     </TertiaryCard>
   )
   //#endregion

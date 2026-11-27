@@ -1,4 +1,4 @@
-import { Hammer } from 'lucide-react'
+import { Hammer } from '@app/components/icons/fontAwesome'
 import { useLocation } from 'react-router-dom'
 import { PageHeader, Stack } from '@app/components/layout'
 import { PrimaryCard, EmptyState, Icon } from '@app/components/ui'
@@ -10,7 +10,7 @@ export default function ComingSoonPage() {
   const { pathname } = useLocation()
   const title = useSession((state) => state.menu.find((entry) => entry.routePath === pathname)?.title) ?? appConfig.moduleTitle
   return (
-    <Stack gap={6}>
+    <Stack gap={4}>
       <PageHeader title={title} />
       <PrimaryCard>
         <EmptyState icon={<Icon as={Hammer} size="lg" />} title="Coming Soon" description="This screen is being migrated from the legacy Event portal." />

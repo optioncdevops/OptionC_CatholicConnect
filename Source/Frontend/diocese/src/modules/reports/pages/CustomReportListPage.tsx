@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Eye, Pencil, Plus, Trash2 } from 'lucide-react'
+import { Eye, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -81,7 +81,6 @@ export default function CustomReportListPage() {
         loading={isLoading || isFetching}
         error={error ? errorMessage(error) : undefined}
         onRetry={() => { void refetch() }}
-        searchPlaceholder="Search by name or code..."
         exportFileName="custom-reports"
         onRowClick={(row) => { void navigate(CUSTOM_REPORT_PATHS.view, { state: { id: row.id, typeId: row.typeId } }) }}
         emptyTitle="No Custom Reports Found"

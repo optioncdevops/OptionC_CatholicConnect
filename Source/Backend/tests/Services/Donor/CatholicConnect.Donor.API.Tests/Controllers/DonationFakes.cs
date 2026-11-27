@@ -65,6 +65,13 @@ namespace CatholicConnect.Donor.API.Tests.Controllers
             return Record(nameof(GetPickerAsync), includeDeleted);
         }
 
+        /// <summary>Records GetDateRangeAsync.</summary>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetDateRangeAsync()
+        {
+            return Record(nameof(GetDateRangeAsync));
+        }
+
         /// <summary>Records CreateAsync.</summary>
         /// <param name="input">The argument.</param>
         /// <returns>The configured answer.</returns>
@@ -165,25 +172,32 @@ namespace CatholicConnect.Donor.API.Tests.Controllers
     /// </summary>
     public sealed class FakeInHandService: RecordingFake, IInHandService
     {
-        /// <inheritdoc/>
+        /// <summary>Records GetFormDataAsync and answers the configured ResultArgs.</summary>
+        /// <returns>The configured answer.</returns>
         public Task<ResultArgs> GetFormDataAsync()
         {
             return Record(nameof(GetFormDataAsync));
         }
 
-        /// <inheritdoc/>
+        /// <summary>Records GetGroupMembersAsync and answers the configured ResultArgs.</summary>
+        /// <param name="groupId">The argument.</param>
+        /// <returns>The configured answer.</returns>
         public Task<ResultArgs> GetGroupMembersAsync(int groupId)
         {
             return Record(nameof(GetGroupMembersAsync), groupId);
         }
 
-        /// <inheritdoc/>
+        /// <summary>Records GetEventItemsAsync and answers the configured ResultArgs.</summary>
+        /// <param name="eventId">The argument.</param>
+        /// <returns>The configured answer.</returns>
         public Task<ResultArgs> GetEventItemsAsync(int eventId)
         {
             return Record(nameof(GetEventItemsAsync), eventId);
         }
 
-        /// <inheritdoc/>
+        /// <summary>Records CreateAsync and answers the configured ResultArgs.</summary>
+        /// <param name="input">The argument.</param>
+        /// <returns>The configured answer.</returns>
         public Task<ResultArgs> CreateAsync(InHandCreateDTO input)
         {
             return Record(nameof(CreateAsync), input);
@@ -195,43 +209,57 @@ namespace CatholicConnect.Donor.API.Tests.Controllers
     /// </summary>
     public sealed class FakeDonationService: RecordingFake, IDonationService
     {
-        /// <inheritdoc/>
+        /// <summary>Records GetOnlineAsync and answers the configured ResultArgs.</summary>
+        /// <param name="query">The argument.</param>
+        /// <returns>The configured answer.</returns>
         public Task<ResultArgs> GetOnlineAsync(DonationQueryDTO query)
         {
             return Record(nameof(GetOnlineAsync), query);
         }
 
-        /// <inheritdoc/>
+        /// <summary>Records GetOnlineHistoryAsync and answers the configured ResultArgs.</summary>
+        /// <param name="query">The argument.</param>
+        /// <returns>The configured answer.</returns>
         public Task<ResultArgs> GetOnlineHistoryAsync(DonationHistoryQueryDTO query)
         {
             return Record(nameof(GetOnlineHistoryAsync), query);
         }
 
-        /// <inheritdoc/>
+        /// <summary>Records GetInHandAsync and answers the configured ResultArgs.</summary>
+        /// <param name="query">The argument.</param>
+        /// <returns>The configured answer.</returns>
         public Task<ResultArgs> GetInHandAsync(DonationQueryDTO query)
         {
             return Record(nameof(GetInHandAsync), query);
         }
 
-        /// <inheritdoc/>
+        /// <summary>Records GetChequesAsync and answers the configured ResultArgs.</summary>
+        /// <param name="query">The argument.</param>
+        /// <returns>The configured answer.</returns>
         public Task<ResultArgs> GetChequesAsync(DonationQueryDTO query)
         {
             return Record(nameof(GetChequesAsync), query);
         }
 
-        /// <inheritdoc/>
+        /// <summary>Records GetDonorDonationsAsync and answers the configured ResultArgs.</summary>
+        /// <param name="query">The argument.</param>
+        /// <returns>The configured answer.</returns>
         public Task<ResultArgs> GetDonorDonationsAsync(DonorDonationQueryDTO query)
         {
             return Record(nameof(GetDonorDonationsAsync), query);
         }
 
-        /// <inheritdoc/>
+        /// <summary>Records GetGroupDonationsAsync and answers the configured ResultArgs.</summary>
+        /// <param name="query">The argument.</param>
+        /// <returns>The configured answer.</returns>
         public Task<ResultArgs> GetGroupDonationsAsync(GroupDonationQueryDTO query)
         {
             return Record(nameof(GetGroupDonationsAsync), query);
         }
 
-        /// <inheritdoc/>
+        /// <summary>Records SetChequeStatusAsync and answers the configured ResultArgs.</summary>
+        /// <param name="input">The argument.</param>
+        /// <returns>The configured answer.</returns>
         public Task<ResultArgs> SetChequeStatusAsync(ChequeStatusDTO input)
         {
             return Record(nameof(SetChequeStatusAsync), input);

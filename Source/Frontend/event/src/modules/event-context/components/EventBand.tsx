@@ -1,0 +1,88 @@
+import { useEffect, useMemo } from 'react'
+import { CalendarDays } from '@app/components/icons/fontAwesome'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { findActiveNavPath } from '@app/components/layout/navActive'
+import { EventHeaderSlot, Heading, Row, Stack, Text } from '@app/components/layout'
+import { Badge, Icon, PrimaryCard, Tabs, Tooltip, type TabItem } from '@app/components/ui'
+import { useSession } from '@app/stores/sessionStore'
+import { formatDateTime } from '@app/utilities/dateFormat'
+import { useEventBand, useEventTabSwitches } from '../hooks/useEventBand'
+import { useLastEvent } from '../hooks/useLastEvent'
+import { BASIC_INFO_TAB, eventEditLink, eventTabLink, MERGED_TAB_ALIASES, toEventTabGroups } from '../utils/eventTabs'
+
+export interface EventBandProps {
+  /** Id of the event name (`txtBudgetEventName`). */
+  id: string
+  /** The event of the page. */
+  eventId: number | undefined
+  /** The event name the page already has; it shows at once while the dates load. */
+  name: string | undefined
+}
+
+/**
+ * The event header of an event page (the legacy `_EventInfo` band): the event name and, under it, when it starts and ends in its own time zone, its location and its
+ * status; the header comes first and the tab rows of the event follow it, so the tabs read as belonging to the event (the per-event menu of the legacy EMS: Event Basic Info and the pages its settings allow, in two short rows: the group - Setup, Registration, Promotion, Money - and the pages of the group the shown page belongs to; the group and the page are both shown selected).
+ * The dates come from `Event/GetEventById`; until they arrive, or if that call fails, only the name shows, so the page never waits for them.
+ */
+export function EventBand({ id, eventId, name }: EventBandProps) {
+  //#region Hooks
+  const band = useEventBand(eventId ?? 0)
+  const switches = useEventTabSwitches(eventId ?? 0)
+  const menu = useSession((state) => state.menu)
+  const { pathname } = useLocation()
+  const navigate = useNavigate()
+  const { rememberEvent } = useLastEvent()
+  //#endregion
+
+  //#region Functions
+  const event = band.data
+  // The tab rows wait for the module switches too: built before they arrive they would show only Setup and flash into the full bar.
+  const groups = useMemo(() => (event && !switches.isPending ? toEventTabGroups(event, switches.data, menu) : []), [event, switches.isPending, switches.data, menu])
+  // A merged tab (Speakers And Sponsors, Photos And Live Streaming, Promotions, Money) is selected on every page it holds, whichever page keys it (`MERGED_TAB_ALIASES`).
+  const isEditPage = /^\/events\/[^/]+\/edit$/.test(pathname)
+  const active = isEditPage ? BASIC_INFO_TAB : findActiveNavPath(pathname, groups.flatMap((group) => group.pages.map((tab) => tab.key)), MERGED_TAB_ALIASES) ?? ''
+  // One row: every page of every group, in the order of the groups (Event Basic Info first).
+  const tabs = groups.flatMap((group) => group.pages).map((tab): TabItem => (tab.parts ? { ...tab, label: <Tooltip text={tab.parts.join(', ')}><Text as="span">{tab.label}</Text></Tooltip> } : tab))
+  //#endregion
+
+  //#region Effects
+  // The event of the page is the one the user used last, so every event picker offers it.
+  useEffect(() => {
+    if (eventId !== undefined && event?.name) rememberEvent(eventId, event.name)
+  }, [eventId, event?.name, rememberEvent])
+  //#endregion
+
+  //#region Handlers
+  const handleTab = (key: string) => {
+    if (eventId === undefined || key === active) return
+    void navigate(key === BASIC_INFO_TAB ? eventEditLink(eventId) : eventTabLink(key, eventId))
+  }  //#endregion
+
+  //#region Render
+  return (
+    <Stack gap={3}>
+      <PrimaryCard id={`${id}Card`}>
+        <Row gap={4}>
+          <Icon as={CalendarDays} size="xl" />
+          <Stack gap={1}>
+            <Heading id={id} level={3}>{name ?? event?.name}</Heading>
+            {event && (
+              <Row wrap gap={3}>
+                <Text id={`${id}Schedule`} size="sm" tone="muted">{`${formatDateTime(`${event.startDate}T${event.startTime}`)}  -  ${formatDateTime(`${event.endDate}T${event.endTime}`)} (${event.timeZoneId})`}</Text>
+                <Text id={`${id}Location`} size="sm" tone="muted">{event.locationName}</Text>
+                <Badge tone={event.isCompleted ? 'neutral' : 'info'} dot>{event.statusName}</Badge>
+              </Row>
+            )}
+          </Stack>
+        </Row>
+      </PrimaryCard>
+      {tabs.length > 0 && (
+        <PrimaryCard id={`${id}TabCard`}>
+          <Tabs id={`${id}Tabs`} items={tabs} value={active} onChange={handleTab} wrap />
+        </PrimaryCard>
+      )}
+      <EventHeaderSlot />
+    </Stack>
+  )
+  //#endregion
+}

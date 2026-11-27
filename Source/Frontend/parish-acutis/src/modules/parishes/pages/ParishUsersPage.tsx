@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage, type PageQuery } from '@app/api/unwrapEnvelope'
@@ -7,9 +7,10 @@ import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components
 import { notify } from '@app/components/feedback'
 import { PageHeader, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Badge, Button, Icon } from '@app/components/ui'
+import { joinFilled } from '@app/utilities/valueConvert'
 import { loadAllParishUsers, useParishUsers } from '../hooks/useParishes'
 import type { ParishUser } from '../types/Parish.types'
-import { parishIdFromState } from '../utils/parishUtils'
+import { PARISH_PATHS, parishIdFromState } from '../utils/parishUtils'
 
 const PAGE_TITLE = 'Parish Users'
 
@@ -59,17 +60,17 @@ export default function ParishUsersPage() {
   //#endregion
 
   //#region Render
-  if (id === undefined) return <Navigate to="/parish-details" replace />
+  if (id === undefined) return <Navigate to={PARISH_PATHS.list} replace />
 
   return (
     <Stack gap={6}>
       <PageHeader
         id="txtPageTitle"
         title={PAGE_TITLE}
-        actions={<Button id="btnBackParishDetails" variant="outline" startIcon={<Icon as={ArrowLeft} />} onClick={() => { void navigate('/parish-details') }}>Back To Parish Details</Button>}
+        actions={<Button id="btnBackParishDetails" variant="outline" startIcon={<Icon as={ArrowLeft} />} onClick={() => { void navigate(PARISH_PATHS.list) }}>Back To Parish Details</Button>}
       />
       <Show when={data}>
-        <Text id="txtParishUsersParish" tone="muted">{`${data?.parishName ?? ''} - ${data?.dioceseName ?? ''}`}</Text>
+        <Text id="txtParishUsersParish" tone="muted">{joinFilled([data?.parishName, data?.dioceseName], ' - ')}</Text>
       </Show>
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
@@ -80,7 +81,6 @@ export default function ParishUsersPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.userId)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name or email..."
         exportFileName="parish-users"
         emptyTitle="No Users Found"
         emptyDescription="Try a different search."

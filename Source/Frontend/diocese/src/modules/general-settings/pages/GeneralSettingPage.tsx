@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { Save, X } from 'lucide-react'
+import { Save, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormTextField } from '@app/components/form'
+import { Form, FormActions, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormTextField } from '@app/components/formControls'
 import { Grid, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -15,6 +15,7 @@ import { CODE_FORMAT_OPTIONS, GENERAL_SETTING_PATHS, emptyDioceseSetting, toForm
 import { GENERAL_SETTING_FIELD_LIMITS, dioceseSettingSchema } from '../validators/GeneralSetting.validator'
 import { BannerImagesCard } from './partials/BannerImagesCard'
 import { DioceseImageCard } from './partials/DioceseImageCard'
+import { TimeZoneCard } from './partials/TimeZoneCard'
 
 const PAGE_TITLE = 'General Settings'
 
@@ -78,7 +79,7 @@ export default function GeneralSettingPage() {
       <Form id="formGeneralSetting" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormSection id="sectionPrefixSettings" title="Prefix Settings">
           <Alert tone="info" title="Id Format">
-            Enter the prefix of each id, for example VIC for ids like VIC00001: the number is added when a vicariate, parish, mission parish or staff member is created. Choose Enter Manually to type every id yourself.
+            Enter the prefix of each id, for example VIC for ids like VIC00001: the number is added when a vicariate, parish, cluster or staff member is created. Choose Enter Manually to type every id yourself.
           </Alert>
           <FormRadioGroup id="rdoCodeFormat" control={control} name="codeFormat" legend="Id Format" inline options={[...CODE_FORMAT_OPTIONS]} />
           <Show when={automatic}>
@@ -86,7 +87,7 @@ export default function GeneralSettingPage() {
             <FormGrid cols={2}>
               <FormTextField id="txtVicariatePrefix" control={control} name="vicariatePrefix" label="Vicariate Id Prefix" required placeholder="Enter vicariate id prefix" maxLength={GENERAL_SETTING_FIELD_LIMITS.prefix} />
               <FormTextField id="txtParishPrefix" control={control} name="parishPrefix" label="Parish Id Prefix" required placeholder="Enter parish id prefix" maxLength={GENERAL_SETTING_FIELD_LIMITS.prefix} />
-              <FormTextField id="txtMissionParishPrefix" control={control} name="missionParishPrefix" label="Mission Parish Id Prefix" required placeholder="Enter mission parish id prefix" maxLength={GENERAL_SETTING_FIELD_LIMITS.prefix} />
+              <FormTextField id="txtMissionParishPrefix" control={control} name="missionParishPrefix" label="Cluster Id Prefix" required placeholder="Enter cluster id prefix" maxLength={GENERAL_SETTING_FIELD_LIMITS.prefix} />
               <FormTextField id="txtStaffPrefix" control={control} name="staffPrefix" label="Staff Id Prefix" required placeholder="Enter staff id prefix" maxLength={GENERAL_SETTING_FIELD_LIMITS.prefix} />
             </FormGrid>
           </Show>
@@ -98,12 +99,13 @@ export default function GeneralSettingPage() {
           </FormGrid>
         </FormSection>
         <Show when={access.canWrite}>
-          <FormActions variant="inline">
+          <FormActions>
             <Button startIcon={<Icon as={Save} />} id="btnSaveSetting" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
             <Button startIcon={<Icon as={X} />} id="btnCancelSetting" variant="outline" onClick={handleCancel} disabled={isSubmitting}>Cancel</Button>
           </FormActions>
         </Show>
       </Form>
+      <TimeZoneCard canWrite={access.canWrite} pageTitle={PAGE_TITLE} />
       <Grid cols={2}>
         <DioceseImageCard
           title="Diocese Logo"

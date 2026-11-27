@@ -1,12 +1,13 @@
-import { Navigate, useLocation } from 'react-router-dom'
+import { Navigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Heading, PageHeader, Stack } from '@app/components/layout'
+import { PageHeader, Stack } from '@app/components/layout'
 import { Alert, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { AttendeeLockNotice } from '../components/AttendeeLockNotice'
 import { useAttendeeDetail } from '../hooks/useAttendees'
 import { attendeeListPath, toAttendeeFormState } from '../utils/attendeeUtils'
 import { AttendeeForm } from './partials/AttendeeForm'
+import { EventBand, useRouteIdentity } from '@modules/event-context'
 
 const PAGE_TITLE = 'Attendee Details'
 
@@ -17,9 +18,8 @@ const PAGE_TITLE = 'Attendee Details'
  */
 export default function AttendeeFormPage() {
   //#region Hooks
-  const location = useLocation()
   const access = useFeatureAccess('/attendees')
-  const formState = toAttendeeFormState(location.state)
+  const formState = toAttendeeFormState(useRouteIdentity())
   const eventId = formState?.eventId ?? 0
   const detail = useAttendeeDetail(eventId, formState ? (formState.id ?? 0) : undefined)
   //#endregion
@@ -34,9 +34,9 @@ export default function AttendeeFormPage() {
   const canChange = access.canWrite && !data.isCompleted
   if (formState.id === undefined && !canChange) return <Navigate to={attendeeListPath(eventId)} replace />
   return (
-    <Stack gap={6}>
+    <Stack gap={4}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Heading id="txtAttendeeEventName" level={3}>{data.eventName}</Heading>
+      <EventBand id="txtAttendeeEventName" eventId={eventId} name={data.eventName} />
       <AttendeeLockNotice pageTitle={PAGE_TITLE} isCompleted={data.isCompleted} />
       <AttendeeForm key={data.attendee?.id ?? 0} eventId={eventId} detail={data} canChange={canChange} pageTitle={PAGE_TITLE} />
     </Stack>

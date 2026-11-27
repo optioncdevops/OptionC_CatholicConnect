@@ -55,6 +55,21 @@ namespace CatholicConnect.Event.Application.Contracts.Contact
         /// <returns>ResultArgs containing the form.</returns>
         Task<ResultArgs> GetContactByIdAsync(int id);
 
+        /// <summary>
+        /// Returns the contacts picked for an event of the parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the people in charge of the event form.
+        /// Request Flow: ContactController.GetEventContactList() -> IContactService.GetEventContactListAsync() -> IContactRepository.GetEventContactListAsync().
+        /// Validation Details: The request must carry a user.
+        /// Business Logic: An event that is not of the parish gives an empty list.
+        /// Repository Interaction: Calls IContactRepository.GetEventContactListAsync().
+        /// Response Details: Success with the list; UnAuthorized; InternalServerError.
+        /// </remarks>
+        /// <param name="eventId">The event identifier.</param>
+        /// <returns>ResultArgs containing the list.</returns>
+        Task<ResultArgs> GetEventContactListAsync(int eventId);
+
         #endregion GET Methods
 
         #region POST Methods
@@ -73,6 +88,21 @@ namespace CatholicConnect.Event.Application.Contracts.Contact
         /// <param name="input">The contact.</param>
         /// <returns>ResultArgs with the outcome.</returns>
         Task<ResultArgs> AddContactAsync(ContactDTO input);
+
+        /// <summary>
+        /// Replaces the contacts picked for an event of the parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Save the people in charge of the event.
+        /// Request Flow: ContactController.SaveEventContacts() -> IContactService.SaveEventContactsAsync() -> IContactRepository.SaveEventContactsAsync().
+        /// Validation Details: EventContactsDTOValidator ran before the action; the request must carry a user.
+        /// Business Logic: Maps the procedure outcome to Success, NotFound (event) or UnprocessableEntity (a contact, too many contacts).
+        /// Repository Interaction: Calls IContactRepository.SaveEventContactsAsync().
+        /// Response Details: Success with "Saved Successfully."; UnAuthorized; NotFound; UnprocessableEntity; InternalServerError.
+        /// </remarks>
+        /// <param name="input">The event and the picked contacts.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        Task<ResultArgs> SaveEventContactsAsync(EventContactsDTO input);
 
         #endregion POST Methods
 

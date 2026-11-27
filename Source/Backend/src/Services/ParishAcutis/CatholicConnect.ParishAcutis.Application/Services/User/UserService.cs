@@ -74,6 +74,11 @@ namespace CatholicConnect.ParishAcutis.Application.Services.User
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
                 }
+                else if (id <= 0)
+                {
+                    result.StatusCode = ErrorCodes.BadRequest;
+                    result.StatusMessage = ErrorMessages.BadRequest;
+                }
                 else
                 {
                     var user = await repository.GetUserByIdAsync(id);
@@ -153,6 +158,11 @@ namespace CatholicConnect.ParishAcutis.Application.Services.User
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else if (id <= 0)
+                {
+                    result.StatusCode = ErrorCodes.BadRequest;
+                    result.StatusMessage = ErrorMessages.BadRequest;
                 }
                 else
                 {
@@ -237,6 +247,8 @@ namespace CatholicConnect.ParishAcutis.Application.Services.User
                         UserSaveStatus.InvalidCountry => (ErrorCodes.UnprocessableEntity, ParishAcutisMessages.CountryInvalid),
                         UserSaveStatus.InvalidState => (ErrorCodes.UnprocessableEntity, ParishAcutisMessages.StateNotInCountry),
                         UserSaveStatus.StateRequired => (ErrorCodes.UnprocessableEntity, ParishAcutisMessages.StateRequired),
+                        UserSaveStatus.AdminRoleRestricted => (ErrorCodes.Forbidden, ParishAcutisMessages.AdminRoleRestricted),
+                        UserSaveStatus.OwnRoleChange => (ErrorCodes.Forbidden, ParishAcutisMessages.OwnRoleChangeForbidden),
                         UserSaveStatus.NotFound or UserSaveStatus.Done or UserSaveStatus.LastAdministrator or UserSaveStatus.SelfDelete => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
@@ -313,6 +325,8 @@ namespace CatholicConnect.ParishAcutis.Application.Services.User
                         UserSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                         UserSaveStatus.EmailExists => (ErrorCodes.Conflict, ParishAcutisMessages.UserEmailExists),
                         UserSaveStatus.LastAdministrator => (ErrorCodes.Conflict, ParishAcutisMessages.LastAdministrator),
+                        UserSaveStatus.AdminRoleRestricted => (ErrorCodes.Forbidden, ParishAcutisMessages.AdminRoleRestricted),
+                        UserSaveStatus.OwnRoleChange => (ErrorCodes.Forbidden, ParishAcutisMessages.OwnRoleChangeForbidden),
                         UserSaveStatus.InvalidRole => (ErrorCodes.UnprocessableEntity, ParishAcutisMessages.UserRoleInvalid),
                         UserSaveStatus.InvalidCountry => (ErrorCodes.UnprocessableEntity, ParishAcutisMessages.CountryInvalid),
                         UserSaveStatus.InvalidState => (ErrorCodes.UnprocessableEntity, ParishAcutisMessages.StateNotInCountry),
@@ -375,6 +389,11 @@ namespace CatholicConnect.ParishAcutis.Application.Services.User
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
                 }
+                else if (id <= 0)
+                {
+                    result.StatusCode = ErrorCodes.BadRequest;
+                    result.StatusMessage = ErrorMessages.BadRequest;
+                }
                 else
                 {
                     var deleted = await repository.DeleteUserAsync(id);
@@ -383,6 +402,8 @@ namespace CatholicConnect.ParishAcutis.Application.Services.User
                         UserSaveStatus.Done => (ErrorCodes.Success, ErrorMessages.DeleteSuccess),
                         UserSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                         UserSaveStatus.SelfDelete => (ErrorCodes.Conflict, ParishAcutisMessages.UserSelfDelete),
+                        UserSaveStatus.AdminRoleRestricted => (ErrorCodes.Forbidden, ParishAcutisMessages.AdminRoleRestricted),
+                        UserSaveStatus.OwnRoleChange => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
                         UserSaveStatus.LastAdministrator => (ErrorCodes.Conflict, ParishAcutisMessages.LastAdministrator),
                         UserSaveStatus.EmailExists or UserSaveStatus.InvalidRole or UserSaveStatus.InvalidCountry or UserSaveStatus.InvalidState or UserSaveStatus.StateRequired => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed)

@@ -5,33 +5,31 @@ import { megabytesToBytes } from '@app/utilities/fileSize'
 export const EVENT_FIELD_LIMITS = Object.freeze({
   name: 50,
   description: 500,
-  tags: 200,
   greeting: 200,
   participantsMin: 1,
   participantsMax: 99999,
-  volunteersMin: 0,
-  volunteersMax: 999,
+  contactsMax: 50,
 } as const)
 
-/** The image rules of the API (`EventFile`): PNG or JPEG, a cover image at most 2 MB, a logo at most 1 MB, at most 10 images per event, a declared name at most 100 characters. */
+/** The image rules of the API (`EventFile`): PNG, JPEG or GIF, a cover image at most 2 MB, a logo at most 1 MB, at most 10 images per event, a declared name at most 100 characters. */
 export const EVENT_FILE_LIMITS = Object.freeze({
   imageMaxSizeMb: 2,
   logoMaxSizeMb: 1,
   maxImages: 10,
   maxFileNameLength: 100,
-  extensions: ['png', 'jpg', 'jpeg'],
+  extensions: ['png', 'jpg', 'jpeg', 'gif'],
 } as const)
 
 /** The texts of the form rules (the same as the API validators where the API has one). */
 export const EVENT_MESSAGES = Object.freeze({
   nameRequired: 'Event Name Is Required.',
+  contactsTooMany: 'Choose At Most 50 Contacts.',
   nameTooLong: 'Event Name Must Be 50 Characters Or Fewer.',
   nameInvalid: 'Event Name Cannot Contain The Characters < Or >.',
   descriptionRequired: 'Description Is Required.',
   descriptionTooLong: 'Description Must Be 500 Characters Or Fewer.',
   participantsRequired: 'Number Of Participants Is Required.',
   participantsRange: 'Number Of Participants Must Be A Whole Number From 1 To 99999.',
-  tagsTooLong: 'Tags Must Be 200 Characters Or Fewer.',
   startDateRequired: 'Start Date Is Required.',
   startTimeRequired: 'Start Time Is Required.',
   endDateRequired: 'End Date Is Required.',
@@ -41,16 +39,14 @@ export const EVENT_MESSAGES = Object.freeze({
   endBeforeStart: 'End Date Cannot Be Before The Start Date.',
   endTimeBeforeStart: 'End Time Must Be After The Start Time.',
   timeZoneRequired: 'Time Zone Is Required.',
+  currencyRequired: 'Currency Is Required.',
   locationRequired: 'Location Is Required.',
   categoryRequired: 'Category Is Required.',
-  statusRequired: 'Status Is Required.',
   coordinatorRequired: 'Coordinator Is Required.',
   targetAmountEmpty: 'Target Amount Is Required.',
   targetAmountRequired: 'Target Amount Must Be Greater Than 0 For A Fund Raising Event.',
-  volunteersEmpty: 'Max Volunteers Is Required.',
-  volunteersRange: 'Max Volunteers Must Be A Whole Number From 0 To 999.',
   greetingTooLong: 'A Greeting Must Be 200 Characters Or Fewer.',
-  imageType: 'An Event Image Must Be A PNG Or JPEG Image.',
+  imageType: 'An Event Image Must Be A PNG, JPEG Or GIF Image.',
   imageSize: 'An Event Image Must Be 2 MB Or Smaller.',
   logoSize: 'The Organizer Logo Must Be 1 MB Or Smaller.',
   fileNameTooLong: 'A File Name Must Be 100 Characters Or Fewer.',
@@ -87,22 +83,32 @@ export const eventSchema = z
     description: z.string().trim().min(1, EVENT_MESSAGES.descriptionRequired).max(EVENT_FIELD_LIMITS.description, EVENT_MESSAGES.descriptionTooLong),
     modeOfEvent: z.string(),
     numberOfParticipants: wholeNumber(EVENT_FIELD_LIMITS.participantsMin, EVENT_FIELD_LIMITS.participantsMax, EVENT_MESSAGES.participantsRequired, EVENT_MESSAGES.participantsRange),
-    tags: z.string().trim().max(EVENT_FIELD_LIMITS.tags, EVENT_MESSAGES.tagsTooLong),
     startDate: dateField(EVENT_MESSAGES.startDateRequired),
     startTime: timeField(EVENT_MESSAGES.startTimeRequired),
     endDate: dateField(EVENT_MESSAGES.endDateRequired),
     endTime: timeField(EVENT_MESSAGES.endTimeRequired),
     timeZoneId: z.string().min(1, EVENT_MESSAGES.timeZoneRequired),
+    currencyCode: z.string().min(1, EVENT_MESSAGES.currencyRequired),
     isFundRaising: z.boolean(),
     targetAmount: z.number().optional(),
-    isVolunteerRequired: z.boolean(),
-    maxVolunteers: z.number().optional(),
     isGlobalShare: z.boolean(),
     locationId: z.string().min(1, EVENT_MESSAGES.locationRequired),
     categoryId: z.string().min(1, EVENT_MESSAGES.categoryRequired),
     eventTypeId: z.string().nullable(),
-    statusId: z.string().min(1, EVENT_MESSAGES.statusRequired),
+    statusId: z.string(),
     coordinatorUserId: z.string().min(1, EVENT_MESSAGES.coordinatorRequired),
+    checklistEnabled: z.boolean(),
+    budgetEnabled: z.boolean(),
+    donationEnabled: z.boolean(),
+    inKindGiftsEnabled: z.boolean(),
+    registrationFormEnabled: z.boolean(),
+    discountsEnabled: z.boolean(),
+    sponsorsEnabled: z.boolean(),
+    speakersEnabled: z.boolean(),
+    photoGalleryEnabled: z.boolean(),
+    contactIds: z.array(z.string()).max(EVENT_FIELD_LIMITS.contactsMax, EVENT_MESSAGES.contactsTooMany),
+    greeting1: z.string().trim().max(EVENT_FIELD_LIMITS.greeting, EVENT_MESSAGES.greetingTooLong),
+    greeting2: z.string().trim().max(EVENT_FIELD_LIMITS.greeting, EVENT_MESSAGES.greetingTooLong),
   })
   .superRefine((v, ctx) => {
     if (DATE_PATTERN.test(v.startDate) && DATE_PATTERN.test(v.endDate)) {
@@ -115,21 +121,7 @@ export const eventSchema = z
       if (v.targetAmount === undefined) ctx.addIssue({ code: 'custom', path: ['targetAmount'], message: EVENT_MESSAGES.targetAmountEmpty })
       else if (v.targetAmount <= 0) ctx.addIssue({ code: 'custom', path: ['targetAmount'], message: EVENT_MESSAGES.targetAmountRequired })
     }
-    if (v.isVolunteerRequired) {
-      const volunteers = v.maxVolunteers
-      if (volunteers === undefined) {
-        ctx.addIssue({ code: 'custom', path: ['maxVolunteers'], message: EVENT_MESSAGES.volunteersEmpty })
-      } else if (!Number.isInteger(volunteers) || volunteers < EVENT_FIELD_LIMITS.volunteersMin || volunteers > EVENT_FIELD_LIMITS.volunteersMax) {
-        ctx.addIssue({ code: 'custom', path: ['maxVolunteers'], message: EVENT_MESSAGES.volunteersRange })
-      }
-    }
   })
-
-/** Form rules of the greetings card: two optional texts of at most 200 characters. */
-export const eventGreetingsSchema = z.object({
-  greeting1: z.string().trim().max(EVENT_FIELD_LIMITS.greeting, EVENT_MESSAGES.greetingTooLong),
-  greeting2: z.string().trim().max(EVENT_FIELD_LIMITS.greeting, EVENT_MESSAGES.greetingTooLong),
-})
 
 /** The extension of a file name in lower case, without the dot (`''` when there is none). */
 const extensionOf = (name: string): string => name.split('.').pop()?.toLowerCase() ?? ''

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Eye, Pencil, Star, StarOff, Trash2 } from 'lucide-react'
+import { Eye, Pencil, Star, StarOff, Trash2 } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -98,7 +98,6 @@ export function ContactsTable({ canChange, pageTitle }: ContactsTableProps) {
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching || isTogglingFavourite}
-        searchPlaceholder="Search By Name, Company Or Email"
         exportFileName="contacts"
         emptyTitle="No Contacts Found"
         emptyDescription={canChange ? 'Try a different search, or add the first contact.' : 'Try a different search.'}

@@ -1,13 +1,13 @@
 import { useCallback, useMemo, useState } from 'react'
-import { Save, X } from 'lucide-react'
+import { Save, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea, FormAddressLines, FormRichTextEditor } from '@app/components/form'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormAddressLines, FormRichTextEditor } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, Icon, PageSpinner, Tabs } from '@app/components/ui'
+import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { todayIsoDate } from '@app/utilities/dateFormat'
@@ -18,7 +18,7 @@ import type { MissionParishFormValues } from '../types/MissionParish.types'
 import { MISSION_PARISH_PATHS, emptyMissionParish, missionParishIdFromState, missionParishOriginFromState, toFormValues, toInput, toSelectOptions, toStateOptions } from '../utils/missionParishUtils'
 import { MISSION_PARISH_FIELD_LIMITS, missionParishSchema } from '../validators/MissionParish.validator'
 
-const PAGE_TITLE = 'Mission Parish Details'
+const PAGE_TITLE = 'Cluster Details'
 
 /**
  * Add (`/add-mission-parish`) and edit (`/edit-mission-parish`, the id in `location.state`) a mission parish (legacy `/add-sub-parish`,
@@ -40,7 +40,6 @@ export default function MissionParishFormPage() {
 
   //#region States
   const [formError, setFormError] = useState<string>()
-  const [tab, setTab] = useState<'notes' | 'history'>('notes')
   //#endregion
 
   //#region Form
@@ -97,7 +96,7 @@ export default function MissionParishFormPage() {
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <Form id="formMissionParish" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
-        <FormSection id="sectionBasicInformation" title="Basic Information" description={isAutoCode && !isEdit ? 'The Id is generated when the mission parish is saved.' : undefined}>
+        <FormSection id="sectionBasicInformation" title="Basic Information" description={isAutoCode && !isEdit ? 'The Id is generated when the cluster is saved.' : undefined}>
           <FormGrid>
             <Show when={showCode}>
               <FormTextField id="txtCode" control={control} name="code" label="Id" required={!isEdit} disabled={isEdit} autoFocus={codeIsFirst} placeholder="Enter id" maxLength={MISSION_PARISH_FIELD_LIMITS.code} />
@@ -125,10 +124,9 @@ export default function MissionParishFormPage() {
         </FormSection>
 
         <FormSection id="sectionNotesAndHistory" title="Notes And History">
-          <Stack gap={3}>
-            <Tabs id="tabsNotesAndHistory" items={[{ key: 'notes', id: 'tabNotes', label: 'Notes' }, { key: 'history', id: 'tabHistory', label: 'History' }]} value={tab} onChange={setTab} />
-            <Show when={tab === 'notes'}><FormTextarea id="txtaNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" rows={6} /></Show>
-            <Show when={tab === 'history'}><FormRichTextEditor id="txtaHistory" control={control} name="history" label="History" placeholder="Enter history" minHeight={160} /></Show>
+          <Stack gap={4}>
+            <FormRichTextEditor id="txtaNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" minHeight={140} />
+            <FormRichTextEditor id="txtaHistory" control={control} name="history" label="History" placeholder="Enter history" minHeight={160} />
           </Stack>
         </FormSection>
 

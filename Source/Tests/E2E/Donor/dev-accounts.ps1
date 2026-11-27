@@ -1,5 +1,5 @@
-# Development sign-in accounts for clicking through the Donor app against optionccom_ed (fictional, one per role):
-#   superadmin@dev.catholicconnect.local (SuperAdmin 1), admin@dev.catholicconnect.local (Admin 2), donor@dev.catholicconnect.local (Donor 3)
+# Development sign-in accounts for clicking through the Donor app against optionccom_ed (fictional, three per role):
+#   superadmin, superadmin2, superadmin3 (SuperAdmin 1), admin, admin2, admin3 (Admin 2), donor, donor2, donor3 (Donor 3), all @dev.catholicconnect.local,
 # in the organisation 'Dev Test Org' (DMS on, licence from today for one year; its e-mail is the Admin's, as the legacy first Admin).
 # Usage:
 #   powershell -File dev-accounts.ps1            # creates them (or, when they exist, sets a new password); prints the password once
@@ -30,7 +30,20 @@ function Invoke-Sql([string]$query)
 }
 
 $org = 'Dev Test Org'
-$emails = "'superadmin@dev.catholicconnect.local', 'admin@dev.catholicconnect.local', 'donor@dev.catholicconnect.local'"
+# Three accounts per role: the first keeps the address the e2e scripts use, the others are numbered 2 and 3.
+$accounts = @(
+    @{ Email = 'superadmin@dev.catholicconnect.local';  LastName = 'SuperAdmin';   RoleId = 1; Phone = '5550001001' },
+    @{ Email = 'superadmin2@dev.catholicconnect.local'; LastName = 'SuperAdmin 2'; RoleId = 1; Phone = '5550001011' },
+    @{ Email = 'superadmin3@dev.catholicconnect.local'; LastName = 'SuperAdmin 3'; RoleId = 1; Phone = '5550001021' },
+    @{ Email = 'admin@dev.catholicconnect.local';       LastName = 'Admin';        RoleId = 2; Phone = '5550001002' },
+    @{ Email = 'admin2@dev.catholicconnect.local';      LastName = 'Admin 2';      RoleId = 2; Phone = '5550001012' },
+    @{ Email = 'admin3@dev.catholicconnect.local';      LastName = 'Admin 3';      RoleId = 2; Phone = '5550001022' },
+    @{ Email = 'donor@dev.catholicconnect.local';       LastName = 'Donor';        RoleId = 3; Phone = '5550001003' },
+    @{ Email = 'donor2@dev.catholicconnect.local';      LastName = 'Donor 2';      RoleId = 3; Phone = '5550001013' },
+    @{ Email = 'donor3@dev.catholicconnect.local';      LastName = 'Donor 3';      RoleId = 3; Phone = '5550001023' }
+)
+$emails = ($accounts | ForEach-Object { "'$($_.Email)'" }) -join ', '
+$sourceRows = ($accounts | ForEach-Object { "('$($_.Email)', 'Dev', '$($_.LastName)', $($_.RoleId), '$($_.Phone)')" }) -join ",`n              "
 
 if ($Remove)
 {
@@ -70,9 +83,7 @@ DECLARE @Org int = (SELECT TOP (1) OrganizationId FROM dbo.Organizations WHERE O
 DECLARE @p varbinary(512);
 EXEC dbo.usp_Password_Encrypt @Password = N'$password', @PasswordEncrypted = @p OUTPUT;
 MERGE dbo.UserDetails AS t
-USING (VALUES ('superadmin@dev.catholicconnect.local', 'Dev', 'SuperAdmin', 1, '5550001001'),
-              ('admin@dev.catholicconnect.local',      'Dev', 'Admin',      2, '5550001002'),
-              ('donor@dev.catholicconnect.local',      'Dev', 'Donor',      3, '5550001003')) AS s (Email, FirstName, LastName, RoleId, Phone)
+USING (VALUES $sourceRows) AS s (Email, FirstName, LastName, RoleId, Phone)
 ON t.Email = s.Email
 WHEN MATCHED THEN UPDATE SET PasswordEncrypted = @p, OrgId = @Org, DMSRoleId = s.RoleId, IsDMSAccess = 1, IsDeleted = 0
 WHEN NOT MATCHED THEN INSERT (OrgId, MasterUserId, FirstName, LastName, Email, PasswordEncrypted, CreatedDate, CreatedBy, DMSRoleId, IsDMSAccess, IsDeleted, IsLastInsertedRow, JoinedDate, PhoneNumber, Gender)
@@ -81,7 +92,8 @@ COMMIT TRANSACTION;
 "@ | Out-Null
 
 Write-Host "Organisation: $org"
-Write-Host 'SuperAdmin:   superadmin@dev.catholicconnect.local'
-Write-Host 'Admin:        admin@dev.catholicconnect.local'
-Write-Host 'Donor:        donor@dev.catholicconnect.local'
-Write-Host "Password:     $password   (same for all three; shown once, not stored)"
+foreach ($role in @(@{ Id = 1; Name = 'SuperAdmin' }, @{ Id = 2; Name = 'Admin' }, @{ Id = 3; Name = 'Donor' }))
+{
+    Write-Host ("{0,-12}  {1}" -f "$($role.Name):", (($accounts | Where-Object { $_.RoleId -eq $role.Id } | ForEach-Object { $_.Email }) -join ', '))
+}
+Write-Host "Password:     $password   (same for all nine; shown once, not stored)"

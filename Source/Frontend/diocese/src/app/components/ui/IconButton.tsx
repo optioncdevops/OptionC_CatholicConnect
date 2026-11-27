@@ -1,5 +1,6 @@
 import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react'
 import { cn } from '@app/utilities/cn'
+import { Tooltip } from './Tooltip'
 
 export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /** Accessible name: an icon-only control must have one. */
@@ -34,18 +35,19 @@ const SIZE: Record<NonNullable<IconButtonProps['size']>, string> = {
 
 export function IconButton({ label, icon, size = 'md', tone = 'neutral', badge, className, type = 'button', ref, ...rest }: IconButtonProps) {
   return (
-    <button
-      ref={ref}
-      type={type}
-      aria-label={label}
-      title={label}
-      className={cn('relative inline-flex shrink-0 items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/80 focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:pointer-events-none disabled:opacity-50', SIZE[size], TONE[tone], className)}
-      {...rest}
-    >
-      {icon}
-      {badge !== undefined && badge > 0 && (
-        <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger-600 px-1 text-[10px] font-semibold leading-none text-white" aria-hidden>{badgeText(badge)}</span>
-      )}
-    </button>
+    <Tooltip content={label}>
+      <button
+        ref={ref}
+        type={type}
+        aria-label={label}
+        className={cn('relative inline-flex shrink-0 items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/80 focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:cursor-not-allowed disabled:opacity-50', SIZE[size], TONE[tone], className)}
+        {...rest}
+      >
+        {icon}
+        {badge !== undefined && badge > 0 && (
+          <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger-600 px-1 text-[10px] font-semibold leading-none text-white" aria-hidden>{badgeText(badge)}</span>
+        )}
+      </button>
+    </Tooltip>
   )
 }

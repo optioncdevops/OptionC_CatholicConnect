@@ -1,5 +1,8 @@
-import type { ElementType, HTMLAttributes, ReactNode } from 'react'
+import { useSyncExternalStore, type ElementType, type HTMLAttributes, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { cn } from '@app/utilities/cn'
+import { FilterBarFitContext } from './filterBarFit'
+import { pageFilterSlot } from './pageHeaderSlot'
 
 /**
  * Layout and typography primitives. Pages in `src/modules` use these instead of raw HTML elements, so spacing and type scale
@@ -7,7 +10,7 @@ import { cn } from '@app/utilities/cn'
  */
 export type Space = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 8 | 10
 
-const GAP: Record<Space, string> = { 0: 'gap-0', 1: 'gap-1', 2: 'gap-2', 3: 'gap-3', 4: 'gap-4', 5: 'gap-5', 6: 'gap-6', 8: 'gap-8', 10: 'gap-10' }
+const GAP: Record<Space, string> = { 0: 'gap-0', 1: 'gap-1', 2: 'gap-2', 3: 'gap-3', 4: 'gap-4', 5: 'gap-3.5', 6: 'gap-4', 8: 'gap-8', 10: 'gap-10' }
 const ALIGN = { start: 'items-start', center: 'items-center', end: 'items-end', stretch: 'items-stretch', baseline: 'items-baseline' }
 const JUSTIFY = { start: 'justify-start', center: 'justify-center', end: 'justify-end', between: 'justify-between' }
 
@@ -72,12 +75,14 @@ export interface TextProps {
   tone?: keyof typeof TEXT_TONE
   weight?: keyof typeof WEIGHT
   mono?: boolean
+  /** Break a long unbroken word (an e-mail address, a URL) inside the box instead of running past it. */
+  breakWords?: boolean
   as?: 'p' | 'span' | 'strong' | 'code'
   children?: ReactNode
 }
 
-export function Text({ id, size = 'sm', tone = 'default', weight = 'normal', mono, as: Tag = 'p', children }: TextProps) {
-  return <Tag id={id} className={cn(TEXT_SIZE[size], TEXT_TONE[tone], WEIGHT[weight], mono && 'font-mono')}>{children}</Tag>
+export function Text({ id, size = 'sm', tone = 'default', weight = 'normal', mono, breakWords, as: Tag = 'p', children }: TextProps) {
+  return <Tag id={id} className={cn(TEXT_SIZE[size], TEXT_TONE[tone], WEIGHT[weight], mono && 'font-mono', breakWords && '[overflow-wrap:anywhere]')}>{children}</Tag>
 }
 
 const HEADING = { 1: 'text-2xl font-bold tracking-tight', 2: 'text-xl font-semibold tracking-tight', 3: 'text-base font-semibold', 4: 'text-sm font-semibold' }
@@ -91,16 +96,27 @@ export function Heading({ id, level = 2, children }: { id?: string; level?: 1 | 
 export function Show({ when, fallback = null, children }: { when: unknown; fallback?: ReactNode; children?: ReactNode }) {
   return <>{when ? children : fallback}</>
 }
+/** A name that survives minification, so `Form` can recognise a `Show` even after a hot reload gave the page another copy of the component. */
+Show.displayName = 'Show'
 
 /**
- * The filter row above a list or a form (Unified Directory look): the controls side by side, three to a row on a large screen (two on a
+ * The filter row of a list or a form (Unified Directory look; on a page with a table panel it is drawn inside the panel under the page title): the controls side by side, three to a row on a large screen (two on a
  * medium one, one on a phone), each filling its column and lined up on the bottom edge of its field. No card around it.
  */
-export function FilterBar({ children }: { children?: ReactNode }) {
-  return <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-2 lg:grid-cols-3">{children}</div>
+export function FilterBar({ children, fit = false }: {
+  children?: ReactNode
+  /** Each control takes the width of its longest text (a `Select` measures its label, placeholder and options) and the controls sit side by side from the left; full width on a phone. */
+  fit?: boolean
+}) {
+  const slot = useSyncExternalStore(pageFilterSlot.subscribe, pageFilterSlot.get)
+  const bar = fit
+    ? <FilterBarFitContext.Provider value><div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end">{children}</div></FilterBarFitContext.Provider>
+    : <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-2 lg:grid-cols-3">{children}</div>
+  // On a page with a table panel the bar is drawn inside the panel, under the title, so the filters belong to the table; otherwise it stays where it is written.
+  return slot ? createPortal(bar, slot) : bar
 }
 
-/** A button or a short note in a `FilterBar` cell, as high as a field (36 px) so it lines up with the fields beside it. */
-export function FilterAction({ children }: { children?: ReactNode }) {
-  return <div className="flex h-9 items-center gap-2">{children}</div>
+/** A button or a short note in a `FilterBar` cell (or beside the controls of a table filter row, where it keeps its own width), as high as a field (36 px) and lifted by the line every field reserves for its message (26 px), so it lines up with the input boxes beside it. */
+export function FilterAction({ children, flush = false }: { children?: ReactNode; /** True beside controls that reserve no message line (a date picker in a table filter row): no lift, and as high as a field (40 px) so the button's bottom edge is the field's. */ flush?: boolean }) {
+  return <div data-auto-width className={cn('flex items-center gap-2', flush ? 'h-10' : 'mb-6.5 h-9')}>{children}</div>
 }

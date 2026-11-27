@@ -36,6 +36,9 @@ namespace CatholicConnect.Donor.API.Tests.Validators.Authentication
         [Theory]
         [InlineData("", DonorMessages.EmailRequired)]
         [InlineData("nope", DonorMessages.EmailInvalid)]
+        [InlineData("user@example", DonorMessages.EmailInvalid)]
+        [InlineData("user@example.1a", DonorMessages.EmailInvalid)]
+        [InlineData("user.@", DonorMessages.EmailInvalid)]
         public void ForgotPassword_InvalidEmail_FailsWithTheMessage(string email, string message)
         {
             var result = new ForgotPasswordDTOValidator().Validate(new ForgotPasswordDTO { Email = email });
@@ -120,6 +123,54 @@ namespace CatholicConnect.Donor.API.Tests.Validators.Authentication
             var result = new ResetPasswordDTOValidator().Validate(new ResetPasswordDTO { Token = new string('a', PasswordResetLimits.TokenMaxLength + 1), NewPassword = "N3w!Password" });
 
             Assert.Equal(DonorMessages.TokenTooLong, Assert.Single(result.Errors).ErrorMessage);
+        }
+
+        [Fact]
+        public void CfrLaunch_ValidCode_IsValid()
+        {
+            Assert.True(new CfrLaunchDTOValidator().Validate(new CfrLaunchDTO { Code = "one-time-code" }).IsValid);
+        }
+
+        [Fact]
+        public void CfrLaunch_EmptyCode_FailsWithCodeRequired()
+        {
+            var result = new CfrLaunchDTOValidator().Validate(new CfrLaunchDTO { Code = string.Empty });
+
+            Assert.Single(result.Errors);
+            Assert.Equal(DonorMessages.LaunchCodeRequired, result.Errors[0].ErrorMessage);
+        }
+
+        [Fact]
+        public void CfrLaunch_CodeLongerThanTheLimit_FailsWithCodeTooLong()
+        {
+            var result = new CfrLaunchDTOValidator().Validate(new CfrLaunchDTO { Code = new string('x', AuthenticationLimits.LaunchCodeMaxLength + 1) });
+
+            Assert.Single(result.Errors);
+            Assert.Equal(DonorMessages.LaunchCodeTooLong, result.Errors[0].ErrorMessage);
+        }
+
+        [Fact]
+        public void CfrLaunch_ValidTransfer_IsValid()
+        {
+            Assert.True(new CfrLaunchDTOValidator().Validate(new CfrLaunchDTO { Transfer = "hand-over-token" }).IsValid);
+        }
+
+        [Fact]
+        public void CfrLaunch_CodeAndTransferTogether_Fails()
+        {
+            var result = new CfrLaunchDTOValidator().Validate(new CfrLaunchDTO { Code = "code", Transfer = "hand-over" });
+
+            Assert.Single(result.Errors);
+            Assert.Equal(DonorMessages.LaunchCodeRequired, result.Errors[0].ErrorMessage);
+        }
+
+        [Fact]
+        public void CfrLaunch_TransferLongerThanTheLimit_FailsWithCodeTooLong()
+        {
+            var result = new CfrLaunchDTOValidator().Validate(new CfrLaunchDTO { Transfer = new string('x', AuthenticationLimits.LaunchCodeMaxLength + 1) });
+
+            Assert.Single(result.Errors);
+            Assert.Equal(DonorMessages.LaunchCodeTooLong, result.Errors[0].ErrorMessage);
         }
     }
 }

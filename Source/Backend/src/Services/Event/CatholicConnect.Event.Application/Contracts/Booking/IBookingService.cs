@@ -82,14 +82,31 @@ namespace CatholicConnect.Event.Application.Contracts.Booking
         /// Purpose: Pay Now of the booking confirmation.
         /// Request Flow: ParticipantBookingController.StartPayment() -> IBookingService.StartPaymentAsync() -> IBookingRepository.GetMyBookingAsync(), IPaymentGateway.
         /// Validation Details: The request must carry a participant.
-        /// Business Logic: A booking that does not wait for payment answers Conflict; without a provider the answer is Conflict "Online Payment Is Not Available Yet."
-        /// (EV6); nothing is written.
-        /// Repository Interaction: Calls IBookingRepository.GetMyBookingAsync().
+        /// Business Logic: Without a provider (MattMoney:BaseUrl) the answer is Conflict "Online Payment Is Not Available Yet." and nothing is written; otherwise the
+        /// procedure writes a Started payment of the stored total (a booking that does not wait for payment answers Conflict) and the provider's payment page address is returned.
+        /// The booking is not confirmed here (legacy defect C2).
+        /// Repository Interaction: Calls IBookingRepository.StartPaymentAsync().
         /// Response Details: Success with the payment page address; UnAuthorized; NotFound; Conflict; InternalServerError (logged).
         /// </remarks>
         /// <param name="id">The booking identifier.</param>
         /// <returns>ResultArgs with the outcome.</returns>
         Task<ResultArgs> StartPaymentAsync(int id);
+
+        /// <summary>
+        /// Takes the result the payment provider sent back and confirms the booking when it was paid.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The payment return page of the portal.
+        /// Request Flow: ParticipantBookingController.CompletePayment() -> IBookingService.CompletePaymentAsync() -> IBookingRepository.CompletePaymentAsync().
+        /// Validation Details: PaymentReturnDTOValidator ran before the action; the request must carry a participant.
+        /// Business Logic: Only the participant's own started payment with result 0 and the stored amount confirms the booking; a repeated return changes nothing.
+        /// Repository Interaction: Calls IBookingRepository.CompletePaymentAsync().
+        /// Response Details: Success with the booking identifier and "Payment Received. Your Booking Is Confirmed."; UnAuthorized; NotFound; Conflict with the booking
+        /// identifier for a failed or closed payment; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="input">What the provider sent back.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        Task<ResultArgs> CompletePaymentAsync(PaymentReturnDTO input);
 
         #endregion POST Methods
 

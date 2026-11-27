@@ -14,6 +14,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.ParishImport
         private readonly FakeParishImportRepository _repository = new();
         private readonly FakeParishRepository _parishes = new();
         private readonly FakeExcelWorkbookService _excel = new();
+        private readonly FakeLegacySyncQueueService _sync = new();
 
         public ParishImportServiceTests()
         {
@@ -35,7 +36,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.ParishImport
 
         private ParishImportService Service(UserContextData? user = null)
         {
-            return new ParishImportService(_repository, _parishes, _excel, user ?? TestUsers.SignedIn(), NullLogger<ParishImportService>.Instance);
+            return new ParishImportService(_repository, _parishes, _excel, user ?? TestUsers.SignedIn(), _sync, NullLogger<ParishImportService>.Instance);
         }
 
         private static ParishImportDTO Upload(string fileName = "parishes.xlsx", byte[]? bytes = null)
@@ -875,6 +876,42 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.ParishImport
 
             Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
             Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task CommitImportAsync_ValidFile_CopiesThePendingParishesOfTheCallersDiocese()
+        {
+            Sheet(Row());
+            _repository.Outcome = new ParishImportOutcomeResult { ImportedRows = 1 };
+
+            var result = await Service().CommitImportAsync(Upload());
+
+            Assert.Equal(ErrorCodes.Created, result.StatusCode);
+            Assert.Equal("EnqueuePendingParishesAsync:1", Assert.Single(_sync.Calls));
+        }
+
+        [Fact]
+        public async Task CommitImportAsync_LegacyFailure_StillReturnsCreated()
+        {
+            Sheet(Row());
+            _repository.Outcome = new ParishImportOutcomeResult { ImportedRows = 1 };
+            _sync.Result = false;
+
+            var result = await Service().CommitImportAsync(Upload());
+
+            Assert.Equal(ErrorCodes.Created, result.StatusCode);
+            Assert.Equal(DioceseMessages.ImportSaved, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task CommitImportAsync_NothingSaved_DoesNotCallTheLegacySystem()
+        {
+            Sheet(Row());
+            _repository.Outcome = new ParishImportOutcomeResult { ImportedRows = 0 };
+
+            _ = await Service().CommitImportAsync(Upload());
+
+            Assert.Empty(_sync.Calls);
         }
 
         #endregion Commit

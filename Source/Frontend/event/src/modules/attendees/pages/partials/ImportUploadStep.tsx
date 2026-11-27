@@ -1,4 +1,4 @@
-import { ArrowLeft, UploadCloud } from 'lucide-react'
+import { ArrowLeft, UploadCloud } from '@app/components/icons/fontAwesome'
 import { notify } from '@app/components/feedback'
 import { FileUpload, FormActions } from '@app/components/form'
 import { Show, Stack } from '@app/components/layout'
@@ -32,7 +32,7 @@ export function ImportUploadStep({ pageTitle, file, onFileChange, canChange, imp
 
   //#region Render
   return (
-    <PrimaryCard title="Upload" description={`An Excel file (.xlsx) of at most ${String(ATTENDEE_FILE_LIMITS.maxSizeMb)} MB and ${String(ATTENDEE_FILE_LIMITS.maxRows)} rows.`}>
+    <PrimaryCard title="Upload">
       <Stack gap={4}>
         <FileUpload
           id="fileAttendeesImport"

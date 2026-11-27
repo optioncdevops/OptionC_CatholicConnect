@@ -4,6 +4,7 @@ import type {
   DirectoryQuery,
   FamilyStatisticsFilter,
   MailingLabelQuery,
+  MassRequestReportQuery,
   MinistryKind,
   MinistryMemberReportQuery,
   MinistryReportQuery,
@@ -34,6 +35,7 @@ export const reportKeys = {
   funerals: (query: ReportRangeQuery) => ['reports', 'funerals', query] as const,
   print: (request: ReportRequest) => ['reports', 'print', request] as const,
   mailingLabels: (query: MailingLabelQuery) => ['reports', 'mailing-labels', query] as const,
+  massRequests: (query: MassRequestReportQuery) => ['reports', 'mass-requests', query] as const,
 }
 
 /** One page of the Birthday Report; the previous rows stay on screen while the next page loads. */
@@ -103,12 +105,16 @@ export const useMatrimonyReport = (query: ReportRangeQuery) =>
 export const useFuneralReport = (query: ReportRangeQuery) =>
   useQuery({ queryKey: reportKeys.funerals(query), queryFn: () => reportService.funerals(query), select: (result) => result.data, placeholderData: keepPreviousData })
 
+/** One page of the Mass Request Report. */
+export const useMassRequestReport = (query: MassRequestReportQuery) =>
+  useQuery({ queryKey: reportKeys.massRequests(query), queryFn: () => reportService.massRequests(query), select: (result) => result.data, placeholderData: keepPreviousData })
+
 /** The query of mailing labels not generated yet (the query is disabled then, so it is never sent). */
 const NO_LABELS: MailingLabelQuery = { target: 1, format: 1 }
 
-/** The mailing labels of a target in a format; not read before Generate Labels. A refusal (too many labels) is the query's error. */
+/** The mailing labels of a target in a format; not read before Generate Labels, never served from the cache (labels follow the live families). A refusal (too many labels) is the query's error. */
 export const useMailingLabels = (query: MailingLabelQuery | undefined) =>
-  useQuery({ queryKey: reportKeys.mailingLabels(query ?? NO_LABELS), queryFn: () => reportService.mailingLabels(query ?? NO_LABELS), select: (result) => result.data, enabled: query !== undefined, retry: false })
+  useQuery({ queryKey: reportKeys.mailingLabels(query ?? NO_LABELS), queryFn: () => reportService.mailingLabels(query ?? NO_LABELS), select: (result) => result.data, enabled: query !== undefined, retry: false, staleTime: 0, gcTime: 0 })
 
 /** Reads the print of a report and tags it with its report, so the print page picks the matching columns. */
 const readPrint = async (request: ReportRequest): Promise<ReportPrintData> => {
@@ -139,6 +145,8 @@ const readPrint = async (request: ReportRequest): Promise<ReportPrintData> => {
       return { kind: request.kind, print: (await reportService.printMatrimonyReport(request.filter)).data }
     case 'funerals':
       return { kind: request.kind, print: (await reportService.printFuneralReport(request.filter)).data }
+    case 'massRequests':
+      return { kind: request.kind, print: (await reportService.printMassRequests(request.filter)).data }
   }
 }
 
@@ -180,6 +188,8 @@ export function useReportExport() {
           return await reportService.exportMatrimonyReport(request.filter)
         case 'funerals':
           return await reportService.exportFuneralReport(request.filter)
+        case 'massRequests':
+          return await reportService.exportMassRequests(request.filter)
       }
     },
   })

@@ -108,6 +108,16 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.Budget
         public decimal TotalAllotted { get; set; }
 
         /// <summary>
+        /// Gets or sets the money the event has raised: its donations plus the amounts of its sponsors (the legacy "Fund Raised" tile).
+        /// </summary>
+        public decimal FundRaised { get; set; }
+
+        /// <summary>
+        /// Gets or sets the fund raising target of the event, or null when it is not a fund raising event.
+        /// </summary>
+        public decimal? TargetAmount { get; set; }
+
+        /// <summary>
         /// Gets or sets the total of every expense.
         /// </summary>
         public decimal TotalExpenses { get; set; }

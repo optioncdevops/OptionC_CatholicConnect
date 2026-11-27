@@ -1,14 +1,16 @@
 import { useMemo, useState } from 'react'
-import { Save, Trash2, X } from 'lucide-react'
+import { Save, Trash2, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { FileUpload, Form, FormActions, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormTextField } from '@app/components/form'
-import { Grid, Show } from '@app/components/layout'
-import { Button, ConfirmDialog, Icon, IconButton } from '@app/components/ui'
+import { Grid, Show, Text } from '@app/components/layout'
+import { Avatar, Button, ConfirmDialog, Icon, IconButton } from '@app/components/ui'
+import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
+import { useEventCurrency, useUnsavedChangesGuard } from '@modules/event-context'
 import { SponsorLogoTile } from '../../components/SponsorLogo'
 import { useCreateSponsor, useDeleteSponsorLogo, useUpdateSponsor, useUploadSponsorLogo } from '../../hooks/useSponsors'
 import type { Sponsor, SponsorFormState, SponsorFormValues } from '../../types/Sponsor.types'
@@ -46,7 +48,7 @@ export function SponsorForm({ eventId, sponsor, canChange, pageTitle }: SponsorF
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<SponsorFormValues>({
+  const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<SponsorFormValues>({
     resolver: zodResolver(sponsorSchema),
     defaultValues: sponsor ? toFormValues(sponsor) : emptySponsor(),
   })
@@ -56,7 +58,10 @@ export function SponsorForm({ eventId, sponsor, canChange, pageTitle }: SponsorF
   //#region Functions
   const isAmount = donationType === SPONSOR_CODES.amount
   const donationOptions = useMemo(() => DONATION_TYPES.map((option) => ({ ...option, disabled: !canChange })), [canChange])
+  const chosenLogoUrl = useObjectUrl(files[0])
+  const currency = useEventCurrency(eventId)
   const goToList = () => { void navigate(sponsorListPath(eventId)) }
+  const guard = useUnsavedChangesGuard(isDirty, goToList)
   //#endregion
 
   //#region Handlers
@@ -130,6 +135,7 @@ export function SponsorForm({ eventId, sponsor, canChange, pageTitle }: SponsorF
               type="number"
               required
               placeholder="Enter donation amount"
+              endSymbol={currency}
               min={SPONSOR_FIELD_LIMITS.amountMin}
               max={SPONSOR_FIELD_LIMITS.amountMax}
               step={SPONSOR_FIELD_LIMITS.amountStep}
@@ -158,7 +164,7 @@ export function SponsorForm({ eventId, sponsor, canChange, pageTitle }: SponsorF
       </FormSection>
 
       <FormSection id="sectionSponsorLogo" title="Logo">
-        {sponsor && (
+        {sponsor?.logoFileName ? (
           <Grid cols={3}>
             <SponsorLogoTile
               eventId={eventId}
@@ -166,13 +172,17 @@ export function SponsorForm({ eventId, sponsor, canChange, pageTitle }: SponsorF
               actions={canChange && sponsor.logoFileName ? <IconButton id="btnRemoveSponsorLogo" label="Remove Logo" tone="danger" size="sm" icon={<Icon as={Trash2} />} onClick={() => { setConfirmRemoveLogo(true) }} /> : undefined}
             />
           </Grid>
-        )}
+        ) : null}
+        <Show when={!canChange && !sponsor?.logoFileName}>
+          <Text id="txtNoSponsorLogo" tone="muted">No Logo Yet.</Text>
+        </Show>
         <Show when={canChange}>
           <FileUpload
             id="fileSponsorLogo"
             label={sponsor?.logoFileName ? 'Replace Logo' : 'Upload Logo'}
             value={files}
             onChange={setFiles}
+            preview={chosenLogoUrl ? <Avatar name="Chosen Logo" src={chosenLogoUrl} size="lg" /> : undefined}
             extensions={SPONSOR_FILE_LIMITS.extensions}
             maxSizeMb={SPONSOR_FILE_LIMITS.logoMaxSizeMb}
             onReject={(message) => { notify.warning(pageTitle, message) }}
@@ -184,8 +194,9 @@ export function SponsorForm({ eventId, sponsor, canChange, pageTitle }: SponsorF
         <Show when={canChange}>
           <Button startIcon={<Icon as={Save} />} id="btnSaveSponsor" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         </Show>
-        <Button startIcon={<Icon as={X} />} id="btnCancelSponsor" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
+        <Button startIcon={<Icon as={X} />} id="btnCancelSponsor" variant="outline" onClick={guard.requestLeave} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
+      <ConfirmDialog id="dlgDiscardSponsor" {...guard.dialogProps} />
       <ConfirmDialog
         id="dlgRemoveSponsorLogo"
         open={confirmRemoveLogo}

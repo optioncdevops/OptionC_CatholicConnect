@@ -44,12 +44,27 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.BaseCommunity
     }
 
     /// <summary>
-    /// Query of the members of one base community: the community, the shared paging, search (prefix of the last or first name) and sort (name, familyName).
-    /// Bound from the query string of BaseCommunityController.GetBaseCommunityMembers.
+    /// The base of the queries of one base community: the community and the shared paging, search and sort values.
     /// </summary>
-    public class BaseCommunityMemberQueryDTO: PagedQueryDTO
+    public class BaseCommunityScopedQueryDTO: PagedQueryDTO
     {
         /// <summary>Gets or sets the base community (Parish.BaseCommunity.Id of the parish).</summary>
         public int BaseCommunityId { get; set; }
+    }
+
+    /// <summary>
+    /// Query of the families of one base community: the community, the shared paging, search (prefix of the family name or code) and sort (name, code, status).
+    /// Bound from the query string of BaseCommunityController.GetBaseCommunityFamilies.
+    /// </summary>
+    public class BaseCommunityFamilyQueryDTO: BaseCommunityScopedQueryDTO
+    {
+    }
+
+    /// <summary>
+    /// Query of the members of one base community: the community, the shared paging, search (prefix of the last or first name) and sort (name, familyName).
+    /// Bound from the query string of BaseCommunityController.GetBaseCommunityMembers.
+    /// </summary>
+    public class BaseCommunityMemberQueryDTO: BaseCommunityScopedQueryDTO
+    {
     }
 }

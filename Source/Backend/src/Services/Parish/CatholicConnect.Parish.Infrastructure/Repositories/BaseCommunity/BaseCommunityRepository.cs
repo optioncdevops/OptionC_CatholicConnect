@@ -59,24 +59,32 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.BaseCommunity
         }
 
         /// <summary>
-        /// Reads the live families of a base community of the signed-in user's parish.
+        /// Reads one page of the live families of a base community of the signed-in user's parish.
         /// </summary>
         /// <remarks>
-        /// Purpose: Fill the Families card of the edit form.
+        /// Purpose: Fill the Families card of the edit form (server-side paging, search and sort).
         /// Request Flow: IBaseCommunityService.GetFamiliesAsync() -> IBaseCommunityRepository.GetFamiliesAsync() -> SQL Server.
-        /// Validation Details: None.
-        /// Business Logic: A community of another parish has no rows; a community holds tens of families, so the list is not paged.
-        /// Repository Interaction: Runs StoredProcedure.BaseCommunityManage with ActionId DefaultNumber.Six (families) through IDapperHandler.QueryAsync.
-        /// Response Details: The families by name.
+        /// Validation Details: None; the query DTO was validated before the action ran.
+        /// Business Logic: A community of another parish has no rows; the page and the total count come in one round trip.
+        /// Repository Interaction: Runs StoredProcedure.BaseCommunityManage with ActionId DefaultNumber.Six (families) through IDapperHandler.QueryMultipleAsync.
+        /// Response Details: A PagedResult of BaseCommunityFamilyResult.
         /// </remarks>
-        /// <param name="id">The community identifier.</param>
-        /// <returns>The families.</returns>
-        public async Task<List<BaseCommunityFamilyResult>> GetFamiliesAsync(int id)
+        /// <param name="query">The community, the paging, search and sort values.</param>
+        /// <returns>The page and the total count.</returns>
+        public async Task<PagedResult<BaseCommunityFamilyResult>> GetFamiliesAsync(BaseCommunityFamilyQueryDTO query)
         {
+            ArgumentNullException.ThrowIfNull(query);
             var parameters = Scope(DefaultNumber.Six);
-            parameters.Add(Params.Common.Id, id, DbType.Int32);
-            var families = await dapperHandler.QueryAsync<BaseCommunityFamilyResult>(StoredProcedure.BaseCommunityManage, parameters, CommandType.StoredProcedure);
-            return [.. families];
+            parameters.Add(Params.Common.Id, query.BaseCommunityId, DbType.Int32);
+            AddPaging(parameters, query);
+            var page = await dapperHandler.QueryMultipleAsync(StoredProcedure.BaseCommunityManage, parameters, async grid => new PagedResult<BaseCommunityFamilyResult>
+            {
+                Items = [.. await grid.ReadAsync<BaseCommunityFamilyResult>()],
+                TotalCount = await grid.ReadSingleAsync<int>(),
+                PageNumber = query.PageNumber,
+                PageSize = query.PageSize
+            }, CommandType.StoredProcedure);
+            return page;
         }
 
         /// <summary>

@@ -42,11 +42,11 @@ namespace CatholicConnect.Parish.API.Tests.Controllers
         }
 
         /// <summary>Records GetFamiliesAsync.</summary>
-        /// <param name="id">The argument.</param>
+        /// <param name="query">The argument.</param>
         /// <returns>The configured answer.</returns>
-        public Task<ResultArgs> GetFamiliesAsync(int id)
+        public Task<ResultArgs> GetFamiliesAsync(BaseCommunityFamilyQueryDTO query)
         {
-            return Record(nameof(GetFamiliesAsync), id);
+            return Record(nameof(GetFamiliesAsync), query);
         }
 
         /// <summary>Records GetMembersAsync.</summary>

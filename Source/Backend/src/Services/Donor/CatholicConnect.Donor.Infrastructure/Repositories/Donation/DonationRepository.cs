@@ -178,7 +178,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Donation
             var parameters = Scoped(DefaultNumber.One);
             parameters.Add(Params.Donation.ChequeId, input.ChequeId, DbType.Int32);
             parameters.Add(Params.Donation.Approve, input.Approve, DbType.Boolean);
-            parameters.Add(Params.Donation.Reason, input.Approve ? null : input.Reason?.Trim(), DbType.AnsiString, size: DonationLimits.ReasonMaxLength);
+            parameters.Add(Params.Donation.Reason, input.Approve ? null : input.Reason?.Trim(), DbType.String, size: DonationLimits.ReasonMaxLength);
             var outcome = await dapperHandler.QuerySingleAsync<ChequeStatusSaveResult>(StoredProcedure.DonationManage, parameters, CommandType.StoredProcedure);
             return outcome;
         }
@@ -229,7 +229,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Donation
             parameters.Add(Params.Common.DonorTypeId, query.DonorTypeId, DbType.Int32);
             parameters.Add(Params.Donation.DonatedBy, query.DonatedBy, DbType.Int32);
             parameters.Add(Params.Common.EventId, query.EventId, DbType.Int32);
-            parameters.Add(Params.Donation.EventStatusId, query.EventStatusId, DbType.Int32);
+            parameters.Add(Params.Common.EventStatusId, query.EventStatusId, DbType.Int32);
             parameters.Add(Params.Common.DateFrom, query.DateFrom?.Date, DbType.Date);
             parameters.Add(Params.Common.DateTo, query.DateTo?.Date, DbType.Date);
             var page = await dapperHandler.QueryMultipleAsync(StoredProcedure.DonationManage, parameters, async grid =>

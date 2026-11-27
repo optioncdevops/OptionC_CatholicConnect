@@ -112,6 +112,30 @@ namespace CatholicConnect.Diocese.API.Controllers.DioceseSetting
             return ApiFileResultArgs(await service.GetSignatureAsync(), APIHttpType.HttpGet);
         }
 
+        /// <summary>
+        /// Returns the time zone of the diocese.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the Time Zone field of General Settings.
+        /// Request Flow: Client API GET -> DioceseSettingController.GetTimeZone() -> IDioceseSettingService.GetTimeZoneAsync().
+        /// Validation Details: None.
+        /// Business Logic: None; the service reads the diocese of the token.
+        /// Service Interaction: Calls IDioceseSettingService.GetTimeZoneAsync().
+        /// Response Details: 200 with the zone (null when none is configured), 404 or 500.
+        /// </remarks>
+        /// <returns>The zone.</returns>
+        /// <response code="200">The zone.</response>
+        /// <response code="403">No right on the feature.</response>
+        /// <response code="404">The diocese no longer exists.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpGet]
+        [ActionName(ApiActionName.Diocese.GetTimeZone)]
+        [SwaggerOperation(Summary = DioceseSwaggerOperationDocs.DioceseSetting.GetTimeZoneSummary, Description = DioceseSwaggerOperationDocs.DioceseSetting.GetTimeZoneDescription)]
+        public async Task<IActionResult> GetTimeZone()
+        {
+            return ApiResultArgs(await service.GetTimeZoneAsync(), APIHttpType.HttpGet);
+        }
+
         #endregion GET Methods
 
         #region POST Methods
@@ -222,6 +246,32 @@ namespace CatholicConnect.Diocese.API.Controllers.DioceseSetting
         public async Task<IActionResult> SaveSignature([FromForm] DioceseSignatureDTO input)
         {
             return ApiResultArgs(await service.SaveSignatureAsync(input), APIHttpType.HttpPut);
+        }
+
+        /// <summary>
+        /// Saves the time zone of the diocese.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Time Zone field of General Settings.
+        /// Request Flow: Client API PUT -> DioceseSettingController.SaveTimeZone() -> IDioceseSettingService.SaveTimeZoneAsync().
+        /// Validation Details: DioceseTimeZoneDTOValidator allows only the seven USA zones.
+        /// Business Logic: None here.
+        /// Service Interaction: Calls IDioceseSettingService.SaveTimeZoneAsync().
+        /// Response Details: 200, 400, 403, 404 or 500.
+        /// </remarks>
+        /// <param name="input">The zone.</param>
+        /// <returns>The outcome.</returns>
+        /// <response code="200">Updated.</response>
+        /// <response code="400">The zone is not supported.</response>
+        /// <response code="403">No Read/Write right on the feature.</response>
+        /// <response code="404">The diocese no longer exists.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPut]
+        [ActionName(ApiActionName.Diocese.SaveTimeZone)]
+        [SwaggerOperation(Summary = DioceseSwaggerOperationDocs.DioceseSetting.SaveTimeZoneSummary, Description = DioceseSwaggerOperationDocs.DioceseSetting.SaveTimeZoneDescription)]
+        public async Task<IActionResult> SaveTimeZone([FromBody] DioceseTimeZoneDTO input)
+        {
+            return ApiResultArgs(await service.SaveTimeZoneAsync(input), APIHttpType.HttpPut);
         }
 
         #endregion PUT Methods

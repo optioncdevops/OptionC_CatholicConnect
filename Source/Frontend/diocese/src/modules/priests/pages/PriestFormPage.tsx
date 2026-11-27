@@ -1,12 +1,12 @@
 import { useCallback, useMemo, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Save, X } from 'lucide-react'
+import { BookOpen, Church, GraduationCap, History, IdCard, Image, KeyRound, MapPin, Save, Tags, UserRound, X } from '@app/components/icons/fontAwesome'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormCheckbox, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea, FormAddressLines } from '@app/components/form'
-import { PageHeader, Show, Stack } from '@app/components/layout'
+import { Form, FormActions, FormCheckbox, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea, FormAddressLines } from '@app/components/formControls'
+import { Grid, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner, Tabs } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -151,11 +151,11 @@ export default function PriestFormPage() {
   const o = options.data
   const isBishop = roleId === String(PRIEST_ROLE.bishop)
   const tabs = [
-    { key: 'sacraments' as const, id: 'tabSacraments', label: 'Sacraments' },
-    { key: 'education' as const, id: 'tabEducation', label: 'Education' },
-    { key: 'formation' as const, id: 'tabFormation', label: 'Formation' },
-    ...(isEdit ? [{ key: 'history' as const, id: 'tabHistory', label: 'History' }] : []),
-    { key: 'notes' as const, id: 'tabNotes', label: 'Tags' },
+    { key: 'sacraments' as const, id: 'tabSacraments', label: 'Sacraments', icon: <Icon as={Church} /> },
+    { key: 'education' as const, id: 'tabEducation', label: 'Education', icon: <Icon as={GraduationCap} /> },
+    { key: 'formation' as const, id: 'tabFormation', label: 'Formation', icon: <Icon as={BookOpen} /> },
+    ...(isEdit ? [{ key: 'history' as const, id: 'tabHistory', label: 'History', icon: <Icon as={History} /> }] : []),
+    { key: 'notes' as const, id: 'tabNotes', label: 'Tags', icon: <Icon as={Tags} /> },
   ]
 
   return (
@@ -163,25 +163,8 @@ export default function PriestFormPage() {
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <Form id="formPriest" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
-        <FormSection id="sectionBasicInformation" title="Basic Information">
+        <FormSection id="sectionBasicInformation" title="Basic Information" description="Name, role, parish and contact of the pastor." icon={<Icon as={UserRound} />}>
           <FormGrid>
-            <FormSpan>
-              <PriestImageField
-                title="Photo"
-                idStem="PriestPhoto"
-                saved={photo.data}
-                hasSaved={existing.data?.priest.hasPhoto ?? false}
-                loading={photo.isLoading}
-                pending={pendingPhoto}
-                onPendingChange={setPendingPhoto}
-                canWrite={access.canWrite}
-                immediate={isEdit}
-                busy={removePhoto.isPending || uploadPhoto.isPending}
-                onUpload={(file) => sendImage('photo', file)}
-                onRemove={() => dropImage('photo')}
-                pageTitle={PAGE_TITLE}
-              />
-            </FormSpan>
             <FormSelect id="ddlPrefix" control={control} name="prefixId" label="Prefix" placeholder="Select prefix" clearable options={toSelectOptions(o?.prefixes ?? [])} />
             <FormTextField id="txtFirstName" control={control} name="firstName" label="First Name" required autoFocus placeholder="Enter first name" maxLength={PRIEST_FIELD_LIMITS.name} />
             <FormTextField id="txtMiddleName" control={control} name="middleName" label="Middle Name" placeholder="Enter middle name" maxLength={PRIEST_FIELD_LIMITS.middleName} />
@@ -191,33 +174,16 @@ export default function PriestFormPage() {
             <FormSelect id="ddlRole" control={control} name="roleId" label="Role" required disabled={isEdit} placeholder="Select role" options={toSelectOptions(o?.roles ?? [])} />
             <Show when={!isBishop}>
               <FormSelect id="ddlParish" control={control} name="parishId" label="Name Of Parish" disabled={isEdit} placeholder="Select parish" clearable options={toParishOptions(o?.parishes ?? [])} hint={isEdit ? 'A pastor is moved to another parish with Pastor Transfer.' : undefined} />
-              <FormSelect id="ddlMissionParish" control={control} name="missionParishId" label="Name Of Mission Parish" placeholder="Select mission parish" clearable options={toMissionParishOptions(o?.missionParishes ?? [], parishId)} />
+              <FormSelect id="ddlMissionParish" control={control} name="missionParishId" label="Name Of Cluster" placeholder="Select cluster" clearable options={toMissionParishOptions(o?.missionParishes ?? [], parishId)} />
             </Show>
             <FormSelect id="ddlDesignation" control={control} name="designationId" label="Designation" required placeholder="Select designation" options={toSelectOptions(o?.designations ?? [])} />
             <FormTextField id="txtConsecrators" control={control} name="consecrators" label="Consecrators" placeholder="Enter consecrators" maxLength={PRIEST_FIELD_LIMITS.consecrators} />
             <FormTextField id="txtMobileNumber" control={control} name="mobile" label="Mobile Number" type="tel" required placeholder="(555) 555-5555" inputFormat="phone" />
             <FormTextField id="txtContactEmail" control={control} name="contactEmail" label="Email" type="email" required placeholder="Enter email" maxLength={PRIEST_FIELD_LIMITS.email} />
-            <FormSpan>
-              <PriestImageField
-                title="Signature"
-                idStem="PriestSignature"
-                saved={signature.data}
-                hasSaved={existing.data?.priest.hasSignature ?? false}
-                loading={signature.isLoading}
-                pending={pendingSignature}
-                onPendingChange={setPendingSignature}
-                canWrite={access.canWrite}
-                immediate={isEdit}
-                busy={removeSignature.isPending || uploadSignature.isPending}
-                onUpload={(file) => sendImage('signature', file)}
-                onRemove={() => dropImage('signature')}
-                pageTitle={PAGE_TITLE}
-              />
-            </FormSpan>
           </FormGrid>
         </FormSection>
 
-        <FormSection id="sectionContactDetails" title="Contact Details">
+        <FormSection id="sectionContactDetails" title="Contact Details" description="Where the pastor lives and receives mail." icon={<Icon as={MapPin} />}>
           <FormGrid cols={4}>
             <FormSpan><FormAddressLines control={control} id="txtaAddress" name1="addressLine1" name2="addressLine2" label="Address" required maxLength={PRIEST_FIELD_LIMITS.address} /></FormSpan>
             <FormTextField id="txtCity" control={control} name="city" label="City" required placeholder="Enter city" maxLength={PRIEST_FIELD_LIMITS.city} />
@@ -235,7 +201,42 @@ export default function PriestFormPage() {
           </FormGrid>
         </FormSection>
 
-        <FormSection id="sectionAccessAndSecurity" title="Access And Security" description={isEdit ? 'Leave the password empty to keep the current one.' : undefined}>
+        <FormSection id="sectionPhotoAndSignature" title="Photo And Signature" description="A PNG or JPEG file of at most 1 MB each; a new pastor's images are uploaded after the first save." icon={<Icon as={Image} />}>
+          <Grid cols={2} gap={6}>
+              <PriestImageField
+                title="Photo"
+                idStem="PriestPhoto"
+                saved={photo.data}
+                hasSaved={existing.data?.priest.hasPhoto ?? false}
+                loading={photo.isLoading}
+                pending={pendingPhoto}
+                onPendingChange={setPendingPhoto}
+                canWrite={access.canWrite}
+                immediate={isEdit}
+                busy={removePhoto.isPending || uploadPhoto.isPending}
+                onUpload={(file) => sendImage('photo', file)}
+                onRemove={() => dropImage('photo')}
+                pageTitle={PAGE_TITLE}
+              />
+              <PriestImageField
+                title="Signature"
+                idStem="PriestSignature"
+                saved={signature.data}
+                hasSaved={existing.data?.priest.hasSignature ?? false}
+                loading={signature.isLoading}
+                pending={pendingSignature}
+                onPendingChange={setPendingSignature}
+                canWrite={access.canWrite}
+                immediate={isEdit}
+                busy={removeSignature.isPending || uploadSignature.isPending}
+                onUpload={(file) => sendImage('signature', file)}
+                onRemove={() => dropImage('signature')}
+                pageTitle={PAGE_TITLE}
+              />
+          </Grid>
+        </FormSection>
+
+        <FormSection id="sectionAccessAndSecurity" title="Access And Security" description={isEdit ? 'Leave the password empty to keep the current one.' : 'Whether and how the pastor signs in.'} icon={<Icon as={KeyRound} />}>
           <FormGrid cols={4}>
             <FormSpan><FormCheckbox id="chkHasPortalAccess" control={control} name="hasPortalAccess" label="Allow Sign-In Access" /></FormSpan>
             <Show when={hasPortalAccess}>
@@ -248,8 +249,8 @@ export default function PriestFormPage() {
           </FormGrid>
         </FormSection>
 
-        <FormSection id="sectionTabs" title="More Details">
-          <Stack gap={3}>
+        <FormSection id="sectionTabs" title="More Details" description="Sacraments, education, formation, history and tags." icon={<Icon as={IdCard} />}>
+          <Stack gap={6}>
             <Tabs id="tabsPriest" items={tabs} value={tab} onChange={setTab} />
             <Show when={tab === 'sacraments'}><PriestSacramentsTab control={control} /></Show>
             <Show when={tab === 'education'}>
@@ -259,7 +260,9 @@ export default function PriestFormPage() {
               <PriestFormationTab pageTitle={PAGE_TITLE} rows={formation} onChange={changeFormation} stages={o?.formationStages ?? []} canWrite={access.canWrite} />
             </Show>
             <Show when={tab === 'history'}><PriestHistoryTab rows={existing.data?.history ?? []} /></Show>
-            <Show when={tab === 'notes'}><FormTextarea id="txtaNotes" control={control} name="notes" label="Tags" placeholder="Enter tags" rows={6} /></Show>
+            <Show when={tab === 'notes'}>
+              <FormSection level="secondary" id="sectionTags" title="Tags"><FormTextarea id="txtaNotes" control={control} name="notes" label="Tags" placeholder="Enter tags" rows={6} /></FormSection>
+            </Show>
           </Stack>
         </FormSection>
 

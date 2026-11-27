@@ -10,5 +10,20 @@ namespace CatholicConnect.Diocese.Infrastructure.Constants
 
         /// <summary>The parameter size of an nvarchar(max) column (ADO.NET's -1), so the sanitised HTML is never cut.</summary>
         public const int UnboundedTextSize = -1;
+
+        /// <summary>
+        /// Longest search text of the version history (the size of the SQL parameter).
+        /// </summary>
+        public const int HistorySearchMaxLength = 100;
+
+        /// <summary>
+        /// Longest name of the person who saved (the column Diocese.BishopMessageVersion.UpdatedByName).
+        /// </summary>
+        public const int UpdatedByNameMaxLength = 201;
+
+        /// <summary>
+        /// Longest change summary (the column Diocese.BishopMessageVersion.ChangeSummary).
+        /// </summary>
+        public const int ChangeSummaryMaxLength = 300;
     }
 }

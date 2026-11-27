@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { Trash2, UploadCloud } from 'lucide-react'
+import { Trash2, UploadCloud } from '@app/components/icons/fontAwesome'
 import { notify } from '@app/components/feedback'
-import { FileUpload } from '@app/components/form'
+import { FileDropzone } from '@app/components/formControls'
 import { Grid, Show, Stack, Text } from '@app/components/layout'
 import { Button, PrimaryCard, ConfirmDialog, Icon, IconButton, ImagePreview } from '@app/components/ui'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
@@ -97,7 +97,7 @@ export function BannerImagesCard({ banners, canWrite, pageTitle }: BannerImagesC
           </Grid>
         </Show>
         <Show when={canWrite && room > 0}>
-          <FileUpload
+          <FileDropzone
             id="fileBanner"
             label="Upload Banner Images"
             multiple

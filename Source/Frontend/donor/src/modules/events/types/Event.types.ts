@@ -12,6 +12,14 @@ export interface EventSummary {
   statusId: number
   itemCount: number
   imageCount: number
+  /** Overall Funds Raised: the counted donations of the event (paid online, cash, gift estimates, approved cheques). */
+  raisedAmount: number
+  /** Donor Count: the distinct donors of the counted donations. */
+  donorCount: number
+  /** In Kind Gifts: the event has an active item. */
+  hasInKindItems: boolean
+  /** Posted On: when the event was created. */
+  postedOn: string | null
 }
 
 /** The query of the event list: the paged query plus the shown status (1 to 4) and the start-date range (`yyyy-MM-dd`). */
@@ -104,6 +112,12 @@ export interface EventImageCreated {
 }
 
 /** An entry of `Event/GetPicker`: the organisation's fund-raising events. */
+/** `Event/GetDateRange`: the earliest and latest start date of the organisation's events (the default of the Start Date From / To filter), null when it has none. */
+export interface EventDateRange {
+  dateFrom: string | null
+  dateTo: string | null
+}
+
 export interface EventPickerItem {
   eventId: number
   eventName: string

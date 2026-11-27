@@ -1,36 +1,41 @@
 import { useMemo, useState } from 'react'
-import { Eye, Pencil, Plus, Trash2 } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
+import { CalendarDays, Eye, Flag, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { PageHeader, Show, Stack } from '@app/components/layout'
+import { PageHeader, Show, Stack, PagePanel } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
-import { formatDateTime } from '@app/utilities/dateFormat'
-import { useDeleteEvent, useEventList } from '../hooks/useEvents'
-import type { EventListRow, EventTabKey } from '../types/Event.types'
-import { DEFAULT_EVENT_TAB, EVENT_TABS, toEventQuery, toLocalDateTime } from '../utils/eventUtils'
+import { formatDateTimeMedium } from '@app/utilities/dateFormat'
+import { EventStatusModal } from '../components/EventStatusModal'
+import { useDeleteEvent, useEventList, useEventOptions } from '../hooks/useEvents'
+import type { EventListSummaryRow, EventTabKey } from '../types/Event.types'
+import { EVENT_TABS, canEditEvent, checklistText, eventHasEnded, eventTabFromQuery, statusIdOfName, statusMovesOf, toEventQuery, toLocalDateTime } from '../utils/eventUtils'
 
 const PAGE_TITLE = 'Events'
 
 /**
  * Events: the events of the signed-in user's parish in four tabs (All, Ongoing, Upcoming, Past; the API derives them from the dates on its own
  * clock), paged, searched (prefix of the name) and sorted on the server (the column ids are the sort keys the API whitelists: `name`, `startsAt`,
- * `endsAt`, `location`, `status`). Every role with Read can open an event; Edit and Delete show only with Write and never for a Completed event.
+ * `endsAt`, `location`, `status`). Every role with Read can open an event; Edit and Delete show only with Write and only for an Upcoming event (the legacy rule); the Status icon shows with Write whenever the status has a move to offer.
  */
 export default function EventListPage() {
   //#region Hooks
   const navigate = useNavigate()
+  const [params] = useSearchParams()
   const access = useFeatureAccess('/events')
   const remove = useDeleteEvent()
+  const options = useEventOptions(access.canWrite)
+  const statuses = options.data?.statuses
   //#endregion
 
   //#region States
-  const [tab, setTab] = useState<EventTabKey>(DEFAULT_EVENT_TAB)
+  const [tab, setTab] = useState<EventTabKey>(() => eventTabFromQuery(params.get('tab')))
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
-  const [toDelete, setToDelete] = useState<EventListRow | null>(null)
+  const [toDelete, setToDelete] = useState<EventListSummaryRow | null>(null)
+  const [statusRow, setStatusRow] = useState<EventListSummaryRow | null>(null)
   const { data, isLoading, isFetching, error } = useEventList(toEventQuery(tab, state))
   //#endregion
 
@@ -55,56 +60,64 @@ export default function EventListPage() {
   //#endregion
 
   //#region Columns
-  const columns = useMemo<ColumnDef<EventListRow>[]>(() => [
+  const columns = useMemo<ColumnDef<EventListSummaryRow>[]>(() => [
     { id: 'name', header: 'Event Name', accessorKey: 'name' },
-    { id: 'startsAt', header: 'Starts', accessorFn: (row) => formatDateTime(toLocalDateTime(row.startDate, row.startTime)) },
-    { id: 'endsAt', header: 'Ends', accessorFn: (row) => formatDateTime(toLocalDateTime(row.endDate, row.endTime)) },
+    { id: 'startsAt', header: 'Starts', accessorFn: (row) => formatDateTimeMedium(toLocalDateTime(row.startDate, row.startTime)) },
+    { id: 'endsAt', header: 'Ends', accessorFn: (row) => formatDateTimeMedium(toLocalDateTime(row.endDate, row.endTime)) },
     { id: 'location', header: 'Location', accessorKey: 'locationName' },
     { id: 'category', header: 'Category', accessorKey: 'categoryName', enableSorting: false },
+    { id: 'participants', header: 'Registered', accessorFn: (row) => row.participantCount, enableSorting: false, meta: { align: 'right' } },
+    { id: 'checklist', header: 'Checklist', accessorFn: (row) => checklistText(row), enableSorting: false, meta: { align: 'right' } },
     { id: 'status', header: 'Status', accessorKey: 'statusName', cell: ({ row }) => <Badge tone={row.original.isCompleted ? 'success' : 'primary'}>{row.original.statusName}</Badge> },
-    actionsColumn<EventListRow>((row) => {
-      const canChange = access.canWrite && !row.isCompleted
+    actionsColumn<EventListSummaryRow>((row) => {
+      const canChange = access.canWrite && canEditEvent(row)
+      // The status icon shows to a writer when the status has a move to offer (a Completed event can be reopened, a started one completed or cancelled).
+      const canMoveStatus = access.canWrite && statuses !== undefined && statusMovesOf(statuses, statusIdOfName(statuses, row.statusName), eventHasEnded(row)).length > 0
       return [
         { key: 'view', id: 'menuItemViewEvent', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { void navigate(`/events/${String(row.id)}`) } },
-        ...(canChange
-          ? [
-              { key: 'edit', id: 'menuItemEditEvent', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(`/events/${String(row.id)}/edit`) } },
-              { key: 'delete', id: 'menuItemDeleteEvent', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } },
-            ]
-          : []),
+        ...(canChange ? [{ key: 'edit', id: 'menuItemEditEvent', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(`/events/${String(row.id)}/edit`) } }] : []),
+        ...(canMoveStatus ? [{ key: 'status', id: 'menuItemStatusEvent', label: 'Status', icon: <Icon as={Flag} />, onSelect: () => { setStatusRow(row) } }] : []),
+        ...(canChange ? [{ key: 'delete', id: 'menuItemDeleteEvent', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } }] : []),
       ]
-    }),
-  ], [navigate, access.canWrite])
+    }, (row) => row.name),
+  ], [navigate, access.canWrite, statuses])
   //#endregion
 
   //#region Render
   return (
-    <Stack gap={6}>
+    <Stack gap={4}>
       <PageHeader
         id="txtPageTitle"
         title={PAGE_TITLE}
         actions={
-          <Show when={access.canWrite}>
-            <Button id="btnAddEvent" startIcon={<Icon as={Plus} />} onClick={() => { void navigate('/events/new') }}>Add Event</Button>
-          </Show>
+          <>
+            <Button id="btnEventsCalendarView" variant="outline" startIcon={<Icon as={CalendarDays} />} onClick={() => { void navigate('/events-calendar') }}>Calendar View</Button>
+            <Show when={access.canWrite}>
+              <Button id="btnAddEvent" startIcon={<Icon as={Plus} />} onClick={() => { void navigate('/events/new') }}>Add Event</Button>
+            </Show>
+          </>
         }
       />
+      <PagePanel>
       <Tabs id="tabsEvents" items={EVENT_TABS.map((item) => ({ key: item.key, id: `tabEvents${item.label}`, label: item.label }))} value={tab} onChange={changeTab} />
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
       <DataTable
+        level="secondary"
         id="tblEvents"
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search By Event Name"
         exportFileName="events"
+        initiallyHidden={['endsAt', 'category', 'checklist']}
         emptyTitle="No Events Found"
         emptyDescription={access.canWrite ? 'Try a different tab or search, or add the first event.' : 'Try a different tab or search.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />
+      </PagePanel>
+      <EventStatusModal event={statusRow} statuses={statuses ?? []} pageTitle={PAGE_TITLE} onClose={() => { setStatusRow(null) }} />
       <ConfirmDialog
         id="dlgDeleteEvent"
         open={toDelete !== null}

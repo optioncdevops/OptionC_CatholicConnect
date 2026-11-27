@@ -194,6 +194,90 @@ namespace CatholicConnect.Parish.API.Tests.Validators.Member
             Assert.Equal([ParishMessages.AnnualIncomeInvalid], Messages(input));
         }
 
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-1)]
+        public void Member_FamilyNotPositive_FailsWithFamilyInvalidAlone(int familyId)
+        {
+            var input = Member();
+            input.FamilyId = familyId;
+
+            Assert.Equal([ParishMessages.FamilyInvalid], Messages(input));
+        }
+
+        [Theory]
+        [InlineData("abc")]
+        [InlineData("555-1234")]
+        public void Member_MobileInvalidOrWithTooFewDigits_FailsWithMobileInvalid(string mobile)
+        {
+            var input = Member();
+            input.Mobile = mobile;
+
+            Assert.Equal([ParishMessages.MobileInvalid], Messages(input));
+        }
+
+        [Fact]
+        public void Member_InvalidEmail_FailsWithParishEmailInvalid()
+        {
+            var input = Member();
+            input.Email = "not-an-email";
+
+            Assert.Equal([ParishMessages.ParishEmailInvalid], Messages(input));
+        }
+
+        [Fact]
+        public void Member_InvalidLoginEmailWithAccess_FailsWithLoginEmailInvalid()
+        {
+            var input = Member();
+            input.HasPortalAccess = true;
+            input.LoginEmail = "not-an-email";
+            input.Password = "Secret@123";
+            input.ConfirmPassword = "Secret@123";
+
+            Assert.Equal([ParishMessages.LoginEmailInvalid], Messages(input));
+        }
+
+        [Fact]
+        public void Member_InvalidLoginEmailWithoutAccess_IsIgnored()
+        {
+            var input = Member();
+            input.LoginEmail = "not-an-email";
+
+            Assert.Empty(Messages(input));
+        }
+
+        [Fact]
+        public void Member_NamesLongerThanTheColumn_FailWithPersonNameTooLong()
+        {
+            var input = Member();
+            input.FirstName = new string('a', MemberLimits.NameMaxLength + 1);
+            input.MiddleName = new string('b', MemberLimits.NameMaxLength + 1);
+            input.LastName = new string('c', MemberLimits.NameMaxLength + 1);
+
+            Assert.Equal([ParishMessages.PersonNameTooLong, ParishMessages.PersonNameTooLong, ParishMessages.PersonNameTooLong], Messages(input));
+        }
+
+        [Fact]
+        public void Member_CodeLongerThanTheColumn_FailsWithMemberCodeTooLong()
+        {
+            var input = Member();
+            input.Code = new string('C', MemberLimits.CodeMaxLength + 1);
+
+            Assert.Equal([ParishMessages.MemberCodeTooLong], Messages(input));
+        }
+
+        [Fact]
+        public void Member_OptionalSelectionsNotPositive_FailWithParishSelectionInvalid()
+        {
+            var input = Member();
+            input.PrefixId = 0;
+            input.StudyLevelId = 0;
+            input.ProgramId = -1;
+            input.OccupationId = 0;
+
+            Assert.Equal([ParishMessages.ParishSelectionInvalid, ParishMessages.ParishSelectionInvalid, ParishMessages.ParishSelectionInvalid, ParishMessages.ParishSelectionInvalid], Messages(input));
+        }
+
         [Fact]
         public void Member_MaritalStatusOutOfRange_FailsWithItsMessage()
         {

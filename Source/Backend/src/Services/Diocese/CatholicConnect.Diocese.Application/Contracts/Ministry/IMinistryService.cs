@@ -27,6 +27,21 @@ namespace CatholicConnect.Diocese.Application.Contracts.Ministry
         Task<ResultArgs> GetMinistryListAsync(MinistryKind kind, MinistryQueryDTO query);
 
         /// <summary>
+        /// Returns one page of every ministry body of the diocese, all kinds or one.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The "Ministries" page (server-side paging, search, sort and a kind filter).
+        /// Request Flow: MinistryOverviewController.GetMinistryOverview() -> IMinistryService.GetAllMinistryListAsync() -> IMinistryRepository.GetAllMinistryListAsync().
+        /// Validation Details: MinistryOverviewQueryDTOValidator ran before the action; the request must carry a user.
+        /// Business Logic: Passes the kind, paging, search and sort on as given (the validator owns the limits).
+        /// Repository Interaction: Calls IMinistryRepository.GetAllMinistryListAsync().
+        /// Response Details: Success with "Data Retrieved Successfully." and the page; UnAuthorized; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="query">The kind, paging, search and sort values.</param>
+        /// <returns>ResultArgs containing the page.</returns>
+        Task<ResultArgs> GetAllMinistryListAsync(MinistryOverviewQueryDTO query);
+
+        /// <summary>
         /// Returns one body of a kind with its members.
         /// </summary>
         /// <remarks>

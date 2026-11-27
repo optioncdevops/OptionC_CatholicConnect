@@ -107,6 +107,51 @@ namespace CatholicConnect.Parish.Application.Tests.Services.SacramentImport
             }
         }
 
+        [Theory]
+        [InlineData(SacramentImportKind.Baptism)]
+        [InlineData(SacramentImportKind.Eucharist)]
+        [InlineData(SacramentImportKind.Confirmation)]
+        [InlineData(SacramentImportKind.Matrimony)]
+        public async Task GetSummaryAsync_Parishioner_ReturnsForbiddenWithoutReadingData(SacramentImportKind kind)
+        {
+            var user = TestUsers.SignedIn();
+            user.RoleId = ParishRoleIds.Member;
+
+            var result = await Service(user).GetSummaryAsync(kind);
+
+            Assert.Equal(ErrorCodes.Forbidden, result.StatusCode);
+            Assert.Null(result.ResultData);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Theory]
+        [InlineData(SacramentImportKind.Baptism)]
+        [InlineData(SacramentImportKind.Eucharist)]
+        [InlineData(SacramentImportKind.Confirmation)]
+        [InlineData(SacramentImportKind.Matrimony)]
+        public async Task GetRowsAsync_Parishioner_ReturnsForbiddenWithoutReadingData(SacramentImportKind kind)
+        {
+            var user = TestUsers.SignedIn();
+            user.RoleId = ParishRoleIds.Member;
+
+            var result = await Service(user).GetRowsAsync(kind, new ImportRowQueryDTO());
+
+            Assert.Equal(ErrorCodes.Forbidden, result.StatusCode);
+            Assert.Null(result.ResultData);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task GetTemplateAsync_Parishioner_StillDownloads()
+        {
+            var user = TestUsers.SignedIn();
+            user.RoleId = ParishRoleIds.Member;
+
+            var result = await Service(user).GetTemplateAsync(SacramentImportKind.Baptism);
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+        }
+
         [Fact]
         public async Task GetRowsAsync_NullQuery_Throws()
         {

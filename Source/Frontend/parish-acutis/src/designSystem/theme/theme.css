@@ -101,6 +101,16 @@
   --color-gold-text: var(--gold-text);
   --color-ring: var(--ring);
 
+  /* Aliases the shared form controls use (the same names as the diocese theme). */
+  --color-background: var(--field);
+  --color-border: var(--line-strong);
+  --color-input: var(--field-border);
+  --color-foreground: var(--fg);
+  --color-foreground-muted: var(--fg-muted);
+  --color-foreground-subtle: var(--fg-subtle);
+  --color-muted: var(--surface-muted);
+  --color-muted-foreground: var(--fg-muted);
+
   --color-primary-50: #f0eafe;
   --color-primary-100: #e6ddfb;
   --color-primary-200: #d3c1f7;

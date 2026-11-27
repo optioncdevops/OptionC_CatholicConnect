@@ -7,17 +7,14 @@ import type { ContactInput, ContactQuery } from '../types/Contact.types'
 export const contactKeys = {
   lists: ['contacts', 'list'] as const,
   list: (query: ContactQuery) => ['contacts', 'list', query] as const,
-  users: ['contacts', 'users'] as const,
-  userPage: (query: ContactQuery) => ['contacts', 'users', query] as const,
   details: ['contacts', 'detail'] as const,
   detail: (id: number) => ['contacts', 'detail', id] as const,
 }
 
-/** Refetches the contacts, the parish users (favourites) and the open contact after a change. */
+/** Refetches the contacts and the open contact after a change. */
 const invalidateContacts = async (client: QueryClient): Promise<void> => {
   await Promise.all([
     client.invalidateQueries({ queryKey: contactKeys.lists }),
-    client.invalidateQueries({ queryKey: contactKeys.users }),
     client.invalidateQueries({ queryKey: contactKeys.details }),
   ])
 }
@@ -25,10 +22,6 @@ const invalidateContacts = async (client: QueryClient): Promise<void> => {
 /** One page of the contacts of the parish; the previous rows stay on screen while the next page loads. */
 export const useContactList = (query: ContactQuery) =>
   useQuery({ queryKey: contactKeys.list(query), queryFn: () => contactService.list(query), select: (result) => result.data, placeholderData: keepPreviousData })
-
-/** One page of the active users of the parish; the previous rows stay on screen while the next page loads. */
-export const useParishUserList = (query: ContactQuery) =>
-  useQuery({ queryKey: contactKeys.userPage(query), queryFn: () => contactService.users(query), select: (result) => result.data, placeholderData: keepPreviousData })
 
 /** The contact form (`id` 0 is the blank add form), read from the API every time the page opens (never from a cache). */
 export const useContactForm = (id: number) =>
@@ -72,15 +65,6 @@ export function useSetContactFavourite() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: ({ id, isFavourite }: { id: number; isFavourite: boolean }): Promise<ApiResult<null>> => contactService.setContactFavourite(id, isFavourite),
-    onSuccess: () => invalidateContacts(client),
-  })
-}
-
-/** The favourite toggle of a parish user answers with the `ApiResult` for the page's toast; the lists refetch. */
-export function useSetUserFavourite() {
-  const client = useQueryClient()
-  return useMutation({
-    mutationFn: ({ userId, isFavourite }: { userId: number; isFavourite: boolean }): Promise<ApiResult<null>> => contactService.setUserFavourite(userId, isFavourite),
     onSuccess: () => invalidateContacts(client),
   })
 }

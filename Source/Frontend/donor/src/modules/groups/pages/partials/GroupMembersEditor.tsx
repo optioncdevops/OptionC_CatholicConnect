@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Save, Trash2, Undo2 } from 'lucide-react'
+import { Save, Trash2, Undo2 } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
@@ -133,7 +133,6 @@ export function GroupMembersEditor({ group, relationTypes, canManage, pageTitle 
         columns={columns}
         data={members}
         getRowId={(row) => idToText(row.memberId)}
-        searchPlaceholder="Search members..."
         emptyTitle="No Members Found"
         emptyDescription="Invite members by their email address."
       />

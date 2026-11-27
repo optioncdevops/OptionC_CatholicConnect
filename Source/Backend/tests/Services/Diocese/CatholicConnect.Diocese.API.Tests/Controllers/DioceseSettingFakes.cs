@@ -48,6 +48,21 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers
             return Record(nameof(AddBannerAsync), input);
         }
 
+        /// <summary>Records GetTimeZoneAsync.</summary>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetTimeZoneAsync()
+        {
+            return Record(nameof(GetTimeZoneAsync));
+        }
+
+        /// <summary>Records SaveTimeZoneAsync.</summary>
+        /// <param name="input">The zone.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> SaveTimeZoneAsync(DioceseTimeZoneDTO input)
+        {
+            return Record(nameof(SaveTimeZoneAsync), input);
+        }
+
         /// <summary>Records SaveSettingAsync.</summary>
         /// <param name="input">The settings.</param>
         /// <returns>The configured answer.</returns>

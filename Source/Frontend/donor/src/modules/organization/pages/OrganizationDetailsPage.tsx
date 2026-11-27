@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react'
-import { Check, X } from 'lucide-react'
+import { Check, X } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { PageHeader, Show, Stack } from '@app/components/layout'
+import { PageHeader, Show, Stack, PagePanel } from '@app/components/layout'
 import { Alert, ConfirmDialog, Icon, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
@@ -92,6 +92,7 @@ export default function OrganizationDetailsPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      <PagePanel>
       <Tabs id="tabsOrganizations" items={TABS} value={tab} onChange={handleTab} />
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
@@ -102,7 +103,6 @@ export default function OrganizationDetailsPage() {
         data={data?.items ?? []}
         getRowId={(row) => idToText(row.organizationId)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by organization name or ID..."
         emptyTitle="No Organizations Found"
         emptyDescription={isInvited ? 'Invitations to join an organization appear here.' : 'The organizations you belong to appear here.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
@@ -118,6 +118,7 @@ export default function OrganizationDetailsPage() {
         onConfirm={confirmAnswer}
         onCancel={() => { setAnswer(null) }}
       />
+      </PagePanel>
     </Stack>
   )
   //#endregion

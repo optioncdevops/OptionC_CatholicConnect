@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { ArrowLeft, ArrowRight, Download, Save, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Download, Save, X } from '@app/components/icons/fontAwesome'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { FileUpload } from '@app/components/form'
+import { FileDropzone } from '@app/components/formControls'
 import { Fact, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, PrimaryCard, Icon, Skeleton, Stepper } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -129,7 +129,7 @@ export default function ParishImportPage() {
           </Show>
           <Show when={step === STEP_UPLOAD}>
             <Alert tone="warning" title="Administrator Passwords">The file holds the passwords of the parish administrators. It is read on the server and never stored; delete your copy as soon as the import is done.</Alert>
-            <FileUpload
+            <FileDropzone
               id="fileParishImport"
               label="Upload Parish Excel File"
               required

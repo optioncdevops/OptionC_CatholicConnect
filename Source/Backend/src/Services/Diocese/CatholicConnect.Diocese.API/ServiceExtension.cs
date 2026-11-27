@@ -48,9 +48,12 @@ namespace CatholicConnect.Diocese.API
             services.AddScoped<IDashboardRepository, DashboardRepository>();
             services.AddScoped<IReportRepository, ReportRepository>();
             services.AddScoped<ICustomReportRepository, CustomReportRepository>();
+            services.AddScoped<IParishNotificationRepository, ParishNotificationRepository>();
+            services.AddScoped<ILegacyDioceseRepository, LegacyDioceseRepository>();
 
             // Application
             services.AddScoped<IAuthenticationService, AuthenticationService>();
+            services.AddScoped<ICfrLaunchService, CfrLaunchService>();
             services.AddScoped<IDioceseService, DioceseService>();
             services.AddScoped<IVicariateService, VicariateService>();
             services.AddScoped<IInstituteService, InstituteService>();
@@ -78,6 +81,21 @@ namespace CatholicConnect.Diocese.API
             services.AddScoped<IDashboardService, DashboardService>();
             services.AddScoped<IReportService, ReportService>();
             services.AddScoped<ICustomReportService, CustomReportService>();
+            services.AddScoped<ICongregationReportService, CongregationReportService>();
+            services.AddScoped<ILegacyDioceseService, LegacyDioceseService>();
+            services.AddScoped<IParishNotificationService, ParishNotificationService>();
+
+            // Legacy OptionC Diocese API: the guarded forwarder of the school system pages (LegacyDioceseApi; the signing key only in user-secrets)
+            services.Configure<LegacyDioceseApiSetting>(configuration.GetSection(LegacyDioceseApiSetting.SectionName));
+            services.AddHttpForwarder();
+            services.AddScoped<ILegacyDioceseTokenGenerator, LegacyDioceseTokenGenerator>();
+            services.AddScoped<ILegacyDioceseForwarder, LegacyDioceseForwarder>();
+
+            // Legacy sync (owner decisions O16 to O18): the shared sync client (sync-only key LegacyDioceseApi:SyncSigningKey), the DPCommon sync operations and
+            // queue processor, and the background worker that copies the queued saves of every portal to the legacy system and sweeps removed accounts' logins
+            services.AddLegacyDioceseSyncSetup(configuration);
+            services.AddDPCommonLegacySyncSetup();
+            services.AddHostedService<LegacySyncWorker>();
 
             // Security: the Diocese service issues the portal's tokens (JWTSetting) and checks the menu rights on the server before every action
             services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
@@ -85,8 +103,11 @@ namespace CatholicConnect.Diocese.API
             services.AddExcelWorkbookSetup();
             services.Configure<MvcOptions>(options => options.Filters.AddService<FeatureAccessFilter>());
 
-            // Shared library of the Diocese and Parish services (CatholicConnect.DPCommon): its repositories and services
+            // Shared library of the Diocese, Parish and Congregation services (CatholicConnect.DPCommon): its repositories and services (the congregation report procedure caller among them)
             services.AddDPCommonSetup();
+
+            // CFR app hub launch: the sign-in from /sso/authorization (client credentials in CfrSync, address of the Diocese app in CfrLaunch)
+            services.AddDPCfrLaunchSetup(configuration);
 
             // FluentValidation - validators run before controller actions
             services.AddValidatorsFromAssembly(typeof(ServiceExtension).Assembly);

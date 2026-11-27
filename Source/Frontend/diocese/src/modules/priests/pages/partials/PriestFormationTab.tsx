@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Pencil, Plus, Save, Trash2, X } from 'lucide-react'
+import { Pencil, Plus, Save, Trash2, X } from '@app/components/icons/fontAwesome'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import type { ColumnDef } from '@tanstack/react-table'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { FormSelect, FormTextField } from '@app/components/form'
+import { FormSection, FormSelect, FormTextField } from '@app/components/formControls'
 import { Show, Stack } from '@app/components/layout'
-import { Button, Icon, Modal, SecondaryCard } from '@app/components/ui'
+import { Button, Icon, Modal } from '@app/components/ui'
 import { formatDate, todayIsoDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { idToText } from '@app/utilities/valueConvert'
@@ -107,9 +107,9 @@ export function PriestFormationTab({ rows, onChange, stages, pageTitle, canWrite
   //#region Render
   return (
     <Stack gap={3}>
-      <SecondaryCard title="Formation" actions={canWrite ? <Button size="sm" id="btnAddFormation" startIcon={<Icon as={Plus} />} onClick={() => { setEditing('new') }}>Add Formation</Button> : undefined}>
+      <FormSection level="secondary" id="sectionFormationRows" title="Formation" actions={canWrite ? <Button size="sm" id="btnAddFormation" startIcon={<Icon as={Plus} />} onClick={() => { setEditing('new') }}>Add Formation</Button> : undefined}>
         <DataTable level="tertiary" id="tblPriestFormation" columns={columns} data={[...rows]} getRowId={(formation) => formation.key} searchable={false} columnMenu={false} emptyTitle="No Formation Added" />
-      </SecondaryCard>
+      </FormSection>
       <Show when={editing !== null}>
         <FormationDialog row={editing === 'new' ? undefined : rows.find((candidate) => candidate.key === editing)} stages={stages} pageTitle={pageTitle} onSave={handleSave} onClose={() => { setEditing(null) }} />
       </Show>

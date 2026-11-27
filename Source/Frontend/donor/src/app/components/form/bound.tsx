@@ -1,6 +1,7 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
+import { isNumericInputFormat } from '@app/utilities/inputFormat'
 import { PHONE_MASK_LENGTH, formatPhoneMask, toPhoneDigits } from '@app/utilities/phoneFormat'
-import { toNumberOrUndefined } from '@app/utilities/valueConvert'
+import { numberToText, toNumberOrUndefined } from '@app/utilities/valueConvert'
 import { Controller, useController, type Control, type FieldPath, type FieldValues } from 'react-hook-form'
 import { CheckboxGroup, Checkbox, RadioGroup, Switch, type CheckboxGroupProps, type CheckboxProps, type RadioGroupProps, type SwitchProps } from './Choice'
 import { AddressLinesField, type AddressLinesFieldProps } from './AddressLinesField'
@@ -31,9 +32,35 @@ function Lockable({ locked, children }: { locked: boolean; children: ReactNode }
 /** The same for a group's options: every option is disabled. */
 const lockOptions = <O extends { disabled?: boolean }>(options: O[], locked: boolean): O[] => (locked ? options.map((o) => ({ ...o, disabled: true })) : options)
 
-/** A `type="number"` field stores a number (or `undefined` when empty) in the form; every other type stores the string. */
+/**
+ * A text field that keeps a number: it shows the typed text while that text still means the stored number (so `12.` stays on screen while an
+ * amount is typed) and the stored number otherwise (a reset, a loaded record).
+ */
+function NumberTextField({ value, onValueChange, ...rest }: Omit<TextFieldProps, 'value' | 'onChange'> & { value: number | undefined; onValueChange: (value: number | undefined) => void }) {
+  const [text, setText] = useState(() => numberToText(value))
+  const shown = toNumberOrUndefined(text) === value ? text : numberToText(value)
+  return <TextField {...rest} value={shown} onChange={(e) => { setText(e.target.value); onValueChange(toNumberOrUndefined(e.target.value)) }} />
+}
+
+/** A `type="number"` field or an `integer` / `money` format stores a number (or `undefined` when empty) in the form; every other field stores the string. */
 export function FormTextField<T extends FieldValues>({ control, name, ...rest }: Bind<T> & Omit<TextFieldProps, 'name' | 'value' | 'onChange' | 'onBlur' | 'error'>) {
   const readOnly = useFormReadOnly()
+  if (isNumericInputFormat(rest.inputFormat)) {
+    return (
+      <Controller control={control} name={name} render={({ field, fieldState }) => (
+        <NumberTextField
+          {...rest}
+          disabled={rest.disabled || readOnly}
+          name={field.name}
+          ref={field.ref}
+          value={field.value as number | undefined}
+          onValueChange={field.onChange}
+          onBlur={field.onBlur}
+          error={fieldState.error?.message}
+        />
+      )} />
+    )
+  }
   return (
     <Controller control={control} name={name} render={({ field, fieldState }) => (
       <TextField
