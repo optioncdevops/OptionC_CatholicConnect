@@ -191,6 +191,9 @@ namespace CatholicConnect.Parish.Infrastructure.Constants
         /// <summary>The longest idempotency key of a stock submission (nvarchar(64)): the client sends one new key for each submission.</summary>
         public const int IdempotencyKeyMaxLength = 64;
 
+        /// <summary>The longest submission key of a bulk adjustment: the procedure stores the key with a colon and the item id (up to 10 digits) in a column of 64 characters.</summary>
+        public const int BulkIdempotencyKeyMaxLength = 53;
+
         /// <summary>The most rows of a bulk adjustment.</summary>
         public const int AdjustmentRowsMax = 200;
 
@@ -394,6 +397,9 @@ namespace CatholicConnect.Parish.Infrastructure.Constants
 
         /// <summary>The order status Returned To Parish.</summary>
         public const byte OrderStatusReturnedToParish = 11;
+
+        /// <summary>The order status Awaiting Payment (Parish.StoreOrder.Status 12): an order placed for online payment that is not paid yet.</summary>
+        public const byte OrderStatusAwaitingPayment = 12;
 
         /// <summary>The fulfilment type Pickup (Parish.StoreOrder.FulfilmentType).</summary>
         public const byte FulfilmentPickup = 1;

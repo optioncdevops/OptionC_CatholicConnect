@@ -62,7 +62,7 @@ export function MyReceiptsTab({ pageTitle }: MyReceiptsTabProps) {
         getRowId={(row) => String(row.saleId)}
         loading={isLoading || isFetching}
         emptyTitle="No Receipts Found"
-        emptyDescription="A receipt appears here after you collect and pay for an order at the parish office."
+        emptyDescription="A receipt appears here after you collect an order you paid for online."
         hidePrint
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />

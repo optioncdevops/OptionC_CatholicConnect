@@ -2,11 +2,10 @@ import type { TableState } from '@app/components/dataTable'
 import { emptyToUndefined, joinFilled, toNumberOrUndefined, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   StoreDeliveryAction, StoreDeliveryDeliveredInput, StoreDeliveryFailedFormValues, StoreDeliveryFailedInput, StoreDeliveryFilters,
-  StoreDeliveryQuery, StoreDeliveryReturnFormValues, StoreDeliveryReturnInput, StoreDeliveryShipFormValues, StoreDeliveryShipInput, StoreDeliverySubTab, StoreDeliveryZone,
+  StoreDeliveryQuery, StoreDeliveryReportQuery, StoreDeliveryReturnFormValues, StoreDeliveryReturnInput, StoreDeliveryShipFormValues, StoreDeliveryShipInput, StoreDeliverySubTab, StoreDeliveryZone,
   StoreDeliveryZoneFormValues, StoreDeliveryZoneQuery, StoreDeliveryZoneSaveInput, StoreMyDelivery,
 } from '../types/StoreDelivery.types'
 import type { StoreOrderCompleteFormValues } from '../types/StoreOrders.types'
-import { STORE_PAYMENT_METHOD } from '../validators/StoreSales.validator'
 import { STORE_FULFILMENT, STORE_ORDER_STATUS } from '../validators/StoreOrders.validator'
 import { STORE_ORDER_STATUS_VIEW } from './storeOrdersUtils'
 
@@ -19,6 +18,7 @@ export const STORE_DELIVERY_PATHS = Object.freeze({ rights: '/virtual-store/deli
 export const STORE_DELIVERY_TABS: readonly { key: StoreDeliverySubTab; id: string; label: string }[] = Object.freeze([
   { key: 'queue', id: 'tabStoreDeliveryQueue', label: 'Delivery Queue' },
   { key: 'zones', id: 'tabStoreDeliveryZones', label: 'Delivery Zones' },
+  { key: 'report', id: 'tabStoreDeliveryReport', label: 'Delivery Report' },
 ])
 
 /** Pickup or Delivery, as the radio group of the cart shows them. */
@@ -46,12 +46,6 @@ export const STORE_DELIVERY_PROGRESS: readonly { status: number; label: string }
   { status: STORE_ORDER_STATUS.shipped, label: 'Shipped' },
   { status: STORE_ORDER_STATUS.outForDelivery, label: 'Out For Delivery' },
   { status: STORE_ORDER_STATUS.delivered, label: 'Delivered' },
-])
-
-/** The payment methods the office can record when it hands a delivery over: cash or check. */
-export const STORE_DELIVERY_PAYMENT_METHOD_OPTIONS: readonly { value: string; label: string }[] = Object.freeze([
-  { value: String(STORE_PAYMENT_METHOD.cash), label: 'Cash' },
-  { value: String(STORE_PAYMENT_METHOD.check), label: 'Check' },
 ])
 
 /** The buttons of a delivery order's dialog for each status. */
@@ -185,3 +179,6 @@ export const toDeliveredInput = (orderId: number, v: StoreOrderCompleteFormValue
 })
 
 //#endregion
+
+/** The query of the delivery report (empty days are left out: the server uses the last 30 days). */
+export const toDeliveryReportQuery = (dateFrom: string, dateTo: string): StoreDeliveryReportQuery => ({ dateFrom: emptyToUndefined(dateFrom), dateTo: emptyToUndefined(dateTo) })

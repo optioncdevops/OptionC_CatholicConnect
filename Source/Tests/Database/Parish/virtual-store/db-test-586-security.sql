@@ -13,11 +13,25 @@ CREATE TABLE #st (Result int, OrderId bigint, OrderNumber nvarchar(30), MemberId
 CREATE TABLE #cp (Result int, OrderId bigint, SaleId bigint, ReceiptNumber nvarchar(30), Total decimal(18, 2), ChangeDue decimal(18, 2), Replayed bit, FailedItemId int, MemberId int, MemberUserId int, OrderNumber nvarchar(30));
 CREATE TABLE #s (Result int, SaleId bigint, ReceiptNumber nvarchar(30), Total decimal(18, 2), ChangeDue decimal(18, 2), Replayed bit, FailedItemId int);
 CREATE TABLE #sv (Result int, LineCount int);
+CREATE TABLE #ac3 (Result int, HasKey bit);
+GO
+
+CREATE PROCEDURE #PayOrder @ParishId int, @UserId int, @OrderId bigint, @Tag nvarchar(20)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    CREATE TABLE #hst (Result int, AttemptId int, PaymentNumber nvarchar(30), OrderId bigint, OrderNumber nvarchar(30), Amount decimal(18, 2), Currency nvarchar(3), Status tinyint, Replayed bit, PageExpiresAt datetime2(3), ProviderOrganizationId int, OrgKey nvarchar(200), MemberFirstName nvarchar(100), MemberLastName nvarchar(100), MemberEmail nvarchar(255));
+    CREATE TABLE #hcb (Result int, Outcome tinyint, AttemptId int, OrderId bigint, ParishId int, OrderNumber nvarchar(30), MemberUserId int, AttemptStatus tinyint, OrderStatus tinyint, PaymentStatus tinyint, MarkedPaid bit, Revived bit, RefundId bigint, RefundAmount decimal(18, 2));
+    DECLARE @a int, @k nvarchar(64) = CONCAT(N'zz-pay-', @Tag, N'-', @OrderId), @ref nvarchar(100) = CONCAT(N'TR-ZZ-', @Tag, N'-', @OrderId), @h binary(32) = HASHBYTES('SHA2_256', CONCAT(N'zz-body-', @Tag, N'-', @OrderId));
+    INSERT INTO #hst EXEC Parish.usp_StorePayment_Manage @ActionId = 4, @ParishId = @ParishId, @UserId = @UserId, @OrderId = @OrderId, @IdempotencyKey = @k;
+    SELECT @a = AttemptId FROM #hst;
+    INSERT INTO #hcb EXEC Parish.usp_StorePayment_Manage @ActionId = 6, @AttemptId = @a, @GatewayReference = @ref, @GatewayStatus = 3, @BodyHash = @h;
+END
 GO
 
 DECLARE @r TABLE (Seq int IDENTITY (1, 1), CaseName nvarchar(300), Expected nvarchar(300), Actual nvarchar(300));
 DECLARE @d int, @p int, @u int, @uM1 int, @fam int, @m1 int, @cat int, @itA int, @o1 bigint, @o2 bigint, @sale1 bigint, @res int;
-DECLARE @pay Parish.StoreSalePaymentType, @lines Parish.StoreSaleLineType;
+DECLARE @none Parish.StoreSalePaymentType, @pay Parish.StoreSalePaymentType, @lines Parish.StoreSaleLineType;
 
 -- the function
 INSERT INTO @r (CaseName, Expected, Actual) VALUES
@@ -47,6 +61,10 @@ INSERT INTO #x EXEC Parish.usp_StoreItem_Manage @ActionId = 1, @ParishId = @p, @
 UPDATE Parish.StoreItem SET PublishStatus = 2 WHERE Id = @itA;
 INSERT INTO #x EXEC Parish.usp_StoreSale_Manage @ActionId = 11, @ParishId = @p, @UserId = @u, @TaxRate = 0, @ReceiptPrefix = N'R', @ReceiptFooter = N'Thank You', @ReturnPeriodDays = 30, @StaffMaxDiscountPercent = 10; DELETE FROM #x;
 INSERT INTO #x EXEC Parish.usp_StoreOrder_Manage @ActionId = 9, @ParishId = @p, @UserId = @u, @OrderingEnabled = 1, @ReservationHours = 48, @MaxOpenOrdersPerMember = 2, @MaxLinesPerOrder = 5; DELETE FROM #x;
+-- the store is online only: a ready merchant account and online payment on (fictional key made up at run time); orders are placed with payment mode 2 and paid with #PayOrder
+DECLARE @pk nvarchar(200) = CONCAT(N'zz-test-only-passphrase-', CAST(NEWID() AS nvarchar(36))), @ok nvarchar(200) = CONCAT(N'zz-test-org-key-', CAST(NEWID() AS nvarchar(36)));
+INSERT INTO #ac3 EXEC Parish.usp_StorePayment_Manage @ActionId = 3, @ParishId = @p, @UserId = @u, @ProviderOrganizationId = 501, @OrgKey = @ok, @EncryptionKey = @pk, @IsActive = 1, @IsCardEnabled = 1; DELETE FROM #ac3;
+INSERT INTO #x EXEC Parish.usp_StorePayment_Manage @ActionId = 2, @ParishId = @p, @UserId = @u, @OnlinePaymentEnabled = 1, @AllowPayAtPickup = 0, @PaymentHoldMinutes = 30; DELETE FROM #x;
 
 -- the card number refusal of the New Sale
 INSERT INTO @lines (ItemId, Quantity) VALUES (@itA, 1);
@@ -59,30 +77,30 @@ INSERT INTO @r (CaseName, Expected, Actual) SELECT N'new sale: a check number is
 
 -- placing, and the repeat of a placing
 INSERT INTO #sv EXEC Parish.usp_StoreShop_Manage @ActionId = 3, @ParishId = @p, @UserId = @uM1, @ItemId = @itA, @Quantity = 2; DELETE FROM #sv;
-INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM1, @IdempotencyKey = N'sec-place-1', @Notes = N'first';
+INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM1, @IdempotencyKey = N'sec-place-1', @PaymentMode = 2, @Notes = N'first';
 SELECT @o1 = OrderId, @res = Result FROM #pl;
 INSERT INTO @r (CaseName, Expected, Actual) VALUES (N'place: the first submission places the order', N'1', CAST(@res AS nvarchar(10))); DELETE FROM #pl;
-INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM1, @IdempotencyKey = N'sec-place-1', @Notes = N'first';
+INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM1, @IdempotencyKey = N'sec-place-1', @PaymentMode = 2, @Notes = N'first';
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'place: the same key again is a replay of the same order', CONCAT(N'1|1|', @o1), CONCAT(Result, N'|', Replayed, N'|', OrderId) FROM #pl; DELETE FROM #pl;
-INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM1, @IdempotencyKey = N'sec-place-1', @Notes = N'other';
+INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM1, @IdempotencyKey = N'sec-place-1', @PaymentMode = 2, @Notes = N'other';
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'place: the same key with another note is refused (-29)', N'-29', CAST(Result AS nvarchar(10)) FROM #pl; DELETE FROM #pl;
-INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM1, @IdempotencyKey = N'sec-place-2';
+INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM1, @IdempotencyKey = N'sec-place-2', @PaymentMode = 2;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'place: a new key with an empty cart is refused (-33)', N'-33', CAST(Result AS nvarchar(10)) FROM #pl; DELETE FROM #pl;
 INSERT INTO @r (CaseName, Expected, Actual) VALUES (N'place: one order only, 2 units reserved', N'1|2', (SELECT CONCAT((SELECT COUNT(1) FROM Parish.StoreOrder WHERE ParishId = @p), N'|', (SELECT ReservedQuantity FROM Parish.StoreItem WHERE Id = @itA))));
 -- the open order limit (2): a second order passes, a third is refused
 INSERT INTO #sv EXEC Parish.usp_StoreShop_Manage @ActionId = 3, @ParishId = @p, @UserId = @uM1, @ItemId = @itA, @Quantity = 1; DELETE FROM #sv;
-INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM1, @IdempotencyKey = N'sec-place-3'; SELECT @o2 = OrderId FROM #pl; DELETE FROM #pl;
+INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM1, @IdempotencyKey = N'sec-place-3', @PaymentMode = 2; SELECT @o2 = OrderId FROM #pl; DELETE FROM #pl;
 INSERT INTO #sv EXEC Parish.usp_StoreShop_Manage @ActionId = 3, @ParishId = @p, @UserId = @uM1, @ItemId = @itA, @Quantity = 1; DELETE FROM #sv;
-INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM1, @IdempotencyKey = N'sec-place-4';
+INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM1, @IdempotencyKey = N'sec-place-4', @PaymentMode = 2;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'place: a third open order is refused (-37)', N'-37', CAST(Result AS nvarchar(10)) FROM #pl; DELETE FROM #pl;
 
 -- the order completion: the card number refusal, then a real completion with an office note and a reference
+EXEC #PayOrder @p, @uM1, @o1, N't1';
 INSERT INTO #st EXEC Parish.usp_StoreOrder_Manage @ActionId = 4, @ParishId = @p, @UserId = @u, @OrderId = @o1, @ToStatus = 2; DELETE FROM #st;
 DELETE FROM @pay; INSERT INTO @pay (Method, Amount, Reference) VALUES (2, 20.00, N'PAN:4111111111111111');
 INSERT INTO #cp EXEC Parish.usp_StoreOrder_Manage @ActionId = 5, @ParishId = @p, @UserId = @u, @OrderId = @o1, @IdempotencyKey = N'sec-complete-1', @Payments = @pay;
-INSERT INTO @r (CaseName, Expected, Actual) SELECT N'complete: a card number with a prefix is refused (-30)', N'-30', CAST(Result AS nvarchar(10)) FROM #cp; DELETE FROM #cp;
-DELETE FROM @pay; INSERT INTO @pay (Method, Amount, Reference) VALUES (3, 20.00, N'CHK 1042');
-INSERT INTO #cp EXEC Parish.usp_StoreOrder_Manage @ActionId = 5, @ParishId = @p, @UserId = @u, @OrderId = @o1, @IdempotencyKey = N'sec-complete-2', @Payments = @pay, @Note = N'internal: owes a balance';
+INSERT INTO @r (CaseName, Expected, Actual) SELECT N'complete: an order paid online refuses a payment form, a card number in it too (-29): the completion of a paid order has no payment form any more', N'-29', CAST(Result AS nvarchar(10)) FROM #cp; DELETE FROM #cp;
+INSERT INTO #cp EXEC Parish.usp_StoreOrder_Manage @ActionId = 5, @ParishId = @p, @UserId = @u, @OrderId = @o1, @IdempotencyKey = N'sec-complete-2', @Payments = @none, @Note = N'internal: owes a balance';
 SELECT @sale1 = SaleId, @res = Result FROM #cp;
 INSERT INTO @r (CaseName, Expected, Actual) VALUES (N'complete: a check number is accepted', N'1', CAST(@res AS nvarchar(10))); DELETE FROM #cp;
 INSERT INTO @r (CaseName, Expected, Actual) VALUES (N'staff receipt data exists: note, cashier and reference are saved', N'1|1|1',

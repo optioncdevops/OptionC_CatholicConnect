@@ -5,9 +5,9 @@ namespace CatholicConnect.Parish.Application.Services.StoreReturn
     /// Service Responsibility:
     /// - Owns the ResultArgs responses of the returns and refunds of the Virtual Store (feature 121): reads the returns, one return and the sale a return starts from, builds the
     ///   Excel export of the returns, saves a return through the sales procedure (the user who saves it is the approver), maps the typed procedure outcomes to catalog messages
-    ///   and explicit status codes (StoreSaleService.MapRefusal) and logs failures; the parish and the user are the token's.
+    ///   and explicit status codes (StoreOrderService.MapRefusal) and logs failures; the parish and the user are the token's.
     /// </summary>
-    public class StoreReturnService(IStoreReturnRepository repository, IStoreSaleRepository saleRepository, IReportRepository reportRepository, UserContextData userContext, ILogger<StoreReturnService> logger): IStoreReturnService
+    public class StoreReturnService(IStoreReturnRepository repository, IStoreSaleRepository saleRepository, IReportRepository reportRepository, IStoreRefundService refunds, UserContextData userContext, ILogger<StoreReturnService> logger): IStoreReturnService
     {
         #region GET Methods
 
@@ -226,7 +226,7 @@ namespace CatholicConnect.Parish.Application.Services.StoreReturn
         /// Purpose: Complete the New Return form.
         /// Request Flow: StoreReturnController.SaveReturn() -> StoreReturnService.SaveReturnAsync() -> IStoreReturnRepository.SaveReturnAsync().
         /// Validation Details: StoreReturnDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: The procedure applies the return period, the returnable quantities and the restock in one transaction; maps the outcome to a status code and a catalog message (StoreSaleService.MapRefusal); a refusal about one line keeps the outcome as data so the screen can mark it.
+        /// Business Logic: The procedure applies the return period, the returnable quantities and the restock in one transaction; maps the outcome to a status code and a catalog message (StoreOrderService.MapRefusal); a refusal about one line keeps the outcome as data so the screen can mark it.
         /// Repository Interaction: Calls IStoreReturnRepository.SaveReturnAsync().
         /// Response Details: Created with "Return Recorded Successfully." and the return; UnAuthorized; NotFound; Conflict (key reused); UnprocessableEntity (period, quantity, method or reason); InternalServerError (logged).
         /// </remarks>
@@ -246,8 +246,12 @@ namespace CatholicConnect.Parish.Application.Services.StoreReturn
                 else
                 {
                     var outcome = await repository.SaveReturnAsync(input);
-                    (result.StatusCode, result.StatusMessage) = outcome.Result == (int)StoreSaveStatus.Done ? (ErrorCodes.Created, ParishMessages.StoreReturnSaved) : StoreSaleService.MapRefusal(outcome.Result);
+                    (result.StatusCode, result.StatusMessage) = outcome.Result == (int)StoreSaveStatus.Done ? (ErrorCodes.Created, ParishMessages.StoreReturnSaved) : StoreOrderService.MapRefusal(outcome.Result);
                     result.ResultData = outcome.Result == (int)StoreSaveStatus.Done || outcome.FailedLineId is not null ? outcome : null;
+                    if (outcome.Result == (int)StoreSaveStatus.Done && outcome.ReturnId is not null)
+                    {
+                        _ = await refunds.SendRefundsAsync(new StorePaymentRefundLookupDTO { ReturnId = outcome.ReturnId });
+                    }
                 }
             }
             catch (Exception ex)

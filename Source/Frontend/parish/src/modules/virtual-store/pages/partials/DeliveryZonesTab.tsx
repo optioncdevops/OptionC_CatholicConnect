@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
-import { Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
+import { Pencil, Trash2 } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { Alert, Badge, ConfirmDialog, Icon } from '@app/components/ui'
 import { formatUtcDateTime } from '@app/utilities/dateFormat'
 import { useDeleteDeliveryZone, useDeliveryZones } from '../../hooks/useStoreDelivery'
 import type { StoreDeliveryZoneRow } from '../../types/StoreDelivery.types'
@@ -17,24 +17,32 @@ export interface DeliveryZonesTabProps {
   pageTitle: string
   /** True with Read/Write on the Store Delivery feature (125): zones can be added, changed and deleted. */
   canWrite: boolean
+  /** The count of presses of the Add Zone button of the page header: the dialog opens when it changes. */
+  addRequest: number
 }
 
 /**
  * The Delivery Zones (feature 125): the zones of the parish (server-bound, search by the first letters of the name, sorted by name or fee) with their ZIP prefixes, fee, free-above amount and open
  * orders (the amounts have no currency: the zone answer carries none); Add and Edit open a dialog; Delete asks first and is refused while an open delivery order uses the zone (the API says so).
  */
-export function DeliveryZonesTab({ pageTitle, canWrite }: DeliveryZonesTabProps) {
+export function DeliveryZonesTab({ pageTitle, canWrite, addRequest }: DeliveryZonesTabProps) {
   //#region States
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editingId, setEditingId] = useState<number>()
   const [toDelete, setToDelete] = useState<StoreDeliveryZoneRow | null>(null)
+  const [handledAdd, setHandledAdd] = useState(addRequest)
   const { data, isLoading, isFetching, error } = useDeliveryZones(toDeliveryZoneQuery(state))
   const remove = useDeleteDeliveryZone()
   //#endregion
 
   //#region Handlers
   const openAdd = () => { setEditingId(undefined); setDialogOpen(true) }
+
+  if (addRequest !== handledAdd) {
+    setHandledAdd(addRequest)
+    openAdd()
+  }
   const close = () => { setDialogOpen(false); setEditingId(undefined) }
 
   const confirmDelete = () => {
@@ -83,7 +91,6 @@ export function DeliveryZonesTab({ pageTitle, canWrite }: DeliveryZonesTabProps)
         exportFileName="delivery-zones"
         emptyTitle="No Delivery Zones Found"
         emptyDescription="Try a different search, or add the first zone. Members can choose Delivery only in a zone."
-        toolbarActions={canWrite ? <Button id="btnAddDeliveryZone" size="sm" startIcon={<Icon as={Plus} />} onClick={openAdd}>Add Zone</Button> : undefined}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />
       <DeliveryZoneModal open={dialogOpen} zoneId={editingId} pageTitle={pageTitle} onClose={close} />

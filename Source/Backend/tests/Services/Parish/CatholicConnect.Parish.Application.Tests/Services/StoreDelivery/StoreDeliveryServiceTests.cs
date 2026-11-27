@@ -395,5 +395,48 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StoreDelivery
         }
 
         #endregion Steps
+
+        /// <summary>The delivery report answers Success with the repository report, passing the days on as given.</summary>
+        /// <returns>A task.</returns>
+        [Fact]
+        public async Task GetDeliveryReportAsync_ReturnsTheRepositoryReport()
+        {
+            var query = new StoreDeliveryReportQueryDTO { DateFrom = new DateTime(2026, 11, 1), DateTo = new DateTime(2026, 11, 20) };
+
+            var result = await Service().GetDeliveryReportAsync(query);
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
+            Assert.Same(_repository.Report, result.ResultData);
+            Assert.Same(query, _repository.ReceivedArgument);
+        }
+
+        /// <summary>The delivery report of a request without a user is refused with UnAuthorized and no database call.</summary>
+        /// <param name="userId">The non-positive user.</param>
+        /// <returns>A task.</returns>
+        [Theory]
+        [MemberData(nameof(NoUsers))]
+        public async Task GetDeliveryReportAsync_NoUser_IsUnauthorizedWithoutACall(int userId)
+        {
+            var result = await Service(new UserContextData { UserId = userId, ParishId = 12 }).GetDeliveryReportAsync(new StoreDeliveryReportQueryDTO());
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(ErrorMessages.UnAuthorized, result.StatusMessage);
+            Assert.Empty(_repository.Calls);
+        }
+
+        /// <summary>A failing repository answers InternalServerError with the standard text and logs the failure.</summary>
+        /// <returns>A task.</returns>
+        [Fact]
+        public async Task GetDeliveryReportAsync_RepositoryThrows_Answer500AndLog()
+        {
+            _repository.Throws = true;
+
+            var result = await Service().GetDeliveryReportAsync(new StoreDeliveryReportQueryDTO());
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+            Assert.Single(_logger.Entries, entry => entry.Level == LogLevel.Error);
+        }
     }
 }

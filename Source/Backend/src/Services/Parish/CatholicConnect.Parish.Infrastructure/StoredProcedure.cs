@@ -555,8 +555,22 @@ namespace CatholicConnect.Parish.Infrastructure
         /// </summary>
         public const string StoreDeliveryManage = "Parish.usp_StoreDelivery_Manage";
 
+        /// <summary>The delivery report of the Virtual Store (script 599): the delivery orders placed in a range by status, zone and carrier. Parameters: @ParishId, @DateFrom, @DateTo.</summary>
+        public const string StoreDeliveryReport = "Parish.usp_StoreDelivery_Report";
+
         /// <summary>The table type of the damaged items of a return to the parish (ItemId).</summary>
         public const string StoreDeliveryDamagedType = "Parish.StoreDeliveryDamagedType";
+
+        /// <summary>
+        /// The online card payment of the Virtual Store (Phase D, scripts 595 and 598) selected by @ActionId (1 settings and account status, 2 save settings, 3 save the account,
+        /// 4 start an attempt, 5 record the gateway answer of the start, 6 apply a gateway event (the callback), 7 payment status of an order, 8 payments queue, 9 one payment,
+        /// 10 expire stale attempts and list the refunds due (the job), 11 request a refund, 12 record a refund result, 13 payments report, 14 mark a manual refund done, 15 refunds
+        /// waiting to be sent). Parameters: @ActionId, @ParishId, @UserId, @OrderId, @AttemptId, @RefundId, @ReturnId, @OnlinePaymentEnabled, @AllowPayAtPickup, @PaymentHoldMinutes,
+        /// @ProviderOrganizationId, @OrgKey, @EncryptionKey, @IsActive, @IsCardEnabled, @FromProvider, @IdempotencyKey, @PageExpiresAt, @GatewayReference, @GatewayStatus, @EventKey,
+        /// @BodyHash, @Amount, @FailureCode, @RefundStatus, @GatewayRefundReference, @Reason, @ManualOnly, @AttemptStatus, @DateFrom, @DateTo, @Batch, @PageNumber, @PageSize,
+        /// @Search, @SortBy, @SortDescending.
+        /// </summary>
+        public const string StorePaymentManage = "Parish.usp_StorePayment_Manage";
 
         /// <summary>The table type of the items of a status change (Id).</summary>
         public const string StoreIdType = "Parish.StoreIdType";

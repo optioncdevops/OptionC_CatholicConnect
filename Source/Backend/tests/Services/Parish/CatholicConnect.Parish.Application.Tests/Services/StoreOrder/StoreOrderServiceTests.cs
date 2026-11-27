@@ -10,6 +10,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StoreOrder
     {
         private readonly FakeStoreOrderRepository _repository = new();
         private readonly FakeReportRepository _reports = new();
+        private readonly FakeStoreRefundService _refunds = new();
         private readonly MessageLogger<StoreOrderService> _logger = new();
 
         /// <summary>Gets users that are not signed in (no user, or a non-positive one).</summary>
@@ -35,7 +36,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StoreOrder
         /// <returns>The service.</returns>
         private StoreOrderService Service(UserContextData? user = null)
         {
-            return new StoreOrderService(_repository, _reports, user ?? TestUsers.SignedIn(), _logger);
+            return new StoreOrderService(_repository, _reports, _refunds, user ?? TestUsers.SignedIn(), _logger);
         }
 
         #region Reads

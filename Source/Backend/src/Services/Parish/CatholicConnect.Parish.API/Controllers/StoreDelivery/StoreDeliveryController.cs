@@ -118,6 +118,31 @@ namespace CatholicConnect.Parish.API.Controllers.StoreDelivery
             return ApiResultArgs(await service.GetDeliveryAsync(input), APIHttpType.HttpGet);
         }
 
+        /// <summary>
+        /// Returns the delivery report: the totals, the figures by zone and by carrier.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Delivery Report sub-tab.
+        /// Request Flow: Client API GET -> StoreDeliveryController.GetDeliveryReport() -> IStoreDeliveryService.GetDeliveryReportAsync() -> Database.
+        /// Validation Details: StoreDeliveryReportQueryDTOValidator runs before the action; FeatureAccessFilter checks the right on the delivery feature.
+        /// Business Logic: None at the controller level; the days default to the last 30 and are limited to 366.
+        /// Service Interaction: Calls IStoreDeliveryService.GetDeliveryReportAsync().
+        /// Response Details: Standard ResultArgs holding a StoreDeliveryReportResult with status 200, or 400, 401, 403, 500.
+        /// </remarks>
+        /// <param name="query">The days.</param>
+        /// <returns>The report.</returns>
+        /// <response code="200">The report.</response>
+        /// <response code="400">The days are invalid.</response>
+        /// <response code="403">No right on the delivery feature.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpGet]
+        [ActionName(ApiActionName.Parish.GetDeliveryReport)]
+        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.StoreDelivery.GetDeliveryReportSummary, Description = ParishSwaggerOperationDocs.StoreDelivery.GetDeliveryReportDescription)]
+        public async Task<IActionResult> GetDeliveryReport([FromQuery] StoreDeliveryReportQueryDTO query)
+        {
+            return ApiResultArgs(await service.GetDeliveryReportAsync(query), APIHttpType.HttpGet);
+        }
+
         #endregion GET Methods
 
         #region POST Methods

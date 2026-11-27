@@ -30,7 +30,7 @@ export function StoreShopView({ pageTitle }: StoreShopViewProps) {
   //#endregion
 
   //#region Functions
-  const showCart = options.data?.orderingEnabled === true
+  const showCart = options.data?.orderingEnabled === true && options.data.onlinePaymentAvailable
   const tabs = useMemo<TabItem<StoreShopTab>[]>(() => STORE_SHOP_TABS.filter((item) => item.key !== 'cart' || showCart).map((item) => ({ key: item.key, id: item.id, label: item.label })), [showCart])
   const activeTab = tabs.some((item) => item.key === tab) ? tab : 'shop'
   //#endregion

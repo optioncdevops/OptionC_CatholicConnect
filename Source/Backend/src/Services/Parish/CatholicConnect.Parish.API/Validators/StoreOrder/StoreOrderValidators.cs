@@ -30,7 +30,7 @@ namespace CatholicConnect.Parish.API.Validators.StoreOrder
             Include(new PagedQueryDTOValidator());
             RuleFor(input => input.SortBy).Must(sortBy => sortBy is StoreLimits.SortByDate or StoreLimits.SortByNumber or StoreLimits.SortByTotal or StoreLimits.SortByExpires)
                 .WithMessage(ValidationMessages.SortByInvalid).When(input => !string.IsNullOrEmpty(input.SortBy));
-            RuleFor(input => input.OrderStatus).InclusiveBetween(StoreLimits.OrderStatusNew, StoreLimits.OrderStatusReturnedToParish).WithMessage(ParishMessages.StoreOrderStatusInvalid).When(input => input.OrderStatus is not null);
+            RuleFor(input => input.OrderStatus).InclusiveBetween(StoreLimits.OrderStatusNew, StoreLimits.OrderStatusAwaitingPayment).WithMessage(ParishMessages.StoreOrderStatusInvalid).When(input => input.OrderStatus is not null);
             RuleFor(input => input.MemberId).GreaterThan(0).WithMessage(ParishMessages.StoreMemberInvalid).When(input => input.MemberId is not null);
             RuleFor(input => input.ExpiringHours).InclusiveBetween(1, StoreLimits.ExpiringHoursMax).WithMessage(ParishMessages.StoreExpiringHoursInvalid).When(input => input.ExpiringHours is not null);
             RuleFor(input => input.DateTo).GreaterThanOrEqualTo(input => input.DateFrom).WithMessage(ParishMessages.StoreDateRangeInvalid).When(input => input.DateFrom is not null && input.DateTo is not null);
@@ -68,6 +68,7 @@ namespace CatholicConnect.Parish.API.Validators.StoreOrder
             RuleLevelCascadeMode = CascadeMode.Stop;
             Include(new StoreSaleBaseDTOValidator());
             RuleFor(input => input.OrderId).GreaterThan(0).WithMessage(ParishMessages.StoreOrderInvalid);
+            RuleFor(input => input.Notes).MaximumLength(StoreLimits.OrderReasonMaxLength).WithMessage(ParishMessages.StoreOrderCompleteNotesTooLong).When(input => input is not StoreDeliveryDeliveredDTO);
             RuleFor(input => input.Payments).Must(payments => payments.Count <= StoreLimits.SalePaymentsMax && payments.Select(payment => payment.Method).Distinct().Count() == payments.Count).WithMessage(ParishMessages.StorePaymentsInvalid);
             RuleForEach(input => input.Payments).ChildRules(payment =>
             {

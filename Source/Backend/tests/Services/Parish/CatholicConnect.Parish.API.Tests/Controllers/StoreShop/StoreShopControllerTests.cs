@@ -11,12 +11,12 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.StoreShop
         private static readonly string[] _gets =
         [
             nameof(StoreShopController.GetShopOptions), nameof(StoreShopController.GetCart), nameof(StoreShopController.GetMyOrders), nameof(StoreShopController.GetMyOrder),
-            nameof(StoreShopController.GetMyReceipts), nameof(StoreShopController.GetMyReceipt), nameof(StoreShopController.GetMyReturns), nameof(StoreShopController.GetDeliveryFee), nameof(StoreShopController.GetMyDeliveryZones)
+            nameof(StoreShopController.GetMyReceipts), nameof(StoreShopController.GetMyReceipt), nameof(StoreShopController.GetMyReturns), nameof(StoreShopController.GetDeliveryFee), nameof(StoreShopController.GetMyDeliveryZones), nameof(StoreShopController.GetPaymentStatus)
         ];
 
         private static readonly string[] _posts =
         [
-            nameof(StoreShopController.SaveCartLine), nameof(StoreShopController.ClearCart), nameof(StoreShopController.PlaceOrder), nameof(StoreShopController.CancelMyOrder)
+            nameof(StoreShopController.SaveCartLine), nameof(StoreShopController.ClearCart), nameof(StoreShopController.PlaceOrder), nameof(StoreShopController.CancelMyOrder), nameof(StoreShopController.StartPayment), nameof(StoreShopController.ConfirmReturn)
         ];
 
         private readonly FakeStoreShopService _service = new();
@@ -28,7 +28,7 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.StoreShop
         /// <returns>The controller.</returns>
         private StoreShopController Create()
         {
-            return new StoreShopController(_service) { ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() } };
+            return new StoreShopController(_service, new FakeStorePaymentService()) { ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() } };
         }
 
         /// <summary>The controller requires a token and the Store Shopping feature, with the right decided by the verb.</summary>
@@ -57,14 +57,14 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.StoreShop
             Assert.Equal(action, Assert.Single(ActionResults.AttributesOf<ActionNameAttribute>(typeof(StoreShopController), action)).Name);
         }
 
-        /// <summary>The controller declares exactly the thirteen actions.</summary>
+        /// <summary>The controller declares exactly the sixteen actions (the member payment actions of Phase D included).</summary>
         [Fact]
-        public void Class_DeclaresOnlyTheThirteenActions()
+        public void Class_DeclaresOnlyTheSixteenActions()
         {
             string[] actions = [.. typeof(StoreShopController).GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly).Select(method => method.Name)];
 
             Assert.Equal(_gets.Concat(_posts).Order(), actions.Order());
-            Assert.Equal(13, actions.Length);
+            Assert.Equal(16, actions.Length);
         }
 
         /// <summary>The reads carry the GET verb and the changes the POST verb, so the right is decided by the verb.</summary>

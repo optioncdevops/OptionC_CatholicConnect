@@ -30,6 +30,7 @@ namespace CatholicConnect.Parish.API.Validators.StoreShop
             RuleLevelCascadeMode = CascadeMode.Stop;
             Include(new StoreSaleBaseDTOValidator());
             RuleFor(input => input.FulfilmentType).InclusiveBetween(StoreLimits.FulfilmentPickup, StoreLimits.FulfilmentDelivery).WithMessage(ParishMessages.StoreFulfilmentInvalid);
+            RuleFor(input => input.PaymentMode).Equal(StorePaymentLimits.PaymentModeOnline).WithMessage(StorePaymentMessages.PaymentModeInvalid);
             RuleFor(input => input.Address).NotNull().WithMessage(ParishMessages.StoreDeliveryAddressRequired).When(input => input.FulfilmentType == StoreLimits.FulfilmentDelivery);
             RuleFor(input => input.Address!).SetValidator(new StoreDeliveryAddressDTOValidator()).When(input => input.FulfilmentType == StoreLimits.FulfilmentDelivery && input.Address is not null);
         }
@@ -65,7 +66,7 @@ namespace CatholicConnect.Parish.API.Validators.StoreShop
             Include(new PagedQueryDTOValidator());
             RuleFor(input => input.SortBy).Must(sortBy => sortBy is StoreLimits.SortByDate or StoreLimits.SortByNumber or StoreLimits.SortByTotal)
                 .WithMessage(ValidationMessages.SortByInvalid).When(input => !string.IsNullOrEmpty(input.SortBy));
-            RuleFor(input => input.OrderStatus).InclusiveBetween(StoreLimits.OrderStatusNew, StoreLimits.OrderStatusReturnedToParish).WithMessage(ParishMessages.StoreOrderStatusInvalid).When(input => input.OrderStatus is not null);
+            RuleFor(input => input.OrderStatus).InclusiveBetween(StoreLimits.OrderStatusNew, StoreLimits.OrderStatusAwaitingPayment).WithMessage(ParishMessages.StoreOrderStatusInvalid).When(input => input.OrderStatus is not null);
         }
     }
 

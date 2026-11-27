@@ -46,6 +46,15 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.StoreShop
 
         /// <summary>Gets or sets the delivery note of the parish shown to members, or null.</summary>
         public string? DeliveryNote { get; set; }
+
+        /// <summary>Gets or sets a value indicating whether the member may pay an order online now (shop action 14, from the payment settings and the merchant account).</summary>
+        public bool OnlinePaymentAvailable { get; set; }
+
+        /// <summary>Gets or sets a value indicating whether a pickup order may still be paid at pickup.</summary>
+        public bool AllowPayAtPickup { get; set; } = true;
+
+        /// <summary>Gets or sets the minutes an unpaid online order is held.</summary>
+        public int PaymentHoldMinutes { get; set; }
     }
 
     /// <summary>
@@ -205,6 +214,15 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.StoreShop
 
         /// <summary>Gets or sets the sale created when the order was completed, or null.</summary>
         public long? SaleId { get; set; }
+
+        /// <summary>Gets or sets the payment mode: 1 Pay At Handover, 2 Pay Online.</summary>
+        public byte PaymentMode { get; set; }
+
+        /// <summary>Gets or sets the payment status: 0 Not Applicable, 1 Awaiting, 2 Paid, 3 Partially Refunded, 4 Refunded.</summary>
+        public byte PaymentStatus { get; set; }
+
+        /// <summary>Gets or sets the time the order was paid online (UTC), or null.</summary>
+        public DateTime? PaidAt { get; set; }
     }
 
     /// <summary>
@@ -223,6 +241,27 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.StoreShop
 
         /// <summary>Gets or sets the name of the delivery zone of a delivery order, or null.</summary>
         public string? ZoneName { get; set; }
+
+        /// <summary>Gets or sets the payment mode: 1 Pay At Handover, 2 Pay Online.</summary>
+        public byte PaymentMode { get; set; }
+
+        /// <summary>Gets or sets the payment status: 0 Not Applicable, 1 Awaiting, 2 Paid, 3 Partially Refunded, 4 Refunded.</summary>
+        public byte PaymentStatus { get; set; }
+
+        /// <summary>Gets or sets the time the order was paid online (UTC), or null.</summary>
+        public DateTime? PaidAt { get; set; }
+
+        /// <summary>Gets or sets the end of the hold of an unpaid online order (UTC), or null.</summary>
+        public DateTime? HoldEndsAt { get; set; }
+
+        /// <summary>Gets or sets a value indicating whether the member may start another payment.</summary>
+        public bool CanRetry { get; set; }
+
+        /// <summary>Gets or sets the number of payment attempts of the order.</summary>
+        public int AttemptCount { get; set; }
+
+        /// <summary>Gets or sets a value indicating whether a refund of the order is pending.</summary>
+        public bool RefundPending { get; set; }
     }
 
     /// <summary>

@@ -125,6 +125,35 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.StoreDelivery
             return delivery;
         }
 
+        /// <summary>
+        /// Reads the delivery report of the parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the Delivery Report sub-tab.
+        /// Request Flow: IStoreDeliveryService.GetDeliveryReportAsync() -> IStoreDeliveryRepository.GetReportAsync() -> SQL Server.
+        /// Validation Details: None; the query DTO was validated before the action ran.
+        /// Business Logic: One procedure call counts the delivery orders placed in the range by status, zone and carrier; the procedure defaults and limits the days.
+        /// Repository Interaction: Runs StoredProcedure.StoreDeliveryReport through IDapperHandler.QueryMultipleAsync (totals, zones, carriers).
+        /// Response Details: The report.
+        /// </remarks>
+        /// <param name="query">The days.</param>
+        /// <returns>The report.</returns>
+        public async Task<StoreDeliveryReportResult> GetReportAsync(StoreDeliveryReportQueryDTO query)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ParishId, userContext.ParishId, DbType.Int32);
+            parameters.Add(Params.StoreSale.DateFrom, query.DateFrom, DbType.Date);
+            parameters.Add(Params.StoreSale.DateTo, query.DateTo, DbType.Date);
+            var report = await dapperHandler.QueryMultipleAsync(StoredProcedure.StoreDeliveryReport, parameters, async grid => new StoreDeliveryReportResult
+            {
+                Totals = await grid.ReadSingleAsync<StoreDeliveryReportTotalsResult>(),
+                Zones = [.. await grid.ReadAsync<StoreDeliveryReportZoneResult>()],
+                Carriers = [.. await grid.ReadAsync<StoreDeliveryReportCarrierResult>()]
+            }, CommandType.StoredProcedure);
+            return report;
+        }
+
         #endregion GET Methods
 
         #region POST Methods

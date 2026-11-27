@@ -30,6 +30,21 @@ CREATE TABLE #rn (Result int, ReturnId bigint, ReturnNumber nvarchar(30), Refund
 CREATE TABLE #ord (OrderId bigint, OrderNumber nvarchar(30), Status tinyint, StatusName nvarchar(30), MemberId int, MemberName nvarchar(150), Total decimal(18, 2), Currency nvarchar(3), UnitCount int, ExpiresAt datetime2(3), CreatedAt datetime2(3), UpdatedAt datetime2(3), FulfilmentType tinyint, DeliveryFee decimal(10, 2), City nvarchar(80), Zip nvarchar(10));
 CREATE TABLE #mo (OrderId bigint, OrderNumber nvarchar(30), Status tinyint, StatusName nvarchar(30), Total decimal(18, 2), Currency nvarchar(3), UnitCount int, ExpiresAt datetime2(3), CreatedAt datetime2(3), SaleId bigint, FulfilmentType tinyint, DeliveryFee decimal(10, 2));
 CREATE TABLE #pm (Result int, MovementId bigint, QuantityBefore int, QuantityAfter int, Replayed bit);
+CREATE TABLE #ac3 (Result int, HasKey bit);
+GO
+
+-- test helper (a temporary procedure, gone with the session): the online payment of an order exactly as the gateway callback does it (start the payment, then the Funded callback). Fictional data only, no provider.
+CREATE PROCEDURE #PayOrder @ParishId int, @UserId int, @OrderId bigint, @Tag nvarchar(20)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    CREATE TABLE #hst (Result int, AttemptId int, PaymentNumber nvarchar(30), OrderId bigint, OrderNumber nvarchar(30), Amount decimal(18, 2), Currency nvarchar(3), Status tinyint, Replayed bit, PageExpiresAt datetime2(3), ProviderOrganizationId int, OrgKey nvarchar(200), MemberFirstName nvarchar(100), MemberLastName nvarchar(100), MemberEmail nvarchar(255));
+    CREATE TABLE #hcb (Result int, Outcome tinyint, AttemptId int, OrderId bigint, ParishId int, OrderNumber nvarchar(30), MemberUserId int, AttemptStatus tinyint, OrderStatus tinyint, PaymentStatus tinyint, MarkedPaid bit, Revived bit, RefundId bigint, RefundAmount decimal(18, 2));
+    DECLARE @a int, @k nvarchar(64) = CONCAT(N'zz-pay-', @Tag, N'-', @OrderId), @ref nvarchar(100) = CONCAT(N'TR-ZZ-', @Tag, N'-', @OrderId), @h binary(32) = HASHBYTES('SHA2_256', CONCAT(N'zz-body-', @Tag, N'-', @OrderId));
+    INSERT INTO #hst EXEC Parish.usp_StorePayment_Manage @ActionId = 4, @ParishId = @ParishId, @UserId = @UserId, @OrderId = @OrderId, @IdempotencyKey = @k;
+    SELECT @a = AttemptId FROM #hst;
+    INSERT INTO #hcb EXEC Parish.usp_StorePayment_Manage @ActionId = 6, @AttemptId = @a, @GatewayReference = @ref, @GatewayStatus = 3, @BodyHash = @h;
+END
 GO
 
 DECLARE @r TABLE (Seq int IDENTITY (1, 1), CaseName nvarchar(300), Expected nvarchar(300), Actual nvarchar(300));
@@ -80,11 +95,20 @@ INSERT INTO @r (CaseName, Expected, Actual) SELECT N'setting 9: delivery on, cas
 INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM1, @IdempotencyKey = N'dlv-nocash', @FulfilmentType = 2, @RecipientName = N'Mary Member', @Phone = N'555-0101', @AddressLine1 = N'1 Test Street', @City = N'Springfield', @State = N'CA', @Zip = N'94105';
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'place: cash on delivery not allowed is refused (-45)', N'-45', CAST(Result AS nvarchar(10)) FROM #pl; DELETE FROM #pl;
 INSERT INTO #x EXEC Parish.usp_StoreOrder_Manage @ActionId = 9, @ParishId = @p, @UserId = @u, @OrderingEnabled = 1, @ReservationHours = 48, @MaxOpenOrdersPerMember = 10, @MaxLinesPerOrder = 5, @DeliveryEnabled = 1, @AllowCashOnDelivery = 1, @DeliveryNote = N'We deliver on Fridays'; DELETE FROM #x;
+-- the store is online only: a ready merchant account and online payment on (fictional key made up at run time); every order below is placed with payment mode 2 and, where it must go on, paid with #PayOrder
+DECLARE @pk nvarchar(200) = CONCAT(N'zz-test-only-passphrase-', CAST(NEWID() AS nvarchar(36))), @ok nvarchar(200) = CONCAT(N'zz-test-org-key-', CAST(NEWID() AS nvarchar(36)));
+INSERT INTO #ac3 EXEC Parish.usp_StorePayment_Manage @ActionId = 3, @ParishId = @p, @UserId = @u, @ProviderOrganizationId = 501, @OrgKey = @ok, @EncryptionKey = @pk, @IsActive = 1, @IsCardEnabled = 1; DELETE FROM #ac3;
+INSERT INTO #x EXEC Parish.usp_StorePayment_Manage @ActionId = 2, @ParishId = @p, @UserId = @u, @OnlinePaymentEnabled = 1, @AllowPayAtPickup = 0, @PaymentHoldMinutes = 30;
+INSERT INTO @r (CaseName, Expected, Actual) SELECT N'setup: online payment is switched on with a ready account', N'1', CAST(Result AS nvarchar(10)) FROM #x; DELETE FROM #x;
 INSERT INTO #os EXEC Parish.usp_StoreOrder_Manage @ActionId = 8, @ParishId = @p;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'setting 8: the saved delivery setting is read back', N'1|1|We deliver on Fridays', CONCAT(DeliveryEnabled, N'|', AllowCashOnDelivery, N'|', DeliveryNote) FROM #os; DELETE FROM #os;
 INSERT INTO #opt EXEC Parish.usp_StoreShop_Manage @ActionId = 1, @ParishId = @p, @UserId = @uM1;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'shop 1: delivery is available, cash on delivery allowed, the note is answered', N'1|1|We deliver on Fridays', CONCAT(DeliveryEnabled, N'|', AllowCashOnDelivery, N'|', DeliveryNote) FROM #opt; DELETE FROM #opt;
 
+-- from here on the store is online only: cash on delivery off again
+INSERT INTO #x EXEC Parish.usp_StoreOrder_Manage @ActionId = 9, @ParishId = @p, @UserId = @u, @OrderingEnabled = 1, @ReservationHours = 48, @MaxOpenOrdersPerMember = 10, @MaxLinesPerOrder = 5, @DeliveryEnabled = 1, @AllowCashOnDelivery = 0, @DeliveryNote = N'We deliver on Fridays'; DELETE FROM #x;
+INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM1, @IdempotencyKey = N'dlv-cash', @FulfilmentType = 2, @RecipientName = N'Mary Member', @Phone = N'555-0101', @AddressLine1 = N'1 Test Street', @City = N'Springfield', @State = N'CA', @Zip = N'94105', @PaymentMode = 1;
+INSERT INTO @r (CaseName, Expected, Actual) SELECT N'place: a delivery order paid at hand-over is refused (-45), the store is online only', N'-45', CAST(Result AS nvarchar(10)) FROM #pl; DELETE FROM #pl;
 -- ===== zones: save, overlap, longest prefix, inactive, list, delete =====
 INSERT INTO #z3 EXEC Parish.usp_StoreDelivery_Manage @ActionId = 3, @ParishId = @p, @UserId = @u, @Name = N'Local', @ZipPrefixes = N' 941 ,940,941', @Fee = 5.00, @FreeAbove = 100.00;
 SELECT @z1 = ZoneId, @res = Result FROM #z3;
@@ -149,26 +173,27 @@ SELECT N'MUST: shop 13 (zones for the member): Local 940,941 5.00 FreeAbove 100.
 EXEC Parish.usp_StoreShop_Manage @ActionId = 13, @ParishId = @p, @UserId = @uM1;
 
 -- ===== placing a delivery order =====
-INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM1, @IdempotencyKey = N'dlv-bad1', @FulfilmentType = 3;
+INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM1, @IdempotencyKey = N'dlv-bad1', @FulfilmentType = 3, @PaymentMode = 2;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'place: an unknown fulfilment type is refused (-11)', N'-11', CAST(Result AS nvarchar(10)) FROM #pl; DELETE FROM #pl;
-INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM1, @IdempotencyKey = N'dlv-bad2', @FulfilmentType = 2, @RecipientName = N'Mary Member', @AddressLine1 = N'1 Test Street', @City = N'Springfield', @State = N'CA', @Zip = N'94105';
+INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM1, @IdempotencyKey = N'dlv-bad2', @FulfilmentType = 2, @RecipientName = N'Mary Member', @AddressLine1 = N'1 Test Street', @City = N'Springfield', @State = N'CA', @Zip = N'94105', @PaymentMode = 2;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'place: a delivery order without a phone is refused (-11)', N'-11', CAST(Result AS nvarchar(10)) FROM #pl; DELETE FROM #pl;
-INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM1, @IdempotencyKey = N'dlv-bad3', @FulfilmentType = 2, @RecipientName = N'Mary Member', @Phone = N'call me', @AddressLine1 = N'1 Test Street', @City = N'Springfield', @State = N'CA', @Zip = N'94105';
+INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM1, @IdempotencyKey = N'dlv-bad3', @FulfilmentType = 2, @RecipientName = N'Mary Member', @Phone = N'call me', @AddressLine1 = N'1 Test Street', @City = N'Springfield', @State = N'CA', @Zip = N'94105', @PaymentMode = 2;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'place: a phone with letters is refused (-11)', N'-11', CAST(Result AS nvarchar(10)) FROM #pl; DELETE FROM #pl;
-INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM1, @IdempotencyKey = N'dlv-bad4', @FulfilmentType = 2, @RecipientName = N'Mary Member', @Phone = N'555-0101', @AddressLine1 = N'1 Test Street', @City = N'Springfield', @State = N'CA', @Zip = N'12345';
+INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM1, @IdempotencyKey = N'dlv-bad4', @FulfilmentType = 2, @RecipientName = N'Mary Member', @Phone = N'555-0101', @AddressLine1 = N'1 Test Street', @City = N'Springfield', @State = N'CA', @Zip = N'12345', @PaymentMode = 2;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'place: a ZIP no zone covers is refused (-40)', N'-40', CAST(Result AS nvarchar(10)) FROM #pl; DELETE FROM #pl;
 INSERT INTO @r (CaseName, Expected, Actual) VALUES (N'place: the refusals placed no order and reserved nothing', N'0|0', (SELECT CONCAT((SELECT COUNT(1) FROM Parish.StoreOrder WHERE ParishId = @p), N'|', (SELECT ReservedQuantity FROM Parish.StoreItem WHERE Id = @itA))));
-INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM1, @IdempotencyKey = N'dlv-1', @FulfilmentType = 2, @RecipientName = N'Mary Member', @Phone = N'555-0101', @AddressLine1 = N'1 Test Street', @AddressLine2 = N'Apt 4', @City = N'Springfield', @State = N'CA', @Zip = N'94105', @Instructions = N'Leave at the door';
+INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM1, @IdempotencyKey = N'dlv-1', @FulfilmentType = 2, @RecipientName = N'Mary Member', @Phone = N'555-0101', @AddressLine1 = N'1 Test Street', @AddressLine2 = N'Apt 4', @City = N'Springfield', @State = N'CA', @Zip = N'94105', @Instructions = N'Leave at the door', @PaymentMode = 2;
 SELECT @o1 = OrderId, @num1 = OrderNumber, @res = Result FROM #pl;
+EXEC #PayOrder @p, @uM1, @o1, N't1';
 INSERT INTO @r (CaseName, Expected, Actual) VALUES (N'place: a delivery order is placed', N'1', CAST(@res AS nvarchar(10)));
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'place: the total holds items 20.00, tax 2.00 and the fee 8.50', N'30.50', CAST(Total AS nvarchar(20)) FROM #pl; DELETE FROM #pl;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'order: fulfilment 2, fee 8.50, zone Regional, status New, tax not on the fee', CONCAT(N'2|8.50|', @z2, N'|1|20.00|2.00'), CONCAT(FulfilmentType, N'|', DeliveryFee, N'|', ZoneId, N'|', Status, N'|', Subtotal, N'|', TaxAmount) FROM Parish.StoreOrder WHERE Id = @o1;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'delivery: the address is copied at placing', N'Mary Member|555-0101|1 Test Street|Apt 4|Springfield|CA|94105|Leave at the door', CONCAT_WS(N'|', RecipientName, Phone, AddressLine1, AddressLine2, City, State, Zip, Instructions) FROM Parish.StoreDelivery WHERE OrderId = @o1;
-INSERT INTO @r (CaseName, Expected, Actual) VALUES (N'place: 2 units reserved, the cart is empty, one history row of each kind', N'2|0|1|1',
+INSERT INTO @r (CaseName, Expected, Actual) VALUES (N'place: 2 units reserved, the cart is empty, two history rows of each kind (placed, paid online)', N'2|0|2|2',
     (SELECT CONCAT((SELECT ReservedQuantity FROM Parish.StoreItem WHERE Id = @itA), N'|', (SELECT COUNT(1) FROM Parish.StoreCartLine WHERE MemberId = @m1), N'|', (SELECT COUNT(1) FROM Parish.StoreOrderStatusHistory WHERE OrderId = @o1), N'|', (SELECT COUNT(1) FROM Parish.StoreDeliveryHistory WHERE OrderId = @o1))));
-INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM1, @IdempotencyKey = N'dlv-1', @FulfilmentType = 2, @RecipientName = N'Mary Member', @Phone = N'555-0101', @AddressLine1 = N'1 Test Street', @City = N'Springfield', @State = N'CA', @Zip = N'94105';
+INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM1, @IdempotencyKey = N'dlv-1', @FulfilmentType = 2, @RecipientName = N'Mary Member', @Phone = N'555-0101', @AddressLine1 = N'1 Test Street', @City = N'Springfield', @State = N'CA', @Zip = N'94105', @PaymentMode = 2;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'place: the same key again is a replay of the same order', CONCAT(N'1|1|', @o1), CONCAT(Result, N'|', Replayed, N'|', OrderId) FROM #pl; DELETE FROM #pl;
-INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM1, @IdempotencyKey = N'dlv-1';
+INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM1, @IdempotencyKey = N'dlv-1', @PaymentMode = 2;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'place: the same key as a pickup order is refused (-29)', N'-29', CAST(Result AS nvarchar(10)) FROM #pl; DELETE FROM #pl;
 -- the address is a copy: a later change of the member does not change the order
 UPDATE Parish.Member SET Mobile = N'5559999' WHERE Id = @m1;
@@ -192,7 +217,7 @@ EXEC Parish.usp_StoreShop_Manage @ActionId = 6, @ParishId = @p, @UserId = @uM1, 
 
 -- ===== a pickup order is not affected =====
 INSERT INTO #sv EXEC Parish.usp_StoreShop_Manage @ActionId = 3, @ParishId = @p, @UserId = @uM2, @ItemId = @itA, @Quantity = 2; DELETE FROM #sv;
-INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM2, @IdempotencyKey = N'pickup-1';
+INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM2, @IdempotencyKey = N'pickup-1', @PaymentMode = 2;
 SELECT @o2 = OrderId FROM #pl;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'pickup: a pickup order is placed with no fee, no zone, no delivery row and the old total 22.00', N'1|22.00|1|0.00|NULL|0', CONCAT(p.Result, N'|', p.Total, N'|', o.FulfilmentType, N'|', o.DeliveryFee, N'|', ISNULL(CAST(o.ZoneId AS nvarchar(10)), N'NULL'), N'|', (SELECT COUNT(1) FROM Parish.StoreDelivery WHERE OrderId = o.Id))
     FROM #pl AS p INNER JOIN Parish.StoreOrder AS o ON o.Id = p.OrderId; DELETE FROM #pl;
@@ -222,7 +247,7 @@ INSERT INTO @r (CaseName, Expected, Actual) SELECT N'delivery 11: Delivery Faile
 INSERT INTO #rt EXEC Parish.usp_StoreDelivery_Manage @ActionId = 12, @ParishId = @p, @UserId = @u, @OrderId = @o2, @Damaged = @nodam;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'delivery 12: Return To Parish on a pickup order is refused (-42)', N'-42', CAST(Result AS nvarchar(10)) FROM #rt; DELETE FROM #rt;
 INSERT INTO #st EXEC Parish.usp_StoreOrder_Manage @ActionId = 4, @ParishId = @p, @UserId = @u, @OrderId = @o2, @ToStatus = 2;
-INSERT INTO @r (CaseName, Expected, Actual) SELECT N'order 4: the pickup step still works on the pickup order', N'1', CAST(Result AS nvarchar(10)) FROM #st; DELETE FROM #st;
+INSERT INTO @r (CaseName, Expected, Actual) SELECT N'order 4: a pickup step on an order that still awaits its payment is refused (-48)', N'-48', CAST(Result AS nvarchar(10)) FROM #st; DELETE FROM #st;
 
 -- another parish
 INSERT INTO #st EXEC Parish.usp_StoreDelivery_Manage @ActionId = 7, @ParishId = @p2, @UserId = @u2, @OrderId = @o1;
@@ -278,20 +303,10 @@ INSERT INTO #dv EXEC Parish.usp_StoreDelivery_Manage @ActionId = 10, @ParishId =
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'delivery 10: another parish cannot deliver the order (0)', N'0', CAST(Result AS nvarchar(10)) FROM #dv; DELETE FROM #dv;
 DELETE FROM @pay; INSERT INTO @pay (Method, Amount) VALUES (1, 10.00);
 INSERT INTO #dv EXEC Parish.usp_StoreDelivery_Manage @ActionId = 10, @ParishId = @p, @UserId = @u, @OrderId = @o1, @IdempotencyKey = N'dv-short', @Payments = @pay;
-INSERT INTO @r (CaseName, Expected, Actual) SELECT N'delivery 10: a payment that does not cover the total (30.50) is refused (-22)', N'-22', CAST(Result AS nvarchar(10)) FROM #dv; DELETE FROM #dv;
-DELETE FROM @pay; INSERT INTO @pay (Method, Amount, Reference) VALUES (2, 30.50, N'card 4111111111111111');
-INSERT INTO #dv EXEC Parish.usp_StoreDelivery_Manage @ActionId = 10, @ParishId = @p, @UserId = @u, @OrderId = @o1, @IdempotencyKey = N'dv-card', @Payments = @pay;
-INSERT INTO @r (CaseName, Expected, Actual) SELECT N'delivery 10: a card number in the reference is refused (-30)', N'-30', CAST(Result AS nvarchar(10)) FROM #dv; DELETE FROM #dv;
-DELETE FROM @pay; INSERT INTO @pay (Method, Amount) VALUES (9, 30.50);
-INSERT INTO #dv EXEC Parish.usp_StoreDelivery_Manage @ActionId = 10, @ParishId = @p, @UserId = @u, @OrderId = @o1, @IdempotencyKey = N'dv-method', @Payments = @pay;
-INSERT INTO @r (CaseName, Expected, Actual) SELECT N'delivery 10: a payment method that does not exist is refused (-27)', N'-27', CAST(Result AS nvarchar(10)) FROM #dv; DELETE FROM #dv;
-DELETE FROM @pay; INSERT INTO @pay (Method, Amount) VALUES (3, 40.00);
-INSERT INTO #dv EXEC Parish.usp_StoreDelivery_Manage @ActionId = 10, @ParishId = @p, @UserId = @u, @OrderId = @o1, @IdempotencyKey = N'dv-check', @Payments = @pay;
-INSERT INTO @r (CaseName, Expected, Actual) SELECT N'delivery 10: change that cash does not cover (a check over the total) is refused (-22)', N'-22', CAST(Result AS nvarchar(10)) FROM #dv; DELETE FROM #dv;
+INSERT INTO @r (CaseName, Expected, Actual) SELECT N'delivery 10: a payment form for an order that was paid online is refused (-29)', N'-29', CAST(Result AS nvarchar(10)) FROM #dv; DELETE FROM #dv;
 INSERT INTO @r (CaseName, Expected, Actual) VALUES (N'delivery 10: the refusals changed nothing: still Out For Delivery, no sale, no receipt number used', N'8|0',
     (SELECT CONCAT(Status, N'|', (SELECT COUNT(1) FROM Parish.StoreSale WHERE OrderId = @o1)) FROM Parish.StoreOrder WHERE Id = @o1));
-DELETE FROM @pay; INSERT INTO @pay (Method, Amount, Reference) VALUES (1, 30.50, NULL);
-INSERT INTO #dv EXEC Parish.usp_StoreDelivery_Manage @ActionId = 10, @ParishId = @p, @UserId = @u, @OrderId = @o1, @IdempotencyKey = N'dv-1', @Payments = @pay, @Note = N'Paid in cash at the door';
+INSERT INTO #dv EXEC Parish.usp_StoreDelivery_Manage @ActionId = 10, @ParishId = @p, @UserId = @u, @OrderId = @o1, @IdempotencyKey = N'dv-1', @Payments = @none, @Note = N'Delivered To The Door';
 SELECT @sale1 = SaleId, @res = Result FROM #dv;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'delivery 10: delivered and paid: status 9, total 30.50, change 0.00, not a replay', N'1|9|30.50|0.00|0', CONCAT(Result, N'|', Status, N'|', Total, N'|', ChangeDue, N'|', Replayed) FROM #dv; DELETE FROM #dv;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'delivered: one sale for the order, linked both ways, the sale subtotal holds items and fee, the tax is the order tax', N'1|9|28.50|2.00|30.50|30.50|0.00',
@@ -302,9 +317,9 @@ INSERT INTO @r (CaseName, Expected, Actual) SELECT N'delivered: the sale has the
     FROM Parish.StoreSaleLine AS l WHERE l.SaleId = @sale1 AND l.ItemId IS NULL;
 INSERT INTO @r (CaseName, Expected, Actual) VALUES (N'delivered: Delivered posts no stock (the quantity stays 48) and DeliveredAt is set', N'48|1',
     (SELECT CONCAT(i.Quantity, N'|', CASE WHEN d.DeliveredAt IS NOT NULL THEN 1 ELSE 0 END) FROM Parish.StoreItem AS i, Parish.StoreDelivery AS d WHERE i.Id = @itA AND d.OrderId = @o1));
-INSERT INTO @r (CaseName, Expected, Actual) VALUES (N'delivered: the history holds every step in both tables (placed, packed, shipped, out, delivered = 5)', N'5|5',
+INSERT INTO @r (CaseName, Expected, Actual) VALUES (N'delivered: the history holds every step in both tables (placed, paid, packed, shipped, out, delivered = 6)', N'6|6',
     (SELECT CONCAT((SELECT COUNT(1) FROM Parish.StoreOrderStatusHistory WHERE OrderId = @o1), N'|', (SELECT COUNT(1) FROM Parish.StoreDeliveryHistory WHERE OrderId = @o1))));
-INSERT INTO #dv EXEC Parish.usp_StoreDelivery_Manage @ActionId = 10, @ParishId = @p, @UserId = @u, @OrderId = @o1, @IdempotencyKey = N'dv-1', @Payments = @pay;
+INSERT INTO #dv EXEC Parish.usp_StoreDelivery_Manage @ActionId = 10, @ParishId = @p, @UserId = @u, @OrderId = @o1, @IdempotencyKey = N'dv-1', @Payments = @none;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'delivery 10: the same key and payments again is a replay of the same sale (one sale only)', CONCAT(N'1|1|', @sale1, N'|1'), CONCAT(Result, N'|', Replayed, N'|', SaleId, N'|', (SELECT COUNT(1) FROM Parish.StoreSale WHERE OrderId = @o1)) FROM #dv; DELETE FROM #dv;
 DELETE FROM @pay; INSERT INTO @pay (Method, Amount) VALUES (1, 40.00);
 INSERT INTO #dv EXEC Parish.usp_StoreDelivery_Manage @ActionId = 10, @ParishId = @p, @UserId = @u, @OrderId = @o1, @IdempotencyKey = N'dv-1', @Payments = @pay;
@@ -319,18 +334,19 @@ EXEC Parish.usp_StoreShop_Manage @ActionId = 10, @ParishId = @p, @UserId = @uM1,
 -- the fee line cannot be returned; the item line can, and the sale becomes Fully Returned
 SELECT @fl1 = Id FROM Parish.StoreSaleLine WHERE SaleId = @sale1 AND ItemId IS NULL;
 DELETE FROM @rl; INSERT INTO @rl (SaleLineId, Quantity, Restock) VALUES (@fl1, 1, 0);
-INSERT INTO #rn EXEC Parish.usp_StoreSale_Manage @ActionId = 7, @ParishId = @p, @UserId = @u, @SaleId = @sale1, @Reason = N'Test', @RefundMethod = 1, @ReturnLines = @rl;
+INSERT INTO #rn EXEC Parish.usp_StoreSale_Manage @ActionId = 7, @ParishId = @p, @UserId = @u, @SaleId = @sale1, @Reason = N'Test', @RefundMethod = 2, @ReturnLines = @rl;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'return: the delivery fee line cannot be returned (0, the line is not found)', CONCAT(N'0|', @fl1), CONCAT(Result, N'|', FailedLineId) FROM #rn; DELETE FROM #rn;
 DELETE FROM @rl; INSERT INTO @rl (SaleLineId, Quantity, Restock) SELECT Id, Quantity, 1 FROM Parish.StoreSaleLine WHERE SaleId = @sale1 AND ItemId IS NOT NULL;
-INSERT INTO #rn EXEC Parish.usp_StoreSale_Manage @ActionId = 7, @ParishId = @p, @UserId = @u, @SaleId = @sale1, @Reason = N'Test', @RefundMethod = 1, @ReturnLines = @rl;
+INSERT INTO #rn EXEC Parish.usp_StoreSale_Manage @ActionId = 7, @ParishId = @p, @UserId = @u, @SaleId = @sale1, @Reason = N'Test', @RefundMethod = 2, @ReturnLines = @rl;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'return: the item line is returned (refund 22.00 = 20.00 + its 2.00 tax), the sale is Fully Returned (3), the stock is back at 50', N'1|22.00|3|50',
     CONCAT(Result, N'|', RefundAmount, N'|', (SELECT Status FROM Parish.StoreSale WHERE Id = @sale1), N'|', (SELECT Quantity FROM Parish.StoreItem WHERE Id = @itA)) FROM #rn; DELETE FROM #rn;
 
 -- ===== a failed delivery that is returned with a damaged item (order 3: 3 x A and 2 x B, zone Local, fee 5.00) =====
 INSERT INTO #sv EXEC Parish.usp_StoreShop_Manage @ActionId = 3, @ParishId = @p, @UserId = @uM1, @ItemId = @itA, @Quantity = 3; DELETE FROM #sv;
 INSERT INTO #sv EXEC Parish.usp_StoreShop_Manage @ActionId = 3, @ParishId = @p, @UserId = @uM1, @ItemId = @itB, @Quantity = 2; DELETE FROM #sv;
-INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM1, @IdempotencyKey = N'dlv-3', @FulfilmentType = 2, @RecipientName = N'Mary Member', @Phone = N'555-0101', @AddressLine1 = N'1 Test Street', @City = N'Springfield', @State = N'CA', @Zip = N'94005';
+INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM1, @IdempotencyKey = N'dlv-3', @FulfilmentType = 2, @RecipientName = N'Mary Member', @Phone = N'555-0101', @AddressLine1 = N'1 Test Street', @City = N'Springfield', @State = N'CA', @Zip = N'94005', @PaymentMode = 2;
 SELECT @o3 = OrderId, @res = Result FROM #pl;
+EXEC #PayOrder @p, @uM1, @o3, N't1';
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'order 3: placed in zone Local: items 70.00 + tax 7.00 + fee 5.00', N'1|82.00', CONCAT(Result, N'|', Total) FROM #pl; DELETE FROM #pl;
 INSERT INTO #st EXEC Parish.usp_StoreDelivery_Manage @ActionId = 7, @ParishId = @p, @UserId = @u, @OrderId = @o3; DELETE FROM #st;
 INSERT INTO #sh EXEC Parish.usp_StoreDelivery_Manage @ActionId = 8, @ParishId = @p, @UserId = @u, @OrderId = @o3, @Carrier = N'Parish Van'; DELETE FROM #sh;
@@ -369,13 +385,14 @@ INSERT INTO @r (CaseName, Expected, Actual) VALUES (N'delivery 12: A is back at 
                    (SELECT MAX(QuantityChange) FROM Parish.StoreStockMovement WHERE ParishId = @p AND MovementType = 9 AND Reference = (SELECT OrderNumber FROM Parish.StoreOrder WHERE Id = @o3)))));
 INSERT INTO #rt EXEC Parish.usp_StoreDelivery_Manage @ActionId = 12, @ParishId = @p, @UserId = @u, @OrderId = @o3, @Damaged = @nodam;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'delivery 12: a second return is refused (-36) and puts nothing back', N'-36|50', CONCAT(Result, N'|', (SELECT Quantity FROM Parish.StoreItem WHERE Id = @itA)) FROM #rt; DELETE FROM #rt;
-INSERT INTO @r (CaseName, Expected, Actual) VALUES (N'order 3: no sale was created by a failed or returned delivery; the history holds 7 rows in both tables', N'0|7|7',
+INSERT INTO @r (CaseName, Expected, Actual) VALUES (N'order 3: no sale was created by a failed or returned delivery; the history holds 8 rows in both tables', N'0|8|8',
     (SELECT CONCAT((SELECT COUNT(1) FROM Parish.StoreSale WHERE OrderId = @o3), N'|', (SELECT COUNT(1) FROM Parish.StoreOrderStatusHistory WHERE OrderId = @o3), N'|', (SELECT COUNT(1) FROM Parish.StoreDeliveryHistory WHERE OrderId = @o3))));
 
 -- ===== a return without damage (order 4: 1 x A, zone Regional) =====
 INSERT INTO #sv EXEC Parish.usp_StoreShop_Manage @ActionId = 3, @ParishId = @p, @UserId = @uM1, @ItemId = @itA, @Quantity = 1; DELETE FROM #sv;
-INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM1, @IdempotencyKey = N'dlv-4', @FulfilmentType = 2, @RecipientName = N'Mary Member', @Phone = N'555-0101', @AddressLine1 = N'1 Test Street', @City = N'Springfield', @State = N'CA', @Zip = N'94105';
+INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM1, @IdempotencyKey = N'dlv-4', @FulfilmentType = 2, @RecipientName = N'Mary Member', @Phone = N'555-0101', @AddressLine1 = N'1 Test Street', @City = N'Springfield', @State = N'CA', @Zip = N'94105', @PaymentMode = 2;
 SELECT @o4 = OrderId FROM #pl; DELETE FROM #pl;
+EXEC #PayOrder @p, @uM1, @o4, N't1';
 INSERT INTO #st EXEC Parish.usp_StoreDelivery_Manage @ActionId = 7, @ParishId = @p, @UserId = @u, @OrderId = @o4; DELETE FROM #st;
 INSERT INTO #sh EXEC Parish.usp_StoreDelivery_Manage @ActionId = 8, @ParishId = @p, @UserId = @u, @OrderId = @o4, @Carrier = N'Parish Van', @TrackingNumber = N'TRK-4'; DELETE FROM #sh;
 INSERT INTO #st EXEC Parish.usp_StoreDelivery_Manage @ActionId = 11, @ParishId = @p, @UserId = @u, @OrderId = @o4, @Reason = N'Refused by the recipient'; DELETE FROM #st;
@@ -387,8 +404,9 @@ INSERT INTO @r (CaseName, Expected, Actual) SELECT N'delivery 12: returned witho
 
 -- ===== not enough physical stock at Ship (order 5: 2 x B) =====
 INSERT INTO #sv EXEC Parish.usp_StoreShop_Manage @ActionId = 3, @ParishId = @p, @UserId = @uM2, @ItemId = @itB, @Quantity = 2; DELETE FROM #sv;
-INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM2, @IdempotencyKey = N'dlv-5', @FulfilmentType = 2, @RecipientName = N'Paul Parishioner', @Phone = N'555-0102', @AddressLine1 = N'2 Test Street', @City = N'Springfield', @State = N'CA', @Zip = N'94005';
+INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM2, @IdempotencyKey = N'dlv-5', @FulfilmentType = 2, @RecipientName = N'Paul Parishioner', @Phone = N'555-0102', @AddressLine1 = N'2 Test Street', @City = N'Springfield', @State = N'CA', @Zip = N'94005', @PaymentMode = 2;
 SELECT @o5 = OrderId FROM #pl; DELETE FROM #pl;
+EXEC #PayOrder @p, @uM2, @o5, N't1';
 INSERT INTO #st EXEC Parish.usp_StoreDelivery_Manage @ActionId = 7, @ParishId = @p, @UserId = @u, @OrderId = @o5; DELETE FROM #st;
 UPDATE Parish.StoreItem SET Quantity = 1 WHERE Id = @itB;
 INSERT INTO #sh EXEC Parish.usp_StoreDelivery_Manage @ActionId = 8, @ParishId = @p, @UserId = @u, @OrderId = @o5, @Carrier = N'Parish Van';
@@ -402,44 +420,45 @@ INSERT INTO @r (CaseName, Expected, Actual) SELECT N'delivery 8: a cancelled ord
 
 -- ===== an order whose hold has expired cannot be packed =====
 INSERT INTO #sv EXEC Parish.usp_StoreShop_Manage @ActionId = 3, @ParishId = @p, @UserId = @uM2, @ItemId = @itA, @Quantity = 1; DELETE FROM #sv;
-INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM2, @IdempotencyKey = N'dlv-6', @FulfilmentType = 2, @RecipientName = N'Paul Parishioner', @Phone = N'555-0102', @AddressLine1 = N'2 Test Street', @City = N'Springfield', @State = N'CA', @Zip = N'94005';
+INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM2, @IdempotencyKey = N'dlv-6', @FulfilmentType = 2, @RecipientName = N'Paul Parishioner', @Phone = N'555-0102', @AddressLine1 = N'2 Test Street', @City = N'Springfield', @State = N'CA', @Zip = N'94005', @PaymentMode = 2;
 SELECT @o6 = OrderId FROM #pl; DELETE FROM #pl;
+EXEC #PayOrder @p, @uM2, @o6, N't1';
 UPDATE Parish.StoreOrder SET ExpiresAt = DATEADD(HOUR, -1, SYSUTCDATETIME()) WHERE Id = @o6;
 INSERT INTO #st EXEC Parish.usp_StoreDelivery_Manage @ActionId = 7, @ParishId = @p, @UserId = @u, @OrderId = @o6;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'delivery 7: an order whose hold has expired cannot be packed (-38)', N'-38', CAST(Result AS nvarchar(10)) FROM #st; DELETE FROM #st;
 EXEC Parish.usp_StoreOrder_Manage @ActionId = 10, @ParishId = @p, @Batch = 50;
 INSERT INTO @r (CaseName, Expected, Actual) VALUES (N'expiry: the expired New delivery order is cancelled by the job (an order before Shipped expires)', N'6|3', (SELECT CONCAT(Status, N'|', CancelSource) FROM Parish.StoreOrder WHERE Id = @o6));
 
--- ===== payment at hand-over with change (order 7: 1 x A, zone Local, fee 5.00, total 16.00) =====
+-- ===== paid online, delivered from Shipped (order 7: 1 x A, zone Local, fee 5.00, total 16.00) =====
 INSERT INTO #sv EXEC Parish.usp_StoreShop_Manage @ActionId = 3, @ParishId = @p, @UserId = @uM2, @ItemId = @itA, @Quantity = 1; DELETE FROM #sv;
-INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM2, @IdempotencyKey = N'dlv-7', @FulfilmentType = 2, @RecipientName = N'Paul Parishioner', @Phone = N'555-0102', @AddressLine1 = N'2 Test Street', @City = N'Springfield', @State = N'CA', @Zip = N'94005';
+INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM2, @IdempotencyKey = N'dlv-7', @FulfilmentType = 2, @RecipientName = N'Paul Parishioner', @Phone = N'555-0102', @AddressLine1 = N'2 Test Street', @City = N'Springfield', @State = N'CA', @Zip = N'94005', @PaymentMode = 2;
 SELECT @o7 = OrderId FROM #pl;
+EXEC #PayOrder @p, @uM2, @o7, N't1';
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'order 7: total 16.00 (10.00 + 1.00 tax + 5.00 fee)', N'16.00', CAST(Total AS nvarchar(20)) FROM #pl; DELETE FROM #pl;
 INSERT INTO #st EXEC Parish.usp_StoreDelivery_Manage @ActionId = 7, @ParishId = @p, @UserId = @u, @OrderId = @o7; DELETE FROM #st;
 INSERT INTO #sh EXEC Parish.usp_StoreDelivery_Manage @ActionId = 8, @ParishId = @p, @UserId = @u, @OrderId = @o7, @Carrier = N'Parish Van'; DELETE FROM #sh;
-DELETE FROM @pay; INSERT INTO @pay (Method, Amount) VALUES (1, 20.00);
-INSERT INTO #dv EXEC Parish.usp_StoreDelivery_Manage @ActionId = 10, @ParishId = @p, @UserId = @u, @OrderId = @o7, @IdempotencyKey = N'dv-7', @Payments = @pay;
-INSERT INTO @r (CaseName, Expected, Actual) SELECT N'delivery 10: cash 20.00 for 16.00 is delivered from Shipped (no Out For Delivery step needed), change 4.00', N'1|9|16.00|4.00', CONCAT(Result, N'|', Status, N'|', Total, N'|', ChangeDue) FROM #dv; DELETE FROM #dv;
+INSERT INTO #dv EXEC Parish.usp_StoreDelivery_Manage @ActionId = 10, @ParishId = @p, @UserId = @u, @OrderId = @o7, @IdempotencyKey = N'dv-7', @Payments = @none;
+INSERT INTO @r (CaseName, Expected, Actual) SELECT N'delivery 10: an order paid online is delivered from Shipped (no Out For Delivery step needed), no payment form, change 0.00', N'1|9|16.00|0.00', CONCAT(Result, N'|', Status, N'|', Total, N'|', ChangeDue) FROM #dv; DELETE FROM #dv;
 
 -- ===== free above: the fee line is left out (order 8: 11 x A in zone Local, total 121.00) =====
 INSERT INTO #sv EXEC Parish.usp_StoreShop_Manage @ActionId = 3, @ParishId = @p, @UserId = @uM2, @ItemId = @itA, @Quantity = 11; DELETE FROM #sv;
-INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM2, @IdempotencyKey = N'dlv-8', @FulfilmentType = 2, @RecipientName = N'Paul Parishioner', @Phone = N'555-0102', @AddressLine1 = N'2 Test Street', @City = N'Springfield', @State = N'CA', @Zip = N'94005';
+INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM2, @IdempotencyKey = N'dlv-8', @FulfilmentType = 2, @RecipientName = N'Paul Parishioner', @Phone = N'555-0102', @AddressLine1 = N'2 Test Street', @City = N'Springfield', @State = N'CA', @Zip = N'94005', @PaymentMode = 2;
 SELECT @o8 = OrderId FROM #pl;
+EXEC #PayOrder @p, @uM2, @o8, N't1';
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'order 8: free above 100.00: no fee, total 121.00', N'1|121.00|0.00', CONCAT(p.Result, N'|', p.Total, N'|', o.DeliveryFee) FROM #pl AS p INNER JOIN Parish.StoreOrder AS o ON o.Id = p.OrderId; DELETE FROM #pl;
 INSERT INTO #st EXEC Parish.usp_StoreDelivery_Manage @ActionId = 7, @ParishId = @p, @UserId = @u, @OrderId = @o8; DELETE FROM #st;
 INSERT INTO #sh EXEC Parish.usp_StoreDelivery_Manage @ActionId = 8, @ParishId = @p, @UserId = @u, @OrderId = @o8, @Carrier = N'Parish Van'; DELETE FROM #sh;
-DELETE FROM @pay; INSERT INTO @pay (Method, Amount) VALUES (1, 121.00);
-INSERT INTO #dv EXEC Parish.usp_StoreDelivery_Manage @ActionId = 10, @ParishId = @p, @UserId = @u, @OrderId = @o8, @IdempotencyKey = N'dv-8', @Payments = @pay;
+INSERT INTO #dv EXEC Parish.usp_StoreDelivery_Manage @ActionId = 10, @ParishId = @p, @UserId = @u, @OrderId = @o8, @IdempotencyKey = N'dv-8', @Payments = @none;
 SELECT @sale1 = SaleId FROM #dv; DELETE FROM #dv;
 INSERT INTO @r (CaseName, Expected, Actual) VALUES (N'delivered: a free delivery has no fee line (one line, subtotal 110.00, total 121.00)', N'1|110.00|121.00',
     (SELECT CONCAT((SELECT COUNT(1) FROM Parish.StoreSaleLine WHERE SaleId = @sale1), N'|', Subtotal, N'|', Total) FROM Parish.StoreSale WHERE Id = @sale1));
 
 -- ===== deleting a zone =====
 INSERT INTO #sv EXEC Parish.usp_StoreShop_Manage @ActionId = 3, @ParishId = @p, @UserId = @uM2, @ItemId = @itA, @Quantity = 1; DELETE FROM #sv;
-INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM2, @IdempotencyKey = N'dlv-9', @FulfilmentType = 2, @RecipientName = N'Paul Parishioner', @Phone = N'555-0102', @AddressLine1 = N'2 Test Street', @City = N'Springfield', @State = N'CA', @Zip = N'94005';
+INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM2, @IdempotencyKey = N'dlv-9', @FulfilmentType = 2, @RecipientName = N'Paul Parishioner', @Phone = N'555-0102', @AddressLine1 = N'2 Test Street', @City = N'Springfield', @State = N'CA', @Zip = N'94005', @PaymentMode = 2;
 SELECT @c = OrderId FROM #pl; DELETE FROM #pl;
 INSERT INTO #z4 EXEC Parish.usp_StoreDelivery_Manage @ActionId = 4, @ParishId = @p, @UserId = @u, @ZoneId = @z1;
-INSERT INTO @r (CaseName, Expected, Actual) SELECT N'zone 4: a zone used by an open delivery order cannot be deleted (-44)', N'-44', CAST(Result AS nvarchar(10)) FROM #z4; DELETE FROM #z4;
+INSERT INTO @r (CaseName, Expected, Actual) SELECT N'zone 4: a zone used by an open delivery order, one still awaiting its payment (status 12) included, cannot be deleted (-44)', N'-44', CAST(Result AS nvarchar(10)) FROM #z4; DELETE FROM #z4;
 INSERT INTO #cx EXEC Parish.usp_StoreOrder_Manage @ActionId = 6, @ParishId = @p, @UserId = @u, @OrderId = @c, @Reason = N'Test cleanup'; DELETE FROM #cx;
 INSERT INTO #z4 EXEC Parish.usp_StoreDelivery_Manage @ActionId = 4, @ParishId = @p, @UserId = @u, @ZoneId = @z1;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'zone 4: once no open order uses it (the others are delivered, returned or cancelled) the zone is deleted', CONCAT(N'1|', @z1), CONCAT(Result, N'|', ZoneId) FROM #z4; DELETE FROM #z4;
@@ -493,46 +512,46 @@ INSERT INTO #z3 EXEC Parish.usp_StoreDelivery_Manage @ActionId = 3, @ParishId = 
 
 -- S1: the first order, then the same key
 INSERT INTO #sv EXEC Parish.usp_StoreShop_Manage @ActionId = 3, @ParishId = @p, @UserId = @uM2, @ItemId = @itA, @Quantity = 1; DELETE FROM #sv;
-INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM2, @IdempotencyKey = N'rv-key', @FulfilmentType = 2, @RecipientName = N'Paul Parishioner', @Phone = N'555-0102', @AddressLine1 = N'1 Review Street', @City = N'Springfield', @State = N'CA', @Zip = N'zz701';
+INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM2, @IdempotencyKey = N'rv-key', @FulfilmentType = 2, @RecipientName = N'Paul Parishioner', @Phone = N'555-0102', @AddressLine1 = N'1 Review Street', @City = N'Springfield', @State = N'CA', @Zip = N'zz701', @PaymentMode = 2;
 SELECT @rv1 = OrderId FROM #pl;
+EXEC #PayOrder @p, @uM2, @rv1, N't1';
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'S1 place: the first delivery order (zone fee 4.00 + item 10.00 + tax 1.00)', N'1|0|15.00', CONCAT(Result, N'|', Replayed, N'|', Total) FROM #pl; DELETE FROM #pl;
-INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM2, @IdempotencyKey = N'rv-key', @FulfilmentType = 2, @RecipientName = N'Paul Parishioner', @Phone = N'555-0102', @AddressLine1 = N'1 Review Street', @City = N'Springfield', @State = N'CA', @Zip = N'ZZ701';
+INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM2, @IdempotencyKey = N'rv-key', @FulfilmentType = 2, @RecipientName = N'Paul Parishioner', @Phone = N'555-0102', @AddressLine1 = N'1 Review Street', @City = N'Springfield', @State = N'CA', @Zip = N'ZZ701', @PaymentMode = 2;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'S1 place: the same key with the same address is a replay of the first order', CONCAT(N'1|1|', @rv1), CONCAT(Result, N'|', Replayed, N'|', OrderId) FROM #pl; DELETE FROM #pl;
-INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM2, @IdempotencyKey = N'rv-key', @FulfilmentType = 2, @RecipientName = N'Paul Parishioner', @Phone = N'555-0102', @AddressLine1 = N'2 Other Street', @City = N'Springfield', @State = N'CA', @Zip = N'ZZ701';
+INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM2, @IdempotencyKey = N'rv-key', @FulfilmentType = 2, @RecipientName = N'Paul Parishioner', @Phone = N'555-0102', @AddressLine1 = N'2 Other Street', @City = N'Springfield', @State = N'CA', @Zip = N'ZZ701', @PaymentMode = 2;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'S1 place: the same key with another address line 1 is refused (-29)', N'-29|0', CONCAT(Result, N'|', Replayed) FROM #pl; DELETE FROM #pl;
-INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM2, @IdempotencyKey = N'rv-key', @FulfilmentType = 2, @RecipientName = N'Paul Parishioner', @Phone = N'555-0102', @AddressLine1 = N'1 Review Street', @City = N'Springfield', @State = N'CA', @Zip = N'ZZ801';
+INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM2, @IdempotencyKey = N'rv-key', @FulfilmentType = 2, @RecipientName = N'Paul Parishioner', @Phone = N'555-0102', @AddressLine1 = N'1 Review Street', @City = N'Springfield', @State = N'CA', @Zip = N'ZZ801', @PaymentMode = 2;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'S1 place: the same key with another ZIP (another zone) is refused (-29)', N'-29|0', CONCAT(Result, N'|', Replayed) FROM #pl; DELETE FROM #pl;
-INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM2, @IdempotencyKey = N'rv-key', @FulfilmentType = 2, @RecipientName = N'Someone Else', @Phone = N'555-0102', @AddressLine1 = N'1 Review Street', @City = N'Springfield', @State = N'CA', @Zip = N'ZZ701';
+INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM2, @IdempotencyKey = N'rv-key', @FulfilmentType = 2, @RecipientName = N'Someone Else', @Phone = N'555-0102', @AddressLine1 = N'1 Review Street', @City = N'Springfield', @State = N'CA', @Zip = N'ZZ701', @PaymentMode = 2;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'S1 place: the same key with another recipient is refused (-29)', N'-29|0', CONCAT(Result, N'|', Replayed) FROM #pl; DELETE FROM #pl;
-INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM2, @IdempotencyKey = N'rv-key', @FulfilmentType = 1;
+INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM2, @IdempotencyKey = N'rv-key', @FulfilmentType = 1, @PaymentMode = 2;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'S1 place: the same key as a pickup order is refused (-29)', N'-29|0', CONCAT(Result, N'|', Replayed) FROM #pl; DELETE FROM #pl;
 INSERT INTO @r (CaseName, Expected, Actual) VALUES (N'S1 place: no second order was created by the refused repeats', N'1', CAST((SELECT COUNT(1) FROM Parish.StoreOrder WHERE ParishId = @p AND IdempotencyKey = N'rv-key') AS nvarchar(10)));
 
 -- S2: the zone is read again inside the transaction: the changed fee is charged, a deleted or inactive zone refuses (-40)
 INSERT INTO #z3 EXEC Parish.usp_StoreDelivery_Manage @ActionId = 3, @ParishId = @p, @UserId = @u, @ZoneId = @s2z, @Name = N'Review Two', @ZipPrefixes = N'ZZ8', @Fee = 9.00; DELETE FROM #z3;
 INSERT INTO #sv EXEC Parish.usp_StoreShop_Manage @ActionId = 3, @ParishId = @p, @UserId = @uM2, @ItemId = @itA, @Quantity = 1; DELETE FROM #sv;
-INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM2, @IdempotencyKey = N'rv-fee', @FulfilmentType = 2, @RecipientName = N'Paul Parishioner', @Phone = N'555-0102', @AddressLine1 = N'1 Review Street', @City = N'Springfield', @State = N'CA', @Zip = N'ZZ801';
+INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM2, @IdempotencyKey = N'rv-fee', @FulfilmentType = 2, @RecipientName = N'Paul Parishioner', @Phone = N'555-0102', @AddressLine1 = N'1 Review Street', @City = N'Springfield', @State = N'CA', @Zip = N'ZZ801', @PaymentMode = 2;
 SELECT @rv2 = OrderId FROM #pl;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'S2 place: the saved (changed) zone fee 9.00 is charged', N'1|20.00', CONCAT(Result, N'|', Total) FROM #pl; DELETE FROM #pl;
 INSERT INTO #z4 EXEC Parish.usp_StoreDelivery_Manage @ActionId = 4, @ParishId = @p, @UserId = @u, @ZoneId = @s2z;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'S2 zone 4: a zone with an open delivery order cannot be deleted (-44)', N'-44', CAST(Result AS nvarchar(10)) FROM #z4; DELETE FROM #z4;
 INSERT INTO #z4 EXEC Parish.usp_StoreDelivery_Manage @ActionId = 4, @ParishId = @p, @UserId = @u, @ZoneId = @s3z; DELETE FROM #z4;
 INSERT INTO #sv EXEC Parish.usp_StoreShop_Manage @ActionId = 3, @ParishId = @p, @UserId = @uM2, @ItemId = @itA, @Quantity = 1; DELETE FROM #sv;
-INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM2, @IdempotencyKey = N'rv-del', @FulfilmentType = 2, @RecipientName = N'Paul Parishioner', @Phone = N'555-0102', @AddressLine1 = N'1 Review Street', @City = N'Springfield', @State = N'CA', @Zip = N'ZZ901';
+INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM2, @IdempotencyKey = N'rv-del', @FulfilmentType = 2, @RecipientName = N'Paul Parishioner', @Phone = N'555-0102', @AddressLine1 = N'1 Review Street', @City = N'Springfield', @State = N'CA', @Zip = N'ZZ901', @PaymentMode = 2;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'S2 place: a deleted zone refuses the order (-40) and the cart is kept', N'-40|1', CONCAT(Result, N'|', (SELECT COUNT(1) FROM Parish.StoreCartLine WHERE MemberId = @m2)) FROM #pl; DELETE FROM #pl;
 INSERT INTO #z3 EXEC Parish.usp_StoreDelivery_Manage @ActionId = 3, @ParishId = @p, @UserId = @u, @ZoneId = @s1z, @Name = N'Review One', @ZipPrefixes = N'ZZ7', @Fee = 4.00, @IsActive = 0; DELETE FROM #z3;
-INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM2, @IdempotencyKey = N'rv-off', @FulfilmentType = 2, @RecipientName = N'Paul Parishioner', @Phone = N'555-0102', @AddressLine1 = N'1 Review Street', @City = N'Springfield', @State = N'CA', @Zip = N'ZZ701';
+INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM2, @IdempotencyKey = N'rv-off', @FulfilmentType = 2, @RecipientName = N'Paul Parishioner', @Phone = N'555-0102', @AddressLine1 = N'1 Review Street', @City = N'Springfield', @State = N'CA', @Zip = N'ZZ701', @PaymentMode = 2;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'S2 place: a deactivated zone refuses the order (-40)', N'-40', CAST(Result AS nvarchar(10)) FROM #pl; DELETE FROM #pl;
 INSERT INTO #x EXEC Parish.usp_StoreShop_Manage @ActionId = 4, @ParishId = @p, @UserId = @uM2; DELETE FROM #x;
 
 -- S3: delivered twice with the same key answers the replay, never -36 (the order is Delivered the second time)
 INSERT INTO #st EXEC Parish.usp_StoreDelivery_Manage @ActionId = 7, @ParishId = @p, @UserId = @u, @OrderId = @rv1; DELETE FROM #st;
 INSERT INTO #sh EXEC Parish.usp_StoreDelivery_Manage @ActionId = 8, @ParishId = @p, @UserId = @u, @OrderId = @rv1, @Carrier = N'Review Courier', @Note = N'SECRET-SHIP-NOTE'; DELETE FROM #sh;
-DELETE FROM @pay; INSERT INTO @pay (Method, Amount) VALUES (1, 15.00);
-INSERT INTO #dv EXEC Parish.usp_StoreDelivery_Manage @ActionId = 10, @ParishId = @p, @UserId = @u, @OrderId = @rv1, @IdempotencyKey = N'rv-dv', @Payments = @pay, @Note = N'SECRET-DELIVERED-NOTE';
+INSERT INTO #dv EXEC Parish.usp_StoreDelivery_Manage @ActionId = 10, @ParishId = @p, @UserId = @u, @OrderId = @rv1, @IdempotencyKey = N'rv-dv', @Payments = @none, @Note = N'SECRET-DELIVERED-NOTE';
 SELECT @rvsale = SaleId FROM #dv;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'S3 delivered: the first delivery', N'1|0|15.00', CONCAT(Result, N'|', Replayed, N'|', Total) FROM #dv; DELETE FROM #dv;
-INSERT INTO #dv EXEC Parish.usp_StoreDelivery_Manage @ActionId = 10, @ParishId = @p, @UserId = @u, @OrderId = @rv1, @IdempotencyKey = N'rv-dv', @Payments = @pay;
+INSERT INTO #dv EXEC Parish.usp_StoreDelivery_Manage @ActionId = 10, @ParishId = @p, @UserId = @u, @OrderId = @rv1, @IdempotencyKey = N'rv-dv', @Payments = @none;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'S3 delivered: the same key again answers the replay of the first sale (not -36)', CONCAT(N'1|1|', @rvsale), CONCAT(Result, N'|', Replayed, N'|', SaleId) FROM #dv; DELETE FROM #dv;
 DELETE FROM @pay; INSERT INTO @pay (Method, Amount) VALUES (1, 20.00);
 INSERT INTO #dv EXEC Parish.usp_StoreDelivery_Manage @ActionId = 10, @ParishId = @p, @UserId = @u, @OrderId = @rv1, @IdempotencyKey = N'rv-dv', @Payments = @pay;
@@ -546,8 +565,9 @@ INSERT INTO @r (CaseName, Expected, Actual) VALUES (N'S4 data: the staff notes a
 SELECT N'MUST S4 delivery order: shop 7 of the Delivered order for member 2: third set (history) shows only fixed texts (Order Placed, Packed, Shipped, Delivered And Paid); no SECRET text anywhere' AS Note;
 EXEC Parish.usp_StoreShop_Manage @ActionId = 7, @ParishId = @p, @UserId = @uM2, @OrderId = @rv1;
 INSERT INTO #sv EXEC Parish.usp_StoreShop_Manage @ActionId = 3, @ParishId = @p, @UserId = @uM2, @ItemId = @itA, @Quantity = 1; DELETE FROM #sv;
-INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM2, @IdempotencyKey = N'rv-pk', @FulfilmentType = 1;
+INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM2, @IdempotencyKey = N'rv-pk', @FulfilmentType = 1, @PaymentMode = 2;
 SELECT @rvpk = OrderId FROM #pl; DELETE FROM #pl;
+EXEC #PayOrder @p, @uM2, @rvpk, N't1';
 INSERT INTO #st EXEC Parish.usp_StoreOrder_Manage @ActionId = 4, @ParishId = @p, @UserId = @u, @OrderId = @rvpk, @ToStatus = 2, @Note = N'SECRET-STAFF-NOTE'; DELETE FROM #st;
 INSERT INTO #ex EXEC Parish.usp_StoreOrder_Manage @ActionId = 7, @ParishId = @p, @UserId = @u, @OrderId = @rvpk, @Note = N'SECRET-EXTEND-NOTE'; DELETE FROM #ex;
 SELECT N'MUST S4 pickup order: shop 7 for member 2 (Confirmed, hold extended): history texts Order Placed, Confirmed, Hold Extended; no SECRET text' AS Note;
@@ -557,7 +577,7 @@ SELECT N'MUST S4 pickup order cancelled by the office: header CancelReason NULL 
 EXEC Parish.usp_StoreShop_Manage @ActionId = 7, @ParishId = @p, @UserId = @uM2, @OrderId = @rvpk;
 INSERT INTO @r (CaseName, Expected, Actual) VALUES (N'S4 data: the office reason is kept on the order', N'SECRET-OFFICE-REASON', (SELECT CancelReason FROM Parish.StoreOrder WHERE Id = @rvpk));
 INSERT INTO #sv EXEC Parish.usp_StoreShop_Manage @ActionId = 3, @ParishId = @p, @UserId = @uM2, @ItemId = @itA, @Quantity = 1; DELETE FROM #sv;
-INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM2, @IdempotencyKey = N'rv-pk2', @FulfilmentType = 1;
+INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM2, @IdempotencyKey = N'rv-pk2', @FulfilmentType = 1, @PaymentMode = 2;
 SELECT @rv3 = OrderId FROM #pl; DELETE FROM #pl;
 INSERT INTO #mc EXEC Parish.usp_StoreShop_Manage @ActionId = 8, @ParishId = @p, @UserId = @uM2, @OrderId = @rv3, @Reason = N'MEMBER-OWN-REASON'; DELETE FROM #mc;
 SELECT N'MUST S4 order cancelled by the member: header CancelReason MEMBER-OWN-REASON (the member own text, CancelSource 1); history Cancelled By The Member' AS Note;

@@ -4,7 +4,7 @@ import { httpClient } from '@app/config/httpClient'
 import type { StoreSale } from '../types/StoreSales.types'
 import type {
   StoreCart, StoreCartLineInput, StoreCartPost, StoreMyOrder, StoreMyOrderCancelInput, StoreMyOrderQuery, StoreMyOrderRow, StoreMyReceiptQuery, StoreMyReceiptRow, StoreMyReturnQuery, StoreMyReturnRow,
-  StoreOfficeOrder, StoreOrderCancelInput, StoreOrderChangePost, StoreOrderCompleteInput, StoreOrderCompletePost, StoreOrderExtendInput, StoreOrderPlaceInput, StoreOrderPlacePost, StoreOrderQuery,
+  StoreOfficeOrder, StoreOrderCancelInput, StoreOrderChangePost, StoreOrderCompleteInput, StoreOrderCompletePost, StoreOrderPlaceInput, StoreOrderPlacePost, StoreOrderQuery,
   StoreOrderRow, StoreOrderSetting, StoreOrderSettingInput, StoreOrderStatusInput, StoreOrderSummary, StoreShopOptions,
 } from '../types/StoreOrders.types'
 
@@ -71,9 +71,6 @@ export const storeOrdersService = {
 
   cancelOrder: async (input: StoreOrderCancelInput): Promise<ApiResult<StoreOrderChangePost>> =>
     unwrapEnvelope(await httpClient.post<ApiResponse<StoreOrderChangePost>>(orderRoute('CancelOrder'), input)),
-
-  extendOrder: async (input: StoreOrderExtendInput): Promise<ApiResult<StoreOrderChangePost>> =>
-    unwrapEnvelope(await httpClient.post<ApiResponse<StoreOrderChangePost>>(orderRoute('ExtendOrder'), input)),
 
   exportOrders: async (query: StoreOrderQuery): Promise<Blob> =>
     await httpClient.get<Blob>(orderRoute('ExportOrders'), { params: query, responseType: 'blob' }),

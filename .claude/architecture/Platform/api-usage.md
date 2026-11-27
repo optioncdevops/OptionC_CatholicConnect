@@ -42,4 +42,8 @@ Three controllers, 21 actions, Parish count +21. `StoreShopController` (11, feat
 
 ## Virtual Store Phase E: delivery (2026-11-26 and 27, feature 125)
 
-The Parish app calls `StoreDelivery/*` (12 actions, the office tab Delivery) and `StoreShop/GetDeliveryFee` and `StoreShop/GetMyDeliveryZones` (the cart and the zone list for the member); `PlaceOrder` sends `fulfilmentType` and `address`; `StoreOrderSetting/*` carries the three delivery settings. Files and screens: `../Parish/pages.md`; endpoints: `../Parish/endpoints.md`.
+The Parish app calls `StoreDelivery/*` (13 actions, the office tab Delivery with the Delivery Report sub-tab) and `StoreShop/GetDeliveryFee` and `StoreShop/GetMyDeliveryZones` (the cart and the zone list for the member); `PlaceOrder` sends `fulfilmentType` and `address`; `StoreOrderSetting/*` carries the three delivery settings. Files and screens: `../Parish/pages.md`; endpoints: `../Parish/endpoints.md`.
+
+## Virtual Store Phase D: online card payment (2026-11-27, features 124 and 126)
+
+The Parish app calls `StoreShop/StartPayment`, `GetPaymentStatus` and `ConfirmReturn` (member, right 124; `PlaceOrder` sends `paymentMode`, `GetShopOptions` answers the payment options) and `StorePaymentOffice/*` (10 actions, the office tab Payments, right 126; refunds also need 121). The anonymous `StorePaymentCallback/Callback` is called by the payment provider, never by an app. Files and screens: `../Parish/pages.md`; endpoints: `../Parish/endpoints.md`.

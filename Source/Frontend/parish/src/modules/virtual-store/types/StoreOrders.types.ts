@@ -21,6 +21,12 @@ export interface StoreShopOptions {
   deliveryEnabled: boolean
   allowCashOnDelivery: boolean
   deliveryNote: string | null
+  /** True while the store, ordering, online payment and the merchant account are all ready: the member may pay by card. */
+  onlinePaymentAvailable: boolean
+  /** True while paying at pickup is allowed (a pickup order may be paid when it is collected). */
+  allowPayAtPickup: boolean
+  /** How long an order that waits for its online payment is held, in minutes. */
+  paymentHoldMinutes: number
 }
 
 /** One line of the cart (`GetCart`): `problem` is 0 for none, 1 when the item can no longer be ordered, 2 when there is not enough available stock. */
@@ -73,6 +79,8 @@ export interface StoreOrderPlaceInput {
   idempotencyKey: string
   /** 1 Pickup, 2 Delivery. */
   fulfilmentType: number
+  /** 1 Pay At Handover (cash or check at pickup or on delivery), 2 Pay Online. */
+  paymentMode: number
   /** Sent for a delivery only. */
   address?: StoreDeliveryAddressInput
 }
@@ -92,6 +100,8 @@ export interface StoreOrderPlacePost {
 export interface StoreCartFormValues extends StoreDeliveryAddressFormValues {
   notes: string
   fulfilmentType: string
+  /** 1 or 2 as text: pay at pickup or on delivery, or pay online now. */
+  paymentMode: string
 }
 
 /** The quantity of one cart line as typed (a text, so an empty box is allowed while the member types). */
@@ -111,7 +121,8 @@ export interface StoreOrderBase {
   statusName: string
   total: number
   currency: string | null
-  expiresAt: string
+  /** The end of the hold; null for an order paid online (a paid order has no hold). */
+  expiresAt: string | null
   createdAt: string
 }
 
@@ -121,6 +132,9 @@ export interface StoreMyOrderRow extends StoreOrderBase {
   saleId: number | null
   fulfilmentType: number
   deliveryFee: number
+  paymentMode: number
+  paymentStatus: number
+  paidAt: string | null
 }
 
 /** One row of the order queue of the office (`GetOrders`): the city and ZIP are set for a delivery order only. */
@@ -133,6 +147,10 @@ export interface StoreOrderRow extends StoreOrderBase {
   deliveryFee: number
   city: string | null
   zip: string | null
+  paymentMode: number
+  paymentStatus: number
+  paidAt: string | null
+  paidAmount: number
 }
 
 /** The header of an order, as the member and the office both see it. */
@@ -156,6 +174,16 @@ export interface StoreMyOrderHeader extends StoreOrderHeader {
   pickupInstructions: string | null
   canCancel: boolean
   zoneName: string | null
+  paymentMode: number
+  paymentStatus: number
+  paidAt: string | null
+  /** The end of the time to pay an order that waits for its online payment. */
+  holdEndsAt: string | null
+  /** True when the member may start a new payment attempt. */
+  canRetry: boolean
+  attemptCount: number
+  /** True while a refund of this order has not reached the card yet. */
+  refundPending: boolean
 }
 
 /** The header of an order for the office (`GetOrder`). */
@@ -167,6 +195,15 @@ export interface StoreOfficeOrderHeader extends StoreOrderHeader {
   updatedByName: string | null
   city: string | null
   zip: string | null
+  paymentMode: number
+  paymentStatus: number
+  paidAt: string | null
+  paidAmount: number
+  refundedAmount: number
+  refundPending: boolean
+  attemptCount: number
+  /** The latest payment attempt of the order, to open the payment detail. */
+  paymentAttemptId: number | null
 }
 
 /** One line of an order; the price and the tax were saved when the order was placed. */
@@ -206,7 +243,7 @@ export interface StoreOrderReservation {
   quantity: number
   status: number
   statusName: string
-  expiresAt: string
+  expiresAt: string | null
 }
 
 /** One order of the member with its lines and history (`GetMyOrder`). */
@@ -292,12 +329,6 @@ export interface StoreMyOrderCancelInput {
   reason?: string
 }
 
-/** The body of `ExtendOrder`: the hours added to the hold. */
-export interface StoreOrderExtendInput {
-  orderId: number
-  hours: number
-}
-
 /** The outcome of `ChangeOrderStatus`, `CancelOrder`, `CancelMyOrder` and `ExtendOrder`. */
 export interface StoreOrderChangePost {
   result: number
@@ -331,11 +362,6 @@ export interface StoreOrderCompleteFormValues {
 /** The values of the Cancel Order form. */
 export interface StoreOrderCancelFormValues {
   reason: string
-}
-
-/** The values of the Extend Hold form (hours as text). */
-export interface StoreOrderExtendFormValues {
-  hours: string
 }
 
 //#endregion
@@ -416,8 +442,6 @@ export type StoreMemberPage<T> = PagedResult<T>
 /** The tabs of the shopping area. */
 export type StoreShopTab = 'shop' | 'cart' | 'orders' | 'receipts' | 'returns'
 
-/** The tabs of the Orders tab of the office. */
-export type StoreOrdersSubTab = 'queue' | 'settings'
 
 /** What a member's receipt print page and receipt dialog read (`location.state`): the sale and whether it is read through the member's own endpoint. */
 export interface StoreMyReceiptOpen {
@@ -425,3 +449,12 @@ export interface StoreMyReceiptOpen {
 }
 
 //#endregion
+
+/** The order the packing slip print page prints (`location.state`). */
+export interface StorePackingSlipState {
+  orderId: number
+  /** The page to go back to. */
+  backTo: string
+  /** The tab of the store page to open on Back. */
+  backTab: string | undefined
+}

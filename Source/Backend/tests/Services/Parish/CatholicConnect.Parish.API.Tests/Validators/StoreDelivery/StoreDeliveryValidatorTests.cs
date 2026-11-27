@@ -133,6 +133,8 @@ namespace CatholicConnect.Parish.API.Tests.Validators.StoreDelivery
             Assert.Equal([ParishMessages.StoreZoneFeeInvalid], Messages(validator.Validate(form)));
 
             form = Zone();
+            form.FreeAbove = 0m;
+            Assert.Equal([ParishMessages.StoreZoneFreeAboveInvalid], Messages(validator.Validate(form)));
             form.FreeAbove = -1m;
             Assert.Equal([ParishMessages.StoreZoneFreeAboveInvalid], Messages(validator.Validate(form)));
             form.FreeAbove = StoreLimits.ZoneAmountMax + 0.01m;
@@ -159,7 +161,7 @@ namespace CatholicConnect.Parish.API.Tests.Validators.StoreDelivery
 
             Assert.Equal([ValidationMessages.SortByInvalid], Messages(validator.Validate(new StoreDeliveryQueryDTO { SortBy = "city" })));
             Assert.Equal([ParishMessages.StoreOrderStatusInvalid], Messages(validator.Validate(new StoreDeliveryQueryDTO { OrderStatus = 0 })));
-            Assert.Equal([ParishMessages.StoreOrderStatusInvalid], Messages(validator.Validate(new StoreDeliveryQueryDTO { OrderStatus = 12 })));
+            Assert.Equal([ParishMessages.StoreOrderStatusInvalid], Messages(validator.Validate(new StoreDeliveryQueryDTO { OrderStatus = 13 })));
             Assert.Equal([ParishMessages.StoreZoneInvalid], Messages(validator.Validate(new StoreDeliveryQueryDTO { ZoneId = 0 })));
             Assert.Equal([ParishMessages.StoreDateRangeInvalid], Messages(validator.Validate(new StoreDeliveryQueryDTO { DateFrom = new DateTime(2026, 11, 30), DateTo = new DateTime(2026, 11, 1) })));
         }
@@ -341,6 +343,22 @@ namespace CatholicConnect.Parish.API.Tests.Validators.StoreDelivery
         public void ZipCode_Valid_Passes(string zip)
         {
             Assert.True(new StoreDeliveryFeeQueryDTOValidator().Validate(new StoreDeliveryFeeQueryDTO { Zip = zip }).IsValid);
+        }
+
+        /// <summary>The delivery report days are optional, and the last day must not be before the first, with the catalog text.</summary>
+        [Fact]
+        public void ReportQuery_DayRange_IsChecked()
+        {
+            var validator = new StoreDeliveryReportQueryDTOValidator();
+
+            Assert.True(validator.Validate(new StoreDeliveryReportQueryDTO()).IsValid);
+            Assert.True(validator.Validate(new StoreDeliveryReportQueryDTO { DateFrom = new DateTime(2026, 11, 1) }).IsValid);
+            Assert.True(validator.Validate(new StoreDeliveryReportQueryDTO { DateFrom = new DateTime(2026, 11, 1), DateTo = new DateTime(2026, 11, 1) }).IsValid);
+
+            var reversed = validator.Validate(new StoreDeliveryReportQueryDTO { DateFrom = new DateTime(2026, 11, 20), DateTo = new DateTime(2026, 11, 1) });
+
+            Assert.False(reversed.IsValid);
+            Assert.Equal([ParishMessages.StoreDateRangeInvalid], Messages(reversed));
         }
     }
 }

@@ -8,7 +8,7 @@
 
 The Virtual Store is an information-only catalogue of the religious items a parish store has and how many are available. A family can check it online before visiting the parish office; the parish office keeps it up to date. Members also see the store's hours, contact and the note "Items Are Available For Purchase In Person At The Parish Store Only."
 
-Not included: cart, order, reservation, checkout, payment, delivery. Prices are optional and shown only when the parish turns on Show Prices.
+Not included: cart, order, reservation, checkout, payment, delivery. Prices are optional for the catalogue, but an item needs a price to be sold or ordered; staff always see and set prices, members see them only when the parish turns on Show Prices.
 
 ## 2. Who uses it
 
@@ -37,7 +37,7 @@ Store Enabled (default No), Store Name, About The Store, Location, Map Link, Con
 Category Name (unique in the parish), Description, Display Order, In Use (No hides the category and its items from members), audit columns.
 
 ### Item
-Category, Item Name, Item Code, Short Description, Full Description, Photos (up to 5, one Main; JPEG or PNG, 2 MB), Quantity Available, Unit, Low Stock Level, Price and Price Note (only when prices are shown), Featured, New Until, Publish Status (Draft, Published, Unpublished, Archived), Notes For Office (Read/Write roles only), Quantity Updated On, audit columns.
+Category, Item Name, Item Code, Short Description, Full Description, Photos (up to 5, one Main; JPEG or PNG, 2 MB), Quantity Available, Unit, Low Stock Level, Price and Price Note (always on the staff form; members see the price only when Show Prices is on; an item without a price cannot be sold or ordered), Featured, New Until, Publish Status (Draft, Published, Unpublished, Archived), Notes For Office (Read/Write roles only), Quantity Updated On, audit columns.
 
 **Availability** is computed on the server from the quantity: Out Of Stock at 0, Low Stock at or below the Low Stock Level, otherwise Available.
 

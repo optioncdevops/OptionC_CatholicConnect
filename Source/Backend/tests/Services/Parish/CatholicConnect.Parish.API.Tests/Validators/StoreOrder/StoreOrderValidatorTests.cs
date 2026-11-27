@@ -51,7 +51,7 @@ namespace CatholicConnect.Parish.API.Tests.Validators.StoreOrder
 
             Assert.Equal([ValidationMessages.SortByInvalid], Messages(validator.Validate(new StoreOrderQueryDTO { SortBy = "member" })));
             Assert.Equal([ParishMessages.StoreOrderStatusInvalid], Messages(validator.Validate(new StoreOrderQueryDTO { OrderStatus = 0 })));
-            Assert.Equal([ParishMessages.StoreOrderStatusInvalid], Messages(validator.Validate(new StoreOrderQueryDTO { OrderStatus = 12 })));
+            Assert.Equal([ParishMessages.StoreOrderStatusInvalid], Messages(validator.Validate(new StoreOrderQueryDTO { OrderStatus = 13 })));
             Assert.Equal([ParishMessages.StoreMemberInvalid], Messages(validator.Validate(new StoreOrderQueryDTO { MemberId = 0 })));
             Assert.Equal([ParishMessages.StoreExpiringHoursInvalid], Messages(validator.Validate(new StoreOrderQueryDTO { ExpiringHours = 0 })));
             Assert.Equal([ParishMessages.StoreExpiringHoursInvalid], Messages(validator.Validate(new StoreOrderQueryDTO { ExpiringHours = StoreLimits.ExpiringHoursMax + 1 })));
@@ -83,7 +83,7 @@ namespace CatholicConnect.Parish.API.Tests.Validators.StoreOrder
             Assert.Equal([ParishMessages.StoreOrderInvalid], Messages(validator.Validate(new StoreOrderStatusDTO { OrderId = 0, ToStatus = 2 })));
         }
 
-        /// <summary>A valid completion passes, with no payment too (the procedure decides whether they cover the total).</summary>
+        /// <summary>A valid completion passes, with no payment too (the procedure decides whether they cover the total); the notes stay within 250 characters (the column of the receipt note).</summary>
         [Fact]
         public void Complete_ValidForm_Passes()
         {
@@ -93,6 +93,10 @@ namespace CatholicConnect.Parish.API.Tests.Validators.StoreOrder
             Assert.True(validator.Validate(form).IsValid);
             form.Payments = [];
             Assert.True(validator.Validate(form).IsValid);
+            form.Notes = new string('n', StoreLimits.OrderReasonMaxLength);
+            Assert.True(validator.Validate(form).IsValid);
+            form.Notes = new string('n', StoreLimits.OrderReasonMaxLength + 1);
+            Assert.Equal([ParishMessages.StoreOrderCompleteNotesTooLong], Messages(validator.Validate(form)));
         }
 
         /// <summary>The key is required and made of letters, digits, hyphens and underscores up to 64 characters.</summary>

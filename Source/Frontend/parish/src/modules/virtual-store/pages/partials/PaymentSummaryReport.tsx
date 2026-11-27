@@ -11,6 +11,7 @@ import { saveFile } from '@app/utilities/fileDownload'
 import { usePaymentSummary, usePaymentSummaryExport } from '../../hooks/useStoreSales'
 import type { StorePaymentSummaryRow } from '../../types/StoreSales.types'
 import { STORE_PAYMENT_METHOD_LABEL, STORE_SALES_EXPORT_FILE, moneyText, toPeriodQuery } from '../../utils/storeSalesUtils'
+import { STORE_PAYMENT_METHOD } from '../../validators/StoreSales.validator'
 
 export interface PaymentSummaryReportProps {
   pageTitle: string
@@ -71,7 +72,7 @@ export function PaymentSummaryReport({ pageTitle }: PaymentSummaryReportProps) {
       <DataTable
         id="tblPaymentSummary"
         columns={columns}
-        data={data?.rows ?? []}
+        data={(data?.rows ?? []).filter((row) => row.method === STORE_PAYMENT_METHOD.card)}
         getRowId={(row) => String(row.method)}
         loading={isLoading || isFetching}
         searchable={false}

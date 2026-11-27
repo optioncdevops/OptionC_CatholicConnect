@@ -8,7 +8,7 @@ import { emptyToUndefined, idToText, intToText, joinFilled, toNumberOrUndefined,
 import type {
   StoreCatalogBanner, StoreCatalogCategory, StoreCatalogQuery, StoreCategory, StoreCategoryFormValues, StoreCategoryInput, StoreChartDatum, StoreHour, StoreHourFormValues, StoreItem, StoreItemFormValues,
   StoreItemInput, StoreItemPrint, StoreItemPrintState, StoreItemQuantitiesInput, StoreItemQuantityInput, StoreItemQuery, StoreItemRow, StoreLookup, StoreOverview, StoreQuantityFormValues,
-  StoreQuantityGridFormValues, StoreReportHeader, StoreSetting, StoreSettingFormValues, StoreSettingInput, StoreStockFilters,
+  StoreQuantityGridFormValues, StoreReportHeader, StoreSetting, StoreSettingFormValues, StoreSettingInput, StoreSettingsSubTab, StoreStockFilters,
 } from '../types/VirtualStore.types'
 import { STORE_AVAILABILITY, STORE_PUBLISH_STATUS, STORE_QUANTITY_MODE } from '../validators/VirtualStore.validator'
 
@@ -57,6 +57,14 @@ export const STORE_CATALOG_PAGE_SIZE = 24
 
 /** The page the print page goes back to, and the path of the list. */
 export const STORE_PATHS = Object.freeze({ list: '/virtual-store', print: '/store-item-print', announcement: '/add-announcement', settingsRights: '/virtual-store/settings' } as const)
+
+/** The sub-tabs of the Store Settings tab, in order: the store itself, the orders and delivery, the sales and the online payment with the merchant account. */
+export const STORE_SETTINGS_TABS: readonly { key: StoreSettingsSubTab; id: string; label: string }[] = Object.freeze([
+  { key: 'general', id: 'tabStoreSettingsGeneral', label: 'Store' },
+  { key: 'orders', id: 'tabStoreSettingsOrders', label: 'Orders And Delivery' },
+  { key: 'sales', id: 'tabStoreSettingsSales', label: 'Sales' },
+  { key: 'payments', id: 'tabStoreSettingsPayments', label: 'Online Payment' },
+])
 
 //#endregion
 
@@ -231,8 +239,8 @@ export const toStoreItemFormValues = (item: StoreItem): StoreItemFormValues => (
   photos: [],
 })
 
-/** The JSON body of a save: an update carries the id and the row version the form read; a price is sent only when the store shows prices. */
-export const toStoreItemInput = (v: StoreItemFormValues, showPrices: boolean, id?: number, rowVersion?: number, publishAfterSave?: boolean): StoreItemInput => ({
+/** The JSON body of a save: an update carries the id and the row version the form read; the price and its note are always sent (staff set prices whether or not members see them). */
+export const toStoreItemInput = (v: StoreItemFormValues, id?: number, rowVersion?: number, publishAfterSave?: boolean): StoreItemInput => ({
   id,
   rowVersion,
   categoryId: toPositiveInt(v.categoryId) ?? 0,
@@ -243,8 +251,8 @@ export const toStoreItemInput = (v: StoreItemFormValues, showPrices: boolean, id
   quantity: toNumberOrUndefined(v.quantity) ?? 0,
   unitId: toPositiveInt(v.unitId),
   lowStockLevel: toNumberOrUndefined(v.lowStockLevel),
-  price: showPrices ? toNumberOrUndefined(v.price) : undefined,
-  priceNote: showPrices ? emptyToUndefined(v.priceNote.trim()) : undefined,
+  price: toNumberOrUndefined(v.price),
+  priceNote: emptyToUndefined(v.priceNote.trim()),
   isFeatured: v.isFeatured,
   newUntil: emptyToUndefined(v.newUntil),
   notesForOffice: emptyToUndefined(v.notesForOffice.trim()),

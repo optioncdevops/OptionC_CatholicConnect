@@ -315,9 +315,61 @@ export interface StoreDeliveryReturnFormValues {
 //#region Tabs
 
 /** The sub-tabs of the Delivery tab of the office. */
-export type StoreDeliverySubTab = 'queue' | 'zones'
+export type StoreDeliverySubTab = 'queue' | 'zones' | 'report'
 
 /** What a delivery order can be moved by: the buttons of its dialog. */
 export type StoreDeliveryAction = 'pack' | 'ship' | 'outForDelivery' | 'delivered' | 'failed' | 'return'
+
+//#endregion
+
+//#region Delivery report
+
+/** The query of the delivery report (days as `yyyy-MM-dd`; both empty for the last 30 days). */
+export interface StoreDeliveryReportQuery {
+  dateFrom?: string
+  dateTo?: string
+}
+
+/** The totals of the delivery report (`GetDeliveryReport`). */
+export interface StoreDeliveryReportTotals {
+  ordersCount: number
+  openCount: number
+  deliveredCount: number
+  failedCount: number
+  returnedCount: number
+  cancelledCount: number
+  deliveredAmount: number
+  deliveryFeeAmount: number
+  /** The average hours from shipping to delivery of the delivered orders; null when there is none. */
+  averageHoursToDeliver: number | null
+  dateFrom: string
+  dateTo: string
+}
+
+/** One zone of the delivery report. */
+export interface StoreDeliveryReportZone {
+  zoneId: number | null
+  zoneName: string
+  ordersCount: number
+  deliveredCount: number
+  failedCount: number
+  returnedCount: number
+  deliveryFeeAmount: number
+}
+
+/** One carrier of the delivery report. */
+export interface StoreDeliveryReportCarrier {
+  carrier: string | null
+  shippedCount: number
+  deliveredCount: number
+  failedCount: number
+}
+
+/** The delivery report: the totals and the figures by zone and by carrier. */
+export interface StoreDeliveryReport {
+  totals: StoreDeliveryReportTotals
+  zones: StoreDeliveryReportZone[]
+  carriers: StoreDeliveryReportCarrier[]
+}
 
 //#endregion

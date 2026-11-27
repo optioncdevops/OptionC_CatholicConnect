@@ -468,7 +468,7 @@ Three controllers, 21 actions, Parish count +21. `StoreShopController` (11, feat
 
 Gateway `/parish/api/v1/{Controller}/{Action}`; the envelope is `ResultArgs`; every message is written by the API (Title Case). A GET needs Read Only on the feature, any other verb Read/Write. Tests: `tests.md`. The full request and response table with the status codes: `Doc/Backend/VirtualStorePhaseE.md` section 10.
 
-`StoreDeliveryController` (12, feature 125, procedure `Parish.usp_StoreDelivery_Manage` ActionIds 1 to 12):
+`StoreDeliveryController` (13, feature 125, procedure `Parish.usp_StoreDelivery_Manage` ActionIds 1 to 12, plus `GetDeliveryReport` on `Parish.usp_StoreDelivery_Report`):
 
 | Action | Verb | Action id | Notes |
 |---|---|---|---|
@@ -476,7 +476,7 @@ Gateway `/parish/api/v1/{Controller}/{Action}`; the envelope is `ResultArgs`; ev
 | `GetDeliveryZone` | GET | 2 | 200, 404 |
 | `SaveDeliveryZone` | POST | 3 | 201 new, 200 change, 409 (-43 prefix in another zone, -46 name used), 422 |
 | `DeleteDeliveryZone` | DELETE | 4 | 409 (-44 zone in use by an open delivery order); a used zone is soft deleted |
-| `GetDeliveries` | GET | 5 | `StoreDeliveryQueueResult` (items, total, cards); search `O-` prefix = order number, else recipient name; sort date, number, status; filters `orderStatus` 1 to 11, `zoneId`, `dateFrom`, `dateTo` |
+| `GetDeliveries` | GET | 5 | `StoreDeliveryQueueResult` (items, total, cards); search `O-` prefix = order number, else recipient name; sort date, number, status; filters `orderStatus` 1 to 12 (12 Awaiting Payment since 2026-11-27), `zoneId`, `dateFrom`, `dateTo` |
 | `GetDelivery` | GET | 6 | header with the full address, lines, history; 404 also for a pickup order |
 | `PackDelivery` | POST | 7 | status 3; 409 (-36, -38, -42) |
 | `ShipDelivery` | POST | 8 | status 7; `carrier` required; 422 -34 with `failedItemId`; posts ledger type 8; bell notification |
@@ -484,5 +484,32 @@ Gateway `/parish/api/v1/{Controller}/{Action}`; the envelope is `ResultArgs`; ev
 | `MarkDelivered` | POST | 10 | status 9; creates the sale (fee line with `itemId` null); `payments[]`, `idempotencyKey`; 201 also for a replay; bell notification |
 | `MarkDeliveryFailed` | POST | 11 | status 10; `reason` required |
 | `ReturnDeliveryToParish` | POST | 12 | status 11; `damagedItemIds[]`, `note` required when an item is damaged; posts ledger type 9 for the items not damaged |
+| `GetDeliveryReport` | GET | - | script 599, `usp_StoreDelivery_Report`; `StoreDeliveryReportQueryDTO` (`dateFrom`, `dateTo`; delivery orders placed in a UTC day range, default last 30 days to the UTC today, max 366 days; 400 when the end is before the start, `ParishMessages.StoreDateRangeInvalid`); three result sets: totals, by zone, by carrier; right 125 Read |
 
 Added to `StoreShopController` (feature 124): `GET GetDeliveryFee?zip=` (procedure action 12; 200 or 422 -31, -32, -33, -39, -40, -45, -11), `GET GetMyDeliveryZones` (action 13; empty while delivery is not available). `PlaceOrder` takes `fulfilmentType` (1 Pickup default, 2 Delivery) and `address`; `GetShopOptions` answers `deliveryEnabled`, `allowCashOnDelivery`, `deliveryNote`; `GetMyOrders` / `GetMyOrder` answer `fulfilmentType`, `deliveryFee` and (`GetMyOrder`) `zoneName` and the `delivery` block (address, carrier, tracking number, dates; no failure reason). Changed on `StoreOrderController` (123): list and header answer `fulfilmentType`, `deliveryFee`, `city`, `zip`; `GetOrderSummary` adds the five delivery counts; `ChangeOrderStatus` and `CompleteOrder` answer 409 (-41) for a delivery order; `CancelOrder` and `ExtendOrder` answer 409 (-36) from Shipped on. `StoreOrderSettingController` (118) answers and saves the three delivery settings (`deliveryEnabled` optional; `allowCashOnDelivery` required when it is given). New result codes -39 to -46 map: -39 and -40 and -45 422, -41 and -42 409, -43 and -44 and -46 409.
+
+## Virtual Store Phase D: online card payment (2026-11-27, features 124 and 126, Parish count +13, +1 ExportPayments later)
+
+Gateway `/parish/api/v1/{Controller}/{Action}`; the envelope is `ResultArgs`; every message is written by the API (Title Case, `StorePaymentMessageCatalog`). A GET needs Read Only on the feature, any other verb Read/Write. Full request and response shapes, messages and the callback contract: `Doc/Backend/VirtualStorePhaseD.md` section 17 (this table is the index; the code wins). Tests: `tests.md`. Procedure: `Parish.usp_StorePayment_Manage` ActionIds 1 to 15.
+
+| Controller / action | Verb | Right | Action id | Notes |
+|---|---|---|---|---|
+| `StoreShop/StartPayment` | POST | 124 | 4, 5 | body `orderId`, `idempotencyKey`; the amount is the stored order total, never a request value; answers `redirectUrl`, `attemptId`; 503 -53 when the provider is down (attempt Failed) |
+| `StoreShop/GetPaymentStatus` | GET | 124 | 7 | `orderId`; own order only; no gateway data |
+| `StoreShop/ConfirmReturn` | POST | 124 | 7 | the signed hosted-page return (signature, age 300 s, `partnerUserId` = caller); a hint only, stores nothing, never marks an order paid; 400 when not valid |
+| `StoreShop/PlaceOrder`, `GetShopOptions` (existing) | POST, GET | 124 | shop 5, 14 | `PlaceOrder` takes `paymentMode` (the stored values are 1 at handover, 2 online; the API accepts 2 only since script 600: status 12 Awaiting Payment); `GetShopOptions` adds `onlinePaymentAvailable`, `allowPayAtPickup`, `paymentHoldMinutes` (calls shop actions 1 and 14) |
+| `StorePaymentOffice/GetPaymentSettings` | GET | 126 | 1 | switches, hold minutes, account status (`hasKey`, never the key), `canPay` |
+| `StorePaymentOffice/SavePaymentSettings` | POST | 126 W | 2 | -47 when turned on without a ready account |
+| `StorePaymentOffice/SavePaymentAccount` | POST | 126 W | 3 | `orgKey` write-only (null keeps it); 503 when `MattMoney:OrgKeyEncryptionKey` is shorter than 32 characters |
+| `StorePaymentOffice/GetPayments` | GET | 126 | 8 | paged queue with cards; search `O-` / `PA-` prefix or member name; sort date, amount, status |
+| `StorePaymentOffice/GetPayment` | GET | 126 | 9 | header, events (no body), refunds, history; 404 |
+| `StorePaymentOffice/GetPaymentReport` | GET | 126 | 13 | by day and totals |
+| `StorePaymentOffice/ExportPayments` | GET | 126 | 8 | same query as GetPayments; Excel `virtual-store-payments.xlsx` up to `ReportLimits.ExportRowsMax` rows, 422 above |
+| `StorePaymentOffice/RequestRefund` | POST | 126 W + 121 | 11, 15 | a cancelled paid order or a return; 201; sent to the gateway after the commit; -51 above what is left |
+| `StorePaymentOffice/RetryRefund` | POST | 126 W + 121 | 15, 12 | only a Failed refund (409 otherwise) |
+| `StorePaymentOffice/MarkRefundDone` | POST | 126 W + 121 | 14 | the provider reference; -30 when it looks like a card number |
+| `StorePaymentCallback/Callback` | POST | anonymous + `[StorePaymentSignature]` | 6 | raw body HMAC-SHA256 in `X-Payment-Signature` with `StorePayment:CallbackSecret`; 8,192 byte limit; JSON only; idempotent (SHA-256 of the body); 200 applied, already received or ignored, 401 bad signature, 404, 409, 422, 429 (600 a minute per address) |
+
+Result codes -45 (now "choose online payment") and -47 to -53 are in `StorePaymentMessageCatalog` and mapped in `StoreOrderService.MapRefusal`: -47 online payment not available, -48 not paid, -49 not awaiting payment, -50 amount mismatch, -51 refund above what is left, -52 refund method not allowed for a sale paid online, -53 provider not available (503). Also changed: `StoreOrder/CancelOrder`, `StoreShop/CancelMyOrder` and `StoreReturn/SaveReturn` create and send the refund of a paid order or a paid sale after the commit; `StoreOrder/CompleteOrder` and `StoreDelivery/MarkDelivered` take no payment form for an order paid online; the `ExpiresAt` of the shop and office order answers is nullable (NULL for a paid order). Not built (deviations, `Doc/Backend/VirtualStorePhaseD.md` 17.7): `GetPaymentAccount`, `GetPaymentSummary`, `RegisterPaymentAccount`, the `OrganizationSettings` push, `CancelPaymentAttempt`; the member actions live on `StoreShopController`, not a `StorePaymentController`.
+
+**Virtual Store validation review fixes (2026-11-27, script 600).** API rules that go with it (validators, tests in the same change): PlaceOrder `PaymentMode` must be 2 (DTO default 2); a return `RefundMethod` must be Card; SavePaymentSettings refuses `AllowPayAtPickup` true (`StorePaymentMessageCatalog.PayAtHandoverNotAvailable`); the order, my-order and delivery queries accept `OrderStatus` 1 to 12 (`StoreLimits.OrderStatusAwaitingPayment` = 12); Complete Order notes at most 250 characters (`ParishMessageCatalog.StoreOrderCompleteNotesTooLong`; Mark Delivered keeps 300); Free Above must be above 0 ("Free Above Amount Must Be Above 0 And At Most 99999999.99."); the bulk adjustment key at most 53 characters (`StoreLimits.BulkIdempotencyKeyMaxLength`, the procedure stores it with a colon and the item id in a column of 64). Test rework done (2026-11-27): the payment forms of Complete Order, Mark Delivered and the return follow the online-only rules (the API accepts Card only for a refund; Cash, Check and Other answer 400; the server refuses an unpaid completion with -48/-50 and a payment for a paid order with -29); e2e phases 17 to 20 and the database tests pass (`tests.md`). OPEN findings (a) to (g) of the rework are in `.claude/phases/Parish/virtual-store/SUMMARY.md` (among them: the stored refund methods 1 to 4 are guarded only by the API validator for a counter sale); smaller review findings are open (message wording, Update Quantity reason 100 vs 250, receipt prefix preview, report date semantics, refund retry key, 413 for a big callback, status 12 in OpenCount). Tests: Parish.API.Tests 5,830 and Application.Tests 2,745 pass.

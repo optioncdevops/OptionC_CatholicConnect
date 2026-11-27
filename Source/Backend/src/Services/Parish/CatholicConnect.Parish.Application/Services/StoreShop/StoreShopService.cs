@@ -7,7 +7,7 @@ namespace CatholicConnect.Parish.Application.Services.StoreShop
     ///   signed-in member, changes the cart, places and cancels an order through the shop procedure, maps the typed procedure outcomes to catalog messages and explicit status
     ///   codes (StoreOrderService.MapRefusal) and logs failures; the parish and the user are the token's and the member is found from the user in SQL.
     /// </summary>
-    public class StoreShopService(IStoreShopRepository repository, UserContextData userContext, ILogger<StoreShopService> logger): IStoreShopService
+    public class StoreShopService(IStoreShopRepository repository, IStoreRefundService refunds, UserContextData userContext, ILogger<StoreShopService> logger): IStoreShopService
     {
         #region GET Methods
 
@@ -526,6 +526,10 @@ namespace CatholicConnect.Parish.Application.Services.StoreShop
                 {
                     var outcome = await repository.CancelMyOrderAsync(input);
                     (result.StatusCode, result.StatusMessage) = outcome.Result == (int)StoreSaveStatus.Done ? (ErrorCodes.Success, ParishMessages.StoreOrderCancelled) : StoreOrderService.MapRefusal(outcome.Result);
+                    if (outcome.Result == (int)StoreSaveStatus.Done)
+                    {
+                        _ = await refunds.SendRefundsAsync(new StorePaymentRefundLookupDTO { OrderId = input.OrderId });
+                    }
                 }
             }
             catch (Exception ex)

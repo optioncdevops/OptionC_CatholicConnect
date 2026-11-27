@@ -18,6 +18,9 @@ namespace CatholicConnect.Parish.Application.Tests.Services
         /// <summary>Gets or sets the delivery answered by GetDeliveryAsync, or null when it is not a delivery order of the parish.</summary>
         public StoreDeliveryDetailResult? Delivery { get; set; } = new() { Header = new StoreDeliveryHeaderResult { OrderId = 7, OrderNumber = "O-000007", Status = 3, RecipientName = "Test Recipient", City = "Houston", Zip = "77001" } };
 
+        /// <summary>Gets or sets the report answered by GetReportAsync.</summary>
+        public StoreDeliveryReportResult Report { get; set; } = new() { Totals = new StoreDeliveryReportTotalsResult { OrdersCount = 4, DeliveredCount = 2, DeliveredAmount = 40m, DeliveryFeeAmount = 10m }, Zones = [new StoreDeliveryReportZoneResult { ZoneId = 3, ZoneName = "Local", OrdersCount = 4, DeliveredCount = 2 }], Carriers = [new StoreDeliveryReportCarrierResult { Carrier = "Post", ShippedCount = 3, DeliveredCount = 2 }] };
+
         /// <summary>Gets or sets the outcome answered by SaveZoneAsync and DeleteZoneAsync.</summary>
         public StoreDeliveryZoneOutcomeResult ZoneOutcome { get; set; } = new() { Result = (int)StoreSaveStatus.Done, ZoneId = 3 };
 
@@ -86,6 +89,15 @@ namespace CatholicConnect.Parish.Application.Tests.Services
         {
             Record(nameof(GetDeliveryAsync), input);
             return Task.FromResult(Delivery);
+        }
+
+        /// <summary>Records GetReportAsync.</summary>
+        /// <param name="query">The days.</param>
+        /// <returns>The configured report.</returns>
+        public Task<StoreDeliveryReportResult> GetReportAsync(StoreDeliveryReportQueryDTO query)
+        {
+            Record(nameof(GetReportAsync), query);
+            return Task.FromResult(Report);
         }
 
         /// <summary>Records SaveZoneAsync.</summary>

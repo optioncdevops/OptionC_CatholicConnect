@@ -23,6 +23,9 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.StoreShop
         /// <summary>Gets or sets the fulfilment type: 1 Pickup (the default) or 2 Delivery.</summary>
         public byte FulfilmentType { get; set; } = StoreLimits.FulfilmentPickup;
 
+        /// <summary>Gets or sets the payment mode: 2 Pay Online (the default and the only value the API accepts: the order is placed Awaiting Payment; 1 Pay At Handover is no longer offered).</summary>
+        public byte PaymentMode { get; set; } = StorePaymentLimits.PaymentModeOnline;
+
         /// <summary>Gets or sets the delivery address (required for a delivery, ignored for a pickup), or null. Personal data: never logged.</summary>
         public StoreDeliveryAddressDTO? Address { get; set; }
     }

@@ -39,6 +39,7 @@ export const STORE_DELIVERY_SORT = Object.freeze({
 /** The texts of the form rules (the same as the API validators). A required field that is empty shows only its Is Required text. */
 export const STORE_DELIVERY_MESSAGES = Object.freeze({
   recipientNameRequired: 'Recipient Name Is Required.',
+  dateRangeInvalid: 'The End Date Must Not Be Before The Start Date.',
   recipientNameTooLong: 'Recipient Name Must Be 100 Characters Or Fewer.',
   phoneRequired: 'Phone Is Required.',
   phoneInvalid: 'Phone Must Be 5 To 30 Characters: Digits And + ( ) . / - Or Spaces.',
@@ -67,7 +68,7 @@ export const STORE_DELIVERY_MESSAGES = Object.freeze({
   zipPrefixesTooLong: 'ZIP Prefixes Must Be 200 Characters Or Fewer.',
   feeRequired: 'Delivery Fee Is Required.',
   feeInvalid: 'Delivery Fee Must Be An Amount With Two Decimals At Most, From 0 To 99999999.99.',
-  freeAboveInvalid: 'Free Above Must Be An Amount With Two Decimals At Most, From 0 To 99999999.99.',
+  freeAboveInvalid: 'Free Above Must Be An Amount Above 0 With Two Decimals At Most, Up To 99999999.99.',
   deliveryNoteTooLong: 'Delivery Note Must Be 500 Characters Or Fewer.',
   notesTooLong: 'Notes Must Be 300 Characters Or Fewer.',
 } as const)
@@ -127,6 +128,7 @@ export const storeCartSchema = z
   .object({
     notes: z.string().trim().max(STORE_ORDER_FIELD_LIMITS.orderNotes, STORE_ORDER_MESSAGES.notesTooLong),
     fulfilmentType: z.string(),
+    paymentMode: z.string(),
     recipientName: z.string(),
     phone: z.string(),
     addressLine1: z.string(),
@@ -169,7 +171,7 @@ export const storeDeliveryZoneSchema = z
     name: z.string().trim().min(1, STORE_DELIVERY_MESSAGES.zoneNameRequired).max(STORE_DELIVERY_FIELD_LIMITS.zoneName, STORE_DELIVERY_MESSAGES.zoneNameTooLong),
     zipPrefixes: z.string().trim().min(1, STORE_DELIVERY_MESSAGES.zipPrefixesRequired),
     fee: z.string().trim().min(1, STORE_DELIVERY_MESSAGES.feeRequired).refine(isFeeAmount, STORE_DELIVERY_MESSAGES.feeInvalid),
-    freeAbove: z.string().trim().refine((text) => text === '' || isFeeAmount(text), STORE_DELIVERY_MESSAGES.freeAboveInvalid),
+    freeAbove: z.string().trim().refine((text) => text === '' || (isFeeAmount(text) && Number(text) > 0), STORE_DELIVERY_MESSAGES.freeAboveInvalid),
     isActive: z.boolean(),
   })
   .superRefine((v, ctx) => {
@@ -182,3 +184,7 @@ export const storeDeliveryZoneSchema = z
       ctx.addIssue({ code: 'custom', path: ['zipPrefixes'], message: STORE_DELIVERY_MESSAGES.zipPrefixesInvalid })
     }
   })
+
+/** The message of a report range whose end is before its start (days as `yyyy-MM-dd`), or `undefined` when the range is fine or open. */
+export const deliveryDateRangeError = (dateFrom: string, dateTo: string): string | undefined =>
+  dateFrom !== '' && dateTo !== '' && dateTo < dateFrom ? STORE_DELIVERY_MESSAGES.dateRangeInvalid : undefined

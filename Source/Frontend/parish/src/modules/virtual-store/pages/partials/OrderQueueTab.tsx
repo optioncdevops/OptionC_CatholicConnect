@@ -12,7 +12,8 @@ import { saveFile } from '@app/utilities/fileDownload'
 import { useOrderSummary, useOrders, useOrdersExport } from '../../hooks/useStoreOrders'
 import type { StoreOrderRow } from '../../types/StoreOrders.types'
 import { STORE_FULFILMENT_LABEL, deliveryPlaceText } from '../../utils/storeDeliveryUtils'
-import { STORE_ORDERS_EXPORT_FILE, STORE_ORDER_STATUS_OPTIONS, STORE_ORDER_STATUS_VIEW, emptyStoreOrderFilters, isOpenOrder, toOrderQuery } from '../../utils/storeOrdersUtils'
+import { STORE_ORDERS_EXPORT_FILE, STORE_ORDER_STATUS_OPTIONS, STORE_ORDER_STATUS_VIEW, emptyStoreOrderFilters, heldUntilText, toOrderQuery } from '../../utils/storeOrdersUtils'
+import { orderPaymentLabel } from '../../utils/storePaymentUtils'
 import { moneyText } from '../../utils/storeSalesUtils'
 import { OrderDetailModal } from './OrderDetailModal'
 
@@ -62,7 +63,8 @@ export function OrderQueueTab({ pageTitle, canWrite }: OrderQueueTabProps) {
     { id: 'fulfilment', header: 'Fulfilment', enableSorting: false, accessorFn: (row) => (row.city ? `${STORE_FULFILMENT_LABEL[row.fulfilmentType] ?? '-'} - ${deliveryPlaceText(row.city, row.zip)}` : (STORE_FULFILMENT_LABEL[row.fulfilmentType] ?? '-')) },
     { id: 'total', header: 'Total', accessorFn: (row) => moneyText(row.total, row.currency) },
     { id: 'status', header: 'Status', enableSorting: false, accessorFn: (row) => row.status, cell: ({ row }) => <Badge tone={STORE_ORDER_STATUS_VIEW[row.original.status]?.tone ?? 'neutral'}>{STORE_ORDER_STATUS_VIEW[row.original.status]?.label ?? '-'}</Badge> },
-    { id: 'expires', header: 'Held Until', accessorFn: (row) => (isOpenOrder(row.status) ? formatUtcDateTime(row.expiresAt) : '-') },
+    { id: 'payment', header: 'Payment', enableSorting: false, accessorFn: (row) => orderPaymentLabel(row.paymentMode, row.paymentStatus) },
+    { id: 'expires', header: 'Held Until', accessorFn: (row) => heldUntilText(row.status, row.expiresAt) },
     actionsColumn<StoreOrderRow>((row) => [{ key: 'view', id: 'menuItemViewOrder', label: 'View Order', icon: <Icon as={Eye} />, onSelect: () => { setOrderId(row.orderId) } }], (row) => row.orderNumber),
   ], [])
   //#endregion

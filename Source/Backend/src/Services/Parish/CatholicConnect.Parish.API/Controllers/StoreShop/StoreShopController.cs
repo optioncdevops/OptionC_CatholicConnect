@@ -12,7 +12,7 @@ namespace CatholicConnect.Parish.API.Controllers.StoreShop
     [FeatureAccess(ParishFeature.StoreShopping)]
     [ApiExplorerSettings(GroupName = SwaggerModuleDoc.Parish)]
     [SwaggerTag(ParishSwaggerOperationDocs.StoreShop.ControllerDescription)]
-    public class StoreShopController(IStoreShopService service): BaseController
+    public class StoreShopController(IStoreShopService service, IStorePaymentService payments): BaseController
     {
         #region GET Methods
 
@@ -238,6 +238,31 @@ namespace CatholicConnect.Parish.API.Controllers.StoreShop
             return ApiResultArgs(await service.GetDeliveryZonesAsync(), APIHttpType.HttpGet);
         }
 
+        /// <summary>
+        /// Returns the payment status of an order of the signed-in member.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The poll of the payment return page and My Orders (Payment Being Confirmed, Paid, Try Again).
+        /// Request Flow: Client API GET -> StoreShopController.GetPaymentStatus() -> IStorePaymentService.GetPaymentStatusAsync() -> Database.
+        /// Validation Details: StoreOrderIdDTOValidator runs before the action; FeatureAccessFilter checks the right on the feature.
+        /// Business Logic: None at the controller level; only the member's own order, and no gateway data.
+        /// Service Interaction: Calls IStorePaymentService.GetPaymentStatusAsync().
+        /// Response Details: Standard ResultArgs holding a StorePaymentStatusResult with status 200, or 400, 401, 403, 404, 500.
+        /// </remarks>
+        /// <param name="input">The order.</param>
+        /// <returns>The payment status.</returns>
+        /// <response code="200">The payment status.</response>
+        /// <response code="400">The identifier is invalid.</response>
+        /// <response code="403">No right on the feature.</response>
+        /// <response code="404">The order is not the member's.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpGet]
+        [ActionName(ApiActionName.Parish.GetPaymentStatus)]
+        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.StoreShopPayment.GetPaymentStatusSummary, Description = ParishSwaggerOperationDocs.StoreShopPayment.GetPaymentStatusDescription)]
+        public async Task<IActionResult> GetPaymentStatus([FromQuery] StoreOrderIdDTO input)
+        {
+            return ApiResultArgs(await payments.GetPaymentStatusAsync(input), APIHttpType.HttpGet);
+        }
         #endregion GET Methods
 
         #region POST Methods
@@ -348,6 +373,61 @@ namespace CatholicConnect.Parish.API.Controllers.StoreShop
             return ApiResultArgs(await service.CancelMyOrderAsync(input), APIHttpType.HttpPost);
         }
 
+        /// <summary>
+        /// Starts the online payment of an order of the signed-in member.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Pay Now button and the step after Place Order.
+        /// Request Flow: Client API POST -> StoreShopController.StartPayment() -> IStorePaymentService.StartPaymentAsync() -> Database, payment gateway.
+        /// Validation Details: StorePaymentStartDTOValidator runs before the action; FeatureAccessFilter checks Read/Write on the feature.
+        /// Business Logic: None at the controller level; the amount is the stored order total, never a request value.
+        /// Service Interaction: Calls IStorePaymentService.StartPaymentAsync().
+        /// Response Details: Standard ResultArgs holding a StorePaymentCheckoutResult (the hosted page address) with status 200, or 400, 401, 403, 404, 409, 422, 503, 500.
+        /// </remarks>
+        /// <param name="input">The order and the submission key.</param>
+        /// <returns>The hosted page address.</returns>
+        /// <response code="200">The payment was started.</response>
+        /// <response code="400">The form is invalid.</response>
+        /// <response code="403">No Read/Write right on the feature.</response>
+        /// <response code="404">The order is not the member's.</response>
+        /// <response code="409">The order is not waiting for a payment.</response>
+        /// <response code="422">Online payment is not available.</response>
+        /// <response code="503">The payment provider is not available.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPost]
+        [ActionName(ApiActionName.Parish.StartPayment)]
+        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.StoreShopPayment.StartPaymentSummary, Description = ParishSwaggerOperationDocs.StoreShopPayment.StartPaymentDescription)]
+        public async Task<IActionResult> StartPayment([FromBody] StorePaymentStartDTO input)
+        {
+            return ApiResultArgs(await payments.StartPaymentAsync(input), APIHttpType.HttpPost);
+        }
+
+        /// <summary>
+        /// Reads the signed return of the hosted payment page as a hint.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The payment return page of the member app.
+        /// Request Flow: Client API POST -> StoreShopController.ConfirmReturn() -> IStorePaymentService.ConfirmReturnAsync() -> Database.
+        /// Validation Details: StorePaymentReturnDTOValidator runs before the action; FeatureAccessFilter checks Read/Write on the feature.
+        /// Business Logic: None at the controller level; the signature, its age and the member are checked, and the return never marks an order paid.
+        /// Service Interaction: Calls IStorePaymentService.ConfirmReturnAsync().
+        /// Response Details: Standard ResultArgs holding a StorePaymentStatusResult with status 200, or 400, 401, 403, 404, 422, 500.
+        /// </remarks>
+        /// <param name="input">The signed return.</param>
+        /// <returns>The payment status.</returns>
+        /// <response code="200">The payment status.</response>
+        /// <response code="400">The return is not valid.</response>
+        /// <response code="403">No Read/Write right on the feature.</response>
+        /// <response code="404">The order or the payment is not the member's.</response>
+        /// <response code="422">The amount is not the stored amount.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPost]
+        [ActionName(ApiActionName.Parish.ConfirmReturn)]
+        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.StoreShopPayment.ConfirmReturnSummary, Description = ParishSwaggerOperationDocs.StoreShopPayment.ConfirmReturnDescription)]
+        public async Task<IActionResult> ConfirmReturn([FromBody] StorePaymentReturnDTO input)
+        {
+            return ApiResultArgs(await payments.ConfirmReturnAsync(input), APIHttpType.HttpPost);
+        }
         #endregion POST Methods
     }
 }

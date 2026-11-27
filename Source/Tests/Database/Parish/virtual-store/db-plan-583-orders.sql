@@ -16,6 +16,9 @@ SET @u = SCOPE_IDENTITY();
 INSERT INTO Parish.StoreCategory (ParishId, Name, CreatedBy) VALUES (@p, N'Plan Category', @u); SET @cat = SCOPE_IDENTITY();
 INSERT INTO Parish.StoreSetting (ParishId, IsEnabled, StoreName, Currency) VALUES (@p, 1, N'Plan Store', N'USD');
 INSERT INTO Parish.StoreOrderSetting (ParishId, OrderingEnabled, ReservationHours, MaxOpenOrdersPerMember, MaxLinesPerOrder) VALUES (@p, 1, 48, 50, 30);
+-- the store is online only: online payment on with a ready merchant account (fictional key), so the placing below is the real one (payment mode 2)
+INSERT INTO Parish.StorePaymentSetting (ParishId, OnlinePaymentEnabled, AllowPayAtPickup, PaymentHoldMinutes) VALUES (@p, 1, 0, 30);
+INSERT INTO Parish.StorePaymentAccount (ParishId, ProviderOrganizationId, OrgKeyEncrypted, IsActive, IsCardEnabled) VALUES (@p, 1, ENCRYPTBYPASSPHRASE(N'zz-plan-only-passphrase-zz-plan-only-passphrase', N'zz-plan-key'), 1, 1);
 
 ;WITH n AS (SELECT TOP (300) ROW_NUMBER() OVER (ORDER BY (SELECT NULL)) AS k FROM sys.all_objects)
 INSERT INTO Parish.StoreItem (ParishId, CategoryId, Name, Code, Quantity, UnitId, Price, PublishStatus, CreatedBy)
@@ -85,7 +88,7 @@ SET @t0 = SYSUTCDATETIME(); EXEC Parish.usp_StoreShop_Manage @ActionId = 3, @Par
 INSERT INTO @times (Call, Ms) VALUES (N'shop 3 save a cart line', DATEDIFF(MILLISECOND, @t0, SYSUTCDATETIME()));
 SET @t0 = SYSUTCDATETIME(); EXEC Parish.usp_StoreShop_Manage @ActionId = 2, @ParishId = @p, @UserId = @u;
 INSERT INTO @times (Call, Ms) VALUES (N'shop 2 cart (1 line)', DATEDIFF(MILLISECOND, @t0, SYSUTCDATETIME()));
-SET @t0 = SYSUTCDATETIME(); EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @u, @IdempotencyKey = N'plan-order-1';
+SET @t0 = SYSUTCDATETIME(); EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @u, @IdempotencyKey = N'plan-order-1', @PaymentMode = 2;
 INSERT INTO @times (Call, Ms) VALUES (N'shop 5 place an order with 100,000 orders in the table', DATEDIFF(MILLISECOND, @t0, SYSUTCDATETIME()));
 SET @t0 = SYSUTCDATETIME(); EXEC Parish.usp_StoreShop_Manage @ActionId = 6, @ParishId = @p, @UserId = @u, @PageNumber = 1, @PageSize = 20;
 INSERT INTO @times (Call, Ms) VALUES (N'shop 6 my orders, page 1 (the member has 50 orders)', DATEDIFF(MILLISECOND, @t0, SYSUTCDATETIME()));

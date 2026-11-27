@@ -176,6 +176,47 @@ namespace CatholicConnect.Parish.Application.Services.StoreDelivery
             return result;
         }
 
+        /// <summary>
+        /// Returns the delivery report: the totals, the figures by zone and by carrier.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Delivery Report sub-tab.
+        /// Request Flow: StoreDeliveryController.GetDeliveryReport() -> StoreDeliveryService.GetDeliveryReportAsync() -> IStoreDeliveryRepository.GetReportAsync().
+        /// Validation Details: StoreDeliveryReportQueryDTOValidator ran before the action; the request must carry a user.
+        /// Business Logic: Passes the days on as given; the procedure defaults and limits them.
+        /// Repository Interaction: Calls IStoreDeliveryRepository.GetReportAsync().
+        /// Response Details: Success with the report; UnAuthorized; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="query">The days.</param>
+        /// <returns>ResultArgs containing the report.</returns>
+        public async Task<ResultArgs> GetDeliveryReportAsync(StoreDeliveryReportQueryDTO query)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else
+                {
+                    result.ResultData = await repository.GetReportAsync(query);
+                    result.StatusCode = ErrorCodes.Success;
+                    result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, ParishLogMessages.GetStoreDeliveryFailed, userContext.ParishId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
         #endregion GET Methods
 
         #region POST Methods

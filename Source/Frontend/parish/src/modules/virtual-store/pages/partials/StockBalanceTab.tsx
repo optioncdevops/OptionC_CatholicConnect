@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ClipboardList, Download, FileSpreadsheet, Plus, Printer, Upload } from '@app/components/icons/fontAwesome'
+import { ClipboardList, Download, FileSpreadsheet, Printer, Upload } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -100,9 +100,6 @@ export function StockBalanceTab({ pageTitle, canWrite, onOpen }: StockBalanceTab
         emptyDescription="Try a different search or filter, or add the first item."
         toolbarActions={(
           <Row gap={2} wrap>
-            <Show when={canWrite}>
-              <Button id="btnStockBalanceStockIn" size="sm" startIcon={<Icon as={Plus} />} onClick={() => { onOpen('stockIn') }}>Stock In</Button>
-            </Show>
             <Button id="btnPrintStockBalance" size="sm" variant="outline" startIcon={<Icon as={Printer} />} disabled={!data || data.totalCount === 0} onClick={print}>Print</Button>
             <Button id="btnExportStockBalance" size="sm" variant="outline" startIcon={<Icon as={FileSpreadsheet} />} disabled={!data || data.totalCount === 0} loading={exportBalance.isPending} onClick={download}>Export To Excel</Button>
           </Row>

@@ -10,7 +10,7 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.StoreDelivery
     {
         private static readonly string[] _gets =
         [
-            nameof(StoreDeliveryController.GetDeliveryZones), nameof(StoreDeliveryController.GetDeliveryZone), nameof(StoreDeliveryController.GetDeliveries), nameof(StoreDeliveryController.GetDelivery)
+            nameof(StoreDeliveryController.GetDeliveryZones), nameof(StoreDeliveryController.GetDeliveryZone), nameof(StoreDeliveryController.GetDeliveries), nameof(StoreDeliveryController.GetDelivery), nameof(StoreDeliveryController.GetDeliveryReport)
         ];
 
         private static readonly string[] _posts =
@@ -59,14 +59,14 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.StoreDelivery
             Assert.Equal(action, Assert.Single(ActionResults.AttributesOf<ActionNameAttribute>(typeof(StoreDeliveryController), action)).Name);
         }
 
-        /// <summary>The controller declares exactly the twelve actions.</summary>
+        /// <summary>The controller declares exactly the thirteen actions.</summary>
         [Fact]
-        public void Class_DeclaresOnlyTheTwelveActions()
+        public void Class_DeclaresOnlyTheThirteenActions()
         {
             string[] actions = [.. typeof(StoreDeliveryController).GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly).Select(method => method.Name)];
 
             Assert.Equal(_gets.Concat(_posts).Concat(_deletes).Order(), actions.Order());
-            Assert.Equal(12, actions.Length);
+            Assert.Equal(13, actions.Length);
         }
 
         /// <summary>The reads carry the GET verb, the changes the POST verb and the zone delete the DELETE verb: a change is never a GET, so the right is decided by the verb.</summary>
@@ -238,6 +238,20 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.StoreDelivery
             var refused = await controller.DeleteDeliveryZone(new StoreDeliveryZoneIdDTO());
             Assert.Equal(StatusCodes.Status409Conflict, ActionResults.StatusOf(refused));
             Assert.Same(_service.Answer, Assert.IsAssignableFrom<ObjectResult>(refused).Value);
+        }
+
+        /// <summary>The delivery report passes the days to the service as given.</summary>
+        /// <returns>A task.</returns>
+        [Fact]
+        public async Task GetDeliveryReport_PassesTheDaysToTheService()
+        {
+            var controller = Create();
+            var days = new StoreDeliveryReportQueryDTO { DateFrom = new DateTime(2026, 11, 1) };
+
+            await controller.GetDeliveryReport(days);
+
+            Assert.Same(days, _service.LastArgument);
+            Assert.Equal([nameof(FakeStoreDeliveryService.GetDeliveryReportAsync)], _service.Calls);
         }
     }
 }

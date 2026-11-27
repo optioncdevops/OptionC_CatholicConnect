@@ -257,7 +257,10 @@ namespace CatholicConnect.Parish.Application.Constants
         StoreShopping = 124,
 
         /// <summary>The delivery of the Virtual Store (delivery zones, the delivery queue and its steps: pack, ship, out for delivery, delivered, failed, return to the parish), a tab granted on User Rights (script 588; Admin, Pastor and Staff Read/Write by default). The delivery setting is saved on StoreSettings (118).</summary>
-        StoreDelivery = 125
+        StoreDelivery = 125,
+
+        /// <summary>The online card payment of the Virtual Store (payments queue, payment settings and merchant account, report, refunds), a tab granted on User Rights (script 594; Admin and Pastor Read/Write, Staff Read Only by default). A refund also needs StoreReturns (121).</summary>
+        StoreOnlinePayment = 126
     }
 
     /// <summary>

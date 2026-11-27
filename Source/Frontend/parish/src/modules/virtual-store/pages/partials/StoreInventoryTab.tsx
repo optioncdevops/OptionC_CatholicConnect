@@ -19,16 +19,21 @@ export interface StoreInventoryTabProps {
   initialTab?: StoreInventoryTabKey
   /** The item the posting forms open with, or undefined. */
   initialItemId?: number
+  /** The count of presses of the Stock In button of the page header: the Stock In sub-tab opens when it changes. */
+  stockInRequest: number
+  /** Tells the page which sub-tab is open, so its header shows the right button. */
+  onSubTabChange: (tab: StoreInventoryTabKey) => void
 }
 
 /**
  * The Inventory tab of the staff page (feature 119): the stock ledger of the store. Sub-tabs Stock Balance, Stock In, Stock Out, Adjustments, Stock History, Movement Report and
  * Low Stock. The quantity of an item is never typed on the item: it is the sum of its movements, so every change of stock is posted here with its date, reason and user.
  */
-export function StoreInventoryTab({ pageTitle, canWrite, initialTab, initialItemId }: StoreInventoryTabProps) {
+export function StoreInventoryTab({ pageTitle, canWrite, initialTab, initialItemId, stockInRequest, onSubTabChange }: StoreInventoryTabProps) {
   //#region States
   const [tab, setTab] = useState<StoreInventoryTabKey>(initialTab ?? 'balance')
   const [itemId, setItemId] = useState<number | undefined>(initialItemId)
+  const [handledStockIn, setHandledStockIn] = useState(stockInRequest)
   //#endregion
 
   //#region Functions
@@ -36,7 +41,13 @@ export function StoreInventoryTab({ pageTitle, canWrite, initialTab, initialItem
     () => STORE_INVENTORY_TABS.filter((item) => canWrite || (item.key !== 'stockIn' && item.key !== 'stockOut' && item.key !== 'adjustments')).map((item) => ({ key: item.key, id: item.id, label: item.label })),
     [canWrite],
   )
-  const open = (next: StoreInventoryTabKey, id?: number) => { setItemId(id); setTab(next) }
+  const open = (next: StoreInventoryTabKey, id?: number) => { setItemId(id); setTab(next); onSubTabChange(next) }
+
+  if (stockInRequest !== handledStockIn) {
+    setHandledStockIn(stockInRequest)
+    setItemId(undefined)
+    setTab('stockIn')
+  }
   //#endregion
 
   //#region Render

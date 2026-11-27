@@ -739,6 +739,18 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>Column header of the end of the hold of an order.</summary>
         public const string OrderHoldEndsHeader = "Hold Ends";
 
+        /// <summary>Title of the online payments export.</summary>
+        public const string StorePaymentsTitle = "Virtual Store Online Payments";
+
+        /// <summary>Column header of the payment number.</summary>
+        public const string PaymentNumberHeader = "Payment";
+
+        /// <summary>Column header of the day a payment was started.</summary>
+        public const string PaymentStartedHeader = "Started On";
+
+        /// <summary>Column header of the day a payment was received.</summary>
+        public const string PaymentPaidHeader = "Paid On";
+
         /// <summary>Label of the filter of the orders that expire soon.</summary>
         public const string OrderExpiringHeader = "Expiring Within (Hours)";
 

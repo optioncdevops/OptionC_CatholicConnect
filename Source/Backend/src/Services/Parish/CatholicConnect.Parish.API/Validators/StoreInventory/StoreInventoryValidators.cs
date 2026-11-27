@@ -92,7 +92,7 @@ namespace CatholicConnect.Parish.API.Validators.StoreInventory
             });
             RuleFor(input => input.Reason).MaximumLength(StoreLimits.StockReasonMaxLength).WithMessage(ParishMessages.StoreStockReasonTooLong);
             RuleFor(input => input).Must(input => !string.IsNullOrWhiteSpace(input.Reason) || input.Rows.All(row => !string.IsNullOrWhiteSpace(row.Reason))).WithMessage(ParishMessages.StoreReasonRequired);
-            RuleFor(input => input.IdempotencyKey).Must(key => key is not null && key.Length > 0 && key.Length <= StoreLimits.IdempotencyKeyMaxLength && key.All(character => char.IsAsciiLetterOrDigit(character) || character is '-' or '_')).WithMessage(ParishMessages.StoreIdempotencyKeyInvalid).When(input => input.IdempotencyKey is not null);
+            RuleFor(input => input.IdempotencyKey).Must(key => key is not null && key.Length > 0 && key.Length <= StoreLimits.BulkIdempotencyKeyMaxLength && key.All(character => char.IsAsciiLetterOrDigit(character) || character is '-' or '_')).WithMessage(ParishMessages.StoreIdempotencyKeyInvalid).When(input => input.IdempotencyKey is not null);
         }
     }
 

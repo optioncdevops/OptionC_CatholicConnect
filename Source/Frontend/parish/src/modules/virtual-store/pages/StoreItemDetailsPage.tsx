@@ -92,7 +92,7 @@ export default function StoreItemDetailsPage() {
         </Stack>
       </PrimaryCard>
       <Show when={banner.data}>
-        {banner.data ? <StoreBanner banner={banner.data} orderingEnabled={shopOptions.data?.orderingEnabled === true} deliveryEnabled={shopOptions.data?.deliveryEnabled === true} /> : null}
+        {banner.data ? <StoreBanner banner={banner.data} orderingEnabled={shopOptions.data?.orderingEnabled === true} deliveryEnabled={shopOptions.data?.deliveryEnabled === true} onlinePaymentEnabled={shopOptions.data?.onlinePaymentAvailable === true} /> : null}
       </Show>
     </Stack>
   )

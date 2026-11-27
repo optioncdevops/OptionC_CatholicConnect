@@ -331,4 +331,103 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.StoreDelivery
         /// <summary>Gets or sets the units of the damaged items, which were not put back.</summary>
         public int DamagedUnits { get; set; }
     }
+
+    /// <summary>
+    /// The totals of the delivery report (result set 1 of Parish.usp_StoreDelivery_Report).
+    /// </summary>
+    public class StoreDeliveryReportTotalsResult
+    {
+        /// <summary>Gets or sets the delivery orders placed in the range.</summary>
+        public int OrdersCount { get; set; }
+
+        /// <summary>Gets or sets the orders still on their way (new, confirmed, packed, awaiting payment, shipped, out for delivery).</summary>
+        public int OpenCount { get; set; }
+
+        /// <summary>Gets or sets the delivered orders.</summary>
+        public int DeliveredCount { get; set; }
+
+        /// <summary>Gets or sets the orders whose delivery failed.</summary>
+        public int FailedCount { get; set; }
+
+        /// <summary>Gets or sets the orders returned to the parish.</summary>
+        public int ReturnedCount { get; set; }
+
+        /// <summary>Gets or sets the cancelled orders.</summary>
+        public int CancelledCount { get; set; }
+
+        /// <summary>Gets or sets the totals of the delivered orders.</summary>
+        public decimal DeliveredAmount { get; set; }
+
+        /// <summary>Gets or sets the delivery fees of the delivered orders.</summary>
+        public decimal DeliveryFeeAmount { get; set; }
+
+        /// <summary>Gets or sets the average hours from shipping to delivery of the delivered orders, or null when there is none.</summary>
+        public decimal? AverageHoursToDeliver { get; set; }
+
+        /// <summary>Gets or sets the first day of the range.</summary>
+        public DateTime DateFrom { get; set; }
+
+        /// <summary>Gets or sets the last day of the range.</summary>
+        public DateTime DateTo { get; set; }
+    }
+
+    /// <summary>
+    /// One zone of the delivery report (result set 2).
+    /// </summary>
+    public class StoreDeliveryReportZoneResult
+    {
+        /// <summary>Gets or sets the zone, or null for an order without a zone.</summary>
+        public int? ZoneId { get; set; }
+
+        /// <summary>Gets or sets the zone name.</summary>
+        public string ZoneName { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the delivery orders of the zone.</summary>
+        public int OrdersCount { get; set; }
+
+        /// <summary>Gets or sets the delivered orders of the zone.</summary>
+        public int DeliveredCount { get; set; }
+
+        /// <summary>Gets or sets the failed deliveries of the zone.</summary>
+        public int FailedCount { get; set; }
+
+        /// <summary>Gets or sets the orders of the zone returned to the parish.</summary>
+        public int ReturnedCount { get; set; }
+
+        /// <summary>Gets or sets the delivery fees of the delivered orders of the zone.</summary>
+        public decimal DeliveryFeeAmount { get; set; }
+    }
+
+    /// <summary>
+    /// One carrier of the delivery report (result set 3).
+    /// </summary>
+    public class StoreDeliveryReportCarrierResult
+    {
+        /// <summary>Gets or sets the carrier, or null while none is set.</summary>
+        public string? Carrier { get; set; }
+
+        /// <summary>Gets or sets the orders shipped with the carrier.</summary>
+        public int ShippedCount { get; set; }
+
+        /// <summary>Gets or sets the orders the carrier delivered.</summary>
+        public int DeliveredCount { get; set; }
+
+        /// <summary>Gets or sets the failed deliveries of the carrier.</summary>
+        public int FailedCount { get; set; }
+    }
+
+    /// <summary>
+    /// The delivery report: the totals, the figures by zone and by carrier.
+    /// </summary>
+    public class StoreDeliveryReportResult
+    {
+        /// <summary>Gets or sets the totals.</summary>
+        public StoreDeliveryReportTotalsResult Totals { get; set; } = new();
+
+        /// <summary>Gets or sets the figures by zone, the busiest first.</summary>
+        public List<StoreDeliveryReportZoneResult> Zones { get; set; } = [];
+
+        /// <summary>Gets or sets the figures by carrier, the busiest first.</summary>
+        public List<StoreDeliveryReportCarrierResult> Carriers { get; set; } = [];
+    }
 }

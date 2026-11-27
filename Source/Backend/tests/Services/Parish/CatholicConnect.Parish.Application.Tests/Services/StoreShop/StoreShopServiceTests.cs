@@ -8,6 +8,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StoreShop
     public class StoreShopServiceTests
     {
         private readonly FakeStoreShopRepository _repository = new();
+        private readonly FakeStoreRefundService _refunds = new();
         private readonly MessageLogger<StoreShopService> _logger = new();
 
         /// <summary>Gets users that are not signed in (no user, or a non-positive one).</summary>
@@ -51,7 +52,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StoreShop
         /// <returns>The service.</returns>
         private StoreShopService Service(UserContextData? user = null)
         {
-            return new StoreShopService(_repository, user ?? TestUsers.SignedIn(), _logger);
+            return new StoreShopService(_repository, _refunds, user ?? TestUsers.SignedIn(), _logger);
         }
 
         #region Reads

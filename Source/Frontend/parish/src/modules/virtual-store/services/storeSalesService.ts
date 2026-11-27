@@ -3,7 +3,7 @@ import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
 import type {
   StoreDailySalesQuery, StoreDailySalesReport, StoreItemSalesQuery, StoreItemSalesReport, StorePaymentSummary, StorePeriodQuery, StoreReturn, StoreReturnInput, StoreReturnList, StoreReturnPost,
-  StoreReturnQuery, StoreSale, StoreSaleInput, StoreSaleItemOption, StoreSaleItemSearchQuery, StoreSaleLookupQuery, StoreSaleMemberOption, StoreSaleMemberSearchQuery, StoreSaleOptions, StoreSalePost,
+  StoreReturnQuery, StoreSale, StoreSaleLookupQuery,
   StoreSaleQuery, StoreSaleRow, StoreSalesSetting, StoreSalesSettingInput, StoreSalesSummary,
 } from '../types/StoreSales.types'
 
@@ -20,15 +20,6 @@ const reportRoute = (action: string) => apiPath('parish', 'StoreSalesReport', ac
  */
 export const storeSalesService = {
   //#region Sales
-  saleOptions: async (): Promise<ApiResult<StoreSaleOptions>> =>
-    unwrapEnvelope(await httpClient.get<ApiResponse<StoreSaleOptions>>(saleRoute('GetSaleOptions'))),
-
-  saleItems: async (query: StoreSaleItemSearchQuery): Promise<ApiResult<StoreSaleItemOption[]>> =>
-    unwrapEnvelope(await httpClient.get<ApiResponse<StoreSaleItemOption[]>>(saleRoute('SearchSaleItems'), { params: query })),
-
-  saleMembers: async (query: StoreSaleMemberSearchQuery): Promise<ApiResult<StoreSaleMemberOption[]>> =>
-    unwrapEnvelope(await httpClient.get<ApiResponse<StoreSaleMemberOption[]>>(saleRoute('SearchSaleMembers'), { params: query })),
-
   sales: async (query: StoreSaleQuery): Promise<ApiResult<PagedResult<StoreSaleRow>>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<StoreSaleRow>>>(saleRoute('GetSales'), { params: query })),
 
@@ -37,9 +28,6 @@ export const storeSalesService = {
 
   salesSummary: async (query: StorePeriodQuery): Promise<ApiResult<StoreSalesSummary>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<StoreSalesSummary>>(saleRoute('GetSalesSummary'), { params: query })),
-
-  saveSale: async (input: StoreSaleInput): Promise<ApiResult<StoreSalePost>> =>
-    unwrapEnvelope(await httpClient.post<ApiResponse<StoreSalePost>>(saleRoute('SaveSale'), input)),
 
   exportSales: async (query: StoreSaleQuery): Promise<Blob> =>
     await httpClient.get<Blob>(saleRoute('ExportSales'), { params: query, responseType: 'blob' }),

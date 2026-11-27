@@ -1935,6 +1935,80 @@ namespace CatholicConnect.Parish.Infrastructure
         }
 
         /// <summary>
+        /// Parameters of the online payment procedure (Parish.usp_StorePayment_Manage, Phase D, script 595 and 598) used by the payment controllers and the payment job. The
+        /// parish (<see cref="Common.ParishId"/>), the paging and the search are those of <see cref="Common"/>; the order (<see cref="StoreOrder.OrderId"/>), the batch
+        /// (<see cref="StoreOrder.Batch"/>), the submission key, the reason, the return and the days are those of <see cref="StoreSale"/>; the caller is <see cref="Authentication.UserId"/>.
+        /// </summary>
+        public static class StorePayment
+        {
+            /// <summary>The payment attempt (the gateway PaymentId, int).</summary>
+            public const string AttemptId = "@AttemptId";
+
+            /// <summary>The refund (bigint).</summary>
+            public const string RefundId = "@RefundId";
+
+            /// <summary>Whether online payment is on (bit).</summary>
+            public const string OnlinePaymentEnabled = "@OnlinePaymentEnabled";
+
+            /// <summary>Whether pay at pickup is allowed (bit).</summary>
+            public const string AllowPayAtPickup = "@AllowPayAtPickup";
+
+            /// <summary>The minutes an unpaid online order is held (int).</summary>
+            public const string PaymentHoldMinutes = "@PaymentHoldMinutes";
+
+            /// <summary>The organisation id at the provider (int).</summary>
+            public const string ProviderOrganizationId = "@ProviderOrganizationId";
+
+            /// <summary>The merchant key, written once and never read back (nvarchar(200)).</summary>
+            public const string OrgKey = "@OrgKey";
+
+            /// <summary>The passphrase the merchant key is encrypted with (nvarchar(200), a secret of the settings, never a request value).</summary>
+            public const string EncryptionKey = "@EncryptionKey";
+
+            /// <summary>Whether the provider activated the account (bit).</summary>
+            public const string IsCardEnabled = "@IsCardEnabled";
+
+            /// <summary>Whether the call comes from the provider's settings push (bit).</summary>
+            public const string FromProvider = "@FromProvider";
+
+            /// <summary>The time the hosted page stops working (datetime2(3)).</summary>
+            public const string PageExpiresAt = "@PageExpiresAt";
+
+            /// <summary>The reference of the payment at the provider (nvarchar(100)).</summary>
+            public const string GatewayReference = "@GatewayReference";
+
+            /// <summary>The status of a provider event, 0 to 7 (tinyint).</summary>
+            public const string GatewayStatus = "@GatewayStatus";
+
+            /// <summary>The provider's event key, or null (nvarchar(100)).</summary>
+            public const string EventKey = "@EventKey";
+
+            /// <summary>The SHA-256 of the raw body of a callback (binary(32)).</summary>
+            public const string BodyHash = "@BodyHash";
+
+            /// <summary>The amount a provider event or a refund names (decimal(18, 2)).</summary>
+            public const string Amount = "@Amount";
+
+            /// <summary>The fixed failure code (tinyint).</summary>
+            public const string FailureCode = "@FailureCode";
+
+            /// <summary>The status a refund result records (tinyint).</summary>
+            public const string RefundStatus = "@RefundStatus";
+
+            /// <summary>The reference of a refund at the provider (nvarchar(100)).</summary>
+            public const string GatewayRefundReference = "@GatewayRefundReference";
+
+            /// <summary>Whether the refund is created Manual Pending because the gateway has no refund call (bit).</summary>
+            public const string ManualOnly = "@ManualOnly";
+
+            /// <summary>The attempt status filter of the queue (tinyint).</summary>
+            public const string AttemptStatus = "@AttemptStatus";
+
+            /// <summary>The payment mode of a placed order: 1 Pay At Handover, 2 Pay Online (tinyint).</summary>
+            public const string PaymentMode = "@PaymentMode";
+        }
+
+        /// <summary>
         /// Parameters of the ParishController procedures that no other controller uses; constants are added per feature.
         /// </summary>
         public static class Parish

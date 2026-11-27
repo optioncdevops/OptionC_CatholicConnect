@@ -1,10 +1,10 @@
 import { z } from 'zod'
-import type { StoreOrderCompleteFormValues } from '../types/StoreOrders.types'
-import { looksLikeCardNumber, STORE_PAYMENT_METHOD, STORE_SALES_FIELD_LIMITS, centsOf, isAmountBetween, isWholeNumberBetween } from './StoreSales.validator'
+import { isWholeNumberBetween } from './StoreSales.validator'
 
 /** The column sizes of the Phase C tables (script 583) and the limits of the order procedures; the API validators are authoritative. */
 export const STORE_ORDER_FIELD_LIMITS = Object.freeze({
   orderNotes: 500,
+  completeNotes: 250,
   orderReason: 250,
   pickupInstructions: 500,
   deliveryNote: 500,
@@ -20,7 +20,7 @@ export const STORE_ORDER_FIELD_LIMITS = Object.freeze({
 } as const)
 
 /** The statuses of an order (`StoreLimits.OrderStatus*`). */
-export const STORE_ORDER_STATUS = Object.freeze({ new: 1, confirmed: 2, packed: 3, ready: 4, completed: 5, cancelled: 6, shipped: 7, outForDelivery: 8, delivered: 9, deliveryFailed: 10, returned: 11 } as const)
+export const STORE_ORDER_STATUS = Object.freeze({ new: 1, confirmed: 2, packed: 3, ready: 4, completed: 5, cancelled: 6, shipped: 7, outForDelivery: 8, delivered: 9, deliveryFailed: 10, returned: 11, awaitingPayment: 12 } as const)
 
 /** How an order is handed over (`StoreOrder.FulfilmentType`): collected at the parish or delivered. */
 export const STORE_FULFILMENT = Object.freeze({ pickup: 1, delivery: 2 } as const)
@@ -39,14 +39,12 @@ export const STORE_ORDER_SORT = Object.freeze({
   returns: { date: 'date', number: 'number', amount: 'amount' },
 } as const)
 
-/** The hours an order is extended by when the form opens. */
-export const STORE_ORDER_DEFAULT_EXTEND_HOURS = 24
-
 /** The texts of the form rules (the same as the API validators). */
 export const STORE_ORDER_MESSAGES = Object.freeze({
   quantityRequired: 'Quantity Is Required.',
   quantityInvalid: 'Quantity Must Be A Whole Number From 1 To 99999.',
   notesTooLong: 'Notes Must Be 500 Characters Or Fewer.',
+  completeNotesTooLong: 'Notes Must Be 250 Characters Or Fewer.',
   reasonRequired: 'Reason Is Required.',
   reasonTooLong: 'Reason Must Be 250 Characters Or Fewer.',
   hoursRequired: 'Hours Is Required.',
@@ -85,11 +83,6 @@ export const storeMyOrderCancelSchema = z.object({
   reason: z.string().trim().max(STORE_ORDER_FIELD_LIMITS.orderReason, STORE_ORDER_MESSAGES.reasonTooLong),
 })
 
-/** The schema of the Extend Hold form: a whole number of hours from 1 to 720. */
-export const storeOrderExtendSchema = z.object({
-  hours: z.string().trim().min(1, STORE_ORDER_MESSAGES.hoursRequired).refine((text) => isWholeNumberBetween(text, 1, STORE_ORDER_FIELD_LIMITS.hoursMax), STORE_ORDER_MESSAGES.hoursInvalid),
-})
-
 /** The schema of the Order Settings form. */
 export const storeOrderSettingSchema = z.object({
   orderingEnabled: z.boolean(),
@@ -102,33 +95,9 @@ export const storeOrderSettingSchema = z.object({
   deliveryNote: z.string().trim().max(STORE_ORDER_FIELD_LIMITS.deliveryNote, STORE_ORDER_MESSAGES.deliveryNoteTooLong),
 })
 
-/**
- * The schema of the Complete Order form: at least one payment (a method used once, an amount above 0, a reference that is not a card number) that covers the total of the order
- * (change only against cash). A preview: the server checks the same rules and the rest.
- */
-export const storeOrderCompleteSchema = (totalCents: number, notesRule: { max: number; message: string } = { max: STORE_ORDER_FIELD_LIMITS.orderNotes, message: STORE_ORDER_MESSAGES.notesTooLong }) =>
-  z
-    .object({
-      notes: z.string().trim().max(notesRule.max, notesRule.message),
-      payments: z.array(z.object({ method: z.string(), amount: z.string().trim(), reference: z.string().trim() })).min(1, STORE_ORDER_MESSAGES.paymentRequired).max(STORE_ORDER_FIELD_LIMITS.paymentsMax, STORE_ORDER_MESSAGES.paymentRequired),
-    })
-    .superRefine((v: StoreOrderCompleteFormValues, ctx) => {
-      let paidCents = 0
-      let cashCents = 0
-      const methods = new Set<string>()
-      v.payments.forEach((payment, index) => {
-        if (payment.method === '') ctx.addIssue({ code: 'custom', path: ['payments', index, 'method'], message: STORE_ORDER_MESSAGES.paymentMethodRequired })
-        else if (methods.has(payment.method)) ctx.addIssue({ code: 'custom', path: ['payments', index, 'method'], message: STORE_ORDER_MESSAGES.paymentMethodRepeated })
-        methods.add(payment.method)
-        if (payment.amount === '') ctx.addIssue({ code: 'custom', path: ['payments', index, 'amount'], message: STORE_ORDER_MESSAGES.paymentAmountRequired })
-        else if (!isAmountBetween(payment.amount, 0.01, STORE_SALES_FIELD_LIMITS.amountMax)) ctx.addIssue({ code: 'custom', path: ['payments', index, 'amount'], message: STORE_ORDER_MESSAGES.paymentAmountInvalid })
-        else {
-          paidCents += centsOf(payment.amount)
-          if (payment.method === String(STORE_PAYMENT_METHOD.cash)) cashCents += centsOf(payment.amount)
-        }
-        if (payment.reference.length > STORE_SALES_FIELD_LIMITS.paymentReference) ctx.addIssue({ code: 'custom', path: ['payments', index, 'reference'], message: STORE_ORDER_MESSAGES.paymentReferenceTooLong })
-        else if (looksLikeCardNumber(payment.reference)) ctx.addIssue({ code: 'custom', path: ['payments', index, 'reference'], message: STORE_ORDER_MESSAGES.paymentReferenceCardNumber })
-      })
-      if (v.payments.length > 0 && paidCents < totalCents) ctx.addIssue({ code: 'custom', path: ['payments'], message: STORE_ORDER_MESSAGES.paymentShort })
-      else if (paidCents > totalCents && cashCents < paidCents - totalCents) ctx.addIssue({ code: 'custom', path: ['payments'], message: STORE_ORDER_MESSAGES.changeNeedsCash })
-    })
+/** The schema of the Complete Order form for an order paid online: a note only and no payment (the API takes none for an order paid by card). */
+export const storeOrderPaidSchema = (notesRule: { max: number; message: string } = { max: STORE_ORDER_FIELD_LIMITS.completeNotes, message: STORE_ORDER_MESSAGES.completeNotesTooLong }) =>
+  z.object({
+    notes: z.string().trim().max(notesRule.max, notesRule.message),
+    payments: z.array(z.object({ method: z.string(), amount: z.string().trim(), reference: z.string().trim() })).max(0),
+  })

@@ -4,7 +4,7 @@ import { httpClient } from '@app/config/httpClient'
 import type {
   StoreDeliveryDeliveredInput, StoreDeliveryDeliveredOutcome, StoreDeliveryDetail, StoreDeliveryFailedInput, StoreDeliveryFee, StoreDeliveryQuery, StoreDeliveryQueue, StoreDeliveryReturnInput,
   StoreDeliveryReturnOutcome, StoreDeliveryShipInput, StoreDeliveryStepInput, StoreDeliveryStepOutcome, StoreDeliveryZone, StoreDeliveryZoneOutcome, StoreDeliveryZoneQuery, StoreDeliveryZoneRow,
-  StoreDeliveryZoneSaveInput, StoreMyDeliveryZone,
+  StoreDeliveryReport, StoreDeliveryReportQuery, StoreDeliveryZoneSaveInput, StoreMyDeliveryZone,
 } from '../types/StoreDelivery.types'
 
 const deliveryRoute = (action: string) => apiPath('parish', 'StoreDelivery', action)
@@ -44,6 +44,9 @@ export const storeDeliveryService = {
 
   delivery: async (orderId: number): Promise<ApiResult<StoreDeliveryDetail>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<StoreDeliveryDetail>>(deliveryRoute('GetDelivery'), { params: { orderId } })),
+
+  report: async (query: StoreDeliveryReportQuery): Promise<ApiResult<StoreDeliveryReport>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<StoreDeliveryReport>>(deliveryRoute('GetDeliveryReport'), { params: query })),
 
   pack: async (input: StoreDeliveryStepInput): Promise<ApiResult<StoreDeliveryStepOutcome>> =>
     unwrapEnvelope(await httpClient.post<ApiResponse<StoreDeliveryStepOutcome>>(deliveryRoute('PackDelivery'), input)),

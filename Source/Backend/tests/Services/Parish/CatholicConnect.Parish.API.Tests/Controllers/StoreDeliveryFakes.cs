@@ -57,6 +57,14 @@ namespace CatholicConnect.Parish.API.Tests.Controllers
             return Record(nameof(GetDeliveryAsync), input);
         }
 
+        /// <summary>Records GetDeliveryReportAsync.</summary>
+        /// <param name="query">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetDeliveryReportAsync(StoreDeliveryReportQueryDTO query)
+        {
+            return Record(nameof(GetDeliveryReportAsync), query);
+        }
+
         /// <summary>Records SaveDeliveryZoneAsync.</summary>
         /// <param name="input">The argument.</param>
         /// <returns>The configured answer.</returns>

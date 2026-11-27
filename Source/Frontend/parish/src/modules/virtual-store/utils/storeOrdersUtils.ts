@@ -1,19 +1,19 @@
 import type { TableState } from '@app/components/dataTable'
 import type { BadgeTone } from '@app/components/ui'
+import { formatUtcDateTime } from '@app/utilities/dateFormat'
 import { emptyToUndefined, intToText, toNumberOrUndefined, toPositiveInt } from '@app/utilities/valueConvert'
 import type { StoreDeliveryAddressFormValues, StoreDeliveryAddressInput } from '../types/StoreDelivery.types'
 import type {
   StoreCartFormValues, StoreMyOrderCancelInput, StoreMyOrderQuery, StoreMyReceiptQuery, StoreMyReturnQuery, StoreOrderCancelFormValues, StoreOrderCancelInput, StoreOrderCompleteFormValues,
-  StoreOrderCompleteInput, StoreOrderExtendFormValues, StoreOrderExtendInput, StoreOrderFilters, StoreOrderPlaceInput, StoreOrderQuery, StoreOrderSetting, StoreOrderSettingFormValues,
-  StoreOrderSettingInput, StoreOrderStatusInput, StoreShopTab, StoreOrdersSubTab,
+  StoreOrderCompleteInput, StoreOrderFilters, StoreOrderPlaceInput, StoreOrderQuery, StoreOrderSetting, StoreOrderSettingFormValues,
+  StoreOrderSettingInput, StoreOrderStatusInput, StorePackingSlipState, StoreShopTab,
 } from '../types/StoreOrders.types'
-import { STORE_PAYMENT_METHOD } from '../validators/StoreSales.validator'
-import { STORE_FULFILMENT, STORE_ORDER_DEFAULT_EXTEND_HOURS, STORE_ORDER_STATUS } from '../validators/StoreOrders.validator'
+import { STORE_FULFILMENT, STORE_ORDER_STATUS } from '../validators/StoreOrders.validator'
 
 //#region Constants
 
 /** The routes the order screens use: the rights rows of the shopping area (feature 124) and of the order queue (feature 123). */
-export const STORE_ORDER_PATHS = Object.freeze({ shopRights: '/virtual-store/shop', ordersRights: '/virtual-store/orders' } as const)
+export const STORE_ORDER_PATHS = Object.freeze({ shopRights: '/virtual-store/shop', ordersRights: '/virtual-store/orders', packingSlip: '/store-packing-slip-print' } as const)
 
 /** The tabs of the shopping area of a member, in order. */
 export const STORE_SHOP_TABS: readonly { key: StoreShopTab; id: string; label: string }[] = Object.freeze([
@@ -24,11 +24,6 @@ export const STORE_SHOP_TABS: readonly { key: StoreShopTab; id: string; label: s
   { key: 'returns', id: 'tabStoreShopReturns', label: 'My Returns' },
 ])
 
-/** The sub-tabs of the Orders tab of the office, in order. */
-export const STORE_ORDERS_TABS: readonly { key: StoreOrdersSubTab; id: string; label: string }[] = Object.freeze([
-  { key: 'queue', id: 'tabStoreOrdersQueue', label: 'Order Queue' },
-  { key: 'settings', id: 'tabStoreOrdersSettings', label: 'Order Settings' },
-])
 
 /** The label and tone of the status of an order. */
 export const STORE_ORDER_STATUS_VIEW: Record<number, { label: string; tone: BadgeTone }> = {
@@ -43,6 +38,7 @@ export const STORE_ORDER_STATUS_VIEW: Record<number, { label: string; tone: Badg
   [STORE_ORDER_STATUS.delivered]: { label: 'Delivered', tone: 'success' },
   [STORE_ORDER_STATUS.deliveryFailed]: { label: 'Delivery Failed', tone: 'danger' },
   [STORE_ORDER_STATUS.returned]: { label: 'Returned To Parish', tone: 'warning' },
+  [STORE_ORDER_STATUS.awaitingPayment]: { label: 'Awaiting Payment', tone: 'warning' },
 }
 
 /** The statuses an order list can be filtered by. */
@@ -78,8 +74,14 @@ export const storeShopTabFrom = (state: unknown): StoreShopTab | undefined => {
 
 //#region Status
 
-/** True while the order is open: it can still be cancelled, extended or moved on. */
-export const isOpenOrder = (status: number): boolean => status >= STORE_ORDER_STATUS.new && status <= STORE_ORDER_STATUS.ready
+/** True while the order is open: it can still be cancelled, extended or moved on (an order awaiting its online payment is open too). */
+export const isOpenOrder = (status: number): boolean => (status >= STORE_ORDER_STATUS.new && status <= STORE_ORDER_STATUS.ready) || status === STORE_ORDER_STATUS.awaitingPayment
+
+/** True while the order waits for its online payment: it holds stock for the hold time and has no pickup or delivery step yet. */
+export const isAwaitingPayment = (status: number): boolean => status === STORE_ORDER_STATUS.awaitingPayment
+
+/** The end of the hold as text for a list or a dialog, or `-` when the order is not open or has no hold (an order paid online has none: the API sends null). */
+export const heldUntilText = (status: number, expiresAt: string | null): string => (isOpenOrder(status) && expiresAt !== null ? formatUtcDateTime(expiresAt) : '-')
 
 /** True for an order that is delivered to the member (its steps are the delivery steps of the Delivery tab). */
 export const isDeliveryOrder = (fulfilmentType: number): boolean => fulfilmentType === STORE_FULFILMENT.delivery
@@ -141,12 +143,12 @@ export const toDeliveryAddressInput = (v: StoreDeliveryAddressFormValues): Store
 })
 
 /** The empty cart form: a pickup, no note, no address. */
-export const emptyStoreCartForm = (): StoreCartFormValues => ({ notes: '', fulfilmentType: String(STORE_FULFILMENT.pickup), ...emptyStoreDeliveryAddress() })
+export const emptyStoreCartForm = (): StoreCartFormValues => ({ notes: '', fulfilmentType: String(STORE_FULFILMENT.pickup), paymentMode: '', ...emptyStoreDeliveryAddress() })
 
-/** The body of `PlaceOrder`: the address goes only with a delivery. */
-export const toPlaceOrderInput = (v: StoreCartFormValues, idempotencyKey: string): StoreOrderPlaceInput => {
+/** The body of `PlaceOrder`: the payment mode chosen (1 at hand-over, 2 online); the address goes only with a delivery. */
+export const toPlaceOrderInput = (v: StoreCartFormValues, idempotencyKey: string, paymentMode: number): StoreOrderPlaceInput => {
   const delivery = v.fulfilmentType === String(STORE_FULFILMENT.delivery)
-  return { notes: emptyToUndefined(v.notes), idempotencyKey, fulfilmentType: delivery ? STORE_FULFILMENT.delivery : STORE_FULFILMENT.pickup, address: delivery ? toDeliveryAddressInput(v) : undefined }
+  return { notes: emptyToUndefined(v.notes), idempotencyKey, fulfilmentType: delivery ? STORE_FULFILMENT.delivery : STORE_FULFILMENT.pickup, paymentMode, address: delivery ? toDeliveryAddressInput(v) : undefined }
 }
 
 /** The body of `CancelMyOrder` (the reason is optional for a member). */
@@ -157,15 +159,6 @@ export const toOrderCancelInput = (orderId: number, v: StoreOrderCancelFormValue
 
 /** The body of `ChangeOrderStatus`. */
 export const toOrderStatusInput = (orderId: number, toStatus: number): StoreOrderStatusInput => ({ orderId, toStatus })
-
-/** The Extend Hold form with the usual number of hours. */
-export const emptyStoreExtendForm = (): StoreOrderExtendFormValues => ({ hours: String(STORE_ORDER_DEFAULT_EXTEND_HOURS) })
-
-/** The body of `ExtendOrder`. */
-export const toOrderExtendInput = (orderId: number, v: StoreOrderExtendFormValues): StoreOrderExtendInput => ({ orderId, hours: toPositiveInt(v.hours) ?? 0 })
-
-/** The Complete Order form: one cash payment of the full total, which the office changes to what the member hands over. */
-export const completeOrderFormValues = (total: number): StoreOrderCompleteFormValues => ({ notes: '', payments: [{ method: String(STORE_PAYMENT_METHOD.cash), amount: String(total), reference: '' }] })
 
 /** The body of `CompleteOrder`. */
 export const toOrderCompleteInput = (orderId: number, v: StoreOrderCompleteFormValues, idempotencyKey: string): StoreOrderCompleteInput => ({
@@ -198,8 +191,14 @@ export const toOrderSettingInput = (v: StoreOrderSettingFormValues): StoreOrderS
   maxLinesPerOrder: toPositiveInt(v.maxLinesPerOrder) ?? 0,
   pickupInstructions: emptyToUndefined(v.pickupInstructions),
   deliveryEnabled: v.deliveryEnabled,
-  allowCashOnDelivery: v.allowCashOnDelivery,
+  allowCashOnDelivery: false,
   deliveryNote: emptyToUndefined(v.deliveryNote),
 })
 
 //#endregion
+
+/** The order the packing slip print page received in `location.state`, or `undefined`. */
+export const storePackingSlipStateFrom = (state: unknown): StorePackingSlipState | undefined => {
+  if (typeof state !== 'object' || state === null || !('orderId' in state) || typeof state.orderId !== 'number' || !('backTo' in state) || typeof state.backTo !== 'string') return undefined
+  return { orderId: state.orderId, backTo: state.backTo, backTab: 'backTab' in state && typeof state.backTab === 'string' ? state.backTab : undefined }
+}

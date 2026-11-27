@@ -76,7 +76,7 @@ export const STORE_INVENTORY_PATHS = Object.freeze({ print: '/store-inventory-pr
 export const storeStaffTabFrom = (state: unknown): StoreStaffTab | undefined => {
   if (typeof state !== 'object' || state === null || !('tab' in state)) return undefined
   const { tab } = state
-  return tab === 'overview' || tab === 'items' || tab === 'categories' || tab === 'inventory' || tab === 'sales' || tab === 'orders' || tab === 'delivery' || tab === 'returns' || tab === 'reports' || tab === 'settings' ? tab : undefined
+  return tab === 'overview' || tab === 'items' || tab === 'categories' || tab === 'inventory' || tab === 'sales' || tab === 'orders' || tab === 'delivery' || tab === 'payments' || tab === 'returns' || tab === 'reports' || tab === 'settings' ? tab : undefined
 }
 
 /** The sub-tab and the item the Inventory tab opens with (`location.state`: `{ tab: 'inventory', inventoryTab, itemId }`). */

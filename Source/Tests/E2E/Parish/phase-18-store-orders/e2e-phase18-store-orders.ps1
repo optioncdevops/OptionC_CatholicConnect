@@ -4,18 +4,24 @@
 # over-reservation, the repeated submission key, an item that can no longer be ordered, the limit of open orders, cancellation by the member and by the office (stock released), the status
 # steps and the refused backward moves, the completion at pickup (one receipt, stock deducted once, the Phase B sale and ledger, an underpayment refused, a replay), the extension of a hold,
 # the expiry of an order whose hold has passed, My Orders, My Receipts and My Returns (the caller's own rows only, another member's order is 404), the isolation between two parishes and
-# the Title Case of every message, against a running Parish API and the development database.
-# Usage (the API must be running; direct: http://localhost:5084, through the gateway: http://localhost:5080/parish):
-#   powershell -File e2e-phase18-store-orders.ps1 [-BaseUrl http://localhost:5084] [-WaitForExpirySeconds 0]
-# The expiry worker of the API ticks every IntervalMinutes (5 by default). With -WaitForExpirySeconds 0 (the default) the script moves the hold of one order into the past and runs the same
-# procedure the worker runs (Parish.usp_StoreOrder_Manage action 10, for the test parish only); with a value above 0 it waits that long for the worker itself (use 330 or more).
-# The database connection is read from the user-secrets of the Parish API project (ConnectionStrings:ConnString) or, when there are none, from the environment variable
-# ConnectionStrings__ConnString (the same name the API reads); nothing secret is printed or written. The script creates a fictional diocese (Hawaii time zone) with two parishes, a role
+# the Title Case of every message, against a Parish API this script starts itself and the development database.
+# THE STORE IS ONLINE-ONLY: members pay by card online, nothing is paid at hand-over. An order is placed with payment mode 2 (the default) and starts Awaiting Payment (status 12, held for the
+# payment minutes); the script pays it by playing the payment provider (Start Payment, then a signed callback, the Fake gateway) before the office can confirm, pack, ready or complete it. Complete
+# Order of a paid order takes no payment form (a cash form is refused, -29) and posts one Card sale; an unpaid order cannot be completed (409). Changes of this rework: E18-25 and E18-26 to E18-29
+# complete a paid order with no cash (the underpaid and no payment cases are replaced by the refused cash form), E18-34 no longer extends a hold (Extend Hold is refused, 409, for an order that is
+# awaiting payment or paid), E18-35 expires an order that is awaiting payment, E18-38 (new) pays the first order, E18-39 (new) checks the online-only rules (pay at hand-over 400, pay at pickup
+# setting 400, the default is Awaiting Payment).
+# Usage (nothing has to be running; the script builds the Parish API into a temporary folder, starts it on a free port with the Fake payment provider and a random callback secret, and stops it again):
+#   powershell -File e2e-phase18-store-orders.ps1 [-ApiOutput <folder of a built Parish API>] [-Port 0]
+# The expiry worker of the API is switched off; the script moves the hold of one order into the past and runs the same procedure the worker runs (Parish.usp_StoreOrder_Manage action 10, for the
+# test parish only). The API process gets its secrets (the callback secret and the merchant key pass phrase, random, 40 characters) only through its environment; they are never printed.
+# The database connection is read from the user-secrets of the Parish API project (ConnectionStrings:ConnString), from the environment variable
+# ConnectionStrings__ConnString (the same name the API reads) or from the Development appsettings of the API; nothing secret is printed or written. The script creates a fictional diocese (Hawaii time zone) with two parishes, a role
 # of parish one without a right on the store, an administrator, a pastor (no member row), a staff user, two members (one is an associate pastor), a user without a right of parish one and
 # an administrator of parish two who is also a member there, e-mails ending @e2e.catholicconnect.local, one random password generated here, and removes everything it created in the
 # finally block, the orders, sales, returns and ledger rows included (the clean-up session sets SESSION_CONTEXT 'StoreLedgerPurge'). No existing row is changed. The default rights of
 # scripts 578, 580 and 585 apply (Admin, Pastor and Staff Read/Write on 123; Admin, Pastor, Staff, Associate Pastor and Member Read/Write on 124; Admin on 118).
-param([string]$BaseUrl = 'http://localhost:5084', [int]$WaitForExpirySeconds = 0)
+param([string]$ApiOutput = '', [int]$Port = 0)
 
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Net.Http
@@ -28,7 +34,12 @@ if (-not $connection)
     $line = (dotnet user-secrets list --project $project) | Where-Object { $_ -like 'ConnectionStrings:ConnString*' } | Select-Object -First 1
     if ($line) { $connection = $line.Substring($line.IndexOf('=') + 1).Trim() }
 }
-if (-not $connection) { throw 'The connection string is neither in the user-secrets of the Parish API project nor in ConnectionStrings__ConnString.' }
+if (-not $connection)
+{
+    $development = Join-Path $project 'appsettings.Development.json'
+    if (Test-Path $development) { $connection = (Get-Content $development -Raw | ConvertFrom-Json).ConnectionStrings.ConnString }
+}
+if (-not $connection) { throw 'The connection string is neither in the user-secrets of the Parish API project, nor in ConnectionStrings__ConnString, nor in the Development appsettings.' }
 $parts = @{}
 foreach ($pair in $connection.Split(';')) { if ($pair -match '^\s*([^=]+)=(.*)$') { $parts[$Matches[1].Trim().ToLower()] = $Matches[2].Trim() } }
 $server = $parts['server']; if (-not $server) { $server = $parts['data source'] }
@@ -121,12 +132,69 @@ function New-Pay([int]$method, $amount) { return @{ method = $method; amount = $
 
 function Set-Cart([string]$token, [int]$itemId, [int]$quantity) { return Invoke-Api $BaseUrl 'POST' 'StoreShop' 'SaveCartLine' @{ itemId = $itemId; quantity = $quantity } $token }
 
-function Send-Place([string]$token, [string]$key = '', [string]$notes = '')
+# Place an order: no payment mode is sent (the default is 2, pay online, the only one the store accepts); the order starts Awaiting Payment (12).
+function Send-Place([string]$token, [string]$key = '', [string]$notes = '', $mode = $null)
 {
     if (-not $key) { $key = New-Key }
     $body = @{ idempotencyKey = $key }
     if ($notes) { $body['notes'] = $notes }
+    if ($null -ne $mode) { $body['paymentMode'] = $mode }
     return Invoke-Api $BaseUrl 'POST' 'StoreShop' 'PlaceOrder' $body $token
+}
+
+function Get-Hmac([string]$text)
+{
+    $hmac = New-Object System.Security.Cryptography.HMACSHA256 (, [Text.Encoding]::UTF8.GetBytes($script:callbackSecret))
+    $hash = $hmac.ComputeHash([Text.Encoding]::UTF8.GetBytes($text)); $hmac.Dispose()
+    return (($hash | ForEach-Object { $_.ToString('x2') }) -join '')
+}
+
+# The signed callback, as the provider sends it: the body is JSON, the header is the hex HMAC-SHA256 of the exact body bytes.
+function Send-Callback([int]$attemptId, [int]$status, [int]$partner)
+{
+    $body = ([ordered]@{ providerReference = "FAKE-$attemptId"; paymentId = $attemptId; partnerUserId = $partner; paymentStatusId = $status } | ConvertTo-Json -Compress)
+    $arguments = @{ Uri = "$script:BaseUrl/api/v1/StorePaymentCallback/Callback"; Method = 'POST'; Headers = @{ 'X-Payment-Signature' = (Get-Hmac $body) }; UseBasicParsing = $true; Body = [Text.Encoding]::UTF8.GetBytes($body); ContentType = 'application/json' }
+    try
+    {
+        $response = Invoke-WebRequest @arguments
+        return ConvertTo-Answer ([int]$response.StatusCode) $response.Content 'POST'
+    }
+    catch
+    {
+        $failure = $_.Exception.Response
+        if (-not $failure) { throw }
+        return ConvertTo-Answer ([int]$failure.StatusCode) ((New-Object System.IO.StreamReader($failure.GetResponseStream())).ReadToEnd()) 'POST'
+    }
+}
+
+# Pay an order awaiting payment the way the provider does: Start Payment (the member), then a signed Funded callback (status 3) for the stored total. Returns the callback answer.
+function Use-Payment([string]$token, [long]$orderId, [int]$partner)
+{
+    $started = Invoke-Api $BaseUrl 'POST' 'StoreShop' 'StartPayment' @{ orderId = $orderId; idempotencyKey = (New-Key) } $token
+    return Send-Callback ([int]$started.Data.attemptId) 3 $partner
+}
+
+# Place one order of the caller's cart and pay it online: returns the order id, its number and the callback answer.
+function New-PaidOrder([string]$token, [int]$partner, [int]$itemId, [int]$quantity)
+{
+    Set-Cart $token $itemId $quantity | Out-Null
+    $placed = Send-Place $token
+    $orderId = [long]$placed.Data.orderId
+    $callback = Use-Payment $token $orderId $partner
+    return [pscustomobject]@{ OrderId = $orderId; Number = [string]$placed.Data.orderNumber; Callback = $callback }
+}
+
+function Get-OrderPay([long]$orderId) { return Get-Scalar "SELECT CONCAT(Status, '|', PaymentMode, '|', PaymentStatus, '|', PaidAmount) FROM Parish.StoreOrder WHERE Id = $orderId" }
+function Get-HistoryNotes([long]$orderId) { return (Invoke-Sql "SELECT ISNULL(STRING_AGG(Note, '|') WITHIN GROUP (ORDER BY Id), '-') FROM Parish.StoreOrderStatusHistory WHERE OrderId = $orderId" | Where-Object { $_ -and $_.Trim() } | Select-Object -Last 1) }
+
+function Send-PaySettings([string]$token, $enabled, $atPickup = $false, $hold = 30) { return Invoke-Api $BaseUrl 'POST' 'StorePaymentOffice' 'SavePaymentSettings' @{ onlinePaymentEnabled = $enabled; allowPayAtPickup = $atPickup; paymentHoldMinutes = $hold } $token }
+
+# Merchant account (the key is write-only) and online payment on, no pay at pickup, a 30 minute hold.
+function Enable-OnlinePayment([string]$token)
+{
+    $account = Invoke-Api $BaseUrl 'POST' 'StorePaymentOffice' 'SavePaymentAccount' @{ providerOrganizationId = 501; orgKey = $script:merchantKey; isActive = $true; isCardEnabled = $true } $token
+    $settings = Send-PaySettings $token $true $false 30
+    return "$($account.Status) $($settings.Status)"
 }
 
 function Send-Status([string]$token, [long]$orderId, [int]$to) { return Invoke-Api $BaseUrl 'POST' 'StoreOrder' 'ChangeOrderStatus' @{ orderId = $orderId; toStatus = $to } $token }
@@ -165,13 +233,87 @@ function Get-Available([string]$token, [int]$categoryId, [int]$itemId)
 }
 #endregion
 
+#region The API process
+$apiPort = 0
+$apiProcess = $null
+$scratch = Join-Path $env:TEMP "cc-e2e-$([guid]::NewGuid().ToString('N').Substring(0, 8))"
+New-Item -ItemType Directory -Path $scratch | Out-Null
+
+# A random secret of 40 letters and digits made from the system random number generator; never printed.
+function New-Secret
+{
+    $bytes = New-Object byte[] 30
+    $generator = [Security.Cryptography.RandomNumberGenerator]::Create(); $generator.GetBytes($bytes); $generator.Dispose()
+    return ([Convert]::ToBase64String($bytes) -replace '[^A-Za-z0-9]', 'x').Substring(0, 40)
+}
+
+function Test-PortFree([int]$candidate)
+{
+    if (@(Get-NetTCPConnection -LocalPort $candidate -ErrorAction SilentlyContinue).Count -gt 0) { return $false }
+    try { $probe = New-Object System.Net.Sockets.TcpListener ([Net.IPAddress]::Loopback, $candidate); $probe.Start(); $probe.Stop(); return $true } catch { return $false }
+}
+
+# Stops only the API process this script started.
+function Stop-Api
+{
+    if ($script:apiProcess -and -not $script:apiProcess.HasExited) { Stop-Process -Id $script:apiProcess.Id -Force; $script:apiProcess.WaitForExit(15000) | Out-Null }
+    $script:apiProcess = $null
+}
+
+# Starts the Parish API of the output folder on a free port with the settings it needs (environment variables of the API process only; the payment secrets are random and never printed).
+function Start-Api
+{
+    Stop-Api
+    $first = if ($Port -gt 0) { $Port } else { 5084 }
+    $candidate = $first
+    while (-not (Test-PortFree $candidate) -and $candidate -lt $first + 60) { $candidate++ }
+    if (-not (Test-PortFree $candidate)) { throw 'No free port was found for the API.' }
+    $script:apiPort = $candidate
+    $script:BaseUrl = "http://localhost:$candidate"
+    $values = @{ ASPNETCORE_ENVIRONMENT = 'Development'; StorePayment__Provider = 'Fake'; StorePayment__CallbackSecret = $script:callbackSecret; MattMoney__OrgKeyEncryptionKey = $script:passPhrase; StorePaymentJob__Enabled = 'false'; StoreOrderExpiry__Enabled = 'false' }
+    foreach ($name in $values.Keys) { Set-Item -Path "Env:$name" -Value ([string]$values[$name]) }
+    $out = Join-Path $scratch 'api.out.txt'; $err = Join-Path $scratch 'api.err.txt'
+    try
+    {
+        $script:apiProcess = Start-Process -FilePath 'dotnet' -ArgumentList @("`"$script:apiDll`"", '--urls', $script:BaseUrl) -WorkingDirectory $script:apiDir -RedirectStandardOutput $out -RedirectStandardError $err -WindowStyle Hidden -PassThru
+    }
+    finally
+    {
+        foreach ($name in $values.Keys) { Remove-Item -Path "Env:$name" -ErrorAction SilentlyContinue }
+    }
+
+    $deadline = (Get-Date).AddSeconds(120)
+    while ((Get-Date) -lt $deadline)
+    {
+        if ($script:apiProcess.HasExited) { throw "The API stopped at start (exit code $($script:apiProcess.ExitCode)); see the first lines of $err" }
+        if (@(Get-NetTCPConnection -LocalPort $script:apiPort -State Listen -ErrorAction SilentlyContinue).Count -gt 0) { return }
+        Start-Sleep -Milliseconds 500
+    }
+
+    throw 'The API did not start within 120 seconds.'
+}
+#endregion
 $tag = "p18$(Get-Random -Minimum 100000 -Maximum 999999)"
 $domain = '@e2e.catholicconnect.local'
 $pass = New-Password
+$callbackSecret = New-Secret; $passPhrase = New-Secret; $merchantKey = "mk-$tag-$(New-Secret)"; $BaseUrl = ''
 $mail = @{ admin = "$tag.admin$domain"; pastor = "$tag.pastor$domain"; staff = "$tag.staff$domain"; member = "$tag.member$domain"; none = "$tag.none$domain"; assoc = "$tag.assoc$domain"; admin2 = "$tag.admin2$domain" }
 
 try
 {
+    #region Build and start the API
+    if ($ApiOutput) { $apiDir = (Resolve-Path $ApiOutput).Path }
+    else
+    {
+        $apiDir = Join-Path $env:TEMP 'cc-e2e18-api'
+        & dotnet build (Join-Path $project 'CatholicConnect.Parish.API.csproj') "-p:OutDir=$apiDir\" --nologo -v q | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw 'The Parish API did not build.' }
+    }
+    $apiDll = Join-Path $apiDir 'CatholicConnect.Parish.API.dll'
+    if (-not (Test-Path $apiDll)) { throw "CatholicConnect.Parish.API.dll is not in $apiDir." }
+    Start-Api
+    #endregion
+
     #region Setup
     $setup = @"
 DECLARE @StateId int = (SELECT TOP (1) Id FROM dbo.State WHERE CountryId = 1 AND IsActive = 1 ORDER BY Id);
@@ -205,10 +347,10 @@ INSERT INTO Parish.Member (ParishId, FamilyId, UserId, Code, FirstName, LastName
  (@ParishId, @F1, (SELECT Id FROM dbo.UserDetails WHERE Email = N'$($mail.member)'), N'$tag-M1', N'Mary', N'Testmember', '1990-06-15', 1, 1, 1, N'5550001111', 1, 0),
  (@ParishId, @F1, (SELECT Id FROM dbo.UserDetails WHERE Email = N'$($mail.assoc)'), N'$tag-M3', N'Anna', N'Associate', '1985-03-20', 1, 1, 1, N'5550001222', 1, 0),
  (@Parish2Id, @F2, (SELECT Id FROM dbo.UserDetails WHERE Email = N'$($mail.admin2)'), N'$tag-M2', N'Oto', N'Othermember', '1980-01-01', 0, 1, 1, N'5550009111', 1, 0);
-SELECT CONCAT(@ParishId, '|', @Parish2Id, '|', @NoneRoleId, '|', (SELECT UserId FROM Parish.Member WHERE Code = N'$tag-M1'), '|', (SELECT UserId FROM Parish.Member WHERE Code = N'$tag-M3'), '|', (SELECT Id FROM dbo.UserDetails WHERE Email = N'$($mail.admin)'));
+SELECT CONCAT(@ParishId, '|', @Parish2Id, '|', @NoneRoleId, '|', (SELECT UserId FROM Parish.Member WHERE Code = N'$tag-M1'), '|', (SELECT UserId FROM Parish.Member WHERE Code = N'$tag-M3'), '|', (SELECT Id FROM dbo.UserDetails WHERE Email = N'$($mail.admin)'), '|', (SELECT Id FROM dbo.UserDetails WHERE Email = N'$($mail.admin2)'));
 "@
     $ids = (Get-Scalar $setup).Split('|')
-    $parishId = [int]$ids[0]; $parish2Id = [int]$ids[1]; $adminUserId = [int]$ids[5]
+    $parishId = [int]$ids[0]; $parish2Id = [int]$ids[1]; $adminUserId = [int]$ids[5]; $memberUserId = [int]$ids[3]; $assocUserId = [int]$ids[4]; $admin2UserId = [int]$ids[6]
 
     $tokens = @{}; $codes = @()
     foreach ($who in @('admin', 'pastor', 'staff', 'member', 'none', 'assoc', 'admin2'))
@@ -262,6 +404,7 @@ SELECT CONCAT(@ParishId, '|', @Parish2Id, '|', @NoneRoleId, '|', (SELECT UserId 
     $candle = Add-Item $admin $catGoods "Votive Candle $tag" 100 3.00
     $scarce = Add-Item $admin $catGoods "Scarce Card $tag" 2 2.00
     $retired = Add-Item $admin $catGoods "Retired Card $tag" 5 1.00
+    $payOn = Enable-OnlinePayment $admin
     #endregion
 
     #region E18-05 ordering off
@@ -339,16 +482,20 @@ SELECT CONCAT(@ParishId, '|', @Parish2Id, '|', @NoneRoleId, '|', (SELECT UserId 
     $orderA = [long]$pa.Data.orderId
     $numberA = [string]$pa.Data.orderNumber
     $hoursA = Get-Scalar "SELECT DATEDIFF(MINUTE, CreatedAt, ExpiresAt) FROM Parish.StoreOrder WHERE Id = $orderA"
-    Add-Compare 'E18-10' 'Place Order from a cart of 3 rosaries and a Bible: 201 with the order number (the first of the parish), the total with tax 30.25, replayed False, a hold of 48 hours, and the cart is empty afterwards' "201 Order Placed Successfully. O-000001 total 30.25 replayed False hold 2880 minutes cart lines 0" "$($pa.Status) $($pa.Message) $numberA total $(Format-Money $pa.Data.total) replayed $($pa.Data.replayed) hold $hoursA minutes cart lines $(@((Invoke-Api $BaseUrl 'GET' 'StoreShop' 'GetCart' $null $member).Data.lines).Count)"
+    Add-Compare 'E18-10' 'Place Order from a cart of 3 rosaries and a Bible (no payment mode sent, so the online default): 201 with the order number (the first of the parish), the total with tax 30.25, replayed False, the 30 minute payment hold (not the 48 hours of the order settings), and the cart is empty afterwards' "201 Order Placed Successfully. O-000001 total 30.25 replayed False hold 30 minutes cart lines 0" "$($pa.Status) $($pa.Message) $numberA total $(Format-Money $pa.Data.total) replayed $($pa.Data.replayed) hold $hoursA minutes cart lines $(@((Invoke-Api $BaseUrl 'GET' 'StoreShop' 'GetCart' $null $member).Data.lines).Count)"
     Add-Compare 'E18-11' 'The reservation: physical stock unchanged (20 rosaries, 10 Bibles) and the reserved quantity raised (3 and 1); the catalogue and the New Sale item search show the available quantity (17 and 9)' "rosary 20/3 bible 10/1; rosary catalogue 17, new sale 17; bible catalogue 9, new sale 9" "rosary $(Get-Stock $rosary) bible $(Get-Stock $bible); rosary $(Get-Available $admin $catGoods $rosary); bible $(Get-Available $admin $catGoods $bible)"
     $mo = Get-MyOrder $member $orderA
     $hd = $mo.Data.header
     $lineText = (@($mo.Data.lines) | Sort-Object itemId | ForEach-Object { "$($_.quantity) x $(Format-Money $_.unitPrice)" }) -join ' + '
-    Add-Compare 'E18-12' 'My Order: status New, the figures saved at placing (subtotal 27.50, tax rate 10, tax 2.75, total 30.25), the note, the lines with the price at placing, one history row (New), the pickup instructions and Can Cancel true' "200 $numberA status 1 New subtotal 27.50 rate 10.00 tax 2.75 total 30.25 note $placeNote; lines 3 x 5.00 + 1 x 12.50; history 1 To 1; pickup Collect At The Parish Office; canCancel True" "$($mo.Status) $($hd.orderNumber) status $($hd.status) $($hd.statusName) subtotal $(Format-Money $hd.subtotal) rate $($hd.taxRate) tax $(Format-Money $hd.taxAmount) total $(Format-Money $hd.total) note $($hd.notes); lines $lineText; history $(@($mo.Data.history).Count) To $(@($mo.Data.history)[0].toStatus); pickup $($hd.pickupInstructions); canCancel $($hd.canCancel)"
+    Add-Compare 'E18-12' 'My Order: status Awaiting Payment (12), the figures saved at placing (subtotal 27.50, tax rate 10, tax 2.75, total 30.25), the note, the lines with the price at placing, one history row (Awaiting Payment), the pickup instructions and Can Cancel true' "200 $numberA status 12 Awaiting Payment subtotal 27.50 rate 10.00 tax 2.75 total 30.25 note $placeNote; lines 3 x 5.00 + 1 x 12.50; history 1 To 12; pickup Collect At The Parish Office; canCancel True" "$($mo.Status) $($hd.orderNumber) status $($hd.status) $($hd.statusName) subtotal $(Format-Money $hd.subtotal) rate $($hd.taxRate) tax $(Format-Money $hd.taxAmount) total $(Format-Money $hd.total) note $($hd.notes); lines $lineText; history $(@($mo.Data.history).Count) To $(@($mo.Data.history)[0].toStatus); pickup $($hd.pickupInstructions); canCancel $($hd.canCancel)"
+    $awaitList = Invoke-Api $BaseUrl 'GET' 'StoreShop' 'GetMyOrders' $null $member '?orderStatus=12&pageNumber=1&pageSize=10'
+    $paidA = Use-Payment $member $orderA $memberUserId
+    $paidList = Invoke-Api $BaseUrl 'GET' 'StoreShop' 'GetMyOrders' $null $member '?orderStatus=12&pageNumber=1&pageSize=10'
+    Add-Compare 'E18-38' 'Paying the first order online (Start Payment, then the signed Funded callback for 30.25): the status filter 12 lists it while it awaits payment, the callback is 200, the order becomes New (1) with payment mode 2, status Paid and 30.25 paid, its stock stays reserved (rosary 20/3, Bible 10/1: nothing is deducted at payment), the history says Order Placed then Paid Online, and the filter 12 lists nothing afterwards' "awaiting 1; callback 200; order 1|2|2|30.25; stock rosary 20/3 bible 10/1; history Order Placed|Paid Online; awaiting after 0" "awaiting $($awaitList.Data.totalCount); callback $($paidA.Status); order $(Get-OrderPay $orderA); stock rosary $(Get-Stock $rosary) bible $(Get-Stock $bible); history $(Get-HistoryNotes $orderA); awaiting after $($paidList.Data.totalCount)"
     $list = Invoke-Api $BaseUrl 'GET' 'StoreShop' 'GetMyOrders' $null $member '?pageNumber=1&pageSize=10'
     $listSearch = Invoke-Api $BaseUrl 'GET' 'StoreShop' 'GetMyOrders' $null $member "?search=$numberA&pageNumber=1&pageSize=10"
-    $listBad = Invoke-Api $BaseUrl 'GET' 'StoreShop' 'GetMyOrders' $null $member '?orderStatus=12&pageNumber=1&pageSize=10'
-    Add-Compare 'E18-13' 'My Orders: the order is listed (1 of 1), found by its number, a status filter of Completed finds none, and a status of 12 (above the last status, 11) is refused (400)' "200 1 $numberA; 200 1; 200 0; 400" "$($list.Status) $($list.Data.totalCount) $(@($list.Data.items)[0].orderNumber); $($listSearch.Status) $($listSearch.Data.totalCount); $((Invoke-Api $BaseUrl 'GET' 'StoreShop' 'GetMyOrders' $null $member '?orderStatus=5&pageNumber=1&pageSize=10').Status) $((Invoke-Api $BaseUrl 'GET' 'StoreShop' 'GetMyOrders' $null $member '?orderStatus=5&pageNumber=1&pageSize=10').Data.totalCount); $($listBad.Status)"
+    $listBad = Invoke-Api $BaseUrl 'GET' 'StoreShop' 'GetMyOrders' $null $member '?orderStatus=13&pageNumber=1&pageSize=10'
+    Add-Compare 'E18-13' 'My Orders: the order is listed (1 of 1), found by its number, a status filter of Completed finds none, and a status of 13 (above the last status, 12 Awaiting Payment) is refused (400)' "200 1 $numberA; 200 1; 200 0; 400" "$($list.Status) $($list.Data.totalCount) $(@($list.Data.items)[0].orderNumber); $($listSearch.Status) $($listSearch.Data.totalCount); $((Invoke-Api $BaseUrl 'GET' 'StoreShop' 'GetMyOrders' $null $member '?orderStatus=5&pageNumber=1&pageSize=10').Status) $((Invoke-Api $BaseUrl 'GET' 'StoreShop' 'GetMyOrders' $null $member '?orderStatus=5&pageNumber=1&pageSize=10').Data.totalCount); $($listBad.Status)"
     #endregion
 
     #region E18-14 over-reservation
@@ -381,7 +528,7 @@ SELECT CONCAT(@ParishId, '|', @Parish2Id, '|', @NoneRoleId, '|', (SELECT UserId 
     $p3 = Send-Place $member $key 'Other Note'
     Add-Compare 'E18-16' 'Idempotent placing: the same key and note again answers the first order (201, replayed True, the same order number) and reserves nothing more (2 candles reserved once); the same key with another note is refused (409)' '201 O-000003 replayed False; 201 same order True replayed True; candles 100/2; orders 2 of the member; 409 This Submission Key Was Already Used With Different Values.' "$($p1.Status) $($p1.Data.orderNumber) replayed $($p1.Data.replayed); $($p2.Status) same order $($p2.Data.orderId -eq $orderB) replayed $($p2.Data.replayed); candles $(Get-Stock $candle); orders $(Get-Scalar "SELECT COUNT(*) FROM Parish.StoreOrder WHERE ParishId = $parishId AND MemberId = (SELECT Id FROM Parish.Member WHERE Code = N'$tag-M1')") of the member; $($p3.Status) $($p3.Message)"
     $orderBCancel = Send-MemberCancel $member $orderB
-    Add-Compare 'E18-17' 'The member cancels order 3 while it is New: 200, the 2 candles are released (100/0), the order is Cancelled by the member (source 1); cancelling it again is refused (409)' "200 Order Cancelled Successfully. candles 100/0 state 6/1; 409" "$($orderBCancel.Status) $($orderBCancel.Message) candles $(Get-Stock $candle) state $(Get-OrderState $orderB); $((Send-MemberCancel $member $orderB).Status)"
+    Add-Compare 'E18-17' 'The member cancels order 3 while it is Awaiting Payment: 200, the 2 candles are released (100/0), the order is Cancelled by the member (source 1); cancelling it again is refused (409)' "200 Order Cancelled Successfully. candles 100/0 state 6/1; 409" "$($orderBCancel.Status) $($orderBCancel.Message) candles $(Get-Stock $candle) state $(Get-OrderState $orderB); $((Send-MemberCancel $member $orderB).Status)"
     #endregion
 
     #region E18-18 item no longer orderable, open order limit
@@ -410,16 +557,16 @@ SELECT CONCAT(@ParishId, '|', @Parish2Id, '|', @NoneRoleId, '|', (SELECT UserId 
     $qNew = Invoke-Api $BaseUrl 'GET' 'StoreOrder' 'GetOrders' $null $admin '?orderStatus=1&pageNumber=1&pageSize=10'
     $qNumber = Invoke-Api $BaseUrl 'GET' 'StoreOrder' 'GetOrders' $null $admin "?search=$numberA&pageNumber=1&pageSize=10"
     $qName = Invoke-Api $BaseUrl 'GET' 'StoreOrder' 'GetOrders' $null $admin '?search=Mary&pageNumber=1&pageSize=10'
-    $qBad = Invoke-Api $BaseUrl 'GET' 'StoreOrder' 'GetOrders' $null $admin '?orderStatus=12&pageNumber=1&pageSize=10'
-    Add-Compare 'E18-21' 'The order queue: 3 orders newest first (the second order of the member, the one of the associate pastor, then the first of the member), the New filter finds order 1, a search by order number finds it, a search by the member first name finds the member two orders, a status of 12 is 400' "200 3 O-000003; 1; 1; 2; 400" "$($q.Status) $($q.Data.totalCount) $(@($q.Data.items)[0].orderNumber); $($qNew.Data.totalCount); $($qNumber.Data.totalCount); $($qName.Data.totalCount); $($qBad.Status)"
+    $qBad = Invoke-Api $BaseUrl 'GET' 'StoreOrder' 'GetOrders' $null $admin '?orderStatus=13&pageNumber=1&pageSize=10'
+    Add-Compare 'E18-21' 'The order queue: 3 orders newest first (the second order of the member, the one of the associate pastor, then the first of the member), the New filter finds order 1, a search by order number finds it, a search by the member first name finds the member two orders, a status of 13 is 400 (12 Awaiting Payment is valid)' "200 3 O-000003; 1; 1; 2; 400" "$($q.Status) $($q.Data.totalCount) $(@($q.Data.items)[0].orderNumber); $($qNew.Data.totalCount); $($qNumber.Data.totalCount); $($qName.Data.totalCount); $($qBad.Status)"
     $go = Get-OfficeOrder $admin $orderA
     $ghead = $go.Data.header
-    Add-Compare 'E18-22' 'The office order: the member name, phone, the lines (2), one history row, two Active reservations (status 1) of 3 and 1' "200 Mary Testmember 5550001111 lines 2 history 1 reservations 3 + 1 status Active" "$($go.Status) $($ghead.memberName) $($ghead.memberPhone) lines $(@($go.Data.lines).Count) history $(@($go.Data.history).Count) reservations $((@($go.Data.reservations) | Sort-Object quantity -Descending | ForEach-Object { $_.quantity }) -join ' + ') status $((@($go.Data.reservations) | ForEach-Object { $_.statusName } | Select-Object -Unique) -join '/')"
+    Add-Compare 'E18-22' 'The office order: the member name, phone, the lines (2), two history rows (Awaiting Payment, then New by the payment), two Active reservations (status 1) of 3 and 1' "200 Mary Testmember 5550001111 lines 2 history 2 reservations 3 + 1 status Active" "$($go.Status) $($ghead.memberName) $($ghead.memberPhone) lines $(@($go.Data.lines).Count) history $(@($go.Data.history).Count) reservations $((@($go.Data.reservations) | Sort-Object quantity -Descending | ForEach-Object { $_.quantity }) -join ' + ') status $((@($go.Data.reservations) | ForEach-Object { $_.statusName } | Select-Object -Unique) -join '/')"
     #endregion
 
     #region E18-23 status steps
     $r = [ordered]@{}
-    $r.completeNew = (Send-Complete $admin $orderA @((New-Pay 1 40.00))).Status
+    $r.completeNew = (Send-Complete $admin $orderA @()).Status
     $s = Send-Status $staff $orderA 2; $r.confirmByStaff = "$($s.Status) $($s.Message)"
     $r.confirmAgain = (Send-Status $admin $orderA 2).Status
     $r.packByPastor = (Send-Status $pastor $orderA 3).Status
@@ -432,30 +579,30 @@ SELECT CONCAT(@ParishId, '|', @Parish2Id, '|', @NoneRoleId, '|', (SELECT UserId 
     $r.state = Get-OrderState $orderA
     $hist = (Get-OfficeOrder $admin $orderA).Data.history
     $r.history = (@($hist) | Sort-Object historyId | ForEach-Object { $_.toStatus }) -join '>'
-    $steps = 'completeNew 409; confirmByStaff 200 Order Status Updated Successfully.; confirmAgain 409; packByPastor 200; backToConfirmed 409; toCompleted 400; toNew 400; readyByAdmin 200; backToPacked 409; unknownOrder 404; state 4/0; history 1>2>3>4'
-    Add-Compare 'E18-23' 'Status steps: a New order cannot be completed (409); Confirmed (Staff), Packed (Pastor) and Ready For Pickup (Admin) each move forward (200); the same status again, a backward move, a move to Completed or New (the validator) and an unknown order are refused (409, 409, 400, 400, 404); the history holds 1>2>3>4' $steps (Join-Result $r)
+    $steps = 'completeNew 409; confirmByStaff 200 Order Status Updated Successfully.; confirmAgain 409; packByPastor 200; backToConfirmed 409; toCompleted 400; toNew 400; readyByAdmin 200; backToPacked 409; unknownOrder 404; state 4/0; history 12>1>2>3>4'
+    Add-Compare 'E18-23' 'Status steps: a paid order that is only New cannot be completed (409); Confirmed (Staff), Packed (Pastor) and Ready For Pickup (Admin) each move forward (200); the same status again, a backward move, a move to Completed or New (the validator) and an unknown order are refused (409, 409, 400, 400, 404); the history holds 12>1>2>3>4 (Awaiting Payment, New by the payment, then the steps)' $steps (Join-Result $r)
     $mc = Get-MyOrder $member $orderA
-    Add-Compare 'E18-24' 'The member sees the order Ready For Pickup (status 4) and can no longer cancel it (Can Cancel false, Cancel My Order 409); the office confirmation and the Ready step wrote notifications to the member' "status 4 canCancel False; 409; 2 notifications (when the API wrote them)" "status $($mc.Data.header.status) canCancel $($mc.Data.header.canCancel); $((Send-MemberCancel $member $orderA).Status); $(Get-Scalar "SELECT COUNT(*) FROM Parish.Notification WHERE ParishId = $parishId AND ToUserId = (SELECT UserId FROM Parish.Member WHERE Code = N'$tag-M1') AND Content LIKE N'%$numberA%'") notifications (when the API wrote them)"
+    Add-Compare 'E18-24' 'The member sees the order Ready For Pickup (status 4) and can no longer cancel it (Can Cancel false, Cancel My Order 409); the payment, the office confirmation and the Ready step wrote notifications to the member' "status 4 canCancel False; 409; 3 notifications (when the API wrote them)" "status $($mc.Data.header.status) canCancel $($mc.Data.header.canCancel); $((Send-MemberCancel $member $orderA).Status); $(Get-Scalar "SELECT COUNT(*) FROM Parish.Notification WHERE ParishId = $parishId AND ToUserId = (SELECT UserId FROM Parish.Member WHERE Code = N'$tag-M1') AND Content LIKE N'%$numberA%'") notifications (when the API wrote them)"
     #endregion
 
     #region E18-25 completion
     $r = [ordered]@{}
-    $short = Send-Complete $admin $orderA @((New-Pay 1 30.00))
-    $r.underpaid = "$($short.Status) $($short.Message)"
-    $r.noKey = (Invoke-Api $BaseUrl 'POST' 'StoreOrder' 'CompleteOrder' @{ orderId = $orderA; payments = @((New-Pay 1 40.00)) } $admin).Status
-    $r.noPayment = (Send-Complete $admin $orderA @()).Status
+    $short = Send-Complete $admin $orderA @((New-Pay 1 30.25))
+    $r.cashForm = "$($short.Status) $($short.Message)"
+    $r.noKey = (Invoke-Api $BaseUrl 'POST' 'StoreOrder' 'CompleteOrder' @{ orderId = $orderA; payments = @() } $admin).Status
+    $r.cardForm = (Send-Complete $admin $orderA @((New-Pay 2 30.25))).Status
     $r.stillReady = "$(Get-OrderState $orderA) stock rosary $(Get-Stock $rosary) bible $(Get-Stock $bible) sales $(Get-Scalar "SELECT COUNT(*) FROM Parish.StoreSale WHERE ParishId = $parishId")"
-    Add-Compare 'E18-25' 'Completion refused: 30.00 cash for a 30.25 order (422, the payment message), no submission key is 400, no payment is 422 (nothing covers the total); the order stays Ready For Pickup, the stock and the reservations are unchanged and no sale exists' 'underpaid 422 The Payments Do Not Cover The Total, Or The Change Is Not Covered By Cash.; noKey 400; noPayment 422; stillReady 4/0 stock rosary 20/3 bible 10/1 sales 0' (Join-Result $r)
+    Add-Compare 'E18-25' 'Completion refused: a cash form (30.25) or a card form on an order that is already paid online is refused (409, -29, the key message: a paid order is never paid again), no submission key is 400; the order stays Ready For Pickup, the stock and the reservations are unchanged and no sale exists' 'cashForm 409 This Submission Key Was Already Used With Different Values.; noKey 400; cardForm 409; stillReady 4/0 stock rosary 20/3 bible 10/1 sales 0' (Join-Result $r)
     $ck = New-Key
-    $done = Send-Complete $staff $orderA @((New-Pay 1 40.00)) $ck
+    $done = Send-Complete $staff $orderA @() $ck
     $saleId = [long]$done.Data.saleId
-    Add-Compare 'E18-26' 'Complete Order by the Staff user with 40.00 cash: 201, the receipt number of the Phase B sale (ST-000001, the first of the parish), the order total 30.25 (saved prices and tax), change 9.75, replayed False' '201 Order Completed Successfully. ST-000001 total 30.25 change 9.75 replayed False' "$($done.Status) $($done.Message) $($done.Data.receiptNumber) total $(Format-Money $done.Data.total) change $(Format-Money $done.Data.changeDue) replayed $($done.Data.replayed)"
+    Add-Compare 'E18-26' 'Complete Order by the Staff user on the paid order, with no payment form: 201, the receipt number of the Phase B sale (ST-000001, the first of the parish), the order total 30.25 (saved prices and tax), no change, replayed False' '201 Order Completed Successfully. ST-000001 total 30.25 change 0.00 replayed False' "$($done.Status) $($done.Message) $($done.Data.receiptNumber) total $(Format-Money $done.Data.total) change $(Format-Money $done.Data.changeDue) replayed $($done.Data.replayed)"
     $gs = Invoke-Api $BaseUrl 'GET' 'StoreSale' 'GetSale' $null $admin "?saleId=$saleId"
     $sh = $gs.Data.header
-    Add-Compare 'E18-27' 'The completion posted the Phase B sale from the order: status Completed (5) with the sale linked, the sale linked back to the order, the figures 27.50 + 2.75 = 30.25, member Mary Testmember, 2 lines, one Cash payment of 40.00 with 9.75 change' "state 5/0; sale order $orderA; 200 subtotal 27.50 tax 2.75 total 30.25 member Mary Testmember lines 2 payments 1 Cash 40.00 change 9.75" "state $(Get-OrderState $orderA); sale order $(Get-Scalar "SELECT ISNULL(OrderId, 0) FROM Parish.StoreSale WHERE Id = $saleId"); $($gs.Status) subtotal $(Format-Money $sh.subtotal) tax $(Format-Money $sh.taxAmount) total $(Format-Money $sh.total) member $($sh.memberName) lines $(@($gs.Data.lines).Count) payments $(@($gs.Data.payments).Count) $($gs.Data.payments[0].methodName) $(Format-Money $gs.Data.payments[0].amount) change $(Format-Money $sh.changeDue)"
+    Add-Compare 'E18-27' 'The completion posted the Phase B sale from the order: status Completed (5) with the sale linked, the sale linked back to the order, the figures 27.50 + 2.75 = 30.25, member Mary Testmember, 2 lines, one Card payment of 30.25 with no change' "state 5/0; sale order $orderA; 200 subtotal 27.50 tax 2.75 total 30.25 member Mary Testmember lines 2 payments 1 Card 30.25 change 0.00" "state $(Get-OrderState $orderA); sale order $(Get-Scalar "SELECT ISNULL(OrderId, 0) FROM Parish.StoreSale WHERE Id = $saleId"); $($gs.Status) subtotal $(Format-Money $sh.subtotal) tax $(Format-Money $sh.taxAmount) total $(Format-Money $sh.total) member $($sh.memberName) lines $(@($gs.Data.lines).Count) payments $(@($gs.Data.payments).Count) $($gs.Data.payments[0].methodName) $(Format-Money $gs.Data.payments[0].amount) change $(Format-Money $sh.changeDue)"
     Add-Compare 'E18-28' 'Stock is deducted once, at completion: the rosary 20 to 17 and the Bible 10 to 9, the reservations released from the cached count (0), one Sale movement (type 6) per item, the reservations Fulfilled (status 3) and exactly one sale for the order' 'rosary 17/0 bible 9/0; sale movements rosary 1 bible 1; reservations 2 fulfilled of 2; sales of the order 1' "rosary $(Get-Stock $rosary) bible $(Get-Stock $bible); sale movements rosary $(Get-MovementCount $rosary 6) bible $(Get-MovementCount $bible 6); reservations $(Get-Scalar "SELECT COUNT(*) FROM Parish.StoreReservation WHERE OrderId = $orderA AND Status = 3") fulfilled of $(Get-Scalar "SELECT COUNT(*) FROM Parish.StoreReservation WHERE OrderId = $orderA"); sales of the order $(Get-Scalar "SELECT COUNT(*) FROM Parish.StoreSale WHERE OrderId = $orderA")"
-    $replay = Send-Complete $staff $orderA @((New-Pay 1 40.00)) $ck
-    $second = Send-Complete $admin $orderA @((New-Pay 1 40.00))
+    $replay = Send-Complete $staff $orderA @() $ck
+    $second = Send-Complete $admin $orderA @()
     $r = [ordered]@{}
     $r.replay = "$($replay.Status) same sale $($replay.Data.saleId -eq $saleId) replayed $($replay.Data.replayed)"
     $r.stock = "rosary $(Get-Stock $rosary) sales $(Get-Scalar "SELECT COUNT(*) FROM Parish.StoreSale WHERE ParishId = $parishId") movements $(Get-MovementCount $rosary 6)"
@@ -486,7 +633,7 @@ SELECT CONCAT(@ParishId, '|', @Parish2Id, '|', @NoneRoleId, '|', (SELECT UserId 
     $r.noLookup = $noLookup.Status
     Add-Compare 'E18-31' 'My Receipts: the member sees the receipt of the completed order (with the order number) and opens it by sale id and by receipt number; another member sees none and gets 404 for the same receipt; a call with neither is 400' "member 200 1 ST-000001 total 30.25 order $numberA; byId 200 ST-000001; byNumber 200 True; otherMember 200 0; byId 404; byNumber 404; noLookup 400" (Join-Result $r)
     $lineId = Get-Scalar "SELECT TOP (1) Id FROM Parish.StoreSaleLine WHERE SaleId = $saleId AND ItemId = $rosary"
-    $ret = Invoke-Api $BaseUrl 'POST' 'StoreReturn' 'SaveReturn' @{ saleId = $saleId; reason = 'Customer Changed Mind'; refundMethod = 1; lines = @(@{ saleLineId = [long]$lineId; quantity = 1; restock = $true }); idempotencyKey = (New-Key) } $admin
+    $ret = Invoke-Api $BaseUrl 'POST' 'StoreReturn' 'SaveReturn' @{ saleId = $saleId; reason = 'Customer Changed Mind'; refundMethod = 2; lines = @(@{ saleLineId = [long]$lineId; quantity = 1; restock = $true }); idempotencyKey = (New-Key) } $admin
     $myRet = Invoke-Api $BaseUrl 'GET' 'StoreShop' 'GetMyReturns' $null $member '?pageNumber=1&pageSize=10'
     $oRet = Invoke-Api $BaseUrl 'GET' 'StoreShop' 'GetMyReturns' $null $assoc '?pageNumber=1&pageSize=10'
     Add-Compare 'E18-32' 'My Returns: after the office returns one rosary of the sale (201, refund 5.50), the member sees that return (receipt ST-000001) and another member sees none' '201 refund 5.50; member 200 1 ST-000001; other member 200 0' "$($ret.Status) refund $(Format-Money $ret.Data.refundAmount); member $($myRet.Status) $($myRet.Data.totalCount) $(@($myRet.Data.items)[0].receiptNumber); other member $($oRet.Status) $($oRet.Data.totalCount)"
@@ -506,7 +653,7 @@ SELECT CONCAT(@ParishId, '|', @Parish2Id, '|', @NoneRoleId, '|', (SELECT UserId 
     $r.counts = "member $($mine.Data.totalCount) associate $($theirs.Data.totalCount)"
     $r.stock = "candles $(Get-Stock $candle) state $(Get-OrderState $orderE)"
     $r.zero = (Get-MyOrder $member 0).Status
-    Add-Compare 'E18-33' "Another member's order is never visible: a member reading or cancelling an order of another member gets 404 (and the order is untouched), a user with no member row reading one gets 404; My Orders lists only the caller's (member 2 orders, associate 2); order id 0 is 400" 'memberReadsOthers 404; memberCancelsOthers 404; pastorReadsMember 404; ownerReads 200; counts member 2 associate 2; stock candles 100/1 state 1/0; zero 400' (Join-Result $r)
+    Add-Compare 'E18-33' "Another member's order is never visible: a member reading or cancelling an order of another member gets 404 (and the order is untouched), a user with no member row reading one gets 404; My Orders lists only the caller's (member 2 orders, associate 2); order id 0 is 400" 'memberReadsOthers 404; memberCancelsOthers 404; pastorReadsMember 404; ownerReads 200; counts member 2 associate 2; stock candles 100/1 state 12/0; zero 400' (Join-Result $r)
     #endregion
 
     #region E18-34 cancel by the office and the extension
@@ -514,22 +661,20 @@ SELECT CONCAT(@ParishId, '|', @Parish2Id, '|', @NoneRoleId, '|', (SELECT UserId 
     $r.noReason = (Invoke-Api $BaseUrl 'POST' 'StoreOrder' 'CancelOrder' @{ orderId = $orderE } $admin).Status
     $r.emptyReason = (Send-OfficeCancel $admin $orderE '').Status
     $r.longReason = (Send-OfficeCancel $admin $orderE ('x' * 251)).Status
-    $before = [int](Get-Scalar "SELECT DATEDIFF(MINUTE, '2000-01-01', ExpiresAt) FROM Parish.StoreOrder WHERE Id = $orderE")
     $r.hours0 = (Invoke-Api $BaseUrl 'POST' 'StoreOrder' 'ExtendOrder' @{ orderId = $orderE; hours = 0 } $admin).Status
     $r.hours721 = (Invoke-Api $BaseUrl 'POST' 'StoreOrder' 'ExtendOrder' @{ orderId = $orderE; hours = 721 } $admin).Status
     $ext = Invoke-Api $BaseUrl 'POST' 'StoreOrder' 'ExtendOrder' @{ orderId = $orderE; hours = 24 } $staff
-    $after = [int](Get-Scalar "SELECT DATEDIFF(MINUTE, '2000-01-01', ExpiresAt) FROM Parish.StoreOrder WHERE Id = $orderE")
-    $r.extend = "$($ext.Status) $($ext.Message) added $($after - $before) minutes; history $(@((Get-OfficeOrder $admin $orderE).Data.history).Count) rows"
+    $r.extend = "$($ext.Status); history $(@((Get-OfficeOrder $admin $orderE).Data.history).Count) row"
     $r.unknownExtend = (Invoke-Api $BaseUrl 'POST' 'StoreOrder' 'ExtendOrder' @{ orderId = 999999999; hours = 24 } $admin).Status
     $oc = Send-OfficeCancel $pastor $orderE 'Out Of Stock After A Recount'
     $r.cancel = "$($oc.Status) $($oc.Message) candles $(Get-Stock $candle) state $(Get-OrderState $orderE)"
     $r.cancelAgain = (Send-OfficeCancel $admin $orderE).Status
     $r.extendCancelled = (Invoke-Api $BaseUrl 'POST' 'StoreOrder' 'ExtendOrder' @{ orderId = $orderE; hours = 24 } $admin).Status
     $r.statusCancelled = (Send-Status $admin $orderE 2).Status
-    $r.completeCancelled = (Send-Complete $admin $orderE @((New-Pay 1 40.00))).Status
+    $r.completeCancelled = (Send-Complete $admin $orderE @()).Status
     $mc = Get-MyOrder $assoc $orderE
     $r.memberView = "reason $($mc.Data.header.cancelReason) source $($mc.Data.header.cancelSource)"
-    Add-Compare 'E18-34' 'Office cancel and extend on an open order: a missing, empty or 251 character reason is 400 and 0 and 721 hours are 400; extending by 24 hours adds 1440 minutes and writes a history row (200, 2 rows); an unknown order is 404; the Pastor cancels (200, the candle reservation released: 100/0, Cancelled by the office source 2); cancelling again, extending, changing the status and completing a cancelled order are refused (409); the member sees the source but never the reason of the office (script 593)' 'noReason 400; emptyReason 400; longReason 400; hours0 400; hours721 400; extend 200 Hold Extended Successfully. added 1440 minutes; history 2 rows; unknownExtend 404; cancel 200 Order Cancelled Successfully. candles 100/0 state 6/2; cancelAgain 409; extendCancelled 409; statusCancelled 409; completeCancelled 409; memberView reason  source 2' (Join-Result $r)
+    Add-Compare 'E18-34' 'Office cancel on an order awaiting payment (Extend Hold is gone with the pay-at-hand-over hold: the order is held for the payment minutes only): a missing, empty or 251 character reason is 400 and 0 and 721 hours are 400; extending the hold of an order awaiting payment is refused (409) and writes no history row (1 row); an unknown order is 404; the Pastor cancels (200, the candle reservation released: 100/0, Cancelled by the office source 2); cancelling again, extending, changing the status and completing a cancelled order are refused (409); the member sees the source but never the reason of the office (script 593)' 'noReason 400; emptyReason 400; longReason 400; hours0 400; hours721 400; extend 409; history 1 row; unknownExtend 404; cancel 200 Order Cancelled Successfully. candles 100/0 state 6/2; cancelAgain 409; extendCancelled 409; statusCancelled 409; completeCancelled 409; memberView reason  source 2' (Join-Result $r)
     #endregion
 
     #region E18-35 expiry
@@ -539,28 +684,15 @@ SELECT CONCAT(@ParishId, '|', @Parish2Id, '|', @NoneRoleId, '|', (SELECT UserId 
     $stockBefore = Get-Stock $candle
     Invoke-Sql "UPDATE Parish.StoreOrder SET ExpiresAt = DATEADD(HOUR, -1, SYSUTCDATETIME()) WHERE Id = $orderF; UPDATE Parish.StoreReservation SET ExpiresAt = DATEADD(HOUR, -1, SYSUTCDATETIME()) WHERE OrderId = $orderF;" | Out-Null
     $r = [ordered]@{}
-    $stateNow = Get-OrderState $orderF
-    if ($stateNow -eq '1/0')
-    {
-        $r.beforeJob = "complete $((Send-Complete $admin $orderF @((New-Pay 1 40.00))).Status) stock $(Get-Stock $candle)"
-    }
-    else { $r.beforeJob = 'complete 409 stock 100/4' }
-    if ($WaitForExpirySeconds -gt 0)
-    {
-        $deadline = (Get-Date).AddSeconds($WaitForExpirySeconds)
-        while ((Get-Date) -lt $deadline -and (Get-OrderState $orderF) -ne '6/3') { Start-Sleep -Seconds 10 }
-        $how = 'worker'
-    }
-    else
-    {
-        Invoke-Sql "EXEC Parish.usp_StoreOrder_Manage @ActionId = 10, @ParishId = $parishId, @UserId = $adminUserId;" | Out-Null
-        $how = 'procedure'
-    }
+    # An order that is still awaiting payment cannot be completed by the office, whatever its hold (409, -48); only the job closes it.
+    $r.beforeJob = "complete $((Send-Complete $admin $orderF @()).Status) stock $(Get-Stock $candle)"
+    Invoke-Sql "EXEC Parish.usp_StoreOrder_Manage @ActionId = 10, @ParishId = $parishId, @UserId = $adminUserId;" | Out-Null
+    $how = 'procedure'
     $me = Get-MyOrder $member $orderF
     $r.afterJob = "state $(Get-OrderState $orderF) stock $(Get-Stock $candle) history ends $(@($me.Data.history | Sort-Object historyId | Select-Object -Last 1).toStatus)"
     $r.untouched = "order A $(Get-OrderState $orderA) order E $(Get-OrderState $orderE)"
     $r.again = "cancel $((Send-OfficeCancel $admin $orderF).Status)"
-    Add-Compare 'E18-35' "Expiry ($how): an open order whose hold has passed is refused by the office until the job runs (the completion is 409 and the stock is still reserved, 100/4); the job closes it (Cancelled, source 3 Expired), releases the candles (100/0), writes the history row, and leaves the completed and the cancelled orders alone" 'beforeJob complete 409 stock 100/4; afterJob state 6/3 stock 100/0 history ends 6; untouched order A 5/0 order E 6/2; again cancel 409' (Join-Result $r)
+    Add-Compare 'E18-35' "Expiry ($how): an order awaiting payment whose hold has passed is refused by the office until the job runs (the completion is 409 and the stock is still reserved, 100/4); the job closes it (Cancelled, source 3 Expired), releases the candles (100/0), writes the history row, and leaves the completed and the cancelled orders alone" 'beforeJob complete 409 stock 100/4; afterJob state 6/3 stock 100/0 history ends 6; untouched order A 5/0 order E 6/2; again cancel 409' (Join-Result $r)
     #endregion
 
     #region E18-36 cross-parish isolation
@@ -570,16 +702,18 @@ SELECT CONCAT(@ParishId, '|', @Parish2Id, '|', @NoneRoleId, '|', (SELECT UserId 
     $r = [ordered]@{}
     $r.offByDefault = (Set-Cart $other $item2 1).Status
     Save-OrderSettings $other $true 24 5 30 | Out-Null
+    $payOn2 = Enable-OnlinePayment $other
     $r.foreignItem = (Set-Cart $other $rosary 1).Status
     $r.ownItem = (Set-Cart $other $item2 2).Status
     $po = Send-Place $other
     $orderP2 = [long]$po.Data.orderId
+    $paidP2 = Use-Payment $other $orderP2 $admin2UserId
     $r.ownOrder = "$($po.Status) $($po.Data.orderNumber) stock $(Get-Stock $item2)"
     $r.readsParishOneOrder = (Get-OfficeOrder $other $orderA).Status
     $r.readsMyParishOneOrder = (Get-MyOrder $other $orderA).Status
     $r.statusParishOne = (Send-Status $other $orderF 2).Status
     $r.cancelParishOne = (Send-OfficeCancel $other $orderE).Status
-    $r.completeParishOne = (Send-Complete $other $orderA @((New-Pay 1 40.00))).Status
+    $r.completeParishOne = (Send-Complete $other $orderA @()).Status
     $r.extendParishOne = (Invoke-Api $BaseUrl 'POST' 'StoreOrder' 'ExtendOrder' @{ orderId = $orderF; hours = 24 } $other).Status
     $q2 = Invoke-Api $BaseUrl 'GET' 'StoreOrder' 'GetOrders' $null $other '?pageNumber=1&pageSize=20'
     $r.queue = "$($q2.Status) $($q2.Data.totalCount) $(@($q2.Data.items)[0].orderNumber)"
@@ -591,19 +725,44 @@ SELECT CONCAT(@ParishId, '|', @Parish2Id, '|', @NoneRoleId, '|', (SELECT UserId 
     Add-Compare 'E18-36' 'Isolation between two parishes: parish two has its own order settings (ordering off by default, 422, then on with 24 hours); a cart line with an item of parish one is 422 (it cannot be ordered there); its own order is number 1 of that parish (O-000001) and reserves its own item; the administrator of parish two gets 404 reading, moving, cancelling, completing or extending the orders of parish one and for a receipt of parish one; its queue and cards hold only its own order; parish one is unaffected' 'offByDefault 422; foreignItem 422; ownItem 200; ownOrder 201 O-000001 stock 5/2; readsParishOneOrder 404; readsMyParishOneOrder 404; statusParishOne 404; cancelParishOne 404; completeParishOne 404; extendParishOne 404; queue 200 1 O-000001; cards new 1 completed 0 cancelled 0; receipt 404; settings parish one orders 48 hours, parish two 24 hours; parishOneCards agrees with the database' (Join-Result $r)
     #endregion
 
+    #region E18-39 the store is online-only
+    $r = [ordered]@{}
+    Set-Cart $member $candle 1 | Out-Null
+    $handover = Send-Place $member '' '' 1
+    $r.payAtHandover = $handover.Status
+    $viaDefault = Send-Place $member
+    $orderD = [long]$viaDefault.Data.orderId
+    $r.defaultOrder = "$($viaDefault.Status) $(Get-OrderPay $orderD)"
+    $r.cancelUnpaid = "$((Send-MemberCancel $member $orderD).Status) $(Get-OrderState $orderD)"
+    $r.payAtPickupSetting = (Send-PaySettings $admin $true $true 30).Status
+    $ps = Invoke-Api $BaseUrl 'GET' 'StorePaymentOffice' 'GetPaymentSettings' $null $admin
+    $so = Invoke-Api $BaseUrl 'GET' 'StoreShop' 'GetShopOptions' $null $member
+    $r.settings = "pickup $($ps.Data.allowPayAtPickup) shop pickup $($so.Data.allowPayAtPickup) shop online $($so.Data.onlinePaymentAvailable)"
+    Add-Compare 'E18-39' 'The store is online-only: placing an order with payment mode 1 (pay at hand-over) is refused (400); an order placed with no payment mode is Awaiting Payment (12, mode 2, payment status 1, nothing paid) and the member cancels it (200, Cancelled by the member 6/1); saving the payment settings with pay at pickup on is refused (400); the settings and the shop options never offer pay at pickup' 'payAtHandover 400; defaultOrder 201 12|2|1|0.00; cancelUnpaid 200 6/1; payAtPickupSetting 400; settings pickup False shop pickup False shop online True' (Join-Result $r)
+    #endregion
     #region E18-37 messages
     $badMessages = @($messages | Where-Object { $_ -and ((($_ -split '\s+') | Where-Object { $_ -cmatch '^[a-z]' }).Count -gt 0 -or -not $_.EndsWith('.')) } | Select-Object -Unique)
     Add-Case 'E18-37' "Messages: every message the API wrote for a cart, an order, a completion or a setting ($($messages.Count) seen) is Title Case and ends with a period" '0 messages that are not' "$($badMessages.Count) $($badMessages -join ' | ')" ($badMessages.Count -eq 0)
     #endregion
 }
+catch
+{
+    Add-Case 'E18-STOP' 'The script ran to the end without an error' 'no error' "stopped: $($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))" $false
+}
 finally
 {
     #region Cleanup
+    Stop-Api
     $cleanup = @"
 EXEC sys.sp_set_session_context @key = N'StoreLedgerPurge', @value = 1;
 DECLARE @DioceseId int = (SELECT Id FROM dbo.Diocese WHERE Code = N'$tag');
 DECLARE @Parishes TABLE (Id int PRIMARY KEY); INSERT INTO @Parishes SELECT Id FROM dbo.Parish WHERE DioceseId = @DioceseId;
 DELETE FROM Parish.Notification WHERE ParishId IN (SELECT Id FROM @Parishes);
+DELETE FROM Parish.StorePaymentAccount WHERE ParishId IN (SELECT Id FROM @Parishes);
+DELETE FROM Parish.StorePaymentSetting WHERE ParishId IN (SELECT Id FROM @Parishes);
+DELETE FROM Parish.StorePaymentHistory WHERE ParishId IN (SELECT Id FROM @Parishes);
+DELETE FROM Parish.StorePaymentEvent WHERE ParishId IN (SELECT Id FROM @Parishes);
+DELETE FROM Parish.StorePaymentRefund WHERE ParishId IN (SELECT Id FROM @Parishes);
 DELETE FROM Parish.StoreCartLine WHERE ParishId IN (SELECT Id FROM @Parishes);
 DELETE FROM Parish.StoreReservation WHERE ParishId IN (SELECT Id FROM @Parishes);
 DELETE FROM Parish.StoreOrderStatusHistory WHERE ParishId IN (SELECT Id FROM @Parishes);
@@ -613,8 +772,13 @@ DELETE FROM Parish.StoreSalePayment WHERE ParishId IN (SELECT Id FROM @Parishes)
 DELETE FROM Parish.StoreSaleLine WHERE ParishId IN (SELECT Id FROM @Parishes);
 UPDATE Parish.StoreOrder SET SaleId = NULL WHERE ParishId IN (SELECT Id FROM @Parishes) AND SaleId IS NOT NULL;
 DELETE FROM Parish.StoreSale WHERE ParishId IN (SELECT Id FROM @Parishes);
+DELETE FROM Parish.StorePaymentAttempt WHERE ParishId IN (SELECT Id FROM @Parishes);
 DELETE FROM Parish.StoreOrderLine WHERE ParishId IN (SELECT Id FROM @Parishes);
 DELETE FROM Parish.StoreOrder WHERE ParishId IN (SELECT Id FROM @Parishes);
+DELETE FROM Parish.StoreDeliveryHistory WHERE ParishId IN (SELECT Id FROM @Parishes);
+DELETE FROM Parish.StoreDelivery WHERE ParishId IN (SELECT Id FROM @Parishes);
+DELETE FROM Parish.StoreDeliveryZone WHERE ParishId IN (SELECT Id FROM @Parishes);
+DELETE FROM Parish.StoreDeliverySetting WHERE ParishId IN (SELECT Id FROM @Parishes);
 DELETE FROM Parish.StoreOrderSetting WHERE ParishId IN (SELECT Id FROM @Parishes);
 DELETE FROM Parish.StoreNumberSequence WHERE ParishId IN (SELECT Id FROM @Parishes);
 DELETE FROM Parish.StoreSalesSetting WHERE ParishId IN (SELECT Id FROM @Parishes);
@@ -636,9 +800,14 @@ DELETE FROM dbo.Diocese WHERE Id = @DioceseId;
 SELECT CAST((SELECT COUNT(*) FROM dbo.Diocese WHERE Code = N'$tag') + (SELECT COUNT(*) FROM dbo.Parish WHERE Code LIKE N'$tag%') + (SELECT COUNT(*) FROM dbo.UserDetails WHERE Email LIKE N'$tag.%$domain')
      + (SELECT COUNT(*) FROM dbo.Role WHERE Name LIKE N'%$tag') + (SELECT COUNT(*) FROM Parish.StoreCategory WHERE Name LIKE N'%$tag') + (SELECT COUNT(*) FROM Parish.StoreItem WHERE Name LIKE N'%$tag')
      + (SELECT COUNT(*) FROM Parish.StoreSetting WHERE StoreName LIKE N'%$tag') + (SELECT COUNT(*) FROM Parish.Member WHERE Code LIKE N'$tag-%') + (SELECT COUNT(*) FROM Parish.Family WHERE Code LIKE N'$tag-%')
+     + (SELECT COUNT(*) FROM Parish.StorePaymentAttempt AS a WHERE NOT EXISTS (SELECT 1 FROM dbo.Parish AS p WHERE p.Id = a.ParishId))
      + (SELECT COUNT(*) FROM Parish.StoreOrder AS o WHERE NOT EXISTS (SELECT 1 FROM dbo.Parish AS p WHERE p.Id = o.ParishId)) AS varchar(12));
 "@
-    $left = Get-Scalar $cleanup
+    $left = ''
+    foreach ($attempt in 1..6)
+    {
+        try { $left = Get-Scalar $cleanup; break } catch { $left = "cleanup failed: $($_.Exception.Message)"; Start-Sleep -Seconds (5 * $attempt) }
+    }
     Add-Case 'E18-99' 'Cleanup: the test diocese, parishes, role, accounts, family, members, categories, items, carts, orders, lines, reservations, history, notifications, sales, payments, returns, sequences, movements and settings are removed; no order of a removed parish is left' '0 rows left' "$left rows left" ($left -eq '0')
     $env:SQLCMDPASSWORD = $null
     #endregion

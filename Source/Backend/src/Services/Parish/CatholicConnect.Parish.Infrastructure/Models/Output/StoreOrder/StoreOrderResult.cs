@@ -85,8 +85,8 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.StoreOrder
         /// <summary>Gets or sets the currency code of the store, or null.</summary>
         public string? Currency { get; set; }
 
-        /// <summary>Gets or sets the time the hold of the stock ends (UTC).</summary>
-        public DateTime ExpiresAt { get; set; }
+        /// <summary>Gets or sets the time the hold of the stock ends (UTC), or null for an order paid online (a paid order has no hold).</summary>
+        public DateTime? ExpiresAt { get; set; }
 
         /// <summary>Gets or sets the time the order was placed (UTC).</summary>
         public DateTime CreatedAt { get; set; }
@@ -218,7 +218,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.StoreOrder
         public string StatusName { get; set; } = string.Empty;
 
         /// <summary>Gets or sets the end of the hold (UTC).</summary>
-        public DateTime ExpiresAt { get; set; }
+        public DateTime? ExpiresAt { get; set; }
     }
 
     /// <summary>
@@ -243,6 +243,18 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.StoreOrder
 
         /// <summary>Gets or sets the ZIP code of a delivery order, or null for a pickup order.</summary>
         public string? Zip { get; set; }
+
+        /// <summary>Gets or sets the payment mode: 1 Pay At Handover, 2 Pay Online.</summary>
+        public byte PaymentMode { get; set; }
+
+        /// <summary>Gets or sets the payment status: 0 Not Applicable, 1 Awaiting, 2 Paid, 3 Partially Refunded, 4 Refunded.</summary>
+        public byte PaymentStatus { get; set; }
+
+        /// <summary>Gets or sets the time the order was paid online (UTC), or null.</summary>
+        public DateTime? PaidAt { get; set; }
+
+        /// <summary>Gets or sets the amount paid online (0 when unpaid).</summary>
+        public decimal PaidAmount { get; set; }
     }
 
     /// <summary>
@@ -270,6 +282,30 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.StoreOrder
 
         /// <summary>Gets or sets the ZIP code of a delivery order, or null for a pickup order.</summary>
         public string? Zip { get; set; }
+
+        /// <summary>Gets or sets the payment mode: 1 Pay At Handover, 2 Pay Online.</summary>
+        public byte PaymentMode { get; set; }
+
+        /// <summary>Gets or sets the payment status: 0 Not Applicable, 1 Awaiting, 2 Paid, 3 Partially Refunded, 4 Refunded.</summary>
+        public byte PaymentStatus { get; set; }
+
+        /// <summary>Gets or sets the time the order was paid online (UTC), or null.</summary>
+        public DateTime? PaidAt { get; set; }
+
+        /// <summary>Gets or sets the amount paid online (0 when unpaid).</summary>
+        public decimal PaidAmount { get; set; }
+
+        /// <summary>Gets or sets the amount refunded so far.</summary>
+        public decimal RefundedAmount { get; set; }
+
+        /// <summary>Gets or sets a value indicating whether a refund of the order is pending.</summary>
+        public bool RefundPending { get; set; }
+
+        /// <summary>Gets or sets the number of payment attempts of the order.</summary>
+        public int AttemptCount { get; set; }
+
+        /// <summary>Gets or sets the latest payment attempt that is the order's own (to open the payment detail), or null.</summary>
+        public int? PaymentAttemptId { get; set; }
     }
 
     /// <summary>

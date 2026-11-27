@@ -11,7 +11,7 @@ import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useSaleForReturn, useSaveReturn } from '../../hooks/useStoreSales'
 import type { StoreReturnFormValues, StoreSale } from '../../types/StoreSales.types'
 import { newSubmissionKey } from '../../utils/storeInventoryUtils'
-import { STORE_PAYMENT_METHOD_LABEL, STORE_PAYMENT_METHOD_OPTIONS, STORE_SALE_STATUS_VIEW, moneyText, returnFormValues, toReturnInput } from '../../utils/storeSalesUtils'
+import { STORE_PAYMENT_METHOD_LABEL, STORE_REFUND_METHOD_OPTIONS, STORE_SALE_STATUS_VIEW, moneyText, returnFormValues, toReturnInput } from '../../utils/storeSalesUtils'
 import { STORE_SALES_FIELD_LIMITS, storeReceiptLookupSchema, storeReturnSchema } from '../../validators/StoreSales.validator'
 import { formatDate } from '@app/utilities/dateFormat'
 
@@ -93,7 +93,7 @@ function ReturnLinesForm({ sale, pageTitle, onReturned, onCancel }: ReturnLinesF
       </FormSection>
       <FormSection id="sectionReturnRefund" title="Refund">
         <FormGrid cols={2}>
-          <FormSelect control={control} id="ddlReturnRefundMethod" name="refundMethod" label="Refund Method" required placeholder="Select refund method" options={STORE_PAYMENT_METHOD_OPTIONS} clearable={false} />
+          <FormSelect control={control} id="ddlReturnRefundMethod" name="refundMethod" label="Refund Method" required placeholder="Select refund method" options={STORE_REFUND_METHOD_OPTIONS} clearable={false} />
           <FormTextField control={control} id="txtReturnReason" name="reason" label="Reason" required autoFocus placeholder="Enter reason, for example Wrong Size" maxLength={STORE_SALES_FIELD_LIMITS.returnReason} autoComplete="off" />
           <FormSpan>
             <FormTextarea control={control} id="txtaReturnNotes" name="notes" label="Notes" placeholder="Enter notes" rows={2} maxLength={STORE_SALES_FIELD_LIMITS.returnNotes} />

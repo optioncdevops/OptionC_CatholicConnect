@@ -5,15 +5,15 @@
 # restock or damaged, the sale status, the return period, more than returnable, who may approve), the sales reports (daily, item-wise, payment summary) checked against the sales that were
 # made, the exports, the immutability of sales, returns and payments, the concurrency of two sales on the last units, the isolation between two parishes and the Title Case of every message,
 # against a running Parish API and the development database.
-# Usage (the API must be running; direct: http://localhost:5084, through the gateway: http://localhost:5080/parish):
-#   powershell -File e2e-phase17-store-sales.ps1 [-BaseUrl http://localhost:5084]
+# THE STORE IS ONLINE-ONLY: members pay by card online, nothing is paid at hand-over. The counter sale (New Sale, methods Cash, Card, Check, Other) stays a valid office function, but every return\n# (refund) must be a refund by Card (method 2; Cash, Check and Other are refused with 400). The returns of this script therefore all use method 2; the refusal of methods 1, 3 and 4 is case P17-29.\n# Usage (nothing has to be running; the script builds the Parish API into a temporary folder, starts it on a free port and stops it again; it never touches a running API):
+#   powershell -File e2e-phase17-store-sales.ps1 [-ApiOutput <folder of a built Parish API>] [-Port 0]
 # The database connection is read from the user-secrets of the Parish API project (ConnectionStrings:ConnString) or, when there are none, from the environment variable
 # ConnectionStrings__ConnString (the same name the API reads); nothing secret is printed or written. The script creates a fictional diocese (Hawaii time zone) with two parishes, a role
 # of parish one without a right on the store, an administrator, a pastor, a staff user, a member, an associate pastor and a user without a right of parish one and an administrator of
 # parish two, one family with one member in each parish (e-mails ending @e2e.catholicconnect.local, one random password generated here), and removes everything it created in the finally
 # block, the sales, returns and ledger rows included (the clean-up session sets SESSION_CONTEXT 'StoreLedgerPurge', the one way these immutable rows can be deleted). No existing row is
 # changed. The default rights of scripts 578 and 580 apply (Admin, Pastor and Staff Read/Write on 120; Admin and Pastor on 121 and 122; Admin on 118).
-param([string]$BaseUrl = 'http://localhost:5084')
+param([string]$ApiOutput = '', [int]$Port = 0)
 
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Net.Http
@@ -130,7 +130,7 @@ function Send-Sale([string]$token, $lines, $payments, $extra = @{}, [string]$key
     return Invoke-Api $BaseUrl 'POST' 'StoreSale' 'SaveSale' $body $token
 }
 
-function Send-Return([string]$token, [long]$saleId, $lines, [int]$method = 1, [string]$reason = 'Customer Changed Mind')
+function Send-Return([string]$token, [long]$saleId, $lines, [int]$method = 2, [string]$reason = 'Customer Changed Mind')
 {
     return Invoke-Api $BaseUrl 'POST' 'StoreReturn' 'SaveReturn' @{ saleId = $saleId; reason = $reason; refundMethod = $method; lines = @($lines); idempotencyKey = (New-Key) } $token
 }
@@ -145,14 +145,89 @@ function New-Pay([int]$method, $amount, [string]$reference = '')
 }
 #endregion
 
+#region The API process
+$apiPort = 0
+$apiProcess = $null
+$scratch = Join-Path $env:TEMP "cc-e2e-$([guid]::NewGuid().ToString('N').Substring(0, 8))"
+New-Item -ItemType Directory -Path $scratch | Out-Null
+
+# A random secret of 40 letters and digits made from the system random number generator; never printed.
+function New-Secret
+{
+    $bytes = New-Object byte[] 30
+    $generator = [Security.Cryptography.RandomNumberGenerator]::Create(); $generator.GetBytes($bytes); $generator.Dispose()
+    return ([Convert]::ToBase64String($bytes) -replace '[^A-Za-z0-9]', 'x').Substring(0, 40)
+}
+
+function Test-PortFree([int]$candidate)
+{
+    if (@(Get-NetTCPConnection -LocalPort $candidate -ErrorAction SilentlyContinue).Count -gt 0) { return $false }
+    try { $probe = New-Object System.Net.Sockets.TcpListener ([Net.IPAddress]::Loopback, $candidate); $probe.Start(); $probe.Stop(); return $true } catch { return $false }
+}
+
+# Stops only the API process this script started.
+function Stop-Api
+{
+    if ($script:apiProcess -and -not $script:apiProcess.HasExited) { Stop-Process -Id $script:apiProcess.Id -Force; $script:apiProcess.WaitForExit(15000) | Out-Null }
+    $script:apiProcess = $null
+}
+
+# Starts the Parish API of the output folder on a free port with the settings it needs (environment variables of the API process only; the payment secrets are random and never printed).
+function Start-Api
+{
+    Stop-Api
+    $first = if ($Port -gt 0) { $Port } else { 5084 }
+    $candidate = $first
+    while (-not (Test-PortFree $candidate) -and $candidate -lt $first + 60) { $candidate++ }
+    if (-not (Test-PortFree $candidate)) { throw 'No free port was found for the API.' }
+    $script:apiPort = $candidate
+    $script:BaseUrl = "http://localhost:$candidate"
+    $values = @{ ASPNETCORE_ENVIRONMENT = 'Development'; StorePayment__Provider = 'Fake'; StorePayment__CallbackSecret = $script:callbackSecret; MattMoney__OrgKeyEncryptionKey = $script:passPhrase; StorePaymentJob__Enabled = 'false'; StoreOrderExpiry__Enabled = 'false' }
+    foreach ($name in $values.Keys) { Set-Item -Path "Env:$name" -Value ([string]$values[$name]) }
+    $out = Join-Path $scratch 'api.out.txt'; $err = Join-Path $scratch 'api.err.txt'
+    try
+    {
+        $script:apiProcess = Start-Process -FilePath 'dotnet' -ArgumentList @("`"$script:apiDll`"", '--urls', $script:BaseUrl) -WorkingDirectory $script:apiDir -RedirectStandardOutput $out -RedirectStandardError $err -WindowStyle Hidden -PassThru
+    }
+    finally
+    {
+        foreach ($name in $values.Keys) { Remove-Item -Path "Env:$name" -ErrorAction SilentlyContinue }
+    }
+
+    $deadline = (Get-Date).AddSeconds(120)
+    while ((Get-Date) -lt $deadline)
+    {
+        if ($script:apiProcess.HasExited) { throw "The API stopped at start (exit code $($script:apiProcess.ExitCode)); see the first lines of $err" }
+        if (@(Get-NetTCPConnection -LocalPort $script:apiPort -State Listen -ErrorAction SilentlyContinue).Count -gt 0) { return }
+        Start-Sleep -Milliseconds 500
+    }
+
+    throw 'The API did not start within 120 seconds.'
+}
+#endregion
+
 $tag = "p17$(Get-Random -Minimum 100000 -Maximum 999999)"
 $domain = '@e2e.catholicconnect.local'
 $pass = New-Password
+$callbackSecret = New-Secret; $passPhrase = New-Secret; $BaseUrl = ''
 $mail = @{ admin = "$tag.admin$domain"; pastor = "$tag.pastor$domain"; staff = "$tag.staff$domain"; member = "$tag.member$domain"; none = "$tag.none$domain"; assoc = "$tag.assoc$domain"; admin2 = "$tag.admin2$domain" }
 $today = [TimeZoneInfo]::ConvertTimeBySystemTimeZoneId([DateTime]::UtcNow, 'Hawaiian Standard Time').ToString('yyyy-MM-dd')
 
 try
 {
+    #region Build and start the API
+    if ($ApiOutput) { $apiDir = (Resolve-Path $ApiOutput).Path }
+    else
+    {
+        $apiDir = Join-Path $env:TEMP 'cc-e2e17-api'
+        & dotnet build (Join-Path $project 'CatholicConnect.Parish.API.csproj') "-p:OutDir=$apiDir\" --nologo -v q | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw 'The Parish API did not build.' }
+    }
+    $apiDll = Join-Path $apiDir 'CatholicConnect.Parish.API.dll'
+    if (-not (Test-Path $apiDll)) { throw "CatholicConnect.Parish.API.dll is not in $apiDir." }
+    Start-Api
+    #endregion
+
     #region Setup
     $setup = @"
 DECLARE @StateId int = (SELECT TOP (1) Id FROM dbo.State WHERE CountryId = 1 AND IsActive = 1 ORDER BY Id);
@@ -407,15 +482,15 @@ SELECT CONCAT(@ParishId, '|', @Parish2Id, '|', @NoneRoleId, '|', (SELECT Id FROM
 
     #region P17-24 returns
     $rosLine1 = [long]$rosLine.lineId; $bibLine1 = [long]$bibLine.lineId
-    $r1 = Send-Return $admin $s1Id @(@{ saleLineId = $rosLine1; quantity = 1; restock = $true }) 1
+    $r1 = Send-Return $admin $s1Id @(@{ saleLineId = $rosLine1; quantity = 1; restock = $true })
     $s1AfterR1 = (Invoke-Api $BaseUrl 'GET' 'StoreSale' 'GetSale' $null $admin "?saleId=$s1Id").Data
     $r1Actual = "$($r1.Status) $($r1.Message) $($r1.Data.returnNumber) refund $(Format-Money $r1.Data.refundAmount); rosary $(Get-Quantity $rosary) (return movements $(Get-MovementCount $rosary 7)); sale status $($s1AfterR1.header.status), returned $(@($s1AfterR1.lines | Where-Object { $_.itemId -eq $rosary })[0].returnedQuantity) of 2, returnable $(@($s1AfterR1.lines | Where-Object { $_.itemId -eq $rosary })[0].returnableQuantity)"
-    Add-Case 'P17-24' 'Return 1 (Admin), a partial return restocked: 1 of the 2 rosaries comes back for half of the line total (11.00 / 2 = 5.50) in cash; the return number RT-000001; a Return movement (type 7) puts the rosary back to 17; the sale becomes Partially Returned (2)' '201 Return Recorded Successfully. RT-000001 refund 5.50; rosary 17 (return movements 1); sale status 2, returned 1 of 2, returnable 1' $r1Actual ($r1Actual -eq '201 Return Recorded Successfully. RT-000001 refund 5.50; rosary 17 (return movements 1); sale status 2, returned 1 of 2, returnable 1')
+    Add-Case 'P17-24' 'Return 1 (Admin), a partial return restocked: 1 of the 2 rosaries comes back for half of the line total (11.00 / 2 = 5.50) by card (the only refund method; the sale itself was paid in cash); the return number RT-000001; a Return movement (type 7) puts the rosary back to 17; the sale becomes Partially Returned (2)' '201 Return Recorded Successfully. RT-000001 refund 5.50; rosary 17 (return movements 1); sale status 2, returned 1 of 2, returnable 1' $r1Actual ($r1Actual -eq '201 Return Recorded Successfully. RT-000001 refund 5.50; rosary 17 (return movements 1); sale status 2, returned 1 of 2, returnable 1')
     $r2 = Send-Return $pastor $s1Id @(@{ saleLineId = $bibLine1; quantity = 1; restock = $false }) 2 'Damaged In Transit'
     $r2Actual = "$($r2.Status) $($r2.Data.returnNumber) refund $(Format-Money $r2.Data.refundAmount) (the whole Bible line with tax, 13.75) by card; Bible $(Get-Quantity $bible) (not restocked, return movements $(Get-MovementCount $bible 7)); sale status $((Invoke-Api $BaseUrl 'GET' 'StoreSale' 'GetSale' $null $admin "?saleId=$s1Id").Data.header.status)"
     Add-Case 'P17-25' 'Return 2 (the Pastor approves), a damaged item: the Bible comes back for its whole line (13.75) by card but is NOT restocked (7, no Return movement); the sale is still Partially Returned because a rosary is left' '201 RT-000002 refund 13.75 (the whole Bible line with tax, 13.75) by card; Bible 7 (not restocked, return movements 0); sale status 2' $r2Actual ($r2Actual -eq '201 RT-000002 refund 13.75 (the whole Bible line with tax, 13.75) by card; Bible 7 (not restocked, return movements 0); sale status 2')
     $tooMany = Send-Return $admin $s1Id @(@{ saleLineId = $rosLine1; quantity = 5; restock = $true })
-    $r3 = Send-Return $admin $s1Id @(@{ saleLineId = $rosLine1; quantity = 1; restock = $true }) 1
+    $r3 = Send-Return $admin $s1Id @(@{ saleLineId = $rosLine1; quantity = 1; restock = $true })
     $s1Final = (Invoke-Api $BaseUrl 'GET' 'StoreSale' 'GetSale' $null $admin "?saleId=$s1Id").Data
     $r3Actual = "too many $($tooMany.Status) $($tooMany.Message) failed line is the rosary line $($tooMany.Data.failedLineId -eq $rosLine1); last unit $($r3.Status) $($r3.Data.returnNumber) refund $(Format-Money $r3.Data.refundAmount); rosary $(Get-Quantity $rosary); sale status $($s1Final.header.status), refunded $(Format-Money $s1Final.header.refundedTotal) of $(Format-Money $s1Final.header.total), canReturn $($s1Final.header.canReturn); returns on the receipt $(@($s1Final.returns).Count)"
     Add-Case 'P17-26' 'More than can be returned (5 rosaries, 1 left) is refused (422, the failed line named); the last rosary returns the rest of the line (5.50); the rosary is back to 18; the sale is Fully Returned (3), refunded 24.75 in all, three returns on its receipt, nothing left to return' 'too many 422 A Return Quantity Is More Than What Can Still Be Returned. failed line is the rosary line True; last unit 201 RT-000003 refund 5.50; rosary 18; sale status 3, refunded 24.75 of 24.75, canReturn False; returns on the receipt 3' $r3Actual ($r3Actual -eq 'too many 422 A Return Quantity Is More Than What Can Still Be Returned. failed line is the rosary line True; last unit 201 RT-000003 refund 5.50; rosary 18; sale status 3, refunded 24.75 of 24.75, canReturn False; returns on the receipt 3')
@@ -434,11 +509,14 @@ SELECT CONCAT(@ParishId, '|', @Parish2Id, '|', @NoneRoleId, '|', (SELECT Id FROM
     $r = [ordered]@{}
     $r.staffSave = (Send-Return $staff $s2.Data.saleId @(@{ saleLineId = $s2Line; quantity = 1; restock = $true })).Status
     $r.memberSave = (Send-Return $tokens.member $s2.Data.saleId @(@{ saleLineId = $s2Line; quantity = 1; restock = $true })).Status
-    $r.noReason = (Invoke-Api $BaseUrl 'POST' 'StoreReturn' 'SaveReturn' @{ saleId = $s2.Data.saleId; refundMethod = 1; lines = @(@{ saleLineId = $s2Line; quantity = 1; restock = $true }); idempotencyKey = (New-Key) } $admin).Status
+    $r.noReason = (Invoke-Api $BaseUrl 'POST' 'StoreReturn' 'SaveReturn' @{ saleId = $s2.Data.saleId; refundMethod = 2; lines = @(@{ saleLineId = $s2Line; quantity = 1; restock = $true }); idempotencyKey = (New-Key) } $admin).Status
     $r.noLines = (Send-Return $admin $s2.Data.saleId @()).Status
     $r.zeroQuantity = (Send-Return $admin $s2.Data.saleId @(@{ saleLineId = $s2Line; quantity = 0; restock = $true })).Status
-    $r.noKey = (Invoke-Api $BaseUrl 'POST' 'StoreReturn' 'SaveReturn' @{ saleId = $s2.Data.saleId; reason = 'x'; refundMethod = 1; lines = @(@{ saleLineId = $s2Line; quantity = 1; restock = $true }) } $admin).Status
+    $r.noKey = (Invoke-Api $BaseUrl 'POST' 'StoreReturn' 'SaveReturn' @{ saleId = $s2.Data.saleId; reason = 'x'; refundMethod = 2; lines = @(@{ saleLineId = $s2Line; quantity = 1; restock = $true }) } $admin).Status
     $r.badMethod = (Send-Return $admin $s2.Data.saleId @(@{ saleLineId = $s2Line; quantity = 1; restock = $true }) 5).Status
+    $r.cashRefund = (Send-Return $admin $s2.Data.saleId @(@{ saleLineId = $s2Line; quantity = 1; restock = $true }) 1).Status
+    $r.checkRefund = (Send-Return $admin $s2.Data.saleId @(@{ saleLineId = $s2Line; quantity = 1; restock = $true }) 3).Status
+    $r.otherRefund = (Send-Return $admin $s2.Data.saleId @(@{ saleLineId = $s2Line; quantity = 1; restock = $true }) 4).Status
     $r.unknownSale = (Send-Return $admin 999999999 @(@{ saleLineId = $s2Line; quantity = 1; restock = $true })).Status
     $r.foreignLine = (Send-Return $admin $s2.Data.saleId @(@{ saleLineId = $rosLine1; quantity = 1; restock = $true })).Status
     $returnKey = New-Key
@@ -448,8 +526,8 @@ SELECT CONCAT(@ParishId, '|', @Parish2Id, '|', @NoneRoleId, '|', (SELECT Id FROM
     $r.replay = "$($rk1.Status) then $($rk2.Status) same return $($rk1.Data.returnId -eq $rk2.Data.returnId) replayed $($rk2.Data.replayed); other values $($rk3.Status)"
     $r.returnsOfTheSale = [int](Get-Scalar "SELECT COUNT(*) FROM Parish.StoreReturn WHERE SaleId = $($s2.Data.saleId)")
     $retActual = ($r.GetEnumerator() | ForEach-Object { "$($_.Key) $($_.Value)" }) -join '; '
-    $retExpected = 'staffSave 403; memberSave 403; noReason 400; noLines 400; zeroQuantity 400; noKey 400; badMethod 400; unknownSale 404; foreignLine 404; replay 201 then 201 same return True replayed True; other values 409; returnsOfTheSale 2'
-    Add-Case 'P17-29' 'Return refusals and approval: the Staff user and the Member cannot record a refund (403); no reason, no lines, a zero quantity, no key and a method 5 are refused (400); an unknown sale and a line of another sale are 404; the same key repeated answers the first return and records one (2 returns on the sale), other values with the key are 409' $retExpected $retActual ($retActual -eq $retExpected)
+    $retExpected = 'staffSave 403; memberSave 403; noReason 400; noLines 400; zeroQuantity 400; noKey 400; badMethod 400; cashRefund 400; checkRefund 400; otherRefund 400; unknownSale 404; foreignLine 404; replay 201 then 201 same return True replayed True; other values 409; returnsOfTheSale 2'
+    Add-Case 'P17-29' 'Return refusals and approval: the Staff user and the Member cannot record a refund (403); no reason, no lines, a zero quantity, no key and a method 5 are refused (400), and so are the refund methods Cash (1), Check (3) and Other (4), because the store is online-only and a refund is by Card (2) only; an unknown sale and a line of another sale are 404; the same key repeated answers the first return and records one (2 returns on the sale), other values with the key are 409' $retExpected $retActual ($retActual -eq $retExpected)
     #endregion
 
     #region P17-30 returns list
@@ -464,7 +542,7 @@ SELECT CONCAT(@ParishId, '|', @Parish2Id, '|', @NoneRoleId, '|', (SELECT Id FROM
     $forReturn = Invoke-Api $BaseUrl 'GET' 'StoreReturn' 'GetSaleForReturn' $null $admin '?receiptNumber=ST-000002'
     $forReturnStaff = (Invoke-Api $BaseUrl 'GET' 'StoreReturn' 'GetSaleForReturn' $null $staff '?receiptNumber=ST-000002').Status
     $listActual = "all $($lAll.Data.page.totalCount) refunded $(Format-Money $lAll.Data.totals.refundTotal), newest first $(@($lAll.Data.page.items)[0].returnNumber); sale 1 $($lSale.Data.page.totalCount) refunded $(Format-Money $lSale.Data.totals.refundTotal); pastor search by receipt $($lSearch.Data.page.totalCount); ascending by amount starts at $(Format-Money @($lAsc.Data.page.items)[0].refundAmount); page 2 of 3 holds $(@($lPage.Data.page.items).Count) from $(@($lPage.Data.page.items)[0].returnNumber); an old range $($lOld.Data.page.totalCount); one return $($one.Status) $($one.Data.header.returnNumber) $($one.Data.header.receiptNumber) $($one.Data.header.refundMethodName) $(Format-Money $one.Data.header.refundAmount) by $($one.Data.header.approvedByName) lines $(@($one.Data.lines).Count) restock $($one.Data.lines[0].restock); unknown $oneUnknown; sale for a return $($forReturn.Status) $($forReturn.Data.header.receiptNumber) returnable $($forReturn.Data.lines[0].returnableQuantity) canReturn $($forReturn.Data.header.canReturn); staff $forReturnStaff"
-    $listExpected = 'all 8 refunded 41.68, newest first RT-000008; sale 1 3 refunded 24.75; pastor search by receipt 3; ascending by amount starts at 2.97; page 2 of 3 holds 3 from RT-000004; an old range 0; one return 200 RT-000001 ST-000001 Cash 5.50 by E2E Admin lines 1 restock True; unknown 404; sale for a return 200 ST-000002 returnable 2 canReturn True; staff 403'
+    $listExpected = 'all 8 refunded 41.68, newest first RT-000008; sale 1 3 refunded 24.75; pastor search by receipt 3; ascending by amount starts at 2.97; page 2 of 3 holds 3 from RT-000004; an old range 0; one return 200 RT-000001 ST-000001 Card 5.50 by E2E Admin lines 1 restock True; unknown 404; sale for a return 200 ST-000002 returnable 2 canReturn True; staff 403'
     Add-Case 'P17-30' 'Returns list and detail: paged with the total count and the refund total (8 returns, 41.68), newest first; filters by sale, search by receipt number (the medal sale has 3), sorted by amount and by number, page 2 of 3, a day range; one return with its approver and lines; the sale for a return by receipt number; the Staff user cannot read it' $listExpected $listActual ($listActual -eq $listExpected)
     $sumR = Invoke-Api $BaseUrl 'GET' 'StoreSale' 'GetSalesSummary' $null $admin "?dateFrom=$today&dateTo=$today"
     $sumRActual = "returns $($sumR.Data.returnsCount) $(Format-Money $sumR.Data.returnsTotal) net $(Format-Money $sumR.Data.netSales)"
@@ -496,8 +574,8 @@ SELECT CONCAT(@ParishId, '|', @Parish2Id, '|', @NoneRoleId, '|', (SELECT Id FROM
     $pay = Invoke-Api $BaseUrl 'GET' 'StoreSalesReport' 'GetPaymentSummary' $null $pastor "?dateFrom=$today&dateTo=$today"
     $payRows = ((@($pay.Data.rows) | ForEach-Object { "$($_.methodName) $($_.paymentsCount)/$(Format-Money $_.received)/$($_.refundsCount)/$(Format-Money $_.refunds)/$(Format-Money $_.net)" }) -join ' | ')
     $payActual = "$($pay.Status) $payRows | totals $($pay.Data.totals.paymentsCount)/$(Format-Money $pay.Data.totals.received)/$($pay.Data.totals.refundsCount)/$(Format-Money $pay.Data.totals.refunds)/$(Format-Money $pay.Data.totals.net)"
-    $payExpected = '200 Cash 6/51.74/5/21.99/29.75 | Card 2/28.88/3/19.69/9.19 | Check 1/3.30/0/0.00/3.30 | Other 1/3.30/0/0.00/3.30 | totals 10/87.22/8/41.68/45.54'
-    Add-Case 'P17-37' 'Payment summary by method (always four rows): cash received 51.74 (the payments of 57.05 less 5.31 of change) and 21.99 refunded, card 28.88 received and 19.69 refunded, one check and one Other payment; the totals are 87.22 received, 41.68 refunded and 45.54 net, the same as the sales summary' $payExpected $payActual ($payActual -eq $payExpected)
+    $payExpected = '200 Cash 6/51.74/0/0.00/51.74 | Card 2/28.88/8/41.68/-12.80 | Check 1/3.30/0/0.00/3.30 | Other 1/3.30/0/0.00/3.30 | totals 10/87.22/8/41.68/45.54'
+    Add-Case 'P17-37' 'Payment summary by method (always four rows): cash received 51.74 (the payments of 57.05 less 5.31 of change) and nothing refunded, card 28.88 received and all 8 refunds (41.68) refunded because every refund is by Card (so the card net is negative, -12.80, as cash sales were refunded to the card), one check and one Other payment; the totals are 87.22 received, 41.68 refunded and 45.54 net, the same as the sales summary' $payExpected $payActual ($payActual -eq $payExpected)
     #endregion
 
     #region P17-38 exports
@@ -593,9 +671,14 @@ SELECT CONCAT(@ParishId, '|', @Parish2Id, '|', @NoneRoleId, '|', (SELECT Id FROM
     Add-Case 'P17-43' "Messages: every message the API wrote for a sale, a return or a setting ($($messages.Count) seen) is Title Case and ends with a period" '0 messages that are not' "$($bad.Count) $($bad -join ' | ')" ($bad.Count -eq 0)
     #endregion
 }
+catch
+{
+    Add-Case 'P17-STOP' 'The script ran to the end without an error' 'no error' "stopped: $($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))" $false
+}
 finally
 {
     #region Cleanup
+    Stop-Api
     $cleanup = @"
 EXEC sys.sp_set_session_context @key = N'StoreLedgerPurge', @value = 1;
 DECLARE @DioceseId int = (SELECT Id FROM dbo.Diocese WHERE Code = N'$tag');
@@ -627,7 +710,11 @@ SELECT CAST((SELECT COUNT(*) FROM dbo.Diocese WHERE Code = N'$tag') + (SELECT CO
      + (SELECT COUNT(*) FROM Parish.StoreSetting WHERE StoreName LIKE N'%$tag') + (SELECT COUNT(*) FROM Parish.StoreSale WHERE ReceiptNumber LIKE N'OLD-$tag')
      + (SELECT COUNT(*) FROM Parish.Member WHERE Code LIKE N'$tag-%') + (SELECT COUNT(*) FROM Parish.Family WHERE Code LIKE N'$tag-%') AS varchar(12));
 "@
-    $left = Get-Scalar $cleanup
+    $left = ''
+    foreach ($attempt in 1..6)
+    {
+        try { $left = Get-Scalar $cleanup; break } catch { $left = "cleanup failed: $($_.Exception.Message)"; Start-Sleep -Seconds (5 * $attempt) }
+    }
     $rowsLeft = Get-Scalar 'SELECT CONCAT((SELECT COUNT(*) FROM Parish.StoreSale), (SELECT COUNT(*) FROM Parish.StoreReturn), (SELECT COUNT(*) FROM Parish.StoreSalePayment), (SELECT COUNT(*) FROM Parish.StoreSaleLine))'
     Add-Case 'P17-99' 'Cleanup: the test diocese, parishes, role, accounts, family, members, categories, items, sales, lines, payments, returns, sequences, movements, history and settings are removed; the sales tables of the other parishes are untouched' '0 rows left' "$left rows left; $rowsLeft (sales, returns, payments and lines of other parishes, concatenated)" ($left -eq '0')
     $env:SQLCMDPASSWORD = $null

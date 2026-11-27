@@ -57,10 +57,10 @@ export function OrderSettingsTab({ pageTitle, canWrite }: OrderSettingsTabProps)
   return (
     <Form id="formOrderSetting" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle} dirty={isDirty} submitting={isSubmitting} readOnly={!canWrite}>
       <FormRequiredNote id="txtOrderSettingRequiredNote" />
-      <FormSection id="sectionOrderSetting" title="Member Orders" description="Members reserve items and collect and pay at the parish office. While ordering is off, members can only browse.">
+      <FormSection id="sectionOrderSetting" title="Member Orders" description="Members order and pay online by card, then collect the order at the parish. While ordering is off, members can only browse.">
         <FormGrid cols={2}>
           <FormSpan>
-            <FormSwitch control={control} id="chkOrderingEnabled" name="orderingEnabled" label="Ordering Enabled" description="Members can keep a cart and place orders that hold the stock for them." />
+            <FormSwitch control={control} id="chkOrderingEnabled" name="orderingEnabled" label="Ordering Enabled" description="Members can keep a cart and place orders. Ordering also needs online payment to be on and ready." />
           </FormSpan>
           <FormTextField control={control} id="txtOrderReservationHours" name="reservationHours" label="Reservation Hours" required autoFocus placeholder="Enter reservation hours" inputFormat="digits" maxLength={STORE_ORDER_FIELD_LIMITS.hoursDigits} hint="How long the stock is held for an order that is not collected." autoComplete="off" />
           <FormTextField control={control} id="txtOrderMaxOpen" name="maxOpenOrdersPerMember" label="Open Orders Per Member" required placeholder="Enter open orders per member" inputFormat="digits" maxLength={STORE_ORDER_FIELD_LIMITS.openOrdersDigits} autoComplete="off" />
@@ -70,10 +70,9 @@ export function OrderSettingsTab({ pageTitle, canWrite }: OrderSettingsTabProps)
           </FormSpan>
         </FormGrid>
       </FormSection>
-      <FormSection id="sectionDeliverySetting" title="Delivery" description="Members can ask for their order to be delivered to an address inside a delivery zone. Delivery is off until you turn it on, and the member pays when the order arrives.">
+      <FormSection id="sectionDeliverySetting" title="Delivery" description="Members can ask for their order to be delivered to an address inside a delivery zone. Delivery is off until you turn it on. The member pays online when they place the order.">
         <FormGrid cols={2}>
           <FormSwitch control={control} id="chkDeliveryEnabled" name="deliveryEnabled" label="Delivery Enabled" description="Members can choose Delivery when they place an order." />
-          <FormSwitch control={control} id="chkAllowCashOnDelivery" name="allowCashOnDelivery" label="Allow Cash Or Check On Delivery" description="Required for delivery until online payment is available: the member pays when the order is handed over." />
           <FormSpan>
             <FormTextarea control={control} id="txtaDeliveryNote" name="deliveryNote" label="Delivery Note" placeholder="Enter delivery note" rows={3} maxLength={STORE_ORDER_FIELD_LIMITS.deliveryNote} showCount />
           </FormSpan>

@@ -10,6 +10,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StoreReturn
         private readonly FakeStoreReturnRepository _repository = new();
         private readonly FakeStoreSaleRepository _sales = new();
         private readonly FakeReportRepository _reports = new();
+        private readonly FakeStoreRefundService _refunds = new();
         private readonly MessageLogger<StoreReturnService> _logger = new();
 
         /// <summary>Gets every refused outcome of a return with the status code and message the mapping gives it.</summary>
@@ -20,7 +21,10 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StoreReturn
             { (int)StoreSaleStatus.ReturnPeriodPassed, ErrorCodes.UnprocessableEntity, ParishMessages.StoreReturnPeriodPassed },
             { (int)StoreSaleStatus.ReturnQuantityTooHigh, ErrorCodes.UnprocessableEntity, ParishMessages.StoreReturnQuantityTooHigh },
             { (int)StoreSaleStatus.MethodInvalid, ErrorCodes.UnprocessableEntity, ParishMessages.StoreMethodInvalid },
-            { (int)StoreSaleStatus.KeyConflict, ErrorCodes.Conflict, ParishMessages.StoreKeyConflict }
+            { (int)StoreSaleStatus.KeyConflict, ErrorCodes.Conflict, ParishMessages.StoreKeyConflict },
+            { (int)StorePaymentRefusal.RefundMethodNotAllowed, ErrorCodes.UnprocessableEntity, StorePaymentMessages.RefundMethodNotAllowed },
+            { (int)StorePaymentRefusal.RefundTooHigh, ErrorCodes.UnprocessableEntity, StorePaymentMessages.RefundTooHigh },
+            { (int)StorePaymentRefusal.NotPaid, ErrorCodes.Conflict, StorePaymentMessages.NotPaid }
         };
 
         /// <summary>Creates the service over the fakes.</summary>
@@ -28,7 +32,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StoreReturn
         /// <returns>The service.</returns>
         private StoreReturnService Service(UserContextData? user = null)
         {
-            return new StoreReturnService(_repository, _sales, _reports, user ?? TestUsers.SignedIn(), _logger);
+            return new StoreReturnService(_repository, _sales, _reports, _refunds, user ?? TestUsers.SignedIn(), _logger);
         }
 
         /// <summary>Each read answers Success with "Data Retrieved Successfully." and the repository data.</summary>

@@ -17,7 +17,8 @@ namespace CatholicConnect.Parish.API.Tests.Security
             (typeof(global::CatholicConnect.Parish.API.Controllers.StoreOrder.StoreOrderController), ParishFeature.StoreOrders),
             (typeof(global::CatholicConnect.Parish.API.Controllers.StoreOrderSetting.StoreOrderSettingController), ParishFeature.StoreSettings),
             (typeof(global::CatholicConnect.Parish.API.Controllers.StoreShop.StoreShopController), ParishFeature.StoreShopping),
-            (typeof(global::CatholicConnect.Parish.API.Controllers.StoreDelivery.StoreDeliveryController), ParishFeature.StoreDelivery)
+            (typeof(global::CatholicConnect.Parish.API.Controllers.StoreDelivery.StoreDeliveryController), ParishFeature.StoreDelivery),
+            (typeof(global::CatholicConnect.Parish.API.Controllers.StorePaymentOffice.StorePaymentOfficeController), ParishFeature.StoreOnlinePayment)
         ];
 
         /// <summary>Gets the actions that only read, as (controller, action).</summary>
@@ -30,7 +31,7 @@ namespace CatholicConnect.Parish.API.Tests.Security
         public static TheoryData<string, string> All { get; } = ActionsOf(isRead: null);
 
         /// <summary>Gets the features a user may hold a right on instead of the commerce one.</summary>
-        public static TheoryData<ParishFeature> OtherFeatures { get; } = [ParishFeature.VirtualStore, ParishFeature.Announcements, ParishFeature.ConnectCards, ParishFeature.StoreOrders, ParishFeature.StoreShopping, ParishFeature.StoreDelivery];
+        public static TheoryData<ParishFeature> OtherFeatures { get; } = [ParishFeature.VirtualStore, ParishFeature.Announcements, ParishFeature.ConnectCards, ParishFeature.StoreOrders, ParishFeature.StoreShopping, ParishFeature.StoreDelivery, ParishFeature.StoreOnlinePayment];
 
         /// <summary>Finds the actions of the commerce controllers: a public method with an HTTP verb attribute.</summary>
         /// <param name="isRead">True for the GET actions, false for the others, null for all.</param>
@@ -183,7 +184,7 @@ namespace CatholicConnect.Parish.API.Tests.Security
         [Fact]
         public async Task Shopping_AndOfficeRights_AreSeparate()
         {
-            foreach (string controller in new[] { nameof(global::CatholicConnect.Parish.API.Controllers.StoreOrder.StoreOrderController), nameof(global::CatholicConnect.Parish.API.Controllers.StoreSale.StoreSaleController), nameof(global::CatholicConnect.Parish.API.Controllers.StoreReturn.StoreReturnController), nameof(global::CatholicConnect.Parish.API.Controllers.StoreDelivery.StoreDeliveryController) })
+            foreach (string controller in new[] { nameof(global::CatholicConnect.Parish.API.Controllers.StoreOrder.StoreOrderController), nameof(global::CatholicConnect.Parish.API.Controllers.StoreSale.StoreSaleController), nameof(global::CatholicConnect.Parish.API.Controllers.StoreReturn.StoreReturnController), nameof(global::CatholicConnect.Parish.API.Controllers.StoreDelivery.StoreDeliveryController), nameof(global::CatholicConnect.Parish.API.Controllers.StorePaymentOffice.StorePaymentOfficeController) })
             {
                 foreach (object[] row in All.Where(item => (string)item[0] == controller))
                 {

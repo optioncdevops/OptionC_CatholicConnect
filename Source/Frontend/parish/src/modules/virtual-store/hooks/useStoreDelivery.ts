@@ -3,7 +3,7 @@ import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { storeDeliveryService } from '../services/storeDeliveryService'
 import type {
   StoreDeliveryDeliveredInput, StoreDeliveryDeliveredOutcome, StoreDeliveryFailedInput, StoreDeliveryQuery, StoreDeliveryReturnInput, StoreDeliveryReturnOutcome, StoreDeliveryShipInput,
-  StoreDeliveryStepInput, StoreDeliveryStepOutcome, StoreDeliveryZoneOutcome, StoreDeliveryZoneQuery, StoreDeliveryZoneSaveInput,
+  StoreDeliveryReportQuery, StoreDeliveryStepInput, StoreDeliveryStepOutcome, StoreDeliveryZoneOutcome, StoreDeliveryZoneQuery, StoreDeliveryZoneSaveInput,
 } from '../types/StoreDelivery.types'
 import { virtualStoreKeys } from './useVirtualStore'
 
@@ -15,6 +15,7 @@ export const storeDeliveryKeys = {
   zone: (id: number) => ['virtual-store', 'delivery-zone', id] as const,
   deliveries: (query: StoreDeliveryQuery) => ['virtual-store', 'deliveries', query] as const,
   delivery: (id: number) => ['virtual-store', 'delivery', id] as const,
+  report: (query: StoreDeliveryReportQuery) => ['virtual-store', 'delivery-report', query] as const,
 }
 
 //#region Shop (member)
@@ -59,6 +60,10 @@ export const useDeliveries = (query: StoreDeliveryQuery) =>
 /** One delivery order with the full address, lines and history, read every time its dialog opens. */
 export const useDelivery = (id: number | undefined) =>
   useQuery({ queryKey: storeDeliveryKeys.delivery(id ?? 0), queryFn: () => storeDeliveryService.delivery(id ?? 0), select: (result) => result.data, enabled: id !== undefined, gcTime: 0 })
+
+/** The delivery report for a range of days. */
+export const useDeliveryReport = (query: StoreDeliveryReportQuery) =>
+  useQuery({ queryKey: storeDeliveryKeys.report(query), queryFn: () => storeDeliveryService.report(query), select: (result) => result.data, placeholderData: keepPreviousData })
 
 export function usePackDelivery() {
   const client = useQueryClient()

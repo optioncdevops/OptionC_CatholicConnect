@@ -7,7 +7,7 @@ namespace CatholicConnect.Parish.Application.Services.StoreOrder
     ///   steps, completes it at pickup, cancels it, extends its hold and runs the expiry job; maps the typed procedure outcomes to catalog messages and explicit status codes
     ///   (MapRefusal) and logs failures; the parish and the user are the token's.
     /// </summary>
-    public class StoreOrderService(IStoreOrderRepository repository, IReportRepository reportRepository, UserContextData userContext, ILogger<StoreOrderService> logger): IStoreOrderService
+    public class StoreOrderService(IStoreOrderRepository repository, IReportRepository reportRepository, IStoreRefundService refunds, UserContextData userContext, ILogger<StoreOrderService> logger): IStoreOrderService
     {
         #region GET Methods
 
@@ -353,6 +353,11 @@ namespace CatholicConnect.Parish.Application.Services.StoreOrder
                     var outcome = await repository.CancelAsync(input);
                     (result.StatusCode, result.StatusMessage) = outcome.Result == (int)StoreSaveStatus.Done ? (ErrorCodes.Success, ParishMessages.StoreOrderCancelled) : MapRefusal(outcome.Result);
                     result.ResultData = outcome.Result == (int)StoreSaveStatus.Done ? outcome : null;
+                    if (outcome.Result == (int)StoreSaveStatus.Done)
+                    {
+                        _ = await refunds.SendRefundsAsync(new StorePaymentRefundLookupDTO { OrderId = input.OrderId });
+                    }
+
                     if (outcome.Result == (int)StoreSaveStatus.Done && outcome.MemberUserId is not null)
                     {
                         try
@@ -513,6 +518,13 @@ namespace CatholicConnect.Parish.Application.Services.StoreOrder
                 (int)StoreOrderRefusal.ZoneInUse => (ErrorCodes.Conflict, ParishMessages.StoreZoneInUse),
                 (int)StoreOrderRefusal.CashOnDeliveryNotAllowed => (ErrorCodes.UnprocessableEntity, ParishMessages.StoreCashOnDeliveryNotAllowed),
                 (int)StoreOrderRefusal.ZoneNameExists => (ErrorCodes.Conflict, ParishMessages.StoreZoneNameExists),
+                (int)StorePaymentRefusal.NotEnabled => (ErrorCodes.UnprocessableEntity, StorePaymentMessages.NotEnabled),
+                (int)StorePaymentRefusal.NotPaid => (ErrorCodes.Conflict, StorePaymentMessages.NotPaid),
+                (int)StorePaymentRefusal.NotAwaitingPayment => (ErrorCodes.Conflict, StorePaymentMessages.NotAwaitingPayment),
+                (int)StorePaymentRefusal.AmountMismatch => (ErrorCodes.UnprocessableEntity, StorePaymentMessages.AmountMismatch),
+                (int)StorePaymentRefusal.RefundTooHigh => (ErrorCodes.UnprocessableEntity, StorePaymentMessages.RefundTooHigh),
+                (int)StorePaymentRefusal.RefundMethodNotAllowed => (ErrorCodes.UnprocessableEntity, StorePaymentMessages.RefundMethodNotAllowed),
+                (int)StorePaymentRefusal.ProviderUnavailable => (StatusCodes.Status503ServiceUnavailable, StorePaymentMessages.ProviderUnavailable),
                 _ => StoreSaleService.MapRefusal(result)
             };
         }

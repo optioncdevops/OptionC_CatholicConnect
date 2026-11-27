@@ -1,14 +1,15 @@
 import { useMemo } from 'react'
-import { X } from '@app/components/icons/fontAwesome'
+import { ClipboardList, Wallet, X } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
-import { Row, Show, Stack, Text } from '@app/components/layout'
+import { Fact, Grid, Row, Show, Stack, StatCard, Text } from '@app/components/layout'
 import { Alert, Badge, Button, Icon, Modal, PageSpinner } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useReturn } from '../../hooks/useStoreSales'
 import type { StoreReturnLine } from '../../types/StoreSales.types'
 import { STORE_PAYMENT_METHOD_LABEL, moneyText } from '../../utils/storeSalesUtils'
+import { OrderSectionCard } from './OrderSectionCard'
 
 export interface ReturnDetailModalProps {
   /** The return to show; undefined keeps the dialog closed. */
@@ -52,14 +53,18 @@ export function ReturnDetailModal({ returnId, pageTitle, onClose }: ReturnDetail
       <Show when={data}>
         {data ? (
           <Stack gap={4}>
-            <Stack gap={1}>
-              <Text id="txtReturnReceipt">{`Receipt: ${data.header.receiptNumber}`}</Text>
-              <Text id="txtReturnReason">{`Reason: ${data.header.reason}`}</Text>
-              <Text id="txtReturnMethod">{`Refund Method: ${STORE_PAYMENT_METHOD_LABEL[data.header.refundMethod] ?? 'Other'}`}</Text>
-              <Text id="txtReturnAmount" weight="bold">{`Refund: ${moneyText(data.header.refundAmount, null)}`}</Text>
-              <Text id="txtReturnRecordedBy" tone="muted">{`Approved By ${data.header.approvedByName ?? '-'}`}</Text>
-            </Stack>
-            <DataTable id="tblReturnLines" level="secondary" columns={columns} data={data.lines} getRowId={(row) => String(row.returnLineId)} searchable={false} hidePrint initialPageSize={100} emptyTitle="No Items" emptyDescription="This return has no items." />
+            <OrderSectionCard id="cardReturnDetails" icon={ClipboardList} title="Return Details">
+              <Grid cols={2} gap={4}>
+                <Fact id="txtReturnReceipt" label="Receipt" value={data.header.receiptNumber} />
+                <Fact id="txtReturnReason" label="Reason" value={data.header.reason} />
+                <Fact id="txtReturnMethod" label="Refund Method" value={STORE_PAYMENT_METHOD_LABEL[data.header.refundMethod] ?? 'Other'} />
+                <Fact id="txtReturnRecordedBy" label="Approved By" value={data.header.approvedByName} />
+              </Grid>
+            </OrderSectionCard>
+            <StatCard label="Refund" value={moneyText(data.header.refundAmount, null)} icon={<Icon as={Wallet} />} tone="primary" />
+            <OrderSectionCard id="cardReturnItems" icon={ClipboardList} title="Items Returned">
+              <DataTable id="tblReturnLines" level="secondary" columns={columns} data={data.lines} getRowId={(row) => String(row.returnLineId)} searchable={false} hidePrint initialPageSize={100} emptyTitle="No Items" emptyDescription="This return has no items." />
+            </OrderSectionCard>
             <Show when={data.header.notes}>
               <Text id="txtReturnNotes" tone="muted">{data.header.notes}</Text>
             </Show>

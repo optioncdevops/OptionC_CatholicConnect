@@ -4320,6 +4320,12 @@ namespace CatholicConnect.Parish.API.Constants
             /// <summary>Description of GetDelivery.</summary>
             public const string GetDeliveryDescription = "Returns one delivery order with the member, the full address, the shipment, the lines and the delivery history; a pickup order is not found.";
 
+            /// <summary>Summary of GetDeliveryReport.</summary>
+            public const string GetDeliveryReportSummary = "Get delivery report";
+
+            /// <summary>Description of GetDeliveryReport.</summary>
+            public const string GetDeliveryReportDescription = "Returns the delivery orders placed in a range of days by status, by zone and by carrier, with the delivery fees and the average hours to deliver.";
+
             /// <summary>Summary of PackDelivery.</summary>
             public const string PackDeliverySummary = "Pack a delivery";
 
@@ -4417,6 +4423,108 @@ namespace CatholicConnect.Parish.API.Constants
 
             /// <summary>Description of ExportPaymentSummary.</summary>
             public const string ExportPaymentSummaryDescription = "Returns the payment summary as an Excel workbook with a totals row.";
+        }
+
+        /// <summary>Swagger text of the member payment actions of StoreShopController (Virtual Store, the member tabs, feature 124).</summary>
+        public static class StoreShopPayment
+        {
+            /// <summary>Summary of StartPayment.</summary>
+            public const string StartPaymentSummary = "Start payment";
+
+            /// <summary>Description of StartPayment.</summary>
+            public const string StartPaymentDescription = "Starts the online payment of an order of the signed-in member and returns the address of the provider's hosted payment page; the amount is the stored order total and the card is entered only on the provider's page.";
+
+            /// <summary>Summary of GetPaymentStatus.</summary>
+            public const string GetPaymentStatusSummary = "Get payment status";
+
+            /// <summary>Description of GetPaymentStatus.</summary>
+            public const string GetPaymentStatusDescription = "Returns the payment status of an order of the signed-in member: paid, awaiting, being confirmed, failed or refunded, with the end of the hold; no gateway data.";
+
+            /// <summary>Summary of ConfirmReturn.</summary>
+            public const string ConfirmReturnSummary = "Confirm payment return";
+
+            /// <summary>Description of ConfirmReturn.</summary>
+            public const string ConfirmReturnDescription = "Reads the signed return of the provider's hosted page as a hint and returns the payment status from the server; it never marks an order paid.";
+        }
+
+        /// <summary>Swagger text of StorePaymentOfficeController (menu Administration > Virtual Store, the Online Payment tab, feature 126).</summary>
+        public static class StorePaymentOffice
+        {
+            /// <summary>Text shown under the controller on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The online payments of the Virtual Store for the parish office: the payment settings and merchant account, the payments queue with its detail and report, and the refunds of cancelled paid orders and returns.";
+
+            /// <summary>Summary of GetPaymentSettings.</summary>
+            public const string GetPaymentSettingsSummary = "Get payment settings";
+
+            /// <summary>Description of GetPaymentSettings.</summary>
+            public const string GetPaymentSettingsDescription = "Returns whether online payment is on, the hold time and the merchant account status; the merchant key is never returned.";
+
+            /// <summary>Summary of SavePaymentSettings.</summary>
+            public const string SavePaymentSettingsSummary = "Save payment settings";
+
+            /// <summary>Description of SavePaymentSettings.</summary>
+            public const string SavePaymentSettingsDescription = "Saves whether online payment is on, whether pay at pickup stays allowed and the hold time of an unpaid online order; turning it on needs a ready merchant account.";
+
+            /// <summary>Summary of SavePaymentAccount.</summary>
+            public const string SavePaymentAccountSummary = "Save payment account";
+
+            /// <summary>Description of SavePaymentAccount.</summary>
+            public const string SavePaymentAccountDescription = "Saves the merchant account of the parish; the merchant key is written once, encrypted in the database and never returned.";
+
+            /// <summary>Summary of GetPayments.</summary>
+            public const string GetPaymentsSummary = "Get payments";
+
+            /// <summary>Description of GetPayments.</summary>
+            public const string GetPaymentsDescription = "Returns one page of the online payments with search by order or payment number or member name, filters by status and day, sort, and the cards.";
+
+            /// <summary>Summary of GetPayment.</summary>
+            public const string GetPaymentSummary = "Get payment";
+
+            /// <summary>Description of GetPayment.</summary>
+            public const string GetPaymentDescription = "Returns one online payment with its provider events, refunds and history; no raw body and no card data.";
+
+            /// <summary>Summary of GetPaymentReport.</summary>
+            public const string GetPaymentReportSummary = "Get payment report";
+
+            /// <summary>Description of GetPaymentReport.</summary>
+            public const string GetPaymentReportDescription = "Returns the online payments by day for a period: paid, refunded, net and failed, with the totals.";
+
+            /// <summary>Summary of ExportPayments.</summary>
+            public const string ExportPaymentsSummary = "Export payments";
+
+            /// <summary>Description of ExportPayments.</summary>
+            public const string ExportPaymentsDescription = "Returns the online payments that match the filters as an Excel file.";
+
+            /// <summary>Summary of RequestRefund.</summary>
+            public const string RequestRefundSummary = "Request refund";
+
+            /// <summary>Description of RequestRefund.</summary>
+            public const string RequestRefundDescription = "Requests a refund of a cancelled paid order or of a return and sends it to the payment gateway; it needs Read/Write on the payments and on the returns.";
+
+            /// <summary>Summary of RetryRefund.</summary>
+            public const string RetryRefundSummary = "Retry refund";
+
+            /// <summary>Description of RetryRefund.</summary>
+            public const string RetryRefundDescription = "Sends a failed or manual pending refund to the payment gateway again; it needs Read/Write on the payments and on the returns.";
+
+            /// <summary>Summary of MarkRefundDone.</summary>
+            public const string MarkRefundDoneSummary = "Mark refund done";
+
+            /// <summary>Description of MarkRefundDone.</summary>
+            public const string MarkRefundDoneDescription = "Closes a refund the office made by hand in the payment provider admin by typing its reference; it needs Read/Write on the payments and on the returns.";
+        }
+
+        /// <summary>Swagger text of StorePaymentCallbackController (the anonymous callback of the payment provider).</summary>
+        public static class StorePaymentCallback
+        {
+            /// <summary>Text shown under the controller on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The callback of the payment provider: signed events about online payments. It has no sign-in; the signature of the request body is its only control.";
+
+            /// <summary>Summary of Callback.</summary>
+            public const string CallbackSummary = "Receive payment callback";
+
+            /// <summary>Description of Callback.</summary>
+            public const string CallbackDescription = "Receives a payment event of the provider, signed in the X-Payment-Signature header over the raw body; it is applied once, a repeat is answered as already received, and the stored amount decides.";
         }
     }
 }

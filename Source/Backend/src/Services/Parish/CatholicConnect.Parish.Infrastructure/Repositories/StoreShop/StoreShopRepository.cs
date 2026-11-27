@@ -17,7 +17,7 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.StoreShop
         /// Purpose: Decide what the shop pages show: ordering on or off, the member profile, the hold time, the limits, the tax and the number of cart lines.
         /// Request Flow: IStoreShopService.GetShopOptionsAsync() -> IStoreShopRepository.GetOptionsAsync() -> SQL Server.
         /// Validation Details: None.
-        /// Business Logic: Reads the order settings of the parish and the member linked to the signed-in user.
+        /// Business Logic: Reads the order settings of the parish and the member linked to the signed-in user, then the payment options (ActionId DefaultNumber.Fourteen: online payment available, pay at pickup, hold minutes).
         /// Repository Interaction: Runs StoredProcedure.StoreShopManage with ActionId DefaultNumber.One through IDapperHandler.QuerySingleAsync.
         /// Response Details: The options.
         /// </remarks>
@@ -25,6 +25,10 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.StoreShop
         public async Task<StoreShopOptionsResult> GetOptionsAsync()
         {
             var options = await dapperHandler.QuerySingleAsync<StoreShopOptionsResult>(StoredProcedure.StoreShopManage, Scope(DefaultNumber.One), CommandType.StoredProcedure);
+            var payment = await dapperHandler.QuerySingleAsync<StoreShopOptionsResult>(StoredProcedure.StoreShopManage, Scope(DefaultNumber.Fourteen), CommandType.StoredProcedure);
+            options.OnlinePaymentAvailable = payment.OnlinePaymentAvailable;
+            options.AllowPayAtPickup = payment.AllowPayAtPickup;
+            options.PaymentHoldMinutes = payment.PaymentHoldMinutes;
             return options;
         }
 
@@ -305,6 +309,7 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.StoreShop
             parameters.Add(Params.StoreSale.Notes, input.Notes, DbType.String, size: StoreLimits.OrderNotesMaxLength);
             parameters.Add(Params.StoreSale.IdempotencyKey, input.IdempotencyKey, DbType.String, size: StoreLimits.IdempotencyKeyMaxLength);
             parameters.Add(Params.StoreShop.FulfilmentType, input.FulfilmentType, DbType.Byte);
+            parameters.Add(Params.StorePayment.PaymentMode, input.PaymentMode, DbType.Byte);
             parameters.Add(Params.StoreShop.RecipientName, input.Address?.RecipientName, DbType.String, size: StoreLimits.RecipientNameMaxLength);
             parameters.Add(Params.StoreShop.Phone, input.Address?.Phone, DbType.String, size: StoreLimits.PhoneMaxLength);
             parameters.Add(Params.Common.AddressLine1, input.Address?.AddressLine1, DbType.String, size: StoreLimits.AddressLineMaxLength);

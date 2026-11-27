@@ -9,7 +9,10 @@ import { notify } from '@app/components/feedback'
 import { Grid, Row, Show, StatCard, Stack, Text } from '@app/components/layout'
 import { Alert, Button, EmptyState, Icon, PageSpinner, PrimaryCard, ProgressBar } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
+import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useOrderSetting } from '../../hooks/useStoreOrders'
+import { usePaymentSettings } from '../../hooks/useStorePayment'
+import { STORE_PAYMENT_PATHS } from '../../utils/storePaymentUtils'
 import { useCatalogBanner, useStoreOverview, useUpdateStoreItemStatus } from '../../hooks/useVirtualStore'
 import type { StoreOverviewItem, StoreStaffTab } from '../../types/VirtualStore.types'
 import { overviewAvailabilityData, overviewCategoryMax, priceText, storeHoursLines } from '../../utils/virtualStoreUtils'
@@ -38,6 +41,8 @@ export function StoreOverviewTab({ pageTitle, canOpenSettings, canOpenInventory,
   const overview = useStoreOverview()
   const banner = useCatalogBanner()
   const orderSetting = useOrderSetting(canOpenSettings)
+  const paymentsAccess = useFeatureAccess(STORE_PAYMENT_PATHS.rights)
+  const paymentSetting = usePaymentSettings(paymentsAccess.canRead)
   const { mutate: changeStatus } = useUpdateStoreItemStatus()
   //#endregion
 
@@ -51,13 +56,12 @@ export function StoreOverviewTab({ pageTitle, canOpenSettings, canOpenInventory,
   //#endregion
 
   //#region Columns
-  const showPrices = overview.data?.showPrices === true
   const currency = overview.data?.currency ?? null
   const columns = useMemo<ColumnDef<StoreOverviewItem>[]>(() => [
     { id: 'photo', header: 'Photo', enableSorting: false, cell: ({ row }) => <StoreItemImageTile itemId={row.original.id} imageId={row.original.mainImageId} name={row.original.name} scope="staff" aspect="thumb" /> },
     { id: 'name', header: 'Item Name', accessorKey: 'name' },
     { id: 'category', header: 'Category', accessorKey: 'categoryName' },
-    ...(showPrices ? [{ id: 'price', header: 'Price', accessorFn: (row: StoreOverviewItem) => priceText(row.price, currency) }] : []),
+    { id: 'price', header: 'Price', accessorFn: (row) => (row.price === null ? 'No Price' : priceText(row.price, currency)) },
     { id: 'availability', header: 'Availability', accessorFn: (row) => row.availabilityId, cell: ({ row }) => <StoreAvailabilityBadge availabilityId={row.original.availabilityId} /> },
     { id: 'publishStatus', header: 'Status', accessorFn: (row) => row.publishStatus, cell: ({ row }) => <StorePublishBadge publishStatus={row.original.publishStatus} /> },
     { id: 'updated', header: 'Updated On', accessorFn: (row) => formatDate(row.lastUpdated) },
@@ -70,7 +74,7 @@ export function StoreOverviewTab({ pageTitle, canOpenSettings, canOpenInventory,
           : { key: 'publish', id: 'menuItemPublishRecentStoreItem', label: 'Publish', icon: <Icon as={Eye} />, onSelect: () => { runStatus(row.id, STORE_OPERATION.publish) } },
       ]
     }, (row) => row.name),
-  ], [showPrices, currency, navigate, runStatus])
+  ], [currency, navigate, runStatus])
   //#endregion
 
   //#region Render
@@ -91,7 +95,7 @@ export function StoreOverviewTab({ pageTitle, canOpenSettings, canOpenInventory,
         <StatCard label="Draft" value={String(figures.draftItems)} icon={<Icon as={FileText} />} tone="primary" />
       </Grid>
       <Show when={banner.data}>
-        <PrimaryCard id="cardStoreInfoStrip" title={banner.data?.storeName ?? ''} description={storePurchaseNote(orderSetting.data?.orderingEnabled === true, orderSetting.data?.deliveryEnabled === true)}>
+        <PrimaryCard id="cardStoreInfoStrip" title={banner.data?.storeName ?? ''} description={storePurchaseNote(orderSetting.data?.orderingEnabled === true, orderSetting.data?.deliveryEnabled === true, paymentSetting.data?.canPay === true)}>
           <Row gap={8} wrap align="start">
             <Show when={banner.data?.location}>
               <Row gap={3} align="start">
@@ -153,7 +157,6 @@ export function StoreOverviewTab({ pageTitle, canOpenSettings, canOpenInventory,
           getRowId={(row) => String(row.id)}
           embedded
           hidePrint
-          actionsPlacement="end"
           emptyTitle="No Items Found"
           emptyDescription="Add the first item to see it here."
         />

@@ -2432,6 +2432,9 @@ namespace CatholicConnect.Unified
             /// <summary>Reads one page of the delivery zones of the parish (StoreDeliveryController).</summary>
             public const string GetDeliveryZones = nameof(GetDeliveryZones);
 
+            /// <summary>Reads the delivery report: totals, by zone and by carrier (StoreDeliveryController).</summary>
+            public const string GetDeliveryReport = nameof(GetDeliveryReport);
+
             /// <summary>Reads one delivery zone (StoreDeliveryController).</summary>
             public const string GetDeliveryZone = nameof(GetDeliveryZone);
 
@@ -2465,6 +2468,47 @@ namespace CatholicConnect.Unified
             /// <summary>Returns a delivery order to the parish and puts the stock back (StoreDeliveryController).</summary>
             public const string ReturnDeliveryToParish = nameof(ReturnDeliveryToParish);
 
+            /// <summary>Reads the payment settings and the merchant account status of the Virtual Store (StorePaymentOfficeController).</summary>
+            public const string GetPaymentSettings = nameof(GetPaymentSettings);
+
+            /// <summary>Saves the payment settings of the Virtual Store (StorePaymentOfficeController).</summary>
+            public const string SavePaymentSettings = nameof(SavePaymentSettings);
+
+            /// <summary>Saves the merchant account of the Virtual Store; the key is write-only (StorePaymentOfficeController).</summary>
+            public const string SavePaymentAccount = nameof(SavePaymentAccount);
+
+            /// <summary>Reads one page of the online payments queue with its cards (StorePaymentOfficeController).</summary>
+            public const string GetPayments = nameof(GetPayments);
+
+            /// <summary>Reads one online payment with its events, refunds and history (StorePaymentOfficeController).</summary>
+            public const string GetPayment = nameof(GetPayment);
+
+            /// <summary>Reads the online payments report by day (StorePaymentOfficeController).</summary>
+            public const string GetPaymentReport = nameof(GetPaymentReport);
+
+            /// <summary>Exports the online payments that match the filters to Excel (StorePaymentOfficeController).</summary>
+            public const string ExportPayments = nameof(ExportPayments);
+
+            /// <summary>Requests a refund of a cancelled paid order or of a return (StorePaymentOfficeController).</summary>
+            public const string RequestRefund = nameof(RequestRefund);
+
+            /// <summary>Sends a failed or manual pending refund to the gateway again (StorePaymentOfficeController).</summary>
+            public const string RetryRefund = nameof(RetryRefund);
+
+            /// <summary>Closes a refund the office made by hand in the provider admin (StorePaymentOfficeController).</summary>
+            public const string MarkRefundDone = nameof(MarkRefundDone);
+
+            /// <summary>Starts the online payment of an order and answers the hosted page address (StoreShopController).</summary>
+            public const string StartPayment = nameof(StartPayment);
+
+            /// <summary>Reads the payment status of an order of the signed-in member (StoreShopController).</summary>
+            public const string GetPaymentStatus = nameof(GetPaymentStatus);
+
+            /// <summary>Reads the signed return of the hosted page as a hint and answers the payment status (StoreShopController).</summary>
+            public const string ConfirmReturn = nameof(ConfirmReturn);
+
+            /// <summary>Receives the signed callback of the payment provider (StorePaymentCallbackController, anonymous).</summary>
+            public const string Callback = nameof(Callback);
             /// <summary>Reads the banner of the Virtual Store as the members see it (StoreCatalogController).</summary>
             public const string GetCatalogBanner = nameof(GetCatalogBanner);
 

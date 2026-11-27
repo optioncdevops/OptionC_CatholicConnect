@@ -17,6 +17,9 @@ SET @u = SCOPE_IDENTITY();
 INSERT INTO Parish.StoreCategory (ParishId, Name, CreatedBy) VALUES (@p, N'Plan Category', @u); SET @cat = SCOPE_IDENTITY();
 INSERT INTO Parish.StoreSetting (ParishId, IsEnabled, StoreName, Currency) VALUES (@p, 1, N'Plan Store', N'USD');
 INSERT INTO Parish.StoreOrderSetting (ParishId, OrderingEnabled, ReservationHours, MaxOpenOrdersPerMember, MaxLinesPerOrder) VALUES (@p, 1, 48, 50, 30);
+-- the store is online only: online payment on with a ready merchant account (fictional key), so the placing below is the real one (payment mode 2)
+INSERT INTO Parish.StorePaymentSetting (ParishId, OnlinePaymentEnabled, AllowPayAtPickup, PaymentHoldMinutes) VALUES (@p, 1, 0, 30);
+INSERT INTO Parish.StorePaymentAccount (ParishId, ProviderOrganizationId, OrgKeyEncrypted, IsActive, IsCardEnabled) VALUES (@p, 1, ENCRYPTBYPASSPHRASE(N'zz-plan-only-passphrase-zz-plan-only-passphrase', N'zz-plan-key'), 1, 1);
 INSERT INTO Parish.StoreDeliverySetting (ParishId, DeliveryEnabled, AllowCashOnDelivery, DeliveryNote) VALUES (@p, 1, 1, N'Plan');
 
 ;WITH n AS (SELECT TOP (300) ROW_NUMBER() OVER (ORDER BY (SELECT NULL)) AS k FROM sys.all_objects)
@@ -155,7 +158,7 @@ SET @t0 = SYSUTCDATETIME(); EXEC Parish.usp_StoreShop_Manage @ActionId = 12, @Pa
 INSERT INTO @times (Call, Ms) VALUES (N'shop 12 fee for a ZIP (zone by the longest prefix of 20 zones)', DATEDIFF(MILLISECOND, @t0, SYSUTCDATETIME()));
 SET @t0 = SYSUTCDATETIME(); EXEC Parish.usp_StoreShop_Manage @ActionId = 13, @ParishId = @p, @UserId = @u;
 INSERT INTO @times (Call, Ms) VALUES (N'shop 13 zones for the member', DATEDIFF(MILLISECOND, @t0, SYSUTCDATETIME()));
-SET @t0 = SYSUTCDATETIME(); EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @u, @IdempotencyKey = N'plan-delivery-order-1', @FulfilmentType = 2, @RecipientName = N'Plan User', @Phone = N'555-0101', @AddressLine1 = N'1 Plan Street', @City = N'Plan City', @State = N'CA', @Zip = N'90512';
+SET @t0 = SYSUTCDATETIME(); EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @u, @IdempotencyKey = N'plan-delivery-order-1', @PaymentMode = 2, @FulfilmentType = 2, @RecipientName = N'Plan User', @Phone = N'555-0101', @AddressLine1 = N'1 Plan Street', @City = N'Plan City', @State = N'CA', @Zip = N'90512';
 INSERT INTO @times (Call, Ms) VALUES (N'shop 5 place a delivery order with 100,000 orders in the table', DATEDIFF(MILLISECOND, @t0, SYSUTCDATETIME()));
 SET @t0 = SYSUTCDATETIME(); EXEC Parish.usp_StoreShop_Manage @ActionId = 6, @ParishId = @p, @UserId = @u, @PageNumber = 1, @PageSize = 20;
 INSERT INTO @times (Call, Ms) VALUES (N'shop 6 my orders, page 1', DATEDIFF(MILLISECOND, @t0, SYSUTCDATETIME()));

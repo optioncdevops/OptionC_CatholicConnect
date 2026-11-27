@@ -52,7 +52,7 @@ namespace CatholicConnect.Parish.API.Validators.StoreDelivery
                     && list.All(prefix => prefix.Length is >= StoreLimits.ZipPrefixMinLength and <= StoreLimits.ZipPrefixMaxLength && prefix.All(letter => char.IsAsciiLetterOrDigit(letter) || letter == '-')))
                 .WithMessage(ParishMessages.StoreZipPrefixesInvalid);
             RuleFor(input => input.Fee).InclusiveBetween(0m, StoreLimits.ZoneAmountMax).WithMessage(ParishMessages.StoreZoneFeeInvalid);
-            RuleFor(input => input.FreeAbove).InclusiveBetween(0m, StoreLimits.ZoneAmountMax).WithMessage(ParishMessages.StoreZoneFreeAboveInvalid).When(input => input.FreeAbove is not null);
+            RuleFor(input => input.FreeAbove).Must(amount => amount is > 0m and <= StoreLimits.ZoneAmountMax).WithMessage(ParishMessages.StoreZoneFreeAboveInvalid).When(input => input.FreeAbove is not null);
         }
     }
 
@@ -87,7 +87,7 @@ namespace CatholicConnect.Parish.API.Validators.StoreDelivery
             Include(new PagedQueryDTOValidator());
             RuleFor(input => input.SortBy).Must(sortBy => sortBy is StoreLimits.SortByDate or StoreLimits.SortByNumber or StoreLimits.SortByStatus)
                 .WithMessage(ValidationMessages.SortByInvalid).When(input => !string.IsNullOrEmpty(input.SortBy));
-            RuleFor(input => input.OrderStatus).InclusiveBetween(StoreLimits.OrderStatusNew, StoreLimits.OrderStatusReturnedToParish).WithMessage(ParishMessages.StoreOrderStatusInvalid).When(input => input.OrderStatus is not null);
+            RuleFor(input => input.OrderStatus).InclusiveBetween(StoreLimits.OrderStatusNew, StoreLimits.OrderStatusAwaitingPayment).WithMessage(ParishMessages.StoreOrderStatusInvalid).When(input => input.OrderStatus is not null);
             RuleFor(input => input.ZoneId).GreaterThan(0).WithMessage(ParishMessages.StoreZoneInvalid).When(input => input.ZoneId is not null);
             RuleFor(input => input.DateTo).GreaterThanOrEqualTo(input => input.DateFrom).WithMessage(ParishMessages.StoreDateRangeInvalid).When(input => input.DateFrom is not null && input.DateTo is not null);
         }
@@ -223,6 +223,20 @@ namespace CatholicConnect.Parish.API.Validators.StoreDelivery
             RuleFor(input => input.Zip).Must(zip => !string.IsNullOrWhiteSpace(zip) && zip.Trim().Length is >= StoreLimits.ZipMinLength and <= StoreLimits.ZipMaxLength
                 && zip.All(letter => char.IsAsciiLetterOrDigit(letter) || letter is ' ' or '-'))
                 .WithMessage(ParishMessages.StoreZipInvalid);
+        }
+    }
+
+    /// <summary>
+    /// FluentValidation validator for StoreDeliveryReportQueryDTO: the last day is not before the first.
+    /// </summary>
+    public class StoreDeliveryReportQueryDTOValidator: AbstractValidator<StoreDeliveryReportQueryDTO>
+    {
+        /// <summary>
+        /// Declares the rule of the report days.
+        /// </summary>
+        public StoreDeliveryReportQueryDTOValidator()
+        {
+            RuleFor(input => input.DateTo).GreaterThanOrEqualTo(input => input.DateFrom).WithMessage(ParishMessages.StoreDateRangeInvalid).When(input => input.DateFrom is not null && input.DateTo is not null);
         }
     }
 }

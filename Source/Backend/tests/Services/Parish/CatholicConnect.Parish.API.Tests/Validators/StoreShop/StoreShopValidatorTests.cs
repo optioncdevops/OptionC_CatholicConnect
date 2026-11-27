@@ -53,7 +53,7 @@ namespace CatholicConnect.Parish.API.Tests.Validators.StoreShop
             Assert.Equal([ParishMessages.StoreOrderReasonTooLong], Messages(validator.Validate(new StoreMyOrderCancelDTO { OrderId = 7, Reason = new string('r', StoreLimits.OrderReasonMaxLength + 1) })));
         }
 
-        /// <summary>The My Orders query takes the sorts date, number and total and a status of 1 to 6.</summary>
+        /// <summary>The My Orders query takes the sorts date, number and total and a status of 1 to 12 (12 is Awaiting Payment).</summary>
         [Fact]
         public void MyOrders_SortAndStatus_AreChecked()
         {
@@ -67,7 +67,8 @@ namespace CatholicConnect.Parish.API.Tests.Validators.StoreShop
 
             Assert.Equal([ValidationMessages.SortByInvalid], Messages(validator.Validate(new StoreMyOrderQueryDTO { SortBy = StoreLimits.SortByExpires })));
             Assert.Equal([ParishMessages.StoreOrderStatusInvalid], Messages(validator.Validate(new StoreMyOrderQueryDTO { OrderStatus = 0 })));
-            Assert.Equal([ParishMessages.StoreOrderStatusInvalid], Messages(validator.Validate(new StoreMyOrderQueryDTO { OrderStatus = 12 })));
+            Assert.True(validator.Validate(new StoreMyOrderQueryDTO { OrderStatus = StoreLimits.OrderStatusAwaitingPayment }).IsValid);
+            Assert.Equal([ParishMessages.StoreOrderStatusInvalid], Messages(validator.Validate(new StoreMyOrderQueryDTO { OrderStatus = 13 })));
         }
 
         /// <summary>The My Receipts query takes the sorts date, receipt and total.</summary>

@@ -11,7 +11,6 @@ export function OrderHistoryList({ history }: OrderHistoryListProps) {
   //#region Render
   return (
     <Stack gap={1}>
-      <Text id="txtOrderHistoryTitle" weight="semibold">History</Text>
       {history.map((step) => (
         <Text key={step.historyId} id={`txtOrderHistory${String(step.historyId)}`} tone="muted">
           {`${step.toStatusName} On ${formatUtcDateTime(step.changedAt)}${'changedByName' in step && step.changedByName ? ` By ${step.changedByName}` : ''}${step.note ? ` - ${step.note}` : ''}`}

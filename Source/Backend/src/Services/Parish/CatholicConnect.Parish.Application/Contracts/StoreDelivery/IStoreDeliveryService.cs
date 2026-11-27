@@ -68,6 +68,21 @@ namespace CatholicConnect.Parish.Application.Contracts.StoreDelivery
         /// <returns>ResultArgs containing the delivery.</returns>
         Task<ResultArgs> GetDeliveryAsync(StoreOrderIdDTO input);
 
+        /// <summary>
+        /// Returns the delivery report: the totals, the figures by zone and by carrier.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Delivery Report sub-tab.
+        /// Request Flow: StoreDeliveryController.GetDeliveryReport() -> IStoreDeliveryService.GetDeliveryReportAsync() -> IStoreDeliveryRepository.GetReportAsync().
+        /// Validation Details: StoreDeliveryReportQueryDTOValidator ran before the action; the request must carry a user.
+        /// Business Logic: Passes the days on as given; the procedure defaults and limits them.
+        /// Repository Interaction: Calls IStoreDeliveryRepository.GetReportAsync().
+        /// Response Details: Success with the report; UnAuthorized; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="query">The days.</param>
+        /// <returns>ResultArgs containing the report.</returns>
+        Task<ResultArgs> GetDeliveryReportAsync(StoreDeliveryReportQueryDTO query);
+
         #endregion GET Methods
 
         #region POST Methods

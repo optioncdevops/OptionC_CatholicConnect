@@ -155,4 +155,16 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.StoreDelivery
         /// <summary>Gets or sets the ZIP code the fee is asked for (required, 3 to 10 letters, digits, spaces or hyphens).</summary>
         public string Zip { get; set; } = string.Empty;
     }
+
+    /// <summary>
+    /// Input DTO of the delivery report: the days the delivery orders were placed in.
+    /// </summary>
+    public class StoreDeliveryReportQueryDTO
+    {
+        /// <summary>Gets or sets the first day (UTC), or null for 29 days before the last day.</summary>
+        public DateTime? DateFrom { get; set; }
+
+        /// <summary>Gets or sets the last day (UTC), or null for the parish-local today.</summary>
+        public DateTime? DateTo { get; set; }
+    }
 }

@@ -39,6 +39,7 @@
   </Folder>
   <Folder Name="/src/Shared/">
     <Project Path="src/Shared/CatholicConnect.Core/CatholicConnect.Core.csproj" />
+    <Project Path="src/Shared/CatholicConnect.Payments/CatholicConnect.Payments.csproj" />
     <Project Path="src/Shared/CatholicConnect.Persistence/CatholicConnect.Persistence.csproj" />
     <Project Path="src/Shared/CatholicConnect.Unified/CatholicConnect.Unified.csproj" />
   </Folder>
@@ -83,6 +84,7 @@
   </Folder>
   <Folder Name="/tests/Shared/">
     <Project Path="tests/Shared/CatholicConnect.Core.Tests/CatholicConnect.Core.Tests.csproj" />
+    <Project Path="tests/Shared/CatholicConnect.Payments.Tests/CatholicConnect.Payments.Tests.csproj" />
     <Project Path="tests/Shared/CatholicConnect.Unified.Tests/CatholicConnect.Unified.Tests.csproj" />
   </Folder>
   <Folder Name="/tests/Shared/Common/DPCommon/">

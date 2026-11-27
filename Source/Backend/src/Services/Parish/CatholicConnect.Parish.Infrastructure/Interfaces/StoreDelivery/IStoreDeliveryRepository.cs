@@ -68,6 +68,21 @@ namespace CatholicConnect.Parish.Infrastructure.Interfaces.StoreDelivery
         /// <returns>The delivery, or null.</returns>
         Task<StoreDeliveryDetailResult?> GetDeliveryAsync(StoreOrderIdDTO input);
 
+        /// <summary>
+        /// Reads the delivery report of the parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the Delivery Report sub-tab.
+        /// Request Flow: IStoreDeliveryService.GetDeliveryReportAsync() -> IStoreDeliveryRepository.GetReportAsync() -> SQL Server.
+        /// Validation Details: None; the query DTO was validated before the action ran.
+        /// Business Logic: One procedure call counts the delivery orders placed in the range by status, zone and carrier.
+        /// Repository Interaction: Runs StoredProcedure.StoreDeliveryReport through IDapperHandler.QueryMultipleAsync (totals, zones, carriers).
+        /// Response Details: The report.
+        /// </remarks>
+        /// <param name="query">The days.</param>
+        /// <returns>The report.</returns>
+        Task<StoreDeliveryReportResult> GetReportAsync(StoreDeliveryReportQueryDTO query);
+
         #endregion GET Methods
 
         #region POST Methods

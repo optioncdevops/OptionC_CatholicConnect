@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
-import { Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
+import { Pencil, Trash2 } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { Alert, Badge, ConfirmDialog, Icon } from '@app/components/ui'
 import { emptyToUndefined } from '@app/utilities/valueConvert'
 import { useDeleteStoreCategory, useStoreCategories } from '../../hooks/useVirtualStore'
 import type { StoreCategory } from '../../types/VirtualStore.types'
@@ -14,18 +14,21 @@ import { StoreCategoryModal } from './StoreCategoryModal'
 export interface StaffCategoriesTabProps {
   pageTitle: string
   canWrite: boolean
+  /** The count of presses of the Add Category button of the page header: the dialog opens when it changes. */
+  addRequest: number
 }
 
 /**
  * The Categories tab of the staff page: the categories of the parish (server-bound, sorted by name or display order) with the published and the total item
  * counts; Add and Edit open a dialog; a category that holds items, an archived one too, cannot be deleted (the API says so): set In Use to No instead.
  */
-export function StaffCategoriesTab({ pageTitle, canWrite }: StaffCategoriesTabProps) {
+export function StaffCategoriesTab({ pageTitle, canWrite, addRequest }: StaffCategoriesTabProps) {
   //#region States
-  const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
+  const [state, setState] = useState<TableState>({ ...INITIAL_TABLE_STATE, sorting: [{ id: 'order', desc: false }] })
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editing, setEditing] = useState<StoreCategory>()
   const [toDelete, setToDelete] = useState<StoreCategory | null>(null)
+  const [handledAdd, setHandledAdd] = useState(addRequest)
   const { data, isLoading, isFetching, error } = useStoreCategories({
     pageNumber: state.pageIndex + 1,
     pageSize: state.pageSize,
@@ -38,6 +41,11 @@ export function StaffCategoriesTab({ pageTitle, canWrite }: StaffCategoriesTabPr
 
   //#region Handlers
   const openAdd = () => { setEditing(undefined); setDialogOpen(true) }
+
+  if (addRequest !== handledAdd) {
+    setHandledAdd(addRequest)
+    openAdd()
+  }
   const close = () => { setDialogOpen(false); setEditing(undefined) }
 
   const confirmDelete = () => {
@@ -84,7 +92,6 @@ export function StaffCategoriesTab({ pageTitle, canWrite }: StaffCategoriesTabPr
         exportFileName="store-categories"
         emptyTitle="No Categories Found"
         emptyDescription="Try a different search, or add the first category."
-        toolbarActions={canWrite ? <Button id="btnAddStoreCategory" size="sm" startIcon={<Icon as={Plus} />} onClick={openAdd}>Add Category</Button> : undefined}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />
       <StoreCategoryModal open={dialogOpen} category={editing} pageTitle={pageTitle} onClose={close} />

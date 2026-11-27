@@ -15,7 +15,7 @@ namespace CatholicConnect.Parish.API.Validators.StoreReturn
             Include(new StoreSaleBaseDTOValidator());
             RuleFor(input => input.SaleId).GreaterThan(0).WithMessage(ParishMessages.StoreSaleInvalid);
             RuleFor(input => input.Reason).NotEmpty().WithMessage(ParishMessages.StoreReasonRequired).MaximumLength(StoreLimits.ReturnReasonMaxLength).WithMessage(ParishMessages.StoreReturnReasonTooLong);
-            RuleFor(input => input.RefundMethod).InclusiveBetween(StoreLimits.PaymentMethodCash, StoreLimits.PaymentMethodOther).WithMessage(ParishMessages.StoreMethodInvalid);
+            RuleFor(input => input.RefundMethod).Equal(StoreLimits.PaymentMethodCard).WithMessage(ParishMessages.StoreMethodInvalid);
             RuleFor(input => input.Lines).NotEmpty().WithMessage(ParishMessages.StoreReturnLinesInvalid)
                 .Must(lines => lines.Count <= StoreLimits.SaleLinesMax && lines.Select(line => line.SaleLineId).Distinct().Count() == lines.Count).WithMessage(ParishMessages.StoreReturnLinesInvalid);
             RuleForEach(input => input.Lines).ChildRules(line =>

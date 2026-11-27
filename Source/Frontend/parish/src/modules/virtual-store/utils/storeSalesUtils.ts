@@ -4,8 +4,8 @@ import { formatAmount } from '@app/utilities/format'
 import { emptyToUndefined, intToText, joinFilled, toNumberOrUndefined, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   StoreDailySalesQuery, StoreItemSalesQuery, StoreReceiptPrintState, StoreSalesReportFilters, StoreReturnFilters, StoreReturnFormValues, StoreReturnInput, StoreReturnQuery, StoreSale, StoreSaleFilters,
-  StoreSaleFormValues, StoreSaleInput, StoreSaleItemOption, StoreSaleLineFormValues, StoreSalePaymentFormValues, StoreSaleQuery, StoreSalesSetting, StoreSalesSettingFormValues,
-  StoreSalesSettingInput, StoreSaleTotals, StorePeriodQuery,
+  StoreSaleFormValues, StoreSaleItemOption, StoreSaleLineFormValues, StoreSalePaymentFormValues, StoreSaleQuery, StoreSalesSetting, StoreSalesSettingFormValues,
+  StoreSalesSettingInput, StoreSalesSubTab, StoreSaleTotals, StorePeriodQuery,
 } from '../types/StoreSales.types'
 import { STORE_DISCOUNT_TYPE, STORE_PAYMENT_METHOD, STORE_SALE_STATUS } from '../validators/StoreSales.validator'
 
@@ -15,10 +15,9 @@ import { STORE_DISCOUNT_TYPE, STORE_PAYMENT_METHOD, STORE_SALE_STATUS } from '..
 export const STORE_SALES_PATHS = Object.freeze({ rights: '/virtual-store/sales', returnsRights: '/virtual-store/returns', reportsRights: '/virtual-store/reports', print: '/store-receipt-print' } as const)
 
 /** The sub-tabs of the Sales tab, in order. */
-export const STORE_SALES_TABS: readonly { key: 'newSale' | 'history' | 'settings'; id: string; label: string }[] = Object.freeze([
+export const STORE_SALES_TABS: readonly { key: StoreSalesSubTab; id: string; label: string }[] = Object.freeze([
   { key: 'newSale', id: 'tabStoreSalesNewSale', label: 'New Sale' },
   { key: 'history', id: 'tabStoreSalesHistory', label: 'Sales History' },
-  { key: 'settings', id: 'tabStoreSalesSettings', label: 'Sales Settings' },
 ])
 
 /** The sub-tabs of the Returns tab, in order. */
@@ -45,6 +44,11 @@ export const STORE_PAYMENT_METHOD_LABEL: Record<number, string> = {
 /** The payment and refund methods of a select. */
 export const STORE_PAYMENT_METHOD_OPTIONS: readonly { value: string; label: string }[] = Object.freeze(
   Object.entries(STORE_PAYMENT_METHOD_LABEL).map(([value, label]) => ({ value, label })),
+)
+
+/** The refund methods of a return: the card only, because every order is paid online and its money goes back to the card. */
+export const STORE_REFUND_METHOD_OPTIONS: readonly { value: string; label: string }[] = Object.freeze(
+  STORE_PAYMENT_METHOD_OPTIONS.filter((option) => option.value === String(STORE_PAYMENT_METHOD.card)),
 )
 
 /** The kinds of discount of a select. */
@@ -117,14 +121,8 @@ export const calculateSale = (v: Pick<StoreSaleFormValues, 'lines' | 'discountTy
   return { subtotal, discount, tax, total: roundCents(subtotal - discount + tax) }
 }
 
-/** What the payments of the form add up to. */
-export const paymentsTotal = (payments: readonly StoreSalePaymentFormValues[]): number => roundCents(payments.reduce((sum, payment) => sum + (toNumberOrUndefined(payment.amount) ?? 0), 0))
-
 /** The change to give back: what was paid above the total (never below 0). */
 export const changeDue = (paid: number, total: number): number => Math.max(roundCents(paid - total), 0)
-
-/** What is still to pay (never below 0). */
-export const balanceDue = (paid: number, total: number): number => Math.max(roundCents(total - paid), 0)
 
 //#endregion
 
@@ -218,22 +216,10 @@ export const saleLineFromOption = (option: StoreSaleItemOption): StoreSaleLineFo
   quantity: '1',
 })
 
-/** The body of a sale: the price of a line is not sent, the server uses the item's current price. */
-export const toSaleInput = (v: StoreSaleFormValues, idempotencyKey: string): StoreSaleInput => ({
-  memberId: toPositiveInt(v.memberId),
-  customerName: toPositiveInt(v.memberId) === undefined ? emptyToUndefined(v.customerName) : undefined,
-  discountType: toPositiveInt(v.discountType),
-  discountValue: v.discountType === '' ? undefined : toNumberOrUndefined(v.discountValue),
-  notes: emptyToUndefined(v.notes),
-  idempotencyKey,
-  lines: v.lines.map((line) => ({ itemId: line.itemId, quantity: quantityOf(line.quantity) })),
-  payments: v.payments.map((payment) => ({ method: toPositiveInt(payment.method) ?? 0, amount: toNumberOrUndefined(payment.amount) ?? 0, reference: emptyToUndefined(payment.reference) })),
-})
-
 /** The New Return form for a sale: one row for each line that still has units that can be returned, with no quantity chosen, back on the shelf, and the method of the first payment. */
 export const returnFormValues = (sale: StoreSale): StoreReturnFormValues => ({
   reason: '',
-  refundMethod: intToText(sale.payments[0]?.method),
+  refundMethod: String(STORE_PAYMENT_METHOD.card),
   notes: '',
   lines: sale.lines
     .filter((line) => line.returnableQuantity > 0)

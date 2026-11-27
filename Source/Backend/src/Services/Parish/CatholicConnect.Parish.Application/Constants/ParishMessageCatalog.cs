@@ -2220,6 +2220,9 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The notes of a sale are longer than 500 characters.</summary>
         public const string StoreSaleNotesTooLong = "Notes Must Be 500 Characters Or Fewer.";
 
+        /// <summary>The notes of the hand-over of an order are longer than 250 characters (the note of the receipt and of the status history is nvarchar(250)).</summary>
+        public const string StoreOrderCompleteNotesTooLong = "Notes Must Be 250 Characters Or Fewer.";
+
         /// <summary>The discount type is not 1 (percent) or 2 (amount), or a value is sent without a type.</summary>
         public const string StoreDiscountTypeInvalid = "The Discount Type Is Not Valid.";
 
@@ -2368,7 +2371,7 @@ namespace CatholicConnect.Parish.Application.Constants
         public const string StoreZoneInUse = "The Delivery Zone Is Used By An Open Delivery Order.";
 
         /// <summary>The payment on delivery is not allowed (refusal -45).</summary>
-        public const string StoreCashOnDeliveryNotAllowed = "Payment On Delivery Is Not Available At The Moment.";
+        public const string StoreCashOnDeliveryNotAllowed = "This Payment Option Is Not Available. Please Choose Online Payment.";
 
         /// <summary>The delivery zone name is used by another live zone (refusal -46).</summary>
         public const string StoreZoneNameExists = "A Delivery Zone With This Name Already Exists.";
@@ -2395,7 +2398,7 @@ namespace CatholicConnect.Parish.Application.Constants
         public const string StoreZoneFeeInvalid = "Fee Must Be Between 0 And 99999999.99.";
 
         /// <summary>The free-above amount of a zone is not from 0 to 99,999,999.99.</summary>
-        public const string StoreZoneFreeAboveInvalid = "Free Above Amount Must Be Between 0 And 99999999.99.";
+        public const string StoreZoneFreeAboveInvalid = "Free Above Amount Must Be Above 0 And At Most 99999999.99.";
 
         /// <summary>The fulfilment type is not Pickup or Delivery.</summary>
         public const string StoreFulfilmentInvalid = "Choose Pickup Or Delivery.";

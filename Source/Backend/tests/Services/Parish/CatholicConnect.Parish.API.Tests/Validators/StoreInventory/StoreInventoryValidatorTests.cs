@@ -149,6 +149,8 @@ namespace CatholicConnect.Parish.API.Tests.Validators.StoreInventory
             var rows = Enumerable.Range(1, StoreLimits.AdjustmentRowsMax).Select(id => new StoreAdjustmentRowDTO { ItemId = id, CountedQuantity = 1 }).ToList();
 
             Assert.True(validator.Validate(new StoreBulkAdjustmentDTO { Rows = rows, Reason = "Quarterly count" }).IsValid);
+            Assert.True(validator.Validate(new StoreBulkAdjustmentDTO { Rows = rows, Reason = "x", IdempotencyKey = new string('k', StoreLimits.BulkIdempotencyKeyMaxLength) }).IsValid);
+            Assert.Equal([ParishMessages.StoreIdempotencyKeyInvalid], Messages(validator.Validate(new StoreBulkAdjustmentDTO { Rows = rows, Reason = "x", IdempotencyKey = new string('k', StoreLimits.BulkIdempotencyKeyMaxLength + 1) })));
             Assert.Equal([ParishMessages.StoreAdjustmentRowsInvalid], Messages(validator.Validate(new StoreBulkAdjustmentDTO { Reason = "x" })));
             rows.Add(new StoreAdjustmentRowDTO { ItemId = 999, CountedQuantity = 1 });
             Assert.Equal([ParishMessages.StoreAdjustmentRowsInvalid], Messages(validator.Validate(new StoreBulkAdjustmentDTO { Rows = rows, Reason = "x" })));

@@ -16,6 +16,7 @@ CREATE TABLE #pl (Result int, OrderId bigint, OrderNumber nvarchar(30), Total de
 CREATE TABLE #cx (Result int, OrderId bigint, OrderNumber nvarchar(30));
 CREATE TABLE #st (Result int, OrderId bigint, OrderNumber nvarchar(30), MemberId int, MemberUserId int, Status tinyint);
 CREATE TABLE #cp (Result int, OrderId bigint, SaleId bigint, ReceiptNumber nvarchar(30), Total decimal(18, 2), ChangeDue decimal(18, 2), Replayed bit, FailedItemId int, MemberId int, MemberUserId int, OrderNumber nvarchar(30));
+CREATE TABLE #ac3 (Result int, HasKey bit);
 CREATE TABLE #oc (Result int, OrderId bigint, OrderNumber nvarchar(30), MemberId int, MemberUserId int);
 CREATE TABLE #ex (Result int, ExpiresAt datetime2(3), OrderId bigint, OrderNumber nvarchar(30), MemberId int, MemberUserId int);
 CREATE TABLE #os (OrderingEnabled bit, ReservationHours int, MaxOpenOrdersPerMember int, MaxLinesPerOrder int, PickupInstructions nvarchar(500), UpdatedAt datetime2(3), DeliveryEnabled bit, AllowCashOnDelivery bit, DeliveryNote nvarchar(500));
@@ -25,11 +26,25 @@ CREATE TABLE #s (Result int, SaleId bigint, ReceiptNumber nvarchar(30), Total de
 CREATE TABLE #rt (Result int, ReturnId bigint, ReturnNumber nvarchar(30), RefundAmount decimal(18, 2), Replayed bit, FailedLineId bigint);
 GO
 
+-- test helper (a temporary procedure, gone with the session): the online payment of an order exactly as the gateway callback does it (start the payment, then the Funded callback). Fictional data only, no provider.
+CREATE PROCEDURE #PayOrder @ParishId int, @UserId int, @OrderId bigint, @Tag nvarchar(20)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    CREATE TABLE #hst (Result int, AttemptId int, PaymentNumber nvarchar(30), OrderId bigint, OrderNumber nvarchar(30), Amount decimal(18, 2), Currency nvarchar(3), Status tinyint, Replayed bit, PageExpiresAt datetime2(3), ProviderOrganizationId int, OrgKey nvarchar(200), MemberFirstName nvarchar(100), MemberLastName nvarchar(100), MemberEmail nvarchar(255));
+    CREATE TABLE #hcb (Result int, Outcome tinyint, AttemptId int, OrderId bigint, ParishId int, OrderNumber nvarchar(30), MemberUserId int, AttemptStatus tinyint, OrderStatus tinyint, PaymentStatus tinyint, MarkedPaid bit, Revived bit, RefundId bigint, RefundAmount decimal(18, 2));
+    DECLARE @a int, @k nvarchar(64) = CONCAT(N'zz-pay-', @Tag, N'-', @OrderId), @ref nvarchar(100) = CONCAT(N'TR-ZZ-', @Tag, N'-', @OrderId), @h binary(32) = HASHBYTES('SHA2_256', CONCAT(N'zz-body-', @Tag, N'-', @OrderId));
+    INSERT INTO #hst EXEC Parish.usp_StorePayment_Manage @ActionId = 4, @ParishId = @ParishId, @UserId = @UserId, @OrderId = @OrderId, @IdempotencyKey = @k;
+    SELECT @a = AttemptId FROM #hst;
+    INSERT INTO #hcb EXEC Parish.usp_StorePayment_Manage @ActionId = 6, @AttemptId = @a, @GatewayReference = @ref, @GatewayStatus = 3, @BodyHash = @h;
+END
+GO
+
 DECLARE @r TABLE (Seq int IDENTITY (1, 1), CaseName nvarchar(300), Expected nvarchar(300), Actual nvarchar(300));
 DECLARE @d int, @p int, @p2 int, @u int, @uM1 int, @uM2 int, @uN int, @fam int, @m1 int, @m2 int, @cat int, @cat2 int, @itA int, @itB int, @itC int, @itD int, @itE int, @itF int, @itO int;
 DECLARE @o1 bigint, @o2 bigint, @o3 bigint, @o4 bigint, @o5 bigint, @o6 bigint, @o7 bigint, @sale1 bigint, @sale2 bigint, @lineB bigint, @res int;
 DECLARE @now datetime2(3) = SYSUTCDATETIME();
-DECLARE @pay Parish.StoreSalePaymentType, @lines Parish.StoreSaleLineType, @rl Parish.StoreReturnLineType;
+DECLARE @none Parish.StoreSalePaymentType, @pay Parish.StoreSalePaymentType, @lines Parish.StoreSaleLineType, @rl Parish.StoreReturnLineType;
 
 INSERT INTO dbo.Diocese (Name, TimeZoneId) VALUES (N'ZZ Orders Test Diocese', NULL); SET @d = SCOPE_IDENTITY();
 INSERT INTO dbo.Parish (DioceseId, Code, Name, Patron, StartedOn, EstablishedOn, AddressLine1, City, ZipCode, CountryId, Mobile, Email, IsMemberRegistrationEnabled)
@@ -104,6 +119,13 @@ INSERT INTO #x EXEC Parish.usp_StoreOrder_Manage @ActionId = 9, @ParishId = @p, 
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'order settings 9: on, 48 hours, 2 open orders, 3 lines, pickup text is saved (1)', N'1', CAST(Result AS nvarchar(10)) FROM #x; DELETE FROM #x;
 INSERT INTO #os EXEC Parish.usp_StoreOrder_Manage @ActionId = 8, @ParishId = @p;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'order settings 8: the saved values are read back', N'1|48|2|3|Collect At The Office', (SELECT CONCAT(OrderingEnabled, N'|', ReservationHours, N'|', MaxOpenOrdersPerMember, N'|', MaxLinesPerOrder, N'|', PickupInstructions) FROM #os); DELETE FROM #os;
+-- the store is online only: a ready merchant account and online payment on (fictional key made up at run time); every order below is placed with payment mode 2 and, where it must go on, paid with #PayOrder
+DECLARE @pk nvarchar(200) = CONCAT(N'zz-test-only-passphrase-', CAST(NEWID() AS nvarchar(36))), @ok nvarchar(200) = CONCAT(N'zz-test-org-key-', CAST(NEWID() AS nvarchar(36)));
+INSERT INTO #ac3 EXEC Parish.usp_StorePayment_Manage @ActionId = 3, @ParishId = @p, @UserId = @u, @ProviderOrganizationId = 501, @OrgKey = @ok, @EncryptionKey = @pk, @IsActive = 1, @IsCardEnabled = 1; DELETE FROM #ac3;
+INSERT INTO #x EXEC Parish.usp_StorePayment_Manage @ActionId = 2, @ParishId = @p, @UserId = @u, @OnlinePaymentEnabled = 1, @AllowPayAtPickup = 0, @PaymentHoldMinutes = 30;
+INSERT INTO @r (CaseName, Expected, Actual) SELECT N'setup: online payment is switched on with a ready account (the store is online only)', N'1', CAST(Result AS nvarchar(10)) FROM #x; DELETE FROM #x;
+INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM1, @IdempotencyKey = N'cash-1', @PaymentMode = 1;
+INSERT INTO @r (CaseName, Expected, Actual) SELECT N'shop 5: an order paid at hand-over is refused (-45): the store is online only', N'-45', CAST(Result AS nvarchar(10)) FROM #pl; DELETE FROM #pl;
 
 INSERT INTO #opt EXEC Parish.usp_StoreShop_Manage @ActionId = 1, @ParishId = @p, @UserId = @uM1;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'shop 1: ordering is on', N'1|1|48|2|3', (SELECT CONCAT(OrderingEnabled, N'|', HasMemberProfile, N'|', ReservationHours, N'|', MaxOpenOrders, N'|', MaxLinesPerOrder) FROM #opt); DELETE FROM #opt;
@@ -119,7 +141,7 @@ INSERT INTO #sv EXEC Parish.usp_StoreShop_Manage @ActionId = 3, @ParishId = @p, 
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'shop 3: a user with no member row cannot save a cart line (-32)', N'-32', CAST(Result AS nvarchar(10)) FROM #sv; DELETE FROM #sv;
 INSERT INTO #x EXEC Parish.usp_StoreShop_Manage @ActionId = 4, @ParishId = @p, @UserId = @uN;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'shop 4: a user with no member row cannot clear a cart (-32)', N'-32', CAST(Result AS nvarchar(10)) FROM #x; DELETE FROM #x;
-INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uN, @IdempotencyKey = N'none-1';
+INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uN, @IdempotencyKey = N'none-1', @PaymentMode = 2;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'shop 5: a user with no member row cannot place an order (-32)', N'-32', CAST(Result AS nvarchar(10)) FROM #pl; DELETE FROM #pl;
 INSERT INTO #cx EXEC Parish.usp_StoreShop_Manage @ActionId = 8, @ParishId = @p, @UserId = @uN, @OrderId = 1;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'shop 8: a user with no member row cannot cancel an order (-32)', N'-32', CAST(Result AS nvarchar(10)) FROM #cx; DELETE FROM #cx;
@@ -158,40 +180,40 @@ EXEC Parish.usp_StoreShop_Manage @ActionId = 2, @ParishId = @p, @UserId = @uM1;
 INSERT INTO #sv EXEC Parish.usp_StoreShop_Manage @ActionId = 3, @ParishId = @p, @UserId = @uM1, @ItemId = @itB, @Quantity = 1; DELETE FROM #sv;
 
 -- Order 1 (member 1): rosary x 2 (20.00) + card x 1 (5.50): subtotal 25.50, tax 10 percent 2.55, total 28.05
-INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM1, @Notes = N'First Order', @IdempotencyKey = N'order-1';
+INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM1, @Notes = N'First Order', @IdempotencyKey = N'order-1', @PaymentMode = 2;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'shop 5: order 1 is placed (O-000001, total 28.05, not a replay)', N'1|O-000001|28.05|0', (SELECT CONCAT(Result, N'|', OrderNumber, N'|', Total, N'|', Replayed) FROM #pl);
 SELECT @o1 = OrderId FROM #pl;
-INSERT INTO @r (CaseName, Expected, Actual) SELECT N'shop 5: the hold expires in about 48 hours', N'1', CAST(CASE WHEN (SELECT ExpiresAt FROM #pl) BETWEEN DATEADD(HOUR, 47, @now) AND DATEADD(HOUR, 49, SYSUTCDATETIME()) THEN 1 ELSE 0 END AS nvarchar(5));
+INSERT INTO @r (CaseName, Expected, Actual) SELECT N'shop 5: the order awaits its payment, the hold ends in about 30 minutes (the payment hold)', N'1', CAST(CASE WHEN (SELECT ExpiresAt FROM #pl) BETWEEN DATEADD(MINUTE, 29, @now) AND DATEADD(MINUTE, 31, SYSUTCDATETIME()) THEN 1 ELSE 0 END AS nvarchar(5));
 DELETE FROM #pl;
-INSERT INTO @r (CaseName, Expected, Actual) SELECT N'shop 5: the order holds the prices and the tax as ordered (New, pickup, 25.50, 10.00 percent, 2.55, 28.05, USD, the note)', N'1|1|25.50|10.00|2.55|28.05|USD|First Order',
+INSERT INTO @r (CaseName, Expected, Actual) SELECT N'shop 5: the order holds the prices and the tax as ordered (Awaiting Payment, pickup, 25.50, 10.00 percent, 2.55, 28.05, USD, the note)', N'12|1|25.50|10.00|2.55|28.05|USD|First Order',
     (SELECT CONCAT(Status, N'|', FulfilmentType, N'|', Subtotal, N'|', TaxRate, N'|', TaxAmount, N'|', Total, N'|', Currency, N'|', Notes) FROM Parish.StoreOrder WHERE Id = @o1);
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'shop 5: two order lines with the price as ordered', N'2|22.00|6.05', (SELECT CONCAT(COUNT(1), N'|', MAX(CASE WHEN ItemId = @itA THEN LineTotal END), N'|', MAX(CASE WHEN ItemId = @itB THEN LineTotal END)) FROM Parish.StoreOrderLine WHERE OrderId = @o1);
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'shop 5: the cart is emptied', N'0', CAST((SELECT COUNT(1) FROM Parish.StoreCartLine WHERE MemberId = @m1) AS nvarchar(10));
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'reservation: the rosary 20 physical, 2 reserved, 18 available; the card 3, 1, 2', N'20|2|18;3|1|2',
     (SELECT CONCAT((SELECT CONCAT(Quantity, N'|', ReservedQuantity, N'|', AvailableQuantity) FROM Parish.StoreItem WHERE Id = @itA), N';', (SELECT CONCAT(Quantity, N'|', ReservedQuantity, N'|', AvailableQuantity) FROM Parish.StoreItem WHERE Id = @itB)));
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'reservation: two active reservations of the order', N'2|1', (SELECT CONCAT(COUNT(1), N'|', MIN(Status)) FROM Parish.StoreReservation WHERE OrderId = @o1);
-INSERT INTO @r (CaseName, Expected, Actual) SELECT N'history: one row, from nothing to New', N'1|1', (SELECT CONCAT(COUNT(1), N'|', MAX(ToStatus)) FROM Parish.StoreOrderStatusHistory WHERE OrderId = @o1 AND FromStatus IS NULL);
+INSERT INTO @r (CaseName, Expected, Actual) SELECT N'history: one row, from nothing to Awaiting Payment (12)', N'1|12', (SELECT CONCAT(COUNT(1), N'|', MAX(ToStatus)) FROM Parish.StoreOrderStatusHistory WHERE OrderId = @o1 AND FromStatus IS NULL);
 
 INSERT INTO #sv EXEC Parish.usp_StoreShop_Manage @ActionId = 3, @ParishId = @p, @UserId = @uM1, @ItemId = @itA, @Quantity = 2; DELETE FROM #sv;
-INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM1, @Notes = N'First Order', @IdempotencyKey = N'order-1';
+INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM1, @Notes = N'First Order', @IdempotencyKey = N'order-1', @PaymentMode = 2;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'shop 5 again: the same key, member and note answers the first order (replay) and reserves nothing more', CONCAT(N'1|O-000001|1|2|', @o1),
     (SELECT CONCAT(Result, N'|', OrderNumber, N'|', Replayed, N'|', (SELECT ReservedQuantity FROM Parish.StoreItem WHERE Id = @itA), N'|', OrderId) FROM #pl); DELETE FROM #pl;
-INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM1, @Notes = N'Another Note', @IdempotencyKey = N'order-1';
+INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM1, @Notes = N'Another Note', @IdempotencyKey = N'order-1', @PaymentMode = 2;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'shop 5: the same key with another note is refused (-29)', N'-29', CAST(Result AS nvarchar(10)) FROM #pl; DELETE FROM #pl;
-INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM2, @Notes = N'First Order', @IdempotencyKey = N'order-1';
+INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM2, @Notes = N'First Order', @IdempotencyKey = N'order-1', @PaymentMode = 2;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'shop 5: the same key from another member is refused (-29)', N'-29', CAST(Result AS nvarchar(10)) FROM #pl; DELETE FROM #pl;
 INSERT INTO #x EXEC Parish.usp_StoreShop_Manage @ActionId = 4, @ParishId = @p, @UserId = @uM1; DELETE FROM #x;
 DELETE FROM #x; INSERT INTO #x EXEC Parish.usp_StoreShop_Manage @ActionId = 4, @ParishId = @p, @UserId = @uM1;
-INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM1, @IdempotencyKey = N'order-empty';
+INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM1, @IdempotencyKey = N'order-empty', @PaymentMode = 2;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'shop 5: an empty cart is refused (-33)', N'-33', CAST(Result AS nvarchar(10)) FROM #pl; DELETE FROM #pl; DELETE FROM #x;
 
 -- Order 2 (member 2): the rosary x 19 is more than the 18 available (-34, nothing reserved); x 18 is exactly what is available
 INSERT INTO #sv EXEC Parish.usp_StoreShop_Manage @ActionId = 3, @ParishId = @p, @UserId = @uM2, @ItemId = @itA, @Quantity = 19; DELETE FROM #sv;
-INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM2, @IdempotencyKey = N'order-2a';
+INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM2, @IdempotencyKey = N'order-2a', @PaymentMode = 2;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'shop 5: 19 rosaries are more than the 18 available (-34, the rosary is the failed item, nothing is reserved)', CONCAT(N'-34|', @itA, N'|2|0'),
     (SELECT CONCAT(Result, N'|', FailedItemId, N'|', (SELECT ReservedQuantity FROM Parish.StoreItem WHERE Id = @itA), N'|', (SELECT COUNT(1) FROM Parish.StoreOrder WHERE MemberId = @m2)) FROM #pl); DELETE FROM #pl;
 INSERT INTO #sv EXEC Parish.usp_StoreShop_Manage @ActionId = 3, @ParishId = @p, @UserId = @uM2, @ItemId = @itA, @Quantity = 18; DELETE FROM #sv;
-INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM2, @IdempotencyKey = N'order-2';
+INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM2, @IdempotencyKey = N'order-2', @PaymentMode = 2;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'shop 5: 18 rosaries (all that is available) are ordered: O-000002, total 198.00 (180.00 + 18.00 tax)', N'1|O-000002|198.00', (SELECT CONCAT(Result, N'|', OrderNumber, N'|', Total) FROM #pl);
 SELECT @o2 = OrderId FROM #pl; DELETE FROM #pl;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'reservation: the rosary is fully reserved (20 physical, 20 reserved, 0 available)', N'20|20|0', (SELECT CONCAT(Quantity, N'|', ReservedQuantity, N'|', AvailableQuantity) FROM Parish.StoreItem WHERE Id = @itA);
@@ -213,21 +235,25 @@ EXEC Parish.usp_StoreInventory_Manage @ActionId = 6, @ParishId = @p, @PageNumber
 
 -- Order 3 (member 1): the card x 1, then the open orders limit (2) and a refusal at placing for an item that is no longer orderable
 INSERT INTO #sv EXEC Parish.usp_StoreShop_Manage @ActionId = 3, @ParishId = @p, @UserId = @uM1, @ItemId = @itB, @Quantity = 1; DELETE FROM #sv;
-INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM1, @IdempotencyKey = N'order-3';
+INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM1, @IdempotencyKey = N'order-3', @PaymentMode = 2;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'shop 5: order 3 (a holy card) is placed: O-000003, total 6.05', N'1|O-000003|6.05', (SELECT CONCAT(Result, N'|', OrderNumber, N'|', Total) FROM #pl);
 SELECT @o3 = OrderId FROM #pl; DELETE FROM #pl;
 INSERT INTO #sv EXEC Parish.usp_StoreShop_Manage @ActionId = 3, @ParishId = @p, @UserId = @uM1, @ItemId = @itE, @Quantity = 1; DELETE FROM #sv;
-INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM1, @IdempotencyKey = N'order-limit';
+INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM1, @IdempotencyKey = N'order-limit', @PaymentMode = 2;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'shop 5: a third open order is refused when 2 are allowed (-37)', N'-37', CAST(Result AS nvarchar(10)) FROM #pl; DELETE FROM #pl;
 INSERT INTO #x EXEC Parish.usp_StoreShop_Manage @ActionId = 4, @ParishId = @p, @UserId = @uM1; DELETE FROM #x;
 INSERT INTO #opt EXEC Parish.usp_StoreShop_Manage @ActionId = 1, @ParishId = @p, @UserId = @uM1;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'shop 1: the member has 2 open orders and an empty cart', N'2|0', (SELECT CONCAT(OpenOrders, N'|', CartLineCount) FROM #opt); DELETE FROM #opt;
 INSERT INTO #sv EXEC Parish.usp_StoreShop_Manage @ActionId = 3, @ParishId = @p, @UserId = @uM2, @ItemId = @itE, @Quantity = 1; DELETE FROM #sv;
 UPDATE Parish.StoreItem SET PublishStatus = 3 WHERE Id = @itE;
-INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM2, @IdempotencyKey = N'order-unpublished';
+INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM2, @IdempotencyKey = N'order-unpublished', @PaymentMode = 2;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'shop 5: an item that was unpublished after it went into the cart is refused at placing (-35, the prayer book is the failed item)', CONCAT(N'-35|', @itE), (SELECT CONCAT(Result, N'|', FailedItemId) FROM #pl); DELETE FROM #pl;
 UPDATE Parish.StoreItem SET PublishStatus = 2 WHERE Id = @itE;
 INSERT INTO #x EXEC Parish.usp_StoreShop_Manage @ActionId = 4, @ParishId = @p, @UserId = @uM2; DELETE FROM #x;
+
+-- order 1 is paid online (start the payment, then the Funded callback): it becomes New and paid, the hold no longer applies
+EXEC #PayOrder @p, @uM1, @o1, N't1';
+INSERT INTO @r (CaseName, Expected, Actual) SELECT N'online payment: order 1 is New and paid (mode 2, payment status 2), the reservation stays', N'1|2|2|2', (SELECT CONCAT(Status, N'|', PaymentMode, N'|', PaymentStatus, N'|', (SELECT COUNT(1) FROM Parish.StoreReservation WHERE OrderId = @o1 AND Status = 1)) FROM Parish.StoreOrder WHERE Id = @o1);
 
 -- The status steps of order 1 (office 4)
 DELETE FROM @pay; INSERT INTO @pay (Method, Amount) VALUES (1, 30.00);
@@ -256,34 +282,22 @@ INSERT INTO #cx EXEC Parish.usp_StoreShop_Manage @ActionId = 8, @ParishId = @p, 
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'shop 8: a member cannot cancel the order of another member (0)', N'0', CAST(Result AS nvarchar(10)) FROM #cx; DELETE FROM #cx;
 INSERT INTO #oc EXEC Parish.usp_StoreOrder_Manage @ActionId = 6, @ParishId = @p, @UserId = @u, @OrderId = @o1, @Reason = N'   ';
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'office 6: cancelling needs a reason (-13)', N'-13', CAST(Result AS nvarchar(10)) FROM #oc; DELETE FROM #oc;
-INSERT INTO @r (CaseName, Expected, Actual) SELECT N'history: New, Confirmed (with the note), Ready For Pickup', N'>1,1>2:Confirmed By Phone,2>4', (SELECT STRING_AGG(CONCAT(ISNULL(CAST(FromStatus AS nvarchar(3)), N''), N'>', ToStatus, CASE WHEN Note = N'Confirmed By Phone' THEN N':Confirmed By Phone' ELSE N'' END), N',') WITHIN GROUP (ORDER BY Id) FROM Parish.StoreOrderStatusHistory WHERE OrderId = @o1);
+INSERT INTO @r (CaseName, Expected, Actual) SELECT N'history: Awaiting Payment, New (paid), Confirmed (with the note), Ready For Pickup', N'>12,12>1,1>2:Confirmed By Phone,2>4', (SELECT STRING_AGG(CONCAT(ISNULL(CAST(FromStatus AS nvarchar(3)), N''), N'>', ToStatus, CASE WHEN Note = N'Confirmed By Phone' THEN N':Confirmed By Phone' ELSE N'' END), N',') WITHIN GROUP (ORDER BY Id) FROM Parish.StoreOrderStatusHistory WHERE OrderId = @o1);
 
 -- Completion of order 1 (office 5): the payment rules of the sale, then the receipt with the order's saved prices
-DELETE FROM @pay; INSERT INTO @pay (Method, Amount) VALUES (1, 20.00);
+DELETE FROM @pay; INSERT INTO @pay (Method, Amount) VALUES (1, 28.05);
 INSERT INTO #cp EXEC Parish.usp_StoreOrder_Manage @ActionId = 5, @ParishId = @p, @UserId = @u, @OrderId = @o1, @IdempotencyKey = N'complete-1', @Payments = @pay;
-INSERT INTO @r (CaseName, Expected, Actual) SELECT N'office 5: 20.00 does not cover the total 28.05 (-22)', N'-22', CAST(Result AS nvarchar(10)) FROM #cp; DELETE FROM #cp;
-DELETE FROM @pay; INSERT INTO @pay (Method, Amount, Reference) VALUES (2, 28.05, N'1234567890123456');
-INSERT INTO #cp EXEC Parish.usp_StoreOrder_Manage @ActionId = 5, @ParishId = @p, @UserId = @u, @OrderId = @o1, @IdempotencyKey = N'complete-1', @Payments = @pay;
-INSERT INTO @r (CaseName, Expected, Actual) SELECT N'office 5: a reference that looks like a card number is refused (-30)', N'-30', CAST(Result AS nvarchar(10)) FROM #cp; DELETE FROM #cp;
-DELETE FROM @pay; INSERT INTO @pay (Method, Amount) VALUES (9, 28.05);
-INSERT INTO #cp EXEC Parish.usp_StoreOrder_Manage @ActionId = 5, @ParishId = @p, @UserId = @u, @OrderId = @o1, @IdempotencyKey = N'complete-1', @Payments = @pay;
-INSERT INTO @r (CaseName, Expected, Actual) SELECT N'office 5: payment method 9 is refused (-27)', N'-27', CAST(Result AS nvarchar(10)) FROM #cp; DELETE FROM #cp;
-DELETE FROM @pay; INSERT INTO @pay (Method, Amount) VALUES (1, 0);
-INSERT INTO #cp EXEC Parish.usp_StoreOrder_Manage @ActionId = 5, @ParishId = @p, @UserId = @u, @OrderId = @o1, @IdempotencyKey = N'complete-1', @Payments = @pay;
-INSERT INTO @r (CaseName, Expected, Actual) SELECT N'office 5: a payment of 0 is refused (-11)', N'-11', CAST(Result AS nvarchar(10)) FROM #cp; DELETE FROM #cp;
-DELETE FROM @pay; INSERT INTO @pay (Method, Amount) VALUES (2, 40.00);
-INSERT INTO #cp EXEC Parish.usp_StoreOrder_Manage @ActionId = 5, @ParishId = @p, @UserId = @u, @OrderId = @o1, @IdempotencyKey = N'complete-1', @Payments = @pay;
-INSERT INTO @r (CaseName, Expected, Actual) SELECT N'office 5: change is only given back from cash (a card payment of 40.00 for 28.05 is refused, -22)', N'-22', CAST(Result AS nvarchar(10)) FROM #cp; DELETE FROM #cp;
+INSERT INTO @r (CaseName, Expected, Actual) SELECT N'office 5: an order paid online refuses a payment form (-29): it is never paid twice', N'-29', CAST(Result AS nvarchar(10)) FROM #cp; DELETE FROM #cp;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'office 5: after the refusals nothing was posted (no sale, stock still 20 and 3, order still Ready For Pickup)', N'0|20|3|4',
     (SELECT CONCAT((SELECT COUNT(1) FROM Parish.StoreSale WHERE ParishId = @p), N'|', (SELECT Quantity FROM Parish.StoreItem WHERE Id = @itA), N'|', (SELECT Quantity FROM Parish.StoreItem WHERE Id = @itB), N'|', (SELECT Status FROM Parish.StoreOrder WHERE Id = @o1)));
 DELETE FROM @pay; INSERT INTO @pay (Method, Amount) VALUES (1, 30.00);
 INSERT INTO #cp EXEC Parish.usp_StoreOrder_Manage @ActionId = 5, @ParishId = @p2, @UserId = @u, @OrderId = @o1, @IdempotencyKey = N'complete-other', @Payments = @pay;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'office 5: another parish cannot complete the order (0)', N'0', CAST(Result AS nvarchar(10)) FROM #cp; DELETE FROM #cp;
-INSERT INTO #cp EXEC Parish.usp_StoreOrder_Manage @ActionId = 5, @ParishId = @p, @UserId = @u, @OrderId = @o1, @IdempotencyKey = N'complete-1', @Payments = @pay, @Note = N'Paid At The Counter';
-INSERT INTO @r (CaseName, Expected, Actual) SELECT N'office 5: cash 30.00 completes the order: receipt R-000001, total 28.05, change 1.95, not a replay, the member is answered', CONCAT(N'1|R-000001|28.05|1.95|0|O-000001|', @m1, N'|', @uM1),
+INSERT INTO #cp EXEC Parish.usp_StoreOrder_Manage @ActionId = 5, @ParishId = @p, @UserId = @u, @OrderId = @o1, @IdempotencyKey = N'complete-1', @Payments = @none, @Note = N'Handed Over At The Counter';
+INSERT INTO @r (CaseName, Expected, Actual) SELECT N'office 5: an order paid online is completed without a payment form: receipt R-000001, total 28.05, change 0.00, not a replay, the member is answered', CONCAT(N'1|R-000001|28.05|0.00|0|O-000001|', @m1, N'|', @uM1),
     (SELECT CONCAT(Result, N'|', ReceiptNumber, N'|', Total, N'|', ChangeDue, N'|', Replayed, N'|', OrderNumber, N'|', MemberId, N'|', MemberUserId) FROM #cp);
 SELECT @sale1 = SaleId FROM #cp; DELETE FROM #cp;
-INSERT INTO @r (CaseName, Expected, Actual) SELECT N'office 5: the sale points at the order and the member and has the order''s prices (25.50, no discount, tax 2.55, total 28.05, paid 30.00, USD, completed)', N'order|member|25.50|0.00|2.55|28.05|30.00|USD|1',
+INSERT INTO @r (CaseName, Expected, Actual) SELECT N'office 5: the sale points at the order and the member and has the order''s prices (25.50, no discount, tax 2.55, total 28.05, paid 28.05, USD, completed)', N'order|member|25.50|0.00|2.55|28.05|28.05|USD|1',
     (SELECT CONCAT(CASE WHEN OrderId = @o1 THEN N'order' END, N'|', CASE WHEN MemberId = @m1 THEN N'member' END, N'|', Subtotal, N'|', DiscountAmount, N'|', TaxAmount, N'|', Total, N'|', AmountPaid, N'|', Currency, N'|', Status) FROM Parish.StoreSale WHERE Id = @sale1);
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'office 5: two sale lines (22.00 and 6.05) and one payment', N'2|22.00|6.05|1',
     (SELECT CONCAT(COUNT(1), N'|', MAX(CASE WHEN ItemId = @itA THEN LineTotal END), N'|', MAX(CASE WHEN ItemId = @itB THEN LineTotal END), N'|', (SELECT COUNT(1) FROM Parish.StoreSalePayment WHERE SaleId = @sale1)) FROM Parish.StoreSaleLine WHERE SaleId = @sale1);
@@ -293,8 +307,8 @@ INSERT INTO @r (CaseName, Expected, Actual) SELECT N'office 5: two Sale movement
     (SELECT CONCAT(COUNT(1), N'|', MAX(CASE WHEN ItemId = @itA THEN QuantityChange END)) FROM Parish.StoreStockMovement WHERE MovementType = 6 AND Reference = N'R-000001' AND ParishId = @p);
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'office 5: the reservations of the order are Fulfilled and the order is Completed with its sale', CONCAT(N'2|3|5|', @sale1),
     (SELECT CONCAT((SELECT COUNT(1) FROM Parish.StoreReservation WHERE OrderId = @o1 AND Status = 3), N'|', MIN(rv.Status), N'|', o.Status, N'|', o.SaleId) FROM Parish.StoreOrder AS o INNER JOIN Parish.StoreReservation AS rv ON rv.OrderId = o.Id WHERE o.Id = @o1 GROUP BY o.Status, o.SaleId);
-INSERT INTO @r (CaseName, Expected, Actual) SELECT N'history: ... Ready For Pickup to Completed with the note', N'4>5:Paid At The Counter', (SELECT TOP (1) CONCAT(FromStatus, N'>', ToStatus, N':', Note) FROM Parish.StoreOrderStatusHistory WHERE OrderId = @o1 ORDER BY Id DESC);
-INSERT INTO #cp EXEC Parish.usp_StoreOrder_Manage @ActionId = 5, @ParishId = @p, @UserId = @u, @OrderId = @o1, @IdempotencyKey = N'complete-1', @Payments = @pay;
+INSERT INTO @r (CaseName, Expected, Actual) SELECT N'history: ... Ready For Pickup to Completed with the note', N'4>5:Handed Over At The Counter', (SELECT TOP (1) CONCAT(FromStatus, N'>', ToStatus, N':', Note) FROM Parish.StoreOrderStatusHistory WHERE OrderId = @o1 ORDER BY Id DESC);
+INSERT INTO #cp EXEC Parish.usp_StoreOrder_Manage @ActionId = 5, @ParishId = @p, @UserId = @u, @OrderId = @o1, @IdempotencyKey = N'complete-1', @Payments = @none;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'office 5 again: the same key and payments answer the first receipt (replay) and post nothing (rosary still 18)', CONCAT(N'1|R-000001|1|', @sale1, N'|18'),
     (SELECT CONCAT(Result, N'|', ReceiptNumber, N'|', Replayed, N'|', SaleId, N'|', (SELECT Quantity FROM Parish.StoreItem WHERE Id = @itA)) FROM #cp); DELETE FROM #cp;
 DELETE FROM @pay; INSERT INTO @pay (Method, Amount) VALUES (1, 31.00);
@@ -309,16 +323,17 @@ INSERT INTO @r (CaseName, Expected, Actual) SELECT N'office 7: the hold of a com
 INSERT INTO #st EXEC Parish.usp_StoreOrder_Manage @ActionId = 4, @ParishId = @p, @UserId = @u, @OrderId = @o1, @ToStatus = 4;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'office 4: a completed order cannot change its status (-36)', N'-36', CAST(Result AS nvarchar(10)) FROM #st; DELETE FROM #st;
 
+EXEC #PayOrder @p, @uM2, @o2, N't1';
 -- Completion with too little physical stock (-34): the rosary is cut to 5 behind the order's back, order 2 wants 18
 INSERT INTO #st EXEC Parish.usp_StoreOrder_Manage @ActionId = 4, @ParishId = @p, @UserId = @u, @OrderId = @o2, @ToStatus = 2; DELETE FROM #st;
 UPDATE Parish.StoreItem SET Quantity = 5 WHERE Id = @itA;
 DELETE FROM @pay; INSERT INTO @pay (Method, Amount) VALUES (1, 200.00);
-INSERT INTO #cp EXEC Parish.usp_StoreOrder_Manage @ActionId = 5, @ParishId = @p, @UserId = @u, @OrderId = @o2, @IdempotencyKey = N'complete-2', @Payments = @pay;
+INSERT INTO #cp EXEC Parish.usp_StoreOrder_Manage @ActionId = 5, @ParishId = @p, @UserId = @u, @OrderId = @o2, @IdempotencyKey = N'complete-2', @Payments = @none;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'office 5: only 5 rosaries on the shelf for an order of 18 (-34, the rosary is the failed item, the order stays Confirmed, nothing posted)', CONCAT(N'-34|', @itA, N'|2|5|1'),
     (SELECT CONCAT(Result, N'|', FailedItemId, N'|', (SELECT Status FROM Parish.StoreOrder WHERE Id = @o2), N'|', (SELECT Quantity FROM Parish.StoreItem WHERE Id = @itA), N'|', (SELECT COUNT(1) FROM Parish.StoreSale WHERE ParishId = @p)) FROM #cp); DELETE FROM #cp;
 UPDATE Parish.StoreItem SET Quantity = 18 WHERE Id = @itA;
-INSERT INTO #cp EXEC Parish.usp_StoreOrder_Manage @ActionId = 5, @ParishId = @p, @UserId = @u, @OrderId = @o2, @IdempotencyKey = N'complete-2', @Payments = @pay;
-INSERT INTO @r (CaseName, Expected, Actual) SELECT N'office 5: with 18 on the shelf order 2 is completed: R-000002, total 198.00, change 2.00', N'1|R-000002|198.00|2.00', (SELECT CONCAT(Result, N'|', ReceiptNumber, N'|', Total, N'|', ChangeDue) FROM #cp);
+INSERT INTO #cp EXEC Parish.usp_StoreOrder_Manage @ActionId = 5, @ParishId = @p, @UserId = @u, @OrderId = @o2, @IdempotencyKey = N'complete-2', @Payments = @none;
+INSERT INTO @r (CaseName, Expected, Actual) SELECT N'office 5: with 18 on the shelf order 2 is completed: R-000002, total 198.00, change 0.00', N'1|R-000002|198.00|0.00', (SELECT CONCAT(Result, N'|', ReceiptNumber, N'|', Total, N'|', ChangeDue) FROM #cp);
 SELECT @sale2 = SaleId FROM #cp; DELETE FROM #cp;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'office 5: the rosary is sold out (0 physical, 0 reserved, 0 available)', N'0|0|0', (SELECT CONCAT(Quantity, N'|', ReservedQuantity, N'|', AvailableQuantity) FROM Parish.StoreItem WHERE Id = @itA);
 
@@ -328,11 +343,11 @@ INSERT INTO @r (CaseName, Expected, Actual) SELECT N'shop 8: the member cancels 
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'shop 8: the order is Cancelled by the member with the reason, the reservation is Released (reason 1) and the card is available again', N'6|1|Changed My Mind|2|1|2|0|2',
     (SELECT CONCAT(o.Status, N'|', o.CancelSource, N'|', o.CancelReason, N'|', rv.Status, N'|', rv.ReleasedReason, N'|', i.Quantity, N'|', i.ReservedQuantity, N'|', i.AvailableQuantity)
      FROM Parish.StoreOrder AS o INNER JOIN Parish.StoreReservation AS rv ON rv.OrderId = o.Id INNER JOIN Parish.StoreItem AS i ON i.Id = @itB WHERE o.Id = @o3);
-INSERT INTO @r (CaseName, Expected, Actual) SELECT N'history: New to Cancelled by the member', N'1>6:Cancelled By The Member', (SELECT TOP (1) CONCAT(FromStatus, N'>', ToStatus, N':', Note) FROM Parish.StoreOrderStatusHistory WHERE OrderId = @o3 ORDER BY Id DESC);
+INSERT INTO @r (CaseName, Expected, Actual) SELECT N'history: Awaiting Payment to Cancelled by the member', N'12>6:Cancelled By The Member', (SELECT TOP (1) CONCAT(FromStatus, N'>', ToStatus, N':', Note) FROM Parish.StoreOrderStatusHistory WHERE OrderId = @o3 ORDER BY Id DESC);
 INSERT INTO #cx EXEC Parish.usp_StoreShop_Manage @ActionId = 8, @ParishId = @p, @UserId = @uM1, @OrderId = @o3;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'shop 8: a cancelled order cannot be cancelled again (-36)', N'-36', CAST(Result AS nvarchar(10)) FROM #cx; DELETE FROM #cx;
 INSERT INTO #sv EXEC Parish.usp_StoreShop_Manage @ActionId = 3, @ParishId = @p, @UserId = @uM1, @ItemId = @itB, @Quantity = 1; DELETE FROM #sv;
-INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM1, @IdempotencyKey = N'order-4';
+INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM1, @IdempotencyKey = N'order-4', @PaymentMode = 2;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'shop 5: order 4 (a holy card) is placed: O-000004', N'1|O-000004', (SELECT CONCAT(Result, N'|', OrderNumber) FROM #pl);
 SELECT @o4 = OrderId FROM #pl; DELETE FROM #pl;
 INSERT INTO #oc EXEC Parish.usp_StoreOrder_Manage @ActionId = 6, @ParishId = @p, @UserId = @u, @OrderId = @o4, @Reason = N'Out Of Season';
@@ -348,20 +363,20 @@ INSERT INTO @r (CaseName, Expected, Actual) SELECT N'office 5: a cancelled order
 
 -- The hold: order 5 (member 1, a card) and orders 6 and 7 (member 2, a prayer book each), then the expiry job
 INSERT INTO #sv EXEC Parish.usp_StoreShop_Manage @ActionId = 3, @ParishId = @p, @UserId = @uM1, @ItemId = @itB, @Quantity = 1; DELETE FROM #sv;
-INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM1, @IdempotencyKey = N'order-5'; SELECT @o5 = OrderId FROM #pl; DELETE FROM #pl;
+INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM1, @IdempotencyKey = N'order-5', @PaymentMode = 2; SELECT @o5 = OrderId FROM #pl; DELETE FROM #pl;
 INSERT INTO #sv EXEC Parish.usp_StoreShop_Manage @ActionId = 3, @ParishId = @p, @UserId = @uM2, @ItemId = @itE, @Quantity = 1; DELETE FROM #sv;
-INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM2, @IdempotencyKey = N'order-6'; SELECT @o6 = OrderId FROM #pl; DELETE FROM #pl;
+INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM2, @IdempotencyKey = N'order-6', @PaymentMode = 2; SELECT @o6 = OrderId FROM #pl; DELETE FROM #pl;
 INSERT INTO #sv EXEC Parish.usp_StoreShop_Manage @ActionId = 3, @ParishId = @p, @UserId = @uM2, @ItemId = @itE, @Quantity = 1; DELETE FROM #sv;
-INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM2, @IdempotencyKey = N'order-7'; SELECT @o7 = OrderId FROM #pl; DELETE FROM #pl;
+INSERT INTO #pl EXEC Parish.usp_StoreShop_Manage @ActionId = 5, @ParishId = @p, @UserId = @uM2, @IdempotencyKey = N'order-7', @PaymentMode = 2; SELECT @o7 = OrderId FROM #pl; DELETE FROM #pl;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'hold: the card (order 5) and 2 prayer books (orders 6 and 7) are reserved', N'1|2', (SELECT CONCAT((SELECT ReservedQuantity FROM Parish.StoreItem WHERE Id = @itB), N'|', (SELECT ReservedQuantity FROM Parish.StoreItem WHERE Id = @itE)));
 UPDATE Parish.StoreOrder SET ExpiresAt = DATEADD(HOUR, -1, SYSUTCDATETIME()) WHERE Id IN (@o5, @o7);
 UPDATE Parish.StoreOrder SET ExpiresAt = DATEADD(HOUR, -2, SYSUTCDATETIME()) WHERE Id = @o6;
 UPDATE Parish.StoreReservation SET ExpiresAt = DATEADD(HOUR, -1, SYSUTCDATETIME()) WHERE OrderId IN (@o5, @o7);
 UPDATE Parish.StoreReservation SET ExpiresAt = DATEADD(HOUR, -2, SYSUTCDATETIME()) WHERE OrderId = @o6;
 INSERT INTO #st EXEC Parish.usp_StoreOrder_Manage @ActionId = 4, @ParishId = @p, @UserId = @u, @OrderId = @o5, @ToStatus = 2;
-INSERT INTO @r (CaseName, Expected, Actual) SELECT N'office 4: an open order whose hold has run out cannot move on before the job has run (-38)', N'-38', CAST(Result AS nvarchar(10)) FROM #st; DELETE FROM #st;
+INSERT INTO @r (CaseName, Expected, Actual) SELECT N'office 4: an order that still awaits its payment cannot move on, even when its hold has run out (-48)', N'-48', CAST(Result AS nvarchar(10)) FROM #st; DELETE FROM #st;
 INSERT INTO #cp EXEC Parish.usp_StoreOrder_Manage @ActionId = 5, @ParishId = @p, @UserId = @u, @OrderId = @o5, @IdempotencyKey = N'complete-5', @Payments = @pay;
-INSERT INTO @r (CaseName, Expected, Actual) SELECT N'office 5: and cannot be completed (-38; it is New, but the hold check comes before)', N'-38', CAST(Result AS nvarchar(10)) FROM #cp; DELETE FROM #cp;
+INSERT INTO @r (CaseName, Expected, Actual) SELECT N'office 5: and cannot be completed (-48)', N'-48', CAST(Result AS nvarchar(10)) FROM #cp; DELETE FROM #cp;
 INSERT INTO #ex EXEC Parish.usp_StoreOrder_Manage @ActionId = 7, @ParishId = @p, @UserId = @u, @OrderId = @o5, @Hours = 0;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'office 7: 0 hours is refused (-11)', N'-11', CAST(Result AS nvarchar(10)) FROM #ex; DELETE FROM #ex;
 INSERT INTO #ex EXEC Parish.usp_StoreOrder_Manage @ActionId = 7, @ParishId = @p, @UserId = @u, @OrderId = @o5, @Hours = 721;
@@ -369,20 +384,22 @@ INSERT INTO @r (CaseName, Expected, Actual) SELECT N'office 7: 721 hours is refu
 INSERT INTO #ex EXEC Parish.usp_StoreOrder_Manage @ActionId = 7, @ParishId = @p2, @UserId = @u, @OrderId = @o5, @Hours = 24;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'office 7: another parish cannot extend the hold (0)', N'0', CAST(Result AS nvarchar(10)) FROM #ex; DELETE FROM #ex;
 INSERT INTO #ex EXEC Parish.usp_StoreOrder_Manage @ActionId = 7, @ParishId = @p, @UserId = @u, @OrderId = @o5, @Hours = 24;
-INSERT INTO @r (CaseName, Expected, Actual) SELECT N'office 7: the hold of order 5 is extended by 24 hours from now (the old time had passed)', CONCAT(N'1|O-000005|1|', @m1),
-    (SELECT CONCAT(Result, N'|', OrderNumber, N'|', CASE WHEN ExpiresAt BETWEEN DATEADD(HOUR, 23, @now) AND DATEADD(HOUR, 25, SYSUTCDATETIME()) THEN 1 ELSE 0 END, N'|', MemberId) FROM #ex); DELETE FROM #ex;
-INSERT INTO @r (CaseName, Expected, Actual) SELECT N'office 7: the reservation of the order has the new time and the history says so (New to New)', N'1|1>1:Hold Extended By 24 Hours',
+INSERT INTO @r (CaseName, Expected, Actual) SELECT N'office 7: the hold of an order awaiting payment cannot be extended (-36): it has its own hold time, the store is online only', N'-36', CAST(Result AS nvarchar(10)) FROM #ex; DELETE FROM #ex;
+INSERT INTO @r (CaseName, Expected, Actual) SELECT N'office 7: nothing was changed by the refusal (the reservation time is the order time, no Hold Extended row)', N'1|0',
+    (SELECT CONCAT(CASE WHEN (SELECT ExpiresAt FROM Parish.StoreReservation WHERE OrderId = @o5) = (SELECT ExpiresAt FROM Parish.StoreOrder WHERE Id = @o5) THEN 1 ELSE 0 END, N'|', (SELECT COUNT(1) FROM Parish.StoreOrderStatusHistory WHERE OrderId = @o5 AND Note LIKE N'Hold Extended%')));
+-- the awaiting-payment hold of order 5 is made to run again (a fresh 20 minutes) so that it is the one order the job leaves alone
+UPDATE Parish.StoreOrder SET ExpiresAt = DATEADD(MINUTE, 20, SYSUTCDATETIME()) WHERE Id = @o5;
+UPDATE Parish.StoreReservation SET ExpiresAt = DATEADD(MINUTE, 20, SYSUTCDATETIME()) WHERE OrderId = @o5;
     (SELECT CONCAT(CASE WHEN (SELECT ExpiresAt FROM Parish.StoreReservation WHERE OrderId = @o5) = (SELECT ExpiresAt FROM Parish.StoreOrder WHERE Id = @o5) THEN 1 ELSE 0 END, N'|', (SELECT TOP (1) CONCAT(FromStatus, N'>', ToStatus, N':', Note) FROM Parish.StoreOrderStatusHistory WHERE OrderId = @o5 ORDER BY Id DESC)));
-
 SELECT N'MUST: office 10 expire (ParishId = this parish, batch 1): Expired = 1, then the list holds only order 6 (O-000006, the oldest hold)' AS Note;
 EXEC Parish.usp_StoreOrder_Manage @ActionId = 10, @ParishId = @p, @Batch = 1;
-INSERT INTO @r (CaseName, Expected, Actual) SELECT N'expire 10 with batch 1: only the oldest hold (order 6) is cancelled, order 7 and order 5 are not', N'6|1|1', (SELECT CONCAT((SELECT Status FROM Parish.StoreOrder WHERE Id = @o6), N'|', (SELECT Status FROM Parish.StoreOrder WHERE Id = @o7), N'|', (SELECT Status FROM Parish.StoreOrder WHERE Id = @o5)));
+INSERT INTO @r (CaseName, Expected, Actual) SELECT N'expire 10 with batch 1: only the oldest hold (order 6) is cancelled, order 7 and order 5 are not', N'6|12|12', (SELECT CONCAT((SELECT Status FROM Parish.StoreOrder WHERE Id = @o6), N'|', (SELECT Status FROM Parish.StoreOrder WHERE Id = @o7), N'|', (SELECT Status FROM Parish.StoreOrder WHERE Id = @o5)));
 SELECT N'MUST: office 10 expire (all parishes, default batch): the list holds order 7 (O-000007) and no order of another parish that is not due; order 5 stays (its hold was extended)' AS Note;
 EXEC Parish.usp_StoreOrder_Manage @ActionId = 10, @ParishId = NULL;
-INSERT INTO @r (CaseName, Expected, Actual) SELECT N'expire 10: order 7 is now cancelled too, order 5 stays New', N'6|1', (SELECT CONCAT((SELECT Status FROM Parish.StoreOrder WHERE Id = @o7), N'|', (SELECT Status FROM Parish.StoreOrder WHERE Id = @o5)));
+INSERT INTO @r (CaseName, Expected, Actual) SELECT N'expire 10: order 7 is now cancelled too, order 5 (hold still running) stays Awaiting Payment', N'6|12', (SELECT CONCAT((SELECT Status FROM Parish.StoreOrder WHERE Id = @o7), N'|', (SELECT Status FROM Parish.StoreOrder WHERE Id = @o5)));
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'expire 10: cancelled as Expired (source 3, the reason text), reservations Released (reason 2), the prayer books and nothing else are free again', N'3|The Reservation Expired|2|2|0|1',
     (SELECT CONCAT(o.CancelSource, N'|', o.CancelReason, N'|', rv.Status, N'|', rv.ReleasedReason, N'|', (SELECT ReservedQuantity FROM Parish.StoreItem WHERE Id = @itE), N'|', (SELECT ReservedQuantity FROM Parish.StoreItem WHERE Id = @itB)) FROM Parish.StoreOrder AS o INNER JOIN Parish.StoreReservation AS rv ON rv.OrderId = o.Id WHERE o.Id = @o6);
-INSERT INTO @r (CaseName, Expected, Actual) SELECT N'expire 10: the history says Reservation Expired (New to Cancelled, nobody did it)', N'1>6:Reservation Expired|', (SELECT TOP (1) CONCAT(FromStatus, N'>', ToStatus, N':', Note, N'|', ChangedBy) FROM Parish.StoreOrderStatusHistory WHERE OrderId = @o6 ORDER BY Id DESC);
+INSERT INTO @r (CaseName, Expected, Actual) SELECT N'expire 10: the history says Reservation Expired (Awaiting Payment to Cancelled, nobody did it)', N'12>6:Reservation Expired|', (SELECT TOP (1) CONCAT(FromStatus, N'>', ToStatus, N':', Note, N'|', ChangedBy) FROM Parish.StoreOrderStatusHistory WHERE OrderId = @o6 ORDER BY Id DESC);
 SELECT N'MUST: office 10 expire again: Expired = 0 and an empty list (nothing is due)' AS Note;
 EXEC Parish.usp_StoreOrder_Manage @ActionId = 10, @ParishId = @p;
 
@@ -404,7 +421,7 @@ EXEC Parish.usp_StoreShop_Manage @ActionId = 10, @ParishId = @p, @UserId = @uM2,
 
 SELECT @lineB = Id FROM Parish.StoreSaleLine WHERE SaleId = @sale1 AND ItemId = @itB;
 INSERT INTO @rl (SaleLineId, Quantity, Restock) VALUES (@lineB, 1, 1);
-INSERT INTO #rt EXEC Parish.usp_StoreSale_Manage @ActionId = 7, @ParishId = @p, @UserId = @u, @SaleId = @sale1, @Reason = N'Wrong Card', @RefundMethod = 1, @IdempotencyKey = N'return-1', @ReturnLines = @rl;
+INSERT INTO #rt EXEC Parish.usp_StoreSale_Manage @ActionId = 7, @ParishId = @p, @UserId = @u, @SaleId = @sale1, @Reason = N'Wrong Card', @RefundMethod = 2, @IdempotencyKey = N'return-1', @ReturnLines = @rl;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'phase B: the holy card of the first receipt is returned (RT-000001, 6.05)', N'1|RT-000001|6.05', (SELECT CONCAT(Result, N'|', ReturnNumber, N'|', RefundAmount) FROM #rt); DELETE FROM #rt;
 SELECT N'MUST: shop 11 my returns (member 1): RT-000001 of R-000001, Cash, 6.05, Wrong Card, TotalCount 1' AS Note;
 EXEC Parish.usp_StoreShop_Manage @ActionId = 11, @ParishId = @p, @UserId = @uM1, @PageNumber = 1, @PageSize = 10;
@@ -424,7 +441,7 @@ EXEC Parish.usp_StoreOrder_Manage @ActionId = 2, @ParishId = @p, @OrderId = @o1;
 SELECT N'MUST: office 2 get the same order for the OTHER parish: four empty result sets' AS Note;
 EXEC Parish.usp_StoreOrder_Manage @ActionId = 2, @ParishId = @p2, @OrderId = @o1;
 INSERT INTO #cards EXEC Parish.usp_StoreOrder_Manage @ActionId = 3, @ParishId = @p;
-INSERT INTO @r (CaseName, Expected, Actual) SELECT N'office 3 cards: New 1 (order 5), Confirmed 0, Packed 0, Ready 0, Completed 2, Cancelled 4 (3, 4, 6, 7), Open 1, Expiring within 24 hours 1', N'1|0|0|0|2|4|1|1',
+INSERT INTO @r (CaseName, Expected, Actual) SELECT N'office 3 cards: New 0 (order 5 still awaits its payment and is on no card), Confirmed 0, Packed 0, Ready 0, Completed 2, Cancelled 4 (3, 4, 6, 7), Open 0, Expiring within 24 hours 0', N'0|0|0|0|2|4|0|0',
     (SELECT CONCAT(NewCount, N'|', ConfirmedCount, N'|', PackedCount, N'|', ReadyCount, N'|', CompletedCount, N'|', CancelledCount, N'|', OpenCount, N'|', ExpiringSoonCount) FROM #cards); DELETE FROM #cards;
 DELETE FROM #cards; INSERT INTO #cards EXEC Parish.usp_StoreOrder_Manage @ActionId = 3, @ParishId = @p2;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'office 3 cards: the other parish has no order', N'0|0|0|0|0|0|0|0', (SELECT CONCAT(NewCount, N'|', ConfirmedCount, N'|', PackedCount, N'|', ReadyCount, N'|', CompletedCount, N'|', CancelledCount, N'|', OpenCount, N'|', ExpiringSoonCount) FROM #cards); DELETE FROM #cards;

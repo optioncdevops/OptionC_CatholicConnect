@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Eye, Filter } from '@app/components/icons/fontAwesome'
+import { CreditCard, Eye, Filter } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
@@ -7,10 +7,14 @@ import { FilterAction, FilterBar, Show, Stack } from '@app/components/layout'
 import { Select } from '@app/components/formControls'
 import { Alert, Badge, Button, Icon } from '@app/components/ui'
 import { formatUtcDateTime } from '@app/utilities/dateFormat'
+import { notify } from '@app/components/feedback'
 import { useMyOrders } from '../../hooks/useStoreOrders'
+import { useStartPayment } from '../../hooks/useStorePayment'
 import type { StoreMyOrderRow } from '../../types/StoreOrders.types'
 import { STORE_FULFILMENT_LABEL } from '../../utils/storeDeliveryUtils'
-import { STORE_ORDER_STATUS_OPTIONS, STORE_ORDER_STATUS_VIEW, isOpenOrder, toMyOrderQuery } from '../../utils/storeOrdersUtils'
+import { STORE_ORDER_STATUS_OPTIONS, STORE_ORDER_STATUS_VIEW, heldUntilText, isAwaitingPayment, toMyOrderQuery } from '../../utils/storeOrdersUtils'
+import { goToHostedPage, orderPaymentLabel, toStartPaymentInput } from '../../utils/storePaymentUtils'
+import { newSubmissionKey } from '../../utils/storeInventoryUtils'
 import { moneyText } from '../../utils/storeSalesUtils'
 import { MyOrderModal } from './MyOrderModal'
 
@@ -25,6 +29,7 @@ export function MyOrdersTab({ pageTitle }: MyOrdersTabProps) {
   const [orderStatus, setOrderStatus] = useState('')
   const [orderId, setOrderId] = useState<number>()
   const { data, isLoading, isFetching, error } = useMyOrders(toMyOrderQuery(orderStatus, state))
+  const { mutate: startPayment } = useStartPayment()
   //#endregion
 
   //#region Columns
@@ -35,9 +40,13 @@ export function MyOrdersTab({ pageTitle }: MyOrdersTabProps) {
     { id: 'fulfilment', header: 'Fulfilment', accessorFn: (row) => STORE_FULFILMENT_LABEL[row.fulfilmentType] ?? '-', enableSorting: false },
     { id: 'total', header: 'Total', accessorFn: (row) => moneyText(row.total, row.currency) },
     { id: 'status', header: 'Status', enableSorting: false, accessorFn: (row) => row.status, cell: ({ row }) => <Badge tone={STORE_ORDER_STATUS_VIEW[row.original.status]?.tone ?? 'neutral'}>{STORE_ORDER_STATUS_VIEW[row.original.status]?.label ?? '-'}</Badge> },
-    { id: 'expires', header: 'Held Until', accessorFn: (row) => (isOpenOrder(row.status) ? formatUtcDateTime(row.expiresAt) : '-'), enableSorting: false },
-    actionsColumn<StoreMyOrderRow>((row) => [{ key: 'view', id: 'menuItemViewMyOrder', label: 'View Order', icon: <Icon as={Eye} />, onSelect: () => { setOrderId(row.orderId) } }], (row) => row.orderNumber),
-  ], [])
+    { id: 'payment', header: 'Payment', accessorFn: (row) => orderPaymentLabel(row.paymentMode, row.paymentStatus), enableSorting: false },
+    { id: 'expires', header: 'Held Until', accessorFn: (row) => heldUntilText(row.status, row.expiresAt), enableSorting: false },
+    actionsColumn<StoreMyOrderRow>((row) => [
+      { key: 'view', id: 'menuItemViewMyOrder', label: 'View Order', icon: <Icon as={Eye} />, onSelect: () => { setOrderId(row.orderId) } },
+      ...(isAwaitingPayment(row.status) ? [{ key: 'pay', id: 'menuItemPayMyOrder', label: 'Pay Now', icon: <Icon as={CreditCard} />, onSelect: () => { startPayment(toStartPaymentInput(row.orderId, newSubmissionKey()), { onSuccess: (result) => { goToHostedPage(result.data) }, onError: (e) => { notify.failure(pageTitle, e) } }) } }] : []),
+    ], (row) => row.orderNumber),
+  ], [startPayment, pageTitle])
   //#endregion
 
   //#region Render

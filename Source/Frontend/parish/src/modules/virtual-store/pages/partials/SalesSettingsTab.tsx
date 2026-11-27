@@ -63,7 +63,6 @@ export function SalesSettingsTab({ pageTitle, canWrite }: SalesSettingsTabProps)
       <FormSection id="sectionSalesTax" title="Tax And Discount" description={`Amounts are in ${setting.data.currency ?? 'the currency of Store Settings'}.`}>
         <FormGrid cols={2}>
           <FormTextField control={control} id="txtSalesTaxRate" name="taxRate" label="Tax Rate (Percent)" required autoFocus placeholder="Enter tax rate" inputMode="decimal" maxLength={STORE_SALES_FIELD_LIMITS.percentText} hint="One rate for the whole store, added to the price after the discount." autoComplete="off" />
-          <FormTextField control={control} id="txtSalesStaffMaxDiscount" name="staffMaxDiscountPercent" label="Staff Maximum Discount (Percent)" required placeholder="Enter staff maximum discount" inputMode="decimal" maxLength={STORE_SALES_FIELD_LIMITS.percentText} hint="The Admin and the Pastor may give any discount. Other roles are held to this percent of the subtotal." autoComplete="off" />
         </FormGrid>
       </FormSection>
       <FormSection id="sectionSalesReceipt" title="Receipts And Returns">

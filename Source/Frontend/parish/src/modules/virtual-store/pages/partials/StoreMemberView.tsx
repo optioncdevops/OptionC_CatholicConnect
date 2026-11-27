@@ -33,7 +33,7 @@ export function StoreMemberView() {
   const banner = useCatalogBanner()
   const shopAccess = useFeatureAccess(STORE_ORDER_PATHS.shopRights)
   const shopOptions = useShopOptions(shopAccess.canRead)
-  const canOrder = shopAccess.canWrite && shopOptions.data?.orderingEnabled === true && shopOptions.data.hasMemberProfile
+  const canOrder = shopAccess.canWrite && shopOptions.data?.orderingEnabled === true && shopOptions.data.onlinePaymentAvailable && shopOptions.data.hasMemberProfile
   const cart = useCart(canOrder)
   const saveLine = useSaveCartLine()
   //#endregion
@@ -128,7 +128,7 @@ export function StoreMemberView() {
             </PrimaryCard>
           </Show>
         </Stack>
-        <StoreInfoPanel banner={banner.data} orderingEnabled={shopOptions.data?.orderingEnabled === true} deliveryEnabled={shopOptions.data?.deliveryEnabled === true} />
+        <StoreInfoPanel banner={banner.data} orderingEnabled={shopOptions.data?.orderingEnabled === true} deliveryEnabled={shopOptions.data?.deliveryEnabled === true} onlinePaymentEnabled={shopOptions.data?.onlinePaymentAvailable === true} />
       </Grid>
     </Stack>
   )

@@ -1,5 +1,6 @@
 global using System.Data;
 global using System.Globalization;
+global using System.Security.Cryptography;
 global using System.Text;
 
 global using Microsoft.AspNetCore.Http;
@@ -290,3 +291,12 @@ global using Microsoft.Extensions.Options;
 global using CatholicConnect.DPCommon.Application.Contracts.CfrLaunch;
 global using CatholicConnect.DPCommon.Application.Settings;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Output.CfrLaunch;
+global using CatholicConnect.Parish.Application.Contracts.StorePayment;
+global using CatholicConnect.Parish.Application.Services.StorePayment;
+global using CatholicConnect.Parish.Infrastructure.Interfaces.StorePayment;
+global using CatholicConnect.Parish.Infrastructure.Models.Input.StorePayment;
+global using CatholicConnect.Parish.Infrastructure.Models.Output.StorePayment;
+global using CatholicConnect.Payments.Gateway;
+global using CatholicConnect.Payments.Models;
+global using CatholicConnect.Payments.Security;
+global using CatholicConnect.Payments.Settings;

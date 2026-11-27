@@ -1,6 +1,5 @@
 import { z } from 'zod'
 import { toNumberOrUndefined } from '@app/utilities/valueConvert'
-import type { StoreSaleFormValues, StoreSaleTotals } from '../types/StoreSales.types'
 
 /** The column sizes of the Phase B tables (script 580) and the limits of the sales procedure; the API validators are authoritative. */
 export const STORE_SALES_FIELD_LIMITS = Object.freeze({
@@ -95,66 +94,6 @@ export const numberOf = (text: string): number => toNumberOrUndefined(text) ?? N
 export const isWholeNumberBetween = (text: string, min: number, max: number): boolean => WHOLE_NUMBER.test(text) && numberOf(text) >= min && numberOf(text) <= max
 /** True when `text` is an amount with at most two decimals from `min` to `max`. */
 export const isAmountBetween = (text: string, min: number, max: number): boolean => AMOUNT.test(text) && numberOf(text) >= min && numberOf(text) <= max
-
-/** What the sale schema needs to know from the screen: the discount limit of the role and the figures worked out from the form (the server works out the real ones). */
-export interface StoreSaleRules {
-  canDiscountAny: boolean
-  maxDiscountPercent: number
-  totals: (values: StoreSaleFormValues) => StoreSaleTotals
-}
-
-/**
- * The schema of the New Sale form: at least one line (each a whole quantity within the stock), a valid discount within the limit of the role, at least one payment (a method and an
- * amount above 0, a reference that is not a card number) and payments that cover the total (change only against cash). A preview: the server checks the same rules and the rest.
- */
-export const storeSaleSchema = (rules: StoreSaleRules) =>
-  z
-    .object({
-      memberId: z.string(),
-      customerName: z.string().trim().max(STORE_SALES_FIELD_LIMITS.customerName, STORE_SALES_MESSAGES.customerNameTooLong),
-      discountType: z.string(),
-      discountValue: z.string().trim(),
-      notes: z.string().trim().max(STORE_SALES_FIELD_LIMITS.saleNotes, STORE_SALES_MESSAGES.notesTooLong),
-      lines: z
-        .array(z.object({ itemId: z.number(), name: z.string(), code: z.string(), price: z.number(), available: z.number(), quantity: z.string().trim() }))
-        .min(1, STORE_SALES_MESSAGES.linesRequired)
-        .max(STORE_SALES_FIELD_LIMITS.maxLines, STORE_SALES_MESSAGES.linesTooMany),
-      payments: z.array(z.object({ method: z.string(), amount: z.string().trim(), reference: z.string().trim() })).min(1, STORE_SALES_MESSAGES.paymentRequired),
-    })
-    .superRefine((v, ctx) => {
-      v.lines.forEach((line, index) => {
-        if (line.quantity === '') ctx.addIssue({ code: 'custom', path: ['lines', index, 'quantity'], message: STORE_SALES_MESSAGES.quantityRequired })
-        else if (!isWholeNumberBetween(line.quantity, 1, STORE_SALES_FIELD_LIMITS.quantityMax)) ctx.addIssue({ code: 'custom', path: ['lines', index, 'quantity'], message: STORE_SALES_MESSAGES.quantityInvalid })
-        else if (numberOf(line.quantity) > line.available) ctx.addIssue({ code: 'custom', path: ['lines', index, 'quantity'], message: STORE_SALES_MESSAGES.quantityOverStock })
-      })
-
-      const totals = rules.totals(v)
-      if (v.discountType !== '') {
-        if (v.discountValue === '') ctx.addIssue({ code: 'custom', path: ['discountValue'], message: STORE_SALES_MESSAGES.discountValueRequired })
-        else if (!AMOUNT.test(v.discountValue)) ctx.addIssue({ code: 'custom', path: ['discountValue'], message: STORE_SALES_MESSAGES.discountValueInvalid })
-        else if (v.discountType === String(STORE_DISCOUNT_TYPE.percent) && !isAmountBetween(v.discountValue, 0, STORE_SALES_FIELD_LIMITS.percentMax)) ctx.addIssue({ code: 'custom', path: ['discountValue'], message: STORE_SALES_MESSAGES.discountPercentRange })
-        else if (v.discountType === String(STORE_DISCOUNT_TYPE.amount) && centsOf(v.discountValue) > Math.round(totals.subtotal * 100)) ctx.addIssue({ code: 'custom', path: ['discountValue'], message: STORE_SALES_MESSAGES.discountAmountRange })
-        else if (!rules.canDiscountAny && Math.round(totals.discount * 100) > Math.round(totals.subtotal * rules.maxDiscountPercent)) ctx.addIssue({ code: 'custom', path: ['discountValue'], message: STORE_SALES_MESSAGES.discountOverLimit })
-      }
-
-      let paidCents = 0
-      let cashCents = 0
-      v.payments.forEach((payment, index) => {
-        if (payment.method === '') ctx.addIssue({ code: 'custom', path: ['payments', index, 'method'], message: STORE_SALES_MESSAGES.paymentMethodRequired })
-        if (payment.amount === '') ctx.addIssue({ code: 'custom', path: ['payments', index, 'amount'], message: STORE_SALES_MESSAGES.paymentAmountRequired })
-        else if (!isAmountBetween(payment.amount, 0.01, STORE_SALES_FIELD_LIMITS.amountMax)) ctx.addIssue({ code: 'custom', path: ['payments', index, 'amount'], message: STORE_SALES_MESSAGES.paymentAmountInvalid })
-        else {
-          paidCents += centsOf(payment.amount)
-          if (payment.method === String(STORE_PAYMENT_METHOD.cash)) cashCents += centsOf(payment.amount)
-        }
-        if (payment.reference.length > STORE_SALES_FIELD_LIMITS.paymentReference) ctx.addIssue({ code: 'custom', path: ['payments', index, 'reference'], message: STORE_SALES_MESSAGES.paymentReferenceTooLong })
-        else if (looksLikeCardNumber(payment.reference)) ctx.addIssue({ code: 'custom', path: ['payments', index, 'reference'], message: STORE_SALES_MESSAGES.paymentReferenceCardNumber })
-      })
-
-      const totalCents = Math.round(totals.total * 100)
-      if (v.payments.length > 0 && paidCents < totalCents) ctx.addIssue({ code: 'custom', path: ['payments'], message: STORE_SALES_MESSAGES.paymentShort })
-      else if (paidCents > totalCents && cashCents < paidCents - totalCents) ctx.addIssue({ code: 'custom', path: ['payments'], message: STORE_SALES_MESSAGES.changeNeedsCash })
-    })
 
 /** The schema of the New Return form: a return quantity within what can still be returned on at least one line, the required reason and refund method. */
 export const storeReturnSchema = z

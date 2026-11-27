@@ -3,7 +3,7 @@ import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { storeOrdersService } from '../services/storeOrdersService'
 import type {
   StoreCartLineInput, StoreCartPost, StoreMyOrderCancelInput, StoreMyOrderQuery, StoreMyReceiptQuery, StoreMyReturnQuery, StoreOrderCancelInput, StoreOrderChangePost, StoreOrderCompleteInput,
-  StoreOrderCompletePost, StoreOrderExtendInput, StoreOrderPlaceInput, StoreOrderPlacePost, StoreOrderQuery, StoreOrderSettingInput, StoreOrderStatusInput,
+  StoreOrderCompletePost, StoreOrderPlaceInput, StoreOrderPlacePost, StoreOrderQuery, StoreOrderSettingInput, StoreOrderStatusInput,
 } from '../types/StoreOrders.types'
 import { virtualStoreKeys } from './useVirtualStore'
 
@@ -100,11 +100,6 @@ export function useCompleteOrder() {
 export function useCancelOrder() {
   const client = useQueryClient()
   return useMutation({ mutationFn: (input: StoreOrderCancelInput): Promise<ApiResult<StoreOrderChangePost>> => storeOrdersService.cancelOrder(input), onSuccess: () => client.invalidateQueries({ queryKey: virtualStoreKeys.all }) })
-}
-
-export function useExtendOrder() {
-  const client = useQueryClient()
-  return useMutation({ mutationFn: (input: StoreOrderExtendInput): Promise<ApiResult<StoreOrderChangePost>> => storeOrdersService.extendOrder(input), onSuccess: () => client.invalidateQueries({ queryKey: virtualStoreKeys.all }) })
 }
 
 /** The `.xlsx` of the order queue. */

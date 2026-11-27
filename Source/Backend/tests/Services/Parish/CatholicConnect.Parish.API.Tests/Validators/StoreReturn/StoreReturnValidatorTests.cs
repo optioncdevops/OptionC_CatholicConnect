@@ -22,7 +22,7 @@ namespace CatholicConnect.Parish.API.Tests.Validators.StoreReturn
             {
                 SaleId = 4,
                 Reason = "Wrong item",
-                RefundMethod = StoreLimits.PaymentMethodCash,
+                RefundMethod = StoreLimits.PaymentMethodCard,
                 IdempotencyKey = "6f1c2b0e-0a52-4c0b-9d7e-1f9b3d3a7c11",
                 Lines = [new StoreReturnLineDTO { SaleLineId = 2, Quantity = 1, Restock = true }]
             };
@@ -57,6 +57,9 @@ namespace CatholicConnect.Parish.API.Tests.Validators.StoreReturn
             form = Form();
             form.Reason = new string('r', StoreLimits.ReturnReasonMaxLength + 1);
             Assert.Equal([ParishMessages.StoreReturnReasonTooLong], Messages(validator.Validate(form)));
+            form = Form();
+            form.RefundMethod = StoreLimits.PaymentMethodCash;
+            Assert.Equal([ParishMessages.StoreMethodInvalid], Messages(validator.Validate(form)));
             form = Form();
             form.RefundMethod = 0;
             Assert.Equal([ParishMessages.StoreMethodInvalid], Messages(validator.Validate(form)));

@@ -1,15 +1,16 @@
 import { useMemo } from 'react'
-import { Printer, X } from '@app/components/icons/fontAwesome'
+import { ClipboardList, Layers, Percent, Printer, Tag, Undo2, Wallet, X } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
-import { Row, Show, Stack, Text } from '@app/components/layout'
+import { Grid, Row, Show, Stack, StatCard, Text } from '@app/components/layout'
 import { Alert, Badge, Button, Icon, Modal, PageSpinner } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useMyReceipt } from '../../hooks/useStoreOrders'
 import { useSale } from '../../hooks/useStoreSales'
 import type { StoreSaleLine } from '../../types/StoreSales.types'
 import { STORE_PAYMENT_METHOD_LABEL, STORE_SALE_STATUS_VIEW, moneyText } from '../../utils/storeSalesUtils'
+import { OrderSectionCard } from './OrderSectionCard'
 
 export interface SaleReceiptModalProps {
   /** The sale to show; undefined keeps the dialog closed. */
@@ -71,26 +72,31 @@ export function SaleReceiptModal({ saleId, pageTitle, mine = false, onPrint, onC
               <Text id="txtReceiptCustomer">{`Customer: ${sale.header.memberName ?? sale.header.customerName ?? 'Walk-In Customer'}`}</Text>
               <Text id="txtReceiptRecordedBy" tone="muted">{`Recorded By ${sale.header.createdByName ?? '-'}`}</Text>
             </Row>
-            <DataTable id="tblReceiptLines" level="secondary" columns={columns} data={sale.lines} getRowId={(row) => String(row.lineId)} searchable={false} hidePrint initialPageSize={100} emptyTitle="No Items" emptyDescription="This sale has no items." />
-            <Stack gap={1}>
-              <Text id="txtReceiptSubtotal">{`Subtotal: ${moneyText(sale.header.subtotal, currency)}`}</Text>
-              <Text id="txtReceiptDiscount">{`Discount: ${moneyText(sale.header.discountAmount, currency)}`}</Text>
-              <Text id="txtReceiptTax">{`Tax (${String(sale.header.taxRate)} Percent): ${moneyText(sale.header.taxAmount, currency)}`}</Text>
-              <Text id="txtReceiptTotal" size="lg" weight="bold">{`Total: ${moneyText(sale.header.total, currency)}`}</Text>
-            </Stack>
-            <Stack gap={1}>
-              {sale.payments.map((payment) => (
-                <Text key={payment.paymentId} id={`txtReceiptPayment${String(payment.paymentId)}`}>{`${STORE_PAYMENT_METHOD_LABEL[payment.method] ?? 'Other'}: ${moneyText(payment.amount, currency)}${payment.reference ? ` (${payment.reference})` : ''}`}</Text>
-              ))}
-              <Text id="txtReceiptChange" weight="semibold">{`Change Given: ${moneyText(sale.header.changeDue, currency)}`}</Text>
-            </Stack>
-            <Show when={sale.returns.length > 0}>
+            <OrderSectionCard id="cardReceiptItems" icon={ClipboardList} title="Items Sold">
+              <DataTable id="tblReceiptLines" level="secondary" columns={columns} data={sale.lines} getRowId={(row) => String(row.lineId)} searchable={false} hidePrint initialPageSize={100} emptyTitle="No Items" emptyDescription="This sale has no items." />
+            </OrderSectionCard>
+            <Grid cols={4} gap={4}>
+              <StatCard label="Subtotal" value={moneyText(sale.header.subtotal, currency)} icon={<Icon as={Layers} />} tone="info" />
+              <StatCard label="Discount" value={moneyText(sale.header.discountAmount, currency)} icon={<Icon as={Percent} />} tone="warning" muted={sale.header.discountAmount === 0} />
+              <StatCard label={`Tax (${String(sale.header.taxRate)} Percent)`} value={moneyText(sale.header.taxAmount, currency)} icon={<Icon as={Percent} />} tone="warning" muted={sale.header.taxAmount === 0} />
+              <StatCard label="Total" value={moneyText(sale.header.total, currency)} icon={<Icon as={Tag} />} tone="primary" />
+            </Grid>
+            <OrderSectionCard id="cardReceiptPayments" icon={Wallet} title="Payments">
               <Stack gap={1}>
-                <Text id="txtReceiptReturnsTitle" weight="semibold">Returns</Text>
-                {sale.returns.map((item) => (
-                  <Text key={item.returnId} id={`txtReceiptReturn${String(item.returnId)}`}>{`${item.returnNumber} On ${formatDate(item.returnDate)}: ${moneyText(item.refundAmount, currency)} Refunded By ${STORE_PAYMENT_METHOD_LABEL[item.refundMethod] ?? 'Other'}`}</Text>
+                {sale.payments.map((payment) => (
+                  <Text key={payment.paymentId} id={`txtReceiptPayment${String(payment.paymentId)}`}>{`${STORE_PAYMENT_METHOD_LABEL[payment.method] ?? 'Other'}: ${moneyText(payment.amount, currency)}${payment.reference ? ` (${payment.reference})` : ''}`}</Text>
                 ))}
+                <Text id="txtReceiptChange" weight="semibold">{`Change Given: ${moneyText(sale.header.changeDue, currency)}`}</Text>
               </Stack>
+            </OrderSectionCard>
+            <Show when={sale.returns.length > 0}>
+              <OrderSectionCard id="cardReceiptReturns" icon={Undo2} title="Returns">
+                <Stack gap={1}>
+                  {sale.returns.map((item) => (
+                    <Text key={item.returnId} id={`txtReceiptReturn${String(item.returnId)}`}>{`${item.returnNumber} On ${formatDate(item.returnDate)}: ${moneyText(item.refundAmount, currency)} Refunded By ${STORE_PAYMENT_METHOD_LABEL[item.refundMethod] ?? 'Other'}`}</Text>
+                  ))}
+                </Stack>
+              </OrderSectionCard>
             </Show>
             <Show when={sale.header.notes}>
               <Text id="txtReceiptNotes" tone="muted">{sale.header.notes}</Text>
