@@ -496,9 +496,67 @@ namespace CatholicConnect.Parish.Infrastructure
         /// <summary>
         /// The store settings of the parish selected by @ActionId (1 get then the hours, 2 save). Parameters: @ActionId, @ParishId, @UserId, @IsEnabled, @StoreName,
         /// @About, @Location, @MapLink, @ContactPhone, @ContactEmail, @HoursNote, @NoticeText, @NoticeFrom, @NoticeTo, @ShowPrices, @Currency, @ShowQuantity,
-        /// @StaleAfterDays, @Hours (<see cref="StoreHourType"/>).
+        /// @StaleAfterDays, @DefaultLowStock, @Hours (<see cref="StoreHourType"/>).
         /// </summary>
         public const string StoreSettingManage = "Parish.usp_StoreSetting_Manage";
+
+        /// <summary>
+        /// The stock ledger of the Virtual Store of the parish (the staff side) selected by @ActionId (1 stock in, 2 stock out, 3 adjustment, 4 reversal: one outcome row
+        /// each; 5 the history, 6 the stock balance, 8 the movement report and 9 the low stock list: one page then the count (the report then its totals); 7 the summary
+        /// cards; 10 the bulk adjustment; 11 the item options). Parameters: @ActionId, @ParishId, @UserId, @ItemId, @Quantity, @CountedQuantity, @SourceType,
+        /// @ReasonCode, @Reason, @Reference, @Notes, @MovementDate, @LinkedMovementId, @IdempotencyKey, @Adjustments (<see cref="StoreAdjustmentType"/>), @CategoryId,
+        /// @AvailabilityId, @MovementType, @DateFrom, @DateTo, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.
+        /// </summary>
+        public const string StoreInventoryManage = "Parish.usp_StoreInventory_Manage";
+
+        /// <summary>The table type of a bulk adjustment (ItemId, CountedQuantity, Reason).</summary>
+        public const string StoreAdjustmentType = "Parish.StoreAdjustmentType";
+
+        /// <summary>
+        /// The physical sales, returns, sales settings and sales reports of the Virtual Store (Phase B) selected by @ActionId (1 create a sale, 2 get a sale, 3 sales history, 4 sales
+        /// summary, 5 items for a sale, 6 members for a sale, 7 create a return, 8 returns list, 9 get a return, 10 get the sales settings, 11 save the sales settings, 12 daily sales,
+        /// 13 item sales, 14 payment summary, 15 sale options). Parameters: @ActionId, @ParishId, @UserId, @RoleId, @MemberId, @CustomerName, @DiscountType, @DiscountValue, @Notes,
+        /// @IdempotencyKey, @Lines (<see cref="StoreSaleLineType"/>), @Payments (<see cref="StoreSalePaymentType"/>), @SaleId, @ReceiptNumber, @DateFrom, @DateTo, @PaymentMethod,
+        /// @SaleStatus, @CategoryId, @Reason, @RefundMethod, @ReturnLines (<see cref="StoreReturnLineType"/>), @ReturnId, @TaxRate, @ReceiptPrefix, @ReceiptFooter, @ReturnPeriodDays,
+        /// @StaffMaxDiscountPercent, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.
+        /// </summary>
+        public const string StoreSaleManage = "Parish.usp_StoreSale_Manage";
+
+        /// <summary>The table type of the lines of a sale (ItemId, Quantity).</summary>
+        public const string StoreSaleLineType = "Parish.StoreSaleLineType";
+
+        /// <summary>The table type of the payments of a sale (Method, Amount, Reference).</summary>
+        public const string StoreSalePaymentType = "Parish.StoreSalePaymentType";
+
+        /// <summary>The table type of the lines of a return (SaleLineId, Quantity, Restock).</summary>
+        public const string StoreReturnLineType = "Parish.StoreReturnLineType";
+
+        /// <summary>
+        /// The member shopping of the Virtual Store (Phase C, script 585) selected by @ActionId (1 shop options, 2 get the cart, 3 save a cart line, 4 clear the cart, 5 place the order,
+        /// 6 my orders, 7 my order, 8 cancel my order, 9 my receipts, 10 my receipt, 11 my returns). Parameters: @ActionId, @ParishId, @UserId, @ItemId, @Quantity, @Notes,
+        /// @IdempotencyKey, @OrderId, @Reason, @OrderStatus, @SaleId, @ReceiptNumber, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.
+        /// </summary>
+        public const string StoreShopManage = "Parish.usp_StoreShop_Manage";
+
+        /// <summary>
+        /// The order queue, order settings and the expiry job of the Virtual Store (Phase C, script 585) selected by @ActionId (1 orders list, 2 get an order, 3 order cards, 4 change the
+        /// status, 5 complete an order, 6 cancel an order, 7 extend the hold, 8 get the order settings, 9 save the order settings, 10 expire the orders). Parameters: @ActionId, @ParishId,
+        /// @UserId, @OrderId, @OrderStatus, @ToStatus, @MemberId, @DateFrom, @DateTo, @ExpiringHours, @Note, @Reason, @Hours, @Notes, @IdempotencyKey, @Payments
+        /// (<see cref="StoreSalePaymentType"/>), @OrderingEnabled, @ReservationHours, @MaxOpenOrdersPerMember, @MaxLinesPerOrder, @PickupInstructions, @Batch, @PageNumber, @PageSize,
+        /// @Search, @SortBy, @SortDescending.
+        /// </summary>
+        public const string StoreOrderManage = "Parish.usp_StoreOrder_Manage";
+
+        /// <summary>
+        /// The delivery of the Virtual Store (Phase E, script 590) selected by @ActionId (1 zones list, 2 get a zone, 3 save a zone, 4 delete a zone, 5 delivery queue, 6 get a delivery,
+        /// 7 pack, 8 ship, 9 out for delivery, 10 delivered, 11 delivery failed, 12 return to the parish). Parameters: @ActionId, @ParishId, @UserId, @OrderId, @ZoneId, @Name,
+        /// @ZipPrefixes, @Fee, @FreeAbove, @IsActive, @OrderStatus, @DateFrom, @DateTo, @Note, @Reason, @Carrier, @TrackingNumber, @Payments (<see cref="StoreSalePaymentType"/>),
+        /// @Damaged (<see cref="StoreDeliveryDamagedType"/>), @IdempotencyKey, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.
+        /// </summary>
+        public const string StoreDeliveryManage = "Parish.usp_StoreDelivery_Manage";
+
+        /// <summary>The table type of the damaged items of a return to the parish (ItemId).</summary>
+        public const string StoreDeliveryDamagedType = "Parish.StoreDeliveryDamagedType";
 
         /// <summary>The table type of the items of a status change (Id).</summary>
         public const string StoreIdType = "Parish.StoreIdType";

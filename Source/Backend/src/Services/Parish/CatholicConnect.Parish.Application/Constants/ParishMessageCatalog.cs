@@ -2097,6 +2097,390 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The count of the items a status change or the quantity grid changed: {0} the number.</summary>
         public static readonly System.Text.CompositeFormat StoreItemsUpdated = System.Text.CompositeFormat.Parse("{0} Items Updated Successfully.");
 
+        /// <summary>A Stock In was posted.</summary>
+        public const string StoreStockAdded = "Stock Added Successfully.";
+
+        /// <summary>A Stock Out was posted.</summary>
+        public const string StoreStockRemoved = "Stock Removed Successfully.";
+
+        /// <summary>An Adjustment was posted.</summary>
+        public const string StoreStockAdjusted = "Stock Adjusted Successfully.";
+
+        /// <summary>An Adjustment to the quantity the item already has: nothing was posted.</summary>
+        public const string StoreStockNotChanged = "The Quantity Is Already Correct.";
+
+        /// <summary>A movement was reversed.</summary>
+        public const string StoreMovementReversed = "Movement Reversed Successfully.";
+
+        /// <summary>The count of the items a bulk adjustment changed: {0} the number.</summary>
+        public static readonly System.Text.CompositeFormat StoreStockBulkAdjusted = System.Text.CompositeFormat.Parse("{0} Items Adjusted Successfully.");
+
+        /// <summary>A bulk adjustment changed no item (every counted quantity was the current one).</summary>
+        public const string StoreStockNotAdjusted = "No Item Needed An Adjustment.";
+
+        /// <summary>An adjustment, a reversal or a quantity change has no reason (-13).</summary>
+        public const string StoreReasonRequired = "A Reason Is Required.";
+
+        /// <summary>A Stock Out or a reversal would take more than the physical stock (-14).</summary>
+        public const string StoreQuantityExceedsStock = "Quantity Cannot Exceed Physical Stock.";
+
+        /// <summary>The source of a Stock In or the reason of a Stock Out is not an allowed value (-15).</summary>
+        public const string StoreSourceReasonInvalid = "Please Choose A Valid Source Or Reason.";
+
+        /// <summary>The movement is a reversal or was already reversed (-16).</summary>
+        public const string StoreMovementNotReversible = "This Movement Cannot Be Reversed.";
+
+        /// <summary>The movement date is in the future or older than five years (-17).</summary>
+        public const string StoreMovementDateInvalid = "The Date Cannot Be In The Future Or More Than Five Years Ago.";
+
+        /// <summary>The quantity of a Stock In or a Stock Out is not 1 to 99,999.</summary>
+        public const string StoreStockQuantityInvalid = "Quantity Must Be Between 1 And 99999.";
+
+        /// <summary>The counted quantity of an adjustment is not 0 to 99,999.</summary>
+        public const string StoreCountedQuantityInvalid = "Counted Quantity Must Be Between 0 And 99999.";
+
+        /// <summary>The reason of a stock movement is longer than StoreLimits.StockReasonMaxLength.</summary>
+        public const string StoreStockReasonTooLong = "Reason Must Be 250 Characters Or Fewer.";
+
+        /// <summary>The reference of a stock movement is longer than StoreLimits.StockReferenceMaxLength.</summary>
+        public const string StoreReferenceTooLong = "Reference Must Be 100 Characters Or Fewer.";
+
+        /// <summary>The notes of a stock movement are longer than StoreLimits.StockNotesMaxLength.</summary>
+        public const string StoreStockNotesTooLong = "Notes Must Be 500 Characters Or Fewer.";
+
+        /// <summary>The key of a submission is empty, too long or has characters other than letters, digits, hyphens and underscores.</summary>
+        public const string StoreIdempotencyKeyInvalid = "The Submission Key Is Not Valid.";
+
+        /// <summary>The source of a Stock In is not 1 or 2.</summary>
+        public const string StoreSourceInvalid = "Please Choose Where The Stock Came From.";
+
+        /// <summary>The reason code of a Stock Out is not 1 to 4.</summary>
+        public const string StoreReasonCodeInvalid = "Please Choose A Reason For Removing The Stock.";
+
+        /// <summary>The movement of a request is not an identifier.</summary>
+        public const string StoreMovementInvalid = "The Selected Movement Is Not Valid.";
+
+        /// <summary>A bulk adjustment has no row, more than 200 rows or the same item twice.</summary>
+        public const string StoreAdjustmentRowsInvalid = "Choose Between 1 And 200 Different Items.";
+
+        /// <summary>The movement type filter is not 1 to 5.</summary>
+        public const string StoreMovementTypeInvalid = "The Selected Movement Type Is Not Valid.";
+
+        /// <summary>The first day of a period is after the last day.</summary>
+        public const string StoreDateRangeInvalid = "The Start Date Cannot Be After The End Date.";
+
+        /// <summary>A sale was completed (Phase B, feature 120).</summary>
+        public const string StoreSaleSaved = "Sale Completed Successfully.";
+
+        /// <summary>A return and its refund were recorded (feature 121).</summary>
+        public const string StoreReturnSaved = "Return Recorded Successfully.";
+
+        /// <summary>The discount is above the limit of the role of the caller (-21).</summary>
+        public const string StoreDiscountNotAllowed = "This Discount Is Above The Limit For Your Role.";
+
+        /// <summary>The payments do not cover the total, or the change is not covered by the cash paid (-22).</summary>
+        public const string StorePaymentInsufficient = "The Payments Do Not Cover The Total, Or The Change Is Not Covered By Cash.";
+
+        /// <summary>A line of the sale is more than the physical stock (-23).</summary>
+        public const string StoreSaleStockShort = "There Is Not Enough Stock For One Of The Items.";
+
+        /// <summary>An item of the sale is archived, has no price or is not an item of the parish (-24).</summary>
+        public const string StoreItemNotSellable = "One Of The Items Cannot Be Sold.";
+
+        /// <summary>The return period of the sale has passed (-25).</summary>
+        public const string StoreReturnPeriodPassed = "The Return Period For This Sale Has Passed.";
+
+        /// <summary>A return quantity is more than what can still be returned (-26).</summary>
+        public const string StoreReturnQuantityTooHigh = "A Return Quantity Is More Than What Can Still Be Returned.";
+
+        /// <summary>The payment method or the refund method is not 1 to 4 (-27).</summary>
+        public const string StoreMethodInvalid = "The Payment Or Refund Method Is Not Valid.";
+
+        /// <summary>A sale has no line or more than 100 lines, or the same item twice (-28).</summary>
+        public const string StoreSaleLinesInvalid = "A Sale Needs Between 1 And 100 Different Items.";
+
+        /// <summary>The submission key was already used with other values (-29).</summary>
+        public const string StoreKeyConflict = "This Submission Key Was Already Used With Different Values.";
+
+        /// <summary>A payment reference looks like a card number (-30).</summary>
+        public const string StoreReferenceLooksLikeCard = "A Payment Reference Cannot Look Like A Card Number.";
+
+        /// <summary>The sale of a request is not an identifier, or has neither an identifier nor a receipt number.</summary>
+        public const string StoreSaleInvalid = "Enter A Sale Or A Receipt Number.";
+
+        /// <summary>The return of a request is not an identifier.</summary>
+        public const string StoreReturnInvalid = "The Selected Return Is Not Valid.";
+
+        /// <summary>The member of a sale is not an identifier.</summary>
+        public const string StoreMemberInvalid = "The Selected Member Is Not Valid.";
+
+        /// <summary>The customer name is longer than 150 characters.</summary>
+        public const string StoreCustomerNameTooLong = "Customer Name Must Be 150 Characters Or Fewer.";
+
+        /// <summary>The notes of a sale are longer than 500 characters.</summary>
+        public const string StoreSaleNotesTooLong = "Notes Must Be 500 Characters Or Fewer.";
+
+        /// <summary>The discount type is not 1 (percent) or 2 (amount), or a value is sent without a type.</summary>
+        public const string StoreDiscountTypeInvalid = "The Discount Type Is Not Valid.";
+
+        /// <summary>The discount value is negative, above 100 percent or above the amount limit.</summary>
+        public const string StoreDiscountValueInvalid = "The Discount Value Is Not Valid.";
+
+        /// <summary>A payment amount is not above 0 or is above the amount limit.</summary>
+        public const string StorePaymentAmountInvalid = "Each Payment Amount Must Be Above 0.";
+
+        /// <summary>A payment reference is longer than 50 characters.</summary>
+        public const string StorePaymentReferenceTooLong = "Payment Reference Must Be 50 Characters Or Fewer.";
+
+        /// <summary>A sale has more than four payments or the same method twice.</summary>
+        public const string StorePaymentsInvalid = "Use Each Payment Method At Most Once.";
+
+        /// <summary>The return reason is longer than 250 characters.</summary>
+        public const string StoreReturnReasonTooLong = "Reason Must Be 250 Characters Or Fewer.";
+
+        /// <summary>A return has no line, or the same sale line twice, or a quantity below 1.</summary>
+        public const string StoreReturnLinesInvalid = "Choose At Least One Sale Line And A Quantity Of 1 Or More.";
+
+        /// <summary>The sale status filter is not 1 to 3.</summary>
+        public const string StoreSaleStatusInvalid = "The Selected Sale Status Is Not Valid.";
+
+        /// <summary>The payment method filter is not 1 to 4.</summary>
+        public const string StorePaymentMethodInvalid = "The Selected Payment Method Is Not Valid.";
+
+        /// <summary>The tax rate is not from 0 to 100.</summary>
+        public const string StoreTaxRateInvalid = "Tax Rate Must Be Between 0 And 100.";
+
+        /// <summary>The receipt prefix is empty, longer than 10 characters or has a character other than a letter or a digit.</summary>
+        public const string StoreReceiptPrefixInvalid = "Receipt Prefix Must Be 1 To 10 Letters Or Digits.";
+
+        /// <summary>The receipt footer is longer than 250 characters.</summary>
+        public const string StoreReceiptFooterTooLong = "Receipt Footer Must Be 250 Characters Or Fewer.";
+
+        /// <summary>The return period is not from 0 to 3650 days.</summary>
+        public const string StoreReturnPeriodInvalid = "Return Period Must Be Between 0 And 3650 Days.";
+
+        /// <summary>The staff discount limit is not from 0 to 100 percent.</summary>
+        public const string StoreStaffDiscountInvalid = "Staff Discount Limit Must Be Between 0 And 100.";
+
+        /// <summary>A report period covers more than 366 days.</summary>
+        public const string StoreReportPeriodTooLong = "The Period Cannot Be Longer Than 366 Days.";
+
+        /// <summary>An order was placed from the cart (the reservation is held for the hold time).</summary>
+        public const string StoreOrderPlaced = "Order Placed Successfully.";
+
+        /// <summary>The status of an order was changed by the parish office.</summary>
+        public const string StoreOrderStatusChanged = "Order Status Updated Successfully.";
+
+        /// <summary>An order was completed at pickup and the receipt was created.</summary>
+        public const string StoreOrderCompleted = "Order Completed Successfully.";
+
+        /// <summary>An order was cancelled.</summary>
+        public const string StoreOrderCancelled = "Order Cancelled Successfully.";
+
+        /// <summary>The hold of an order was extended.</summary>
+        public const string StoreOrderExtended = "Hold Extended Successfully.";
+
+        /// <summary>A cart line was added, changed or removed.</summary>
+        public const string StoreCartUpdated = "Cart Updated Successfully.";
+
+        /// <summary>The cart was emptied.</summary>
+        public const string StoreCartCleared = "Cart Cleared Successfully.";
+
+        /// <summary>Ordering is not enabled for the store (refusal -31).</summary>
+        public const string StoreOrderingDisabled = "Ordering Is Not Available At The Moment.";
+
+        /// <summary>The signed-in user has no member profile in the parish (refusal -32).</summary>
+        public const string StoreNoMemberProfile = "No Member Profile Was Found For Your Account In This Parish.";
+
+        /// <summary>The cart is empty or has more lines than allowed (refusal -33).</summary>
+        public const string StoreCartInvalid = "Your Cart Is Empty Or Has Too Many Items.";
+
+        /// <summary>The stock is not enough for a line of the order (refusal -34).</summary>
+        public const string StoreOrderStockShort = "There Is Not Enough Available Stock For One Of The Items.";
+
+        /// <summary>An item cannot be ordered (refusal -35).</summary>
+        public const string StoreItemNotOrderable = "One Of The Items Cannot Be Ordered Right Now.";
+
+        /// <summary>The order cannot move to that status (refusal -36).</summary>
+        public const string StoreOrderStatusMoveInvalid = "The Order Cannot Move To That Status.";
+
+        /// <summary>The member has too many open orders (refusal -37).</summary>
+        public const string StoreTooManyOpenOrders = "You Have Reached The Limit Of Open Orders.";
+
+        /// <summary>The order is cancelled or its hold has expired (refusal -38).</summary>
+        public const string StoreOrderClosed = "The Order Is Already Cancelled Or Has Expired.";
+
+        /// <summary>The order identifier is missing or not above 0.</summary>
+        public const string StoreOrderInvalid = "The Selected Order Is Not Valid.";
+
+        /// <summary>The order status filter is not from 1 to 6.</summary>
+        public const string StoreOrderStatusInvalid = "The Selected Order Status Is Not Valid.";
+
+        /// <summary>The status an order is moved to is not Confirmed, Packed or Ready For Pickup.</summary>
+        public const string StoreOrderToStatusInvalid = "Choose Confirmed, Packed Or Ready For Pickup.";
+
+        /// <summary>The reason of a cancellation is missing.</summary>
+        public const string StoreOrderReasonRequired = "A Reason Is Required.";
+
+        /// <summary>The reason of a cancellation is longer than 250 characters.</summary>
+        public const string StoreOrderReasonTooLong = "Reason Must Be 250 Characters Or Fewer.";
+
+        /// <summary>The note of a status change is longer than 250 characters.</summary>
+        public const string StoreOrderNoteTooLong = "Note Must Be 250 Characters Or Fewer.";
+
+        /// <summary>The hours added to a hold are not from 1 to 720.</summary>
+        public const string StoreOrderHoursInvalid = "Hours Must Be Between 1 And 720.";
+
+        /// <summary>A delivery order was packed.</summary>
+        public const string StoreDeliveryPacked = "Delivery Order Packed Successfully.";
+
+        /// <summary>A delivery order was shipped (the stock was deducted).</summary>
+        public const string StoreDeliveryShipped = "Delivery Order Shipped Successfully.";
+
+        /// <summary>A delivery order is out for delivery.</summary>
+        public const string StoreDeliveryOutForDelivery = "Delivery Order Is Out For Delivery.";
+
+        /// <summary>A delivery order was delivered and the receipt was created.</summary>
+        public const string StoreDeliveryDelivered = "Delivery Order Delivered Successfully.";
+
+        /// <summary>A failed delivery was recorded.</summary>
+        public const string StoreDeliveryFailed = "Delivery Failure Recorded Successfully.";
+
+        /// <summary>A delivery order was returned to the parish.</summary>
+        public const string StoreDeliveryReturned = "Delivery Order Returned To The Parish Successfully.";
+
+        /// <summary>Delivery is not enabled: the setting is off, or the store or ordering is off (refusal -39).</summary>
+        public const string StoreDeliveryDisabled = "Delivery Is Not Available At The Moment.";
+
+        /// <summary>No active delivery zone covers the ZIP code (refusal -40).</summary>
+        public const string StoreDeliveryNoZone = "The Parish Does Not Deliver To That ZIP Code.";
+
+        /// <summary>The order is a delivery order and the step is a pickup step (refusal -41).</summary>
+        public const string StoreDeliveryOrderPickupStep = "This Is A Delivery Order. Use The Delivery Steps.";
+
+        /// <summary>The order is a pickup order and the step is a delivery step (refusal -42).</summary>
+        public const string StoreNotADeliveryOrder = "This Is A Pickup Order And Has No Delivery Steps.";
+
+        /// <summary>A ZIP prefix already belongs to another delivery zone (refusal -43).</summary>
+        public const string StoreZonePrefixConflict = "A ZIP Prefix Already Belongs To Another Delivery Zone.";
+
+        /// <summary>The delivery zone is used by an open delivery order (refusal -44).</summary>
+        public const string StoreZoneInUse = "The Delivery Zone Is Used By An Open Delivery Order.";
+
+        /// <summary>The payment on delivery is not allowed (refusal -45).</summary>
+        public const string StoreCashOnDeliveryNotAllowed = "Payment On Delivery Is Not Available At The Moment.";
+
+        /// <summary>The delivery zone name is used by another live zone (refusal -46).</summary>
+        public const string StoreZoneNameExists = "A Delivery Zone With This Name Already Exists.";
+
+        /// <summary>A delivery value (the fulfilment type, the address, the carrier, a zone value or a damaged item) is out of range (refusal -11 of the delivery actions).</summary>
+        public const string StoreDeliveryValuesInvalid = "One Of The Delivery Values Is Not Valid.";
+
+        /// <summary>The delivery zone identifier is missing or not above 0.</summary>
+        public const string StoreZoneInvalid = "The Selected Delivery Zone Is Not Valid.";
+
+        /// <summary>The zone name is missing.</summary>
+        public const string StoreZoneNameRequired = "Zone Name Is Required.";
+
+        /// <summary>The zone name is longer than 80 characters.</summary>
+        public const string StoreZoneNameTooLong = "Zone Name Must Be 80 Characters Or Fewer.";
+
+        /// <summary>The ZIP prefixes of a zone are missing, too many, too short, too long or hold other characters than letters, digits and hyphens.</summary>
+        public const string StoreZipPrefixesInvalid = "Enter 1 To 40 ZIP Prefixes Of 3 To 10 Letters Or Digits, Separated By Commas.";
+
+        /// <summary>The ZIP prefixes of a zone are longer than 200 characters.</summary>
+        public const string StoreZipPrefixesTooLong = "ZIP Prefixes Must Be 200 Characters Or Fewer.";
+
+        /// <summary>The fee of a zone is not from 0 to 99,999,999.99.</summary>
+        public const string StoreZoneFeeInvalid = "Fee Must Be Between 0 And 99999999.99.";
+
+        /// <summary>The free-above amount of a zone is not from 0 to 99,999,999.99.</summary>
+        public const string StoreZoneFreeAboveInvalid = "Free Above Amount Must Be Between 0 And 99999999.99.";
+
+        /// <summary>The fulfilment type is not Pickup or Delivery.</summary>
+        public const string StoreFulfilmentInvalid = "Choose Pickup Or Delivery.";
+
+        /// <summary>A delivery order has no address.</summary>
+        public const string StoreDeliveryAddressRequired = "A Delivery Address Is Required.";
+
+        /// <summary>The recipient name is missing.</summary>
+        public const string StoreRecipientNameRequired = "Recipient Name Is Required.";
+
+        /// <summary>The recipient name is longer than 100 characters.</summary>
+        public const string StoreRecipientNameTooLong = "Recipient Name Must Be 100 Characters Or Fewer.";
+
+        /// <summary>The phone number of a delivery is not 5 to 30 characters of digits and + ( ) . / - and spaces.</summary>
+        public const string StoreDeliveryPhoneInvalid = "Phone Must Be 5 To 30 Characters Of Digits And + ( ) . / - And Spaces.";
+
+        /// <summary>The first address line is missing.</summary>
+        public const string StoreAddressLine1Required = "Address Line 1 Is Required.";
+
+        /// <summary>An address line is longer than 120 characters.</summary>
+        public const string StoreAddressLineTooLong = "Address Lines Must Be 120 Characters Or Fewer.";
+
+        /// <summary>The city is missing.</summary>
+        public const string StoreDeliveryCityRequired = "City Is Required.";
+
+        /// <summary>The city is longer than 80 characters.</summary>
+        public const string StoreDeliveryCityTooLong = "City Must Be 80 Characters Or Fewer.";
+
+        /// <summary>The state is missing.</summary>
+        public const string StoreDeliveryStateRequired = "State Is Required.";
+
+        /// <summary>The state is longer than 50 characters.</summary>
+        public const string StoreDeliveryStateTooLong = "State Must Be 50 Characters Or Fewer.";
+
+        /// <summary>The ZIP code is not 3 to 10 letters, digits, spaces or hyphens.</summary>
+        public const string StoreZipInvalid = "ZIP Code Must Be 3 To 10 Letters, Digits, Spaces Or Hyphens.";
+
+        /// <summary>The delivery instructions are longer than 300 characters.</summary>
+        public const string StoreDeliveryInstructionsTooLong = "Delivery Instructions Must Be 300 Characters Or Fewer.";
+
+        /// <summary>The carrier of a shipment is missing.</summary>
+        public const string StoreCarrierRequired = "Carrier Is Required.";
+
+        /// <summary>The carrier is longer than 60 characters.</summary>
+        public const string StoreCarrierTooLong = "Carrier Must Be 60 Characters Or Fewer.";
+
+        /// <summary>The tracking number is longer than 80 characters.</summary>
+        public const string StoreTrackingNumberTooLong = "Tracking Number Must Be 80 Characters Or Fewer.";
+
+        /// <summary>The note of a delivery step is longer than 300 characters.</summary>
+        public const string StoreDeliveryNoteTooLong = "Note Must Be 300 Characters Or Fewer.";
+
+        /// <summary>The reason of a failed delivery is longer than 300 characters.</summary>
+        public const string StoreDeliveryReasonTooLong = "Reason Must Be 300 Characters Or Fewer.";
+
+        /// <summary>The damaged items of a return are repeated, not above 0 or more than 100.</summary>
+        public const string StoreDamagedItemsInvalid = "The Damaged Items Are Not Valid.";
+
+        /// <summary>A return with a damaged item has no note.</summary>
+        public const string StoreDamagedNoteRequired = "A Note Is Required When An Item Is Damaged.";
+
+        /// <summary>The delivery note of the delivery setting is longer than 500 characters.</summary>
+        public const string StoreDeliverySettingNoteTooLong = "Delivery Note Must Be 500 Characters Or Fewer.";
+
+        /// <summary>The delivery setting is given without the choice about payment on delivery.</summary>
+        public const string StoreCashOnDeliveryRequired = "Choose Whether Payment On Delivery Is Allowed.";
+
+        /// <summary>The expiring hours filter is not from 1 to 720.</summary>
+        public const string StoreExpiringHoursInvalid = "Expiring Hours Must Be Between 1 And 720.";
+
+        /// <summary>The quantity of a cart line is not from 0 to 99999.</summary>
+        public const string StoreCartQuantityInvalid = "Quantity Must Be Between 0 And 99999.";
+
+        /// <summary>The hold time of the order settings is not from 1 to 720 hours.</summary>
+        public const string StoreReservationHoursInvalid = "Hold Time Must Be Between 1 And 720 Hours.";
+
+        /// <summary>The open orders limit of the order settings is not from 1 to 50.</summary>
+        public const string StoreMaxOpenOrdersInvalid = "Open Orders Per Member Must Be Between 1 And 50.";
+
+        /// <summary>The lines limit of the order settings is not from 1 to 100.</summary>
+        public const string StoreMaxLinesInvalid = "Lines Per Order Must Be Between 1 And 100.";
+
+        /// <summary>The pickup instructions are longer than 500 characters.</summary>
+        public const string StorePickupInstructionsTooLong = "Pickup Instructions Must Be 500 Characters Or Fewer.";
+
         /// <summary>An item was published.</summary>
         public const string StoreItemPublished = "Item Published Successfully.";
 
@@ -2997,6 +3381,15 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>Log text: the Virtual Store items could not be printed or exported.</summary>
         public const string StoreItemReportFailed = "Error while printing or exporting the Virtual Store items of parish {ParishId}";
 
+        /// <summary>Log text: the stock ledger of the Virtual Store could not be read.</summary>
+        public const string GetStoreInventoryFailed = "Error while reading the Virtual Store stock of parish {ParishId}";
+
+        /// <summary>Log text: a stock movement of the Virtual Store could not be posted.</summary>
+        public const string SaveStoreInventoryFailed = "Error while posting a Virtual Store stock movement of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: the Virtual Store stock lists could not be printed or exported.</summary>
+        public const string StoreInventoryReportFailed = "Error while printing or exporting the Virtual Store stock of parish {ParishId}";
+
         /// <summary>Log text: the member catalogue of the Virtual Store could not be read.</summary>
         public const string GetStoreCatalogFailed = "Error while reading the Virtual Store catalogue of parish {ParishId}";
 
@@ -3005,6 +3398,60 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>Log text: the store settings could not be saved.</summary>
         public const string SaveStoreSettingFailed = "Error while saving the Virtual Store settings of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: the Virtual Store sales could not be read.</summary>
+        public const string GetStoreSaleFailed = "Error while reading the Virtual Store sales of parish {ParishId}";
+
+        /// <summary>Log text: a Virtual Store sale could not be saved.</summary>
+        public const string SaveStoreSaleFailed = "Error while saving a Virtual Store sale of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: the Virtual Store sales settings could not be read.</summary>
+        public const string GetStoreSalesSettingFailed = "Error while reading the Virtual Store sales settings of parish {ParishId}";
+
+        /// <summary>Log text: the Virtual Store sales settings could not be saved.</summary>
+        public const string SaveStoreSalesSettingFailed = "Error while saving the Virtual Store sales settings of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: the Virtual Store returns could not be read.</summary>
+        public const string GetStoreReturnFailed = "Error while reading the Virtual Store returns of parish {ParishId}";
+
+        /// <summary>Log text: a Virtual Store return could not be saved.</summary>
+        public const string SaveStoreReturnFailed = "Error while saving a Virtual Store return of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: the Virtual Store sales reports could not be read, printed or exported.</summary>
+        public const string StoreSalesReportFailed = "Error while reading or exporting the Virtual Store sales of parish {ParishId}";
+
+        /// <summary>Log text: the Virtual Store cart, orders, receipts or returns of a member could not be read.</summary>
+        public const string GetStoreShopFailed = "Error while reading the Virtual Store shop of parish {ParishId} for user {UserId}";
+
+        /// <summary>Log text: a Virtual Store cart change, order or cancellation of a member could not be saved.</summary>
+        public const string SaveStoreShopFailed = "Error while saving a Virtual Store cart or order of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: the Virtual Store order queue could not be read or exported.</summary>
+        public const string GetStoreOrderFailed = "Error while reading the Virtual Store orders of parish {ParishId}";
+
+        /// <summary>Log text: a Virtual Store order could not be changed, completed or cancelled.</summary>
+        public const string SaveStoreOrderFailed = "Error while changing a Virtual Store order of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: the Virtual Store order settings could not be read.</summary>
+        public const string GetStoreOrderSettingFailed = "Error while reading the Virtual Store order settings of parish {ParishId}";
+
+        /// <summary>Log text: the Virtual Store order settings could not be saved.</summary>
+        public const string SaveStoreOrderSettingFailed = "Error while saving the Virtual Store order settings of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: the expiry job closed orders whose hold had ended; {Expired} is the number of orders.</summary>
+        public const string StoreOrdersExpired = "The Virtual Store expiry job closed {Expired} orders whose hold had ended";
+
+        /// <summary>Log text: the notifications about orders could not be written; the change itself was saved. {Count} is the number of notifications.</summary>
+        public const string StoreOrderNotifyFailed = "The Virtual Store could not write {Count} order notifications";
+
+        /// <summary>Log text: the expiry job failed; the next tick tries again.</summary>
+        public const string StoreOrderExpiryFailed = "The Virtual Store expiry job failed";
+
+        /// <summary>Log text: the Virtual Store delivery zones, queue or a delivery could not be read (the address and the phone number are never logged).</summary>
+        public const string GetStoreDeliveryFailed = "Error while reading the Virtual Store deliveries of parish {ParishId}";
+
+        /// <summary>Log text: a Virtual Store delivery zone or delivery step could not be saved (the address and the phone number are never logged).</summary>
+        public const string SaveStoreDeliveryFailed = "Error while changing a Virtual Store delivery of parish {ParishId} by user {UserId}";
     }
 
     /// <summary>
@@ -3026,5 +3473,48 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The body of the mail of a rejected mass request: {0} the encoded name, {1} the encoded intention, {2} the first choice date, {3} the encoded
         /// church name, {4} the encoded reason.</summary>
         public static readonly System.Text.CompositeFormat MassRequestRejectedBody = System.Text.CompositeFormat.Parse("<p>Dear {0},</p><p>Your mass request for the intention \"{1}\" on {2} at {3} is rejected. Reason: {4}</p>");
+    }
+
+    /// <summary>
+    /// Text of the notifications the Virtual Store writes to a member about an order (the feed of Parish.Notification; content, not a message of the API). The service fills the
+    /// placeholders with string.Format.
+    /// </summary>
+    public static class ParishNotificationContents
+    {
+        /// <summary>The title of the notification of a confirmed order.</summary>
+        public const string StoreOrderConfirmedTitle = "Order Confirmed";
+
+        /// <summary>The text of the notification of a confirmed order: {0} the order number.</summary>
+        public static readonly System.Text.CompositeFormat StoreOrderConfirmedText = System.Text.CompositeFormat.Parse("Your Order {0} Has Been Confirmed By The Parish Store.");
+
+        /// <summary>The title of the notification of an order that is ready for pickup.</summary>
+        public const string StoreOrderReadyTitle = "Order Ready For Pickup";
+
+        /// <summary>The text of the notification of an order that is ready for pickup: {0} the order number.</summary>
+        public static readonly System.Text.CompositeFormat StoreOrderReadyText = System.Text.CompositeFormat.Parse("Your Order {0} Is Ready For Pickup At The Parish Store.");
+
+        /// <summary>The title of the notification of an order cancelled by the parish office.</summary>
+        public const string StoreOrderCancelledTitle = "Order Cancelled";
+
+        /// <summary>The text of the notification of an order cancelled by the parish office: {0} the order number, {1} the reason.</summary>
+        public static readonly System.Text.CompositeFormat StoreOrderCancelledText = System.Text.CompositeFormat.Parse("Your Order {0} Was Cancelled By The Parish Store. Reason: {1}");
+
+        /// <summary>The title of the notification of an order that expired.</summary>
+        public const string StoreOrderExpiredTitle = "Order Expired";
+
+        /// <summary>The text of the notification of an order that expired: {0} the order number.</summary>
+        public static readonly System.Text.CompositeFormat StoreOrderExpiredText = System.Text.CompositeFormat.Parse("Your Order {0} Expired Because It Was Not Collected In Time.");
+
+        /// <summary>The title of the notification of a shipped delivery order.</summary>
+        public const string StoreOrderShippedTitle = "Order Shipped";
+
+        /// <summary>The text of the notification of a shipped delivery order: {0} the order number.</summary>
+        public static readonly System.Text.CompositeFormat StoreOrderShippedText = System.Text.CompositeFormat.Parse("Your Order {0} Has Been Shipped. Open My Orders For The Carrier And The Tracking Number.");
+
+        /// <summary>The title of the notification of a delivered order.</summary>
+        public const string StoreOrderDeliveredTitle = "Order Delivered";
+
+        /// <summary>The text of the notification of a delivered order: {0} the order number.</summary>
+        public static readonly System.Text.CompositeFormat StoreOrderDeliveredText = System.Text.CompositeFormat.Parse("Your Order {0} Has Been Delivered. Thank You For Shopping At The Parish Store.");
     }
 }

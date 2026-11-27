@@ -583,6 +583,242 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>Title of the Virtual Store items list (feature 117, print and export).</summary>
         public const string StoreItemsTitle = "Virtual Store Items";
 
+        /// <summary>Title of the stock balance (feature 119, print and export).</summary>
+        public const string StoreStockBalanceTitle = "Virtual Store Stock Balance";
+
+        /// <summary>Title of the stock history (feature 119, print and export).</summary>
+        public const string StoreStockMovementsTitle = "Virtual Store Stock History";
+
+        /// <summary>Title of the low stock list (feature 119, print and export).</summary>
+        public const string StoreLowStockTitle = "Virtual Store Low Stock";
+
+        /// <summary>Title of the sales history (feature 120, export).</summary>
+        public const string StoreSalesTitle = "Virtual Store Sales";
+
+        /// <summary>Title of the returns list (feature 121, export).</summary>
+        public const string StoreReturnsTitle = "Virtual Store Returns";
+
+        /// <summary>Title of the daily sales report (feature 122, export).</summary>
+        public const string StoreDailySalesTitle = "Virtual Store Daily Sales";
+
+        /// <summary>Title of the item sales report (feature 122, export).</summary>
+        public const string StoreItemSalesTitle = "Virtual Store Item Sales";
+
+        /// <summary>Title of the payment summary report (feature 122, export).</summary>
+        public const string StorePaymentSummaryTitle = "Virtual Store Payment Summary";
+
+        /// <summary>Column header of the receipt number.</summary>
+        public const string ReceiptHeader = "Receipt";
+
+        /// <summary>Column header of the customer (the member or the walk-in name).</summary>
+        public const string CustomerHeader = "Customer";
+
+        /// <summary>Column header of the subtotal of a sale.</summary>
+        public const string SubtotalHeader = "Subtotal";
+
+        /// <summary>Column header of the discount of a sale.</summary>
+        public const string DiscountHeader = "Discount";
+
+        /// <summary>Column header of the tax of a sale.</summary>
+        public const string TaxHeader = "Tax";
+
+        /// <summary>Column header of the total of a sale.</summary>
+        public const string TotalHeader = "Total";
+
+        /// <summary>Column header of the amount paid for a sale.</summary>
+        public const string PaidHeader = "Paid";
+
+        /// <summary>Label of the sale status filter.</summary>
+        public const string SaleStatusFilterHeader = "Sale Status";
+
+        /// <summary>Label of the payment method filter and the column header of a method.</summary>
+        public const string PaymentMethodHeader = "Payment Method";
+
+        /// <summary>Column header of the return number.</summary>
+        public const string ReturnNumberHeader = "Return";
+
+        /// <summary>Column header of the refund amount.</summary>
+        public const string RefundHeader = "Refund";
+
+        /// <summary>Column header of the refund method.</summary>
+        public const string RefundMethodHeader = "Refund Method";
+
+        /// <summary>Label of the date range line of the sales and the reports.</summary>
+        public const string SalesDateRangeHeader = "Date";
+
+        /// <summary>Column header of the number of sales.</summary>
+        public const string SalesCountHeader = "Sales";
+
+        /// <summary>Column header of the value of the returns of a day.</summary>
+        public const string ReturnsHeader = "Returns";
+
+        /// <summary>Column header of the net sales of a day.</summary>
+        public const string NetSalesHeader = "Net Sales";
+
+        /// <summary>Column header of the quantity sold.</summary>
+        public const string QuantitySoldHeader = "Quantity Sold";
+
+        /// <summary>Column header of the quantity returned.</summary>
+        public const string QuantityReturnedHeader = "Quantity Returned";
+
+        /// <summary>Column header of the net quantity.</summary>
+        public const string NetQuantityHeader = "Net Quantity";
+
+        /// <summary>Column header of the gross amount sold.</summary>
+        public const string GrossAmountHeader = "Gross Amount";
+
+        /// <summary>Column header of the amount refunded.</summary>
+        public const string RefundedAmountHeader = "Refunded Amount";
+
+        /// <summary>Column header of the net amount.</summary>
+        public const string NetAmountHeader = "Net Amount";
+
+        /// <summary>Column header of the number of payments of a method.</summary>
+        public const string PaymentsCountHeader = "Payments";
+
+        /// <summary>Column header of the amount received.</summary>
+        public const string ReceivedHeader = "Received";
+
+        /// <summary>Column header of the refunds paid.</summary>
+        public const string RefundsHeader = "Refunds";
+
+        /// <summary>Column header of the net of a method.</summary>
+        public const string NetHeader = "Net";
+
+        /// <summary>
+        /// The word of a payment or refund method (1 Cash, 2 Card, 3 Check, 4 Other).
+        /// </summary>
+        /// <param name="method">The method.</param>
+        /// <returns>The word, or null for an unknown value.</returns>
+        public static string? PaymentMethodText(byte method)
+        {
+            return method switch
+            {
+                StoreLimits.PaymentMethodCash => "Cash",
+                StoreLimits.PaymentMethodCard => "Card",
+                StoreLimits.PaymentMethodCheck => "Check",
+                StoreLimits.PaymentMethodOther => "Other",
+                _ => null
+            };
+        }
+
+        /// <summary>
+        /// The word of a sale status (1 Completed, 2 Partially Returned, 3 Fully Returned).
+        /// </summary>
+        /// <param name="status">The sale status.</param>
+        /// <returns>The word, or null for an unknown value.</returns>
+        public static string? SaleStatusText(byte status)
+        {
+            return status switch
+            {
+                StoreLimits.SaleStatusCompleted => "Completed",
+                StoreLimits.SaleStatusPartiallyReturned => "Partially Returned",
+                StoreLimits.SaleStatusFullyReturned => "Fully Returned",
+                _ => null
+            };
+        }
+
+        /// <summary>Title of the order queue (feature 123, export).</summary>
+        public const string StoreOrdersTitle = "Virtual Store Orders";
+
+        /// <summary>Column header of the order number.</summary>
+        public const string OrderNumberHeader = "Order";
+
+        /// <summary>Column header of the member who placed an order.</summary>
+        public const string OrderMemberHeader = "Member";
+
+        /// <summary>Column header and filter label of the status of an order.</summary>
+        public const string OrderStatusHeader = "Order Status";
+
+        /// <summary>Column header of the number of units of an order.</summary>
+        public const string OrderUnitsHeader = "Units";
+
+        /// <summary>Column header of the day an order was placed.</summary>
+        public const string OrderPlacedHeader = "Placed On";
+
+        /// <summary>Column header of the end of the hold of an order.</summary>
+        public const string OrderHoldEndsHeader = "Hold Ends";
+
+        /// <summary>Label of the filter of the orders that expire soon.</summary>
+        public const string OrderExpiringHeader = "Expiring Within (Hours)";
+
+        /// <summary>
+        /// The word of an order status (1 New, 2 Confirmed, 3 Packed, 4 Ready For Pickup, 5 Completed, 6 Cancelled).
+        /// </summary>
+        /// <param name="status">The order status.</param>
+        /// <returns>The word, or null for an unknown value.</returns>
+        public static string? OrderStatusText(byte status)
+        {
+            return status switch
+            {
+                StoreLimits.OrderStatusNew => "New",
+                StoreLimits.OrderStatusConfirmed => "Confirmed",
+                StoreLimits.OrderStatusPacked => "Packed",
+                StoreLimits.OrderStatusReady => "Ready For Pickup",
+                StoreLimits.OrderStatusCompleted => "Completed",
+                StoreLimits.OrderStatusCancelled => "Cancelled",
+                StoreLimits.OrderStatusShipped => "Shipped",
+                StoreLimits.OrderStatusOutForDelivery => "Out For Delivery",
+                StoreLimits.OrderStatusDelivered => "Delivered",
+                StoreLimits.OrderStatusDeliveryFailed => "Delivery Failed",
+                StoreLimits.OrderStatusReturnedToParish => "Returned To Parish",
+                _ => null
+            };
+        }
+
+        /// <summary>Column header of the day of a stock movement.</summary>
+        public const string MovementDateHeader = "Date";
+
+        /// <summary>Column header of the type of a stock movement.</summary>
+        public const string MovementTypeHeader = "Type";
+
+        /// <summary>Column header of the signed change of a stock movement.</summary>
+        public const string QuantityChangeHeader = "Change";
+
+        /// <summary>Column header of the stock before a movement.</summary>
+        public const string QuantityBeforeHeader = "Before";
+
+        /// <summary>Column header of the stock after a movement.</summary>
+        public const string QuantityAfterHeader = "After";
+
+        /// <summary>Column header of the reference of a movement.</summary>
+        public const string ReferenceHeader = "Reference";
+
+        /// <summary>Column header of the reason of a movement.</summary>
+        public const string ReasonHeader = "Reason";
+
+        /// <summary>Column header of the user who recorded a movement.</summary>
+        public const string RecordedByHeader = "Recorded By";
+
+        /// <summary>Column header of the low stock level.</summary>
+        public const string LowStockLevelHeader = "Low Stock Level";
+
+        /// <summary>Label of the movement type filter line.</summary>
+        public const string MovementTypeFilterHeader = "Movement Type";
+
+        /// <summary>Label of the date range line of the stock history.</summary>
+        public const string MovementDateRangeHeader = "Date";
+
+        /// <summary>
+        /// The word of a movement type (1 Opening Stock, 2 Stock In, 3 Stock Out, 4 Adjustment, 5 Reversal).
+        /// </summary>
+        /// <param name="movementType">The movement type.</param>
+        /// <returns>The word, or null for an unknown value.</returns>
+        public static string? MovementTypeText(byte movementType)
+        {
+            return movementType switch
+            {
+                StoreLimits.MovementOpening => "Opening Stock",
+                StoreLimits.MovementStockIn => "Stock In",
+                StoreLimits.MovementStockOut => "Stock Out",
+                StoreLimits.MovementAdjustment => "Adjustment",
+                StoreLimits.MovementReversal => "Reversal",
+                StoreLimits.MovementSale => "Sale",
+                StoreLimits.MovementReturn => "Return",
+                _ => null
+            };
+        }
+
         /// <summary>Column header of the item name.</summary>
         public const string ItemNameHeader = "Item Name";
 
@@ -594,6 +830,15 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>Column header of the quantity available.</summary>
         public const string QuantityHeader = "Quantity Available";
+
+        /// <summary>Column header of the physical stock (the stock balance and the low stock list).</summary>
+        public const string PhysicalStockHeader = "Physical Stock";
+
+        /// <summary>Column header of the quantity reserved by open orders (the stock balance and the low stock list).</summary>
+        public const string ReservedHeader = "Reserved";
+
+        /// <summary>Column header of the quantity available to sell or order, the physical stock less the reserved quantity (the stock balance and the low stock list).</summary>
+        public const string AvailableHeader = "Available";
 
         /// <summary>Column header of the unit.</summary>
         public const string UnitHeader = "Unit";

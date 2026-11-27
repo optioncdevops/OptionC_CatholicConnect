@@ -53,7 +53,12 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StoreItem
             { StoreSaveStatus.ImagesTooMany, ErrorCodes.Conflict, ParishMessages.StoreImagesTooMany },
             { StoreSaveStatus.QuantityInvalid, ErrorCodes.UnprocessableEntity, ParishMessages.StoreQuantityOutOfRange },
             { StoreSaveStatus.UnitInvalid, ErrorCodes.UnprocessableEntity, ParishMessages.StoreUnitInvalid },
-            { StoreSaveStatus.CategoryInvalid, ErrorCodes.UnprocessableEntity, ParishMessages.StoreItemCategoryNotInUse }
+            { StoreSaveStatus.CategoryInvalid, ErrorCodes.UnprocessableEntity, ParishMessages.StoreItemCategoryNotInUse },
+            { StoreSaveStatus.ReasonRequired, ErrorCodes.UnprocessableEntity, ParishMessages.StoreReasonRequired },
+            { StoreSaveStatus.InsufficientStock, ErrorCodes.UnprocessableEntity, ParishMessages.StoreQuantityExceedsStock },
+            { StoreSaveStatus.ReasonCodeInvalid, ErrorCodes.UnprocessableEntity, ParishMessages.StoreSourceReasonInvalid },
+            { StoreSaveStatus.DateInvalid, ErrorCodes.UnprocessableEntity, ParishMessages.StoreMovementDateInvalid },
+            { StoreSaveStatus.NotReversible, ErrorCodes.Conflict, ParishMessages.StoreMovementNotReversible }
         };
 
         /// <summary>Gets each single-item status operation with its message.</summary>

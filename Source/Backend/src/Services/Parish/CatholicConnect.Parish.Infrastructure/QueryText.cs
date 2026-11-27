@@ -18,5 +18,11 @@ namespace CatholicConnect.Parish.Infrastructure
     /// </example>
     public static class QueryText
     {
+        /// <summary>
+        /// Writes the notifications of the Virtual Store orders (an order confirmed, ready for pickup, cancelled by the parish office or expired) to the members in one statement: the
+        /// parameter is a JSON array of ParishId, ToUserId, FromUserId, Title, Content and LinkPath (the rows of Parish.Notification, the feed of the member); a row with no recipient
+        /// is left out.
+        /// </summary>
+        public const string StoreOrderNotificationInsert = "INSERT INTO Parish.Notification (ParishId, ToUserId, FromUserId, Title, Content, LinkPath) SELECT n.ParishId, n.ToUserId, n.FromUserId, n.Title, n.Content, n.LinkPath FROM OPENJSON(@Notifications) WITH (ParishId int '$.ParishId', ToUserId int '$.ToUserId', FromUserId int '$.FromUserId', Title nvarchar(200) '$.Title', Content nvarchar(2000) '$.Content', LinkPath nvarchar(200) '$.LinkPath') AS n WHERE n.ToUserId IS NOT NULL";
     }
 }
