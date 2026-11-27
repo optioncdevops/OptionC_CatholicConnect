@@ -19,6 +19,9 @@ namespace CatholicConnect.ParishAcutis.API
             // SQL Server through Dapper: QueryText.cs (SQL text), StoredProcedure.cs (procedure names) and Params.cs (parameter names) of the Infrastructure project
             services.AddScoped<IDapperHandler, DapperHandler>();
 
+            // The Event and Donor database (ConnectionStrings:EdConnString, optionccom_ed): the organisations this service manages for Donor and Event
+            services.AddScoped<IEdDapperHandler, EdDapperHandler>();
+
             // Infrastructure
             services.AddScoped<IAuthenticationRepository, AuthenticationRepository>();
             services.AddScoped<ICfrSyncRepository, CfrSyncRepository>();
@@ -31,6 +34,7 @@ namespace CatholicConnect.ParishAcutis.API
             services.AddScoped<ILiturgyReadingImportRepository, LiturgyReadingImportRepository>();
             services.AddScoped<ILoginTransferRepository, LoginTransferRepository>();
             services.AddScoped<ILookupRepository, LookupRepository>();
+            services.AddScoped<IOrganizationRepository, OrganizationRepository>();
             services.AddScoped<IParishRepository, ParishRepository>();
             services.AddScoped<IParishAcutisRepository, ParishAcutisRepository>();
             services.AddScoped<IPasswordResetRepository, PasswordResetRepository>();
@@ -53,6 +57,7 @@ namespace CatholicConnect.ParishAcutis.API
             services.AddScoped<ILiturgyReadingImportService, LiturgyReadingImportService>();
             services.AddScoped<ILoginTransferService, LoginTransferService>();
             services.AddScoped<ILookupService, LookupService>();
+            services.AddScoped<IOrganizationService, OrganizationService>();
             services.AddScoped<IParishService, ParishService>();
             services.AddScoped<IParishAcutisService, ParishAcutisService>();
             services.AddScoped<IPasswordResetService, PasswordResetService>();
@@ -84,6 +89,16 @@ namespace CatholicConnect.ParishAcutis.API
             services.AddHttpBearerTokenCacheSetup();
             services.AddHttpClient(CfrSyncConstants.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(CfrSyncLimits.TimeoutSeconds));
             services.AddSingleton<ICfrDataSyncClient, CfrDataSyncClient>();
+
+            // CFR sync of the Donor and Event organisations (the CFR Sync tab of Edit Organization, moved from Donor, owner decision 2026-11-26): the EDCommon CFR sync of the
+            // Event and Donor services with their CFR identity (EventDonorCfrSync:BaseUrl, ClientId and, from user secrets or the EventDonorCfrSync__ClientSecret environment
+            // variable only, ClientSecret) against the Donor and Event database: its repository gets IEdDapperHandler, never this service's IDapperHandler
+            services.Configure<CfrSyncSetting>(configuration.GetSection(EventDonorCfrSync.SectionName));
+            services.AddHttpClient(EdCfrSyncConstants.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(EdCfrSyncConstants.TimeoutSeconds));
+            services.AddSingleton<EdICfrSyncClient, EdCfrSyncClient>();
+            services.AddScoped<EdICfrSyncRepository>(provider => new EdCfrSyncRepository(provider.GetRequiredService<IEdDapperHandler>(), provider.GetRequiredService<UserContextData>()));
+            services.AddScoped<EdICfrPushService, EdCfrPushService>();
+            services.AddScoped<EdICfrSyncService, EdCfrSyncService>();
 
             // Uploaded files (ApplicationFilePath:Doc_BasePath)
             services.AddFileHandlerSetup(configuration);

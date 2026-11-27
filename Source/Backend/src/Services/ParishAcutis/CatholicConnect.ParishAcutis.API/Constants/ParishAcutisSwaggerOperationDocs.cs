@@ -629,5 +629,131 @@ namespace CatholicConnect.ParishAcutis.API.Constants
             /// <summary>Description of RetryCfrSyncRow.</summary>
             public const string RetryCfrSyncRowDescription = "Pushes one entity of this page to CFR again and returns the result of that row.";
         }
+
+        /// <summary>
+        /// Swagger texts of OrganizationController.
+        /// </summary>
+        public static class Organization
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The Donor and Event organisations, kept by the Acutis portal since they moved from the Donor SuperAdmin: list, details, add and update.";
+
+            /// <summary>Summary of GetOrganizations.</summary>
+            public const string GetOrganizationsSummary = "Get organizations";
+
+            /// <summary>Description of GetOrganizations.</summary>
+            public const string GetOrganizationsDescription = "Returns one page of the Donor and Event organisations, searched on every column the list shows and sorted by name, Org ID or end date.";
+
+            /// <summary>Summary of GetOrganization.</summary>
+            public const string GetOrganizationSummary = "Get organization";
+
+            /// <summary>Description of GetOrganization.</summary>
+            public const string GetOrganizationDescription = "Returns one Donor and Event organisation with its address, contacts, access and Donor licence dates.";
+
+            /// <summary>Summary of GetOrganizationOptions.</summary>
+            public const string GetOrganizationOptionsSummary = "Get organization form options";
+
+            /// <summary>Description of GetOrganizationOptions.</summary>
+            public const string GetOrganizationOptionsDescription = "Returns the states and countries the organisation form offers, the lists of the Donor and Event database.";
+
+            /// <summary>Summary of SaveOrganization.</summary>
+            public const string SaveOrganizationSummary = "Add organization";
+
+            /// <summary>Description of SaveOrganization.</summary>
+            public const string SaveOrganizationDescription = "Adds a Donor and Event organisation with its first Admin account, whose sign-in is the organisation e-mail.";
+
+            /// <summary>Summary of UpdateOrganization.</summary>
+            public const string UpdateOrganizationSummary = "Update organization";
+
+            /// <summary>Description of UpdateOrganization.</summary>
+            public const string UpdateOrganizationDescription = "Updates the details, access and Donor licence dates of a Donor and Event organisation.";
+
+            /// <summary>Summary of GetOrganizationLogo.</summary>
+            public const string GetOrganizationLogoSummary = "Get organization logo";
+
+            /// <summary>Description of GetOrganizationLogo.</summary>
+            public const string GetOrganizationLogoDescription = "Returns the logo image of an organisation for the organisation form.";
+
+            /// <summary>Summary of SaveOrganizationLogo.</summary>
+            public const string SaveOrganizationLogoSummary = "Upload organization logo";
+
+            /// <summary>Description of SaveOrganizationLogo.</summary>
+            public const string SaveOrganizationLogoDescription = "Uploads the logo of an organisation (PNG or JPEG, at most 1 MB); it replaces the previous one and is shown by Donor.";
+
+            /// <summary>Summary of DeleteOrganizationLogo.</summary>
+            public const string DeleteOrganizationLogoSummary = "Remove organization logo";
+
+            /// <summary>Description of DeleteOrganizationLogo.</summary>
+            public const string DeleteOrganizationLogoDescription = "Removes the logo of an organisation uploaded in the Acutis portal.";
+        }
+
+        /// <summary>
+        /// Swagger texts of OrganizationLogoController.
+        /// </summary>
+        public static class OrganizationLogo
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The logo images of the Donor and Event organisations, read without a sign-in by Donor's server to show them on its Subscribe page.";
+
+            /// <summary>Summary of GetOrganizationLogoImage.</summary>
+            public const string GetOrganizationLogoImageSummary = "Get organization logo image";
+
+            /// <summary>Description of GetOrganizationLogoImage.</summary>
+            public const string GetOrganizationLogoImageDescription = "Returns only the logo image of an organisation, or 404 when it has none; no other data.";
+        }
+
+        /// <summary>
+        /// Swagger texts of OrganizationCfrSyncController.
+        /// </summary>
+        public static class OrganizationCfrSync
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The CFR sync of a Donor and Event organisation (the CFR Sync tab of Edit Organization): the Enable CFR switch, the push of the organisation and its users to CFR, who is already migrated, and the status of each push.";
+
+            /// <summary>Summary of GetCfrSyncStatus.</summary>
+            public const string GetCfrSyncStatusSummary = "Get the CFR sync status of an organization";
+
+            /// <summary>Description of GetCfrSyncStatus.</summary>
+            public const string GetCfrSyncStatusDescription = "Returns whether CFR is enabled for the organisation, whether it was synced, the primary administrator, the counts of synced, failed and not yet synced rows and the latest result of each push.";
+
+            /// <summary>Summary of GetCfrSyncList.</summary>
+            public const string GetCfrSyncListSummary = "List the CFR sync rows of an organization";
+
+            /// <summary>Description of GetCfrSyncList.</summary>
+            public const string GetCfrSyncListDescription = "Returns one page of the organisation and its eligible users with the CFR status of each (Success, Failed or Yet To Sync), searched by name or e-mail and sorted on the server.";
+
+            /// <summary>Summary of UpdateCfrEnabled.</summary>
+            public const string UpdateCfrEnabledSummary = "Enable or disable CFR for an organization";
+
+            /// <summary>Description of UpdateCfrEnabled.</summary>
+            public const string UpdateCfrEnabledDescription = "Turns CFR on or off for the organisation; turning it on needs an Admin account and pushes the organisation and the Admin account to CFR.";
+
+            /// <summary>Summary of RunCfrSync.</summary>
+            public const string RunCfrSyncSummary = "Sync the users of an organization with CFR";
+
+            /// <summary>Description of RunCfrSync.</summary>
+            public const string RunCfrSyncDescription = "Sends the organisation, when it is not synced, and then the chosen users, or the next batch of users that are not synced yet, to CFR; users that already succeeded are skipped.";
+        }
+
+        /// <summary>
+        /// Swagger texts of OrganizationAccessRightController.
+        /// </summary>
+        public static class OrganizationAccessRight
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The Donor and Event access of the organisations whose Donor licence has not ended, kept by the Acutis portal: list and save.";
+
+            /// <summary>Summary of GetOrganizationAccessRights.</summary>
+            public const string GetOrganizationAccessRightsSummary = "Get organization access rights";
+
+            /// <summary>Description of GetOrganizationAccessRights.</summary>
+            public const string GetOrganizationAccessRightsDescription = "Returns one page of the organisations whose Donor licence has not ended, with their Donor and Event access.";
+
+            /// <summary>Summary of SaveOrganizationAccessRights.</summary>
+            public const string SaveOrganizationAccessRightsSummary = "Save organization access rights";
+
+            /// <summary>Description of SaveOrganizationAccessRights.</summary>
+            public const string SaveOrganizationAccessRightsDescription = "Saves the Donor and Event access of the organisations of one page.";
+        }
     }
 }

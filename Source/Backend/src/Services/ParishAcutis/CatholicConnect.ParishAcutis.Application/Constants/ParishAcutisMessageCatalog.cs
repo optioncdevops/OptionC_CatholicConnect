@@ -1060,5 +1060,32 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
 
         /// <summary>A copy to the legacy system could not be queued (owner decision O18); the user's save stands.</summary>
         public const string LegacyQueueAddFailed = "Legacy sync {Kind} of {EntityId} could not be queued";
+
+        /// <summary>Reading the organisation list (optionccom_ed) failed with an exception.</summary>
+        public const string GetOrganizationsFailed = "Error while reading the organizations for user {UserId}";
+
+        /// <summary>Reading one organisation (optionccom_ed) failed with an exception.</summary>
+        public const string GetOrganizationFailed = "Error while reading organization {Id}";
+
+        /// <summary>Reading the states and countries of the organisation form (optionccom_ed) failed with an exception.</summary>
+        public const string GetOrganizationOptionsFailed = "Error while reading the organization form options for user {UserId}";
+
+        /// <summary>Adding an organisation (optionccom_ed) failed with an exception.</summary>
+        public const string AddOrganizationFailed = "Error while adding an organization for user {UserId}";
+
+        /// <summary>Updating an organisation (optionccom_ed) failed with an exception.</summary>
+        public const string SaveOrganizationFailed = "Error while saving organization {Id}";
+
+        /// <summary>Reading the organisation access-rights list (optionccom_ed) failed with an exception.</summary>
+        public const string GetOrganizationAccessRightsFailed = "Error while reading the organization access rights for user {UserId}";
+
+        /// <summary>Reading, saving or removing an organisation logo failed with an exception.</summary>
+        public const string OrganizationLogoFailed = "Error while handling the logo of organization {Id} for user {UserId}";
+
+        /// <summary>The logo file of an organisation is recorded but missing from the file folder.</summary>
+        public const string OrganizationLogoFileMissing = "The logo file of organization {Id} is missing from the file folder";
+
+        /// <summary>Saving the organisation access rights (optionccom_ed) failed with an exception.</summary>
+        public const string SaveOrganizationAccessRightsFailed = "Error while saving the organization access rights for user {UserId}";
     }
 }

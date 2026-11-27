@@ -214,6 +214,30 @@ namespace CatholicConnect.Unified
             public const string RunCfrSync = nameof(RunCfrSync);
             /// <summary>Pushes one entity to CFR again (CfrSyncController).</summary>
             public const string RetryCfrSyncRow = nameof(RetryCfrSyncRow);
+            /// <summary>Turns Enable CFR on or off for a Donor and Event organisation (OrganizationCfrSyncController).</summary>
+            public const string UpdateCfrEnabled = nameof(UpdateCfrEnabled);
+            /// <summary>Lists the Donor and Event organisations of optionccom_ed, paged (OrganizationController).</summary>
+            public const string GetOrganizations = nameof(GetOrganizations);
+            /// <summary>Gets one Donor and Event organisation (OrganizationController).</summary>
+            public const string GetOrganization = nameof(GetOrganization);
+            /// <summary>Gets the states and countries of the organisation form (OrganizationController).</summary>
+            public const string GetOrganizationOptions = nameof(GetOrganizationOptions);
+            /// <summary>Adds a Donor and Event organisation with its first Admin account (OrganizationController).</summary>
+            public const string SaveOrganization = nameof(SaveOrganization);
+            /// <summary>Updates a Donor and Event organisation (OrganizationController).</summary>
+            public const string UpdateOrganization = nameof(UpdateOrganization);
+            /// <summary>Lists the organisations whose Donor licence has not ended, with their Donor and Event access, paged (OrganizationAccessRightController).</summary>
+            public const string GetOrganizationAccessRights = nameof(GetOrganizationAccessRights);
+            /// <summary>Saves the Donor and Event access of a page of organisations (OrganizationAccessRightController).</summary>
+            public const string SaveOrganizationAccessRights = nameof(SaveOrganizationAccessRights);
+            /// <summary>Gets an organisation's logo for the organisation form (OrganizationController).</summary>
+            public const string GetOrganizationLogo = nameof(GetOrganizationLogo);
+            /// <summary>Uploads an organisation's logo (OrganizationController).</summary>
+            public const string SaveOrganizationLogo = nameof(SaveOrganizationLogo);
+            /// <summary>Removes an organisation's logo (OrganizationController).</summary>
+            public const string DeleteOrganizationLogo = nameof(DeleteOrganizationLogo);
+            /// <summary>Gets an organisation's logo without a sign-in, for Donor's server (OrganizationLogoController).</summary>
+            public const string GetOrganizationLogoImage = nameof(GetOrganizationLogoImage);
         }
 
         /// <summary>

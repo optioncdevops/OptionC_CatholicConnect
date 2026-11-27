@@ -35,7 +35,13 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
         Congregations = 12,
 
         /// <summary>The review of the dioceses' congregation requests (menu "Congregation Requests", script 482).</summary>
-        CongregationRequests = 13
+        CongregationRequests = 13,
+
+        /// <summary>The Donor and Event organisations, moved from the Donor SuperAdmin (menu "Organizations", script 578; data in optionccom_ed).</summary>
+        Organizations = 14,
+
+        /// <summary>The Donor and Event access of each organisation, moved from the Donor SuperAdmin (menu "Organization Access Rights", script 579).</summary>
+        OrganizationAccessRights = 15
     }
 
     /// <summary>
