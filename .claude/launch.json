@@ -6,6 +6,18 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["--prefix", "Source/Frontend/parish", "run", "dev", "--", "--no-open"],
       "port": 5184
+    },
+    {
+      "name": "parish-api",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": ["run", "--project", "Source/Backend/src/Services/Parish/CatholicConnect.Parish.API", "--launch-profile", "https"],
+      "port": 5084
+    },
+    {
+      "name": "gateway",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": ["run", "--project", "Source/Backend/src/Gateway/CatholicConnect.Gateway", "--launch-profile", "http"],
+      "port": 5080
     }
   ]
 }

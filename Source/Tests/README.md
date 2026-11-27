@@ -12,3 +12,5 @@ Test assets that are not xUnit projects. The xUnit tests stay in `Source/Backend
 - A script finds the repository root with `$PSScriptRoot` and five levels up. Keep the `{Service}/phase-N-...` depth when you add one, or fix the path.
 - Test data is fictional, created by the test and removed by the test. A test that was not run is reported as not run.
 - Never commit a password, token or connection string in a script here; read them from the environment.
+
+- Parish Virtual Store inventory (2026-11-26): `E2E/Parish/phase-15-virtual-store/e2e-phase15-virtual-store.ps1` (28 / 28), `E2E/Parish/phase-16-inventory/e2e-phase16-inventory.ps1` (27 / 27), `Database/Parish/virtual-store/db-test-578-inventory.sql` (51 checks, rolled back).

@@ -1,5 +1,7 @@
 # Virtual Store (Parish portal)
 
+> **Superseded in scope (2026-11-26):** the owner's v5 document turns the store into a full store (inventory ledger, physical sales, member cart and orders, online payment, delivery). This file describes what is built (the information-only catalogue); the analysis of v5, the corrected scope and the phases are in `Doc/Backend/VirtualStoreV5.md`.
+
 > **Status (2026-11-25):** built, reworked to the owner's two mockups and **tested end to end**. Scripts `485_Parish_VirtualStore.sql`, `486_Parish_VirtualStore_Overview.sql` (the dashboard figures, the member sort Newest and the item code on the member cards) and `488_Parish_VirtualStore_CategorySort.sql` (a fix found by the end-to-end test) are applied to the development database, each run twice. Checks: 44 of 44 database cases (485), the 486 and 488 check scripts run and rolled back, **28 of 28 end-to-end cases** (`Source/Tests/E2E/Parish/phase-15-virtual-store/e2e-phase15-virtual-store.ps1`, against a Parish API started from the current source, with cleanup proof of 0 rows and 0 files), and a **browser check** (Chromium driven by Playwright: the Admin dashboard and tabs, the Add Item and Store Settings pages, the Member catalogue, search, chips, badges and item details; 21 steps). The API builds with 0 warnings and the Parish unit tests pass (4,959 API, 2,337 Application); the frontend passes `npm run check`. **Not verified:** the 100,000-row plan check (`db-plan-485-virtual-store.sql` is not run), photo upload from the browser form (the e2e script covers the upload API), the Announce button into the announcement form, and the pages on a phone width. The detailed notes are in `.claude/architecture/Parish/{backend,database,endpoints,objects,pages,tests}.md` and `Doc/Frontend/MENUS.md`.
 
 ## 1. Purpose
@@ -66,3 +68,10 @@ Track Quantity and Coming Soon, scheduled publish, subcategories and category im
 2. The script numbers 485 to 487 are also used by other files on `origin/rea_diocese`; decide the order of application on merge (next free number 489).
 3. Observed, not changed: the history of another parish's item answers 200 with no rows (the other actions answer 404); `GetStoreItem` and `GetCatalogItem` return `mainImageId` as null (the pages use `images`); the shared `Form` keys sections inside `Show` by position, so two such sections in one form clash (the item form uses explicit keys).
 4. Client decisions still open: whether prices are used at all (Show Prices defaults to No), whether Associate and Assistant Pastors may see office notes (today: no), exact quantity or status only (setting, default exact).
+
+## Phase A built (2026-11-26)
+The inventory ledger and the new navigation are built and verified: scripts 578 and 579, `StoreInventoryController` (17 actions), the Inventory tab, tests and e2e phases 15 and 16. See `.claude/architecture/Parish/endpoints.md`.
+
+
+## Phase B built (2026-11-26)
+Physical sales, returns and refunds and the sales reports are built and verified: scripts 580 (tables, triggers, features 120 to 122), 581 (`usp_StoreStock_Post` types 6 Sale and 7 Return) and 582 (`usp_StoreSale_Manage`, ActionIds 1 to 15); four controllers with 21 actions (`StoreSale`, `StoreSaleSetting`, `StoreReturn`, `StoreSalesReport`); the tabs Sales, Returns and Reports and the receipt print page; e2e phase 17. Contract: `Doc/Backend/VirtualStorePhaseB.md`. Next free script number: 583. See `.claude/architecture/Parish/endpoints.md`.
