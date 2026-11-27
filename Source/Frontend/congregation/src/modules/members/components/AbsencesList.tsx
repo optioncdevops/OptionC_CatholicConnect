@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { CalendarCheck, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
+import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
@@ -16,6 +17,7 @@ import {
   ABSENCE_STATUS_FILTER_OPTIONS,
   ABSENCE_STATUS_OPTIONS,
   ABSENCE_STATUS_RETURNED,
+  MEMBER_PATHS,
   absenceStatusTone,
   memberListName,
   statusText,
@@ -23,11 +25,7 @@ import {
   toMemberRef,
   toPresenceOptions,
 } from '../utils/memberUtils'
-import { AbsenceFormModal } from './AbsenceFormModal'
 import { RecordReturnModal } from './RecordReturnModal'
-
-/** The dialog state of the list: closed, adding, editing or recording the return of one absence. */
-type AbsenceDialog = { mode: 'closed' } | { mode: 'add' } | { mode: 'edit'; row: Absence } | { mode: 'return'; row: Absence }
 
 export interface AbsencesListProps {
   /** The title of the page: the title of every toast (rule F-11). */
@@ -45,6 +43,7 @@ export interface AbsencesListProps {
  */
 export function AbsencesList({ pageTitle, member, canWrite }: AbsencesListProps) {
   //#region Hooks
+  const navigate = useNavigate()
   const remove = useDeleteAbsence()
   const presences = useMemberPresences()
   //#endregion
@@ -53,7 +52,7 @@ export function AbsencesList({ pageTitle, member, canWrite }: AbsencesListProps)
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   const [presenceId, setPresenceId] = useState<string | null>(null)
   const [status, setStatus] = useState<string | null>(null)
-  const [dialog, setDialog] = useState<AbsenceDialog>({ mode: 'closed' })
+  const [toReturn, setToReturn] = useState<Absence | null>(null)
   const [toDelete, setToDelete] = useState<Absence | null>(null)
   //#endregion
 
@@ -101,14 +100,14 @@ export function AbsencesList({ pageTitle, member, canWrite }: AbsencesListProps)
     },
     ...(canWrite
       ? [actionsColumn<Absence>((row) => [
-          { key: 'edit', id: 'menuItemEditAbsence', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { setDialog({ mode: 'edit', row }) } },
+          { key: 'edit', id: 'menuItemEditAbsence', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(MEMBER_PATHS.editAbsence, { state: { memberId: row.memberId, id: row.id, ...(member ? { tab: 'absences' } : {}) } }) } },
           ...(row.absenceStatus !== ABSENCE_STATUS_RETURNED
-            ? [{ key: 'return', id: 'menuItemReturnAbsence', label: 'Record Return', icon: <Icon as={CalendarCheck} />, onSelect: () => { setDialog({ mode: 'return', row }) } }]
+            ? [{ key: 'return', id: 'menuItemReturnAbsence', label: 'Record Return', icon: <Icon as={CalendarCheck} />, onSelect: () => { setToReturn(row) } }]
             : []),
           { key: 'delete', id: 'menuItemDeleteAbsence', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } },
         ])]
       : []),
-  ], [canWrite, showMember])
+  ], [canWrite, member, navigate, showMember])
   //#endregion
 
   //#region Render
@@ -121,7 +120,7 @@ export function AbsencesList({ pageTitle, member, canWrite }: AbsencesListProps)
         <Select id={`filter${idPart}AbsenceStatus`} label="Status" placeholder="All" clearable searchable={false} options={[...ABSENCE_STATUS_FILTER_OPTIONS]} value={status} onChange={(value) => { setStatus(value); setState({ ...state, pageIndex: 0 }) }} />
         <Show when={canWrite}>
           <FilterAction>
-            <Button id={`btnAdd${idPart}Absence`} startIcon={<Icon as={Plus} />} onClick={() => { setDialog({ mode: 'add' }) }}>Add Absence</Button>
+            <Button id={`btnAdd${idPart}Absence`} startIcon={<Icon as={Plus} />} onClick={() => { void navigate(MEMBER_PATHS.addAbsence, { state: member ? { memberId: member.id, tab: 'absences' } : {} }) }}>Add Absence</Button>
           </FilterAction>
         </Show>
       </FilterBar>
@@ -140,10 +139,7 @@ export function AbsencesList({ pageTitle, member, canWrite }: AbsencesListProps)
         emptyDescription={canWrite ? 'Try a different search, or add the first absence.' : 'Try a different search.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />
-      <Show when={dialog.mode === 'add' || dialog.mode === 'edit'}>
-        <AbsenceFormModal pageTitle={pageTitle} member={member} absence={dialog.mode === 'edit' ? dialog.row : undefined} onClose={() => { setDialog({ mode: 'closed' }) }} />
-      </Show>
-      {dialog.mode === 'return' ? <RecordReturnModal pageTitle={pageTitle} absence={dialog.row} onClose={() => { setDialog({ mode: 'closed' }) }} /> : null}
+      {toReturn ? <RecordReturnModal pageTitle={pageTitle} absence={toReturn} onClose={() => { setToReturn(null) }} /> : null}
       <ConfirmDialog
         id="dlgDeleteAbsence"
         open={toDelete !== null}

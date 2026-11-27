@@ -10,7 +10,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.Staff
         #region GET Methods
 
         /// <summary>
-        /// Returns one page of the live staff of the signed-in user's diocese.
+        /// Returns one page of the staff directory of the signed-in user's diocese: every diocese-portal account (the administrator and the staff) with the role.
         /// </summary>
         /// <remarks>
         /// Purpose: The Staff Details list.

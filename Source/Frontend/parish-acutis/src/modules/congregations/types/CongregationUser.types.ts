@@ -47,7 +47,7 @@ export interface CongregationUserUpdateInput {
   isActive: boolean
 }
 
-/** The values of the Add / Edit User dialog (selects hold text). */
+/** The values of the Add Provincial / Edit User form page (selects hold text). */
 export interface CongregationUserFormValues {
   firstName: string
   lastName: string
@@ -62,4 +62,12 @@ export interface CongregationUserFormValues {
 export interface CongregationUserPasswordValues {
   newPassword: string
   confirmPassword: string
+}
+
+/** What the user form page receives in `location.state` (rule F-22): the congregation and, on an edit, the account id and its list row (the API has no
+ * get-one action for an account, so the edit form is filled from the row the Users tab showed). */
+export interface CongregationUserRouteState {
+  congregationId: number
+  id?: number
+  user?: CongregationUserSummary
 }

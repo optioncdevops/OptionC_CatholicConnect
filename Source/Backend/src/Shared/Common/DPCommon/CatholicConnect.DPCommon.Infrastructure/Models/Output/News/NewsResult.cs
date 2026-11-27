@@ -204,10 +204,41 @@ namespace CatholicConnect.DPCommon.Infrastructure.Models.Output.News
     }
 
     /// <summary>
-    /// The result codes of dbo.usp_News_Manage (an insert or a file add returns the new id when positive).
+    /// A file of the event a converted news item came from (dbo.usp_NewsConversion_Manage ActionId 2): the kind, the names under the Events folder, the content type and the
+    /// size, which the service copies into the News folder.
+    /// </summary>
+    public class NewsSourceFileResult: NewsStoredFileResult
+    {
+        /// <summary>Gets or sets the kind: 0 the banner, 1 a gallery image, 2 the flyer (ChurchEventFileKind).</summary>
+        public int Kind { get; set; }
+
+        /// <summary>Gets or sets the size in bytes, or null for the banner.</summary>
+        public int? SizeBytes { get; set; }
+    }
+
+    /// <summary>
+    /// The outcome row of converting an event (dbo.usp_NewsConversion_Manage ActionId 1): the result and the news item it made, or the one made from the event earlier.
+    /// </summary>
+    public class NewsConversionResult: NewsSaveResult
+    {
+        /// <summary>Gets or sets the new news item (Result 1), the existing one (Result -9, already converted), or null.</summary>
+        public int? NewsId { get; set; }
+    }
+
+    /// <summary>
+    /// The result codes of dbo.usp_News_Manage (an insert or a file add returns the new id when positive) and of dbo.usp_NewsConversion_Manage.
     /// </summary>
     public enum NewsSaveStatus
     {
+        /// <summary>The event has not finished yet (its last date, or the end of its repeats, is today or later): it cannot be converted.</summary>
+        EventNotFinished = -11,
+
+        /// <summary>The event is not Published: it cannot be converted.</summary>
+        EventNotPublished = -10,
+
+        /// <summary>The event was already converted: a live news item made from it exists.</summary>
+        AlreadyConverted = -9,
+
         /// <summary>The item has the most files of the kind (20 gallery images, 10 attachments).</summary>
         TooManyFiles = -8,
 

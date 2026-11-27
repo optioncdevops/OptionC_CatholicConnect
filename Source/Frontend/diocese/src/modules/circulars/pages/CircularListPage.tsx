@@ -18,14 +18,14 @@ import {
   CIRCULARS_PATH, INITIAL_CIRCULAR_FILTERS, circularAcknowledgmentText, circularStatusName, circularYearOptions, isPublishedCircular, isWithdrawnCircular, lookupOptions,
   toCircularQuery,
 } from '../utils/circularUtils'
-import { CIRCULAR_FEATURED_OPTIONS, CIRCULAR_STATUS_OPTIONS } from '../validators/Circular.validator'
+import { CIRCULAR_STATUS_OPTIONS } from '../validators/Circular.validator'
 
 const PAGE_TITLE = 'Circulars'
 
 /**
  * Circulars (`/circulars`, menu feature Circulars under Communication): the diocese circulars (every status for a Read/Write role, the live ones otherwise); paged,
- * searched (prefix of the number or the title) and sorted on the server (`issueDate`, latest first by default, `number`, `title`, `status`), with the Category, Issued
- * By, Year, Status, Language and Featured filters. The Acknowledgment column shows `n / m` parishes for a circular that requires it. View opens the circular (its Open
+ * searched (prefix of the number or the title) and sorted on the server (`issueDate`, latest first by default, `number`, `title`, `status`), with the Category,
+ * Status and Year filters. The Acknowledgment column shows `n / m` parishes for a circular that requires it. View opens the circular (its Open
  * Circular saves the file); Edit, Withdraw / Republish, Acknowledgments and Delete only with a write right where the API says `isEditable`.
  */
 export default function CircularListPage() {
@@ -46,8 +46,6 @@ export default function CircularListPage() {
 
   //#region Functions
   const categories = useMemo(() => lookupOptions(options.data?.categories ?? []), [options.data])
-  const issuers = useMemo(() => lookupOptions(options.data?.issuers ?? []), [options.data])
-  const languages = useMemo(() => lookupOptions(options.data?.languages ?? []), [options.data])
   const years = useMemo(() => circularYearOptions(), [])
   //#endregion
 
@@ -123,13 +121,10 @@ export default function CircularListPage() {
       <Show when={error ?? options.error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error ?? options.error)}</Alert>
       </Show>
-      <FilterBar>
+      <FilterBar fit>
         <Select id="filterCircularCategory" label="Category" placeholder="All" value={filters.categoryId} onChange={changeFilter('categoryId')} options={categories} />
-        <Select id="filterCircularIssuedBy" label="Issued By" placeholder="All" value={filters.issuedById} onChange={changeFilter('issuedById')} options={issuers} />
-        <Select id="filterCircularYear" label="Year" placeholder="All" value={filters.year} onChange={changeFilter('year')} options={years} searchable={false} />
         <Select id="filterCircularStatus" label="Status" placeholder="All" value={filters.status} onChange={changeFilter('status')} options={CIRCULAR_STATUS_OPTIONS} searchable={false} />
-        <Select id="filterCircularLanguage" label="Language" placeholder="All" value={filters.languageId} onChange={changeFilter('languageId')} options={languages} />
-        <Select id="filterCircularFeatured" label="Featured" placeholder="All" value={filters.featured} onChange={changeFilter('featured')} options={CIRCULAR_FEATURED_OPTIONS} searchable={false} />
+        <Select id="filterCircularYear" label="Year" placeholder="All" value={filters.year} onChange={changeFilter('year')} options={years} searchable={false} />
       </FilterBar>
       <DataTable
         id="tblCirculars"

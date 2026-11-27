@@ -12,7 +12,7 @@ import { formatDateTimeMedium } from '@app/utilities/dateFormat'
 import { EventStatusModal } from '../components/EventStatusModal'
 import { useDeleteEvent, useEventList, useEventOptions } from '../hooks/useEvents'
 import type { EventListSummaryRow, EventTabKey } from '../types/Event.types'
-import { EVENT_TABS, canEditEvent, checklistText, eventTabFromQuery, statusIdOfName, statusMovesOf, toEventQuery, toLocalDateTime } from '../utils/eventUtils'
+import { EVENT_TABS, canEditEvent, checklistText, eventHasEnded, eventTabFromQuery, statusIdOfName, statusMovesOf, toEventQuery, toLocalDateTime } from '../utils/eventUtils'
 
 const PAGE_TITLE = 'Events'
 
@@ -72,7 +72,7 @@ export default function EventListPage() {
     actionsColumn<EventListSummaryRow>((row) => {
       const canChange = access.canWrite && canEditEvent(row)
       // The status icon shows to a writer when the status has a move to offer (a Completed event can be reopened, a started one completed or cancelled).
-      const canMoveStatus = access.canWrite && statuses !== undefined && statusMovesOf(statuses, statusIdOfName(statuses, row.statusName)).length > 0
+      const canMoveStatus = access.canWrite && statuses !== undefined && statusMovesOf(statuses, statusIdOfName(statuses, row.statusName), eventHasEnded(row)).length > 0
       return [
         { key: 'view', id: 'menuItemViewEvent', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { void navigate(`/events/${String(row.id)}`) } },
         ...(canChange ? [{ key: 'edit', id: 'menuItemEditEvent', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(`/events/${String(row.id)}/edit`) } }] : []),

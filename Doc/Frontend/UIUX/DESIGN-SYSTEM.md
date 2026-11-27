@@ -70,7 +70,7 @@ Tailwind defaults: sm 640, md 768, lg 1024, xl 1280, 2xl 1536. Sidebar fixed fro
 ## Components (in `src/app/components`)
 | Group | Components | Notes |
 |---|---|---|
-| Layout | AppLayout, PageHeader, WelcomeBanner, StatCard, Fact, primitives (Stack, Row, Grid, Text, Heading, Show, FilterBar), AuthShell, BrandLogo | One sidebar entry per feature; the page header is the title + primary action only |
+| Layout | AppLayout, PageHeader, WelcomeBanner, StatCard, Fact, primitives (Stack, Row, Grid, Text, Heading, Show, FilterBar, FilterAction), AuthShell, BrandLogo | One sidebar entry per feature; the page header is the title + primary action only |
 | Actions | Button (primary, secondary, outline, ghost, danger, success, warning, info; xs 28 / sm 32 / md 36 / lg 44 px), IconButton (24–40 px, always labelled), MenuDropdown | Save left, Cancel right, centred (F-21) |
 | Forms | Form, FormSection, FormGrid, TextField (phone/zip masks), Textarea, NativeSelect, Select/MultiSelect (OptionPicker), TagInput, DateRange, FileUpload, RichTextEditor, Checkbox/Radio/Switch/Segmented | 36 px fields, error under the field with `role="alert"` |
 | Data | DataTable (server mode, sort, search, columns, fullscreen, CSV), RowActions, Pagination, PrintableTable | Actions column first |

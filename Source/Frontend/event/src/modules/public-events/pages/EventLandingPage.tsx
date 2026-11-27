@@ -31,7 +31,9 @@ export default function EventLandingPage() {
   const event = usePublicEvent(eventId)
   const tickets = usePublicTickets(eventId)
   /** The API answers 404 for an event that does not exist and for one that is not open for registration: one message, not one error per call. */
-  const notOpen = event.error instanceof ApiError && event.error.status === 404
+  const notOpen = !event.data && event.error instanceof ApiError && event.error.status === 404
+  /** The tickets show only once registration is open; until then the page is the event details alone. */
+  const ticketsOpen = event.data?.registrationOpen === true
   //#endregion
 
   //#region Handlers
@@ -45,7 +47,7 @@ export default function EventLandingPage() {
 
   //#region Render
   return (
-    <Stack gap={4}>
+    <Stack gap={3}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <Show when={eventId === undefined}>
         <EmptyState title="Event Not Found" description="The link is not correct. Ask the organizer for the registration link of the event." />
@@ -67,13 +69,13 @@ export default function EventLandingPage() {
           <EventSectionTabs event={event.data} />
         </>
       ) : null}
-      <Show when={tickets.error && !notOpen}>
+      <Show when={ticketsOpen && tickets.error && !notOpen}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(tickets.error)}</Alert>
       </Show>
-      <Show when={tickets.isLoading && !notOpen}>
+      <Show when={ticketsOpen && tickets.isLoading && !notOpen}>
         <Skeleton height="lg" />
       </Show>
-      {tickets.data && eventId !== undefined ? <TicketPicker pageTitle={PAGE_TITLE} eventId={eventId} page={tickets.data} onCheckout={checkout} /> : null}
+      {ticketsOpen && tickets.data && eventId !== undefined ? <TicketPicker pageTitle={PAGE_TITLE} eventId={eventId} page={tickets.data} onCheckout={checkout} /> : null}
     </Stack>
   )
   //#endregion

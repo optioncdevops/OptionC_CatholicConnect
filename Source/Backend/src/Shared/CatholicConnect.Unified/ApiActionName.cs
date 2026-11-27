@@ -1037,6 +1037,9 @@ namespace CatholicConnect.Unified
             /// <summary>Uploads a gallery image or attachment of a news item (NewsController), or a gallery image or the flyer of an event (ChurchEventController).</summary>
             public const string UploadFile = nameof(UploadFile);
 
+            /// <summary>Converts a finished, published event into a draft news item (NewsController).</summary>
+            public const string ConvertEventToNews = nameof(ConvertEventToNews);
+
             /// <summary>Removes a gallery image or attachment of a news item (NewsController), or a gallery image or the flyer of an event (ChurchEventController).</summary>
             public const string DeleteFile = nameof(DeleteFile);
 
@@ -2567,6 +2570,9 @@ namespace CatholicConnect.Unified
 
             /// <summary>Uploads a gallery image or attachment of a news item (NewsController), or a gallery image or the flyer of an event (ChurchEventController).</summary>
             public const string UploadFile = nameof(UploadFile);
+
+            /// <summary>Converts a finished, published event into a draft news item (NewsController).</summary>
+            public const string ConvertEventToNews = nameof(ConvertEventToNews);
 
             /// <summary>Removes a gallery image or attachment of a news item (NewsController), or a gallery image or the flyer of an event (ChurchEventController).</summary>
             public const string DeleteFile = nameof(DeleteFile);

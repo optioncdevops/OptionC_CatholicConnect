@@ -3,7 +3,7 @@ import { ApiError } from '@app/config/httpClient'
 import { isoDatePart } from '@app/utilities/dateFormat'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
-  StaffDetail, StaffFormValues, StaffGender, StaffImportResult, StaffInput, StaffLookup, StaffMissionParishOption, StaffParishOption, StaffQuery, StaffStateOption,
+  StaffDetail, StaffFormValues, StaffGender, StaffImportResult, StaffInput, StaffLookup, StaffMissionParishOption, StaffParishOption, StaffQuery, StaffStateOption, StaffSummary,
 } from '../types/Staff.types'
 
 /** The routes of the staff screens (rule F-22): the list, and the add and edit form (the id travels in `location.state`). */
@@ -31,6 +31,9 @@ export const toStaffQuery = (state: TableState): StaffQuery => ({
   sortBy: state.sorting[0]?.id,
   sortDescending: state.sorting[0]?.desc,
 })
+
+/** Whether a directory row opens the staff form (view, edit, delete): only an account with a staff record that is not the administrator. A preview: the API refuses the others. */
+export const isStaffEditable = (staff: StaffSummary): boolean => staff.hasStaffRecord && !staff.isAdministrator
 
 /** A form list of the API as select options (the id as text). */
 export const toSelectOptions = (list: readonly StaffLookup[]) => list.map((item) => ({ value: idToText(item.id), label: item.name }))

@@ -253,9 +253,6 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>An account with the login e-mail of the parish administrator exists.</summary>
         public const string ParishAdminEmailExists = "An Account With This Login Email Already Exists.";
 
-        /// <summary>A new parish administrator account needs a password.</summary>
-        public const string ParishAdminPasswordRequired = "Password Is Required To Create The Parish Administrator.";
-
         /// <summary>The vicariate is not one of the diocese.</summary>
         public const string ParishVicariateInvalid = "The Selected Vicariate Is Not Valid For This Diocese.";
 

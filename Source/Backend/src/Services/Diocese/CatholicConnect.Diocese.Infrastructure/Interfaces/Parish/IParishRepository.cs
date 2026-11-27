@@ -78,20 +78,19 @@ namespace CatholicConnect.Diocese.Infrastructure.Interfaces.Parish
         #region PUT Methods
 
         /// <summary>
-        /// Updates a parish of the diocese and its administrator account.
+        /// Updates a parish of the diocese; its administrator account is kept as it is.
         /// </summary>
         /// <remarks>
         /// Purpose: Save the edit form.
         /// Request Flow: IParishService.UpdateParishAsync() -> IParishRepository.UpdateParishAsync() -> SQL Server.
         /// Validation Details: Parameter mapping only.
-        /// Business Logic: Stamps UpdatedBy with UserContextData.UserId; a null password keeps the administrator's current password; the procedure encrypts a new one.
+        /// Business Logic: Stamps UpdatedBy with UserContextData.UserId and sends no administrator value: the procedure (script 492) keeps dbo.Parish.AdminUserId and the administrator's dbo.UserDetails row as they are.
         /// Repository Interaction: Runs StoredProcedure.ParishManage with ActionId DefaultNumber.Two (update, one transaction).
         /// Response Details: A ParishSaveStatus.
         /// </remarks>
         /// <param name="input">The identifier and the new values.</param>
-        /// <param name="adminPassword">A new administrator password as typed, or null to keep the current one.</param>
         /// <returns>The result code of the procedure.</returns>
-        Task<ParishSaveStatus> UpdateParishAsync(ParishUpdateDTO input, string? adminPassword);
+        Task<ParishSaveStatus> UpdateParishAsync(ParishUpdateDTO input);
 
         #endregion PUT Methods
 

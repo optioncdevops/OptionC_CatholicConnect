@@ -181,7 +181,7 @@ namespace CatholicConnect.DPCommon.Infrastructure.Repositories.ChurchEvent
         public async Task<ChurchEventStoredFileResult?> GetStoredFileAsync(bool canManage, int eventId, int? fileId)
         {
             var parameters = Scope(DefaultNumber.Nine, canManage);
-            parameters.Add(Params.ChurchEvent.EventId, eventId, DbType.Int32);
+            parameters.Add(Params.Common.EventId, eventId, DbType.Int32);
             parameters.Add(Params.Common.FileId, fileId, DbType.Int32);
             return await dapperHandler.QueryFirstOrDefaultAsync<ChurchEventStoredFileResult>(StoredProcedure.ChurchEventManage, parameters, CommandType.StoredProcedure);
         }
@@ -235,7 +235,7 @@ namespace CatholicConnect.DPCommon.Infrastructure.Repositories.ChurchEvent
         {
             ArgumentNullException.ThrowIfNull(input);
             var parameters = Scope(DefaultNumber.Seven, canManage);
-            parameters.Add(Params.ChurchEvent.EventId, input.EventId, DbType.Int32);
+            parameters.Add(Params.Common.EventId, input.EventId, DbType.Int32);
             parameters.Add(Params.Common.Kind, input.Kind, DbType.Byte);
             parameters.Add(Params.Common.OriginalName, input.OriginalName, DbType.String, size: NewsLimits.OriginalNameMaxLength);
             parameters.Add(Params.Common.StoredName, input.StoredName, DbType.String, size: NewsLimits.StoredNameMaxLength);
@@ -293,7 +293,7 @@ namespace CatholicConnect.DPCommon.Infrastructure.Repositories.ChurchEvent
         {
             ArgumentNullException.ThrowIfNull(input);
             var parameters = Scope(DefaultNumber.Ten, canManage);
-            parameters.Add(Params.ChurchEvent.EventId, input.EventId, DbType.Int32);
+            parameters.Add(Params.Common.EventId, input.EventId, DbType.Int32);
             parameters.Add(Params.Common.OriginalName, string.IsNullOrEmpty(input.StoredName) ? null : input.OriginalName, DbType.String, size: NewsLimits.OriginalNameMaxLength);
             parameters.Add(Params.Common.StoredName, string.IsNullOrEmpty(input.StoredName) ? null : input.StoredName, DbType.String, size: NewsLimits.StoredNameMaxLength);
             return await dapperHandler.QuerySingleAsync<ChurchEventFileReplaceResult>(StoredProcedure.ChurchEventManage, parameters, CommandType.StoredProcedure);
@@ -342,7 +342,7 @@ namespace CatholicConnect.DPCommon.Infrastructure.Repositories.ChurchEvent
         public async Task<ChurchEventFileRemoveResult> RemoveFileAsync(bool canManage, int eventId, int fileId)
         {
             var parameters = Scope(DefaultNumber.Eight, canManage);
-            parameters.Add(Params.ChurchEvent.EventId, eventId, DbType.Int32);
+            parameters.Add(Params.Common.EventId, eventId, DbType.Int32);
             parameters.Add(Params.Common.FileId, fileId, DbType.Int32);
             return await dapperHandler.QuerySingleAsync<ChurchEventFileRemoveResult>(StoredProcedure.ChurchEventManage, parameters, CommandType.StoredProcedure);
         }

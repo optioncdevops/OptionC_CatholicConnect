@@ -213,6 +213,9 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>The event has not started, so it cannot be Completed.</summary>
         public const string EventNotStarted = "An Event Cannot Be Completed Before It Has Started.";
 
+        /// <summary>The event has not started, so it cannot be set to Ongoing.</summary>
+        public const string EventOngoingNotStarted = "An Event Cannot Be Set To Ongoing Before It Has Started.";
+
         /// <summary>The event has started, so it can no longer be edited or deleted (the legacy rule: only an upcoming event).</summary>
         public const string EventNotUpcoming = "Only An Upcoming Event Can Be Edited Or Deleted.";
 

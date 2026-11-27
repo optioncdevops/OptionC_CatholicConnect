@@ -222,6 +222,35 @@ namespace CatholicConnect.Diocese.API.Controllers.News
             return ApiResultArgs(await service.UploadFileAsync(NewsPortal.Diocese, input), APIHttpType.HttpPost);
         }
 
+        /// <summary>
+        /// Converts a finished, published event of the signed-in user's scope into a draft news item: a diocese event (a draft diocese item).
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Convert button of the Convert To News dialog on the events list (Past) and the event view page.
+        /// Request Flow: Client API POST -> NewsController.ConvertEventToNews() -> INewsService.ConvertEventAsync() -> Database and file folder.
+        /// Validation Details: NewsConvertEventDTOValidator runs before the action; FeatureAccessFilter checks the Read/Write right on the News feature; the service also needs Read/Write on the Events feature.
+        /// Business Logic: None at the controller level; passes the portal Diocese and delegates to the service layer.
+        /// Service Interaction: Calls INewsService.ConvertEventAsync().
+        /// Response Details: Standard ResultArgs holding the new news identifier with status 201; the existing news identifier with status 409 when the event was already
+        /// converted; or 400, 401, 403, 404, 422, 500.
+        /// </remarks>
+        /// <param name="input">The event and the news category.</param>
+        /// <returns>The news item identifier.</returns>
+        /// <response code="201">Converted.</response>
+        /// <response code="400">A value is invalid.</response>
+        /// <response code="403">No right to change the News or the Events feature.</response>
+        /// <response code="404">No such event in the scope.</response>
+        /// <response code="409">The event was already converted; the existing news identifier is returned.</response>
+        /// <response code="422">The event is not published or not finished, or the category is not offered.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPost]
+        [ActionName(ApiActionName.Diocese.ConvertEventToNews)]
+        [SwaggerOperation(Summary = DioceseSwaggerOperationDocs.News.ConvertEventToNewsSummary, Description = DioceseSwaggerOperationDocs.News.ConvertEventToNewsDescription)]
+        public async Task<IActionResult> ConvertEventToNews([FromBody] NewsConvertEventDTO input)
+        {
+            return ApiResultArgs(await service.ConvertEventAsync(NewsPortal.Diocese, input), APIHttpType.HttpPost);
+        }
+
         #endregion POST Methods
 
         #region PUT Methods

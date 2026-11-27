@@ -83,8 +83,12 @@ export interface CongregationKindConfig {
   personPages: readonly { label: string; path: string }[]
   /** The list route (menu 71 or 72). */
   path: string
+  /** The add form route of a presence (Add Congregation, no state). */
+  addPath: string
   /** The edit form route (the presence id in `location.state`). */
   editPath: string
+  /** The Request New Congregation form route (no state). */
+  requestPath: string
   /** The Congregation Details route (the presence id in `location.state`). */
   detailPath: string
   /** Only a men's congregation can be entrusted with a parish (RC13). */
@@ -114,7 +118,9 @@ export const CONGREGATION_KINDS: readonly CongregationKindConfig[] = Object.free
     memberPath: '/religious-men-congregation-member',
     personPages: [{ label: 'Religious Men', path: '/religious-men' }, { label: 'Seminarians', path: '/seminarians' }],
     path: '/religious-men-congregations',
+    addPath: '/add-religious-men-congregation',
     editPath: '/edit-religious-men-congregation',
+    requestPath: '/request-religious-men-congregation',
     detailPath: '/religious-men-congregation',
     canEntrust: true,
     title: 'Religious Men Congregations',
@@ -137,7 +143,9 @@ export const CONGREGATION_KINDS: readonly CongregationKindConfig[] = Object.free
     memberPath: '/religious-women-congregation-member',
     personPages: [{ label: 'Religious Women', path: '/religious-women' }],
     path: '/religious-women-congregations',
+    addPath: '/add-religious-women-congregation',
     editPath: '/edit-religious-women-congregation',
+    requestPath: '/request-religious-women-congregation',
     detailPath: '/religious-women-congregation',
     canEntrust: false,
     title: 'Religious Women Congregations',
@@ -151,6 +159,12 @@ export const congregationKindFromPath = (pathname: string): CongregationKindConf
 
 /** The kind whose edit route is `pathname`. */
 export const congregationKindFromEditPath = (pathname: string): CongregationKindConfig | undefined => CONGREGATION_KINDS.find((kind) => kind.editPath === pathname)
+
+/** The kind whose add route (Add Congregation) is `pathname`. */
+export const congregationKindFromAddPath = (pathname: string): CongregationKindConfig | undefined => CONGREGATION_KINDS.find((kind) => kind.addPath === pathname)
+
+/** The kind whose Request New Congregation route is `pathname`. */
+export const congregationKindFromRequestPath = (pathname: string): CongregationKindConfig | undefined => CONGREGATION_KINDS.find((kind) => kind.requestPath === pathname)
 
 /** The kind whose Member Details route is `pathname`. */
 export const congregationKindFromMemberPath = (pathname: string): CongregationKindConfig | undefined => CONGREGATION_KINDS.find((kind) => kind.memberPath === pathname)
@@ -166,6 +180,97 @@ export const presenceIdFromState = (state: unknown): number | undefined => {
 
 /** The tabs of the page. */
 export type CongregationTabKey = 'congregations' | 'approvals' | 'requests'
+
+/** The keys of the list page tabs, to read a tab from `location.state`. */
+export const CONGREGATION_TAB_KEYS: readonly CongregationTabKey[] = ['congregations', 'approvals', 'requests']
+
+/** The tab a page received in `location.state` (`{ tab }`) when it is one of `keys`, else `undefined` (the page opens its first tab). */
+export const tabFromState = <K extends string>(state: unknown, keys: readonly K[]): K | undefined => {
+  if (typeof state !== 'object' || state === null || !('tab' in state)) return undefined
+  return keys.find((key) => key === state.tab)
+}
+
+/** The edit form of a presence was opened from the list (`{ id, fromList: true }`): Save and Cancel return to the list, else to Congregation Details. */
+export const fromListInState = (state: unknown): boolean => typeof state === 'object' && state !== null && 'fromList' in state && state.fromList === true
+
+/** The record forms of Congregation Details and Member Details: each is a page (owner instruction 2026-11-26: add and edit are pages, never dialogs). */
+export type CongregationRecordForm = 'house' | 'member' | 'assignment' | 'absence' | 'work' | 'parish' | 'document'
+
+/** Add or edit. */
+export type CongregationFormMode = 'add' | 'edit'
+
+/** The modes each record form has: a member is only added (it is edited on Member Details), a document only uploaded. */
+export const CONGREGATION_RECORD_FORMS: readonly { form: CongregationRecordForm; modes: readonly CongregationFormMode[] }[] = [
+  { form: 'house', modes: ['add', 'edit'] },
+  { form: 'member', modes: ['add'] },
+  { form: 'assignment', modes: ['add', 'edit'] },
+  { form: 'absence', modes: ['add', 'edit'] },
+  { form: 'work', modes: ['add', 'edit'] },
+  { form: 'parish', modes: ['add', 'edit'] },
+  { form: 'document', modes: ['add'] },
+]
+
+/** The route of a record form: `/add-religious-men-congregation-house`, `/edit-religious-women-congregation-assignment` (two segments, rule F-22). */
+export const congregationRecordPath = (kind: CongregationKindConfig, form: CongregationRecordForm, mode: CongregationFormMode): string => `/${mode}-${kind.detailPath.slice(1)}-${form}`
+
+/** The kind and the mode of the record form `form` whose route is `pathname`, or `undefined`. */
+export const congregationRecordRoute = (pathname: string, form: CongregationRecordForm): { kind: CongregationKindConfig; mode: CongregationFormMode } | undefined => {
+  for (const kind of CONGREGATION_KINDS) {
+    for (const mode of ['add', 'edit'] as const) {
+      if (congregationRecordPath(kind, form, mode) === pathname) return { kind, mode }
+    }
+  }
+  return undefined
+}
+
+/**
+ * What a record form receives in `location.state`: the presence, the member when it was opened from Member Details (Save and Cancel return there), and the record of an edit. An
+ * assignment, an absence and a parish link have no read-one endpoint, so their edit also carries the row as the list showed it (`record`).
+ */
+export interface CongregationRecordState {
+  presenceId: number
+  memberId?: number
+  id?: number
+  record?: unknown
+}
+
+/** The `CongregationRecordState` of `location.state`, or `undefined` when the presence id is missing. */
+export const recordStateFromLocation = (state: unknown): CongregationRecordState | undefined => {
+  if (typeof state !== 'object' || state === null || !('presenceId' in state) || typeof state.presenceId !== 'number') return undefined
+  const presenceId = toPositiveInt(String(state.presenceId))
+  if (presenceId === undefined) return undefined
+  const memberId = 'memberId' in state && typeof state.memberId === 'number' ? toPositiveInt(String(state.memberId)) : undefined
+  const id = 'id' in state && typeof state.id === 'number' ? toPositiveInt(String(state.id)) : undefined
+  return { presenceId, memberId, id, record: 'record' in state ? state.record : undefined }
+}
+
+/** The row an edit received in the state, when it is the record of the id (an object with that `id`). */
+export const recordFromState = <T extends { id: number }>(target: CongregationRecordState): T | undefined => {
+  const { record, id } = target
+  if (id === undefined || typeof record !== 'object' || record === null || !('id' in record) || record.id !== id) return undefined
+  return record as T
+}
+
+/** The tab of Congregation Details (and of Member Details for an assignment or an absence) that lists the records of a form. */
+const RECORD_FORM_TABS: Readonly<Record<CongregationRecordForm, CongregationDetailTabKey>> = Object.freeze({
+  house: 'houses',
+  member: 'members',
+  assignment: 'assignments',
+  absence: 'absences',
+  work: 'works',
+  parish: 'parishes',
+  document: 'documents',
+})
+
+/** Where Save and Cancel of a record form return: Member Details when it was opened there, else Congregation Details, on the tab of the form. */
+export const recordReturnTarget = (kind: CongregationKindConfig, form: CongregationRecordForm, target: CongregationRecordState): { path: string; state: { id: number; tab: string } } =>
+  target.memberId === undefined
+    ? { path: kind.detailPath, state: { id: target.presenceId, tab: RECORD_FORM_TABS[form] } }
+    : { path: kind.memberPath, state: { id: target.memberId, tab: RECORD_FORM_TABS[form] } }
+
+/** The state a tab sends to a record form: the presence, the member of Member Details, and the record of an edit (its id and, for a form without a read-one call, its row). */
+export const toRecordState = (presenceId: number, member?: { id: number }, record?: { id: number }): CongregationRecordState =>
+  ({ presenceId, memberId: member?.id, id: record?.id, record })
 
 /** The status of a presence (`dbo.CongregationPresence.Status`). */
 export const PRESENCE_STATUS_OPTIONS = Object.freeze([{ value: '1', label: 'Active' }, { value: '2', label: 'Withdrawn' }] as const)
@@ -234,6 +339,12 @@ export type CongregationDetailTabKey = 'profile' | 'houses' | 'members' | 'forma
 
 /** The tabs of the Member Details page (RC4 added Assignments and Away & Abroad). */
 export type CongregationMemberTabKey = 'details' | 'formation' | 'assignments' | 'absences'
+
+/** The keys of the Congregation Details tabs, to read a tab from `location.state`. */
+export const CONGREGATION_DETAIL_TAB_KEYS: readonly CongregationDetailTabKey[] = ['profile', 'houses', 'members', 'formation', 'assignments', 'absences', 'works', 'parishes', 'documents', 'approvals']
+
+/** The keys of the Member Details tabs, to read a tab from `location.state`. */
+export const CONGREGATION_MEMBER_TAB_KEYS: readonly CongregationMemberTabKey[] = ['details', 'formation', 'assignments', 'absences']
 
 /** The canonical right of a master (`dbo.Congregation.CanonicalRight`). */
 export const CANONICAL_RIGHT_OPTIONS = Object.freeze([{ value: '1', label: 'Pontifical' }, { value: '2', label: 'Diocesan' }] as const)
@@ -827,3 +938,5 @@ export const approvalItemTitle = (item: CongregationApprovalItem): string =>
 
 /** The badge tone of an approval status: Pending warning, Approved success, Declined danger. */
 export const approvalStatusTone = (status: number): 'warning' | 'success' | 'danger' => (status === 1 ? 'warning' : status === 2 ? 'success' : 'danger')
+/** The record forms whose records the congregation manages in its portal (RC20): read only here while it has an active portal user. */
+export const isPortalManagedForm = (form: CongregationRecordForm): boolean => PORTAL_MANAGED_TABS.includes(RECORD_FORM_TABS[form])

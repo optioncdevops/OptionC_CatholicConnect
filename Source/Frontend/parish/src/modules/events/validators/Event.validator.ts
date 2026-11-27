@@ -33,9 +33,6 @@ export const EVENT_STATUS_OPTIONS = Object.freeze([{ value: EVENT_STATUS.draft, 
 /** The recurrences of the form. */
 export const EVENT_RECURRENCE_OPTIONS = Object.freeze([{ value: EVENT_RECURRENCE.none, label: 'None' }, { value: EVENT_RECURRENCE.weekly, label: 'Weekly' }, { value: EVENT_RECURRENCE.monthly, label: 'Monthly' }] as const)
 
-/** The Featured filter. */
-export const EVENT_FEATURED_OPTIONS = Object.freeze([{ value: 'true', label: 'Yes' }, { value: 'false', label: 'No' }] as const)
-
 /** The Source filter of the Parish portal (`@Source`: 0 all, 1 the parish's own, 2 the diocese's). */
 export const EVENT_SOURCE_OPTIONS = Object.freeze([{ value: '0', label: 'All' }, { value: '1', label: 'Parish' }, { value: '2', label: 'Diocese' }] as const)
 
@@ -184,3 +181,12 @@ export const validateEventFiles = (existing: EventFile[], next: File[], kind: nu
   if (isImage && valid.length > room) message ??= EVENT_MESSAGES.tooManyFiles
   return { accepted: valid.slice(0, room), message }
 }
+
+/** The When filter value of the past events: Convert To News is offered on the rows of that list only (the server checks the event again). */
+export const EVENT_WHEN_PAST = '2'
+
+/** The texts of the Convert To News dialog (the server's `NewsCategoryRequired` text). */
+export const EVENT_CONVERT_MESSAGES = Object.freeze({ categoryRequired: 'Category Is Required.' } as const)
+
+/** The Convert To News dialog: a news category is chosen; whether the event may be converted (published, finished, not converted yet) is decided by the server. */
+export const eventConvertToNewsSchema = z.object({ categoryId: z.string().min(1, EVENT_CONVERT_MESSAGES.categoryRequired) })

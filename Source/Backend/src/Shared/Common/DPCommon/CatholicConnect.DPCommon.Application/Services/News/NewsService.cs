@@ -490,6 +490,120 @@ namespace CatholicConnect.DPCommon.Application.Services.News
             return result;
         }
 
+        /// <summary>
+        /// Converts a finished, published event of the caller's scope into a draft news item of the scope, or answers the news item made from the event earlier.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Convert button of the Convert To News dialog (events list and event view page).
+        /// Request Flow: NewsController.ConvertEventToNews() -> NewsService.ConvertEventAsync() -> INewsRepository.ConvertEventAsync(), GetSourceFilesAsync(), SetBannerAsync()
+        /// and AddFileAsync(), IFileHandlerService.GetFileAsync() and SaveUniqueFileAsync().
+        /// Validation Details: NewsConvertEventDTOValidator ran before the action; the request must carry a user whose token belongs to the calling portal (Forbidden otherwise).
+        /// Business Logic: The caller needs Read/Write on both the News and the Events feature of the portal (read fresh from the database). The procedure creates the draft
+        /// item from the event in one transaction (the event is never changed; an event already converted answers its existing item). The event's banner, gallery images
+        /// and flyer are then copied: each file is read from the Events folder and written under a new server-chosen name in the News folder (never moved, so the event
+        /// keeps its files), then registered as the news banner, a gallery image or (a PDF) an attachment. A file that is missing, larger than the news limit or refused
+        /// (the gallery is full) is skipped and its copy removed; a copy failure is logged and never undoes the conversion.
+        /// Repository Interaction: Calls INewsRepository.GetAccessRightAsync(), GetEventAccessRightAsync(), ConvertEventAsync(), GetSourceFilesAsync(), SetBannerAsync() and AddFileAsync().
+        /// Response Details: Created with "Converted To News Successfully." (or the variant that says some files were not copied) and the new news id; Conflict with "This
+        /// Event Was Already Converted To News." and the existing news id; UnprocessableEntity (not published, not finished, category); NotFound; UnAuthorized; Forbidden;
+        /// InternalServerError (logged).
+        /// </remarks>
+        /// <param name="portal">The calling portal, fixed by its controller; the token must belong to it.</param>
+        /// <param name="input">The event and the news category.</param>
+        /// <returns>ResultArgs with the outcome and the news item identifier.</returns>
+        public async Task<ResultArgs> ConvertEventAsync(NewsPortal portal, NewsConvertEventDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else if (!PortalMatches(portal))
+                {
+                    result.StatusCode = ErrorCodes.Forbidden;
+                    result.StatusMessage = ErrorMessages.Forbidden;
+                }
+                else if (!await CanManageAsync(portal) || await repository.GetEventAccessRightAsync(portal) != NewsLimits.ReadWriteAccessRight)
+                {
+                    result.StatusCode = ErrorCodes.Forbidden;
+                    result.StatusMessage = ErrorMessages.Forbidden;
+                }
+                else
+                {
+                    var converted = await repository.ConvertEventAsync(true, input);
+                    var status = (NewsSaveStatus)converted.Result;
+                    if (status == NewsSaveStatus.Done && converted.NewsId is int newsId)
+                    {
+                        int skipped = 0;
+                        var files = await repository.GetSourceFilesAsync(true, newsId);
+                        foreach (var file in files)
+                        {
+                            string? copied = null;
+                            try
+                            {
+                                byte[]? content = await fileHandler.GetFileAsync(DPCommonFilePaths.EventsFolder, file.StoredName);
+                                bool banner = file.Kind == NewsLimits.SourceBannerKind;
+                                bool attachment = !banner && file.ContentType == DPCommonFilePaths.PdfContentType;
+                                if (content is null || content.Length > (attachment ? NewsLimits.MaxAttachmentBytes : NewsLimits.MaxImageBytes))
+                                {
+                                    skipped++;
+                                    continue;
+                                }
+
+                                using (var stream = new MemoryStream(content))
+                                {
+                                    copied = Path.GetFileName(await fileHandler.SaveUniqueFileAsync(stream, DPCommonFilePaths.NewsFolder, null, Path.GetExtension(file.StoredName)));
+                                }
+
+                                var store = new NewsFileStoreDTO
+                                {
+                                    NewsId = newsId,
+                                    Kind = (int)(attachment ? NewsFileKind.Attachment : NewsFileKind.Image),
+                                    OriginalName = file.OriginalName ?? file.StoredName,
+                                    StoredName = copied,
+                                    ContentType = file.ContentType,
+                                    SizeBytes = content.Length
+                                };
+                                bool saved = banner ? (NewsSaveStatus)(await repository.SetBannerAsync(true, store)).Result == NewsSaveStatus.Done : (await repository.AddFileAsync(true, store)).Result > 0;
+                                if (!saved)
+                                {
+                                    skipped++;
+                                    RemoveStaleFile(copied);
+                                }
+                            }
+                            catch (Exception ex)
+                            {
+                                skipped++;
+                                AppLogger.LogWarning(logger, ex, DPCommonLogMessages.NewsConversionFileCopyFailed, file.StoredName, newsId);
+                                RemoveStaleFile(copied);
+                            }
+                        }
+
+                        result.StatusCode = ErrorCodes.Created;
+                        result.StatusMessage = skipped == 0 ? DPCommonMessages.NewsConvertedFromEvent : DPCommonMessages.NewsConvertedFilesSkipped;
+                        result.ResultData = newsId;
+                    }
+                    else
+                    {
+                        (result.StatusCode, result.StatusMessage) = MapRefusal(status, ErrorCodes.NotFound, ErrorMessages.NoRecordFound);
+                        result.ResultData = status == NewsSaveStatus.AlreadyConverted ? converted.NewsId : null;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, DPCommonLogMessages.ConvertEventToNewsFailed, input.EventId, userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
         #endregion POST Methods
 
         #region PUT Methods
@@ -797,6 +911,9 @@ namespace CatholicConnect.DPCommon.Application.Services.News
                 NewsSaveStatus.RoleInvalid => (ErrorCodes.UnprocessableEntity, DPCommonMessages.NewsRoleInvalid),
                 NewsSaveStatus.ParishInvalid => (ErrorCodes.UnprocessableEntity, DPCommonMessages.NewsParishInvalid),
                 NewsSaveStatus.TooManyFiles => (ErrorCodes.BadRequest, DPCommonMessages.NewsTooManyFiles),
+                NewsSaveStatus.AlreadyConverted => (ErrorCodes.Conflict, DPCommonMessages.NewsEventAlreadyConverted),
+                NewsSaveStatus.EventNotPublished => (ErrorCodes.UnprocessableEntity, DPCommonMessages.NewsEventNotPublished),
+                NewsSaveStatus.EventNotFinished => (ErrorCodes.UnprocessableEntity, DPCommonMessages.NewsEventNotFinished),
                 NewsSaveStatus.NotFound => (notFoundCode, notFoundMessage),
                 NewsSaveStatus.Done => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                 _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)

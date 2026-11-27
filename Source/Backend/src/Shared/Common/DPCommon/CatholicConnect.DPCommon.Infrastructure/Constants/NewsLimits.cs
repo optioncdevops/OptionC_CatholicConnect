@@ -110,6 +110,9 @@ namespace CatholicConnect.DPCommon.Infrastructure.Constants
 
         /// <summary>The access right Read/Write of a menu feature (Diocese.ModuleRight and Parish.ModuleRight AccessRight 1): the caller may manage the News feature.</summary>
         public const int ReadWriteAccessRight = 1;
+
+        /// <summary>The kind dbo.usp_NewsConversion_Manage action 2 gives the banner of the source event (its files keep ChurchEventFileKind 1 and 2).</summary>
+        public const int SourceBannerKind = 0;
     }
 
     /// <summary>

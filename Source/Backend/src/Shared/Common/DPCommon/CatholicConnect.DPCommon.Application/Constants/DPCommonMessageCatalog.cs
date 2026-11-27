@@ -703,6 +703,21 @@ namespace CatholicConnect.DPCommon.Application.Constants
         /// <summary>News: an attachment is not a PDF by its content.</summary>
         public const string NewsAttachmentInvalidType = "Attachment Must Be A PDF File.";
 
+        /// <summary>News: a finished event was converted into a draft news item.</summary>
+        public const string NewsConvertedFromEvent = "Converted To News Successfully.";
+
+        /// <summary>News: a finished event was converted into a draft news item, but a banner, image or flyer of the event could not be copied.</summary>
+        public const string NewsConvertedFilesSkipped = "Converted To News Successfully. Some Files Of The Event Could Not Be Copied.";
+
+        /// <summary>News: a live news item made from the event already exists.</summary>
+        public const string NewsEventAlreadyConverted = "This Event Was Already Converted To News.";
+
+        /// <summary>News: the event to convert is not Published.</summary>
+        public const string NewsEventNotPublished = "Only A Published Event Can Be Converted To News.";
+
+        /// <summary>News: the event to convert has not finished yet.</summary>
+        public const string NewsEventNotFinished = "Only A Finished Event Can Be Converted To News.";
+
         // Events (script 161). The texts Events shares with News (Title, Short Description, Description, Category, Status, Publish At, Expires At, the audience, the
         // filters, the file name, the image and the upload outcomes) are the News constants above, which name no feature.
 
@@ -1269,6 +1284,12 @@ namespace CatholicConnect.DPCommon.Application.Constants
 
         /// <summary>Log text: a stale news file could not be removed.</summary>
         public const string NewsFileCleanupFailed = "The news file {FileName} could not be removed";
+
+        /// <summary>Log text: an event could not be converted into a news item.</summary>
+        public const string ConvertEventToNewsFailed = "Error while converting event {EventId} into a news item by user {UserId}";
+
+        /// <summary>Log text: a banner, image or flyer of a converted event could not be copied into the news item.</summary>
+        public const string NewsConversionFileCopyFailed = "The event file {StoredName} could not be copied into news item {NewsId}";
 
         /// <summary>Log text: the event list could not be read.</summary>
         public const string GetChurchEventListFailed = "Error while reading the events of diocese {DioceseId} and parish {ParishId}";

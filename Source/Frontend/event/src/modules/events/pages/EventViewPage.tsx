@@ -11,7 +11,7 @@ import { useLastEvent } from '@modules/event-context'
 import { EventImageTile, OrganizerLogoTile } from '../components/EventImageTile'
 import { EventStatusAction } from '../components/EventStatusAction'
 import { useEvent, useEventOptions } from '../hooks/useEvents'
-import { eventIdFromParam, modeLabelOf, targetAmountText, toEventOrigin, toLocalDateTime, toYesNo } from '../utils/eventUtils'
+import { eventHasEnded, eventIdFromParam, modeLabelOf, targetAmountText, toEventOrigin, toLocalDateTime, toYesNo } from '../utils/eventUtils'
 
 const PAGE_TITLE = 'Event Details'
 
@@ -63,7 +63,7 @@ export default function EventViewPage() {
         title={PAGE_TITLE}
         actions={
           <>
-            {access.canWrite && options.data && <EventStatusAction eventId={event.id} currentStatusId={event.statusId} currentStatusName={event.statusName ?? ''} statuses={options.data.statuses} pageTitle={PAGE_TITLE} />}
+            {access.canWrite && options.data && <EventStatusAction eventId={event.id} currentStatusId={event.statusId} currentStatusName={event.statusName ?? ''} ended={eventHasEnded(event)} statuses={options.data.statuses} pageTitle={PAGE_TITLE} />}
             <Button id="btnBackToEvents" variant="outline" startIcon={<Icon as={ArrowLeft} />} onClick={() => { void navigate(origin.path) }}>{origin.label}</Button>
             <Show when={access.canWrite && !event.isCompleted}>
               <Button id="btnEditEvent" startIcon={<Icon as={Pencil} />} onClick={() => { void navigate(`/events/${String(event.id)}/edit`) }}>Edit Event</Button>

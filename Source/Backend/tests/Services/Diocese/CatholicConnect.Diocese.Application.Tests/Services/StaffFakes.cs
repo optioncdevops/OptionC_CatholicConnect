@@ -35,14 +35,17 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
         /// <summary>Gets the last stored photo name received.</summary>
         public string? LastStoredName { get; private set; }
 
-        /// <summary>Returns an empty page with the requested paging.</summary>
+        /// <summary>Gets or sets the directory rows GetStaffListAsync returns (empty by default).</summary>
+        public List<StaffSummaryResult> Items { get; set; } = [];
+
+        /// <summary>Returns the configured rows with the requested paging.</summary>
         /// <param name="query">The query.</param>
         /// <returns>The page.</returns>
         public Task<PagedResult<StaffSummaryResult>> GetStaffListAsync(StaffQueryDTO query)
         {
             ArgumentNullException.ThrowIfNull(query);
             Calls++;
-            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(new PagedResult<StaffSummaryResult> { PageNumber = query.PageNumber, PageSize = query.PageSize });
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(new PagedResult<StaffSummaryResult> { Items = Items, TotalCount = Items.Count, PageNumber = query.PageNumber, PageSize = query.PageSize });
         }
 
         /// <summary>Returns the configured detail.</summary>
