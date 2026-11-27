@@ -3,6 +3,19 @@ import { toInputDate } from '@app/utilities/dateFormat'
 import { emptyToUndefined, idToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
 import type { WorkDetail, WorkFields, WorkFormValues, WorkLookupOption, WorkParishOption, WorkPresenceOption, WorkQuery } from '../types/Work.types'
 
+/** The routes of the module; the work id travels in `location.state` (rule F-22). */
+export const WORK_PATHS = Object.freeze({
+  list: '/works',
+  add: '/add-work',
+  edit: '/edit-work',
+} as const)
+
+/** The work id a screen received in `location.state` (`{ id }`), or `undefined`. */
+export const workIdFromState = (state: unknown): number | undefined => {
+  if (typeof state !== 'object' || state === null || !('id' in state)) return undefined
+  return typeof state.id === 'number' ? toPositiveInt(String(state.id)) : undefined
+}
+
 /** The Active filter of the list. */
 export const ACTIVE_OPTIONS = Object.freeze([{ value: 'true', label: 'Active' }, { value: 'false', label: 'Inactive' }] as const)
 
@@ -27,12 +40,12 @@ export const toWorkQuery = (state: TableState, presenceId: string | null, workTy
   isActive: active === null ? undefined : active === 'true',
 })
 
-/** The empty work dialog. */
+/** The empty work form. */
 export const EMPTY_WORK: WorkFormValues = Object.freeze({
   presenceId: '', name: '', workTypeId: '', parishId: '', startedOn: '', endedOn: '', addressLine1: '', addressLine2: '', city: '', zipCode: '', phone: '', email: '', website: '', notes: '', isActive: true,
 })
 
-/** The work dialog from the API row. */
+/** The work form from the API row. */
 export const toWorkFormValues = (work: WorkDetail): WorkFormValues => ({
   presenceId: idToText(work.presenceId),
   name: work.name,

@@ -1,14 +1,17 @@
 import { emptyToUndefined, idToText, intToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type { Congregation, CongregationFormValues, CongregationInput, Province, ProvinceFormValues, ProvinceInput, ProvinceRouteState } from '../types/Congregation.types'
+import type { CongregationUserCreateInput, CongregationUserFormValues, CongregationUserRouteState, CongregationUserSummary, CongregationUserUpdateInput } from '../types/CongregationUser.types'
 import { CONGREGATION_DIOCESAN, CONGREGATION_MEN } from '../validators/Congregation.validator'
 
-/** The routes of the congregation screens (rule F-22): the list, the add and edit form, and the add and edit province form (ids in `location.state`). */
+/** The routes of the congregation screens (rule F-22): the list, the add and edit form, the add and edit province form and the add and edit portal user form (ids in `location.state`). */
 export const CONGREGATION_PATHS = Object.freeze({
   list: '/congregations',
   add: '/add-congregation',
   edit: '/edit-congregation',
   addProvince: '/add-congregation-province',
   editProvince: '/edit-congregation-province',
+  addUser: '/add-congregation-user',
+  editUser: '/edit-congregation-user',
 } as const)
 
 /** The congregation types (the API's values). */
@@ -42,7 +45,7 @@ export const congregationIdFromState = (state: unknown): number | undefined => {
   return typeof id === 'number' && Number.isSafeInteger(id) && id > 0 ? id : undefined
 }
 
-/** The tab a congregation form page should open (the Provinces tab after a province was saved), from `location.state`. */
+/** The tab a congregation form page should open (the Provinces tab after a province was saved, the Users tab after a portal user was saved), from `location.state`. */
 export const congregationTabFromState = (state: unknown): CongregationTab =>
   typeof state === 'object' && state !== null && 'tab' in state && (state.tab === 'provinces' || state.tab === 'users') ? state.tab : 'details'
 
@@ -53,6 +56,29 @@ export const provinceStateFrom = (state: unknown): ProvinceRouteState | undefine
   if (typeof congregationId !== 'number' || !Number.isSafeInteger(congregationId) || congregationId <= 0) return undefined
   return { congregationId, id: congregationIdFromState(state) }
 }
+
+/** The congregation, account id and list row a portal user form page received in `location.state`, or `undefined` when the congregation is missing; the row is
+ * kept only when it is the row of that id. */
+export const congregationUserStateFrom = (state: unknown): CongregationUserRouteState | undefined => {
+  const route = provinceStateFrom(state)
+  if (route === undefined || typeof state !== 'object' || state === null || !('user' in state)) return route
+  const { user } = state
+  const isRow = typeof user === 'object' && user !== null && 'id' in user && user.id === route.id
+  return isRow ? { ...route, user: user as CongregationUserSummary } : route
+}
+
+/** A new portal user form: active, nothing else. */
+export const emptyCongregationUser = (): CongregationUserFormValues => ({ firstName: '', lastName: '', email: '', provinceId: '', password: '', confirmPassword: '', isActive: true })
+
+/** Fills the portal user edit form from the list row (the password fields stay empty: an edit does not change the password). */
+export const toCongregationUserFormValues = (user: CongregationUserSummary): CongregationUserFormValues => ({
+  firstName: user.firstName, lastName: user.lastName, email: user.email, provinceId: idToText(user.provinceId), password: '', confirmPassword: '', isActive: user.isActive,
+})
+
+/** The JSON body of a portal user save (`SaveUser` reads the passwords, `UpdateUser` the status). */
+export const toCongregationUserInput = (v: CongregationUserFormValues): CongregationUserCreateInput & CongregationUserUpdateInput => ({
+  firstName: v.firstName.trim(), lastName: v.lastName.trim(), email: v.email.trim(), provinceId: toPositiveInt(v.provinceId) ?? null, password: v.password, confirmPassword: v.confirmPassword, isActive: v.isActive,
+})
 
 /** A new congregation form: a men's congregation of pontifical right, a religious institute, active. */
 export const emptyCongregation = (): CongregationFormValues => ({

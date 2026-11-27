@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Ban, KeyRound, Pencil, Plus } from '@app/components/icons/fontAwesome'
+import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
@@ -9,7 +10,7 @@ import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { formatDateTime } from '@app/utilities/dateFormat'
 import { loadAllCongregationUsers, useCongregationUserList, useDeactivateCongregationUser } from '../../hooks/useCongregationUsers'
 import type { CongregationUserListQuery, CongregationUserSummary } from '../../types/CongregationUser.types'
-import CongregationUserFormModal from './CongregationUserFormModal'
+import { CONGREGATION_PATHS } from '../../utils/congregationUtils'
 import CongregationUserPasswordModal from './CongregationUserPasswordModal'
 
 const PAGE_TITLE = 'Congregation Details'
@@ -20,17 +21,17 @@ const ROLE_LABELS: Readonly<Record<number, string>> = { 1: 'Provincial', 2: 'Loc
 /**
  * The Users tab of a saved congregation (Religious Congregations RC6): the Congregation portal accounts, paged on the server (sort keys `name`, `email`, `role`,
  * `province`, `house`, `diocese`, `status`, `lastSignInAt`). Acutis onboards the congregation by adding its Provincials (one per province when it has provinces);
- * the Provincials invite the Local Superiors in the portal. Every account can be edited, deactivated and given a new password here.
+ * the Provincials invite the Local Superiors in the portal. Add Provincial and Edit open the user form page (`/add-congregation-user`, `/edit-congregation-user`);
+ * every account can also be deactivated and given a new password here.
  */
 export default function CongregationUsersTab({ congregationId, canWrite }: { congregationId: number; canWrite: boolean }) {
   //#region Hooks
+  const navigate = useNavigate()
   const deactivate = useDeactivateCongregationUser(congregationId)
   //#endregion
 
   //#region States
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
-  const [formOpen, setFormOpen] = useState(false)
-  const [editUser, setEditUser] = useState<CongregationUserSummary>()
   const [passwordUser, setPasswordUser] = useState<CongregationUserSummary>()
   const [deactivateId, setDeactivateId] = useState<number | null>(null)
   //#endregion
@@ -48,11 +49,6 @@ export default function CongregationUsersTab({ congregationId, canWrite }: { con
   //#endregion
 
   //#region Handlers
-  const handleAdd = () => {
-    setEditUser(undefined)
-    setFormOpen(true)
-  }
-
   const handleConfirmDeactivate = () => {
     if (deactivateId === null) return
     deactivate.mutate(deactivateId, {
@@ -79,12 +75,12 @@ export default function CongregationUsersTab({ congregationId, canWrite }: { con
     },
     ...(canWrite
       ? [actionsColumn<CongregationUserSummary>((row) => [
-        { key: 'edit', id: 'menuItemEditUser', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { setEditUser(row); setFormOpen(true) } },
+        { key: 'edit', id: 'menuItemEditUser', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(CONGREGATION_PATHS.editUser, { state: { congregationId, id: row.id, user: row } }) } },
         { key: 'password', id: 'menuItemResetUserPassword', label: 'Reset Password', icon: <Icon as={KeyRound} />, disabled: !row.isActive, onSelect: () => { setPasswordUser(row) } },
         { key: 'deactivate', id: 'menuItemDeactivateUser', label: 'Deactivate', icon: <Icon as={Ban} />, tone: 'danger' as const, disabled: !row.isActive, onSelect: () => { setDeactivateId(row.id) } },
       ])]
       : []),
-  ], [canWrite])
+  ], [navigate, canWrite, congregationId])
   //#endregion
 
   //#region Render
@@ -92,7 +88,7 @@ export default function CongregationUsersTab({ congregationId, canWrite }: { con
     <Stack gap={4}>
       <Show when={canWrite}>
         <Row justify="end">
-          <Button id="btnAddProvincial" startIcon={<Icon as={Plus} />} onClick={handleAdd}>Add Provincial</Button>
+          <Button id="btnAddProvincial" startIcon={<Icon as={Plus} />} onClick={() => { void navigate(CONGREGATION_PATHS.addUser, { state: { congregationId } }) }}>Add Provincial</Button>
         </Row>
       </Show>
       <Show when={error}>
@@ -110,7 +106,6 @@ export default function CongregationUsersTab({ congregationId, canWrite }: { con
         emptyDescription={canWrite ? 'Add the Provincial who signs in to the Congregation portal.' : 'This congregation has no portal users.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />
-      <CongregationUserFormModal congregationId={congregationId} user={editUser} open={formOpen} pageTitle={PAGE_TITLE} onClose={() => { setFormOpen(false); setEditUser(undefined) }} />
       <CongregationUserPasswordModal congregationId={congregationId} user={passwordUser} pageTitle={PAGE_TITLE} onClose={() => { setPasswordUser(undefined) }} />
       <ConfirmDialog
         id="dlgDeactivateUser"

@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>CatholicConnect.Report.Infrastructure</RootNamespace>
+  </PropertyGroup>
+
+  <!-- Self-contained: the common code this service needs (Common/: constants, messages, ResultArgs, logging, conversions, user context, Dapper handler) lives in this project; no reference to src/Shared. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Dapper" Version="2.1.89" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.1" />
+    <!-- Patched version of a transitive dependency of Microsoft.Data.SqlClient (NU1902/NU1903 advisories on 9.0.x). -->
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />
+  </ItemGroup>
+
+</Project>

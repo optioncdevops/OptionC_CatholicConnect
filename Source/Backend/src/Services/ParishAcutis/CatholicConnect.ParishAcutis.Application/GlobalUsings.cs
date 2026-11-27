@@ -18,6 +18,7 @@ global using CatholicConnect.ParishAcutis.Application.Contracts.LiturgyReading;
 global using CatholicConnect.ParishAcutis.Application.Contracts.LiturgyReadingImport;
 global using CatholicConnect.ParishAcutis.Application.Contracts.LoginTransfer;
 global using CatholicConnect.ParishAcutis.Application.Contracts.Lookup;
+global using CatholicConnect.ParishAcutis.Application.Contracts.Organization;
 global using CatholicConnect.ParishAcutis.Application.Contracts.Parish;
 global using CatholicConnect.ParishAcutis.Application.Contracts.ParishAcutis;
 global using CatholicConnect.ParishAcutis.Application.Contracts.PasswordReset;
@@ -37,6 +38,7 @@ global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.LiturgyReadi
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.LiturgyReadingImport;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.LoginTransfer;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.Lookup;
+global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.Organization;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.Parish;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.PasswordReset;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.SupportData;
@@ -51,6 +53,7 @@ global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.Congregati
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.Diocese;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.LiturgyReading;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.LiturgyReadingImport;
+global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.Organization;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.Parish;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.PasswordReset;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.SupportData;

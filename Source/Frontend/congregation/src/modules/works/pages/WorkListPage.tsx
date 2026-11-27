@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
+import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
@@ -12,13 +13,9 @@ import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useDeleteWork, useWorkOptions, useWorkPresences, useWorks } from '../hooks/useWorks'
 import type { WorkSummary } from '../types/Work.types'
-import { ACTIVE_OPTIONS, toLookupOptions, toPresenceOptions, toWorkQuery } from '../utils/workUtils'
-import { WorkFormModal } from './partials/WorkFormModal'
+import { ACTIVE_OPTIONS, WORK_PATHS, toLookupOptions, toPresenceOptions, toWorkQuery } from '../utils/workUtils'
 
 const PAGE_TITLE = 'Works'
-
-/** The dialog state of the page: closed, adding a work or editing one. */
-type WorkDialog = { mode: 'closed' } | { mode: 'add' } | { mode: 'edit'; id: number }
 
 /**
  * Works: the works of the congregation in every diocese of the scope (`Work/GetWorks`, Provincial only): Name, Type, Diocese, Parish, Head, Started On,
@@ -26,6 +23,7 @@ type WorkDialog = { mode: 'closed' } | { mode: 'add' } | { mode: 'edit'; id: num
  */
 export default function WorkListPage() {
   //#region Hooks
+  const navigate = useNavigate()
   const access = useFeatureAccess(PORTAL_PATHS.works)
   const presences = useWorkPresences()
   const types = useWorkOptions(undefined, '')
@@ -37,7 +35,6 @@ export default function WorkListPage() {
   const [presenceId, setPresenceId] = useState<string | null>(null)
   const [workTypeId, setWorkTypeId] = useState<string | null>(null)
   const [active, setActive] = useState<string | null>(null)
-  const [dialog, setDialog] = useState<WorkDialog>({ mode: 'closed' })
   const [toDelete, setToDelete] = useState<WorkSummary | null>(null)
   //#endregion
 
@@ -73,11 +70,11 @@ export default function WorkListPage() {
     },
     ...(access.canWrite
       ? [actionsColumn<WorkSummary>((row) => [
-          { key: 'edit', id: 'menuItemEditWork', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { setDialog({ mode: 'edit', id: row.id }) } },
+          { key: 'edit', id: 'menuItemEditWork', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(WORK_PATHS.edit, { state: { id: row.id } }) } },
           { key: 'delete', id: 'menuItemDeleteWork', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } },
         ])]
       : []),
-  ], [access.canWrite])
+  ], [access.canWrite, navigate])
   //#endregion
 
   //#region Render
@@ -86,7 +83,7 @@ export default function WorkListPage() {
       <PageHeader
         id="txtPageTitle"
         title={PAGE_TITLE}
-        actions={access.canWrite ? <Button id="btnAddWork" startIcon={<Icon as={Plus} />} onClick={() => { setDialog({ mode: 'add' }) }}>Add Work</Button> : undefined}
+        actions={access.canWrite ? <Button id="btnAddWork" startIcon={<Icon as={Plus} />} onClick={() => { void navigate(WORK_PATHS.add) }}>Add Work</Button> : undefined}
       />
       <FilterBar>
         <Select id="filterWorkDiocese" label="Diocese" placeholder="All" clearable options={toPresenceOptions(presences.data ?? [])} value={presenceId} onChange={(value) => { setPresenceId(value); resetPage() }} loading={presences.isFetching} />
@@ -108,9 +105,6 @@ export default function WorkListPage() {
         emptyDescription={access.canWrite ? 'Try a different search, or add the first work.' : 'Try a different search.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />
-      <Show when={dialog.mode !== 'closed'}>
-        <WorkFormModal pageTitle={PAGE_TITLE} workId={dialog.mode === 'edit' ? dialog.id : undefined} presences={presences.data ?? []} onClose={() => { setDialog({ mode: 'closed' }) }} />
-      </Show>
       <ConfirmDialog
         id="dlgDeleteWork"
         open={toDelete !== null}

@@ -39,7 +39,7 @@ export interface PortalUserInput {
   houseId: number
 }
 
-/** The values of the user dialog. */
+/** The values of the user form. */
 export interface PortalUserFormValues {
   firstName: string
   lastName: string

@@ -1,0 +1,40 @@
+@* The Report Portal list page (/reports?module={module}): the reports of the module chosen in the menu bar; a report opens its viewer page in the same tab. *@
+@model PrintMenuSection
+@{
+    Layout = "_PortalLayout";
+    ViewData["Title"] = "Reports";
+    ViewData["LogOutAction"] = ReportPortalPaths.Root + "/" + ReportPortalPaths.Logout;
+    ViewData["MenuListPath"] = ReportPortalPaths.Root;
+    ViewData["ActiveModule"] = Model.Module;
+}
+<main>
+    <div class="card">
+        <h2 style="margin: 0 0 12px; font-size: 16px;">@Model.Module Reports</h2>
+        @if (Model.Items.Count == 0)
+        {
+            <p id="lblNoReports" class="muted" style="margin: 0;">There Are No @Model.Module Reports Yet.</p>
+        }
+        else
+        {
+            <table id="tblReports">
+                <thead>
+                    <tr>
+                        <th>Report</th>
+                        <th>Description</th>
+                        <th>Filters</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td><a id="lnkReport@(item.Name)" href="@(ReportPortalPaths.Root + "/" + item.Name)">@item.Title</a></td>
+                            <td class="muted">@item.Description</td>
+                            <td class="muted">@string.Join(", ", item.Filters.Select(filter => filter.Label))</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</main>

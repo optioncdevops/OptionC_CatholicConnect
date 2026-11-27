@@ -1,30 +1,27 @@
 import { useState } from 'react'
 import { Plus, Send } from '@app/components/icons/fontAwesome'
-import { Navigate, useLocation } from 'react-router-dom'
-import { PageHeader, Row, Show, Stack } from '@app/components/layout'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { PageHeader, PagePanel, Row, Show, Stack } from '@app/components/layout'
 import { Button, Icon, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
-import { congregationKindFromPath, type CongregationKindConfig, type CongregationTabKey } from '../utils/congregationUtils'
-import { AddCongregationModal } from './partials/AddCongregationModal'
+import { CONGREGATION_TAB_KEYS, congregationKindFromPath, tabFromState, type CongregationKindConfig, type CongregationTabKey } from '../utils/congregationUtils'
 import { CongregationApprovalsTab } from './partials/CongregationApprovalsTab'
 import { CongregationPresenceTab } from './partials/CongregationPresenceTab'
 import { CongregationRequestsTab } from './partials/CongregationRequestsTab'
-import { RequestCongregationModal } from './partials/RequestCongregationModal'
 
 /**
  * One menu of Religious Congregations (Men 71 or Women 72): the tab Congregations (the congregations of the type present in the diocese, Add Congregation from the master, Delete)
- * the tab Approvals (RC8: what the congregations proposed in their portal, Approve / Decline) and the tab My Requests (the diocese's requests for a congregation not yet in the master, Withdraw). Request New Congregation sends a request to Acutis. The write buttons need
- * Read/Write on the menu; the server checks the right again.
+ * the tab Approvals (RC8: what the congregations proposed in their portal, Approve / Decline) and the tab My Requests (the diocese's requests for a congregation not yet in the master, Withdraw). Request New Congregation opens its page, which sends a request to
+ * Acutis and returns here on My Requests (`location.state.tab`). The write buttons need Read/Write on the menu; the server checks the right again.
  */
-function CongregationList({ kind }: { kind: CongregationKindConfig }) {
+function CongregationList({ kind, initialTab }: { kind: CongregationKindConfig; initialTab: CongregationTabKey }) {
   //#region Hooks
+  const navigate = useNavigate()
   const access = useFeatureAccess(kind.path)
   //#endregion
 
   //#region States
-  const [tab, setTab] = useState<CongregationTabKey>('congregations')
-  const [adding, setAdding] = useState(false)
-  const [requesting, setRequesting] = useState(false)
+  const [tab, setTab] = useState<CongregationTabKey>(initialTab)
   //#endregion
 
   //#region Functions
@@ -35,13 +32,6 @@ function CongregationList({ kind }: { kind: CongregationKindConfig }) {
   ]
   //#endregion
 
-  //#region Handlers
-  const handleRequestSent = () => {
-    setRequesting(false)
-    setTab('requests')
-  }
-  //#endregion
-
   //#region Render
   return (
     <Stack gap={6}>
@@ -50,12 +40,14 @@ function CongregationList({ kind }: { kind: CongregationKindConfig }) {
         title={kind.title}
         actions={access.canWrite ? (
           <Row gap={2}>
-            <Button id={`btnAdd${kind.label}Congregation`} startIcon={<Icon as={Plus} />} onClick={() => { setAdding(true) }}>Add Congregation</Button>
-            <Button id={`btnRequest${kind.label}Congregation`} variant="outline" startIcon={<Icon as={Send} />} onClick={() => { setRequesting(true) }}>Request New Congregation</Button>
+            <Button id={`btnAdd${kind.label}Congregation`} startIcon={<Icon as={Plus} />} onClick={() => { void navigate(kind.addPath) }}>Add Congregation</Button>
+            <Button id={`btnRequest${kind.label}Congregation`} variant="outline" startIcon={<Icon as={Send} />} onClick={() => { void navigate(kind.requestPath) }}>Request New Congregation</Button>
           </Row>
         ) : undefined}
       />
-      <Tabs id={`tabs${kind.label}Congregations`} items={tabs} value={tab} onChange={setTab} />
+      <PagePanel>
+        <Tabs id={`tabs${kind.label}Congregations`} items={tabs} value={tab} onChange={setTab} />
+      </PagePanel>
       <Show when={tab === 'congregations'}>
         <CongregationPresenceTab kind={kind} canWrite={access.canWrite} />
       </Show>
@@ -65,19 +57,15 @@ function CongregationList({ kind }: { kind: CongregationKindConfig }) {
       <Show when={tab === 'requests'}>
         <CongregationRequestsTab kind={kind} canWrite={access.canWrite} />
       </Show>
-      <Show when={adding}>
-        <AddCongregationModal kind={kind} onClose={() => { setAdding(false) }} />
-      </Show>
-      <Show when={requesting}>
-        <RequestCongregationModal kind={kind} onSent={handleRequestSent} onClose={() => { setRequesting(false) }} />
-      </Show>
     </Stack>
   )
   //#endregion
 }
 
-/** The page of `/religious-men-congregations` and `/religious-women-congregations`: the type is chosen by the route. */
+/** The page of `/religious-men-congregations` and `/religious-women-congregations`: the type is chosen by the route, the open tab by `location.state.tab` (else Congregations). */
 export default function CongregationListPage() {
-  const kind = congregationKindFromPath(useLocation().pathname)
-  return kind ? <CongregationList key={kind.key} kind={kind} /> : <Navigate to="/" replace />
+  const location = useLocation()
+  const kind = congregationKindFromPath(location.pathname)
+  const tab = tabFromState(location.state, CONGREGATION_TAB_KEYS) ?? 'congregations'
+  return kind ? <CongregationList key={`${kind.key}-${tab}`} kind={kind} initialTab={tab} /> : <Navigate to="/" replace />
 }

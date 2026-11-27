@@ -6,10 +6,10 @@ function flatten(nodes: ReactNode): ReactNode[] {
 }
 
 /**
- * The buttons of a bar or a dialog footer in the order people expect (the web convention of the USA): the secondary action (Cancel, Close) first, the primary action
- * (Save, Confirm) last, the group at the right. A page writes the primary first and the Cancel last; this puts them in the display order, in the DOM too, so the Tab order
- * follows what the eye sees.
+ * The buttons of a bar or a dialog footer in the order the owner set (rule F-21, owner instruction 2026-11-16, confirmed 2026-11-26): the primary action (Save, Confirm,
+ * Approve) first and Cancel last. Pages write them in that order and it is kept as written, in the DOM too, so the Tab order follows what the eye sees. (From 2026-11-25 to
+ * 2026-11-26 this reversed the buttons to put Cancel first; the owner asked for Save first again.)
  */
 export function inActionOrder(children: ReactNode): ReactNode[] {
-  return flatten(children).reverse()
+  return flatten(children)
 }

@@ -4,9 +4,10 @@ namespace CatholicConnect.Donor.Application.Services.Subscription
     /// Business-logic implementation of ISubscriptionService for the Donor microservice.
     /// Service Responsibility:
     /// - Calls ISubscriptionRepository (which passes the caller of the token), maps the outcome codes of the procedure (GroupOutcome) to a
-    ///   status and a catalog message, serves the organisation logos through IFileHandlerService, and owns every ResultArgs.
+    ///   status and a catalog message, serves the organisation logos (Donor's own file through IFileHandlerService; a file that is not in Donor's folder was
+    ///   uploaded in the Acutis portal and is fetched through IAcutisLogoClient), and owns every ResultArgs.
     /// </summary>
-    public class SubscriptionService(ISubscriptionRepository repository, IFileHandlerService fileHandler, IPaymentGateway gateway, UserContextData userContext, ILogger<SubscriptionService> logger): ISubscriptionService
+    public class SubscriptionService(ISubscriptionRepository repository, IFileHandlerService fileHandler, IAcutisLogoClient acutisLogoClient, IPaymentGateway gateway, UserContextData userContext, ILogger<SubscriptionService> logger): ISubscriptionService
     {
         #region GET Methods
 
@@ -90,10 +91,13 @@ namespace CatholicConnect.Donor.Application.Services.Subscription
         /// </summary>
         /// <remarks>
         /// Purpose: The logo of an organisation card (legacy: the logo path in the page); the browser never receives a path.
-        /// Request Flow: SubscriptionController.GetLogo() -> SubscriptionService.GetLogoAsync() -> ISubscriptionRepository.GetLogoFileNameAsync() and IFileHandlerService.GetFileAsync().
+        /// Request Flow: SubscriptionController.GetLogo() -> SubscriptionService.GetLogoAsync() -> ISubscriptionRepository.GetLogoFileNameAsync(), then
+        /// IFileHandlerService.GetFileAsync() and, when Donor's folder has no such file, IAcutisLogoClient.GetLogoAsync().
         /// Validation Details: None.
-        /// Business Logic: Reads the file from DonorFilePaths.OrganizationLogoFolder; another organisation, no logo or a file that is not in the
-        /// folder is NotFound; a missing file is logged. The media type follows the extension.
+        /// Business Logic: An organisation that is not the caller's, or one without a logo, is NotFound. The file named by dbo.Organizations.Logo is read from
+        /// DonorFilePaths.OrganizationLogoFolder; the media type follows the extension. The Acutis portal writes the same column and keeps its files in its own folder
+        /// (owner decision 2026-11-26), so a name that is not in Donor's folder is fetched from the ParishAcutis API; when that fails too (not found, setting off,
+        /// transport failure or time-out) it is logged and the answer is NotFound.
         /// Repository Interaction: Calls ISubscriptionRepository.GetLogoFileNameAsync() (Donor.usp_Subscription_Manage ActionId 6).
         /// Response Details: Success with a FileDownloadResult; NotFound "No Record Found."; InternalServerError (logged).
         /// </remarks>
@@ -107,12 +111,31 @@ namespace CatholicConnect.Donor.Application.Services.Subscription
                 var stored = await repository.GetLogoFileNameAsync(organizationId);
                 string? fileName = stored?.FileName;
                 byte[]? content = string.IsNullOrEmpty(fileName) ? null : await fileHandler.GetFileAsync(DonorFilePaths.OrganizationLogoFolder, fileName);
+                FileDownloadResult? acutisLogo = null;
                 if (!string.IsNullOrEmpty(fileName) && content is null)
                 {
-                    AppLogger.LogWarning(logger, null, DonorLogMessages.LogoFileMissing, organizationId);
+                    try
+                    {
+                        acutisLogo = await acutisLogoClient.GetLogoAsync(organizationId);
+                    }
+                    catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+                    {
+                        AppLogger.LogWarning(logger, ex, DonorLogMessages.AcutisLogoFailed, organizationId);
+                    }
+
+                    if (acutisLogo is null)
+                    {
+                        AppLogger.LogWarning(logger, null, DonorLogMessages.LogoFileMissing, organizationId);
+                    }
                 }
 
-                if (string.IsNullOrEmpty(fileName) || content is null)
+                if (acutisLogo is not null)
+                {
+                    result.ResultData = acutisLogo;
+                    result.StatusCode = ErrorCodes.Success;
+                    result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+                }
+                else if (string.IsNullOrEmpty(fileName) || content is null)
                 {
                     result.StatusCode = ErrorCodes.NotFound;
                     result.StatusMessage = ErrorMessages.NoRecordFound;

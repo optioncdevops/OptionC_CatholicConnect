@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ClipboardCheck } from '@app/components/icons/fontAwesome'
+import { ClipboardCheck, Eye } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -72,7 +72,7 @@ export default function CongregationRequestListPage() {
       cell: ({ row }) => <Badge tone={CONGREGATION_REQUEST_STATUS_TONE[row.original.status]} dot>{requestStatusLabel(row.original.status)}</Badge>,
     },
     actionsColumn<CongregationRequestSummary>((row) => [
-      { key: 'review', id: 'menuItemReviewRequest', label: access.canWrite && row.status === 1 ? 'Review' : 'View', icon: <Icon as={ClipboardCheck} />, onSelect: () => { void navigate(CONGREGATION_REQUEST_PATHS.review, { state: { id: row.id } }) } },
+      { key: 'review', id: 'menuItemReviewRequest', label: access.canWrite && row.status === 1 ? 'Review' : 'View', icon: <Icon as={access.canWrite && row.status === 1 ? ClipboardCheck : Eye} />, onSelect: () => { void navigate(CONGREGATION_REQUEST_PATHS.review, { state: { id: row.id } }) } },
     ]),
   ], [navigate, access.canWrite])
   //#endregion

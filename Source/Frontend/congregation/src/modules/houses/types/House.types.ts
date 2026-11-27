@@ -40,7 +40,7 @@ export interface HouseSummary {
   residentCount?: number
 }
 
-/** One house with every field of the dialog (`House/GetHouse`, the shape of `CongregationHouseDetailResult`). */
+/** One house with every field of the form (`House/GetHouse`, the shape of `CongregationHouseDetailResult`). */
 export interface HouseDetail extends Omit<HouseSummary, 'dioceseName'> {
   bishopConsentOn: string | null
   addressLine1: string | null
@@ -55,7 +55,7 @@ export interface HouseDetail extends Omit<HouseSummary, 'dioceseName'> {
   notes: string | null
 }
 
-/** The selects of the house dialog (`House/GetHouseOptions`): the house types, the houses of the presence and at most 20 parishes of its diocese by name prefix. */
+/** The selects of the house form (`House/GetHouseOptions`): the house types, the houses of the presence and at most 20 parishes of its diocese by name prefix. */
 export interface HouseOptions {
   houseTypes: HouseLookupOption[]
   houses: HouseLookupOption[]
@@ -82,7 +82,7 @@ export interface HouseFields {
   isActive: boolean
 }
 
-/** The values of the house dialog (every field is text except Active; the diocese only on an add). */
+/** The values of the house form (every field is text except Active; the diocese only on an add). */
 export interface HouseFormValues {
   presenceId: string
   name: string

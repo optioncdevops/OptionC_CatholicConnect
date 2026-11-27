@@ -2,13 +2,13 @@ import { useState } from 'react'
 import { ArrowLeft } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { PageHeader, Show, Stack } from '@app/components/layout'
+import { PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { usePortalManaged } from '../hooks/useCongregationApprovals'
 import { useCongregationMember } from '../hooks/useCongregationDetails'
 import type { CongregationMemberTab } from '../types/Congregation.types'
-import { congregationKindFromMemberPath, memberName, presenceIdFromState, type CongregationKindConfig, type CongregationMemberTabKey } from '../utils/congregationUtils'
+import { CONGREGATION_MEMBER_TAB_KEYS, congregationKindFromMemberPath, memberName, presenceIdFromState, tabFromState, type CongregationKindConfig, type CongregationMemberTabKey } from '../utils/congregationUtils'
 import { MemberAbsencesTab } from './partials/AbsencesTab'
 import { MemberAssignmentsTab } from './partials/AssignmentsTab'
 import { MemberDetailsTab } from './partials/MemberDetailsTab'
@@ -27,7 +27,7 @@ const MEMBER_TABS: readonly CongregationMemberTab[] = [
 ]
 
 /** Member Details: one member of a congregation in the diocese, with the tabs of `MEMBER_TABS`. */
-function CongregationMember({ kind, id }: { kind: CongregationKindConfig; id: number }) {
+function CongregationMember({ kind, id, initialTab }: { kind: CongregationKindConfig; id: number; initialTab: CongregationMemberTabKey }) {
   //#region Hooks
   const navigate = useNavigate()
   const access = useFeatureAccess(kind.path)
@@ -36,7 +36,7 @@ function CongregationMember({ kind, id }: { kind: CongregationKindConfig; id: nu
   //#endregion
 
   //#region States
-  const [tab, setTab] = useState<CongregationMemberTabKey>('details')
+  const [tab, setTab] = useState<CongregationMemberTabKey>(initialTab)
   //#endregion
 
   //#region Render
@@ -55,7 +55,9 @@ function CongregationMember({ kind, id }: { kind: CongregationKindConfig; id: nu
           <Button id={`btnBack${kind.label}Member`} variant="outline" startIcon={<Icon as={ArrowLeft} />} onClick={() => { void navigate(kind.detailPath, { state: { id: data.presenceId } }) }}>Back</Button>
         )}
       />
-      <Tabs id={`tabs${kind.label}MemberDetails`} items={MEMBER_TABS.map((item) => ({ key: item.key, id: `tab${kind.label}Member${item.label.replace(/\W/g, '')}`, label: item.label }))} value={tab} onChange={setTab} />
+      <PagePanel>
+        <Tabs id={`tabs${kind.label}MemberDetails`} items={MEMBER_TABS.map((item) => ({ key: item.key, id: `tab${kind.label}Member${item.label.replace(/\W/g, '')}`, label: item.label }))} value={tab} onChange={setTab} />
+      </PagePanel>
       <Show when={portalManaged.data === true}>
         <Alert tone="info" title="Managed In The Congregation Portal">The congregation keeps these records in its own portal; the diocese reads them here.</Alert>
       </Show>
@@ -66,12 +68,12 @@ function CongregationMember({ kind, id }: { kind: CongregationKindConfig; id: nu
   //#endregion
 }
 
-/** The page of `/religious-men-congregation-member` and `/religious-women-congregation-member`: the type from the route, the member id from `location.state`. */
+/** The page of `/religious-men-congregation-member` and `/religious-women-congregation-member`: the type from the route, the member id (and the open tab, `tab`, when a form page returns here) from `location.state`. */
 export default function CongregationMemberPage() {
   const location = useLocation()
   const kind = congregationKindFromMemberPath(location.pathname)
   const id = presenceIdFromState(location.state)
   if (!kind) return <Navigate to="/" replace />
   if (id === undefined) return <Navigate to={kind.path} replace />
-  return <CongregationMember key={`${kind.key}-${String(id)}`} kind={kind} id={id} />
+  return <CongregationMember key={`${kind.key}-${String(id)}`} kind={kind} id={id} initialTab={tabFromState(location.state, CONGREGATION_MEMBER_TAB_KEYS) ?? 'details'} />
 }

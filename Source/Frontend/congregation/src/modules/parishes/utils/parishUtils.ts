@@ -2,6 +2,12 @@ import type { TableState } from '@app/components/dataTable'
 import { emptyToUndefined, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
 import type { ParishOption, ParishPresenceOption, ParishProposalFormValues, ParishProposalInput, ParishQuery } from '../types/Parish.types'
 
+/** The routes of the module (rule F-22). */
+export const PARISH_PATHS = Object.freeze({
+  list: '/parishes',
+  propose: '/propose-parish',
+} as const)
+
 /** The link kinds of a parish link (`dbo.CongregationParish.LinkKind`); Entrusted is offered to a men's congregation only (RC13). */
 export const LINK_KIND_OPTIONS = Object.freeze([{ value: '1', label: 'Serves In' }, { value: '2', label: 'Entrusted' }] as const)
 
@@ -47,7 +53,7 @@ export const toParishQuery = (state: TableState, presenceId: string | null, link
   approvalStatus: toPositiveInt(approval),
 })
 
-/** The empty Propose Parish dialog (Serves In). */
+/** The empty Propose Parish form (Serves In). */
 export const EMPTY_PROPOSAL: ParishProposalFormValues = Object.freeze({ presenceId: '', parishId: '', linkKind: '1', startedOn: '', notes: '' })
 
 /** The body of a proposal. */

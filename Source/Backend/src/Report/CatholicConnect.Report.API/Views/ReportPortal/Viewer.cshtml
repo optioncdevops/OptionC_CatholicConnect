@@ -1,0 +1,134 @@
+@* The Report Portal viewer page (/reports/{name}, opened from the list in the same tab): a JSON parameter box (PrintMenu.SampleParameters, with the parameter reference) and the DevExpress viewer. Print builds
+   the report URL ({Name}?{key}={value}; null, "" and false left out) and opens it; the viewer calls DXXRDV with the HttpOnly token cookie, and the
+   server validates the values and checks the right before any row is read. The DevExpress client files are 26.1.6, the version of the
+   DevExpress.AspNetCore.Reporting package. *@
+@model PrintMenuItem
+@{
+    Layout = "_PortalLayout";
+    ViewData["Title"] = Model.Title;
+    ViewData["LogOutAction"] = ReportPortalPaths.Logout;
+    ViewData["MenuListPath"] = ReportPortalPaths.ListFromViewer;
+    ViewData["ActiveModule"] = Model.Module;
+}
+@section Head {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/devextreme-dist@26.1.6/css/dx.light.css" integrity="sha384-4RzlJ3Q5A4QfGFyHcqqMALAmHVzQ7wUWnOOGhYbJ2cvhVFEi8xx/IQq6F2MDqPxl" crossorigin="anonymous" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@devexpress/analytics-core@26.1.6/dist/css/dx-analytics.common.css" integrity="sha384-K+Xt4Vc+F4RkJDcfnelggt4iLL2jaDyTXxVvRb8fOj7T1PX4H5HYaPQR64CnWW1y" crossorigin="anonymous" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@devexpress/analytics-core@26.1.6/dist/css/dx-analytics.light.css" integrity="sha384-7+1/YwQK/zFYeiRBKgIJnMUpoVHyh71DpZ6K2c5mu08OEl6oP6fw8u8Gezg3PFRu" crossorigin="anonymous" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/devexpress-reporting@26.1.6/dist/css/dx-webdocumentviewer.css" integrity="sha384-2bDkBk+Fu7p7k1nJ1MULXS3kikh6jk7ZO0YWLYQzWBtdr6l0s9beU+WPU4vR/vLe" crossorigin="anonymous" />
+}
+<main class="wide split">
+    <form id="frmParameters" class="card params" data-report="@Model.Name">
+        <div class="params-editor">
+            <label for="txtParameters">Report Parameters (JSON)</label>
+            <textarea id="txtParameters" spellcheck="false" rows="7">@PrintMenu.SampleParameters(Model)</textarea>
+            <p id="lblParametersError" class="error" role="alert" hidden></p>
+            <div class="actions">
+                <button type="submit" id="btnPrint">Print</button>
+                <a id="btnBack" class="button outline" href="@ReportPortalPaths.ModuleLink(ReportPortalPaths.ListFromViewer, Model.Module)">Back</a>
+            </div>
+        </div>
+        <div class="params-help">
+            <strong>Parameters</strong> <span class="muted">(null, "" or false leaves a parameter out)</span>
+            <table>
+                <tbody>
+                    @foreach (var filter in Model.Filters)
+                    {
+                        <tr>
+                            <td><code>@filter.Key</code></td>
+                            <td>@filter.Label</td>
+                            <td class="muted">
+                                @switch (filter.Kind)
+                                {
+                                    case PrintFilterKind.Text:
+                                        @:Text@(filter.MaxLength > 0 ? $", up to {filter.MaxLength} characters" : string.Empty)
+                                        break;
+                                    case PrintFilterKind.Choice:
+                                        @string.Join(", ", filter.Options.Where(option => option.Value.Length > 0).Select(option => $"{option.Value} ({option.Label})"))
+                                        break;
+                                    default:
+                                        @:true or false
+                                        break;
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </form>
+    <div id="viewer"><div class="placeholder">Enter The Parameters And Click Print.</div></div>
+</main>
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.8.0/dist/jquery.min.js" integrity="sha384-y+mmtWM/UTOfSHNDviSCB4KK3sjOB+d26CdhTfXdfo+iil53SyrMmplvPuHHGfaD" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/knockout@3.5.3/build/output/knockout-latest.js" integrity="sha384-oC26yx49be7+PTT9FcC94C+fDO6lDQ13rlke1A0RveyMVnCvEO+cdlWz7fekkziA" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/devextreme-dist@26.1.6/js/dx.all.js" integrity="sha384-QQGW2XeAvhsn+ZoBJSK1O8YfpYucCHXGAt2PQYiXrhMVph0nBddDL9AkeZdjyjnl" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@@devexpress/analytics-core@26.1.6/dist/js/dx-analytics-core.min.js" integrity="sha384-OV+CkytWcwNqbOKJ4J7cMzGm7vqD9j02dLr/vpEmDCouxnrWL2lDIhZb4e5mOH81" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/devexpress-reporting@26.1.6/dist/js/dx-webdocumentviewer.min.js" integrity="sha384-DdnmGpXenuynqGGeyo9EvIaaOLki0ZOb/aLtPf2e8DavoqdtFgeXloBKPV5PYDSk" crossorigin="anonymous"></script>
+    <script>
+        (function () {
+            const form = document.getElementById('frmParameters');
+            const container = document.getElementById('viewer');
+            // The Report API root: one level above /reports/{name}, so it is "/" directly and "/report/" behind the gateway.
+            const host = new URL('../', window.location.href).href;
+            // The viewer component is created on the first Print; its API (JSReportViewer, from BeforeRender) opens the next ones.
+            let currentUrl = null;
+            let viewerApi = null;
+
+            const editor = document.getElementById('txtParameters');
+            const errorLabel = document.getElementById('lblParametersError');
+
+            // Turns the JSON object into the report URL "{Name}?key=value&...": null, "" and false are left out; only text, number and
+            // true/false values are accepted (the server validates each value again).
+            function reportUrl() {
+                const text = editor.value.trim();
+                const parameters = text === '' ? {} : JSON.parse(text);
+                if (parameters === null || typeof parameters !== 'object' || Array.isArray(parameters)) {
+                    throw new Error('The parameters must be a JSON object, for example { "search": "Ma" }.');
+                }
+
+                const query = new URLSearchParams();
+                Object.keys(parameters).forEach(function (key) {
+                    const value = parameters[key];
+                    if (value === null || value === false || value === '') {
+                        return;
+                    }
+
+                    if (typeof value === 'object') {
+                        throw new Error('"' + key + '" must be text, a number, true or false.');
+                    }
+
+                    query.append(key, String(value).trim());
+                });
+                const queryText = query.toString();
+                return form.dataset.report + (queryText ? '?' + queryText : '');
+            }
+
+            form.addEventListener('submit', function (event) {
+                event.preventDefault();
+                let url;
+                try {
+                    url = reportUrl();
+                    errorLabel.hidden = true;
+                } catch (error) {
+                    errorLabel.textContent = error instanceof SyntaxError ? 'The parameters are not valid JSON: ' + error.message : error.message;
+                    errorLabel.hidden = false;
+                    return;
+                }
+
+                if (currentUrl === null) {
+                    container.textContent = '';
+                    currentUrl = ko.observable(url);
+                    new DevExpress.Reporting.Viewer.DxReportViewer(container, {
+                        reportUrl: currentUrl,
+                        requestOptions: { host: host, invokeAction: 'DXXRDV' },
+                        callbacks: { BeforeRender: function (sender) { viewerApi = sender; } }
+                    }).render();
+                } else if (viewerApi !== null) {
+                    viewerApi.OpenReport(url);
+                } else {
+                    currentUrl(url);
+                }
+            });
+        })();
+    </script>
+}

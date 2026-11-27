@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { PageHeader, Stack } from '@app/components/layout'
+import { PageHeader, PagePanel, Stack } from '@app/components/layout'
 import { Tabs } from '@app/components/ui'
 import { CongregationsTab } from './partials/CongregationsTab'
 import { ReligiousServingTab } from './partials/ReligiousServingTab'
@@ -23,15 +23,17 @@ export default function ReligiousCongregationsPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Tabs<ReligiousCongregationsTab>
-        id="tabsReligiousCongregations"
-        items={[
-          { key: 'congregations', id: 'tabCongregations', label: 'Congregations' },
-          { key: 'serving', id: 'tabReligiousServingHere', label: 'Religious Serving Here' },
-        ]}
-        value={tab}
-        onChange={setTab}
-      />
+      <PagePanel>
+        <Tabs<ReligiousCongregationsTab>
+          id="tabsReligiousCongregations"
+          items={[
+            { key: 'congregations', id: 'tabCongregations', label: 'Congregations' },
+            { key: 'serving', id: 'tabReligiousServingHere', label: 'Religious Serving Here' },
+          ]}
+          value={tab}
+          onChange={setTab}
+        />
+      </PagePanel>
       {tab === 'congregations' && <CongregationsTab pageTitle={PAGE_TITLE} />}
       {tab === 'serving' && <ReligiousServingTab pageTitle={PAGE_TITLE} />}
     </Stack>
