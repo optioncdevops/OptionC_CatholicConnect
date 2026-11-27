@@ -1,8 +1,8 @@
 namespace CatholicConnect.Gateway.Tests
 {
     /// <summary>
-    /// Tests of the committed gateway settings files (appsettings.{Development,Pilot,Staging,Live}.json of the gateway project): every environment routes the seven services,
-    /// and the Congregation service (Religious Congregations RC10) is reached at /congregation on port 5087.
+    /// Tests of the committed gateway settings files (appsettings.{Development,Pilot,Staging,Live}.json of the gateway project): every environment routes the eight services,
+    /// the Congregation service (Religious Congregations RC10) is reached at /congregation on port 5087 and the Report service at /report on port 5088.
     /// </summary>
     public class GatewaySettingsFilesTests
     {
@@ -26,11 +26,24 @@ namespace CatholicConnect.Gateway.Tests
 
         [Theory]
         [MemberData(nameof(Environments))]
-        public void EveryEnvironment_RoutesTheSevenServices(string environment)
+        public void EveryEnvironment_RoutesTheEightServices(string environment)
         {
             var services = GatewayServiceCatalog.Load(Load(environment));
 
-            Assert.Equal(["congregation", "diocese", "donor", "event", "event-acutis", "parish", "parish-acutis"], services.Select(service => service.Name).Order(StringComparer.Ordinal));
+            Assert.Equal(["congregation", "diocese", "donor", "event", "event-acutis", "parish", "parish-acutis", "report"], services.Select(service => service.Name).Order(StringComparer.Ordinal));
+        }
+
+        /// <summary>The Report service is reached at /report on port 5088 in every environment.</summary>
+        /// <param name="environment">The environment whose settings file is loaded.</param>
+        [Theory]
+        [MemberData(nameof(Environments))]
+        public void EveryEnvironment_RoutesReportToPort5088(string environment)
+        {
+            var report = Assert.Single(GatewayServiceCatalog.Load(Load(environment)), service => service.Name == "report");
+
+            Assert.Equal("/report", report.PathPrefix);
+            Assert.Equal("Report", report.Label);
+            Assert.EndsWith("://localhost:5088", report.UpstreamOrigin, StringComparison.Ordinal);
         }
 
         [Theory]

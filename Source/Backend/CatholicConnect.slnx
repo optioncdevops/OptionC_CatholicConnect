@@ -1,4 +1,5 @@
 <Solution>
+  <Folder Name="/src/" />
   <Folder Name="/src/Gateway/">
     <Project Path="src/Gateway/CatholicConnect.Gateway/CatholicConnect.Gateway.csproj" />
   </Folder>
@@ -12,6 +13,7 @@
     <Project Path="src/Services/EventAcutis/CatholicConnect.EventAcutis.Application/CatholicConnect.EventAcutis.Application.csproj" />
     <Project Path="src/Services/EventAcutis/CatholicConnect.EventAcutis.Infrastructure/CatholicConnect.EventAcutis.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/src/Services/" />
   <Folder Name="/src/Services/Diocese/">
     <Project Path="src/Services/Diocese/CatholicConnect.Diocese.API/CatholicConnect.Diocese.API.csproj" />
     <Project Path="src/Services/Diocese/CatholicConnect.Diocese.Application/CatholicConnect.Diocese.Application.csproj" />
@@ -42,6 +44,7 @@
     <Project Path="src/Shared/CatholicConnect.Persistence/CatholicConnect.Persistence.csproj" />
     <Project Path="src/Shared/CatholicConnect.Unified/CatholicConnect.Unified.csproj" />
   </Folder>
+  <Folder Name="/src/Shared/Common/" />
   <Folder Name="/src/Shared/Common/DPCommon/">
     <Project Path="src/Shared/Common/DPCommon/CatholicConnect.DPCommon.Application/CatholicConnect.DPCommon.Application.csproj" />
     <Project Path="src/Shared/Common/DPCommon/CatholicConnect.DPCommon.Infrastructure/CatholicConnect.DPCommon.Infrastructure.csproj" />
@@ -50,6 +53,7 @@
     <Project Path="src/Shared/Common/EDCommon/CatholicConnect.EDCommon.Application/CatholicConnect.EDCommon.Application.csproj" />
     <Project Path="src/Shared/Common/EDCommon/CatholicConnect.EDCommon.Infrastructure/CatholicConnect.EDCommon.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/tests/" />
   <Folder Name="/tests/Gateway/">
     <Project Path="tests/Gateway/CatholicConnect.Gateway.Tests/CatholicConnect.Gateway.Tests.csproj" />
   </Folder>
@@ -61,6 +65,7 @@
     <Project Path="tests/Services/EventAcutis/CatholicConnect.EventAcutis.API.Tests/CatholicConnect.EventAcutis.API.Tests.csproj" />
     <Project Path="tests/Services/EventAcutis/CatholicConnect.EventAcutis.Application.Tests/CatholicConnect.EventAcutis.Application.Tests.csproj" />
   </Folder>
+  <Folder Name="/tests/Services/" />
   <Folder Name="/tests/Services/Diocese/">
     <Project Path="tests/Services/Diocese/CatholicConnect.Diocese.API.Tests/CatholicConnect.Diocese.API.Tests.csproj" />
     <Project Path="tests/Services/Diocese/CatholicConnect.Diocese.Application.Tests/CatholicConnect.Diocese.Application.Tests.csproj" />
@@ -85,6 +90,7 @@
     <Project Path="tests/Shared/CatholicConnect.Core.Tests/CatholicConnect.Core.Tests.csproj" />
     <Project Path="tests/Shared/CatholicConnect.Unified.Tests/CatholicConnect.Unified.Tests.csproj" />
   </Folder>
+  <Folder Name="/tests/Shared/Common/" />
   <Folder Name="/tests/Shared/Common/DPCommon/">
     <Project Path="tests/Shared/Common/DPCommon/CatholicConnect.DPCommon.Application.Tests/CatholicConnect.DPCommon.Application.Tests.csproj" />
   </Folder>
