@@ -28,8 +28,8 @@ global using Microsoft.Extensions.Options;
 global using Microsoft.IdentityModel.JsonWebTokens;
 global using Microsoft.IdentityModel.Tokens;
 
-global using CatholicConnect.Core;
-global using CatholicConnect.Core.Extension;
+global using CatholicConnect.Report.API.Common;
+global using CatholicConnect.Report.API.Common.Middlewares;
 global using CatholicConnect.Report.API;
 global using CatholicConnect.Report.API.Constants;
 global using CatholicConnect.Report.API.Models.ReportPortal;
@@ -45,13 +45,31 @@ global using CatholicConnect.Report.Infrastructure.Interfaces.Report;
 global using CatholicConnect.Report.Infrastructure.Models.Input.Report;
 global using CatholicConnect.Report.Infrastructure.Models.Output.Report;
 global using CatholicConnect.Report.Infrastructure.Repositories.Report;
-global using CatholicConnect.Persistence.Handlers;
-global using CatholicConnect.Unified;
-global using CatholicConnect.Unified.MailService;
-global using CatholicConnect.Unified.Models;
-global using CatholicConnect.Unified.Services;
+global using CatholicConnect.Report.Infrastructure.Common.Data;
+global using CatholicConnect.Report.Infrastructure.Common;
+global using CatholicConnect.Report.Infrastructure.Common.Models;
 
 global using Swashbuckle.AspNetCore.Annotations;
 global using Swashbuckle.AspNetCore.SwaggerGen;
 
-global using static CatholicConnect.Unified.Constant;
+global using static CatholicConnect.Report.Infrastructure.Common.Constant;
+
+global using System.Data;
+global using System.Net;
+global using System.Collections.ObjectModel;
+global using System.Reflection;
+
+global using Microsoft.AspNetCore.Mvc.Filters;
+global using Microsoft.AspNetCore.Routing;
+global using Microsoft.Data.SqlClient;
+global using Microsoft.OpenApi;
+
+global using Scalar.AspNetCore;
+
+global using Serilog;
+global using Serilog.Context;
+global using Serilog.Events;
+global using Serilog.Filters;
+global using Serilog.Sinks.MSSqlServer;
+
+global using Swashbuckle.AspNetCore.SwaggerUI;

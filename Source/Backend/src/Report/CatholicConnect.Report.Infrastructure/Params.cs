@@ -13,7 +13,7 @@ namespace CatholicConnect.Report.Infrastructure
     /// - One constant per parameter, named after it without the @ (for example Id, Status, PageNumber).
     /// - A parameter is declared once: in Common when two or more controllers use it, otherwise in the class of its controller.
     /// - ActionId is the first parameter of every procedure that serves more than one action; its value is always a DefaultNumber
-    ///   member (CatholicConnect.Unified.Enums), never a literal number.
+    ///   member (Common/Enums), never a literal number.
     /// </summary>
     /// <example>
     /// <code>

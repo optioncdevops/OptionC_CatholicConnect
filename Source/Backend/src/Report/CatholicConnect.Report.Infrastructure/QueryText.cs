@@ -2,7 +2,7 @@ namespace CatholicConnect.Report.Infrastructure
 {
     /// <summary>
     /// Raw SQL texts of the Report microservice (SQL Server, T-SQL), for statements that are not a stored procedure.
-    /// A repository runs them through IDapperHandler (CatholicConnect.Persistence.Handlers).
+    /// A repository runs them through IDapperHandler (Common/Data).
     /// Rules:
     /// - T-SQL syntax; pass every value as a named parameter (@name), never concatenate values into the text.
     /// - Parameter names are the constants of Params.cs; stored procedure names are the constants of StoredProcedure.cs.

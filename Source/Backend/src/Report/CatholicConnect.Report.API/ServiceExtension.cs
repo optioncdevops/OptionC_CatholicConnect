@@ -28,12 +28,6 @@ namespace CatholicConnect.Report.API
             // FluentValidation - validators run before controller actions
             services.AddValidatorsFromAssembly(typeof(ServiceExtension).Assembly);
 
-            // Mail (SMTPMailConfig)
-            services.AddMailServiceSetup(configuration);
-
-            // Uploaded files (ApplicationFilePath:Doc_BasePath)
-            services.AddFileHandlerSetup(configuration);
-
             return services;
         }
 
