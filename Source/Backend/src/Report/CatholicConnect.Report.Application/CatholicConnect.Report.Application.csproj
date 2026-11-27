@@ -9,7 +9,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\CatholicConnect.Report.Infrastructure\CatholicConnect.Report.Infrastructure.csproj" />
-    <ProjectReference Include="..\..\Shared\CatholicConnect.Unified\CatholicConnect.Unified.csproj" />
   </ItemGroup>
 
 </Project>

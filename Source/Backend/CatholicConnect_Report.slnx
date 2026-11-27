@@ -4,9 +4,8 @@
     <Project Path="src/Report/CatholicConnect.Report.Application/CatholicConnect.Report.Application.csproj" />
     <Project Path="src/Report/CatholicConnect.Report.Infrastructure/CatholicConnect.Report.Infrastructure.csproj" />
   </Folder>
-   <Folder Name="/src/Shared/">
-    <Project Path="src/Shared/CatholicConnect.Core/CatholicConnect.Core.csproj" />
-    <Project Path="src/Shared/CatholicConnect.Persistence/CatholicConnect.Persistence.csproj" />
-    <Project Path="src/Shared/CatholicConnect.Unified/CatholicConnect.Unified.csproj" />
+  <Folder Name="/tests/Report/">
+    <Project Path="tests/Report/CatholicConnect.Report.API.Tests/CatholicConnect.Report.API.Tests.csproj" />
+    <Project Path="tests/Report/CatholicConnect.Report.Application.Tests/CatholicConnect.Report.Application.Tests.csproj" />
   </Folder>
 </Solution>

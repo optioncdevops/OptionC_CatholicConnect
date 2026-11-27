@@ -1,8 +1,6 @@
 import { unwrapEnvelope, type ApiResponse, type ApiResult, type PageQuery, type PagedResult } from '@app/api/unwrapEnvelope'
-import { apiPath, apiServiceRoot } from '@app/config/apiRoutes'
-import { env } from '@app/config/env'
+import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
-import { useSession } from '@app/stores/sessionStore'
 import { toFormData, type FormValue } from '@app/utilities/multipart'
 import type { Diocese, DioceseCreateInput, DioceseInput, DioceseOptions, DioceseSummary, DioceseUpdateInput, DioceseUsersPage, LoginTransfer } from '../types/Diocese.types'
 
@@ -79,16 +77,4 @@ export const dioceseService = {
   /** Asks for a single-use transfer so a Read/Write user can sign in to the Diocese portal as the administrator of a diocese ("sign in as"); the tab that opens is the feedback. */
   createLoginTransfer: async (id: number): Promise<ApiResult<LoginTransfer>> =>
     unwrapEnvelope(await httpClient.post<ApiResponse<LoginTransfer>>(route('CreateLoginTransfer'), null, { params: { id } })),
-}
-
-/**
- * The Report API behind the gateway (`{VITE_API_BASE_URL}/report/`): the DevExpress report viewer adds its endpoint `DXXRDV` and sends its own
- * requests (they do not go through httpClient), so the Diocese Report gives it this address and `reportViewerAuthorization`.
- */
-export const reportViewerHost = (): string => `${env.apiBaseUrl.replace(/\/+$/, '')}${apiServiceRoot('report')}`
-
-/** The Authorization header value of the signed-in user for the viewer's requests, read at each request; `undefined` when signed out. */
-export const reportViewerAuthorization = (): string | undefined => {
-  const { token } = useSession.getState()
-  return token ? `Bearer ${token}` : undefined
 }
