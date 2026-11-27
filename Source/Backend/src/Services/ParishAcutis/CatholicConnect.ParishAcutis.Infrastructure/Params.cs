@@ -88,6 +88,12 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
             /// <summary>The zip or postal code of an address (a user, a diocese or a parish).</summary>
             public const string ZipCode = "@ZipCode";
 
+            /// <summary>The account identifier: the signed-in user, or the account a sign-in reads.</summary>
+            public const string UserId = "@UserId";
+
+            /// <summary>The fax number (Diocese, Organization).</summary>
+            public const string Fax = "@Fax";
+
             /// <summary>The code of a diocese or a parish.</summary>
             public const string Code = "@Code";
 
@@ -157,9 +163,6 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
         /// </summary>
         public static class Authentication
         {
-            /// <summary>The account identifier.</summary>
-            public const string UserId = "@UserId";
-
             /// <summary>The feature whose access is checked (ParishAcutis.ModuleFeature.Id).</summary>
             public const string FeatureId = "@FeatureId";
 
@@ -229,9 +232,6 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
         {
             /// <summary>The motto.</summary>
             public const string Motto = "@Motto";
-
-            /// <summary>The fax number.</summary>
-            public const string Fax = "@Fax";
 
             /// <summary>The closed flag of a save, or the closed filter of the list (NULL for all).</summary>
             public const string IsClosed = "@IsClosed";
@@ -503,6 +503,54 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
         /// </summary>
         public static class ParishAcutis
         {
+        }
+
+        /// <summary>
+        /// Parameters of the organisation procedure (optionccom_ed) that no other controller uses (@ActionId and the paging, search and sort parameters are in <see cref="Common"/>).
+        /// </summary>
+        public static class Organization
+        {
+            /// <summary>The organisation (dbo.Organizations.OrganizationId of optionccom_ed).</summary>
+            public const string OrganizationId = "@OrganizationId";
+
+            /// <summary>The stored file name of the organisation logo (dbo.Organizations.Logo, QueryText.OrganizationLogoSet).</summary>
+            public const string FileName = "@FileName";
+
+            /// <summary>The organisation name.</summary>
+            public const string OrganizationName = "@OrganizationName";
+
+            /// <summary>The street address.</summary>
+            public const string Address = "@Address";
+
+            /// <summary>The state abbreviation (dbo.States_Full.StateAbbr).</summary>
+            public const string State = "@State";
+
+            /// <summary>The country name (dbo.Countries.Country).</summary>
+            public const string Country = "@Country";
+
+            /// <summary>The phone number, 10 digits.</summary>
+            public const string PhoneNumber = "@PhoneNumber";
+
+            /// <summary>The Donor access flag (dbo.Organizations.IsDMSAccess).</summary>
+            public const string IsDmsAccess = "@IsDMSAccess";
+
+            /// <summary>The Event access flag (dbo.Organizations.IsEMSAccess).</summary>
+            public const string IsEventAccess = "@IsEMSAccess";
+
+            /// <summary>The first day of the Donor licence.</summary>
+            public const string DmsStartDate = "@DMSStartDate";
+
+            /// <summary>The last day of the Donor licence.</summary>
+            public const string DmsEndDate = "@DMSEndDate";
+        }
+
+        /// <summary>
+        /// Parameters of the organisation procedure that only OrganizationAccessRightController uses (@ActionId and the paging parameters are in <see cref="Common"/>).
+        /// </summary>
+        public static class OrganizationAccessRight
+        {
+            /// <summary>The access rights to save: a table-valued parameter of the table type ParishAcutis.OrganizationAccessRightList (OrganizationId, IsDMSAccess, IsEMSAccess).</summary>
+            public const string AccessList = "@AccessList";
         }
     }
 }

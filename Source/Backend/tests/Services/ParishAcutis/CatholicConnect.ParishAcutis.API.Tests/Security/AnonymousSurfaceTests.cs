@@ -2,16 +2,17 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Security
 {
     /// <summary>
     /// Reflection tests over every controller of the ParishAcutis API: the only anonymous actions are the documented sign-in and password-reset
-    /// endpoints, and every other action sits behind [Authorize]. A controller with no actions yet (the empty ParishAcutisController) is skipped.
+    /// endpoints and the organisation logo image read by Donor's server, and every other action sits behind [Authorize]. A controller with no actions yet (the empty ParishAcutisController) is skipped.
     /// </summary>
     public class AnonymousSurfaceTests
     {
         private static readonly string[] _documentedAnonymousActions =
         [
-            nameof(AuthenticationController.SignIn),
-            nameof(AuthenticationController.ForgotPassword),
-            nameof(AuthenticationController.ValidateResetToken),
-            nameof(AuthenticationController.ResetPassword)
+            nameof(AuthenticationController) + "." + nameof(AuthenticationController.SignIn),
+            nameof(AuthenticationController) + "." + nameof(AuthenticationController.ForgotPassword),
+            nameof(AuthenticationController) + "." + nameof(AuthenticationController.ValidateResetToken),
+            nameof(AuthenticationController) + "." + nameof(AuthenticationController.ResetPassword),
+            nameof(OrganizationLogoController) + "." + nameof(OrganizationLogoController.GetOrganizationLogoImage)
         ];
 
         private static Type[] ControllersWithActions()
@@ -43,7 +44,7 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Security
                 anonymous.AddRange(Actions(controller).Where(method => method.GetCustomAttribute<AllowAnonymousAttribute>() is not null).Select(method => controller.Name + "." + method.Name));
             }
 
-            Assert.Equal(_documentedAnonymousActions.Select(name => nameof(AuthenticationController) + "." + name).Order(), anonymous.Order());
+            Assert.Equal(_documentedAnonymousActions.Order(), anonymous.Order());
         }
 
         [Fact]
@@ -54,7 +55,7 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Security
                 bool controllerAuthorized = controller.GetCustomAttribute<AuthorizeAttribute>() is not null;
                 foreach (var method in Actions(controller))
                 {
-                    if (controller == typeof(AuthenticationController) && _documentedAnonymousActions.Contains(method.Name))
+                    if (_documentedAnonymousActions.Contains(controller.Name + "." + method.Name))
                     {
                         continue;
                     }

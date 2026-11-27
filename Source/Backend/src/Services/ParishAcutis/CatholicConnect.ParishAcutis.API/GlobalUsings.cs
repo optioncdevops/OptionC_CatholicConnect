@@ -31,6 +31,7 @@ global using CatholicConnect.ParishAcutis.Application.Contracts.LiturgyReading;
 global using CatholicConnect.ParishAcutis.Application.Contracts.LiturgyReadingImport;
 global using CatholicConnect.ParishAcutis.Application.Contracts.LoginTransfer;
 global using CatholicConnect.ParishAcutis.Application.Contracts.Lookup;
+global using CatholicConnect.ParishAcutis.Application.Contracts.Organization;
 global using CatholicConnect.ParishAcutis.Application.Contracts.Parish;
 global using CatholicConnect.ParishAcutis.Application.Contracts.ParishAcutis;
 global using CatholicConnect.ParishAcutis.Application.Contracts.PasswordReset;
@@ -49,6 +50,7 @@ global using CatholicConnect.ParishAcutis.Application.Services.LiturgyReading;
 global using CatholicConnect.ParishAcutis.Application.Services.LiturgyReadingImport;
 global using CatholicConnect.ParishAcutis.Application.Services.LoginTransfer;
 global using CatholicConnect.ParishAcutis.Application.Services.Lookup;
+global using CatholicConnect.ParishAcutis.Application.Services.Organization;
 global using CatholicConnect.ParishAcutis.Application.Services.Parish;
 global using CatholicConnect.ParishAcutis.Application.Services.ParishAcutis;
 global using CatholicConnect.ParishAcutis.Application.Services.PasswordReset;
@@ -68,6 +70,7 @@ global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.LiturgyReadi
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.LiturgyReadingImport;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.LoginTransfer;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.Lookup;
+global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.Organization;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.Parish;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.ParishAcutis;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.PasswordReset;
@@ -83,6 +86,7 @@ global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.Congregati
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.Diocese;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.LiturgyReading;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.LiturgyReadingImport;
+global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.Organization;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.Parish;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.ParishAcutis;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.PasswordReset;
@@ -102,6 +106,7 @@ global using CatholicConnect.ParishAcutis.Infrastructure.Repositories.LiturgyRea
 global using CatholicConnect.ParishAcutis.Infrastructure.Repositories.LiturgyReadingImport;
 global using CatholicConnect.ParishAcutis.Infrastructure.Repositories.LoginTransfer;
 global using CatholicConnect.ParishAcutis.Infrastructure.Repositories.Lookup;
+global using CatholicConnect.ParishAcutis.Infrastructure.Repositories.Organization;
 global using CatholicConnect.ParishAcutis.Infrastructure.Repositories.Parish;
 global using CatholicConnect.ParishAcutis.Infrastructure.Repositories.ParishAcutis;
 global using CatholicConnect.ParishAcutis.Infrastructure.Repositories.PasswordReset;
@@ -114,10 +119,29 @@ global using CatholicConnect.Unified.Enums;
 global using CatholicConnect.Unified.Excel;
 global using CatholicConnect.Unified.LoginTransfer;
 global using CatholicConnect.Unified.MailService;
+global using CatholicConnect.Unified.Models;
 global using CatholicConnect.Unified.PasswordReset;
 global using CatholicConnect.Unified.Services;
 
 global using Swashbuckle.AspNetCore.Annotations;
 global using Swashbuckle.AspNetCore.SwaggerGen;
+
+// The EDCommon CFR sync of the Donor and Event organisations (OrganizationCfrSyncController): aliases, because its namespaces hold type names this service also has
+global using CfrSyncSetting = CatholicConnect.Unified.CfrSync.CfrSyncSetting;
+global using EdCfrEnableDTO = CatholicConnect.EDCommon.Infrastructure.Models.Input.CfrSync.CfrEnableDTO;
+global using EdCfrOrganizationDTO = CatholicConnect.EDCommon.Infrastructure.Models.Input.CfrSync.CfrOrganizationDTO;
+global using EdCfrPushService = CatholicConnect.EDCommon.Application.Services.CfrSync.CfrPushService;
+global using EdCfrSyncClient = CatholicConnect.EDCommon.Application.Services.CfrSync.CfrSyncClient;
+global using EdCfrSyncConstants = CatholicConnect.EDCommon.Application.Constants.CfrSyncConstants;
+global using EdCfrSyncLimits = CatholicConnect.EDCommon.Infrastructure.Constants.CfrSyncLimits;
+global using EdCfrSyncListQueryDTO = CatholicConnect.EDCommon.Infrastructure.Models.Input.CfrSync.CfrSyncListQueryDTO;
+global using EdCfrSyncRepository = CatholicConnect.EDCommon.Infrastructure.Repositories.CfrSync.CfrSyncRepository;
+global using EdCfrSyncRunDTO = CatholicConnect.EDCommon.Infrastructure.Models.Input.CfrSync.CfrSyncRunDTO;
+global using EdCfrSyncService = CatholicConnect.EDCommon.Application.Services.CfrSync.CfrSyncService;
+global using EdCommonMessages = CatholicConnect.EDCommon.Application.Constants.EDCommonMessages;
+global using EdICfrPushService = CatholicConnect.EDCommon.Application.Contracts.CfrSync.ICfrPushService;
+global using EdICfrSyncClient = CatholicConnect.EDCommon.Application.Contracts.CfrSync.ICfrSyncClient;
+global using EdICfrSyncRepository = CatholicConnect.EDCommon.Infrastructure.Interfaces.CfrSync.ICfrSyncRepository;
+global using EdICfrSyncService = CatholicConnect.EDCommon.Application.Contracts.CfrSync.ICfrSyncService;
 
 global using static CatholicConnect.Unified.Constant;

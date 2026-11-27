@@ -38,6 +38,11 @@ namespace CatholicConnect.Unified
         {
             public const string ConnString = "ConnString";
             public const string AuditLogDB = "AuditLogDB";
+
+            /// <summary>
+            /// The Event and Donor database (optionccom_ed) for a service whose own ConnString points elsewhere: ParishAcutis manages the organisations there through IEdDapperHandler.
+            /// </summary>
+            public const string EdConnString = "EdConnString";
         }
 
         /// <summary>

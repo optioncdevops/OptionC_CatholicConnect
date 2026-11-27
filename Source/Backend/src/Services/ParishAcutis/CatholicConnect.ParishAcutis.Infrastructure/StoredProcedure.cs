@@ -144,5 +144,16 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
 
         /// <summary>Legacy sync queue: a parish row for every live main parish of a diocese without a link and without a waiting row (@DioceseId); RowsAffected.</summary>
         public const string LegacySyncQueueAddPendingParishes = "dbo.usp_LegacySyncQueue_AddPendingParishes";
+
+        /// <summary>
+        /// The Donor and Event organisations, in the database <b>optionccom_ed</b> (run it through IEdDapperHandler, never IDapperHandler), selected by @ActionId (5 get list:
+        /// page + total count, 4 get by id, 1 create with the first Admin account, 2 update, 6 access-rights list: page + total count, 7 save access rights, 8 form options:
+        /// states then countries; 3 is not used); scripts Optionccom_ed/062 to 064 (the rows a save adds are created by -1, the legacy "EDV Super Admin"; the logo file name
+        /// is read and written by QueryText.OrganizationLogo*, not by this procedure). Parameters: @ActionId, @OrganizationId and the paging parameters.
+        /// </summary>
+        public const string OrganizationManage = "ParishAcutis.usp_Organization_Manage";
+
+        /// <summary>The table type of the @AccessList parameter of <see cref="OrganizationManage"/> (optionccom_ed): OrganizationId, IsDMSAccess, IsEMSAccess.</summary>
+        public const string OrganizationAccessRightType = "ParishAcutis.OrganizationAccessRightList";
     }
 }

@@ -51,7 +51,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Repositories.Authenticatio
         public async Task<AccountLookupResult> GetAccountByIdAsync()
         {
             var parameters = new DynamicParameters();
-            parameters.Add(Params.Authentication.UserId, userContext.UserId, DbType.Int32);
+            parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
             var account = await dapperHandler.QueryMultipleAsync(StoredProcedure.AuthenticationGetUser, parameters, async grid => new AccountLookupResult
             {
                 Account = await grid.ReadFirstOrDefaultAsync<AccountCredentialResult>(),
@@ -76,7 +76,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Repositories.Authenticatio
         public async Task<int> GetAccessRightAsync(int featureId)
         {
             var parameters = new DynamicParameters();
-            parameters.Add(Params.Authentication.UserId, userContext.UserId, DbType.Int32);
+            parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
             parameters.Add(Params.Common.RoleId, userContext.RoleId, DbType.Int32);
             parameters.Add(Params.Authentication.FeatureId, featureId, DbType.Int32);
             int accessRight = await dapperHandler.ExecuteScalarAsync<int>(StoredProcedure.ModuleRightGetAccess, parameters, CommandType.StoredProcedure);
@@ -98,7 +98,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Repositories.Authenticatio
         public async Task<UserProfileResult?> GetProfileAsync()
         {
             var parameters = new DynamicParameters();
-            parameters.Add(Params.Authentication.UserId, userContext.UserId, DbType.Int32);
+            parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
             var profile = await dapperHandler.QueryFirstOrDefaultAsync<UserProfileResult>(StoredProcedure.AuthenticationGetProfile, parameters, CommandType.StoredProcedure);
             return profile;
         }
@@ -124,7 +124,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Repositories.Authenticatio
         {
             ArgumentNullException.ThrowIfNull(input);
             var parameters = new DynamicParameters();
-            parameters.Add(Params.Authentication.UserId, userContext.UserId, DbType.Int32);
+            parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
             parameters.Add(Params.Authentication.CurrentPassword, input.CurrentPassword, DbType.String, size: AuthenticationLimits.PasswordMaxLength);
             parameters.Add(Params.Common.NewPassword, input.NewPassword, DbType.String, size: AuthenticationLimits.PasswordMaxLength);
             parameters.Add(Params.Common.UpdatedBy, userContext.UserId, DbType.Int32);
