@@ -1,0 +1,104 @@
+import { useMemo } from 'react'
+import { Printer, X } from '@app/components/icons/fontAwesome'
+import type { ColumnDef } from '@tanstack/react-table'
+import { errorMessage } from '@app/api/unwrapEnvelope'
+import { DataTable } from '@app/components/dataTable'
+import { Row, Show, Stack, Text } from '@app/components/layout'
+import { Alert, Badge, Button, Icon, Modal, PageSpinner } from '@app/components/ui'
+import { formatDate } from '@app/utilities/dateFormat'
+import { useMyReceipt } from '../../hooks/useStoreOrders'
+import { useSale } from '../../hooks/useStoreSales'
+import type { StoreSaleLine } from '../../types/StoreSales.types'
+import { STORE_PAYMENT_METHOD_LABEL, STORE_SALE_STATUS_VIEW, moneyText } from '../../utils/storeSalesUtils'
+
+export interface SaleReceiptModalProps {
+  /** The sale to show; undefined keeps the dialog closed. */
+  saleId: number | undefined
+  pageTitle: string
+  /** True for a member's own receipt (read through the shop endpoint). */
+  mine?: boolean
+  onPrint: (saleId: number) => void
+  onClose: () => void
+}
+
+/**
+ * The receipt of a sale on screen: the receipt number and date, the customer, the lines with what was already returned, the discount, the tax, the total, the payments and the change,
+ * and the returns made against it. Print Receipt opens the print page. The figures are the ones saved when the sale was made.
+ */
+export function SaleReceiptModal({ saleId, pageTitle, mine = false, onPrint, onClose }: SaleReceiptModalProps) {
+  //#region Hooks
+  const staffSale = useSale(mine ? undefined : saleId)
+  const myReceipt = useMyReceipt(mine ? saleId : undefined)
+  const { data: sale, isLoading, error } = mine ? myReceipt : staffSale
+  //#endregion
+
+  //#region Columns
+  const currency = sale?.header.currency ?? null
+  const columns = useMemo<ColumnDef<StoreSaleLine>[]>(() => [
+    { id: 'item', header: 'Item Name', accessorFn: (row) => (row.itemCode ? `${row.itemCode} - ${row.itemName}` : row.itemName), enableSorting: false },
+    { id: 'quantity', header: 'Quantity', accessorKey: 'quantity', enableSorting: false },
+    { id: 'price', header: 'Unit Price', accessorFn: (row) => moneyText(row.unitPrice, currency), enableSorting: false },
+    { id: 'discount', header: 'Discount', accessorFn: (row) => moneyText(row.discountAmount, currency), enableSorting: false },
+    { id: 'tax', header: 'Tax', accessorFn: (row) => moneyText(row.taxAmount, currency), enableSorting: false },
+    { id: 'total', header: 'Line Total', accessorFn: (row) => moneyText(row.lineTotal, currency), enableSorting: false },
+    { id: 'returned', header: 'Returned', accessorFn: (row) => row.returnedQuantity, enableSorting: false },
+  ], [currency])
+  //#endregion
+
+  //#region Render
+  return (
+    <Modal
+      id="dlgSaleReceipt"
+      open={saleId !== undefined}
+      onClose={onClose}
+      size="xl"
+      title="Receipt"
+      description={sale ? `${sale.header.receiptNumber} On ${formatDate(sale.header.saleDate)}` : undefined}
+      footer={(
+        <Row gap={2} justify="end">
+          <Button id="btnPrintSaleReceipt" variant="primary" startIcon={<Icon as={Printer} />} disabled={!sale} onClick={() => { if (saleId !== undefined) onPrint(saleId) }}>Print Receipt</Button>
+          <Button id="btnCloseSaleReceipt" variant="outline" startIcon={<Icon as={X} />} onClick={onClose}>Close</Button>
+        </Row>
+      )}
+    >
+      <Show when={isLoading}><PageSpinner /></Show>
+      <Show when={error}><Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert></Show>
+      <Show when={sale}>
+        {sale ? (
+          <Stack gap={4}>
+            <Row gap={3} wrap>
+              <Badge tone={STORE_SALE_STATUS_VIEW[sale.header.status]?.tone ?? 'neutral'}>{STORE_SALE_STATUS_VIEW[sale.header.status]?.label ?? '-'}</Badge>
+              <Text id="txtReceiptCustomer">{`Customer: ${sale.header.memberName ?? sale.header.customerName ?? 'Walk-In Customer'}`}</Text>
+              <Text id="txtReceiptRecordedBy" tone="muted">{`Recorded By ${sale.header.createdByName ?? '-'}`}</Text>
+            </Row>
+            <DataTable id="tblReceiptLines" level="secondary" columns={columns} data={sale.lines} getRowId={(row) => String(row.lineId)} searchable={false} hidePrint initialPageSize={100} emptyTitle="No Items" emptyDescription="This sale has no items." />
+            <Stack gap={1}>
+              <Text id="txtReceiptSubtotal">{`Subtotal: ${moneyText(sale.header.subtotal, currency)}`}</Text>
+              <Text id="txtReceiptDiscount">{`Discount: ${moneyText(sale.header.discountAmount, currency)}`}</Text>
+              <Text id="txtReceiptTax">{`Tax (${String(sale.header.taxRate)} Percent): ${moneyText(sale.header.taxAmount, currency)}`}</Text>
+              <Text id="txtReceiptTotal" size="lg" weight="bold">{`Total: ${moneyText(sale.header.total, currency)}`}</Text>
+            </Stack>
+            <Stack gap={1}>
+              {sale.payments.map((payment) => (
+                <Text key={payment.paymentId} id={`txtReceiptPayment${String(payment.paymentId)}`}>{`${STORE_PAYMENT_METHOD_LABEL[payment.method] ?? 'Other'}: ${moneyText(payment.amount, currency)}${payment.reference ? ` (${payment.reference})` : ''}`}</Text>
+              ))}
+              <Text id="txtReceiptChange" weight="semibold">{`Change Given: ${moneyText(sale.header.changeDue, currency)}`}</Text>
+            </Stack>
+            <Show when={sale.returns.length > 0}>
+              <Stack gap={1}>
+                <Text id="txtReceiptReturnsTitle" weight="semibold">Returns</Text>
+                {sale.returns.map((item) => (
+                  <Text key={item.returnId} id={`txtReceiptReturn${String(item.returnId)}`}>{`${item.returnNumber} On ${formatDate(item.returnDate)}: ${moneyText(item.refundAmount, currency)} Refunded By ${STORE_PAYMENT_METHOD_LABEL[item.refundMethod] ?? 'Other'}`}</Text>
+                ))}
+              </Stack>
+            </Show>
+            <Show when={sale.header.notes}>
+              <Text id="txtReceiptNotes" tone="muted">{sale.header.notes}</Text>
+            </Show>
+          </Stack>
+        ) : null}
+      </Show>
+    </Modal>
+  )
+  //#endregion
+}

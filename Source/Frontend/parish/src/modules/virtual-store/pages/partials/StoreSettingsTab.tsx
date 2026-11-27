@@ -119,6 +119,7 @@ export function StoreSettingsTab({ pageTitle, canWrite }: StoreSettingsTabProps)
             <FormTextField control={control} id="txtStoreCurrency" name="currency" label="Currency" required placeholder="Enter currency, for example USD" maxLength={STORE_FIELD_LIMITS.currencyLength} autoComplete="off" />
           </Show>
           <FormTextField control={control} id="txtStoreStaleAfterDays" name="staleAfterDays" label="Stale After (Days)" required placeholder="Enter days" inputFormat="digits" maxLength={STORE_FIELD_LIMITS.staleAfterDaysDigits} hint="An item not updated for this many days asks members to confirm availability with the office." autoComplete="off" />
+          <FormTextField control={control} id="txtStoreDefaultLowStock" name="defaultLowStock" label="Default Low Stock Level" placeholder="Enter default low stock level" inputFormat="digits" maxLength={STORE_FIELD_LIMITS.quantityDigits} hint="Used for an item that has no Low Stock Level of its own. Leave empty for none." autoComplete="off" />
         </FormGrid>
       </FormSection>
       <Show when={canWrite}>

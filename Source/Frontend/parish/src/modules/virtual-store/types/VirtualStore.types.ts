@@ -1,4 +1,4 @@
-import type { PageQuery } from '@app/api/unwrapEnvelope'
+import type { PagedResult, PageQuery } from '@app/api/unwrapEnvelope'
 
 /** An id and a name of a lookup list (a unit, a publish status, an availability, a category). */
 export interface StoreLookup {
@@ -42,6 +42,7 @@ export interface StoreSetting extends StoreSettingBase {
   noticeFrom: string | null
   noticeTo: string | null
   staleAfterDays: number
+  defaultLowStock: number | null
 }
 
 /** The values of the Store Settings form; every number and time is text. */
@@ -61,6 +62,7 @@ export interface StoreSettingFormValues {
   currency: string
   showQuantity: boolean
   staleAfterDays: string
+  defaultLowStock: string
   hours: StoreHourFormValues[]
 }
 
@@ -89,6 +91,7 @@ export interface StoreSettingInput {
   currency?: string
   showQuantity: boolean
   staleAfterDays: number
+  defaultLowStock?: number
   hours: StoreHourInput[]
 }
 
@@ -437,5 +440,247 @@ export interface StoreStockFilters {
   categoryId: string
   pageIndex: number
 }
+
+//#endregion
+
+//#region Inventory (the stock ledger, feature 119)
+
+/** The sub-tabs of the Inventory tab. */
+export type StoreInventoryTab = 'balance' | 'stockIn' | 'stockOut' | 'adjustments' | 'history' | 'report' | 'lowStock'
+
+/** The tabs of the staff page. */
+export type StoreStaffTab = 'overview' | 'items' | 'categories' | 'inventory' | 'sales' | 'orders' | 'delivery' | 'returns' | 'reports' | 'settings'
+
+/** One row of the stock balance and of the low stock list (`StoreStockBalanceResult`). */
+export interface StoreStockBalanceRow {
+  id: number
+  code: string | null
+  name: string
+  categoryName: string
+  unitName: string | null
+  quantity: number
+  lowStockLevel: number | null
+  availabilityId: number
+  lastUpdated: string
+}
+
+/** The three cards of the stock balance (`StoreStockSummaryResult`). */
+export interface StoreStockSummary {
+  totalItems: number
+  lowStockItems: number
+  outOfStockItems: number
+}
+
+/** One movement of the stock history (`StoreStockMovementResult`). */
+export interface StoreStockMovement {
+  id: number
+  itemId: number
+  itemCode: string | null
+  itemName: string
+  categoryName: string
+  movementType: number
+  quantityChange: number
+  quantityBefore: number
+  quantityAfter: number
+  sourceType: number | null
+  reasonCode: number | null
+  reason: string | null
+  reference: string | null
+  notes: string | null
+  movementDate: string
+  linkedMovementId: number | null
+  canReverse: boolean
+  isReversed: boolean
+  recordedBy: string | null
+  createdAt: string
+}
+
+/** One item of the movement report (`StoreMovementReportRowResult`). */
+export interface StoreMovementReportRow {
+  id: number
+  code: string | null
+  name: string
+  categoryName: string
+  openingBalance: number
+  receipts: number
+  issues: number
+  adjustments: number
+  reversals: number
+  closingBalance: number
+}
+
+/** The totals of the whole movement report (`StoreMovementReportTotalsResult`). */
+export interface StoreMovementReportTotals {
+  openingBalance: number
+  receipts: number
+  issues: number
+  adjustments: number
+  reversals: number
+  closingBalance: number
+}
+
+/** The movement report: a page of items and the totals (`StoreMovementReportResult`). */
+export interface StoreMovementReport {
+  page: PagedResult<StoreMovementReportRow>
+  totals: StoreMovementReportTotals
+}
+
+/** One item option of the stock forms (`StoreStockItemOptionResult`). */
+export interface StoreStockItemOption {
+  id: number
+  code: string | null
+  name: string
+  quantity: number
+  unitName: string | null
+}
+
+/** The outcome of a posting (`StoreStockPostResult`). */
+export interface StoreStockPost {
+  result: number
+  movementId: number | null
+  quantityBefore: number | null
+  quantityAfter: number | null
+  replayed: boolean
+}
+
+/** The query of the stock balance. */
+export interface StoreStockBalanceQuery extends PageQuery {
+  categoryId?: number
+  availabilityId?: number
+}
+
+/** The query of the low stock list. */
+export interface StoreLowStockQuery extends PageQuery {
+  categoryId?: number
+}
+
+/** The query of the stock history. */
+export interface StoreStockMovementQuery extends PageQuery {
+  itemId?: number
+  categoryId?: number
+  movementType?: number
+  dateFrom?: string
+  dateTo?: string
+}
+
+/** The query of the movement report. */
+export interface StoreMovementReportQuery extends PageQuery {
+  categoryId?: number
+  itemId?: number
+  dateFrom?: string
+  dateTo?: string
+}
+
+/** The query of the item options of the stock forms. */
+export interface StoreStockItemOptionsQuery {
+  search?: string
+  categoryId?: number
+  itemId?: number
+}
+
+/** The body of `SaveStockIn` (`StoreStockInDTO`). */
+export interface StoreStockInInput {
+  itemId: number
+  quantity: number
+  sourceType: number
+  movementDate?: string
+  reference?: string
+  notes?: string
+  idempotencyKey: string
+}
+
+/** The body of `SaveStockOut` (`StoreStockOutDTO`). */
+export interface StoreStockOutInput {
+  itemId: number
+  quantity: number
+  reasonCode: number
+  movementDate?: string
+  reference?: string
+  notes?: string
+  idempotencyKey: string
+}
+
+/** The body of `SaveAdjustment` (`StoreAdjustmentDTO`). */
+export interface StoreAdjustmentInput {
+  itemId: number
+  countedQuantity: number
+  reason: string
+  movementDate?: string
+  reference?: string
+  notes?: string
+  idempotencyKey: string
+}
+
+/** The body of `SaveBulkAdjustment` (`StoreBulkAdjustmentDTO`). */
+export interface StoreBulkAdjustmentInput {
+  rows: { itemId: number; countedQuantity: number; reason?: string }[]
+  reason?: string
+  movementDate?: string
+  idempotencyKey: string
+}
+
+/** The body of `ReverseMovement` (`StoreReversalDTO`). */
+export interface StoreReversalInput {
+  movementId: number
+  reason: string
+  idempotencyKey: string
+}
+
+/** The values of the Stock In form. */
+export interface StoreStockInFormValues {
+  itemId: string
+  quantity: string
+  sourceType: string
+  movementDate: string
+  reference: string
+  notes: string
+}
+
+/** The values of the Stock Out form. */
+export interface StoreStockOutFormValues {
+  itemId: string
+  quantity: string
+  reasonCode: string
+  movementDate: string
+  reference: string
+  notes: string
+}
+
+/** The values of the single Adjustment form. */
+export interface StoreAdjustmentFormValues {
+  itemId: string
+  countedQuantity: string
+  reason: string
+  movementDate: string
+  reference: string
+  notes: string
+}
+
+/** The values of the bulk adjustment grid: the counted quantity of each listed item, and the reason of the batch. */
+export interface StoreBulkAdjustmentFormValues {
+  rows: { itemId: number; name: string; current: number; counted: string }[]
+  reason: string
+}
+
+/** The values of the Reverse dialog. */
+export interface StoreReversalFormValues {
+  reason: string
+}
+
+/** A printed stock list (`ReportPrintResult<T>`). */
+export interface StoreInventoryPrint<T> {
+  header: StoreReportHeader
+  title: string
+  filterLines: string[]
+  rows: T[]
+  totalCount: number
+  printedOn: string
+}
+
+/** The list a stock print page prints, with the query it was read with. */
+export type StoreInventoryPrintState =
+  | { kind: 'balance'; query: StoreStockBalanceQuery; backTo: string }
+  | { kind: 'lowStock'; query: StoreLowStockQuery; backTo: string }
+  | { kind: 'movements'; query: StoreStockMovementQuery; backTo: string }
 
 //#endregion

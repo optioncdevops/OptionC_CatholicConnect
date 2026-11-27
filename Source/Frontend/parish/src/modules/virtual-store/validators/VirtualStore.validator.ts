@@ -31,6 +31,10 @@ export const STORE_FIELD_LIMITS = Object.freeze({
   staleAfterDaysMax: 365,
   staleAfterDaysDigits: 3,
   bulkMax: 200,
+  stockReason: 250,
+  stockReference: 100,
+  stockNotes: 500,
+  defaultLowStockMax: 99998,
 } as const)
 
 /** The photo rules of the API: JPEG or PNG of at most 2 MB, at most five photos for an item. */
@@ -45,6 +49,15 @@ export const STORE_AVAILABILITY = Object.freeze({ available: 1, lowStock: 2, out
 /** The bulk operations of `UpdateStoreItemStatus` (`StoreLimits.Operation*`). */
 export const STORE_OPERATION = Object.freeze({ publish: 1, unpublish: 2, archive: 3, restore: 4, feature: 5, unfeature: 6 } as const)
 
+/** The movement types of the stock ledger (`StoreLimits.Movement*`). */
+export const STORE_MOVEMENT_TYPE = Object.freeze({ opening: 1, stockIn: 2, stockOut: 3, adjustment: 4, reversal: 5 } as const)
+
+/** The sources of a Stock In (`StoreLimits.Source*`). */
+export const STORE_SOURCE = Object.freeze({ purchase: 1, donation: 2 } as const)
+
+/** The reasons of a Stock Out (`StoreLimits.Reason*`). */
+export const STORE_STOCK_OUT_REASON = Object.freeze({ damage: 1, loss: 2, internalUse: 3, freeDistribution: 4 } as const)
+
 /** The two ways to change a quantity: set a new number, or add (or subtract) an amount. */
 export const STORE_QUANTITY_MODE = Object.freeze({ set: 'set', adjust: 'adjust' } as const)
 
@@ -53,6 +66,9 @@ export const STORE_SORT = Object.freeze({
   items: { name: 'name', code: 'code', category: 'category', quantity: 'quantity', status: 'status', updated: 'updated' },
   catalog: { featured: 'featured', name: 'name', recent: 'recent', newest: 'newest', price: 'price' },
   categories: { name: 'name', order: 'order' },
+  balance: { name: 'name', code: 'code', category: 'category', quantity: 'quantity' },
+  movements: { date: 'date', item: 'item', type: 'type', quantity: 'quantity' },
+  report: { name: 'name', code: 'code', closing: 'closing' },
 } as const)
 
 /** The texts of the form rules (the same as the API validators). */
@@ -94,6 +110,18 @@ export const STORE_MESSAGES = Object.freeze({
   staleAfterDaysInvalid: 'Stale After Must Be A Whole Number From 1 To 365.',
   hourTimeRequired: 'Opening And Closing Times Are Required For An Open Day.',
   hourCloseBeforeOpen: 'Closing Time Must Be After Opening Time.',
+  reasonRequired: 'Reason Is Required.',
+  stockReasonTooLong: 'Reason Must Be 250 Characters Or Fewer.',
+  itemRequired: 'Item Is Required.',
+  stockQuantityRequired: 'Quantity Is Required.',
+  stockQuantityInvalid: 'Quantity Must Be A Whole Number From 1 To 99999.',
+  countedRequired: 'Counted Quantity Is Required.',
+  countedInvalid: 'Counted Quantity Must Be A Whole Number From 0 To 99999.',
+  sourceRequired: 'Source Is Required.',
+  stockOutReasonRequired: 'Reason Is Required.',
+  referenceTooLong: 'Reference Must Be 100 Characters Or Fewer.',
+  stockNotesTooLong: 'Notes Must Be 500 Characters Or Fewer.',
+  defaultLowStockInvalid: 'Default Low Stock Level Must Be A Whole Number From 0 To 99998.',
 } as const)
 
 /** A whole number written with digits only. */
@@ -148,7 +176,7 @@ export const storeQuantitySchema = z
   .object({
     mode: z.string(),
     quantity: z.string().trim(),
-    reason: z.string().trim().max(STORE_FIELD_LIMITS.reason, STORE_MESSAGES.reasonTooLong),
+    reason: z.string().trim().min(1, STORE_MESSAGES.reasonRequired).max(STORE_FIELD_LIMITS.reason, STORE_MESSAGES.reasonTooLong),
   })
   .superRefine((v, ctx) => {
     if (v.mode === STORE_QUANTITY_MODE.adjust) {
@@ -169,7 +197,7 @@ export const storeQuantityGridSchema = z.object({
       quantity: z.string().trim().min(1, STORE_MESSAGES.quantityRequired).refine((text) => isWholeNumberUpTo(text, STORE_FIELD_LIMITS.quantityMax), STORE_MESSAGES.quantityInvalid),
     }),
   ),
-  reason: z.string().trim().max(STORE_FIELD_LIMITS.reason, STORE_MESSAGES.reasonTooLong),
+  reason: z.string().trim().min(1, STORE_MESSAGES.reasonRequired).max(STORE_FIELD_LIMITS.reason, STORE_MESSAGES.reasonTooLong),
 })
 
 /** The schema of the Store Settings form: the lengths, the https map link, the notice days, the currency when prices are shown, and the open days' times. */
@@ -190,6 +218,7 @@ export const storeSettingSchema = z
     currency: z.string().trim().refine((text) => text === '' || CURRENCY_CODE.test(text), STORE_MESSAGES.currencyInvalid),
     showQuantity: z.boolean(),
     staleAfterDays: z.string().trim().refine((text) => isWholeNumberUpTo(text, STORE_FIELD_LIMITS.staleAfterDaysMax) && numberOf(text) >= STORE_FIELD_LIMITS.staleAfterDaysMin, STORE_MESSAGES.staleAfterDaysInvalid),
+    defaultLowStock: z.string().trim().refine((text) => text === '' || isWholeNumberUpTo(text, STORE_FIELD_LIMITS.defaultLowStockMax), STORE_MESSAGES.defaultLowStockInvalid),
     hours: z.array(z.object({ dayOfWeek: z.number(), isOpen: z.boolean(), openTime: z.string(), closeTime: z.string() })),
   })
   .superRefine((v, ctx) => {
@@ -201,3 +230,62 @@ export const storeSettingSchema = z
       else if (hour.closeTime <= hour.openTime) ctx.addIssue({ code: 'custom', path: ['hours', index, 'closeTime'], message: STORE_MESSAGES.hourCloseBeforeOpen })
     })
   })
+
+//#region Inventory (the stock ledger)
+
+/** The quantity of a Stock In or a Stock Out: a whole number from 1 to 99,999. */
+const stockQuantity = z.string().trim().min(1, STORE_MESSAGES.stockQuantityRequired).refine((text) => isWholeNumberUpTo(text, STORE_FIELD_LIMITS.quantityMax) && numberOf(text) >= 1, STORE_MESSAGES.stockQuantityInvalid)
+
+/** A counted quantity: a whole number from 0 to 99,999. */
+const countedQuantity = z.string().trim().min(1, STORE_MESSAGES.countedRequired).refine((text) => isWholeNumberUpTo(text, STORE_FIELD_LIMITS.quantityMax), STORE_MESSAGES.countedInvalid)
+
+/** The reference and the notes every posting form has. */
+const stockExtras = {
+  movementDate: z.string(),
+  reference: z.string().trim().max(STORE_FIELD_LIMITS.stockReference, STORE_MESSAGES.referenceTooLong),
+  notes: z.string().trim().max(STORE_FIELD_LIMITS.stockNotes, STORE_MESSAGES.stockNotesTooLong),
+}
+
+/** The schema of the Stock In form. */
+export const storeStockInSchema = z.object({
+  itemId: z.string().min(1, STORE_MESSAGES.itemRequired),
+  quantity: stockQuantity,
+  sourceType: z.string().min(1, STORE_MESSAGES.sourceRequired),
+  ...stockExtras,
+})
+
+/** The schema of the Stock Out form. */
+export const storeStockOutSchema = z.object({
+  itemId: z.string().min(1, STORE_MESSAGES.itemRequired),
+  quantity: stockQuantity,
+  reasonCode: z.string().min(1, STORE_MESSAGES.stockOutReasonRequired),
+  ...stockExtras,
+})
+
+/** The schema of the single Adjustment form: the counted quantity and the required reason. */
+export const storeAdjustmentSchema = z.object({
+  itemId: z.string().min(1, STORE_MESSAGES.itemRequired),
+  countedQuantity,
+  reason: z.string().trim().min(1, STORE_MESSAGES.reasonRequired).max(STORE_FIELD_LIMITS.stockReason, STORE_MESSAGES.stockReasonTooLong),
+  ...stockExtras,
+})
+
+/** The schema of the bulk adjustment grid: a valid count for each row that was filled in, and the required reason of the batch. */
+export const storeBulkAdjustmentSchema = z.object({
+  rows: z.array(
+    z.object({
+      itemId: z.number(),
+      name: z.string(),
+      current: z.number(),
+      counted: z.string().trim().refine((text) => text === '' || isWholeNumberUpTo(text, STORE_FIELD_LIMITS.quantityMax), STORE_MESSAGES.countedInvalid),
+    }),
+  ),
+  reason: z.string().trim().min(1, STORE_MESSAGES.reasonRequired).max(STORE_FIELD_LIMITS.stockReason, STORE_MESSAGES.stockReasonTooLong),
+})
+
+/** The schema of the Reverse dialog: the required reason. */
+export const storeReversalSchema = z.object({
+  reason: z.string().trim().min(1, STORE_MESSAGES.reasonRequired).max(STORE_FIELD_LIMITS.stockReason, STORE_MESSAGES.stockReasonTooLong),
+})
+
+//#endregion

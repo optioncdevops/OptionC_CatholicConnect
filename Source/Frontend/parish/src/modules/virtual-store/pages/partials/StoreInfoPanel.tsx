@@ -8,12 +8,22 @@ import { storeHoursLines } from '../../utils/virtualStoreUtils'
 /** The note of the Purchase In Person Only panel: the store informs, nothing is bought online. */
 export const STORE_PURCHASE_NOTE = 'This is a virtual catalogue to help you view items available at our Parish Store. All purchases must be made in person at the parish store during store hours.'
 
+/** The note of the Reserve And Collect panel, shown instead while the parish takes member orders. */
+export const STORE_ORDER_NOTE = 'Add items to your cart and place an order. We hold your items for you and you pay at the parish office when you collect them.'
+
+/** The note of the Reserve, Collect Or Delivery panel, shown while the parish also delivers orders. */
+export const STORE_DELIVERY_PANEL_NOTE = 'Add items to your cart and place an order. We hold your items for you. Choose to collect them at the parish store or to have them delivered, and pay when you collect or receive them.'
+
 export interface StoreInfoPanelProps {
   banner: StoreCatalogBanner
+  /** True while the parish takes member orders (reserve and collect): the panel then explains that instead of saying purchases are in person only. */
+  orderingEnabled?: boolean
+  /** True while the parish also delivers orders: the panel then explains pickup or delivery. */
+  deliveryEnabled?: boolean
 }
 
 /** The side of the member page: Our Parish Store (the hours of the week, the location, the phone and the e-mail) and the Purchase In Person Only note. */
-export function StoreInfoPanel({ banner }: StoreInfoPanelProps) {
+export function StoreInfoPanel({ banner, orderingEnabled = false, deliveryEnabled = false }: StoreInfoPanelProps) {
   //#region Render
   const hoursLines = storeHoursLines(banner.hours)
   return (
@@ -62,8 +72,8 @@ export function StoreInfoPanel({ banner }: StoreInfoPanelProps) {
           </Show>
         </Stack>
       </PrimaryCard>
-      <PrimaryCard id="cardPurchaseInPersonOnly" title="Purchase In Person Only">
-        <Text id="txtStorePurchaseNote">{STORE_PURCHASE_NOTE}</Text>
+      <PrimaryCard id="cardPurchaseInPersonOnly" title={orderingEnabled ? (deliveryEnabled ? 'Reserve, Collect Or Delivery' : 'Reserve And Collect') : 'Purchase In Person Only'}>
+        <Text id="txtStorePurchaseNote">{orderingEnabled ? (deliveryEnabled ? STORE_DELIVERY_PANEL_NOTE : STORE_ORDER_NOTE) : STORE_PURCHASE_NOTE}</Text>
       </PrimaryCard>
     </Stack>
   )

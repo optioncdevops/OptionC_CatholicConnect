@@ -56,7 +56,7 @@ export const STORE_QUANTITY_MODE_OPTIONS: readonly { value: string; label: strin
 export const STORE_CATALOG_PAGE_SIZE = 24
 
 /** The page the print page goes back to, and the path of the list. */
-export const STORE_PATHS = Object.freeze({ list: '/virtual-store', print: '/store-item-print', announcement: '/add-announcement', settings: '/store-settings', settingsRights: '/virtual-store/settings' } as const)
+export const STORE_PATHS = Object.freeze({ list: '/virtual-store', print: '/store-item-print', announcement: '/add-announcement', settingsRights: '/virtual-store/settings' } as const)
 
 //#endregion
 
@@ -329,13 +329,14 @@ export const toStoreSettingFormValues = (setting: StoreSetting): StoreSettingFor
   currency: setting.currency ?? '',
   showQuantity: setting.showQuantity,
   staleAfterDays: intToText(setting.staleAfterDays),
+  defaultLowStock: intToText(setting.defaultLowStock),
   hours: toStoreHourFormValues(setting.hours),
 })
 
 /** A form before the settings arrive (never shown; the page waits for the API). */
 export const emptyStoreSetting = (): StoreSettingFormValues => ({
   isEnabled: false, storeName: '', about: '', location: '', mapLink: '', contactPhone: '', contactEmail: '', hoursNote: '', noticeText: '', noticeFrom: '', noticeTo: '', showPrices: false, currency: '',
-  showQuantity: true, staleAfterDays: '30', hours: toStoreHourFormValues([]),
+  showQuantity: true, staleAfterDays: '30', defaultLowStock: '', hours: toStoreHourFormValues([]),
 })
 
 /** The JSON body of the settings save: the times of a closed day are not sent. */
@@ -355,6 +356,7 @@ export const toStoreSettingInput = (v: StoreSettingFormValues): StoreSettingInpu
   currency: emptyToUndefined(v.currency.trim().toUpperCase()),
   showQuantity: v.showQuantity,
   staleAfterDays: toNumberOrUndefined(v.staleAfterDays) ?? 0,
+  defaultLowStock: toNumberOrUndefined(v.defaultLowStock),
   hours: v.hours.map((hour) => ({ dayOfWeek: hour.dayOfWeek, isOpen: hour.isOpen, openTime: hour.isOpen ? toApiTime(hour.openTime) : undefined, closeTime: hour.isOpen ? toApiTime(hour.closeTime) : undefined })),
 })
 

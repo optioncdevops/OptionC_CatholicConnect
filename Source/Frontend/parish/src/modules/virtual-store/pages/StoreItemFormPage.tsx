@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Megaphone, Save, Send, X } from '@app/components/icons/fontAwesome'
+import { ClipboardList, Megaphone, Save, Send, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
@@ -12,6 +12,7 @@ import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useAddStoreItemImage, useCatalogBanner, useSaveStoreItem, useStoreItem, useStoreItemAnnouncement, useStoreItemOptions, useUpdateStoreItemStatus } from '../hooks/useVirtualStore'
 import type { StoreItemFormValues } from '../types/VirtualStore.types'
+import { STORE_INVENTORY_PATHS } from '../utils/storeInventoryUtils'
 import { STORE_PATHS, announcementState, emptyStoreItem, lookupOptions, storeIdFromState, toStoreItemFormValues, toStoreItemInput } from '../utils/virtualStoreUtils'
 import { STORE_FIELD_LIMITS, STORE_FILE_LIMITS, STORE_OPERATION, STORE_PUBLISH_STATUS, storeItemSchema } from '../validators/VirtualStore.validator'
 import { StoreItemHistoryCard } from './partials/StoreItemHistoryCard'
@@ -38,6 +39,7 @@ function StoreItemForm({ id }: { id: number | undefined }) {
   //#region Hooks
   const navigate = useNavigate()
   const access = useFeatureAccess(STORE_PATHS.list)
+  const inventoryAccess = useFeatureAccess(STORE_INVENTORY_PATHS.rights)
   const options = useStoreItemOptions()
   const banner = useCatalogBanner()
   const existing = useStoreItem(id)
@@ -137,12 +139,15 @@ function StoreItemForm({ id }: { id: number | undefined }) {
             </FormSpan>
           </FormGrid>
         </FormSection>
-        <FormSection id="sectionStoreItemStock" title="Quantity">
+        <FormSection id="sectionStoreItemStock" title="Quantity" description={isEdit ? 'The quantity is the sum of the stock movements. Use Adjust Stock to correct it.' : undefined}>
           <FormGrid cols={3}>
-            <FormTextField control={control} id="txtStoreItemQuantity" name="quantity" label="Quantity Available" required placeholder="Enter quantity available" inputFormat="digits" maxLength={STORE_FIELD_LIMITS.quantityDigits} autoComplete="off" />
+            <FormTextField control={control} id="txtStoreItemQuantity" name="quantity" label={isEdit ? 'Quantity Available' : 'Opening Stock'} required={!isEdit} disabled={isEdit} placeholder="Enter opening stock" inputFormat="digits" maxLength={STORE_FIELD_LIMITS.quantityDigits} hint={isEdit ? 'Changed only by Stock In, Stock Out and Adjustments.' : 'The stock the store starts with. Later changes are made on the Inventory tab.'} autoComplete="off" />
             <FormSelect control={control} id="ddlStoreItemUnit" name="unitId" label="Unit" placeholder="Select unit" options={units} />
             <FormTextField control={control} id="txtStoreItemLowStockLevel" name="lowStockLevel" label="Low Stock Level" placeholder="Enter low stock level" inputFormat="digits" maxLength={STORE_FIELD_LIMITS.quantityDigits} hint="At or below this number the status is Low Stock. Leave it empty and the item never shows Low Stock." autoComplete="off" />
           </FormGrid>
+          <Show when={isEdit && inventoryAccess.canWrite}>
+            <Button id="btnAdjustStoreItemStock" variant="outline" startIcon={<Icon as={ClipboardList} />} onClick={() => { void navigate(STORE_PATHS.list, { state: { tab: 'inventory', inventoryTab: 'adjustments', itemId: id } }) }}>Adjust Stock</Button>
+          </Show>
         </FormSection>
         <Show when={showPrices}>
           <FormSection key="price" id="sectionStoreItemPrice" title="Price" description="Prices are information only. Nothing is bought online.">

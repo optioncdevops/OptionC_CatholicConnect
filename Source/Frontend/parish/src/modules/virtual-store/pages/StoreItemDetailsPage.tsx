@@ -4,6 +4,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Grid, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Badge, Button, Icon, PageSpinner, PrimaryCard } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
+import { useShopOptions } from '../hooks/useStoreOrders'
 import { useCatalogBanner, useCatalogItem } from '../hooks/useVirtualStore'
 import { STORE_PATHS, priceText, quantityText, storeIdFromState } from '../utils/virtualStoreUtils'
 import { StoreBanner } from './partials/StoreBanner'
@@ -24,6 +25,7 @@ export default function StoreItemDetailsPage() {
   const id = storeIdFromState(state)
   const item = useCatalogItem(id)
   const banner = useCatalogBanner()
+  const shopOptions = useShopOptions()
   //#endregion
 
   //#region Render
@@ -90,7 +92,7 @@ export default function StoreItemDetailsPage() {
         </Stack>
       </PrimaryCard>
       <Show when={banner.data}>
-        {banner.data ? <StoreBanner banner={banner.data} /> : null}
+        {banner.data ? <StoreBanner banner={banner.data} orderingEnabled={shopOptions.data?.orderingEnabled === true} deliveryEnabled={shopOptions.data?.deliveryEnabled === true} /> : null}
       </Show>
     </Stack>
   )
