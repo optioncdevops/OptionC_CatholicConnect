@@ -13,6 +13,12 @@ namespace CatholicConnect.Parish.API.Security
         /// <summary>The calls one client address may make per window.</summary>
         public const int PermitLimit = 20;
 
+        /// <summary>The name of the policy of the anonymous payment callback (EnableRateLimiting on StorePaymentCallbackController).</summary>
+        public const string CallbackPolicyName = "StorePaymentCallback";
+
+        /// <summary>The callbacks one client address may make per window: well above the retry rate of the payment provider (the signature is the control, the limit only stops a flood).</summary>
+        public const int CallbackPermitLimit = 600;
+
         /// <summary>The length of the window in seconds.</summary>
         public const int WindowSeconds = 60;
 
@@ -38,6 +44,12 @@ namespace CatholicConnect.Parish.API.Security
                 options.AddPolicy(PolicyName, context => RateLimitPartition.GetFixedWindowLimiter(ClientKey(context), _ => new FixedWindowRateLimiterOptions
                 {
                     PermitLimit = PermitLimit,
+                    Window = TimeSpan.FromSeconds(WindowSeconds),
+                    QueueLimit = 0
+                }));
+                options.AddPolicy(CallbackPolicyName, context => RateLimitPartition.GetFixedWindowLimiter(ClientKey(context), _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = CallbackPermitLimit,
                     Window = TimeSpan.FromSeconds(WindowSeconds),
                     QueueLimit = 0
                 }));

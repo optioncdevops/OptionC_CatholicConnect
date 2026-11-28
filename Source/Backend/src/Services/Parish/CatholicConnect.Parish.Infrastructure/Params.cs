@@ -1450,6 +1450,58 @@ namespace CatholicConnect.Parish.Infrastructure
         }
 
         /// <summary>
+        /// Parameters of StoreInventoryController's procedure (Parish.usp_StoreInventory_Manage); the parish, the category (<see cref="Common.CategoryId"/>), the availability
+        /// (<see cref="Common.AvailabilityId"/>), the search and the paging are those of <see cref="Common"/>, the caller is <see cref="Authentication.UserId"/>.
+        /// </summary>
+        public static class StoreInventory
+        {
+            /// <summary>The item of a stock movement, or the item filter (int).</summary>
+            public const string ItemId = "@ItemId";
+
+            /// <summary>The quantity of a Stock In or a Stock Out (int, positive).</summary>
+            public const string Quantity = "@Quantity";
+
+            /// <summary>The counted quantity of an adjustment (int, 0 to 99,999).</summary>
+            public const string CountedQuantity = "@CountedQuantity";
+
+            /// <summary>The source of a Stock In: 1 Purchase, 2 Donation (tinyint).</summary>
+            public const string SourceType = "@SourceType";
+
+            /// <summary>The reason code of a Stock Out: 1 Damage, 2 Loss, 3 Internal Use, 4 Free Distribution (tinyint).</summary>
+            public const string ReasonCode = "@ReasonCode";
+
+            /// <summary>The reason of an adjustment or a reversal (nvarchar(250)).</summary>
+            public const string Reason = "@Reason";
+
+            /// <summary>The reference of a movement (nvarchar(100)).</summary>
+            public const string Reference = "@Reference";
+
+            /// <summary>The notes of a movement (nvarchar(500)).</summary>
+            public const string Notes = "@Notes";
+
+            /// <summary>The parish-local day of a movement (date), or NULL for today.</summary>
+            public const string MovementDate = "@MovementDate";
+
+            /// <summary>The movement a reversal undoes (bigint).</summary>
+            public const string LinkedMovementId = "@LinkedMovementId";
+
+            /// <summary>The key of one submission (nvarchar(64)): a repeated key posts nothing twice.</summary>
+            public const string IdempotencyKey = "@IdempotencyKey";
+
+            /// <summary>The rows of a bulk adjustment: a table-valued parameter of Parish.StoreAdjustmentType (empty for the other actions).</summary>
+            public const string Adjustments = "@Adjustments";
+
+            /// <summary>The movement type filter of the history (tinyint), or NULL.</summary>
+            public const string MovementType = "@MovementType";
+
+            /// <summary>The first day of the history or report filter (date), or NULL.</summary>
+            public const string DateFrom = "@DateFrom";
+
+            /// <summary>The last day of the history or report filter (date), or NULL.</summary>
+            public const string DateTo = "@DateTo";
+        }
+
+        /// <summary>
         /// Parameters of StoreSettingController's procedure (Parish.usp_StoreSetting_Manage) that no other controller uses; the parish is
         /// <see cref="Common.ParishId"/>, the caller is <see cref="Authentication.UserId"/>.
         /// </summary>
@@ -1499,6 +1551,9 @@ namespace CatholicConnect.Parish.Infrastructure
 
             /// <summary>The days after which an item not updated gets the stale hint (smallint).</summary>
             public const string StaleAfterDays = "@StaleAfterDays";
+
+            /// <summary>The store's default low stock level (int, 0 to 99,998), or NULL for none.</summary>
+            public const string DefaultLowStock = "@DefaultLowStock";
 
             /// <summary>The opening hours: a table-valued parameter of Parish.StoreHourType (empty for the get).</summary>
             public const string Hours = "@Hours";
@@ -1679,6 +1734,278 @@ namespace CatholicConnect.Parish.Infrastructure
         {
             /// <summary>The answers of one response: a table-valued parameter of Parish.SurveyAnswerType (sent by the save only).</summary>
             public const string Answers = "@Answers";
+        }
+
+        /// <summary>
+        /// Parameters of the one procedure of the physical sales (Parish.usp_StoreSale_Manage) shared by StoreSaleController, StoreSaleSettingController, StoreReturnController and
+        /// StoreSalesReportController (Phase B, script 582). The parish (<see cref="Common.ParishId"/>), the role (<see cref="Common.RoleId"/>), the category (<see cref="Common.CategoryId"/>),
+        /// the search and the paging are those of <see cref="Common"/>, the caller is <see cref="Authentication.UserId"/>.
+        /// </summary>
+        public static class StoreSale
+        {
+            /// <summary>The member of a sale, or the member filter (int).</summary>
+            public const string MemberId = "@MemberId";
+
+            /// <summary>The name of a walk-in customer (nvarchar(150)).</summary>
+            public const string CustomerName = "@CustomerName";
+
+            /// <summary>The discount type of a sale: 1 percent, 2 amount (tinyint).</summary>
+            public const string DiscountType = "@DiscountType";
+
+            /// <summary>The discount value of a sale: the percent or the amount (decimal(18, 2)).</summary>
+            public const string DiscountValue = "@DiscountValue";
+
+            /// <summary>The notes of a sale or of a return (nvarchar(500)).</summary>
+            public const string Notes = "@Notes";
+
+            /// <summary>The key of the submission of a sale or a return (nvarchar(64)).</summary>
+            public const string IdempotencyKey = "@IdempotencyKey";
+
+            /// <summary>The lines of a sale (Parish.StoreSaleLineType).</summary>
+            public const string Lines = "@Lines";
+
+            /// <summary>The payments of a sale (Parish.StoreSalePaymentType).</summary>
+            public const string Payments = "@Payments";
+
+            /// <summary>The sale to read or to return from (bigint).</summary>
+            public const string SaleId = "@SaleId";
+
+            /// <summary>The receipt number to look a sale up by (nvarchar(30)).</summary>
+            public const string ReceiptNumber = "@ReceiptNumber";
+
+            /// <summary>The first day of a list or report (date).</summary>
+            public const string DateFrom = "@DateFrom";
+
+            /// <summary>The last day of a list or report (date).</summary>
+            public const string DateTo = "@DateTo";
+
+            /// <summary>The payment method filter: 1 Cash, 2 Card, 3 Check, 4 Other (tinyint).</summary>
+            public const string PaymentMethod = "@PaymentMethod";
+
+            /// <summary>The sale status filter: 1 Completed, 2 Partially Returned, 3 Fully Returned (tinyint).</summary>
+            public const string SaleStatus = "@SaleStatus";
+
+            /// <summary>The reason of a return (nvarchar(250)).</summary>
+            public const string Reason = "@Reason";
+
+            /// <summary>The refund method of a return: 1 Cash, 2 Card, 3 Check, 4 Other (tinyint).</summary>
+            public const string RefundMethod = "@RefundMethod";
+
+            /// <summary>The lines of a return (Parish.StoreReturnLineType).</summary>
+            public const string ReturnLines = "@ReturnLines";
+
+            /// <summary>The return to read (bigint).</summary>
+            public const string ReturnId = "@ReturnId";
+
+            /// <summary>The tax rate of the store in percent (decimal(5, 2)).</summary>
+            public const string TaxRate = "@TaxRate";
+
+            /// <summary>The prefix of the receipt numbers (nvarchar(10)).</summary>
+            public const string ReceiptPrefix = "@ReceiptPrefix";
+
+            /// <summary>The footer text of a receipt (nvarchar(250)).</summary>
+            public const string ReceiptFooter = "@ReceiptFooter";
+
+            /// <summary>The days after a sale in which a return is accepted, or null for no limit (int).</summary>
+            public const string ReturnPeriodDays = "@ReturnPeriodDays";
+
+            /// <summary>The highest discount in percent a user other than Admin and Pastor may give (decimal(5, 2)).</summary>
+            public const string StaffMaxDiscountPercent = "@StaffMaxDiscountPercent";
+        }
+
+        /// <summary>
+        /// Parameters of the two procedures of the Virtual Store orders (Parish.usp_StoreShop_Manage for the member and Parish.usp_StoreOrder_Manage for the parish office, Phase C,
+        /// script 585) shared by StoreShopController, StoreOrderController and StoreOrderSettingController. The parish (<see cref="Common.ParishId"/>), the search and the paging are those of
+        /// <see cref="Common"/>, the caller is <see cref="Authentication.UserId"/>; the notes, the submission key, the reason, the payments, the member, the sale, the receipt number and
+        /// the days are those of <see cref="StoreSale"/>.
+        /// </summary>
+        public static class StoreOrder
+        {
+            /// <summary>The item of a cart line (int).</summary>
+            public const string ItemId = "@ItemId";
+
+            /// <summary>The quantity of a cart line, 0 removes the line (int).</summary>
+            public const string Quantity = "@Quantity";
+
+            /// <summary>The order to read, change or cancel (bigint).</summary>
+            public const string OrderId = "@OrderId";
+
+            /// <summary>The order status filter: 1 New, 2 Confirmed, 3 Packed, 4 Ready For Pickup, 5 Completed, 6 Cancelled (tinyint).</summary>
+            public const string OrderStatus = "@OrderStatus";
+
+            /// <summary>The status an order is moved to: 2 Confirmed, 3 Packed or 4 Ready For Pickup (tinyint).</summary>
+            public const string ToStatus = "@ToStatus";
+
+            /// <summary>The orders that expire within this many hours (int).</summary>
+            public const string ExpiringHours = "@ExpiringHours";
+
+            /// <summary>The note written in the status history of an order (nvarchar(250)).</summary>
+            public const string Note = "@Note";
+
+            /// <summary>The hours added to the hold of an order (int).</summary>
+            public const string Hours = "@Hours";
+
+            /// <summary>Whether members may place orders (bit).</summary>
+            public const string OrderingEnabled = "@OrderingEnabled";
+
+            /// <summary>The hours an order is held (int).</summary>
+            public const string ReservationHours = "@ReservationHours";
+
+            /// <summary>The most open orders a member may have (int).</summary>
+            public const string MaxOpenOrdersPerMember = "@MaxOpenOrdersPerMember";
+
+            /// <summary>The most lines an order may have (int).</summary>
+            public const string MaxLinesPerOrder = "@MaxLinesPerOrder";
+
+            /// <summary>The pickup instructions shown to members (nvarchar(500)).</summary>
+            public const string PickupInstructions = "@PickupInstructions";
+
+            /// <summary>The most orders the expiry job closes in one call (int).</summary>
+            public const string Batch = "@Batch";
+
+            /// <summary>The notifications written to the members after an order change: a JSON array (nvarchar(max)), used with QueryText.StoreOrderNotificationInsert.</summary>
+            public const string Notifications = "@Notifications";
+
+            /// <summary>Whether delivery is on (bit; the order procedure takes it with the order settings, Phase E).</summary>
+            public const string DeliveryEnabled = "@DeliveryEnabled";
+
+            /// <summary>Whether cash on delivery is allowed (bit).</summary>
+            public const string AllowCashOnDelivery = "@AllowCashOnDelivery";
+
+            /// <summary>The note shown to members about delivery (nvarchar(500)).</summary>
+            public const string DeliveryNote = "@DeliveryNote";
+        }
+
+        /// <summary>
+        /// Parameters of the member side of the delivery (Parish.usp_StoreShop_Manage, Phase E, script 591) used by StoreShopController only: the fulfilment type and the delivery
+        /// address of an order, and the ZIP code the fee is asked for. The address lines and the city are those of <see cref="Common"/>.
+        /// </summary>
+        public static class StoreShop
+        {
+            /// <summary>The fulfilment type of an order: 1 Pickup, 2 Delivery (tinyint).</summary>
+            public const string FulfilmentType = "@FulfilmentType";
+
+            /// <summary>The name of the person who receives a delivery (nvarchar(100)).</summary>
+            public const string RecipientName = "@RecipientName";
+
+            /// <summary>The phone number of a delivery (nvarchar(30)).</summary>
+            public const string Phone = "@Phone";
+
+            /// <summary>The state of a delivery address (nvarchar(50)).</summary>
+            public const string State = "@State";
+
+            /// <summary>The ZIP code of a delivery address, or the ZIP code a fee is asked for (nvarchar(10)).</summary>
+            public const string Zip = "@Zip";
+
+            /// <summary>The delivery instructions of the member (nvarchar(300)).</summary>
+            public const string Instructions = "@Instructions";
+        }
+
+        /// <summary>
+        /// Parameters of the delivery procedure (Parish.usp_StoreDelivery_Manage, Phase E, script 590) used by StoreDeliveryController only. The parish (<see cref="Common.ParishId"/>),
+        /// the zone name (<see cref="Common.Name"/>), the active flag (<see cref="Common.IsActive"/>), the search and the paging are those of <see cref="Common"/>; the order, its status
+        /// and the note are those of <see cref="StoreOrder"/>; the days, the reason, the submission key and the payments are those of <see cref="StoreSale"/>; the caller is
+        /// <see cref="Authentication.UserId"/>.
+        /// </summary>
+        public static class StoreDelivery
+        {
+            /// <summary>The delivery zone to read, save or delete, or the zone filter (int).</summary>
+            public const string ZoneId = "@ZoneId";
+
+            /// <summary>The comma-separated ZIP prefixes of a zone (nvarchar(200)).</summary>
+            public const string ZipPrefixes = "@ZipPrefixes";
+
+            /// <summary>The delivery fee of a zone (decimal(10, 2)).</summary>
+            public const string Fee = "@Fee";
+
+            /// <summary>The item subtotal from which a zone delivers free, or null (decimal(10, 2)).</summary>
+            public const string FreeAbove = "@FreeAbove";
+
+            /// <summary>The carrier of a shipment (nvarchar(60)).</summary>
+            public const string Carrier = "@Carrier";
+
+            /// <summary>The tracking number of a shipment (nvarchar(80)).</summary>
+            public const string TrackingNumber = "@TrackingNumber";
+
+            /// <summary>The damaged items of a return to the parish (Parish.StoreDeliveryDamagedType).</summary>
+            public const string Damaged = "@Damaged";
+
+            /// <summary>The column name of the table type Parish.StoreDeliveryDamagedType (a table column, not a SQL parameter: no at sign).</summary>
+            public const string DamagedItemColumn = "ItemId";
+        }
+
+        /// <summary>
+        /// Parameters of the online payment procedure (Parish.usp_StorePayment_Manage, Phase D, script 595 and 598) used by the payment controllers and the payment job. The
+        /// parish (<see cref="Common.ParishId"/>), the paging and the search are those of <see cref="Common"/>; the order (<see cref="StoreOrder.OrderId"/>), the batch
+        /// (<see cref="StoreOrder.Batch"/>), the submission key, the reason, the return and the days are those of <see cref="StoreSale"/>; the caller is <see cref="Authentication.UserId"/>.
+        /// </summary>
+        public static class StorePayment
+        {
+            /// <summary>The payment attempt (the gateway PaymentId, int).</summary>
+            public const string AttemptId = "@AttemptId";
+
+            /// <summary>The refund (bigint).</summary>
+            public const string RefundId = "@RefundId";
+
+            /// <summary>Whether online payment is on (bit).</summary>
+            public const string OnlinePaymentEnabled = "@OnlinePaymentEnabled";
+
+            /// <summary>Whether pay at pickup is allowed (bit).</summary>
+            public const string AllowPayAtPickup = "@AllowPayAtPickup";
+
+            /// <summary>The minutes an unpaid online order is held (int).</summary>
+            public const string PaymentHoldMinutes = "@PaymentHoldMinutes";
+
+            /// <summary>The organisation id at the provider (int).</summary>
+            public const string ProviderOrganizationId = "@ProviderOrganizationId";
+
+            /// <summary>The merchant key, written once and never read back (nvarchar(200)).</summary>
+            public const string OrgKey = "@OrgKey";
+
+            /// <summary>The passphrase the merchant key is encrypted with (nvarchar(200), a secret of the settings, never a request value).</summary>
+            public const string EncryptionKey = "@EncryptionKey";
+
+            /// <summary>Whether the provider activated the account (bit).</summary>
+            public const string IsCardEnabled = "@IsCardEnabled";
+
+            /// <summary>Whether the call comes from the provider's settings push (bit).</summary>
+            public const string FromProvider = "@FromProvider";
+
+            /// <summary>The time the hosted page stops working (datetime2(3)).</summary>
+            public const string PageExpiresAt = "@PageExpiresAt";
+
+            /// <summary>The reference of the payment at the provider (nvarchar(100)).</summary>
+            public const string GatewayReference = "@GatewayReference";
+
+            /// <summary>The status of a provider event, 0 to 7 (tinyint).</summary>
+            public const string GatewayStatus = "@GatewayStatus";
+
+            /// <summary>The provider's event key, or null (nvarchar(100)).</summary>
+            public const string EventKey = "@EventKey";
+
+            /// <summary>The SHA-256 of the raw body of a callback (binary(32)).</summary>
+            public const string BodyHash = "@BodyHash";
+
+            /// <summary>The amount a provider event or a refund names (decimal(18, 2)).</summary>
+            public const string Amount = "@Amount";
+
+            /// <summary>The fixed failure code (tinyint).</summary>
+            public const string FailureCode = "@FailureCode";
+
+            /// <summary>The status a refund result records (tinyint).</summary>
+            public const string RefundStatus = "@RefundStatus";
+
+            /// <summary>The reference of a refund at the provider (nvarchar(100)).</summary>
+            public const string GatewayRefundReference = "@GatewayRefundReference";
+
+            /// <summary>Whether the refund is created Manual Pending because the gateway has no refund call (bit).</summary>
+            public const string ManualOnly = "@ManualOnly";
+
+            /// <summary>The attempt status filter of the queue (tinyint).</summary>
+            public const string AttemptStatus = "@AttemptStatus";
+
+            /// <summary>The payment mode of a placed order: 1 Pay At Handover, 2 Pay Online (tinyint).</summary>
+            public const string PaymentMode = "@PaymentMode";
         }
 
         /// <summary>

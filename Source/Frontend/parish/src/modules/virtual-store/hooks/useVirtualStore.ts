@@ -3,7 +3,8 @@ import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { virtualStoreService } from '../services/virtualStoreService'
 import type {
   StoreCatalogQuery, StoreCategoryInput, StoreCategoryQuery, StoreItemAnnouncement, StoreItemInput, StoreItemMainImageInput, StoreItemQuantitiesInput, StoreItemQuantityInput, StoreItemQuery,
-  StoreItemStatusInput, StoreSettingInput,
+  StoreItemStatusInput, StoreSettingInput, StoreAdjustmentInput, StoreBulkAdjustmentInput, StoreLowStockQuery, StoreMovementReportQuery, StoreReversalInput, StoreStockBalanceQuery,
+  StoreStockInInput, StoreStockItemOptionsQuery, StoreStockMovementQuery, StoreStockOutInput, StoreStockPost,
 } from '../types/VirtualStore.types'
 
 /** Query keys of the Virtual Store module; a list key holds the whole query. */
@@ -24,6 +25,13 @@ export const virtualStoreKeys = {
   itemHistory: (id: number) => ['virtual-store', 'item-history', id] as const,
   print: (query: StoreItemQuery) => ['virtual-store', 'print', query] as const,
   setting: ['virtual-store', 'setting'] as const,
+  stockBalance: (query: StoreStockBalanceQuery) => ['virtual-store', 'stock-balance', query] as const,
+  stockSummary: ['virtual-store', 'stock-summary'] as const,
+  stockMovements: (query: StoreStockMovementQuery) => ['virtual-store', 'stock-movements', query] as const,
+  movementReport: (query: StoreMovementReportQuery) => ['virtual-store', 'movement-report', query] as const,
+  lowStock: (query: StoreLowStockQuery) => ['virtual-store', 'low-stock', query] as const,
+  stockItemOptions: (query: StoreStockItemOptionsQuery) => ['virtual-store', 'stock-item-options', query] as const,
+  stockPrint: (kind: string, query: object) => ['virtual-store', 'stock-print', kind, query] as const,
 }
 
 //#region Catalogue (members)
@@ -173,6 +181,90 @@ export const useStoreSetting = (enabled: boolean) =>
 export function useSaveStoreSetting() {
   const client = useQueryClient()
   return useMutation({ mutationFn: (input: StoreSettingInput): Promise<ApiResult<null>> => virtualStoreService.saveSetting(input), onSuccess: () => client.invalidateQueries({ queryKey: virtualStoreKeys.all }) })
+}
+
+//#endregion
+
+//#region Inventory (the stock ledger)
+
+export const useStockBalance = (query: StoreStockBalanceQuery) =>
+  useQuery({ queryKey: virtualStoreKeys.stockBalance(query), queryFn: () => virtualStoreService.stockBalance(query), select: (result) => result.data, placeholderData: keepPreviousData })
+
+/** The three cards of the stock balance. */
+export const useStockSummary = () =>
+  useQuery({ queryKey: virtualStoreKeys.stockSummary, queryFn: () => virtualStoreService.stockSummary(), select: (result) => result.data })
+
+export const useStockMovements = (query: StoreStockMovementQuery) =>
+  useQuery({ queryKey: virtualStoreKeys.stockMovements(query), queryFn: () => virtualStoreService.stockMovements(query), select: (result) => result.data, placeholderData: keepPreviousData })
+
+export const useMovementReport = (query: StoreMovementReportQuery) =>
+  useQuery({ queryKey: virtualStoreKeys.movementReport(query), queryFn: () => virtualStoreService.movementReport(query), select: (result) => result.data, placeholderData: keepPreviousData })
+
+export const useLowStock = (query: StoreLowStockQuery) =>
+  useQuery({ queryKey: virtualStoreKeys.lowStock(query), queryFn: () => virtualStoreService.lowStock(query), select: (result) => result.data, placeholderData: keepPreviousData })
+
+/** The items of the item select of the stock forms (at most 50, searched on the server). */
+export const useStockItemOptions = (query: StoreStockItemOptionsQuery) =>
+  useQuery({ queryKey: virtualStoreKeys.stockItemOptions(query), queryFn: () => virtualStoreService.stockItemOptions(query), select: (result) => result.data, placeholderData: keepPreviousData })
+
+/** The query used as a placeholder while a print page has no list to print (the print is not read then). */
+const NO_PRINT_QUERY = { pageNumber: 1, pageSize: 1 }
+
+/** The print of the stock balance (every row, at most 2,000) for the print page. */
+export const useStockBalancePrint = (query: StoreStockBalanceQuery | undefined) =>
+  useQuery({ queryKey: virtualStoreKeys.stockPrint('balance', query ?? NO_PRINT_QUERY), queryFn: () => virtualStoreService.printStockBalance(query ?? NO_PRINT_QUERY), select: (result) => result.data, enabled: query !== undefined, gcTime: 0, retry: false })
+
+/** The print of the low stock list for the print page. */
+export const useLowStockPrint = (query: StoreLowStockQuery | undefined) =>
+  useQuery({ queryKey: virtualStoreKeys.stockPrint('lowStock', query ?? NO_PRINT_QUERY), queryFn: () => virtualStoreService.printLowStock(query ?? NO_PRINT_QUERY), select: (result) => result.data, enabled: query !== undefined, gcTime: 0, retry: false })
+
+/** The print of the stock history for the print page. */
+export const useStockMovementsPrint = (query: StoreStockMovementQuery | undefined) =>
+  useQuery({ queryKey: virtualStoreKeys.stockPrint('movements', query ?? NO_PRINT_QUERY), queryFn: () => virtualStoreService.printStockMovements(query ?? NO_PRINT_QUERY), select: (result) => result.data, enabled: query !== undefined, gcTime: 0, retry: false })
+
+/** The `.xlsx` of the stock balance. */
+export function useStockBalanceExport() {
+  return useMutation({ mutationFn: (query: StoreStockBalanceQuery): Promise<Blob> => virtualStoreService.exportStockBalance(query) })
+}
+
+/** The `.xlsx` of the low stock list. */
+export function useLowStockExport() {
+  return useMutation({ mutationFn: (query: StoreLowStockQuery): Promise<Blob> => virtualStoreService.exportLowStock(query) })
+}
+
+/** The `.xlsx` of the stock history. */
+export function useStockMovementsExport() {
+  return useMutation({ mutationFn: (query: StoreStockMovementQuery): Promise<Blob> => virtualStoreService.exportStockMovements(query) })
+}
+
+/** A Stock In; every list of the module refetches. */
+export function useStockIn() {
+  const client = useQueryClient()
+  return useMutation({ mutationFn: (input: StoreStockInInput): Promise<ApiResult<StoreStockPost>> => virtualStoreService.stockIn(input), onSuccess: () => client.invalidateQueries({ queryKey: virtualStoreKeys.all }) })
+}
+
+/** A Stock Out; every list of the module refetches. */
+export function useStockOut() {
+  const client = useQueryClient()
+  return useMutation({ mutationFn: (input: StoreStockOutInput): Promise<ApiResult<StoreStockPost>> => virtualStoreService.stockOut(input), onSuccess: () => client.invalidateQueries({ queryKey: virtualStoreKeys.all }) })
+}
+
+/** An Adjustment to a counted quantity; every list of the module refetches. */
+export function useAdjustStock() {
+  const client = useQueryClient()
+  return useMutation({ mutationFn: (input: StoreAdjustmentInput): Promise<ApiResult<StoreStockPost>> => virtualStoreService.adjust(input), onSuccess: () => client.invalidateQueries({ queryKey: virtualStoreKeys.all }) })
+}
+
+/** The adjustments of many items at once; every list of the module refetches. */
+export function useAdjustStockBulk() {
+  const client = useQueryClient()
+  return useMutation({ mutationFn: (input: StoreBulkAdjustmentInput): Promise<ApiResult<StoreStockPost>> => virtualStoreService.adjustBulk(input), onSuccess: () => client.invalidateQueries({ queryKey: virtualStoreKeys.all }) })
+}
+
+/** A Reversal of a movement; every list of the module refetches. */
+export function useReverseMovement() {
+  const client = useQueryClient()
+  return useMutation({ mutationFn: (input: StoreReversalInput): Promise<ApiResult<StoreStockPost>> => virtualStoreService.reverse(input), onSuccess: () => client.invalidateQueries({ queryKey: virtualStoreKeys.all }) })
 }
 
 //#endregion

@@ -1,4 +1,4 @@
-import { Eye, Sparkles } from '@app/components/icons/fontAwesome'
+import { Eye, Plus, Sparkles } from '@app/components/icons/fontAwesome'
 import { Row, Show, Stack, Text } from '@app/components/layout'
 import { Badge, Button, Icon, SecondaryCard } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
@@ -14,10 +14,14 @@ export interface StoreItemCardProps {
   /** `grid` stacks the photo above the text (a card of the grid); `list` puts a small photo beside the text (a row of the list view). */
   layout?: 'grid' | 'list'
   onOpen: (item: StoreCatalogItem) => void
+  /** When ordering is on for the signed-in member: adds one unit of the item to the cart. Without it the card has no Add To Cart button. */
+  onAddToCart?: (item: StoreCatalogItem) => void
+  /** True while a cart change is being saved. */
+  addingToCart?: boolean
 }
 
 /** One card of the catalogue: the photo, the status and the tags, the name and the item code, the short description, the quantity with its unit and the price when the store shows them. */
-export function StoreItemCard({ item, currency, layout = 'grid', onOpen }: StoreItemCardProps) {
+export function StoreItemCard({ item, currency, layout = 'grid', onOpen, onAddToCart, addingToCart = false }: StoreItemCardProps) {
   //#region Render
   const quantity = quantityText(item.quantity, item.unitName)
   const price = priceText(item.price, currency, item.priceNote)
@@ -50,7 +54,12 @@ export function StoreItemCard({ item, currency, layout = 'grid', onOpen }: Store
         <Text size="xs" tone="muted">Please Confirm Availability With The Office.</Text>
       </Show>
       <Text size="xs" tone="subtle">{`Last Updated ${formatDate(item.lastUpdated)}`}</Text>
-      <Button id={`btnViewStoreItem${String(item.id)}`} variant="outline" size="sm" startIcon={<Icon as={Eye} />} onClick={() => { onOpen(item) }}>View Details</Button>
+      <Row gap={2} wrap>
+        <Button id={`btnViewStoreItem${String(item.id)}`} variant="outline" size="sm" startIcon={<Icon as={Eye} />} onClick={() => { onOpen(item) }}>View Details</Button>
+        <Show when={onAddToCart}>
+          <Button id={`btnAddStoreItemToCart${String(item.id)}`} variant="primary" size="sm" startIcon={<Icon as={Plus} />} loading={addingToCart} onClick={() => { onAddToCart?.(item) }}>Add To Cart</Button>
+        </Show>
+      </Row>
     </Stack>
   )
   return (
