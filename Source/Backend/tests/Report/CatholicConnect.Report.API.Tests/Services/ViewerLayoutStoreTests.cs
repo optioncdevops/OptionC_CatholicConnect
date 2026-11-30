@@ -1,8 +1,8 @@
 namespace CatholicConnect.Report.API.Tests.Services
 {
     /// <summary>
-    /// Tests for <see cref="ViewerLayoutStore"/>: the known and unknown report names, the layout of the Diocese List, the filters read from the report
-    /// URL (the four sacrament certificates included), the data set on the report, and the refusals (an invalid filter, a refusal of the service) shown with the API's message.
+    /// Tests for <see cref="ViewerLayoutStore"/>: the known and unknown report names, the layouts of the four sacrament certificates, the entry id read from the report
+    /// URL, the data set on the report, and the refusals (an invalid id, a refusal of the service) shown with the API's message.
     /// </summary>
     public class ViewerLayoutStoreTests
     {
@@ -10,7 +10,7 @@ namespace CatholicConnect.Report.API.Tests.Services
 
         private ViewerLayoutStore Storage()
         {
-            return new ViewerLayoutStore(_service, new DioceseListReportQueryDTOValidator(), new BaptismCertificateReportQueryDTOValidator(), new CertificateReportQueryDTOValidator());
+            return new ViewerLayoutStore(_service, new BaptismCertificateReportQueryDTOValidator(), new CertificateReportQueryDTOValidator());
         }
 
         [Fact]
@@ -63,7 +63,7 @@ namespace CatholicConnect.Report.API.Tests.Services
 
         [Theory]
         [InlineData(PrintCatalog.ConfirmationCertificate)]
-        [InlineData(PrintCatalog.EucharistCertificate)]
+        [InlineData(PrintCatalog.HolyCommunionCertificate)]
         [InlineData(PrintCatalog.MatrimonyCertificate)]
         public void GetData_SacramentCertificate_ReturnsTheLayout(string name)
         {
@@ -84,13 +84,13 @@ namespace CatholicConnect.Report.API.Tests.Services
         }
 
         [Fact]
-        public async Task AfterGetDataAsync_EucharistCertificateWithId_PassesTheIdAndSetsTheRow()
+        public async Task AfterGetDataAsync_HolyCommunionCertificateWithId_PassesTheIdAndSetsTheRow()
         {
             using var report = new XtraReport();
 
-            await Storage().AfterGetDataAsync("EucharistCertificate?id=8", report);
+            await Storage().AfterGetDataAsync("HolyCommunionCertificate?id=8", report);
 
-            Assert.Same(_service.Eucharists, report.DataSource);
+            Assert.Same(_service.HolyCommunions, report.DataSource);
             Assert.Equal(8, _service.ReceivedSacramentQuery?.Id);
         }
 
@@ -108,8 +108,8 @@ namespace CatholicConnect.Report.API.Tests.Services
         [Theory]
         [InlineData("ConfirmationCertificate")]
         [InlineData("ConfirmationCertificate?id=abc")]
-        [InlineData("EucharistCertificate?id=0")]
-        [InlineData("EucharistCertificate?id=")]
+        [InlineData("HolyCommunionCertificate?id=0")]
+        [InlineData("HolyCommunionCertificate?id=")]
         [InlineData("MatrimonyCertificate?id=-3")]
         public async Task AfterGetDataAsync_SacramentCertificateWithoutAValidId_ThrowsCertificateEntryInvalidWithoutCallingTheService(string url)
         {
@@ -123,7 +123,7 @@ namespace CatholicConnect.Report.API.Tests.Services
 
         [Theory]
         [InlineData("ConfirmationCertificate?id=99")]
-        [InlineData("EucharistCertificate?id=99")]
+        [InlineData("HolyCommunionCertificate?id=99")]
         [InlineData("MatrimonyCertificate?id=99")]
         public async Task AfterGetDataAsync_SacramentCertificateRefused_ThrowsTheServiceMessage(string url)
         {
@@ -139,45 +139,18 @@ namespace CatholicConnect.Report.API.Tests.Services
         [Fact]
         public void CanSetData_AnyUrl_ReturnsFalse()
         {
-            Assert.False(Storage().CanSetData(PrintCatalog.DioceseList));
+            Assert.False(Storage().CanSetData(PrintCatalog.BaptismCertificate));
         }
 
         [Theory]
-        [InlineData("DioceseList", true)]
-        [InlineData("DioceseList?search=Ma", true)]
-        [InlineData("Users", true)]
-        [InlineData("Users?isClosed=false", true)]
         [InlineData("BaptismCertificate?id=7", true)]
         [InlineData("ConfirmationCertificate?id=7", true)]
-        [InlineData("EucharistCertificate?id=7", true)]
+        [InlineData("HolyCommunionCertificate?id=7", true)]
         [InlineData("MatrimonyCertificate?id=7", true)]
         [InlineData("Unknown", false)]
         public void IsValidUrl_ReportName_ReturnsWhetherTheReportIsKnown(string url, bool expected)
         {
             Assert.Equal(expected, Storage().IsValidUrl(url));
-        }
-
-        [Theory]
-        [InlineData(PrintCatalog.DioceseList)]
-        [InlineData(PrintCatalog.Users)]
-        public void GetData_KnownReport_ReturnsTheLayout(string name)
-        {
-            byte[] layout = Storage().GetData(name);
-
-            Assert.NotEmpty(layout);
-        }
-
-        [Fact]
-        public async Task AfterGetDataAsync_UsersWithFilters_PassesTheFiltersAndSetsTheDioceseRows()
-        {
-            using var report = new XtraReport();
-
-            await Storage().AfterGetDataAsync("Users?search=Ma&isClosed=false", report);
-
-            Assert.Same(_service.Rows, report.DataSource);
-            Assert.NotNull(_service.ReceivedQuery);
-            Assert.Equal("Ma", _service.ReceivedQuery.Search);
-            Assert.False(_service.ReceivedQuery.IsClosed);
         }
 
         [Fact]
@@ -186,69 +159,6 @@ namespace CatholicConnect.Report.API.Tests.Services
             var error = Assert.Throws<FaultException>(() => Storage().GetData("Unknown"));
 
             Assert.Equal(ReportMessages.ReportNotFound, error.Message);
-        }
-
-        [Fact]
-        public async Task AfterGetDataAsync_DioceseListWithFilters_PassesTheFiltersAndSetsTheRows()
-        {
-            using var report = new XtraReport();
-
-            await Storage().AfterGetDataAsync("DioceseList?search=%20Ma%20&isClosed=true&sortBy=code&sortDescending=true", report);
-
-            Assert.Same(_service.Rows, report.DataSource);
-            Assert.NotNull(_service.ReceivedQuery);
-            Assert.Equal("Ma", _service.ReceivedQuery.Search);
-            Assert.True(_service.ReceivedQuery.IsClosed);
-            Assert.Equal("code", _service.ReceivedQuery.SortBy);
-            Assert.True(_service.ReceivedQuery.SortDescending);
-        }
-
-        [Fact]
-        public async Task AfterGetDataAsync_DioceseListWithoutFilters_PassesEmptyFilters()
-        {
-            using var report = new XtraReport();
-
-            await Storage().AfterGetDataAsync(PrintCatalog.DioceseList, report);
-
-            Assert.NotNull(_service.ReceivedQuery);
-            Assert.Null(_service.ReceivedQuery.Search);
-            Assert.Null(_service.ReceivedQuery.IsClosed);
-            Assert.Null(_service.ReceivedQuery.SortBy);
-            Assert.False(_service.ReceivedQuery.SortDescending);
-        }
-
-        [Fact]
-        public async Task AfterGetDataAsync_StatusNotABoolean_ThrowsIsClosedInvalidWithoutCallingTheService()
-        {
-            using var report = new XtraReport();
-
-            var error = await Assert.ThrowsAsync<FaultException>(() => Storage().AfterGetDataAsync("DioceseList?isClosed=maybe", report));
-
-            Assert.Equal(ReportMessages.IsClosedInvalid, error.Message);
-            Assert.Null(_service.ReceivedQuery);
-        }
-
-        [Fact]
-        public async Task AfterGetDataAsync_InvalidSort_ThrowsTheValidatorMessageWithoutCallingTheService()
-        {
-            using var report = new XtraReport();
-
-            var error = await Assert.ThrowsAsync<FaultException>(() => Storage().AfterGetDataAsync("DioceseList?sortBy=1x", report));
-
-            Assert.Equal(ValidationMessages.SortByInvalid, error.Message);
-            Assert.Null(_service.ReceivedQuery);
-        }
-
-        [Fact]
-        public async Task AfterGetDataAsync_ServiceRefuses_ThrowsTheServiceMessage()
-        {
-            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.Forbidden, StatusMessage = ErrorMessages.Forbidden };
-            using var report = new XtraReport();
-
-            var error = await Assert.ThrowsAsync<FaultException>(() => Storage().AfterGetDataAsync(PrintCatalog.DioceseList, report));
-
-            Assert.Equal(ErrorMessages.Forbidden, error.Message);
-            Assert.Null(report.DataSource);
         }
 
         [Fact]
@@ -262,30 +172,14 @@ namespace CatholicConnect.Report.API.Tests.Services
         }
 
         /// <summary>
-        /// Hand-written fake of <see cref="IReportService"/>: records the filters and answers success with <see cref="Rows"/> unless
+        /// Hand-written fake of <see cref="IReportService"/>: records the entry id and answers success with the certificate rows unless
         /// <see cref="Answer"/> is set.
         /// </summary>
         private sealed class FakeReportService: IReportService
         {
-            /// <summary>Gets the rows a successful answer carries.</summary>
-            public List<DioceseListReportResult> Rows { get; } = [new DioceseListReportResult { Code = "D1", Name = "Madras" }];
 
             /// <summary>Gets or sets an answer that replaces the successful one.</summary>
             public ResultArgs? Answer { get; set; }
-
-            /// <summary>Gets the filters of the last call.</summary>
-            public DioceseListReportQueryDTO? ReceivedQuery { get; private set; }
-
-            /// <summary>
-            /// Records the filters and answers <see cref="Answer"/>, or success with <see cref="Rows"/>.
-            /// </summary>
-            /// <param name="query">The filters of the report.</param>
-            /// <returns>The configured answer.</returns>
-            public Task<ResultArgs> GetDioceseListReportAsync(DioceseListReportQueryDTO query)
-            {
-                ReceivedQuery = query;
-                return Task.FromResult(Answer ?? new ResultArgs { StatusCode = ErrorCodes.Success, StatusMessage = ErrorMessages.DataRetrievedSuccessfully, ResultData = Rows });
-            }
 
             /// <summary>Gets the row a successful certificate answer carries.</summary>
             public List<BaptismCertificateReportResult> Certificates { get; } = [new BaptismCertificateReportResult { Id = 7, FirstName = "Nelson", LastName = "A" }];
@@ -308,7 +202,7 @@ namespace CatholicConnect.Report.API.Tests.Services
             public List<ConfirmationCertificateReportResult> Confirmations { get; } = [new ConfirmationCertificateReportResult { Id = 7, FirstName = "Maria" }];
 
             /// <summary>Gets the row a successful First Holy Communion Certificate answer carries.</summary>
-            public List<EucharistCertificateReportResult> Eucharists { get; } = [new EucharistCertificateReportResult { Id = 8, FirstName = "Daniel" }];
+            public List<HolyCommunionCertificateReportResult> HolyCommunions { get; } = [new HolyCommunionCertificateReportResult { Id = 8, FirstName = "Daniel" }];
 
             /// <summary>Gets the row a successful Holy Matrimony Certificate answer carries.</summary>
             public List<MatrimonyCertificateReportResult> Matrimonies { get; } = [new MatrimonyCertificateReportResult { Id = 9, GroomFirstName = "John", BrideFirstName = "Maria" }];
@@ -328,14 +222,14 @@ namespace CatholicConnect.Report.API.Tests.Services
             }
 
             /// <summary>
-            /// Records the entry and answers <see cref="Answer"/>, or success with <see cref="Eucharists"/>.
+            /// Records the entry and answers <see cref="Answer"/>, or success with <see cref="HolyCommunions"/>.
             /// </summary>
             /// <param name="query">The entry of the certificate.</param>
             /// <returns>The configured answer.</returns>
-            public Task<ResultArgs> GetEucharistCertificateReportAsync(CertificateReportQueryDTO query)
+            public Task<ResultArgs> GetHolyCommunionCertificateReportAsync(CertificateReportQueryDTO query)
             {
                 ReceivedSacramentQuery = query;
-                return Task.FromResult(Answer ?? new ResultArgs { StatusCode = ErrorCodes.Success, StatusMessage = ErrorMessages.DataRetrievedSuccessfully, ResultData = Eucharists });
+                return Task.FromResult(Answer ?? new ResultArgs { StatusCode = ErrorCodes.Success, StatusMessage = ErrorMessages.DataRetrievedSuccessfully, ResultData = HolyCommunions });
             }
 
             /// <summary>
@@ -347,17 +241,6 @@ namespace CatholicConnect.Report.API.Tests.Services
             {
                 ReceivedSacramentQuery = query;
                 return Task.FromResult(Answer ?? new ResultArgs { StatusCode = ErrorCodes.Success, StatusMessage = ErrorMessages.DataRetrievedSuccessfully, ResultData = Matrimonies });
-            }
-
-            /// <summary>
-            /// Not used by the report storage.
-            /// </summary>
-            /// <param name="input">The credentials typed.</param>
-            /// <returns>Never returns.</returns>
-            /// <exception cref="NotSupportedException">Always.</exception>
-            public Task<ResultArgs> SignInPortalAsync(ReportPortalSignInDTO input)
-            {
-                throw new NotSupportedException();
             }
         }
     }

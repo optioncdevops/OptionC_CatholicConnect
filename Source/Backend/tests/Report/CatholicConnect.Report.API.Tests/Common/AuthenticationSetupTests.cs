@@ -2,7 +2,7 @@ namespace CatholicConnect.Report.API.Tests.Common
 {
     /// <summary>
     /// Tests for the audiences the Report API accepts (JWTSetting.AcceptedAudiences, used by AddAuthenticationSetup): a token of the Acutis audience
-    /// (Diocese List, Report Portal) and a token of the Parish API's audience (the sacrament certificates opened from the Parish app) are both
+    /// (still configured, though its reports were removed on 2026-11-30) and a token of the Parish API's audience (the sacrament certificates opened from the Parish app) are both
     /// accepted, a token of any other audience is refused.
     /// </summary>
     public class AuthenticationSetupTests

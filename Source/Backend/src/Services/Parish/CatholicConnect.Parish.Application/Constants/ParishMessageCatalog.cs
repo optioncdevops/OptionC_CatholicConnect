@@ -12,6 +12,15 @@ namespace CatholicConnect.Parish.Application.Constants
     /// </summary>
     public static class ParishMessages
     {
+        /// <summary>The sacrament of a certificate template save is not one of the four (Report Settings).</summary>
+        public const string CertificateSacramentInvalid = "Sacrament Must Be Baptism, First Holy Communion, Confirmation Or Matrimony.";
+
+        /// <summary>A certificate template save carries no template (Report Settings).</summary>
+        public const string CertificateTemplateRequired = "Template Is Required.";
+
+        /// <summary>The chosen template is not an active template of the sacrament (Report Settings, 422).</summary>
+        public const string CertificateTemplateInvalid = "This Template Is Not Available For The Sacrament.";
+
         /// <summary>Sign-in refused: the same text for an unknown e-mail and a wrong password, so an e-mail cannot be probed.</summary>
         public const string SignInFailed = "Invalid Email Or Password.";
 
@@ -2654,6 +2663,15 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>Saving the General Settings failed with an exception.</summary>
         public const string SaveSettingFailed = "Error while saving the settings of parish {ParishId} by user {UserId}";
+
+        /// <summary>Reading the certificate templates of Report Settings failed with an exception.</summary>
+        public const string GetCertificateTemplatesFailed = "Error while reading the certificate templates of parish {ParishId}";
+
+        /// <summary>Reading the selected certificate templates failed with an exception.</summary>
+        public const string GetSelectedCertificateTemplatesFailed = "Error while reading the selected certificate templates of parish {ParishId}";
+
+        /// <summary>Saving a certificate template of Report Settings failed with an exception.</summary>
+        public const string SaveCertificateTemplateFailed = "Error while saving the certificate template of sacrament {SacramentType} of parish {ParishId} by user {UserId}";
 
         /// <summary>Reading a banner image failed with an exception.</summary>
         public const string GetBannerFailed = "Error while reading banner {BannerId} of parish {ParishId}";

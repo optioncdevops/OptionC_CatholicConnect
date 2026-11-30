@@ -199,6 +199,18 @@ namespace CatholicConnect.Parish.Infrastructure
         }
 
         /// <summary>
+        /// Parameters of the CertificateTemplateController procedure (Parish.usp_CertificateTemplate_Manage) that no other controller uses. The parish and the updater are in Common.
+        /// </summary>
+        public static class CertificateTemplate
+        {
+            /// <summary>The sacrament (tinyint, CertificateSacrament).</summary>
+            public const string SacramentType = "@SacramentType";
+
+            /// <summary>The chosen template (int, Parish.CertificateTemplate.Id).</summary>
+            public const string TemplateId = "@TemplateId";
+        }
+
+        /// <summary>
         /// Parameters of the ParishSettingController procedures (Parish.usp_ParishSetting_Manage) that no other controller uses. The parish and the audit users are in Common.
         /// </summary>
         public static class ParishSetting

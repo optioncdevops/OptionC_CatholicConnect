@@ -9,9 +9,6 @@ import { megabytesToBytes } from '@app/utilities/fileSize'
  * the state belongs to it, and it checks the logo by its content.
  */
 
-/** The filter limits of the Diocese Report: the search length of the Report API validator (`DioceseListReportQueryDTOValidator`, Paging.MaxSearchLength). */
-export const DIOCESE_REPORT_LIMITS = Object.freeze({ search: 100 } as const)
-
 /** Column sizes of dbo.Diocese and dbo.UserDetails, the phone and fax rules and the password rules of the API validator. */
 export const DIOCESE_FIELD_LIMITS = Object.freeze({
   code: 20,
