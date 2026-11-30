@@ -25,6 +25,7 @@ namespace CatholicConnect.Parish.API
             services.AddScoped<IUserRightRepository, UserRightRepository>();
             services.AddScoped<ISupportDataRepository, SupportDataRepository>();
             services.AddScoped<IParishSettingRepository, ParishSettingRepository>();
+            services.AddScoped<ICertificateTemplateRepository, CertificateTemplateRepository>();
             services.AddScoped<IProfileRepository, ProfileRepository>();
             services.AddScoped<IChurchProfileRepository, ChurchProfileRepository>();
             services.AddScoped<IParishProfileRepository, ParishProfileRepository>();
@@ -106,6 +107,7 @@ namespace CatholicConnect.Parish.API
             services.AddScoped<IUserRightService, UserRightService>();
             services.AddScoped<ISupportDataService, SupportDataService>();
             services.AddScoped<IParishSettingService, ParishSettingService>();
+            services.AddScoped<ICertificateTemplateService, CertificateTemplateService>();
             services.AddScoped<IProfileService, ProfileService>();
             services.AddScoped<IChurchProfileService, ChurchProfileService>();
             services.AddScoped<IParishProfileService, ParishProfileService>();

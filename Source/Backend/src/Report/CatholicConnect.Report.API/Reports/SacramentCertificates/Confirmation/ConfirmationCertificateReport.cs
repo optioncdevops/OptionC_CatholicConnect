@@ -1,4 +1,4 @@
-namespace CatholicConnect.Report.API.Reports.ConfirmationCertificate
+namespace CatholicConnect.Report.API.Reports.SacramentCertificates.Confirmation
 {
     /// <summary>
     /// The "Confirmation Certificate" report (PrintCatalog.ConfirmationCertificate): one entry of the Parish confirmation register as a decorated A4 portrait certificate.

@@ -1,4 +1,4 @@
-namespace CatholicConnect.Report.API.Reports.MatrimonyCertificate
+namespace CatholicConnect.Report.API.Reports.SacramentCertificates.Matrimony
 {
     /// <summary>
     /// The "Holy Matrimony Certificate" report (PrintCatalog.MatrimonyCertificate): one entry of the Parish matrimony register as a decorated A4 portrait certificate.

@@ -12,6 +12,8 @@
 >
 > **Virtual Store added to the Parish portal (2026-11-25, script `485_Parish_VirtualStore.sql`, applied to the development database on 2026-11-25; the page is built, `parish/src/modules/virtual-store`, 2026-11-25, and passes `npm run check` but has not been opened against a database).** Two rows of `Parish.ModuleFeature`: **117 Virtual Store** (`/virtual-store`, a top item of the Administration section at SortOrder 48, icon `Store`, right after General Settings) and **118 Store Settings** (a child of 117 with the route marker `/virtual-store/settings`: it is not drawn in the sidebar because its parent has a route, and User Rights lists it under Virtual Store). Default rights: Admin, Pastor and Staff Read/Write and the Associate Pastor, Assistant Pastor and Member Read Only on 117; only the Admin on 118. One route serves every role: Read/Write sees the tabs Items, Categories and Store Settings, a Read Only role the member catalogue. See `Doc/Backend/VirtualStore.md`.
 >
+> **Report Settings added to the Parish portal (2026-11-30, script `612_Parish_CertificateTemplate.sql`, NOT applied to any database yet; the page is built, `parish/src/modules/administration/report-settings`, and passes `npm run check`, not browser-checked).** One row of `Parish.ModuleFeature`: **127 Report Settings** (`/report-settings`, a top item of the Administration section at SortOrder 48, icon `FileText`; the menu sorts by SortOrder then Id, so it comes after General Settings 65 and Virtual Store 117). Default rights: Admin and Pastor Read/Write, Staff Read Only. The page has one card per sacrament certificate (Baptism, First Holy Communion, Confirmation, Holy Matrimony) where the parish picks the layout it prints; a Read Only role sees the choice without Save or Cancel. See `Doc/Backend/SacramentCertificates.md` section 4.
+>
 > **Virtual Store page reworked (2026-11-25, to the owner's mockups; script 486 applied on 2026-11-25).** Still one menu link, 117 `/virtual-store`; the page differs by role. Read/Write: the tabs Virtual Store (the dashboard), Items, Category and Master Stock Update, and an Add Item button. Read Only: the member catalogue (banner, category chips, search, sort, grid or list, cards, Our Parish Store, Purchase In Person Only) (since 2026-11-27 the member note reads Online Ordering Not Available Yet, Order Online And Collect or Order Online, Collect Or Delivery; the settings Allow Pay At Pickup and Allow Cash Or Check On Delivery were removed from the screens). **Store Settings (118) is no longer a tab**: it is the page `/store-settings`, opened from the Quick Actions of the dashboard for a role with a right on 118; the row 118 and its `/virtual-store/settings` route marker are unchanged (they carry the right).
 >
 > **News added to both portals (2026-11-23).** Script `Source/Database/2.Script/158_dbo_News.sql` adds `Diocese.ModuleFeature` 59 "News" (`/news`, a top item of the Communication section right after Announcements, icon `FileText`) and `Parish.ModuleFeature` 114 "News" (`/news`, a child of 17 Communication right after Announcements); each role gets on News the right it holds on Announcements. Both are developed (Diocese phase 11 / Parish phase 15 communication content, `.claude/architecture/Diocese/pages.md` and `.claude/architecture/Parish/pages.md`): a server-bound list (Title, Category, Type, News Date, Status, Publish At, Featured; the Parish list also a Source filter and a Diocese badge), the add, edit and view pages; a diocese item is read only in the parishes and roles it is aimed at. The Diocese Data Acquisition page has a sixth tab, "News Category". The tables below do not show these rows.
@@ -1863,6 +1865,22 @@ Sources: `Source/Frontend/parish/src/modules/*` (routes, pages, partials, servic
 | API | `ParishSetting/GetSetting, SaveSetting, GetBanner, SaveBanner, DeleteBanner` |
 | Legacy | `/general-settings`; MAPPING 1.2 |
 | Notes | The registration link switch also appears on Registrations (`/registrations` Registration Link card, MAPPING 6.2) |
+
+#### 127. Administration > Report Settings
+
+| Item | Detail |
+|---|---|
+| Route | `/report-settings` |
+| Status | Developed (2026-11-30; script 612 not applied yet, not browser-checked) |
+| Page type | Settings: one card per sacrament certificate |
+| Main columns | n/a |
+| Search and filters | n/a |
+| Actions | Save, Cancel (per card; Read/Write only) |
+| Form (main fields) | Template (radio, one per card): Baptism Certificate, First Holy Communion Certificate, Confirmation Certificate, Holy Matrimony Certificate; the default layout is marked "(Default)" |
+| Sub-pages | None |
+| API | `CertificateTemplate/GetCertificateTemplates, SaveCertificateTemplate`; the certificate pages of the reports read `CertificateTemplate/GetSelectedCertificateTemplates` |
+| Legacy | none (new in Catholic Connect) |
+| Notes | Only the "Standard" layout exists today, and the Report API does not yet use the choice (`Doc/Backend/SacramentCertificates.md` section 5) |
 
 #### 66. General > Data Acquisition
 | Item | Detail |

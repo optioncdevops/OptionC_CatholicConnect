@@ -1,4 +1,4 @@
-namespace CatholicConnect.Report.API.Reports.MatrimonyCertificate;
+namespace CatholicConnect.Report.API.Reports.SacramentCertificates.Matrimony;
 
 partial class MatrimonyCertificateReport {
     /// <summary>
@@ -26,7 +26,6 @@ partial class MatrimonyCertificateReport {
     private void InitializeComponent() {
             this.components = new System.ComponentModel.Container();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MatrimonyCertificateReport));
-            DevExpress.XtraPrinting.Shape.ShapeEllipse shapeEllipse1 = new DevExpress.XtraPrinting.Shape.ShapeEllipse();
             this.topMarginBand1 = new DevExpress.XtraReports.UI.TopMarginBand();
             this.detailBand1 = new DevExpress.XtraReports.UI.DetailBand();
             this.picTitleArt = new DevExpress.XtraReports.UI.XRPictureBox();
@@ -34,11 +33,7 @@ partial class MatrimonyCertificateReport {
             this.picBrideRibbon = new DevExpress.XtraReports.UI.XRPictureBox();
             this.picCentreCross = new DevExpress.XtraReports.UI.XRPictureBox();
             this.picNotationsFrame = new DevExpress.XtraReports.UI.XRPictureBox();
-            this.shpParishSeal = new DevExpress.XtraReports.UI.XRShape();
-            this.linParishName = new DevExpress.XtraReports.UI.XRLine();
             this.linHeaderDivider = new DevExpress.XtraReports.UI.XRLine();
-            this.linParishAddress = new DevExpress.XtraReports.UI.XRLine();
-            this.linDiocese = new DevExpress.XtraReports.UI.XRLine();
             this.linCentreDividerTop = new DevExpress.XtraReports.UI.XRLine();
             this.linCentreDividerBottom = new DevExpress.XtraReports.UI.XRLine();
             this.linGroomName = new DevExpress.XtraReports.UI.XRLine();
@@ -69,14 +64,9 @@ partial class MatrimonyCertificateReport {
             this.linSignatureDivider = new DevExpress.XtraReports.UI.XRLine();
             this.linSignature = new DevExpress.XtraReports.UI.XRLine();
             this.linPastorName = new DevExpress.XtraReports.UI.XRLine();
-            this.lblCaptionParishName = new DevExpress.XtraReports.UI.XRLabel();
-            this.lblCaptionParishAddress = new DevExpress.XtraReports.UI.XRLabel();
-            this.lblCaptionDiocese = new DevExpress.XtraReports.UI.XRLabel();
             this.lblTextCertifyThat = new DevExpress.XtraReports.UI.XRLabel();
             this.lblCaptionGroom = new DevExpress.XtraReports.UI.XRLabel();
             this.lblCaptionBride = new DevExpress.XtraReports.UI.XRLabel();
-            this.lblCaptionGroomName = new DevExpress.XtraReports.UI.XRLabel();
-            this.lblCaptionBrideName = new DevExpress.XtraReports.UI.XRLabel();
             this.lblCaptionGroomDateOfBirth = new DevExpress.XtraReports.UI.XRLabel();
             this.lblCaptionBrideDateOfBirth = new DevExpress.XtraReports.UI.XRLabel();
             this.lblCaptionGroomFatherName = new DevExpress.XtraReports.UI.XRLabel();
@@ -84,8 +74,6 @@ partial class MatrimonyCertificateReport {
             this.lblCaptionGroomMotherName = new DevExpress.XtraReports.UI.XRLabel();
             this.lblCaptionBrideMotherName = new DevExpress.XtraReports.UI.XRLabel();
             this.lblTextUnitedIn = new DevExpress.XtraReports.UI.XRLabel();
-            this.lblCaptionMarriageDate = new DevExpress.XtraReports.UI.XRLabel();
-            this.lblCaptionPlace = new DevExpress.XtraReports.UI.XRLabel();
             this.lblTextOn = new DevExpress.XtraReports.UI.XRLabel();
             this.lblTextAt = new DevExpress.XtraReports.UI.XRLabel();
             this.lblTextPresence = new DevExpress.XtraReports.UI.XRLabel();
@@ -99,8 +87,6 @@ partial class MatrimonyCertificateReport {
             this.lblCaptionEntryNumber = new DevExpress.XtraReports.UI.XRLabel();
             this.lblCaptionCertificateNumber = new DevExpress.XtraReports.UI.XRLabel();
             this.lblCaptionIssueDate = new DevExpress.XtraReports.UI.XRLabel();
-            this.lblCaptionSealParish = new DevExpress.XtraReports.UI.XRLabel();
-            this.lblCaptionSealSeal = new DevExpress.XtraReports.UI.XRLabel();
             this.lblCaptionSignature = new DevExpress.XtraReports.UI.XRLabel();
             this.lblCaptionPastorName = new DevExpress.XtraReports.UI.XRLabel();
             this.lblParishName = new DevExpress.XtraReports.UI.XRLabel();
@@ -138,7 +124,7 @@ partial class MatrimonyCertificateReport {
             this.topMarginBand1.Name = "topMarginBand1";
             //
             // detailBand1: one certificate per row, a page each. The watermark is only the artwork that cannot be drawn (the gold frame with grapes and lilies, the cross over the rings);
-            // the title, the Groom and Bride ribbons, the small cross and the Notations frame are pictures, and every caption, sentence, rule, divider and the seal circle is a report control, so each can be moved or edited here.
+            // the title, the Groom and Bride ribbons, the small cross and the Notations frame are pictures, and every caption, sentence, rule and divider is a report control, so each can be moved or edited here. The seal place is left blank for the parish stamp.
             // The bound value labels (lbl...Name, lbl...Date, ...) sit on the rules.
             //
             this.detailBand1.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
@@ -168,8 +154,6 @@ partial class MatrimonyCertificateReport {
             this.lblPastorName,
             this.lblCaptionPastorName,
             this.lblCaptionSignature,
-            this.lblCaptionSealSeal,
-            this.lblCaptionSealParish,
             this.lblCaptionIssueDate,
             this.lblCaptionCertificateNumber,
             this.lblCaptionEntryNumber,
@@ -183,8 +167,6 @@ partial class MatrimonyCertificateReport {
             this.lblTextPresence,
             this.lblTextAt,
             this.lblTextOn,
-            this.lblCaptionPlace,
-            this.lblCaptionMarriageDate,
             this.lblTextUnitedIn,
             this.lblCaptionBrideMotherName,
             this.lblCaptionGroomMotherName,
@@ -192,14 +174,9 @@ partial class MatrimonyCertificateReport {
             this.lblCaptionGroomFatherName,
             this.lblCaptionBrideDateOfBirth,
             this.lblCaptionGroomDateOfBirth,
-            this.lblCaptionBrideName,
-            this.lblCaptionGroomName,
             this.lblCaptionBride,
             this.lblCaptionGroom,
             this.lblTextCertifyThat,
-            this.lblCaptionDiocese,
-            this.lblCaptionParishAddress,
-            this.lblCaptionParishName,
             this.linPastorName,
             this.linSignature,
             this.linSignatureDivider,
@@ -230,11 +207,7 @@ partial class MatrimonyCertificateReport {
             this.linGroomName,
             this.linCentreDividerBottom,
             this.linCentreDividerTop,
-            this.linDiocese,
-            this.linParishAddress,
             this.linHeaderDivider,
-            this.linParishName,
-            this.shpParishSeal,
             this.picNotationsFrame,
             this.picCentreCross,
             this.picBrideRibbon,
@@ -284,24 +257,6 @@ partial class MatrimonyCertificateReport {
             this.picNotationsFrame.SizeF = new System.Drawing.SizeF(704.71F, 119.93F);
             this.picNotationsFrame.Sizing = DevExpress.XtraPrinting.ImageSizeMode.StretchImage;
             //
-            // shpParishSeal: the parish seal circle, left empty for the stamp
-            //
-            this.shpParishSeal.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(252)))), ((int)(((byte)(247)))), ((int)(((byte)(235)))));
-            this.shpParishSeal.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(198)))), ((int)(((byte)(154)))), ((int)(((byte)(55)))));
-            this.shpParishSeal.LineWidth = 1.96F;
-            this.shpParishSeal.LocationFloat = new DevExpress.Utils.PointFloat(121.14F, 992.56F);
-            this.shpParishSeal.Name = "shpParishSeal";
-            this.shpParishSeal.Shape = shapeEllipse1;
-            this.shpParishSeal.SizeF = new System.Drawing.SizeF(123.23F, 123.23F);
-            //
-            // linParishName: a printed rule
-            //
-            this.linParishName.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(129)))), ((int)(((byte)(125)))), ((int)(((byte)(121)))));
-            this.linParishName.LineWidth = 1.11F;
-            this.linParishName.LocationFloat = new DevExpress.Utils.PointFloat(189.24F, 197.2F);
-            this.linParishName.Name = "linParishName";
-            this.linParishName.SizeF = new System.Drawing.SizeF(447.6F, 6.27F);
-            //
             // linHeaderDivider: a printed divider
             //
             this.linHeaderDivider.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(144)))), ((int)(((byte)(124)))), ((int)(((byte)(67)))));
@@ -310,22 +265,6 @@ partial class MatrimonyCertificateReport {
             this.linHeaderDivider.LocationFloat = new DevExpress.Utils.PointFloat(419.2F, 226.86F);
             this.linHeaderDivider.Name = "linHeaderDivider";
             this.linHeaderDivider.SizeF = new System.Drawing.SizeF(6.27F, 22.73F);
-            //
-            // linParishAddress: a printed rule
-            //
-            this.linParishAddress.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(139)))), ((int)(((byte)(137)))), ((int)(((byte)(131)))));
-            this.linParishAddress.LineWidth = 0.75F;
-            this.linParishAddress.LocationFloat = new DevExpress.Utils.PointFloat(106.08F, 243.86F);
-            this.linParishAddress.Name = "linParishAddress";
-            this.linParishAddress.SizeF = new System.Drawing.SizeF(288.47F, 6.27F);
-            //
-            // linDiocese: a printed rule
-            //
-            this.linDiocese.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(138)))), ((int)(((byte)(135)))), ((int)(((byte)(128)))));
-            this.linDiocese.LineWidth = 1.07F;
-            this.linDiocese.LocationFloat = new DevExpress.Utils.PointFloat(449.61F, 243.66F);
-            this.linDiocese.Name = "linDiocese";
-            this.linDiocese.SizeF = new System.Drawing.SizeF(277.5F, 6.27F);
             //
             // linCentreDividerTop: a printed divider
             //
@@ -575,45 +514,6 @@ partial class MatrimonyCertificateReport {
             this.linPastorName.Name = "linPastorName";
             this.linPastorName.SizeF = new System.Drawing.SizeF(343.34F, 6.27F);
             //
-            // lblCaptionParishName: the caption PARISH NAME (large, grey)
-            //
-            this.lblCaptionParishName.CanGrow = false;
-            this.lblCaptionParishName.Font = new DevExpress.Drawing.DXFont("Sitka Text", 20.25F, DevExpress.Drawing.DXFontStyle.Bold);
-            this.lblCaptionParishName.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(68)))), ((int)(((byte)(66)))), ((int)(((byte)(67)))));
-            this.lblCaptionParishName.LocationFloat = new DevExpress.Utils.PointFloat(278.38F, 157.63F);
-            this.lblCaptionParishName.Name = "lblCaptionParishName";
-            this.lblCaptionParishName.Padding = new DevExpress.XtraPrinting.PaddingInfo(0F, 0F, 0F, 0F, 100F);
-            this.lblCaptionParishName.SizeF = new System.Drawing.SizeF(269.85F, 46.25F);
-            this.lblCaptionParishName.Text = "PARISH NAME";
-            this.lblCaptionParishName.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopCenter;
-            this.lblCaptionParishName.WordWrap = false;
-            //
-            // lblCaptionParishAddress: the caption "PARISH ADDRESS"
-            //
-            this.lblCaptionParishAddress.CanGrow = false;
-            this.lblCaptionParishAddress.Font = new DevExpress.Drawing.DXFont("Segoe UI", 10.75F, DevExpress.Drawing.DXFontStyle.Bold);
-            this.lblCaptionParishAddress.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(72)))), ((int)(((byte)(71)))), ((int)(((byte)(70)))));
-            this.lblCaptionParishAddress.LocationFloat = new DevExpress.Utils.PointFloat(174.41F, 207.68F);
-            this.lblCaptionParishAddress.Name = "lblCaptionParishAddress";
-            this.lblCaptionParishAddress.Padding = new DevExpress.XtraPrinting.PaddingInfo(0F, 0F, 0F, 0F, 100F);
-            this.lblCaptionParishAddress.SizeF = new System.Drawing.SizeF(165.09F, 26.65F);
-            this.lblCaptionParishAddress.Text = "PARISH ADDRESS";
-            this.lblCaptionParishAddress.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopCenter;
-            this.lblCaptionParishAddress.WordWrap = false;
-            //
-            // lblCaptionDiocese: the caption "DIOCESE"
-            //
-            this.lblCaptionDiocese.CanGrow = false;
-            this.lblCaptionDiocese.Font = new DevExpress.Drawing.DXFont("Segoe UI", 10.75F, DevExpress.Drawing.DXFontStyle.Bold);
-            this.lblCaptionDiocese.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(76)))), ((int)(((byte)(75)))), ((int)(((byte)(73)))));
-            this.lblCaptionDiocese.LocationFloat = new DevExpress.Utils.PointFloat(541.69F, 207.68F);
-            this.lblCaptionDiocese.Name = "lblCaptionDiocese";
-            this.lblCaptionDiocese.Padding = new DevExpress.XtraPrinting.PaddingInfo(0F, 0F, 0F, 0F, 100F);
-            this.lblCaptionDiocese.SizeF = new System.Drawing.SizeF(89.36F, 26.65F);
-            this.lblCaptionDiocese.Text = "DIOCESE";
-            this.lblCaptionDiocese.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopCenter;
-            this.lblCaptionDiocese.WordWrap = false;
-            //
             // lblTextCertifyThat: the text "This is to certify that"
             //
             this.lblTextCertifyThat.CanGrow = false;
@@ -652,32 +552,6 @@ partial class MatrimonyCertificateReport {
             this.lblCaptionBride.Text = "BRIDE";
             this.lblCaptionBride.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopCenter;
             this.lblCaptionBride.WordWrap = false;
-            //
-            // lblCaptionGroomName: the caption "GROOM’S FULL NAME"
-            //
-            this.lblCaptionGroomName.CanGrow = false;
-            this.lblCaptionGroomName.Font = new DevExpress.Drawing.DXFont("Segoe UI", 9.75F, DevExpress.Drawing.DXFontStyle.Bold);
-            this.lblCaptionGroomName.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(76)))), ((int)(((byte)(75)))), ((int)(((byte)(74)))));
-            this.lblCaptionGroomName.LocationFloat = new DevExpress.Utils.PointFloat(143.38F, 454.54F);
-            this.lblCaptionGroomName.Name = "lblCaptionGroomName";
-            this.lblCaptionGroomName.Padding = new DevExpress.XtraPrinting.PaddingInfo(0F, 0F, 0F, 0F, 100F);
-            this.lblCaptionGroomName.SizeF = new System.Drawing.SizeF(187.31F, 24.3F);
-            this.lblCaptionGroomName.Text = "GROOM\u2019S FULL NAME";
-            this.lblCaptionGroomName.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopCenter;
-            this.lblCaptionGroomName.WordWrap = false;
-            //
-            // lblCaptionBrideName: the caption "BRIDE’S FULL NAME"
-            //
-            this.lblCaptionBrideName.CanGrow = false;
-            this.lblCaptionBrideName.Font = new DevExpress.Drawing.DXFont("Segoe UI", 9.75F, DevExpress.Drawing.DXFontStyle.Bold);
-            this.lblCaptionBrideName.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(75)))), ((int)(((byte)(74)))));
-            this.lblCaptionBrideName.LocationFloat = new DevExpress.Utils.PointFloat(508.71F, 454.54F);
-            this.lblCaptionBrideName.Name = "lblCaptionBrideName";
-            this.lblCaptionBrideName.Padding = new DevExpress.XtraPrinting.PaddingInfo(0F, 0F, 0F, 0F, 100F);
-            this.lblCaptionBrideName.SizeF = new System.Drawing.SizeF(170.38F, 24.3F);
-            this.lblCaptionBrideName.Text = "BRIDE\u2019S FULL NAME";
-            this.lblCaptionBrideName.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopCenter;
-            this.lblCaptionBrideName.WordWrap = false;
             //
             // lblCaptionGroomDateOfBirth: the caption "DATE OF BIRTH"
             //
@@ -769,32 +643,6 @@ partial class MatrimonyCertificateReport {
             this.lblTextUnitedIn.Text = "were united in Holy Matrimony according to the Rite of the Roman Catholic Church";
             this.lblTextUnitedIn.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopCenter;
             this.lblTextUnitedIn.WordWrap = false;
-            //
-            // lblCaptionMarriageDate: the caption "DATE OF MARRIAGE"
-            //
-            this.lblCaptionMarriageDate.CanGrow = false;
-            this.lblCaptionMarriageDate.Font = new DevExpress.Drawing.DXFont("Segoe UI", 9.75F, DevExpress.Drawing.DXFontStyle.Bold);
-            this.lblCaptionMarriageDate.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(62)))), ((int)(((byte)(61)))), ((int)(((byte)(61)))));
-            this.lblCaptionMarriageDate.LocationFloat = new DevExpress.Utils.PointFloat(158.07F, 671.28F);
-            this.lblCaptionMarriageDate.Name = "lblCaptionMarriageDate";
-            this.lblCaptionMarriageDate.Padding = new DevExpress.XtraPrinting.PaddingInfo(0F, 0F, 0F, 0F, 100F);
-            this.lblCaptionMarriageDate.SizeF = new System.Drawing.SizeF(171.44F, 24.3F);
-            this.lblCaptionMarriageDate.Text = "DATE OF MARRIAGE";
-            this.lblCaptionMarriageDate.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopCenter;
-            this.lblCaptionMarriageDate.WordWrap = false;
-            //
-            // lblCaptionPlace: the caption "PLACE OF MARRIAGE"
-            //
-            this.lblCaptionPlace.CanGrow = false;
-            this.lblCaptionPlace.Font = new DevExpress.Drawing.DXFont("Segoe UI", 9.75F, DevExpress.Drawing.DXFontStyle.Bold);
-            this.lblCaptionPlace.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(63)))), ((int)(((byte)(63)))));
-            this.lblCaptionPlace.LocationFloat = new DevExpress.Utils.PointFloat(499.77F, 671.28F);
-            this.lblCaptionPlace.Name = "lblCaptionPlace";
-            this.lblCaptionPlace.Padding = new DevExpress.XtraPrinting.PaddingInfo(0F, 0F, 0F, 0F, 100F);
-            this.lblCaptionPlace.SizeF = new System.Drawing.SizeF(178.84F, 24.3F);
-            this.lblCaptionPlace.Text = "PLACE OF MARRIAGE";
-            this.lblCaptionPlace.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopCenter;
-            this.lblCaptionPlace.WordWrap = false;
             //
             // lblTextOn: the text "on"
             //
@@ -965,32 +813,6 @@ partial class MatrimonyCertificateReport {
             this.lblCaptionIssueDate.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopCenter;
             this.lblCaptionIssueDate.WordWrap = false;
             //
-            // lblCaptionSealParish: the first line of PARISH SEAL inside the seal circle
-            //
-            this.lblCaptionSealParish.CanGrow = false;
-            this.lblCaptionSealParish.Font = new DevExpress.Drawing.DXFont("Segoe UI", 11.5F, DevExpress.Drawing.DXFontStyle.Bold);
-            this.lblCaptionSealParish.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(67)))), ((int)(((byte)(66)))), ((int)(((byte)(66)))));
-            this.lblCaptionSealParish.LocationFloat = new DevExpress.Utils.PointFloat(140.87F, 1032.41F);
-            this.lblCaptionSealParish.Name = "lblCaptionSealParish";
-            this.lblCaptionSealParish.Padding = new DevExpress.XtraPrinting.PaddingInfo(0F, 0F, 0F, 0F, 100F);
-            this.lblCaptionSealParish.SizeF = new System.Drawing.SizeF(84.66F, 28.22F);
-            this.lblCaptionSealParish.Text = "PARISH";
-            this.lblCaptionSealParish.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopCenter;
-            this.lblCaptionSealParish.WordWrap = false;
-            //
-            // lblCaptionSealSeal: the second line of PARISH SEAL inside the seal circle
-            //
-            this.lblCaptionSealSeal.CanGrow = false;
-            this.lblCaptionSealSeal.Font = new DevExpress.Drawing.DXFont("Segoe UI", 12.5F, DevExpress.Drawing.DXFontStyle.Bold);
-            this.lblCaptionSealSeal.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(70)))), ((int)(((byte)(69)))));
-            this.lblCaptionSealSeal.LocationFloat = new DevExpress.Utils.PointFloat(148.89F, 1052.13F);
-            this.lblCaptionSealSeal.Name = "lblCaptionSealSeal";
-            this.lblCaptionSealSeal.Padding = new DevExpress.XtraPrinting.PaddingInfo(0F, 0F, 0F, 0F, 100F);
-            this.lblCaptionSealSeal.SizeF = new System.Drawing.SizeF(69.77F, 30.57F);
-            this.lblCaptionSealSeal.Text = "SEAL";
-            this.lblCaptionSealSeal.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopCenter;
-            this.lblCaptionSealSeal.WordWrap = false;
-            //
             // lblCaptionSignature: the caption "SIGNATURE OF PASTOR"
             //
             this.lblCaptionSignature.CanGrow = false;
@@ -1017,22 +839,22 @@ partial class MatrimonyCertificateReport {
             this.lblCaptionPastorName.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopLeft;
             this.lblCaptionPastorName.WordWrap = false;
             //
-            // lblParishName: the parish on the Parish Name line
+            // lblParishName: the parish name at the top, 18 pt bold, centred under the artwork (no rule under it)
             //
             this.lblParishName.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[ParishName]")});
             this.lblParishName.CanGrow = false;
-            this.lblParishName.Font = new DevExpress.Drawing.DXFont("Georgia", 12.5F, DevExpress.Drawing.DXFontStyle.Bold);
+            this.lblParishName.Font = new DevExpress.Drawing.DXFont("Georgia", 18F, DevExpress.Drawing.DXFontStyle.Bold);
             this.lblParishName.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(14)))), ((int)(((byte)(26)))), ((int)(((byte)(72)))));
-            this.lblParishName.LocationFloat = new DevExpress.Utils.PointFloat(192.84F, 172.6F);
+            this.lblParishName.LocationFloat = new DevExpress.Utils.PointFloat(113.1F, 166.82F);
             this.lblParishName.Name = "lblParishName";
             this.lblParishName.Padding = new DevExpress.XtraPrinting.PaddingInfo(0F, 0F, 0F, 0F, 100F);
-            this.lblParishName.SizeF = new System.Drawing.SizeF(440.54F, 28.22F);
+            this.lblParishName.SizeF = new System.Drawing.SizeF(600F, 34F);
             this.lblParishName.TextAlignment = DevExpress.XtraPrinting.TextAlignment.BottomCenter;
             this.lblParishName.TextFitMode = DevExpress.XtraReports.UI.TextFitMode.ShrinkOnly;
             this.lblParishName.WordWrap = false;
             //
-            // lblParishAddress: the parish address (first and second lines, city, PIN) on the Parish Address line
+            // lblParishAddress: the parish address (first and second lines, city, PIN), left of the divider (no rule under it)
             //
             this.lblParishAddress.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "Concat([AddressLine1], Iif(IsNullOrEmpty([AddressLine2]), \'\', Concat(\', \', [AddressLine2])), Iif(IsNullOrEmpty([City]), \'\', Concat(\', \', [City])), Iif(IsNullOrEmpty([ZipCode]), \'\', Concat(\' - \', [ZipCode])))")});
@@ -1047,7 +869,7 @@ partial class MatrimonyCertificateReport {
             this.lblParishAddress.TextFitMode = DevExpress.XtraReports.UI.TextFitMode.ShrinkOnly;
             this.lblParishAddress.WordWrap = false;
             //
-            // lblDioceseName: the diocese of the parish on the Diocese line
+            // lblDioceseName: the diocese of the parish, right of the divider (no rule under it)
             //
             this.lblDioceseName.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[DioceseName]")});
@@ -1448,11 +1270,7 @@ partial class MatrimonyCertificateReport {
     private XRPictureBox picBrideRibbon;
     private XRPictureBox picCentreCross;
     private XRPictureBox picNotationsFrame;
-    private XRShape shpParishSeal;
-    private XRLine linParishName;
     private XRLine linHeaderDivider;
-    private XRLine linParishAddress;
-    private XRLine linDiocese;
     private XRLine linCentreDividerTop;
     private XRLine linCentreDividerBottom;
     private XRLine linGroomName;
@@ -1483,14 +1301,9 @@ partial class MatrimonyCertificateReport {
     private XRLine linSignatureDivider;
     private XRLine linSignature;
     private XRLine linPastorName;
-    private XRLabel lblCaptionParishName;
-    private XRLabel lblCaptionParishAddress;
-    private XRLabel lblCaptionDiocese;
     private XRLabel lblTextCertifyThat;
     private XRLabel lblCaptionGroom;
     private XRLabel lblCaptionBride;
-    private XRLabel lblCaptionGroomName;
-    private XRLabel lblCaptionBrideName;
     private XRLabel lblCaptionGroomDateOfBirth;
     private XRLabel lblCaptionBrideDateOfBirth;
     private XRLabel lblCaptionGroomFatherName;
@@ -1498,8 +1311,6 @@ partial class MatrimonyCertificateReport {
     private XRLabel lblCaptionGroomMotherName;
     private XRLabel lblCaptionBrideMotherName;
     private XRLabel lblTextUnitedIn;
-    private XRLabel lblCaptionMarriageDate;
-    private XRLabel lblCaptionPlace;
     private XRLabel lblTextOn;
     private XRLabel lblTextAt;
     private XRLabel lblTextPresence;
@@ -1513,8 +1324,6 @@ partial class MatrimonyCertificateReport {
     private XRLabel lblCaptionEntryNumber;
     private XRLabel lblCaptionCertificateNumber;
     private XRLabel lblCaptionIssueDate;
-    private XRLabel lblCaptionSealParish;
-    private XRLabel lblCaptionSealSeal;
     private XRLabel lblCaptionSignature;
     private XRLabel lblCaptionPastorName;
 }

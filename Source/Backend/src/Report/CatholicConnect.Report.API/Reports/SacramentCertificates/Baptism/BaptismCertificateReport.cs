@@ -1,4 +1,4 @@
-namespace CatholicConnect.Report.API.Reports.BaptismCertificate
+namespace CatholicConnect.Report.API.Reports.SacramentCertificates.Baptism
 {
     /// <summary>
     /// The "Baptism Certificate" report (PrintCatalog.BaptismCertificate): one entry of the Parish baptism register as a decorated A4 landscape certificate.

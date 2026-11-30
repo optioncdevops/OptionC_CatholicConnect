@@ -1,8 +1,8 @@
 namespace CatholicConnect.Report.Application.Tests.Services.Report
 {
     /// <summary>
-    /// Tests for <see cref="ReportService"/>: every outcome of the Diocese List report, the Report Portal sign-in and the four sacrament certificates (Baptism, Confirmation, First Holy Communion, Holy Matrimony) with its exact status code and
-    /// message (success, no user, a token of another portal or without a parish, no right, too many rows, no such entry, the exception path) and the values passed to the repository.
+    /// Tests for <see cref="ReportService"/>: every outcome of the four sacrament certificates (Baptism, Confirmation, First Holy Communion, Holy Matrimony) with its exact status code and
+    /// message (success, no user, a token without a parish, no right, no such entry, the exception path) and the values passed to the repository.
     /// </summary>
     public class ReportServiceTests
     {
@@ -11,165 +11,6 @@ namespace CatholicConnect.Report.Application.Tests.Services.Report
         private ReportService Service(UserContextData? user = null)
         {
             return new ReportService(_repository, user ?? new UserContextData { UserId = 7, RoleId = 1 }, NullLogger<ReportService>.Instance);
-        }
-
-        [Fact]
-        public async Task GetDioceseListReportAsync_RowsWithinLimit_ReturnsSuccessWithTheRows()
-        {
-            _repository.AccessRight = 2;
-            _repository.Data = new DioceseListReportDataResult { Rows = [new DioceseListReportResult { Code = "D1", Name = "Madras" }], TotalCount = 1 };
-            var query = new DioceseListReportQueryDTO { Search = "Ma", IsClosed = false, SortBy = "code", SortDescending = true };
-
-            var result = await Service().GetDioceseListReportAsync(query);
-
-            Assert.Equal(ErrorCodes.Success, result.StatusCode);
-            Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
-            Assert.Same(_repository.Data.Rows, result.ResultData);
-            Assert.Same(query, _repository.ReceivedQuery);
-            Assert.Equal(AcutisFeature.Diocese, _repository.ReceivedFeatureId);
-        }
-
-        [Fact]
-        public async Task GetDioceseListReportAsync_NoUser_ReturnsUnAuthorizedWithoutReadingData()
-        {
-            var result = await Service(new UserContextData()).GetDioceseListReportAsync(new DioceseListReportQueryDTO());
-
-            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
-            Assert.Equal(ErrorMessages.UnAuthorized, result.StatusMessage);
-            Assert.Equal(0, _repository.Calls);
-        }
-
-        [Theory]
-        [InlineData(4, 0, 0)]
-        [InlineData(0, 9, 0)]
-        [InlineData(0, 0, 3)]
-        public async Task GetDioceseListReportAsync_TokenOfAnotherPortal_ReturnsForbiddenWithoutReadingData(int dioceseId, int parishId, int organizationId)
-        {
-            var user = new UserContextData { UserId = 7, RoleId = 1, DioceseId = dioceseId, ParishId = parishId, OrganizationId = organizationId };
-
-            var result = await Service(user).GetDioceseListReportAsync(new DioceseListReportQueryDTO());
-
-            Assert.Equal(ErrorCodes.Forbidden, result.StatusCode);
-            Assert.Equal(ErrorMessages.Forbidden, result.StatusMessage);
-            Assert.Equal(0, _repository.Calls);
-        }
-
-        [Fact]
-        public async Task GetDioceseListReportAsync_NoRightOnTheFeature_ReturnsForbiddenWithoutReadingRows()
-        {
-            _repository.AccessRight = 0;
-
-            var result = await Service().GetDioceseListReportAsync(new DioceseListReportQueryDTO());
-
-            Assert.Equal(ErrorCodes.Forbidden, result.StatusCode);
-            Assert.Equal(ErrorMessages.Forbidden, result.StatusMessage);
-            Assert.Null(result.ResultData);
-            Assert.Null(_repository.ReceivedQuery);
-        }
-
-        [Fact]
-        public async Task GetDioceseListReportAsync_MoreRowsThanTheLimit_ReturnsUnprocessableEntityWithTheLimit()
-        {
-            _repository.Data = new DioceseListReportDataResult { TotalCount = ReportLimits.MaxRows + 1 };
-
-            var result = await Service().GetDioceseListReportAsync(new DioceseListReportQueryDTO());
-
-            Assert.Equal(ErrorCodes.UnprocessableEntity, result.StatusCode);
-            Assert.Equal("The Report Has More Than 5000 Rows. Narrow The Search Or The Status And Print Again.", result.StatusMessage);
-            Assert.Null(result.ResultData);
-        }
-
-        [Fact]
-        public async Task GetDioceseListReportAsync_RepositoryThrows_ReturnsInternalServerError()
-        {
-            _repository.Throws = true;
-
-            var result = await Service().GetDioceseListReportAsync(new DioceseListReportQueryDTO());
-
-            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
-            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
-        }
-
-        [Fact]
-        public async Task SignInPortalAsync_ActiveAccountAndMatchingPassword_ReturnsTheAccount()
-        {
-            _repository.PortalAccount = new ReportPortalCredentialResult { UserId = 7, RoleId = 2, Email = "admin@example.org", PasswordMatches = true, IsActive = true };
-
-            var result = await Service(new UserContextData()).SignInPortalAsync(new ReportPortalSignInDTO { Email = "  admin@example.org ", Password = "Secret#123" });
-
-            Assert.Equal(ErrorCodes.Success, result.StatusCode);
-            Assert.Equal(ReportMessages.PortalSignedIn, result.StatusMessage);
-            var account = Assert.IsType<ReportPortalAccountResult>(result.ResultData);
-            Assert.Equal(7, account.UserId);
-            Assert.Equal(2, account.RoleId);
-            Assert.NotNull(_repository.ReceivedSignIn);
-            Assert.Equal("admin@example.org", _repository.ReceivedSignIn.Email);
-            Assert.Equal("Secret#123", _repository.ReceivedSignIn.Password);
-        }
-
-        [Fact]
-        public async Task SignInPortalAsync_WrongPassword_ReturnsUnAuthorizedWithTheSameMessageAsAnUnknownEmail()
-        {
-            _repository.PortalAccount = new ReportPortalCredentialResult { UserId = 7, RoleId = 2, PasswordMatches = false, IsActive = true };
-
-            var wrongPassword = await Service(new UserContextData()).SignInPortalAsync(new ReportPortalSignInDTO { Email = "admin@example.org", Password = "wrong" });
-            _repository.PortalAccount = null;
-            var unknownEmail = await Service(new UserContextData()).SignInPortalAsync(new ReportPortalSignInDTO { Email = "nobody@example.org", Password = "wrong" });
-
-            Assert.Equal(ErrorCodes.UnAuthorized, wrongPassword.StatusCode);
-            Assert.Equal(ReportMessages.PortalInvalidCredentials, wrongPassword.StatusMessage);
-            Assert.Null(wrongPassword.ResultData);
-            Assert.Equal(wrongPassword.StatusCode, unknownEmail.StatusCode);
-            Assert.Equal(wrongPassword.StatusMessage, unknownEmail.StatusMessage);
-        }
-
-        [Theory]
-        [InlineData(false, false)]
-        [InlineData(true, true)]
-        public async Task SignInPortalAsync_DisabledOrLockedAccount_ReturnsForbidden(bool isActive, bool isLocked)
-        {
-            _repository.PortalAccount = new ReportPortalCredentialResult { UserId = 7, RoleId = 2, PasswordMatches = true, IsActive = isActive, IsLocked = isLocked };
-
-            var result = await Service(new UserContextData()).SignInPortalAsync(new ReportPortalSignInDTO { Email = "admin@example.org", Password = "Secret#123" });
-
-            Assert.Equal(ErrorCodes.Forbidden, result.StatusCode);
-            Assert.Equal(ReportMessages.PortalAccountUnavailable, result.StatusMessage);
-            Assert.Null(result.ResultData);
-        }
-
-        [Theory]
-        [InlineData("", "Secret#123")]
-        [InlineData("   ", "Secret#123")]
-        [InlineData("admin@example.org", "")]
-        public async Task SignInPortalAsync_EmptyValue_ReturnsUnAuthorizedWithoutADatabaseCall(string email, string password)
-        {
-            var result = await Service(new UserContextData()).SignInPortalAsync(new ReportPortalSignInDTO { Email = email, Password = password });
-
-            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
-            Assert.Equal(ReportMessages.PortalInvalidCredentials, result.StatusMessage);
-            Assert.Equal(0, _repository.Calls);
-        }
-
-        [Fact]
-        public async Task SignInPortalAsync_OverLongValues_ReturnsUnAuthorizedWithoutADatabaseCall()
-        {
-            var longEmail = await Service(new UserContextData()).SignInPortalAsync(new ReportPortalSignInDTO { Email = new string('a', ReportLimits.PortalEmailMaxLength + 1), Password = "Secret#123" });
-            var longPassword = await Service(new UserContextData()).SignInPortalAsync(new ReportPortalSignInDTO { Email = "admin@example.org", Password = new string('p', ReportLimits.PortalPasswordMaxLength + 1) });
-
-            Assert.Equal(ErrorCodes.UnAuthorized, longEmail.StatusCode);
-            Assert.Equal(ErrorCodes.UnAuthorized, longPassword.StatusCode);
-            Assert.Equal(0, _repository.Calls);
-        }
-
-        [Fact]
-        public async Task SignInPortalAsync_RepositoryThrows_ReturnsInternalServerError()
-        {
-            _repository.Throws = true;
-
-            var result = await Service(new UserContextData()).SignInPortalAsync(new ReportPortalSignInDTO { Email = "admin@example.org", Password = "Secret#123" });
-
-            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
-            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
         }
 
         [Fact]
@@ -312,22 +153,22 @@ namespace CatholicConnect.Report.Application.Tests.Services.Report
         }
 
         [Fact]
-        public async Task GetEucharistCertificateReportAsync_ParishUserWithRight_ReturnsSuccessWithTheOneRow()
+        public async Task GetHolyCommunionCertificateReportAsync_ParishUserWithRight_ReturnsSuccessWithTheOneRow()
         {
-            var result = await Service(ParishUser()).GetEucharistCertificateReportAsync(new CertificateReportQueryDTO { Id = 7 });
+            var result = await Service(ParishUser()).GetHolyCommunionCertificateReportAsync(new CertificateReportQueryDTO { Id = 7 });
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
-            var rows = Assert.IsType<List<EucharistCertificateReportResult>>(result.ResultData);
-            Assert.Same(_repository.EucharistCertificate, Assert.Single(rows));
+            var rows = Assert.IsType<List<HolyCommunionCertificateReportResult>>(result.ResultData);
+            Assert.Same(_repository.HolyCommunionCertificate, Assert.Single(rows));
             Assert.Equal(7, _repository.ReceivedCertificateId);
             Assert.Equal(ParishFeature.EucharistReport, _repository.ReceivedFeatureId);
         }
 
         [Fact]
-        public async Task GetEucharistCertificateReportAsync_NoUser_ReturnsUnAuthorizedWithoutReadingData()
+        public async Task GetHolyCommunionCertificateReportAsync_NoUser_ReturnsUnAuthorizedWithoutReadingData()
         {
-            var result = await Service(new UserContextData()).GetEucharistCertificateReportAsync(new CertificateReportQueryDTO { Id = 7 });
+            var result = await Service(new UserContextData()).GetHolyCommunionCertificateReportAsync(new CertificateReportQueryDTO { Id = 7 });
 
             Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
             Assert.Equal(ErrorMessages.UnAuthorized, result.StatusMessage);
@@ -335,9 +176,9 @@ namespace CatholicConnect.Report.Application.Tests.Services.Report
         }
 
         [Fact]
-        public async Task GetEucharistCertificateReportAsync_TokenWithoutParish_ReturnsForbiddenWithoutReadingData()
+        public async Task GetHolyCommunionCertificateReportAsync_TokenWithoutParish_ReturnsForbiddenWithoutReadingData()
         {
-            var result = await Service().GetEucharistCertificateReportAsync(new CertificateReportQueryDTO { Id = 7 });
+            var result = await Service().GetHolyCommunionCertificateReportAsync(new CertificateReportQueryDTO { Id = 7 });
 
             Assert.Equal(ErrorCodes.Forbidden, result.StatusCode);
             Assert.Equal(ErrorMessages.Forbidden, result.StatusMessage);
@@ -345,11 +186,11 @@ namespace CatholicConnect.Report.Application.Tests.Services.Report
         }
 
         [Fact]
-        public async Task GetEucharistCertificateReportAsync_NoRightOnTheFeature_ReturnsForbiddenWithoutReadingTheEntry()
+        public async Task GetHolyCommunionCertificateReportAsync_NoRightOnTheFeature_ReturnsForbiddenWithoutReadingTheEntry()
         {
             _repository.AccessRight = 0;
 
-            var result = await Service(ParishUser()).GetEucharistCertificateReportAsync(new CertificateReportQueryDTO { Id = 7 });
+            var result = await Service(ParishUser()).GetHolyCommunionCertificateReportAsync(new CertificateReportQueryDTO { Id = 7 });
 
             Assert.Equal(ErrorCodes.Forbidden, result.StatusCode);
             Assert.Equal(ErrorMessages.Forbidden, result.StatusMessage);
@@ -359,11 +200,11 @@ namespace CatholicConnect.Report.Application.Tests.Services.Report
         }
 
         [Fact]
-        public async Task GetEucharistCertificateReportAsync_EntryNotInTheParish_ReturnsNotFound()
+        public async Task GetHolyCommunionCertificateReportAsync_EntryNotInTheParish_ReturnsNotFound()
         {
-            _repository.EucharistCertificate = null;
+            _repository.HolyCommunionCertificate = null;
 
-            var result = await Service(ParishUser()).GetEucharistCertificateReportAsync(new CertificateReportQueryDTO { Id = 99 });
+            var result = await Service(ParishUser()).GetHolyCommunionCertificateReportAsync(new CertificateReportQueryDTO { Id = 99 });
 
             Assert.Equal(ErrorCodes.NotFound, result.StatusCode);
             Assert.Equal(ErrorMessages.NoRecordFound, result.StatusMessage);
@@ -371,11 +212,11 @@ namespace CatholicConnect.Report.Application.Tests.Services.Report
         }
 
         [Fact]
-        public async Task GetEucharistCertificateReportAsync_RepositoryThrows_ReturnsInternalServerError()
+        public async Task GetHolyCommunionCertificateReportAsync_RepositoryThrows_ReturnsInternalServerError()
         {
             _repository.Throws = true;
 
-            var result = await Service(ParishUser()).GetEucharistCertificateReportAsync(new CertificateReportQueryDTO { Id = 7 });
+            var result = await Service(ParishUser()).GetHolyCommunionCertificateReportAsync(new CertificateReportQueryDTO { Id = 7 });
 
             Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
             Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
@@ -461,7 +302,7 @@ namespace CatholicConnect.Report.Application.Tests.Services.Report
         }
 
         /// <summary>
-        /// Hand-written fake of <see cref="IReportRepository"/>: answers <see cref="AccessRight"/> and <see cref="Data"/>, or throws, and records the calls.
+        /// Hand-written fake of <see cref="IReportRepository"/>: answers <see cref="AccessRight"/> and the certificate rows, or throws, and records the calls.
         /// </summary>
         private sealed class FakeReportRepository: IReportRepository
         {
@@ -471,62 +312,11 @@ namespace CatholicConnect.Report.Application.Tests.Services.Report
             /// <summary>Gets the feature of the last access check.</summary>
             public int ReceivedFeatureId { get; private set; }
 
-            /// <summary>Gets or sets the answer of the list procedure.</summary>
-            public DioceseListReportDataResult Data { get; set; } = new();
-
             /// <summary>Gets or sets a value indicating whether the call throws.</summary>
             public bool Throws { get; set; }
 
             /// <summary>Gets the number of calls.</summary>
             public int Calls { get; private set; }
-
-            /// <summary>Gets the filters of the last call.</summary>
-            public DioceseListReportQueryDTO? ReceivedQuery { get; private set; }
-
-            /// <summary>
-            /// Records the call and answers <see cref="AccessRight"/>, or throws when <see cref="Throws"/> is set.
-            /// </summary>
-            /// <param name="featureId">The feature checked.</param>
-            /// <returns>The configured right.</returns>
-            /// <exception cref="InvalidOperationException">Thrown when <see cref="Throws"/> is set.</exception>
-            public Task<int> GetAcutisAccessRightAsync(int featureId)
-            {
-                Calls++;
-                ReceivedFeatureId = featureId;
-                return Throws ? throw new InvalidOperationException("Database unavailable.") : Task.FromResult(AccessRight);
-            }
-
-            /// <summary>
-            /// Records the call and answers <see cref="Data"/>, or throws when <see cref="Throws"/> is set.
-            /// </summary>
-            /// <param name="query">The filters of the report.</param>
-            /// <returns>The configured answer.</returns>
-            /// <exception cref="InvalidOperationException">Thrown when <see cref="Throws"/> is set.</exception>
-            public Task<DioceseListReportDataResult> GetDioceseListReportAsync(DioceseListReportQueryDTO query)
-            {
-                Calls++;
-                ReceivedQuery = query;
-                return Throws ? throw new InvalidOperationException("Database unavailable.") : Task.FromResult(Data);
-            }
-
-            /// <summary>Gets or sets the answer of the sign-in lookup (null: no account with that e-mail).</summary>
-            public ReportPortalCredentialResult? PortalAccount { get; set; }
-
-            /// <summary>Gets the credentials of the last sign-in lookup.</summary>
-            public ReportPortalSignInDTO? ReceivedSignIn { get; private set; }
-
-            /// <summary>
-            /// Records the call and answers <see cref="PortalAccount"/>, or throws when <see cref="Throws"/> is set.
-            /// </summary>
-            /// <param name="input">The credentials typed.</param>
-            /// <returns>The configured account.</returns>
-            /// <exception cref="InvalidOperationException">Thrown when <see cref="Throws"/> is set.</exception>
-            public Task<ReportPortalCredentialResult?> GetPortalAccountAsync(ReportPortalSignInDTO input)
-            {
-                Calls++;
-                ReceivedSignIn = input;
-                return Throws ? throw new InvalidOperationException("Database unavailable.") : Task.FromResult(PortalAccount);
-            }
 
             /// <summary>Gets or sets the answer of the certificate read (null: no such entry in the parish).</summary>
             public BaptismCertificateReportResult? Certificate { get; set; } = new() { Id = 7, FirstName = "Nelson", LastName = "A", ParishName = "St. John the Baptist Church" };
@@ -577,19 +367,19 @@ namespace CatholicConnect.Report.Application.Tests.Services.Report
             }
 
             /// <summary>Gets or sets the answer of the First Holy Communion Certificate read (null: no such entry in the parish).</summary>
-            public EucharistCertificateReportResult? EucharistCertificate { get; set; } = new() { Id = 7, FirstName = "Daniel", ParishName = "St. Mary's Cathedral" };
+            public HolyCommunionCertificateReportResult? HolyCommunionCertificate { get; set; } = new() { Id = 7, FirstName = "Daniel", ParishName = "St. Mary's Cathedral" };
 
             /// <summary>
-            /// Records the call and answers <see cref="EucharistCertificate"/>, or throws when <see cref="Throws"/> is set.
+            /// Records the call and answers <see cref="HolyCommunionCertificate"/>, or throws when <see cref="Throws"/> is set.
             /// </summary>
             /// <param name="id">The entry id.</param>
             /// <returns>The configured certificate row.</returns>
             /// <exception cref="InvalidOperationException">Thrown when <see cref="Throws"/> is set.</exception>
-            public Task<EucharistCertificateReportResult?> GetEucharistCertificateAsync(int id)
+            public Task<HolyCommunionCertificateReportResult?> GetHolyCommunionCertificateAsync(int id)
             {
                 Calls++;
                 ReceivedCertificateId = id;
-                return Throws ? throw new InvalidOperationException("Database unavailable.") : Task.FromResult(EucharistCertificate);
+                return Throws ? throw new InvalidOperationException("Database unavailable.") : Task.FromResult(HolyCommunionCertificate);
             }
 
             /// <summary>Gets or sets the answer of the Holy Matrimony Certificate read (null: no such entry in the parish).</summary>

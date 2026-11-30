@@ -75,8 +75,20 @@ Detail (every column, value, result set, the callback algorithm): `Doc/Backend/V
 
 ## Virtual Store V5 gaps: delivery report (2026-11-27, script 599)
 
-`Parish.usp_StoreDelivery_Report @ParishId, @DateFrom, @DateTo` (three result sets: totals, by zone, by carrier; delivery orders placed in a UTC day range, default last 30 days to the UTC today, at most 366 days). Data layer: `StoredProcedure.StoreDeliveryReport`; Results `StoreDeliveryReport*Result`. Rules and open items: `database.md` of this folder. Next free script number: **601**.
+`Parish.usp_StoreDelivery_Report @ParishId, @DateFrom, @DateTo` (three result sets: totals, by zone, by carrier; delivery orders placed in a UTC day range, default last 30 days to the UTC today, at most 366 days). Data layer: `StoredProcedure.StoreDeliveryReport`; Results `StoreDeliveryReport*Result`. Rules and open items: `database.md` of this folder. Next free script number then: **601** (now: the Report Settings section below).
 
 ## Virtual Store online-only server (2026-11-27, script 600)
 
-`Parish.fn_StorePaymentCanPay` (re-created: `AllowPayAtPickup` always 0), default `DF_StorePaymentSetting_PayAtPickup` 0 (rows set to 0), `Parish.usp_StoreDelivery_Manage` (re-created, 597 definition, status 12 in the zone-in-use lists). Rules and open items: `database.md` of this folder. Next free script number: **601**.
+`Parish.fn_StorePaymentCanPay` (re-created: `AllowPayAtPickup` always 0), default `DF_StorePaymentSetting_PayAtPickup` 0 (rows set to 0), `Parish.usp_StoreDelivery_Manage` (re-created, 597 definition, status 12 in the zone-in-use lists). Rules and open items: `database.md` of this folder. Next free script number then: **601** (now: the Report Settings section below).
+
+## Report Settings: certificate templates (2026-11-30, script 612, NOT applied to any database)
+
+Script `612_Parish_CertificateTemplate.sql` (612, not 602: `origin/dev_institution` already uses 602 to 611). Re-runnable; run with `sqlcmd -C -I -b` (filtered index).
+
+- `Parish.CertificateTemplate` (the catalogue, one row per layout): Id (no identity), SacramentType tinyint 1 Baptism / 2 First Holy Communion / 3 Confirmation / 4 Matrimony (`CK_CertificateTemplate_SacramentType`), Code varchar(30) = the Report API template code, Name nvarchar(100), Description nvarchar(300), IsDefault (exactly one per sacrament: filtered unique `UX_CertificateTemplate_Default` WHERE IsDefault = 1), SortOrder, IsActive; `UX_CertificateTemplate_Sacrament_Code`. Seeded with the four "Standard" rows, Id 1 to 4, each the default of its sacrament; a further layout gets its row in the script that adds its report to the Report API.
+- `Parish.ParishCertificateTemplate` (the choice of a parish): PK (ParishId, SacramentType), TemplateId -> `Parish.CertificateTemplate`, ParishId -> `dbo.Parish`, audit columns; `IX_ParishCertificateTemplate_TemplateId`. No row = the default template.
+- `Parish.usp_CertificateTemplate_Manage` (@ActionId, @ParishId, @SacramentType, @TemplateId, @UpdatedBy): 1 every active template with `IsSelected` (the parish's active choice, else the default); 2 save one sacrament (Result 1 done, 0 the parish does not exist, -1 the template is not an active template of the sacrament; update-or-insert under `UPDLOCK, SERIALIZABLE`); 3 the code the parish prints each sacrament with; any other ActionId THROWs.
+- Menu row `Parish.ModuleFeature` 127 "Report Settings" (Kind 1, Administration, `/report-settings`, icon `FileText`, SortOrder 48: shown after General Settings 65 and Virtual Store 117, which share 48) and its default rights (ParishId NULL): Admin (1) and Pastor (6) Read/Write, Staff (7) Read Only. The script stops when Id 127 is held by another row.
+- Data layer: `StoredProcedure.CertificateTemplateManage`, `Params.CertificateTemplate` (`SacramentType`, `TemplateId`; the parish and the updater from `Params.Common`).
+
+Next free script number: **613** (602 to 611 are taken on `origin/dev_institution`).

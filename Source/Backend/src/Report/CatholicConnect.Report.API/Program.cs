@@ -9,8 +9,6 @@ builder.Services.AddDIServicesSetup(builder.Configuration);
 builder.Services.AddReportingSetup(builder.Environment);
 builder.Services.AddSwaggerGenSetup(SwaggerModuleDoc.Report, typeof(Program).Assembly);
 builder.Services.AddAuthenticationSetup(builder.Configuration);
-// Report Portal (/reports): the report list and viewer pages, their Acutis sign-in and its rate limit (ReportPortal:Enabled)
-builder.Services.AddReportPortalSetup(builder.Configuration);
 builder.Services.AddCorsSetup(builder.Configuration, builder.Environment);
 
 var app = builder.Build();
@@ -20,7 +18,6 @@ var swaggerGenOptions = app.Services.GetRequiredService<IOptions<SwaggerGenOptio
 app.UseDevExpressControls();
 app.UseCustomMiddlewareSetup();
 app.UseCommonAppSetup(SwaggerModuleDoc.Report, swaggerGenOptions);
-app.UseRateLimiter();
 app.MapControllers();
 app.MapApiHomeSetup(SwaggerModuleDoc.Report, swaggerGenOptions);
 

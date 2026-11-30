@@ -1,6 +1,6 @@
-namespace CatholicConnect.Report.API.Reports.EucharistCertificate;
+namespace CatholicConnect.Report.API.Reports.SacramentCertificates.HolyCommunion;
 
-partial class EucharistCertificateReport {
+partial class HolyCommunionCertificateReport {
     /// <summary>
     ///  Required designer variable.
     /// </summary>
@@ -25,22 +25,17 @@ partial class EucharistCertificateReport {
     /// </summary>
     private void InitializeComponent() {
             this.components = new System.ComponentModel.Container();
-            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(EucharistCertificateReport));
-            DevExpress.XtraPrinting.Shape.ShapeEllipse shapeEllipse1 = new DevExpress.XtraPrinting.Shape.ShapeEllipse();
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(HolyCommunionCertificateReport));
             this.topMarginBand1 = new DevExpress.XtraReports.UI.TopMarginBand();
             this.detailBand1 = new DevExpress.XtraReports.UI.DetailBand();
             this.picTitleArt = new DevExpress.XtraReports.UI.XRPictureBox();
             this.picNotationsFrame = new DevExpress.XtraReports.UI.XRPictureBox();
-            this.shpParishSeal = new DevExpress.XtraReports.UI.XRShape();
-            this.linParishName = new DevExpress.XtraReports.UI.XRLine();
             this.linHeaderDivider = new DevExpress.XtraReports.UI.XRLine();
-            this.linParishAddress = new DevExpress.XtraReports.UI.XRLine();
-            this.linDiocese = new DevExpress.XtraReports.UI.XRLine();
             this.linFullName = new DevExpress.XtraReports.UI.XRLine();
             this.linFatherName = new DevExpress.XtraReports.UI.XRLine();
             this.linMotherName = new DevExpress.XtraReports.UI.XRLine();
             this.linReconciliationDate = new DevExpress.XtraReports.UI.XRLine();
-            this.linEucharistDate = new DevExpress.XtraReports.UI.XRLine();
+            this.linHolyCommunionDate = new DevExpress.XtraReports.UI.XRLine();
             this.linPlace = new DevExpress.XtraReports.UI.XRLine();
             this.linMinister = new DevExpress.XtraReports.UI.XRLine();
             this.linNotationsFirst = new DevExpress.XtraReports.UI.XRLine();
@@ -57,22 +52,13 @@ partial class EucharistCertificateReport {
             this.linSignatureDivider = new DevExpress.XtraReports.UI.XRLine();
             this.linSignature = new DevExpress.XtraReports.UI.XRLine();
             this.linPastorName = new DevExpress.XtraReports.UI.XRLine();
-            this.lblCaptionParishName = new DevExpress.XtraReports.UI.XRLabel();
-            this.lblCaptionParishAddress = new DevExpress.XtraReports.UI.XRLabel();
-            this.lblCaptionDiocese = new DevExpress.XtraReports.UI.XRLabel();
             this.lblTextCertifyThat = new DevExpress.XtraReports.UI.XRLabel();
-            this.lblCaptionFullName = new DevExpress.XtraReports.UI.XRLabel();
             this.lblTextChildOf = new DevExpress.XtraReports.UI.XRLabel();
-            this.lblCaptionFatherName = new DevExpress.XtraReports.UI.XRLabel();
             this.lblTextAnd = new DevExpress.XtraReports.UI.XRLabel();
-            this.lblCaptionMotherName = new DevExpress.XtraReports.UI.XRLabel();
             this.lblTextReconciliation = new DevExpress.XtraReports.UI.XRLabel();
-            this.lblCaptionReconciliationDate = new DevExpress.XtraReports.UI.XRLabel();
             this.lblTextComma = new DevExpress.XtraReports.UI.XRLabel();
             this.lblTextBodyAndBlood = new DevExpress.XtraReports.UI.XRLabel();
             this.lblTextFirstTimeOn = new DevExpress.XtraReports.UI.XRLabel();
-            this.lblCaptionEucharistDate = new DevExpress.XtraReports.UI.XRLabel();
-            this.lblCaptionPlace = new DevExpress.XtraReports.UI.XRLabel();
             this.lblTextAt = new DevExpress.XtraReports.UI.XRLabel();
             this.lblTextPeriod = new DevExpress.XtraReports.UI.XRLabel();
             this.lblCaptionMinister = new DevExpress.XtraReports.UI.XRLabel();
@@ -82,8 +68,6 @@ partial class EucharistCertificateReport {
             this.lblCaptionEntryNumber = new DevExpress.XtraReports.UI.XRLabel();
             this.lblCaptionCertificateNumber = new DevExpress.XtraReports.UI.XRLabel();
             this.lblCaptionIssueDate = new DevExpress.XtraReports.UI.XRLabel();
-            this.lblCaptionSealParish = new DevExpress.XtraReports.UI.XRLabel();
-            this.lblCaptionSealSeal = new DevExpress.XtraReports.UI.XRLabel();
             this.lblCaptionSignature = new DevExpress.XtraReports.UI.XRLabel();
             this.lblCaptionPastorName = new DevExpress.XtraReports.UI.XRLabel();
             this.lblParishName = new DevExpress.XtraReports.UI.XRLabel();
@@ -93,7 +77,7 @@ partial class EucharistCertificateReport {
             this.lblFatherName = new DevExpress.XtraReports.UI.XRLabel();
             this.lblMotherName = new DevExpress.XtraReports.UI.XRLabel();
             this.lblReconciliationDate = new DevExpress.XtraReports.UI.XRLabel();
-            this.lblEucharistDate = new DevExpress.XtraReports.UI.XRLabel();
+            this.lblHolyCommunionDate = new DevExpress.XtraReports.UI.XRLabel();
             this.lblPlace = new DevExpress.XtraReports.UI.XRLabel();
             this.lblMinisterName = new DevExpress.XtraReports.UI.XRLabel();
             this.lblNotations = new DevExpress.XtraReports.UI.XRLabel();
@@ -115,7 +99,7 @@ partial class EucharistCertificateReport {
             this.topMarginBand1.Name = "topMarginBand1";
             //
             // detailBand1: one certificate per row, a page each. The watermark is only the artwork that cannot be drawn (the gold frame with grapes and wheat, the chalice and host);
-            // the title and the Notations frame are pictures, and every caption, sentence, rule, divider and the seal circle is a report control, so each can be moved or edited here.
+            // the title and the Notations frame are pictures, and every caption, sentence, rule and divider is a report control, so each can be moved or edited here. The seal place is left blank for the parish stamp.
             // The bound value labels (lbl...Name, lbl...Date, ...) sit on the rules.
             //
             this.detailBand1.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
@@ -126,7 +110,7 @@ partial class EucharistCertificateReport {
             this.lblFatherName,
             this.lblMotherName,
             this.lblReconciliationDate,
-            this.lblEucharistDate,
+            this.lblHolyCommunionDate,
             this.lblPlace,
             this.lblMinisterName,
             this.lblNotations,
@@ -139,8 +123,6 @@ partial class EucharistCertificateReport {
             this.lblPastorName,
             this.lblCaptionPastorName,
             this.lblCaptionSignature,
-            this.lblCaptionSealSeal,
-            this.lblCaptionSealParish,
             this.lblCaptionIssueDate,
             this.lblCaptionCertificateNumber,
             this.lblCaptionEntryNumber,
@@ -150,22 +132,13 @@ partial class EucharistCertificateReport {
             this.lblCaptionMinister,
             this.lblTextPeriod,
             this.lblTextAt,
-            this.lblCaptionPlace,
-            this.lblCaptionEucharistDate,
             this.lblTextFirstTimeOn,
             this.lblTextBodyAndBlood,
             this.lblTextComma,
-            this.lblCaptionReconciliationDate,
             this.lblTextReconciliation,
-            this.lblCaptionMotherName,
             this.lblTextAnd,
-            this.lblCaptionFatherName,
             this.lblTextChildOf,
-            this.lblCaptionFullName,
             this.lblTextCertifyThat,
-            this.lblCaptionDiocese,
-            this.lblCaptionParishAddress,
-            this.lblCaptionParishName,
             this.linPastorName,
             this.linSignature,
             this.linSignatureDivider,
@@ -182,16 +155,12 @@ partial class EucharistCertificateReport {
             this.linNotationsFirst,
             this.linMinister,
             this.linPlace,
-            this.linEucharistDate,
+            this.linHolyCommunionDate,
             this.linReconciliationDate,
             this.linMotherName,
             this.linFatherName,
             this.linFullName,
-            this.linDiocese,
-            this.linParishAddress,
             this.linHeaderDivider,
-            this.linParishName,
-            this.shpParishSeal,
             this.picNotationsFrame,
             this.picTitleArt});
             this.detailBand1.HeightF = 1169F;
@@ -214,24 +183,6 @@ partial class EucharistCertificateReport {
             this.picNotationsFrame.SizeF = new System.Drawing.SizeF(673.36F, 121.5F);
             this.picNotationsFrame.Sizing = DevExpress.XtraPrinting.ImageSizeMode.StretchImage;
             //
-            // shpParishSeal: the parish seal circle, left empty for the stamp
-            //
-            this.shpParishSeal.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(252)))), ((int)(((byte)(246)))), ((int)(((byte)(229)))));
-            this.shpParishSeal.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(185)))), ((int)(((byte)(138)))), ((int)(((byte)(40)))));
-            this.shpParishSeal.LineWidth = 2.04F;
-            this.shpParishSeal.LocationFloat = new DevExpress.Utils.PointFloat(121.98F, 1009.7F);
-            this.shpParishSeal.Name = "shpParishSeal";
-            this.shpParishSeal.Shape = shapeEllipse1;
-            this.shpParishSeal.SizeF = new System.Drawing.SizeF(115.12F, 115.12F);
-            //
-            // linParishName: a printed rule
-            //
-            this.linParishName.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(127)))), ((int)(((byte)(124)))), ((int)(((byte)(118)))));
-            this.linParishName.LineWidth = 1.25F;
-            this.linParishName.LocationFloat = new DevExpress.Utils.PointFloat(187.73F, 238.78F);
-            this.linParishName.Name = "linParishName";
-            this.linParishName.SizeF = new System.Drawing.SizeF(449.95F, 6.27F);
-            //
             // linHeaderDivider: a printed divider
             //
             this.linHeaderDivider.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(196)))), ((int)(((byte)(145)))), ((int)(((byte)(63)))));
@@ -240,22 +191,6 @@ partial class EucharistCertificateReport {
             this.linHeaderDivider.LocationFloat = new DevExpress.Utils.PointFloat(409.79F, 256.58F);
             this.linHeaderDivider.Name = "linHeaderDivider";
             this.linHeaderDivider.SizeF = new System.Drawing.SizeF(6.27F, 26.65F);
-            //
-            // linParishAddress: a printed rule
-            //
-            this.linParishAddress.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(126)))), ((int)(((byte)(123)))), ((int)(((byte)(118)))));
-            this.linParishAddress.LineWidth = 1.19F;
-            this.linParishAddress.LocationFloat = new DevExpress.Utils.PointFloat(79.37F, 279.98F);
-            this.linParishAddress.Name = "linParishAddress";
-            this.linParishAddress.SizeF = new System.Drawing.SizeF(307.28F, 6.27F);
-            //
-            // linDiocese: a printed rule
-            //
-            this.linDiocese.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(126)))), ((int)(((byte)(123)))), ((int)(((byte)(117)))));
-            this.linDiocese.LineWidth = 1.35F;
-            this.linDiocese.LocationFloat = new DevExpress.Utils.PointFloat(438.69F, 279.98F);
-            this.linDiocese.Name = "linDiocese";
-            this.linDiocese.SizeF = new System.Drawing.SizeF(308.07F, 6.27F);
             //
             // linFullName: a printed rule
             //
@@ -289,13 +224,13 @@ partial class EucharistCertificateReport {
             this.linReconciliationDate.Name = "linReconciliationDate";
             this.linReconciliationDate.SizeF = new System.Drawing.SizeF(394.29F, 6.27F);
             //
-            // linEucharistDate: a printed rule
+            // linHolyCommunionDate: a printed rule
             //
-            this.linEucharistDate.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(127)))), ((int)(((byte)(126)))), ((int)(((byte)(122)))));
-            this.linEucharistDate.LineWidth = 1.02F;
-            this.linEucharistDate.LocationFloat = new DevExpress.Utils.PointFloat(215.95F, 732.05F);
-            this.linEucharistDate.Name = "linEucharistDate";
-            this.linEucharistDate.SizeF = new System.Drawing.SizeF(394.29F, 6.27F);
+            this.linHolyCommunionDate.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(127)))), ((int)(((byte)(126)))), ((int)(((byte)(122)))));
+            this.linHolyCommunionDate.LineWidth = 1.02F;
+            this.linHolyCommunionDate.LocationFloat = new DevExpress.Utils.PointFloat(215.95F, 732.05F);
+            this.linHolyCommunionDate.Name = "linHolyCommunionDate";
+            this.linHolyCommunionDate.SizeF = new System.Drawing.SizeF(394.29F, 6.27F);
             //
             // linPlace: a printed rule
             //
@@ -430,45 +365,6 @@ partial class EucharistCertificateReport {
             this.linPastorName.Name = "linPastorName";
             this.linPastorName.SizeF = new System.Drawing.SizeF(360.59F, 6.27F);
             //
-            // lblCaptionParishName: the caption PARISH NAME (large, maroon)
-            //
-            this.lblCaptionParishName.CanGrow = false;
-            this.lblCaptionParishName.Font = new DevExpress.Drawing.DXFont("Sitka Text", 24F);
-            this.lblCaptionParishName.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(6)))), ((int)(((byte)(5)))));
-            this.lblCaptionParishName.LocationFloat = new DevExpress.Utils.PointFloat(262.19F, 199.05F);
-            this.lblCaptionParishName.Name = "lblCaptionParishName";
-            this.lblCaptionParishName.Padding = new DevExpress.XtraPrinting.PaddingInfo(0F, 0F, 0F, 0F, 100F);
-            this.lblCaptionParishName.SizeF = new System.Drawing.SizeF(303.72F, 54.09F);
-            this.lblCaptionParishName.Text = "PARISH NAME";
-            this.lblCaptionParishName.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopCenter;
-            this.lblCaptionParishName.WordWrap = false;
-            //
-            // lblCaptionParishAddress: the caption "PARISH ADDRESS"
-            //
-            this.lblCaptionParishAddress.CanGrow = false;
-            this.lblCaptionParishAddress.Font = new DevExpress.Drawing.DXFont("Sitka Text", 11.5F, DevExpress.Drawing.DXFontStyle.Bold);
-            this.lblCaptionParishAddress.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(39)))), ((int)(((byte)(38)))));
-            this.lblCaptionParishAddress.LocationFloat = new DevExpress.Utils.PointFloat(141.08F, 254.53F);
-            this.lblCaptionParishAddress.Name = "lblCaptionParishAddress";
-            this.lblCaptionParishAddress.Padding = new DevExpress.XtraPrinting.PaddingInfo(0F, 0F, 0F, 0F, 100F);
-            this.lblCaptionParishAddress.SizeF = new System.Drawing.SizeF(186.25F, 26.65F);
-            this.lblCaptionParishAddress.Text = "PARISH ADDRESS";
-            this.lblCaptionParishAddress.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopCenter;
-            this.lblCaptionParishAddress.WordWrap = false;
-            //
-            // lblCaptionDiocese: the caption "DIOCESE"
-            //
-            this.lblCaptionDiocese.CanGrow = false;
-            this.lblCaptionDiocese.Font = new DevExpress.Drawing.DXFont("Sitka Text", 11.5F, DevExpress.Drawing.DXFontStyle.Bold);
-            this.lblCaptionDiocese.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(44)))), ((int)(((byte)(39)))), ((int)(((byte)(40)))));
-            this.lblCaptionDiocese.LocationFloat = new DevExpress.Utils.PointFloat(546.02F, 254.53F);
-            this.lblCaptionDiocese.Name = "lblCaptionDiocese";
-            this.lblCaptionDiocese.Padding = new DevExpress.XtraPrinting.PaddingInfo(0F, 0F, 0F, 0F, 100F);
-            this.lblCaptionDiocese.SizeF = new System.Drawing.SizeF(99.55F, 26.65F);
-            this.lblCaptionDiocese.Text = "DIOCESE";
-            this.lblCaptionDiocese.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopCenter;
-            this.lblCaptionDiocese.WordWrap = false;
-            //
             // lblTextCertifyThat: the text "This is to certify that"
             //
             this.lblTextCertifyThat.CanGrow = false;
@@ -481,19 +377,6 @@ partial class EucharistCertificateReport {
             this.lblTextCertifyThat.Text = "This is to certify that";
             this.lblTextCertifyThat.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopCenter;
             this.lblTextCertifyThat.WordWrap = false;
-            //
-            // lblCaptionFullName: the caption "FULL NAME"
-            //
-            this.lblCaptionFullName.CanGrow = false;
-            this.lblCaptionFullName.Font = new DevExpress.Drawing.DXFont("Sitka Text", 9.75F, DevExpress.Drawing.DXFontStyle.Bold);
-            this.lblCaptionFullName.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(54)))), ((int)(((byte)(49)))), ((int)(((byte)(50)))));
-            this.lblCaptionFullName.LocationFloat = new DevExpress.Utils.PointFloat(358.07F, 489.34F);
-            this.lblCaptionFullName.Name = "lblCaptionFullName";
-            this.lblCaptionFullName.Padding = new DevExpress.XtraPrinting.PaddingInfo(0F, 0F, 0F, 0F, 100F);
-            this.lblCaptionFullName.SizeF = new System.Drawing.SizeF(108.96F, 22.73F);
-            this.lblCaptionFullName.Text = "FULL NAME";
-            this.lblCaptionFullName.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopCenter;
-            this.lblCaptionFullName.WordWrap = false;
             //
             // lblTextChildOf: the text "child of"
             //
@@ -508,19 +391,6 @@ partial class EucharistCertificateReport {
             this.lblTextChildOf.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopCenter;
             this.lblTextChildOf.WordWrap = false;
             //
-            // lblCaptionFatherName: the caption "FATHER’S NAME"
-            //
-            this.lblCaptionFatherName.CanGrow = false;
-            this.lblCaptionFatherName.Font = new DevExpress.Drawing.DXFont("Sitka Text", 9.25F, DevExpress.Drawing.DXFontStyle.Bold);
-            this.lblCaptionFatherName.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(58)))), ((int)(((byte)(59)))));
-            this.lblCaptionFatherName.LocationFloat = new DevExpress.Utils.PointFloat(175.72F, 551.07F);
-            this.lblCaptionFatherName.Name = "lblCaptionFatherName";
-            this.lblCaptionFatherName.Padding = new DevExpress.XtraPrinting.PaddingInfo(0F, 0F, 0F, 0F, 100F);
-            this.lblCaptionFatherName.SizeF = new System.Drawing.SizeF(141.81F, 21.95F);
-            this.lblCaptionFatherName.Text = "FATHER\u2019S NAME";
-            this.lblCaptionFatherName.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopCenter;
-            this.lblCaptionFatherName.WordWrap = false;
-            //
             // lblTextAnd: the text "and"
             //
             this.lblTextAnd.CanGrow = false;
@@ -534,19 +404,6 @@ partial class EucharistCertificateReport {
             this.lblTextAnd.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopCenter;
             this.lblTextAnd.WordWrap = false;
             //
-            // lblCaptionMotherName: the caption "MOTHER’S NAME"
-            //
-            this.lblCaptionMotherName.CanGrow = false;
-            this.lblCaptionMotherName.Font = new DevExpress.Drawing.DXFont("Sitka Text", 9.25F, DevExpress.Drawing.DXFontStyle.Bold);
-            this.lblCaptionMotherName.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(59)))), ((int)(((byte)(60)))));
-            this.lblCaptionMotherName.LocationFloat = new DevExpress.Utils.PointFloat(513.62F, 551.07F);
-            this.lblCaptionMotherName.Name = "lblCaptionMotherName";
-            this.lblCaptionMotherName.Padding = new DevExpress.XtraPrinting.PaddingInfo(0F, 0F, 0F, 0F, 100F);
-            this.lblCaptionMotherName.SizeF = new System.Drawing.SizeF(148.15F, 21.95F);
-            this.lblCaptionMotherName.Text = "MOTHER\u2019S NAME";
-            this.lblCaptionMotherName.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopCenter;
-            this.lblCaptionMotherName.WordWrap = false;
-            //
             // lblTextReconciliation: the text "having first received the Sacrament of Reconciliation on"
             //
             this.lblTextReconciliation.CanGrow = false;
@@ -559,19 +416,6 @@ partial class EucharistCertificateReport {
             this.lblTextReconciliation.Text = "having first received the Sacrament of Reconciliation on";
             this.lblTextReconciliation.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopCenter;
             this.lblTextReconciliation.WordWrap = false;
-            //
-            // lblCaptionReconciliationDate: the caption "DATE OF FIRST RECONCILIATION"
-            //
-            this.lblCaptionReconciliationDate.CanGrow = false;
-            this.lblCaptionReconciliationDate.Font = new DevExpress.Drawing.DXFont("Sitka Text", 10.75F, DevExpress.Drawing.DXFontStyle.Bold);
-            this.lblCaptionReconciliationDate.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(57)))), ((int)(((byte)(54)))), ((int)(((byte)(54)))));
-            this.lblCaptionReconciliationDate.LocationFloat = new DevExpress.Utils.PointFloat(243.92F, 615.37F);
-            this.lblCaptionReconciliationDate.Name = "lblCaptionReconciliationDate";
-            this.lblCaptionReconciliationDate.Padding = new DevExpress.XtraPrinting.PaddingInfo(0F, 0F, 0F, 0F, 100F);
-            this.lblCaptionReconciliationDate.SizeF = new System.Drawing.SizeF(336.52F, 25.08F);
-            this.lblCaptionReconciliationDate.Text = "DATE OF FIRST RECONCILIATION";
-            this.lblCaptionReconciliationDate.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopCenter;
-            this.lblCaptionReconciliationDate.WordWrap = false;
             //
             // lblTextComma: the comma after the Date Of First Reconciliation rule
             //
@@ -611,32 +455,6 @@ partial class EucharistCertificateReport {
             this.lblTextFirstTimeOn.Text = "for the first time on";
             this.lblTextFirstTimeOn.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopCenter;
             this.lblTextFirstTimeOn.WordWrap = false;
-            //
-            // lblCaptionEucharistDate: the caption "DATE OF FIRST HOLY COMMUNION"
-            //
-            this.lblCaptionEucharistDate.CanGrow = false;
-            this.lblCaptionEucharistDate.Font = new DevExpress.Drawing.DXFont("Sitka Text", 9.75F, DevExpress.Drawing.DXFontStyle.Bold);
-            this.lblCaptionEucharistDate.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(47)))), ((int)(((byte)(43)))), ((int)(((byte)(45)))));
-            this.lblCaptionEucharistDate.LocationFloat = new DevExpress.Utils.PointFloat(254.5F, 707.58F);
-            this.lblCaptionEucharistDate.Name = "lblCaptionEucharistDate";
-            this.lblCaptionEucharistDate.Padding = new DevExpress.XtraPrinting.PaddingInfo(0F, 0F, 0F, 0F, 100F);
-            this.lblCaptionEucharistDate.SizeF = new System.Drawing.SizeF(315.36F, 22.73F);
-            this.lblCaptionEucharistDate.Text = "DATE OF FIRST HOLY COMMUNION";
-            this.lblCaptionEucharistDate.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopCenter;
-            this.lblCaptionEucharistDate.WordWrap = false;
-            //
-            // lblCaptionPlace: the caption "PLACE OF FIRST HOLY COMMUNION"
-            //
-            this.lblCaptionPlace.CanGrow = false;
-            this.lblCaptionPlace.Font = new DevExpress.Drawing.DXFont("Sitka Text", 9.75F, DevExpress.Drawing.DXFontStyle.Bold);
-            this.lblCaptionPlace.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(48)))), ((int)(((byte)(44)))), ((int)(((byte)(45)))));
-            this.lblCaptionPlace.LocationFloat = new DevExpress.Utils.PointFloat(264.55F, 747.46F);
-            this.lblCaptionPlace.Name = "lblCaptionPlace";
-            this.lblCaptionPlace.Padding = new DevExpress.XtraPrinting.PaddingInfo(0F, 0F, 0F, 0F, 100F);
-            this.lblCaptionPlace.SizeF = new System.Drawing.SizeF(323.82F, 22.73F);
-            this.lblCaptionPlace.Text = "PLACE OF FIRST HOLY COMMUNION";
-            this.lblCaptionPlace.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopCenter;
-            this.lblCaptionPlace.WordWrap = false;
             //
             // lblTextAt: the text "at"
             //
@@ -755,32 +573,6 @@ partial class EucharistCertificateReport {
             this.lblCaptionIssueDate.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopCenter;
             this.lblCaptionIssueDate.WordWrap = false;
             //
-            // lblCaptionSealParish: the first line of PARISH SEAL inside the seal circle
-            //
-            this.lblCaptionSealParish.CanGrow = false;
-            this.lblCaptionSealParish.Font = new DevExpress.Drawing.DXFont("Sitka Text", 12.5F, DevExpress.Drawing.DXFontStyle.Bold);
-            this.lblCaptionSealParish.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(49)))), ((int)(((byte)(43)))), ((int)(((byte)(41)))));
-            this.lblCaptionSealParish.LocationFloat = new DevExpress.Utils.PointFloat(131.62F, 1051.45F);
-            this.lblCaptionSealParish.Name = "lblCaptionSealParish";
-            this.lblCaptionSealParish.Padding = new DevExpress.XtraPrinting.PaddingInfo(0F, 0F, 0F, 0F, 100F);
-            this.lblCaptionSealParish.SizeF = new System.Drawing.SizeF(96.42F, 29F);
-            this.lblCaptionSealParish.Text = "PARISH";
-            this.lblCaptionSealParish.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopCenter;
-            this.lblCaptionSealParish.WordWrap = false;
-            //
-            // lblCaptionSealSeal: the second line of PARISH SEAL inside the seal circle
-            //
-            this.lblCaptionSealSeal.CanGrow = false;
-            this.lblCaptionSealSeal.Font = new DevExpress.Drawing.DXFont("Sitka Text", 12.5F, DevExpress.Drawing.DXFontStyle.Bold);
-            this.lblCaptionSealSeal.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(52)))), ((int)(((byte)(48)))), ((int)(((byte)(45)))));
-            this.lblCaptionSealSeal.LocationFloat = new DevExpress.Utils.PointFloat(142.39F, 1068.76F);
-            this.lblCaptionSealSeal.Name = "lblCaptionSealSeal";
-            this.lblCaptionSealSeal.Padding = new DevExpress.XtraPrinting.PaddingInfo(0F, 0F, 0F, 0F, 100F);
-            this.lblCaptionSealSeal.SizeF = new System.Drawing.SizeF(74.47F, 29F);
-            this.lblCaptionSealSeal.Text = "SEAL";
-            this.lblCaptionSealSeal.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopCenter;
-            this.lblCaptionSealSeal.WordWrap = false;
-            //
             // lblCaptionSignature: the caption "SIGNATURE OF PASTOR"
             //
             this.lblCaptionSignature.CanGrow = false;
@@ -807,22 +599,22 @@ partial class EucharistCertificateReport {
             this.lblCaptionPastorName.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopLeft;
             this.lblCaptionPastorName.WordWrap = false;
             //
-            // lblParishName: the parish on the Parish Name line
+            // lblParishName: the parish name at the top, 18 pt bold, centred under the artwork (no rule under it)
             //
             this.lblParishName.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[ParishName]")});
             this.lblParishName.CanGrow = false;
-            this.lblParishName.Font = new DevExpress.Drawing.DXFont("Georgia", 11F, DevExpress.Drawing.DXFontStyle.Bold);
+            this.lblParishName.Font = new DevExpress.Drawing.DXFont("Georgia", 18F, DevExpress.Drawing.DXFontStyle.Bold);
             this.lblParishName.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(14)))), ((int)(((byte)(26)))), ((int)(((byte)(72)))));
-            this.lblParishName.LocationFloat = new DevExpress.Utils.PointFloat(191.27F, 219.83F);
+            this.lblParishName.LocationFloat = new DevExpress.Utils.PointFloat(112.7F, 207F);
             this.lblParishName.Name = "lblParishName";
             this.lblParishName.Padding = new DevExpress.XtraPrinting.PaddingInfo(0F, 0F, 0F, 0F, 100F);
-            this.lblParishName.SizeF = new System.Drawing.SizeF(442.9F, 21.16F);
+            this.lblParishName.SizeF = new System.Drawing.SizeF(600F, 34F);
             this.lblParishName.TextAlignment = DevExpress.XtraPrinting.TextAlignment.BottomCenter;
             this.lblParishName.TextFitMode = DevExpress.XtraReports.UI.TextFitMode.ShrinkOnly;
             this.lblParishName.WordWrap = false;
             //
-            // lblParishAddress: the parish address (first and second lines, city, PIN) on the Parish Address line
+            // lblParishAddress: the parish address (first and second lines, city, PIN), left of the divider (no rule under it)
             //
             this.lblParishAddress.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "Concat([AddressLine1], Iif(IsNullOrEmpty([AddressLine2]), \'\', Concat(\', \', [AddressLine2])), Iif(IsNullOrEmpty([City]), \'\', Concat(\', \', [City])), Iif(IsNullOrEmpty([ZipCode]), \'\', Concat(\' - \', [ZipCode])))")});
@@ -837,7 +629,7 @@ partial class EucharistCertificateReport {
             this.lblParishAddress.TextFitMode = DevExpress.XtraReports.UI.TextFitMode.ShrinkOnly;
             this.lblParishAddress.WordWrap = false;
             //
-            // lblDioceseName: the diocese of the parish on the Diocese line
+            // lblDioceseName: the diocese of the parish, right of the divider (no rule under it)
             //
             this.lblDioceseName.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[DioceseName]")});
@@ -912,20 +704,20 @@ partial class EucharistCertificateReport {
             this.lblReconciliationDate.TextFitMode = DevExpress.XtraReports.UI.TextFitMode.ShrinkOnly;
             this.lblReconciliationDate.WordWrap = false;
             //
-            // lblEucharistDate: "22nd April 2018" on the Date Of First Holy Communion line
+            // lblHolyCommunionDate: "22nd April 2018" on the Date Of First Holy Communion line
             //
-            this.lblEucharistDate.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
+            this.lblHolyCommunionDate.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "Concat(ToStr(GetDay([EucharistDate])), Iif(GetDay([EucharistDate]) >= 11 And GetDay([EucharistDate]) <= 13, \'th\', GetDay([EucharistDate]) % 10 = 1, \'st\', GetDay([EucharistDate]) % 10 = 2, \'nd\', GetDay([EucharistDate]) % 10 = 3, \'rd\', \'th\'), \' \', FormatString(\'{0:MMMM yyyy}\', [EucharistDate]))")});
-            this.lblEucharistDate.CanGrow = false;
-            this.lblEucharistDate.Font = new DevExpress.Drawing.DXFont("Georgia", 10F, DevExpress.Drawing.DXFontStyle.Bold | DevExpress.Drawing.DXFontStyle.Italic);
-            this.lblEucharistDate.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(14)))), ((int)(((byte)(26)))), ((int)(((byte)(72)))));
-            this.lblEucharistDate.LocationFloat = new DevExpress.Utils.PointFloat(219.49F, 712.5F);
-            this.lblEucharistDate.Name = "lblEucharistDate";
-            this.lblEucharistDate.Padding = new DevExpress.XtraPrinting.PaddingInfo(0F, 0F, 0F, 0F, 100F);
-            this.lblEucharistDate.SizeF = new System.Drawing.SizeF(387.24F, 23.52F);
-            this.lblEucharistDate.TextAlignment = DevExpress.XtraPrinting.TextAlignment.BottomCenter;
-            this.lblEucharistDate.TextFitMode = DevExpress.XtraReports.UI.TextFitMode.ShrinkOnly;
-            this.lblEucharistDate.WordWrap = false;
+            this.lblHolyCommunionDate.CanGrow = false;
+            this.lblHolyCommunionDate.Font = new DevExpress.Drawing.DXFont("Georgia", 10F, DevExpress.Drawing.DXFontStyle.Bold | DevExpress.Drawing.DXFontStyle.Italic);
+            this.lblHolyCommunionDate.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(14)))), ((int)(((byte)(26)))), ((int)(((byte)(72)))));
+            this.lblHolyCommunionDate.LocationFloat = new DevExpress.Utils.PointFloat(219.49F, 712.5F);
+            this.lblHolyCommunionDate.Name = "lblHolyCommunionDate";
+            this.lblHolyCommunionDate.Padding = new DevExpress.XtraPrinting.PaddingInfo(0F, 0F, 0F, 0F, 100F);
+            this.lblHolyCommunionDate.SizeF = new System.Drawing.SizeF(387.24F, 23.52F);
+            this.lblHolyCommunionDate.TextAlignment = DevExpress.XtraPrinting.TextAlignment.BottomCenter;
+            this.lblHolyCommunionDate.TextFitMode = DevExpress.XtraReports.UI.TextFitMode.ShrinkOnly;
+            this.lblHolyCommunionDate.WordWrap = false;
             //
             // lblPlace: the place of first holy communion, else the parish, on the Place Of First Holy Communion line
             //
@@ -1084,10 +876,10 @@ partial class EucharistCertificateReport {
             //
             // objectDataSource1: the design-time data source (the field list); ViewerLayoutStore replaces it with the row
             //
-            this.objectDataSource1.DataSource = typeof(global::CatholicConnect.Report.Infrastructure.Models.Output.Report.EucharistCertificateReportResult);
+            this.objectDataSource1.DataSource = typeof(global::CatholicConnect.Report.Infrastructure.Models.Output.Report.HolyCommunionCertificateReportResult);
             this.objectDataSource1.Name = "objectDataSource1";
             //
-            // EucharistCertificateReport: A4 portrait, no margins; the watermark is the frame artwork (the parchment, the gold frame with grapes, wheat and crosses, the chalice with the host (IHS), wheat, grapes and lily),
+            // HolyCommunionCertificateReport: A4 portrait, no margins; the watermark is the frame artwork (the parchment, the gold frame with grapes, wheat and crosses, the chalice with the host (IHS), wheat, grapes and lily),
             // 1055 x 1491 px, the A4 ratio, so zoomed to the page width it fills the page (position rule: report units = artwork pixels x 0.7839)
             //
             this.Bands.AddRange(new DevExpress.XtraReports.UI.Band[] {
@@ -1124,7 +916,7 @@ partial class EucharistCertificateReport {
     private XRLabel lblFatherName;
     private XRLabel lblMotherName;
     private XRLabel lblReconciliationDate;
-    private XRLabel lblEucharistDate;
+    private XRLabel lblHolyCommunionDate;
     private XRLabel lblPlace;
     private XRLabel lblMinisterName;
     private XRLabel lblNotations;
@@ -1137,16 +929,12 @@ partial class EucharistCertificateReport {
     private XRLabel lblPastorName;
     private XRPictureBox picTitleArt;
     private XRPictureBox picNotationsFrame;
-    private XRShape shpParishSeal;
-    private XRLine linParishName;
     private XRLine linHeaderDivider;
-    private XRLine linParishAddress;
-    private XRLine linDiocese;
     private XRLine linFullName;
     private XRLine linFatherName;
     private XRLine linMotherName;
     private XRLine linReconciliationDate;
-    private XRLine linEucharistDate;
+    private XRLine linHolyCommunionDate;
     private XRLine linPlace;
     private XRLine linMinister;
     private XRLine linNotationsFirst;
@@ -1163,22 +951,13 @@ partial class EucharistCertificateReport {
     private XRLine linSignatureDivider;
     private XRLine linSignature;
     private XRLine linPastorName;
-    private XRLabel lblCaptionParishName;
-    private XRLabel lblCaptionParishAddress;
-    private XRLabel lblCaptionDiocese;
     private XRLabel lblTextCertifyThat;
-    private XRLabel lblCaptionFullName;
     private XRLabel lblTextChildOf;
-    private XRLabel lblCaptionFatherName;
     private XRLabel lblTextAnd;
-    private XRLabel lblCaptionMotherName;
     private XRLabel lblTextReconciliation;
-    private XRLabel lblCaptionReconciliationDate;
     private XRLabel lblTextComma;
     private XRLabel lblTextBodyAndBlood;
     private XRLabel lblTextFirstTimeOn;
-    private XRLabel lblCaptionEucharistDate;
-    private XRLabel lblCaptionPlace;
     private XRLabel lblTextAt;
     private XRLabel lblTextPeriod;
     private XRLabel lblCaptionMinister;
@@ -1188,8 +967,6 @@ partial class EucharistCertificateReport {
     private XRLabel lblCaptionEntryNumber;
     private XRLabel lblCaptionCertificateNumber;
     private XRLabel lblCaptionIssueDate;
-    private XRLabel lblCaptionSealParish;
-    private XRLabel lblCaptionSealSeal;
     private XRLabel lblCaptionSignature;
     private XRLabel lblCaptionPastorName;
 }

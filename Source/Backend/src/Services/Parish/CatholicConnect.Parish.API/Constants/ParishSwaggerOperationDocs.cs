@@ -130,6 +130,33 @@ namespace CatholicConnect.Parish.API.Constants
         }
 
         /// <summary>
+        /// Swagger text of CertificateTemplateController (Report Settings).
+        /// </summary>
+        public static class CertificateTemplate
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The certificate templates of the signed-in user's parish: the layouts each sacrament certificate can be printed with and the one the parish uses.";
+
+            /// <summary>Summary of GetCertificateTemplates.</summary>
+            public const string GetCertificateTemplatesSummary = "Get the certificate templates";
+
+            /// <summary>Description of GetCertificateTemplates.</summary>
+            public const string GetCertificateTemplatesDescription = "Returns every certificate template of the four sacraments with the one the parish prints marked as selected.";
+
+            /// <summary>Summary of GetSelectedCertificateTemplates.</summary>
+            public const string GetSelectedCertificateTemplatesSummary = "Get the selected templates";
+
+            /// <summary>Description of GetSelectedCertificateTemplates.</summary>
+            public const string GetSelectedCertificateTemplatesDescription = "Returns the template code the parish prints each sacrament certificate with, for the certificate pages.";
+
+            /// <summary>Summary of SaveCertificateTemplate.</summary>
+            public const string SaveCertificateTemplateSummary = "Save a certificate template";
+
+            /// <summary>Description of SaveCertificateTemplate.</summary>
+            public const string SaveCertificateTemplateDescription = "Sets the template the parish prints one sacrament certificate with.";
+        }
+
+        /// <summary>
         /// Swagger text of ParishSettingController.
         /// </summary>
         public static class ParishSetting

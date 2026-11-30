@@ -1,5 +1,3 @@
-global using System.Globalization;
-
 global using CatholicConnect.Report.Application.Constants;
 global using CatholicConnect.Report.Application.Contracts.Report;
 global using CatholicConnect.Report.Infrastructure.Constants;

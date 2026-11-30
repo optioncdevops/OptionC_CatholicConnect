@@ -1,7 +1,7 @@
 namespace CatholicConnect.Report.API.Reports
 {
     /// <summary>
-    /// Creates the report of a report name (PrintCatalog). The caller disposes the report.
+    /// Creates the report of a report name (PrintCatalog: the four sacrament certificates of Reports/SacramentCertificates). The caller disposes the report.
     /// </summary>
     public static class LayoutFactory
     {
@@ -14,11 +14,9 @@ namespace CatholicConnect.Report.API.Reports
         {
             return name switch
             {
-                PrintCatalog.DioceseList => new DioceseListReport(),
-                PrintCatalog.Users => new DXItem(),
                 PrintCatalog.BaptismCertificate => new BaptismCertificateReport(),
                 PrintCatalog.ConfirmationCertificate => new ConfirmationCertificateReport(),
-                PrintCatalog.EucharistCertificate => new EucharistCertificateReport(),
+                PrintCatalog.HolyCommunionCertificate => new HolyCommunionCertificateReport(),
                 PrintCatalog.MatrimonyCertificate => new MatrimonyCertificateReport(),
                 _ => null,
             };
