@@ -14,7 +14,7 @@ export const ministryKeys = {
   options: (kind: MinistryKind, viaGroups: boolean) => ['ministries', kind, 'options', viaGroups] as const,
 }
 
-/** The query key of the Groups page (`modules/my-ministries`), refreshed after an office bearer's change. */
+/** The query key of the Groups page (`modules/ministries/my-ministries`), refreshed after an office bearer's change. */
 const GROUPS_KEY = ['my-ministries'] as const
 
 const FIVE_MINUTES_MS = 5 * 60_000

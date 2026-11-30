@@ -86,7 +86,9 @@ The API checks the right on every action (`FeatureAccessFilter`: read needs 1 or
 
 ### 2.2 How the sidebar is drawn
 
-The shared function `buildNav` (`src/app/components/layout/navTree.ts`, identical in every app) turns the flat list into the sidebar: a header for `Kind 0`, a link for `Kind 1` with a route, a collapsible group for `Kind 1` without a route, holding its `Kind 2` children. A group with no child the role may use, and a header with nothing under it, are left out. All three portals use the left sidebar (`navLayout: 'side'`). The Event app uses the top bar, from the same data.
+The shared function `buildNav` (`src/app/components/layout/navTree.ts`, identical in every app) turns the flat list into the sidebar: a header for `Kind 0`, a link for `Kind 1` with a route, a collapsible group for `Kind 1` without a route, holding its `Kind 2` children. A group with no child the role may use, and a header with nothing under it, are left out; **a group with exactly one such child is shown as that child's link directly (2026-11-30, rule F-30), and a folder only appears when it holds two or more pages.** All three portals use the left sidebar (`navLayout: 'side'`). The Event app uses the top bar, from the same data.
+
+**Source folders follow the menu (2026-11-30, rule F-30):** the feature modules of a menu group (its main menu, else its section header) with two or more pages live in `src/modules/{group}/{feature}`; a menu with one page keeps `src/modules/{feature}`. Each app lists its groups in its `.claude/architecture/{S}/` frontend notes.
 
 **What this means for simplification:** titles, order, grouping and visibility are data. They can be changed with a numbered SQL script and no code change, and the rights stay attached to the same feature ids (section 8.4).
 
@@ -622,7 +624,7 @@ Source: `Source/Frontend/diocese/src/modules/*` (pages, utils, services), `Doc/M
 | Item | Detail |
 |---|---|
 | Route | `/diocese-calendar` |
-| Status | Developed 2026-11-24: the read-only Month view of the Events (`modules/events`, `DioceseCalendarPage`; `ChurchEvent/GetEventCalendar`, `GetEventOptions`, `GetEventById`, `GetBanner`, `GetFile`, allowed by a read right on Diocese Calendar or on Events); an occurrence opens the event's view page. The Google Calendar embed below stays postponed (D4). Coming Soon (placeholder) until then |
+| Status | Developed 2026-11-24: the read-only Month view of the Events (`modules/communication/events`, `DioceseCalendarPage`; `ChurchEvent/GetEventCalendar`, `GetEventOptions`, `GetEventById`, `GetBanner`, `GetFile`, allowed by a read right on Diocese Calendar or on Events); an occurrence opens the event's view page. The Google Calendar embed below stays postponed (D4). Coming Soon (placeholder) until then |
 | Page type | (legacy) Embedded Google Calendar iframe, read only |
 | Main columns | (legacy) none: an `<Iframe>` (100% x 750 px) of the diocese's Google Calendar public URL; "No data available" when empty |
 | Search and filters | (legacy) none |
@@ -917,7 +919,7 @@ Source: `Source/Frontend/diocese/src/modules/*` (pages, utils, services), `Doc/M
 | Sub-pages | `/add-program`, `/edit-program`, `/add-activity`, `/edit-activity` |
 | API | `Program/GetPrograms`, `GetProgram`, `SaveProgram`, `UpdateProgram`, `DeleteProgram`; `ProgramActivity/*` |
 | Legacy | `view-program-details`; MAPPING 4.9 |
-| Notes | Same shape as the ministry bodies minus members and meetings (lives in `modules/ministries`). |
+| Notes | Same shape as the ministry bodies minus members and meetings (lives in `modules/ministries/ministries`). |
 
 #### 25. Reports > Sacramental Reports > Baptism
 | Item | Detail |
@@ -1631,7 +1633,7 @@ Sources: `Source/Frontend/parish/src/modules/*` (routes, pages, partials, servic
 | Sub-pages | `/add-council`, `/edit-council`, `/parent-activities` (activities of this council), `/ministry-meetings` -> `/add-meeting`, `/edit-meeting`, `/print-meeting` |
 | API | `Council/GetMinistries, GetMinistry, GetMinistryOptions, SaveMinistry, UpdateMinistry, DeleteMinistry, GetMinistryMembers, GetMinistryMember, SaveMinistryMember, UpdateMinistryMember, DeleteMinistryMember, SearchMinistryPeople`; `CouncilActivity/*`; `CouncilMeeting/GetMeetings, GetMeeting, GetMeetingOptions, SaveMeeting, UpdateMeeting, DeleteMeeting, SaveMeetingAttachment, GetMeetingAttachment, DeleteMeetingAttachment` |
 | Legacy | `council`, `add-council-members[/:councilid]`; MAPPING 7.1 (meetings 7.10, activities 7.9) |
-| Notes | One shared module `modules/ministries` (`MinistryListPage` / `MinistryFormPage`, kind read from the path via `MINISTRY_KINDS`) serves 40, 42 and 43; own tables per kind since P63 (script 100, `Parish.Council` / `CouncilMember`). Meetings: Meeting Name, Start/End Date And Time, Venue, Attendees, Agenda, Proceedings, Remarks, Action Items (Action Item, Responsible Person, Deadline), Attachments (PDF, max 3 MB, 5 per meeting). Members read only while the council is inactive (P42) |
+| Notes | One shared module `modules/ministries/ministries` (`MinistryListPage` / `MinistryFormPage`, kind read from the path via `MINISTRY_KINDS`) serves 40, 42 and 43; own tables per kind since P63 (script 100, `Parish.Council` / `CouncilMember`). Meetings: Meeting Name, Start/End Date And Time, Venue, Attendees, Agenda, Proceedings, Remarks, Action Items (Action Item, Responsible Person, Deadline), Attachments (PDF, max 3 MB, 5 per meeting). Members read only while the council is inactive (P42) |
 
 #### 42. Ministries > Associations
 | Item | Detail |
@@ -2125,8 +2127,8 @@ Seed state = `IsActive` written by `054_Parish_ModuleFeature.sql` (MERGE) and th
 
 ### Simplification observations (Parish part 2)
 
-- **Five ministry menu entries, three modules.** 40 Council, 42 Associations, 43 Communities are already one module (`modules/ministries`, `MINISTRY_KINDS`, identical columns `{Kind} Name / Establishment Date / Director / Active Members / Status`, identical form and Members card); only the backend tables differ (P63). They could be one "Ministries" page with a Council / Association / Community tab or type filter (the Parish Ministries report 97 and the Tags report 95 already use a Ministry Type select across the three). 44 Base Community and 106 Programs use the same list/form shape (name, date, status, Activities row action) without members.
-- **102 "Groups" is mislabelled:** the page is "My Ministries" (cards of the user's own councils/associations/communities, `modules/my-ministries`) and reuses the ministry form at `/edit-my-ministry`. A rename (or a "My Ministries" tab on the Ministries page) would remove confusion with "Groups And Associations" (legacy name of 42).
+- **Five ministry menu entries, three modules.** 40 Council, 42 Associations, 43 Communities are already one module (`modules/ministries/ministries`, `MINISTRY_KINDS`, identical columns `{Kind} Name / Establishment Date / Director / Active Members / Status`, identical form and Members card); only the backend tables differ (P63). They could be one "Ministries" page with a Council / Association / Community tab or type filter (the Parish Ministries report 97 and the Tags report 95 already use a Ministry Type select across the three). 44 Base Community and 106 Programs use the same list/form shape (name, date, status, Activities row action) without members.
+- **102 "Groups" is mislabelled:** the page is "My Ministries" (cards of the user's own councils/associations/communities, `modules/ministries/my-ministries`) and reuses the ministry form at `/edit-my-ministry`. A rename (or a "My Ministries" tab on the Ministries page) would remove confusion with "Groups And Associations" (legacy name of 42).
 - **Activities in two places:** 98 Activities (Calendar + Church Activities tabs) and the Activities row action of 40/42/43/44/106 (`/parent-activities`) share `ActivitiesTable` and `ActivityFormPage`; the calendar already filters by category, so the per-parent pages could become a filter of 98. Meetings (`/ministry-meetings`) are only reachable from row actions of 40/42/43 and Groups.
 - **59 Planning And Setup group:** 92 Worship Services, 93 Templates and 89 Settings are one module (`worship-planner`); Templates is a filter of services flagged `Use As A Template`, Settings is 12 default times. 60 Teams And Roles is also the same module (the service form has its own Teams And Roles tab). Could collapse to one "Worship Planner" entry with tabs Services / Templates / Teams And Roles / Settings.
 - **Three reading sources:** 58 Liturgy Calendar (Acutis readings, read only, also maintained in the `parish-acutis` app) and 63 Daily Reading (parish's own readings) are separate entries with overlapping meaning; one "Readings" page with a calendar and a "Parish Readings" tab would do.
@@ -2171,7 +2173,7 @@ App `Source/Frontend/parish-acutis` (port 5181), API `ParishAcutis` (gateway `/p
 | Sub-pages | `/add-diocese-details`, `/edit-diocese-details`, `/diocese-users` (id in `location.state`) |
 | API | `Diocese/GetDioceses`, `GetDiocese`, `GetDioceseOptions`, `SaveDiocese`, `UpdateDiocese` (multipart), `DeleteDiocese`, `GetLogo`, `GetDioceseUsers`, `CreateLoginTransfer` |
 | Legacy | `/diocese-details`, `/add-diocese-details/:dioceseId`, `/diocese-users/:id`; MAPPING 3.1 to 3.5 (3.6 closed history and 3.7 dead API Dropped) |
-| Notes | Same data (`dbo.Diocese`) is edited by the Diocese portal's own "Diocese Details" page (`diocese/src/modules/diocese/DioceseFormPage`, edit-only for the signed-in diocese): two forms for one record. The administrator account is created inside the diocese form (no separate user screen for it). Open owner decision D-B6 (code settings of a new diocese) |
+| Notes | Same data (`dbo.Diocese`) is edited by the Diocese portal's own "Diocese Details" page (`diocese/src/modules/diocese/diocese/DioceseFormPage`, edit-only for the signed-in diocese): two forms for one record. The administrator account is created inside the diocese form (no separate user screen for it). Open owner decision D-B6 (code settings of a new diocese) |
 
 #### 4. Administration > Parish
 | Item | Detail |
@@ -2186,7 +2188,7 @@ App `Source/Frontend/parish-acutis` (port 5181), API `ParishAcutis` (gateway `/p
 | Sub-pages | `/add-parish-details`, `/edit-parish-details`, `/parish-users` |
 | API | `Parish/GetParishes`, `GetParish`, `GetParishOptions`, `SaveParish`, `UpdateParish` (multipart), `DeleteParish`, `GetLogo`, `GetParishUsers`, `CreateLoginTransfer` |
 | Legacy | `/parish-details`, `/add-parish-details`, `/edit-parish-details/:parishId`, `/parish-users/:id`; MAPPING 4.1 to 4.5 (4.6 EDV access modal Deferred) |
-| Notes | The Diocese portal also lists, adds and edits parishes (`diocese/src/modules/parishes`: ParishList, ParishForm, ParishImport, ParishProfile; columns Id, Name, Patron, Vicariate Name, Establishment Date, Pastor, City, Mobile Number) and the Parish portal has Parish Profile / Church Profile: three editors of `dbo.Parish`. Pastor and clergy are set here only on add, then only in the Diocese portal. Owner decisions open: D-B6, parish e-mail |
+| Notes | The Diocese portal also lists, adds and edits parishes (`diocese/src/modules/diocese/diocese/parishes`: ParishList, ParishForm, ParishImport, ParishProfile; columns Id, Name, Patron, Vicariate Name, Establishment Date, Pastor, City, Mobile Number) and the Parish portal has Parish Profile / Church Profile: three editors of `dbo.Parish`. Pastor and clergy are set here only on add, then only in the Diocese portal. Owner decisions open: D-B6, parish e-mail |
 
 #### 5. Administration > User Details
 | Item | Detail |
@@ -2216,7 +2218,7 @@ App `Source/Frontend/parish-acutis` (port 5181), API `ParishAcutis` (gateway `/p
 | Sub-pages | none |
 | API | `UserRight/GetRightRoles`, `GetRightDioceses`, `GetRightParishes`, `GetRights`, `SaveRights` |
 | Legacy | `/user-rights` (`UserRights.jsx`; legacy portals Diocese and Parish only, plus an optional Main Menu filter and a Filter button); MAPPING 5.1, 5.2 |
-| Notes | The Diocese portal (`diocese/src/modules/user-rights`) and the Parish portal (`parish/src/modules/user-rights`) each have their own User Rights page over the same `Diocese.ModuleRight` / `Parish.ModuleRight` tables: the Acutis page is a super-set editor of them. The legacy Main Menu filter is not carried over. The own-role menu does not refresh after a save (next sign-in) |
+| Notes | The Diocese portal (`diocese/src/modules/administration/user-rights`) and the Parish portal (`parish/src/modules/administration/user-rights`) each have their own User Rights page over the same `Diocese.ModuleRight` / `Parish.ModuleRight` tables: the Acutis page is a super-set editor of them. The legacy Main Menu filter is not carried over. The own-role menu does not refresh after a save (next sign-in) |
 
 #### 8. Settings > Data Acquisition
 | Item | Detail |
@@ -2246,7 +2248,7 @@ App `Source/Frontend/parish-acutis` (port 5181), API `ParishAcutis` (gateway `/p
 | Sub-pages | `/add-liturgy-calendar`, `/edit-liturgy-calendar`, `/import-reading` |
 | API | `LiturgyReading/GetCalendar`, `GetReadings`, `GetReading`, `SaveReading`, `UpdateReading`, `DeleteReading`, `GetTemplate`, `ImportValidate`, `ImportCommit` |
 | Legacy | `/liturgy-calendar`, `/add-liturgy-calendar[/:liturgyId]`, `/import-reading` (routed in the legacy but **not** in the legacy Acutis menu; added to the menu as feature 9 by script 020); MAPPING 6.1 to 6.6 |
-| Notes | Content, not a setting: it sits under "Settings" only because it was appended to the menu. The Parish portal shows the same readings read-only (`parish/src/modules/liturgy-calendar`, menu feature 58, `LiturgyCalendar/GetLiturgyCalendar`, "the readings the Acutis portal publishes"), and the Parish portal also has a separate `daily-readings` module. Saint of the day (6.7) Deferred |
+| Notes | Content, not a setting: it sits under "Settings" only because it was appended to the menu. The Parish portal shows the same readings read-only (`parish/src/modules/worship-and-scheduling/liturgy-calendar`, menu feature 58, `LiturgyCalendar/GetLiturgyCalendar`, "the readings the Acutis portal publishes"), and the Parish portal also has a separate `daily-readings` module. Saint of the day (6.7) Deferred |
 
 ### Legacy Acutis menus not in the new portal
 
@@ -2291,7 +2293,7 @@ All 8 rows of the legacy menu (`acutis.ModuleFeatures`: Dashboard, Administratio
 - **Diocese and Parish are the same page twice.** Both lists share the shape (Id, Name, Start Date, Establishment Date, Mobile, Address, Email + row Edit / Users / Sign In / Delete) and both forms have the same sections (Basic Information with logo, address, contact, User Account with the administrator's name, gender, e-mail and password). One "Directory" page with Diocese / Parish tabs (or a diocese -> parishes drill-down, using the Parish list's existing Diocese filter) would remove a menu item and a duplicated form layout.
 - **Three user lists with near-identical grids.** `/diocese-users` and `/parish-users` have the identical columns (Name, Role, Email, Active, Locked, Administrator) and are read-only; `/user-details` (Name, Email, Phone, Role, Status) is the editable Acutis staff list. The two read-only pages could be one "Users" tab inside the diocese / parish record (or one users page with a Diocese / Parish scope), and the parish-name link in the Parish list duplicates the "Users" row action.
 - **Administrator account is edited inside the organisation form.** The User Account sections of the Diocese and Parish forms are a second user editor (with its own password rules) next to User Details; the diocese / parish users pages cannot edit anyone. Consider moving the administrator to the users tab (Add / Reset Password there) so there is one way to manage an account.
-- **Overlap with the Diocese portal.** `dbo.Diocese` is also edited by the Diocese portal's "Diocese Details" page, and parishes are listed, created, imported and profiled in the Diocese portal (`diocese/src/modules/parishes`), with pastor and clergy changeable only there (the Acutis edit form shows them read-only). Decide which portal owns each field (e.g. Acutis = create / close / delete / administrator, Diocese portal = profile and clergy) and make the other read-only.
+- **Overlap with the Diocese portal.** `dbo.Diocese` is also edited by the Diocese portal's "Diocese Details" page, and parishes are listed, created, imported and profiled in the Diocese portal (`diocese/src/modules/diocese/parishes`), with pastor and clergy changeable only there (the Acutis edit form shows them read-only). Decide which portal owns each field (e.g. Acutis = create / close / delete / administrator, Diocese portal = profile and clergy) and make the other read-only.
 - **Liturgy Calendar is content filed under Settings.** It was not in the legacy menu and was appended as feature 9 after User Rights and Data Acquisition. Move it to its own "Content" (or "Liturgy") section; the Parish portal already consumes it read-only (`parish/.../liturgy-calendar`, "the readings the Acutis portal publishes") and also has a separate `daily-readings` module, so the platform has two reading displays to reconcile. Saint of the day (deferred) would belong in the same section.
 - **User Rights edits three portals.** The Acutis page manages Acutis, Diocese and Parish rights, while the Diocese and Parish portals each have their own User Rights page over the same tables. Either keep Acutis as the only cross-portal editor (and limit the portal pages to their own diocese / parish) or drop the Diocese / Parish options here; today the same right can be changed from two places.
 - **Data Acquisition roles overlap with the Diocese and Parish portals.** The Diocese Role / Parish Role tabs edit the global `dbo.Role` rows that the Diocese portal's "User Role" tab lists read-only beside its own diocese roles (and the Parish portal adds parish roles). Country and State are platform-wide lists. Acutis roles (`ParishAcutis.Role`, used by User Details and User Rights) have no maintenance tab at all, which is the gap a "Roles" tab here would close.
