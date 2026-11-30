@@ -138,7 +138,7 @@ export default function BulkEditFamiliesPage() {
         <FormSection id="sectionBulkFields" title="Fields To Change">
           <Stack gap={4}>
             <FormGrid>
-              <FormTextField control={control} id="txtBulkHomePhone" name="homePhone" label="Home Phone" type="tel" placeholder="Enter home phone" maxLength={FAMILY_FIELD_LIMITS.phone} />
+              <FormTextField control={control} id="txtBulkHomePhone" name="homePhone" label="Home Phone" type="tel" inputFormat="phone" placeholder="Enter home phone" />
               <FormSelect control={control} id="ddlBulkMissionParish" name="missionParishId" label="Mission Parish" placeholder="Select mission parish" options={options.data.missionParishes.map((item) => ({ value: idToText(item.id), label: item.name }))} />
               <FormSelect control={control} id="ddlBulkStatus" name="isActive" label="Status" placeholder="Select status" options={STATUS_OPTIONS} />
             </FormGrid>
@@ -150,7 +150,7 @@ export default function BulkEditFamiliesPage() {
                 <Show when={mailingHasStates}>
                   <FormSelect control={control} id="ddlBulkMailingState" name="mailingStateId" label="Mailing State" placeholder="Select mailing state" options={mailingCountryStates.map((item) => ({ value: idToText(item.stateId), label: item.stateName }))} />
                 </Show>
-                <FormTextField control={control} id="txtBulkMailingZipCode" name="mailingZipCode" label="Mailing Zip Code" placeholder="Enter mailing zip code" maxLength={FAMILY_FIELD_LIMITS.zip} />
+                <FormTextField control={control} id="txtBulkMailingZipCode" name="mailingZipCode" label="Mailing Zip Code" inputFormat="zip" placeholder="Enter mailing zip code" />
               </FormGrid>
             </Show>
           </Stack>

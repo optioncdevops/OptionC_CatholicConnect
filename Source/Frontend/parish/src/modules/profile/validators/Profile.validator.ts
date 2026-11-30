@@ -13,7 +13,7 @@ export const PROFILE_UNITED_STATES_ID = '1'
 /** The texts of the form rules (the same as the API validators). */
 export const PROFILE_MESSAGES = Object.freeze({
   mobileRequired: 'Mobile Number Is Required.',
-  mobileInvalid: 'Enter A Valid Mobile Number With At Least 10 Digits.',
+  mobileInvalid: 'Enter A Mobile Number As (999) 999-9999.',
   address1Required: 'Address Line 1 Is Required.',
   addressTooLong: 'An Address Line Must Be 150 Characters Or Fewer.',
   cityRequired: 'City Is Required.',
@@ -38,7 +38,8 @@ export const PROFILE_MESSAGES = Object.freeze({
 /** The hint of the change password card. */
 export const PROFILE_PASSWORD_HINT = `Use ${String(PROFILE_FIELD_LIMITS.passwordMin)} to ${String(PROFILE_FIELD_LIMITS.passwordMax)} characters with an upper-case letter, a lower-case letter, a digit and a special character.`
 
-const PHONE_PATTERN = /^[0-9+()\-.\s]+$/
+/** A US phone number as the form shapes it while it is typed: exactly ten digits as `(999) 999-9999`. */
+const PHONE_PATTERN = /^\(\d{3}\) \d{3}-\d{4}$/
 const UNITED_STATES_ZIP = /^\d{5}(-\d{4})?$/
 const PASSWORD_UPPER = /[A-Z]/
 const PASSWORD_LOWER = /[a-z]/
@@ -56,8 +57,6 @@ export const validatePhoto = (file: File): string | undefined => {
   return undefined
 }
 
-const digitsOf = (text: string): number => text.replace(/\D/g, '').length
-
 /**
  * The schema of the Contact Details dialog: a preview of the API validator with the same texts. `stateRequired(countryId)` says whether the chosen
  * country has states (from the options the API sent); the server checks the pair again.
@@ -65,7 +64,7 @@ const digitsOf = (text: string): number => text.replace(/\D/g, '').length
 export const contactSchema = (stateRequired: (countryId: string) => boolean) =>
   z
     .object({
-      mobile: z.string().trim().min(1, PROFILE_MESSAGES.mobileRequired).max(PROFILE_FIELD_LIMITS.phone, PROFILE_MESSAGES.mobileInvalid).regex(PHONE_PATTERN, PROFILE_MESSAGES.mobileInvalid).refine((value) => digitsOf(value) >= PROFILE_FIELD_LIMITS.phoneMinDigits, PROFILE_MESSAGES.mobileInvalid),
+      mobile: z.string().trim().min(1, PROFILE_MESSAGES.mobileRequired).regex(PHONE_PATTERN, PROFILE_MESSAGES.mobileInvalid),
       mailingAddressLine1: z.string().trim().min(1, PROFILE_MESSAGES.address1Required).max(PROFILE_FIELD_LIMITS.address, PROFILE_MESSAGES.addressTooLong),
       mailingAddressLine2: z.string().trim().max(PROFILE_FIELD_LIMITS.address, PROFILE_MESSAGES.addressTooLong),
       mailingCity: z.string().trim().min(1, PROFILE_MESSAGES.cityRequired).max(PROFILE_FIELD_LIMITS.city, PROFILE_MESSAGES.cityTooLong),

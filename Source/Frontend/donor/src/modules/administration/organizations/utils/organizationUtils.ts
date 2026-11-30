@@ -1,6 +1,7 @@
 import type { Option } from '@app/components/form'
 import type { TabItem } from '@app/components/ui'
 import { isoDatePart } from '@app/utilities/dateFormat'
+import { formatUsZip } from '@app/utilities/inputFormat'
 import { toPhoneDigits } from '@app/utilities/phoneFormat'
 import { toPositiveInt } from '@app/utilities/valueConvert'
 import type {
@@ -43,7 +44,7 @@ export const toFormValues = (organization: Organization): OrganizationFormValues
   address: organization.address ?? '',
   city: organization.city ?? '',
   state: organization.state ?? '',
-  zipCode: organization.zipCode ?? '',
+  zipCode: formatUsZip(organization.zipCode),
   country: organization.country ?? '',
   phoneNumber: toPhoneDigits(organization.phoneNumber),
   fax: toPhoneDigits(organization.fax),

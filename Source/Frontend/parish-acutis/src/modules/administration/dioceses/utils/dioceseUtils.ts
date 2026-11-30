@@ -1,3 +1,4 @@
+import { formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
 import { idToText, emptyToUndefined, toPositiveInt } from '@app/utilities/valueConvert'
 import { isoDatePart } from '@app/utilities/dateFormat'
 import type { Diocese, DioceseAdminGender, DioceseReportFilters, LoginTransfer, DioceseCreateInput, DioceseFormValues, DioceseInput, DioceseSummary, DioceseUpdateInput } from '../types/Diocese.types'
@@ -71,10 +72,10 @@ export const toFormValues = (diocese: Diocese): DioceseFormValues => ({
   city: diocese.city,
   countryId: idToText(diocese.countryId),
   stateId: idToText(diocese.stateId),
-  zipCode: diocese.zipCode,
+  zipCode: formatUsZip(diocese.zipCode),
   email: diocese.email,
-  mobile: diocese.mobile,
-  phone: diocese.phone ?? '',
+  mobile: formatUsPhone(diocese.mobile),
+  phone: formatUsPhone(diocese.phone),
   fax: diocese.fax ?? '',
   website: diocese.website ?? '',
   isClosed: diocese.isClosed,

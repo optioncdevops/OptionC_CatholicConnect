@@ -14,6 +14,8 @@ namespace CatholicConnect.ParishAcutis.API.Validators.CfrSync
             Include(new PagedQueryDTOValidator());
             RuleFor(input => input.EntityType).IsInEnum().WithMessage(ParishAcutisMessages.CfrSyncEntityTypeInvalid).When(input => input.EntityType is not null);
             RuleFor(input => input.Status).IsInEnum().WithMessage(ParishAcutisMessages.CfrSyncStatusInvalid).When(input => input.Status is not null);
+            RuleFor(input => input.OrganizationId).GreaterThan(0).WithMessage(ParishAcutisMessages.CfrSyncEntityIdInvalid).When(input => input.OrganizationId is not null);
+            RuleFor(input => input).Must(input => !(input.OrganizationsOnly && input.UsersOnly)).WithMessage(ParishAcutisMessages.CfrSyncEntityTypeInvalid);
         }
     }
 

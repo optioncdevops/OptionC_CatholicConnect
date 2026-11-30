@@ -262,13 +262,13 @@ export function FormMultiSelect<T extends FieldValues>({ control, name, id, labe
   )
 }
 
-export function FormCheckbox<T extends FieldValues>({ control, name, id, label, hint, disabled, required }: Bind<T> & { id?: string; label: string; hint?: string; disabled?: boolean; required?: boolean }) {
+export function FormCheckbox<T extends FieldValues>({ control, name, id, label, hint, disabled, required, fieldAligned }: Bind<T> & { id?: string; label: string; hint?: string; disabled?: boolean; required?: boolean; /** Lines the checkbox up with the text fields beside it in a form grid (an empty label row, then a row of the input height). */ fieldAligned?: boolean }) {
   const readOnly = useFormReadOnly()
   return (
     <>
       <RequiredReporter control={control} name={name} required={required} />
     <Controller control={control} name={name} render={({ field, fieldState }) => (
-      <CommonCheckbox name={id ?? field.name} label={label} helperText={hint} required={required} disabled={disabled || readOnly} checked={Boolean(field.value)} onCheckedChange={(checked) => { field.onChange(checked) }} error={fieldState.error?.message} />
+      <CommonCheckbox name={id ?? field.name} label={label} helperText={hint} required={required} disabled={disabled || readOnly} fieldAligned={fieldAligned} checked={Boolean(field.value)} onCheckedChange={(checked) => { field.onChange(checked) }} error={fieldState.error?.message} />
     )} />
     </>
   )

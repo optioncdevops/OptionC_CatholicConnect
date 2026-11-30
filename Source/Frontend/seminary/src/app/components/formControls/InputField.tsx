@@ -352,11 +352,11 @@ const InputFieldInner = <TFieldValues extends FieldValues = FieldValues>({
             )}
           />
           {isPassword ? (
-            <Tooltip content={showPassword ? "Hide password" : "Show password"}>
+            <Tooltip content={showPassword ? "Hide password" : "Show password"} triggerClassName="absolute inset-y-0 right-0 items-center">
               <button
                 type="button"
                 className={cn(
-                  "absolute inset-y-0 right-0 flex items-center pr-3 transition-colors hover:text-foreground",
+                  "flex h-full items-center pr-3 transition-colors hover:text-foreground",
                   isAuthVariant
                     ? "text-foreground-muted"
                     : "text-muted-foreground",
@@ -366,9 +366,9 @@ const InputFieldInner = <TFieldValues extends FieldValues = FieldValues>({
                 aria-label={showPassword ? "Hide password" : "Show password"}
               >
                 {showPassword ? (
-                  <AppIcon name="eye" size="controlField" decorative />
-                ) : (
                   <AppIcon name="eyeOff" size="controlField" decorative />
+                ) : (
+                  <AppIcon name="eye" size="controlField" decorative />
                 )}
               </button>
             </Tooltip>

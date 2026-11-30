@@ -191,6 +191,21 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.CfrSync
         }
 
         [Fact]
+        public async Task RunCfrSyncAsync_UsersOnly_PassesTheFlagToTheSourceQueryAndIsFalseByDefault()
+        {
+            _repository.Source = Rows(2, 40);
+
+            var result = await Service().RunCfrSyncAsync(CfrSyncKind.Parish, new CfrSyncRunDTO { Scope = CfrSyncScope.All, UsersOnly = true });
+            var normal = await Service().RunCfrSyncAsync(CfrSyncKind.Parish, new CfrSyncRunDTO { Scope = CfrSyncScope.All });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorCodes.Success, normal.StatusCode);
+            Assert.Equal(2, _repository.SourceQueries.Count);
+            Assert.True(_repository.SourceQueries[0].UsersOnly);
+            Assert.False(_repository.SourceQueries[1].UsersOnly);
+        }
+
+        [Fact]
         public async Task RunCfrSyncAsync_FirstBatch_ReadsAtMostTheBatchSizeFromTheStartAndAnswersTheCountsAndTheNextCursor()
         {
             _repository.Source = Rows(CfrSyncLimits.RowsPerBatch, 40);

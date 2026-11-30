@@ -31,6 +31,11 @@ interface BaseCheckboxProps {
   hideLabel?: boolean;
   /** Keep invalid (red) styling but omit the error text under the control. */
   hideErrorMessage?: boolean;
+  /**
+   * Lines the checkbox up with the text fields beside it in a form grid: an empty label row (as high as a field label), then a row of the input height with the
+   * checkbox and its text centred in it. Off by default (the checkbox and its text at the top of the cell).
+   */
+  fieldAligned?: boolean;
 }
 
 export interface CommonCheckboxProps<
@@ -54,6 +59,7 @@ const CheckboxInner = <TFieldValues extends FieldValues = FieldValues>({
   onCheckedChange,
   hideLabel = false,
   hideErrorMessage = false,
+  fieldAligned = false,
   control,
   name,
   rules,
@@ -93,11 +99,13 @@ const CheckboxInner = <TFieldValues extends FieldValues = FieldValues>({
           className,
         )}
       >
+        {fieldAligned && <span aria-hidden className="block h-5" />}
         <label
           htmlFor={inputId}
           className={cn(
             "inline-flex items-start gap-2",
             hideLabel && "items-center",
+            fieldAligned && "h-10 items-center",
             disabled ? themeChoiceLabelDisabledClass : "cursor-pointer",
           )}
         >
@@ -107,7 +115,7 @@ const CheckboxInner = <TFieldValues extends FieldValues = FieldValues>({
             className={cn(
               themeChoiceInputCheckboxClass,
               disabled && themeChoiceInputDisabledClass,
-              !hideLabel && "mt-0.5",
+              !hideLabel && !fieldAligned && "mt-0.5",
               mergedError && themeChoiceInputErrorClass,
             )}
             checked={currentChecked}

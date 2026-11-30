@@ -1,3 +1,4 @@
+import { formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
 import type { TableState } from '@app/components/dataTable'
 import { toInputDate } from '@app/utilities/dateFormat'
 import { emptyToUndefined, idToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
@@ -56,8 +57,8 @@ export const toHouseFormValues = (house: HouseDetail): HouseFormValues => ({
   addressLine1: house.addressLine1 ?? '',
   addressLine2: house.addressLine2 ?? '',
   city: house.city ?? '',
-  zipCode: house.zipCode ?? '',
-  phone: house.phone ?? '',
+  zipCode: formatUsZip(house.zipCode),
+  phone: formatUsPhone(house.phone),
   email: house.email ?? '',
   notes: house.notes ?? '',
   isActive: house.isActive,

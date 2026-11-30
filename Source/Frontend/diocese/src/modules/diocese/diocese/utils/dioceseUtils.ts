@@ -1,4 +1,5 @@
 import { isoDatePart } from '@app/utilities/dateFormat'
+import { formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type { DioceseFormValues, DioceseInput, DioceseProfile, LookupOption } from '../types/Diocese.types'
 
@@ -25,10 +26,10 @@ export const toFormValues = (profile: DioceseProfile): DioceseFormValues => ({
   city: profile.city ?? '',
   countryId: idToText(profile.countryId),
   stateId: idToText(profile.stateId),
-  zipCode: profile.zipCode ?? '',
+  zipCode: formatUsZip(profile.zipCode),
   email: profile.email ?? '',
-  mobile: profile.mobile ?? '',
-  phone: profile.phone ?? '',
+  mobile: formatUsPhone(profile.mobile),
+  phone: formatUsPhone(profile.phone),
   fax: profile.fax ?? '',
   website: profile.website ?? '',
   history: profile.history ?? '',

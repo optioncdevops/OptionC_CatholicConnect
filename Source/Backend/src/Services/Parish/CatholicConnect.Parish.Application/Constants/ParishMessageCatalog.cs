@@ -24,17 +24,8 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The CFR launch could not be verified (CFR refused the code).</summary>
         public const string LaunchFailed = "Sign In From CFR Failed. Open The App From CFR Again.";
 
-        /// <summary>No Parish portal account matches the CFR e-mail in the parish CFR named.</summary>
-        public const string LaunchAccountNotFound = "No Parish Account Matches Your CFR Email For This Parish. Contact Your Administrator.";
-
-        /// <summary>The launch named no parish (an organization, or nothing).</summary>
-        public const string LaunchEntityRequired = "Open The App From A Parish In CFR.";
-
-        /// <summary>The launch is for the other kind of entity.</summary>
-        public const string LaunchEntityMismatch = "This Launch Is For A Diocese. Open The Diocese App From CFR.";
-
-        /// <summary>CFR does not know this product's id of the parish.</summary>
-        public const string LaunchEntityNotLinked = "This Parish Is Not Linked To Catholic Connect Yet. Contact Your Administrator.";
+        /// <summary>No Parish portal account matches the CFR e-mail.</summary>
+        public const string LaunchAccountNotFound = "No Parish Portal Account Matches Your CFR Email. Contact Your Administrator.";
 
         /// <summary>The launch code is missing.</summary>
         public const string LaunchCodeRequired = "Launch Code Is Required.";

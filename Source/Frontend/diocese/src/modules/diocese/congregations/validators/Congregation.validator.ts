@@ -92,7 +92,8 @@ export const CONGREGATION_DETAIL_MESSAGES = Object.freeze({
   contactNameTooLong: 'Contact Name Must Be 150 Characters Or Fewer.',
   emailInvalid: 'Enter A Valid Email Address.',
   phoneTooLong: 'Phone Must Be 20 Characters Or Fewer.',
-  phoneInvalid: 'Enter A Valid Phone Number.',
+  phoneInvalid: 'Enter A Phone Number As (999) 999-9999.',
+  zipInvalid: 'Enter A Valid Zip Code.',
   presenceNotesTooLong: 'Notes Must Be 4000 Characters Or Fewer.',
   houseNameRequired: 'House Name Is Required.',
   houseNameTooLong: 'House Name Must Be 200 Characters Or Fewer.',
@@ -134,10 +135,13 @@ const optionalEmail = z
   .max(CONGREGATION_DETAIL_LIMITS.email, CONGREGATION_DETAIL_MESSAGES.emailInvalid)
   .refine((value) => value === '' || z.email().safeParse(value).success, CONGREGATION_DETAIL_MESSAGES.emailInvalid)
 
-/** The characters a phone may hold (digits, spaces, +, (, ), - and dots), as the API checks (`CongregationLimits.PhonePattern`). */
-const PHONE_PATTERN = /^[0-9+()\-.\s]+$/
+/** A US phone number as the form shapes it while it is typed: exactly ten digits as `(999) 999-9999`. */
+const PHONE_PATTERN = /^\(\d{3}\) \d{3}-\d{4}$/
 
-/** An optional phone: at most `maxLength` characters, and only the characters of `PHONE_PATTERN` (a preview of the API's rule). */
+/** A US zip code as the form shapes it while it is typed: `12345` or `12345-6789`. */
+const ZIP_PATTERN = /^\d{5}(-\d{4})?$/
+
+/** An optional phone: at most `maxLength` characters, and shaped as `(999) 999-9999` when filled. */
 const optionalPhone = (maxLength: number, tooLongMessage: string) =>
   z
     .string()
@@ -177,7 +181,7 @@ export const congregationHouseSchema = z
     addressLine1: z.string().trim().max(CONGREGATION_DETAIL_LIMITS.address, CONGREGATION_DETAIL_MESSAGES.addressTooLong),
     addressLine2: z.string().trim().max(CONGREGATION_DETAIL_LIMITS.address, CONGREGATION_DETAIL_MESSAGES.addressTooLong),
     city: z.string().trim().max(CONGREGATION_DETAIL_LIMITS.city, CONGREGATION_DETAIL_MESSAGES.cityTooLong),
-    zipCode: z.string().trim().max(CONGREGATION_DETAIL_LIMITS.zip, CONGREGATION_DETAIL_MESSAGES.zipTooLong),
+    zipCode: z.string().trim().max(CONGREGATION_DETAIL_LIMITS.zip, CONGREGATION_DETAIL_MESSAGES.zipTooLong).refine((value) => value === '' || ZIP_PATTERN.test(value), CONGREGATION_DETAIL_MESSAGES.zipInvalid),
     phone: optionalPhone(CONGREGATION_DETAIL_LIMITS.phone, CONGREGATION_DETAIL_MESSAGES.phoneTooLong),
     email: optionalEmail,
     notes: z.string().trim().max(CONGREGATION_DETAIL_LIMITS.notes, CONGREGATION_DETAIL_MESSAGES.notesTooLong),
@@ -407,7 +411,7 @@ export const congregationWorkSchema = z
     addressLine1: z.string().trim().max(CONGREGATION_WORK_LIMITS.address, CONGREGATION_DETAIL_MESSAGES.addressTooLong),
     addressLine2: z.string().trim().max(CONGREGATION_WORK_LIMITS.address, CONGREGATION_DETAIL_MESSAGES.addressTooLong),
     city: z.string().trim().max(CONGREGATION_WORK_LIMITS.city, CONGREGATION_DETAIL_MESSAGES.cityTooLong),
-    zipCode: z.string().trim().max(CONGREGATION_WORK_LIMITS.zip, CONGREGATION_DETAIL_MESSAGES.zipTooLong),
+    zipCode: z.string().trim().max(CONGREGATION_WORK_LIMITS.zip, CONGREGATION_DETAIL_MESSAGES.zipTooLong).refine((value) => value === '' || ZIP_PATTERN.test(value), CONGREGATION_DETAIL_MESSAGES.zipInvalid),
     phone: optionalPhone(CONGREGATION_WORK_LIMITS.phone, CONGREGATION_DETAIL_MESSAGES.phoneTooLong),
     email: optionalEmail,
     website: z.string().trim().max(CONGREGATION_WORK_LIMITS.website, CONGREGATION_WORK_MESSAGES.websiteInvalid).refine((value) => value === '' || WEBSITE_PATTERN.test(value), CONGREGATION_WORK_MESSAGES.websiteInvalid),

@@ -13,6 +13,7 @@ import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { useDebounce } from '@app/hooks/useDebounce'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
+import { formatUsPhone } from '@app/utilities/inputFormat'
 import { emptyToUndefined, idToText } from '@app/utilities/valueConvert'
 import { useCreateMassRequest, useMassRequest, useMassRequestMemberSearch, useMassRequestOptions, useUpdateMassRequest } from '../hooks/useMassRequests'
 import type { MassRequestFormValues } from '../types/MassRequest.types'
@@ -79,7 +80,7 @@ export default function MassRequestFormPage() {
   const applyMember = useCallback(() => {
     if (!picked) return
     if (getValues('email').trim() === '') setValue('email', picked.email ?? '', { shouldDirty: true })
-    if (getValues('mobile').trim() === '') setValue('mobile', picked.mobile, { shouldDirty: true })
+    if (getValues('mobile').trim() === '') setValue('mobile', formatUsPhone(picked.mobile), { shouldDirty: true })
     setAppliedMemberId(idToText(picked.id))
   }, [picked, getValues, setValue])
   const churchOptions = useMemo(() => (options.data?.churches ?? []).map((church) => ({ value: idToText(church.id), label: church.name })), [options.data])
@@ -139,7 +140,7 @@ export default function MassRequestFormPage() {
                 <FormTextField control={control} id="txtLastName" name="lastName" label="Last Name" required placeholder="Enter last name" maxLength={MASS_REQUEST_FIELD_LIMITS.name} />
               </Show>
               <FormTextField control={control} id="txtEmail" name="email" label="Email" type="email" required={isVisitor} placeholder="Enter email" maxLength={MASS_REQUEST_FIELD_LIMITS.email} />
-              <FormTextField control={control} id="txtMobile" name="mobile" label="Mobile Number" type="tel" required={isVisitor} placeholder="Enter mobile number" maxLength={MASS_REQUEST_FIELD_LIMITS.mobile} />
+              <FormTextField control={control} id="txtMobile" name="mobile" label="Mobile Number" type="tel" required={isVisitor} inputFormat="phone" placeholder="Enter mobile number" />
             </FormGrid>
           </FormSection>
         </Show>

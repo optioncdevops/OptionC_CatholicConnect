@@ -1,5 +1,6 @@
 import type { TableState } from '@app/components/dataTable'
 import type { Option } from '@app/components/form'
+import { formatUsPhone } from '@app/utilities/inputFormat'
 import { emptyToUndefined, idToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
 import type { Contact, ContactDetail, ContactFormState, ContactFormValues, ContactInput, ContactLookup, ContactQuery } from '../types/Contact.types'
 
@@ -38,7 +39,7 @@ export const toFormValues = (contact: ContactDetail): ContactFormValues => ({
   company: contact.company,
   jobTitle: contact.jobTitle,
   email: contact.email,
-  phone: contact.phone,
+  phone: formatUsPhone(contact.phone),
   notes: contact.notes ?? '',
 })
 

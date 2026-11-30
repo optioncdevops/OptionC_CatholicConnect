@@ -145,12 +145,12 @@ export default function MemberFormPage() {
           <Stack gap={4}>
             <FormGrid cols={4}>
               <FormTextField control={control} id="txtMemberEmail" name="email" label="Email" type="email" placeholder="Enter email" maxLength={MEMBER_FIELD_LIMITS.email} autoComplete="off" />
-              <FormTextField control={control} id="txtMobileNumber" name="mobile" label="Mobile Number" type="tel" required placeholder="Enter mobile number" maxLength={MEMBER_FIELD_LIMITS.phone} />
+              <FormTextField control={control} id="txtMobileNumber" name="mobile" label="Mobile Number" type="tel" required inputFormat="phone" placeholder="Enter mobile number" />
               <FormSelect control={control} id="ddlBloodGroup" name="bloodGroupId" label="Blood Group" required clearable={false} placeholder="Select blood group" options={options.data.bloodGroups.map((item) => ({ value: idToText(item.id), label: item.code }))} />
               <FormSelect control={control} id="ddlMaritalStatus" name="maritalStatus" label="Marital Status" placeholder="Select marital status" options={MARITAL_OPTIONS} />
             </FormGrid>
             <Show when={isEdit}>
-              <FormSwitch control={control} id="chkMemberActive" name="isActive" label="Active" description="An inactive member loses sign-in access." />
+              <FormSwitch fieldAligned control={control} id="chkMemberActive" name="isActive" label="Active" description="An inactive member loses sign-in access." />
             </Show>
           </Stack>
         </FormSection>
@@ -175,7 +175,7 @@ export default function MemberFormPage() {
 
         <FormSection id="sectionPortalAccess" title="Portal Access">
           <Stack gap={4}>
-            <FormCheckbox control={control} id="chkHasPortalAccess" name="hasPortalAccess" label="Portal Sign-In Access" hint="A sign-in account is created or kept with the email and password below." />
+            <FormCheckbox fieldAligned control={control} id="chkHasPortalAccess" name="hasPortalAccess" label="Portal Sign-In Access" hint="A sign-in account is created or kept with the email and password below." />
             <Show when={hasPortalAccess}>
               <FormGrid>
                 <FormTextField control={control} id="txtLoginEmail" name="loginEmail" label="Sign-In Email" type="email" required placeholder="Enter sign-in email" maxLength={MEMBER_FIELD_LIMITS.email} autoComplete="off" />

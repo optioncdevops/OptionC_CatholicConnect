@@ -1,4 +1,5 @@
 import type { Option } from '@app/components/form'
+import { formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   OrganizationProfileDetail,
@@ -17,8 +18,8 @@ export const toFormValues = (profile: OrganizationProfileDetail): OrganizationPr
   city: profile.city ?? '',
   countryId: idToText(profile.countryId),
   stateId: idToText(profile.stateId),
-  zipCode: profile.zipCode ?? '',
-  phone: profile.phone ?? '',
+  zipCode: formatUsZip(profile.zipCode),
+  phone: formatUsPhone(profile.phone),
   email: profile.email ?? '',
   webAddress: profile.webAddress ?? '',
   twitter: profile.twitter ?? '',

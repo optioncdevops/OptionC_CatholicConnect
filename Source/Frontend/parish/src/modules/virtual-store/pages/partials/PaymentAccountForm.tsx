@@ -70,7 +70,7 @@ export function PaymentAccountForm({ pageTitle, setting, canWrite }: PaymentAcco
           <FormGrid cols={2}>
             <FormTextField control={control} id="txtPaymentOrganizationId" name="providerOrganizationId" label="Merchant Organization Id" required autoFocus placeholder="Enter merchant organization id" inputFormat="digits" maxLength={STORE_PAYMENT_FIELD_LIMITS.organizationIdDigits} autoComplete="off" />
             <FormTextField control={control} id="txtPaymentOrgKey" name="orgKey" label="Merchant Key" type="password" placeholder="Enter merchant key" hint={setting.hasKey ? 'Leave empty to keep the saved key.' : 'Paste the key the provider gave the parish.'} maxLength={STORE_PAYMENT_FIELD_LIMITS.orgKey} autoComplete="new-password" />
-            <Row gap={2}><FormSwitch control={control} id="chkPaymentAccountActive" name="isActive" label="Account Active" /><InfoTip text="The account is switched on." /></Row>
+            <Row gap={2}><FormSwitch fieldAligned control={control} id="chkPaymentAccountActive" name="isActive" label="Account Active" /><InfoTip text="The account is switched on." /></Row>
             <Row gap={2}><FormSwitch control={control} id="chkPaymentCardEnabled" name="isCardEnabled" label="Card Enabled" /><InfoTip text="The account takes card payments." /></Row>
           </FormGrid>
         </Stack>

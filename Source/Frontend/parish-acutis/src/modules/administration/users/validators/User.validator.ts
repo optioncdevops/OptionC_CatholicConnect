@@ -33,11 +33,11 @@ export const USER_MESSAGES = Object.freeze({
   lastNameRequired: 'Last Name Is Required.',
   lastNameTooLong: 'Last Name Is Too Long.',
   genderRequired: 'Gender Is Required.',
-  homePhoneInvalid: `Enter A Valid Home Phone Number With At Least ${String(USER_FIELD_LIMITS.phoneMinDigits)} Digits.`,
+  homePhoneInvalid: 'Enter A Home Phone Number As (999) 999-9999.',
   cellPhoneRequired: 'Mobile Number Is Required.',
-  cellPhoneInvalid: `Enter A Valid Mobile Number With At Least ${String(USER_FIELD_LIMITS.phoneMinDigits)} Digits.`,
+  cellPhoneInvalid: 'Enter A Mobile Number As (999) 999-9999.',
   officePhoneRequired: 'Work Phone Is Required.',
-  officePhoneInvalid: `Enter A Valid Work Phone Number With At Least ${String(USER_FIELD_LIMITS.phoneMinDigits)} Digits.`,
+  officePhoneInvalid: 'Enter A Work Phone Number As (999) 999-9999.',
   address1Required: 'Address Line 1 Is Required.',
   address1TooLong: 'Address Line 1 Is Too Long.',
   address2TooLong: 'Address Line 2 Is Too Long.',
@@ -47,7 +47,7 @@ export const USER_MESSAGES = Object.freeze({
   stateRequired: 'State Is Required For The Selected Country.',
   zipRequired: 'Zip Code Is Required.',
   zipTooLong: 'Zip Code Is Too Long.',
-  zipInvalid: 'Zip Code Must Be 5 Digits Or In The Format Of ZIP+4.',
+  zipInvalid: 'Enter A Valid Zip Code.',
   emailRequired: 'Email Is Required.',
   emailTooLong: 'Email Is Too Long.',
   emailInvalid: 'Enter A Valid Email Address.',
@@ -66,12 +66,12 @@ export const USER_MESSAGES = Object.freeze({
 export const USER_PASSWORD_HINT = `${String(USER_FIELD_LIMITS.passwordMin)} to ${String(USER_FIELD_LIMITS.passwordMax)} characters with an upper-case letter, a lower-case letter, a digit and a special character.`
 
 const US_ZIP = /^\d{5}(-\d{4})?$/
-const PHONE = /^[0-9+().\s-]+$/
+/** A US phone number as the form shapes it while it is typed: exactly ten digits as `(999) 999-9999`. */
+const PHONE = /^\(\d{3}\) \d{3}-\d{4}$/
 const PASSWORD_UPPER = /[A-Z]/
 const PASSWORD_LOWER = /[a-z]/
 const PASSWORD_DIGIT = /\d/
 const PASSWORD_SPECIAL = /[^A-Za-z\d]/
-const NON_DIGITS = /\D/g
 
 const extensionOf = (name: string) => name.split('.').pop()?.toLowerCase() ?? ''
 
@@ -82,7 +82,7 @@ export const validateUserPhoto = (file: File): string | undefined => {
   return undefined
 }
 
-const isValidPhone = (value: string) => value.length <= USER_FIELD_LIMITS.phone && PHONE.test(value) && value.replace(NON_DIGITS, '').length >= USER_FIELD_LIMITS.phoneMinDigits
+const isValidPhone = (value: string) => PHONE.test(value)
 
 const requiredText = (required: string, tooLong: string, max: number) => z.string().trim().min(1, required).max(max, tooLong)
 const optionalText = (tooLong: string, max: number) => z.string().trim().max(max, tooLong)
@@ -109,7 +109,7 @@ export const userSchema = (isNew: boolean, statesRequired: (countryId: string) =
       city: requiredText(USER_MESSAGES.cityRequired, USER_MESSAGES.cityTooLong, USER_FIELD_LIMITS.city),
       countryId: z.string().min(1, USER_MESSAGES.countryRequired),
       stateId: z.string(),
-      zipCode: requiredText(USER_MESSAGES.zipRequired, USER_MESSAGES.zipTooLong, USER_FIELD_LIMITS.zip),
+      zipCode: requiredText(USER_MESSAGES.zipRequired, USER_MESSAGES.zipTooLong, USER_FIELD_LIMITS.zip).refine((value) => value === '' || US_ZIP.test(value), USER_MESSAGES.zipInvalid),
       email: z.string().trim().min(1, USER_MESSAGES.emailRequired).max(USER_FIELD_LIMITS.email, USER_MESSAGES.emailTooLong).pipe(z.email(USER_MESSAGES.emailInvalid)),
       roleId: z.string().min(1, USER_MESSAGES.roleRequired),
       isActive: z.string(),
@@ -119,8 +119,6 @@ export const userSchema = (isNew: boolean, statesRequired: (countryId: string) =
       removePhoto: z.boolean(),
     })
     .superRefine((values, ctx) => {
-      const zip = values.zipCode.trim()
-      if (values.countryId === UNITED_STATES_ID && zip !== '' && !US_ZIP.test(zip)) ctx.addIssue({ code: 'custom', path: ['zipCode'], message: USER_MESSAGES.zipInvalid })
       if (values.countryId !== '' && statesRequired(values.countryId) && values.stateId === '') ctx.addIssue({ code: 'custom', path: ['stateId'], message: USER_MESSAGES.stateRequired })
       const photoProblem = values.photo.map(validateUserPhoto).find((problem) => problem !== undefined)
       if (photoProblem) ctx.addIssue({ code: 'custom', path: ['photo'], message: photoProblem })

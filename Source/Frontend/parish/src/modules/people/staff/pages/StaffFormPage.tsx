@@ -130,7 +130,7 @@ export default function StaffFormPage() {
 
         <FormSection id="sectionContactDetails" title="Contact Details">
           <FormGrid cols={2}>
-            <FormTextField control={control} id="txtMobileNumber" name="mobile" label="Mobile Number" type="tel" required placeholder="Enter mobile number" maxLength={STAFF_FIELD_LIMITS.phone} />
+            <FormTextField control={control} id="txtMobileNumber" name="mobile" label="Mobile Number" type="tel" required inputFormat="phone" placeholder="Enter mobile number" />
             <FormTextField control={control} id="txtStaffEmail" name="email" label="Email" type="email" placeholder="Enter email" maxLength={STAFF_FIELD_LIMITS.email} autoComplete="off" />
           </FormGrid>
         </FormSection>
@@ -164,8 +164,8 @@ export default function StaffFormPage() {
               <FormTextField control={control} id="txtPassword" name="password" label="Password" type="password" required={!isEdit} placeholder="Enter password" maxLength={STAFF_FIELD_LIMITS.passwordMax} autoComplete="new-password" hint={isEdit ? 'Leave empty to keep the current password.' : STAFF_PASSWORD_HINT} />
               <FormTextField control={control} id="txtConfirmPassword" name="confirmPassword" label="Confirm Password" type="password" required={!isEdit} placeholder="Enter confirm password" maxLength={STAFF_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
             </FormGrid>
-            <FormSwitch control={control} id="chkAccountActive" name="isActive" label="Account Active" description="A disabled account cannot sign in." />
-            <FormSwitch control={control} id="chkAccountLocked" name="isLocked" label="Locked Out Of Account" description="A locked account cannot sign in until it is unlocked." />
+            <FormSwitch fieldAligned control={control} id="chkAccountActive" name="isActive" label="Account Active" description="A disabled account cannot sign in." />
+            <FormSwitch fieldAligned control={control} id="chkAccountLocked" name="isLocked" label="Locked Out Of Account" description="A locked account cannot sign in until it is unlocked." />
           </Stack>
         </FormSection>
 

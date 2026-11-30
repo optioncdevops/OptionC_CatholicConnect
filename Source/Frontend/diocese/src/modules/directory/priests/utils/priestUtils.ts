@@ -1,5 +1,6 @@
 import type { TableState } from '@app/components/dataTable'
 import { isoDatePart } from '@app/utilities/dateFormat'
+import { formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   PriestDetail, PriestEducation, PriestEducationLevelOption, PriestEducationProgramOption, PriestEducationRow, PriestFormation, PriestFormationRow, PriestFormValues, PriestInput,
@@ -129,21 +130,21 @@ export const toFormValues = ({ priest, sacrament, education, formation }: Priest
   designationId: idToText(priest.designationId),
   consecrators: priest.consecrators ?? '',
   missionParishId: idToText(priest.missionParishId),
-  mobile: priest.mobile ?? '',
+  mobile: formatUsPhone(priest.mobile),
   contactEmail: priest.contactEmail ?? '',
   addressLine1: priest.addressLine1 ?? '',
   addressLine2: priest.addressLine2 ?? '',
   city: priest.city ?? '',
   countryId: idToText(priest.countryId),
   stateId: idToText(priest.stateId),
-  zipCode: priest.zipCode ?? '',
+  zipCode: formatUsZip(priest.zipCode),
   mailingSameAsAddress: priest.mailingSameAsAddress,
   mailingAddressLine1: priest.mailingAddressLine1 ?? '',
   mailingAddressLine2: priest.mailingAddressLine2 ?? '',
   mailingCity: priest.mailingCity ?? '',
   mailingCountryId: idToText(priest.mailingCountryId),
   mailingStateId: idToText(priest.mailingStateId),
-  mailingZipCode: priest.mailingZipCode ?? '',
+  mailingZipCode: formatUsZip(priest.mailingZipCode),
   hasPortalAccess: priest.hasPortalAccess,
   loginEmail: priest.email,
   isLocked: priest.isLocked,

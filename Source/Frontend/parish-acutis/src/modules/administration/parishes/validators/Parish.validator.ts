@@ -37,8 +37,8 @@ export const PARISH_US_ZIP_PATTERN = /^\d{5}(-\d{4})?$/
 
 /** The values the gender radio group can hold (0 male, 1 female). */
 const GENDER_VALUES: readonly string[] = ['0', '1']
-const PHONE = /^[0-9+().\s-]+$/
-const NON_DIGIT = /\D/g
+/** A US phone number as the form shapes it while it is typed: exactly ten digits as `(999) 999-9999`. */
+const PHONE = /^\(\d{3}\) \d{3}-\d{4}$/
 const PASSWORD_UPPER = /[A-Z]/
 const PASSWORD_LOWER = /[a-z]/
 const PASSWORD_DIGIT = /\d/
@@ -67,10 +67,10 @@ export const PARISH_MESSAGES = Object.freeze({
   stateRequired: 'State Is Required For The Selected Country.',
   zipRequired: 'Zip Code Is Required.',
   zipTooLong: 'Zip Code Is Too Long.',
-  zipUnitedStates: 'Zip Code Must Be 5 Digits Or In The Format Of ZIP+4.',
+  zipInvalid: 'Enter A Valid Zip Code.',
   mobileRequired: 'Mobile Number Is Required.',
-  mobileInvalid: `Enter A Valid Mobile Number With At Least ${String(PARISH_FIELD_LIMITS.phoneMinDigits)} Digits.`,
-  landlineInvalid: `Enter A Valid Phone Number With At Least ${String(PARISH_FIELD_LIMITS.phoneMinDigits)} Digits.`,
+  mobileInvalid: 'Enter A Mobile Number As (999) 999-9999.',
+  landlineInvalid: 'Enter A Phone Number As (999) 999-9999.',
   emailRequired: 'Parish Email Is Required.',
   emailTooLong: 'Parish Email Is Too Long.',
   emailInvalid: 'Enter A Valid Parish Email Address.',
@@ -105,8 +105,7 @@ export const validateParishLogo = (file: File): string | undefined => {
   return file.size > megabytesToBytes(PARISH_FILE_LIMITS.maxSizeMb) ? PARISH_MESSAGES.logoTooLarge : undefined
 }
 
-const digitCount = (value: string) => value.replace(NON_DIGIT, '').length
-const validPhone = (value: string) => value.length <= PARISH_FIELD_LIMITS.phone && PHONE.test(value) && digitCount(value) >= PARISH_FIELD_LIMITS.phoneMinDigits
+const validPhone = (value: string) => PHONE.test(value)
 const requiredText = (required: string, max: number, tooLong: string) => z.string().trim().min(1, required).max(max, tooLong)
 const optionalText = (max: number, tooLong: string) => z.string().trim().max(max, tooLong)
 
@@ -140,7 +139,7 @@ export const parishSchema = (isCreate: boolean, statesRequired: (countryId: stri
       city: requiredText(PARISH_MESSAGES.cityRequired, PARISH_FIELD_LIMITS.city, PARISH_MESSAGES.cityTooLong),
       countryId: z.string().min(1, PARISH_MESSAGES.countryRequired),
       stateId: z.string(),
-      zipCode: requiredText(PARISH_MESSAGES.zipRequired, PARISH_FIELD_LIMITS.zip, PARISH_MESSAGES.zipTooLong),
+      zipCode: requiredText(PARISH_MESSAGES.zipRequired, PARISH_FIELD_LIMITS.zip, PARISH_MESSAGES.zipTooLong).refine((value) => value === '' || PARISH_US_ZIP_PATTERN.test(value), PARISH_MESSAGES.zipInvalid),
       mobile: z.string().trim().min(1, PARISH_MESSAGES.mobileRequired).refine(validPhone, PARISH_MESSAGES.mobileInvalid),
       landline: z.string().trim().refine((v) => v === '' || validPhone(v), PARISH_MESSAGES.landlineInvalid),
       email: z.string().trim().min(1, PARISH_MESSAGES.emailRequired).max(PARISH_FIELD_LIMITS.email, PARISH_MESSAGES.emailTooLong).pipe(z.email(PARISH_MESSAGES.emailInvalid)),
@@ -163,7 +162,6 @@ export const parishSchema = (isCreate: boolean, statesRequired: (countryId: stri
       if (isFutureIsoDate(v.startedOn)) ctx.addIssue({ code: 'custom', path: ['startedOn'], message: PARISH_MESSAGES.startedOnFuture })
       if (isFutureIsoDate(v.establishedOn)) ctx.addIssue({ code: 'custom', path: ['establishedOn'], message: PARISH_MESSAGES.establishedOnFuture })
       else if (v.startedOn !== '' && v.establishedOn !== '' && v.establishedOn < v.startedOn) ctx.addIssue({ code: 'custom', path: ['establishedOn'], message: PARISH_MESSAGES.establishedOnBeforeStart })
-      if (v.countryId === PARISH_UNITED_STATES_COUNTRY_ID && v.zipCode.trim() !== '' && !PARISH_US_ZIP_PATTERN.test(v.zipCode.trim())) ctx.addIssue({ code: 'custom', path: ['zipCode'], message: PARISH_MESSAGES.zipUnitedStates })
       if (v.countryId !== '' && statesRequired(v.countryId) && v.stateId === '') ctx.addIssue({ code: 'custom', path: ['stateId'], message: PARISH_MESSAGES.stateRequired })
       const logoProblem = v.logo[0] ? validateParishLogo(v.logo[0]) : undefined
       if (logoProblem) ctx.addIssue({ code: 'custom', path: ['logo'], message: logoProblem })
