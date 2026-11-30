@@ -1,143 +1,35 @@
 namespace CatholicConnect.Donor.Infrastructure.Models.Input.Payment
 {
     /// <summary>
-    /// The body of a signed provider callback (POST Payment/Callback; legacy api/UpdatePaymentStatus took ACHTransactionRefId, FuzeId and any
-    /// PaymentStatus, unsigned): the provider's reference of the payment, its new status and, for a rejection, the reason. Provider-neutral.
+    /// The status a payment moves to and the reason of a rejection: the part of a gateway result and of a webhook update that
+    /// Donor.usp_Payment_Manage applies (contract v3 section 5).
     /// </summary>
-    public class PaymentCallbackDTO
+    public class PaymentStatusDTO
     {
-        /// <summary>Gets or sets the provider's transaction reference (the one the gateway answered when the payment started).</summary>
+        /// <summary>Gets or sets MattMoney's transaction reference (transRefID as text).</summary>
         public string ProviderReference { get; set; } = string.Empty;
 
-        /// <summary>Gets or sets the new status: 0 New, 1 Processing, 2 Rejected, 3 Funded, 4 Cancelled (a void), 5 Reversal or 6 Disputed.</summary>
+        /// <summary>Gets or sets the new status: 0 New, 1 Processing, 2 Rejected, 3 Funded, 4 Cancelled, 5 Reversal or 6 Disputed.</summary>
         public int PaymentStatusId { get; set; }
 
-        /// <summary>Gets or sets the provider's reason of a rejection (at most 250 characters).</summary>
+        /// <summary>Gets or sets MattMoney's reason of a rejection (at most 250 characters).</summary>
         public string? FailedReason { get; set; }
-
-        /// <summary>Gets or sets MattMoney's echo of our donation id (contract v2 section 4), or 0: used to find the donation when no donation has the reference yet.</summary>
-        public int PaymentId { get; set; }
-
-        /// <summary>Gets or sets MattMoney's echo of our payer id (contract v2 section 4; 0 for an MMAutoPayment result): the donation found by PaymentId must be this user's.</summary>
-        public int PartnerUserId { get; set; }
     }
 
     /// <summary>
-    /// A gateway result applied to one donation the API has just saved (Donor.usp_Payment_Manage ActionId 1): the callback fields plus the
-    /// donation. Built by the service from IPaymentGateway's answer, never bound from a request.
+    /// A gateway result applied to one donation the API has just saved (Donor.usp_Payment_Manage ActionId 1). Built by the service from
+    /// IPaymentGateway's answer, never bound from a request.
     /// </summary>
-    public class PaymentApplyDTO: PaymentCallbackDTO
+    public class PaymentApplyDTO: PaymentStatusDTO
     {
         /// <summary>Gets or sets the donation.</summary>
         public int DonationId { get; set; }
-    }
 
-    /// <summary>
-    /// A payment request to the gateway (IPaymentGateway.StartPaymentAsync and ChargeStoredMethodAsync): our donation, its amount, the
-    /// organisation given to and the provider ids read from the database. Provider-neutral; never card or bank data (PHASE.md 1.1 Q5).
-    /// </summary>
-    public class PaymentRequestDTO
-    {
-        /// <summary>Gets or sets our donation (Donor.Donations.DonationId), sent to the provider as the payment id.</summary>
-        public int DonationId { get; set; }
+        /// <summary>Gets or sets MattMoney's fuzeID of the sale (needed to void or refund), or null.</summary>
+        public long? ProviderFuzeId { get; set; }
 
-        /// <summary>Gets or sets the amount.</summary>
-        public decimal Amount { get; set; }
-
-        /// <summary>Gets or sets the organisation given to.</summary>
-        public int OrganizationId { get; set; }
-
-        /// <summary>Gets or sets the provider's id of that organisation (dbo.MattMoneyDetails.MMOrganizationId), or null.</summary>
-        public int? ProviderOrganizationId { get; set; }
-
-        /// <summary>Gets or sets the provider's id of the donor's account (dbo.UserDetails.MM_UserId), or null.</summary>
-        public int? ProviderUserId { get; set; }
-
-        /// <summary>Gets or sets our id of the payer (dbo.UserDetails.UserId, from UserContextData), sent as PartnerUserId; 0 for the daily job.</summary>
-        public int PartnerUserId { get; set; }
-
-        /// <summary>Gets or sets the payer's e-mail (from UserContextData), sent to the hosted page.</summary>
-        public string Email { get; set; } = string.Empty;
-
-        /// <summary>Gets or sets the payer's first name (from UserContextData).</summary>
-        public string FirstName { get; set; } = string.Empty;
-
-        /// <summary>Gets or sets the payer's last name (from UserContextData).</summary>
-        public string LastName { get; set; } = string.Empty;
-
-        /// <summary>Gets or sets a value indicating whether the account is kept for later automatic charges (a schedule, or an account set-up).</summary>
-        public bool IsRecurring { get; set; }
-
-        /// <summary>Gets or sets a value indicating whether the payer adds or changes the saved account on the hosted page.</summary>
-        public bool IsChangeAccount { get; set; }
-    }
-
-    /// <summary>
-    /// The body of POST PaymentAccount/StartSetup: the organisation whose MattMoney set-up opens the hosted page to add or change the caller's
-    /// saved account (contract 1 with PaymentId 0 and Amount 0). The caller must be an accepted member of the organisation.
-    /// </summary>
-    public class PaymentAccountSetupDTO
-    {
-        /// <summary>Gets or sets the organisation.</summary>
-        public int OrganizationId { get; set; }
-    }
-
-    /// <summary>
-    /// The query of the hosted-page return (contract 2) as the donor app read it from its address and posts it to POST PaymentAccount/Return,
-    /// unchanged: the values are signed by MattMoney, so TotalAmount and RefId are kept as the text that was signed.
-    /// </summary>
-    public class PaymentReturnDTO
-    {
-        /// <summary>Gets or sets our donation (0 for an account set-up only).</summary>
-        public int PaymentId { get; set; }
-
-        /// <summary>Gets or sets our payer id as sent in MMAccessToken and echoed by MattMoney (contract v2 section 2); must be the signed-in user.</summary>
-        public int PartnerUserId { get; set; }
-
-        /// <summary>Gets or sets the payer's MattMoney id.</summary>
-        public int MMUserId { get; set; }
-
-        /// <summary>Gets or sets MattMoney's result: 0 success, 1 declined or cancelled, 2 error.</summary>
-        public int ResultCode { get; set; }
-
-        /// <summary>Gets or sets MattMoney's transaction reference (TransRefID), empty for a set-up, a decline or a cancellation.</summary>
-        public string? RefId { get; set; }
-
-        /// <summary>Gets or sets the charged total as MattMoney wrote it (signed text).</summary>
-        public string? TotalAmount { get; set; }
-
-        /// <summary>Gets or sets the account type: 4 card, 5 eCheck (informative; not signed).</summary>
-        public int? AccountType { get; set; }
-
-        /// <summary>Gets or sets the payment status the page saw (informative; not signed, never applied).</summary>
-        public int? PaymentStatus { get; set; }
-
-        /// <summary>Gets or sets the signing time, in unix seconds.</summary>
-        public long T { get; set; }
-
-        /// <summary>Gets or sets the signature: hex(HMAC-SHA256(callback secret, "{t}.{PaymentId}.{PartnerUserId}.{MMUserId}.{ResultCode}.{RefId}.{TotalAmount}")) (contract v2).</summary>
-        public string Sig { get; set; } = string.Empty;
-    }
-
-    /// <summary>
-    /// A verified hosted-page return applied for the caller (Donor.usp_Payment_Manage ActionId 3). Built by the service, never bound from a request.
-    /// </summary>
-    public class PaymentReturnApplyDTO
-    {
-        /// <summary>Gets or sets the donation (0 for an account set-up only).</summary>
-        public int DonationId { get; set; }
-
-        /// <summary>Gets or sets the payer's MattMoney id to store on the caller, or 0.</summary>
-        public int ProviderUserId { get; set; }
-
-        /// <summary>Gets or sets MattMoney's transaction reference to store on the donation, or null.</summary>
-        public string? ProviderReference { get; set; }
-
-        /// <summary>Gets or sets Rejected (2) when the page declined or was cancelled without a transaction, else null.</summary>
-        public int? PaymentStatusId { get; set; }
-
-        /// <summary>Gets or sets the reason stored with Rejected, or null.</summary>
-        public string? FailedReason { get; set; }
+        /// <summary>Gets or sets the saved method the donation was charged to, or null.</summary>
+        public int? PaymentMethodId { get; set; }
     }
 
     /// <summary>
@@ -148,64 +40,244 @@ namespace CatholicConnect.Donor.Infrastructure.Models.Input.Payment
         /// <summary>Gets or sets the organisation.</summary>
         public int OrganizationId { get; set; }
 
-        /// <summary>Gets or sets a value indicating whether the signed-in caller must be an accepted member of the organisation.</summary>
-        public bool CallerMustBeMember { get; set; }
-
         /// <summary>Gets or sets the passphrase of the OrgKeys (MattMoney:OrgKeyEncryptionKey).</summary>
         public string EncryptionKey { get; set; } = string.Empty;
     }
 
     /// <summary>
-    /// The body of POST PaymentAccount/RegisterOrganization (SuperAdmin): the organisation to register with MattMoney (contract 6, MMUpdateOrgDetails).
+    /// The body of POST PaymentSettings/Save (Admin): MattMoney's id of the Admin's organisation, its OrgKey and the methods it takes. The
+    /// organisation is the token's, never a value of the request.
     /// </summary>
-    public class PaymentOrganizationRegisterDTO
+    public class PaymentSettingsDTO
     {
-        /// <summary>Gets or sets the organisation.</summary>
-        public int OrganizationId { get; set; }
-    }
-
-    /// <summary>
-    /// A registration answer stored for an organisation (Donor.usp_PaymentProvider_Manage ActionId 3): the provider id and the OrgKey, encrypted
-    /// by the procedure. Built by the service, never bound from a request.
-    /// </summary>
-    public class PaymentRegistrationSaveDTO
-    {
-        /// <summary>Gets or sets the organisation.</summary>
-        public int OrganizationId { get; set; }
-
-        /// <summary>Gets or sets MattMoney's id of the organisation.</summary>
+        /// <summary>Gets or sets MattMoney's id of the organisation (MattMoney's OrganizationID).</summary>
         public int ProviderOrganizationId { get; set; }
 
-        /// <summary>Gets or sets the OrgKey (never logged).</summary>
-        public string OrgKey { get; set; } = string.Empty;
+        /// <summary>Gets or sets the OrgKey MattMoney issued, or null to keep the stored one (write-only: it is never read back).</summary>
+        public string? OrgKey { get; set; }
 
-        /// <summary>Gets or sets the passphrase of the OrgKeys (MattMoney:OrgKeyEncryptionKey).</summary>
-        public string EncryptionKey { get; set; } = string.Empty;
-    }
-
-    /// <summary>
-    /// The body of the signed settings push POST Payment/OrganizationSettings (contract 6; legacy anonymous api/MattMoneySettings).
-    /// </summary>
-    public class PaymentOrganizationSettingsDTO
-    {
-        /// <summary>Gets or sets our organisation id (PartnerOrganizationId).</summary>
-        public int PartnerOrganizationId { get; set; }
-
-        /// <summary>Gets or sets MattMoney's id of the organisation.</summary>
-        public int MMOrganizationId { get; set; }
-
-        /// <summary>Gets or sets a value indicating whether MattMoney has activated the organisation.</summary>
-        public bool IsActive { get; set; }
+        /// <summary>Gets or sets the AppKey of the organisation's "Catholic Connect Donor" product at MattMoney (an AppKey belongs to one organisation), or null to keep the stored one (write-only).</summary>
+        public string? AppKey { get; set; }
 
         /// <summary>Gets or sets a value indicating whether the organisation takes cards.</summary>
         public bool IsCardEnabled { get; set; }
 
-        /// <summary>Gets or sets a value indicating whether the organisation takes bank accounts (eCheck / ACH).</summary>
+        /// <summary>Gets or sets a value indicating whether the organisation takes bank accounts (eCheck).</summary>
         public bool IsAchEnabled { get; set; }
     }
 
     /// <summary>
-    /// The claim of one run of the daily job of the automatic instalments (Donor.usp_Payment_Manage ActionId 4).
+    /// The settings saved for an organisation (Donor.usp_PaymentProvider_Manage ActionId 3): the body plus the organisation and the passphrase.
+    /// Built by the service, never bound from a request.
+    /// </summary>
+    public class PaymentSettingsSaveDTO: PaymentSettingsDTO
+    {
+        /// <summary>Gets or sets the organisation (UserContextData.OrganizationId).</summary>
+        public int OrganizationId { get; set; }
+
+        /// <summary>Gets or sets the passphrase of the OrgKeys (MattMoney:OrgKeyEncryptionKey).</summary>
+        public string EncryptionKey { get; set; } = string.Empty;
+    }
+
+    /// <summary>
+    /// The organisation a donor's saved methods belong to (GET PaymentMethod/List). The donor is the token's user.
+    /// </summary>
+    public class PaymentMethodQueryDTO
+    {
+        /// <summary>Gets or sets the organisation the methods are saved for.</summary>
+        public int OrganizationId { get; set; }
+    }
+
+    /// <summary>
+    /// The fields of a saved method that are shown and stored as they are typed (holder, type, card type and expiry, bank holder type).
+    /// </summary>
+    public class PaymentMethodBaseDTO: PaymentMethodQueryDTO
+    {
+        /// <summary>Gets or sets the method type: 1 Card, 2 eCheck (bank account).</summary>
+        public int MethodType { get; set; }
+
+        /// <summary>Gets or sets the holder's first name (at most 32 characters: letters, space, apostrophe, hyphen).</summary>
+        public string HolderFirstName { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the holder's last name (at most 32 characters).</summary>
+        public string HolderLastName { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the card type of a card: 1 American Express, 2 Discover, 3 MasterCard, 4 Visa.</summary>
+        public int? CardType { get; set; }
+
+        /// <summary>Gets or sets the expiry month of a card (1 to 12).</summary>
+        public int? ExpirationMonth { get; set; }
+
+        /// <summary>Gets or sets the expiry year of a card (four digits).</summary>
+        public int? ExpirationYear { get; set; }
+
+        /// <summary>Gets or sets the holder type of a bank account: 0 Personal, 1 Business.</summary>
+        public int? AchHolderType { get; set; }
+    }
+
+    /// <summary>
+    /// The body of POST PaymentMethod/Add and the new method of Make Donation: a card or a bank account as the donor typed it. The card number,
+    /// the CVV, the routing and the account numbers are sent to MattMoney once and never stored or logged (contract v3 section 1).
+    /// </summary>
+    public class PaymentMethodAddDTO: PaymentMethodBaseDTO
+    {
+        /// <summary>Gets or sets the card number (digits only; American Express 15, the others 16).</summary>
+        public string? CardNumber { get; set; }
+
+        /// <summary>Gets or sets the card security code (3 or 4 digits).</summary>
+        public string? Cvv { get; set; }
+
+        /// <summary>Gets or sets the bank routing number (9 digits).</summary>
+        public string? RoutingNumber { get; set; }
+
+        /// <summary>Gets or sets the bank account number (7 to 17 digits).</summary>
+        public string? AccountNumber { get; set; }
+    }
+
+    /// <summary>
+    /// A card or bank account sent to the gateway to be stored (IPaymentGateway.CreateAccountAsync): the typed fields plus the payer's e-mail.
+    /// Built by the service, never bound from a request.
+    /// </summary>
+    public class PaymentAccountRequestDTO: PaymentMethodAddDTO
+    {
+        /// <summary>Gets or sets the payer's e-mail (from UserContextData), or null.</summary>
+        public string? Email { get; set; }
+    }
+
+    /// <summary>
+    /// A method stored for the signed-in donor (Donor.usp_PaymentMethod_Manage ActionId 1): the typed fields without the full numbers, plus
+    /// MattMoney's tokens and the last 4 digits. Built by the service, never bound from a request.
+    /// </summary>
+    public class PaymentMethodSaveDTO: PaymentMethodBaseDTO
+    {
+        /// <summary>Gets or sets MattMoney's account token.</summary>
+        public string Token { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets MattMoney's secondary token, or null.</summary>
+        public string? TokenSf { get; set; }
+
+        /// <summary>Gets or sets the last 4 digits of the card or account number.</summary>
+        public string Last4 { get; set; } = string.Empty;
+    }
+
+    /// <summary>
+    /// The body of POST PaymentMethod/SetPrimary and PaymentMethod/Delete: one of the signed-in donor's methods.
+    /// </summary>
+    public class PaymentMethodKeyDTO
+    {
+        /// <summary>Gets or sets the saved method.</summary>
+        public int PaymentMethodId { get; set; }
+    }
+
+    /// <summary>
+    /// One of the signed-in donor's methods of an organisation, read with its token for a charge (Donor.usp_PaymentMethod_Manage ActionId 4).
+    /// </summary>
+    public class PaymentMethodLookupDTO: PaymentMethodKeyDTO
+    {
+        /// <summary>Gets or sets the organisation the method must belong to.</summary>
+        public int OrganizationId { get; set; }
+    }
+
+    /// <summary>
+    /// The Primary method of a donor of an organisation (Donor.usp_PaymentMethod_Manage ActionId 6): the signed-in donor (Wishlist Pay) or the
+    /// donor of a claimed instalment (the daily job).
+    /// </summary>
+    public class PaymentMethodPrimaryQueryDTO
+    {
+        /// <summary>Gets or sets the donor.</summary>
+        public int DonorId { get; set; }
+
+        /// <summary>Gets or sets the organisation.</summary>
+        public int OrganizationId { get; set; }
+    }
+
+    /// <summary>
+    /// The payment of Make Donation (one-time donations and schedules): one of the donor's saved methods, or a new card / bank account that is
+    /// saved first (the first one becomes Primary). Exactly one of the two is given.
+    /// </summary>
+    public class PaymentChoiceDTO
+    {
+        /// <summary>Gets or sets one of the donor's saved methods of the organisation given to, or null.</summary>
+        public int? PaymentMethodId { get; set; }
+
+        /// <summary>Gets or sets a new card or bank account, or null (its OrganizationId is the organisation given to, set by the server).</summary>
+        public PaymentMethodAddDTO? NewPaymentMethod { get; set; }
+    }
+
+    /// <summary>
+    /// A charge sent to the gateway (IPaymentGateway.ChargeAsync): our donation, its amount, the organisation and the stored method.
+    /// </summary>
+    public class PaymentChargeDTO
+    {
+        /// <summary>Gets or sets our donation (sent as ReferenceNumber and in Custom1).</summary>
+        public int DonationId { get; set; }
+
+        /// <summary>Gets or sets the amount.</summary>
+        public decimal Amount { get; set; }
+
+        /// <summary>Gets or sets the organisation given to.</summary>
+        public int OrganizationId { get; set; }
+
+        /// <summary>Gets or sets the stored method charged.</summary>
+        public PaymentMethodChargeResult Method { get; set; } = new();
+
+        /// <summary>Gets or sets the payer's e-mail, or null.</summary>
+        public string? Email { get; set; }
+    }
+
+    /// <summary>
+    /// The body of POST Payment/Void and Payment/Refund (Admin): a donation of the Admin's organisation, voided or refunded in full.
+    /// </summary>
+    public class PaymentReversalKeyDTO
+    {
+        /// <summary>Gets or sets the donation.</summary>
+        public int DonationId { get; set; }
+    }
+
+    /// <summary>
+    /// A void or refund sent to the gateway (IPaymentGateway.ReverseAsync): the kind and the donation with its references and stored method.
+    /// </summary>
+    public class PaymentReversalRequestDTO
+    {
+        /// <summary>Gets or sets the kind: 1 Void, 2 Refund.</summary>
+        public int Kind { get; set; }
+
+        /// <summary>Gets or sets the donation, its references and the stored method.</summary>
+        public PaymentReversalSourceResult Source { get; set; } = new();
+    }
+
+    /// <summary>
+    /// The claim of a donation for one void or refund (Donor.usp_PaymentRefund_Manage ActionId 3, script 068), made before MattMoney is called.
+    /// </summary>
+    public class PaymentReversalClaimDTO: PaymentReversalKeyDTO
+    {
+        /// <summary>Gets or sets the kind: 1 Void, 2 Refund.</summary>
+        public int Kind { get; set; }
+    }
+
+    /// <summary>
+    /// MattMoney's answer that completes a claimed void or refund attempt (Donor.usp_PaymentRefund_Manage ActionId 2, script 068).
+    /// </summary>
+    public class PaymentReversalSaveDTO
+    {
+        /// <summary>Gets or sets the claimed attempt (the RefundId of the claim).</summary>
+        public int RefundId { get; set; }
+
+        /// <summary>Gets or sets MattMoney's reference of the void or refund, or null when it failed.</summary>
+        public string? ProviderReference { get; set; }
+
+        /// <summary>Gets or sets MattMoney's fuzeID of the void or refund, or null.</summary>
+        public long? ProviderFuzeId { get; set; }
+
+        /// <summary>Gets or sets MattMoney's statusCode (0 done).</summary>
+        public int StatusCode { get; set; }
+
+        /// <summary>Gets or sets MattMoney's statusMessage.</summary>
+        public string? StatusMessage { get; set; }
+    }
+
+    /// <summary>
+    /// The claim of one run of the daily job of the automatic instalments (Donor.usp_Payment_Manage ActionId 3).
     /// </summary>
     public class RecurringChargeQueryDTO
     {

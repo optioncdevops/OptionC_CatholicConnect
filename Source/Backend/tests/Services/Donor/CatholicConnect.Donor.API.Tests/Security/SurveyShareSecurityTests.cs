@@ -67,7 +67,7 @@ namespace CatholicConnect.Donor.API.Tests.Security
         [InlineData(typeof(SurveyShareController), nameof(SurveyShareController.GetGroups), DonorRole.SuperAdmin, false)]
         [InlineData(typeof(SurveyShareController), nameof(SurveyShareController.Open), DonorRole.Donor, true)]
         [InlineData(typeof(SurveyShareController), nameof(SurveyShareController.Open), DonorRole.Admin, false)]
-        [InlineData(typeof(SurveyReportController), nameof(SurveyReportController.GetSummary), DonorRole.SuperAdmin, true)]
+        [InlineData(typeof(SurveyReportController), nameof(SurveyReportController.GetSummary), DonorRole.SuperAdmin, false)]
         [InlineData(typeof(SurveyReportController), nameof(SurveyReportController.GetRespondents), DonorRole.Admin, true)]
         [InlineData(typeof(SurveyReportController), nameof(SurveyReportController.Export), DonorRole.Donor, false)]
         public async Task Role_IsCheckedOnTheServer(Type controller, string action, DonorRole role, bool runs)

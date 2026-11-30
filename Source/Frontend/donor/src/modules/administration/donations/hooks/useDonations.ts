@@ -1,13 +1,14 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { donationService } from '../services/donationService'
-import type { ChequeStatusInput, DonationListQuery, DonorDonationsQuery, InHandCreated, InHandInput, OnlineHistoryQuery } from '../types/Donation.types'
+import type { ChequeStatusInput, DonationListQuery, DonorDonationsQuery, InHandCreated, InHandInput, OnlineHistoryQuery, PaymentReversed, ReversalKind } from '../types/Donation.types'
 
 /** Query keys of the donation module: one place, so a mutation invalidates exactly what it changed. */
 export const donationKeys = {
   all: ['donations'] as const,
   online: (query: DonationListQuery) => ['donations', 'online', query] as const,
   onlineHistory: (query: OnlineHistoryQuery | undefined) => ['donations', 'online-history', query] as const,
+  reversal: (donationId: number) => ['donations', 'reversal', donationId] as const,
   inHand: (query: DonationListQuery) => ['donations', 'in-hand', query] as const,
   cheques: (query: DonationListQuery) => ['donations', 'cheques', query] as const,
   donor: (query: DonorDonationsQuery) => ['donations', 'donor', query] as const,
@@ -30,6 +31,17 @@ export const useOnlineHistory = (query: OnlineHistoryQuery | undefined) =>
     queryFn: () => donationService.onlineHistory(query ?? { donorTypeId: 1, donorId: 0, eventId: 0 }),
     select: (result) => result.data,
     enabled: query !== undefined,
+  })
+
+/** What can be reversed of an online donation; idle without one, always read fresh. */
+export const useReversal = (donationId: number | undefined) =>
+  useQuery({
+    queryKey: donationKeys.reversal(donationId ?? 0),
+    queryFn: () => donationService.reversal(donationId ?? 0),
+    select: (result) => result.data,
+    enabled: Boolean(donationId),
+    staleTime: 0,
+    retry: false,
   })
 
 export const useInHandDonations = (query: DonationListQuery, enabled = true) =>
@@ -70,3 +82,4 @@ function useDonationMutation<TInput, TResult>(mutationFn: (input: TInput) => Pro
 
 export const useSetChequeStatus = () => useDonationMutation((input: ChequeStatusInput) => donationService.setChequeStatus(input))
 export const useCreateInHand = () => useDonationMutation((input: InHandInput): Promise<ApiResult<InHandCreated>> => donationService.createInHand(input))
+export const useReversePayment = () => useDonationMutation(({ kind, donationId }: { kind: ReversalKind; donationId: number }): Promise<ApiResult<PaymentReversed>> => donationService.reverse(kind, donationId))

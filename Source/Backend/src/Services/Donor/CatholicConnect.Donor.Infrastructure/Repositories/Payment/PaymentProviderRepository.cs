@@ -3,27 +3,27 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Payment
     /// <summary>
     /// Dapper (SQL Server) implementation of IPaymentProviderRepository for the Donor microservice.
     /// Infrastructure Responsibility:
-    /// - Runs Donor.usp_PaymentProvider_Manage through IDapperHandler with the names of Params. The OrgKey is encrypted and decrypted in SQL Server
-    ///   (ENCRYPTBYPASSPHRASE, AES-256) with the passphrase of the settings, passed as a typed parameter; the key is never stored in clear.
+    /// - Runs Donor.usp_PaymentProvider_Manage through IDapperHandler with the names of Params. The OrgKey is encrypted and decrypted in SQL
+    ///   Server with the passphrase passed as a typed parameter (never in the database, a script or a log); the organisation of the Payment
+    ///   Settings is UserContextData.OrganizationId.
     /// </summary>
     public class PaymentProviderRepository(IDapperHandler dapperHandler, UserContextData userContext): IPaymentProviderRepository
     {
         #region GET Methods
 
         /// <summary>
-        /// Reads the MattMoney key of an organisation.
+        /// Reads the decrypted OrgKey of an organisation.
         /// </summary>
         /// <remarks>
-        /// Purpose: Every partner call carries the organisation's OrgKey (contract 1, 3).
-        /// Request Flow: MattMoneyPaymentGateway -> PaymentProviderRepository.GetOrganizationKeyAsync() -> Donor.usp_PaymentProvider_Manage.
-        /// Validation Details: None.
-        /// Business Logic: With CallerMustBeMember the procedure gets UserContextData.UserId and answers only an organisation he is an accepted
-        /// member of; otherwise @UserId is NULL (the daily job and a payment of an already checked form).
+        /// Purpose: Every MattMoney call carries it; a webhook must carry it in Custom1.
+        /// Request Flow: MattMoneyPaymentGateway / PaymentService -> PaymentProviderRepository.GetOrganizationKeyAsync() -> Donor.usp_PaymentProvider_Manage.
+        /// Validation Details: None; the organisation comes from the server.
+        /// Business Logic: Passes the organisation and the passphrase (nvarchar(128)).
         /// Repository Interaction: Donor.usp_PaymentProvider_Manage ActionId 1 (DefaultNumber.One).
-        /// Response Details: The key row, or null.
+        /// Response Details: The key (NULL with another passphrase) and the flags, or null when the organisation has no key.
         /// </remarks>
-        /// <param name="query">The organisation, the member check and the passphrase.</param>
-        /// <returns>The key row, or null.</returns>
+        /// <param name="query">The organisation and the passphrase.</param>
+        /// <returns>The key, or null.</returns>
         public async Task<PaymentOrganizationKeyResult?> GetOrganizationKeyAsync(PaymentOrganizationKeyQueryDTO query)
         {
             ArgumentNullException.ThrowIfNull(query);
@@ -31,31 +31,27 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Payment
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.One, DbType.Int32);
             parameters.Add(Params.Common.OrganizationId, query.OrganizationId, DbType.Int32);
             parameters.Add(Params.Common.EncryptionKey, query.EncryptionKey, DbType.String, size: PaymentLimits.EncryptionKeyMaxLength);
-            parameters.Add(Params.Common.UserId, query.CallerMustBeMember ? userContext.UserId : null, DbType.Int32);
-            var row = await dapperHandler.QueryFirstOrDefaultAsync<PaymentOrganizationKeyResult>(StoredProcedure.PaymentProviderManage, parameters, CommandType.StoredProcedure);
-            return row;
+            return await dapperHandler.QueryFirstOrDefaultAsync<PaymentOrganizationKeyResult>(StoredProcedure.PaymentProviderManage, parameters, CommandType.StoredProcedure);
         }
 
         /// <summary>
-        /// Reads the registration details of an organisation.
+        /// Reads the Payment Settings of the signed-in Admin's organisation (never the key).
         /// </summary>
         /// <remarks>
-        /// Purpose: The body of MMUpdateOrgDetails (contract 6).
-        /// Request Flow: PaymentAccountService -> PaymentProviderRepository.GetRegistrationAsync() -> Donor.usp_PaymentProvider_Manage.
+        /// Purpose: The Payment Settings page.
+        /// Request Flow: PaymentSettingsService.GetSettingsAsync() -> PaymentProviderRepository.GetSettingsAsync() -> Donor.usp_PaymentProvider_Manage.
         /// Validation Details: None.
-        /// Business Logic: Result set 1 is the lookup code, result set 2 the details (only when found).
-        /// Repository Interaction: Donor.usp_PaymentProvider_Manage ActionId 2 (DefaultNumber.Two) through IDapperHandler.QueryMultipleAsync.
-        /// Response Details: The lookup code and the details.
+        /// Business Logic: The organisation is UserContextData.OrganizationId.
+        /// Repository Interaction: Donor.usp_PaymentProvider_Manage ActionId 2 (DefaultNumber.Two).
+        /// Response Details: The settings, or null when the organisation does not exist.
         /// </remarks>
-        /// <param name="organizationId">The organisation.</param>
-        /// <returns>The lookup.</returns>
-        public async Task<PaymentRegistrationLookupResult> GetRegistrationAsync(int organizationId)
+        /// <returns>The settings, or null.</returns>
+        public async Task<PaymentSettingsResult?> GetSettingsAsync()
         {
             var parameters = new DynamicParameters();
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Two, DbType.Int32);
-            parameters.Add(Params.Common.OrganizationId, organizationId, DbType.Int32);
-            var lookup = await dapperHandler.QueryMultipleAsync(StoredProcedure.PaymentProviderManage, parameters, async grid => new PaymentRegistrationLookupResult { Found = await grid.ReadSingleAsync<int>(), Organization = await grid.ReadFirstOrDefaultAsync<PaymentRegistrationResult>() }, CommandType.StoredProcedure);
-            return lookup;
+            parameters.Add(Params.Common.OrganizationId, userContext.OrganizationId, DbType.Int32);
+            return await dapperHandler.QueryFirstOrDefaultAsync<PaymentSettingsResult>(StoredProcedure.PaymentProviderManage, parameters, CommandType.StoredProcedure);
         }
 
         #endregion GET Methods
@@ -63,57 +59,32 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Payment
         #region POST Methods
 
         /// <summary>
-        /// Stores a registration answer: MattMoney's id and the OrgKey, encrypted by the procedure.
+        /// Saves the Payment Settings of an organisation (the key encrypted; dbo.MattMoneyDetails mirrored).
         /// </summary>
         /// <remarks>
-        /// Purpose: The OrgKey is returned once by MMUpdateOrgDetails (contract 6) and kept server side only.
-        /// Request Flow: PaymentAccountService -> PaymentProviderRepository.SaveRegistrationAsync() -> Donor.usp_PaymentProvider_Manage.
-        /// Validation Details: None; the values come from the gateway.
-        /// Business Logic: RegisteredBy is UserContextData.UserId.
+        /// Purpose: The Admin enters MattMoney's id and OrgKey after MattMoney registered the organisation.
+        /// Request Flow: PaymentSettingsService.SaveSettingsAsync() -> PaymentProviderRepository.SaveSettingsAsync() -> Donor.usp_PaymentProvider_Manage.
+        /// Validation Details: PaymentSettingsDTOValidator ran before the action; the key was checked with MattMoney by the service.
+        /// Business Logic: A null or empty OrgKey or AppKey keeps the stored one; the registering user is UserContextData.UserId.
         /// Repository Interaction: Donor.usp_PaymentProvider_Manage ActionId 3 (DefaultNumber.Three).
-        /// Response Details: The outcome (1 done, 2 not found, 3 the provider id belongs to another organisation).
+        /// Response Details: The outcome row (Outcome, OrganizationId, CanPay).
         /// </remarks>
-        /// <param name="input">The registration answer.</param>
+        /// <param name="input">The organisation, the settings and the passphrase.</param>
         /// <returns>The outcome.</returns>
-        public async Task<PaymentOrganizationSettingsResult> SaveRegistrationAsync(PaymentRegistrationSaveDTO input)
+        public async Task<PaymentOrganizationSettingsResult> SaveSettingsAsync(PaymentSettingsSaveDTO input)
         {
             ArgumentNullException.ThrowIfNull(input);
             var parameters = new DynamicParameters();
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Three, DbType.Int32);
             parameters.Add(Params.Common.OrganizationId, input.OrganizationId, DbType.Int32);
             parameters.Add(Params.Common.ProviderOrganizationId, input.ProviderOrganizationId, DbType.Int32);
-            parameters.Add(Params.Common.OrgKey, input.OrgKey, DbType.String, size: PaymentLimits.OrgKeyMaxLength);
+            parameters.Add(Params.Common.OrgKey, string.IsNullOrWhiteSpace(input.OrgKey) ? null : input.OrgKey.Trim(), DbType.String, size: PaymentLimits.OrgKeyMaxLength);
+            parameters.Add(Params.PaymentSettings.AppKey, string.IsNullOrWhiteSpace(input.AppKey) ? null : input.AppKey.Trim(), DbType.String, size: PaymentLimits.OrgKeyMaxLength);
             parameters.Add(Params.Common.EncryptionKey, input.EncryptionKey, DbType.String, size: PaymentLimits.EncryptionKeyMaxLength);
             parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
-            var outcome = await dapperHandler.QuerySingleAsync<PaymentOrganizationSettingsResult>(StoredProcedure.PaymentProviderManage, parameters, CommandType.StoredProcedure);
-            return outcome;
-        }
-
-        /// <summary>
-        /// Applies a signed settings push of MattMoney to an organisation.
-        /// </summary>
-        /// <remarks>
-        /// Purpose: Contract 6 (legacy anonymous api/MattMoneySettings).
-        /// Request Flow: PaymentService -> PaymentProviderRepository.ApplyOrganizationSettingsAsync() -> Donor.usp_PaymentProvider_Manage.
-        /// Validation Details: None; the signature was checked and PaymentOrganizationSettingsDTOValidator ran before the action.
-        /// Business Logic: Passes both ids and the three flags.
-        /// Repository Interaction: Donor.usp_PaymentProvider_Manage ActionId 4 (DefaultNumber.Four).
-        /// Response Details: The outcome and CanPay.
-        /// </remarks>
-        /// <param name="input">The settings.</param>
-        /// <returns>The outcome.</returns>
-        public async Task<PaymentOrganizationSettingsResult> ApplyOrganizationSettingsAsync(PaymentOrganizationSettingsDTO input)
-        {
-            ArgumentNullException.ThrowIfNull(input);
-            var parameters = new DynamicParameters();
-            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Four, DbType.Int32);
-            parameters.Add(Params.Common.OrganizationId, input.PartnerOrganizationId, DbType.Int32);
-            parameters.Add(Params.Common.ProviderOrganizationId, input.MMOrganizationId, DbType.Int32);
-            parameters.Add(Params.Common.IsActive, input.IsActive, DbType.Boolean);
-            parameters.Add(Params.Payment.IsCardEnabled, input.IsCardEnabled, DbType.Boolean);
-            parameters.Add(Params.Payment.IsAchEnabled, input.IsAchEnabled, DbType.Boolean);
-            var outcome = await dapperHandler.QuerySingleAsync<PaymentOrganizationSettingsResult>(StoredProcedure.PaymentProviderManage, parameters, CommandType.StoredProcedure);
-            return outcome;
+            parameters.Add(Params.PaymentSettings.IsCardEnabled, input.IsCardEnabled, DbType.Boolean);
+            parameters.Add(Params.PaymentSettings.IsAchEnabled, input.IsAchEnabled, DbType.Boolean);
+            return await dapperHandler.QuerySingleAsync<PaymentOrganizationSettingsResult>(StoredProcedure.PaymentProviderManage, parameters, CommandType.StoredProcedure);
         }
 
         #endregion POST Methods

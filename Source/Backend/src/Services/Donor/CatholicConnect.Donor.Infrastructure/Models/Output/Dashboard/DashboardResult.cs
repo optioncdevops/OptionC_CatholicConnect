@@ -231,18 +231,6 @@ namespace CatholicConnect.Donor.Infrastructure.Models.Output.Dashboard
     }
 
     /// <summary>
-    /// The Super Admin counters (ActionId 3).
-    /// </summary>
-    public class SuperAdminDashboardResult
-    {
-        /// <summary>Gets or sets every organisation.</summary>
-        public int OverallCount { get; set; }
-
-        /// <summary>Gets or sets the organisations created this calendar year.</summary>
-        public int YearToDateCount { get; set; }
-    }
-
-    /// <summary>
     /// One unread group invitation of the donor's notification bell (ActionId 4, result set 1).
     /// </summary>
     public class DashboardNotificationRowResult

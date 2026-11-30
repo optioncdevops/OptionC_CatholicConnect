@@ -2,7 +2,7 @@ namespace CatholicConnect.Donor.Infrastructure.Models.Input.SurveyReport
 {
     /// <summary>
     /// The survey and the filters of a report summary or export (legacy fetch-survey-report: the organisation from the browser, filters by CASE,
-    /// defects 1 and 20). The scope (the Admin's organisation, the SuperAdmin's default survey) comes from the token.
+    /// defects 1 and 20). The scope (the Admin's organisation) comes from the token.
     /// </summary>
     public class SurveyReportFilterDTO
     {

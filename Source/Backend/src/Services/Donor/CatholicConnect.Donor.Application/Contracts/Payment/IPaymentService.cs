@@ -1,60 +1,63 @@
 namespace CatholicConnect.Donor.Application.Contracts.Payment
 {
     /// <summary>
-    /// Service contract of the provider callbacks of the Donor microservice (POST Payment/Callback).
-    /// Responsibility:
-    /// - Declares the signature check of a callback and the record of a signed callback, and wraps every outcome in ResultArgs.
+    /// Service contract of the payments after the sale (contract v3 sections 3 and 4): the void and the full refund of a Donor Admin, and the
+    /// status updates MattMoney forwards to the webhook.
     /// </summary>
     public interface IPaymentService
     {
+        #region GET Methods
+
+        /// <summary>
+        /// Tells the Admin whether a donation of the organisation can be voided or refunded.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Void / Refund action of the Admin donation history (a cash or cheque donation has none).
+        /// Request Flow: PaymentController.GetReversal() -> IPaymentService.GetReversalAsync() -> IPaymentRepository.
+        /// Validation Details: PaymentReversalKeyDTOValidator ran before the action.
+        /// Business Logic: Never the token or MattMoney's references.
+        /// Repository Interaction: IPaymentRepository.GetReversalSourceAsync().
+        /// Response Details: ResultArgs with the PaymentReversalStateResult.
+        /// </remarks>
+        /// <param name="key">The donation.</param>
+        /// <returns>ResultArgs with the state.</returns>
+        Task<ResultArgs> GetReversalAsync(PaymentReversalKeyDTO key);
+
+        #endregion GET Methods
+
         #region POST Methods
 
         /// <summary>
-        /// Checks the signature of a callback before its body is bound.
+        /// Voids or refunds, in full, a donation of the signed-in Admin's organisation.
         /// </summary>
         /// <remarks>
-        /// Purpose: Refuse an unsigned or wrongly signed callback with 401 (legacy api/UpdatePaymentStatus was anonymous and unsigned, defect 2).
-        /// Request Flow: PaymentSignatureFilter -> IPaymentService.CheckSignature() -> IPaymentGateway.VerifyCallback().
-        /// Validation Details: The signature header and the raw body.
-        /// Business Logic: The gateway decides; a refusal is logged without the body.
-        /// Repository Interaction: None.
-        /// Response Details: Success, or UnAuthorized "Invalid Signature.".
+        /// Purpose: Void (before settlement) and Refund (after settlement) on the Admin donation list.
+        /// Request Flow: PaymentController.Void() / Refund() -> IPaymentService.ReverseAsync() -> IPaymentRepository, IPaymentGateway.
+        /// Validation Details: PaymentReversalKeyDTOValidator ran before the action.
+        /// Business Logic: The donation must be of the Admin's organisation, paid through a saved method, not reversed yet and in a status that allows it.
+        /// Repository Interaction: IPaymentRepository.GetReversalSourceAsync(), RecordReversalAsync().
+        /// Response Details: ResultArgs with the PaymentReversalResult.
         /// </remarks>
-        /// <param name="signature">The signature header, or null.</param>
-        /// <param name="body">The raw body.</param>
-        /// <returns>ResultArgs with the decision.</returns>
-        ResultArgs CheckSignature(string? signature, string body);
+        /// <param name="key">The donation.</param>
+        /// <param name="kind">PaymentLimits.ReversalVoid or PaymentLimits.ReversalRefund.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        Task<ResultArgs> ReverseAsync(PaymentReversalKeyDTO key, int kind);
 
         /// <summary>
-        /// Records a signed callback and applies it once.
+        /// Applies one status update MattMoney forwarded to the webhook.
         /// </summary>
         /// <remarks>
-        /// Purpose: The settlement callback of the provider.
-        /// Request Flow: PaymentController.Callback() -> IPaymentService.RecordCallbackAsync() -> IPaymentRepository.RecordCallbackAsync().
-        /// Validation Details: The signature was checked and PaymentCallbackDTOValidator ran before the action.
-        /// Business Logic: Idempotent per reference and status; forward transitions only.
-        /// Repository Interaction: Calls IPaymentRepository.RecordCallbackAsync().
-        /// Response Details: Success "Payment Status Updated." or "Payment Status Already Received.", NotFound, UnprocessableEntity, or
-        /// InternalServerError.
+        /// Purpose: Settlement, returns, reversals, disputes, voids and refunds of Donor's payments.
+        /// Request Flow: PaymentController.Webhook() -> IPaymentService.ApplyWebhookAsync() -> IPaymentRepository, IPaymentProviderRepository.
+        /// Validation Details: The path key and the organisation's OrgKey (Custom1) are checked here: MattMoney does not sign its webhooks.
+        /// Business Logic: Mapped to the legacy status scale and applied once per reference and status.
+        /// Repository Interaction: IPaymentRepository.FindByReferenceAsync(), ApplyWebhookAsync(); IPaymentProviderRepository.GetOrganizationKeyAsync().
+        /// Response Details: ResultArgs: 200 stored, 404 wrong path, 403 wrong key, 503 to be sent again.
         /// </remarks>
-        /// <param name="input">The callback.</param>
+        /// <param name="pathKey">The secret key of the webhook URL (query string key).</param>
+        /// <param name="body">The update as MattMoney forwarded it (Payroc's field names).</param>
         /// <returns>ResultArgs with the outcome.</returns>
-        Task<ResultArgs> RecordCallbackAsync(PaymentCallbackDTO input);
-
-        /// <summary>
-        /// Applies a signed MattMoney settings push to an organisation (contract 6).
-        /// </summary>
-        /// <remarks>
-        /// Purpose: MattMoney tells whether an organisation is active and which methods it takes (legacy anonymous api/MattMoneySettings).
-        /// Request Flow: PaymentController.OrganizationSettings() -> IPaymentService.ApplyOrganizationSettingsAsync() -> IPaymentProviderRepository.
-        /// Validation Details: The signature was checked and PaymentOrganizationSettingsDTOValidator ran before the action.
-        /// Business Logic: Matched on both the organisation and MattMoney's id; the organisation can take payments only when active with a method.
-        /// Repository Interaction: Calls IPaymentProviderRepository.ApplyOrganizationSettingsAsync().
-        /// Response Details: Success "Organization Payment Settings Updated.", NotFound, or InternalServerError.
-        /// </remarks>
-        /// <param name="input">The settings.</param>
-        /// <returns>ResultArgs with the outcome.</returns>
-        Task<ResultArgs> ApplyOrganizationSettingsAsync(PaymentOrganizationSettingsDTO input);
+        Task<ResultArgs> ApplyWebhookAsync(string? pathKey, JsonElement body);
 
         #endregion POST Methods
     }

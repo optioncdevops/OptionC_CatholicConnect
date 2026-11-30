@@ -4,8 +4,8 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Authentication
     /// Dapper (SQL Server) implementation of IAuthenticationRepository for the Donor microservice.
     /// Infrastructure Responsibility:
     /// - Runs Donor.usp_Authentication_GetUser, _GetAccess and _ChangePassword through IDapperHandler with the names of Params; the
-    ///   signed-in user comes from UserContextData, never from the request. The menu it reads leaves out DonorMenu.HiddenFeatureIds (Organizations and
-    ///   Organization Access Rights, managed in the Acutis portal since 2026-11-26).
+    ///   signed-in user comes from UserContextData, never from the request. The menu is the procedure's (the SuperAdmin menu rows, among them
+    ///   Organizations and Organization Access Rights that moved to the Acutis portal, were marked deleted by script 070).
     /// </summary>
     public class AuthenticationRepository(IDapperHandler dapperHandler, UserContextData userContext): IAuthenticationRepository
     {
@@ -18,8 +18,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Authentication
         /// Purpose: The sign-in.
         /// Request Flow: AuthenticationService.SignInAsync() -> AuthenticationRepository.GetAccountByEmailAsync() -> Donor.usp_Authentication_GetUser.
         /// Validation Details: None; SignInDTOValidator ran before.
-        /// Business Logic: Passes the e-mail as varchar(50) (the column type, no implicit conversion) and the password as nvarchar(50); the menu leaves out
-        /// DonorMenu.HiddenFeatureIds (managed in the Acutis portal).
+        /// Business Logic: Passes the e-mail as varchar(50) (the column type, no implicit conversion) and the password as nvarchar(50).
         /// Repository Interaction: Donor.usp_Authentication_GetUser with @Email and @Password; reads the four result sets in one round trip.
         /// Response Details: The account (null when not found), its roles, the organisations to choose from and the menu.
         /// </remarks>
@@ -36,7 +35,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Authentication
                 Account = await grid.ReadFirstOrDefaultAsync<AccountCredentialResult>(),
                 Roles = [.. await grid.ReadAsync<RoleResult>()],
                 Organizations = [.. await grid.ReadAsync<OrganizationResult>()],
-                Menu = [.. (await grid.ReadAsync<MenuFeatureResult>()).Where(entry => !DonorMenu.HiddenFeatureIds.Contains(entry.FeatureId))]
+                Menu = [.. await grid.ReadAsync<MenuFeatureResult>()]
             }, CommandType.StoredProcedure);
             return lookup;
         }
@@ -48,7 +47,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Authentication
         /// Purpose: Re-read the account, its roles and its menu fresh from the database.
         /// Request Flow: AuthenticationService -> AuthenticationRepository.GetAccountByIdAsync() -> Donor.usp_Authentication_GetUser.
         /// Validation Details: None.
-        /// Business Logic: The menu leaves out DonorMenu.HiddenFeatureIds (managed in the Acutis portal).
+        /// Business Logic: Passes the account, the organisation and the role asked for.
         /// Repository Interaction: Donor.usp_Authentication_GetUser with @UserId, @OrgId and @RoleId; reads the four result sets in one round trip.
         /// Response Details: The account (null when not found or deleted), its roles, the organisations to choose from and the menu.
         /// </remarks>
@@ -67,7 +66,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Authentication
                 Account = await grid.ReadFirstOrDefaultAsync<AccountCredentialResult>(),
                 Roles = [.. await grid.ReadAsync<RoleResult>()],
                 Organizations = [.. await grid.ReadAsync<OrganizationResult>()],
-                Menu = [.. (await grid.ReadAsync<MenuFeatureResult>()).Where(entry => !DonorMenu.HiddenFeatureIds.Contains(entry.FeatureId))]
+                Menu = [.. await grid.ReadAsync<MenuFeatureResult>()]
             }, CommandType.StoredProcedure);
             return lookup;
         }

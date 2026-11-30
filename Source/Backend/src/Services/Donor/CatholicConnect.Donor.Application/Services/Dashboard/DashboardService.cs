@@ -12,8 +12,6 @@ namespace CatholicConnect.Donor.Application.Services.Dashboard
 
         private const string AdminDashboardName = "Admin";
 
-        private const string SuperAdminDashboardName = "Super Admin";
-
         private const string NotificationsName = "Notifications";
 
         #region GET Methods
@@ -73,37 +71,6 @@ namespace CatholicConnect.Donor.Application.Services.Dashboard
             catch (Exception ex)
             {
                 AppLogger.LogError(logger, ex, DonorLogMessages.DashboardFailed, AdminDashboardName, userContext.UserId, userContext.OrganizationId);
-                result.StatusCode = ErrorCodes.InternalServerError;
-                result.StatusMessage = ErrorMessages.InternalServerError;
-            }
-
-            return result;
-        }
-
-        /// <summary>
-        /// Returns the Super Admin organisation counters.
-        /// </summary>
-        /// <remarks>
-        /// Purpose: Total Organizations Associated and Newly Joined Organizations (legacy dbo.GetSuperAdminDashboardDetails).
-        /// Request Flow: DashboardController.GetSuperAdminDashboard() -> DashboardService.GetSuperAdminDashboardAsync() -> IDashboardRepository.GetSuperAdminDashboardAsync().
-        /// Validation Details: None.
-        /// Business Logic: None; the Super Admin works with no organisation scope.
-        /// Repository Interaction: Calls IDashboardRepository.GetSuperAdminDashboardAsync() (Donor.usp_Dashboard_Manage ActionId 3).
-        /// Response Details: Success "Data Retrieved Successfully." with a SuperAdminDashboardResult; InternalServerError (logged).
-        /// </remarks>
-        /// <returns>ResultArgs with the counters.</returns>
-        public async Task<ResultArgs> GetSuperAdminDashboardAsync()
-        {
-            var result = new ResultArgs();
-            try
-            {
-                result.ResultData = await repository.GetSuperAdminDashboardAsync();
-                result.StatusCode = ErrorCodes.Success;
-                result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
-            }
-            catch (Exception ex)
-            {
-                AppLogger.LogError(logger, ex, DonorLogMessages.DashboardFailed, SuperAdminDashboardName, userContext.UserId, userContext.OrganizationId);
                 result.StatusCode = ErrorCodes.InternalServerError;
                 result.StatusMessage = ErrorMessages.InternalServerError;
             }

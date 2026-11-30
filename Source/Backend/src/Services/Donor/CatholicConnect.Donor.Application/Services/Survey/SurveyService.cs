@@ -115,7 +115,7 @@ namespace CatholicConnect.Donor.Application.Services.Survey
         /// Returns the id of the default survey (0 when none exists).
         /// </summary>
         /// <remarks>
-        /// Purpose: The SuperAdmin's Default Survey editor opens the survey, or starts a new one when the id is 0.
+        /// Purpose: The organisation's Default Survey editor (Admin) opens the survey, or starts a new one when the id is 0.
         /// Request Flow: SurveyController.GetDefault() -> SurveyService.GetDefaultAsync() -> ISurveyRepository.GetDefaultAsync().
         /// Validation Details: None.
         /// Business Logic: None beyond the read.
@@ -149,7 +149,7 @@ namespace CatholicConnect.Donor.Application.Services.Survey
         /// Purpose: Edit Survey and the Default Survey editor (legacy fetch-admin-survey: no scope check, defect 1).
         /// Request Flow: SurveyController.GetById() -> SurveyService.GetByIdAsync() -> ISurveyRepository.GetByIdAsync().
         /// Validation Details: SurveyKeyDTOValidator ran before the action.
-        /// Business Logic: No survey (not an Admin's event survey of his organisation, nor the SuperAdmin's default survey) -> NotFound.
+        /// Business Logic: No survey (not an Admin's event survey of his organisation, nor his organisation's default survey) -> NotFound.
         /// Repository Interaction: Calls ISurveyRepository.GetByIdAsync() (Donor.usp_Survey_Manage ActionId 4).
         /// Response Details: Success "Data Retrieved Successfully." with the SurveyDetailResult; NotFound "No Record Found."; InternalServerError (logged).
         /// </remarks>
@@ -233,18 +233,19 @@ namespace CatholicConnect.Donor.Application.Services.Survey
         #region POST Methods
 
         /// <summary>
-        /// Creates an Admin's event survey or the SuperAdmin's default survey.
+        /// Creates an Admin's event survey, or his organisation's default survey when no event is given.
         /// </summary>
         /// <remarks>
-        /// Purpose: Create Survey and the first save of the Default Survey (legacy save-admin-survey with check-exist-survey, an injectable
-        /// browser-side title check, defects 2 and 10).
+        /// Purpose: Create Survey and the first save of the organisation's Default Survey (legacy save-admin-survey with check-exist-survey, an
+        /// injectable browser-side title check, defects 2 and 10; the default survey moved from the retired SuperAdmin to each organisation's
+        /// Admin, script 070).
         /// Request Flow: SurveyController.Create() -> SurveyService.CreateAsync() -> ISurveyRepository.CreateAsync().
         /// Validation Details: SurveyCreateDTOValidator ran before the action (title, 1 to 50 questions, types, options).
-        /// Business Logic: An Admin without an event -> BadRequest "Select An Event." (the event is required for an event survey; the role is the
-        /// token's, so the validator cannot know it). Outcome Done -> Created "Saved Successfully." with the new id; NotFound (an event outside
-        /// the picker rule, or a role that cannot create) -> NotFound "No Record Found."; TitleExists -> Conflict "Survey Title Already Exists.";
-        /// EventHasSurvey -> Conflict "This Event Already Has A Survey."; DefaultExists -> Conflict "The Default Survey Already Exists."; any other
-        /// code -> InternalServerError "Failed To Save Record.".
+        /// Business Logic: With an event -> the event survey; without one -> the organisation's default survey (one per organisation).
+        /// Outcome Done -> Created "Saved Successfully." with the new id; NotFound (an event outside the picker rule, or a role that cannot
+        /// create) -> NotFound "No Record Found."; TitleExists -> Conflict "Survey Title Already Exists."; EventHasSurvey -> Conflict "This Event
+        /// Already Has A Survey."; DefaultExists -> Conflict "The Default Survey Already Exists."; any other code -> InternalServerError "Failed To
+        /// Save Record.".
         /// Repository Interaction: Calls ISurveyRepository.CreateAsync() (Donor.usp_Survey_Manage ActionId 1).
         /// Response Details: ResultArgs with the SurveySaveResult on Done, else no data.
         /// </remarks>
@@ -256,13 +257,6 @@ namespace CatholicConnect.Donor.Application.Services.Survey
             var result = new ResultArgs();
             try
             {
-                if (userContext.RoleId == (int)DonorRole.Admin && input.EventId is not > 0)
-                {
-                    result.StatusCode = ErrorCodes.BadRequest;
-                    result.StatusMessage = DonorMessages.SurveyEventRequired;
-                    return result;
-                }
-
                 var saved = await repository.CreateAsync(input);
                 var outcome = (SurveyOutcome)saved.Outcome;
                 if (outcome == SurveyOutcome.Done)

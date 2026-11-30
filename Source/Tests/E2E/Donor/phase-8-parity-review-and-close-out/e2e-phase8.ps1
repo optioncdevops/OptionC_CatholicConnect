@@ -139,11 +139,11 @@ SELECT CONCAT(@A, '|', (SELECT UserId FROM dbo.UserDetails WHERE Email = '$($mai
         @{ name = 'SwitchRole'; method = 'POST'; path = 'Authentication/SwitchRole'; body = @{ roleId = 3 }; token = $parishDonor },
         @{ name = 'Donor dashboard'; method = 'GET'; path = 'Dashboard/GetDonorDashboard'; body = $null; token = $parishDonor },
         @{ name = 'SwitchRole to SuperAdmin'; method = 'POST'; path = 'Authentication/SwitchRole'; body = @{ roleId = 1 }; token = $parishSuper },
-        @{ name = 'Super Admin dashboard'; method = 'GET'; path = 'Dashboard/GetSuperAdminDashboard'; body = $null; token = $parishSuper }
+        @{ name = 'Admin dashboard'; method = 'GET'; path = 'Dashboard/GetAdminDashboard'; body = $null; token = $parishSuper }
     )
     $answers = @($checks | ForEach-Object { "$($_.name) $((Invoke-Api $_.method $_.path $_.body $_.token).Status)" })
     $notRefused = @($answers | Where-Object { $_ -notmatch ' 401$' })
-    Add-Case 'S8-02' 'Tokens signed with the Parish API''s key, the shared issuer and the shared audience, naming the Donor and the SuperAdmin of this organisation, are refused: GetSession, SwitchRole (Donor, SuperAdmin), the Donor and Super Admin dashboards' '401 everywhere' ($answers -join '; ') ($notRefused.Count -eq 0)
+    Add-Case 'S8-02' 'Tokens signed with the Parish API''s key, the shared issuer and the shared audience, naming the Donor and the SuperAdmin of this organisation, are refused: GetSession, SwitchRole (Donor, SuperAdmin), the Donor and Admin dashboards (the Super Admin dashboard was removed by script 070)' '401 everywhere' ($answers -join '; ') ($notRefused.Count -eq 0)
 
     $donorKeyShared = New-ForeignToken $donorSettings 'CatholicConnect.Clients' $donorId 3 $orgA
     $sharedAud = Invoke-Api 'GET' 'Authentication/GetSession' $null $donorKeyShared

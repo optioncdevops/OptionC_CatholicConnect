@@ -7,7 +7,7 @@ namespace CatholicConnect.Donor.API.Controllers.Lookup
     /// - ILookupService reads the lists and returns ResultArgs.
     /// </summary>
     [Authorize]
-    [DonorRoleAccess(DonorRole.SuperAdmin, DonorRole.Admin, DonorRole.Donor)]
+    [DonorRoleAccess(DonorRole.Admin, DonorRole.Donor)]
     [ApiExplorerSettings(GroupName = SwaggerModuleDoc.Donor)]
     [SwaggerTag(DonorSwaggerOperationDocs.Lookup.ControllerDescription)]
     public class LookupController(ILookupService service): BaseController

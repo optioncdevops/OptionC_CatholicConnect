@@ -6,12 +6,12 @@ import type { ReportSurvey, SurveyReportFilter, SurveyReportSummary, SurveyRespo
 const route = (action: string) => apiPath('donor', 'SurveyReport', action)
 
 /**
- * The survey report calls of the Donor API (`SurveyReportController`, Admin or SuperAdmin, phase 5 slice C): the surveys to report on, the summary
+ * The survey report calls of the Donor API (`SurveyReportController`, Admin, phase 5 slice C): the surveys to report on, the summary
  * of one survey, its respondents (paged on the server, rule F-14) and the Excel export. The scope comes from the token (an Admin sees his
  * organisation's events only). Every method returns an `ApiResult` with the API's message (rule F-11), except `export`, which is the file itself.
  */
 export const surveyReportService = {
-  /** The surveys of the Survey Name select (the Admin's event surveys and the default survey; the SuperAdmin's default survey). */
+  /** The surveys of the Survey Name select (the Admin's event surveys, his organisation's default survey, and the shared default survey when his events have answers to it). */
   surveys: async (): Promise<ApiResult<ReportSurvey[]>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<ReportSurvey[]>>(route('GetSurveys'))),
 

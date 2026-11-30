@@ -62,7 +62,7 @@ namespace CatholicConnect.Donor.Infrastructure
             /// <summary>The account (dbo.UserDetails.UserId): the signed-in user of the token.</summary>
             public const string UserId = "@UserId";
 
-            /// <summary>The role: 1 SuperAdmin, 2 Admin, 3 Donor.</summary>
+            /// <summary>The role: 2 Admin, 3 Donor (1 SuperAdmin was retired by script 070).</summary>
             public const string RoleId = "@RoleId";
 
             /// <summary>The first name of an account (varchar(50)).</summary>
@@ -206,20 +206,26 @@ namespace CatholicConnect.Donor.Infrastructure
             /// <summary>The shown status of the event a list is filtered on (1 to 4; Donation, DonationReport).</summary>
             public const string EventStatusId = "@EventStatusId";
 
-            /// <summary>An active flag (bit): the My Giving recurring tab, 1 active, 0 inactive (Giving); MattMoney has activated the organisation (Payment).</summary>
+            /// <summary>An active flag (bit): the My Giving recurring tab, 1 active, 0 inactive (Giving).</summary>
             public const string IsActive = "@IsActive";
 
-            /// <summary>The MattMoney id of an organisation (Donor.PaymentOrganization.ProviderOrganizationId; Payment, PaymentAccount).</summary>
+            /// <summary>The MattMoney id of an organisation (Donor.PaymentOrganization.ProviderOrganizationId; PaymentSettings).</summary>
             public const string ProviderOrganizationId = "@ProviderOrganizationId";
 
-            /// <summary>The MattMoney id of a payer (dbo.UserDetails.MM_UserId) of a hosted-page return (PaymentAccount) and of a claimed instalment.</summary>
-            public const string ProviderUserId = "@ProviderUserId";
-
-            /// <summary>The OrgKey MattMoney issued to an organisation (nvarchar(200), stored only encrypted; PaymentAccount).</summary>
+            /// <summary>The OrgKey MattMoney issued to an organisation (nvarchar(200), stored only encrypted; PaymentSettings).</summary>
             public const string OrgKey = "@OrgKey";
 
-            /// <summary>The passphrase the OrgKeys are encrypted with (MattMoney:OrgKeyEncryptionKey, nvarchar(128); Payment, PaymentAccount).</summary>
+            /// <summary>The passphrase the OrgKeys are encrypted with (MattMoney:OrgKeyEncryptionKey, nvarchar(128); PaymentSettings and every MattMoney call).</summary>
             public const string EncryptionKey = "@EncryptionKey";
+
+            /// <summary>A saved payment method (Donor.PaymentMethod.PaymentMethodId; PaymentMethod, Giving and Payment: the method a donation was charged to).</summary>
+            public const string PaymentMethodId = "@PaymentMethodId";
+
+            /// <summary>MattMoney's fuzeID of a sale, void or refund (bigint; Giving, Payment).</summary>
+            public const string ProviderFuzeId = "@ProviderFuzeId";
+
+            /// <summary>A kind: the tab of the donation report, 1 Cash / Online Transfers, 2 Gifts (DonationReport); 1 Void, 2 Refund of a reversal (Payment).</summary>
+            public const string Kind = "@Kind";
         }
 
         /// <summary>
@@ -245,48 +251,6 @@ namespace CatholicConnect.Donor.Infrastructure
 
             /// <summary>The window of the reset rate limit in minutes (PasswordResetLimits.WindowMinutes).</summary>
             public const string WindowMinutes = "@WindowMinutes";
-        }
-
-        /// <summary>
-        /// Parameters of the OrganizationController procedure (Donor.usp_Organization_Manage) that no other controller uses.
-        /// </summary>
-        public static class Organization
-        {
-            /// <summary>The organisation name (varchar(250)).</summary>
-            public const string OrganizationName = "@OrganizationName";
-
-            /// <summary>The organisation address (varchar(300)).</summary>
-            public const string Address = "@Address";
-
-            /// <summary>The organisation city (varchar(100)).</summary>
-            public const string City = "@City";
-
-            /// <summary>The organisation state abbreviation (varchar(50)).</summary>
-            public const string State = "@State";
-
-            /// <summary>The organisation zip code (varchar(20)).</summary>
-            public const string ZipCode = "@ZipCode";
-
-            /// <summary>The organisation country name (varchar(50)).</summary>
-            public const string Country = "@Country";
-
-            /// <summary>The organisation fax, 10 digits (varchar(20)).</summary>
-            public const string Fax = "@Fax";
-
-            /// <summary>1 when the organisation has the Donor (DMS) licence switched on.</summary>
-            public const string IsDMSAccess = "@IsDMSAccess";
-
-            /// <summary>1 when the organisation has the Event (EMS) access switched on (dbo.Organizations.IsEMSAccess; NULL stores off).</summary>
-            public const string IsEMSAccess = "@IsEMSAccess";
-
-            /// <summary>The first day of the licence (date).</summary>
-            public const string DMSStartDate = "@DMSStartDate";
-
-            /// <summary>The last day of the licence (date).</summary>
-            public const string DMSEndDate = "@DMSEndDate";
-
-            /// <summary>The server-generated file name of a stored logo (dbo.Organizations.Logo varchar(100)).</summary>
-            public const string Logo = "@Logo";
         }
 
         /// <summary>
@@ -500,16 +464,67 @@ namespace CatholicConnect.Donor.Infrastructure
         }
 
         /// <summary>
-        /// Parameters of the PaymentController procedures (Donor.usp_PaymentProvider_Manage ActionId 4, the settings push) and of the daily job of
-        /// the automatic instalments (Donor.usp_Payment_Manage ActionId 4) that no other controller uses.
+        /// Parameters of the PaymentSettingsController procedure (Donor.usp_PaymentProvider_Manage ActionId 3) that no other controller uses.
         /// </summary>
-        public static class Payment
+        public static class PaymentSettings
         {
             /// <summary>Whether the organisation takes cards (bit).</summary>
             public const string IsCardEnabled = "@IsCardEnabled";
 
+            /// <summary>The AppKey of the organisation's product at MattMoney (nvarchar(200), stored only encrypted).</summary>
+            public const string AppKey = "@AppKey";
+
             /// <summary>Whether the organisation takes bank accounts (eCheck / ACH, bit).</summary>
             public const string IsAchEnabled = "@IsAchEnabled";
+        }
+
+        /// <summary>
+        /// Parameters of the PaymentMethodController procedure (Donor.usp_PaymentMethod_Manage) that no other controller uses.
+        /// </summary>
+        public static class PaymentMethod
+        {
+            /// <summary>The method type: 1 Card, 2 eCheck (tinyint).</summary>
+            public const string MethodType = "@MethodType";
+
+            /// <summary>MattMoney's account token (varchar(25)).</summary>
+            public const string Token = "@Token";
+
+            /// <summary>MattMoney's secondary token (varchar(25)).</summary>
+            public const string TokenSf = "@TokenSf";
+
+            /// <summary>The last 4 digits (char(4)).</summary>
+            public const string Last4 = "@Last4";
+
+            /// <summary>The card type: 1 American Express, 2 Discover, 3 MasterCard, 4 Visa (tinyint).</summary>
+            public const string CardType = "@CardType";
+
+            /// <summary>The card's expiry month (tinyint).</summary>
+            public const string ExpirationMonth = "@ExpirationMonth";
+
+            /// <summary>The card's expiry year (smallint).</summary>
+            public const string ExpirationYear = "@ExpirationYear";
+
+            /// <summary>The bank account's holder type: 0 Personal, 1 Business (tinyint).</summary>
+            public const string AchHolderType = "@AchHolderType";
+
+            /// <summary>The holder's first name (nvarchar(32)).</summary>
+            public const string HolderFirstName = "@HolderFirstName";
+
+            /// <summary>The holder's last name (nvarchar(32)).</summary>
+            public const string HolderLastName = "@HolderLastName";
+        }
+
+        /// <summary>
+        /// Parameters of the PaymentController procedures (Donor.usp_PaymentRefund_Manage, the void and refund of an Admin) and of the daily job of
+        /// the automatic instalments (Donor.usp_Payment_Manage ActionId 3) that no other controller uses.
+        /// </summary>
+        public static class Payment
+        {
+            /// <summary>MattMoney's statusCode of a void or refund (int).</summary>
+            public const string StatusCode = "@StatusCode";
+
+            /// <summary>MattMoney's statusMessage of a void or refund (nvarchar(250)).</summary>
+            public const string StatusMessage = "@StatusMessage";
 
             /// <summary>The day the job runs for (date, server clock).</summary>
             public const string Today = "@Today";
@@ -519,6 +534,12 @@ namespace CatholicConnect.Donor.Infrastructure
 
             /// <summary>The most instalments one run claims (int).</summary>
             public const string BatchSize = "@BatchSize";
+
+            /// <summary>The claimed void or refund attempt (int, Donor.PaymentRefund.RefundId, script 068).</summary>
+            public const string RefundId = "@RefundId";
+
+            /// <summary>The minutes after which an unanswered claim of a void or refund expires (int, script 068).</summary>
+            public const string ExpiryMinutes = "@ExpiryMinutes";
         }
 
         /// <summary>
@@ -687,15 +708,6 @@ namespace CatholicConnect.Donor.Infrastructure
 
             /// <summary>The whole years of membership (0 = Below 1 Year).</summary>
             public const string AssociationYears = "@AssociationYears";
-        }
-
-        /// <summary>
-        /// Parameters of the DonationReportController procedure (Donor.usp_DonationReport_Manage) that no other controller uses.
-        /// </summary>
-        public static class DonationReport
-        {
-            /// <summary>The tab: 1 Cash / Online Transfers, 2 Gifts.</summary>
-            public const string Kind = "@Kind";
         }
     }
 }
