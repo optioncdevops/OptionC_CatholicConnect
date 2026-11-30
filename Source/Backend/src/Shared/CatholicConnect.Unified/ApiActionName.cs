@@ -223,6 +223,14 @@ namespace CatholicConnect.Unified
             public const string RunCfrSync = nameof(RunCfrSync);
             /// <summary>Pushes one entity to CFR again (CfrSyncController).</summary>
             public const string RetryCfrSyncRow = nameof(RetryCfrSyncRow);
+            /// <summary>Returns one page of the parishes waiting for, or given up by, the automatic CFR sync (CfrSyncQueueController).</summary>
+            public const string GetCfrSyncQueue = nameof(GetCfrSyncQueue);
+            /// <summary>Queues one parish for the automatic CFR sync (CfrSyncQueueController).</summary>
+            public const string QueueCfrSyncParish = nameof(QueueCfrSyncParish);
+            /// <summary>Queues every live parish that was never synced to CFR (CfrSyncQueueController).</summary>
+            public const string QueueCfrSyncPending = nameof(QueueCfrSyncPending);
+            /// <summary>Queues a given-up row again (CfrSyncQueueController).</summary>
+            public const string RetryCfrSyncQueueItem = nameof(RetryCfrSyncQueueItem);
             /// <summary>Turns Enable CFR on or off for a Donor and Event organisation (OrganizationCfrSyncController).</summary>
             public const string UpdateCfrEnabled = nameof(UpdateCfrEnabled);
             /// <summary>Lists the Donor and Event organisations of optionccom_ed, paged (OrganizationController).</summary>
