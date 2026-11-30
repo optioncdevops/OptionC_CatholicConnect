@@ -61,7 +61,7 @@ namespace CatholicConnect.Report.Infrastructure
             /// <summary>The role of the signed-in user, from UserContextData (never the request).</summary>
             public const string RoleId = "@RoleId";
 
-            /// <summary>The Acutis menu feature whose right is checked (ParishAcutis.usp_ModuleRight_GetAccess).</summary>
+            /// <summary>The Parish menu feature whose right is checked (Parish.usp_ModuleRight_GetAccess; ParishFeature).</summary>
             public const string FeatureId = "@FeatureId";
 
             /// <summary>The parish of the signed-in user, from UserContextData (never the request): the scope of the Parish procedures.</summary>
