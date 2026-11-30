@@ -1,0 +1,5 @@
+export { internshipsRoutes } from './routes'
+export * from './types/Internships.types'
+export * from './services/internshipsService'
+export * from './utils/internshipsUtils'
+export * from './validators/Internships.validator'

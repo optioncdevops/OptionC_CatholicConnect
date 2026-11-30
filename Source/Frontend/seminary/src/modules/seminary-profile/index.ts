@@ -1,0 +1,5 @@
+export { seminaryProfileRoutes } from './routes'
+export * from './types/SeminaryProfile.types'
+export * from './services/seminaryProfileService'
+export * from './utils/seminaryProfileUtils'
+export * from './validators/SeminaryProfile.validator'

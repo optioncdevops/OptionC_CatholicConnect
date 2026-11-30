@@ -1,0 +1,5 @@
+export { milestonesRoutes } from './routes'
+export * from './types/Milestones.types'
+export * from './services/milestonesService'
+export * from './utils/milestonesUtils'
+export * from './validators/Milestones.validator'

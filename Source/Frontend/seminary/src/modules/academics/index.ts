@@ -1,0 +1,5 @@
+export { academicsRoutes } from './routes'
+export * from './types/Academics.types'
+export * from './services/academicsService'
+export * from './utils/academicsUtils'
+export * from './validators/Academics.validator'
