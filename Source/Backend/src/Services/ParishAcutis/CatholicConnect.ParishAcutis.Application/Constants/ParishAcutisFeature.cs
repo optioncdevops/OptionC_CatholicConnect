@@ -35,7 +35,10 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
         Congregations = 12,
 
         /// <summary>The review of the dioceses' congregation requests (menu "Congregation Requests", script 482).</summary>
-        CongregationRequests = 13
+        CongregationRequests = 13,
+
+        /// <summary>The queue of the automatic CFR sync of the parishes (menu "CFR Sync Queue", script 578): shows what waits or failed and lets a user queue a parish again.</summary>
+        CfrSyncQueue = 14
     }
 
     /// <summary>

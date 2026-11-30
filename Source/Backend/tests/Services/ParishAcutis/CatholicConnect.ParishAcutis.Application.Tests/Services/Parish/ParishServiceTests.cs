@@ -10,10 +10,11 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.Parish
         private readonly FakeParishRepository _repository = new();
         private readonly FakeFileHandlerService _files = new();
         private readonly FakeLegacySyncService _sync = new();
+        private readonly FakeCfrSyncQueueService _cfrQueue = new();
 
         private ParishService Service(UserContextData? user = null)
         {
-            return new ParishService(_repository, _files, user ?? TestUsers.SignedIn(), _sync, NullLogger<ParishService>.Instance);
+            return new ParishService(_repository, _files, user ?? TestUsers.SignedIn(), _sync, _cfrQueue, NullLogger<ParishService>.Instance);
         }
 
         private static FormFile Logo(string name = "crest.png")
@@ -594,6 +595,72 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.Parish
             _ = await Service().DeleteParishAsync(5);
 
             Assert.Empty(_sync.Calls);
+        }
+
+        [Fact]
+        public async Task AddParishAsync_Saved_QueuesTheNewParishForTheCfrSync()
+        {
+            _repository.Outcome = new ParishSaveResult { Result = 42 };
+
+            var result = await Service().AddParishAsync(new ParishDTO { Password = "Str0ng!Pass" });
+
+            Assert.Equal(ErrorCodes.Created, result.StatusCode);
+            Assert.Equal(42, Assert.Single(_cfrQueue.Queued));
+        }
+
+        [Fact]
+        public async Task AddParishAsync_CfrQueueFailure_StillReturnsCreated()
+        {
+            _repository.Outcome = new ParishSaveResult { Result = 42 };
+            _cfrQueue.Result = false;
+
+            var result = await Service().AddParishAsync(new ParishDTO { Password = "Str0ng!Pass" });
+
+            Assert.Equal(ErrorCodes.Created, result.StatusCode);
+            Assert.Equal(ErrorMessages.SavedSuccessfully, result.StatusMessage);
+            Assert.Equal(42, result.ResultData);
+        }
+
+        [Fact]
+        public async Task AddParishAsync_Refused_DoesNotQueueTheCfrSync()
+        {
+            _repository.Outcome = new ParishSaveResult { Result = (int)ParishSaveStatus.CodeExists };
+
+            _ = await Service().AddParishAsync(new ParishDTO { Password = "Str0ng!Pass" });
+
+            Assert.Empty(_cfrQueue.Queued);
+        }
+
+        [Fact]
+        public async Task UpdateParishAsync_Done_QueuesTheParishForTheCfrSync()
+        {
+            _repository.Outcome = new ParishSaveResult { Result = (int)ParishSaveStatus.Done };
+
+            var result = await Service().UpdateParishAsync(new ParishUpdateDTO { Id = 5, Password = string.Empty });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(5, Assert.Single(_cfrQueue.Queued));
+        }
+
+        [Fact]
+        public async Task UpdateParishAsync_NotFound_DoesNotQueueTheCfrSync()
+        {
+            _repository.Outcome = new ParishSaveResult { Result = (int)ParishSaveStatus.NotFound };
+
+            _ = await Service().UpdateParishAsync(new ParishUpdateDTO { Id = 5 });
+
+            Assert.Empty(_cfrQueue.Queued);
+        }
+
+        [Fact]
+        public async Task DeleteParishAsync_Done_DoesNotQueueTheCfrSync()
+        {
+            _repository.Outcome = new ParishSaveResult { Result = (int)ParishSaveStatus.Done };
+
+            var result = await Service().DeleteParishAsync(5);
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Empty(_cfrQueue.Queued);
         }
 
         [Fact]

@@ -22,6 +22,7 @@ namespace CatholicConnect.ParishAcutis.API
             // Infrastructure
             services.AddScoped<IAuthenticationRepository, AuthenticationRepository>();
             services.AddScoped<ICfrSyncRepository, CfrSyncRepository>();
+            services.AddScoped<ICfrSyncQueueRepository, CfrSyncQueueRepository>();
             services.AddScoped<ICongregationRepository, CongregationRepository>();
             services.AddScoped<ICongregationProvinceRepository, CongregationProvinceRepository>();
             services.AddScoped<ICongregationUserRepository, CongregationUserRepository>();
@@ -44,6 +45,8 @@ namespace CatholicConnect.ParishAcutis.API
             services.AddScoped<ICfrSyncService, CfrSyncService>();
             services.AddScoped<ICfrPushService, CfrPushService>();
             services.AddScoped<ICfrPayloadService, CfrPayloadService>();
+            services.AddScoped<ICfrSyncQueueService, CfrSyncQueueService>();
+            services.AddScoped<ICfrSyncQueueProcessor, CfrSyncQueueProcessor>();
             services.AddScoped<ICongregationService, CongregationService>();
             services.AddScoped<ICongregationProvinceService, CongregationProvinceService>();
             services.AddScoped<ICongregationUserService, CongregationUserService>();
@@ -84,6 +87,9 @@ namespace CatholicConnect.ParishAcutis.API
             services.AddHttpBearerTokenCacheSetup();
             services.AddHttpClient(CfrSyncConstants.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(CfrSyncLimits.TimeoutSeconds));
             services.AddSingleton<ICfrDataSyncClient, CfrDataSyncClient>();
+
+            // The background worker of the CFR sync queue (script 578): a save of a parish or of one of its users only writes a queue row; this worker pushes the parish, its missions and the users of both to CFR and retries failures
+            services.AddHostedService<CfrSyncQueueWorker>();
 
             // Uploaded files (ApplicationFilePath:Doc_BasePath)
             services.AddFileHandlerSetup(configuration);

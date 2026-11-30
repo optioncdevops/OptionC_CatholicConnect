@@ -41,6 +41,8 @@ Created by the logger at startup when `AuditLogDB` is reachable (not yet verifie
 
 Phase 10 (2026-11-23): `StoredProcedure.CfrSyncManage`, `Params.CfrSync` and script `158_ParishAcutis_CfrSync.sql` (`CfrSyncAudit`, `vw_CfrSyncSource`, `vw_CfrSyncLatest`, `usp_CfrSync_Manage` ActionId 1 to 5, menu feature 10) were added; applied twice to the scratch copy `optionccom_parish_local` only. The next free script number is **159** (re-check `origin/dev`, which holds up to `157_dbo_LegacySyncQueue.sql`). Details: `objects.md`.
 
+CFR sync queue (2026-11-26): `StoredProcedure.CfrSyncQueueManage`, `Params.CfrSyncBacklog` and script `578_ParishAcutis_CfrSyncQueue.sql` (`CfrSyncQueue`, `usp_CfrSyncQueue_Manage` ActionId 1 to 7, menu feature 14); applied twice to the scratch copy `optionccom_parish_local` only, NOT to the development server. Details: `objects.md`.
+
 ## 6. Keep this note current
 
 Update it in the same change as the script: a new table, column, index, procedure, function, seed row, or a settled or new open item. **Also update the Platform note**: `../Platform/database.md` section 2.0 (counts and script name of this schema) and, for a new rule, sections 3 and 5, plus the script index in `Source/Database/2.Script/README.md`.

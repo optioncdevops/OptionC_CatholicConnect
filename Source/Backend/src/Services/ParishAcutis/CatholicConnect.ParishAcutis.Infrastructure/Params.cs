@@ -477,6 +477,43 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
         }
 
         /// <summary>
+        /// Parameters of the CFR sync queue procedure (script 578) that no other controller uses (@ActionId and the paging, search and sort parameters are in <see cref="Common"/>).
+        /// It is named CfrSyncBacklog for CfrSyncQueueController because rule CA1711 refuses a type name that ends in Queue.
+        /// </summary>
+        public static class CfrSyncBacklog
+        {
+            /// <summary>The parish to queue (a mission is resolved to its main parish by the procedure).</summary>
+            public const string ParishId = "@ParishId";
+
+            /// <summary>The queue row.</summary>
+            public const string Id = "@Id";
+
+            /// <summary>The version of the queue row a worker saw.</summary>
+            public const string Version = "@Version";
+
+            /// <summary>The Acutis user who asked on the page, or NULL for an automatic request.</summary>
+            public const string RequestedBy = "@RequestedBy";
+
+            /// <summary>The most rows one claim takes.</summary>
+            public const string MaxRows = "@MaxRows";
+
+            /// <summary>The seconds a claim holds its rows.</summary>
+            public const string LockSeconds = "@LockSeconds";
+
+            /// <summary>The short reason stored with a failed row.</summary>
+            public const string Reason = "@Reason";
+
+            /// <summary>The minutes until a failed row is tried again.</summary>
+            public const string DelayMinutes = "@DelayMinutes";
+
+            /// <summary>1 when a failed row is given up.</summary>
+            public const string GiveUp = "@GiveUp";
+
+            /// <summary>The status filter of the list: 0 waiting, 1 given up, or NULL.</summary>
+            public const string StatusId = "@StatusId";
+        }
+
+        /// <summary>
         /// Parameters of the legacy sync procedures (dbo.usp_LegacySync_* of script 156 and dbo.usp_LegacySyncQueue_* of script 157, owner decisions O16 to O18) that no controller of this service uses; the diocese
         /// is Common.DioceseId.
         /// </summary>

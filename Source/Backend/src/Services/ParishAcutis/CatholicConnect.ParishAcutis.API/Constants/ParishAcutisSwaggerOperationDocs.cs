@@ -629,5 +629,38 @@ namespace CatholicConnect.ParishAcutis.API.Constants
             /// <summary>Description of RetryCfrSyncRow.</summary>
             public const string RetryCfrSyncRowDescription = "Pushes one entity of this page to CFR again and returns the result of that row.";
         }
+
+        /// <summary>
+        /// Swagger text of CfrSyncQueueController (named CfrSyncBacklog because rule CA1711 refuses a type name that ends in Queue).
+        /// </summary>
+        public static class CfrSyncBacklog
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The queue of the automatic CFR sync: the parishes (with their missions and users) waiting to be sent or given up after repeated failures, queueing one parish or every parish not yet synced, and queueing a failed row again.";
+
+            /// <summary>Summary of GetCfrSyncQueue.</summary>
+            public const string GetCfrSyncQueueSummary = "List CFR sync queue";
+
+            /// <summary>Description of GetCfrSyncQueue.</summary>
+            public const string GetCfrSyncQueueDescription = "Returns one page of the parishes waiting for the background CFR sync or given up, filtered by status, searched by parish name or id and sorted on the server.";
+
+            /// <summary>Summary of QueueCfrSyncParish.</summary>
+            public const string QueueCfrSyncParishSummary = "Queue a parish for CFR sync";
+
+            /// <summary>Description of QueueCfrSyncParish.</summary>
+            public const string QueueCfrSyncParishDescription = "Queues one parish, its mission parishes and the users of both for the background CFR sync; a mission parish is queued as its main parish.";
+
+            /// <summary>Summary of QueueCfrSyncPending.</summary>
+            public const string QueueCfrSyncPendingSummary = "Queue parishes not yet synced";
+
+            /// <summary>Description of QueueCfrSyncPending.</summary>
+            public const string QueueCfrSyncPendingDescription = "Queues every live main parish that was never accepted by CFR and is not already waiting; the answer is the number of parishes queued.";
+
+            /// <summary>Summary of RetryCfrSyncQueueItem.</summary>
+            public const string RetryCfrSyncQueueItemSummary = "Retry a given-up queue row";
+
+            /// <summary>Description of RetryCfrSyncQueueItem.</summary>
+            public const string RetryCfrSyncQueueItemDescription = "Puts a row that was given up after repeated failures back in the queue so the background worker tries it again.";
+        }
     }
 }
