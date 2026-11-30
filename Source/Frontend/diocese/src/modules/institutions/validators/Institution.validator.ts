@@ -7,7 +7,7 @@ import { megabytesToBytes } from '@app/utilities/fileSize'
  * `InstitutionParishDTOValidator`, `InstitutionParishEndDTOValidator`, all authoritative). Whether the type is active, the parish of the diocese and the name free is decided by the server.
  */
 
-/** Column sizes of dbo.Institution, dbo.InstitutionParish and dbo.InstitutionStaff (scripts 583 and 585; `InstitutionRegisterLimits` on the server). */
+/** Column sizes of dbo.Institution, dbo.InstitutionParish and dbo.InstitutionStaff (scripts 605 and 607; `InstitutionRegisterLimits` on the server). */
 export const INSTITUTION_FIELD_LIMITS = Object.freeze({ name: 200, code: 20, closedReason: 500, notes: 500, personName: 100, email: 255 } as const)
 
 /** The shortest name the similar-name check is asked for. */

@@ -204,12 +204,14 @@ namespace CatholicConnect.Parish.API.Tests.Validators.StoreItem
         {
             var validator = new StoreItemQuantityDTOValidator();
 
-            Assert.True(validator.Validate(new StoreItemQuantityDTO { Id = 5, Quantity = 0 }).IsValid);
-            Assert.Equal([ParishMessages.StoreQuantityNegative], Messages(validator.Validate(new StoreItemQuantityDTO { Id = 5, Quantity = -1 })));
-            Assert.Equal([ParishMessages.StoreQuantityTooLarge], Messages(validator.Validate(new StoreItemQuantityDTO { Id = 5, Quantity = 100000 })));
+            Assert.True(validator.Validate(new StoreItemQuantityDTO { Id = 5, Quantity = 0, Reason = "Count" }).IsValid);
+            Assert.Equal([ParishMessages.StoreQuantityNegative], Messages(validator.Validate(new StoreItemQuantityDTO { Id = 5, Quantity = -1, Reason = "Count" })));
+            Assert.Equal([ParishMessages.StoreQuantityTooLarge], Messages(validator.Validate(new StoreItemQuantityDTO { Id = 5, Quantity = 100000, Reason = "Count" })));
             Assert.True(validator.Validate(new StoreItemQuantityDTO { Id = 5, Quantity = -3, IsAdjustment = true, Reason = "Gift" }).IsValid);
-            Assert.Equal([ParishMessages.StoreQuantityOutOfRange], Messages(validator.Validate(new StoreItemQuantityDTO { Id = 5, Quantity = 100000, IsAdjustment = true })));
-            Assert.Equal([ParishMessages.StoreItemInvalid], Messages(validator.Validate(new StoreItemQuantityDTO { Id = 0, Quantity = 1 })));
+            Assert.Equal([ParishMessages.StoreQuantityOutOfRange], Messages(validator.Validate(new StoreItemQuantityDTO { Id = 5, Quantity = 100000, IsAdjustment = true, Reason = "Gift" })));
+            Assert.Equal([ParishMessages.StoreItemInvalid], Messages(validator.Validate(new StoreItemQuantityDTO { Id = 0, Quantity = 1, Reason = "Count" })));
+            Assert.Equal([ParishMessages.StoreReasonRequired], Messages(validator.Validate(new StoreItemQuantityDTO { Id = 5, Quantity = 4 })));
+            Assert.Equal([ParishMessages.StoreReasonRequired], Messages(validator.Validate(new StoreItemQuantityDTO { Id = 5, Quantity = 4, Reason = "  " })));
             Assert.Equal([ParishMessages.StoreReasonTooLong], Messages(validator.Validate(new StoreItemQuantityDTO { Id = 5, Quantity = 1, Reason = new string('r', StoreLimits.ReasonMaxLength + 1) })));
         }
 
@@ -220,14 +222,15 @@ namespace CatholicConnect.Parish.API.Tests.Validators.StoreItem
             var validator = new StoreItemQuantitiesDTOValidator();
             var rows = Enumerable.Range(1, StoreLimits.BulkMax).Select(id => new StoreItemQuantityRowDTO { ItemId = id, Quantity = 1 }).ToList();
 
-            Assert.True(validator.Validate(new StoreItemQuantitiesDTO { Rows = rows }).IsValid);
-            Assert.Equal([ParishMessages.StoreItemsRequired], Messages(validator.Validate(new StoreItemQuantitiesDTO())));
+            Assert.True(validator.Validate(new StoreItemQuantitiesDTO { Rows = rows, Reason = "Grid count" }).IsValid);
+            Assert.Equal([ParishMessages.StoreReasonRequired], Messages(validator.Validate(new StoreItemQuantitiesDTO { Rows = rows })));
+            Assert.Equal([ParishMessages.StoreItemsRequired], Messages(validator.Validate(new StoreItemQuantitiesDTO { Reason = "Grid count" })));
             rows.Add(new StoreItemQuantityRowDTO { ItemId = 999, Quantity = 1 });
-            Assert.Equal([ParishMessages.StoreItemsTooMany], Messages(validator.Validate(new StoreItemQuantitiesDTO { Rows = rows })));
-            Assert.Equal([ParishMessages.StoreItemsTooMany], Messages(validator.Validate(new StoreItemQuantitiesDTO { Rows = [new StoreItemQuantityRowDTO { ItemId = 5 }, new StoreItemQuantityRowDTO { ItemId = 5 }] })));
-            Assert.Contains(ParishMessages.StoreItemInvalid, Messages(validator.Validate(new StoreItemQuantitiesDTO { Rows = [new StoreItemQuantityRowDTO { ItemId = 0, Quantity = 1 }] })));
-            Assert.Contains(ParishMessages.StoreQuantityNegative, Messages(validator.Validate(new StoreItemQuantitiesDTO { Rows = [new StoreItemQuantityRowDTO { ItemId = 5, Quantity = -1 }] })));
-            Assert.Contains(ParishMessages.StoreQuantityTooLarge, Messages(validator.Validate(new StoreItemQuantitiesDTO { Rows = [new StoreItemQuantityRowDTO { ItemId = 5, Quantity = 100000 }] })));
+            Assert.Equal([ParishMessages.StoreItemsTooMany], Messages(validator.Validate(new StoreItemQuantitiesDTO { Rows = rows, Reason = "Grid count" })));
+            Assert.Equal([ParishMessages.StoreItemsTooMany], Messages(validator.Validate(new StoreItemQuantitiesDTO { Reason = "Grid count", Rows = [new StoreItemQuantityRowDTO { ItemId = 5 }, new StoreItemQuantityRowDTO { ItemId = 5 }] })));
+            Assert.Contains(ParishMessages.StoreItemInvalid, Messages(validator.Validate(new StoreItemQuantitiesDTO { Reason = "Grid count", Rows = [new StoreItemQuantityRowDTO { ItemId = 0, Quantity = 1 }] })));
+            Assert.Contains(ParishMessages.StoreQuantityNegative, Messages(validator.Validate(new StoreItemQuantitiesDTO { Reason = "Grid count", Rows = [new StoreItemQuantityRowDTO { ItemId = 5, Quantity = -1 }] })));
+            Assert.Contains(ParishMessages.StoreQuantityTooLarge, Messages(validator.Validate(new StoreItemQuantitiesDTO { Reason = "Grid count", Rows = [new StoreItemQuantityRowDTO { ItemId = 5, Quantity = 100000 }] })));
         }
 
         /// <summary>A status change needs one to 200 different positive items and an operation from 1 to 6.</summary>

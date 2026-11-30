@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
+import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
+import { Award } from '@app/components/icons/fontAwesome'
 import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert } from '@app/components/ui'
+import { Alert, Icon } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { intToText } from '@app/utilities/valueConvert'
 import { useConfirmationReport } from '../hooks/useReports'
@@ -17,9 +19,13 @@ const PAGE_TITLE = 'Confirmation Report'
 /**
  * Confirmation Report (legacy `confirmation-report`, feature 81; P78): the live confirmation entries of the parish dated in the range, oldest first
  * (the legacy could list an entry twice). Sorted on the server (`code`, `name`, `confirmationDate`, `ministerName`). The last twelve months by default; Print and Export To Excel (the export also holds the parents and the register book reference in
- * their own columns).
+ * their own columns). The certificate icon of a row opens its Confirmation Certificate (DevExpress, Report API) at `/confirmation-report-certificate`.
  */
 export default function ConfirmationReportPage() {
+  //#region Hooks
+  const navigate = useNavigate()
+  //#endregion
+
   //#region States
   const [filters, setFilters] = useState<ReportRangeFormValues>(defaultYearFilters)
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
@@ -44,7 +50,10 @@ export default function ConfirmationReportPage() {
     { id: 'place', header: 'Place', accessorKey: 'place', enableSorting: false },
     { id: 'ministerName', header: 'Minister', accessorKey: 'ministerName' },
     { id: 'register', header: 'Register', accessorFn: (row) => registerReference(row), enableSorting: false },
-  ], [])
+    actionsColumn<ConfirmationReportRow>((row) => [
+      { key: 'certificate', id: 'ibtnConfirmationCertificate', label: 'Generate Certificate', icon: <Icon as={Award} />, onSelect: () => { void navigate(REPORT_PATHS.confirmationCertificate, { state: { id: row.id } }) } },
+    ], (row) => row.personName),
+  ], [navigate])
   //#endregion
 
   //#region Render

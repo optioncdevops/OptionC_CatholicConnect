@@ -823,7 +823,7 @@ namespace CatholicConnect.DPCommon.Infrastructure
         }
 
         /// <summary>
-        /// Parameters of dbo.usp_Institution_Manage (the institution register, phase IN0, script 586).
+        /// Parameters of dbo.usp_Institution_Manage (the institution register, phase IN0, script 608).
         /// </summary>
         public static class Institution
         {
@@ -862,7 +862,7 @@ namespace CatholicConnect.DPCommon.Infrastructure
         }
 
         /// <summary>
-        /// Parameters of dbo.usp_InstitutionParish_Manage (the supporting parishes of an institution, script 587).
+        /// Parameters of dbo.usp_InstitutionParish_Manage (the supporting parishes of an institution, script 609).
         /// </summary>
         public static class InstitutionParish
         {
@@ -871,7 +871,7 @@ namespace CatholicConnect.DPCommon.Infrastructure
         }
 
         /// <summary>
-        /// Parameters of dbo.usp_InstitutionImport_Manage (the Institutions import, script 588).
+        /// Parameters of dbo.usp_InstitutionImport_Manage (the Institutions import, script 610).
         /// </summary>
         public static class InstitutionImport
         {

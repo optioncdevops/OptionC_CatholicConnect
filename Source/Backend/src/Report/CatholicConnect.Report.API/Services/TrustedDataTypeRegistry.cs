@@ -13,6 +13,12 @@ namespace CatholicConnect.Report.API.Services
         public static void Register()
         {
             DeserializationSettings.RegisterTrustedClass(typeof(DioceseListReportResult));
+            DeserializationSettings.RegisterTrustedClass(typeof(BaptismCertificateReportResult));
+            DeserializationSettings.RegisterTrustedClass(typeof(ConfirmationCertificateReportResult));
+            DeserializationSettings.RegisterTrustedClass(typeof(EucharistCertificateReportResult));
+            DeserializationSettings.RegisterTrustedClass(typeof(MatrimonyCertificateReportResult));
+            DeserializationSettings.RegisterTrustedClass(typeof(CertificatePersonResult));
+            DeserializationSettings.RegisterTrustedClass(typeof(CertificateBaseResult));
         }
     }
 }

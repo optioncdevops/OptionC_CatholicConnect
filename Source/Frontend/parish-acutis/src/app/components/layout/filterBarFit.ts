@@ -6,6 +6,12 @@ export const FilterBarFitContext = createContext(false)
 /** Whether the control is inside a `FilterBar` with `fit`. */
 export const useFilterBarFit = (): boolean => useContext(FilterBarFitContext)
 
+/** True inside a `FilterBar` with `tight`: its fields reserve a short message line (8 px, not 20 px) under the control, so the filter row has only a small space beneath it. */
+export const FilterBarTightContext = createContext(false)
+
+/** Whether the control is inside a `FilterBar` with `tight`. */
+export const useFilterBarTight = (): boolean => useContext(FilterBarTightContext)
+
 /** Room a select needs beside its text: the padding, the clear button and the chevron. */
 const FIT_CONTROL_ROOM = '5rem'
 

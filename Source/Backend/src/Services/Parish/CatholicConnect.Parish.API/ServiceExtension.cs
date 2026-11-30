@@ -86,8 +86,18 @@ namespace CatholicConnect.Parish.API
             services.AddScoped<ICustomReportRepository, CustomReportRepository>();
             services.AddScoped<IStoreCategoryRepository, StoreCategoryRepository>();
             services.AddScoped<IStoreItemRepository, StoreItemRepository>();
+            services.AddScoped<IStoreInventoryRepository, StoreInventoryRepository>();
+            services.AddScoped<IStoreSaleRepository, StoreSaleRepository>();
+            services.AddScoped<IStoreSaleSettingRepository, StoreSaleSettingRepository>();
+            services.AddScoped<IStoreReturnRepository, StoreReturnRepository>();
+            services.AddScoped<IStoreSalesReportRepository, StoreSalesReportRepository>();
+            services.AddScoped<IStoreShopRepository, StoreShopRepository>();
+            services.AddScoped<IStoreOrderRepository, StoreOrderRepository>();
+            services.AddScoped<IStoreOrderSettingRepository, StoreOrderSettingRepository>();
+            services.AddScoped<IStoreDeliveryRepository, StoreDeliveryRepository>();
             services.AddScoped<IStoreCatalogRepository, StoreCatalogRepository>();
             services.AddScoped<IStoreSettingRepository, StoreSettingRepository>();
+            services.AddScoped<IStorePaymentRepository, StorePaymentRepository>();
 
             // Application
             services.AddScoped<IAuthenticationService, AuthenticationService>();
@@ -158,8 +168,37 @@ namespace CatholicConnect.Parish.API
             services.AddScoped<ICustomReportService, CustomReportService>();
             services.AddScoped<IStoreCategoryService, StoreCategoryService>();
             services.AddScoped<IStoreItemService, StoreItemService>();
+            services.AddScoped<IStoreInventoryService, StoreInventoryService>();
+            services.AddScoped<IStoreSaleService, StoreSaleService>();
+            services.AddScoped<IStoreSaleSettingService, StoreSaleSettingService>();
+            services.AddScoped<IStoreReturnService, StoreReturnService>();
+            services.AddScoped<IStoreSalesReportService, StoreSalesReportService>();
+            services.AddScoped<IStoreShopService, StoreShopService>();
+            services.AddScoped<IStoreOrderService, StoreOrderService>();
+            services.AddScoped<IStoreOrderSettingService, StoreOrderSettingService>();
+            services.AddScoped<IStoreDeliveryService, StoreDeliveryService>();
             services.AddScoped<IStoreCatalogService, StoreCatalogService>();
             services.AddScoped<IStoreSettingService, StoreSettingService>();
+            services.AddScoped<IStorePaymentService, StorePaymentService>();
+            services.AddScoped<IStorePaymentOfficeService, StorePaymentOfficeService>();
+            services.AddScoped<IStorePaymentCallbackService, StorePaymentCallbackService>();
+            services.AddScoped<IStoreRefundService, StoreRefundService>();
+            services.AddScoped<IStorePaymentJobService, StorePaymentJobService>();
+            services.AddScoped<StorePaymentCallbackContext>();
+
+            // The expiry job of the Virtual Store orders: closes the orders whose hold has ended and releases their reserved stock (StoreOrderExpiry)
+            services.Configure<StoreOrderExpirySetting>(configuration.GetSection(StoreOrderExpirySetting.SectionName));
+            services.AddHostedService<StoreReservationExpiryWorker>();
+
+            // The payment job (Phase D): expires the abandoned online payment attempts and sends the refunds that are due again (StorePaymentJob)
+            services.Configure<StorePaymentJobSetting>(configuration.GetSection(StorePaymentJobSetting.SectionName));
+            services.AddHostedService<StorePaymentJobWorker>();
+
+            // Online card payment (Phase D): the gateway is the Fake (tests, e2e, Development) or MattMoney by StorePayment:Provider; the callback secret, the MattMoney keys and the
+            // merchant key passphrase come from the user secrets (Development) or the environment, never a committed file; the signature of the provider's callbacks is checked before their body is bound
+            services.AddPaymentGateway(configuration, StorePaymentLimits.PaymentSettingsSection);
+            services.AddScoped<StorePaymentSignatureFilter>();
+            services.Configure<MvcOptions>(options => options.Filters.AddService<StorePaymentSignatureFilter>());
 
             // Security: the Parish service issues the portal's tokens (JWTSetting) and checks the menu rights on the server before every action
             services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();

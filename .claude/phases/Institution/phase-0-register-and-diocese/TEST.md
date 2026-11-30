@@ -2,7 +2,7 @@
 
 ## Scope and environment
 
-Register and Diocese pages of the Institutions module (items IN0-1 to IN0-9 of `PHASE.md`): scripts 582 to 589, the DPCommon services, the Diocese API controllers `Institution`, `InstitutionParish` and `InstitutionImport` (feature 73), and the `diocese` app module `institutions`. Development database `optionccom_parish`; Diocese API on 5083. The scripts are **not applied yet** (the owner applies them), so every database and end-to-end case is Not Run.
+Register and Diocese pages of the Institutions module (items IN0-1 to IN0-9 of `PHASE.md`): scripts 604 to 611, the DPCommon services, the Diocese API controllers `Institution`, `InstitutionParish` and `InstitutionImport` (feature 73), and the `diocese` app module `institutions`. Development database `optionccom_parish`; Diocese API on 5083. The scripts are **not applied yet** (the owner applies them), so every database and end-to-end case is Not Run.
 
 ## Automated tests (commands, counts)
 
@@ -14,15 +14,15 @@ Register and Diocese pages of the Institutions module (items IN0-1 to IN0-9 of `
 | `dotnet test CatholicConnect.slnx` | 17 failed, none in code of this phase: Gateway.Tests 12 (`GatewaySettingsFilesTests`: Congregation 5087, Report 5088, eight services), Core.Tests 4 (`MapApiHomeSetup_OutsideDevelopmentAndStaging_MapsNothing`), Parish.API.Tests 1 (`NewsAccessTests`: `ConvertEventToNews` not listed). They come with the `origin/dev` merge (0ab726bc); reported, not fixed here |
 | `npm run check` in `Source/Frontend/diocese` | typecheck, ESLint (0 warnings), build: pass |
 | Review greps of the frontend standards (F-17, F-18, F-6) on `src/modules/institutions` | nothing but list-emptiness checks |
-| `Source/Tests/Database/Institution/phase-0-register-and-diocese/db-test-582-589-register.sql` | Not Run (scripts not applied) |
+| `Source/Tests/Database/Institution/phase-0-register-and-diocese/db-test-604-611-register.sql` | Not Run (scripts not applied) |
 | `Source/Tests/E2E/Institution/phase-0-register-and-diocese/e2e-in0.ps1` (parses: 0 errors) | Not Run (scripts not applied) |
 
 ## Cases
 
 | Id | Required | Area | Case | Steps | Expected | Actual | Status | Evidence |
 |---|---|---|---|---|---|---|---|---|
-| D1 | Yes | Database | Scripts 582 to 589 apply twice | `sqlcmd -C -I -b -i` each, in order, twice | no error, no duplicate rows | | Not Run | |
-| D2 | Yes | Database | Every ActionId of 586, 587, 588: success and refusal codes | run `db-test-582-589-register.sql` | every line PASS, nothing left (rolled back) | | Not Run | |
+| D1 | Yes | Database | Scripts 604 to 611 apply twice | `sqlcmd -C -I -b -i` each, in order, twice | no error, no duplicate rows | | Not Run | |
+| D2 | Yes | Database | Every ActionId of 608, 609, 610: success and refusal codes | run `db-test-604-611-register.sql` | every line PASS, nothing left (rolled back) | | Not Run | |
 | D3 | Yes | Database | List and similar-name plans on 100,000 rolled-back rows | plan script (to write with the run) | seeks on `IX_Institution_List`, `IX_Institution_DioceseId_NameKey` | | Not Run | |
 | T0 | Yes | API | Sign-in of the two seeded administrators | `e2e-in0.ps1` | two tokens | | Not Run | |
 | T1 | Yes | API | Options: 14 types without Seminary, parishes of the diocese, 10 categories, 6 document types | `e2e-in0.ps1` | as stated | | Not Run | |

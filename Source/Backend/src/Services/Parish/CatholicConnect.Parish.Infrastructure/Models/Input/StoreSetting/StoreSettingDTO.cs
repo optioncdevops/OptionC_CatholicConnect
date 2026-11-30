@@ -69,6 +69,9 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.StoreSetting
         /// <summary>Gets or sets the days after which an item not updated gets the "Please Confirm Availability With The Office" hint, 1 to 365.</summary>
         public short StaleAfterDays { get; set; } = 30;
 
+        /// <summary>Gets or sets the store's default low stock level (0 to 99,998) used for an item that has none of its own, or null for none.</summary>
+        public int? DefaultLowStock { get; set; }
+
         /// <summary>Gets or sets the opening hours: one entry for each weekday that is given, each day once.</summary>
         public List<StoreHourDTO> Hours { get; set; } = [];
     }

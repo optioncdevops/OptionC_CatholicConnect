@@ -9,21 +9,25 @@ import { notify } from '@app/components/feedback'
 import { Grid, Row, Show, StatCard, Stack, Text } from '@app/components/layout'
 import { Alert, Button, EmptyState, Icon, PageSpinner, PrimaryCard, ProgressBar } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
+import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
+import { useOrderSetting } from '../../hooks/useStoreOrders'
+import { usePaymentSettings } from '../../hooks/useStorePayment'
+import { STORE_PAYMENT_PATHS } from '../../utils/storePaymentUtils'
 import { useCatalogBanner, useStoreOverview, useUpdateStoreItemStatus } from '../../hooks/useVirtualStore'
-import type { StoreOverviewItem } from '../../types/VirtualStore.types'
-import { STORE_PATHS, overviewAvailabilityData, overviewCategoryMax, priceText, storeHoursLines } from '../../utils/virtualStoreUtils'
+import type { StoreOverviewItem, StoreStaffTab } from '../../types/VirtualStore.types'
+import { overviewAvailabilityData, overviewCategoryMax, priceText, storeHoursLines } from '../../utils/virtualStoreUtils'
 import { STORE_OPERATION, STORE_PUBLISH_STATUS } from '../../validators/VirtualStore.validator'
-import { STORE_IN_PERSON_NOTE } from './StoreBanner'
+import { storePurchaseNote } from './StoreBanner'
 import { StoreItemImageTile } from './StoreItemImageTile'
 import { StoreAvailabilityBadge, StorePublishBadge } from './StoreStatusBadges'
 
-/** The tabs the Quick Actions switch to. */
-export type StoreStaffTab = 'overview' | 'items' | 'categories' | 'stock'
 
 export interface StoreOverviewTabProps {
   pageTitle: string
   /** True with a right on the Store Settings feature (118): the Store Settings quick action is shown. */
   canOpenSettings: boolean
+  /** True with a right on the Store Inventory feature (119): the Update Stock quick action is shown. */
+  canOpenInventory: boolean
   onSelectTab: (tab: StoreStaffTab) => void
 }
 
@@ -31,11 +35,14 @@ export interface StoreOverviewTabProps {
  * The Virtual Store tab of the staff page (the dashboard): six count cards, the store strip (name, location, hours, the in-person note), the Quick Actions, Items By
  * Availability (the donut with its legend), Items By Category (the bars) and the ten Recently Updated Items with a row menu (Edit, Publish or Unpublish).
  */
-export function StoreOverviewTab({ pageTitle, canOpenSettings, onSelectTab }: StoreOverviewTabProps) {
+export function StoreOverviewTab({ pageTitle, canOpenSettings, canOpenInventory, onSelectTab }: StoreOverviewTabProps) {
   //#region Hooks
   const navigate = useNavigate()
   const overview = useStoreOverview()
   const banner = useCatalogBanner()
+  const orderSetting = useOrderSetting(canOpenSettings)
+  const paymentsAccess = useFeatureAccess(STORE_PAYMENT_PATHS.rights)
+  const paymentSetting = usePaymentSettings(paymentsAccess.canRead)
   const { mutate: changeStatus } = useUpdateStoreItemStatus()
   //#endregion
 
@@ -49,13 +56,12 @@ export function StoreOverviewTab({ pageTitle, canOpenSettings, onSelectTab }: St
   //#endregion
 
   //#region Columns
-  const showPrices = overview.data?.showPrices === true
   const currency = overview.data?.currency ?? null
   const columns = useMemo<ColumnDef<StoreOverviewItem>[]>(() => [
     { id: 'photo', header: 'Photo', enableSorting: false, cell: ({ row }) => <StoreItemImageTile itemId={row.original.id} imageId={row.original.mainImageId} name={row.original.name} scope="staff" aspect="thumb" /> },
     { id: 'name', header: 'Item Name', accessorKey: 'name' },
     { id: 'category', header: 'Category', accessorKey: 'categoryName' },
-    ...(showPrices ? [{ id: 'price', header: 'Price', accessorFn: (row: StoreOverviewItem) => priceText(row.price, currency) }] : []),
+    { id: 'price', header: 'Price', accessorFn: (row) => (row.price === null ? 'No Price' : priceText(row.price, currency)) },
     { id: 'availability', header: 'Availability', accessorFn: (row) => row.availabilityId, cell: ({ row }) => <StoreAvailabilityBadge availabilityId={row.original.availabilityId} /> },
     { id: 'publishStatus', header: 'Status', accessorFn: (row) => row.publishStatus, cell: ({ row }) => <StorePublishBadge publishStatus={row.original.publishStatus} /> },
     { id: 'updated', header: 'Updated On', accessorFn: (row) => formatDate(row.lastUpdated) },
@@ -68,7 +74,7 @@ export function StoreOverviewTab({ pageTitle, canOpenSettings, onSelectTab }: St
           : { key: 'publish', id: 'menuItemPublishRecentStoreItem', label: 'Publish', icon: <Icon as={Eye} />, onSelect: () => { runStatus(row.id, STORE_OPERATION.publish) } },
       ]
     }, (row) => row.name),
-  ], [showPrices, currency, navigate, runStatus])
+  ], [currency, navigate, runStatus])
   //#endregion
 
   //#region Render
@@ -89,7 +95,7 @@ export function StoreOverviewTab({ pageTitle, canOpenSettings, onSelectTab }: St
         <StatCard label="Draft" value={String(figures.draftItems)} icon={<Icon as={FileText} />} tone="primary" />
       </Grid>
       <Show when={banner.data}>
-        <PrimaryCard id="cardStoreInfoStrip" title={banner.data?.storeName ?? ''} description={STORE_IN_PERSON_NOTE}>
+        <PrimaryCard id="cardStoreInfoStrip" title={banner.data?.storeName ?? ''} description={storePurchaseNote(orderSetting.data?.orderingEnabled === true, orderSetting.data?.deliveryEnabled === true, paymentSetting.data?.canPay === true)}>
           <Row gap={8} wrap align="start">
             <Show when={banner.data?.location}>
               <Row gap={3} align="start">
@@ -116,10 +122,12 @@ export function StoreOverviewTab({ pageTitle, canOpenSettings, onSelectTab }: St
             <Button id="btnQuickAddStoreItem" variant="outline" fullWidth startIcon={<Icon as={Plus} />} onClick={() => { void navigate('/add-store-item') }}>Add New Item</Button>
             <Button id="btnQuickManageStoreItems" variant="outline" fullWidth startIcon={<Icon as={Layers} />} onClick={() => { onSelectTab('items') }}>Manage Items</Button>
             <Button id="btnQuickManageStoreCategories" variant="outline" fullWidth startIcon={<Icon as={Store} />} onClick={() => { onSelectTab('categories') }}>Manage Categories</Button>
-            <Button id="btnQuickUpdateStoreStock" variant="outline" fullWidth startIcon={<Icon as={Pencil} />} onClick={() => { onSelectTab('stock') }}>Update Stock (Bulk)</Button>
+            <Show when={canOpenInventory}>
+              <Button id="btnQuickUpdateStoreStock" variant="outline" fullWidth startIcon={<Icon as={Pencil} />} onClick={() => { onSelectTab('inventory') }}>Update Stock</Button>
+            </Show>
             <Button id="btnQuickPublishStoreItems" variant="outline" fullWidth startIcon={<Icon as={Eye} />} onClick={() => { onSelectTab('items') }}>Publish / Unpublish</Button>
             <Show when={canOpenSettings}>
-              <Button id="btnQuickStoreSettings" variant="outline" fullWidth startIcon={<Icon as={Settings} />} onClick={() => { void navigate(STORE_PATHS.settings) }}>Store Settings</Button>
+              <Button id="btnQuickStoreSettings" variant="outline" fullWidth startIcon={<Icon as={Settings} />} onClick={() => { onSelectTab('settings') }}>Store Settings</Button>
             </Show>
           </Stack>
         </PrimaryCard>
@@ -149,7 +157,6 @@ export function StoreOverviewTab({ pageTitle, canOpenSettings, onSelectTab }: St
           getRowId={(row) => String(row.id)}
           embedded
           hidePrint
-          actionsPlacement="end"
           emptyTitle="No Items Found"
           emptyDescription="Add the first item to see it here."
         />

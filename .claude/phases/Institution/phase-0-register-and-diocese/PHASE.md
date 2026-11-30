@@ -13,13 +13,13 @@ New objects (built 2026-11-27): 7 tables in `dbo` (3 lookups, register, supporti
 | IN0-4 | Starter job roles seeded on create (IN32) | - | (inside Save) | `Institution.JobRoleTemplate`, `Institution.JobRole` | Migrated |
 | IN0-5 | Details: Profile, Supporting Parishes (IN12), Administrators | `/institution` (id in `location.state`) | `GetSupportingParishes`, `SaveSupportingParish`, `EndSupportingParish`, `DeleteSupportingParish`, `GetInstitutionAdministrators` | `dbo.InstitutionParish` | Migrated |
 | IN0-6 | Close, reopen, delete (IN21; delete refused with current staff: close instead) | dialogs on the details page | `CloseInstitution`, `ReopenInstitution`, `DeleteInstitution` | `dbo.Institution` | Migrated |
-| IN0-7 | Institutions import (IN28) | `/import-institutions` | `GetInstitutionTemplate`, `ValidateInstitutionImport`, `CommitInstitutionImport` (Discard = Cancel on the page: nothing is stored) | no staging table: rows travel as JSON (`dbo.usp_InstitutionImport_Manage`, script 588) | Migrated |
+| IN0-7 | Institutions import (IN28) | `/import-institutions` | `GetInstitutionTemplate`, `ValidateInstitutionImport`, `CommitInstitutionImport` (Discard = Cancel on the page: nothing is stored) | no staging table: rows travel as JSON (`dbo.usp_InstitutionImport_Manage`, script 610) | Migrated |
 | IN0-8 | Menu and rights (IN27) | Diocese sidebar "Institutions" | `[FeatureAccess(Institutions)]` | `Diocese.ModuleFeature`, `Diocese.ModuleRight` | Migrated |
 | IN0-9 | Staff and documents tables (written by the portal from IN3; the diocese reads them) | - | - | `dbo.InstitutionStaff`, `dbo.InstitutionDocument` | Migrated |
 
 ## 2. Design
 
-**Tables** (scripts from 582; common columns `IsDeleted`, `CreatedBy`, `CreatedAt` UTC, `UpdatedBy`, `UpdatedAt`; uniqueness on live rows; every foreign key and list column indexed in the same script):
+**Tables** (scripts from 604; common columns `IsDeleted`, `CreatedBy`, `CreatedAt` UTC, `UpdatedBy`, `UpdatedAt`; uniqueness on live rows; every foreign key and list column indexed in the same script):
 
 - `dbo.InstitutionType` (14 rows of IN7, no Seminary), `dbo.InstitutionRoleCategory` (10 rows of IN32), `dbo.InstitutionDocumentType` (6 rows: Charter / Articles, Bishop's Recognition, Sponsorship Agreement, Licence, Accreditation Certificate, Other).
 - `dbo.Institution`: as README 5.2 (`SponsorKind` 1 Diocese, 2 Parish, 3 Congregation, 4 Independent Catholic; `CHECK` that the sponsor columns match the kind; `UX_Institution_DioceseId_Name`; `IX_Institution_List (DioceseId, SponsorKind) INCLUDE (Name, InstitutionTypeId, IsActive)`), plus `ClosedReason`.
@@ -46,7 +46,7 @@ New module: lists are paged and searched in SQL with the covering index of `dbo.
 
 ## 4. Work breakdown
 
-- [ ] Database: scripts 582 to 589 written (lookups, register, schema `Institution`, procedures, menu 73; no staging table); **not applied yet** (owner); applied twice, `db-test-582-589-register.sql`, list and similar-name plans on 100,000 rolled-back rows still to do
+- [ ] Database: scripts 604 to 611 written (lookups, register, schema `Institution`, procedures, menu 73; no staging table); **not applied yet** (owner); applied twice, `db-test-604-611-register.sql`, list and similar-name plans on 100,000 rolled-back rows still to do
 - [x] Backend: constants, DTOs / Results, repositories, services, validators in DPCommon; `InstitutionController`, `InstitutionParishController`, `InstitutionImportController` in the Diocese API (feature 73); DI; unit tests in the mirrored folders
 - [x] Frontend: `diocese` module `institutions` (types, validators, service, hooks, utils, pages, routes, barrel); menu from the server
 - [ ] Tests: `TEST.md`, `Source/Tests/Database/Institution/phase-0-register-and-diocese/`, `Source/Tests/E2E/Institution/phase-0-register-and-diocese/e2e-in0.ps1` (written; run after the scripts are applied)

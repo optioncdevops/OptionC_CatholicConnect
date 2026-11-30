@@ -1,6 +1,6 @@
 # Phase IN1 - The switch-over
 
-State: **Designed** (2026-11-27; starts when IN0 is Closed) | Depends on: IN0 (register, procedures 586 to 588 applied and tested) | Design: `Doc/Migration/Institution/README.md` section 5.4, decisions IN1, IN5, IN23, IN24, IN25
+State: **Designed** (2026-11-27; starts when IN0 is Closed) | Depends on: IN0 (register, procedures 608 to 610 applied and tested) | Design: `Doc/Migration/Institution/README.md` section 5.4, decisions IN1, IN5, IN23, IN24, IN25
 
 The Parish and Congregation pages stop using their own lists (`Parish.Institution`, `Parish.InstitutionMember`, `dbo.CongregationWork`) and read and write the register `dbo.Institution`. The old rows are test data (owner, 2026-11-25): nothing is copied. The old tables are dropped by a later script once nothing reads them.
 
