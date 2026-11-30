@@ -82,7 +82,7 @@ export const useDeleteDashboardCommitment = () => {
     mutationFn: (target: DashboardCommitmentDeleteTarget) => dashboardService.deleteCommitment(target),
     onSuccess: async () => {
       await client.invalidateQueries({ queryKey: dashboardKeys.all })
-      // The root key of the commitments module (`commitmentKeys.all` in modules/commitments/hooks): My Commitments is read again too.
+      // The root key of the commitments module (`commitmentKeys.all` in modules/my-activities/commitments/hooks): My Commitments is read again too.
       await client.invalidateQueries({ queryKey: ['commitments'] })
     },
   })

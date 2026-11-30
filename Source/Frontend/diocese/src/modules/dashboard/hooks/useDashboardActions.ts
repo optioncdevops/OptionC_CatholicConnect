@@ -1,6 +1,6 @@
 import { Church, Landmark, Map, Megaphone, UserPlus, type AppIconComponent } from '@app/components/icons/fontAwesome'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
-import { ANNOUNCEMENT_PATHS } from '@modules/announcements/utils/announcementUtils'
+import { ANNOUNCEMENT_PATHS } from '@modules/communication/announcements/utils/announcementUtils'
 
 /** One create shortcut of the dashboard: its key, label, icon and the existing add route. */
 export interface DashboardAction {

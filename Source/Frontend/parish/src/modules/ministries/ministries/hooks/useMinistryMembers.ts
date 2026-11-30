@@ -12,7 +12,7 @@ export const ministryMemberKeys = {
   people: (kind: MinistryKind, query: MinistryPersonQuery, viaGroups: boolean) => ['ministry-members', kind, 'people', query, viaGroups] as const,
 }
 
-/** The query key of the Groups page (`modules/my-ministries`), refreshed after an office bearer's change. */
+/** The query key of the Groups page (`modules/ministries/my-ministries`), refreshed after an office bearer's change. */
 const GROUPS_KEY = ['my-ministries'] as const
 
 /** One page of the members of one ministry (the active first by default); the previous rows stay on screen while the next page loads. */
