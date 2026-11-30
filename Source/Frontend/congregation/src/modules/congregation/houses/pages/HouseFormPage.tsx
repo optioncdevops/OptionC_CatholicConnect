@@ -92,7 +92,7 @@ function HouseForm({ existing }: HouseFormProps) {
             <FormTextField id="dtpEstablishedOn" control={control} name="establishedOn" label="Established On" type="date" placeholder="Select established on" max={today} />
             <FormTextField id="dtpClosedOn" control={control} name="closedOn" label="Closed On" type="date" placeholder="Select closed on" />
           </FormGrid>
-          <FormCheckbox id="chkHouseActive" control={control} name="isActive" label="Active" />
+          <FormCheckbox fieldAligned id="chkHouseActive" control={control} name="isActive" label="Active" />
         </FormSection>
 
         <FormSection id="sectionHouseContact" title="Address And Contact">
@@ -100,8 +100,8 @@ function HouseForm({ existing }: HouseFormProps) {
             <FormTextField id="txtHouseAddressLine1" control={control} name="addressLine1" label="Address Line 1" placeholder="Enter address line 1" maxLength={HOUSE_FIELD_LIMITS.address} />
             <FormTextField id="txtHouseAddressLine2" control={control} name="addressLine2" label="Address Line 2" placeholder="Enter address line 2" maxLength={HOUSE_FIELD_LIMITS.address} />
             <FormTextField id="txtHouseCity" control={control} name="city" label="City" placeholder="Enter city" maxLength={HOUSE_FIELD_LIMITS.city} />
-            <FormTextField id="txtHouseZipCode" control={control} name="zipCode" label="Zip Code" placeholder="Enter zip code" maxLength={HOUSE_FIELD_LIMITS.zip} />
-            <FormTextField id="txtHousePhone" control={control} name="phone" label="Phone" placeholder="Enter phone" maxLength={HOUSE_FIELD_LIMITS.phone} />
+            <FormTextField id="txtHouseZipCode" control={control} name="zipCode" label="Zip Code" placeholder="Enter zip code" inputFormat="zip" />
+            <FormTextField id="txtHousePhone" control={control} name="phone" label="Phone" type="tel" placeholder="Enter phone" inputFormat="phone" />
             <FormTextField id="txtHouseEmail" control={control} name="email" label="Email" type="email" placeholder="Enter email" maxLength={HOUSE_FIELD_LIMITS.email} />
           </FormGrid>
           <FormTextarea id="txtaHouseNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" maxLength={HOUSE_FIELD_LIMITS.notes} />

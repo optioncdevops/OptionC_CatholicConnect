@@ -132,7 +132,7 @@ function WorkForm({ kind, target, existing }: WorkFormProps) {
             <FormTextField id="dtpWorkStartedOn" control={control} name="startedOn" label="Started On" type="date" placeholder="Select started on" max={today} />
             <FormTextField id="dtpWorkEndedOn" control={control} name="endedOn" label="Ended On" type="date" placeholder="Select ended on" />
           </FormGrid>
-          <FormCheckbox id="chkWorkActive" control={control} name="isActive" label="Active" />
+          <FormCheckbox fieldAligned id="chkWorkActive" control={control} name="isActive" label="Active" />
         </FormSection>
 
         <FormSection id="sectionWorkAddress" title="Address And Contact">
@@ -140,8 +140,8 @@ function WorkForm({ kind, target, existing }: WorkFormProps) {
             <FormTextField id="txtWorkAddressLine1" control={control} name="addressLine1" label="Address Line 1" placeholder="Enter address line 1" maxLength={CONGREGATION_WORK_LIMITS.address} />
             <FormTextField id="txtWorkAddressLine2" control={control} name="addressLine2" label="Address Line 2" placeholder="Enter address line 2" maxLength={CONGREGATION_WORK_LIMITS.address} />
             <FormTextField id="txtWorkCity" control={control} name="city" label="City" placeholder="Enter city" maxLength={CONGREGATION_WORK_LIMITS.city} />
-            <FormTextField id="txtWorkZipCode" control={control} name="zipCode" label="Zip Code" placeholder="Enter zip code" maxLength={CONGREGATION_WORK_LIMITS.zip} />
-            <FormTextField id="txtWorkPhone" control={control} name="phone" label="Phone" placeholder="Enter phone" maxLength={CONGREGATION_WORK_LIMITS.phone} />
+            <FormTextField id="txtWorkZipCode" control={control} name="zipCode" label="Zip Code" placeholder="Enter zip code" inputFormat="zip" />
+            <FormTextField id="txtWorkPhone" control={control} name="phone" label="Phone" type="tel" placeholder="Enter phone" inputFormat="phone" />
             <FormTextField id="txtWorkEmail" control={control} name="email" label="Email" type="email" placeholder="Enter email" maxLength={CONGREGATION_WORK_LIMITS.email} />
             <FormTextField id="txtWorkWebsite" control={control} name="website" label="Website" placeholder="Enter website" maxLength={CONGREGATION_WORK_LIMITS.website} />
           </FormGrid>

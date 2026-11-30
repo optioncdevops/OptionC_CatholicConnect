@@ -1,6 +1,7 @@
 import type { TableState } from '@app/components/dataTable'
 import type { BadgeTone } from '@app/components/ui'
 import { isoDatePart } from '@app/utilities/dateFormat'
+import { formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   StaffDetail, StaffFormValues, StaffInput, StaffNote, StaffNoteFormValues, StaffNoteInput, StaffNoteUpdateInput, StaffQuery, StaffUpdateInput,
@@ -50,20 +51,20 @@ export const toStaffFormValues = (detail: StaffDetail): StaffFormValues => ({
   primaryRoleId: idToText(detail.staff.primaryRoleId),
   roleIds: detail.roleIds.map((roleId) => idToText(roleId)),
   email: detail.staff.email ?? '',
-  mobile: detail.staff.mobile ?? '',
+  mobile: formatUsPhone(detail.staff.mobile),
   mailingAddressLine1: detail.staff.mailingAddressLine1 ?? '',
   mailingAddressLine2: detail.staff.mailingAddressLine2 ?? '',
   mailingCity: detail.staff.mailingCity ?? '',
   mailingStateId: idToText(detail.staff.mailingStateId),
   mailingCountryId: idToText(detail.staff.mailingCountryId),
-  mailingZipCode: detail.staff.mailingZipCode ?? '',
+  mailingZipCode: formatUsZip(detail.staff.mailingZipCode),
   isPhysicalSameAsMailing: detail.staff.isPhysicalSameAsMailing,
   physicalAddressLine1: detail.staff.physicalAddressLine1 ?? '',
   physicalAddressLine2: detail.staff.physicalAddressLine2 ?? '',
   physicalCity: detail.staff.physicalCity ?? '',
   physicalStateId: idToText(detail.staff.physicalStateId),
   physicalCountryId: idToText(detail.staff.physicalCountryId),
-  physicalZipCode: detail.staff.physicalZipCode ?? '',
+  physicalZipCode: formatUsZip(detail.staff.physicalZipCode),
   loginEmail: detail.staff.loginEmail,
   password: '',
   confirmPassword: '',

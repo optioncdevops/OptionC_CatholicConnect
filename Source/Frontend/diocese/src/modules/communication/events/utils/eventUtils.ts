@@ -3,6 +3,7 @@ import { addMonths, buildMonthGrid, type CalendarEvent } from '@app/components/c
 import type { TableState } from '@app/components/dataTable'
 import { ApiError } from '@app/config/httpClient'
 import { formatDate, isoDatePart, localToUtcInstant, shiftIsoDate, todayIsoDate, toInputTime, utcInstantToLocal } from '@app/utilities/dateFormat'
+import { formatUsPhone } from '@app/utilities/inputFormat'
 import { emptyToUndefined, idToText, intToText, joinFilled, toNumberOrUndefined, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   EventCalendarQuery, EventConvertToNewsFormValues, EventConvertToNewsInput, EventDetail, EventFile, EventFilters, EventFormValues, EventInput, EventItem, EventLookup, EventOccurrence, EventQuery, EventUpdateInput,
@@ -120,7 +121,7 @@ export const toEventFormValues = (detail: EventDetail): EventFormValues => {
     costInfo: item.costInfo ?? '',
     contactName: item.contactName ?? '',
     contactEmail: item.contactEmail ?? '',
-    contactPhone: item.contactPhone ?? '',
+    contactPhone: formatUsPhone(item.contactPhone),
     status: idToText(item.status),
     publishAt: utcInstantToLocal(item.publishAt),
     expiresAt: utcInstantToLocal(item.expiresAt),

@@ -41,13 +41,13 @@ export const DIOCESE_US_ZIP_PATTERN = /^\d{5}(-\d{4})?$/
 
 /** The values of the administrator's gender (0 male, 1 female). */
 const GENDER_VALUES: readonly string[] = ['0', '1']
-const PHONE_PATTERN = /^[0-9+().\s-]+$/
+/** A US phone number as the form shapes it while it is typed: exactly ten digits as `(999) 999-9999`. */
+const PHONE_PATTERN = /^\(\d{3}\) \d{3}-\d{4}$/
 const FAX_PATTERN = /^\d+$/
 const PASSWORD_UPPER = /[A-Z]/
 const PASSWORD_LOWER = /[a-z]/
 const PASSWORD_DIGIT = /\d/
 const PASSWORD_SPECIAL = /[^A-Za-z\d]/
-const NON_DIGITS = /\D/g
 
 /** The texts of the form rules: Title Case sentences that name the field (the same words as the API validator). */
 export const DIOCESE_MESSAGES = Object.freeze({
@@ -70,14 +70,14 @@ export const DIOCESE_MESSAGES = Object.freeze({
   stateRequired: 'State Is Required For The Selected Country.',
   zipRequired: 'Zip Code Is Required.',
   zipTooLong: 'Zip Code Is Too Long.',
-  zipUnitedStates: 'Zip Code Must Be 5 Digits Or In The Format Of ZIP+4.',
+  zipInvalid: 'Enter A Valid Zip Code.',
   emailRequired: 'Diocese Email Is Required.',
   emailTooLong: 'Diocese Email Is Too Long.',
   emailInvalid: 'Enter A Valid Diocese Email Address.',
   mobileRequired: 'Mobile Number Is Required.',
-  mobileInvalid: 'Enter A Valid Mobile Number With At Least 10 Digits.',
-  phoneInvalid: 'Enter A Valid Phone Number With At Least 10 Digits.',
-  faxInvalid: 'Fax Must Contain Digits Only And At Most 15 Characters.',
+  mobileInvalid: 'Enter A Mobile Number As (999) 999-9999.',
+  phoneInvalid: 'Enter A Phone Number As (999) 999-9999.',
+  faxInvalid: 'Fax Must Contain Digits Only.',
   websiteInvalid: 'Enter A Valid Website Address Starting With Http Or Https.',
   adminFirstNameRequired: 'First Name Is Required.',
   adminFirstNameTooLong: 'First Name Is Too Long.',
@@ -109,9 +109,6 @@ export const validateDioceseLogo = (file: File): string | undefined => {
   return undefined
 }
 
-const phoneDigits = (value: string): number => value.replace(NON_DIGITS, '').length
-const isValidPhone = (value: string): boolean => value.length <= DIOCESE_FIELD_LIMITS.phone && PHONE_PATTERN.test(value) && phoneDigits(value) >= DIOCESE_FIELD_LIMITS.phoneMinDigits
-
 const requiredText = (required: string, max: number, tooLong: string) => z.string().trim().min(1, required).max(max, tooLong)
 const optionalText = (max: number, tooLong: string) => z.string().trim().max(max, tooLong)
 
@@ -142,10 +139,10 @@ export const dioceseSchema = (isCreate: boolean, statesRequired: (countryId: str
       city: requiredText(DIOCESE_MESSAGES.cityRequired, DIOCESE_FIELD_LIMITS.city, DIOCESE_MESSAGES.cityTooLong),
       countryId: z.string().min(1, DIOCESE_MESSAGES.countryRequired),
       stateId: z.string(),
-      zipCode: requiredText(DIOCESE_MESSAGES.zipRequired, DIOCESE_FIELD_LIMITS.zip, DIOCESE_MESSAGES.zipTooLong),
+      zipCode: requiredText(DIOCESE_MESSAGES.zipRequired, DIOCESE_FIELD_LIMITS.zip, DIOCESE_MESSAGES.zipTooLong).refine((value) => value === '' || DIOCESE_US_ZIP_PATTERN.test(value), DIOCESE_MESSAGES.zipInvalid),
       email: z.string().trim().min(1, DIOCESE_MESSAGES.emailRequired).max(DIOCESE_FIELD_LIMITS.email, DIOCESE_MESSAGES.emailTooLong).pipe(z.email(DIOCESE_MESSAGES.emailInvalid)),
-      mobile: z.string().trim().min(1, DIOCESE_MESSAGES.mobileRequired).refine(isValidPhone, DIOCESE_MESSAGES.mobileInvalid),
-      phone: z.string().trim().refine((value) => value === '' || isValidPhone(value), DIOCESE_MESSAGES.phoneInvalid),
+      mobile: z.string().trim().min(1, DIOCESE_MESSAGES.mobileRequired).refine((value) => PHONE_PATTERN.test(value), DIOCESE_MESSAGES.mobileInvalid),
+      phone: z.string().trim().refine((value) => value === '' || PHONE_PATTERN.test(value), DIOCESE_MESSAGES.phoneInvalid),
       fax: z.string().trim().refine((value) => value === '' || (value.length <= DIOCESE_FIELD_LIMITS.fax && FAX_PATTERN.test(value)), DIOCESE_MESSAGES.faxInvalid),
       website: z.string().trim().refine((value) => value === '' || (value.length <= DIOCESE_FIELD_LIMITS.website && isHttpUrl(value)), DIOCESE_MESSAGES.websiteInvalid),
       isClosed: z.boolean(),
@@ -162,7 +159,6 @@ export const dioceseSchema = (isCreate: boolean, statesRequired: (countryId: str
       if (v.startedOn !== '' && isFutureIsoDate(v.startedOn)) ctx.addIssue({ code: 'custom', path: ['startedOn'], message: DIOCESE_MESSAGES.startedOnFuture })
       if (v.establishedOn !== '' && isFutureIsoDate(v.establishedOn)) ctx.addIssue({ code: 'custom', path: ['establishedOn'], message: DIOCESE_MESSAGES.establishedOnFuture })
       else if (v.startedOn !== '' && v.establishedOn !== '' && v.establishedOn < v.startedOn) ctx.addIssue({ code: 'custom', path: ['establishedOn'], message: DIOCESE_MESSAGES.establishedOnBeforeStart })
-      if (v.countryId === DIOCESE_UNITED_STATES_ID && v.zipCode.trim() !== '' && !DIOCESE_US_ZIP_PATTERN.test(v.zipCode.trim())) ctx.addIssue({ code: 'custom', path: ['zipCode'], message: DIOCESE_MESSAGES.zipUnitedStates })
       if (v.countryId !== '' && statesRequired(v.countryId) && v.stateId === '') ctx.addIssue({ code: 'custom', path: ['stateId'], message: DIOCESE_MESSAGES.stateRequired })
       if (v.logo.length > 1) ctx.addIssue({ code: 'custom', path: ['logo'], message: DIOCESE_MESSAGES.logoCount })
       const logoProblem = v.logo[0] ? validateDioceseLogo(v.logo[0]) : undefined

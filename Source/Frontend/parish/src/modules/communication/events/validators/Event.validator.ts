@@ -6,7 +6,7 @@ import type { EventFile } from '../types/Event.types'
 /** The column sizes of dbo.ChurchEvent and the rules of the ChurchEvent validators (DPCommon, Events contract section 1); the API is authoritative. */
 export const EVENT_FIELD_LIMITS = Object.freeze({
   title: 200, scheduleNote: 200, venueName: 200, address: 500, url: 500, shortDescription: 500, description: 100000, costInfo: 500, contactName: 150,
-  contactEmail: 256, contactPhone: 30, maxLengthDays: 31, recurrenceMaxMonths: 12,
+  contactEmail: 256, maxLengthDays: 31, recurrenceMaxMonths: 12,
 } as const)
 
 /** The file rules of the API: the banner and the gallery JPEG or PNG of at most 5 MB (at most 20 gallery images), one flyer JPEG, PNG or PDF of at most 10 MB. */
@@ -67,7 +67,7 @@ export const EVENT_MESSAGES = Object.freeze({
   costInfoTooLong: 'Cost Must Be 500 Characters Or Fewer.',
   contactNameTooLong: 'Contact Name Must Be 150 Characters Or Fewer.',
   contactEmailInvalid: 'Contact Email Must Be A Valid Email Address Of At Most 256 Characters.',
-  contactPhoneTooLong: 'Contact Phone Must Be 30 Characters Or Fewer.',
+  contactPhoneInvalid: 'Enter A Phone Number As (999) 999-9999.',
   statusRequired: 'Status Is Not Valid.',
   publishAtRequired: 'Publish At Is Required.',
   expiresAtBeforePublish: 'Expires At Must Be After Publish At.',
@@ -81,6 +81,9 @@ export const EVENT_MESSAGES = Object.freeze({
 
 /** An absolute http or https address (the API checks the same with `Uri`). */
 const WEB_ADDRESS = /^https?:\/\/[^\s/$.?#].[^\s]*$/i
+
+/** A US phone number as the form shapes it while it is typed: exactly ten digits as `(999) 999-9999`. */
+const CONTACT_PHONE_PATTERN = /^\(\d{3}\) \d{3}-\d{4}$/
 
 /** A `HH:mm` time (the API reads the same form). */
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/
@@ -120,7 +123,7 @@ export const eventSchema = z
     costInfo: z.string().trim().max(EVENT_FIELD_LIMITS.costInfo, EVENT_MESSAGES.costInfoTooLong),
     contactName: z.string().trim().max(EVENT_FIELD_LIMITS.contactName, EVENT_MESSAGES.contactNameTooLong),
     contactEmail: z.string().trim().refine((value) => value === '' || (value.length <= EVENT_FIELD_LIMITS.contactEmail && z.email().safeParse(value).success), EVENT_MESSAGES.contactEmailInvalid),
-    contactPhone: z.string().trim().max(EVENT_FIELD_LIMITS.contactPhone, EVENT_MESSAGES.contactPhoneTooLong),
+    contactPhone: z.string().trim().refine((value) => value === '' || CONTACT_PHONE_PATTERN.test(value), EVENT_MESSAGES.contactPhoneInvalid),
     status: z.string().min(1, EVENT_MESSAGES.statusRequired),
     publishAt: z.string().min(1, EVENT_MESSAGES.publishAtRequired),
     expiresAt: z.string(),

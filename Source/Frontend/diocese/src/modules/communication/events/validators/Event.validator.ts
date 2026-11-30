@@ -62,6 +62,7 @@ export const EVENT_MESSAGES = Object.freeze({
   contactNameTooLong: 'Contact Name Must Be 150 Characters Or Fewer.',
   contactEmailInvalid: 'Contact Email Must Be A Valid Email Address Of At Most 256 Characters.',
   contactPhoneTooLong: 'Contact Phone Must Be 30 Characters Or Fewer.',
+  contactPhoneInvalid: 'Enter A Phone Number As (999) 999-9999.',
   statusRequired: 'Status Is Not Valid.',
   publishAtRequired: 'Publish At Is Required.',
   expiresAtBeforePublish: 'Expires At Must Be After Publish At.',
@@ -82,6 +83,9 @@ const TIME = /^([01]\d|2[0-3]):[0-5]\d$/
 /** An optional web address: empty, or an absolute http or https address of at most 500 characters (one message for both, as the API). */
 const webAddress = (invalid: string) =>
   z.string().trim().refine((value) => value === '' || (value.length <= EVENT_FIELD_LIMITS.url && WEB_ADDRESS.test(value)), invalid)
+
+/** A US phone number as the form shapes it while it is typed: exactly ten digits as `(999) 999-9999`. */
+const PHONE_PATTERN = /^\(\d{3}\) \d{3}-\d{4}$/
 
 /** An optional time: empty, or `HH:mm`. */
 const optionalTime = (invalid: string) => z.string().refine((value) => value === '' || TIME.test(value), invalid)
@@ -115,7 +119,7 @@ export const eventSchema = z
     costInfo: z.string().trim().max(EVENT_FIELD_LIMITS.costInfo, EVENT_MESSAGES.costInfoTooLong),
     contactName: z.string().trim().max(EVENT_FIELD_LIMITS.contactName, EVENT_MESSAGES.contactNameTooLong),
     contactEmail: z.string().trim().refine((value) => value === '' || (value.length <= EVENT_FIELD_LIMITS.contactEmail && z.email().safeParse(value).success), EVENT_MESSAGES.contactEmailInvalid),
-    contactPhone: z.string().trim().max(EVENT_FIELD_LIMITS.contactPhone, EVENT_MESSAGES.contactPhoneTooLong),
+    contactPhone: z.string().trim().max(EVENT_FIELD_LIMITS.contactPhone, EVENT_MESSAGES.contactPhoneTooLong).refine((value) => value === '' || PHONE_PATTERN.test(value), EVENT_MESSAGES.contactPhoneInvalid),
     status: z.string().min(1, EVENT_MESSAGES.statusRequired),
     publishAt: z.string().min(1, EVENT_MESSAGES.publishAtRequired),
     expiresAt: z.string(),

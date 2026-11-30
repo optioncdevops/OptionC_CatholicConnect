@@ -1,5 +1,6 @@
 import type { TableState } from '@app/components/dataTable'
 import { toInputDate } from '@app/utilities/dateFormat'
+import { formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
 import { emptyToUndefined, idToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   CongregationApprovalItem,
@@ -396,7 +397,7 @@ export const toPresenceEditFormValues = (detail: CongregationPresenceDetail): Co
   agreementValidTo: toInputDate(detail.agreementValidTo),
   contactName: detail.contactName ?? '',
   contactEmail: detail.contactEmail ?? '',
-  contactPhone: detail.contactPhone ?? '',
+  contactPhone: formatUsPhone(detail.contactPhone),
   notes: detail.notes ?? '',
 })
 
@@ -436,8 +437,8 @@ export const toHouseFormValues = (house: CongregationHouseDetail): CongregationH
   addressLine1: house.addressLine1 ?? '',
   addressLine2: house.addressLine2 ?? '',
   city: house.city ?? '',
-  zipCode: house.zipCode ?? '',
-  phone: house.phone ?? '',
+  zipCode: formatUsZip(house.zipCode),
+  phone: formatUsPhone(house.phone),
   email: house.email ?? '',
   notes: house.notes ?? '',
   isActive: house.isActive,
@@ -815,7 +816,7 @@ export const toAbsenceFormValues = (row: CongregationAbsence): CongregationAbsen
   city: row.city,
   hostInstitution: row.hostInstitution ?? '',
   addressAbroad: row.addressAbroad ?? '',
-  contactPhone: row.contactPhone ?? '',
+  contactPhone: formatUsPhone(row.contactPhone),
   contactEmail: row.contactEmail ?? '',
   startDate: toInputDate(row.startDate),
   expectedReturnDate: toInputDate(row.expectedReturnDate),
@@ -863,8 +864,8 @@ export const toWorkFormValues = (work: CongregationWorkDetail): CongregationWork
   addressLine1: work.addressLine1 ?? '',
   addressLine2: work.addressLine2 ?? '',
   city: work.city ?? '',
-  zipCode: work.zipCode ?? '',
-  phone: work.phone ?? '',
+  zipCode: formatUsZip(work.zipCode),
+  phone: formatUsPhone(work.phone),
   email: work.email ?? '',
   website: work.website ?? '',
   notes: work.notes ?? '',

@@ -433,6 +433,15 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
             /// <summary>1 to read the administrators too, 0 for dioceses and parishes only.</summary>
             public const string IncludeUsers = "@IncludeUsers";
 
+            /// <summary>1 to read only the users (the organisations are left out), 0 for the normal run.</summary>
+            public const string UsersOnly = "@UsersOnly";
+
+            /// <summary>1 to list only the organizations (the Enable page), 0 for the normal list.</summary>
+            public const string OrganizationsOnly = "@OrganizationsOnly";
+
+            /// <summary>The diocese, or the parish with its missions, whose rows the list shows.</summary>
+            public const string OrganizationId = "@OrganizationId";
+
             /// <summary>The most source rows to read.</summary>
             public const string BatchSize = "@BatchSize";
 
@@ -474,6 +483,36 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
 
             /// <summary>The Acutis user who triggered the run (UserContextData.UserId).</summary>
             public const string TriggeredBy = "@TriggeredBy";
+        }
+
+        /// <summary>
+        /// Parameters of the CFR user worker procedure (script 606) that no other class uses (@ActionId is in <see cref="Common"/>).
+        /// </summary>
+        public static class CfrSyncUser
+        {
+            /// <summary>1 for the diocese users, 2 for the parish users.</summary>
+            public const string Kind = "@Kind";
+
+            /// <summary>The most users to list.</summary>
+            public const string BatchSize = "@BatchSize";
+
+            /// <summary>The failed pushes after which a user waits for a change of its e-mail.</summary>
+            public const string MaxAttempts = "@MaxAttempts";
+
+            /// <summary>The type of the user entry: 4 DioceseUser, 5 ParishUser.</summary>
+            public const string EntityTypeId = "@EntityTypeId";
+
+            /// <summary>The account id (dbo.UserDetails.Id).</summary>
+            public const string EntityId = "@EntityId";
+
+            /// <summary>1 when CFR accepted every row of the user.</summary>
+            public const string Success = "@Success";
+
+            /// <summary>The failed pushes before this one.</summary>
+            public const string Attempts = "@Attempts";
+
+            /// <summary>The minutes until a failed user is tried again.</summary>
+            public const string DelayMinutes = "@DelayMinutes";
         }
 
         /// <summary>

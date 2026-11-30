@@ -1,4 +1,5 @@
 import type { TableState } from '@app/components/dataTable'
+import { formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
 import { isoDatePart } from '@app/utilities/dateFormat'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type { MissionParish, MissionParishFormValues, MissionParishInput, MissionParishQuery, MissionParishSetting, MissionParishUpdateInput } from '../types/MissionParish.types'
@@ -37,9 +38,9 @@ export const toFormValues = (mission: MissionParish): MissionParishFormValues =>
   city: mission.city,
   countryId: idToText(mission.countryId),
   stateId: idToText(mission.stateId),
-  zipCode: mission.zipCode,
-  mobile: mission.mobile,
-  landline: mission.landline ?? '',
+  zipCode: formatUsZip(mission.zipCode),
+  mobile: formatUsPhone(mission.mobile),
+  landline: formatUsPhone(mission.landline),
   email: mission.email,
   website: mission.website ?? '',
   history: mission.history ?? '',

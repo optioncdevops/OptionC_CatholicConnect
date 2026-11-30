@@ -82,7 +82,7 @@ export function StoreSettingsTab({ pageTitle, canWrite }: StoreSettingsTabProps)
       </FormSection>
       <FormSection id="sectionStoreContact" title="Contact" description="Leave these empty to show the parish office contact.">
         <FormGrid cols={3}>
-          <FormTextField control={control} id="txtStoreContactPhone" name="contactPhone" label="Contact Phone" placeholder="Enter contact phone" maxLength={STORE_FIELD_LIMITS.contactPhone} autoComplete="off" />
+          <FormTextField control={control} id="txtStoreContactPhone" name="contactPhone" label="Contact Phone" inputFormat="phone" placeholder="Enter contact phone" autoComplete="off" />
           <FormTextField control={control} id="txtStoreContactEmail" name="contactEmail" label="Contact Email" type="email" placeholder="Enter contact email" maxLength={STORE_FIELD_LIMITS.contactEmail} autoComplete="off" />
         </FormGrid>
       </FormSection>

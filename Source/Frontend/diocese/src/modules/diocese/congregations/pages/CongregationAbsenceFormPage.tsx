@@ -117,7 +117,7 @@ function AbsenceForm({ kind, target, options, member, absence }: AbsenceFormProp
             <FormTextField id="txtAbsenceCity" control={control} name="city" label="City" required autoFocus placeholder="Enter city" maxLength={CONGREGATION_ASSIGNMENT_LIMITS.city} />
             <FormTextField id="txtAbsenceHostInstitution" control={control} name="hostInstitution" label="Host Institution" placeholder="Enter host institution" maxLength={CONGREGATION_ASSIGNMENT_LIMITS.hostInstitution} />
             <FormTextField id="txtAbsenceAddress" control={control} name="addressAbroad" label="Address" placeholder="Enter address" maxLength={CONGREGATION_ASSIGNMENT_LIMITS.address} />
-            <FormTextField id="txtAbsenceContactPhone" control={control} name="contactPhone" label="Contact Phone" placeholder="Enter contact phone" maxLength={CONGREGATION_ASSIGNMENT_LIMITS.phone} />
+            <FormTextField id="txtAbsenceContactPhone" control={control} name="contactPhone" label="Contact Phone" type="tel" placeholder="Enter contact phone" inputFormat="phone" />
             <FormTextField id="txtAbsenceContactEmail" control={control} name="contactEmail" label="Contact Email" type="email" placeholder="Enter contact email" maxLength={CONGREGATION_ASSIGNMENT_LIMITS.email} />
           </FormGrid>
         </FormSection>
