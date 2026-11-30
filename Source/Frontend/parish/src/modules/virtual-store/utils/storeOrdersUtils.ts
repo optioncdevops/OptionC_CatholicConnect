@@ -4,7 +4,7 @@ import { formatUtcDateTime } from '@app/utilities/dateFormat'
 import { emptyToUndefined, intToText, toNumberOrUndefined, toPositiveInt } from '@app/utilities/valueConvert'
 import type { StoreDeliveryAddressFormValues, StoreDeliveryAddressInput } from '../types/StoreDelivery.types'
 import type {
-  StoreCartFormValues, StoreMyOrderCancelInput, StoreMyOrderQuery, StoreMyReceiptQuery, StoreMyReturnQuery, StoreOrderCancelFormValues, StoreOrderCancelInput, StoreOrderCompleteFormValues,
+  StoreCartFormValues, StoreMyOrderCancelInput, StoreMyOrderQuery, StoreMyReceiptQuery, StoreMyReturnQuery, StoreOrderCancelFormValues, StoreOrderCancelInput, StoreOrderCompleteFormValues, StoreOrderExtendFormValues, StoreOrderExtendInput,
   StoreOrderCompleteInput, StoreOrderFilters, StoreOrderPlaceInput, StoreOrderQuery, StoreOrderSetting, StoreOrderSettingFormValues,
   StoreOrderSettingInput, StoreOrderStatusInput, StorePackingSlipState, StoreShopTab,
 } from '../types/StoreOrders.types'
@@ -156,6 +156,9 @@ export const toMyOrderCancelInput = (orderId: number, v: StoreOrderCancelFormVal
 
 /** The body of `CancelOrder`. */
 export const toOrderCancelInput = (orderId: number, v: StoreOrderCancelFormValues): StoreOrderCancelInput => ({ orderId, reason: v.reason })
+
+/** The body of `ExtendOrder` (the hours were checked by the form: a whole number from 1 to 720). */
+export const toOrderExtendInput = (orderId: number, v: StoreOrderExtendFormValues): StoreOrderExtendInput => ({ orderId, hours: Number(v.hours) })
 
 /** The body of `ChangeOrderStatus`. */
 export const toOrderStatusInput = (orderId: number, toStatus: number): StoreOrderStatusInput => ({ orderId, toStatus })

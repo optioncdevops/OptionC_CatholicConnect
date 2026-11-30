@@ -75,7 +75,7 @@ Tailwind defaults: sm 640, md 768, lg 1024, xl 1280, 2xl 1536. Sidebar fixed fro
 | Forms | Form, FormSection, FormGrid, TextField (phone/zip masks), Textarea, NativeSelect, Select/MultiSelect (OptionPicker), TagInput, DateRange, FileUpload, RichTextEditor, Checkbox/Radio/Switch/Segmented | 36 px fields, error under the field with `role="alert"` |
 | Data | DataTable (server mode, sort, search, columns, fullscreen, CSV), RowActions, Pagination, PrintableTable | Actions column first |
 | Feedback | notify / ToastCard, Alert, EmptyState, Skeleton, Spinner/PageSpinner, ConfirmDialog, Modal | Toast = page title + API message (F-11) |
-| Display | Card (Primary, Secondary, Tertiary), Badge (7 tones), Avatar, Tabs, Stepper, Tooltip, RichTextView, Charts (Bar, Area, Donut), MonthCalendar | Charts carry an `sr-only` data table |
+| Display | Card (Primary, Secondary, Tertiary), Badge (7 tones), Avatar, Tabs, Stepper, Tooltip, InfoTip (info icon, tip opens to the right; not in event and donor), RichTextView, Charts (Bar, Area, Donut), MonthCalendar | Charts carry an `sr-only` data table |
 
 ## Light shell and page patterns (2026-11-18, pilot)
 - **Page area:** no outer card; the title, then white cards, sit on the page background. Horizontal padding 16 / 24 / 32 px (phone, tablet, desktop), 24 px vertical.

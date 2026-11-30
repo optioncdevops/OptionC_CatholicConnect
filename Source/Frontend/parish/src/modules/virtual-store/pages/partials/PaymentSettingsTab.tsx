@@ -4,8 +4,8 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSwitch, FormTextField } from '@app/components/formControls'
-import { Show, Stack } from '@app/components/layout'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormSwitch, FormTextField } from '@app/components/formControls'
+import { Grid, PagePanel, Row, Show } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { usePaymentSettings, useSavePaymentSettings } from '../../hooks/useStorePayment'
@@ -13,6 +13,7 @@ import type { StorePaymentSettingFormValues } from '../../types/StorePayment.typ
 import { emptyStorePaymentSetting, toPaymentSettingFormValues, toPaymentSettingInput } from '../../utils/storePaymentUtils'
 import { STORE_PAYMENT_FIELD_LIMITS, storePaymentSettingSchema } from '../../validators/StorePayment.validator'
 import { PaymentAccountForm } from './PaymentAccountForm'
+import { InfoTip } from './InfoTip'
 
 export interface PaymentSettingsTabProps {
   pageTitle: string
@@ -59,24 +60,24 @@ export function PaymentSettingsTab({ pageTitle, canWrite }: PaymentSettingsTabPr
   if (setting.error || !setting.data) return <Alert tone="danger" title={pageTitle}>{errorMessage(setting.error)}</Alert>
 
   return (
-    <Stack gap={6}>
+    <Grid cols={2} gap={8}>
       <Form id="formPaymentSetting" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle} dirty={isDirty} submitting={isSubmitting} readOnly={!canWrite}>
         <FormRequiredNote id="txtPaymentSettingRequiredNote" />
-        <FormSection id="sectionPaymentSetting" title="Online Payment" description="Members pay their order by card on the secure page of the payment provider. The store never sees or keeps card details. Online payment is off until you turn it on.">
+        <PagePanel>
           <FormGrid cols={2}>
-            <FormSwitch control={control} id="chkOnlinePaymentEnabled" name="onlinePaymentEnabled" label="Online Payment Enabled" description="Members place their orders and pay for them online by card. Needs a ready merchant account. While it is off, members cannot place orders." />
+            <Row gap={2}><FormSwitch control={control} id="chkOnlinePaymentEnabled" name="onlinePaymentEnabled" label="Online Payment Enabled" /><InfoTip text="Members place their orders and pay for them online by card. Needs a ready merchant account. While it is off, members cannot place orders." /></Row>
             <FormTextField control={control} id="txtPaymentHoldMinutes" name="paymentHoldMinutes" label="Payment Hold Minutes" required placeholder="Enter payment hold minutes" inputFormat="digits" maxLength={STORE_PAYMENT_FIELD_LIMITS.holdDigits} hint="How long an unpaid online order holds the stock, from 5 to 240 minutes." autoComplete="off" />
           </FormGrid>
-        </FormSection>
+        </PagePanel>
         <Show when={canWrite}>
-          <FormActions>
+          <FormActions variant="inline">
             <Button startIcon={<Icon as={Save} />} id="btnSavePaymentSetting" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
             <Button startIcon={<Icon as={X} />} id="btnCancelPaymentSetting" variant="outline" onClick={cancel} disabled={isSubmitting}>Cancel</Button>
           </FormActions>
         </Show>
       </Form>
       <PaymentAccountForm pageTitle={pageTitle} setting={setting.data} canWrite={canWrite} />
-    </Stack>
+    </Grid>
   )
   //#endregion
 }

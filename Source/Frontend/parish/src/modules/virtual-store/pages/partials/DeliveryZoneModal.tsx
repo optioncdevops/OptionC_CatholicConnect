@@ -5,12 +5,14 @@ import { useForm, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormRequiredNote, FormSwitch, FormTextField, FormTextarea } from '@app/components/formControls'
+import { Row } from '@app/components/layout'
 import { Alert, Button, Icon, Modal, PageSpinner } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useDeliveryZone, useSaveDeliveryZone } from '../../hooks/useStoreDelivery'
 import type { StoreDeliveryZone, StoreDeliveryZoneFormValues } from '../../types/StoreDelivery.types'
 import { emptyStoreDeliveryZone, toDeliveryZoneFormValues, toDeliveryZoneInput } from '../../utils/storeDeliveryUtils'
 import { STORE_DELIVERY_FIELD_LIMITS, storeDeliveryZoneSchema } from '../../validators/StoreDelivery.validator'
+import { InfoTip } from './InfoTip'
 
 export interface DeliveryZoneModalProps {
   open: boolean
@@ -64,7 +66,7 @@ function DeliveryZoneForm({ zone, pageTitle, onClose }: DeliveryZoneFormProps) {
       <FormTextarea control={control} id="txtaDeliveryZonePrefixes" name="zipPrefixes" label="ZIP Prefixes" required placeholder="Enter ZIP prefixes, separated by commas" rows={2} maxLength={STORE_DELIVERY_FIELD_LIMITS.zipPrefixes} hint="Each prefix is 3 to 10 characters, for example 100, 101, 1020. A prefix can belong to one zone only." showCount />
       <FormTextField control={control} id="txtDeliveryZoneFee" name="fee" label="Delivery Fee" required placeholder="Enter delivery fee" inputMode="decimal" maxLength={STORE_DELIVERY_FIELD_LIMITS.feeText} hint="A flat fee for the zone. 0 means free delivery." autoComplete="off" />
       <FormTextField control={control} id="txtDeliveryZoneFreeAbove" name="freeAbove" label="Free Above" placeholder="Enter amount" inputMode="decimal" maxLength={STORE_DELIVERY_FIELD_LIMITS.feeText} hint="Leave empty for no free delivery. Otherwise the fee is waived when the items cost at least this amount, before tax." autoComplete="off" />
-      <FormSwitch control={control} id="chkDeliveryZoneActive" name="isActive" label="Active" description="Turn this off to stop delivering to the zone." />
+      <Row gap={2}><FormSwitch control={control} id="chkDeliveryZoneActive" name="isActive" label="Active" /><InfoTip text="Turn this off to stop delivering to the zone." /></Row>
       <FormRequiredNote id="txtDeliveryZoneRequiredNote" placement="inline" />
       <FormActions variant="inline">
         <Button startIcon={<Icon as={Save} />} id="btnSaveDeliveryZone" type="submit" variant="primary" loading={isSubmitting}>Save</Button>

@@ -4,7 +4,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { CommonSwitch, InputField, Select } from '@app/components/formControls'
+import { CommonSwitch, DateRangeField, Select } from '@app/components/formControls'
 import { FilterAction, FilterBar, Grid, Row, Show, Stack, StatCard } from '@app/components/layout'
 import { Alert, Badge, Button, Icon } from '@app/components/ui'
 import { formatUtcDateTime } from '@app/utilities/dateFormat'
@@ -75,7 +75,7 @@ export function OrderQueueTab({ pageTitle, canWrite }: OrderQueueTabProps) {
       <Show when={error ?? summary.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error ?? summary.error)}</Alert>
       </Show>
-      <Grid cols={3} gap={4}>
+      <Grid cols={6} gap={4}>
         <StatCard label="New" value={String(cards?.newCount ?? 0)} tone="info" muted={(cards?.newCount ?? 0) === 0} />
         <StatCard label="Confirmed" value={String(cards?.confirmedCount ?? 0)} tone="primary" muted={(cards?.confirmedCount ?? 0) === 0} />
         <StatCard label="Packed" value={String(cards?.packedCount ?? 0)} tone="primary" muted={(cards?.packedCount ?? 0) === 0} />
@@ -83,10 +83,9 @@ export function OrderQueueTab({ pageTitle, canWrite }: OrderQueueTabProps) {
         <StatCard label="Completed" value={String(cards?.completedCount ?? 0)} tone="primary" muted={(cards?.completedCount ?? 0) === 0} />
         <StatCard label="Expiring Within A Day" value={String(cards?.expiringSoonCount ?? 0)} tone="danger" muted={(cards?.expiringSoonCount ?? 0) === 0} />
       </Grid>
-      <FilterBar>
+      <FilterBar fit tight>
         <Select id="filterOrderStatus" label="Status" placeholder="All" value={filters.orderStatus} onChange={(value) => { changeFilters({ orderStatus: value ?? '' }) }} options={STORE_ORDER_STATUS_OPTIONS} />
-        <InputField id="dtpOrderFrom" label="From" type="date" placeholder="Select start date" value={filters.dateFrom} onChange={(e) => { changeFilters({ dateFrom: e.target.value }) }} />
-        <InputField id="dtpOrderTo" label="To" type="date" placeholder="Select end date" value={filters.dateTo} onChange={(e) => { changeFilters({ dateTo: e.target.value }) }} />
+        <DateRangeField id="filterOrderDate" label="Placed On" value={{ from: filters.dateFrom, to: filters.dateTo }} onChange={(range) => { changeFilters({ dateFrom: range.from, dateTo: range.to }) }} />
         <FilterAction>
           <Row gap={3} wrap>
             <CommonSwitch name="chkOrderExpiring" label="Expiring Soon" checked={filters.expiring} onCheckedChange={(checked) => { changeFilters({ expiring: checked }) }} />

@@ -5,7 +5,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { InputField, Select } from '@app/components/formControls'
+import { DateRangeField, Select } from '@app/components/formControls'
 import { FilterAction, FilterBar, Grid, Row, Show, Stack, StatCard } from '@app/components/layout'
 import { Alert, Badge, Button, Icon } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
@@ -82,7 +82,7 @@ export function SalesHistoryTab({ pageTitle, initialSaleId }: SalesHistoryTabPro
       <Show when={error ?? summary.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error ?? summary.error)}</Alert>
       </Show>
-      <Grid cols={3} gap={4}>
+      <Grid cols={6} gap={4}>
         <StatCard label="Sales" value={String(totals?.salesCount ?? 0)} tone="primary" />
         <StatCard label="Gross Sales" value={moneyText(totals?.grossSales ?? 0, null)} tone="info" />
         <StatCard label="Discounts" value={moneyText(totals?.discounts ?? 0, null)} tone="warning" muted={(totals?.discounts ?? 0) === 0} />
@@ -90,17 +90,17 @@ export function SalesHistoryTab({ pageTitle, initialSaleId }: SalesHistoryTabPro
         <StatCard label="Returns" value={moneyText(totals?.returnsTotal ?? 0, null)} tone="danger" muted={(totals?.returnsTotal ?? 0) === 0} />
         <StatCard label="Net Sales" value={moneyText(totals?.netSales ?? 0, null)} tone="primary" />
       </Grid>
-      <FilterBar>
+      <FilterBar fit tight>
         <Select id="filterSalePaymentMethod" label="Payment Method" placeholder="All" value={filters.paymentMethod} onChange={(value) => { changeFilters({ paymentMethod: value ?? '' }) }} options={STORE_PAYMENT_METHOD_OPTIONS} />
         <Select id="filterSaleStatus" label="Status" placeholder="All" value={filters.saleStatus} onChange={(value) => { changeFilters({ saleStatus: value ?? '' }) }} options={STORE_SALE_STATUS_OPTIONS} />
-        <InputField id="dtpSaleFrom" label="From" type="date" placeholder="Select start date" value={filters.dateFrom} onChange={(e) => { changeFilters({ dateFrom: e.target.value }) }} />
-        <InputField id="dtpSaleTo" label="To" type="date" placeholder="Select end date" value={filters.dateTo} onChange={(e) => { changeFilters({ dateTo: e.target.value }) }} />
+        <DateRangeField id="filterSaleDate" label="Sale Date" value={{ from: filters.dateFrom, to: filters.dateTo }} onChange={(range) => { changeFilters({ dateFrom: range.from, dateTo: range.to }) }} />
         <FilterAction>
           <Button id="btnClearSaleFilters" variant="outline" startIcon={<Icon as={Filter} />} disabled={!hasFilter} onClick={() => { setFilters(emptyStoreSaleFilters()); setState((current) => ({ ...current, pageIndex: 0 })) }}>Clear Filters</Button>
         </FilterAction>
       </FilterBar>
       <DataTable
         id="tblSalesHistory"
+        level="secondary"
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.saleId)}

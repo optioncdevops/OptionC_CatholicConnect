@@ -78,6 +78,11 @@ export const storeOrderCancelSchema = z.object({
   reason: z.string().trim().min(1, STORE_ORDER_MESSAGES.reasonRequired).max(STORE_ORDER_FIELD_LIMITS.orderReason, STORE_ORDER_MESSAGES.reasonTooLong),
 })
 
+/** The schema of the Extend Hold form: the hours to add are a whole number from 1 to 720. */
+export const storeOrderExtendSchema = z.object({
+  hours: z.string().trim().min(1, STORE_ORDER_MESSAGES.hoursRequired).refine((text) => isWholeNumberBetween(text, 1, STORE_ORDER_FIELD_LIMITS.hoursMax), STORE_ORDER_MESSAGES.hoursInvalid),
+})
+
 /** The schema of the Cancel Order form of the member: the reason is optional. */
 export const storeMyOrderCancelSchema = z.object({
   reason: z.string().trim().max(STORE_ORDER_FIELD_LIMITS.orderReason, STORE_ORDER_MESSAGES.reasonTooLong),

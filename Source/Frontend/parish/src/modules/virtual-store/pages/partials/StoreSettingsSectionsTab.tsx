@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Stack, Text } from '@app/components/layout'
 import { TabPanel, Tabs, type TabItem } from '@app/components/ui'
 import type { StoreSettingsSubTab } from '../../types/VirtualStore.types'
@@ -18,6 +18,8 @@ export interface StoreSettingsSectionsTabProps {
   canReadPayments: boolean
   /** True with Read/Write on the Store Online Payment feature (126): the payment settings and the merchant account can be saved. */
   canWritePayments: boolean
+  /** Told the label of the open section (Store, Orders And Delivery, Sales, Online Payment), so the page can name its top band after it. */
+  onSectionChange?: (label: string | undefined) => void
 }
 
 /**
@@ -25,7 +27,7 @@ export interface StoreSettingsSectionsTabProps {
  * the hold, the limits, pickup instructions, delivery), Sales (tax, receipts, returns, discounts) and Online Payment (card payment on or off, pay at pickup, the hold, the merchant account).
  * Each section keeps its own right: Store, Orders And Delivery and Sales need the Store Settings right (118), Online Payment needs the Store Online Payment right (126).
  */
-export function StoreSettingsSectionsTab({ pageTitle, canReadStore, canWriteStore, canReadPayments, canWritePayments }: StoreSettingsSectionsTabProps) {
+export function StoreSettingsSectionsTab({ pageTitle, canReadStore, canWriteStore, canReadPayments, canWritePayments, onSectionChange }: StoreSettingsSectionsTabProps) {
   //#region States
   const [tab, setTab] = useState<StoreSettingsSubTab>('general')
   //#endregion
@@ -36,6 +38,8 @@ export function StoreSettingsSectionsTab({ pageTitle, canReadStore, canWriteStor
     [canReadStore, canReadPayments],
   )
   const activeTab = tabs.some((item) => item.key === tab) ? tab : tabs[0]?.key
+  const activeLabel = STORE_SETTINGS_TABS.find((item) => item.key === activeTab)?.label
+  useEffect(() => { onSectionChange?.(activeLabel) }, [activeLabel, onSectionChange])
   //#endregion
 
   //#region Render

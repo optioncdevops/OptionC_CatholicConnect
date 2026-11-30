@@ -53,6 +53,7 @@ export default function VirtualStorePage() {
   //#region States
   const [tab, setTab] = useState<StoreStaffTab>(() => storeStaffTabFrom(state) ?? 'overview')
   const [deliverySubTab, setDeliverySubTab] = useState<StoreDeliverySubTab>('queue')
+  const [settingsSection, setSettingsSection] = useState<string>()
   /** Counts the presses of the Add Category and Add Zone buttons of the page header: the tab that owns the dialog opens it when the count changes. */
   const [addRequest, setAddRequest] = useState(0)
   const inventoryOpen = useMemo(() => storeInventoryOpenFrom(state), [state])
@@ -91,6 +92,9 @@ export default function VirtualStorePage() {
     ...(settingsAccess.canRead || paymentsAccess.canRead ? [{ key: 'settings' as const, id: 'tabStoreSettings', label: 'Store Settings' }] : []),
   ], [inventoryAccess.canRead, salesAccess.canRead, ordersAccess.canRead, deliveryAccess.canRead, paymentsAccess.canRead, returnsAccess.canRead, reportsAccess.canRead, settingsAccess.canRead])
   const activeTab = tabs.some((item) => item.key === tab) ? tab : 'overview'
+  const tabLabel = tabs.find((item) => item.key === activeTab)?.label
+  // Each tab names itself in the header of its card (Categories, Receipts, Orders ...); the Dashboard, the landing tab, keeps the name of the page, and a settings section keeps its own name.
+  const headerTitle = activeTab === 'settings' && settingsSection ? settingsSection : activeTab === 'overview' ? PAGE_TITLE : (typeof tabLabel === 'string' ? tabLabel : PAGE_TITLE)
   //#endregion
 
   //#region Render
@@ -108,7 +112,7 @@ export default function VirtualStorePage() {
     <Stack gap={6}>
       <PageHeader
         id="txtPageTitle"
-        title={PAGE_TITLE}
+        title={headerTitle}
         actions={(
           <>
             <Show when={activeTab === 'items'}>
@@ -139,7 +143,7 @@ export default function VirtualStorePage() {
         {activeTab === 'payments' ? <StorePaymentsTab pageTitle={PAGE_TITLE} canRefund={canRefund} /> : null}
         {activeTab === 'returns' ? <StoreReturnsTab pageTitle={PAGE_TITLE} canWrite={returnsAccess.canWrite} /> : null}
         {activeTab === 'reports' ? <StoreReportsTab pageTitle={PAGE_TITLE} /> : null}
-        {activeTab === 'settings' ? <StoreSettingsSectionsTab pageTitle={PAGE_TITLE} canReadStore={settingsAccess.canRead} canWriteStore={settingsAccess.canWrite} canReadPayments={paymentsAccess.canRead} canWritePayments={paymentsAccess.canWrite} /> : null}
+        {activeTab === 'settings' ? <StoreSettingsSectionsTab pageTitle={PAGE_TITLE} onSectionChange={setSettingsSection} canReadStore={settingsAccess.canRead} canWriteStore={settingsAccess.canWrite} canReadPayments={paymentsAccess.canRead} canWritePayments={paymentsAccess.canWrite} /> : null}
       </TabPanel>
     </Stack>
   )

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Ban, Check, ClipboardList, History, Printer, X } from '@app/components/icons/fontAwesome'
+import { Ban, Check, ClipboardList, Clock, History, Printer, X } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
@@ -15,6 +15,7 @@ import { STORE_SALES_PATHS } from '../../utils/storeSalesUtils'
 import { STORE_PATHS } from '../../utils/virtualStoreUtils'
 import { OrderCancelModal } from './OrderCancelModal'
 import { OrderCompleteModal } from './OrderCompleteModal'
+import { OrderExtendModal } from './OrderExtendModal'
 import { OrderHistoryList } from './OrderHistoryList'
 import { OrderLinesTable } from './OrderLinesTable'
 import { OrderPaymentBlock } from './OrderPaymentBlock'
@@ -48,6 +49,7 @@ export function OrderDetailModal({ orderId, pageTitle, canWrite, onClose }: Orde
   //#region States
   const [completing, setCompleting] = useState(false)
   const [cancelling, setCancelling] = useState(false)
+  const [extending, setExtending] = useState(false)
   //#endregion
 
   //#region Handlers
@@ -88,6 +90,9 @@ export function OrderDetailModal({ orderId, pageTitle, canWrite, onClose }: Orde
           </Show>
           <Show when={canWrite && header && canCompleteOrder(header.status, header.fulfilmentType)}>
             <Button size="sm" id="btnCompleteOrder" variant="success" startIcon={<Icon as={Check} />} onClick={() => { setCompleting(true) }}>Complete Order</Button>
+          </Show>
+          <Show when={canWrite && open && header?.expiresAt !== null}>
+            <Button size="sm" id="btnExtendOrder" variant="outline" startIcon={<Icon as={Clock} />} onClick={() => { setExtending(true) }}>Extend Hold</Button>
           </Show>
           <Show when={canWrite && open}>
             <Button size="sm" id="btnCancelOrder" variant="danger" startIcon={<Icon as={Ban} />} onClick={() => { setCancelling(true) }}>Cancel Order</Button>
@@ -137,6 +142,7 @@ export function OrderDetailModal({ orderId, pageTitle, canWrite, onClose }: Orde
         ) : null}
       </Show>
       <OrderCompleteModal order={completing && header ? { orderId: header.orderId, orderNumber: header.orderNumber, total: header.total, currency: header.currency, paidOnline } : null} pageTitle={pageTitle} onClose={() => { setCompleting(false) }} />
+      <OrderExtendModal order={extending ? target : null} pageTitle={pageTitle} onClose={() => { setExtending(false) }} />
       <OrderCancelModal order={cancelling ? target : null} pageTitle={pageTitle} reasonRequired paidOnline={paidOnline} onCancelOrder={(id, values) => cancel.mutateAsync(toOrderCancelInput(id, values))} onClose={() => { setCancelling(false) }} />
     </Modal>
   )
