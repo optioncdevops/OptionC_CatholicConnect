@@ -31,6 +31,10 @@ SET NOCOUNT ON;
 SET XACT_ABORT ON;
 SET QUOTED_IDENTIFIER ON;
 
+-- The Virtual Store ledgers (stock movements, sales, returns, order and delivery history, payment events, history and refunds) refuse a delete
+-- unless this session says it is a purge; this one-time script is one (the flag lives only for this connection).
+EXEC sys.sp_set_session_context @key = N'StoreLedgerPurge', @value = 1;
+
 DECLARE @DryRun bit = 1;   -- <<< SETTING: 1 = test run (deletes, shows the counts, then undoes everything); 0 = delete for real
 
 IF DB_NAME() <> N'optionccom_parish'

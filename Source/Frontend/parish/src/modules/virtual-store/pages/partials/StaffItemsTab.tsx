@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
-import { Archive, ArchiveRestore, ArrowUpDown, Eye, EyeOff, FileSpreadsheet, Megaphone, Pencil, Plus, Printer, Sparkles, Trash2 } from '@app/components/icons/fontAwesome'
+import { Archive, ArchiveRestore, ArrowUpDown, Eye, EyeOff, FileSpreadsheet, Megaphone, Pencil, Printer, Sparkles, Trash2 } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -12,7 +12,7 @@ import { formatDate } from '@app/utilities/dateFormat'
 import { saveFile } from '@app/utilities/fileDownload'
 import { useDeleteStoreItem, useStoreItemAnnouncement, useStoreItemOptions, useStoreItems, useStoreItemsExport, useUpdateStoreItemStatus } from '../../hooks/useVirtualStore'
 import type { StoreItemRow } from '../../types/VirtualStore.types'
-import { STORE_EXPORT_FILE_NAME, STORE_PATHS, announcementState, emptyStoreItemFilters, lookupOptions, quantityText, toStoreItemQuery } from '../../utils/virtualStoreUtils'
+import { STORE_EXPORT_FILE_NAME, STORE_PATHS, announcementState, emptyStoreItemFilters, lookupOptions, priceText, quantityText, toStoreItemQuery } from '../../utils/virtualStoreUtils'
 import { STORE_OPERATION, STORE_PUBLISH_STATUS } from '../../validators/VirtualStore.validator'
 import { StoreQuantityGridModal } from './StoreQuantityGridModal'
 import { StoreQuantityModal } from './StoreQuantityModal'
@@ -101,6 +101,7 @@ export function StaffItemsTab({ pageTitle, canWrite }: StaffItemsTabProps) {
     { id: 'code', header: 'Item Code', accessorFn: (row) => row.code ?? '-' },
     { id: 'category', header: 'Category', accessorKey: 'categoryName' },
     { id: 'quantity', header: 'Quantity Available', accessorFn: (row) => quantityText(row.quantity, row.unitName) },
+    { id: 'price', header: 'Price', enableSorting: false, accessorFn: (row) => (row.price === null ? 'No Price' : priceText(row.price, null)) },
     { id: 'status', header: 'Availability', accessorFn: (row) => row.availabilityId, cell: ({ row }) => <StoreAvailabilityBadge availabilityId={row.original.availabilityId} /> },
     { id: 'publishStatus', header: 'Publish Status', accessorFn: (row) => row.publishStatus, cell: ({ row }) => <StorePublishBadge publishStatus={row.original.publishStatus} />, enableSorting: false },
     { id: 'featured', header: 'Featured', accessorFn: (row) => (row.isFeatured ? 'Yes' : 'No'), cell: ({ row }) => (row.original.isFeatured ? <Badge tone="gold">Featured</Badge> : <Text tone="subtle">-</Text>), enableSorting: false },
@@ -165,9 +166,6 @@ export function StaffItemsTab({ pageTitle, canWrite }: StaffItemsTabProps) {
         emptyDescription={canWrite ? 'Try a different search or filter, or add the first item.' : 'There is no item to show.'}
         toolbarActions={(
           <Row gap={2} wrap>
-            <Show when={canWrite}>
-              <Button id="btnAddStoreItem" size="sm" startIcon={<Icon as={Plus} />} onClick={() => { void navigate('/add-store-item') }}>Add Item</Button>
-            </Show>
             <Button id="btnPrintStoreItems" size="sm" variant="outline" startIcon={<Icon as={Printer} />} disabled={!data || data.totalCount === 0} onClick={print}>Print</Button>
             <Button id="btnExportStoreItems" size="sm" variant="outline" startIcon={<Icon as={FileSpreadsheet} />} disabled={!data || data.totalCount === 0} loading={exportItems.isPending} onClick={download}>Export To Excel</Button>
           </Row>

@@ -80,6 +80,12 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
         public const string CfrSyncManage = "ParishAcutis.usp_CfrSync_Manage";
 
         /// <summary>
+        /// CFR sync queue operations selected by @ActionId (1 add a parish, 2 add every parish not yet synced, 3 claim due rows, 4 complete a row, 5 fail a row, 6 paged list, 7 requeue a given-up row), script 601.
+        /// Parameters: @ActionId, @ParishId, @Id, @Version, @RequestedBy, @MaxRows, @LockSeconds, @Reason, @DelayMinutes, @GiveUp, @StatusId and the paging, search and sort parameters.
+        /// </summary>
+        public const string CfrSyncQueueManage = "ParishAcutis.usp_CfrSyncQueue_Manage";
+
+        /// <summary>
         /// User Rights operations of the Acutis and Diocese portals selected by @ActionId (1 roles of a portal, 2 get the rights of a role, 3 save the rights of a role, 4 dioceses).
         /// Parameters: @ActionId, @PortalId, @RoleId, @DioceseId, @Rights (table type <see cref="UserRightType"/>), @UpdatedBy, @CreatedBy, @PageNumber, @PageSize, @Search.
         /// </summary>

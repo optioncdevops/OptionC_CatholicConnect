@@ -86,7 +86,8 @@ namespace CatholicConnect.Parish.Application.Services.StoreSetting
                         StoreSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                         StoreSaveStatus.CategoryInvalid => (ErrorCodes.UnprocessableEntity, ParishMessages.StoreCurrencyRequired),
                         StoreSaveStatus.NameExists or StoreSaveStatus.CodeExists or StoreSaveStatus.StatusInvalid or StoreSaveStatus.QuantityInvalid or StoreSaveStatus.NotDeletable
-                            or StoreSaveStatus.Changed or StoreSaveStatus.UnitInvalid or StoreSaveStatus.ImagesTooMany => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                            or StoreSaveStatus.Changed or StoreSaveStatus.UnitInvalid or StoreSaveStatus.ImagesTooMany or StoreSaveStatus.DateInvalid or StoreSaveStatus.NotReversible
+                            or StoreSaveStatus.ReasonCodeInvalid or StoreSaveStatus.InsufficientStock or StoreSaveStatus.ReasonRequired => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                 }

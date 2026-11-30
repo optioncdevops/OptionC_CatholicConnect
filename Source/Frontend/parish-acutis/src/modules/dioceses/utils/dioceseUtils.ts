@@ -1,6 +1,6 @@
 import { idToText, emptyToUndefined, toPositiveInt } from '@app/utilities/valueConvert'
 import { isoDatePart } from '@app/utilities/dateFormat'
-import type { Diocese, DioceseAdminGender, DioceseReportFilters, DioceseReportStatus, LoginTransfer, DioceseCreateInput, DioceseFormValues, DioceseInput, DioceseSummary, DioceseUpdateInput } from '../types/Diocese.types'
+import type { Diocese, DioceseAdminGender, DioceseReportFilters, LoginTransfer, DioceseCreateInput, DioceseFormValues, DioceseInput, DioceseSummary, DioceseUpdateInput } from '../types/Diocese.types'
 
 /** The routes of the diocese screens (rule F-22): the list, the add and edit form (the id travels in `location.state`) and the users of one diocese. */
 export const DIOCESE_PATHS = Object.freeze({
@@ -14,27 +14,11 @@ export const DIOCESE_PATHS = Object.freeze({
 /** The name of the report the Report API prints for the Diocese Report page (`PrintCatalog.DioceseList` in the backend). */
 export const DIOCESE_LIST_REPORT = 'DioceseList'
 
-/** The choices of the status filter of the Diocese Report; clearing the select means all dioceses. */
-export const DIOCESE_REPORT_STATUS_OPTIONS = Object.freeze([{ value: 'open', label: 'Open' }, { value: 'closed', label: 'Closed' }] as const)
+/** The choices of the status filter of the Diocese Report; the values are the Report API's `isClosed` values, so no mapping is needed. Cleared = all. */
+export const DIOCESE_REPORT_STATUS_OPTIONS = Object.freeze([{ value: 'false', label: 'Open' }, { value: 'true', label: 'Closed' }] as const)
 
 /** The filters the Diocese Report page starts with: every diocese. */
-export const INITIAL_DIOCESE_REPORT_FILTERS: DioceseReportFilters = Object.freeze({ search: '', status: '' })
-
-/** The status filter of a select value (`null` when the select was cleared). */
-export const toDioceseReportStatus = (value: string | null): DioceseReportStatus => (value === 'open' || value === 'closed' ? value : '')
-
-/**
- * The report URL of the DevExpress viewer for the filters (`PrintCatalog` in the backend): `DioceseList?search=Ma&isClosed=false`. An empty
- * search or status is left out (all dioceses); the list is sorted by name, as the Diocese Details page starts.
- */
-export const toDioceseReportUrl = (filters: DioceseReportFilters): string => {
-  const parameters = new URLSearchParams()
-  const search = filters.search.trim()
-  if (search) parameters.set('search', search)
-  if (filters.status) parameters.set('isClosed', filters.status === 'closed' ? 'true' : 'false')
-  const query = parameters.toString()
-  return query ? `${DIOCESE_LIST_REPORT}?${query}` : DIOCESE_LIST_REPORT
-}
+export const INITIAL_DIOCESE_REPORT_FILTERS: DioceseReportFilters = Object.freeze({ search: '', isClosed: '' })
 
 /** The choices of the administrator's gender; the values are what the API stores (0 male, 1 female). */
 export const DIOCESE_GENDER_OPTIONS = Object.freeze([{ value: '0', label: 'Male' }, { value: '1', label: 'Female' }] as const)

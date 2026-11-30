@@ -760,6 +760,30 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
 
         /// <summary>CFR sync row: CFR asked for the diocese first and the diocese could not be synced.</summary>
         public const string CfrSyncDioceseFirstFailed = "The Diocese Could Not Be Synced First.";
+
+        /// <summary>CFR sync queue: one parish was queued.</summary>
+        public const string CfrSyncQueued = "Queued For CFR Sync.";
+
+        /// <summary>CFR sync queue: the parishes that were never synced were queued.</summary>
+        public const string CfrSyncPendingQueued = "Pending Parishes Queued For CFR Sync.";
+
+        /// <summary>CFR sync queue: a given-up row is waiting again.</summary>
+        public const string CfrSyncQueueRetried = "Queued Again For CFR Sync.";
+
+        /// <summary>CFR sync queue: only a row that was given up can be queued again.</summary>
+        public const string CfrSyncQueueNotRetryable = "Only A Failed Row Can Be Queued Again.";
+
+        /// <summary>CFR sync queue: the status filter is not Waiting or Given Up.</summary>
+        public const string CfrSyncQueueStatusInvalid = "Status Is Not Valid.";
+
+        /// <summary>CFR sync queue: the parish id is not a positive whole number.</summary>
+        public const string CfrSyncQueueParishIdInvalid = "Parish Id Must Be A Positive Number.";
+
+        /// <summary>CFR sync queue: the queue row id is not a positive whole number.</summary>
+        public const string CfrSyncQueueIdInvalid = "Queue Id Must Be A Positive Number.";
+
+        /// <summary>CFR sync queue: the short reason stored with a row whose push failed (no personal data; the details are in the audit).</summary>
+        public const string CfrSyncQueueFailedReason = "A Row Was Not Accepted By CFR. See The CFR Sync Page For Details.";
     }
 
     /// <summary>
@@ -1042,6 +1066,27 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
 
         /// <summary>Pushing one entity again failed with an exception.</summary>
         public const string RetryCfrSyncFailed = "Error while retrying the CFR sync of {EntityType} {EntityId} by user {UserId}";
+
+        /// <summary>Reading the CFR sync queue failed with an exception.</summary>
+        public const string GetCfrSyncQueueFailed = "Error while reading the CFR sync queue for user {UserId}";
+
+        /// <summary>Queueing a parish for the CFR sync from the page failed with an exception.</summary>
+        public const string QueueCfrSyncFailed = "Error while queueing parish {ParishId} for the CFR sync by user {UserId}";
+
+        /// <summary>Queueing a given-up CFR sync row again failed with an exception.</summary>
+        public const string RetryCfrSyncQueueFailed = "Error while queueing CFR sync queue row {QueueId} again by user {UserId}";
+
+        /// <summary>The automatic queueing of a parish after a save failed (the save itself is not changed).</summary>
+        public const string CfrQueueAddFailed = "Error while queueing parish {ParishId} for the CFR sync after a save";
+
+        /// <summary>One round of the CFR sync worker failed with an exception (the worker keeps running).</summary>
+        public const string CfrQueueRoundFailed = "Error in a round of the CFR sync queue worker";
+
+        /// <summary>One queue row could not be pushed, ended or rescheduled (its claim expires and the row is tried again).</summary>
+        public const string CfrQueueItemFailed = "Error while processing CFR sync queue row {QueueId} of parish {ParishId}";
+
+        /// <summary>A queue row was given up after the last allowed attempt.</summary>
+        public const string CfrQueueItemGivenUp = "CFR sync queue row of parish {ParishId} given up after {Attempts} attempts";
 
         /// <summary>A CFR sync was refused because the CfrSync settings are not configured.</summary>
         public const string CfrSyncNotConfigured = "User {UserId} was refused a CFR sync: the CfrSync settings (BaseUrl, ClientId, ClientSecret) are not all set";

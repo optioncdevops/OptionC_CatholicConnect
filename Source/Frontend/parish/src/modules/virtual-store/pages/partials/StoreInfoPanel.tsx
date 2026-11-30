@@ -5,20 +5,44 @@ import { openInNewTab } from '@app/utilities/openInNewTab'
 import type { StoreCatalogBanner } from '../../types/VirtualStore.types'
 import { storeHoursLines } from '../../utils/virtualStoreUtils'
 
-/** The note of the Purchase In Person Only panel: the store informs, nothing is bought online. */
-export const STORE_PURCHASE_NOTE = 'This is a virtual catalogue to help you view items available at our Parish Store. All purchases must be made in person at the parish store during store hours.'
+/** The note of the panel while ordering is not available: the store only informs. */
+export const STORE_PURCHASE_NOTE = 'You can browse the items of the parish store here. Online ordering and payment are not available yet.'
+
+/** The note of the panel while the parish takes online orders paid by card. */
+export const STORE_ONLINE_PAYMENT_PANEL_NOTE = 'Add items to your cart and pay securely by card online. We hold your items for you while you pay, then you collect them from the parish.'
+
+/** The note of the panel while the parish also delivers orders. */
+export const STORE_ONLINE_PAYMENT_DELIVERY_PANEL_NOTE = 'Add items to your cart and pay securely by card online. Choose to collect your order at the parish store or to have it delivered.'
 
 export interface StoreInfoPanelProps {
   banner: StoreCatalogBanner
+  /** True while the parish takes member orders (reserve and collect): the panel then explains that instead of saying purchases are in person only. */
+  orderingEnabled?: boolean
+  /** True while the parish also delivers orders: the panel then explains pickup or delivery. */
+  deliveryEnabled?: boolean
+  /** True while the parish also takes online card payment: the panel then explains paying online. */
+  onlinePaymentEnabled?: boolean
 }
 
-/** The side of the member page: Our Parish Store (the hours of the week, the location, the phone and the e-mail) and the Purchase In Person Only note. */
-export function StoreInfoPanel({ banner }: StoreInfoPanelProps) {
+/** The title of the note panel for the way the store works now: orders are taken online and paid by card, so ordering counts only while online payment is on. */
+const panelTitle = (orderingEnabled: boolean, deliveryEnabled: boolean, onlinePaymentEnabled: boolean): string => {
+  if (!orderingEnabled || !onlinePaymentEnabled) return 'Online Ordering Not Available Yet'
+  return deliveryEnabled ? 'Order Online, Collect Or Delivery' : 'Order Online And Collect'
+}
+
+/** The text of the note panel for the way the store works now. */
+const panelNote = (orderingEnabled: boolean, deliveryEnabled: boolean, onlinePaymentEnabled: boolean): string => {
+  if (!orderingEnabled || !onlinePaymentEnabled) return STORE_PURCHASE_NOTE
+  return deliveryEnabled ? STORE_ONLINE_PAYMENT_DELIVERY_PANEL_NOTE : STORE_ONLINE_PAYMENT_PANEL_NOTE
+}
+
+/** The side of the member page: Our Parish Store (the hours of the week, the location, the phone and the e-mail) and the note on how members order. */
+export function StoreInfoPanel({ banner, orderingEnabled = false, deliveryEnabled = false, onlinePaymentEnabled = false }: StoreInfoPanelProps) {
   //#region Render
   const hoursLines = storeHoursLines(banner.hours)
   return (
     <Stack gap={4}>
-      <PrimaryCard id="cardOurParishStore" title="Our Parish Store" description="Visit our physical store to see and purchase these items.">
+      <PrimaryCard id="cardOurParishStore" title="Our Parish Store" description="Visit our parish store to see these items.">
         <Stack gap={4}>
           <Row gap={3} align="start">
             <Icon as={Clock} />
@@ -62,8 +86,8 @@ export function StoreInfoPanel({ banner }: StoreInfoPanelProps) {
           </Show>
         </Stack>
       </PrimaryCard>
-      <PrimaryCard id="cardPurchaseInPersonOnly" title="Purchase In Person Only">
-        <Text id="txtStorePurchaseNote">{STORE_PURCHASE_NOTE}</Text>
+      <PrimaryCard id="cardPurchaseInPersonOnly" title={panelTitle(orderingEnabled, deliveryEnabled, onlinePaymentEnabled)}>
+        <Text id="txtStorePurchaseNote">{panelNote(orderingEnabled, deliveryEnabled, onlinePaymentEnabled)}</Text>
       </PrimaryCard>
     </Stack>
   )

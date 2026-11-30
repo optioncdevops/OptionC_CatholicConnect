@@ -6,7 +6,7 @@ namespace CatholicConnect.ParishAcutis.Application.Services.Parish
     /// - Owns the ResultArgs responses of the Acutis parish screens, hashes the administrator password, stores and removes the logo files under the service
     ///   file root, maps the procedure outcomes to messages and logs failures.
     /// </summary>
-    public class ParishService(IParishRepository repository, IFileHandlerService fileHandler, UserContextData userContext, ILegacySyncService legacySync, ILogger<ParishService> logger): IParishService
+    public class ParishService(IParishRepository repository, IFileHandlerService fileHandler, UserContextData userContext, ILegacySyncService legacySync, ICfrSyncQueueService cfrQueue, ILogger<ParishService> logger): IParishService
     {
         #region GET Methods
 
@@ -262,7 +262,7 @@ namespace CatholicConnect.ParishAcutis.Application.Services.Parish
         /// Business Logic: Passes the administrator password to the procedure, which encrypts it in SQL Server, stores the logo under a server-chosen name, and maps the
         /// procedure outcome: Created with the new id and "Saved Successfully.", Conflict for a used code, parish e-mail or administrator e-mail,
         /// UnprocessableEntity for a diocese, country, state or clergy that is not valid; the logo of a failed save is removed.
-        /// Repository Interaction: Calls IParishRepository.AddParishAsync(); after a save, ILegacySyncService.QueueAsync(LegacySyncKind.Parish) (owner decisions O16 and O17: the same diocese or parish is created, updated or deleted in the legacy school system; a legacy failure is logged and never changes this answer).
+        /// Repository Interaction: Calls IParishRepository.AddParishAsync(); after a save, ICfrSyncQueueService.QueueParishAfterSaveAsync() (the parish and its administrator are pushed to CFR in the background; a failure is logged and never changes this answer) and ILegacySyncService.QueueAsync(LegacySyncKind.Parish) (owner decisions O16 and O17: the same diocese or parish is created, updated or deleted in the legacy school system; a legacy failure is logged and never changes this answer).
         /// Response Details: Created; UnAuthorized; Conflict; UnprocessableEntity; InternalServerError (logged).
         /// </remarks>
         /// <param name="input">The values of the new parish and its administrator.</param>
@@ -306,6 +306,7 @@ namespace CatholicConnect.ParishAcutis.Application.Services.Parish
                     if (saved.Result > 0)
                     {
                         _ = await legacySync.QueueAsync(LegacySyncKind.Parish, saved.Result);
+                        _ = await cfrQueue.QueueParishAfterSaveAsync(saved.Result);
                     }
                 }
             }
@@ -346,7 +347,7 @@ namespace CatholicConnect.ParishAcutis.Application.Services.Parish
         /// Business Logic: The edit form carries no administrator account (owner request 2026-11-26), so the update never changes it; stores a new logo under a
         /// server-chosen name and removes the replaced or removed file after the update; maps the outcome: Success with "Updated Successfully.", NotFound,
         /// Conflict for a used code or parish e-mail, UnprocessableEntity for an invalid country or state; the new logo of a failed update is removed.
-        /// Repository Interaction: Calls IParishRepository.UpdateParishAsync(); after an update, ILegacySyncService.QueueAsync(LegacySyncKind.Parish) (the legacy parish is updated, or created for a parish that is not linked yet) (owner decisions O16 and O17: the same diocese or parish is created, updated or deleted in the legacy school system; a legacy failure is logged and never changes this answer).
+        /// Repository Interaction: Calls IParishRepository.UpdateParishAsync(); after an update, ICfrSyncQueueService.QueueParishAfterSaveAsync() (the parish, its missions and the users of both are pushed to CFR in the background; a failure is logged and never changes this answer) and ILegacySyncService.QueueAsync(LegacySyncKind.Parish) (the legacy parish is updated, or created for a parish that is not linked yet) (owner decisions O16 and O17: the same diocese or parish is created, updated or deleted in the legacy school system; a legacy failure is logged and never changes this answer).
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
         /// </remarks>
         /// <param name="input">The identifier and the new values.</param>
@@ -388,6 +389,7 @@ namespace CatholicConnect.ParishAcutis.Application.Services.Parish
                     if ((ParishSaveStatus)saved.Result == ParishSaveStatus.Done)
                     {
                         _ = await legacySync.QueueAsync(LegacySyncKind.Parish, input.Id);
+                        _ = await cfrQueue.QueueParishAfterSaveAsync(input.Id);
                     }
                 }
             }

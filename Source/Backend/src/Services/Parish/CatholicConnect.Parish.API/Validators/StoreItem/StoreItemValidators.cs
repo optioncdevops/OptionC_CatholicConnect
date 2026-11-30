@@ -82,7 +82,7 @@ namespace CatholicConnect.Parish.API.Validators.StoreItem
     }
 
     /// <summary>
-    /// FluentValidation validator for StoreItemQuantityDTO: the item, a quantity 0 to 99,999 (or an adjustment from -99,999 to 99,999) and a reason within its column.
+    /// FluentValidation validator for StoreItemQuantityDTO: the item, a quantity 0 to 99,999 (or an adjustment from -99,999 to 99,999) and a required reason within its column (the change is an Adjustment movement of the stock ledger).
     /// </summary>
     public class StoreItemQuantityDTOValidator: AbstractValidator<StoreItemQuantityDTO>
     {
@@ -96,12 +96,12 @@ namespace CatholicConnect.Parish.API.Validators.StoreItem
             RuleFor(input => input.Quantity).GreaterThanOrEqualTo(0).WithMessage(ParishMessages.StoreQuantityNegative).When(input => !input.IsAdjustment);
             RuleFor(input => input.Quantity).LessThanOrEqualTo(StoreLimits.QuantityMax).WithMessage(ParishMessages.StoreQuantityTooLarge).When(input => !input.IsAdjustment);
             RuleFor(input => input.Quantity).InclusiveBetween(-StoreLimits.QuantityMax, StoreLimits.QuantityMax).WithMessage(ParishMessages.StoreQuantityOutOfRange).When(input => input.IsAdjustment);
-            RuleFor(input => input.Reason).MaximumLength(StoreLimits.ReasonMaxLength).WithMessage(ParishMessages.StoreReasonTooLong);
+            RuleFor(input => input.Reason).NotEmpty().WithMessage(ParishMessages.StoreReasonRequired).MaximumLength(StoreLimits.ReasonMaxLength).WithMessage(ParishMessages.StoreReasonTooLong);
         }
     }
 
     /// <summary>
-    /// FluentValidation validator for StoreItemQuantitiesDTO: one to 200 rows, each item once and positive, each quantity 0 to 99,999, and a reason within its column.
+    /// FluentValidation validator for StoreItemQuantitiesDTO: one to 200 rows, each item once and positive, each quantity 0 to 99,999, and a required reason within its column (one Adjustment movement for each changed item).
     /// </summary>
     public class StoreItemQuantitiesDTOValidator: AbstractValidator<StoreItemQuantitiesDTO>
     {
@@ -118,7 +118,7 @@ namespace CatholicConnect.Parish.API.Validators.StoreItem
                 row.RuleFor(item => item.ItemId).GreaterThan(0).WithMessage(ParishMessages.StoreItemInvalid);
                 row.RuleFor(item => item.Quantity).GreaterThanOrEqualTo(0).WithMessage(ParishMessages.StoreQuantityNegative).LessThanOrEqualTo(StoreLimits.QuantityMax).WithMessage(ParishMessages.StoreQuantityTooLarge);
             });
-            RuleFor(input => input.Reason).MaximumLength(StoreLimits.ReasonMaxLength).WithMessage(ParishMessages.StoreReasonTooLong);
+            RuleFor(input => input.Reason).NotEmpty().WithMessage(ParishMessages.StoreReasonRequired).MaximumLength(StoreLimits.ReasonMaxLength).WithMessage(ParishMessages.StoreReasonTooLong);
         }
     }
 

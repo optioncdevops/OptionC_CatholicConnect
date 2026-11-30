@@ -7,6 +7,10 @@ import { FilterBar, FilterAction, Grid, Row, Show, Stack, Text } from '@app/comp
 import { Alert, Button, EmptyState, Icon, IconButton, PageSpinner, PrimaryCard } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
 import { useDebounce } from '@app/hooks/useDebounce'
+import { notify } from '@app/components/feedback'
+import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
+import { STORE_ORDER_PATHS } from '../../utils/storeOrdersUtils'
+import { useCart, useSaveCartLine, useShopOptions } from '../../hooks/useStoreOrders'
 import { useCatalogBanner, useCatalogHighlights, useCatalogItems, useCatalogOptions } from '../../hooks/useVirtualStore'
 import type { StoreCatalogItem } from '../../types/VirtualStore.types'
 import { STORE_CATALOG_PAGE_SIZE, STORE_CATALOG_SORT_OPTIONS, catalogCategoryChips, emptyStoreCatalogFilters, toStoreCatalogQuery } from '../../utils/virtualStoreUtils'
@@ -27,6 +31,11 @@ export function StoreMemberView() {
   //#region Hooks
   const navigate = useNavigate()
   const banner = useCatalogBanner()
+  const shopAccess = useFeatureAccess(STORE_ORDER_PATHS.shopRights)
+  const shopOptions = useShopOptions(shopAccess.canRead)
+  const canOrder = shopAccess.canWrite && shopOptions.data?.orderingEnabled === true && shopOptions.data.onlinePaymentAvailable && shopOptions.data.hasMemberProfile
+  const cart = useCart(canOrder)
+  const saveLine = useSaveCartLine()
   //#endregion
 
   //#region States
@@ -45,6 +54,11 @@ export function StoreMemberView() {
   const change = (patch: Partial<typeof filters>) => { setFilters((current) => ({ ...current, ...patch, pageIndex: 0 })) }
   const clearFilters = () => { setSearchText(''); setFilters(emptyStoreCatalogFilters()) }
   const open = (item: StoreCatalogItem) => { void navigate('/store-item', { state: { id: item.id } }) }
+
+  const addToCart = (item: StoreCatalogItem) => {
+    const inCart = cart.data?.lines.find((line) => line.itemId === item.id)?.quantity ?? 0
+    saveLine.mutate({ itemId: item.id, quantity: inCart + 1 }, { onSuccess: (result) => { notify.result(PAGE_TITLE, result) }, onError: (e) => { notify.failure(PAGE_TITLE, e) } })
+  }
   //#endregion
 
   //#region Render
@@ -59,7 +73,7 @@ export function StoreMemberView() {
   const arrivals = highlights.data?.newArrivals ?? []
   const chips = catalogCategoryChips(options.data ?? [])
   const cards = (list: StoreCatalogItem[]) => (
-    <Grid cols={view === 'grid' ? 3 : 1}>{list.map((item) => <StoreItemCard key={item.id} item={item} currency={currency} layout={view} onOpen={open} />)}</Grid>
+    <Grid cols={view === 'grid' ? 3 : 1}>{list.map((item) => <StoreItemCard key={item.id} item={item} currency={currency} layout={view} onOpen={open} onAddToCart={canOrder ? addToCart : undefined} addingToCart={saveLine.isPending} />)}</Grid>
   )
   return (
     <Stack gap={6}>
@@ -114,7 +128,7 @@ export function StoreMemberView() {
             </PrimaryCard>
           </Show>
         </Stack>
-        <StoreInfoPanel banner={banner.data} />
+        <StoreInfoPanel banner={banner.data} orderingEnabled={shopOptions.data?.orderingEnabled === true} deliveryEnabled={shopOptions.data?.deliveryEnabled === true} onlinePaymentEnabled={shopOptions.data?.onlinePaymentAvailable === true} />
       </Grid>
     </Stack>
   )

@@ -3856,6 +3856,115 @@ namespace CatholicConnect.Parish.API.Constants
             public const string DeleteStoreItemImageDescription = "Removes a photo of a Virtual Store item and its file; the next photo becomes the main one when the main photo is removed.";
         }
 
+        /// <summary>Swagger text of StoreInventoryController (menu Administration > Virtual Store, the Inventory tab, feature 119).</summary>
+        public static class StoreInventory
+        {
+            /// <summary>Text shown under the controller on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The stock ledger of the Virtual Store of the parish for the staff: the stock balance, the history, the movement report and the low stock list with their print and export, and the postings Stock In, Stock Out, Adjustment, bulk adjustment and Reversal. A posted movement is never changed or deleted.";
+
+            /// <summary>Summary of GetStockBalance.</summary>
+            public const string GetStockBalanceSummary = "List stock balance";
+
+            /// <summary>Description of GetStockBalance.</summary>
+            public const string GetStockBalanceDescription = "Returns one page of the items with their physical stock, low stock level and availability, with search, sort and the category and availability filters.";
+
+            /// <summary>Summary of GetStockSummary.</summary>
+            public const string GetStockSummarySummary = "Get stock cards";
+
+            /// <summary>Description of GetStockSummary.</summary>
+            public const string GetStockSummaryDescription = "Returns the number of items, the number at or below their low stock level and the number out of stock.";
+
+            /// <summary>Summary of GetStockMovements.</summary>
+            public const string GetStockMovementsSummary = "List stock history";
+
+            /// <summary>Description of GetStockMovements.</summary>
+            public const string GetStockMovementsDescription = "Returns one page of the stock movements, newest first, with search, sort and the item, category, type and date filters.";
+
+            /// <summary>Summary of GetMovementReport.</summary>
+            public const string GetMovementReportSummary = "Get movement report";
+
+            /// <summary>Description of GetMovementReport.</summary>
+            public const string GetMovementReportDescription = "Returns, per item, the opening balance, receipts, issues, adjustments, reversals and closing balance of a period, and the totals.";
+
+            /// <summary>Summary of GetLowStock.</summary>
+            public const string GetLowStockSummary = "List low stock";
+
+            /// <summary>Description of GetLowStock.</summary>
+            public const string GetLowStockDescription = "Returns one page of the items at or below their low stock level, the out of stock items included.";
+
+            /// <summary>Summary of GetStockItemOptions.</summary>
+            public const string GetStockItemOptionsSummary = "List stock item options";
+
+            /// <summary>Description of GetStockItemOptions.</summary>
+            public const string GetStockItemOptionsDescription = "Returns at most 50 items that are not archived for the item select of the stock forms.";
+
+            /// <summary>Summary of PrintStockBalance.</summary>
+            public const string PrintStockBalanceSummary = "Print stock balance";
+
+            /// <summary>Description of PrintStockBalance.</summary>
+            public const string PrintStockBalanceDescription = "Returns the stock balance that matches the filters with the letterhead, ready to print.";
+
+            /// <summary>Summary of ExportStockBalance.</summary>
+            public const string ExportStockBalanceSummary = "Export stock balance";
+
+            /// <summary>Description of ExportStockBalance.</summary>
+            public const string ExportStockBalanceDescription = "Returns the stock balance that matches the filters as an Excel workbook.";
+
+            /// <summary>Summary of PrintStockMovements.</summary>
+            public const string PrintStockMovementsSummary = "Print stock history";
+
+            /// <summary>Description of PrintStockMovements.</summary>
+            public const string PrintStockMovementsDescription = "Returns the stock history that matches the filters with the letterhead, ready to print.";
+
+            /// <summary>Summary of ExportStockMovements.</summary>
+            public const string ExportStockMovementsSummary = "Export stock history";
+
+            /// <summary>Description of ExportStockMovements.</summary>
+            public const string ExportStockMovementsDescription = "Returns the stock history that matches the filters as an Excel workbook.";
+
+            /// <summary>Summary of PrintLowStock.</summary>
+            public const string PrintLowStockSummary = "Print low stock";
+
+            /// <summary>Description of PrintLowStock.</summary>
+            public const string PrintLowStockDescription = "Returns the low stock list with the letterhead, ready to print.";
+
+            /// <summary>Summary of ExportLowStock.</summary>
+            public const string ExportLowStockSummary = "Export low stock";
+
+            /// <summary>Description of ExportLowStock.</summary>
+            public const string ExportLowStockDescription = "Returns the low stock list as an Excel workbook.";
+
+            /// <summary>Summary of SaveStockIn.</summary>
+            public const string SaveStockInSummary = "Post stock in";
+
+            /// <summary>Description of SaveStockIn.</summary>
+            public const string SaveStockInDescription = "Posts a Stock In (a purchase or a donation) of one item; a repeated submission key posts nothing twice.";
+
+            /// <summary>Summary of SaveStockOut.</summary>
+            public const string SaveStockOutSummary = "Post stock out";
+
+            /// <summary>Description of SaveStockOut.</summary>
+            public const string SaveStockOutDescription = "Posts a Stock Out (damage, loss, internal use or free distribution) of one item; the quantity cannot exceed the physical stock.";
+
+            /// <summary>Summary of SaveAdjustment.</summary>
+            public const string SaveAdjustmentSummary = "Post adjustment";
+
+            /// <summary>Description of SaveAdjustment.</summary>
+            public const string SaveAdjustmentDescription = "Posts an Adjustment to the counted quantity of one item with a required reason; the difference is recorded.";
+
+            /// <summary>Summary of SaveBulkAdjustment.</summary>
+            public const string SaveBulkAdjustmentSummary = "Post bulk adjustment";
+
+            /// <summary>Description of SaveBulkAdjustment.</summary>
+            public const string SaveBulkAdjustmentDescription = "Posts the counted quantity of many items at once, one Adjustment movement for each changed item.";
+
+            /// <summary>Summary of ReverseMovement.</summary>
+            public const string ReverseMovementSummary = "Reverse movement";
+
+            /// <summary>Description of ReverseMovement.</summary>
+            public const string ReverseMovementDescription = "Posts a linked Reversal of a movement that is not a reversal and not yet reversed, with a required reason.";
+        }
+
         /// <summary>Swagger text of StoreCatalogController (menu Administration > Virtual Store, the member page).</summary>
         public static class StoreCatalog
         {
@@ -3916,6 +4025,506 @@ namespace CatholicConnect.Parish.API.Constants
 
             /// <summary>Description of SaveStoreSetting.</summary>
             public const string SaveStoreSettingDescription = "Saves the Virtual Store settings and the opening hours of the parish; turning the store off never deletes items.";
+        }
+
+        /// <summary>Swagger text of StoreSaleController (menu Administration > Virtual Store, the Sales tab, feature 120).</summary>
+        public static class StoreSale
+        {
+            /// <summary>Text shown under the controller on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The physical sales of the Virtual Store for the parish office: the sales history and its export, the receipt of a sale, the summary cards, the options of the New Sale form (settings, items and members) and the sale itself with its discount, tax and payments. Every sale takes its stock from the inventory ledger.";
+
+            /// <summary>Summary of GetSales.</summary>
+            public const string GetSalesSummary = "List sales";
+
+            /// <summary>Description of GetSales.</summary>
+            public const string GetSalesDescription = "Returns one page of the sales of the parish with search, sort and the day, payment method, status and member filters.";
+
+            /// <summary>Summary of GetSale.</summary>
+            public const string GetSaleSummary = "Get a sale";
+
+            /// <summary>Description of GetSale.</summary>
+            public const string GetSaleDescription = "Returns one sale found by identifier or receipt number with its lines, payments, returns and the store details of the receipt.";
+
+            /// <summary>Summary of GetSalesSummary.</summary>
+            public const string GetSalesSummarySummary = "Get sales cards";
+
+            /// <summary>Description of GetSalesSummary.</summary>
+            public const string GetSalesSummaryDescription = "Returns the number of sales, gross sales, discounts, tax, total, returns and net sales of a period of parish-local days.";
+
+            /// <summary>Summary of GetSaleOptions.</summary>
+            public const string GetSaleOptionsSummary = "Get sale options";
+
+            /// <summary>Description of GetSaleOptions.</summary>
+            public const string GetSaleOptionsDescription = "Returns the tax rate, currency, receipt prefix, return period and the highest discount the signed-in role may give.";
+
+            /// <summary>Summary of SearchSaleItems.</summary>
+            public const string SearchSaleItemsSummary = "Search items to sell";
+
+            /// <summary>Description of SearchSaleItems.</summary>
+            public const string SearchSaleItemsDescription = "Returns at most 30 items that are not archived and have a price, for the item search of the New Sale form.";
+
+            /// <summary>Summary of SearchSaleMembers.</summary>
+            public const string SearchSaleMembersSummary = "Search members";
+
+            /// <summary>Description of SearchSaleMembers.</summary>
+            public const string SearchSaleMembersDescription = "Returns at most 20 members of the parish whose name, phone or e-mail address starts with the search.";
+
+            /// <summary>Summary of ExportSales.</summary>
+            public const string ExportSalesSummary = "Export sales";
+
+            /// <summary>Description of ExportSales.</summary>
+            public const string ExportSalesDescription = "Returns the sales that match the filters as an Excel workbook with the letterhead of the parish.";
+
+            /// <summary>Summary of SaveSale.</summary>
+            public const string SaveSaleSummary = "Save a sale";
+
+            /// <summary>Description of SaveSale.</summary>
+            public const string SaveSaleDescription = "Completes a sale: checks the items, stock, discount limit and payments, numbers the receipt and posts the Sale movements in one transaction; a repeated submission key answers the first sale.";
+        }
+
+        /// <summary>Swagger text of StoreSaleSettingController (menu Administration > Virtual Store, the Sales Settings page, feature 118).</summary>
+        public static class StoreSaleSetting
+        {
+            /// <summary>Text shown under the controller on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The sales settings of the Virtual Store for the administrator: the tax rate, the receipt numbering and footer, the return period and the discount limit of the staff.";
+
+            /// <summary>Summary of GetSalesSettings.</summary>
+            public const string GetSalesSettingsSummary = "Get sales settings";
+
+            /// <summary>Description of GetSalesSettings.</summary>
+            public const string GetSalesSettingsDescription = "Returns the sales settings of the parish; a parish that never saved them gets the defaults.";
+
+            /// <summary>Summary of SaveSalesSettings.</summary>
+            public const string SaveSalesSettingsSummary = "Save sales settings";
+
+            /// <summary>Description of SaveSalesSettings.</summary>
+            public const string SaveSalesSettingsDescription = "Saves the tax rate, receipt prefix and footer, return period and staff discount limit of the parish.";
+        }
+
+        /// <summary>Swagger text of StoreReturnController (menu Administration > Virtual Store, the Returns tab, feature 121).</summary>
+        public static class StoreReturn
+        {
+            /// <summary>Text shown under the controller on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The returns and refunds of the Virtual Store for the people who approve them: the returns list and its export, one return, the sale a return starts from and the return itself with its refund record. Returned units go back to the stock unless they are marked damaged.";
+
+            /// <summary>Summary of GetReturns.</summary>
+            public const string GetReturnsSummary = "List returns";
+
+            /// <summary>Description of GetReturns.</summary>
+            public const string GetReturnsDescription = "Returns one page of the returns of the parish with search, sort and the day and sale filters, and the totals of every matching return.";
+
+            /// <summary>Summary of GetReturn.</summary>
+            public const string GetReturnSummary = "Get a return";
+
+            /// <summary>Description of GetReturn.</summary>
+            public const string GetReturnDescription = "Returns one return with its lines.";
+
+            /// <summary>Summary of GetSaleForReturn.</summary>
+            public const string GetSaleForReturnSummary = "Find a sale to return";
+
+            /// <summary>Description of GetSaleForReturn.</summary>
+            public const string GetSaleForReturnDescription = "Returns the sale found by identifier or receipt number with its lines and what was already returned.";
+
+            /// <summary>Summary of ExportReturns.</summary>
+            public const string ExportReturnsSummary = "Export returns";
+
+            /// <summary>Description of ExportReturns.</summary>
+            public const string ExportReturnsDescription = "Returns the returns that match the filters as an Excel workbook with the letterhead of the parish.";
+
+            /// <summary>Summary of SaveReturn.</summary>
+            public const string SaveReturnSummary = "Save a return";
+
+            /// <summary>Description of SaveReturn.</summary>
+            public const string SaveReturnDescription = "Records a return and its refund within the return period, restocks the units that are not damaged and keeps the user as the approver; a repeated submission key answers the first return.";
+        }
+
+        /// <summary>Swagger text of StoreShopController (menu Administration > Virtual Store, the member tabs Shop, My Cart, My Orders, My Receipts and My Returns, feature 124).</summary>
+        public static class StoreShop
+        {
+            /// <summary>Text shown under the controller on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The member shopping of the Virtual Store: the shop options, the cart, placing an order that reserves the stock for pickup, and the orders, receipts and returns of the signed-in member. A member sees only their own rows, and every change is refused while ordering is switched off.";
+
+            /// <summary>Summary of GetShopOptions.</summary>
+            public const string GetShopOptionsSummary = "Get shop options";
+
+            /// <summary>Description of GetShopOptions.</summary>
+            public const string GetShopOptionsDescription = "Returns whether ordering is on, whether the signed-in user has a member profile, the hold time, the limits, the tax rate and the number of cart lines.";
+
+            /// <summary>Summary of GetCart.</summary>
+            public const string GetCartSummary = "Get my cart";
+
+            /// <summary>Description of GetCart.</summary>
+            public const string GetCartDescription = "Returns the cart lines of the signed-in member with the current price, the available stock and the problem of each line, and the totals with tax.";
+
+            /// <summary>Summary of SaveCartLine.</summary>
+            public const string SaveCartLineSummary = "Save a cart line";
+
+            /// <summary>Description of SaveCartLine.</summary>
+            public const string SaveCartLineDescription = "Adds an item to the cart, changes its quantity or removes it (quantity 0); refused while ordering is off.";
+
+            /// <summary>Summary of ClearCart.</summary>
+            public const string ClearCartSummary = "Clear my cart";
+
+            /// <summary>Description of ClearCart.</summary>
+            public const string ClearCartDescription = "Removes every line of the cart of the signed-in member; refused while ordering is off.";
+
+            /// <summary>Summary of PlaceOrder.</summary>
+            public const string PlaceOrderSummary = "Place an order";
+
+            /// <summary>Description of PlaceOrder.</summary>
+            public const string PlaceOrderDescription = "Turns the cart into an order for pickup, saves the prices and tax, reserves the available stock for the hold time and clears the cart in one transaction; a repeated submission key answers the first order.";
+
+            /// <summary>Summary of GetMyOrders.</summary>
+            public const string GetMyOrdersSummary = "List my orders";
+
+            /// <summary>Description of GetMyOrders.</summary>
+            public const string GetMyOrdersDescription = "Returns one page of the orders of the signed-in member with search, sort and the status filter.";
+
+            /// <summary>Summary of GetMyOrder.</summary>
+            public const string GetMyOrderSummary = "Get my order";
+
+            /// <summary>Description of GetMyOrder.</summary>
+            public const string GetMyOrderDescription = "Returns one order of the signed-in member with its lines and status history; another member's order is not found.";
+
+            /// <summary>Summary of CancelMyOrder.</summary>
+            public const string CancelMyOrderSummary = "Cancel my order";
+
+            /// <summary>Description of CancelMyOrder.</summary>
+            public const string CancelMyOrderDescription = "Cancels an order of the signed-in member that is New or Confirmed and releases its reserved stock.";
+
+            /// <summary>Summary of GetMyReceipts.</summary>
+            public const string GetMyReceiptsSummary = "List my receipts";
+
+            /// <summary>Description of GetMyReceipts.</summary>
+            public const string GetMyReceiptsDescription = "Returns one page of the sales of which the signed-in member is the buyer, with search by receipt number and sort.";
+
+            /// <summary>Summary of GetMyReceipt.</summary>
+            public const string GetMyReceiptSummary = "Get my receipt";
+
+            /// <summary>Description of GetMyReceipt.</summary>
+            public const string GetMyReceiptDescription = "Returns one sale of the signed-in member with its lines, payments and returns; another member's sale is not found.";
+
+            /// <summary>Summary of GetMyReturns.</summary>
+            public const string GetMyReturnsSummary = "List my returns";
+
+            /// <summary>Description of GetMyReturns.</summary>
+            public const string GetMyReturnsDescription = "Returns one page of the returns of the sales of the signed-in member, with search and sort.";
+
+            /// <summary>Summary of GetDeliveryFee.</summary>
+            public const string GetDeliveryFeeSummary = "Get the delivery fee";
+
+            /// <summary>Description of GetDeliveryFee.</summary>
+            public const string GetDeliveryFeeDescription = "Returns the delivery zone, the fee and the totals of the cart of the signed-in member for a ZIP code, so the cart can show them before the order is placed; refused when delivery is off or no zone covers the ZIP code.";
+
+            /// <summary>Summary of GetMyDeliveryZones.</summary>
+            public const string GetMyDeliveryZonesSummary = "List delivery zones";
+
+            /// <summary>Description of GetMyDeliveryZones.</summary>
+            public const string GetMyDeliveryZonesDescription = "Returns the active delivery zones of the parish with their ZIP prefixes, fees and free-above amounts; empty while delivery is not available.";
+        }
+
+        /// <summary>Swagger text of StoreOrderController (menu Administration > Virtual Store, the Orders tab, feature 123).</summary>
+        public static class StoreOrder
+        {
+            /// <summary>Text shown under the controller on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The order queue of the Virtual Store for the parish office: the orders list and its export, one order, the cards by status, the steps Confirmed, Packed and Ready For Pickup, the completion at pickup that creates the receipt, the cancellation and the extension of a hold.";
+
+            /// <summary>Summary of GetOrders.</summary>
+            public const string GetOrdersSummary = "List orders";
+
+            /// <summary>Description of GetOrders.</summary>
+            public const string GetOrdersDescription = "Returns one page of the orders of the parish with search, sort and the status, day, member and expiring filters.";
+
+            /// <summary>Summary of GetOrder.</summary>
+            public const string GetOrderSummary = "Get an order";
+
+            /// <summary>Description of GetOrder.</summary>
+            public const string GetOrderDescription = "Returns one order with its member, lines, status history and reservations.";
+
+            /// <summary>Summary of GetOrderSummary.</summary>
+            public const string GetOrderSummarySummary = "Get order cards";
+
+            /// <summary>Description of GetOrderSummary.</summary>
+            public const string GetOrderSummaryDescription = "Returns the number of orders by status, the open orders and the open orders that expire within 24 hours.";
+
+            /// <summary>Summary of ExportOrders.</summary>
+            public const string ExportOrdersSummary = "Export orders";
+
+            /// <summary>Description of ExportOrders.</summary>
+            public const string ExportOrdersDescription = "Returns the orders that match the filters as an Excel workbook with the letterhead of the parish.";
+
+            /// <summary>Summary of ChangeOrderStatus.</summary>
+            public const string ChangeOrderStatusSummary = "Change an order status";
+
+            /// <summary>Description of ChangeOrderStatus.</summary>
+            public const string ChangeOrderStatusDescription = "Moves an order forward to Confirmed, Packed or Ready For Pickup and writes the status history.";
+
+            /// <summary>Summary of CompleteOrder.</summary>
+            public const string CompleteOrderSummary = "Complete an order";
+
+            /// <summary>Description of CompleteOrder.</summary>
+            public const string CompleteOrderDescription = "Completes an order at pickup: checks the payments, creates the receipt with the saved prices, posts the Sale movements and fulfils the reservations in one transaction; a repeated submission key answers the first receipt.";
+
+            /// <summary>Summary of CancelOrder.</summary>
+            public const string CancelOrderSummary = "Cancel an order";
+
+            /// <summary>Description of CancelOrder.</summary>
+            public const string CancelOrderDescription = "Cancels an order that is not completed, with a required reason, and releases its reserved stock.";
+
+            /// <summary>Summary of ExtendOrder.</summary>
+            public const string ExtendOrderSummary = "Extend an order hold";
+
+            /// <summary>Description of ExtendOrder.</summary>
+            public const string ExtendOrderDescription = "Adds hours to the end of the hold of an open order and of its reservations.";
+        }
+
+        /// <summary>Swagger text of StoreDeliveryController (menu Administration > Virtual Store, the Delivery tab, feature 125).</summary>
+        public static class StoreDelivery
+        {
+            /// <summary>Text shown under the controller on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The delivery of the Virtual Store for the parish office: the delivery zones, the delivery queue and one delivery with its address, and the steps pack, ship with carrier and tracking number, out for delivery, delivered with the payment, delivery failed and return to the parish.";
+
+            /// <summary>Summary of GetDeliveryZones.</summary>
+            public const string GetDeliveryZonesSummary = "List delivery zones";
+
+            /// <summary>Description of GetDeliveryZones.</summary>
+            public const string GetDeliveryZonesDescription = "Returns one page of the delivery zones of the parish with the number of open orders of each, with search, sort and the active filter.";
+
+            /// <summary>Summary of GetDeliveryZone.</summary>
+            public const string GetDeliveryZoneSummary = "Get a delivery zone";
+
+            /// <summary>Description of GetDeliveryZone.</summary>
+            public const string GetDeliveryZoneDescription = "Returns one delivery zone with its ZIP prefixes, fee and free-above amount.";
+
+            /// <summary>Summary of SaveDeliveryZone.</summary>
+            public const string SaveDeliveryZoneSummary = "Save a delivery zone";
+
+            /// <summary>Description of SaveDeliveryZone.</summary>
+            public const string SaveDeliveryZoneDescription = "Adds a delivery zone, or changes it when the zone is given; refuses a ZIP prefix that belongs to another zone and a name that another live zone uses.";
+
+            /// <summary>Summary of DeleteDeliveryZone.</summary>
+            public const string DeleteDeliveryZoneSummary = "Delete a delivery zone";
+
+            /// <summary>Description of DeleteDeliveryZone.</summary>
+            public const string DeleteDeliveryZoneDescription = "Deletes a delivery zone; refused while an open delivery order uses it, and a zone that orders used is marked deleted instead of removed.";
+
+            /// <summary>Summary of GetDeliveries.</summary>
+            public const string GetDeliveriesSummary = "List deliveries";
+
+            /// <summary>Description of GetDeliveries.</summary>
+            public const string GetDeliveriesDescription = "Returns one page of the delivery orders of the parish with the city and ZIP code only, with search by order number or recipient name, sort, the status, zone and day filters, and the cards by status.";
+
+            /// <summary>Summary of GetDelivery.</summary>
+            public const string GetDeliverySummary = "Get a delivery";
+
+            /// <summary>Description of GetDelivery.</summary>
+            public const string GetDeliveryDescription = "Returns one delivery order with the member, the full address, the shipment, the lines and the delivery history; a pickup order is not found.";
+
+            /// <summary>Summary of GetDeliveryReport.</summary>
+            public const string GetDeliveryReportSummary = "Get delivery report";
+
+            /// <summary>Description of GetDeliveryReport.</summary>
+            public const string GetDeliveryReportDescription = "Returns the delivery orders placed in a range of days by status, by zone and by carrier, with the delivery fees and the average hours to deliver.";
+
+            /// <summary>Summary of PackDelivery.</summary>
+            public const string PackDeliverySummary = "Pack a delivery";
+
+            /// <summary>Description of PackDelivery.</summary>
+            public const string PackDeliveryDescription = "Moves a New or Confirmed delivery order to Packed.";
+
+            /// <summary>Summary of ShipDelivery.</summary>
+            public const string ShipDeliverySummary = "Ship a delivery";
+
+            /// <summary>Description of ShipDelivery.</summary>
+            public const string ShipDeliveryDescription = "Ships a Packed delivery order with its carrier and tracking number, deducts the stock and fulfils the reservations in one transaction.";
+
+            /// <summary>Summary of MarkOutForDelivery.</summary>
+            public const string MarkOutForDeliverySummary = "Mark out for delivery";
+
+            /// <summary>Description of MarkOutForDelivery.</summary>
+            public const string MarkOutForDeliveryDescription = "Moves a Shipped order, or an order whose delivery failed, to Out For Delivery.";
+
+            /// <summary>Summary of MarkDelivered.</summary>
+            public const string MarkDeliveredSummary = "Mark a delivery as delivered";
+
+            /// <summary>Description of MarkDelivered.</summary>
+            public const string MarkDeliveredDescription = "Records the hand-over of a delivery order and the payment received on delivery, creates the receipt once with the delivery fee as a fee line, and moves the order to Delivered; a repeated submission key answers the first receipt.";
+
+            /// <summary>Summary of MarkDeliveryFailed.</summary>
+            public const string MarkDeliveryFailedSummary = "Mark a delivery as failed";
+
+            /// <summary>Description of MarkDeliveryFailed.</summary>
+            public const string MarkDeliveryFailedDescription = "Records that the delivery of a Shipped or Out For Delivery order failed, with a required reason that only the staff sees.";
+
+            /// <summary>Summary of ReturnDeliveryToParish.</summary>
+            public const string ReturnDeliveryToParishSummary = "Return a delivery to the parish";
+
+            /// <summary>Description of ReturnDeliveryToParish.</summary>
+            public const string ReturnDeliveryToParishDescription = "Returns a delivery order whose delivery failed to the parish: the quantities go back in stock except for the items marked damaged, which need a note.";
+        }
+
+        /// <summary>Swagger text of StoreOrderSettingController (menu Administration > Virtual Store, the Order Settings page, feature 118).</summary>
+        public static class StoreOrderSetting
+        {
+            /// <summary>Text shown under the controller on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The order settings of the Virtual Store for the administrator: whether members may order, how long an order is held, the limits per member and order and the pickup instructions.";
+
+            /// <summary>Summary of GetOrderSettings.</summary>
+            public const string GetOrderSettingsSummary = "Get order settings";
+
+            /// <summary>Description of GetOrderSettings.</summary>
+            public const string GetOrderSettingsDescription = "Returns the order settings of the parish; a parish that never saved them gets the defaults with ordering off.";
+
+            /// <summary>Summary of SaveOrderSettings.</summary>
+            public const string SaveOrderSettingsSummary = "Save order settings";
+
+            /// <summary>Description of SaveOrderSettings.</summary>
+            public const string SaveOrderSettingsDescription = "Saves whether members may order, the hold time, the open orders and lines limits and the pickup instructions of the parish.";
+        }
+
+        /// <summary>Swagger text of StoreSalesReportController (menu Administration > Virtual Store, the Reports tab, feature 122).</summary>
+        public static class StoreSalesReport
+        {
+            /// <summary>Text shown under the controller on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The financial reports of the Virtual Store for the people who approve refunds: the daily sales, the item sales and the payment summary of a period, with their Excel exports.";
+
+            /// <summary>Summary of GetDailySales.</summary>
+            public const string GetDailySalesSummary = "Get daily sales";
+
+            /// <summary>Description of GetDailySales.</summary>
+            public const string GetDailySalesDescription = "Returns one page of days with the sales, discounts, tax, total, returns and net sales, and the totals of the period (at most 366 days).";
+
+            /// <summary>Summary of GetItemSales.</summary>
+            public const string GetItemSalesSummary = "Get item sales";
+
+            /// <summary>Description of GetItemSales.</summary>
+            public const string GetItemSalesDescription = "Returns one page of items with the quantity sold, returned and net and the net amount of a period, with search, sort and the category filter.";
+
+            /// <summary>Summary of GetPaymentSummary.</summary>
+            public const string GetPaymentSummarySummary = "Get payment summary";
+
+            /// <summary>Description of GetPaymentSummary.</summary>
+            public const string GetPaymentSummaryDescription = "Returns for each payment method the payments, the amount received, the refunds and the net of a period, with the totals.";
+
+            /// <summary>Summary of ExportDailySales.</summary>
+            public const string ExportDailySalesSummary = "Export daily sales";
+
+            /// <summary>Description of ExportDailySales.</summary>
+            public const string ExportDailySalesDescription = "Returns the daily sales report as an Excel workbook with a totals row.";
+
+            /// <summary>Summary of ExportItemSales.</summary>
+            public const string ExportItemSalesSummary = "Export item sales";
+
+            /// <summary>Description of ExportItemSales.</summary>
+            public const string ExportItemSalesDescription = "Returns the item sales report as an Excel workbook with a totals row.";
+
+            /// <summary>Summary of ExportPaymentSummary.</summary>
+            public const string ExportPaymentSummarySummary = "Export payment summary";
+
+            /// <summary>Description of ExportPaymentSummary.</summary>
+            public const string ExportPaymentSummaryDescription = "Returns the payment summary as an Excel workbook with a totals row.";
+        }
+
+        /// <summary>Swagger text of the member payment actions of StoreShopController (Virtual Store, the member tabs, feature 124).</summary>
+        public static class StoreShopPayment
+        {
+            /// <summary>Summary of StartPayment.</summary>
+            public const string StartPaymentSummary = "Start payment";
+
+            /// <summary>Description of StartPayment.</summary>
+            public const string StartPaymentDescription = "Starts the online payment of an order of the signed-in member and returns the address of the provider's hosted payment page; the amount is the stored order total and the card is entered only on the provider's page.";
+
+            /// <summary>Summary of GetPaymentStatus.</summary>
+            public const string GetPaymentStatusSummary = "Get payment status";
+
+            /// <summary>Description of GetPaymentStatus.</summary>
+            public const string GetPaymentStatusDescription = "Returns the payment status of an order of the signed-in member: paid, awaiting, being confirmed, failed or refunded, with the end of the hold; no gateway data.";
+
+            /// <summary>Summary of ConfirmReturn.</summary>
+            public const string ConfirmReturnSummary = "Confirm payment return";
+
+            /// <summary>Description of ConfirmReturn.</summary>
+            public const string ConfirmReturnDescription = "Reads the signed return of the provider's hosted page as a hint and returns the payment status from the server; it never marks an order paid.";
+        }
+
+        /// <summary>Swagger text of StorePaymentOfficeController (menu Administration > Virtual Store, the Online Payment tab, feature 126).</summary>
+        public static class StorePaymentOffice
+        {
+            /// <summary>Text shown under the controller on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The online payments of the Virtual Store for the parish office: the payment settings and merchant account, the payments queue with its detail and report, and the refunds of cancelled paid orders and returns.";
+
+            /// <summary>Summary of GetPaymentSettings.</summary>
+            public const string GetPaymentSettingsSummary = "Get payment settings";
+
+            /// <summary>Description of GetPaymentSettings.</summary>
+            public const string GetPaymentSettingsDescription = "Returns whether online payment is on, the hold time and the merchant account status; the merchant key is never returned.";
+
+            /// <summary>Summary of SavePaymentSettings.</summary>
+            public const string SavePaymentSettingsSummary = "Save payment settings";
+
+            /// <summary>Description of SavePaymentSettings.</summary>
+            public const string SavePaymentSettingsDescription = "Saves whether online payment is on, whether pay at pickup stays allowed and the hold time of an unpaid online order; turning it on needs a ready merchant account.";
+
+            /// <summary>Summary of SavePaymentAccount.</summary>
+            public const string SavePaymentAccountSummary = "Save payment account";
+
+            /// <summary>Description of SavePaymentAccount.</summary>
+            public const string SavePaymentAccountDescription = "Saves the merchant account of the parish; the merchant key is written once, encrypted in the database and never returned.";
+
+            /// <summary>Summary of GetPayments.</summary>
+            public const string GetPaymentsSummary = "Get payments";
+
+            /// <summary>Description of GetPayments.</summary>
+            public const string GetPaymentsDescription = "Returns one page of the online payments with search by order or payment number or member name, filters by status and day, sort, and the cards.";
+
+            /// <summary>Summary of GetPayment.</summary>
+            public const string GetPaymentSummary = "Get payment";
+
+            /// <summary>Description of GetPayment.</summary>
+            public const string GetPaymentDescription = "Returns one online payment with its provider events, refunds and history; no raw body and no card data.";
+
+            /// <summary>Summary of GetPaymentReport.</summary>
+            public const string GetPaymentReportSummary = "Get payment report";
+
+            /// <summary>Description of GetPaymentReport.</summary>
+            public const string GetPaymentReportDescription = "Returns the online payments by day for a period: paid, refunded, net and failed, with the totals.";
+
+            /// <summary>Summary of ExportPayments.</summary>
+            public const string ExportPaymentsSummary = "Export payments";
+
+            /// <summary>Description of ExportPayments.</summary>
+            public const string ExportPaymentsDescription = "Returns the online payments that match the filters as an Excel file.";
+
+            /// <summary>Summary of RequestRefund.</summary>
+            public const string RequestRefundSummary = "Request refund";
+
+            /// <summary>Description of RequestRefund.</summary>
+            public const string RequestRefundDescription = "Requests a refund of a cancelled paid order or of a return and sends it to the payment gateway; it needs Read/Write on the payments and on the returns.";
+
+            /// <summary>Summary of RetryRefund.</summary>
+            public const string RetryRefundSummary = "Retry refund";
+
+            /// <summary>Description of RetryRefund.</summary>
+            public const string RetryRefundDescription = "Sends a failed or manual pending refund to the payment gateway again; it needs Read/Write on the payments and on the returns.";
+
+            /// <summary>Summary of MarkRefundDone.</summary>
+            public const string MarkRefundDoneSummary = "Mark refund done";
+
+            /// <summary>Description of MarkRefundDone.</summary>
+            public const string MarkRefundDoneDescription = "Closes a refund the office made by hand in the payment provider admin by typing its reference; it needs Read/Write on the payments and on the returns.";
+        }
+
+        /// <summary>Swagger text of StorePaymentCallbackController (the anonymous callback of the payment provider).</summary>
+        public static class StorePaymentCallback
+        {
+            /// <summary>Text shown under the controller on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The callback of the payment provider: signed events about online payments. It has no sign-in; the signature of the request body is its only control.";
+
+            /// <summary>Summary of Callback.</summary>
+            public const string CallbackSummary = "Receive payment callback";
+
+            /// <summary>Description of Callback.</summary>
+            public const string CallbackDescription = "Receives a payment event of the provider, signed in the X-Payment-Signature header over the raw body; it is applied once, a repeat is answered as already received, and the stored amount decides.";
         }
     }
 }

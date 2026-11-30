@@ -10,7 +10,7 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.Parish
 
         private ParishService Service()
         {
-            return new ParishService(_repository, new FakeFileHandlerService(), TestUsers.SignedIn(), new FakeLegacySyncService(), NullLogger<ParishService>.Instance);
+            return new ParishService(_repository, new FakeFileHandlerService(), TestUsers.SignedIn(), new FakeLegacySyncService(), new FakeCfrSyncQueueService(), NullLogger<ParishService>.Instance);
         }
 
         [Theory]

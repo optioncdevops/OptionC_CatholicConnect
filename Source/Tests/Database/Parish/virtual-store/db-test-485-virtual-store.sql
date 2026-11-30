@@ -150,7 +150,7 @@ INSERT INTO #r (CaseName, Expected, Actual) VALUES (N'item status 7: an item of 
 -- Quantity
 INSERT INTO #x EXEC Parish.usp_StoreItem_Manage @ActionId = 8, @ParishId = @p, @UserId = @u, @Id = @it, @Quantity = -2, @IsAdjustment = 1, @Reason = N'Gift';
 SELECT @res = Result FROM #x; DELETE FROM #x;
-INSERT INTO #r (CaseName, Expected, Actual) SELECT N'item quantity 8: an adjustment of -2 leaves 3 and writes a history row with the reason', N'1 3 Quantity 5 3 Gift',
+INSERT INTO #r (CaseName, Expected, Actual) SELECT N'item quantity 8: an adjustment of -2 leaves 3 and writes a history row with the reason', N'1 3 Quantity 5 3 Adjustment: Gift',
      CONCAT(@res, N' ', i.Quantity, N' ', l.Field, N' ', l.OldValue, N' ', l.NewValue, N' ', l.Reason)
      FROM Parish.StoreItem AS i CROSS APPLY (SELECT TOP (1) * FROM Parish.StoreItemLog WHERE ItemId = i.Id AND Field = N'Quantity' ORDER BY Id DESC) AS l WHERE i.Id = @it;
 
@@ -158,10 +158,10 @@ INSERT INTO #x EXEC Parish.usp_StoreItem_Manage @ActionId = 8, @ParishId = @p, @
 SELECT @res = Result FROM #x; DELETE FROM #x;
 INSERT INTO #r (CaseName, Expected, Actual) VALUES (N'item quantity 8: an adjustment below zero is refused (-11)', N'-11', CAST(@res AS nvarchar(12)));
 
-INSERT INTO #x EXEC Parish.usp_StoreItem_Manage @ActionId = 8, @ParishId = @p, @UserId = @u, @Id = @it, @Quantity = 3;
+INSERT INTO #x EXEC Parish.usp_StoreItem_Manage @ActionId = 8, @ParishId = @p, @UserId = @u, @Id = @it, @Quantity = 3, @Reason = N'Recount';
 SELECT @res = Result FROM #x; DELETE FROM #x;
 SELECT @n = COUNT(1) FROM Parish.StoreItemLog WHERE ItemId = @it AND Field = N'Quantity';
-INSERT INTO #r (CaseName, Expected, Actual) VALUES (N'item quantity 8: the same quantity is done without a new history row (one row so far)', N'1 1', CONCAT(@res, N' ', @n));
+INSERT INTO #r (CaseName, Expected, Actual) VALUES (N'item quantity 8: the same quantity is done without a new history row (two rows so far: the opening stock and the adjustment)', N'1 2', CONCAT(@res, N' ', @n));
 
 -- Update with the row version
 SELECT @v = CONVERT(bigint, RowVer) FROM Parish.StoreItem WHERE Id = @it;
@@ -248,7 +248,7 @@ INSERT INTO #x EXEC Parish.usp_StoreItem_Manage @ActionId = 7, @ParishId = @p, @
 SELECT @res = Result FROM #x; DELETE FROM #x;
 INSERT INTO #r (CaseName, Expected, Actual) VALUES (N'item status 7: Restore then Publish of two items changes both (2)', N'2', CAST(@res AS nvarchar(12)));
 
-CREATE TABLE #c (Id int, Name nvarchar(150), ShortDescription nvarchar(250), CategoryName nvarchar(100), Quantity int, UnitName nvarchar(20), AvailabilityId tinyint, Price decimal(9,2),
+CREATE TABLE #c (Id int, Name nvarchar(150), Code nvarchar(50), ShortDescription nvarchar(250), CategoryName nvarchar(100), Quantity int, UnitName nvarchar(20), AvailabilityId tinyint, Price decimal(9,2),
                  PriceNote nvarchar(50), IsFeatured bit, IsNew bit, MainImageId int, LastUpdated datetime2(3), IsStale bit);
 INSERT INTO #c EXEC Parish.usp_StoreCatalog_Manage @ActionId = 4, @ParishId = @p;
 GO

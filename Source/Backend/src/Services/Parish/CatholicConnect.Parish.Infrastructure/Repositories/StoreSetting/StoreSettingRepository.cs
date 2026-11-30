@@ -73,6 +73,7 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.StoreSetting
             parameters.Add(Params.StoreSetting.Currency, input.Currency, DbType.StringFixedLength, size: StoreLimits.CurrencyLength);
             parameters.Add(Params.StoreSetting.ShowQuantity, input.ShowQuantity, DbType.Boolean);
             parameters.Add(Params.StoreSetting.StaleAfterDays, input.StaleAfterDays, DbType.Int16);
+            parameters.Add(Params.StoreSetting.DefaultLowStock, input.DefaultLowStock, DbType.Int32);
             parameters.Add(Params.StoreSetting.Hours, hours.AsTableValuedParameter(StoredProcedure.StoreHourType));
             var outcome = await dapperHandler.QuerySingleAsync<StoreOutcomeResult>(StoredProcedure.StoreSettingManage, parameters, CommandType.StoredProcedure);
             return outcome;

@@ -81,5 +81,8 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.StoreSetting
 
         /// <summary>Gets or sets the days after which an item not updated gets the stale hint.</summary>
         public short StaleAfterDays { get; set; }
+
+        /// <summary>Gets or sets the store's default low stock level used for an item that has none of its own, or null for none.</summary>
+        public int? DefaultLowStock { get; set; }
     }
 }

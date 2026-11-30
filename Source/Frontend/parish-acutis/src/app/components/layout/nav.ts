@@ -28,6 +28,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Liturgy Calendar', to: '/liturgy-calendar', icon: CalendarDays },
   { label: 'CFR Sync - Diocese', to: '/cfr-sync-diocese', icon: RefreshCw },
   { label: 'CFR Sync - Parish', to: '/cfr-sync-parish', icon: RefreshCw },
+  { label: 'CFR Sync Queue', to: '/cfr-sync-queue', icon: ListChecks },
 ]
 
 /**
