@@ -317,6 +317,7 @@ global using CatholicConnect.Parish.Infrastructure.Repositories.SurveyResponse;
 global using CatholicConnect.Parish.Infrastructure.Repositories.UserRight;
 global using CatholicConnect.Parish.Infrastructure.Repositories.WorshipPlanner;
 global using CatholicConnect.Persistence.Handlers;
+global using CatholicConnect.Unified.Excel;
 global using CatholicConnect.Unified.MailService;
 global using CatholicConnect.Unified.Services;
 global using CatholicConnect.Unified;

@@ -169,8 +169,9 @@ namespace CatholicConnect.Parish.API
             // The anonymous endpoints (the public registration) are rate limited per client address
             services.AddPublicRateLimit();
 
-            // Shared library of the Diocese and Parish services (CatholicConnect.DPCommon): its repositories and services
+            // Shared library of the Diocese and Parish services (CatholicConnect.DPCommon): its repositories and services; the Excel workbook service its Institutions import needs
             services.AddDPCommonSetup();
+            services.AddExcelWorkbookSetup();
 
             // CFR app hub launch: the sign-in from /sso/authorization (client credentials in CfrSync, address of the Diocese app in CfrLaunch)
             services.AddDPCfrLaunchSetup(configuration);
