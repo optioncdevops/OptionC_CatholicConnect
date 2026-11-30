@@ -5,13 +5,14 @@ import { useForm, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSpan, FormSwitch, FormTextField, FormTextarea } from '@app/components/formControls'
-import { Show } from '@app/components/layout'
+import { Grid, PagePanel, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useOrderSetting, useSaveOrderSetting } from '../../hooks/useStoreOrders'
 import type { StoreOrderSettingFormValues } from '../../types/StoreOrders.types'
 import { emptyStoreOrderSetting, toOrderSettingFormValues, toOrderSettingInput } from '../../utils/storeOrdersUtils'
 import { STORE_ORDER_FIELD_LIMITS, storeOrderSettingSchema } from '../../validators/StoreOrders.validator'
+import { InfoTip } from './InfoTip'
 
 export interface OrderSettingsTabProps {
   pageTitle: string
@@ -57,10 +58,13 @@ export function OrderSettingsTab({ pageTitle, canWrite }: OrderSettingsTabProps)
   return (
     <Form id="formOrderSetting" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle} dirty={isDirty} submitting={isSubmitting} readOnly={!canWrite}>
       <FormRequiredNote id="txtOrderSettingRequiredNote" />
-      <FormSection id="sectionOrderSetting" title="Member Orders" description="Members order and pay online by card, then collect the order at the parish. While ordering is off, members can only browse.">
-        <FormGrid cols={2}>
+      <PagePanel>
+      <Grid cols="2-1" gap={8}>
+        <Stack gap={0}>
+      <FormSection id="sectionOrderSetting" level="secondary" title="Member Orders" actions={<InfoTip text="Members order and pay online by card, then collect the order at the parish. While ordering is off, members can only browse." />}>
+        <FormGrid cols={3}>
           <FormSpan>
-            <FormSwitch control={control} id="chkOrderingEnabled" name="orderingEnabled" label="Ordering Enabled" description="Members can keep a cart and place orders. Ordering also needs online payment to be on and ready." />
+            <Row gap={2}><FormSwitch control={control} id="chkOrderingEnabled" name="orderingEnabled" label="Ordering Enabled" /><InfoTip text="Members can keep a cart and place orders. Ordering also needs online payment to be on and ready." /></Row>
           </FormSpan>
           <FormTextField control={control} id="txtOrderReservationHours" name="reservationHours" label="Reservation Hours" required autoFocus placeholder="Enter reservation hours" inputFormat="digits" maxLength={STORE_ORDER_FIELD_LIMITS.hoursDigits} hint="How long the stock is held for an order that is not collected." autoComplete="off" />
           <FormTextField control={control} id="txtOrderMaxOpen" name="maxOpenOrdersPerMember" label="Open Orders Per Member" required placeholder="Enter open orders per member" inputFormat="digits" maxLength={STORE_ORDER_FIELD_LIMITS.openOrdersDigits} autoComplete="off" />
@@ -70,14 +74,19 @@ export function OrderSettingsTab({ pageTitle, canWrite }: OrderSettingsTabProps)
           </FormSpan>
         </FormGrid>
       </FormSection>
-      <FormSection id="sectionDeliverySetting" title="Delivery" description="Members can ask for their order to be delivered to an address inside a delivery zone. Delivery is off until you turn it on. The member pays online when they place the order.">
+        </Stack>
+        <Stack gap={0}>
+      <FormSection id="sectionDeliverySetting" level="secondary" title="Delivery" actions={<InfoTip text="Members can ask for their order to be delivered to an address inside a delivery zone. Delivery is off until you turn it on. The member pays online when they place the order." />}>
         <FormGrid cols={2}>
-          <FormSwitch control={control} id="chkDeliveryEnabled" name="deliveryEnabled" label="Delivery Enabled" description="Members can choose Delivery when they place an order." />
+          <Row gap={2}><FormSwitch control={control} id="chkDeliveryEnabled" name="deliveryEnabled" label="Delivery Enabled" /><InfoTip text="Members can choose Delivery when they place an order." /></Row>
           <FormSpan>
             <FormTextarea control={control} id="txtaDeliveryNote" name="deliveryNote" label="Delivery Note" placeholder="Enter delivery note" rows={3} maxLength={STORE_ORDER_FIELD_LIMITS.deliveryNote} showCount />
           </FormSpan>
         </FormGrid>
       </FormSection>
+        </Stack>
+      </Grid>
+      </PagePanel>
       <Show when={canWrite}>
         <FormActions>
           <Button startIcon={<Icon as={Save} />} id="btnSaveOrderSetting" type="submit" variant="primary" loading={isSubmitting}>Save</Button>

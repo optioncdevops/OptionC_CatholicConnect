@@ -5,13 +5,14 @@ import { useForm, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormRequiredNote, FormSwitch, FormTextField, FormTextarea } from '@app/components/formControls'
-import { Show } from '@app/components/layout'
+import { Row, Show } from '@app/components/layout'
 import { Alert, Button, Icon, Modal } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useSaveStoreCategory } from '../../hooks/useVirtualStore'
 import type { StoreCategory, StoreCategoryFormValues } from '../../types/VirtualStore.types'
 import { emptyStoreCategory, toStoreCategoryFormValues, toStoreCategoryInput } from '../../utils/virtualStoreUtils'
 import { STORE_FIELD_LIMITS, storeCategorySchema } from '../../validators/VirtualStore.validator'
+import { InfoTip } from './InfoTip'
 
 export interface StoreCategoryModalProps {
   open: boolean
@@ -65,7 +66,7 @@ function StoreCategoryForm({ category, pageTitle, onClose }: StoreCategoryFormPr
       <FormTextField control={control} id="txtStoreCategoryName" name="name" label="Category Name" required autoFocus placeholder="Enter category name" maxLength={STORE_FIELD_LIMITS.categoryName} autoComplete="off" />
       <FormTextarea control={control} id="txtaStoreCategoryDescription" name="description" label="Description" placeholder="Enter description" rows={3} maxLength={STORE_FIELD_LIMITS.categoryDescription} />
       <FormTextField control={control} id="txtStoreCategoryOrder" name="displayOrder" label="Display Order" placeholder="Enter display order" inputFormat="digits" maxLength={STORE_FIELD_LIMITS.displayOrderDigits} hint="A whole number from 1 to 999. A category with no order is shown last, by name." autoComplete="off" />
-      <FormSwitch control={control} id="chkStoreCategoryInUse" name="isInUse" label="In Use" description="Turn this off to hide the category and its items from the members." />
+      <Row gap={2}><FormSwitch control={control} id="chkStoreCategoryInUse" name="isInUse" label="In Use" /><InfoTip text="Turn this off to hide the category and its items from the members." /></Row>
       <Show when={hidesItems}>
         <Alert tone="warning" title={pageTitle}>Items In This Category Will Be Hidden From Members.</Alert>
       </Show>

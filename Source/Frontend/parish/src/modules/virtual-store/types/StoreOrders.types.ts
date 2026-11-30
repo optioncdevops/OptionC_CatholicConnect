@@ -323,6 +323,17 @@ export interface StoreOrderCancelInput {
   reason: string
 }
 
+/** The body of `ExtendOrder`: the hours added to the end of the hold of an open order. */
+export interface StoreOrderExtendInput {
+  orderId: number
+  hours: number
+}
+
+/** The values of the Extend Hold form (hours as text). */
+export interface StoreOrderExtendFormValues {
+  hours: string
+}
+
 /** The body of `CancelMyOrder`. */
 export interface StoreMyOrderCancelInput {
   orderId: number
