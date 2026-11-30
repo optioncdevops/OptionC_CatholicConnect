@@ -2,7 +2,7 @@ namespace CatholicConnect.Report.API.Tests.Services
 {
     /// <summary>
     /// Tests for <see cref="ViewerLayoutStore"/>: the known and unknown report names, the layout of the Diocese List, the filters read from the report
-    /// URL, the data set on the report, and the refusals (an invalid filter, a refusal of the service) shown with the API's message.
+    /// URL (the four sacrament certificates included), the data set on the report, and the refusals (an invalid filter, a refusal of the service) shown with the API's message.
     /// </summary>
     public class ViewerLayoutStoreTests
     {
@@ -10,7 +10,7 @@ namespace CatholicConnect.Report.API.Tests.Services
 
         private ViewerLayoutStore Storage()
         {
-            return new ViewerLayoutStore(_service, new DioceseListReportQueryDTOValidator(), new BaptismCertificateReportQueryDTOValidator());
+            return new ViewerLayoutStore(_service, new DioceseListReportQueryDTOValidator(), new BaptismCertificateReportQueryDTOValidator(), new CertificateReportQueryDTOValidator());
         }
 
         [Fact]
@@ -61,6 +61,81 @@ namespace CatholicConnect.Report.API.Tests.Services
             Assert.Null(report.DataSource);
         }
 
+        [Theory]
+        [InlineData(PrintCatalog.ConfirmationCertificate)]
+        [InlineData(PrintCatalog.EucharistCertificate)]
+        [InlineData(PrintCatalog.MatrimonyCertificate)]
+        public void GetData_SacramentCertificate_ReturnsTheLayout(string name)
+        {
+            byte[] layout = Storage().GetData($"{name}?id=7");
+
+            Assert.NotEmpty(layout);
+        }
+
+        [Fact]
+        public async Task AfterGetDataAsync_ConfirmationCertificateWithId_PassesTheIdAndSetsTheRow()
+        {
+            using var report = new XtraReport();
+
+            await Storage().AfterGetDataAsync("ConfirmationCertificate?id=7", report);
+
+            Assert.Same(_service.Confirmations, report.DataSource);
+            Assert.Equal(7, _service.ReceivedSacramentQuery?.Id);
+        }
+
+        [Fact]
+        public async Task AfterGetDataAsync_EucharistCertificateWithId_PassesTheIdAndSetsTheRow()
+        {
+            using var report = new XtraReport();
+
+            await Storage().AfterGetDataAsync("EucharistCertificate?id=8", report);
+
+            Assert.Same(_service.Eucharists, report.DataSource);
+            Assert.Equal(8, _service.ReceivedSacramentQuery?.Id);
+        }
+
+        [Fact]
+        public async Task AfterGetDataAsync_MatrimonyCertificateWithId_PassesTheIdAndSetsTheRow()
+        {
+            using var report = new XtraReport();
+
+            await Storage().AfterGetDataAsync("MatrimonyCertificate?id=9", report);
+
+            Assert.Same(_service.Matrimonies, report.DataSource);
+            Assert.Equal(9, _service.ReceivedSacramentQuery?.Id);
+        }
+
+        [Theory]
+        [InlineData("ConfirmationCertificate")]
+        [InlineData("ConfirmationCertificate?id=abc")]
+        [InlineData("EucharistCertificate?id=0")]
+        [InlineData("EucharistCertificate?id=")]
+        [InlineData("MatrimonyCertificate?id=-3")]
+        public async Task AfterGetDataAsync_SacramentCertificateWithoutAValidId_ThrowsCertificateEntryInvalidWithoutCallingTheService(string url)
+        {
+            using var report = new XtraReport();
+
+            var error = await Assert.ThrowsAsync<FaultException>(() => Storage().AfterGetDataAsync(url, report));
+
+            Assert.Equal(ReportMessages.CertificateEntryInvalid, error.Message);
+            Assert.Null(_service.ReceivedSacramentQuery);
+        }
+
+        [Theory]
+        [InlineData("ConfirmationCertificate?id=99")]
+        [InlineData("EucharistCertificate?id=99")]
+        [InlineData("MatrimonyCertificate?id=99")]
+        public async Task AfterGetDataAsync_SacramentCertificateRefused_ThrowsTheServiceMessage(string url)
+        {
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.Forbidden, StatusMessage = ErrorMessages.Forbidden };
+            using var report = new XtraReport();
+
+            var error = await Assert.ThrowsAsync<FaultException>(() => Storage().AfterGetDataAsync(url, report));
+
+            Assert.Equal(ErrorMessages.Forbidden, error.Message);
+            Assert.Null(report.DataSource);
+        }
+
         [Fact]
         public void CanSetData_AnyUrl_ReturnsFalse()
         {
@@ -73,6 +148,9 @@ namespace CatholicConnect.Report.API.Tests.Services
         [InlineData("Users", true)]
         [InlineData("Users?isClosed=false", true)]
         [InlineData("BaptismCertificate?id=7", true)]
+        [InlineData("ConfirmationCertificate?id=7", true)]
+        [InlineData("EucharistCertificate?id=7", true)]
+        [InlineData("MatrimonyCertificate?id=7", true)]
         [InlineData("Unknown", false)]
         public void IsValidUrl_ReportName_ReturnsWhetherTheReportIsKnown(string url, bool expected)
         {
@@ -224,6 +302,51 @@ namespace CatholicConnect.Report.API.Tests.Services
             {
                 ReceivedCertificateQuery = query;
                 return Task.FromResult(Answer ?? new ResultArgs { StatusCode = ErrorCodes.Success, StatusMessage = ErrorMessages.DataRetrievedSuccessfully, ResultData = Certificates });
+            }
+
+            /// <summary>Gets the row a successful Confirmation Certificate answer carries.</summary>
+            public List<ConfirmationCertificateReportResult> Confirmations { get; } = [new ConfirmationCertificateReportResult { Id = 7, FirstName = "Maria" }];
+
+            /// <summary>Gets the row a successful First Holy Communion Certificate answer carries.</summary>
+            public List<EucharistCertificateReportResult> Eucharists { get; } = [new EucharistCertificateReportResult { Id = 8, FirstName = "Daniel" }];
+
+            /// <summary>Gets the row a successful Holy Matrimony Certificate answer carries.</summary>
+            public List<MatrimonyCertificateReportResult> Matrimonies { get; } = [new MatrimonyCertificateReportResult { Id = 9, GroomFirstName = "John", BrideFirstName = "Maria" }];
+
+            /// <summary>Gets the entry of the last Confirmation, First Holy Communion or Holy Matrimony Certificate call, or null when none was called.</summary>
+            public CertificateReportQueryDTO? ReceivedSacramentQuery { get; private set; }
+
+            /// <summary>
+            /// Records the entry and answers <see cref="Answer"/>, or success with <see cref="Confirmations"/>.
+            /// </summary>
+            /// <param name="query">The entry of the certificate.</param>
+            /// <returns>The configured answer.</returns>
+            public Task<ResultArgs> GetConfirmationCertificateReportAsync(CertificateReportQueryDTO query)
+            {
+                ReceivedSacramentQuery = query;
+                return Task.FromResult(Answer ?? new ResultArgs { StatusCode = ErrorCodes.Success, StatusMessage = ErrorMessages.DataRetrievedSuccessfully, ResultData = Confirmations });
+            }
+
+            /// <summary>
+            /// Records the entry and answers <see cref="Answer"/>, or success with <see cref="Eucharists"/>.
+            /// </summary>
+            /// <param name="query">The entry of the certificate.</param>
+            /// <returns>The configured answer.</returns>
+            public Task<ResultArgs> GetEucharistCertificateReportAsync(CertificateReportQueryDTO query)
+            {
+                ReceivedSacramentQuery = query;
+                return Task.FromResult(Answer ?? new ResultArgs { StatusCode = ErrorCodes.Success, StatusMessage = ErrorMessages.DataRetrievedSuccessfully, ResultData = Eucharists });
+            }
+
+            /// <summary>
+            /// Records the entry and answers <see cref="Answer"/>, or success with <see cref="Matrimonies"/>.
+            /// </summary>
+            /// <param name="query">The entry of the certificate.</param>
+            /// <returns>The configured answer.</returns>
+            public Task<ResultArgs> GetMatrimonyCertificateReportAsync(CertificateReportQueryDTO query)
+            {
+                ReceivedSacramentQuery = query;
+                return Task.FromResult(Answer ?? new ResultArgs { StatusCode = ErrorCodes.Success, StatusMessage = ErrorMessages.DataRetrievedSuccessfully, ResultData = Matrimonies });
             }
 
             /// <summary>

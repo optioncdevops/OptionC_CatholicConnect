@@ -11,6 +11,7 @@ All documents of the frontend and the backend are kept in this folder. Claude Co
 | `Backend/README.md` | Layout, ports, build and run, settings, shared helpers, mail and files, database access, logging, tests, the Report service (DevExpress Reporting licence) |
 | `Backend/VirtualStore.md` | The Virtual Store of the Parish portal (2026-11-25): an information-only catalogue of the items a parish has and their quantity; roles, tables, API, pages, rules, what is not built, open items |
 | `Backend/BaptismCertificate.md` | The Baptism Certificate (DevExpress designer report of the Report service, opened from the Parish Baptism Report): what is done, data source and field mapping, how the backend serves it |
+| `Backend/SacramentCertificates.md` | The Confirmation, First Holy Communion and Holy Matrimony Certificates (DevExpress designer reports of the Report service, opened from the Parish Confirmation, Holy Eucharist and Matrimony Reports; built like the Baptism Certificate): what is done, data source and field mapping per certificate, how the backend serves them, open items |
 | `Backend/TimeZones.md` | Time zones: stored UTC, one zone per diocese, the shared helper, what is not migrated yet |
 | `Decisions/README.md` | Where the owner decisions are recorded (ADR template; the folder holds no decision yet) |
 | `Operations/README.md` | Runbooks: deployment, rollback, backup and restore (none written yet) |

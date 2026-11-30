@@ -37,6 +37,39 @@ namespace CatholicConnect.Report.API.Tests.Security
         }
 
         /// <summary>
+        /// Not used by the Report Portal.
+        /// </summary>
+        /// <param name="query">The entry of the certificate.</param>
+        /// <returns>Never returns.</returns>
+        /// <exception cref="NotSupportedException">Always.</exception>
+        public Task<ResultArgs> GetConfirmationCertificateReportAsync(CertificateReportQueryDTO query)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Not used by the Report Portal.
+        /// </summary>
+        /// <param name="query">The entry of the certificate.</param>
+        /// <returns>Never returns.</returns>
+        /// <exception cref="NotSupportedException">Always.</exception>
+        public Task<ResultArgs> GetEucharistCertificateReportAsync(CertificateReportQueryDTO query)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Not used by the Report Portal.
+        /// </summary>
+        /// <param name="query">The entry of the certificate.</param>
+        /// <returns>Never returns.</returns>
+        /// <exception cref="NotSupportedException">Always.</exception>
+        public Task<ResultArgs> GetMatrimonyCertificateReportAsync(CertificateReportQueryDTO query)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
         /// Records the credentials and answers <see cref="SignInAnswer"/>.
         /// </summary>
         /// <param name="input">The credentials typed.</param>

@@ -31,6 +31,27 @@ namespace CatholicConnect.Report.Application.Contracts.Report
         /// <returns>ResultArgs holding a List of one BaptismCertificateReportResult on success.</returns>
         Task<ResultArgs> GetBaptismCertificateReportAsync(BaptismCertificateReportQueryDTO query);
 
+        /// <summary>
+        /// Returns the row of the Confirmation Certificate of one entry of the signed-in user's parish.
+        /// </summary>
+        /// <param name="query">The entry of the certificate.</param>
+        /// <returns>ResultArgs holding a List of one ConfirmationCertificateReportResult on success.</returns>
+        Task<ResultArgs> GetConfirmationCertificateReportAsync(CertificateReportQueryDTO query);
+
+        /// <summary>
+        /// Returns the row of the First Holy Communion Certificate of one entry of the signed-in user's parish.
+        /// </summary>
+        /// <param name="query">The entry of the certificate.</param>
+        /// <returns>ResultArgs holding a List of one EucharistCertificateReportResult on success.</returns>
+        Task<ResultArgs> GetEucharistCertificateReportAsync(CertificateReportQueryDTO query);
+
+        /// <summary>
+        /// Returns the row of the Holy Matrimony Certificate of one entry of the signed-in user's parish.
+        /// </summary>
+        /// <param name="query">The entry of the certificate.</param>
+        /// <returns>ResultArgs holding a List of one MatrimonyCertificateReportResult on success.</returns>
+        Task<ResultArgs> GetMatrimonyCertificateReportAsync(CertificateReportQueryDTO query);
+
         #endregion GET Methods
     }
 }

@@ -44,6 +44,27 @@ namespace CatholicConnect.Report.Infrastructure.Interfaces.Report
         /// <returns>The certificate row, or null when the entry is not in the parish (or not in a parishioner's own family).</returns>
         Task<BaptismCertificateReportResult?> GetBaptismCertificateAsync(int id);
 
+        /// <summary>
+        /// Reads one confirmation entry of the signed-in user's parish with the parish header, as one certificate row.
+        /// </summary>
+        /// <param name="id">The identifier of the confirmation entry.</param>
+        /// <returns>The certificate row, or null when the entry is not in the parish (or not in a parishioner's own family).</returns>
+        Task<ConfirmationCertificateReportResult?> GetConfirmationCertificateAsync(int id);
+
+        /// <summary>
+        /// Reads one first holy communion entry of the signed-in user's parish with the parish header, as one certificate row.
+        /// </summary>
+        /// <param name="id">The identifier of the first holy communion entry.</param>
+        /// <returns>The certificate row, or null when the entry is not in the parish (or not in a parishioner's own family).</returns>
+        Task<EucharistCertificateReportResult?> GetEucharistCertificateAsync(int id);
+
+        /// <summary>
+        /// Reads one matrimony entry of the signed-in user's parish with the parish header, as one certificate row.
+        /// </summary>
+        /// <param name="id">The identifier of the matrimony entry.</param>
+        /// <returns>The certificate row, or null when the entry is not in the parish (or, for a parishioner, neither the groom nor the bride is of the own family).</returns>
+        Task<MatrimonyCertificateReportResult?> GetMatrimonyCertificateAsync(int id);
+
         #endregion GET Methods
     }
 }

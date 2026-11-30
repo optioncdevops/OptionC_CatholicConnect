@@ -125,7 +125,7 @@ namespace CatholicConnect.Report.Infrastructure.Repositories.Report
         /// Request Flow: IReportService.GetBaptismCertificateReportAsync() -> IReportRepository.GetBaptismCertificateAsync() -> SQL Server.
         /// Validation Details: None; BaptismCertificateReportQueryDTOValidator ran in the report storage before the service was called.
         /// Business Logic: Passes the parish, user and role from UserContextData (never the request); the procedure reads the entry only in that parish,
-        /// and only in the own family for a parishioner (role 10). The parish header of result set 2 is copied onto the entry row, so the report binds one flat row.
+        /// and only in the own family for a parishioner (role 10). The parish header of result set 2 (read as a CertificateBaseResult) is copied onto the entry row, so the report binds one flat row.
         /// Repository Interaction: Runs StoredProcedure.BaptismManage (Parish.usp_Baptism_Manage) with ActionId DefaultNumber.Seven (certificate) through IDapperHandler.QueryMultipleAsync.
         /// Response Details: The certificate row, or null when the procedure finds no entry.
         /// </remarks>
@@ -142,11 +142,140 @@ namespace CatholicConnect.Report.Infrastructure.Repositories.Report
             var certificate = await dapperHandler.QueryMultipleAsync(StoredProcedure.BaptismManage, parameters, async grid =>
             {
                 var entry = await grid.ReadFirstOrDefaultAsync<BaptismCertificateReportResult>();
-                var parish = await grid.ReadFirstOrDefaultAsync<BaptismCertificateParishResult>();
+                var parish = await grid.ReadFirstOrDefaultAsync<CertificateBaseResult>();
                 if (entry is not null && parish is not null)
                 {
                     entry.ParishName = parish.ParishName;
+                    entry.AddressLine1 = parish.AddressLine1;
+                    entry.AddressLine2 = parish.AddressLine2;
                     entry.City = parish.City;
+                    entry.ZipCode = parish.ZipCode;
+                    entry.DioceseName = parish.DioceseName;
+                    entry.PastorName = parish.PastorName;
+                }
+
+                return entry;
+            }, CommandType.StoredProcedure);
+            return certificate;
+        }
+
+        /// <summary>
+        /// Reads one confirmation entry of the signed-in user's parish with the parish header, as one certificate row.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The data of the Confirmation Certificate report.
+        /// Request Flow: IReportService.GetConfirmationCertificateReportAsync() -> IReportRepository.GetConfirmationCertificateAsync() -> SQL Server.
+        /// Validation Details: None; CertificateReportQueryDTOValidator ran in the report storage before the service was called.
+        /// Business Logic: Passes the parish, user and role from UserContextData (never the request); the procedure reads the entry only in that parish,
+        /// and only in the own family for a parishioner (role 10). The parish header of result set 2 (read as a CertificateBaseResult) is copied onto the entry row, so the report binds one flat row.
+        /// Repository Interaction: Runs StoredProcedure.ConfirmationManage (Parish.usp_Confirmation_Manage) with ActionId DefaultNumber.Seven (certificate) through IDapperHandler.QueryMultipleAsync.
+        /// Response Details: The certificate row, or null when the procedure finds no entry.
+        /// </remarks>
+        /// <param name="id">The identifier of the confirmation entry.</param>
+        /// <returns>The certificate row, or null.</returns>
+        public async Task<ConfirmationCertificateReportResult?> GetConfirmationCertificateAsync(int id)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Seven, DbType.Int32);
+            parameters.Add(Params.Report.ParishId, userContext.ParishId, DbType.Int32);
+            parameters.Add(Params.Report.UserId, userContext.UserId, DbType.Int32);
+            parameters.Add(Params.Report.RoleId, userContext.RoleId, DbType.Int32);
+            parameters.Add(Params.Report.Id, id, DbType.Int32);
+            var certificate = await dapperHandler.QueryMultipleAsync(StoredProcedure.ConfirmationManage, parameters, async grid =>
+            {
+                var entry = await grid.ReadFirstOrDefaultAsync<ConfirmationCertificateReportResult>();
+                var parish = await grid.ReadFirstOrDefaultAsync<CertificateBaseResult>();
+                if (entry is not null && parish is not null)
+                {
+                    entry.ParishName = parish.ParishName;
+                    entry.AddressLine1 = parish.AddressLine1;
+                    entry.AddressLine2 = parish.AddressLine2;
+                    entry.City = parish.City;
+                    entry.ZipCode = parish.ZipCode;
+                    entry.DioceseName = parish.DioceseName;
+                    entry.PastorName = parish.PastorName;
+                }
+
+                return entry;
+            }, CommandType.StoredProcedure);
+            return certificate;
+        }
+
+        /// <summary>
+        /// Reads one first holy communion entry of the signed-in user's parish with the parish header, as one certificate row.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The data of the First Holy Communion Certificate report.
+        /// Request Flow: IReportService.GetEucharistCertificateReportAsync() -> IReportRepository.GetEucharistCertificateAsync() -> SQL Server.
+        /// Validation Details: None; CertificateReportQueryDTOValidator ran in the report storage before the service was called.
+        /// Business Logic: Passes the parish, user and role from UserContextData (never the request); the procedure reads the entry only in that parish,
+        /// and only in the own family for a parishioner (role 10). The parish header of result set 2 (read as a CertificateBaseResult) is copied onto the entry row, so the report binds one flat row.
+        /// Repository Interaction: Runs StoredProcedure.EucharistManage (Parish.usp_Eucharist_Manage) with ActionId DefaultNumber.Seven (certificate) through IDapperHandler.QueryMultipleAsync.
+        /// Response Details: The certificate row, or null when the procedure finds no entry.
+        /// </remarks>
+        /// <param name="id">The identifier of the first holy communion entry.</param>
+        /// <returns>The certificate row, or null.</returns>
+        public async Task<EucharistCertificateReportResult?> GetEucharistCertificateAsync(int id)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Seven, DbType.Int32);
+            parameters.Add(Params.Report.ParishId, userContext.ParishId, DbType.Int32);
+            parameters.Add(Params.Report.UserId, userContext.UserId, DbType.Int32);
+            parameters.Add(Params.Report.RoleId, userContext.RoleId, DbType.Int32);
+            parameters.Add(Params.Report.Id, id, DbType.Int32);
+            var certificate = await dapperHandler.QueryMultipleAsync(StoredProcedure.EucharistManage, parameters, async grid =>
+            {
+                var entry = await grid.ReadFirstOrDefaultAsync<EucharistCertificateReportResult>();
+                var parish = await grid.ReadFirstOrDefaultAsync<CertificateBaseResult>();
+                if (entry is not null && parish is not null)
+                {
+                    entry.ParishName = parish.ParishName;
+                    entry.AddressLine1 = parish.AddressLine1;
+                    entry.AddressLine2 = parish.AddressLine2;
+                    entry.City = parish.City;
+                    entry.ZipCode = parish.ZipCode;
+                    entry.DioceseName = parish.DioceseName;
+                    entry.PastorName = parish.PastorName;
+                }
+
+                return entry;
+            }, CommandType.StoredProcedure);
+            return certificate;
+        }
+
+        /// <summary>
+        /// Reads one matrimony entry of the signed-in user's parish with the parish header, as one certificate row.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The data of the Holy Matrimony Certificate report.
+        /// Request Flow: IReportService.GetMatrimonyCertificateReportAsync() -> IReportRepository.GetMatrimonyCertificateAsync() -> SQL Server.
+        /// Validation Details: None; CertificateReportQueryDTOValidator ran in the report storage before the service was called.
+        /// Business Logic: Passes the parish, user and role from UserContextData (never the request); the procedure reads the entry only in that parish,
+        /// and for a parishioner (role 10) only when the groom or the bride is of the own family. The parish header of result set 2 (read as a CertificateBaseResult) is copied onto the entry row, so the report binds one flat row.
+        /// Repository Interaction: Runs StoredProcedure.MatrimonyManage (Parish.usp_Matrimony_Manage) with ActionId DefaultNumber.Seven (certificate) through IDapperHandler.QueryMultipleAsync.
+        /// Response Details: The certificate row, or null when the procedure finds no entry.
+        /// </remarks>
+        /// <param name="id">The identifier of the matrimony entry.</param>
+        /// <returns>The certificate row, or null.</returns>
+        public async Task<MatrimonyCertificateReportResult?> GetMatrimonyCertificateAsync(int id)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Seven, DbType.Int32);
+            parameters.Add(Params.Report.ParishId, userContext.ParishId, DbType.Int32);
+            parameters.Add(Params.Report.UserId, userContext.UserId, DbType.Int32);
+            parameters.Add(Params.Report.RoleId, userContext.RoleId, DbType.Int32);
+            parameters.Add(Params.Report.Id, id, DbType.Int32);
+            var certificate = await dapperHandler.QueryMultipleAsync(StoredProcedure.MatrimonyManage, parameters, async grid =>
+            {
+                var entry = await grid.ReadFirstOrDefaultAsync<MatrimonyCertificateReportResult>();
+                var parish = await grid.ReadFirstOrDefaultAsync<CertificateBaseResult>();
+                if (entry is not null && parish is not null)
+                {
+                    entry.ParishName = parish.ParishName;
+                    entry.AddressLine1 = parish.AddressLine1;
+                    entry.AddressLine2 = parish.AddressLine2;
+                    entry.City = parish.City;
+                    entry.ZipCode = parish.ZipCode;
                     entry.DioceseName = parish.DioceseName;
                     entry.PastorName = parish.PastorName;
                 }

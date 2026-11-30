@@ -1,7 +1,7 @@
 namespace CatholicConnect.Report.Application.Tests.Services.Report
 {
     /// <summary>
-    /// Tests for <see cref="ReportService"/>: every outcome of the Diocese List report, the Report Portal sign-in and the Baptism Certificate with its exact status code and
+    /// Tests for <see cref="ReportService"/>: every outcome of the Diocese List report, the Report Portal sign-in and the four sacrament certificates (Baptism, Confirmation, First Holy Communion, Holy Matrimony) with its exact status code and
     /// message (success, no user, a token of another portal or without a parish, no right, too many rows, no such entry, the exception path) and the values passed to the repository.
     /// </summary>
     public class ReportServiceTests
@@ -241,6 +241,216 @@ namespace CatholicConnect.Report.Application.Tests.Services.Report
             Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
         }
 
+        [Fact]
+        public async Task GetConfirmationCertificateReportAsync_ParishUserWithRight_ReturnsSuccessWithTheOneRow()
+        {
+            var result = await Service(ParishUser()).GetConfirmationCertificateReportAsync(new CertificateReportQueryDTO { Id = 7 });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
+            var rows = Assert.IsType<List<ConfirmationCertificateReportResult>>(result.ResultData);
+            Assert.Same(_repository.ConfirmationCertificate, Assert.Single(rows));
+            Assert.Equal(7, _repository.ReceivedCertificateId);
+            Assert.Equal(ParishFeature.ConfirmationReport, _repository.ReceivedFeatureId);
+        }
+
+        [Fact]
+        public async Task GetConfirmationCertificateReportAsync_NoUser_ReturnsUnAuthorizedWithoutReadingData()
+        {
+            var result = await Service(new UserContextData()).GetConfirmationCertificateReportAsync(new CertificateReportQueryDTO { Id = 7 });
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(ErrorMessages.UnAuthorized, result.StatusMessage);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task GetConfirmationCertificateReportAsync_TokenWithoutParish_ReturnsForbiddenWithoutReadingData()
+        {
+            var result = await Service().GetConfirmationCertificateReportAsync(new CertificateReportQueryDTO { Id = 7 });
+
+            Assert.Equal(ErrorCodes.Forbidden, result.StatusCode);
+            Assert.Equal(ErrorMessages.Forbidden, result.StatusMessage);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task GetConfirmationCertificateReportAsync_NoRightOnTheFeature_ReturnsForbiddenWithoutReadingTheEntry()
+        {
+            _repository.AccessRight = 0;
+
+            var result = await Service(ParishUser()).GetConfirmationCertificateReportAsync(new CertificateReportQueryDTO { Id = 7 });
+
+            Assert.Equal(ErrorCodes.Forbidden, result.StatusCode);
+            Assert.Equal(ErrorMessages.Forbidden, result.StatusMessage);
+            Assert.Null(result.ResultData);
+            Assert.Null(_repository.ReceivedCertificateId);
+            Assert.Equal(ParishFeature.ConfirmationReport, _repository.ReceivedFeatureId);
+        }
+
+        [Fact]
+        public async Task GetConfirmationCertificateReportAsync_EntryNotInTheParish_ReturnsNotFound()
+        {
+            _repository.ConfirmationCertificate = null;
+
+            var result = await Service(ParishUser()).GetConfirmationCertificateReportAsync(new CertificateReportQueryDTO { Id = 99 });
+
+            Assert.Equal(ErrorCodes.NotFound, result.StatusCode);
+            Assert.Equal(ErrorMessages.NoRecordFound, result.StatusMessage);
+            Assert.Null(result.ResultData);
+        }
+
+        [Fact]
+        public async Task GetConfirmationCertificateReportAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service(ParishUser()).GetConfirmationCertificateReportAsync(new CertificateReportQueryDTO { Id = 7 });
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task GetEucharistCertificateReportAsync_ParishUserWithRight_ReturnsSuccessWithTheOneRow()
+        {
+            var result = await Service(ParishUser()).GetEucharistCertificateReportAsync(new CertificateReportQueryDTO { Id = 7 });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
+            var rows = Assert.IsType<List<EucharistCertificateReportResult>>(result.ResultData);
+            Assert.Same(_repository.EucharistCertificate, Assert.Single(rows));
+            Assert.Equal(7, _repository.ReceivedCertificateId);
+            Assert.Equal(ParishFeature.EucharistReport, _repository.ReceivedFeatureId);
+        }
+
+        [Fact]
+        public async Task GetEucharistCertificateReportAsync_NoUser_ReturnsUnAuthorizedWithoutReadingData()
+        {
+            var result = await Service(new UserContextData()).GetEucharistCertificateReportAsync(new CertificateReportQueryDTO { Id = 7 });
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(ErrorMessages.UnAuthorized, result.StatusMessage);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task GetEucharistCertificateReportAsync_TokenWithoutParish_ReturnsForbiddenWithoutReadingData()
+        {
+            var result = await Service().GetEucharistCertificateReportAsync(new CertificateReportQueryDTO { Id = 7 });
+
+            Assert.Equal(ErrorCodes.Forbidden, result.StatusCode);
+            Assert.Equal(ErrorMessages.Forbidden, result.StatusMessage);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task GetEucharistCertificateReportAsync_NoRightOnTheFeature_ReturnsForbiddenWithoutReadingTheEntry()
+        {
+            _repository.AccessRight = 0;
+
+            var result = await Service(ParishUser()).GetEucharistCertificateReportAsync(new CertificateReportQueryDTO { Id = 7 });
+
+            Assert.Equal(ErrorCodes.Forbidden, result.StatusCode);
+            Assert.Equal(ErrorMessages.Forbidden, result.StatusMessage);
+            Assert.Null(result.ResultData);
+            Assert.Null(_repository.ReceivedCertificateId);
+            Assert.Equal(ParishFeature.EucharistReport, _repository.ReceivedFeatureId);
+        }
+
+        [Fact]
+        public async Task GetEucharistCertificateReportAsync_EntryNotInTheParish_ReturnsNotFound()
+        {
+            _repository.EucharistCertificate = null;
+
+            var result = await Service(ParishUser()).GetEucharistCertificateReportAsync(new CertificateReportQueryDTO { Id = 99 });
+
+            Assert.Equal(ErrorCodes.NotFound, result.StatusCode);
+            Assert.Equal(ErrorMessages.NoRecordFound, result.StatusMessage);
+            Assert.Null(result.ResultData);
+        }
+
+        [Fact]
+        public async Task GetEucharistCertificateReportAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service(ParishUser()).GetEucharistCertificateReportAsync(new CertificateReportQueryDTO { Id = 7 });
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task GetMatrimonyCertificateReportAsync_ParishUserWithRight_ReturnsSuccessWithTheOneRow()
+        {
+            var result = await Service(ParishUser()).GetMatrimonyCertificateReportAsync(new CertificateReportQueryDTO { Id = 7 });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
+            var rows = Assert.IsType<List<MatrimonyCertificateReportResult>>(result.ResultData);
+            Assert.Same(_repository.MatrimonyCertificate, Assert.Single(rows));
+            Assert.Equal(7, _repository.ReceivedCertificateId);
+            Assert.Equal(ParishFeature.MatrimonyReport, _repository.ReceivedFeatureId);
+        }
+
+        [Fact]
+        public async Task GetMatrimonyCertificateReportAsync_NoUser_ReturnsUnAuthorizedWithoutReadingData()
+        {
+            var result = await Service(new UserContextData()).GetMatrimonyCertificateReportAsync(new CertificateReportQueryDTO { Id = 7 });
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(ErrorMessages.UnAuthorized, result.StatusMessage);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task GetMatrimonyCertificateReportAsync_TokenWithoutParish_ReturnsForbiddenWithoutReadingData()
+        {
+            var result = await Service().GetMatrimonyCertificateReportAsync(new CertificateReportQueryDTO { Id = 7 });
+
+            Assert.Equal(ErrorCodes.Forbidden, result.StatusCode);
+            Assert.Equal(ErrorMessages.Forbidden, result.StatusMessage);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task GetMatrimonyCertificateReportAsync_NoRightOnTheFeature_ReturnsForbiddenWithoutReadingTheEntry()
+        {
+            _repository.AccessRight = 0;
+
+            var result = await Service(ParishUser()).GetMatrimonyCertificateReportAsync(new CertificateReportQueryDTO { Id = 7 });
+
+            Assert.Equal(ErrorCodes.Forbidden, result.StatusCode);
+            Assert.Equal(ErrorMessages.Forbidden, result.StatusMessage);
+            Assert.Null(result.ResultData);
+            Assert.Null(_repository.ReceivedCertificateId);
+            Assert.Equal(ParishFeature.MatrimonyReport, _repository.ReceivedFeatureId);
+        }
+
+        [Fact]
+        public async Task GetMatrimonyCertificateReportAsync_EntryNotInTheParish_ReturnsNotFound()
+        {
+            _repository.MatrimonyCertificate = null;
+
+            var result = await Service(ParishUser()).GetMatrimonyCertificateReportAsync(new CertificateReportQueryDTO { Id = 99 });
+
+            Assert.Equal(ErrorCodes.NotFound, result.StatusCode);
+            Assert.Equal(ErrorMessages.NoRecordFound, result.StatusMessage);
+            Assert.Null(result.ResultData);
+        }
+
+        [Fact]
+        public async Task GetMatrimonyCertificateReportAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service(ParishUser()).GetMatrimonyCertificateReportAsync(new CertificateReportQueryDTO { Id = 7 });
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+        }
+
         /// <summary>
         /// A signed-in user of a parish (the token the Parish app sends).
         /// </summary>
@@ -348,6 +558,54 @@ namespace CatholicConnect.Report.Application.Tests.Services.Report
                 Calls++;
                 ReceivedCertificateId = id;
                 return Throws ? throw new InvalidOperationException("Database unavailable.") : Task.FromResult(Certificate);
+            }
+
+            /// <summary>Gets or sets the answer of the Confirmation Certificate read (null: no such entry in the parish).</summary>
+            public ConfirmationCertificateReportResult? ConfirmationCertificate { get; set; } = new() { Id = 7, FirstName = "Maria", ConfirmationName = "Teresa", ParishName = "St. Mary's Cathedral" };
+
+            /// <summary>
+            /// Records the call and answers <see cref="ConfirmationCertificate"/>, or throws when <see cref="Throws"/> is set.
+            /// </summary>
+            /// <param name="id">The entry id.</param>
+            /// <returns>The configured certificate row.</returns>
+            /// <exception cref="InvalidOperationException">Thrown when <see cref="Throws"/> is set.</exception>
+            public Task<ConfirmationCertificateReportResult?> GetConfirmationCertificateAsync(int id)
+            {
+                Calls++;
+                ReceivedCertificateId = id;
+                return Throws ? throw new InvalidOperationException("Database unavailable.") : Task.FromResult(ConfirmationCertificate);
+            }
+
+            /// <summary>Gets or sets the answer of the First Holy Communion Certificate read (null: no such entry in the parish).</summary>
+            public EucharistCertificateReportResult? EucharistCertificate { get; set; } = new() { Id = 7, FirstName = "Daniel", ParishName = "St. Mary's Cathedral" };
+
+            /// <summary>
+            /// Records the call and answers <see cref="EucharistCertificate"/>, or throws when <see cref="Throws"/> is set.
+            /// </summary>
+            /// <param name="id">The entry id.</param>
+            /// <returns>The configured certificate row.</returns>
+            /// <exception cref="InvalidOperationException">Thrown when <see cref="Throws"/> is set.</exception>
+            public Task<EucharistCertificateReportResult?> GetEucharistCertificateAsync(int id)
+            {
+                Calls++;
+                ReceivedCertificateId = id;
+                return Throws ? throw new InvalidOperationException("Database unavailable.") : Task.FromResult(EucharistCertificate);
+            }
+
+            /// <summary>Gets or sets the answer of the Holy Matrimony Certificate read (null: no such entry in the parish).</summary>
+            public MatrimonyCertificateReportResult? MatrimonyCertificate { get; set; } = new() { Id = 7, GroomFirstName = "John", BrideFirstName = "Maria", ParishName = "St. Mary's Cathedral" };
+
+            /// <summary>
+            /// Records the call and answers <see cref="MatrimonyCertificate"/>, or throws when <see cref="Throws"/> is set.
+            /// </summary>
+            /// <param name="id">The entry id.</param>
+            /// <returns>The configured certificate row.</returns>
+            /// <exception cref="InvalidOperationException">Thrown when <see cref="Throws"/> is set.</exception>
+            public Task<MatrimonyCertificateReportResult?> GetMatrimonyCertificateAsync(int id)
+            {
+                Calls++;
+                ReceivedCertificateId = id;
+                return Throws ? throw new InvalidOperationException("Database unavailable.") : Task.FromResult(MatrimonyCertificate);
             }
         }
     }

@@ -17,6 +17,9 @@ namespace CatholicConnect.Report.API.Reports
                 PrintCatalog.DioceseList => new DioceseListReport(),
                 PrintCatalog.Users => new DXItem(),
                 PrintCatalog.BaptismCertificate => new BaptismCertificateReport(),
+                PrintCatalog.ConfirmationCertificate => new ConfirmationCertificateReport(),
+                PrintCatalog.EucharistCertificate => new EucharistCertificateReport(),
+                PrintCatalog.MatrimonyCertificate => new MatrimonyCertificateReport(),
                 _ => null,
             };
         }

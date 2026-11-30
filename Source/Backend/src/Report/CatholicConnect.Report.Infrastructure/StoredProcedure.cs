@@ -51,5 +51,23 @@ namespace CatholicConnect.Report.Infrastructure
         /// (DefaultNumber.Seven, certificate): result set 1 the entry (scoped to the parish, and to the own family for a parishioner), 2 the parish header.
         /// </summary>
         public const string BaptismManage = "Parish.usp_Baptism_Manage";
+
+        /// <summary>
+        /// The Parish first holy communion register procedure (owned by the Parish service, reused as it is). The First Holy Communion Certificate uses
+        /// ActionId 7 (DefaultNumber.Seven, certificate): result set 1 the entry (scoped to the parish, and to the own family for a parishioner), 2 the parish header.
+        /// </summary>
+        public const string EucharistManage = "Parish.usp_Eucharist_Manage";
+
+        /// <summary>
+        /// The Parish confirmation register procedure (owned by the Parish service, reused as it is). The Confirmation Certificate uses ActionId 7
+        /// (DefaultNumber.Seven, certificate): result set 1 the entry (scoped to the parish, and to the own family for a parishioner), 2 the parish header.
+        /// </summary>
+        public const string ConfirmationManage = "Parish.usp_Confirmation_Manage";
+
+        /// <summary>
+        /// The Parish matrimony register procedure (owned by the Parish service, reused as it is). The Holy Matrimony Certificate uses ActionId 7
+        /// (DefaultNumber.Seven, certificate): result set 1 the entry (scoped to the parish, and for a parishioner to a groom or bride of the own family), 2 the parish header.
+        /// </summary>
+        public const string MatrimonyManage = "Parish.usp_Matrimony_Manage";
     }
 }

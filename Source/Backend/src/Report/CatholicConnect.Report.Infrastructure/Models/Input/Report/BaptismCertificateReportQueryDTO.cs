@@ -1,11 +1,10 @@
 namespace CatholicConnect.Report.Infrastructure.Models.Input.Report
 {
     /// <summary>
-    /// The entry of the Baptism Certificate report, read from the report URL of the DevExpress viewer (BaptismCertificate?id=7).
+    /// The entry of the Baptism Certificate report, read from the report URL of the DevExpress viewer (BaptismCertificate?id=7): the entry identifier
+    /// (Parish.Baptism.Id) of its base class. A type of its own so the Baptism Certificate keeps its own validator and message.
     /// </summary>
-    public class BaptismCertificateReportQueryDTO
+    public class BaptismCertificateReportQueryDTO: CertificateReportQueryDTO
     {
-        /// <summary>Gets or sets the identifier of the baptism entry (Parish.Baptism.Id); 0 when the URL has no valid number.</summary>
-        public int Id { get; set; }
     }
 }
