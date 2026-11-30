@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
+import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
+import { Award } from '@app/components/icons/fontAwesome'
 import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert } from '@app/components/ui'
+import { Alert, Icon } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { intToText } from '@app/utilities/valueConvert'
 import { useMatrimonyReport } from '../hooks/useReports'
@@ -17,9 +19,13 @@ const PAGE_TITLE = 'Matrimony Report'
 /**
  * Matrimony Report (legacy `marriage-report`, feature 82; P78): the live marriages of the parish dated in the range, oldest first (the legacy page
  * showed one page of the register without a range). Sorted on the server (`code`, `groomName`, `brideName`, `marriageDate`, `ministerName`). The last twelve months by default; Print and Export To Excel (the export also holds the parents and the register book reference in
- * their own columns).
+ * their own columns). The certificate icon of a row opens its Holy Matrimony Certificate (DevExpress, Report API) at `/matrimony-report-certificate`.
  */
 export default function MatrimonyReportPage() {
+  //#region Hooks
+  const navigate = useNavigate()
+  //#endregion
+
   //#region States
   const [filters, setFilters] = useState<ReportRangeFormValues>(defaultYearFilters)
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
@@ -44,7 +50,10 @@ export default function MatrimonyReportPage() {
     { id: 'place', header: 'Place', accessorKey: 'place', enableSorting: false },
     { id: 'ministerName', header: 'Minister', accessorKey: 'ministerName' },
     { id: 'register', header: 'Register', accessorFn: (row) => registerReference(row), enableSorting: false },
-  ], [])
+    actionsColumn<MatrimonyReportRow>((row) => [
+      { key: 'certificate', id: 'ibtnMatrimonyCertificate', label: 'Generate Certificate', icon: <Icon as={Award} />, onSelect: () => { void navigate(REPORT_PATHS.matrimonyCertificate, { state: { id: row.id } }) } },
+    ], (row) => row.code),
+  ], [navigate])
   //#endregion
 
   //#region Render

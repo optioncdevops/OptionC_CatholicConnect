@@ -35,7 +35,7 @@ namespace CatholicConnect.Report.API
         /// Registers DevExpress Reporting: the controls, the report storage (ViewerLayoutStore: report layouts by name, data from IReportService),
         /// the reporting services (Web Document Viewer with a cached document and the async engine, so the storage reads data asynchronously),
         /// the data types the designer's ObjectDataSource wizard offers (DesignerDataTypeProvider) and the trusted data types of the
-        /// layouts (TrustedDataTypeRegistry). The same setup as the SDBWG AuditReport service.
+        /// layouts (TrustedDataTypeRegistry), and the report expression functions (ArcTextFunction, registered once). The same setup as the SDBWG AuditReport service.
         /// </summary>
         /// <param name="services">The service collection to register into.</param>
         /// <param name="environment">The host environment; Development shows the full error text in the viewer.</param>
@@ -59,6 +59,10 @@ namespace CatholicConnect.Report.API
                 configurator.UseAsyncEngine();
             });
             TrustedDataTypeRegistry.Register();
+            if (CriteriaOperator.GetCustomFunction(ArcTextFunction.FunctionName) is null)
+            {
+                CriteriaOperator.RegisterCustomFunction(new ArcTextFunction());
+            }
 
             return services;
         }

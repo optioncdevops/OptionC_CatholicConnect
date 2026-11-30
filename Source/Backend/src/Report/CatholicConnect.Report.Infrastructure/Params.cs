@@ -66,6 +66,12 @@ namespace CatholicConnect.Report.Infrastructure
 
             /// <summary>The status filter of the Diocese List (ParishAcutis.usp_Diocese_Manage): 1 closed, 0 open, NULL all.</summary>
             public const string IsClosed = "@IsClosed";
+
+            /// <summary>The parish of the signed-in user, from UserContextData (never the request): the scope of the Parish procedures.</summary>
+            public const string ParishId = "@ParishId";
+
+            /// <summary>The identifier of the record a report prints (the register entry of a sacrament certificate).</summary>
+            public const string Id = "@Id";
         }
 
         /// <summary>

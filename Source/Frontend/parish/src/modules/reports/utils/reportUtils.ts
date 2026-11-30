@@ -2,7 +2,7 @@ import type { Datum } from '@app/components/charts'
 import type { TableState } from '@app/components/dataTable'
 import type { LabelSheetItem, PrintableTableColumn } from '@app/components/ui'
 import { formatDate, formatDateTime, monthEndIsoDate, monthName, monthStartIsoDate, shiftIsoDate, todayIsoDate } from '@app/utilities/dateFormat'
-import { emptyToUndefined, intToText, joinFilled, toNumberOrUndefined } from '@app/utilities/valueConvert'
+import { emptyToUndefined, intToText, joinFilled, toNumberOrUndefined, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   BaptismReportRow,
   ConfirmationReportRow,
@@ -65,6 +65,10 @@ export const REPORT_PATHS = Object.freeze({
   mailingLabels: '/mailing-labels',
   massRequests: '/mass-request-report',
   print: '/report-print',
+  baptismCertificate: '/baptism-report-certificate',
+  eucharistCertificate: '/eucharist-report-certificate',
+  confirmationCertificate: '/confirmation-report-certificate',
+  matrimonyCertificate: '/matrimony-report-certificate',
 } as const)
 
 /** The titles of the reports (the API's `ReportTexts`), used for the page titles of the print and the names of the Excel files. */
@@ -509,3 +513,28 @@ export const MASS_REQUEST_PRINT_COLUMNS: PrintableTableColumn<MassRequestReportR
   { key: 'status', header: 'Status', cell: (row) => massRequestStatusText(row.status) },
   { key: 'requestedAt', header: 'Request Date', cell: (row) => formatDate(row.requestedAt) },
 ]
+
+/**
+ * The report names and URL parameter names of the Report API (its `PrintCatalog`; the backend names are the contract). A report URL is
+ * `{Name}?{parameter}={value}`, read by the DevExpress viewer endpoint `DXXRDV`.
+ */
+export const REPORT_VIEWER = Object.freeze({
+  baptismCertificate: 'BaptismCertificate',
+  eucharistCertificate: 'EucharistCertificate',
+  confirmationCertificate: 'ConfirmationCertificate',
+  matrimonyCertificate: 'MatrimonyCertificate',
+  idParameter: 'id',
+} as const)
+
+/** The name of a sacrament certificate report of the Report API (`REPORT_VIEWER`, without the id parameter). */
+export type CertificateReportName = Exclude<(typeof REPORT_VIEWER)[keyof typeof REPORT_VIEWER], typeof REPORT_VIEWER.idParameter>
+
+/** The report URL of a sacrament certificate of one entry (`ConfirmationCertificate?id=7`). */
+export const toCertificateReportUrl = (reportName: CertificateReportName, id: number): string =>
+  `${reportName}?${new URLSearchParams({ [REPORT_VIEWER.idParameter]: intToText(id) }).toString()}`
+
+/** The entry id the certificate page received in `location.state` (`{ id }`), or `undefined` when the state is missing or holds no positive id. */
+export const certificateIdFromState = (state: unknown): number | undefined => {
+  if (typeof state !== 'object' || state === null || !('id' in state)) return undefined
+  return typeof state.id === 'number' ? toPositiveInt(String(state.id)) : undefined
+}

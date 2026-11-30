@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
+import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
+import { Award } from '@app/components/icons/fontAwesome'
 import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert } from '@app/components/ui'
+import { Alert, Icon } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { intToText } from '@app/utilities/valueConvert'
 import { useBaptismReport } from '../hooks/useReports'
@@ -17,9 +19,13 @@ const PAGE_TITLE = 'Baptism Report'
 /**
  * Baptism Report (legacy `baptism-report`, feature 79; P78): the live baptism entries of the parish dated in the range, oldest first (the legacy page
  * called the Diocese report with the diocese and a parish select from the browser). Sorted on the server (`code`, `name`, `baptismDate`, `ministerName`). The last twelve months by default; Print and Export To Excel (the export also holds the parents and the register book reference in
- * their own columns).
+ * their own columns). The certificate icon of a row opens its Baptism Certificate (DevExpress, Report API) at `/baptism-report-certificate`.
  */
 export default function BaptismReportPage() {
+  //#region Hooks
+  const navigate = useNavigate()
+  //#endregion
+
   //#region States
   const [filters, setFilters] = useState<ReportRangeFormValues>(defaultYearFilters)
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
@@ -47,7 +53,10 @@ export default function BaptismReportPage() {
     { id: 'place', header: 'Place', accessorKey: 'place', enableSorting: false },
     { id: 'ministerName', header: 'Minister', accessorKey: 'ministerName' },
     { id: 'register', header: 'Register', accessorFn: (row) => registerReference(row), enableSorting: false },
-  ], [])
+    actionsColumn<BaptismReportRow>((row) => [
+      { key: 'certificate', id: 'ibtnBaptismCertificate', label: 'Generate Certificate', icon: <Icon as={Award} />, onSelect: () => { void navigate(REPORT_PATHS.baptismCertificate, { state: { id: row.id } }) } },
+    ], (row) => row.personName),
+  ], [navigate])
   //#endregion
 
   //#region Render
