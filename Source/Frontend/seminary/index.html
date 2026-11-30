@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="color-scheme" content="light" />
+    <title>Seminary Portal - Catholic Connect</title>
+    <script>
+      // Light is the default (not the OS setting); only a saved dark choice applies, before first paint so there is no flash.
+      try {
+        var t = localStorage.getItem('cc-theme');
+        if (t === 'dark') document.documentElement.classList.add('dark');
+      } catch (e) {}
+    </script>
+    <style>
+      /* The first paint, before any script runs: the same loader as the app's PageSpinner (a short sliding bar and a quiet "Loading…" line) on the page colour, so the wait looks the same from the first byte to the last. React replaces it as soon as it renders. */
+      html, body { margin: 0; background: #f8f9fd; }
+      html.dark, html.dark body { background: #121a2b; }
+      .boot { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; color: #7041c6; opacity: 0; animation: boot-in 200ms ease-out 250ms forwards; }
+      html.dark .boot { color: #9570db; }
+      .boot-mark { position: relative; display: flex; width: 64px; height: 64px; align-items: center; justify-content: center; }
+      .boot-ring { position: absolute; inset: 0; border-radius: 9999px; background: conic-gradient(from 0deg, transparent 0 30%, currentColor 100%); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px)); mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px)); animation: boot-spin 0.9s linear infinite; }
+      .boot-mark img { width: 28px; height: 28px; animation: boot-pulse 1.6s ease-in-out infinite; }
+      .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+      @keyframes boot-in { to { opacity: 1; } }
+      @keyframes boot-spin { to { transform: rotate(360deg); } }
+      @keyframes boot-pulse { 50% { opacity: 0.6; transform: scale(0.94); } }
+      @media (prefers-reduced-motion: reduce) { .boot { animation: none; opacity: 1; } .boot-ring, .boot-mark img { animation: none; } }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <div class="boot" role="status">
+        <span class="boot-mark" aria-hidden="true"><span class="boot-ring"></span><img src="/favicon.svg" alt="" width="28" height="28" /></span>
+        <span class="sr-only">Loading</span>
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
