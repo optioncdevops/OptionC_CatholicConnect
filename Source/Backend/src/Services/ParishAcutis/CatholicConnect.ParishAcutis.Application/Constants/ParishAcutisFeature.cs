@@ -41,7 +41,10 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
         Organizations = 14,
 
         /// <summary>The Donor and Event access of each organisation, moved from the Donor SuperAdmin (menu "Organization Access Rights", script 579).</summary>
-        OrganizationAccessRights = 15
+        OrganizationAccessRights = 15,
+
+        /// <summary>The queue of the automatic CFR sync of the parishes (menu "CFR Sync Queue", script 601): shows what waits or failed and lets a user queue a parish again.</summary>
+        CfrSyncQueue = 16
     }
 
     /// <summary>
