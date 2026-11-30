@@ -58,6 +58,30 @@ export interface OnlineHistoryItem {
   paymentMethod: string | null
 }
 
+/** What can be reversed of an online donation (`Payment/GetReversal`): the full amount only, voided before settlement or refunded after. */
+export interface PaymentReversal {
+  donationId: number
+  amount: number
+  paymentStatusId: number
+  /** 1 Card, 2 eCheck. */
+  methodType: number
+  hasReversal: boolean
+  /** A void or refund is in progress (another request holds the server's claim); neither button applies. */
+  isPending: boolean
+  canVoid: boolean
+  canRefund: boolean
+}
+
+/** The answer of `Payment/Void` and `Payment/Refund` (a 422 carries MattMoney's `providerMessage` too). */
+export interface PaymentReversed {
+  refundId: number
+  paymentStatusId: number
+  providerMessage: string | null
+}
+
+/** Void or Refund. */
+export type ReversalKind = 'void' | 'refund'
+
 /** The Donation History of one row of the Online Cash list, returned whole, with its grand total. */
 export interface OnlineHistory {
   items: OnlineHistoryItem[]

@@ -7,8 +7,8 @@ import { idToText, toNumberOrUndefined, toPositiveInt } from '@app/utilities/val
 import type { WishlistEntry, WishlistGroup, WishlistItem, WishlistPayInput, WishlistPayResult } from '../types/Wishlist.types'
 import { DONATE_AS_IDS } from '../validators/Wishlist.validator'
 
-/** The path of My Wishlist (the Donor menu path 311, seeded by the database). */
-export const WISHLIST_PATHS = Object.freeze({ list: '/wishlist', eventDetails: '/event-details' } as const)
+/** The path of My Wishlist (the Donor menu path 311, seeded by the database), the event details and My Payment Methods (menu 316, where the Primary method Pay charges is chosen). */
+export const WISHLIST_PATHS = Object.freeze({ list: '/wishlist', eventDetails: '/event-details', paymentMethods: '/payment-methods' } as const)
 
 /** Donate As (legacy Individual / Group). */
 export const DONATE_AS_OPTIONS: readonly Option[] = Object.freeze([
@@ -73,10 +73,3 @@ export const payResultFromError = (error: unknown): WishlistPayResult | undefine
   const data = error.body.resultData
   return typeof data === 'object' && data !== null && 'rows' in data && Array.isArray(data.rows) ? (data as WishlistPayResult) : undefined
 }
-
-/** Opens the MattMoney page in this tab (a full-page redirect, contract 2: the page returns to `/payment-return`). */
-export const openPaymentPage = (url: string): void => { window.location.assign(url) }
-
-/** The organisation the account set-up opens with: the first row that can take payments, else the signed-in organisation. */
-export const accountSetupOrganization = (items: readonly WishlistItem[], sessionOrganizationId: number | undefined): number | undefined =>
-  items.find((item) => item.canPay)?.organizationId ?? sessionOrganizationId

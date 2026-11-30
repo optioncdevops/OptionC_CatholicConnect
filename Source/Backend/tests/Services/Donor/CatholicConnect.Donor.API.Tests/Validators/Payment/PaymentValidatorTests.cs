@@ -1,109 +1,167 @@
 namespace CatholicConnect.Donor.API.Tests.Validators.Payment
 {
     /// <summary>
-    /// Tests of the callback validator (the legacy api/UpdatePaymentStatus accepted any status): the reference required and at most 100
-    /// characters, only the statuses a provider may send, the reason at most 250 characters.
+    /// Tests of the payment validators (contract v3, MattMoney's own rules plus a Luhn check): the Payment Settings, a card (type, length,
+    /// prefix of the type, check digit, expiry, CVV), a bank account (holder type, routing and account numbers), the holder names, the keys and
+    /// the choice of Make Donation (exactly one of a saved method and a new one).
     /// </summary>
     public class PaymentValidatorTests
     {
-        /// <summary>A Funded and a Rejected callback with a reason are valid.</summary>
-        [Fact]
-        public void Callback_Valid_IsValid()
+        /// <summary>A valid Visa card of organisation 1040.</summary>
+        /// <returns>The card.</returns>
+        private static PaymentMethodAddDTO Card()
         {
-            var validator = new PaymentCallbackDTOValidator();
-
-            Assert.True(validator.Validate(new PaymentCallbackDTO { ProviderReference = "STUB-1", PaymentStatusId = 3 }).IsValid);
-            Assert.True(validator.Validate(new PaymentCallbackDTO { ProviderReference = new string('r', PaymentLimits.ProviderReferenceMaxLength), PaymentStatusId = 2, FailedReason = new string('x', PaymentLimits.FailedReasonMaxLength) }).IsValid);
+            return new PaymentMethodAddDTO { OrganizationId = 1040, MethodType = PaymentLimits.MethodCard, HolderFirstName = "Mary-Jane", HolderLastName = "O'Neil", CardType = PaymentLimits.CardVisa, CardNumber = "4111111111111111", ExpirationMonth = 12, ExpirationYear = DateTime.UtcNow.Year + 1, Cvv = "123" };
         }
 
-        /// <summary>A missing or too long reference answers 400 with its message.</summary>
-        [Fact]
-        public void Callback_Reference_IsRequiredAndLimited()
+        /// <summary>A valid bank account of organisation 1040.</summary>
+        /// <returns>The account.</returns>
+        private static PaymentMethodAddDTO Bank()
         {
-            var validator = new PaymentCallbackDTOValidator();
-
-            Assert.Equal(DonorMessages.ProviderReferenceRequired, Assert.Single(validator.Validate(new PaymentCallbackDTO { PaymentStatusId = 3 }).Errors).ErrorMessage);
-            Assert.Equal(DonorMessages.ProviderReferenceTooLong, Assert.Single(validator.Validate(new PaymentCallbackDTO { ProviderReference = new string('r', PaymentLimits.ProviderReferenceMaxLength + 1), PaymentStatusId = 3 }).Errors).ErrorMessage);
+            return new PaymentMethodAddDTO { OrganizationId = 1040, MethodType = PaymentLimits.MethodECheck, HolderFirstName = "Jane", HolderLastName = "Doe", AchHolderType = PaymentLimits.AchHolderPersonal, RoutingNumber = "011000015", AccountNumber = "000123456789" };
         }
 
-        /// <summary>Pending and unknown codes cannot come from a provider.</summary>
-        /// <param name="status">The status.</param>
+        /// <summary>The messages of a validation.</summary>
+        /// <param name="input">The method.</param>
+        /// <returns>The messages.</returns>
+        private static List<string> Errors(PaymentMethodAddDTO input)
+        {
+            return [.. new PaymentMethodAddDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage)];
+        }
+
+        /// <summary>Payment Settings: MattMoney's id above 0, a key at most 200 characters (empty allowed).</summary>
+        [Fact]
+        public void Settings_Rules()
+        {
+            var validator = new PaymentSettingsDTOValidator();
+
+            Assert.True(validator.Validate(new PaymentSettingsDTO { ProviderOrganizationId = 10283 }).IsValid);
+            Assert.Equal(DonorMessages.ProviderOrganizationRequired, Assert.Single(validator.Validate(new PaymentSettingsDTO()).Errors).ErrorMessage);
+            Assert.Equal(DonorMessages.OrgKeyTooLong, Assert.Single(validator.Validate(new PaymentSettingsDTO { ProviderOrganizationId = 1, OrgKey = new string('k', PaymentLimits.OrgKeyMaxLength + 1) }).Errors).ErrorMessage);
+        }
+
+        /// <summary>A valid card and a valid bank account pass; the test cards of the four brands pass.</summary>
+        /// <param name="cardType">The card type.</param>
+        /// <param name="number">The number.</param>
         [Theory]
-        [InlineData(-1)]
-        [InlineData(7)]
-        [InlineData(8)]
-        public void Callback_StatusNotFromAProvider_FailsWithPaymentStatusInvalid(int status)
+        [InlineData(PaymentLimits.CardVisa, "4111111111111111")]
+        [InlineData(PaymentLimits.CardMasterCard, "5555555555554444")]
+        [InlineData(PaymentLimits.CardMasterCard, "2223003122003222")]
+        [InlineData(PaymentLimits.CardDiscover, "6011111111111117")]
+        [InlineData(PaymentLimits.CardAmex, "378282246310005")]
+        public void Card_ValidNumbers_Pass(int cardType, string number)
         {
-            Assert.Equal(DonorMessages.PaymentStatusInvalid, Assert.Single(new PaymentCallbackDTOValidator().Validate(new PaymentCallbackDTO { ProviderReference = "STUB-1", PaymentStatusId = status }).Errors).ErrorMessage);
+            var card = Card();
+            card.CardType = cardType;
+            card.CardNumber = number;
+            card.Cvv = cardType == PaymentLimits.CardAmex ? "1234" : "123";
+
+            Assert.Empty(Errors(card));
+            Assert.Empty(Errors(Bank()));
         }
 
-        /// <summary>The later moves of contract 5 are accepted: a void (4), a reversal (5), a dispute (6) and an ACH return (2).</summary>
-        /// <param name="status">The status.</param>
+        /// <summary>A wrong length, a letter, a wrong check digit and a number of another brand are refused.</summary>
+        /// <param name="cardType">The card type.</param>
+        /// <param name="number">The number.</param>
+        /// <param name="message">The expected message.</param>
         [Theory]
-        [InlineData(2)]
-        [InlineData(4)]
-        [InlineData(5)]
-        [InlineData(6)]
-        public void Callback_LaterMoves_AreValid(int status)
+        [InlineData(PaymentLimits.CardVisa, "411111111111111", DonorMessages.CardNumberInvalid)]
+        [InlineData(PaymentLimits.CardVisa, "41111111111111a1", DonorMessages.CardNumberInvalid)]
+        [InlineData(PaymentLimits.CardVisa, "4111111111111112", DonorMessages.CardNumberInvalid)]
+        [InlineData(PaymentLimits.CardVisa, "5555555555554444", DonorMessages.CardNumberTypeMismatch)]
+        [InlineData(PaymentLimits.CardAmex, "4111111111111111", DonorMessages.CardNumberInvalid)]
+        [InlineData(PaymentLimits.CardDiscover, "4111111111111111", DonorMessages.CardNumberTypeMismatch)]
+        public void Card_BadNumbers_AreRefused(int cardType, string number, string message)
         {
-            Assert.True(new PaymentCallbackDTOValidator().Validate(new PaymentCallbackDTO { ProviderReference = "MM-1", PaymentStatusId = status }).IsValid);
+            var card = Card();
+            card.CardType = cardType;
+            card.CardNumber = number;
+
+            Assert.Equal([message], Errors(card));
         }
 
-        /// <summary>The echoed donation and payer of a callback (contract v2) may be 0 but never negative.</summary>
+        /// <summary>An expired card, a bad month, a bad CVV and a missing card type are refused.</summary>
         [Fact]
-        public void Callback_EchoedIds_AreNotNegative()
+        public void Card_ExpiryCvvAndType_AreChecked()
         {
-            var validator = new PaymentCallbackDTOValidator();
+            var expired = Card();
+            expired.ExpirationYear = DateTime.UtcNow.Year - 1;
+            var month = Card();
+            month.ExpirationMonth = 13;
+            var cvv = Card();
+            cvv.Cvv = "12a";
+            var type = Card();
+            type.CardType = 9;
 
-            Assert.True(validator.Validate(new PaymentCallbackDTO { ProviderReference = "MM-1", PaymentStatusId = 3, PaymentId = 501, PartnerUserId = 1396 }).IsValid);
-            Assert.Equal(DonorMessages.PaymentCallbackIdsInvalid, Assert.Single(validator.Validate(new PaymentCallbackDTO { ProviderReference = "MM-1", PaymentStatusId = 3, PaymentId = -1 }).Errors).ErrorMessage);
-            Assert.Equal(DonorMessages.PaymentCallbackIdsInvalid, Assert.Single(validator.Validate(new PaymentCallbackDTO { ProviderReference = "MM-1", PaymentStatusId = 3, PartnerUserId = -1 }).Errors).ErrorMessage);
+            Assert.Equal([DonorMessages.CardExpired], Errors(expired));
+            Assert.Equal([DonorMessages.CardExpiryInvalid], Errors(month));
+            Assert.Equal([DonorMessages.CvvInvalid], Errors(cvv));
+            Assert.Contains(DonorMessages.CardTypeInvalid, Errors(type));
         }
 
-        /// <summary>A settings push needs both ids above 0.</summary>
+        /// <summary>A bank account: holder type, routing 9 digits, account 7 to 17 digits.</summary>
         [Fact]
-        public void OrganizationSettings_Ids_AreRequired()
+        public void Bank_Rules()
         {
-            var validator = new PaymentOrganizationSettingsDTOValidator();
+            var holder = Bank();
+            holder.AchHolderType = 2;
+            var routing = Bank();
+            routing.RoutingNumber = "01100001";
+            var account = Bank();
+            account.AccountNumber = "123456";
 
-            Assert.True(validator.Validate(new PaymentOrganizationSettingsDTO { PartnerOrganizationId = 1040, MMOrganizationId = 77, IsActive = true, IsCardEnabled = true }).IsValid);
-            Assert.Equal(DonorMessages.OrganizationRequired, Assert.Single(validator.Validate(new PaymentOrganizationSettingsDTO { MMOrganizationId = 77 }).Errors).ErrorMessage);
-            Assert.Equal(DonorMessages.ProviderOrganizationRequired, Assert.Single(validator.Validate(new PaymentOrganizationSettingsDTO { PartnerOrganizationId = 1040 }).Errors).ErrorMessage);
+            Assert.Equal([DonorMessages.AchHolderTypeInvalid], Errors(holder));
+            Assert.Equal([DonorMessages.RoutingNumberInvalid], Errors(routing));
+            Assert.Equal([DonorMessages.BankAccountNumberInvalid], Errors(account));
         }
 
-        /// <summary>An account set-up and a registration need an organisation id above 0.</summary>
+        /// <summary>The type, the organisation and the holder names are checked; a name with digits or over 32 characters is refused.</summary>
         [Fact]
-        public void SetupAndRegister_Organization_IsRequired()
+        public void TypeOrganizationAndHolder_AreChecked()
         {
-            Assert.True(new PaymentAccountSetupDTOValidator().Validate(new PaymentAccountSetupDTO { OrganizationId = 1040 }).IsValid);
-            Assert.Equal(DonorMessages.OrganizationRequired, Assert.Single(new PaymentAccountSetupDTOValidator().Validate(new PaymentAccountSetupDTO()).Errors).ErrorMessage);
-            Assert.True(new PaymentOrganizationRegisterDTOValidator().Validate(new PaymentOrganizationRegisterDTO { OrganizationId = 1040 }).IsValid);
-            Assert.Equal(DonorMessages.OrganizationRequired, Assert.Single(new PaymentOrganizationRegisterDTOValidator().Validate(new PaymentOrganizationRegisterDTO { OrganizationId = -1 }).Errors).ErrorMessage);
+            var type = Card();
+            type.MethodType = 3;
+            var organization = Card();
+            organization.OrganizationId = 0;
+            var digits = Card();
+            digits.HolderFirstName = "Jane2";
+            var longName = Card();
+            longName.HolderLastName = new string('a', PaymentLimits.HolderNameMaxLength + 1);
+            var empty = Card();
+            empty.HolderFirstName = string.Empty;
+
+            Assert.Contains(DonorMessages.PaymentMethodTypeInvalid, Errors(type));
+            Assert.Equal([DonorMessages.OrganizationRequired], Errors(organization));
+            Assert.Equal([DonorMessages.HolderNameInvalid], Errors(digits));
+            Assert.Equal([DonorMessages.HolderNameInvalid], Errors(longName));
+            Assert.Equal([DonorMessages.HolderFirstNameRequired], Errors(empty));
         }
 
-        /// <summary>A well-formed return is valid; each malformed field answers its message.</summary>
+        /// <summary>The keys: a method and a donation above 0; the list needs an organisation.</summary>
         [Fact]
-        public void Return_Fields_AreChecked()
+        public void Keys_AreAboveZero()
         {
-            var validator = new PaymentReturnDTOValidator();
-            var valid = new PaymentReturnDTO { PaymentId = 501, PartnerUserId = 1396, MMUserId = 9, ResultCode = 0, RefId = "MM-1", TotalAmount = "10.00", T = 1_800_000_000, Sig = new string('a', PaymentLimits.SignatureLength) };
-
-            Assert.True(validator.Validate(valid).IsValid);
-            Assert.Equal(DonorMessages.PaymentReturnIdInvalid, Assert.Single(validator.Validate(new PaymentReturnDTO { PaymentId = -1, PartnerUserId = 1, T = 1, Sig = valid.Sig }).Errors).ErrorMessage);
-            Assert.Equal(DonorMessages.PaymentReturnResultInvalid, Assert.Single(validator.Validate(new PaymentReturnDTO { ResultCode = 3, PartnerUserId = 1, T = 1, Sig = valid.Sig }).Errors).ErrorMessage);
-            Assert.Equal(DonorMessages.ProviderReferenceTooLong, Assert.Single(validator.Validate(new PaymentReturnDTO { PartnerUserId = 1, RefId = new string('r', PaymentLimits.ProviderReferenceMaxLength + 1), T = 1, Sig = valid.Sig }).Errors).ErrorMessage);
-            Assert.Equal(DonorMessages.PaymentReturnAmountTooLong, Assert.Single(validator.Validate(new PaymentReturnDTO { PartnerUserId = 1, TotalAmount = new string('1', PaymentLimits.ReturnAmountMaxLength + 1), T = 1, Sig = valid.Sig }).Errors).ErrorMessage);
-            Assert.Equal(DonorMessages.PaymentReturnTimeRequired, Assert.Single(validator.Validate(new PaymentReturnDTO { PartnerUserId = 1, Sig = valid.Sig }).Errors).ErrorMessage);
-            Assert.Equal(DonorMessages.PaymentReturnSignatureInvalid, Assert.Single(validator.Validate(new PaymentReturnDTO { PartnerUserId = 1, T = 1, Sig = new string('z', PaymentLimits.SignatureLength) }).Errors).ErrorMessage);
-            Assert.Equal(DonorMessages.PaymentReturnSignatureInvalid, Assert.Single(validator.Validate(new PaymentReturnDTO { PartnerUserId = 1, T = 1, Sig = "ab" }).Errors).ErrorMessage);
-            Assert.Equal(DonorMessages.PaymentReturnPartnerRequired, Assert.Single(validator.Validate(new PaymentReturnDTO { T = 1, Sig = valid.Sig }).Errors).ErrorMessage);
+            Assert.Equal(DonorMessages.PaymentMethodIdRequired, Assert.Single(new PaymentMethodKeyDTOValidator().Validate(new PaymentMethodKeyDTO()).Errors).ErrorMessage);
+            Assert.Equal(DonorMessages.ReversalDonationRequired, Assert.Single(new PaymentReversalKeyDTOValidator().Validate(new PaymentReversalKeyDTO()).Errors).ErrorMessage);
+            Assert.Equal(DonorMessages.OrganizationRequired, Assert.Single(new PaymentMethodQueryDTOValidator().Validate(new PaymentMethodQueryDTO()).Errors).ErrorMessage);
+            Assert.True(new PaymentReversalKeyDTOValidator().Validate(new PaymentReversalKeyDTO { DonationId = 501 }).IsValid);
         }
 
-        /// <summary>A reason above 250 characters answers 400.</summary>
+        /// <summary>The choice of Make Donation: exactly one of a saved method and a new one; a new one is validated without its organisation.</summary>
         [Fact]
-        public void Callback_ReasonTooLong_FailsWithFailedReasonTooLong()
+        public void Choice_ExactlyOne()
         {
-            Assert.Equal(DonorMessages.FailedReasonTooLong, Assert.Single(new PaymentCallbackDTOValidator().Validate(new PaymentCallbackDTO { ProviderReference = "STUB-1", PaymentStatusId = 2, FailedReason = new string('x', PaymentLimits.FailedReasonMaxLength + 1) }).Errors).ErrorMessage);
+            var validator = new PaymentChoiceDTOValidator();
+            var card = Card();
+            card.OrganizationId = 0;
+            var bad = Card();
+            bad.CardNumber = "4111111111111112";
+
+            Assert.True(validator.Validate(new PaymentChoiceDTO { PaymentMethodId = 31 }).IsValid);
+            Assert.True(validator.Validate(new PaymentChoiceDTO { NewPaymentMethod = card }).IsValid);
+            Assert.Equal(DonorMessages.PaymentMethodChoiceRequired, Assert.Single(validator.Validate(new PaymentChoiceDTO()).Errors).ErrorMessage);
+            Assert.Equal(DonorMessages.PaymentMethodChoiceRequired, Assert.Single(validator.Validate(new PaymentChoiceDTO { PaymentMethodId = 31, NewPaymentMethod = card }).Errors).ErrorMessage);
+            Assert.Equal(DonorMessages.CardNumberInvalid, Assert.Single(validator.Validate(new PaymentChoiceDTO { NewPaymentMethod = bad }).Errors).ErrorMessage);
         }
     }
 }

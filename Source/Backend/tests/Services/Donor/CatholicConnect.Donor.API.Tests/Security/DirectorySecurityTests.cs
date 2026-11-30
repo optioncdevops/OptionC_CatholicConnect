@@ -9,7 +9,7 @@ namespace CatholicConnect.Donor.API.Tests.Security
     /// </summary>
     public class DirectorySecurityTests
     {
-        private static readonly Type[] _controllers = [typeof(LookupController), typeof(OrganizationController), typeof(DonorController), typeof(ProfileController), typeof(GroupController), typeof(MembershipController), typeof(SubscriptionController), typeof(DonorImportController)];
+        private static readonly Type[] _controllers = [typeof(LookupController), typeof(DonorController), typeof(ProfileController), typeof(GroupController), typeof(MembershipController), typeof(SubscriptionController), typeof(DonorImportController)];
 
         private static async Task<(bool Ran, ObjectResult? Refusal)> Run(Type controller, UserContextData user)
         {
@@ -47,7 +47,6 @@ namespace CatholicConnect.Donor.API.Tests.Security
 
         [Theory]
         [InlineData(typeof(LookupController))]
-        [InlineData(typeof(OrganizationController))]
         [InlineData(typeof(DonorController))]
         [InlineData(typeof(ProfileController))]
         [InlineData(typeof(GroupController))]
@@ -63,8 +62,7 @@ namespace CatholicConnect.Donor.API.Tests.Security
         }
 
         [Theory]
-        [InlineData(typeof(OrganizationController), DonorRole.Admin)]
-        [InlineData(typeof(OrganizationController), DonorRole.Donor)]
+        [InlineData(typeof(LookupController), DonorRole.SuperAdmin)]
         [InlineData(typeof(DonorController), DonorRole.SuperAdmin)]
         [InlineData(typeof(DonorController), DonorRole.Donor)]
         [InlineData(typeof(ProfileController), DonorRole.SuperAdmin)]
@@ -84,9 +82,8 @@ namespace CatholicConnect.Donor.API.Tests.Security
         }
 
         [Theory]
-        [InlineData(typeof(LookupController), DonorRole.SuperAdmin)]
+        [InlineData(typeof(LookupController), DonorRole.Admin)]
         [InlineData(typeof(LookupController), DonorRole.Donor)]
-        [InlineData(typeof(OrganizationController), DonorRole.SuperAdmin)]
         [InlineData(typeof(DonorController), DonorRole.Admin)]
         [InlineData(typeof(ProfileController), DonorRole.Admin)]
         [InlineData(typeof(ProfileController), DonorRole.Donor)]

@@ -1,7 +1,7 @@
 namespace CatholicConnect.Donor.API.Tests.Controllers.SurveyReport
 {
     /// <summary>
-    /// Tests of SurveyReportController: a token and the Admin or SuperAdmin role on the class (the legacy report APIs had no scope, defect 1),
+    /// Tests of SurveyReportController: a token and the Admin role on the class (SuperAdmin retired, script 070) (the legacy report APIs had no scope, defect 1),
     /// every action a GET, the service call, the status mapping and the Excel file.
     /// </summary>
     public class SurveyReportControllerTests
@@ -15,14 +15,14 @@ namespace CatholicConnect.Donor.API.Tests.Controllers.SurveyReport
             return new SurveyReportController(_service) { ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() } };
         }
 
-        /// <summary>The class needs a token and the Admin or SuperAdmin role; every action is a GET and none is anonymous.</summary>
+        /// <summary>The class needs a token and the Admin role; every action is a GET and none is anonymous.</summary>
         [Fact]
-        public void Class_IsAdminOrSuperAdminWithGets()
+        public void Class_IsAdminWithGets()
         {
             var actions = typeof(SurveyReportController).GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly);
 
             Assert.NotNull(typeof(SurveyReportController).GetCustomAttribute<AuthorizeAttribute>());
-            Assert.Equal([DonorRole.Admin, DonorRole.SuperAdmin], typeof(SurveyReportController).GetCustomAttribute<DonorRoleAccessAttribute>()!.Roles);
+            Assert.Equal([DonorRole.Admin], typeof(SurveyReportController).GetCustomAttribute<DonorRoleAccessAttribute>()!.Roles);
             Assert.All(actions, method => Assert.NotNull(method.GetCustomAttribute<HttpGetAttribute>()));
             Assert.All(actions, method => Assert.Null(method.GetCustomAttribute<AllowAnonymousAttribute>()));
         }

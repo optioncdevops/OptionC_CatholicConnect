@@ -1,7 +1,7 @@
 namespace CatholicConnect.Donor.Application.Contracts.Dashboard
 {
     /// <summary>
-    /// Business logic of the Donor, Admin and Super Admin dashboards and the donor's notification bell (Donor phase 7, PHASE.md 2.2; items
+    /// Business logic of the Donor and Admin dashboards and the donor's notification bell (Donor phase 7, PHASE.md 2.2; items
     /// D-A.15, D-A.16).
     /// </summary>
     public interface IDashboardService
@@ -35,20 +35,6 @@ namespace CatholicConnect.Donor.Application.Contracts.Dashboard
         /// </remarks>
         /// <returns>ResultArgs with the dashboard.</returns>
         Task<ResultArgs> GetAdminDashboardAsync();
-
-        /// <summary>
-        /// Returns the Super Admin organisation counters.
-        /// </summary>
-        /// <remarks>
-        /// Purpose: The Super Admin dashboard.
-        /// Request Flow: DashboardController.GetSuperAdminDashboard() -> IDashboardService.GetSuperAdminDashboardAsync() -> IDashboardRepository.GetSuperAdminDashboardAsync().
-        /// Validation Details: None.
-        /// Business Logic: None.
-        /// Repository Interaction: Calls IDashboardRepository.GetSuperAdminDashboardAsync().
-        /// Response Details: Success with a SuperAdminDashboardResult; InternalServerError.
-        /// </remarks>
-        /// <returns>ResultArgs with the counters.</returns>
-        Task<ResultArgs> GetSuperAdminDashboardAsync();
 
         /// <summary>
         /// Returns the signed-in donor's notification bell.

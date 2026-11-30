@@ -10,6 +10,8 @@
 # the '<tag>.pending' and '<tag>.signup' e-mails, organisation invitations as Ref rows of donor A); part 2 added DonorImport (a small
 # workbook built in memory as a raw .xlsx package with the '<tag>.imp1..3' e-mails, validate, commit, revert list, revert; the cleanup also
 # removes the revert-list rows of the test organisations).
+# Script 070 (2026-11-30) retired the SuperAdmin and removed Donor's Organization API (managed in the Acutis portal): organisation N and its
+# first Admin, and the logos of B and N, are written in the setup; the Organization region checks that the API is gone.
 param([string]$BaseUrl = 'http://localhost:5086')
 
 $ErrorActionPreference = 'Stop'
@@ -133,10 +135,12 @@ BEGIN TRANSACTION;
 DECLARE @Today date = CAST(GETDATE() AS date);
 INSERT INTO dbo.Organizations (OrganizationName, IsDMSAccess, DMSStartDate, DMSEndDate, CreatedDate, SchoolEMail, OrgState, OrgCountry) VALUES
  ('E2E Org A $tag', 1, DATEADD(DAY, -1, @Today), DATEADD(YEAR, 1, @Today), @Today, '$($mail.orgA)', 'NY', 'United States'),
- ('E2E Org B $tag', 1, DATEADD(DAY, -1, @Today), DATEADD(YEAR, 1, @Today), @Today, NULL, 'NY', 'United States');
+ ('E2E Org B $tag', 1, DATEADD(DAY, -1, @Today), DATEADD(YEAR, 1, @Today), @Today, NULL, 'NY', 'United States'),
+ ('E2E Org N $tag', 1, @Today, DATEADD(YEAR, 1, @Today), @Today, '$($mail.newOrg)', 'NY', 'United States');
 DECLARE @A int = (SELECT OrganizationId FROM dbo.Organizations WHERE OrganizationName = 'E2E Org A $tag');
 DECLARE @B int = (SELECT OrganizationId FROM dbo.Organizations WHERE OrganizationName = 'E2E Org B $tag');
-DECLARE @p1 varbinary(512), @p2 varbinary(512), @p3 varbinary(512), @p4 varbinary(512), @p5 varbinary(512), @p6 varbinary(512), @p7 varbinary(512);
+DECLARE @N int = (SELECT OrganizationId FROM dbo.Organizations WHERE OrganizationName = 'E2E Org N $tag');
+DECLARE @p1 varbinary(512), @p2 varbinary(512), @p3 varbinary(512), @p4 varbinary(512), @p5 varbinary(512), @p6 varbinary(512), @p7 varbinary(512), @p8 varbinary(512);
 EXEC dbo.usp_Password_Encrypt @Password = N'$($pass.sa)', @PasswordEncrypted = @p1 OUTPUT;
 EXEC dbo.usp_Password_Encrypt @Password = N'$($pass.admin)', @PasswordEncrypted = @p2 OUTPUT;
 EXEC dbo.usp_Password_Encrypt @Password = N'$($pass.adminB)', @PasswordEncrypted = @p3 OUTPUT;
@@ -144,6 +148,7 @@ EXEC dbo.usp_Password_Encrypt @Password = N'$($pass.admin2)', @PasswordEncrypted
 EXEC dbo.usp_Password_Encrypt @Password = N'$($pass.donor)', @PasswordEncrypted = @p5 OUTPUT;
 EXEC dbo.usp_Password_Encrypt @Password = N'$($pass.donorB)', @PasswordEncrypted = @p6 OUTPUT;
 EXEC dbo.usp_Password_Encrypt @Password = N'$($pass.existing)', @PasswordEncrypted = @p7 OUTPUT;
+EXEC dbo.usp_Password_Encrypt @Password = N'$passNewOrgAdmin', @PasswordEncrypted = @p8 OUTPUT;
 INSERT INTO dbo.UserDetails (OrgId, MasterUserId, FirstName, LastName, Email, PasswordEncrypted, CreatedDate, CreatedBy, DMSRoleId, IsDMSAccess, IsDeleted, IsLastInsertedRow, JoinedDate, PhoneNumber, Gender) VALUES
  (@A, 0, 'E2E', 'Super',    '$($mail.sa)',       @p1, GETDATE(), 0, 1, 1, 0, 0, GETDATE(), '5550000001', 1),
  (@A, 0, 'E2E', 'Admin',    '$($mail.admin)',    @p2, GETDATE(), 0, 2, 1, 0, 0, GETDATE(), '5550000002', 1),
@@ -151,7 +156,8 @@ INSERT INTO dbo.UserDetails (OrgId, MasterUserId, FirstName, LastName, Email, Pa
  (@A, 0, 'E2E', 'Admin2',   '$($mail.admin2)',   @p4, GETDATE(), 0, 2, 1, 0, 0, GETDATE(), '5550000004', 2),
  (@A, 0, 'E2E', 'Donor',    '$($mail.donor)',    @p5, GETDATE(), 0, 3, 1, 0, 0, GETDATE(), '5550000005', 2),
  (@B, 0, 'E2E', 'DonorB',   '$($mail.donorB)',   @p6, GETDATE(), 0, 3, 1, 0, 0, GETDATE(), '5550000006', 1),
- (@B, 0, 'E2E', 'Existing', '$($mail.existing)', @p7, GETDATE(), 0, 3, 1, 0, 0, GETDATE(), '5550000007', 1);
+ (@B, 0, 'E2E', 'Existing', '$($mail.existing)', @p7, GETDATE(), 0, 3, 1, 0, 0, GETDATE(), '5550000007', 1),
+ (@N, 0, 'Admin',  'Admin',    '$($mail.newOrg)',   @p8, GETDATE(), 0, 2, 1, 0, 0, GETDATE(), '5550000008', 1);
 DECLARE @DonorA int = (SELECT UserId FROM dbo.UserDetails WHERE Email = '$($mail.donor)');
 DECLARE @DonorB int = (SELECT UserId FROM dbo.UserDetails WHERE Email = '$($mail.donorB)');
 INSERT INTO Donor.GroupsDetails (GroupName, CreatedBy, CreatedDate, IsDeleted, OrgId, Purpose, IsFamilyGroup) VALUES
@@ -161,15 +167,17 @@ DECLARE @GB int = (SELECT GroupId FROM Donor.GroupsDetails WHERE GroupName = 'E2
 INSERT INTO Donor.DonorGroupMembers (GroupId, DonorId, IsGroupAdmin, StatusId, AcceptedDate, IsDeleted, Email, Issubscribed) VALUES
  (@GA, @DonorA, 1, 2, GETDATE(), 0, '$($mail.donor)', 1), (@GB, @DonorB, 1, 2, GETDATE(), 0, '$($mail.donorB)', 1);
 COMMIT TRANSACTION;
-SELECT CONCAT(@A, '|', @B, '|', @DonorA, '|', @DonorB, '|', (SELECT UserId FROM dbo.UserDetails WHERE Email = '$($mail.admin)'), '|', (SELECT UserId FROM dbo.UserDetails WHERE Email = '$($mail.admin2)'), '|', @GA, '|', @GB, '|', (SELECT UserId FROM dbo.UserDetails WHERE Email = '$($mail.existing)'));
+SELECT CONCAT(@A, '|', @B, '|', @DonorA, '|', @DonorB, '|', (SELECT UserId FROM dbo.UserDetails WHERE Email = '$($mail.admin)'), '|', (SELECT UserId FROM dbo.UserDetails WHERE Email = '$($mail.admin2)'), '|', @GA, '|', @GB, '|', (SELECT UserId FROM dbo.UserDetails WHERE Email = '$($mail.existing)'), '|', @N);
 "@
     $ids = (Get-SqlValue $setup).Split('|')
-    $orgA = [int]$ids[0]; $orgB = [int]$ids[1]; $donorA = [int]$ids[2]; $donorB = [int]$ids[3]; $adminA = [int]$ids[4]; $admin2 = [int]$ids[5]; $groupA = [int]$ids[6]; $groupB = [int]$ids[7]; $existingId = [int]$ids[8]
+    $orgA = [int]$ids[0]; $orgB = [int]$ids[1]; $donorA = [int]$ids[2]; $donorB = [int]$ids[3]; $adminA = [int]$ids[4]; $admin2 = [int]$ids[5]; $groupA = [int]$ids[6]; $groupB = [int]$ids[7]; $existingId = [int]$ids[8]; $newOrg = [int]$ids[9]
 
+    $logoDir = Join-Path $fileRoot 'OrganizationLogo'; New-Item -ItemType Directory -Force $logoDir | Out-Null
+    foreach ($o in @($orgB, $newOrg)) { [IO.File]::WriteAllBytes((Join-Path $logoDir "${o}_e2e$tag.png"), $png); Invoke-Sql "UPDATE dbo.Organizations SET Logo = '${o}_e2e$tag.png' WHERE OrganizationId = $o" | Out-Null }
     $saToken = Get-Token $mail.sa $pass.sa
     $adminToken = Get-Token $mail.admin $pass.admin
     $donorToken = Get-Token $mail.donor $pass.donor
-    Add-Case 'D1-00' 'Setup: the SuperAdmin, the Admin of organisation A and its donor sign in' 'three tokens' "sa=$([bool]$saToken) admin=$([bool]$adminToken) donor=$([bool]$donorToken)" ([bool]$saToken -and [bool]$adminToken -and [bool]$donorToken)
+    Add-Case 'D1-00' 'Setup: the Admin of organisation A and its donor sign in; the retired SuperAdmin account of A gets no token (script 070)' 'two tokens; no SuperAdmin token' "sa=$([bool]$saToken) admin=$([bool]$adminToken) donor=$([bool]$donorToken)" (-not [bool]$saToken -and [bool]$adminToken -and [bool]$donorToken)
     #endregion
 
     #region Lookup
@@ -180,90 +188,20 @@ SELECT CONCAT(@A, '|', @B, '|', @DonorA, '|', @DonorB, '|', (SELECT UserId FROM 
     $ny = @($r.Data | Where-Object { $_.code -eq 'NY' })
     Add-Case 'D1-L02' 'GetStates as a donor: { id, name, code }, New York present, Alabama offered (legacy skipped it)' '200, NY, AL' "$($r.Status) NY=$($ny.Count) AL=$(@($r.Data | Where-Object { $_.code -eq 'AL' }).Count)" ($r.Status -eq 200 -and $ny.Count -eq 1 -and $ny[0].name -eq 'New York' -and @($r.Data | Where-Object { $_.code -eq 'AL' }).Count -eq 1)
 
-    $r = Invoke-Api 'GET' 'Lookup/GetCountries' $null $saToken
-    Add-Case 'D1-L03' 'GetCountries as the SuperAdmin: United States first' '200 United States' "$($r.Status) $(@($r.Data)[0].name)" ($r.Status -eq 200 -and @($r.Data)[0].name -eq 'United States' -and @($r.Data)[0].id -eq 1)
+    $r = Invoke-Api 'GET' 'Lookup/GetCountries' $null $adminToken
+    Add-Case 'D1-L03' 'GetCountries as an Admin: United States first' '200 United States' "$($r.Status) $(@($r.Data)[0].name)" ($r.Status -eq 200 -and @($r.Data)[0].name -eq 'United States' -and @($r.Data)[0].id -eq 1)
 
     $r = Invoke-Api 'GET' 'Lookup/GetRelationTypes' $null $adminToken
     Add-Case 'D1-L04' 'GetRelationTypes as an Admin: Mother, Father' '200 101,102' "$($r.Status) $((@($r.Data) | ForEach-Object { $_.id }) -join ',')" ($r.Status -eq 200 -and ((@($r.Data) | ForEach-Object { $_.id }) -join ',') -eq '101,102')
     #endregion
 
-    #region Organization
+    #region Organization (moved to the Acutis portal; the Donor API was removed by script 070)
     $r = Invoke-Api 'GET' 'Organization/GetList?pageSize=5' $null ''
-    Add-Case 'D1-O01' 'Organization list without a token' '401' "$($r.Status)" ($r.Status -eq 401)
-
-    $r = Invoke-Api 'GET' 'Organization/GetList?pageSize=5' $null $adminToken
-    Add-Case 'D1-O02' 'Organization list as an Admin (wrong role)' '403' "$($r.Status)" ($r.Status -eq 403)
-
-    $r = Invoke-Api 'GET' "Organization/GetList?search=E2E%20Org%20A%20$tag&pageSize=10" $null $saToken
-    Add-Case 'D1-O03' 'Organization list as the SuperAdmin, searched by name' '200, organisation A, total 1' "$($r.Status) total=$($r.Data.totalCount) id=$(@($r.Data.items)[0].organizationId)" ($r.Status -eq 200 -and $r.Data.totalCount -eq 1 -and @($r.Data.items)[0].organizationId -eq $orgA -and @($r.Data.items)[0].activeDonorCount -ge 3)
-
-    $r = Invoke-Api 'GET' "Organization/GetList?search=$orgA&sortBy=endDate&sortDescending=true" $null $saToken
-    Add-Case 'D1-O04' 'Organization list searched by the exact id, sorted by end date' "200, $orgA" "$($r.Status) $(@($r.Data.items | ForEach-Object { $_.organizationId }) -join ',')" ($r.Status -eq 200 -and @($r.Data.items | Where-Object { $_.organizationId -eq $orgA }).Count -eq 1)
-
-    $r = Invoke-Api 'GET' 'Organization/GetList?pageSize=1000' $null $saToken
-    Add-Case 'D1-O05' 'Organization list with a page size above the maximum' '400' "$($r.Status)" ($r.Status -eq 400)
-
-    $today = (Get-Date).ToString('yyyy-MM-dd'); $nextYear = (Get-Date).AddYears(1).ToString('yyyy-MM-dd')
-    $orgForm = @{ organizationName = "E2E Org N $tag"; address = '1 Main St'; city = 'Albany'; state = 'NY'; zipCode = '12207'; country = 'United States'; phoneNumber = '5551234567'; fax = '5551234568'; email = $mail.newOrg; isDmsAccess = $true; isEventAccess = $false; dmsStartDate = $today; dmsEndDate = $nextYear; adminPassword = $passNewOrgAdmin }
-
-    $bad = $orgForm.Clone(); $bad.zipCode = '12'; $bad.fax = ''; $bad.dmsStartDate = (Get-Date).AddDays(-3).ToString('yyyy-MM-dd'); $bad.adminPassword = 'weak'
-    $r = Invoke-Api 'POST' 'Organization/Create' $bad $saToken
-    Add-Case 'D1-O06' 'Create organisation with an invalid body (zip, fax, start in the past, weak password)' '400 with 4 field errors' "$($r.Status) errors=$(@($r.Body.errors).Count)" ($r.Status -eq 400 -and @($r.Body.errors).Count -ge 4)
-
-    $r = Invoke-Api 'POST' 'Organization/Create' $orgForm $saToken
-    $newOrg = [int]$r.Data.organizationId
-    $row = Get-SqlValue "SELECT CONCAT(u.FirstName, ' ', u.LastName, '|', u.DMSRoleId, '|', u.IsDMSAccess, '|', CASE WHEN u.PasswordEncrypted IS NULL THEN 0 ELSE 1 END, '|', o.Dms_OrgId) FROM dbo.UserDetails AS u INNER JOIN dbo.Organizations AS o ON o.OrganizationId = u.OrgId WHERE u.Email = '$($mail.newOrg)'"
-    Add-Case 'D1-O07' 'Create organisation: 201, first Admin "Admin Admin" with role 2 and an encrypted password; no password in the answer' "201, Admin Admin|2|1|1|$newOrg" "$($r.Status) $($r.Message), $row, password=$($r.Raw -match '(?i)password')" ($r.Status -eq 201 -and $r.Message -eq 'Saved Successfully.' -and $newOrg -gt 0 -and $row -eq "Admin Admin|2|1|1|$newOrg" -and -not ($r.Raw -match '(?i)password'))
+    $a = Invoke-Api 'GET' 'Organization/GetList?pageSize=5' $null $adminToken
+    Add-Case 'D1-O01' 'The Organization API is gone from Donor (managed in the Acutis portal): the list without a token and as an Admin' '404; 404' "$($r.Status); $($a.Status)" ($r.Status -eq 404 -and $a.Status -eq 404)
 
     $s = Invoke-Api 'POST' 'Authentication/SignIn' @{ email = $mail.newOrg; password = $passNewOrgAdmin } ''
-    Add-Case 'D1-O08' 'The first Admin signs in with the password the SuperAdmin typed' "200 role 2 org $newOrg" "$($s.Status) role=$($s.Data.user.roleId) org=$($s.Data.user.organizationId)" ($s.Status -eq 200 -and $s.Data.user.roleId -eq 2 -and $s.Data.user.organizationId -eq $newOrg)
-
-    $dup = $orgForm.Clone(); $dup.organizationName = "E2E Org D $tag"; $dup.email = $mail.orgA
-    $r = Invoke-Api 'POST' 'Organization/Create' $dup $saToken
-    Add-Case 'D1-O09' 'Create organisation with the e-mail of another organisation' '409 This Email Is Already Used By Another Organization.' "$($r.Status) $($r.Message)" ($r.Status -eq 409 -and $r.Message -eq 'This Email Is Already Used By Another Organization.')
-
-    $zz = $orgForm.Clone(); $zz.organizationName = "E2E Org Z $tag"; $zz.email = "$tag.orgz$domain"; $zz.state = 'ZZ'
-    $r = Invoke-Api 'POST' 'Organization/Create' $zz $saToken
-    Add-Case 'D1-O10' 'Create organisation with an unknown state abbreviation' '422 Select A Valid State And Country.' "$($r.Status) $($r.Message)" ($r.Status -eq 422 -and $r.Message -eq 'Select A Valid State And Country.')
-
-    $r = Invoke-Api 'GET' "Organization/GetById?organizationId=$newOrg" $null $saToken
-    $u = Invoke-Api 'GET' 'Organization/GetById?organizationId=0' $null $saToken
-    Add-Case 'D1-O11' 'GetById of the new organisation; of an unknown one' '200 with the e-mail, Event access off; 404' "$($r.Status) $($r.Data.email) hasLogo=$($r.Data.hasLogo) eventAccess=$($r.Data.isEventAccess); $($u.Status)" ($r.Status -eq 200 -and $r.Data.email -eq $mail.newOrg -and $r.Data.state -eq 'NY' -and $r.Data.hasLogo -eq $false -and $r.Data.isEventAccess -eq $false -and $u.Status -eq 404)
-
-    $upd = @{ organizationId = $newOrg; organizationName = "E2E Org N $tag"; address = '2 Main St'; city = 'Troy'; state = 'NY'; zipCode = '12180-1234'; country = 'United States'; phoneNumber = '5551234567'; fax = '5551234568'; isDmsAccess = $true; isEventAccess = $false; dmsStartDate = (Get-Date).AddDays(-10).ToString('yyyy-MM-dd'); dmsEndDate = $nextYear }
-    $r = Invoke-Api 'PUT' 'Organization/Update' $upd $saToken
-    $city = Get-SqlValue "SELECT CONCAT(OrgCity, '|', OrgPostalCode, '|', SchoolEMail) FROM dbo.Organizations WHERE OrganizationId = $newOrg"
-    $upd2 = $upd.Clone(); $upd2.organizationId = 2147483000
-    $u = Invoke-Api 'PUT' 'Organization/Update' $upd2 $saToken
-    Add-Case 'D1-O12' 'Update the organisation (past start allowed on edit, e-mail unchanged); an unknown one' "200 Troy|12180-1234|$($mail.newOrg); 404" "$($r.Status) $($r.Message) $city; $($u.Status)" ($r.Status -eq 200 -and $r.Message -eq 'Updated Successfully.' -and $city -eq "Troy|12180-1234|$($mail.newOrg)" -and $u.Status -eq 404)
-
-    $r = Invoke-Upload 'Organization/UploadLogo' @{ organizationId = $newOrg } 'logo.png' $png $saToken
-    $f = Get-File "Organization/GetLogo?organizationId=$newOrg" $saToken
-    $stored = Get-SqlValue "SELECT Logo FROM dbo.Organizations WHERE OrganizationId = $newOrg"
-    Add-Case 'D1-O13' 'Upload a PNG logo, read it back; the stored name is server-generated' "200; 200 image/png same bytes; ${newOrg}_<guid>.png" "$($r.Status) $($r.Message); $($f.Status) $($f.ContentType) same=$([Convert]::ToBase64String($f.Bytes) -eq [Convert]::ToBase64String($png)); $stored" ($r.Status -eq 200 -and $f.Status -eq 200 -and $f.ContentType -eq 'image/png' -and [Convert]::ToBase64String($f.Bytes) -eq [Convert]::ToBase64String($png) -and $stored -match "^${newOrg}_[0-9a-f]{32}\.png$")
-
-    $r = Invoke-Upload 'Organization/UploadLogo' @{ organizationId = $newOrg } 'logo2.gif' $gif $saToken
-    $stored2 = Get-SqlValue "SELECT Logo FROM dbo.Organizations WHERE OrganizationId = $newOrg"
-    Add-Case 'D1-O14' 'Replace the logo with a GIF: the old file is deleted after the new one is recorded' '200, old file gone, new file present' "$($r.Status) oldExists=$(Test-Path (Join-Path $fileRoot "OrganizationLogo\$stored")) newExists=$(Test-Path (Join-Path $fileRoot "OrganizationLogo\$stored2"))" ($r.Status -eq 200 -and -not (Test-Path (Join-Path $fileRoot "OrganizationLogo\$stored")) -and (Test-Path (Join-Path $fileRoot "OrganizationLogo\$stored2")))
-
-    $t1 = Invoke-Upload 'Organization/UploadLogo' @{ organizationId = $newOrg } 'logo.txt' $png $saToken
-    $t2 = Invoke-Upload 'Organization/UploadLogo' @{ organizationId = $newOrg } 'renamed.png' $pdf $saToken
-    $t3 = Invoke-Upload 'Organization/UploadLogo' @{ organizationId = $newOrg } 'big.png' $large $saToken
-    Add-Case 'D1-O15' 'Logo refused: wrong extension, renamed PDF, larger than 1 MB' '400 x3 with the catalog messages' "$($t1.Status) $($t1.Message) / $($t2.Status) / $($t3.Status) $($t3.Message)" ($t1.Status -eq 400 -and $t1.Message -eq 'Invalid Request.' -and $t2.Status -eq 400 -and $t3.Status -eq 400 -and $t3.Raw -match 'Image Must Be At Most 1 MB.')
-
-    $r = Invoke-Upload 'Organization/UploadLogo' @{ organizationId = 2147483000 } 'logo.png' $png $saToken
-    Add-Case 'D1-O16' 'Logo for an unknown organisation' '404' "$($r.Status)" ($r.Status -eq 404)
-
-    $r = Invoke-Api 'GET' "Organization/GetAccessRights?search=E2E%20Org%20N%20$tag" $null $saToken
-    Add-Case 'D1-O17' 'Access rights list (licence not ended) shows the new organisation' '200, 1 row, isDmsAccess true' "$($r.Status) total=$($r.Data.totalCount) access=$(@($r.Data.items)[0].isDmsAccess)" ($r.Status -eq 200 -and $r.Data.totalCount -eq 1 -and @($r.Data.items)[0].isDmsAccess -eq $true)
-
-    $r = Invoke-Api 'PUT' 'Organization/SaveAccessRights' @{ items = @(@{ organizationId = $newOrg; isDmsAccess = $false; isEventAccess = $false }) } $saToken
-    $flag = Get-SqlValue "SELECT CAST(IsDMSAccess AS int) FROM dbo.Organizations WHERE OrganizationId = $newOrg"
-    $back = Invoke-Api 'PUT' 'Organization/SaveAccessRights' @{ items = @(@{ organizationId = $newOrg; isDmsAccess = $true; isEventAccess = $false }) } $saToken
-    Add-Case 'D1-O18' 'Save access rights: switch the licence off, then on' '200, flag 0, 200' "$($r.Status) $($r.Message) flag=$flag $($back.Status)" ($r.Status -eq 200 -and $r.Message -eq 'Updated Successfully.' -and $flag -eq '0' -and $back.Status -eq 200)
-
-    $r = Invoke-Api 'PUT' 'Organization/SaveAccessRights' @{ items = @() } $saToken
-    Add-Case 'D1-O19' 'Save access rights without rows' '400' "$($r.Status)" ($r.Status -eq 400)
+    Add-Case 'D1-O08' 'The first Admin of organisation N (created in SQL, as the Acutis portal would) signs in' "200 role 2 org $newOrg" "$($s.Status) role=$($s.Data.user.roleId) org=$($s.Data.user.organizationId)" ($s.Status -eq 200 -and $s.Data.user.roleId -eq 2 -and $s.Data.user.organizationId -eq $newOrg)
     #endregion
 
     #region Donor
@@ -272,7 +210,7 @@ SELECT CONCAT(@A, '|', @B, '|', @DonorA, '|', @DonorB, '|', (SELECT UserId FROM 
 
     $r = Invoke-Api 'GET' 'Donor/GetList' $null $donorToken
     $s = Invoke-Api 'GET' 'Donor/GetList' $null $saToken
-    Add-Case 'D1-D02' 'Donor list as a Donor and as the SuperAdmin (wrong roles)' '403, 403' "$($r.Status), $($s.Status)" ($r.Status -eq 403 -and $s.Status -eq 403)
+    Add-Case 'D1-D02' 'Donor list as a Donor (wrong role) and as the retired SuperAdmin (no token)' '403, 401' "$($r.Status), $($s.Status)" ($r.Status -eq 403 -and $s.Status -eq 401)
 
     $r = Invoke-Api 'GET' "Donor/GetList?search=$tag&pageSize=50" $null $adminToken
     $listed = @($r.Data.items | ForEach-Object { $_.userId })
@@ -287,7 +225,7 @@ SELECT CONCAT(@A, '|', @B, '|', @DonorA, '|', @DonorB, '|', (SELECT UserId FROM 
     $o = Invoke-Api 'GET' "Donor/GetById?donorId=$donorB" $null $adminToken
     Add-Case 'D1-D05' 'Donor detail of a member; of another organisation''s donor' '200 with history; 404' "$($r.Status) $($r.Data.email) through=$($r.Data.referredThrough); $($o.Status)" ($r.Status -eq 200 -and $r.Data.email -eq $mail.donor -and $r.Data.referredThrough -like 'Organization - *' -and $o.Status -eq 404)
 
-    $donorForm = @{ firstName = 'E2E'; lastName = 'NewDonor'; email = $mail.newDonor; phoneNumber = '5551112222'; gender = 3; homeNumber = '5553334444'; dateOfBirth = '1980-05-01'; physicalAddress1 = '1 Elm St'; physicalCity = 'Albany'; physicalState = 33; physicalZipCode = '12207'; physicalCountry = 1; sameAsPhysicalAddress = $true; educationLevel = 'BA'; password = $passNewDonor }
+    $donorForm = @{ firstName = 'Test'; lastName = 'NewDonor'; email = $mail.newDonor; phoneNumber = '5551112222'; gender = 3; homeNumber = '5553334444'; dateOfBirth = '1980-05-01'; physicalAddress1 = '1 Elm St'; physicalCity = 'Albany'; physicalState = 33; physicalZipCode = '12207'; physicalCountry = 1; sameAsPhysicalAddress = $true; educationLevel = 'BA'; password = $passNewDonor }
     $r = Invoke-Api 'POST' 'Donor/Create' $donorForm $adminToken
     $newDonor = [int]$r.Data.userId
     $row = Get-SqlValue "SELECT CONCAT(OrgId, '|', DMSRoleId, '|', IsDMSAccess, '|', Sharedthrough, '|', CreatedBy, '|', PhysicalCountry, '|', MailingCity, '|', Gender, '|', CASE WHEN JoinedDate IS NULL THEN 'null' ELSE 'set' END) FROM dbo.UserDetails WHERE UserId = $newDonor"
@@ -313,7 +251,7 @@ SELECT CONCAT(@A, '|', @B, '|', @DonorA, '|', @DonorB, '|', (SELECT UserId FROM 
     $r = Invoke-Api 'POST' 'Donor/Create' $lookupForm $adminToken
     Add-Case 'D1-D11' 'Add Donor with a state id that is not in the look-up list' '422 Select A Valid State And Country.' "$($r.Status) $($r.Message)" ($r.Status -eq 422 -and $r.Message -eq 'Select A Valid State And Country.')
 
-    $edit = @{ donorId = $donorA; firstName = 'E2E'; lastName = 'Donor'; phoneNumber = '5550000005'; gender = 3; workNumber = '5559998888'; interests = 'Choir'; sameAsPhysicalAddress = $false; mailingCity = 'Troy'; mailingState = 33; mailingCountry = 1 }
+    $edit = @{ donorId = $donorA; firstName = 'Test'; lastName = 'Donor'; phoneNumber = '5550000005'; gender = 3; workNumber = '5559998888'; interests = 'Choir'; sameAsPhysicalAddress = $false; mailingCity = 'Troy'; mailingState = 33; mailingCountry = 1 }
     $r = Invoke-Api 'PUT' 'Donor/Update' $edit $adminToken
     $row = Get-SqlValue "SELECT CONCAT(Gender, '|', WorkNumber, '|', Interests, '|', MailingCity, '|', Email) FROM dbo.UserDetails WHERE UserId = $donorA"
     $other = $edit.Clone(); $other.donorId = $donorB
@@ -351,7 +289,7 @@ SELECT CONCAT(@A, '|', @B, '|', @DonorA, '|', @DonorB, '|', (SELECT UserId FROM 
     $groups = @($r.Data.items | ForEach-Object { $_.groupId })
     $m = Invoke-Api 'GET' "Donor/GetGroupMembers?groupId=$groupA" $null $adminToken
     $o = Invoke-Api 'GET' "Donor/GetGroupMembers?groupId=$groupB" $null $adminToken
-    Add-Case 'D1-D17' 'Groups of the organisation and the members of one; a group of another organisation' '200 group A only, 1 joined member; 404' "$($r.Status) A=$($groups -contains $groupA) B=$($groups -contains $groupB); $($m.Status) $(@($m.Data)[0].statusName) $(@($m.Data)[0].name); $($o.Status)" ($r.Status -eq 200 -and $groups -contains $groupA -and -not ($groups -contains $groupB) -and $m.Status -eq 200 -and @($m.Data).Count -eq 1 -and @($m.Data)[0].statusName -eq 'Joined' -and @($m.Data)[0].name -eq 'Donor, E2E' -and $o.Status -eq 404)
+    Add-Case 'D1-D17' 'Groups of the organisation and the members of one; a group of another organisation' '200 group A only, 1 joined member; 404' "$($r.Status) A=$($groups -contains $groupA) B=$($groups -contains $groupB); $($m.Status) $(@($m.Data)[0].statusName) $(@($m.Data)[0].name); $($o.Status)" ($r.Status -eq 200 -and $groups -contains $groupA -and -not ($groups -contains $groupB) -and $m.Status -eq 200 -and @($m.Data).Count -eq 1 -and @($m.Data)[0].statusName -eq 'Joined' -and @($m.Data)[0].name -eq 'Donor, Test' -and $o.Status -eq 404)
 
     $r = Invoke-Api 'GET' "Donor/GetRights?search=$tag&pageSize=50" $null $adminToken
     $rights = @($r.Data.items | ForEach-Object { $_.userId })
@@ -384,12 +322,12 @@ SELECT CONCAT(@A, '|', @B, '|', @DonorA, '|', @DonorB, '|', (SELECT UserId FROM 
     Add-Case 'D1-P01' 'Profile without a token' '401' "$($r.Status)" ($r.Status -eq 401)
 
     $r = Invoke-Api 'GET' 'Profile/Get' $null $saToken
-    Add-Case 'D1-P02' 'Profile as the SuperAdmin (wrong role)' '403' "$($r.Status)" ($r.Status -eq 403)
+    Add-Case 'D1-P02' 'Profile as the retired SuperAdmin (no token)' '401' "$($r.Status)" ($r.Status -eq 401)
 
     $r = Invoke-Api 'GET' 'Profile/Get' $null $donorToken
     Add-Case 'D1-P03' 'My Profile of the donor: own account, history, no password' "200 $($mail.donor)" "$($r.Status) $($r.Data.email) user=$($r.Data.userId) joined=$([bool]$r.Data.joinedOn)" ($r.Status -eq 200 -and $r.Data.email -eq $mail.donor -and $r.Data.userId -eq $donorA -and [bool]$r.Data.joinedOn -and -not ($r.Raw -match '(?i)password'))
 
-    $mine = @{ firstName = 'E2E'; lastName = 'Donor'; phoneNumber = '5550000005'; gender = 3; occupation = 'Teacher'; physicalState = 33; physicalCountry = 1; sameAsPhysicalAddress = $true; physicalCity = 'Albany'; email = 'hijack@example.org'; userId = $donorB }
+    $mine = @{ firstName = 'Test'; lastName = 'Donor'; phoneNumber = '5550000005'; gender = 3; occupation = 'Teacher'; physicalState = 33; physicalCountry = 1; sameAsPhysicalAddress = $true; physicalCity = 'Albany'; email = 'hijack@example.org'; userId = $donorB }
     $r = Invoke-Api 'PUT' 'Profile/Update' $mine $donorToken
     $row = Get-SqlValue "SELECT CONCAT(Gender, '|', Occupation, '|', MailingCity, '|', Email) FROM dbo.UserDetails WHERE UserId = $donorA"
     $other = Get-SqlValue "SELECT ISNULL(Occupation, '') FROM dbo.UserDetails WHERE UserId = $donorB"
@@ -454,7 +392,7 @@ SELECT CONCAT(@A, '|', @B, '|', @DonorA, '|', @DonorB, '|', (SELECT UserId FROM 
     $ref = @($r.Data.items | Where-Object { $_.groupId -eq $groupC })
     $g = Invoke-Api 'GET' "Group/GetById?groupId=$groupC" $null $donorBToken
     $x = Invoke-Api 'GET' "Group/GetById?groupId=$groupA" $null $donorBToken
-    Add-Case 'D1-G09' 'Referred groups of B: the invitation (status 1, invited by Donor, E2E); B reads the group (2 members, no placeholder); a group B is not in' '200 1 Donor, E2E; 200 2; 404' "$($r.Status) $($ref[0].myStatusId) $($ref[0].invitedBy); $($g.Status) $(@($g.Data.members).Count); $($x.Status)" ($r.Status -eq 200 -and $ref.Count -eq 1 -and $ref[0].myStatusId -eq 1 -and $ref[0].invitedBy -eq 'Donor, E2E' -and $g.Status -eq 200 -and @($g.Data.members).Count -eq 2 -and $x.Status -eq 404)
+    Add-Case 'D1-G09' 'Referred groups of B: the invitation (status 1, invited by Donor, Test); B reads the group (2 members, no placeholder); a group B is not in' '200 1 Donor, Test; 200 2; 404' "$($r.Status) $($ref[0].myStatusId) $($ref[0].invitedBy); $($g.Status) $(@($g.Data.members).Count); $($x.Status)" ($r.Status -eq 200 -and $ref.Count -eq 1 -and $ref[0].myStatusId -eq 1 -and $ref[0].invitedBy -eq 'Donor, Test' -and $g.Status -eq 200 -and @($g.Data.members).Count -eq 2 -and $x.Status -eq 404)
 
     $m = Invoke-Api 'PUT' 'Group/MarkRead' @{ groupId = $groupC } $donorBToken
     $read = Get-SqlValue "SELECT CAST(IsReaded AS int) FROM Donor.DonorGroupMembers WHERE GroupId = $groupC AND DonorId = $donorB"
@@ -471,11 +409,11 @@ SELECT CONCAT(@A, '|', @B, '|', @DonorA, '|', @DonorB, '|', (SELECT UserId FROM 
     Add-Case 'D1-G11' 'Save members: B Father (102), not admin; the creator stays admin; relation type 121' '200 0:102|1; 400' "$($r.Status) $row; $($bad.Status)" ($r.Status -eq 200 -and $row -eq '0:102|1' -and $bad.Status -eq 400)
 
     $p = Invoke-Api 'GET' "Group/GetPendingInvitations?groupId=$groupC" $null $donorToken
-    Add-Case 'D1-G12' 'Pending invitations of the group (admin)' "200 [$($mail.pending)] invited by Donor, E2E" "$($p.Status) [$(@($p.Data | ForEach-Object { $_.email }) -join ',')] $(@($p.Data)[0].invitedBy)" ($p.Status -eq 200 -and (@($p.Data | ForEach-Object { $_.email }) -join ',') -eq $mail.pending -and @($p.Data)[0].invitedBy -eq 'Donor, E2E')
+    Add-Case 'D1-G12' 'Pending invitations of the group (admin)' "200 [$($mail.pending)] invited by Donor, Test" "$($p.Status) [$(@($p.Data | ForEach-Object { $_.email }) -join ',')] $(@($p.Data)[0].invitedBy)" ($p.Status -eq 200 -and (@($p.Data | ForEach-Object { $_.email }) -join ',') -eq $mail.pending -and @($p.Data)[0].invitedBy -eq 'Donor, Test')
     $pendingId = [int]@($p.Data)[0].invitationId
 
     $r = Invoke-Api 'POST' 'Group/Invite' @{ groupId = $groupC; emails = @($mail.signup) } $donorToken
-    $s = Invoke-Api 'POST' 'Registration/SignUp' @{ organizationId = $orgA; firstName = 'E2E'; lastName = 'Signup'; email = $mail.signup; password = $passSignup } ''
+    $s = Invoke-Api 'POST' 'Registration/SignUp' @{ organizationId = $orgA; firstName = 'Test'; phoneNumber = '5550009999'; lastName = 'Signup'; email = $mail.signup; password = $passSignup } ''
     $signupId = [int](Get-SqlValue "SELECT UserId FROM dbo.UserDetails WHERE Email = '$($mail.signup)'")
     $link = Get-SqlValue "SELECT CONCAT(StatusId, '|', CAST(IsNewToSystem AS int), '|', (SELECT COUNT(*) FROM Donor.DonorGroupMembers WHERE GroupId = $groupC AND DonorId = 0 AND Email = '$($mail.signup)')) FROM Donor.DonorGroupMembers WHERE GroupId = $groupC AND DonorId = $signupId"
     $signupToken = Get-Token $mail.signup $passSignup
@@ -551,8 +489,8 @@ SELECT CONCAT((SELECT Ref_DonorId FROM Donor.Ref_DonorDetails WHERE DonorId = $d
 
     #region Subscription
     $r = Invoke-Api 'GET' 'Subscription/GetList' $null ''
-    $a = Invoke-Api 'GET' 'Subscription/GetList' $null $saToken
-    Add-Case 'D1-S01' 'Subscriptions without a token; as the SuperAdmin (wrong role)' '401; 403' "$($r.Status); $($a.Status)" ($r.Status -eq 401 -and $a.Status -eq 403)
+    $a = Invoke-Api 'GET' 'Subscription/GetList' $null $adminToken
+    Add-Case 'D1-S01' 'Subscriptions without a token; as an Admin (wrong role)' '401; 403' "$($r.Status); $($a.Status)" ($r.Status -eq 401 -and $a.Status -eq 403)
 
     $r = Invoke-Api 'GET' 'Subscription/GetList' $null $donorToken
     $orgs = @($r.Data.organizations | ForEach-Object { $_.organizationId }); $groups = @($r.Data.groups | ForEach-Object { $_.groupId })
@@ -576,11 +514,10 @@ SELECT CONCAT((SELECT Ref_DonorId FROM Donor.Ref_DonorDetails WHERE DonorId = $d
     $go = Invoke-Api 'GET' "Subscription/GetGroupHistory?groupId=$groupB" $null $donorToken
     Add-Case 'D1-S05' 'History of organisation B (referred by AdminB, E2E, joined); of the rejected N; of group A; of a group of another donor' '200 AdminB, E2E joined; 404; 200; 404' "$($h.Status) $($h.Data.referredBy) joined=$([bool]$h.Data.joinedOn); $($n.Status); $($gh.Status); $($go.Status)" ($h.Status -eq 200 -and $h.Data.referredBy -eq 'AdminB, E2E' -and [bool]$h.Data.joinedOn -and $n.Status -eq 404 -and $gh.Status -eq 200 -and $go.Status -eq 404)
 
-    $up = Invoke-Upload 'Organization/UploadLogo' @{ organizationId = $orgB } 'logo.png' $png $saToken
     $f = Get-File "Subscription/GetLogo?organizationId=$orgB" $donorToken
     $none = Get-File "Subscription/GetLogo?organizationId=$orgA" $donorToken
     $other = Get-File "Subscription/GetLogo?organizationId=$newOrg" $donorToken
-    Add-Case 'D1-S06' 'Logo of organisation B for the donor; organisation A has none; the rejected N (has a logo) is not an organisation of the donor' '200 image/png; 404; 404' "$($up.Status) / $($f.Status) $($f.ContentType); $($none.Status); $($other.Status)" ($up.Status -eq 200 -and $f.Status -eq 200 -and $f.ContentType -eq 'image/png' -and $none.Status -eq 404 -and $other.Status -eq 404)
+    Add-Case 'D1-S06' 'Logo of organisation B for the donor; organisation A has none; the rejected N (has a logo) is not an organisation of the donor' '200 image/png; 404; 404' "$($f.Status) $($f.ContentType); $($none.Status); $($other.Status)" ($f.Status -eq 200 -and $f.ContentType -eq 'image/png' -and $none.Status -eq 404 -and $other.Status -eq 404)
     #endregion
 
     #region DonorImport

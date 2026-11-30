@@ -30,7 +30,7 @@ export interface SurveyEventOption {
   eventName: string
 }
 
-/** The default survey id (`Survey/GetDefault`, SuperAdmin): 0 while none exists. */
+/** The organisation's default survey id (`Survey/GetDefault`, Admin): 0 while none exists. */
 export interface DefaultSurveyKey {
   surveyId: number
 }
@@ -80,7 +80,7 @@ export interface SurveyQuestionInput {
   options: { optionText: string }[]
 }
 
-/** The body of `Survey/Create` (the Admin names the event; the SuperAdmin leaves it out for the default survey). */
+/** The body of `Survey/Create` (the Admin names the event, or leaves it out for his organisation's default survey). */
 export interface SurveyCreateInput {
   eventId?: number
   surveyTitle: string
@@ -224,7 +224,7 @@ export type SurveyListQuery = PageQuery
 
 //#endregion
 
-//#region Reports (Admin, SuperAdmin; phase 5 slice C)
+//#region Reports (Admin; phase 5 slice C)
 
 /** One survey of the report's Survey Name select (`SurveyReport/GetSurveys`): the Admin's event surveys and the default survey. */
 export interface ReportSurvey {

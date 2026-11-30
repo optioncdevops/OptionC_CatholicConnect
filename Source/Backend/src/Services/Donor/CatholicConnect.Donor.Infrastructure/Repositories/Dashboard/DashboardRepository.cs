@@ -72,26 +72,6 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Dashboard
         }
 
         /// <summary>
-        /// Returns the Super Admin organisation counters.
-        /// </summary>
-        /// <remarks>
-        /// Purpose: Total Organizations Associated and Newly Joined Organizations (legacy dbo.GetSuperAdminDashboardDetails).
-        /// Request Flow: DashboardService -> DashboardRepository.GetSuperAdminDashboardAsync() -> Donor.usp_Dashboard_Manage.
-        /// Validation Details: None.
-        /// Business Logic: None.
-        /// Repository Interaction: Donor.usp_Dashboard_Manage ActionId 3 (DefaultNumber.Three) through IDapperHandler.QueryFirstOrDefaultAsync.
-        /// Response Details: A SuperAdminDashboardResult (zeros when no row came back).
-        /// </remarks>
-        /// <returns>The counters.</returns>
-        public async Task<SuperAdminDashboardResult> GetSuperAdminDashboardAsync()
-        {
-            var parameters = new DynamicParameters();
-            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Three, DbType.Int32);
-            var counters = await dapperHandler.QueryFirstOrDefaultAsync<SuperAdminDashboardResult>(StoredProcedure.DashboardManage, parameters, CommandType.StoredProcedure);
-            return counters ?? new SuperAdminDashboardResult();
-        }
-
-        /// <summary>
         /// Returns the notification bell of one donor.
         /// </summary>
         /// <remarks>

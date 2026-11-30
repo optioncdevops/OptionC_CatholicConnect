@@ -34,13 +34,13 @@ namespace CatholicConnect.Donor.API.Tests.Controllers.Survey
         [InlineData(nameof(SurveyController.GetList), "Admin")]
         [InlineData(nameof(SurveyController.GetEventPicker), "Admin")]
         [InlineData(nameof(SurveyController.GetDefaultSurveyEvents), "Admin")]
-        [InlineData(nameof(SurveyController.GetDefault), "SuperAdmin")]
-        [InlineData(nameof(SurveyController.GetById), "Admin,SuperAdmin")]
-        [InlineData(nameof(SurveyController.Create), "Admin,SuperAdmin")]
-        [InlineData(nameof(SurveyController.UploadImage), "Admin,SuperAdmin")]
-        [InlineData(nameof(SurveyController.Update), "Admin,SuperAdmin")]
+        [InlineData(nameof(SurveyController.GetDefault), "Admin")]
+        [InlineData(nameof(SurveyController.GetById), "Admin")]
+        [InlineData(nameof(SurveyController.Create), "Admin")]
+        [InlineData(nameof(SurveyController.UploadImage), "Admin")]
+        [InlineData(nameof(SurveyController.Update), "Admin")]
         [InlineData(nameof(SurveyController.Delete), "Admin")]
-        [InlineData(nameof(SurveyController.GetImage), "SuperAdmin,Admin,Donor")]
+        [InlineData(nameof(SurveyController.GetImage), "Admin,Donor")]
         public void Actions_HaveTheirRoles(string action, string roles)
         {
             ArgumentNullException.ThrowIfNull(roles);

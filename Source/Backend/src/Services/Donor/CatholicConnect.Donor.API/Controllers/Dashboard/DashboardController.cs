@@ -1,11 +1,11 @@
 namespace CatholicConnect.Donor.API.Controllers.Dashboard
 {
     /// <summary>
-    /// API controller for the home dashboards of the donor app (legacy FetchDonorDashboardDetails, GetAdminDashboardDetails,
-    /// GetSuperAdminDashboardDetails and the notification bell, which took the user and the organisation from the browser; PHASE.md 2.2 of
-    /// phase 7). Every action carries its own role (re-checked on the server by DonorRoleAccessFilter, which reads the last DonorRoleAccess of the
-    /// endpoint): Donor for the Donor dashboard and the bell, Admin for the Admin dashboard, SuperAdmin for the counters. The user and the
-    /// organisation are the token's.
+    /// API controller for the home dashboards of the donor app (legacy FetchDonorDashboardDetails, GetAdminDashboardDetails and the
+    /// notification bell, which took the user and the organisation from the browser; PHASE.md 2.2 of phase 7; the Super Admin counters were
+    /// removed with the SuperAdmin role, script 070). Every action carries its own role (re-checked on the server by DonorRoleAccessFilter, which
+    /// reads the last DonorRoleAccess of the endpoint): Donor for the Donor dashboard and the bell, Admin for the Admin dashboard. The user and
+    /// the organisation are the token's.
     /// Service Responsibility:
     /// - IDashboardService reads the dashboards and returns ResultArgs.
     /// </summary>
@@ -64,31 +64,6 @@ namespace CatholicConnect.Donor.API.Controllers.Dashboard
         public async Task<IActionResult> GetAdminDashboard()
         {
             return ApiResultArgs(await service.GetAdminDashboardAsync(), APIHttpType.HttpGet);
-        }
-
-        /// <summary>
-        /// Returns the Super Admin organisation counters.
-        /// </summary>
-        /// <remarks>
-        /// Purpose: The Super Admin dashboard.
-        /// Request Flow: Client API GET -> DashboardController.GetSuperAdminDashboard() -> IDashboardService.GetSuperAdminDashboardAsync() -> Database.
-        /// Validation Details: None.
-        /// Business Logic: None at the controller level; delegates to the service layer.
-        /// Service Interaction: Calls IDashboardService.GetSuperAdminDashboardAsync().
-        /// Response Details: Standard ResultArgs holding a SuperAdminDashboardResult with status 200, 401, 403 or 500.
-        /// </remarks>
-        /// <returns>The counters.</returns>
-        /// <response code="200">The counters.</response>
-        /// <response code="401">No valid token.</response>
-        /// <response code="403">The caller is not the Super Admin.</response>
-        /// <response code="500">Internal server error occurred.</response>
-        [HttpGet]
-        [DonorRoleAccess(DonorRole.SuperAdmin)]
-        [ActionName(ApiActionName.Donor.GetSuperAdminDashboard)]
-        [SwaggerOperation(Summary = DonorSwaggerOperationDocs.Dashboard.GetSuperAdminDashboardSummary, Description = DonorSwaggerOperationDocs.Dashboard.GetSuperAdminDashboardDescription)]
-        public async Task<IActionResult> GetSuperAdminDashboard()
-        {
-            return ApiResultArgs(await service.GetSuperAdminDashboardAsync(), APIHttpType.HttpGet);
         }
 
         /// <summary>

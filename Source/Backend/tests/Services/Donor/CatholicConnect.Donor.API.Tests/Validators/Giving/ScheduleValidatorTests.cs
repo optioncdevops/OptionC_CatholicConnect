@@ -13,19 +13,19 @@ namespace CatholicConnect.Donor.API.Tests.Validators.Giving
         {
             var validator = new DonationValuesDTOValidator();
 
-            Assert.True(validator.Validate(new DonationValuesDTO { Amount = 40m, DonationFrequency = GivingLimits.FrequencyOneTime }).IsValid);
-            Assert.True(validator.Validate(new DonationValuesDTO { Amount = 40m, DonationFrequency = GivingLimits.FrequencyScheduled, TransactionOn = DateTime.Today.AddDays(3) }).IsValid);
-            Assert.True(validator.Validate(new DonationValuesDTO { Amount = 10m, DonationFrequency = GivingLimits.FrequencyWeekly, EffectiveFrom = DateTime.Today, AuthorizedUntil = DateTime.Today.AddDays(13), RecurringDays = "1000001" }).IsValid);
-            Assert.Equal(DonorMessages.GivingAmountRange, Assert.Single(validator.Validate(new DonationValuesDTO { Amount = 0.5m }).Errors).ErrorMessage);
-            Assert.Equal(DonorMessages.ScheduledDateInPast, Assert.Single(validator.Validate(new DonationValuesDTO { Amount = 5m, DonationFrequency = GivingLimits.FrequencyScheduled, TransactionOn = DateTime.Today.AddDays(-1) }).Errors).ErrorMessage);
-            Assert.Equal(DonorMessages.GroupRequired, Assert.Single(validator.Validate(new DonationValuesDTO { Amount = 5m, DonorTypeId = DonationLimits.DonorTypeGroup }).Errors).ErrorMessage);
+            Assert.True(validator.Validate(new DonationValuesDTO { Payment = new PaymentChoiceDTO { PaymentMethodId = 31 }, Amount = 40m, DonationFrequency = GivingLimits.FrequencyOneTime }).IsValid);
+            Assert.True(validator.Validate(new DonationValuesDTO { Payment = new PaymentChoiceDTO { PaymentMethodId = 31 }, Amount = 40m, DonationFrequency = GivingLimits.FrequencyScheduled, TransactionOn = DateTime.Today.AddDays(3) }).IsValid);
+            Assert.True(validator.Validate(new DonationValuesDTO { Payment = new PaymentChoiceDTO { PaymentMethodId = 31 }, Amount = 10m, DonationFrequency = GivingLimits.FrequencyWeekly, EffectiveFrom = DateTime.Today, AuthorizedUntil = DateTime.Today.AddDays(13), RecurringDays = "1000001" }).IsValid);
+            Assert.Equal(DonorMessages.GivingAmountRange, Assert.Single(validator.Validate(new DonationValuesDTO { Payment = new PaymentChoiceDTO { PaymentMethodId = 31 }, Amount = 0.5m }).Errors).ErrorMessage);
+            Assert.Equal(DonorMessages.ScheduledDateInPast, Assert.Single(validator.Validate(new DonationValuesDTO { Payment = new PaymentChoiceDTO { PaymentMethodId = 31 }, Amount = 5m, DonationFrequency = GivingLimits.FrequencyScheduled, TransactionOn = DateTime.Today.AddDays(-1) }).Errors).ErrorMessage);
+            Assert.Equal(DonorMessages.GroupRequired, Assert.Single(validator.Validate(new DonationValuesDTO { Payment = new PaymentChoiceDTO { PaymentMethodId = 31 }, Amount = 5m, DonorTypeId = DonationLimits.DonorTypeGroup }).Errors).ErrorMessage);
         }
 
         /// <summary>A new donation still needs exactly one target.</summary>
         [Fact]
         public void Save_BothTargets_FailsWithDonationTargetRequired()
         {
-            var errors = new DonationSaveDTOValidator().Validate(new DonationSaveDTO { EventId = 27, OrganizationId = 1040, Amount = 5m }).Errors;
+            var errors = new DonationSaveDTOValidator().Validate(new DonationSaveDTO { Payment = new PaymentChoiceDTO { PaymentMethodId = 31 }, EventId = 27, OrganizationId = 1040, Amount = 5m }).Errors;
 
             Assert.Equal(DonorMessages.DonationTargetRequired, Assert.Single(errors).ErrorMessage);
         }
@@ -106,6 +106,16 @@ namespace CatholicConnect.Donor.API.Tests.Validators.Giving
             {
                 Assert.Equal(DonorMessages.FailedListInvalid, Assert.Single(result.Errors).ErrorMessage);
             }
+        }
+
+        /// <summary>The payment method (contract v3): required by every Make Donation save and by a pay-now edit, not by a schedule edit.</summary>
+        [Fact]
+        public void Payment_IsRequiredForASaveAndAPayNowEdit()
+        {
+            Assert.Equal(DonorMessages.PaymentMethodChoiceRequired, Assert.Single(new DonationSaveDTOValidator().Validate(new DonationSaveDTO { EventId = 27, Amount = 5m }).Errors).ErrorMessage);
+            Assert.Equal(DonorMessages.PaymentMethodChoiceRequired, Assert.Single(new DonationSaveDTOValidator().Validate(new DonationSaveDTO { EventId = 27, Amount = 5m, DonationFrequency = GivingLimits.FrequencyScheduled, TransactionOn = DateTime.Today }).Errors).ErrorMessage);
+            Assert.Equal(DonorMessages.PaymentMethodChoiceRequired, Assert.Single(new DonationValuesDTOValidator().Validate(new DonationValuesDTO { Amount = 5m }).Errors).ErrorMessage);
+            Assert.True(new DonationValuesDTOValidator().Validate(new DonationValuesDTO { Amount = 5m, DonationFrequency = GivingLimits.FrequencyScheduled, TransactionOn = DateTime.Today }).IsValid);
         }
     }
 }

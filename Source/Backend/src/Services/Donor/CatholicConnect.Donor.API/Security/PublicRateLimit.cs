@@ -5,7 +5,9 @@ namespace CatholicConnect.Donor.API.Security
     /// Credentials (sign-in, forgot and reset password, the sign-up organisations, the e-mail check and sign-up: guessing, enumeration and mail-bombing) and Public
     /// (the anonymous Resolve of an event or survey share link: token guessing). Behind the gateway the client address is the first X-Forwarded-For value the
     /// gateway sets; a direct call uses the remote address. A refused call answers 429 with the ResultArgs envelope and a catalog message. The permits per window
-    /// are the settings RateLimit:CredentialPermitLimit and RateLimit:PublicPermitLimit. The signed payment callbacks are not limited.
+    /// are the settings RateLimit:CredentialPermitLimit and RateLimit:PublicPermitLimit. A third policy, Payment, counts per signed-in user (else per address) the calls
+    /// that send a card or bank account to MattMoney (PaymentMethod/Add, Make Donation): card testing, and MattMoney's own rate limit is shared by every
+    /// organisation (RateLimit:PaymentPermitLimit). MattMoney's webhook is not limited (MattMoney sends an update again on a 429).
     /// </summary>
     public static class PublicRateLimit
     {
@@ -14,6 +16,15 @@ namespace CatholicConnect.Donor.API.Security
 
         /// <summary>The policy of the anonymous public reads (EnableRateLimiting).</summary>
         public const string PublicPolicy = "DonorPublic";
+
+        /// <summary>The policy of the calls that send a card or bank account to MattMoney (EnableRateLimiting), counted per signed-in user.</summary>
+        public const string PaymentPolicy = "DonorPayment";
+
+        /// <summary>The payment calls one user may make per window when the setting is absent.</summary>
+        public const int DefaultPaymentPermitLimit = 10;
+
+        /// <summary>The setting that holds the payment permit limit.</summary>
+        public const string PaymentSettingName = "RateLimit:PaymentPermitLimit";
 
         /// <summary>The credential calls one client address may make per window when the setting is absent.</summary>
         public const int DefaultCredentialPermitLimit = 20;
@@ -37,7 +48,7 @@ namespace CatholicConnect.Donor.API.Security
         public const string UnknownClient = "unknown";
 
         /// <summary>
-        /// Registers the two policies and the 429 answer.
+        /// Registers the three policies and the 429 answer.
         /// </summary>
         /// <param name="services">The service collection to register into.</param>
         /// <param name="configuration">The configuration that holds the permit limits.</param>
@@ -48,6 +59,7 @@ namespace CatholicConnect.Donor.API.Security
             ArgumentNullException.ThrowIfNull(configuration);
             int credentialLimit = PermitLimit(configuration, CredentialSettingName, DefaultCredentialPermitLimit);
             int publicLimit = PermitLimit(configuration, PublicSettingName, DefaultPublicPermitLimit);
+            int paymentLimit = PermitLimit(configuration, PaymentSettingName, DefaultPaymentPermitLimit);
             services.AddRateLimiter(options =>
             {
                 options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -55,6 +67,7 @@ namespace CatholicConnect.Donor.API.Security
                     new ResultArgs { StatusCode = StatusCodes.Status429TooManyRequests, StatusMessage = DonorMessages.TooManyRequests }, token));
                 options.AddPolicy(CredentialsPolicy, context => Window(ClientKey(context), credentialLimit));
                 options.AddPolicy(PublicPolicy, context => Window(ClientKey(context), publicLimit));
+                options.AddPolicy(PaymentPolicy, context => Window(context.User.FindFirst(SessionField.UserId)?.Value is { Length: > 0 } user ? "user:" + user : ClientKey(context), paymentLimit));
             });
             return services;
         }
