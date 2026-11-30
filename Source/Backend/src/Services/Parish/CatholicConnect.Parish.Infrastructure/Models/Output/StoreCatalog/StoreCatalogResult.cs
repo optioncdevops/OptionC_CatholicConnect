@@ -13,7 +13,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.StoreCatalog
         /// <summary>Gets or sets the short description, or null.</summary>
         public string? ShortDescription { get; set; }
 
-        /// <summary>Gets or sets the quantity available, or null when the store shows only the status.</summary>
+        /// <summary>Gets or sets the quantity available to order (the physical stock less what open orders have reserved, script 584), or null when the store shows only the status.</summary>
         public int? Quantity { get; set; }
 
         /// <summary>Gets or sets the price, or null when the store does not show prices or the item has none.</summary>

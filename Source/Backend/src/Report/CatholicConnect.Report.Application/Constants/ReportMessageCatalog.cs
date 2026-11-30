@@ -21,6 +21,12 @@ namespace CatholicConnect.Report.Application.Constants
         /// <summary>The status filter is not true or false.</summary>
         public const string IsClosedInvalid = "Status Must Be Open Or Closed.";
 
+        /// <summary>The entry id of the Baptism Certificate is missing or is not a positive number.</summary>
+        public const string BaptismEntryInvalid = "The Baptism Entry Is Not Valid.";
+
+        /// <summary>The entry id of a Confirmation, First Holy Communion or Holy Matrimony Certificate is missing or is not a positive number.</summary>
+        public const string CertificateEntryInvalid = "The Certificate Entry Is Not Valid.";
+
         /// <summary>The Report Portal sign-in was refused: the e-mail or the password is wrong (one message for both, so neither is confirmed).</summary>
         public const string PortalInvalidCredentials = "The Email Or Password Is Incorrect.";
 
@@ -44,6 +50,30 @@ namespace CatholicConnect.Report.Application.Constants
 
         /// <summary>A user without the right on the Acutis "Diocese" feature, or a token of another portal, asked for the Diocese List report.</summary>
         public const string DioceseListReportDenied = "User {UserId} with role {RoleId} was refused the Diocese List report.";
+
+        /// <summary>Reading the Baptism Certificate failed.</summary>
+        public const string GetBaptismCertificateReportFailed = "Reading the Baptism Certificate of entry {Id} failed for user {UserId} of parish {ParishId}.";
+
+        /// <summary>A token without a parish, or a role without the right on the Parish "Baptism Report" feature, asked for a Baptism Certificate.</summary>
+        public const string BaptismCertificateReportDenied = "User {UserId} with role {RoleId} of parish {ParishId} was refused the Baptism Certificate.";
+
+        /// <summary>Reading the Confirmation Certificate failed.</summary>
+        public const string GetConfirmationCertificateReportFailed = "Reading the Confirmation Certificate of entry {Id} failed for user {UserId} of parish {ParishId}.";
+
+        /// <summary>A token without a parish, or a role without the right on the Parish "Confirmation Report" feature, asked for a Confirmation Certificate.</summary>
+        public const string ConfirmationCertificateReportDenied = "User {UserId} with role {RoleId} of parish {ParishId} was refused the Confirmation Certificate.";
+
+        /// <summary>Reading the First Holy Communion Certificate failed.</summary>
+        public const string GetEucharistCertificateReportFailed = "Reading the First Holy Communion Certificate of entry {Id} failed for user {UserId} of parish {ParishId}.";
+
+        /// <summary>A token without a parish, or a role without the right on the Parish "Holy Eucharist Report" feature, asked for a First Holy Communion Certificate.</summary>
+        public const string EucharistCertificateReportDenied = "User {UserId} with role {RoleId} of parish {ParishId} was refused the First Holy Communion Certificate.";
+
+        /// <summary>Reading the Holy Matrimony Certificate failed.</summary>
+        public const string GetMatrimonyCertificateReportFailed = "Reading the Holy Matrimony Certificate of entry {Id} failed for user {UserId} of parish {ParishId}.";
+
+        /// <summary>A token without a parish, or a role without the right on the Parish "Matrimony Report" feature, asked for a Holy Matrimony Certificate.</summary>
+        public const string MatrimonyCertificateReportDenied = "User {UserId} with role {RoleId} of parish {ParishId} was refused the Holy Matrimony Certificate.";
 
         /// <summary>A Report Portal sign-in was refused. Nothing typed is logged: users sometimes type the password in the e-mail box.</summary>
         public const string PortalSignInRefused = "A Report Portal sign-in was refused.";

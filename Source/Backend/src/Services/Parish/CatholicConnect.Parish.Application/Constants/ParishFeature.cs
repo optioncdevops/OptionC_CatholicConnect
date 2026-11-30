@@ -236,7 +236,31 @@ namespace CatholicConnect.Parish.Application.Constants
         VirtualStore = 117,
 
         /// <summary>The store settings (enabled, name, contact, hours, notice, prices and quantity switches), a tab of the Virtual Store page granted on User Rights, not a menu entry of its own (script 485; Admin only by default).</summary>
-        StoreSettings = 118
+        StoreSettings = 118,
+
+        /// <summary>The stock ledger of the Virtual Store (stock balance, stock in and out, adjustments, history, reports), a tab of the Virtual Store page granted on User Rights, not a menu entry of its own (script 578; Admin, Pastor and Staff Read/Write by default, no default right for the others).</summary>
+        StoreInventory = 119,
+
+        /// <summary>The physical sales of the Virtual Store (new sale, sales history, receipts), a tab of the Virtual Store page granted on User Rights, not a menu entry of its own (script 580; Admin, Pastor and Staff Read/Write by default).</summary>
+        StoreSales = 120,
+
+        /// <summary>The returns and refunds of the Virtual Store, a tab granted on User Rights (script 580; Admin and Pastor Read/Write by default: they approve a refund).</summary>
+        StoreReturns = 121,
+
+        /// <summary>The financial reports of the Virtual Store (daily sales, item sales, payment summary), a tab granted on User Rights (script 580; Admin and Pastor Read/Write by default).</summary>
+        StoreFinancialReports = 122,
+
+        /// <summary>The order queue of the Virtual Store (confirm, pack, ready for pickup, complete, cancel), a tab granted on User Rights (script 583; Admin, Pastor and Staff Read/Write by default).</summary>
+        StoreOrders = 123,
+
+        /// <summary>The member shopping of the Virtual Store (shop, cart, my orders, my receipts, my returns), a tab granted on User Rights (script 583; every parish role Read/Write by default; the member is the caller's own profile).</summary>
+        StoreShopping = 124,
+
+        /// <summary>The delivery of the Virtual Store (delivery zones, the delivery queue and its steps: pack, ship, out for delivery, delivered, failed, return to the parish), a tab granted on User Rights (script 588; Admin, Pastor and Staff Read/Write by default). The delivery setting is saved on StoreSettings (118).</summary>
+        StoreDelivery = 125,
+
+        /// <summary>The online card payment of the Virtual Store (payments queue, payment settings and merchant account, report, refunds), a tab granted on User Rights (script 594; Admin and Pastor Read/Write, Staff Read Only by default). A refund also needs StoreReturns (121).</summary>
+        StoreOnlinePayment = 126
     }
 
     /// <summary>

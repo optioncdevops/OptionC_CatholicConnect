@@ -13,7 +13,7 @@ namespace CatholicConnect.Report.Infrastructure
     /// - One constant per parameter, named after it without the @ (for example Id, Status, PageNumber).
     /// - A parameter is declared once: in Common when two or more controllers use it, otherwise in the class of its controller.
     /// - ActionId is the first parameter of every procedure that serves more than one action; its value is always a DefaultNumber
-    ///   member (CatholicConnect.Unified.Enums), never a literal number.
+    ///   member (Common/Enums), never a literal number.
     /// </summary>
     /// <example>
     /// <code>
@@ -66,6 +66,12 @@ namespace CatholicConnect.Report.Infrastructure
 
             /// <summary>The status filter of the Diocese List (ParishAcutis.usp_Diocese_Manage): 1 closed, 0 open, NULL all.</summary>
             public const string IsClosed = "@IsClosed";
+
+            /// <summary>The parish of the signed-in user, from UserContextData (never the request): the scope of the Parish procedures.</summary>
+            public const string ParishId = "@ParishId";
+
+            /// <summary>The identifier of the record a report prints (the register entry of a sacrament certificate).</summary>
+            public const string Id = "@Id";
         }
 
         /// <summary>

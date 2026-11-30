@@ -13,7 +13,7 @@ namespace CatholicConnect.Report.API.Services
         /// <returns>The data types.</returns>
         public IEnumerable<Type> GetAvailableTypes(string context)
         {
-            return [typeof(DioceseListReportResult)];
+            return [typeof(DioceseListReportResult), typeof(BaptismCertificateReportResult), typeof(ConfirmationCertificateReportResult), typeof(EucharistCertificateReportResult), typeof(MatrimonyCertificateReportResult)];
         }
     }
 }

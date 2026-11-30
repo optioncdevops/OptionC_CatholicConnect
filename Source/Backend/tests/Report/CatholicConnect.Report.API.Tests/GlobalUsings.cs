@@ -11,11 +11,12 @@ global using Microsoft.Extensions.Options;
 global using Microsoft.IdentityModel.JsonWebTokens;
 global using Microsoft.IdentityModel.Tokens;
 
-global using CatholicConnect.Core;
+global using CatholicConnect.Report.API.Common;
 global using CatholicConnect.Report.API.Controllers.Report;
 global using CatholicConnect.Report.API.Controllers.ReportPortal;
 global using CatholicConnect.Report.API.Models.ReportPortal;
 global using CatholicConnect.Report.API.Reports;
+global using CatholicConnect.Report.API.Reports.Functions;
 global using CatholicConnect.Report.API.Security;
 global using CatholicConnect.Report.API.Services;
 global using CatholicConnect.Report.API.Tests.Security;
@@ -24,9 +25,9 @@ global using CatholicConnect.Report.Application.Constants;
 global using CatholicConnect.Report.Application.Contracts.Report;
 global using CatholicConnect.Report.Infrastructure.Models.Input.Report;
 global using CatholicConnect.Report.Infrastructure.Models.Output.Report;
-global using CatholicConnect.Unified;
-global using CatholicConnect.Unified.Models;
+global using CatholicConnect.Report.Infrastructure.Common;
+global using CatholicConnect.Report.Infrastructure.Common.Models;
 
 global using Xunit;
 
-global using static CatholicConnect.Unified.Constant;
+global using static CatholicConnect.Report.Infrastructure.Common.Constant;

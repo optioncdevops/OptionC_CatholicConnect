@@ -15,9 +15,20 @@
     <PackageReference Include="DevExpress.Reporting.Core" Version="26.1.6" />
   </ItemGroup>
 
+  <!-- Host packages of the common code in Common/ (startup, Swagger, JWT, Serilog, FluentValidation); no reference to src/Shared. -->
+  <ItemGroup>
+    <PackageReference Include="FluentValidation" Version="12.2.0" />
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.13" />
+    <PackageReference Include="Scalar.AspNetCore" Version="2.18.3" />
+    <PackageReference Include="Serilog.AspNetCore" Version="10.0.0" />
+    <PackageReference Include="Serilog.Sinks.MSSqlServer" Version="10.0.0" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="10.3.1" />
+    <PackageReference Include="Swashbuckle.AspNetCore.Annotations" Version="10.3.1" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\CatholicConnect.Report.Application\CatholicConnect.Report.Application.csproj" />
-    <ProjectReference Include="..\..\Shared\CatholicConnect.Core\CatholicConnect.Core.csproj" />
   </ItemGroup>
 
   <ItemGroup>
