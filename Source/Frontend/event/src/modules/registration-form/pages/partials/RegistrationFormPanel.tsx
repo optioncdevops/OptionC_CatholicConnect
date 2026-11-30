@@ -76,7 +76,7 @@ export function RegistrationFormPanel({ eventId, pageTitle }: RegistrationFormPa
         </Stack>
       )}
       <Show when={form.data && settings.data}>
-        <FormActions variant="inline">
+        <FormActions>
           <Show when={canChangeForm || canChangeSettings}>
             <Button startIcon={<Icon as={Save} />} id="btnSaveRegistration" variant="primary" loading={isSaving} onClick={() => { void saveAll() }}>Save</Button>
           </Show>

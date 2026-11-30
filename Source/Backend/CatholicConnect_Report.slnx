@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/Report/">
+    <Project Path="src/Report/CatholicConnect.Report.API/CatholicConnect.Report.API.csproj" />
+    <Project Path="src/Report/CatholicConnect.Report.Application/CatholicConnect.Report.Application.csproj" />
+    <Project Path="src/Report/CatholicConnect.Report.Infrastructure/CatholicConnect.Report.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/Report/">
+    <Project Path="tests/Report/CatholicConnect.Report.API.Tests/CatholicConnect.Report.API.Tests.csproj" />
+    <Project Path="tests/Report/CatholicConnect.Report.Application.Tests/CatholicConnect.Report.Application.Tests.csproj" />
+  </Folder>
+</Solution>

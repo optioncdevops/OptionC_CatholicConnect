@@ -114,11 +114,12 @@ export function StoreSettingsTab({ pageTitle, canWrite }: StoreSettingsTabProps)
       <FormSection id="sectionStoreDisplay" title="What Members See">
         <FormGrid cols={2}>
           <FormSwitch control={control} id="chkStoreShowQuantity" name="showQuantity" label="Show Quantity To Members" description="When off, members see only Available, Low Stock or Out Of Stock." />
-          <FormSwitch control={control} id="chkStoreShowPrices" name="showPrices" label="Show Prices" description="Prices are information only. Nothing is bought online." />
+          <FormSwitch control={control} id="chkStoreShowPrices" name="showPrices" label="Show Prices" description="Members see the price of each item in the shop. Staff always see and set prices, and an item needs a price to be sold or ordered." />
           <Show when={showPrices}>
             <FormTextField control={control} id="txtStoreCurrency" name="currency" label="Currency" required placeholder="Enter currency, for example USD" maxLength={STORE_FIELD_LIMITS.currencyLength} autoComplete="off" />
           </Show>
           <FormTextField control={control} id="txtStoreStaleAfterDays" name="staleAfterDays" label="Stale After (Days)" required placeholder="Enter days" inputFormat="digits" maxLength={STORE_FIELD_LIMITS.staleAfterDaysDigits} hint="An item not updated for this many days asks members to confirm availability with the office." autoComplete="off" />
+          <FormTextField control={control} id="txtStoreDefaultLowStock" name="defaultLowStock" label="Default Low Stock Level" placeholder="Enter default low stock level" inputFormat="digits" maxLength={STORE_FIELD_LIMITS.quantityDigits} hint="Used for an item that has no Low Stock Level of its own. Leave empty for none." autoComplete="off" />
         </FormGrid>
       </FormSection>
       <Show when={canWrite}>

@@ -149,22 +149,31 @@ namespace CatholicConnect.Unified
 
             /// <summary>Saves the access of one role to the features of a portal (UserRightController).</summary>
             public const string SaveRights = nameof(SaveRights);
+
             /// <summary>Returns one page of the liturgy readings for the grid (LiturgyReadingController).</summary>
             public const string GetReadings = nameof(GetReadings);
+
             /// <summary>Returns the readings of a window of dates for the calendar view (LiturgyReadingController).</summary>
             public const string GetCalendar = nameof(GetCalendar);
+
             /// <summary>Returns one liturgy reading with its nine content columns (LiturgyReadingController).</summary>
             public const string GetReading = nameof(GetReading);
+
             /// <summary>Adds a liturgy reading (LiturgyReadingController).</summary>
             public const string SaveReading = nameof(SaveReading);
+
             /// <summary>Updates a liturgy reading (LiturgyReadingController).</summary>
             public const string UpdateReading = nameof(UpdateReading);
+
             /// <summary>Deletes a liturgy reading (LiturgyReadingController).</summary>
             public const string DeleteReading = nameof(DeleteReading);
+
             /// <summary>Returns the Excel template of the liturgy reading import (LiturgyReadingController).</summary>
             public const string GetTemplate = nameof(GetTemplate);
+
             /// <summary>Checks an uploaded Excel workbook of liturgy readings without saving it (LiturgyReadingController).</summary>
             public const string ImportValidate = nameof(ImportValidate);
+
             /// <summary>Saves the readings of an uploaded Excel workbook, all or none (LiturgyReadingController).</summary>
             public const string ImportCommit = nameof(ImportCommit);
             /// <summary>Lists the congregation master, paged (CongregationController).</summary>
@@ -222,6 +231,30 @@ namespace CatholicConnect.Unified
             public const string QueueCfrSyncPending = nameof(QueueCfrSyncPending);
             /// <summary>Queues a given-up row again (CfrSyncQueueController).</summary>
             public const string RetryCfrSyncQueueItem = nameof(RetryCfrSyncQueueItem);
+            /// <summary>Turns Enable CFR on or off for a Donor and Event organisation (OrganizationCfrSyncController).</summary>
+            public const string UpdateCfrEnabled = nameof(UpdateCfrEnabled);
+            /// <summary>Lists the Donor and Event organisations of optionccom_ed, paged (OrganizationController).</summary>
+            public const string GetOrganizations = nameof(GetOrganizations);
+            /// <summary>Gets one Donor and Event organisation (OrganizationController).</summary>
+            public const string GetOrganization = nameof(GetOrganization);
+            /// <summary>Gets the states and countries of the organisation form (OrganizationController).</summary>
+            public const string GetOrganizationOptions = nameof(GetOrganizationOptions);
+            /// <summary>Adds a Donor and Event organisation with its first Admin account (OrganizationController).</summary>
+            public const string SaveOrganization = nameof(SaveOrganization);
+            /// <summary>Updates a Donor and Event organisation (OrganizationController).</summary>
+            public const string UpdateOrganization = nameof(UpdateOrganization);
+            /// <summary>Lists the organisations whose Donor licence has not ended, with their Donor and Event access, paged (OrganizationAccessRightController).</summary>
+            public const string GetOrganizationAccessRights = nameof(GetOrganizationAccessRights);
+            /// <summary>Saves the Donor and Event access of a page of organisations (OrganizationAccessRightController).</summary>
+            public const string SaveOrganizationAccessRights = nameof(SaveOrganizationAccessRights);
+            /// <summary>Gets an organisation's logo for the organisation form (OrganizationController).</summary>
+            public const string GetOrganizationLogo = nameof(GetOrganizationLogo);
+            /// <summary>Uploads an organisation's logo (OrganizationController).</summary>
+            public const string SaveOrganizationLogo = nameof(SaveOrganizationLogo);
+            /// <summary>Removes an organisation's logo (OrganizationController).</summary>
+            public const string DeleteOrganizationLogo = nameof(DeleteOrganizationLogo);
+            /// <summary>Gets an organisation's logo without a sign-in, for Donor's server (OrganizationLogoController).</summary>
+            public const string GetOrganizationLogoImage = nameof(GetOrganizationLogoImage);
         }
 
         /// <summary>
@@ -766,6 +799,7 @@ namespace CatholicConnect.Unified
 
             /// <summary>Runs a custom report, saved or as a builder preview (CustomReportController).</summary>
             public const string RunCustomReport = nameof(RunCustomReport);
+
             /// <summary>Returns one page of the religious men, religious women or seminarians (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
             public const string GetPeople = nameof(GetPeople);
 
@@ -1020,6 +1054,9 @@ namespace CatholicConnect.Unified
 
             /// <summary>Uploads a gallery image or attachment of a news item (NewsController), or a gallery image or the flyer of an event (ChurchEventController).</summary>
             public const string UploadFile = nameof(UploadFile);
+
+            /// <summary>Converts a finished, published event into a draft news item (NewsController).</summary>
+            public const string ConvertEventToNews = nameof(ConvertEventToNews);
 
             /// <summary>Removes a gallery image or attachment of a news item (NewsController), or a gallery image or the flyer of an event (ChurchEventController).</summary>
             public const string DeleteFile = nameof(DeleteFile);
@@ -2251,6 +2288,269 @@ namespace CatholicConnect.Unified
             /// <summary>Removes a photo of a Virtual Store item (StoreItemController).</summary>
             public const string DeleteStoreItemImage = nameof(DeleteStoreItemImage);
 
+            /// <summary>Reads one page of the stock balance of the Virtual Store (StoreInventoryController).</summary>
+            public const string GetStockBalance = nameof(GetStockBalance);
+
+            /// <summary>Reads the three cards of the stock balance of the Virtual Store (StoreInventoryController).</summary>
+            public const string GetStockSummary = nameof(GetStockSummary);
+
+            /// <summary>Reads one page of the stock history of the Virtual Store (StoreInventoryController).</summary>
+            public const string GetStockMovements = nameof(GetStockMovements);
+
+            /// <summary>Reads the movement report of a period of the Virtual Store (StoreInventoryController).</summary>
+            public const string GetMovementReport = nameof(GetMovementReport);
+
+            /// <summary>Reads one page of the low stock list of the Virtual Store (StoreInventoryController).</summary>
+            public const string GetLowStock = nameof(GetLowStock);
+
+            /// <summary>Reads the item options of the stock forms of the Virtual Store (StoreInventoryController).</summary>
+            public const string GetStockItemOptions = nameof(GetStockItemOptions);
+
+            /// <summary>Reads the stock balance ready to print (StoreInventoryController).</summary>
+            public const string PrintStockBalance = nameof(PrintStockBalance);
+
+            /// <summary>Exports the stock balance to Excel (StoreInventoryController).</summary>
+            public const string ExportStockBalance = nameof(ExportStockBalance);
+
+            /// <summary>Reads the stock history ready to print (StoreInventoryController).</summary>
+            public const string PrintStockMovements = nameof(PrintStockMovements);
+
+            /// <summary>Exports the stock history to Excel (StoreInventoryController).</summary>
+            public const string ExportStockMovements = nameof(ExportStockMovements);
+
+            /// <summary>Reads the low stock list ready to print (StoreInventoryController).</summary>
+            public const string PrintLowStock = nameof(PrintLowStock);
+
+            /// <summary>Exports the low stock list to Excel (StoreInventoryController).</summary>
+            public const string ExportLowStock = nameof(ExportLowStock);
+
+            /// <summary>Posts a Stock In of the Virtual Store (StoreInventoryController).</summary>
+            public const string SaveStockIn = nameof(SaveStockIn);
+
+            /// <summary>Posts a Stock Out of the Virtual Store (StoreInventoryController).</summary>
+            public const string SaveStockOut = nameof(SaveStockOut);
+
+            /// <summary>Posts an Adjustment (a counted quantity) of the Virtual Store (StoreInventoryController).</summary>
+            public const string SaveAdjustment = nameof(SaveAdjustment);
+
+            /// <summary>Posts the adjustments of many items of the Virtual Store at once (StoreInventoryController).</summary>
+            public const string SaveBulkAdjustment = nameof(SaveBulkAdjustment);
+
+            /// <summary>Reverses a movement of the Virtual Store stock (StoreInventoryController).</summary>
+            public const string ReverseMovement = nameof(ReverseMovement);
+
+            /// <summary>Reads one page of the sales history of the Virtual Store (StoreSaleController).</summary>
+            public const string GetSales = nameof(GetSales);
+
+            /// <summary>Reads one sale of the Virtual Store with its lines, payments and returns (StoreSaleController).</summary>
+            public const string GetSale = nameof(GetSale);
+
+            /// <summary>Reads the summary cards of the sales of the Virtual Store (StoreSaleController).</summary>
+            public const string GetSalesSummary = nameof(GetSalesSummary);
+
+            /// <summary>Reads the sale options of the caller: tax, currency, discount limit (StoreSaleController).</summary>
+            public const string GetSaleOptions = nameof(GetSaleOptions);
+
+            /// <summary>Searches the items offered by the New Sale form (StoreSaleController).</summary>
+            public const string SearchSaleItems = nameof(SearchSaleItems);
+
+            /// <summary>Searches the members offered by the New Sale form (StoreSaleController).</summary>
+            public const string SearchSaleMembers = nameof(SearchSaleMembers);
+
+            /// <summary>Exports the sales history of the Virtual Store to Excel (StoreSaleController).</summary>
+            public const string ExportSales = nameof(ExportSales);
+
+            /// <summary>Saves a sale of the Virtual Store (StoreSaleController).</summary>
+            public const string SaveSale = nameof(SaveSale);
+
+            /// <summary>Reads the sales settings of the Virtual Store (StoreSaleSettingController).</summary>
+            public const string GetSalesSettings = nameof(GetSalesSettings);
+
+            /// <summary>Saves the sales settings of the Virtual Store (StoreSaleSettingController).</summary>
+            public const string SaveSalesSettings = nameof(SaveSalesSettings);
+
+            /// <summary>Reads one page of the returns of the Virtual Store (StoreReturnController).</summary>
+            public const string GetReturns = nameof(GetReturns);
+
+            /// <summary>Reads one return of the Virtual Store with its lines (StoreReturnController).</summary>
+            public const string GetReturn = nameof(GetReturn);
+
+            /// <summary>Reads the sale a return starts from (StoreReturnController).</summary>
+            public const string GetSaleForReturn = nameof(GetSaleForReturn);
+
+            /// <summary>Exports the returns of the Virtual Store to Excel (StoreReturnController).</summary>
+            public const string ExportReturns = nameof(ExportReturns);
+
+            /// <summary>Saves a return and its refund (StoreReturnController).</summary>
+            public const string SaveReturn = nameof(SaveReturn);
+
+            /// <summary>Reads the daily sales report of the Virtual Store (StoreSalesReportController).</summary>
+            public const string GetDailySales = nameof(GetDailySales);
+
+            /// <summary>Reads the item sales report of the Virtual Store (StoreSalesReportController).</summary>
+            public const string GetItemSales = nameof(GetItemSales);
+
+            /// <summary>Reads the payment summary of the Virtual Store (StoreSalesReportController).</summary>
+            public const string GetPaymentSummary = nameof(GetPaymentSummary);
+
+            /// <summary>Exports the daily sales report to Excel (StoreSalesReportController).</summary>
+            public const string ExportDailySales = nameof(ExportDailySales);
+
+            /// <summary>Exports the item sales report to Excel (StoreSalesReportController).</summary>
+            public const string ExportItemSales = nameof(ExportItemSales);
+
+            /// <summary>Exports the payment summary to Excel (StoreSalesReportController).</summary>
+            public const string ExportPaymentSummary = nameof(ExportPaymentSummary);
+
+            /// <summary>Reads the shop options of the signed-in member: ordering on or off, hold time, limits (StoreShopController).</summary>
+            public const string GetShopOptions = nameof(GetShopOptions);
+
+            /// <summary>Reads the cart of the signed-in member (StoreShopController).</summary>
+            public const string GetCart = nameof(GetCart);
+
+            /// <summary>Adds, changes or removes one cart line of the signed-in member (StoreShopController).</summary>
+            public const string SaveCartLine = nameof(SaveCartLine);
+
+            /// <summary>Empties the cart of the signed-in member (StoreShopController).</summary>
+            public const string ClearCart = nameof(ClearCart);
+
+            /// <summary>Places an order from the cart and reserves the stock (StoreShopController).</summary>
+            public const string PlaceOrder = nameof(PlaceOrder);
+
+            /// <summary>Reads one page of the orders of the signed-in member (StoreShopController).</summary>
+            public const string GetMyOrders = nameof(GetMyOrders);
+
+            /// <summary>Reads one order of the signed-in member with its lines and status history (StoreShopController).</summary>
+            public const string GetMyOrder = nameof(GetMyOrder);
+
+            /// <summary>Cancels an order of the signed-in member that is not yet packed (StoreShopController).</summary>
+            public const string CancelMyOrder = nameof(CancelMyOrder);
+
+            /// <summary>Reads one page of the receipts of the signed-in member (StoreShopController).</summary>
+            public const string GetMyReceipts = nameof(GetMyReceipts);
+
+            /// <summary>Reads one receipt of the signed-in member (StoreShopController).</summary>
+            public const string GetMyReceipt = nameof(GetMyReceipt);
+
+            /// <summary>Reads one page of the returns of the sales of the signed-in member (StoreShopController).</summary>
+            public const string GetMyReturns = nameof(GetMyReturns);
+
+            /// <summary>Reads one page of the order queue of the parish office (StoreOrderController).</summary>
+            public const string GetOrders = nameof(GetOrders);
+
+            /// <summary>Reads one order with its member, lines and status history (StoreOrderController).</summary>
+            public const string GetOrder = nameof(GetOrder);
+
+            /// <summary>Reads the cards of the order queue (StoreOrderController).</summary>
+            public const string GetOrderSummary = nameof(GetOrderSummary);
+
+            /// <summary>Exports the order queue to Excel (StoreOrderController).</summary>
+            public const string ExportOrders = nameof(ExportOrders);
+
+            /// <summary>Moves an order to Confirmed, Packed or Ready For Pickup (StoreOrderController).</summary>
+            public const string ChangeOrderStatus = nameof(ChangeOrderStatus);
+
+            /// <summary>Completes an order at pickup: payment, receipt and stock (StoreOrderController).</summary>
+            public const string CompleteOrder = nameof(CompleteOrder);
+
+            /// <summary>Cancels an order of the queue and releases its reservation (StoreOrderController).</summary>
+            public const string CancelOrder = nameof(CancelOrder);
+
+            /// <summary>Extends the hold of an open order (StoreOrderController).</summary>
+            public const string ExtendOrder = nameof(ExtendOrder);
+
+            /// <summary>Reads the order settings of the Virtual Store (StoreOrderSettingController).</summary>
+            public const string GetOrderSettings = nameof(GetOrderSettings);
+
+            /// <summary>Saves the order settings of the Virtual Store (StoreOrderSettingController).</summary>
+            public const string SaveOrderSettings = nameof(SaveOrderSettings);
+
+            /// <summary>Reads the delivery fee of the cart of the signed-in member for a ZIP code (StoreShopController).</summary>
+            public const string GetDeliveryFee = nameof(GetDeliveryFee);
+
+            /// <summary>Reads the delivery zones the signed-in member can order to (StoreShopController).</summary>
+            public const string GetMyDeliveryZones = nameof(GetMyDeliveryZones);
+
+            /// <summary>Reads one page of the delivery zones of the parish (StoreDeliveryController).</summary>
+            public const string GetDeliveryZones = nameof(GetDeliveryZones);
+
+            /// <summary>Reads the delivery report: totals, by zone and by carrier (StoreDeliveryController).</summary>
+            public const string GetDeliveryReport = nameof(GetDeliveryReport);
+
+            /// <summary>Reads one delivery zone (StoreDeliveryController).</summary>
+            public const string GetDeliveryZone = nameof(GetDeliveryZone);
+
+            /// <summary>Adds or changes a delivery zone (StoreDeliveryController).</summary>
+            public const string SaveDeliveryZone = nameof(SaveDeliveryZone);
+
+            /// <summary>Deletes a delivery zone (StoreDeliveryController).</summary>
+            public const string DeleteDeliveryZone = nameof(DeleteDeliveryZone);
+
+            /// <summary>Reads one page of the delivery queue with its cards (StoreDeliveryController).</summary>
+            public const string GetDeliveries = nameof(GetDeliveries);
+
+            /// <summary>Reads one delivery order with its address, lines and history (StoreDeliveryController).</summary>
+            public const string GetDelivery = nameof(GetDelivery);
+
+            /// <summary>Moves a delivery order to Packed (StoreDeliveryController).</summary>
+            public const string PackDelivery = nameof(PackDelivery);
+
+            /// <summary>Ships a delivery order with its carrier and tracking number and deducts the stock (StoreDeliveryController).</summary>
+            public const string ShipDelivery = nameof(ShipDelivery);
+
+            /// <summary>Moves a delivery order to Out For Delivery (StoreDeliveryController).</summary>
+            public const string MarkOutForDelivery = nameof(MarkOutForDelivery);
+
+            /// <summary>Records the hand-over of a delivery order, the payment and the receipt (StoreDeliveryController).</summary>
+            public const string MarkDelivered = nameof(MarkDelivered);
+
+            /// <summary>Records that a delivery failed (StoreDeliveryController).</summary>
+            public const string MarkDeliveryFailed = nameof(MarkDeliveryFailed);
+
+            /// <summary>Returns a delivery order to the parish and puts the stock back (StoreDeliveryController).</summary>
+            public const string ReturnDeliveryToParish = nameof(ReturnDeliveryToParish);
+
+            /// <summary>Reads the payment settings and the merchant account status of the Virtual Store (StorePaymentOfficeController).</summary>
+            public const string GetPaymentSettings = nameof(GetPaymentSettings);
+
+            /// <summary>Saves the payment settings of the Virtual Store (StorePaymentOfficeController).</summary>
+            public const string SavePaymentSettings = nameof(SavePaymentSettings);
+
+            /// <summary>Saves the merchant account of the Virtual Store; the key is write-only (StorePaymentOfficeController).</summary>
+            public const string SavePaymentAccount = nameof(SavePaymentAccount);
+
+            /// <summary>Reads one page of the online payments queue with its cards (StorePaymentOfficeController).</summary>
+            public const string GetPayments = nameof(GetPayments);
+
+            /// <summary>Reads one online payment with its events, refunds and history (StorePaymentOfficeController).</summary>
+            public const string GetPayment = nameof(GetPayment);
+
+            /// <summary>Reads the online payments report by day (StorePaymentOfficeController).</summary>
+            public const string GetPaymentReport = nameof(GetPaymentReport);
+
+            /// <summary>Exports the online payments that match the filters to Excel (StorePaymentOfficeController).</summary>
+            public const string ExportPayments = nameof(ExportPayments);
+
+            /// <summary>Requests a refund of a cancelled paid order or of a return (StorePaymentOfficeController).</summary>
+            public const string RequestRefund = nameof(RequestRefund);
+
+            /// <summary>Sends a failed or manual pending refund to the gateway again (StorePaymentOfficeController).</summary>
+            public const string RetryRefund = nameof(RetryRefund);
+
+            /// <summary>Closes a refund the office made by hand in the provider admin (StorePaymentOfficeController).</summary>
+            public const string MarkRefundDone = nameof(MarkRefundDone);
+
+            /// <summary>Starts the online payment of an order and answers the hosted page address (StoreShopController).</summary>
+            public const string StartPayment = nameof(StartPayment);
+
+            /// <summary>Reads the payment status of an order of the signed-in member (StoreShopController).</summary>
+            public const string GetPaymentStatus = nameof(GetPaymentStatus);
+
+            /// <summary>Reads the signed return of the hosted page as a hint and answers the payment status (StoreShopController).</summary>
+            public const string ConfirmReturn = nameof(ConfirmReturn);
+
+            /// <summary>Receives the signed callback of the payment provider (StorePaymentCallbackController, anonymous).</summary>
+            public const string Callback = nameof(Callback);
             /// <summary>Reads the banner of the Virtual Store as the members see it (StoreCatalogController).</summary>
             public const string GetCatalogBanner = nameof(GetCatalogBanner);
 
@@ -2439,6 +2739,7 @@ namespace CatholicConnect.Unified
 
             /// <summary>Returns the parish ministries report as an Excel workbook.</summary>
             public const string ExportMinistries = nameof(ExportMinistries);
+
             /// <summary>Returns one page of the baptism report (SacramentReportController).</summary>
             public const string GetBaptismReport = nameof(GetBaptismReport);
 
@@ -2486,6 +2787,7 @@ namespace CatholicConnect.Unified
 
             /// <summary>Returns the mailing labels of a target in a format (MailingLabelController).</summary>
             public const string GetMailingLabels = nameof(GetMailingLabels);
+
             /// <summary>Returns the catalogue columns of a report type (CustomReportController).</summary>
             public const string GetCustomReportColumns = nameof(GetCustomReportColumns);
 
@@ -2551,6 +2853,9 @@ namespace CatholicConnect.Unified
 
             /// <summary>Uploads a gallery image or attachment of a news item (NewsController), or a gallery image or the flyer of an event (ChurchEventController).</summary>
             public const string UploadFile = nameof(UploadFile);
+
+            /// <summary>Converts a finished, published event into a draft news item (NewsController).</summary>
+            public const string ConvertEventToNews = nameof(ConvertEventToNews);
 
             /// <summary>Removes a gallery image or attachment of a news item (NewsController), or a gallery image or the flyer of an event (ChurchEventController).</summary>
             public const string DeleteFile = nameof(DeleteFile);
@@ -3886,6 +4191,13 @@ namespace CatholicConnect.Unified
 
             /// <summary>Updates a work of a congregation (MenCongregationWork and WomenCongregationWork controllers).</summary>
             public const string UpdateWork = nameof(UpdateWork);
+        }
+
+        /// <summary>
+        /// Action names of the Report service.
+        /// </summary>
+        public static class Report
+        {
         }
     }
 }

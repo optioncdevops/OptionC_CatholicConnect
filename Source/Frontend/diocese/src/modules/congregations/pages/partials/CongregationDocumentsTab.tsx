@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
 import { Download, Trash2, Upload } from '@app/components/icons/fontAwesome'
+import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
@@ -12,12 +13,12 @@ import { downloadBlob } from '@app/utilities/downloadFile'
 import { formatFileSize } from '@app/utilities/fileSize'
 import { useCongregationDocumentTypes, useCongregationDocuments, useDeleteCongregationDocument, useDownloadCongregationDocument } from '../../hooks/useCongregationDetails'
 import type { CongregationDetailTabProps, CongregationDocument } from '../../types/Congregation.types'
-import { toDocumentQuery, toLookupOptions } from '../../utils/congregationUtils'
-import { DocumentUploadModal } from './DocumentUploadModal'
+import { congregationRecordPath, toDocumentQuery, toLookupOptions, toRecordState } from '../../utils/congregationUtils'
 
-/** The Documents tab: the agreements, consents, decrees and other files of the congregation in the diocese, paged on the server, with a Type filter, Upload, Download and Delete. */
+/** The Documents tab: the agreements, consents, decrees and other files of the congregation in the diocese, paged on the server, with a Type filter, Upload (the Upload Document page), Download and Delete. */
 export function CongregationDocumentsTab({ kind, presence, canWrite }: CongregationDetailTabProps) {
   //#region Hooks
+  const navigate = useNavigate()
   const remove = useDeleteCongregationDocument(kind)
   const types = useCongregationDocumentTypes(kind)
   const { mutate: downloadFile, isPending: isDownloading } = useDownloadCongregationDocument(kind)
@@ -26,7 +27,6 @@ export function CongregationDocumentsTab({ kind, presence, canWrite }: Congregat
   //#region States
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   const [documentTypeId, setDocumentTypeId] = useState<string | null>(null)
-  const [uploading, setUploading] = useState(false)
   const [toDelete, setToDelete] = useState<CongregationDocument | null>(null)
   //#endregion
 
@@ -78,7 +78,7 @@ export function CongregationDocumentsTab({ kind, presence, canWrite }: Congregat
         <Select id={`filter${kind.label}DocumentType`} label="Type" placeholder="All" clearable searchable={false} options={toLookupOptions(types.data ?? [])} value={documentTypeId} onChange={handleTypeChange} />
         <Show when={canWrite}>
           <FilterAction>
-            <Button id={`btnUpload${kind.label}Document`} startIcon={<Icon as={Upload} />} onClick={() => { setUploading(true) }}>Upload Document</Button>
+            <Button id={`btnUpload${kind.label}Document`} startIcon={<Icon as={Upload} />} onClick={() => { void navigate(congregationRecordPath(kind, 'document', 'add'), { state: toRecordState(presence.id) }) }}>Upload Document</Button>
           </FilterAction>
         </Show>
       </FilterBar>
@@ -96,9 +96,6 @@ export function CongregationDocumentsTab({ kind, presence, canWrite }: Congregat
         emptyDescription={canWrite ? 'Try a different search, or upload the first document.' : 'Try a different search.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />
-      <Show when={uploading}>
-        <DocumentUploadModal kind={kind} presenceId={presence.id} documentTypes={types.data ?? []} onClose={() => { setUploading(false) }} />
-      </Show>
       <ConfirmDialog
         id={`dlgDelete${kind.label}Document`}
         open={toDelete !== null}

@@ -21,7 +21,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.StoreItem
         /// <summary>Gets or sets the full description shown on the item page, at most 2,000 characters (plain text), or null.</summary>
         public string? FullDescription { get; set; }
 
-        /// <summary>Gets or sets the quantity available, 0 to 99,999 (required).</summary>
+        /// <summary>Gets or sets the opening stock of a new item, 0 to 99,999 (an item edit ignores it: only the stock ledger changes the quantity of an existing item).</summary>
         public int Quantity { get; set; }
 
         /// <summary>Gets or sets the unit: 1 Piece, 2 Pair, 3 Box, 4 Set, 5 Copy, or null.</summary>
@@ -107,7 +107,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.StoreItem
         /// <summary>Gets or sets a value indicating whether Quantity is added to the current quantity instead of replacing it.</summary>
         public bool IsAdjustment { get; set; }
 
-        /// <summary>Gets or sets the reason ("New Delivery", "Count Correction"), at most 100 characters, or null.</summary>
+        /// <summary>Gets or sets the reason ("Count Correction", "Broken"), at most 100 characters (required: the change is an Adjustment movement of the stock ledger).</summary>
         public string? Reason { get; set; }
     }
 
@@ -131,7 +131,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.StoreItem
         /// <summary>Gets or sets the rows: one to 200 items, each once.</summary>
         public List<StoreItemQuantityRowDTO> Rows { get; set; } = [];
 
-        /// <summary>Gets or sets the reason written to the history of every changed item, at most 100 characters, or null for "Quantity Grid".</summary>
+        /// <summary>Gets or sets the reason of the batch written to every Adjustment movement, at most 100 characters (required).</summary>
         public string? Reason { get; set; }
     }
 

@@ -1,10 +1,10 @@
 import type { TableState } from '@app/components/dataTable'
-import { formatDate, isoDatePart, isoYear, localToUtcInstant, todayIsoDate, utcInstantToLocal } from '@app/utilities/dateFormat'
-import { emptyToUndefined, idToText, intToText, joinFilled, toNumberOrUndefined, toPositiveInt } from '@app/utilities/valueConvert'
+import { formatDate, isoDatePart, localToUtcInstant, utcInstantToLocal } from '@app/utilities/dateFormat'
+import { emptyToUndefined, idToText, joinFilled, toNumberOrUndefined, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   CircularDetail, CircularFile, CircularFilters, CircularFormValues, CircularInput, CircularLookup, CircularQuery, CircularRow, CircularSupersedeOption, CircularUpdateInput,
 } from '../types/Circular.types'
-import { CIRCULAR_FILE_KIND, CIRCULAR_STATUS, CIRCULAR_STATUS_OPTIONS, CIRCULAR_YEAR_COUNT } from '../validators/Circular.validator'
+import { CIRCULAR_FILE_KIND, CIRCULAR_STATUS, CIRCULAR_STATUS_OPTIONS } from '../validators/Circular.validator'
 
 /** The Circulars list (menu feature Circulars): the route path the access rights are read for. */
 export const CIRCULARS_PATH = '/circulars'
@@ -17,7 +17,7 @@ export const circularIdFromState = (state: unknown): number | undefined => {
 
 /** The filters of a new list: every circular of both sources. */
 export const INITIAL_CIRCULAR_FILTERS: CircularFilters = Object.freeze({
-  categoryId: '', issuedById: '', year: '', status: '', languageId: '', featured: '', source: '0', pendingAcknowledgment: false,
+  status: '', source: '0', pendingAcknowledgment: false,
 })
 
 /** The query of the grid: the table state and the filters. */
@@ -27,24 +27,13 @@ export const toCircularQuery = (filters: CircularFilters, state: TableState): Ci
   search: emptyToUndefined(state.search),
   sortBy: state.sorting[0]?.id,
   sortDescending: state.sorting[0]?.desc,
-  categoryId: toPositiveInt(filters.categoryId),
-  issuedById: toPositiveInt(filters.issuedById),
-  year: toPositiveInt(filters.year),
   status: toPositiveInt(filters.status),
-  languageId: toPositiveInt(filters.languageId),
-  isFeatured: filters.featured === '' ? undefined : filters.featured === 'true',
   source: toNumberOrUndefined(filters.source) ?? 0,
   pendingAcknowledgment: filters.pendingAcknowledgment ? true : undefined,
 })
 
 /** The options of a lookup select. */
 export const lookupOptions = (items: CircularLookup[]) => items.map((item) => ({ value: idToText(item.id), label: item.name }))
-
-/** The options of the Year filter: the current year and the years before it, latest first. */
-export const circularYearOptions = () => {
-  const current = isoYear(todayIsoDate()) ?? 0
-  return Array.from({ length: CIRCULAR_YEAR_COUNT }, (_, index) => intToText(current - index)).filter((year) => year !== '').map((year) => ({ value: year, label: year }))
-}
 
 /** The word of a status (`Draft`, `Published`, `Withdrawn`), or `-`. */
 export const circularStatusName = (status: number): string => CIRCULAR_STATUS_OPTIONS.find((option) => option.value === idToText(status))?.label ?? '-'
@@ -146,6 +135,15 @@ export const toCircularInput = (v: CircularFormValues): CircularInput => ({
   parishIds: [],
   roleIds: toIds(v.roleIds),
 })
+
+/**
+ * Whether a save keeps the circular a Draft until its picked file is uploaded: Published is chosen and no circular file is stored yet. The server refuses a Published
+ * circular without its file on SaveCircular and UpdateCircular, and SetCircularStatus only withdraws and republishes, so the publish is a second UpdateCircular.
+ */
+export const publishesAfterUpload = (status: string, hasStoredFile: boolean): boolean => status === CIRCULAR_STATUS.published && !hasStoredFile
+
+/** The form values with the Draft status (the first save of a circular published after its file is uploaded). */
+export const asDraftCircular = (v: CircularFormValues): CircularFormValues => ({ ...v, status: CIRCULAR_STATUS.draft })
 
 /** The JSON body of an update. */
 export const toCircularUpdateInput = (id: number, v: CircularFormValues): CircularUpdateInput => ({ ...toCircularInput(v), id })

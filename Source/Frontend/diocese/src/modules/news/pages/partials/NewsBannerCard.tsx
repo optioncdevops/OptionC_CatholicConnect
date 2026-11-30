@@ -1,44 +1,54 @@
 import { useState } from 'react'
-import { Trash2, UploadCloud } from '@app/components/icons/fontAwesome'
+import { Trash2 } from '@app/components/icons/fontAwesome'
 import { notify } from '@app/components/feedback'
-import { FileDropzone } from '@app/components/formControls'
+import { FileDropzone, FormSection } from '@app/components/formControls'
 import { Row, Show, Stack, Text } from '@app/components/layout'
-import { Button, ConfirmDialog, Icon, PrimaryCard } from '@app/components/ui'
+import { Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { NewsBannerTile } from '../../components/NewsImageTile'
-import { useRemoveNewsBanner, useUploadNewsBanner } from '../../hooks/useNews'
-import { NEWS_FILE_LIMITS } from '../../validators/News.validator'
+import { useRemoveNewsBanner } from '../../hooks/useNews'
+import { NEWS_FILE_KIND, NEWS_FILE_LIMITS, validateNewsFiles } from '../../validators/News.validator'
 
 export interface NewsBannerCardProps {
-  newsId: number
+  /** The saved item, or `undefined` on the add page (nothing stored yet). */
+  newsId: number | undefined
   hasBanner: boolean
   bannerName: string | null
   canWrite: boolean
   pageTitle: string
+  /** The banner picked and not sent yet: the form sends it after its save. */
+  queued: File[]
+  onQueue: (files: File[]) => void
+  /** The form is being saved: Remove Banner waits. */
+  busy: boolean
 }
 
-/** The banner of a saved news item: the current image, Upload Banner (JPEG or PNG of at most 5 MB, replacing the current one) and Remove Banner after a confirmation. */
-export function NewsBannerCard({ newsId, hasBanner, bannerName, canWrite, pageTitle }: NewsBannerCardProps) {
+/**
+ * The banner group of the news form's Files section: the current image, a dropzone that queues a JPEG or PNG of at most 5 MB (sent by Save, replacing the
+ * current one) and Remove Banner, which deletes the stored banner at once after a confirmation.
+ */
+export function NewsBannerCard({ newsId, hasBanner, bannerName, canWrite, pageTitle, queued, onQueue, busy }: NewsBannerCardProps) {
   //#region Hooks
-  const upload = useUploadNewsBanner()
   const remove = useRemoveNewsBanner()
   //#endregion
 
   //#region States
-  const [files, setFiles] = useState<File[]>([])
+  const [error, setError] = useState<string>()
   const [confirmRemove, setConfirmRemove] = useState(false)
   //#endregion
 
+  //#region Functions
+  const stored = newsId !== undefined && hasBanner
+  //#endregion
+
   //#region Handlers
-  const send = () => {
-    const file = files[0]
-    if (!file) return
-    upload.mutate({ newsId, file }, {
-      onSuccess: (result) => { notify.result(pageTitle, result); setFiles([]) },
-      onError: (e) => { notify.failure(pageTitle, e) },
-    })
+  const choose = (next: File[]) => {
+    const check = validateNewsFiles([], next, NEWS_FILE_KIND.image)
+    setError(check.message)
+    onQueue(check.accepted.slice(0, 1))
   }
 
   const removeBanner = () => {
+    if (newsId === undefined) return
     remove.mutate(newsId, {
       onSuccess: (result) => { notify.result(pageTitle, result); setConfirmRemove(false) },
       onError: (e) => { notify.failure(pageTitle, e); setConfirmRemove(false) },
@@ -48,29 +58,26 @@ export function NewsBannerCard({ newsId, hasBanner, bannerName, canWrite, pageTi
 
   //#region Render
   return (
-    <PrimaryCard id="sectionNewsBanner" title="Banner">
+    <FormSection id="sectionNewsBanner" title="Banner" level="secondary">
       <Stack gap={4}>
-        <Show when={hasBanner} fallback={<Text id="txtNoNewsBanner" tone="muted">No Banner Yet.</Text>}>
-          <NewsBannerTile newsId={newsId} name={bannerName ?? 'Banner'} />
+        <Show when={stored} fallback={<Text id="txtNoNewsBanner" tone="muted">No Banner Yet.</Text>}>
+          <NewsBannerTile newsId={newsId ?? 0} name={bannerName ?? 'Banner'} />
         </Show>
         <Show when={canWrite}>
           <FileDropzone
             id="fileNewsBanner"
-            label={hasBanner ? 'Replace Banner' : 'Upload Banner'}
-            value={files}
-            onChange={setFiles}
+            label={stored ? 'Replace Banner' : 'Upload Banner'}
+            value={queued}
+            onChange={choose}
+            error={error}
             extensions={NEWS_FILE_LIMITS.image.extensions}
             maxSizeMb={NEWS_FILE_LIMITS.image.maxSizeMb}
-            onReject={(message) => { notify.warning(pageTitle, message) }}
           />
-          <Row gap={2}>
-            <Show when={files.length > 0}>
-              <Button id="btnUploadNewsBanner" startIcon={<Icon as={UploadCloud} />} loading={upload.isPending} onClick={send}>Upload Banner</Button>
-            </Show>
-            <Show when={hasBanner}>
-              <Button id="btnRemoveNewsBanner" variant="outline" startIcon={<Icon as={Trash2} />} disabled={upload.isPending} onClick={() => { setConfirmRemove(true) }}>Remove Banner</Button>
-            </Show>
-          </Row>
+          <Show when={stored}>
+            <Row gap={2}>
+              <Button id="btnRemoveNewsBanner" variant="outline" startIcon={<Icon as={Trash2} />} disabled={busy} onClick={() => { setConfirmRemove(true) }}>Remove Banner</Button>
+            </Row>
+          </Show>
         </Show>
       </Stack>
       <ConfirmDialog
@@ -84,7 +91,7 @@ export function NewsBannerCard({ newsId, hasBanner, bannerName, canWrite, pageTi
         onConfirm={removeBanner}
         onCancel={() => { setConfirmRemove(false) }}
       />
-    </PrimaryCard>
+    </FormSection>
   )
   //#endregion
 }

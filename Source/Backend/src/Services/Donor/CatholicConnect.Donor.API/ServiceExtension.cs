@@ -68,6 +68,16 @@ namespace CatholicConnect.Donor.API
             services.AddScoped<IGroupService, GroupService>();
             services.AddScoped<IMembershipService, MembershipService>();
             services.AddScoped<ISubscriptionService, SubscriptionService>();
+
+            // Organisation logos uploaded in the Acutis portal (AcutisLogo:BaseUrl, the ParishAcutis API; its logo action is anonymous): the Subscribe page shows
+            // them first and Donor's own logo otherwise; an empty or placeholder URL turns the read off; redirects are not followed
+            services.Configure<AcutisLogoSetting>(configuration.GetSection(AcutisLogoSetting.SectionName));
+            services.AddHttpClient(AcutisLogoSetting.HttpClientName, client =>
+            {
+                client.Timeout = TimeSpan.FromSeconds(AcutisLogoSetting.TimeoutSeconds);
+                client.MaxResponseContentBufferSize = AcutisLogoSetting.MaxResponseBytes;
+            }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+            services.AddSingleton<IAcutisLogoClient, AcutisLogoClient>();
             services.AddScoped<IDonorImportService, DonorImportService>();
             services.AddScoped<IEventService, EventService>();
             services.AddScoped<ICategoryService, CategoryService>();

@@ -1,14 +1,14 @@
 import { useState } from 'react'
-import { ArrowLeft, Pencil } from '@app/components/icons/fontAwesome'
+import { ArrowLeft } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { PageHeader, Show, Stack } from '@app/components/layout'
+import { PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { usePortalManaged } from '../hooks/useCongregationApprovals'
 import { useCongregationPresence } from '../hooks/useCongregationDetails'
 import type { CongregationDetailTab } from '../types/Congregation.types'
-import { PORTAL_MANAGED_TABS, congregationKindFromDetailPath, presenceIdFromState, type CongregationDetailTabKey, type CongregationKindConfig } from '../utils/congregationUtils'
+import { CONGREGATION_DETAIL_TAB_KEYS, PORTAL_MANAGED_TABS, congregationKindFromDetailPath, presenceIdFromState, tabFromState, type CongregationDetailTabKey, type CongregationKindConfig } from '../utils/congregationUtils'
 import { CongregationAbsencesTab } from './partials/AbsencesTab'
 import { CongregationApprovalsTab } from './partials/CongregationApprovalsTab'
 import { CongregationAssignmentsTab } from './partials/AssignmentsTab'
@@ -39,7 +39,7 @@ const DETAIL_TABS: readonly CongregationDetailTab[] = [
 ]
 
 /** Congregation Details: the congregation's profile (the master card, read only, and the presence) and its houses, members, works, parish links and documents in the diocese. */
-function CongregationDetail({ kind, id }: { kind: CongregationKindConfig; id: number }) {
+function CongregationDetail({ kind, id, initialTab }: { kind: CongregationKindConfig; id: number; initialTab: CongregationDetailTabKey }) {
   //#region Hooks
   const navigate = useNavigate()
   const access = useFeatureAccess(kind.path)
@@ -48,7 +48,7 @@ function CongregationDetail({ kind, id }: { kind: CongregationKindConfig; id: nu
   //#endregion
 
   //#region States
-  const [tab, setTab] = useState<CongregationDetailTabKey>('profile')
+  const [tab, setTab] = useState<CongregationDetailTabKey>(initialTab)
   //#endregion
 
   //#region Render
@@ -67,16 +67,11 @@ function CongregationDetail({ kind, id }: { kind: CongregationKindConfig; id: nu
       <PageHeader
         id="txtPageTitle"
         title={data.abbreviation ? `${data.congregationName} (${data.abbreviation})` : data.congregationName}
-        actions={(
-          <>
-            <Button id={`btnBack${kind.label}Congregation`} variant="outline" startIcon={<Icon as={ArrowLeft} />} onClick={() => { void navigate(kind.path) }}>Back</Button>
-            {access.canWrite ? (
-              <Button id={`btnEdit${kind.label}Congregation`} variant="primary" startIcon={<Icon as={Pencil} />} onClick={() => { void navigate(kind.editPath, { state: { id } }) }}>Edit</Button>
-            ) : null}
-          </>
-        )}
+        actions={<Button id={`btnBack${kind.label}Congregation`} variant="outline" startIcon={<Icon as={ArrowLeft} />} onClick={() => { void navigate(kind.path) }}>Back</Button>}
       />
-      <Tabs id={`tabs${kind.label}CongregationDetails`} items={DETAIL_TABS.map((item) => ({ key: item.key, id: `tab${kind.label}Congregation${item.label.replace(/\W/g, '')}`, label: item.label }))} value={tab} onChange={setTab} />
+      <PagePanel>
+        <Tabs id={`tabs${kind.label}CongregationDetails`} items={DETAIL_TABS.map((item) => ({ key: item.key, id: `tab${kind.label}Congregation${item.label.replace(/\W/g, '')}`, label: item.label }))} value={tab} onChange={setTab} />
+      </PagePanel>
       <Show when={readOnlyHere}>
         <Alert tone="info" title="Managed In The Congregation Portal">The congregation keeps these records in its own portal; the diocese reads them here.</Alert>
       </Show>
@@ -86,12 +81,12 @@ function CongregationDetail({ kind, id }: { kind: CongregationKindConfig; id: nu
   //#endregion
 }
 
-/** The page of `/religious-men-congregation` and `/religious-women-congregation`: the type from the route, the presence id from `location.state`. */
+/** The page of `/religious-men-congregation` and `/religious-women-congregation`: the type from the route, the presence id (and the open tab, `tab`, when a form page returns here) from `location.state`. */
 export default function CongregationDetailPage() {
   const location = useLocation()
   const kind = congregationKindFromDetailPath(location.pathname)
   const id = presenceIdFromState(location.state)
   if (!kind) return <Navigate to="/" replace />
   if (id === undefined) return <Navigate to={kind.path} replace />
-  return <CongregationDetail key={`${kind.key}-${String(id)}`} kind={kind} id={id} />
+  return <CongregationDetail key={`${kind.key}-${String(id)}`} kind={kind} id={id} initialTab={tabFromState(location.state, CONGREGATION_DETAIL_TAB_KEYS) ?? 'profile'} />
 }

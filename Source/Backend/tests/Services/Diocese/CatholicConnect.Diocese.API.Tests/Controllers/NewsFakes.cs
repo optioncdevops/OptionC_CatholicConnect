@@ -102,6 +102,15 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers
             return Record(nameof(UploadFileAsync), portal, input);
         }
 
+        /// <summary>Records ConvertEventAsync.</summary>
+        /// <param name="portal">The portal.</param>
+        /// <param name="input">The event and the category.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> ConvertEventAsync(NewsPortal portal, NewsConvertEventDTO input)
+        {
+            return Record(nameof(ConvertEventAsync), portal, input);
+        }
+
         /// <summary>Records UpdateAsync.</summary>
         /// <param name="portal">The portal.</param>
         /// <param name="input">The form.</param>

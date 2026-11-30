@@ -18,5 +18,30 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
     /// </example>
     public static class QueryText
     {
+        /// <summary>
+        /// The stored logo file name of one organisation (dbo.Organizations.Logo of optionccom_ed, run through IEdDapperHandler), or no value when it has none. Parameter:
+        /// @OrganizationId. Seek on the primary key.
+        /// </summary>
+        public const string OrganizationLogoGet = "SELECT NULLIF(o.Logo, '') AS Logo FROM dbo.Organizations AS o WHERE o.OrganizationId = @OrganizationId;";
+
+        /// <summary>
+        /// Stores the logo file name of one organisation in dbo.Organizations.Logo (optionccom_ed, through IEdDapperHandler) and stamps LastUpdatedDate, as Donor's own logo
+        /// save does. One row: Outcome 1 with PreviousFileName (the replaced file, which the API deletes), or Outcome 2 for an unknown organisation. Parameters:
+        /// @OrganizationId, @FileName. One atomic statement (the OUTPUT clause reads the old value of the row it changes).
+        /// </summary>
+        public const string OrganizationLogoSet = "SET NOCOUNT ON; DECLARE @Changed TABLE (PreviousFileName varchar(100) NULL); "
+            + "UPDATE dbo.Organizations SET Logo = @FileName, LastUpdatedDate = CAST(GETDATE() AS date) OUTPUT NULLIF(deleted.Logo, '') INTO @Changed "
+            + "WHERE OrganizationId = @OrganizationId; "
+            + "SELECT CASE WHEN EXISTS (SELECT 1 FROM @Changed) THEN 1 ELSE 2 END AS Outcome, (SELECT TOP (1) c.PreviousFileName FROM @Changed AS c) AS PreviousFileName;";
+
+        /// <summary>
+        /// Clears the logo file name of one organisation (dbo.Organizations.Logo set to NULL, optionccom_ed, through IEdDapperHandler) and stamps LastUpdatedDate. One row:
+        /// Outcome 1 with PreviousFileName (the removed file, which the API deletes), or Outcome 2 when the organisation is unknown or has no logo. Parameter:
+        /// @OrganizationId.
+        /// </summary>
+        public const string OrganizationLogoClear = "SET NOCOUNT ON; DECLARE @Changed TABLE (PreviousFileName varchar(100) NULL); "
+            + "UPDATE dbo.Organizations SET Logo = NULL, LastUpdatedDate = CAST(GETDATE() AS date) OUTPUT deleted.Logo INTO @Changed "
+            + "WHERE OrganizationId = @OrganizationId AND Logo IS NOT NULL AND Logo <> ''; "
+            + "SELECT CASE WHEN EXISTS (SELECT 1 FROM @Changed) THEN 1 ELSE 2 END AS Outcome, (SELECT TOP (1) c.PreviousFileName FROM @Changed AS c) AS PreviousFileName;";
     }
 }

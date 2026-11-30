@@ -173,6 +173,27 @@ namespace CatholicConnect.Parish.API.Tests.Validators.StoreSetting
             Assert.Equal(valid, !Messages(result).Contains(ParishMessages.StoreStaleAfterDaysInvalid));
         }
 
+        /// <summary>The default low stock level is optional, and when given it is 0 to 99,998.</summary>
+        /// <param name="level">The level, or null for none.</param>
+        /// <param name="valid">Whether it is accepted.</param>
+        [Theory]
+        [InlineData(null, true)]
+        [InlineData(0, true)]
+        [InlineData(5, true)]
+        [InlineData(99998, true)]
+        [InlineData(-1, false)]
+        [InlineData(99999, false)]
+        public void Save_DefaultLowStock_IsOptionalAndZeroToNinetyNineThousandNineHundredNinetyEight(int? level, bool valid)
+        {
+            var form = Form();
+            form.DefaultLowStock = level;
+
+            var result = new StoreSettingDTOValidator().Validate(form);
+
+            Assert.Equal(valid, result.IsValid);
+            Assert.Equal(valid, !Messages(result).Contains(ParishMessages.StoreLowStockLevelInvalid));
+        }
+
         /// <summary>The weekdays are 1 to 7, each once, and at most seven are sent.</summary>
         [Fact]
         public void Save_Hours_WeekdaysAreOneToSevenOnce()

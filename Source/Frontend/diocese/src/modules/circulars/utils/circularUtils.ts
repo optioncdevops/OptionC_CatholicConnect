@@ -19,7 +19,7 @@ export const circularIdFromState = (state: unknown): number | undefined => {
 }
 
 /** The filters of a new list: every value. */
-export const INITIAL_CIRCULAR_FILTERS: CircularFilters = Object.freeze({ categoryId: '', issuedById: '', year: '', status: '', languageId: '', featured: '' })
+export const INITIAL_CIRCULAR_FILTERS: CircularFilters = Object.freeze({ categoryId: '', year: '', status: '' })
 
 /** The query of the grid: the table state and the filters. */
 export const toCircularQuery = (filters: CircularFilters, state: TableState): CircularQuery => ({
@@ -29,11 +29,8 @@ export const toCircularQuery = (filters: CircularFilters, state: TableState): Ci
   sortBy: state.sorting[0]?.id,
   sortDescending: state.sorting[0]?.desc,
   categoryId: toPositiveInt(filters.categoryId),
-  issuedById: toPositiveInt(filters.issuedById),
   year: toPositiveInt(filters.year),
   status: toPositiveInt(filters.status),
-  languageId: toPositiveInt(filters.languageId),
-  isFeatured: filters.featured === '' ? undefined : filters.featured === 'true',
 })
 
 /** The query of the acknowledgment report: the circular, the table state and the status filter (`''` every status). */
@@ -166,6 +163,15 @@ export const toCircularInput = (v: CircularFormValues): CircularInput => ({
   parishIds: v.allParishes ? [] : toIds(v.parishIds),
   roleIds: toIds(v.roleIds),
 })
+
+/**
+ * Whether a save keeps the circular a Draft until its picked file is uploaded: Published is chosen and no circular file is stored yet. The server refuses a Published
+ * circular without its file on SaveCircular and UpdateCircular, and SetCircularStatus only withdraws and republishes, so the publish is a second UpdateCircular.
+ */
+export const publishesAfterUpload = (status: string, hasStoredFile: boolean): boolean => status === CIRCULAR_STATUS.published && !hasStoredFile
+
+/** The form values with the Draft status (the first save of a circular published after its file is uploaded). */
+export const asDraftCircular = (v: CircularFormValues): CircularFormValues => ({ ...v, status: CIRCULAR_STATUS.draft })
 
 /** The JSON body of an update. */
 export const toCircularUpdateInput = (id: number, v: CircularFormValues): CircularUpdateInput => ({ ...toCircularInput(v), id })

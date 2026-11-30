@@ -18,7 +18,7 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Controllers.CfrSyncQueue
         {
             Assert.NotNull(typeof(CfrSyncQueueController).GetCustomAttribute<AuthorizeAttribute>());
             Assert.Equal(ParishAcutisFeature.CfrSyncQueue, typeof(CfrSyncQueueController).GetCustomAttribute<FeatureAccessAttribute>()!.Feature);
-            Assert.Equal(14, (int)ParishAcutisFeature.CfrSyncQueue);
+            Assert.Equal(16, (int)ParishAcutisFeature.CfrSyncQueue);
         }
 
         [Fact]

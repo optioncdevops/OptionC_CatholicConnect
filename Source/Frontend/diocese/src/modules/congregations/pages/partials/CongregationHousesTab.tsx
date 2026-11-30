@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import { Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
+import { Eye, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
+import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
@@ -10,25 +11,21 @@ import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useCongregationHouses, useDeleteCongregationHouse } from '../../hooks/useCongregationDetails'
 import type { CongregationDetailTabProps, CongregationHouseSummary } from '../../types/Congregation.types'
-import { ACTIVE_OPTIONS, toHouseQuery } from '../../utils/congregationUtils'
-import { HouseFormModal } from './HouseFormModal'
-
-/** The dialog state of the tab: closed, adding, or editing one house. */
-type HouseDialog = { mode: 'closed' } | { mode: 'add' } | { mode: 'edit'; id: number }
+import { ACTIVE_OPTIONS, congregationRecordPath, toHouseQuery, toRecordState } from '../../utils/congregationUtils'
 
 /**
  * The Houses tab: the houses of the congregation in the diocese with the Local Superior and the number of current Residents (RC4), paged, sorted and searched on the server,
- * with an Active filter, Add House, Edit and Delete (refused by the API while the house has current residents).
+ * with an Active filter, Add House and Edit (the house form page), and Delete (refused by the API while the house has current residents).
  */
 export function CongregationHousesTab({ kind, presence, canWrite }: CongregationDetailTabProps) {
   //#region Hooks
+  const navigate = useNavigate()
   const remove = useDeleteCongregationHouse(kind)
   //#endregion
 
   //#region States
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   const [active, setActive] = useState<string | null>(null)
-  const [dialog, setDialog] = useState<HouseDialog>({ mode: 'closed' })
   const [toDelete, setToDelete] = useState<CongregationHouseSummary | null>(null)
   //#endregion
 
@@ -66,13 +63,13 @@ export function CongregationHousesTab({ kind, presence, canWrite }: Congregation
       accessorFn: (row) => (row.isActive ? 'Active' : 'Inactive'),
       cell: ({ row }) => <Badge tone={row.original.isActive ? 'success' : 'neutral'} dot>{row.original.isActive ? 'Active' : 'Inactive'}</Badge>,
     },
-    ...(canWrite
-      ? [actionsColumn<CongregationHouseSummary>((row) => [
-          { key: 'edit', id: `menuItemEdit${kind.label}House`, label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { setDialog({ mode: 'edit', id: row.id }) } },
+    actionsColumn<CongregationHouseSummary>((row) => (canWrite
+      ? [
+          { key: 'edit', id: `menuItemEdit${kind.label}House`, label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(congregationRecordPath(kind, 'house', 'edit'), { state: toRecordState(presence.id, undefined, { id: row.id }) }) } },
           { key: 'delete', id: `menuItemDelete${kind.label}House`, label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', onSelect: () => { setToDelete(row) } },
-        ])]
-      : []),
-  ], [canWrite, kind])
+        ]
+      : [{ key: 'view', id: `menuItemView${kind.label}House`, label: 'View', icon: <Icon as={Eye} />, onSelect: () => { void navigate(congregationRecordPath(kind, 'house', 'edit'), { state: toRecordState(presence.id, undefined, { id: row.id }) }) } }])),
+  ], [canWrite, kind, navigate, presence.id])
   //#endregion
 
   //#region Render
@@ -82,7 +79,7 @@ export function CongregationHousesTab({ kind, presence, canWrite }: Congregation
         <Select id={`filter${kind.label}HouseActive`} label="Active" placeholder="All" clearable searchable={false} options={[...ACTIVE_OPTIONS]} value={active} onChange={handleActiveChange} />
         <Show when={canWrite}>
           <FilterAction>
-            <Button id={`btnAdd${kind.label}House`} startIcon={<Icon as={Plus} />} onClick={() => { setDialog({ mode: 'add' }) }}>Add House</Button>
+            <Button id={`btnAdd${kind.label}House`} startIcon={<Icon as={Plus} />} onClick={() => { void navigate(congregationRecordPath(kind, 'house', 'add'), { state: toRecordState(presence.id) }) }}>Add House</Button>
           </FilterAction>
         </Show>
       </FilterBar>
@@ -100,9 +97,6 @@ export function CongregationHousesTab({ kind, presence, canWrite }: Congregation
         emptyDescription={canWrite ? 'Try a different search, or add the first house.' : 'Try a different search.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />
-      <Show when={dialog.mode !== 'closed'}>
-        <HouseFormModal kind={kind} presenceId={presence.id} houseId={dialog.mode === 'edit' ? dialog.id : undefined} onClose={() => { setDialog({ mode: 'closed' }) }} />
-      </Show>
       <ConfirmDialog
         id={`dlgDelete${kind.label}House`}
         open={toDelete !== null}

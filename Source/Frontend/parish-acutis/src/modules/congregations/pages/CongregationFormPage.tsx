@@ -6,7 +6,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormFileDropzone, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormSwitch, FormTextField, FormTextarea } from '@app/components/formControls'
-import { PageHeader, Show, Stack } from '@app/components/layout'
+import { PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
 import { Alert, Avatar, Button, Icon, PageSpinner, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
@@ -109,16 +109,18 @@ export default function CongregationFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Tabs
-        id="tabsCongregation"
-        value={tab}
-        onChange={setTab}
-        items={[
-          { key: 'details', id: 'tabDetails', label: 'Details' },
-          { key: 'provinces', id: 'tabProvinces', label: 'Provinces', disabled: id === undefined, badge: existing.data ? String(existing.data.provinceCount) : undefined },
-          { key: 'users', id: 'tabUsers', label: 'Users', disabled: id === undefined },
-        ]}
-      />
+      <PagePanel>
+        <Tabs
+          id="tabsCongregation"
+          value={tab}
+          onChange={setTab}
+          items={[
+            { key: 'details', id: 'tabDetails', label: 'Details' },
+            { key: 'provinces', id: 'tabProvinces', label: 'Provinces', disabled: id === undefined },
+            { key: 'users', id: 'tabUsers', label: 'Users', disabled: id === undefined },
+          ]}
+        />
+      </PagePanel>
       <Show when={tab === 'provinces' && id !== undefined}>
         <CongregationProvincesTab congregationId={id ?? 0} canWrite={access.canWrite} />
       </Show>

@@ -3,7 +3,7 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Security
     /// <summary>
     /// End-to-end tests of the server-side rights of the CFR Sync Queue screen: the real FeatureAccessFilter and AuthenticationService run against the attributes of the real CfrSyncQueueController
     /// actions. A role without the right gets 403, Read Only can read the queue but cannot queue a parish, queue the pending parishes or queue a row again, Read/Write can do everything,
-    /// a request without a user gets 401, and the controller asks for feature 14.
+    /// a request without a user gets 401, and the controller asks for feature 16.
     /// </summary>
     public class CfrSyncQueueAccessTests
     {
@@ -107,9 +107,9 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Security
         }
 
         [Fact]
-        public void Controller_AsksForFeature14()
+        public void Controller_AsksForFeature16()
         {
-            Assert.Equal(14, (int)typeof(CfrSyncQueueController).GetCustomAttribute<FeatureAccessAttribute>()!.Feature);
+            Assert.Equal(16, (int)typeof(CfrSyncQueueController).GetCustomAttribute<FeatureAccessAttribute>()!.Feature);
         }
 
         [Fact]

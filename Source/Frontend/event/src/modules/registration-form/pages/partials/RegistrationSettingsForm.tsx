@@ -4,8 +4,8 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormCheckbox, FormGrid, FormRequiredNote, FormSection, FormTextField } from '@app/components/form'
-import { Show } from '@app/components/layout'
+import { Form, FormSwitch, FormGrid, FormRequiredNote, FormSection, FormTextField } from '@app/components/form'
+import { Show, Stack } from '@app/components/layout'
 import { Alert, ConfirmDialog } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useUnsavedChangesGuard } from '@modules/event-context'
@@ -89,26 +89,30 @@ export function RegistrationSettingsForm({ eventId, settings, canChange, pageTit
   /** The fields of the box: the switch, the most registrations and the period; drawn alone (embedded) or in a section of their own. */
   const fields = (
     <>
-        <FormGrid cols={4}>
-          <FormCheckbox control={control} id="chkRegistrationEnabled" name="isRegistrationEnabled" label="Enable Registration" disabled={!canChange} />
+      <Stack gap={3}>
+        <Alert tone={isEnabled ? 'success' : 'info'}>
+          <FormSwitch control={control} id="chkRegistrationEnabled" name="isRegistrationEnabled" label="Enable Registration" disabled={!canChange} />
+        </Alert>
           <Show when={isEnabled}>
-            <FormTextField
-              control={control}
-              id="txtMaxRegistrations"
-              name="maxRegistrations"
-              label="Max Registration Count"
-              type="number"
-              required
-              placeholder="Enter max registration count"
-              min={REGISTRATION_FIELD_LIMITS.maxRegistrationsMin}
-              max={REGISTRATION_FIELD_LIMITS.maxRegistrationsMax}
-              step={REGISTRATION_FIELD_LIMITS.maxRegistrationsStep}
-              disabled={!canChange}
-            />
-            <FormTextField control={control} id="dtpRegistrationStartDate" name="startDate" label="Registration Start Date" type="date" required placeholder="Select registration start date" max={settings.eventEndDate} disabled={!canChange} />
-            <FormTextField control={control} id="dtpRegistrationEndDate" name="endDate" label="Registration End Date" type="date" required placeholder="Select registration end date" max={settings.eventEndDate} disabled={!canChange} />
+          <FormGrid cols={3}>
+              <FormTextField
+                control={control}
+                id="txtMaxRegistrations"
+                name="maxRegistrations"
+                label="Max Registration Count"
+                type="number"
+                required
+                placeholder="Enter max registration count"
+                min={REGISTRATION_FIELD_LIMITS.maxRegistrationsMin}
+                max={REGISTRATION_FIELD_LIMITS.maxRegistrationsMax}
+                step={REGISTRATION_FIELD_LIMITS.maxRegistrationsStep}
+                disabled={!canChange}
+              />
+              <FormTextField control={control} id="dtpRegistrationStartDate" name="startDate" label="Registration Start Date" type="date" required placeholder="Select registration start date" max={settings.eventEndDate} disabled={!canChange} />
+              <FormTextField control={control} id="dtpRegistrationEndDate" name="endDate" label="Registration End Date" type="date" required placeholder="Select registration end date" max={settings.eventEndDate} disabled={!canChange} />
+          </FormGrid>
           </Show>
-        </FormGrid>
+        </Stack>
     </>
   )
   //#endregion

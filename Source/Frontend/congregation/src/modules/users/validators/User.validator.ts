@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 /*
- * The invite / edit dialog of a Local Superior: a preview of the portal user validator (authoritative). Whether the e-mail is free and the house is of the
+ * The invite / edit form of a Local Superior: a preview of the portal user validator (authoritative). Whether the e-mail is free and the house is of the
  * congregation is decided by the server.
  */
 
@@ -18,7 +18,7 @@ export const USER_MESSAGES = Object.freeze({
   houseRequired: 'House Is Required.',
 } as const)
 
-/** The user dialog. */
+/** The user form. */
 export const portalUserSchema = z.object({
   firstName: z.string().trim().min(1, USER_MESSAGES.firstNameRequired).max(USER_FIELD_LIMITS.name, USER_MESSAGES.nameTooLong),
   lastName: z.string().trim().min(1, USER_MESSAGES.lastNameRequired).max(USER_FIELD_LIMITS.name, USER_MESSAGES.nameTooLong),

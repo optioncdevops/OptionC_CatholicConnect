@@ -19,7 +19,7 @@ export interface PresenceOption {
   dioceseName: string
 }
 
-/** The houses of the House filter and of the member dialogs (`House/GetHouseOptions`, only the `houses` list). */
+/** The houses of the House filter and of the member form pages (`House/GetHouseOptions`, only the `houses` list). */
 export interface MemberHouseOptions {
   houses: LookupOption[]
 }
@@ -195,7 +195,7 @@ export interface FormationStageInput {
   place: string | null
 }
 
-/** The values of the formation stage dialog. */
+/** The values of the formation stage form. */
 export interface FormationStageFormValues {
   formationStageId: string
   institution: string
@@ -250,14 +250,14 @@ export interface AssignmentQuery extends PageQuery {
   approvalStatus?: number
 }
 
-/** One place of the assignment dialog (a house, a work, a parish institution or a parish) with its detail. */
+/** One place of the assignment form (a house, a work, a parish institution or a parish) with its detail. */
 export interface AssignmentTarget {
   id: number
   name: string
   detail: string | null
 }
 
-/** The options of the assignment dialog for one kind (`Assignment/GetTargetOptions`). */
+/** The options of the assignment form for one kind (`Assignment/GetTargetOptions`). */
 export interface AssignmentOptions {
   targets: AssignmentTarget[]
   roles: LookupOption[]
@@ -282,7 +282,7 @@ export interface AssignmentFields {
   notes: string | null
 }
 
-/** The values of the assignment dialog: every field is text except the Temporary switch; `memberId` when the dialog is opened from the Assignments page. */
+/** The values of the assignment form: every field is text except the Temporary switch; `memberId` when the form is opened from the Assignments page. */
 export interface AssignmentFormValues {
   memberId: string
   assignmentKind: string
@@ -335,7 +335,7 @@ export interface AbsenceQuery extends PageQuery {
   status?: number
 }
 
-/** The options of the absence dialog (`Absence/GetAbsenceOptions`). */
+/** The options of the absence form (`Absence/GetAbsenceOptions`). */
 export interface AbsenceOptions {
   purposes: LookupOption[]
   countries: LookupOption[]
@@ -357,7 +357,7 @@ export interface AbsenceFields {
   notes: string | null
 }
 
-/** The values of the absence dialog: every field is text; `memberId` when the dialog is opened from the Away & Abroad page. */
+/** The values of the absence form: every field is text; `memberId` when the form is opened from the Away & Abroad page. */
 export interface AbsenceFormValues {
   memberId: string
   absencePurposeId: string
@@ -397,10 +397,20 @@ export interface MemberTab {
   render: (props: MemberTabProps) => ReactNode
 }
 
-/** The member a list or dialog is scoped to (the Member Details page), or `undefined` for every member of the scope. */
+/** The member a list or form page is scoped to (the Member Details page), or `undefined` for every member of the scope. */
 export interface MemberRef {
   id: number
   presenceId: number
   firstName: string
   lastName: string
+}
+
+/**
+ * What a member record form page (assignment, absence, formation stage) receives in `location.state` (rule F-22): the member, the record to edit (none to
+ * add) and, when it was opened from Member Details, the tab to return to (none: back to the feature's list page).
+ */
+export interface MemberRecordState {
+  memberId?: number
+  id?: number
+  tab?: MemberTabKey
 }

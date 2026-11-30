@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import { CalendarCheck, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
+import { CalendarCheck, Eye, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
+import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
@@ -9,22 +10,20 @@ import { FilterAction, FilterBar, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { joinFilled } from '@app/utilities/valueConvert'
-import { useCongregationAbsenceOptions, useCongregationAbsences, useDeleteCongregationAbsence } from '../../hooks/useCongregationDetails'
+import { useCongregationAbsences, useDeleteCongregationAbsence } from '../../hooks/useCongregationDetails'
 import type { CongregationAbsence, CongregationDetailTabProps, CongregationMemberTabProps } from '../../types/Congregation.types'
 import {
   ABSENCE_STATUS_FILTER_OPTIONS,
   ABSENCE_STATUS_OPTIONS,
   ABSENCE_STATUS_RETURNED,
   absenceStatusTone,
+  congregationRecordPath,
   statusText,
   toAbsenceQuery,
+  toRecordState,
   type CongregationKindConfig,
 } from '../../utils/congregationUtils'
-import { AbsenceFormModal } from './AbsenceFormModal'
 import { RecordReturnModal } from './RecordReturnModal'
-
-/** The dialog state of the tab: closed, adding, editing or recording the return of one absence. */
-type AbsenceDialog = { mode: 'closed' } | { mode: 'add' } | { mode: 'edit'; row: CongregationAbsence } | { mode: 'return'; row: CongregationAbsence }
 
 interface AbsencesListProps {
   kind: CongregationKindConfig
@@ -37,18 +36,18 @@ interface AbsencesListProps {
 /**
  * The absences of a congregation (every member, with a Member column) or of one member (decision RC8): Purpose, Country (with an Abroad chip when it differs from the diocese's),
  * City, Host Institution, Start, Expected Return, Return and the status chip the API derives (Planned, Away, Overdue, Returned), paged, sorted and searched on the server, with the
- * Status filter (Away Now, Overdue, Planned, Returned), Add Absence, Edit, Record Return (not returned) and Delete.
+ * Status filter (Away Now, Overdue, Planned, Returned), Add Absence and Edit (the absence form page, which returns to this tab), Record Return (not returned, a dialog) and Delete.
  */
 function AbsencesList({ kind, presenceId, member, canWrite }: AbsencesListProps) {
   //#region Hooks
+  const navigate = useNavigate()
   const remove = useDeleteCongregationAbsence(kind)
-  const options = useCongregationAbsenceOptions(kind)
   //#endregion
 
   //#region States
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   const [status, setStatus] = useState<string | null>(null)
-  const [dialog, setDialog] = useState<AbsenceDialog>({ mode: 'closed' })
+  const [toReturn, setToReturn] = useState<CongregationAbsence | null>(null)
   const [toDelete, setToDelete] = useState<CongregationAbsence | null>(null)
   //#endregion
 
@@ -95,16 +94,16 @@ function AbsencesList({ kind, presenceId, member, canWrite }: AbsencesListProps)
       accessorFn: (row) => statusText(ABSENCE_STATUS_OPTIONS, row.absenceStatus),
       cell: ({ row }) => <Badge tone={absenceStatusTone(row.original.absenceStatus)} dot>{statusText(ABSENCE_STATUS_OPTIONS, row.original.absenceStatus)}</Badge>,
     },
-    ...(canWrite
-      ? [actionsColumn<CongregationAbsence>((row) => [
-          { key: 'edit', id: `menuItemEdit${kind.label}Absence`, label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { setDialog({ mode: 'edit', row }) } },
+    actionsColumn<CongregationAbsence>((row) => (canWrite
+      ? [
+          { key: 'edit', id: `menuItemEdit${kind.label}Absence`, label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(congregationRecordPath(kind, 'absence', 'edit'), { state: toRecordState(presenceId, member, row) }) } },
           ...(row.absenceStatus !== ABSENCE_STATUS_RETURNED
-            ? [{ key: 'return', id: `menuItemReturn${kind.label}Absence`, label: 'Record Return', icon: <Icon as={CalendarCheck} />, onSelect: () => { setDialog({ mode: 'return', row }) } }]
+            ? [{ key: 'return', id: `menuItemReturn${kind.label}Absence`, label: 'Record Return', icon: <Icon as={CalendarCheck} />, onSelect: () => { setToReturn(row) } }]
             : []),
           { key: 'delete', id: `menuItemDelete${kind.label}Absence`, label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } },
-        ])]
-      : []),
-  ], [canWrite, kind, showMember])
+        ]
+      : [{ key: 'view', id: `menuItemView${kind.label}Absence`, label: 'View', icon: <Icon as={Eye} />, onSelect: () => { void navigate(congregationRecordPath(kind, 'absence', 'edit'), { state: toRecordState(presenceId, member, row) }) } }])),
+  ], [canWrite, kind, member, navigate, presenceId, showMember])
   //#endregion
 
   //#region Render
@@ -114,7 +113,7 @@ function AbsencesList({ kind, presenceId, member, canWrite }: AbsencesListProps)
         <Select id={`filter${kind.label}${idPart}AbsenceStatus`} label="Status" placeholder="All" clearable searchable={false} options={[...ABSENCE_STATUS_FILTER_OPTIONS]} value={status} onChange={handleStatusChange} />
         <Show when={canWrite}>
           <FilterAction>
-            <Button id={`btnAdd${kind.label}${idPart}Absence`} startIcon={<Icon as={Plus} />} onClick={() => { setDialog({ mode: 'add' }) }}>Add Absence</Button>
+            <Button id={`btnAdd${kind.label}${idPart}Absence`} startIcon={<Icon as={Plus} />} onClick={() => { void navigate(congregationRecordPath(kind, 'absence', 'add'), { state: toRecordState(presenceId, member) }) }}>Add Absence</Button>
           </FilterAction>
         </Show>
       </FilterBar>
@@ -132,17 +131,7 @@ function AbsencesList({ kind, presenceId, member, canWrite }: AbsencesListProps)
         emptyDescription={canWrite ? 'Try a different search, or add the first absence.' : 'Try a different search.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />
-      <Show when={dialog.mode === 'add' || dialog.mode === 'edit'}>
-        <AbsenceFormModal
-          kind={kind}
-          presenceId={presenceId}
-          member={member}
-          absence={dialog.mode === 'edit' ? dialog.row : undefined}
-          dioceseCountryId={options.data?.dioceseCountryId}
-          onClose={() => { setDialog({ mode: 'closed' }) }}
-        />
-      </Show>
-      {dialog.mode === 'return' ? <RecordReturnModal kind={kind} absence={dialog.row} onClose={() => { setDialog({ mode: 'closed' }) }} /> : null}
+      {toReturn ? <RecordReturnModal kind={kind} absence={toReturn} onClose={() => { setToReturn(null) }} /> : null}
       <ConfirmDialog
         id={`dlgDelete${kind.label}Absence`}
         open={toDelete !== null}

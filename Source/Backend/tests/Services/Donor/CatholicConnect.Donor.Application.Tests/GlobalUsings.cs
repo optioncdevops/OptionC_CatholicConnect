@@ -14,6 +14,7 @@ global using CatholicConnect.Donor.Application.Constants;
 global using CatholicConnect.Donor.Application.Contracts.Authentication;
 global using CatholicConnect.EDCommon.Application.Contracts.CfrSync;
 global using CatholicConnect.Donor.Application.Contracts.Payment;
+global using CatholicConnect.Donor.Application.Contracts.Subscription;
 global using CatholicConnect.Donor.Application.Services.Authentication;
 global using CatholicConnect.Donor.Application.Services.Category;
 global using CatholicConnect.Donor.Application.Services.Commitment;

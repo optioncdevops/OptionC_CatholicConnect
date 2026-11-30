@@ -290,7 +290,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.Parish
         /// <summary>Live families of the Parish portal belong to the parish or mission parish, so it cannot be deleted.</summary>
         HasFamilies = -9,
 
-        /// <summary>A new administrator account needs a password.</summary>
+        /// <summary>A new administrator account needs a password (no longer answered since script 492: an update never creates the administrator).</summary>
         AdminPasswordRequired = -7,
 
         /// <summary>The state does not belong to the country.</summary>

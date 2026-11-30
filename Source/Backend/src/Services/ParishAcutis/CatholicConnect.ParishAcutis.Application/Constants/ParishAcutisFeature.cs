@@ -37,8 +37,14 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
         /// <summary>The review of the dioceses' congregation requests (menu "Congregation Requests", script 482).</summary>
         CongregationRequests = 13,
 
-        /// <summary>The queue of the automatic CFR sync of the parishes (menu "CFR Sync Queue", script 578): shows what waits or failed and lets a user queue a parish again.</summary>
-        CfrSyncQueue = 14
+        /// <summary>The Donor and Event organisations, moved from the Donor SuperAdmin (menu "Organizations", script 578; data in optionccom_ed).</summary>
+        Organizations = 14,
+
+        /// <summary>The Donor and Event access of each organisation, moved from the Donor SuperAdmin (menu "Organization Access Rights", script 579).</summary>
+        OrganizationAccessRights = 15,
+
+        /// <summary>The queue of the automatic CFR sync of the parishes (menu "CFR Sync Queue", script 601): shows what waits or failed and lets a user queue a parish again.</summary>
+        CfrSyncQueue = 16
     }
 
     /// <summary>

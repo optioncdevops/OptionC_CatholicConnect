@@ -26,6 +26,7 @@ namespace CatholicConnect.Unified
         /// The tags removed together with their content (their text is code, a style sheet or a form control, never text of the page).
         /// </summary>
         public static readonly IReadOnlyCollection<string> RichTextDroppedWithContent = new HashSet<string>(["script", "style", "noscript", "template", "iframe", "object", "embed", "svg", "math", "textarea", "select", "button"], StringComparer.OrdinalIgnoreCase);
+
         /// <summary>
         /// The sanitizer of the rich text, built once with the allow-lists above (a configured HtmlSanitizer is safe to share between threads).
         /// </summary>

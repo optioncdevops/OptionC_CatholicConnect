@@ -49,6 +49,7 @@ namespace CatholicConnect.Parish.API.Validators.StoreSetting
                 .Must(currency => currency is not null && currency.All(char.IsAsciiLetter)).WithMessage(ParishMessages.StoreCurrencyInvalid)
                 .When(input => !string.IsNullOrEmpty(input.Currency));
             RuleFor(input => input.StaleAfterDays).InclusiveBetween(StoreLimits.StaleAfterDaysMin, StoreLimits.StaleAfterDaysMax).WithMessage(ParishMessages.StoreStaleAfterDaysInvalid);
+            RuleFor(input => input.DefaultLowStock).InclusiveBetween(0, StoreLimits.LowStockLevelMax).WithMessage(ParishMessages.StoreLowStockLevelInvalid).When(input => input.DefaultLowStock is not null);
             RuleFor(input => input.Hours).Must(hours => hours.Count <= StoreLimits.DayOfWeekMax && hours.Select(hour => hour.DayOfWeek).Distinct().Count() == hours.Count).WithMessage(ParishMessages.StoreHoursDayInvalid);
             RuleForEach(input => input.Hours).SetValidator(new StoreHourDTOValidator());
         }

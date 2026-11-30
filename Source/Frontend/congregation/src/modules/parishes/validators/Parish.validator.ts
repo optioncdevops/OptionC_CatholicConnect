@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 /*
- * The Propose Parish dialog: a preview of the DPCommon `CongregationParishDTOValidator` (authoritative). Whether the parish is in the diocese, already linked or
+ * The Propose Parish form: a preview of the DPCommon `CongregationParishDTOValidator` (authoritative). Whether the parish is in the diocese, already linked or
  * entrusted to another congregation, and whether Entrusted is allowed (a men's congregation only, RC13) is decided by the server.
  */
 
@@ -20,7 +20,7 @@ export const PARISH_MESSAGES = Object.freeze({
 /** The link kinds (1 Serves In, 2 Entrusted). */
 const LINK_KINDS = ['1', '2']
 
-/** The Propose Parish dialog. */
+/** The Propose Parish form. */
 export const parishProposalSchema = z.object({
   presenceId: z.string().min(1, PARISH_MESSAGES.dioceseRequired),
   parishId: z.string().min(1, PARISH_MESSAGES.parishRequired),

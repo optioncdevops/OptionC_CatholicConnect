@@ -29,6 +29,21 @@ namespace CatholicConnect.DPCommon.Application.Tests.Services
         /// <summary>Gets or sets the outcome answered by the remove-file method.</summary>
         public NewsFileRemoveResult FileOutcome { get; set; } = new() { Result = 1 };
 
+        /// <summary>Gets or sets the access right answered by GetEventAccessRightAsync (1 Read/Write, 2 Read Only).</summary>
+        public int EventAccessRight { get; set; } = 1;
+
+        /// <summary>Gets or sets the outcome answered by ConvertEventAsync.</summary>
+        public NewsConversionResult ConversionOutcome { get; set; } = new() { Result = 1, NewsId = 40 };
+
+        /// <summary>Gets or sets the files answered by GetSourceFilesAsync.</summary>
+        public List<NewsSourceFileResult> SourceFiles { get; set; } = [];
+
+        /// <summary>Gets or sets the result of AddFileAsync per call, in order; when empty (or used up) the configured Outcome is answered.</summary>
+        public Queue<int> AddFileResults { get; } = new();
+
+        /// <summary>Gets the stored files received by the set-banner and add-file methods, in order.</summary>
+        public List<NewsFileStoreDTO> StoredFiles { get; } = [];
+
         /// <summary>Gets or sets a value indicating whether every data method throws (the right check does not).</summary>
         public bool Throws { get; set; }
 
@@ -113,7 +128,37 @@ namespace CatholicConnect.DPCommon.Application.Tests.Services
         public Task<NewsSaveResult> AddFileAsync(bool canManage, NewsFileStoreDTO input)
         {
             Record(nameof(AddFileAsync), canManage, input);
-            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Outcome);
+            StoredFiles.Add(input);
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(AddFileResults.Count > 0 ? new NewsSaveResult { Result = AddFileResults.Dequeue() } : Outcome);
+        }
+
+        /// <summary>Records the portal and returns the configured Events right.</summary>
+        /// <param name="portal">The portal.</param>
+        /// <returns>The configured right.</returns>
+        public Task<int> GetEventAccessRightAsync(NewsPortal portal)
+        {
+            ReceivedPortal = portal;
+            return Task.FromResult(EventAccessRight);
+        }
+
+        /// <summary>Records the call and returns the configured source files.</summary>
+        /// <param name="canManage">The right.</param>
+        /// <param name="newsId">The converted item.</param>
+        /// <returns>The configured files.</returns>
+        public Task<List<NewsSourceFileResult>> GetSourceFilesAsync(bool canManage, int newsId)
+        {
+            Record(nameof(GetSourceFilesAsync), canManage, newsId);
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(SourceFiles);
+        }
+
+        /// <summary>Records the call and returns the configured conversion outcome.</summary>
+        /// <param name="canManage">The right.</param>
+        /// <param name="input">The event and the category.</param>
+        /// <returns>The configured outcome.</returns>
+        public Task<NewsConversionResult> ConvertEventAsync(bool canManage, NewsConvertEventDTO input)
+        {
+            Record(nameof(ConvertEventAsync), canManage, input);
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(ConversionOutcome);
         }
 
         /// <summary>Records the call and returns the configured outcome.</summary>
@@ -133,6 +178,7 @@ namespace CatholicConnect.DPCommon.Application.Tests.Services
         public Task<NewsBannerChangeResult> SetBannerAsync(bool canManage, NewsFileStoreDTO input)
         {
             Record(nameof(SetBannerAsync), canManage, input);
+            StoredFiles.Add(input);
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(BannerOutcome);
         }
 

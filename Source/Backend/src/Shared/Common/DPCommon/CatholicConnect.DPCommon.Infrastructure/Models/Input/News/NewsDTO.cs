@@ -138,4 +138,16 @@ namespace CatholicConnect.DPCommon.Infrastructure.Models.Input.News
         /// <summary>Gets or sets the size in bytes.</summary>
         public int SizeBytes { get; set; }
     }
+
+    /// <summary>
+    /// The body of ConvertEventToNews: the finished, published event of the caller's scope to convert and the news category the new draft item gets.
+    /// </summary>
+    public class NewsConvertEventDTO
+    {
+        /// <summary>Gets or sets the identifier of the event (dbo.ChurchEvent.Id).</summary>
+        public int EventId { get; set; }
+
+        /// <summary>Gets or sets the news category of the new item (a live system category or one of the diocese).</summary>
+        public int CategoryId { get; set; }
+    }
 }

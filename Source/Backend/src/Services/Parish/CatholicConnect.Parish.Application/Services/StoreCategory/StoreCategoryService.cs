@@ -280,7 +280,8 @@ namespace CatholicConnect.Parish.Application.Services.StoreCategory
                 StoreSaveStatus.NameExists => (ErrorCodes.Conflict, ParishMessages.StoreCategoryNameExists),
                 StoreSaveStatus.CategoryInvalid => (ErrorCodes.Conflict, ParishMessages.StoreCategoryHasItems),
                 StoreSaveStatus.CodeExists or StoreSaveStatus.StatusInvalid or StoreSaveStatus.QuantityInvalid or StoreSaveStatus.NotDeletable or StoreSaveStatus.Changed or StoreSaveStatus.UnitInvalid
-                    or StoreSaveStatus.ImagesTooMany or StoreSaveStatus.Done => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                    or StoreSaveStatus.ImagesTooMany or StoreSaveStatus.Done or StoreSaveStatus.DateInvalid or StoreSaveStatus.NotReversible or StoreSaveStatus.ReasonCodeInvalid
+                    or StoreSaveStatus.InsufficientStock or StoreSaveStatus.ReasonRequired => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                 _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
             };
         }

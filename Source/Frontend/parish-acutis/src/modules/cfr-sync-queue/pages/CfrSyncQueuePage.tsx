@@ -17,7 +17,7 @@ import { CfrSyncQueueParishModal } from './partials/CfrSyncQueueParishModal'
 const PAGE_TITLE = 'CFR Sync Queue'
 
 /**
- * The queue of the automatic CFR sync (menu feature 14): the parishes (with their missions and users) that wait for the background worker, or were given up after repeated failures.
+ * The queue of the automatic CFR sync (menu feature 16): the parishes (with their missions and users) that wait for the background worker, or were given up after repeated failures.
  * A save of a parish queues it by itself; here a user can queue one parish, queue every parish that was never synced, and queue a Given Up row again. Paged, sorted, searched and
  * filtered on the server; the column ids are the sort keys the API whitelists (`parishName`, `dioceseName`, `status`, `attempts`, `nextAttemptAt`, `createdAt`). A Read Only role sees the
  * queue and no action. The result of every push is on the CFR Sync - Parish page (its history).

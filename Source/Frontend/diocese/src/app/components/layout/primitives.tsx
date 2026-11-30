@@ -1,6 +1,7 @@
 import { useSyncExternalStore, type ElementType, type HTMLAttributes, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { cn } from '@app/utilities/cn'
+import { FilterBarFitContext } from './filterBarFit'
 import { pageFilterSlot } from './pageHeaderSlot'
 
 /**
@@ -102,9 +103,15 @@ Show.displayName = 'Show'
  * The filter row of a list or a form (Unified Directory look; on a page with a table panel it is drawn inside the panel under the page title): the controls side by side, three to a row on a large screen (two on a
  * medium one, one on a phone), each filling its column and lined up on the bottom edge of its field. No card around it.
  */
-export function FilterBar({ children }: { children?: ReactNode }) {
+export function FilterBar({ children, fit = false }: {
+  children?: ReactNode
+  /** Each control takes the width of its longest text (a `Select` measures its label, placeholder and options) and the controls sit side by side from the left; full width on a phone. */
+  fit?: boolean
+}) {
   const slot = useSyncExternalStore(pageFilterSlot.subscribe, pageFilterSlot.get)
-  const bar = <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-2 lg:grid-cols-3">{children}</div>
+  const bar = fit
+    ? <FilterBarFitContext.Provider value><div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end">{children}</div></FilterBarFitContext.Provider>
+    : <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-2 lg:grid-cols-3">{children}</div>
   // On a page with a table panel the bar is drawn inside the panel, under the title, so the filters belong to the table; otherwise it stays where it is written.
   return slot ? createPortal(bar, slot) : bar
 }

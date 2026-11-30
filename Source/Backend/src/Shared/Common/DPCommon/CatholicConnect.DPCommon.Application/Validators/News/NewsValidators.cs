@@ -98,4 +98,20 @@ namespace CatholicConnect.DPCommon.Application.Validators.News
                 .When(input => input.Kind == (int)NewsFileKind.Attachment && input.File is { Length: > 0 });
         }
     }
+
+    /// <summary>
+    /// FluentValidation validator for NewsConvertEventDTO: the event and the news category are chosen. Whether the event may be converted (scope, Published, finished, not
+    /// converted yet) and whether the category is offered are business rules of the procedure.
+    /// </summary>
+    public class NewsConvertEventDTOValidator: AbstractValidator<NewsConvertEventDTO>
+    {
+        /// <summary>
+        /// Declares the rules of the conversion.
+        /// </summary>
+        public NewsConvertEventDTOValidator()
+        {
+            RuleFor(input => input.EventId).GreaterThan(0).WithMessage(DPCommonMessages.ChurchEventInvalid);
+            RuleFor(input => input.CategoryId).GreaterThan(0).WithMessage(DPCommonMessages.NewsCategoryRequired);
+        }
+    }
 }

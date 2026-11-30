@@ -337,9 +337,6 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Diocese
         /// <summary>The diocese still has parishes, vicariates or users other than its administrator.</summary>
         InUse = -7,
 
-        /// <summary>The diocese has no administrator account and no password was given to create one.</summary>
-        AdminPasswordRequired = -8,
-
         /// <summary>The diocese does not exist.</summary>
         NotFound = 0,
 

@@ -1,7 +1,7 @@
 namespace CatholicConnect.ParishAcutis.Infrastructure.Constants
 {
     /// <summary>
-    /// The status of a row of ParishAcutis.CfrSyncQueue (script 578). The values are stored and never change.
+    /// The status of a row of ParishAcutis.CfrSyncQueue (script 601). The values are stored and never change.
     /// </summary>
     public enum CfrSyncQueueStatus
     {
@@ -13,7 +13,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Constants
     }
 
     /// <summary>
-    /// Limits of the CFR sync queue (script 578): how many rows the worker takes in one round, how long it holds them, how often it looks, when a failed row is tried again and
+    /// Limits of the CFR sync queue (script 601): how many rows the worker takes in one round, how long it holds them, how often it looks, when a failed row is tried again and
     /// after how many attempts it is given up. The validator of each request is authoritative and the frontend mirrors the status values.
     /// </summary>
     public static class CfrSyncQueueLimits

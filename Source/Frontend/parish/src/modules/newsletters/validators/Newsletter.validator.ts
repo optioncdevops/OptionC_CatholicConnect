@@ -23,9 +23,6 @@ export const NEWSLETTER_SOURCE_TYPE = Object.freeze({ file: '1', link: '2' } as 
 /** The kind of the issue file (`Kind` of dbo.NewsletterFile). */
 export const NEWSLETTER_FILE_KIND = Object.freeze({ issueFile: 2 } as const)
 
-/** The number of years the Year filter offers, counted back from the current year. */
-export const NEWSLETTER_YEAR_COUNT = 20
-
 /** The statuses of the form and the Status filter. */
 export const NEWSLETTER_STATUS_OPTIONS = Object.freeze([
   { value: NEWSLETTER_STATUS.draft, label: 'Draft' }, { value: NEWSLETTER_STATUS.published, label: 'Published' }, { value: NEWSLETTER_STATUS.archived, label: 'Archived' },
@@ -33,9 +30,6 @@ export const NEWSLETTER_STATUS_OPTIONS = Object.freeze([
 
 /** The source types of the form. */
 export const NEWSLETTER_SOURCE_TYPE_OPTIONS = Object.freeze([{ value: NEWSLETTER_SOURCE_TYPE.file, label: 'File' }, { value: NEWSLETTER_SOURCE_TYPE.link, label: 'External Link' }] as const)
-
-/** The Featured filter. */
-export const NEWSLETTER_FEATURED_OPTIONS = Object.freeze([{ value: 'true', label: 'Yes' }, { value: 'false', label: 'No' }] as const)
 
 /** The Source filter of the Parish portal (`@Source`: 0 all, 1 the parish's own, 2 the diocese's). */
 export const NEWSLETTER_SOURCE_OPTIONS = Object.freeze([{ value: '0', label: 'All' }, { value: '1', label: 'Parish' }, { value: '2', label: 'Diocese' }] as const)
@@ -59,6 +53,7 @@ export const NEWSLETTER_MESSAGES = Object.freeze({
   issueFileInvalidType: 'Newsletter File Must Be A PDF, PNG Or JPEG File.',
   coverTooLarge: 'Cover Must Be 5 MB Or Smaller.',
   coverInvalidType: 'Cover Must Be A PNG Or JPEG Image.',
+  fileRequiredToPublish: 'Upload The Newsletter File Before Publishing.',
 } as const)
 
 /** An absolute http or https address (the API checks the same with `Uri`). */
@@ -68,10 +63,43 @@ const WEB_ADDRESS = /^https?:\/\/[^\s/$.?#].[^\s]*$/i
 const SOURCE_TYPES: readonly string[] = [NEWSLETTER_SOURCE_TYPE.file, NEWSLETTER_SOURCE_TYPE.link]
 
 /**
- * The schema of the form: a preview of the API validators with the same texts. The external link counts only for an External Link newsletter (the form hides it
- * otherwise and the mapping sends null). "Upload The Newsletter File Before Publishing." is checked by the server only.
+ * Whether a newsletter of this status and source type needs its issue file: the server stores a Published File newsletter only once its file is there (procedure
+ * result -9, "Upload The Newsletter File Before Publishing."), and never on an insert, so the form saves it as a Draft, sends the file, then saves the chosen status.
  */
-export const newsletterSchema = z
+export const isFileRequiredToPublish = (status: string, sourceType: string): boolean => status === NEWSLETTER_STATUS.published && sourceType === NEWSLETTER_SOURCE_TYPE.file
+
+/** The extension of a file name in lower case (`issue.PDF` gives `pdf`). */
+const extensionOf = (name: string): string => name.split('.').pop()?.toLowerCase() ?? ''
+
+/**
+ * The problem of a queued upload (`issueFile` or `cover`), or `undefined`: the issue file a PDF, PNG or JPEG of at most 10 MB, the cover a PNG or JPEG of at most
+ * 5 MB, a file name of at most 255 characters, one file each (a new one replaces the stored one). The dropzone rejects a wrong type or size with the same limits; the
+ * server checks the bytes again.
+ */
+export const validateNewsletterFiles = (files: File[], kind: NewsletterUploadKind): string | undefined => {
+  const isIssueFile = kind === 'issueFile'
+  const rules = isIssueFile ? NEWSLETTER_FILE_LIMITS.issueFile : NEWSLETTER_FILE_LIMITS.cover
+  for (const file of files) {
+    if (!(rules.extensions as readonly string[]).includes(extensionOf(file.name))) return isIssueFile ? NEWSLETTER_MESSAGES.issueFileInvalidType : NEWSLETTER_MESSAGES.coverInvalidType
+    if (file.name.length > NEWSLETTER_FILE_NAME_MAX_LENGTH) return NEWSLETTER_MESSAGES.fileNameTooLong
+    if (file.size > megabytesToBytes(rules.maxSizeMb)) return isIssueFile ? NEWSLETTER_MESSAGES.issueFileTooLarge : NEWSLETTER_MESSAGES.coverTooLarge
+  }
+  return undefined
+}
+
+/** The queued files of one upload control: at most one file, checked by `validateNewsletterFiles`. */
+const queuedFiles = (kind: NewsletterUploadKind) =>
+  z.array(z.instanceof(File)).superRefine((files, ctx) => {
+    const message = validateNewsletterFiles(files, kind)
+    if (message) ctx.addIssue({ code: 'custom', message })
+  })
+
+/**
+ * The schema of the form: a preview of the API validators with the same texts. The external link counts only for an External Link newsletter (the form hides it
+ * otherwise and the mapping sends null). A Published File newsletter needs its issue file, stored (`hasIssueFile`) or queued in the form (the server's rule, "Upload
+ * The Newsletter File Before Publishing.").
+ */
+export const newsletterSchema = (hasIssueFile: boolean) => z
   .object({
     publicationId: z.string().min(1, NEWSLETTER_MESSAGES.publicationRequired),
     title: z.string().trim().min(1, NEWSLETTER_MESSAGES.titleRequired).max(NEWSLETTER_FIELD_LIMITS.title, NEWSLETTER_MESSAGES.titleTooLong),
@@ -86,6 +114,8 @@ export const newsletterSchema = z
     expiresAt: z.string(),
     isFeatured: z.boolean(),
     roleIds: z.array(z.string()),
+    cover: queuedFiles('cover'),
+    issueFile: queuedFiles('issueFile'),
   })
   .superRefine((v, ctx) => {
     if (v.sourceType === NEWSLETTER_SOURCE_TYPE.link) {
@@ -93,31 +123,5 @@ export const newsletterSchema = z
       else if (v.externalUrl.length > NEWSLETTER_FIELD_LIMITS.url || !WEB_ADDRESS.test(v.externalUrl)) ctx.addIssue({ code: 'custom', path: ['externalUrl'], message: NEWSLETTER_MESSAGES.externalUrlInvalid })
     }
     if (v.publishAt !== '' && v.expiresAt !== '' && v.expiresAt <= v.publishAt) ctx.addIssue({ code: 'custom', path: ['expiresAt'], message: NEWSLETTER_MESSAGES.expiresAtBeforePublishAt })
+    if (isFileRequiredToPublish(v.status, v.sourceType) && !hasIssueFile && v.issueFile.length === 0) ctx.addIssue({ code: 'custom', path: ['issueFile'], message: NEWSLETTER_MESSAGES.fileRequiredToPublish })
   })
-
-/** The outcome of `validateNewsletterFiles`: the file that may be sent (at most one), and the first problem found (`undefined` when the chosen file was accepted). */
-export interface NewsletterFilesCheck {
-  accepted: File[]
-  message: string | undefined
-}
-
-/** The extension of a file name in lower case (`issue.PDF` gives `pdf`). */
-const extensionOf = (name: string): string => name.split('.').pop()?.toLowerCase() ?? ''
-
-/**
- * The file of an upload (`issueFile` or `cover`) that may be sent: the issue file a PDF, PNG or JPEG of at most 10 MB, the cover a PNG or JPEG of at most 5 MB. A
- * file of the wrong type or size is left out, and only the first valid file is kept (a new one replaces the stored one). The server checks the bytes again.
- */
-export const validateNewsletterFiles = (next: File[], kind: NewsletterUploadKind): NewsletterFilesCheck => {
-  const isIssueFile = kind === 'issueFile'
-  const rules = isIssueFile ? NEWSLETTER_FILE_LIMITS.issueFile : NEWSLETTER_FILE_LIMITS.cover
-  const valid: File[] = []
-  let message: string | undefined
-  for (const file of next) {
-    if (!(rules.extensions as readonly string[]).includes(extensionOf(file.name))) message ??= isIssueFile ? NEWSLETTER_MESSAGES.issueFileInvalidType : NEWSLETTER_MESSAGES.coverInvalidType
-    else if (file.name.length > NEWSLETTER_FILE_NAME_MAX_LENGTH) message ??= NEWSLETTER_MESSAGES.fileNameTooLong
-    else if (file.size > megabytesToBytes(rules.maxSizeMb)) message ??= isIssueFile ? NEWSLETTER_MESSAGES.issueFileTooLarge : NEWSLETTER_MESSAGES.coverTooLarge
-    else valid.push(file)
-  }
-  return { accepted: valid.slice(0, 1), message }
-}

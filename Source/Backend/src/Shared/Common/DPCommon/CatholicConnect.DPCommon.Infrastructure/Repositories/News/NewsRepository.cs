@@ -160,6 +160,63 @@ namespace CatholicConnect.DPCommon.Infrastructure.Repositories.News
             return await dapperHandler.QueryFirstOrDefaultAsync<NewsStoredFileResult>(StoredProcedure.NewsManage, parameters, CommandType.StoredProcedure);
         }
 
+        /// <summary>
+        /// Reads the right of the signed-in user to the Events feature of the calling portal.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Let the service check, fresh from the database, that the caller may manage the events before an event is converted into a news item.
+        /// Request Flow: INewsService.ConvertEventAsync() -> INewsRepository.GetEventAccessRightAsync() -> SQL Server.
+        /// Validation Details: None; the service has already refused a token that does not belong to the portal.
+        /// Business Logic: The portal (fixed by the controller) picks the procedure and the feature: Parish.usp_ModuleRight_GetAccess on the user's parish and feature
+        /// ChurchEventLimits.ParishEventsFeatureId, or Diocese.usp_ModuleRight_GetAccess on the user's diocese and feature ChurchEventLimits.DioceseEventsFeatureId; both with
+        /// the user and the role of the token.
+        /// Repository Interaction: Runs StoredProcedure.ParishModuleRightGetAccess or StoredProcedure.DioceseModuleRightGetAccess through IDapperHandler.ExecuteScalarAsync.
+        /// Response Details: 1 Read/Write, 2 Read Only, 0 Deny.
+        /// </remarks>
+        /// <param name="portal">The calling portal.</param>
+        /// <returns>The access right value.</returns>
+        public async Task<int> GetEventAccessRightAsync(NewsPortal portal)
+        {
+            var parameters = new DynamicParameters();
+            bool parishPortal = portal == NewsPortal.Parish;
+            if (parishPortal)
+            {
+                parameters.Add(Params.Common.ParishId, userContext.ParishId, DbType.Int32);
+            }
+            else
+            {
+                parameters.Add(Params.Common.DioceseId, userContext.DioceseId, DbType.Int32);
+            }
+
+            parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
+            parameters.Add(Params.Common.RoleId, userContext.RoleId, DbType.Int32);
+            parameters.Add(Params.Common.FeatureId, parishPortal ? ChurchEventLimits.ParishEventsFeatureId : ChurchEventLimits.DioceseEventsFeatureId, DbType.Int32);
+            int accessRight = await dapperHandler.ExecuteScalarAsync<int>(parishPortal ? StoredProcedure.ParishModuleRightGetAccess : StoredProcedure.DioceseModuleRightGetAccess, parameters, CommandType.StoredProcedure);
+            return accessRight;
+        }
+
+        /// <summary>
+        /// Reads the banner and the files of the event a converted news item of the caller's scope came from.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Give the service the stored names to copy from the Events folder into the News folder after a conversion.
+        /// Request Flow: INewsService.ConvertEventAsync() -> INewsRepository.GetSourceFilesAsync() -> SQL Server.
+        /// Validation Details: None.
+        /// Business Logic: Passes the scope and the right; the procedure answers no row unless the item is a live converted item of the scope and the caller may manage.
+        /// Repository Interaction: Runs StoredProcedure.NewsConversionManage with ActionId DefaultNumber.Two (source files) through IDapperHandler.QueryAsync.
+        /// Response Details: The banner (kind 0) and the gallery images and flyer of the event, in order.
+        /// </remarks>
+        /// <param name="canManage">True when the caller holds Read/Write on the News feature.</param>
+        /// <param name="newsId">The converted news item.</param>
+        /// <returns>The files.</returns>
+        public async Task<List<NewsSourceFileResult>> GetSourceFilesAsync(bool canManage, int newsId)
+        {
+            var parameters = Scope(DefaultNumber.Two, canManage);
+            parameters.Add(Params.News.NewsId, newsId, DbType.Int32);
+            var files = await dapperHandler.QueryAsync<NewsSourceFileResult>(StoredProcedure.NewsConversionManage, parameters, CommandType.StoredProcedure);
+            return [.. files];
+        }
+
         #endregion GET Methods
 
         #region POST Methods
@@ -218,6 +275,30 @@ namespace CatholicConnect.DPCommon.Infrastructure.Repositories.News
             parameters.Add(Params.Common.ContentType, input.ContentType, DbType.String, size: NewsLimits.ContentTypeMaxLength);
             parameters.Add(Params.Common.SizeBytes, input.SizeBytes, DbType.Int32);
             return await dapperHandler.QuerySingleAsync<NewsSaveResult>(StoredProcedure.NewsManage, parameters, CommandType.StoredProcedure);
+        }
+
+        /// <summary>
+        /// Converts a finished, published event of the caller's scope into a draft news item of the scope.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Convert button of the Convert To News dialog (events list and view page).
+        /// Request Flow: INewsService.ConvertEventAsync() -> INewsRepository.ConvertEventAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only; NewsConvertEventDTOValidator ran before the action.
+        /// Business Logic: Passes the scope, the right and the caller (the creator); the procedure checks the event (scope, not deleted, Published, finished), the category
+        /// and an earlier conversion, and copies the event's columns, targets and roles into a draft news item in one transaction.
+        /// Repository Interaction: Runs StoredProcedure.NewsConversionManage with ActionId DefaultNumber.One (convert) through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The outcome row: Result 1 with the new item, -9 with the existing item, or another NewsSaveStatus.
+        /// </remarks>
+        /// <param name="canManage">True when the caller holds Read/Write on the News feature.</param>
+        /// <param name="input">The event and the news category.</param>
+        /// <returns>The outcome.</returns>
+        public async Task<NewsConversionResult> ConvertEventAsync(bool canManage, NewsConvertEventDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var parameters = Scope(DefaultNumber.One, canManage);
+            parameters.Add(Params.Common.EventId, input.EventId, DbType.Int32);
+            parameters.Add(Params.Common.CategoryId, input.CategoryId, DbType.Int32);
+            return await dapperHandler.QuerySingleAsync<NewsConversionResult>(StoredProcedure.NewsConversionManage, parameters, CommandType.StoredProcedure);
         }
 
         #endregion POST Methods

@@ -48,6 +48,21 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.StoreCategory
         /// <summary>The item code exists in the parish.</summary>
         CodeExists = -98,
 
+        /// <summary>The movement date is in the future, or more than five years old (the stock ledger).</summary>
+        DateInvalid = -17,
+
+        /// <summary>The movement cannot be reversed: it is a reversal, or it was already reversed (the stock ledger).</summary>
+        NotReversible = -16,
+
+        /// <summary>The source of a Stock In or the reason code of a Stock Out is not one of the allowed values (the stock ledger).</summary>
+        ReasonCodeInvalid = -15,
+
+        /// <summary>The movement would take more than the physical stock: a Stock Out above the stock, or a reversal that would leave less than 0 (the stock ledger).</summary>
+        InsufficientStock = -14,
+
+        /// <summary>An adjustment, a reversal or a quantity change needs a reason and none was given (the stock ledger).</summary>
+        ReasonRequired = -13,
+
         /// <summary>The item is in the wrong state for the action (archived, or the status operation does not fit its status).</summary>
         StatusInvalid = -12,
 

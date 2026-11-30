@@ -1,6 +1,6 @@
 import type { CfrSyncQueueParishFormValues, CfrSyncQueueStatus } from '../types/CfrSyncQueue.types'
 
-/** The route of the page (menu feature 14, "CFR Sync Queue"). */
+/** The route of the page (menu feature 16, "CFR Sync Queue"). */
 export const CFR_SYNC_QUEUE_PATH = '/cfr-sync-queue'
 
 /** The status values of the queue, as the API stores them. */

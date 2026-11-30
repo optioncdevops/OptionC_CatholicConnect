@@ -7,7 +7,7 @@ namespace CatholicConnect.Parish.API.Tests.Security
     {
         private static readonly string[] _reads = [nameof(NewsController.GetNewsList), nameof(NewsController.GetNewsById), nameof(NewsController.GetNewsOptions), nameof(NewsController.GetBanner), nameof(NewsController.GetFile)];
 
-        private static readonly string[] _writes = [nameof(NewsController.SaveNews), nameof(NewsController.UploadBanner), nameof(NewsController.UploadFile), nameof(NewsController.UpdateNews), nameof(NewsController.DeleteNews), nameof(NewsController.RemoveBanner), nameof(NewsController.DeleteFile)];
+        private static readonly string[] _writes = [nameof(NewsController.SaveNews), nameof(NewsController.UploadBanner), nameof(NewsController.UploadFile), nameof(NewsController.UpdateNews), nameof(NewsController.DeleteNews), nameof(NewsController.RemoveBanner), nameof(NewsController.DeleteFile), nameof(NewsController.ConvertEventToNews)];
 
         /// <summary>Gets every read action.</summary>
         public static TheoryData<string> Reads { get; } = [.. _reads];

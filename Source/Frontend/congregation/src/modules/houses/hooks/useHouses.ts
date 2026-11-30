@@ -16,11 +16,11 @@ export const houseKeys = {
 export const useHouses = (query: HouseQuery) =>
   useQuery({ queryKey: houseKeys.list(query), queryFn: () => houseService.list(query), select: (result) => result.data, placeholderData: keepPreviousData })
 
-/** One house for the edit dialog; nothing is read for a new house. */
+/** One house for the edit form; nothing is read for a new house. */
 export const useHouse = (id: number | undefined) =>
   useQuery({ queryKey: houseKeys.detail(id ?? 0), queryFn: () => houseService.get(id ?? 0), select: (result) => result.data, enabled: Boolean(id) })
 
-/** The house types and the parish search of the dialog, on the server as the user types. */
+/** The house types and the parish search of the form, on the server as the user types. */
 export const useHouseOptions = (presenceId: number | undefined, search: string) =>
   useQuery({ queryKey: houseKeys.options(presenceId, search), queryFn: () => houseService.options(presenceId, search || undefined), select: (result) => result.data, placeholderData: keepPreviousData })
 

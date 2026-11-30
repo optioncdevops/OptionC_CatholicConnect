@@ -1,3 +1,4 @@
+global using System.Collections.Frozen;
 global using System.Data;
 global using System.Text.Json.Serialization;
 

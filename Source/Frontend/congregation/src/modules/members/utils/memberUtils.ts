@@ -20,7 +20,9 @@ import type {
   MemberFields,
   MemberFormValues,
   MemberQuery,
+  MemberRecordState,
   MemberRef,
+  MemberTabKey,
   MemberTransferFormValues,
   MemberTransferInput,
   PresenceOption,
@@ -35,6 +37,12 @@ export const MEMBER_PATHS = Object.freeze({
   formation: '/formation',
   assignments: '/assignments',
   absences: '/away-and-abroad',
+  addAssignment: '/add-assignment',
+  editAssignment: '/edit-assignment',
+  addAbsence: '/add-absence',
+  editAbsence: '/edit-absence',
+  addFormationStage: '/add-formation-stage',
+  editFormationStage: '/edit-formation-stage',
 } as const)
 
 /** The member id a screen received in `location.state` (`{ id }`), or `undefined`. */
@@ -42,6 +50,30 @@ export const memberIdFromState = (state: unknown): number | undefined => {
   if (typeof state !== 'object' || state === null || !('id' in state)) return undefined
   return typeof state.id === 'number' ? toPositiveInt(String(state.id)) : undefined
 }
+
+/** The tabs of Member Details, in order (the keys `location.state.tab` may name). */
+const MEMBER_TAB_KEYS: readonly MemberTabKey[] = ['details', 'formation', 'assignments', 'absences']
+
+/** A tab key read from `location.state`, or `undefined` for anything else. */
+const tabOf = (value: unknown): MemberTabKey | undefined => MEMBER_TAB_KEYS.find((key) => key === value)
+
+/** The tab Member Details opens on: `location.state.tab` when a record form page returns there, else Details. */
+export const memberTabFromState = (state: unknown): MemberTabKey => {
+  if (typeof state !== 'object' || state === null || !('tab' in state)) return 'details'
+  return tabOf(state.tab) ?? 'details'
+}
+
+/** The member, the record and the return tab a member record form page received in `location.state`. */
+export const memberRecordFromState = (state: unknown): MemberRecordState => {
+  if (typeof state !== 'object' || state === null) return {}
+  const memberId = 'memberId' in state && typeof state.memberId === 'number' ? toPositiveInt(String(state.memberId)) : undefined
+  const id = 'id' in state && typeof state.id === 'number' ? toPositiveInt(String(state.id)) : undefined
+  return { memberId, id, tab: 'tab' in state ? tabOf(state.tab) : undefined }
+}
+
+/** Where a member record form page returns after Save or Cancel: the tab of Member Details it came from, or the feature's list page. */
+export const memberRecordReturn = (record: MemberRecordState, listPath: string): { path: string; state?: { id: number; tab: MemberTabKey } } =>
+  record.tab !== undefined && record.memberId !== undefined ? { path: MEMBER_PATHS.details, state: { id: record.memberId, tab: record.tab } } : { path: listPath }
 
 /** The text of a code ('' for a code the list does not know). */
 export const statusText = (options: readonly { value: string; label: string }[], code: number | null): string => options.find((option) => option.value === String(code))?.label ?? ''
@@ -67,7 +99,7 @@ export const memberName = (person: { firstName: string; lastName: string }): str
 /** The list name of a member ("Last, First"). */
 export const memberListName = (person: { firstName: string; lastName: string }): string => joinFilled([person.lastName, person.firstName])
 
-/** Members as select options ("Last, First - Diocese") for the dialogs opened from the Assignments and Away & Abroad pages. */
+/** Members as select options ("Last, First - Diocese") for the form pages opened from the Assignments and Away & Abroad pages. */
 export const toMemberOptions = (members: readonly { id: number; firstName: string; lastName: string; dioceseName: string }[]) =>
   members.map((member) => ({ value: String(member.id), label: `${memberListName(member)} - ${member.dioceseName}` }))
 
@@ -175,7 +207,7 @@ export const toMemberFields = (values: MemberFormValues): MemberFields => ({
   notes: emptyToUndefined(values.notes) ?? null,
 })
 
-/** The member as the scoped lists and dialogs of Member Details take it. */
+/** The member as the scoped lists and form pages of Member Details take it. */
 export const toMemberRef = (member: MemberDetail): MemberRef => ({ id: member.id, presenceId: member.presenceId, firstName: member.firstName, lastName: member.lastName })
 
 /** The address of a member as one text. */
@@ -203,10 +235,10 @@ export const toFormationQuery = (state: TableState, presenceId: string | null, f
   formationStageId: toPositiveInt(formationStageId),
 })
 
-/** The empty formation stage dialog. */
+/** The empty formation stage form. */
 export const EMPTY_FORMATION_STAGE: FormationStageFormValues = Object.freeze({ formationStageId: '', institution: '', headOfInstitution: '', dateFrom: '', dateTo: '', place: '' })
 
-/** The formation stage dialog from a row. */
+/** The formation stage form from a row. */
 export const toFormationStageFormValues = (row: FormationStage): FormationStageFormValues => ({
   formationStageId: String(row.formationStageId),
   institution: row.institution,
@@ -321,16 +353,16 @@ export const toAssignmentQuery = (state: TableState, scope: { memberId?: number;
   approvalStatus: toPositiveInt(approval),
 })
 
-/** The empty assignment dialog (a residence, not temporary). */
+/** The empty assignment form (a residence, not temporary). */
 export const EMPTY_ASSIGNMENT: AssignmentFormValues = Object.freeze({
   memberId: '', assignmentKind: '1', targetId: '', placeName: '', placeCity: '', placeCountryId: '', roleId: '', roleNote: '', isTemporary: false, expectedEndDate: '', startDate: '', notes: '',
 })
 
-/** The target id of a row for the dialog's place select. */
+/** The target id of a row for the form's place select. */
 export const targetIdOf = (row: Assignment): number | null =>
   row.assignmentKind === 1 ? row.houseId : row.assignmentKind === 2 ? row.workId : row.assignmentKind === 3 ? row.parishInstitutionId : row.assignmentKind === 4 ? row.parishId : null
 
-/** The assignment dialog from the list row. */
+/** The assignment form from the list row. */
 export const toAssignmentFormValues = (row: Assignment): AssignmentFormValues => ({
   memberId: String(row.memberId),
   assignmentKind: String(row.assignmentKind),
@@ -401,13 +433,13 @@ export const toAbsenceQuery = (state: TableState, scope: { memberId?: number; pr
   status: toPositiveInt(status),
 })
 
-/** The empty absence dialog; the country defaults to the diocese's. */
+/** The empty absence form; the country defaults to the diocese's. */
 export const emptyAbsence = (dioceseCountryId: number | null | undefined): AbsenceFormValues => ({
   memberId: '', absencePurposeId: '', countryId: idToText(dioceseCountryId ?? null), city: '', hostInstitution: '', addressAbroad: '', contactPhone: '', contactEmail: '',
   startDate: '', expectedReturnDate: '', returnDate: '', notes: '',
 })
 
-/** The absence dialog from the list row. */
+/** The absence form from the list row. */
 export const toAbsenceFormValues = (row: Absence): AbsenceFormValues => ({
   memberId: String(row.memberId),
   absencePurposeId: String(row.absencePurposeId),
