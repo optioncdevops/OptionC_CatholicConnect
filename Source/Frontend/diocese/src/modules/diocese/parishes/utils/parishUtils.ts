@@ -1,7 +1,7 @@
 import type { TableState } from '@app/components/dataTable'
 import { ApiError } from '@app/config/httpClient'
 import { isoDatePart, todayIsoDate } from '@app/utilities/dateFormat'
-import { digitsOnly, formatUsPhone } from '@app/utilities/inputFormat'
+import { digitsOnly, formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
 import { emptyToUndefined, idToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
 import type { Gender, ParishClergyMember, ParishDetail, ParishFormValues, ParishImportResult, ParishInput, ParishLookup, ParishQuery, ParishStateOption, ParishSummary } from '../types/Parish.types'
 
@@ -101,7 +101,7 @@ export const toFormValues = ({ parish }: ParishDetail): ParishFormValues => ({
   city: parish.city,
   countryId: idToText(parish.countryId),
   stateId: idToText(parish.stateId),
-  zipCode: parish.zipCode,
+  zipCode: formatUsZip(parish.zipCode),
   mobile: toPhoneFieldValue(parish.mobile),
   landline: toPhoneFieldValue(parish.landline),
   email: parish.email,

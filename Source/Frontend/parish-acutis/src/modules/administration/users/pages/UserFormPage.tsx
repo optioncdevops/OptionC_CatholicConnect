@@ -113,9 +113,9 @@ export default function UserFormPage() {
 
         <FormSection id="sectionContactDetails" title="Contact Details">
           <FormGrid cols={3}>
-            <FormTextField id="txtHomePhone" control={control} name="homePhone" label="Home Phone" type="tel" placeholder="Enter home phone" maxLength={USER_FIELD_LIMITS.phone} />
-            <FormTextField id="txtMobileNumber" control={control} name="cellPhone" label="Mobile Number" type="tel" required placeholder="Enter mobile number" maxLength={USER_FIELD_LIMITS.phone} />
-            <FormTextField id="txtWorkPhone" control={control} name="officePhone" label="Work Phone" type="tel" required placeholder="Enter work phone" maxLength={USER_FIELD_LIMITS.phone} />
+            <FormTextField id="txtHomePhone" control={control} name="homePhone" label="Home Phone" type="tel" placeholder="Enter home phone" inputFormat="phone" />
+            <FormTextField id="txtMobileNumber" control={control} name="cellPhone" label="Mobile Number" type="tel" required placeholder="Enter mobile number" inputFormat="phone" />
+            <FormTextField id="txtWorkPhone" control={control} name="officePhone" label="Work Phone" type="tel" required placeholder="Enter work phone" inputFormat="phone" />
           </FormGrid>
         </FormSection>
 
@@ -127,7 +127,7 @@ export default function UserFormPage() {
             <Show when={hasStates}>
               <FormSelect id="ddlState" control={control} name="stateId" label="State" required placeholder="Select state" loading={states.isLoading} options={stateOptions(states.data ?? [])} />
             </Show>
-            <FormTextField id="txtZipCode" control={control} name="zipCode" label="Zip Code" required placeholder="Enter zip code" maxLength={USER_FIELD_LIMITS.zip} />
+            <FormTextField id="txtZipCode" control={control} name="zipCode" label="Zip Code" required placeholder="Enter zip code" inputFormat="zip" />
           </FormGrid>
         </FormSection>
 

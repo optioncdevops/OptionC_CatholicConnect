@@ -108,6 +108,11 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Output.CfrSync
         public string Status { get; set; } = string.Empty;
 
         /// <summary>
+        /// Gets or sets the e-mail of the row (a user's sign-in e-mail, an organization's contact e-mail), or null.
+        /// </summary>
+        public string? Email { get; set; }
+
+        /// <summary>
         /// Gets or sets the outcome of the latest push (Created, Updated, NoChange or Skipped), or null.
         /// </summary>
         public string? LastOutcome { get; set; }

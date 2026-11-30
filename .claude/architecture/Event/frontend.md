@@ -309,3 +309,5 @@ Role Rights (2026-11-24): module `role-rights` (`/role-rights`, `RoleRightPage` 
 - 2026-11-25 Root cause of "Status Is Required." on a new event: the form-options status list had no `systemKey` (fixed by database script 171), so `plannedStatusId` found nothing.
 
 - 2026-11-25 `FileUpload` (event app only): where JPG or JPEG is allowed, a `.jfif` file is also offered in the file dialog and taken as `.jpg` (renamed on choosing, bytes unchanged), so the API needs no change; the event app copy of `src/app` differs from `parish` here.
+
+- 2026-11-30: phone, zip, fax and email fields follow the shared contact-field rule (`inputFormat`, matching validator, defaults through `@app/utilities/inputFormat`); here `FormTextField` gained an optional `inputFormat` (the event and event-acutis apps are outside F-15); sign-up and organization-profile use the unconditional zip; booking and attendee "Phone" answers are unchanged. Details: `../Platform/frontend.md`, "Contact fields".

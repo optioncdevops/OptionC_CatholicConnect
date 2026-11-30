@@ -45,7 +45,7 @@ export function StaffAddressFields({ control, setValue, options, kind }: StaffAd
       <Show when={hasStates}>
         <FormSelect id={`ddl${prefix}State`} control={control} name={stateName} label="State" required placeholder="Select state" options={countryStates.map((state) => ({ value: idToText(state.stateId), label: state.stateName }))} />
       </Show>
-      <FormTextField id={`txt${prefix}ZipCode`} control={control} name={kind === 'mailing' ? 'mailingZipCode' : 'physicalZipCode'} label="Zip Code" required placeholder="Enter zip code" maxLength={STAFF_FIELD_LIMITS.zip} />
+      <FormTextField id={`txt${prefix}ZipCode`} control={control} name={kind === 'mailing' ? 'mailingZipCode' : 'physicalZipCode'} label="Zip Code" required inputFormat="zip" placeholder="Enter zip code" />
     </FormGrid>
   )
   //#endregion

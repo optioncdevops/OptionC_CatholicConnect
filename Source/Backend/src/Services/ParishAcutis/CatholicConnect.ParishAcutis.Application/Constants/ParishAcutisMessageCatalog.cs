@@ -737,6 +737,12 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
         /// <summary>CFR sync row skipped: the password of the administrator could not be read (CFR would send a generated password by e-mail instead).</summary>
         public const string CfrSyncUserPasswordUnavailable = "Skipped: Password Could Not Be Read.";
 
+        /// <summary>CFR sync row skipped: the diocese of a user is not enabled in CFR (its latest push did not succeed).</summary>
+        public const string CfrSyncDioceseNotEnabled = "Skipped: Diocese Is Not Enabled. Enable The Diocese First.";
+
+        /// <summary>CFR sync row skipped: the parish or mission of a user is not enabled in CFR (its latest push did not succeed).</summary>
+        public const string CfrSyncParishNotEnabled = "Skipped: Parish Is Not Enabled. Enable The Parish First.";
+
         /// <summary>CFR sync row skipped: the diocese of the row was not synced.</summary>
         public const string CfrSyncDioceseNotSynced = "Skipped: Diocese Not Synced.";
 
@@ -1087,6 +1093,12 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
 
         /// <summary>A queue row was given up after the last allowed attempt.</summary>
         public const string CfrQueueItemGivenUp = "CFR sync queue row of parish {ParishId} given up after {Attempts} attempts";
+
+        /// <summary>One round of the CFR user worker failed with an exception (the worker keeps running).</summary>
+        public const string CfrUserRoundFailed = "Error in a round of the CFR user worker";
+
+        /// <summary>One user could not be pushed to CFR or its result could not be recorded (the user is tried again in a later round).</summary>
+        public const string CfrUserItemFailed = "Error while pushing user {UserId} ({EntityType}) to CFR";
 
         /// <summary>A CFR sync was refused because the CfrSync settings are not configured.</summary>
         public const string CfrSyncNotConfigured = "User {UserId} was refused a CFR sync: the CfrSync settings (BaseUrl, ClientId, ClientSecret) are not all set";

@@ -103,7 +103,7 @@ function MinistryForm({ kind, id, viaGroups = false }: { kind: MinistryKind; id:
           <FormGrid>
             <FormTextField control={control} id={`txt${config.idPart}Name`} name="name" label={`${config.singular} Name`} required autoFocus placeholder="Enter name" maxLength={MINISTRY_FIELD_LIMITS.name} />
             <FormTextField control={control} id="dtpEstablishmentDate" name="establishedOn" label="Establishment Date" type="date" required placeholder="Select establishment date" max={today} />
-            <FormSwitch control={control} id={`chk${config.idPart}Active`} name="isActive" label="Active" description="The members of an inactive one cannot be changed." />
+            <FormSwitch fieldAligned control={control} id={`chk${config.idPart}Active`} name="isActive" label="Active" description="The members of an inactive one cannot be changed." />
             <FormSpan>
               <FormTextarea control={control} id="txtaVision" name="vision" label="Vision" placeholder="Enter vision" rows={3} maxLength={MINISTRY_FIELD_LIMITS.text} />
             </FormSpan>

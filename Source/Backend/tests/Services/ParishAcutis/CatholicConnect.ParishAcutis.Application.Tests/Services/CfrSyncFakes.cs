@@ -351,7 +351,8 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services
                 LastName = "Last",
                 IsActive = true,
                 IsLocked = false,
-                Password = Password
+                Password = Password,
+                ParentState = 1
             };
         }
 
@@ -378,7 +379,8 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services
                 LastName = "Last",
                 IsActive = true,
                 IsLocked = false,
-                Password = Password
+                Password = Password,
+                ParentState = 1
             };
         }
     }

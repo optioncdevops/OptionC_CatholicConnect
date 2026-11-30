@@ -19,13 +19,16 @@ export const WORK_MESSAGES = Object.freeze({
   endedBeforeStarted: 'Ended On Cannot Be Before Started On.',
   addressTooLong: 'An Address Line Must Be 255 Characters Or Fewer.',
   cityTooLong: 'City Must Be 100 Characters Or Fewer.',
-  zipTooLong: 'Zip Code Must Be 10 Characters Or Fewer.',
-  phoneTooLong: 'Phone Must Be 20 Characters Or Fewer.',
+  zipInvalid: 'Enter A Valid Zip Code.',
+  phoneInvalid: 'Enter A Phone Number As (999) 999-9999.',
   emailInvalid: 'Enter A Valid Email Address.',
   websiteInvalid: 'Enter A Valid Website Address Starting With Http Or Https.',
   notesTooLong: 'Notes Must Be 1000 Characters Or Fewer.',
 } as const)
 
+/** A US phone number as the form shapes it while it is typed: exactly ten digits as `(999) 999-9999`. */
+const PHONE_PATTERN = /^\(\d{3}\) \d{3}-\d{4}$/
+const ZIP_PATTERN = /^\d{5}(-\d{4})?$/
 const WEBSITE_PATTERN = /^https?:\/\/\S+$/i
 
 /** `later` is not before `earlier` when both are filled (`yyyy-MM-dd` compares as text). */
@@ -44,8 +47,8 @@ export const workSchema = (isNew: boolean) =>
       addressLine1: z.string().trim().max(WORK_FIELD_LIMITS.address, WORK_MESSAGES.addressTooLong),
       addressLine2: z.string().trim().max(WORK_FIELD_LIMITS.address, WORK_MESSAGES.addressTooLong),
       city: z.string().trim().max(WORK_FIELD_LIMITS.city, WORK_MESSAGES.cityTooLong),
-      zipCode: z.string().trim().max(WORK_FIELD_LIMITS.zip, WORK_MESSAGES.zipTooLong),
-      phone: z.string().trim().max(WORK_FIELD_LIMITS.phone, WORK_MESSAGES.phoneTooLong),
+      zipCode: z.string().trim().refine((value) => value === '' || ZIP_PATTERN.test(value), WORK_MESSAGES.zipInvalid),
+      phone: z.string().trim().refine((value) => value === '' || PHONE_PATTERN.test(value), WORK_MESSAGES.phoneInvalid),
       email: z
         .string()
         .trim()

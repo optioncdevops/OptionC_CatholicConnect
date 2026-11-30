@@ -1,3 +1,4 @@
+import { formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
 import type { Option } from '@app/components/formControls'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type { Country, RoleOption, State, User, UserCreateInput, UserFormValues, UserInput, UserRouteState, UserSummary, UserUpdateInput } from '../types/User.types'
@@ -41,15 +42,15 @@ export const toFormValues = (user: User, fallbackCountryId = ''): UserFormValues
   middleName: user.middleName ?? '',
   lastName: user.lastName,
   gender: genderToText(user.gender),
-  homePhone: user.homePhone ?? '',
-  cellPhone: user.cellPhone ?? '',
-  officePhone: user.officePhone ?? '',
+  homePhone: formatUsPhone(user.homePhone),
+  cellPhone: formatUsPhone(user.cellPhone),
+  officePhone: formatUsPhone(user.officePhone),
   address1: user.address1 ?? '',
   address2: user.address2 ?? '',
   city: user.city ?? '',
   countryId: idToText(user.countryId) || fallbackCountryId,
   stateId: idToText(user.stateId),
-  zipCode: user.zipCode ?? '',
+  zipCode: formatUsZip(user.zipCode),
   email: user.email,
   roleId: idToText(user.roleId),
   isActive: user.isActive ? 'true' : 'false',

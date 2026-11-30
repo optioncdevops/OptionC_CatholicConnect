@@ -89,7 +89,7 @@ function WorkForm({ existing }: WorkFormProps) {
             <FormTextField id="dtpWorkStartedOn" control={control} name="startedOn" label="Started On" type="date" placeholder="Select started on" max={todayIsoDate()} />
             <FormTextField id="dtpWorkEndedOn" control={control} name="endedOn" label="Ended On" type="date" placeholder="Select ended on" />
           </FormGrid>
-          <FormCheckbox id="chkWorkActive" control={control} name="isActive" label="Active" />
+          <FormCheckbox fieldAligned id="chkWorkActive" control={control} name="isActive" label="Active" />
         </FormSection>
 
         <FormSection id="sectionWorkContact" title="Address And Contact">
@@ -97,8 +97,8 @@ function WorkForm({ existing }: WorkFormProps) {
             <FormTextField id="txtWorkAddressLine1" control={control} name="addressLine1" label="Address Line 1" placeholder="Enter address line 1" maxLength={WORK_FIELD_LIMITS.address} />
             <FormTextField id="txtWorkAddressLine2" control={control} name="addressLine2" label="Address Line 2" placeholder="Enter address line 2" maxLength={WORK_FIELD_LIMITS.address} />
             <FormTextField id="txtWorkCity" control={control} name="city" label="City" placeholder="Enter city" maxLength={WORK_FIELD_LIMITS.city} />
-            <FormTextField id="txtWorkZipCode" control={control} name="zipCode" label="Zip Code" placeholder="Enter zip code" maxLength={WORK_FIELD_LIMITS.zip} />
-            <FormTextField id="txtWorkPhone" control={control} name="phone" label="Phone" placeholder="Enter phone" maxLength={WORK_FIELD_LIMITS.phone} />
+            <FormTextField id="txtWorkZipCode" control={control} name="zipCode" label="Zip Code" placeholder="Enter zip code" inputFormat="zip" />
+            <FormTextField id="txtWorkPhone" control={control} name="phone" label="Phone" type="tel" placeholder="Enter phone" inputFormat="phone" />
             <FormTextField id="txtWorkEmail" control={control} name="email" label="Email" type="email" placeholder="Enter email" maxLength={WORK_FIELD_LIMITS.email} />
             <FormTextField id="txtWorkWebsite" control={control} name="website" label="Website" type="url" placeholder="Enter website" maxLength={WORK_FIELD_LIMITS.website} />
           </FormGrid>

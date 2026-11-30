@@ -34,10 +34,10 @@ export const INSTITUTION_MESSAGES = Object.freeze({
   stateRequired: 'State Is Required For The Selected Country.',
   zipRequired: 'Zip Code Is Required.',
   zipTooLong: 'Zip Code Must Be 20 Characters Or Fewer.',
-  zipInvalidUnitedStates: 'Zip Code Must Be 5 Digits Or In The Format Of ZIP+4.',
+  zipInvalid: 'Enter A Valid Zip Code.',
   mobileRequired: 'Mobile Number Is Required.',
-  mobileInvalid: 'Enter A Valid Mobile Number With At Least 10 Digits.',
-  landlineInvalid: 'Enter A Valid Phone Number With At Least 10 Digits.',
+  mobileInvalid: 'Enter A Mobile Number As (999) 999-9999.',
+  landlineInvalid: 'Enter A Phone Number As (999) 999-9999.',
   emailRequired: 'Email Is Required.',
   emailInvalid: 'Enter A Valid Email Address.',
   websiteInvalid: 'Enter A Valid Website Address Starting With http:// Or https://.',
@@ -52,11 +52,10 @@ export const INSTITUTION_MESSAGES = Object.freeze({
   dateToBeforeDateFrom: 'Date To Cannot Be Before Date From.',
 } as const)
 
-const PHONE_PATTERN = /^[0-9+()\-.\s]+$/
-const UNITED_STATES_ZIP = /^\d{5}(-\d{4})?$/
+/** A US phone number as the form shapes it while it is typed: exactly ten digits as `(999) 999-9999`. */
+const PHONE_PATTERN = /^\(\d{3}\) \d{3}-\d{4}$/
+const ZIP_PATTERN = /^\d{5}(-\d{4})?$/
 
-const digitsOf = (text: string): number => text.replace(/\D/g, '').length
-const validPhone = (value: string): boolean => value.length <= INSTITUTION_FIELD_LIMITS.phone && PHONE_PATTERN.test(value) && digitsOf(value) >= INSTITUTION_FIELD_LIMITS.phoneMinDigits
 
 const isHttpUrl = (value: string): boolean => {
   try {
@@ -89,9 +88,9 @@ export const institutionSchema = (stateRequired: (countryId: string) => boolean)
       city: text(INSTITUTION_FIELD_LIMITS.city, INSTITUTION_MESSAGES.cityTooLong).min(1, INSTITUTION_MESSAGES.cityRequired),
       countryId: z.string().min(1, INSTITUTION_MESSAGES.countryRequired),
       stateId: z.string(),
-      zipCode: text(INSTITUTION_FIELD_LIMITS.zip, INSTITUTION_MESSAGES.zipTooLong).min(1, INSTITUTION_MESSAGES.zipRequired),
-      mobile: z.string().trim().min(1, INSTITUTION_MESSAGES.mobileRequired).refine(validPhone, INSTITUTION_MESSAGES.mobileInvalid),
-      landline: z.string().trim().refine((value) => value === '' || validPhone(value), INSTITUTION_MESSAGES.landlineInvalid),
+      zipCode: text(INSTITUTION_FIELD_LIMITS.zip, INSTITUTION_MESSAGES.zipTooLong).min(1, INSTITUTION_MESSAGES.zipRequired).regex(ZIP_PATTERN, INSTITUTION_MESSAGES.zipInvalid),
+      mobile: z.string().trim().min(1, INSTITUTION_MESSAGES.mobileRequired).regex(PHONE_PATTERN, INSTITUTION_MESSAGES.mobileInvalid),
+      landline: z.string().trim().refine((value) => value === '' || PHONE_PATTERN.test(value), INSTITUTION_MESSAGES.landlineInvalid),
       email: z.string().trim().min(1, INSTITUTION_MESSAGES.emailRequired).max(INSTITUTION_FIELD_LIMITS.email, INSTITUTION_MESSAGES.emailInvalid).pipe(z.email(INSTITUTION_MESSAGES.emailInvalid)),
       website: z.string().trim().refine((value) => value === '' || (value.length <= INSTITUTION_FIELD_LIMITS.website && isHttpUrl(value)), INSTITUTION_MESSAGES.websiteInvalid),
       notes: text(INSTITUTION_FIELD_LIMITS.notes, INSTITUTION_MESSAGES.notesTooLong),
@@ -101,7 +100,6 @@ export const institutionSchema = (stateRequired: (countryId: string) => boolean)
       if (isFutureIsoDate(v.establishedOn)) ctx.addIssue({ code: 'custom', path: ['establishedOn'], message: INSTITUTION_MESSAGES.establishmentDateInFuture })
       else if (v.startedOn !== '' && v.establishedOn !== '' && v.establishedOn < v.startedOn) ctx.addIssue({ code: 'custom', path: ['establishedOn'], message: INSTITUTION_MESSAGES.establishmentBeforeStart })
       if (v.countryId !== '' && stateRequired(v.countryId) && v.stateId === '') ctx.addIssue({ code: 'custom', path: ['stateId'], message: INSTITUTION_MESSAGES.stateRequired })
-      if (v.countryId === INSTITUTION_UNITED_STATES_ID && v.zipCode !== '' && !UNITED_STATES_ZIP.test(v.zipCode)) ctx.addIssue({ code: 'custom', path: ['zipCode'], message: INSTITUTION_MESSAGES.zipInvalidUnitedStates })
     })
 
 /**

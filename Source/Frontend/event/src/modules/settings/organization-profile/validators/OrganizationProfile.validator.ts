@@ -7,8 +7,6 @@ export const ORGANIZATION_PROFILE_FIELD_LIMITS = Object.freeze({
   city: 50,
   zip: 10,
   phone: 20,
-  phoneDigitsMin: 10,
-  phoneDigitsMax: 15,
   email: 255,
   link: 255,
 } as const)
@@ -22,26 +20,22 @@ export const ORGANIZATION_PROFILE_MESSAGES = Object.freeze({
   countryRequired: 'Country Is Required.',
   stateRequired: 'State Is Required For The Selected Country.',
   zipTooLong: 'Zip Code Must Be 10 Characters Or Fewer.',
+  zipInvalid: 'Enter A Valid Zip Code.',
   phoneRequired: 'Phone Is Required.',
-  phoneInvalid: 'Phone Number Must Have 10 To 15 Digits.',
+  phoneInvalid: 'Enter A Phone Number As (999) 999-9999.',
   emailRequired: 'Email Is Required.',
   emailInvalid: 'Enter A Valid Email Address.',
   linkTooLong: 'Web Address, Twitter And Facebook Must Be At Most 255 Characters.',
   webAddressInvalid: 'Web Address Must Be A Valid Http Or Https Address.',
 } as const)
 
-/** Digits, spaces, parentheses, hyphens, dots and a leading plus (`ContactLimits.PhonePattern`: the same rule as the contact phone). */
-const PHONE_PATTERN = /^\+?[0-9 ().-]+$/
-const NON_DIGITS = /\D/g
+/** A US phone number as the form shapes it while it is typed: exactly ten digits as `(999) 999-9999`. */
+const PHONE_PATTERN = /^\(\d{3}\) \d{3}-\d{4}$/
+/** A US zip code as the form shapes it while it is typed: `12345` or `12345-6789`. */
+const ZIP_PATTERN = /^\d{5}(-\d{4})?$/
 
 /** An http or https address with a host (`OrganizationProfileDTOValidator`). */
 const WEB_ADDRESS_PATTERN = /^https?:\/\/[^\s/$.?#][^\s]*$/i
-
-/** True when the text holds 10 to 15 digits. */
-const hasPhoneDigits = (phone: string): boolean => {
-  const digits = phone.replace(NON_DIGITS, '').length
-  return digits >= ORGANIZATION_PROFILE_FIELD_LIMITS.phoneDigitsMin && digits <= ORGANIZATION_PROFILE_FIELD_LIMITS.phoneDigitsMax
-}
 
 /** The hint under the X / Twitter and Facebook fields: both are saved as typed and only their length is checked. */
 
@@ -60,14 +54,13 @@ export const organizationProfileSchema = (stateRequired: (countryId: string) => 
       city: z.string().trim().max(ORGANIZATION_PROFILE_FIELD_LIMITS.city, ORGANIZATION_PROFILE_MESSAGES.cityTooLong),
       countryId: z.string().min(1, ORGANIZATION_PROFILE_MESSAGES.countryRequired),
       stateId: z.string(),
-      zipCode: z.string().trim().max(ORGANIZATION_PROFILE_FIELD_LIMITS.zip, ORGANIZATION_PROFILE_MESSAGES.zipTooLong),
+      zipCode: z.string().trim().max(ORGANIZATION_PROFILE_FIELD_LIMITS.zip, ORGANIZATION_PROFILE_MESSAGES.zipTooLong).refine((value) => value === '' || ZIP_PATTERN.test(value), ORGANIZATION_PROFILE_MESSAGES.zipInvalid),
       phone: z
         .string()
         .trim()
         .min(1, ORGANIZATION_PROFILE_MESSAGES.phoneRequired)
         .max(ORGANIZATION_PROFILE_FIELD_LIMITS.phone, ORGANIZATION_PROFILE_MESSAGES.phoneInvalid)
-        .regex(PHONE_PATTERN, ORGANIZATION_PROFILE_MESSAGES.phoneInvalid)
-        .refine(hasPhoneDigits, ORGANIZATION_PROFILE_MESSAGES.phoneInvalid),
+        .regex(PHONE_PATTERN, ORGANIZATION_PROFILE_MESSAGES.phoneInvalid),
       email: z
         .string()
         .trim()

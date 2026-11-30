@@ -150,7 +150,7 @@ export default function CongregationFormPage() {
             <Show when={congregationType === CONGREGATION_MEN}>
               <FormRadioGroup id="rdoClerical" control={control} name="isClerical" legend="Clerical Or Lay" required inline options={[...CONGREGATION_CLERICAL_OPTIONS]} />
             </Show>
-            <FormSwitch id="chkActive" control={control} name="isActive" label="Active" />
+            <FormSwitch fieldAligned id="chkActive" control={control} name="isActive" label="Active" />
           </FormSection>
 
           <FormSection id="sectionFoundation" title="Foundation">

@@ -121,7 +121,7 @@ export function FamilyRegistrationForm({ registrationKey, form, options, pageTit
         <FormSection id="sectionFamily" title="Family">
           <FormGrid cols={1}>
             <FormTextField control={control} id="txtFamilyName" name="name" label="Family Name" required autoFocus placeholder="Enter family name" maxLength={REGISTRATION_FIELD_LIMITS.name} />
-            <FormTextField control={control} id="txtHomePhone" name="homePhone" label="Home Phone" type="tel" required placeholder="Enter home phone" maxLength={REGISTRATION_FIELD_LIMITS.phone} />
+            <FormTextField control={control} id="txtHomePhone" name="homePhone" label="Home Phone" type="tel" required inputFormat="phone" placeholder="Enter home phone" />
             <FormTextField control={control} id="txtFamilyEmail" name="email" label="Email" type="email" required placeholder="Enter email" maxLength={REGISTRATION_FIELD_LIMITS.email} />
           </FormGrid>
         </FormSection>
@@ -133,7 +133,7 @@ export function FamilyRegistrationForm({ registrationKey, form, options, pageTit
             <Show when={hasStates}>
               <FormSelect control={control} id="ddlState" name="stateId" label="State" required clearable={false} placeholder="Select state" options={countryStates.map((item) => ({ value: idToText(item.stateId), label: item.stateName }))} />
             </Show>
-            <FormTextField control={control} id="txtZipCode" name="zipCode" label="Zip Code" required placeholder="Enter zip code" maxLength={REGISTRATION_FIELD_LIMITS.zip} />
+            <FormTextField control={control} id="txtZipCode" name="zipCode" label="Zip Code" required inputFormat="zip" placeholder="Enter zip code" />
           </FormGrid>
         </FormSection>
         <FormSection id="sectionMailingAddress" title="Mailing Address">
@@ -147,7 +147,7 @@ export function FamilyRegistrationForm({ registrationKey, form, options, pageTit
                 <Show when={mailingHasStates}>
                   <FormSelect control={control} id="ddlMailingState" name="mailingStateId" label="Mailing State" required clearable={false} placeholder="Select mailing state" options={mailingCountryStates.map((item) => ({ value: idToText(item.stateId), label: item.stateName }))} />
                 </Show>
-                <FormTextField control={control} id="txtMailingZipCode" name="mailingZipCode" label="Mailing Zip Code" required placeholder="Enter mailing zip code" maxLength={REGISTRATION_FIELD_LIMITS.zip} />
+                <FormTextField control={control} id="txtMailingZipCode" name="mailingZipCode" label="Mailing Zip Code" required inputFormat="zip" placeholder="Enter mailing zip code" />
               </FormGrid>
             </Show>
           </Stack>

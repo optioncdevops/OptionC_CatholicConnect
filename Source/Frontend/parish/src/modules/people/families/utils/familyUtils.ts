@@ -1,5 +1,6 @@
 import type { TableState } from '@app/components/dataTable'
 import type { BadgeTone } from '@app/components/ui'
+import { formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   Family, FamilyBulkFormValues, FamilyBulkUpdateInput, FamilyFormValues, FamilyInput, FamilyMemberFormValues, FamilyMemberInput, FamilyQuery,
@@ -36,7 +37,7 @@ export const emptyFamily = (setting?: FamilySetting): FamilyFormValues => ({
 export const toFamilyFormValues = (family: Family): FamilyFormValues => ({
   code: family.code,
   name: family.name,
-  homePhone: family.homePhone,
+  homePhone: formatUsPhone(family.homePhone),
   email: family.email,
   missionParishId: idToText(family.missionParishId),
   baseCommunityId: idToText(family.baseCommunityId),
@@ -46,14 +47,14 @@ export const toFamilyFormValues = (family: Family): FamilyFormValues => ({
   city: family.city,
   countryId: idToText(family.countryId),
   stateId: idToText(family.stateId),
-  zipCode: family.zipCode,
+  zipCode: formatUsZip(family.zipCode),
   isMailingSameAsPhysical: family.isMailingSameAsPhysical,
   mailingAddressLine1: family.mailingAddressLine1 ?? '',
   mailingAddressLine2: family.mailingAddressLine2 ?? '',
   mailingCity: family.mailingCity ?? '',
   mailingCountryId: idToText(family.mailingCountryId),
   mailingStateId: idToText(family.mailingStateId),
-  mailingZipCode: family.mailingZipCode ?? '',
+  mailingZipCode: formatUsZip(family.mailingZipCode),
   isActive: family.isActive,
 })
 

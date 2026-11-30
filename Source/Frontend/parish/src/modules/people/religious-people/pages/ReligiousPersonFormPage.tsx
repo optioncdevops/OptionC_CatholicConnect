@@ -130,7 +130,7 @@ function ReligiousPersonForm({ kind, id }: { kind: ReligiousKind; id: number | u
             <FormSelect control={control} id="ddlMissionParish" name="missionParishId" label="Name Of Mission Parish" placeholder="Select name of mission parish" options={missionParishes.map((item) => ({ value: idToText(item.id), label: item.name }))} />
             <FormSelect control={control} id="ddlDesignation" name="designationId" label="Designation" required placeholder="Select designation" options={options.data.designations.map((item) => ({ value: idToText(item.id), label: item.name }))} />
             <FormTextField control={control} id="txtConsecrators" name="consecrators" label="Consecrators" placeholder="Enter consecrators" maxLength={RELIGIOUS_FIELD_LIMITS.consecrators} />
-            <FormTextField control={control} id="txtMobileNumber" name="mobile" label="Mobile Number" type="tel" required placeholder="Enter mobile number" maxLength={RELIGIOUS_FIELD_LIMITS.phone} />
+            <FormTextField control={control} id="txtMobileNumber" name="mobile" label="Mobile Number" type="tel" required inputFormat="phone" placeholder="Enter mobile number" />
             <FormTextField control={control} id="txtEmail" name="email" label="Email" type="email" required placeholder="Enter email" maxLength={RELIGIOUS_FIELD_LIMITS.email} autoComplete="off" />
           </FormGrid>
         </FormSection>
@@ -166,15 +166,15 @@ function ReligiousPersonForm({ kind, id }: { kind: ReligiousKind; id: number | u
 
         <FormSection id="sectionAccessSecurity" title="Access And Security">
           <Stack gap={4}>
-            <FormSwitch control={control} id="chkPortalAccess" name="hasPortalAccess" label="Allow Sign-In Access" />
+            <FormSwitch fieldAligned control={control} id="chkPortalAccess" name="hasPortalAccess" label="Allow Sign-In Access" />
             <Show when={hasPortalAccess}>
               <FormGrid>
                 <FormTextField control={control} id="txtLoginEmail" name="loginEmail" label="Sign-In Email" type="email" required placeholder="Enter sign-in email" maxLength={RELIGIOUS_FIELD_LIMITS.email} autoComplete="off" />
                 <FormTextField control={control} id="txtPassword" name="password" label="Password" type="password" required={!isEdit} placeholder="Enter password" maxLength={RELIGIOUS_FIELD_LIMITS.passwordMax} autoComplete="new-password" hint={isEdit ? 'Leave empty to keep the current password.' : RELIGIOUS_PASSWORD_HINT} />
                 <FormTextField control={control} id="txtConfirmPassword" name="confirmPassword" label="Confirm Password" type="password" required={!isEdit} placeholder="Enter confirm password" maxLength={RELIGIOUS_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
               </FormGrid>
-              <FormSwitch control={control} id="chkAccountActive" name="isActive" label="Account Active" description="A disabled account cannot sign in." />
-              <FormSwitch control={control} id="chkAccountLocked" name="isLocked" label="Locked Out Of Account" description="A locked account cannot sign in until it is unlocked." />
+              <FormSwitch fieldAligned control={control} id="chkAccountActive" name="isActive" label="Account Active" description="A disabled account cannot sign in." />
+              <FormSwitch fieldAligned control={control} id="chkAccountLocked" name="isLocked" label="Locked Out Of Account" description="A locked account cannot sign in until it is unlocked." />
             </Show>
           </Stack>
         </FormSection>

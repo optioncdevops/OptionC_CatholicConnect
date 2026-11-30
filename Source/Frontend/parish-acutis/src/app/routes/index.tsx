@@ -6,7 +6,6 @@ import { PageSpinner } from '@app/components/ui'
 import { loginRoute } from '@modules/authentication/routes'
 import { RequireRead } from './RequireRead'
 import { cfrSyncRoutes } from '@modules/settings/cfr-sync'
-import { cfrSyncQueueRoutes } from '@modules/settings/cfr-sync-queue'
 import { CONGREGATION_REQUEST_PATHS, congregationRequestRoutes } from '@modules/administration/congregation-requests'
 import { CONGREGATION_PATHS, congregationRoutes } from '@modules/administration/congregations'
 import { dashboardRoutes } from '@modules/dashboard/routes'
@@ -37,7 +36,6 @@ export const router = createBrowserRouter([
         children: [
           ...dashboardRoutes,
           ...cfrSyncRoutes.map((route) => guarded(`/${route.path ?? ''}`, [route])),
-          ...cfrSyncQueueRoutes.map((route) => guarded(`/${route.path ?? ''}`, [route])),
           guarded(CONGREGATION_PATHS.list, congregationRoutes),
           guarded(CONGREGATION_REQUEST_PATHS.list, congregationRequestRoutes),
           guarded('/data-acquisition', dataAcquisitionRoutes),

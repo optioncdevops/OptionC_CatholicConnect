@@ -96,7 +96,7 @@ export default function BaseCommunityFormPage() {
             <Show when={isEdit}>
               <FormSelect control={control} id="ddlPresident" name="presidentMemberId" label="President Name" placeholder="Select president" options={presidentOptions} loading={presidents.isFetching} hint="The heads of the families of this community." />
             </Show>
-            <FormSwitch control={control} id="chkBaseCommunityActive" name="isActive" label="Active" description="An inactive community is not offered on the family form." />
+            <FormSwitch fieldAligned control={control} id="chkBaseCommunityActive" name="isActive" label="Active" description="An inactive community is not offered on the family form." />
             <FormSpan>
               <FormTextarea control={control} id="txtaDescription" name="description" label="Description" placeholder="Enter description" rows={3} maxLength={BASE_COMMUNITY_FIELD_LIMITS.description} />
             </FormSpan>

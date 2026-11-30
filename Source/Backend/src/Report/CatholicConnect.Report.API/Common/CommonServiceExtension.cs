@@ -82,7 +82,8 @@ namespace CatholicConnect.Report.API.Common
         /// </summary>
         /// <remarks>
         /// Throws InvalidOperationException at startup when the section or a signing key of at least 32 characters is missing.
-        /// The issuer and audience are validated only when they are configured. Supply the key outside source control
+        /// The issuer and audience are validated only when they are configured; a token is accepted with JWTSetting:Audience or any of
+        /// JWTSetting:AdditionalAudiences (JWTSetting.AcceptedAudiences). Supply the key outside source control
         /// (the JWTSetting__SecurityKey environment variable or user secrets) for every environment except local development.
         /// </remarks>
         /// <param name="services">Service collection being configured.</param>
@@ -116,8 +117,8 @@ namespace CatholicConnect.Report.API.Common
                         IssuerSigningKey = securityKey,
                         ValidateIssuer = !string.IsNullOrWhiteSpace(settings.Issuer),
                         ValidIssuer = settings.Issuer,
-                        ValidateAudience = !string.IsNullOrWhiteSpace(settings.Audience),
-                        ValidAudience = settings.Audience,
+                        ValidateAudience = settings.AcceptedAudiences.Count > 0,
+                        ValidAudiences = settings.AcceptedAudiences,
                         ClockSkew = TimeSpan.Zero
                     };
                 });

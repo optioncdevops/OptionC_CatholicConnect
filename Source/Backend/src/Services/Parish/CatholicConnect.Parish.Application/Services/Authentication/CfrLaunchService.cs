@@ -16,7 +16,7 @@ namespace CatholicConnect.Parish.Application.Services.Authentication
         /// Purpose: The CFR launch page (/sso/authorization?code=...).
         /// Request Flow: AuthenticationController.AuthenticateLaunch() -> CfrLaunchService.AuthenticateLaunchAsync() -> ICfrLaunchClient.ExchangeCodeAsync() and IAuthenticationRepository.
         /// Validation Details: CfrLaunchDTOValidator ran before the action.
-        /// Business Logic: CFR proves the e-mail and the parish the person chose by exchanging the one-time code; the browser sends neither. The kind of entity CFR names is the authority: only a parish is accepted (Forbidden with LaunchEntityRequired for an organization or nothing, LaunchEntityMismatch for a Diocese), and CFR must know this product's id of it (Forbidden with LaunchEntityNotLinked). The account is the live account with that e-mail whose ParishId is that id and whose portal flag is set (no password); NotFound when there is none, Forbidden when it is disabled or locked. Identity is by ids, never by name. A launch the URL names as a diocese is answered with the address of the Diocese app before the code is spent (the CFR link opens the Parish app first).
+        /// Business Logic: CFR proves only the e-mail (it also sends its user id, the user token and this product's id; none of them names a parish). Everything else is decided here from the account: it is the live account with that e-mail that may use the Parish portal (portal flag set, no password) and that is the only one with that e-mail (NotFound when there is none or several), Forbidden when it is disabled or locked, the same checks as the password sign-in. The role and the menu come from the account, never from CFR. A CFR launch is not tied to a parish id.
         /// Repository Interaction: Calls IAuthenticationRepository.FindLaunchUserIdAsync() and GetAccountByIdAsync().
         /// Response Details: Success with "Signed In Successfully." and a LaunchSignInResult; UnAuthorized; Forbidden; NotFound; InternalServerError (logged, also when CFR launch is not configured).
         /// </remarks>
@@ -50,24 +50,18 @@ namespace CatholicConnect.Parish.Application.Services.Authentication
                 }
                 else
                 {
-                    var entityType = CfrLaunchConstants.ToEntityType(exchange.EntityType);
                     string email = exchange.Email.Trim();
-                    if (entityType != CfrLaunchEntityType.Parish)
+                    if (email.Length > AuthenticationLimits.EmailMaxLength)
                     {
-                        result.StatusCode = ErrorCodes.Forbidden;
-                        result.StatusMessage = entityType == CfrLaunchEntityType.Diocese ? ParishMessages.LaunchEntityMismatch : ParishMessages.LaunchEntityRequired;
-                    }
-                    else if (exchange.ProductEntityId is not > 0 || email.Length > AuthenticationLimits.EmailMaxLength)
-                    {
-                        result.StatusCode = ErrorCodes.Forbidden;
-                        result.StatusMessage = ParishMessages.LaunchEntityNotLinked;
+                        result.StatusCode = ErrorCodes.NotFound;
+                        result.StatusMessage = ParishMessages.LaunchAccountNotFound;
                     }
                     else
                     {
-                        int userId = await repository.FindLaunchUserIdAsync(email, exchange.ProductEntityId.Value);
+                        int userId = await repository.FindLaunchUserIdAsync(email);
                         var lookup = userId > 0 ? await repository.GetAccountByIdAsync(userId, (int)DefaultNumber.Zero) : new AccountLookupResult();
                         var account = lookup.Account;
-                        if (account is null || account.ParishId != exchange.ProductEntityId.Value)
+                        if (account is null)
                         {
                             result.StatusCode = ErrorCodes.NotFound;
                             result.StatusMessage = ParishMessages.LaunchAccountNotFound;
@@ -86,7 +80,7 @@ namespace CatholicConnect.Parish.Application.Services.Authentication
                         {
                             var user = new AccountBaseResult { UserId = account.UserId, DioceseId = account.DioceseId, DioceseName = account.DioceseName, ParishId = account.ParishId, ParishName = account.ParishName, Email = account.Email, FirstName = account.FirstName, LastName = account.LastName, RoleId = account.RoleId, RoleName = account.RoleName };
                             var token = tokenGenerator.CreateToken(user);
-                            AppLogger.LogInformation(logger, null, ParishLogMessages.LaunchSignedIn, user.UserId, exchange.ProductEntityId.Value);
+                            AppLogger.LogInformation(logger, null, ParishLogMessages.LaunchSignedIn, user.UserId, account.ParishId);
                             result.StatusCode = ErrorCodes.Success;
                             result.StatusMessage = ParishMessages.SignedInSuccessfully;
                             result.ResultData = new LaunchSignInResult { User = user, Roles = lookup.Roles, Menu = lookup.Menu, Token = token.Token, ExpiresAt = token.ExpiresAt, CfrUserId = exchange.CfrUserId, CfrEmail = email, CfrLaunchToken = exchange.Token, CfrProductId = exchange.ProductId };
