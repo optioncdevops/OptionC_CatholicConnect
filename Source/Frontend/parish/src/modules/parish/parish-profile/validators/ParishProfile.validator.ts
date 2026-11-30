@@ -39,6 +39,7 @@ export const PARISH_PROFILE_MESSAGES = Object.freeze({
   websiteInvalid: 'Enter A Valid Website Address Starting With http:// Or https://.',
   landmarkTooLong: 'Landmark Must Be 255 Characters Or Fewer.',
   clergyDuplicate: 'A Priest Can Be Chosen Only Once.',
+  parishPriestInClergy: 'The Parish Priest Cannot Also Be A Pastor, Associate Pastor Or Assistant Pastor.',
   logoType: 'Logo Must Be A PNG Or JPEG Image.',
   logoSize: 'Logo Must Be 1 MB Or Smaller.',
 } as const)
@@ -72,7 +73,7 @@ const isHttpUrl = (value: string): boolean => {
 /**
  * The schema of the parish edit form: a preview of the API validator with the same texts. `stateRequired(countryId)` says whether the chosen country
  * has states (from the options the API sent). The server checks everything again, and also that the e-mail is free, the vicariate belongs to the
- * diocese, the pastor and clergy are valid priests of the diocese, and the logo by its content.
+ * diocese, the parish priest and clergy are valid priests of the diocese (the parish priest and the pastors serving no other parish), and the logo by its content.
  */
 export const parishProfileSchema = (stateRequired: (countryId: string) => boolean) =>
   z
@@ -96,6 +97,7 @@ export const parishProfileSchema = (stateRequired: (countryId: string) => boolea
       notes: z.string(),
       vicariateId: z.string(),
       pastorId: z.string(),
+      pastorIds: z.array(z.string()),
       associatePastorIds: z.array(z.string()),
       assistantPastorIds: z.array(z.string()),
       logo: z.array(z.instanceof(File)).max(1),
@@ -107,7 +109,8 @@ export const parishProfileSchema = (stateRequired: (countryId: string) => boolea
       else if (v.startedOn !== '' && v.establishedOn !== '' && v.establishedOn < v.startedOn) ctx.addIssue({ code: 'custom', path: ['establishedOn'], message: PARISH_PROFILE_MESSAGES.establishmentBeforeStart })
       if (v.countryId !== '' && stateRequired(v.countryId) && v.stateId === '') ctx.addIssue({ code: 'custom', path: ['stateId'], message: PARISH_PROFILE_MESSAGES.stateRequired })
       if (v.countryId === PARISH_PROFILE_UNITED_STATES_ID && v.zipCode.trim() !== '' && !UNITED_STATES_ZIP.test(v.zipCode.trim())) ctx.addIssue({ code: 'custom', path: ['zipCode'], message: PARISH_PROFILE_MESSAGES.zipInvalidUnitedStates })
-      const chosen = [...(v.pastorId === '' ? [] : [v.pastorId]), ...v.associatePastorIds, ...v.assistantPastorIds]
+      const chosen = [...v.pastorIds, ...v.associatePastorIds, ...v.assistantPastorIds]
+      if (v.pastorId !== '' && chosen.includes(v.pastorId)) ctx.addIssue({ code: 'custom', path: ['pastorIds'], message: PARISH_PROFILE_MESSAGES.parishPriestInClergy })
       if (new Set(chosen).size !== chosen.length) ctx.addIssue({ code: 'custom', path: ['assistantPastorIds'], message: PARISH_PROFILE_MESSAGES.clergyDuplicate })
       const logoProblem = v.logo[0] ? validateParishLogo(v.logo[0]) : undefined
       if (logoProblem) ctx.addIssue({ code: 'custom', path: ['logo'], message: logoProblem })

@@ -130,7 +130,7 @@ SETTINGS
 | 6 | Administration | Communication | Bishop's Message | `/bishop-message` | Developed | - |
 | 8 | Church Profile | Diocese |  | `/diocese` | Developed | - |
 | 9 | Church Profile | Vicariate |  | `/vicariates` | Developed | Id, Name, Vicar General, Establishment Date, Email |
-| 10 | Church Profile | Parish |  | `/parishes` | Developed | Id, Name, Patron, Vicariate Name, Establishment Date, Pastor, Address, City, State, Zip Code, Mobile Number |
+| 10 | Church Profile | Parish |  | `/parishes` | Developed | Id, Name, Patron, Vicariate Name, Establishment Date, Parish Priest, Address, City, State, Zip Code, Mobile Number |
 | 11 | Church Profile | Mission Parish |  | `/mission-parishes` | Developed | Id, Name, Parish, Patron, Establishment Date, Mobile Number |
 | 12 | Church Profile | Institutes |  | `/institutes` | Developed | Institute Id, Institute Name, Manage By, Status |
 | 14 | Church Profile | Members | Pastors Details | `/priests` | Developed | First Name, Last Name, Current Parish, Role, Designation, Email, Mobile Number |
@@ -138,7 +138,7 @@ SETTINGS
 | 16 | Church Profile | Members | Religious Women | `/religious-women` | Developed | Name, Designation, Parish, Email, Mobile Number, Sign-In |
 | 43 | Church Profile | Members | Seminarians | `/seminarians` | Developed | Name, Designation, Parish, Email, Mobile Number, Sign-In |
 | 17 | Church Profile | Members | Staff Details | `/staff` | Developed | Id, First Name, Last Name, Mobile Number, Email, Role (Administrator badge), Status |
-| 33 | Church Profile | Members | Transfer | `/pastor-transfer` | Developed | First Name, Last Name, Current Parish, Current Role, Years In Post, Transfer To (parish select per row), Role (select per row) |
+| 33 | Church Profile | Members | Transfer | `/pastor-transfer` | Developed | First Name, Last Name, Current Parish, Current Role, Years In Post, Transfer To (parish select per row), Role (select per row: Parish Priest, Pastor, Associate Pastor, Assistant Pastor) |
 | 19 | Ministries | Council |  | `/councils` | Developed | Name, Establishment Date, Director, Members, Status |
 | 20 | Ministries | Commissions |  | `/commissions` | Developed | Name, Establishment Date, Director, Members, Status |
 | 21 | Ministries | Associations |  | `/associations` | Developed | Name, Establishment Date, Director, Members, Status |
@@ -154,7 +154,7 @@ SETTINGS
 | 42 | Reports | General Reports | Custom Report | `/reports/custom` | Developed | List: Code, Report Name, Report Type, Report Description. Viewer: the columns chosen in the report (dynamic) |
 | 32 | Reports | General Reports | Parish Details | `/reports/directory` | Developed | Parishes: Name, Code, City, State, Phone, Email, Vicariate, Pastors. Mission Parishes: Name, Code, Parish, City. Associations: Name, Office Bearers, Active Members. Communities: Name, President, Active Members |
 | 37 | Reports | General Reports | Institute Report | `/reports/institutes` | Developed | Institutes: Institute Name, Code, Managed By, Status, Members. Members: Name, Role, Institute, Parish, Mobile, Email. Institutions: Institution Name, Code, Parish, City, Managed By Parish, Mobile, Members |
-| 44 | Reports | General Reports | Pastor Transfer | `/reports/pastor-transfer` | Developed | Pastor, Role, Parish, Date From, Date To ("Present" when open) |
+| 44 | Reports | General Reports | Pastor Transfer | `/reports/pastor-transfer` | Developed | Pastor, Role ("Parish Priest" for a posting as parish priest), Parish, Date From, Date To ("Present" when open) |
 | 35 | Settings | General Settings |  | `/settings` | Developed | Banner Images card (thumbnails with Delete) |
 | 36 | Settings | Data Acquisition |  | `/data-acquisition` | Developed | {tab name} (e.g. User Role), System, In Use (editable tab); Program tab: Program, Education Level |
 
@@ -254,7 +254,7 @@ REPORTS
 | 110 | Administration | Communication | Forums | `/forums` | Developed | Title, Date, Category, Posted By, Status, Likes / Dislikes, Comments |
 | 31 | Parish Profile | Diocese |  | `/diocese` | Developed | none. Stat cards: Parishes, Mission Parishes, Vicariates. Diocese Information: Name, Id, Motto, Bishop, Bishop Email, Start Date, Establishment Date. Contact Details: Address, Email, Mobile Number, Phone, Fax, Website. History |
 | 32 | Parish Profile | Vicariate |  | `/vicariate` | Developed | none. Stat cards: Parishes, Mission Parishes. Vicariate Information: Name, Id, Diocese, Vicar, Vicar Email, Start Date, Establishment Date. Contact Details: Mobile Number, Phone (Landline), Email. Notes |
-| 33 | Parish Profile | Parish |  | `/parish` | Developed | none. Parish Information: Patron, Diocese, Vicariate, Pastor, Start Date, Establishment Date. Contact Details: Address, Landmark, Mobile Number, Phone (Landline), Email, Website. Pastor And Clergy. Mission Parishes. History. Notes |
+| 33 | Parish Profile | Parish |  | `/parish` | Developed | none. Parish Information: Patron, Diocese, Vicariate, Parish Priest, Start Date, Establishment Date. Contact Details: Address, Landmark, Mobile Number, Phone (Landline), Email, Website. Parish Priest And Clergy. Mission Parishes. History. Notes |
 | 34 | Parish Profile | Mission Parishes |  | `/mission-parishes` | Developed | Id, Mission Parish, Patron, Establishment Date, City, Mobile Number |
 | 101 | Parish Profile | Our Pastors |  | `/our-pastors` | Developed | Name, Role, Email |
 | 105 | Parish Profile | Seminarian |  | `/seminarians` | Developed | Name, Designation, Parish, Email, Mobile Number, Sign-In |
@@ -564,7 +564,7 @@ The Acutis menu is already short. The real simplification there is outside the m
 
 **Follow-ups of decision 5 (rights only in Acutis).** The Acutis User Rights page already edits the Diocese portal per diocese and the Parish portal per parish (Portal, Diocese, Parish and Role selectors; `ParishAcutis.usp_UserRight_Manage`, script 068). Before the Diocese and Parish User Rights pages are removed:
 
-1. **Parish defaults.** The Acutis page edits only the rights of one parish (`ParishId` required for portal 3). The defaults that apply to every parish (`Parish.ModuleRight` rows with `ParishId NULL`) are set today only by script 054. Add a "Default (every parish)" choice to the Acutis page, or keep the defaults script-only and say so.
+1. **Parish defaults.** The Acutis page edits only the rights of one parish (`ParishId` required for portal 3). The defaults that apply to every parish (`Parish.ModuleRight` rows with `ParishId NULL`) are set today only by script 054. Add a "Default (every parish)" choice to the Acutis page, or keep the defaults script-only and say so. **Built 2026-11-30 (script 612):** the Parish select of the Acutis page offers "All Parishes", which saves the default row of a global role; unlike a pure default edit it also removes each parish's own value of the saved pages, so every parish follows the default (the Diocese select offers "All Dioceses" the same way, for every live diocese and the rights a new diocese gets).
 2. **Local roles.** A diocese and a parish still create their own roles in Data Acquisition (User Role tab), and a new role has no right until one is granted. After the change, Acutis staff grant them. Check that the Acutis role list for the Diocese portal includes the diocese's own roles, as it already does for a parish's own roles.
 3. **Remove the old editors.** Hide features 3 (Diocese) and 16 (Parish) in the menu (Level 1). Then remove the `UserRight` controllers, procedures and pages of the Diocese and Parish services (`Diocese.usp_UserRight_Manage`, `Parish.usp_UserRight_Manage`, their tests and notes). The lock-out guards that keep the Admin role on User Rights in those portals are then no longer needed.
 4. **Tab rights in Acutis.** The `Kind 3` tab rights of decision 2 are granted in the Acutis User Rights tree, so that tree must show them under their page.
@@ -579,7 +579,7 @@ The Acutis menu is already short. The real simplification there is outside the m
 | F2 | Diocese auto-login is listed as Deferred, but the `/auto-login` page and `Authentication/ConsumeLoginTransfer` exist (built in Acutis phase 9) | `Doc/Migration/DiocesePortal/MAPPING.md` 0.6, `.claude/architecture/Diocese/backend.md` | Update both documents |
 | F3 | MAPPING gives the Pastor Transfer report's permission as feature 33, but the live menu uses 44 | `Doc/Migration/DiocesePortal/MAPPING.md` 6.2 | Correct the row |
 | F4 | Parish Institute (38) waits on P23 "the diocese's own list of institutes", which the Diocese portal now has | `Doc/Migration/ParishPortal/MAPPING.md` 4.8 | Re-check the blocker (see 8.5 item 3) |
-| F8 | The Acutis User Rights page cannot edit the Parish default rights (`ParishId NULL`); only script 054 writes them | `ParishAcutis.usp_UserRight_Manage` (script 068), Acutis `user-rights` page | Needed before decision 5 is carried out (8.5, follow-up 1) |
+| F8 | The Acutis User Rights page cannot edit the Parish default rights (`ParishId NULL`); only script 054 writes them | `ParishAcutis.usp_UserRight_Manage` (script 068), Acutis `user-rights` page | Needed before decision 5 is carried out (8.5, follow-up 1). Built 2026-11-30: "All Parishes" (`usp_UserRight_Manage` version 5, script 612; see follow-up 1) |
 | F5 | Acutis roles (`ParishAcutis.Role`) have no maintenance screen | Acutis Data Acquisition | Add an "Acutis Role" tab |
 | F6 | Small UI gaps: the Diocese Parish list has no Vicariate filter although the API accepts one; the Acutis Diocese list does not offer the API's "closed" filter; Data Acquisition is the only list without export (Diocese and Acutis); Diocese Custom Report has no Seminarians type; column wording differs ("Mobile" vs "Mobile Number", "Manage By" vs "Managed By") | Diocese, Acutis apps | Fix with the Level 3 alignment |
 | F7 | Name mismatches between menu, page title and route: Archive Users / Archived Users / `/archived-members`; Seminarian / Seminarians; `/anointing-sick` vs `/add-anointing`; `/funerals` vs `/add-funeral`; the Diocese pastor form's "Tags" tab holds notes | Parish, Diocese apps | Level 1 (titles) and Level 3 (routes) |
@@ -701,10 +701,10 @@ Source: `Source/Frontend/diocese/src/modules/*` (pages, utils, services), `Doc/M
 | Route | `/parishes` |
 | Status | Developed |
 | Page type | List + Add/Edit form + read-only profile + Import wizard (page title "Parish Details") |
-| Main columns | Id, Name, Patron, Vicariate Name, Establishment Date, Pastor, Address, City, State, Zip Code, Mobile Number (every column but Mobile Number sortable) |
+| Main columns | Id, Name, Patron, Vicariate Name, Establishment Date, Parish Priest, Address, City, State, Zip Code, Mobile Number (every column but Mobile Number sortable) |
 | Search and filters | Search "Search by name or id..." (no vicariate filter in the UI although the API accepts `vicariateId`) |
 | Actions | Import, Add Parish (Read/Write only); row View (also row click -> Parish Profile), Edit, Delete (refused while it has mission parishes); CSV / Print |
-| Form (main fields) | Basic Information: Id, Name, Patron, Vicariate Name, Start Date, Establishment Date, Pastor, Associate Pastors, Assistant Pastors; Contact Details: Address, City, Country, State, Zip Code, Mobile Number, Phone (Landline), Email, Website; User Account (add only; an edit neither shows nor sends it, 2026-11-26): First Name, Last Name, Gender, Email, Password, Confirm Password; History And Landmark (tabs History / Landmark / Notes); Mission Parish Details grid with Add Mission Parish (edit) |
+| Form (main fields) | Basic Information: Id, Name, Patron, Vicariate Name, Start Date, Establishment Date, Parish Priest, Pastors, Associate Pastors, Assistant Pastors (these four on add only; one parish priest, any number of pastors, script 614); Contact Details: Address, City, Country, State, Zip Code, Mobile Number, Phone (Landline), Email, Website; User Account (add only; an edit neither shows nor sends it, 2026-11-26): First Name, Last Name, Gender, Email, Password, Confirm Password; History And Landmark (tabs History / Landmark / Notes); Mission Parish Details grid with Add Mission Parish (edit) |
 | Sub-pages | `/parish-profile`, `/add-parish`, `/edit-parish`, `/import-parish`, `/add-mission-parish` (from the form) |
 | API | `Parish/GetParishes`, `GetParish`, `GetParishOptions`, `SaveParish`, `UpdateParish`, `DeleteParish`; `ParishImport/GetParishTemplate`, `ValidateParishImport`, `CommitParishImport` |
 | Legacy | `/parish-details`, `/add-parish-details`, `/edit-parish-details/:id`, `/parish-profile/:id`, `/import-parish`; MAPPING 2.8, 2.9, 2.10, 2.11 |
@@ -746,10 +746,10 @@ Source: `Source/Frontend/diocese/src/modules/*` (pages, utils, services), `Doc/M
 | Route | `/priests` |
 | Status | Developed |
 | Page type | List + Add/Edit form with tabs (list title "Pastors Details", form title "Pastor Details") |
-| Main columns | First Name, Last Name, Current Parish, Role, Designation, Email, Mobile Number |
+| Main columns | First Name, Last Name, Current Parish, Role ("Parish Priest" for the parish priest), Designation, Email, Mobile Number |
 | Search and filters | Search "Search by name or email..." |
 | Actions | Add Pastor (Read/Write only); row Edit (also row click), Delete (disabled when the pastor is referred); CSV / Print |
-| Form (main fields) | Basic Information: Photo, Prefix, First Name, Middle Name, Last Name, Date Of Birth, Blood Group, Role, Name Of Parish, Name Of Mission Parish, Designation, Consecrators, Mobile Number, Email; Signature; Contact Details: Address, City, Country, State, Zip Code, Same As Physical Address + Mailing fields; Access And Security: Allow Sign-In Access, User Name, Password, Confirm Password, Locked Out Of Account, Account Is Active; More Details tabs: Sacraments (Baptism, Holy Eucharist, Confirmation, Holy Orders, Anointing Of The Sick), Education (Add Education grid), Formation (Add Formation grid), History (edit only: Parish, Date From, Date To, Assignments, Experience), Tags |
+| Form (main fields) | Basic Information: Photo, Prefix, First Name, Middle Name, Last Name, Date Of Birth, Blood Group, Role, Name Of Parish, Parish Priest (add only, a Pastor with a parish; on by default), Name Of Mission Parish, Designation, Consecrators, Mobile Number, Email; Signature; Contact Details: Address, City, Country, State, Zip Code, Same As Physical Address + Mailing fields; Access And Security: Allow Sign-In Access, User Name, Password, Confirm Password, Locked Out Of Account, Account Is Active; More Details tabs: Sacraments (Baptism, Holy Eucharist, Confirmation, Holy Orders, Anointing Of The Sick), Education (Add Education grid), Formation (Add Formation grid), History (edit only: Parish, Date From, Date To, Assignments, Experience), Tags |
 | Sub-pages | `/add-priest`, `/edit-priest` |
 | API | `Priest/GetPriests`, `GetPriest`, `GetPriestOptions`, `SavePriest`, `UpdatePriest`, `DeletePriest`, `GetPriestPhoto`, `SavePriestPhoto`, `DeletePriestPhoto`, `GetPriestSignature`, `SavePriestSignature`, `DeletePriestSignature` |
 | Legacy | `/priests`, `/add-priests[/:id]`; MAPPING 3.1, 3.2 |
@@ -822,7 +822,7 @@ Source: `Source/Frontend/diocese/src/modules/*` (pages, utils, services), `Doc/M
 | Route | `/pastor-transfer` |
 | Status | Developed |
 | Page type | Editable grid (bulk transfer; page title "Pastor Transfer") |
-| Main columns | First Name, Last Name, Current Parish, Current Role, Years In Post, Transfer To (parish select per row), Role (select per row) |
+| Main columns | First Name, Last Name, Current Parish, Current Role ("Parish Priest" for the parish priest), Years In Post, Transfer To (parish select per row), Role (select per row: Parish Priest, Pastor, Associate Pastor, Assistant Pastor; one parish priest per parish) |
 | Search and filters | Search "Search by first or last name..."; Parish dropdown; "N Selected" counter |
 | Actions | Transfer (confirm dialog "Transfer Pastors"; all or nothing; Read/Write only); CSV / Print |
 | Form (main fields) | per row: Transfer To, Role |
@@ -1062,7 +1062,7 @@ Source: `Source/Frontend/diocese/src/modules/*` (pages, utils, services), `Doc/M
 | Route | `/reports/pastor-transfer` |
 | Status | Developed |
 | Page type | Report: filters + grid + export (title "Pastor Transfer Report") |
-| Main columns | Pastor, Role, Parish, Date From, Date To ("Present" when open) |
+| Main columns | Pastor, Role ("Parish Priest" for a posting as parish priest), Parish, Date From, Date To ("Present" when open) |
 | Search and filters | Parish dropdown ("All Parishes"), Date range (default last 12 months), Filter, Reset; no search box |
 | Actions | Print (page); CSV / Print |
 | Form (main fields) | - |
@@ -1103,7 +1103,7 @@ Source: `Source/Frontend/diocese/src/modules/*` (pages, utils, services), `Doc/M
 
 ### Pages outside the menu
 - **My Profile** `/profile` (account menu "Profile"): Account Information (photo Upload Photo / Remove Photo; name, e-mail, role, diocese read only), Contact Details card with "Edit Contact Details" modal (Mobile Number, Address, Mailing Address, Same As Address), Change Password card (Current Password, New Password, Confirm Password). API `Profile/GetProfile`, `GetProfileOptions`, `UpdateContact`, `GetPhoto`, `UploadPhoto`, `RemovePhoto`, `Authentication/ChangePassword`. MAPPING 5.7.
-- **Parish Profile** `/parish-profile` (row click / View of the Parish list, 10): read-only facts (Patron, Vicariate Name, Pastor, dates, contacts), Clergy, User Account, Address, History, Mission Parish Details grid; Back, Edit. API `Parish/GetParish`. MAPPING 2.10.
+- **Parish Profile** `/parish-profile` (row click / View of the Parish list, 10): read-only facts (Patron, Vicariate Name, Parish Priest, dates, contacts), Clergy (Parish Priest, Pastors, associates, assistants), User Account, Address, History, Mission Parish Details grid; Back, Edit. API `Parish/GetParish`. MAPPING 2.10.
 - **Auto-login** `/auto-login?transferId=` (public, "sign in as" from the Acutis portal): exchanges a single-use transfer id for a session. API `Authentication/ConsumeLoginTransfer`. MAPPING 0.6 still says Blocked/Deferred (D4) and `.claude/architecture/Diocese/backend.md` line 85 lists "Acutis auto-login" as deferred, but the page and the endpoint exist (built in Acutis migration phase 9): documentation drift.
 - Also public: `/login`, `/forgot-password`, `/reset-password` (MAPPING 0.1, 0.8). Sub-routes reached from menu pages: `/view-meeting`, `/view-ministry-group`, `/view-custom-report`, the `/add-*`, `/edit-*` and `/import-*` routes listed above.
 
@@ -1138,7 +1138,7 @@ Sources: `Source/Frontend/parish/src/modules/*` (headers, buttons and labels cop
 | Route | `/` |
 | Status | Developed |
 | Page type | Dashboard (read only widgets) |
-| Main columns | none (no grid). Widgets: Welcome banner; "Parish Details" card (logo, name, address, Patron, Diocese, Vicariate, Start Date, Establishment Date, Phone, Email, Parish Pastor, Pastor Email, Pastor Phone); `StatCard` figures Mission Parishes, Families, Members, Councils, Associations, Communities, Institutions (only those the role may read); banner tiles; list cards Announcements, Connect Cards, Councils, Groups And Associations, Institutions (each with View All) |
+| Main columns | none (no grid). Widgets: Welcome banner; "Parish Details" card (logo, name, address, Patron, Diocese, Vicariate, Start Date, Establishment Date, Phone, Email, Parish Priest, Parish Priest Email, Parish Priest Phone); `StatCard` figures Mission Parishes, Families, Members, Councils, Associations, Communities, Institutions (only those the role may read); banner tiles; list cards Announcements, Connect Cards, Councils, Groups And Associations, Institutions (each with View All) |
 | Search and filters | none |
 | Actions | My Profile (button), View All on each list card |
 | Form (main fields) | none |
@@ -1498,14 +1498,14 @@ Sources: `Source/Frontend/parish/src/modules/*` (headers, buttons and labels cop
 | Route | `/parish` |
 | Status | Developed |
 | Page type | Profile view + Edit form |
-| Main columns | none. Parish Information: Patron, Diocese, Vicariate, Pastor, Start Date, Establishment Date. Contact Details: Address, Landmark, Mobile Number, Phone (Landline), Email, Website. Pastor And Clergy. Mission Parishes. History. Notes |
+| Main columns | none. Parish Information: Patron, Diocese, Vicariate, Parish Priest, Start Date, Establishment Date. Contact Details: Address, Landmark, Mobile Number, Phone (Landline), Email, Website. Parish Priest And Clergy. Mission Parishes. History. Notes |
 | Search and filters | none |
 | Actions | Edit Parish (Read/Write), View Mission Parishes |
-| Form (main fields) | Basic Information: Id and Diocese (read only), Parish Name, Patron, Vicariate, Pastor, Start Date, Establishment Date, Associate Pastors, Assistant Pastors. Parish Logo: Upload Parish Logo. Contact Details: Address, City, Country, State, Zip Code, Landmark, Mobile Number, Phone (Landline), Email, Website. History And Notes: History (rich text), Notes |
+| Form (main fields) | Basic Information: Id and Diocese (read only), Parish Name, Patron, Vicariate, Parish Priest, Start Date, Establishment Date, Pastors, Associate Pastors, Assistant Pastors (a person in one list, the parish priest in none; script 615). Parish Logo: Upload Parish Logo. Contact Details: Address, City, Country, State, Zip Code, Landmark, Mobile Number, Phone (Landline), Email, Website. History And Notes: History (rich text), Notes |
 | Sub-pages | `/edit-parish` |
 | API | `ParishProfile/GetParishProfile`, `GetParishOptions`, `GetParishLogo`, `UpdateParishProfile` |
 | Legacy | `parish-details`, `parish-profile`, `edit-parish-profile/:parishId/:dioceseId`; MAPPING 2.3, 2.4 Tested |
-| Notes | Two legacy pages merged into one. Its Pastor And Clergy card overlaps Our Pastors (Id 101); its Mission Parishes card overlaps Id 34. |
+| Notes | Two legacy pages merged into one. Its Parish Priest And Clergy card overlaps Our Pastors (Id 101); its Mission Parishes card overlaps Id 34. |
 
 #### 34. Parish Profile > Mission Parishes
 | Item | Detail |
@@ -1535,7 +1535,7 @@ Sources: `Source/Frontend/parish/src/modules/*` (headers, buttons and labels cop
 | Sub-pages | none |
 | API | `ParishProfile/GetPastors` |
 | Legacy | `view-our-pastors`; MAPPING 2.7 Tested (history Deferred) |
-| Notes | Shows only the current pastor and clergy; the legacy listed the pastor history, which waits for the Diocese priest history (no table yet). Overlaps the Pastor And Clergy card of `/parish` and the Diocese portal's "Pastors Details" (`priests` module, `/priests`). |
+| Notes | Shows only the current parish priest and clergy (Pastor, Associate Pastor, Assistant Pastor; script 615); the legacy listed the pastor history, which waits for the Diocese priest history (no table yet). Overlaps the Parish Priest And Clergy card of `/parish` and the Diocese portal's "Pastors Details" (`priests` module, `/priests`). |
 
 #### 105. Parish Profile > Seminarian
 | Item | Detail |
@@ -1603,7 +1603,7 @@ Sources: `Source/Frontend/parish/src/modules/*` (headers, buttons and labels cop
 - **Six sacramental registers (Ids 9, 10, 11, 12, 14, 15)** are six modules (`baptism`, `eucharist`, `confirmation`, `matrimony`, `anointing`, `funeral`) with the same shape: list with "Search by last name, first name or id" + a date range, Edit / View, View Certificate, Delete or Request, form sections Person / {Sacrament} / Register (Book Number, Page Number, Entry Number, Notations, Remarks). They could be one register page with a register tab/select (as `sacrament-import` and the Sacramental Requests tab already do with a `Register` select), keeping the sacrament-specific block as a per-type partial. Today Anointing has no Import, no Request and no certificate, and Funerals has no Import: the differences are flags, not separate pages.
 - **Religious Men (36), Religious Women (37) and Seminarian (105)** are already one module (`religious-people`, kind from the path) but three menu entries in two different sections (People vs Parish Profile). One "Religious People" page with a Type filter/tab (Men, Women, Seminarians) under People would remove two menu rows and the misplacement of Seminarian.
 - **Archive Users (86)** is a status view of Members (6) and Staff (7): the same data with an "Archived" state and a Restore action. It could be an Archived status filter (or tab) on the Members and Staff lists, removing a menu entry and the "Archive Users" / "Archived Users" / `/archived-members` naming mismatch.
-- **Diocese (31), Vicariate (32), Parish (33)** are read-only or near read-only profile pages and **Our Pastors (101)** repeats the Pastor And Clergy card of `/parish`; Mission Parishes (34) is also a card on `/parish`. One "Parish Profile" page with tabs (Parish, Diocese, Vicariate, Clergy, Mission Parishes) would collapse 5 menu rows into 1 (the Mission Parishes tab keeping its list/add/edit).
+- **Diocese (31), Vicariate (32), Parish (33)** are read-only or near read-only profile pages and **Our Pastors (101)** repeats the Parish Priest And Clergy card of `/parish`; Mission Parishes (34) is also a card on `/parish`. One "Parish Profile" page with tabs (Parish, Diocese, Vicariate, Clergy, Mission Parishes) would collapse 5 menu rows into 1 (the Mission Parishes tab keeping its list/add/edit).
 - **Blogs (109) and Forums (110)** share the `posts` module and the same `/add-post`, `/edit-post`, `/post` routes; one "Blogs And Forums" page with a Kind tab would remove a menu row (rights could stay per kind, P59).
 - **Institute (38) vs Institutions (100)**: two menu rows with near-identical legacy pages (same contact block, same member dialog, same `SaveCouncilMemberDetails` procedure). Institute is still a placeholder (P23). Options: build institutes as a "Type" (Institute / Institution) of the existing `institutions` module, or drop menu 38 and expose the institute as the optional "Institute" select of the institution form (from the diocese master now in the Diocese app). At minimum rename one of the two to avoid "Institute" / "Institutions" confusion.
 - **Alerts (19)** is the only Communication child without a page (blocked on the provider, P55); until then the menu row could be hidden (inactive in `Parish.ModuleFeature`) rather than shown as Coming Soon.
@@ -2184,11 +2184,11 @@ App `Source/Frontend/parish-acutis` (port 5181), API `ParishAcutis` (gateway `/p
 | Main columns | Id, Parish (the name is a link to `/parish-users`), Diocese, Start Date, Establishment Date, Mobile Number, Address, Email, Mission Parishes |
 | Search and filters | search "Search by code or name..."; filter bar `Diocese` (`filterDiocese`, "All dioceses"); sort on Id, Parish, Diocese, Start Date, Establishment Date |
 | Actions | Toolbar: `Add Parish` (`btnAddParish`), export all. Row: Edit (View for Read Only), Users, Sign In (Read/Write; opens the Parish portal), Delete (disabled when in use; confirm "Delete Parish") |
-| Form (main fields) | Title "Parish Details". **Basic Information**: Id, Parish Name, Patron, Diocese (read-only on edit), Start Date, Establishment Date, Upload Parish Logo. **Contact Details**: Address, City, Country, State (when the country has states), Zip Code, Mobile Number, Phone (Landline), Parish Email, Website. **User Account** (parish administrator, add only; since 2026-11-26 an edit neither shows nor sends it and the account is kept): First Name, Last Name, Gender, Email, Password / Confirm Password. **Settings**: Enable Online Registration Link. **Pastor And Clergy**: on add Pastor, Associate Pastors, Assistant Pastors (lists of the chosen diocese); on edit read-only Pastor, Clergy Members, Mission Parishes ("changed in the Diocese portal"). Save, Cancel |
+| Form (main fields) | Title "Parish Details". **Basic Information**: Id, Parish Name, Patron, Diocese (read-only on edit), Start Date, Establishment Date, Upload Parish Logo. **Contact Details**: Address, City, Country, State (when the country has states), Zip Code, Mobile Number, Phone (Landline), Parish Email, Website. **User Account** (parish administrator, add only; since 2026-11-26 an edit neither shows nor sends it and the account is kept): First Name, Last Name, Gender, Email, Password / Confirm Password. **Settings**: Enable Online Registration Link. **Pastor And Clergy**: on add Parish Priest, Pastors, Associate Pastors, Assistant Pastors (lists of the chosen diocese; script 616); on edit read-only Parish Priest, Pastors, Clergy Members, Mission Parishes ("changed in the Diocese portal"). Save, Cancel |
 | Sub-pages | `/add-parish-details`, `/edit-parish-details`, `/parish-users` |
 | API | `Parish/GetParishes`, `GetParish`, `GetParishOptions`, `SaveParish`, `UpdateParish` (multipart), `DeleteParish`, `GetLogo`, `GetParishUsers`, `CreateLoginTransfer` |
 | Legacy | `/parish-details`, `/add-parish-details`, `/edit-parish-details/:parishId`, `/parish-users/:id`; MAPPING 4.1 to 4.5 (4.6 EDV access modal Deferred) |
-| Notes | The Diocese portal also lists, adds and edits parishes (`diocese/src/modules/diocese/diocese/parishes`: ParishList, ParishForm, ParishImport, ParishProfile; columns Id, Name, Patron, Vicariate Name, Establishment Date, Pastor, City, Mobile Number) and the Parish portal has Parish Profile / Church Profile: three editors of `dbo.Parish`. Pastor and clergy are set here only on add, then only in the Diocese portal. Owner decisions open: D-B6, parish e-mail |
+| Notes | The Diocese portal also lists, adds and edits parishes (`diocese/src/modules/diocese/diocese/parishes`: ParishList, ParishForm, ParishImport, ParishProfile; columns Id, Name, Patron, Vicariate Name, Establishment Date, Parish Priest, City, Mobile Number) and the Parish portal has Parish Profile / Church Profile: three editors of `dbo.Parish`. Pastor and clergy are set here only on add, then only in the Diocese portal. Owner decisions open: D-B6, parish e-mail |
 
 #### 5. Administration > User Details
 | Item | Detail |
@@ -2212,13 +2212,13 @@ App `Source/Frontend/parish-acutis` (port 5181), API `ParishAcutis` (gateway `/p
 | Status | Developed (phase 5 Testing; Parish portal added in phase 8) |
 | Page type | Filter bar + rights tree editor (client-mode grid with radio buttons), bulk save |
 | Main columns | Category, Main Menu, Sub-Menu, Access (radios Read/Write, Read Only, Deny; header rows have none; a group row sets all its children) |
-| Search and filters | `Portal` (Acutis / Diocese / Parish, required); `Diocese` (Diocese portal only, searchable, server-bound, 25 per search); `Parish` (Parish portal only, searchable, server-bound); `Role` (required, reloaded by portal and diocese / parish) |
-| Actions | Save (`btnSaveUserRights`, sends only the changed pages), Cancel (drops unsaved choices). Locked rows: own role's User Rights row, Acutis Admin (role 1) on Acutis, Parish Admin (role 1) on the Parish User Rights row |
+| Search and filters | `Portal` (Acutis / Diocese / Parish, required); `Diocese` (Diocese portal only, searchable, server-bound, 25 per search; first option "All Dioceses": every live diocese and the rights a new diocese gets); `Parish` (Parish portal only, searchable, server-bound; first option "All Parishes": the default of every parish); `Role` (required, reloaded by portal and diocese / parish; only the global roles for All Dioceses / All Parishes) |
+| Actions | Save (`btnSaveUserRights`, sends only the changed pages; for All Dioceses / All Parishes it asks first, `dlgSaveAllScope`), Cancel (drops unsaved choices). Locked rows: own role's User Rights row, Acutis Admin (role 1) on Acutis, Parish Admin (role 1) on the Parish User Rights row |
 | Form (main fields) | none beyond the filter bar and the tree |
 | Sub-pages | none |
 | API | `UserRight/GetRightRoles`, `GetRightDioceses`, `GetRightParishes`, `GetRights`, `SaveRights` |
 | Legacy | `/user-rights` (`UserRights.jsx`; legacy portals Diocese and Parish only, plus an optional Main Menu filter and a Filter button); MAPPING 5.1, 5.2 |
-| Notes | The Diocese portal (`diocese/src/modules/administration/user-rights`) and the Parish portal (`parish/src/modules/administration/user-rights`) each have their own User Rights page over the same `Diocese.ModuleRight` / `Parish.ModuleRight` tables: the Acutis page is a super-set editor of them. The legacy Main Menu filter is not carried over. The own-role menu does not refresh after a save (next sign-in) |
+| Notes | The Diocese portal (`diocese/src/modules/administration/user-rights`) and the Parish portal (`parish/src/modules/administration/user-rights`) each have their own User Rights page over the same `Diocese.ModuleRight` / `Parish.ModuleRight` tables: the Acutis page is a super-set editor of them. The legacy Main Menu filter is not carried over. The own-role menu does not refresh after a save (next sign-in). The tree is listed in menu order (each sub-menu under its main menu, as the sidebar) on one page. For All Dioceses / All Parishes a page whose access differs between them has no access selected |
 
 #### 8. Settings > Data Acquisition
 | Item | Detail |

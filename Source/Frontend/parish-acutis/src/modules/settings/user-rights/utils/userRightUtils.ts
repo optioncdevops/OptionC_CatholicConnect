@@ -1,7 +1,9 @@
+import { ALL_ROWS_PAGE_SIZE } from '@app/components/dataTable'
 import type { Option } from '@app/components/formControls'
 import { emptyToUndefined, idToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
-  RightDiocese, RightDiocesesQuery, RightInput, RightParish, RightParishesQuery, RightRolesQuery, RightsQuery, RightsTree, SaveRightsInput, UserRightAccess, UserRightFormValues, UserRightPortalId, UserRightRow,
+  RightDiocese, RightDiocesesQuery, RightFeature, RightInput, RightParish, RightParishesQuery, RightRolesQuery, RightsQuery, RightsTree, SaveRightsInput, UserRightAccess, UserRightFormValues,
+  UserRightPortalId, UserRightRow,
 } from '../types/UserRight.types'
 
 /** The route of the screen (legacy `/user-rights`; menu "User Rights", feature 7). */
@@ -29,8 +31,17 @@ export const PARISH_USER_RIGHTS_FEATURE_ID = 16
 /** The User Rights feature of the Acutis menu (menu feature 7): the API refuses to lower it for the signed-in user's own role and for the Acutis Admin role. */
 export const USER_RIGHTS_FEATURE_ID = 7
 
-/** Rows of the grid shown at once: the trees are bounded (9 Acutis, 43 Diocese, about 100 Parish features), so a few pages hold one. */
-export const USER_RIGHT_GRID_PAGE_SIZE = 50
+/** Rows of the grid shown at once: the whole menu of the portal on one page ("All"), so no page of the menu is hidden on a second page; the trees are bounded (about 15 Acutis, 60 Diocese, 100 Parish features). */
+export const USER_RIGHT_GRID_PAGE_SIZE = ALL_ROWS_PAGE_SIZE
+
+/** The value of the "All Dioceses" and "All Parishes" options: the rights of a role for every diocese or every parish (the API's `applyToAll`). */
+export const USER_RIGHT_ALL_SCOPE = 'all'
+
+/** The first option of the Diocese select: every diocese at once (and the rights a new diocese gets). */
+const ALL_DIOCESES_OPTION: Option = { value: USER_RIGHT_ALL_SCOPE, label: 'All Dioceses', description: 'Every diocese, and the rights a new diocese gets' }
+
+/** The first option of the Parish select: the default of every parish. */
+const ALL_PARISHES_OPTION: Option = { value: USER_RIGHT_ALL_SCOPE, label: 'All Parishes', description: 'The default of every parish' }
 
 /** Rows of the diocese and parish selectors fetched per search (the API allows 1 to 100); the search narrows the list on the server. */
 const LOOKUP_PAGE_SIZE = 25
@@ -57,15 +68,23 @@ export const isDiocesePortal = (portalText: string): boolean => toPortalId(porta
 /** True when the Parish portal is chosen: the Parish select is shown and the roles and rights are scoped to the parish. */
 export const isParishPortal = (portalText: string): boolean => toPortalId(portalText) === USER_RIGHT_PORTAL.parish
 
-/** True when the roles can be asked for: always for the Acutis portal, for the Diocese portal once a diocese is chosen, for the Parish portal once a parish is chosen. */
-export const canLoadRoles = (portalText: string, dioceseText: string, parishText: string): boolean =>
-  (!isDiocesePortal(portalText) || toPositiveInt(dioceseText) !== undefined) && (!isParishPortal(portalText) || toPositiveInt(parishText) !== undefined)
+/** True when "All Dioceses" (Diocese portal) or "All Parishes" (Parish portal) is chosen: the rights of the role for every diocese or every parish. */
+export const isAllScope = (portalText: string, dioceseText: string, parishText: string): boolean =>
+  (isDiocesePortal(portalText) && dioceseText === USER_RIGHT_ALL_SCOPE) || (isParishPortal(portalText) && parishText === USER_RIGHT_ALL_SCOPE)
 
-/** The query of the roles of the chosen portal (and diocese or parish). */
+/** True when the selector text is a chosen diocese or parish, or the "All" option. */
+const isScopeChosen = (text: string): boolean => text === USER_RIGHT_ALL_SCOPE || toPositiveInt(text) !== undefined
+
+/** True when the roles can be asked for: always for the Acutis portal, for the Diocese portal once a diocese (or all) is chosen, for the Parish portal once a parish (or all) is chosen. */
+export const canLoadRoles = (portalText: string, dioceseText: string, parishText: string): boolean =>
+  (!isDiocesePortal(portalText) || isScopeChosen(dioceseText)) && (!isParishPortal(portalText) || isScopeChosen(parishText))
+
+/** The query of the roles of the chosen portal (and diocese or parish, or all of them). */
 export const toRolesQuery = (portalText: string, dioceseText: string, parishText: string): RightRolesQuery => ({
   portalId: toPortalId(portalText),
   dioceseId: isDiocesePortal(portalText) ? toPositiveInt(dioceseText) : undefined,
   parishId: isParishPortal(portalText) ? toPositiveInt(parishText) : undefined,
+  applyToAll: isAllScope(portalText, dioceseText, parishText) ? true : undefined,
 })
 
 /** The query of the feature tree of the chosen role. */
@@ -88,20 +107,34 @@ export const toParishQuery = (search: string, maxSearchLength: number): RightPar
 /** A diocese of the API as an option of the Diocese select (the name, with its code below). */
 export const toDioceseOption = (diocese: RightDiocese): Option => ({ value: idToText(diocese.id), label: diocese.name, description: diocese.code ?? undefined })
 
-/** The options of the Diocese select: the page of the search and, first, the chosen diocese when the page no longer holds it (so its name stays visible). */
+/** The options of the Diocese select: "All Dioceses" first, then the page of the search and the chosen diocese when the page no longer holds it (so its name stays visible). */
 export const dioceseOptions = (items: readonly RightDiocese[], selected: Option | null): Option[] => {
-  const options = items.map(toDioceseOption)
-  return selected && !options.some((option) => option.value === selected.value) ? [selected, ...options] : options
+  const options = [ALL_DIOCESES_OPTION, ...items.map(toDioceseOption)]
+  return selected && !options.some((option) => option.value === selected.value) ? [ALL_DIOCESES_OPTION, selected, ...options.slice(1)] : options
 }
 
 /** A parish of the API as an option of the Parish select (the name, with its code and its diocese below). */
 export const toParishOption = (parish: RightParish): Option => ({ value: idToText(parish.id), label: parish.name, description: joinFilled([parish.code, parish.dioceseName], ' - ') })
 
-/** The options of the Parish select: the page of the search and, first, the chosen parish when the page no longer holds it (so its name stays visible). */
+/** The options of the Parish select: "All Parishes" first, then the page of the search and the chosen parish when the page no longer holds it (so its name stays visible). */
 export const parishOptions = (items: readonly RightParish[], selected: Option | null): Option[] => {
-  const options = items.map(toParishOption)
-  return selected && !options.some((option) => option.value === selected.value) ? [selected, ...options] : options
+  const options = [ALL_PARISHES_OPTION, ...items.map(toParishOption)]
+  return selected && !options.some((option) => option.value === selected.value) ? [ALL_PARISHES_OPTION, selected, ...options.slice(1)] : options
 }
+
+/** The line under the grid for all dioceses or all parishes: what a save does and what a page with no access chosen means; `undefined` for one diocese or parish. */
+export const allScopeNote = (portalText: string, dioceseText: string, parishText: string): string | undefined => {
+  if (!isAllScope(portalText, dioceseText, parishText)) return undefined
+  return isDiocesePortal(portalText)
+    ? 'A save sets the chosen access in every diocese and in the rights a new diocese gets. A page with no access selected differs between dioceses and stays as it is until you choose one.'
+    : 'A save sets the chosen access as the default of every parish and replaces any value a parish set for that page itself. A page with no access selected differs between parishes and stays as it is until you choose one.'
+}
+
+/** The question asked before a save for all dioceses or all parishes (it changes every diocese or parish at once). */
+export const allScopeConfirmText = (portalText: string): { title: string; message: string } =>
+  isDiocesePortal(portalText)
+    ? { title: 'Save For All Dioceses?', message: 'The Changed Access Rights Will Be Saved For Every Diocese And For The Rights A New Diocese Gets.' }
+    : { title: 'Save For All Parishes?', message: 'The Changed Access Rights Will Be Saved As The Default Of Every Parish, Replacing The Value Any Parish Set Itself.' }
 
 /** The line at the foot of the Parish list when the search has more parishes than the page shows; `undefined` when all are shown. */
 export const parishListHint = (shown: number, total: number): string | undefined => (total > shown ? `Showing ${shown} of ${total} parishes. Type to search by name or code.` : undefined)
@@ -132,14 +165,32 @@ const isLockedFeature = (tree: RightsTree, featureId: number, ownRoleId: number 
 }
 
 /**
- * The grid rows of a tree, in menu order. Each row carries its section (Category), its top-level item (Main Menu) and its child (Sub-Menu);
+ * The features in the order the portal's menu shows them: headers and top-level items as the API sent them (by `SortOrder`), and every child straight under
+ * its parent, in its own order (the sidebar's `buildNav` groups them the same way). The API's flat order may put a child far from its parent when the child's
+ * `SortOrder` falls between other entries (the Virtual Store pages of the Parish menu do), which listed it under the wrong section and main menu. A child whose
+ * parent is not in the tree stays where the API put it.
+ */
+const inMenuOrder = (features: readonly RightFeature[]): RightFeature[] => {
+  const ids = new Set(features.map((feature) => feature.featureId))
+  const isNested = (feature: RightFeature): boolean => feature.parentId !== null && feature.parentId !== feature.featureId && ids.has(feature.parentId)
+  const children = new Map<number, RightFeature[]>()
+  for (const feature of features) {
+    if (isNested(feature) && feature.parentId !== null) children.set(feature.parentId, [...(children.get(feature.parentId) ?? []), feature])
+  }
+  const withChildren = (feature: RightFeature, path: ReadonlySet<number>): RightFeature[] =>
+    [feature, ...(children.get(feature.featureId) ?? []).filter((child) => !path.has(child.featureId)).flatMap((child) => withChildren(child, new Set([...path, child.featureId])))]
+  return features.filter((feature) => !isNested(feature)).flatMap((feature) => withChildren(feature, new Set([feature.featureId])))
+}
+
+/**
+ * The grid rows of a tree, in menu order (`inMenuOrder`). Each row carries its section (Category), its top-level item (Main Menu) and its child (Sub-Menu);
  * a section header is a label row, a group row shows the common access of its children, and the locked rows are marked.
  */
 export const toRows = (tree: RightsTree, ownRoleId: number | undefined): UserRightRow[] => {
   const titles = new Map(tree.features.map((feature) => [feature.featureId, feature.title]))
   const parents = new Set(tree.features.flatMap((feature) => feature.parentId ?? []))
   let category = ''
-  const rows = tree.features.map((feature): UserRightRow => {
+  const rows = inMenuOrder(tree.features).map((feature): UserRightRow => {
     if (feature.kind === 0) category = feature.title
     const access = feature.canGrant ? feature.accessRight : null
     return {
@@ -183,12 +234,10 @@ export const commitChanges = (rows: UserRightRow[]): UserRightRow[] => rows.map(
 export const changedRights = (rows: readonly UserRightRow[]): RightInput[] =>
   rows.flatMap((row) => (row.canGrant && row.accessRight !== null && row.accessRight !== row.savedAccessRight ? [{ featureId: row.featureId, accessRight: row.accessRight }] : []))
 
-/** The body of a save: the scope (the diocese only for the Diocese portal, the parish only for the Parish portal) and the changed rights. */
+/** The body of a save: the scope (the diocese only for the Diocese portal, the parish only for the Parish portal, or `applyToAll` for all of them) and the changed rights. */
 export const toSaveInput = (values: UserRightFormValues): SaveRightsInput => ({
-  portalId: toPortalId(values.portalId),
+  ...toRolesQuery(values.portalId, values.dioceseId, values.parishId),
   roleId: toPositiveInt(values.roleId) ?? 0,
-  dioceseId: isDiocesePortal(values.portalId) ? toPositiveInt(values.dioceseId) : undefined,
-  parishId: isParishPortal(values.portalId) ? toPositiveInt(values.parishId) : undefined,
   rights: changedRights(values.rights),
 })
 

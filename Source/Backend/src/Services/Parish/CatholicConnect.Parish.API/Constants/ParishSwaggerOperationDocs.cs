@@ -246,13 +246,13 @@ namespace CatholicConnect.Parish.API.Constants
             public const string GetProfileSummary = "Get the parish profile";
 
             /// <summary>Description of GetProfile.</summary>
-            public const string GetProfileDescription = "Returns the parish with the names of its diocese, vicariate, pastor, state and country, its clergy, its mission parishes and whether a logo is stored.";
+            public const string GetProfileDescription = "Returns the parish with the names of its diocese, vicariate, parish priest, state and country, its clergy (the parish priest first with isParishPriest, then the pastors, associate and assistant pastors), its mission parishes and whether a logo is stored.";
 
             /// <summary>Summary of GetOptions.</summary>
             public const string GetOptionsSummary = "Get the profile form lists";
 
             /// <summary>Description of GetOptions.</summary>
-            public const string GetOptionsDescription = "Returns the vicariates of the diocese, the pastor candidates, the clergy candidates, the countries and the states for the edit form.";
+            public const string GetOptionsDescription = "Returns the vicariates of the diocese, the pastor candidates (for the Parish Priest and the Pastors selects), the clergy candidates, the countries and the states for the edit form.";
 
             /// <summary>Summary of GetLogo.</summary>
             public const string GetLogoSummary = "Get the parish logo";
@@ -264,13 +264,13 @@ namespace CatholicConnect.Parish.API.Constants
             public const string GetPastorsSummary = "Get the pastors";
 
             /// <summary>Description of GetPastors.</summary>
-            public const string GetPastorsDescription = "Returns the current pastor, associate pastors and assistant pastors of the parish with their role and e-mail.";
+            public const string GetPastorsDescription = "Returns the current parish priest (role Parish Priest, isParishPriest), pastors, associate pastors and assistant pastors of the parish with their role and e-mail.";
 
             /// <summary>Summary of UpdateParish.</summary>
             public const string UpdateParishSummary = "Save the parish profile";
 
             /// <summary>Description of UpdateParish.</summary>
-            public const string UpdateParishDescription = "Saves the details, vicariate, pastor and clergy of the parish in one transaction, with a new logo (PNG or JPEG, at most 1 MB) or the current one removed; the code and the diocese never change.";
+            public const string UpdateParishDescription = "Saves the details, vicariate, parish priest, pastors and other clergy of the parish in one transaction (a person in one list only, the parish priest in none), with a new logo (PNG or JPEG, at most 1 MB) or the current one removed; the code and the diocese never change.";
         }
 
         /// <summary>

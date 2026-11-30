@@ -83,8 +83,9 @@ export const PARISH_MESSAGES = Object.freeze({
   adminEmailRequired: 'Email Is Required.',
   adminEmailTooLong: 'Email Is Too Long.',
   adminEmailInvalid: 'Enter A Valid Email Address.',
-  clergyInvalid: 'Enter A Valid Pastor Or Clergy Selection.',
-  clergyDuplicate: 'A Person Can Hold Only One Place In The Pastor And Clergy Selection.',
+  clergyInvalid: 'Enter A Valid Parish Priest, Pastor Or Clergy Selection.',
+  clergyDuplicate: 'A Person Can Hold Only One Place In The Parish Priest, Pastors And Clergy Selection.',
+  parishPriestAlsoPastor: 'The Parish Priest Cannot Also Be One Of The Pastors.',
   passwordRequired: 'Password Is Required.',
   passwordTooShort: `Password Must Be At Least ${String(PARISH_FIELD_LIMITS.passwordMin)} Characters.`,
   passwordTooLong: 'Password Is Too Long.',
@@ -121,8 +122,8 @@ const isHttpUrl = (value: string) => {
 
 /**
  * The schema of the form, a preview of the API validators that shows the same texts. The server stays authoritative: it also checks that the
- * code and the e-mails are free, the country is active, the state belongs to it, the pastor and clergy fit the diocese, and the logo by its content.
- * `isCreate` is true on an add (the diocese is chosen, the pastor and clergy are checked and the administrator account (name, gender, e-mail and
+ * code and the e-mails are free, the country is active, the state belongs to it, the parish priest, pastors and clergy fit the diocese and are free, and the
+ * logo by its content. `isCreate` is true on an add (the diocese is chosen, the parish priest, pastors and clergy are checked and the administrator account (name, gender, e-mail and
  * the password typed twice) is required; an update changes none of them and neither shows nor sends the account, which the API keeps).
  * `statesRequired` says whether a country has states (`GetParishOptions` -> `hasStates`): the State is required only for such a country.
  */
@@ -153,6 +154,7 @@ export const parishSchema = (isCreate: boolean, statesRequired: (countryId: stri
       password: z.string(),
       confirmPassword: z.string(),
       pastorId: z.string().nullable(),
+      pastorIds: z.array(z.string()),
       associatePastorIds: z.array(z.string()),
       assistantPastorIds: z.array(z.string()),
       logo: z.array(z.instanceof(File)).max(1),
@@ -168,8 +170,10 @@ export const parishSchema = (isCreate: boolean, statesRequired: (countryId: stri
       const logoProblem = v.logo[0] ? validateParishLogo(v.logo[0]) : undefined
       if (logoProblem) ctx.addIssue({ code: 'custom', path: ['logo'], message: logoProblem })
       if (isCreate) {
-        const chosen = [...(v.pastorId ? [v.pastorId] : []), ...v.associatePastorIds, ...v.assistantPastorIds]
-        if (v.associatePastorIds.length > PARISH_FIELD_LIMITS.clergyMax || v.assistantPastorIds.length > PARISH_FIELD_LIMITS.clergyMax) ctx.addIssue({ code: 'custom', path: ['associatePastorIds'], message: PARISH_MESSAGES.clergyInvalid })
+        const chosen = [...(v.pastorId ? [v.pastorId] : []), ...v.pastorIds, ...v.associatePastorIds, ...v.assistantPastorIds]
+        if (v.pastorIds.length > PARISH_FIELD_LIMITS.clergyMax) ctx.addIssue({ code: 'custom', path: ['pastorIds'], message: PARISH_MESSAGES.clergyInvalid })
+        else if (v.associatePastorIds.length > PARISH_FIELD_LIMITS.clergyMax || v.assistantPastorIds.length > PARISH_FIELD_LIMITS.clergyMax) ctx.addIssue({ code: 'custom', path: ['associatePastorIds'], message: PARISH_MESSAGES.clergyInvalid })
+        else if (v.pastorId && v.pastorIds.includes(v.pastorId)) ctx.addIssue({ code: 'custom', path: ['pastorIds'], message: PARISH_MESSAGES.parishPriestAlsoPastor })
         else if (new Set(chosen).size !== chosen.length) ctx.addIssue({ code: 'custom', path: ['associatePastorIds'], message: PARISH_MESSAGES.clergyDuplicate })
       }
       if (!isCreate) return

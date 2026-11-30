@@ -291,8 +291,11 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>Validation: the vicariate or pastor identifier is not positive.</summary>
         public const string ParishSelectionInvalid = "The Selected Value Is Not Valid.";
 
-        /// <summary>Validation: a priest was chosen more than once.</summary>
+        /// <summary>Validation: a priest was chosen more than once in the Pastors, Associate Pastors and Assistant Pastors lists.</summary>
         public const string ClergyDuplicate = "A Priest Can Be Chosen Only Once.";
+
+        /// <summary>Validation: the parish priest was also chosen as a pastor, associate pastor or assistant pastor.</summary>
+        public const string ParishPriestInClergy = "The Parish Priest Cannot Also Be A Pastor, Associate Pastor Or Assistant Pastor.";
 
         /// <summary>Validation: the logo is larger than 1 MB.</summary>
         public const string LogoTooLarge = "Logo Must Be 1 MB Or Smaller.";
@@ -318,8 +321,8 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The vicariate is not one of the parish's diocese.</summary>
         public const string ParishVicariateInvalid = "The Selected Vicariate Is Not Valid For This Diocese.";
 
-        /// <summary>The pastor or a clergy member is not a valid priest of the diocese or serves another parish.</summary>
-        public const string ParishClergyInvalid = "The Selected Pastor, Associate Pastors Or Assistant Pastors Are Not Valid For This Parish.";
+        /// <summary>The parish priest, a pastor or a clergy member is not a valid priest of the diocese, or the parish priest or a pastor serves another parish.</summary>
+        public const string ParishClergyInvalid = "The Selected Parish Priest, Pastors, Associate Pastors Or Assistant Pastors Are Not Valid For This Parish.";
 
         /// <summary>The parish of the token is not a main parish.</summary>
         public const string MainParishInvalid = "Mission Parishes Can Only Be Added To A Parish.";

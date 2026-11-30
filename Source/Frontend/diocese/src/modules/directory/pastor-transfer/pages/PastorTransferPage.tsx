@@ -17,6 +17,8 @@ import {
   PASTOR_TRANSFER_ROLE_OPTIONS,
   NEW_PARISH_PLACEHOLDER,
   SAME_PARISH_LABEL,
+  currentRoleValue,
+  pastorRoleText,
   personName,
   toParishOptions,
   toPastorTransferQuery,
@@ -86,7 +88,7 @@ export default function PastorTransferPage() {
     { id: 'firstName', header: 'First Name', accessorKey: 'firstName' },
     { id: 'lastName', header: 'Last Name', accessorFn: (pastor) => pastor.lastName ?? '-' },
     { id: 'parishName', header: 'Current Parish', accessorFn: (pastor) => pastor.parishName ?? '-' },
-    { id: 'roleName', header: 'Current Role', accessorKey: 'roleName' },
+    { id: 'roleName', header: 'Current Role', accessorFn: pastorRoleText },
     { id: 'dateFrom', header: 'Years In Post', accessorFn: (pastor) => pastor.yearsInPost || '-' },
     ...(access.canWrite
       ? [
@@ -124,7 +126,7 @@ export default function PastorTransferPage() {
                 clearable={false}
                 searchable={false}
                 options={PASTOR_TRANSFER_ROLE_OPTIONS}
-                value={selection.get(row.original.id)?.roleId ?? String(row.original.roleId)}
+                value={selection.get(row.original.id)?.roleId ?? currentRoleValue(row.original)}
                 onChange={(next) => { setSelection((current) => withTransferRole(current, row.original, next ?? '')) }}
               />
             ),

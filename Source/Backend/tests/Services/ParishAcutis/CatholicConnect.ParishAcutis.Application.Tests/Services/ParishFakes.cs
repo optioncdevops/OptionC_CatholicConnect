@@ -32,6 +32,9 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services
         /// <summary>Gets the password received by the last AddParishAsync or UpdateParishAsync call.</summary>
         public string? ReceivedPassword { get; private set; }
 
+        /// <summary>Gets the parish received by the last AddParishAsync call.</summary>
+        public ParishDTO? ReceivedAddInput { get; private set; }
+
         /// <summary>Gets the logo file name received by the last AddParishAsync or UpdateParishAsync call.</summary>
         public string? ReceivedLogoFileName { get; private set; }
 
@@ -93,7 +96,7 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(LogoFileName);
         }
 
-        /// <summary>Records the password and logo name and returns the configured outcome.</summary>
+        /// <summary>Records the parish, the password and the logo name and returns the configured outcome.</summary>
         /// <param name="input">The new parish.</param>
         /// <param name="password">The password.</param>
         /// <param name="logoFileName">The logo name.</param>
@@ -101,6 +104,7 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services
         public Task<ParishSaveResult> AddParishAsync(ParishDTO input, string password, string? logoFileName)
         {
             Calls++;
+            ReceivedAddInput = input;
             ReceivedPassword = password;
             ReceivedLogoFileName = logoFileName;
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Outcome);

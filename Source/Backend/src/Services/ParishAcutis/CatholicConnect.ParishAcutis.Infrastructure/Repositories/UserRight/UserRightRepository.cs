@@ -17,7 +17,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Repositories.UserRight
         /// Purpose: Fill the Role select of the screen.
         /// Request Flow: IUserRightService.GetRightRoleListAsync() -> IUserRightRepository.GetRightRoleListAsync() -> SQL Server.
         /// Validation Details: None; the query DTO was validated before the action ran.
-        /// Business Logic: The Acutis portal lists the Acutis roles; the Diocese portal lists the global roles of the diocese role types plus those the diocese added; the Parish portal lists the global roles plus those the parish added.
+        /// Business Logic: The Acutis portal lists the Acutis roles; the Diocese portal lists the global roles of the diocese role types plus those the diocese added; the Parish portal lists the global roles plus those the parish added; for all dioceses or all parishes (ApplyToAll) only the global roles.
         /// Repository Interaction: Runs StoredProcedure.UserRightManage with ActionId DefaultNumber.One (roles of a portal) through IDapperHandler.QueryAsync.
         /// Response Details: The roles by name.
         /// </remarks>
@@ -31,6 +31,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Repositories.UserRight
             parameters.Add(Params.UserRight.PortalId, query.PortalId, DbType.Int32);
             parameters.Add(Params.Common.DioceseId, query.DioceseId, DbType.Int32);
             parameters.Add(Params.UserRight.ParishId, query.ParishId, DbType.Int32);
+            parameters.Add(Params.UserRight.ApplyToAll, query.ApplyToAll, DbType.Boolean);
             var roles = await dapperHandler.QueryAsync<UserRightOptionResult>(StoredProcedure.UserRightManage, parameters, CommandType.StoredProcedure);
             return [.. roles];
         }
@@ -73,7 +74,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Repositories.UserRight
         /// Purpose: Fill the feature tree of the screen.
         /// Request Flow: IUserRightService.GetRightsAsync() -> IUserRightRepository.GetRightsAsync() -> SQL Server.
         /// Validation Details: None; the scope DTO was validated before the action ran.
-        /// Business Logic: A feature with no stored right has the access 0 (Deny); the outcome says whether the role, the diocese and the parish are valid for the portal.
+        /// Business Logic: A feature with no stored right has the access 0 (Deny); for all dioceses or all parishes (ApplyToAll) the access they share, or null when they differ; the outcome says whether the role, the diocese and the parish are valid for the portal.
         /// Repository Interaction: Runs StoredProcedure.UserRightManage with ActionId DefaultNumber.Two (get the rights) through IDapperHandler.QueryMultipleAsync.
         /// Response Details: The outcome, the names and the features.
         /// </remarks>
@@ -87,6 +88,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Repositories.UserRight
             parameters.Add(Params.UserRight.PortalId, query.PortalId, DbType.Int32);
             parameters.Add(Params.Common.DioceseId, query.DioceseId, DbType.Int32);
             parameters.Add(Params.UserRight.ParishId, query.ParishId, DbType.Int32);
+            parameters.Add(Params.UserRight.ApplyToAll, query.ApplyToAll, DbType.Boolean);
             parameters.Add(Params.Common.RoleId, query.RoleId, DbType.Int32);
             var rights = await dapperHandler.QueryMultipleAsync(StoredProcedure.UserRightManage, parameters, async grid =>
             {
@@ -140,7 +142,8 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Repositories.UserRight
         /// Request Flow: IUserRightService.SaveRightsAsync() -> IUserRightRepository.SaveRightsAsync() -> SQL Server.
         /// Validation Details: Parameter mapping only; the DTO was validated before the action ran.
         /// Business Logic: Passes UserContextData.UserId as CreatedBy and UpdatedBy; the procedure checks the scope, the features, the access rights and the lock-out rules and
-        /// writes the rights with the scope columns in one transaction.
+        /// writes the rights with the scope columns in one transaction; with ApplyToAll it writes every live diocese and the new-diocese template (Diocese portal), or the
+        /// default of every parish and removes the parishes' own rows of the saved features (Parish portal).
         /// Repository Interaction: Runs StoredProcedure.UserRightManage with ActionId DefaultNumber.Three (save) and the rights as the table type StoredProcedure.UserRightType
         /// through IDapperHandler.QuerySingleAsync.
         /// Response Details: The outcome row: a UserRightStatus and the number of rights changed.
@@ -163,6 +166,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Repositories.UserRight
             parameters.Add(Params.UserRight.PortalId, input.PortalId, DbType.Int32);
             parameters.Add(Params.Common.DioceseId, input.DioceseId, DbType.Int32);
             parameters.Add(Params.UserRight.ParishId, input.ParishId, DbType.Int32);
+            parameters.Add(Params.UserRight.ApplyToAll, input.ApplyToAll, DbType.Boolean);
             parameters.Add(Params.Common.RoleId, input.RoleId, DbType.Int32);
             parameters.Add(Params.UserRight.Rights, rights.AsTableValuedParameter(StoredProcedure.UserRightType));
             parameters.Add(Params.Common.CreatedBy, userContext.UserId, DbType.Int32);

@@ -20,6 +20,12 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Input.UserRight
         /// Gets or sets the parish (dbo.Parish.Id of a main parish) of the Parish portal; ignored for the other portals.
         /// </summary>
         public int? ParishId { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the request covers every diocese (Diocese portal) or every parish (Parish portal) instead of one; then DioceseId and
+        /// ParishId are not needed and are ignored, and only the global roles apply. Not allowed for the Acutis portal. False by default.
+        /// </summary>
+        public bool ApplyToAll { get; set; }
     }
 
     /// <summary>

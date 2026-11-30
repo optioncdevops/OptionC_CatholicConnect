@@ -166,8 +166,11 @@ namespace CatholicConnect.Parish.Infrastructure
             /// <summary>The vicariate of the parish (dbo.Vicariate.Id), or NULL.</summary>
             public const string VicariateId = "@VicariateId";
 
-            /// <summary>The pastor of the parish (dbo.UserDetails.Id), or NULL.</summary>
+            /// <summary>The parish priest of the parish (dbo.Parish.PastorId, a dbo.UserDetails.Id), or NULL.</summary>
             public const string PastorId = "@PastorId";
+
+            /// <summary>The pastors who are not the parish priest (dbo.ParishClergy role 6) as a JSON array of user ids.</summary>
+            public const string PastorIds = "@PastorIds";
 
             /// <summary>The associate pastors as a JSON array of user ids.</summary>
             public const string AssociatePastorIds = "@AssociatePastorIds";

@@ -161,7 +161,7 @@ namespace CatholicConnect.ParishAcutis.API.Controllers.Parish
         /// <response code="400">The form is invalid.</response>
         /// <response code="403">No Read/Write right on the feature.</response>
         /// <response code="409">The code, the parish e-mail or the administrator e-mail is already used.</response>
-        /// <response code="422">The diocese, country, state or clergy is not valid.</response>
+        /// <response code="422">The diocese, country, state, parish priest, pastors or clergy is not valid.</response>
         /// <response code="500">Internal server error occurred.</response>
         [HttpPost]
         [ActionName(ApiActionName.ParishAcutis.SaveParish)]

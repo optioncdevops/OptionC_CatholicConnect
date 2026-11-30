@@ -1,8 +1,8 @@
 namespace CatholicConnect.ParishAcutis.API.Validators.UserRight
 {
     /// <summary>
-    /// FluentValidation validator for UserRightPortalDTO (the role list): the portal is the Acutis or the Diocese portal and a given diocese is a positive identifier.
-    /// Whether the diocese exists is a business rule of the procedure.
+    /// FluentValidation validator for UserRightPortalDTO (the role list): the portal is the Acutis, the Diocese or the Parish portal, a given diocese or parish is a positive
+    /// identifier, and all dioceses or all parishes (ApplyToAll) is asked only for the Diocese or Parish portal. Whether the diocese or parish exists is a business rule of the procedure.
     /// </summary>
     public class UserRightPortalDTOValidator: AbstractValidator<UserRightPortalDTO>
     {
@@ -15,11 +15,13 @@ namespace CatholicConnect.ParishAcutis.API.Validators.UserRight
             RuleFor(input => input.PortalId).InclusiveBetween((int)UserRightPortal.Acutis, (int)UserRightPortal.Parish).WithMessage(ParishAcutisMessages.RightPortalInvalid);
             RuleFor(input => input.DioceseId).GreaterThan(0).WithMessage(ParishAcutisMessages.RightDioceseValueInvalid).When(input => input.DioceseId is not null);
             RuleFor(input => input.ParishId).GreaterThan(0).WithMessage(ParishAcutisMessages.RightParishValueInvalid).When(input => input.ParishId is not null);
+            RuleFor(input => input.ApplyToAll).Equal(false).WithMessage(ParishAcutisMessages.RightApplyToAllPortalInvalid).When(input => input.PortalId == (int)UserRightPortal.Acutis);
         }
     }
 
     /// <summary>
-    /// FluentValidation validator for UserRightScopeDTO (get the rights): the portal rules, the role and, for the Diocese portal, the diocese.
+    /// FluentValidation validator for UserRightScopeDTO (get the rights): the portal rules, the role and, unless all dioceses or all parishes are asked for (ApplyToAll), the
+    /// diocese for the Diocese portal and the parish for the Parish portal.
     /// </summary>
     public class UserRightScopeDTOValidator: AbstractValidator<UserRightScopeDTO>
     {
@@ -31,8 +33,8 @@ namespace CatholicConnect.ParishAcutis.API.Validators.UserRight
             RuleLevelCascadeMode = CascadeMode.Stop;
             Include(new UserRightPortalDTOValidator());
             RuleFor(input => input.RoleId).GreaterThan(0).WithMessage(ParishAcutisMessages.RoleRequired);
-            RuleFor(input => input.DioceseId).NotNull().WithMessage(ParishAcutisMessages.RightDioceseRequired).When(input => input.PortalId == (int)UserRightPortal.Diocese);
-            RuleFor(input => input.ParishId).NotNull().WithMessage(ParishAcutisMessages.RightParishRequired).When(input => input.PortalId == (int)UserRightPortal.Parish);
+            RuleFor(input => input.DioceseId).NotNull().WithMessage(ParishAcutisMessages.RightDioceseRequired).When(input => input.PortalId == (int)UserRightPortal.Diocese && !input.ApplyToAll);
+            RuleFor(input => input.ParishId).NotNull().WithMessage(ParishAcutisMessages.RightParishRequired).When(input => input.PortalId == (int)UserRightPortal.Parish && !input.ApplyToAll);
         }
     }
 
