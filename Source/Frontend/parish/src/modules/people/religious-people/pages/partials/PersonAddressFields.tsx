@@ -50,8 +50,8 @@ export function PersonAddressFields({ control, setValue, options, kind }: Person
       <Show when={hasStates}>
         <FormSelect id={`ddl${prefix}State`} control={control} name={names.state} label="State" required placeholder="Select state" options={countryStates.map((state) => ({ value: idToText(state.stateId), label: state.stateName }))} />
       </Show>
-      <FormTextField id={`txt${prefix}ZipCode`} control={control} name={names.zip} label="Zip Code" required placeholder="Enter zip code" maxLength={RELIGIOUS_FIELD_LIMITS.zip} />
-      <FormTextField id={`txt${prefix}Fax`} control={control} name={kind === 'mailing' ? 'mailingFax' : 'fax'} label="Fax Number" type="tel" placeholder="Enter fax number" maxLength={RELIGIOUS_FIELD_LIMITS.phone} />
+      <FormTextField id={`txt${prefix}ZipCode`} control={control} name={names.zip} label="Zip Code" required inputFormat="zip" placeholder="Enter zip code" />
+      <FormTextField id={`txt${prefix}Fax`} control={control} name={kind === 'mailing' ? 'mailingFax' : 'fax'} label="Fax Number" type="tel" inputFormat="digits" placeholder="Enter fax number" maxLength={RELIGIOUS_FIELD_LIMITS.phone} />
     </FormGrid>
   )
   //#endregion

@@ -1,3 +1,4 @@
+import { formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
 import { isoDatePart } from '@app/utilities/dateFormat'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type { LoginTransfer, Parish, ParishAdminGender, ParishCreateInput, ParishFormValues, ParishInput, ParishUpdateInput } from '../types/Parish.types'
@@ -59,9 +60,9 @@ export const toFormValues = (parish: Parish): ParishFormValues => ({
   city: parish.city,
   countryId: String(parish.countryId),
   stateId: idToText(parish.stateId),
-  zipCode: parish.zipCode,
-  mobile: parish.mobile,
-  landline: parish.landline ?? '',
+  zipCode: formatUsZip(parish.zipCode),
+  mobile: formatUsPhone(parish.mobile),
+  landline: formatUsPhone(parish.landline),
   email: parish.email,
   website: parish.website ?? '',
   isMemberRegistrationEnabled: parish.isMemberRegistrationEnabled,

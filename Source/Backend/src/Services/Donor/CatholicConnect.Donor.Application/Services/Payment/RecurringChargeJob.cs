@@ -1,7 +1,7 @@
 namespace CatholicConnect.Donor.Application.Services.Payment
 {
     /// <summary>
-    /// The daily job of the automatic instalments (hosted service, contract 3). When RecurringCharge:Enabled is true it waits until
+    /// The daily job of the automatic instalments (hosted service, contract v3 section 2). When RecurringCharge:Enabled is true it waits until
     /// RecurringCharge:RunAt (server local time), runs IRecurringChargeService.ChargeDueInstalmentsAsync in its own DI scope (no signed-in user),
     /// and waits for the next day; a failed run is logged by the service and the job goes on. Off by default and in Development.
     /// </summary>

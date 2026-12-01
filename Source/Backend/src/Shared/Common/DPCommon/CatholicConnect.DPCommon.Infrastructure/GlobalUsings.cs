@@ -14,6 +14,7 @@ global using CatholicConnect.DPCommon.Infrastructure.Interfaces.CongregationHous
 global using CatholicConnect.DPCommon.Infrastructure.Interfaces.CongregationMember;
 global using CatholicConnect.DPCommon.Infrastructure.Interfaces.CongregationParishView;
 global using CatholicConnect.DPCommon.Infrastructure.Interfaces.CongregationWork;
+global using CatholicConnect.DPCommon.Infrastructure.Interfaces.Institution;
 global using CatholicConnect.DPCommon.Infrastructure.Interfaces.CongregationParish;
 global using CatholicConnect.DPCommon.Infrastructure.Interfaces.CongregationPresence;
 global using CatholicConnect.DPCommon.Infrastructure.Interfaces.CongregationRequest;
@@ -27,6 +28,7 @@ global using CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationHo
 global using CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationMember;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationParishView;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationWork;
+global using CatholicConnect.DPCommon.Infrastructure.Models.Input.Institution;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationParish;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationPresence;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationRequest;
@@ -40,6 +42,7 @@ global using CatholicConnect.DPCommon.Infrastructure.Models.Output.CongregationH
 global using CatholicConnect.DPCommon.Infrastructure.Models.Output.CongregationMember;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Output.CongregationParishView;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Output.CongregationWork;
+global using CatholicConnect.DPCommon.Infrastructure.Models.Output.Institution;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Output.CongregationParish;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Output.CongregationPresence;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Output.CongregationRequest;

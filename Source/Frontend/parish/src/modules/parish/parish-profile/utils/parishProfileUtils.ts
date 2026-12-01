@@ -1,4 +1,5 @@
 import type { BadgeTone } from '@app/components/ui'
+import { formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
 import { isoDatePart } from '@app/utilities/dateFormat'
 import { emptyToUndefined, idToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
 import type { ParishClergyMember, ParishProfile, ParishProfileFormValues, ParishProfileUpdateInput } from '../types/ParishProfile.types'
@@ -40,9 +41,9 @@ export const toFormValues = (parish: ParishProfile, clergy: Pick<ParishClergyMem
   city: parish.city,
   countryId: idToText(parish.countryId),
   stateId: idToText(parish.stateId),
-  zipCode: parish.zipCode,
-  mobile: parish.mobile,
-  landline: parish.landline ?? '',
+  zipCode: formatUsZip(parish.zipCode),
+  mobile: formatUsPhone(parish.mobile),
+  landline: formatUsPhone(parish.landline),
   email: parish.email,
   website: parish.website ?? '',
   landmark: parish.landmark ?? '',

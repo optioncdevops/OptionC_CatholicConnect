@@ -15,8 +15,8 @@ namespace CatholicConnect.Donor.API.Security
         /// Purpose: Issue the bearer token after a sign-in, an organisation choice or a role switch.
         /// Request Flow: AuthenticationService.SignInAsync() / SelectOrganizationAsync() / SwitchRoleAsync() -> JwtTokenGenerator.CreateToken().
         /// Validation Details: None; the service has checked the password, the account state, the role and the organisation.
-        /// Business Logic: Writes the claims UserId, UserName (the e-mail), Email, FirstName, LastName, RoleId and OrganizationId (0 for a
-        /// SuperAdmin and for an Admin who still has to choose); signs them with HMAC-SHA256 and the JWTSetting key (the same ASCII encoding the
+        /// Business Logic: Writes the claims UserId, UserName (the e-mail), Email, FirstName, LastName, RoleId and OrganizationId (0 for an
+        /// Admin who still has to choose); signs them with HMAC-SHA256 and the JWTSetting key (the same ASCII encoding the
         /// validation in AddAuthenticationSetup uses), with the configured issuer and audience; the token is valid for
         /// JWTSetting.AccessTokenMinutes from now (UTC).
         /// Repository Interaction: None.

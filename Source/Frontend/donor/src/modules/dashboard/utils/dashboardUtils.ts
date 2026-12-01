@@ -47,8 +47,8 @@ export const DASHBOARD_PATHS = Object.freeze({
   groups: '/groups',
 } as const)
 
-/** The roles of the Donor app (`Donor.Role`). */
-export const DASHBOARD_ROLES = Object.freeze({ superAdmin: 1, admin: 2, donor: 3 } as const)
+/** The roles of the Donor app (`Donor.Role`; the SuperAdmin role was retired, script 070). */
+export const DASHBOARD_ROLES = Object.freeze({ admin: 2, donor: 3 } as const)
 
 /** The lists of the failed donations dialog (the API's `listKind`). */
 export const FAILED_LIST_IDS = Object.freeze({ online: 1, cheque: 2 } as const)

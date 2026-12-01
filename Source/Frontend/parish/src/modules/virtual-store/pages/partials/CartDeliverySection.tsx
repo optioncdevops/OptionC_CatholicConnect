@@ -52,12 +52,12 @@ export function CartDeliverySection({ control, pageTitle, currency, deliveryNote
       <FormSection id="sectionCartAddress" title="Delivery Address" description="We copy this address to your order. Changing it later does not change an order you placed.">
         <FormGrid cols={2}>
           <FormTextField control={control} id="txtCartRecipientName" name="recipientName" label="Recipient Name" required placeholder="Enter recipient name" maxLength={STORE_DELIVERY_FIELD_LIMITS.recipientName} autoComplete="name" />
-          <FormTextField control={control} id="txtCartPhone" name="phone" label="Phone" required placeholder="Enter phone" inputMode="tel" maxLength={STORE_DELIVERY_FIELD_LIMITS.phone} autoComplete="tel" />
+          <FormTextField control={control} id="txtCartPhone" name="phone" label="Phone" required inputFormat="phone" placeholder="Enter phone" inputMode="tel" autoComplete="tel" />
           <FormTextField control={control} id="txtCartAddressLine1" name="addressLine1" label="Address Line 1" required placeholder="Enter address line 1" maxLength={STORE_DELIVERY_FIELD_LIMITS.addressLine} autoComplete="address-line1" />
           <FormTextField control={control} id="txtCartAddressLine2" name="addressLine2" label="Address Line 2" placeholder="Enter address line 2" maxLength={STORE_DELIVERY_FIELD_LIMITS.addressLine} autoComplete="address-line2" />
           <FormTextField control={control} id="txtCartCity" name="city" label="City" required placeholder="Enter city" maxLength={STORE_DELIVERY_FIELD_LIMITS.city} autoComplete="address-level2" />
           <FormTextField control={control} id="txtCartState" name="state" label="State" required placeholder="Enter state" maxLength={STORE_DELIVERY_FIELD_LIMITS.state} autoComplete="address-level1" />
-          <FormTextField control={control} id="txtCartZip" name="zip" label="ZIP Code" required placeholder="Enter ZIP code" maxLength={STORE_DELIVERY_FIELD_LIMITS.zip} autoComplete="postal-code" />
+          <FormTextField control={control} id="txtCartZip" name="zip" label="ZIP Code" required inputFormat="zip" placeholder="Enter ZIP code" autoComplete="postal-code" />
           <FormSpan>
             <FormTextarea control={control} id="txtaCartInstructions" name="instructions" label="Delivery Instructions" placeholder="Enter delivery instructions" rows={2} maxLength={STORE_DELIVERY_FIELD_LIMITS.instructions} showCount />
           </FormSpan>

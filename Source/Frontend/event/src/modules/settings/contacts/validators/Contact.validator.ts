@@ -7,8 +7,6 @@ export const CONTACT_FIELD_LIMITS = Object.freeze({
   jobTitle: 50,
   email: 255,
   phone: 20,
-  phoneDigitsMin: 10,
-  phoneDigitsMax: 15,
   notes: 500,
 } as const)
 
@@ -23,7 +21,7 @@ export const CONTACT_MESSAGES = Object.freeze({
   emailRequired: 'Email Is Required.',
   emailInvalid: 'Email Must Be A Valid Email Address Of At Most 255 Characters.',
   phoneRequired: 'Phone Number Is Required.',
-  phoneInvalid: 'Phone Number Must Have 10 To 15 Digits.',
+  phoneInvalid: 'Enter A Phone Number As (999) 999-9999.',
   notesTooLong: 'Notes Must Be At Most 500 Characters.',
 } as const)
 
@@ -31,15 +29,8 @@ export const CONTACT_MESSAGES = Object.freeze({
 const NAME_PATTERN = /^[\p{L} .'-]*$/u
 /** The e-mail pattern of the API (`EventLimits.EmailPattern`). */
 const EMAIL_PATTERN = /^[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+\.)+[A-Za-z]{2,}$/
-/** Digits, spaces, parentheses, hyphens, dots and a leading plus (`ContactLimits.PhonePattern`). */
-const PHONE_PATTERN = /^\+?[0-9 ().-]+$/
-const NON_DIGITS = /\D/g
-
-/** True when the text holds 10 to 15 digits. */
-const hasPhoneDigits = (phone: string): boolean => {
-  const digits = phone.replace(NON_DIGITS, '').length
-  return digits >= CONTACT_FIELD_LIMITS.phoneDigitsMin && digits <= CONTACT_FIELD_LIMITS.phoneDigitsMax
-}
+/** A US phone number as the form shapes it while it is typed: exactly ten digits as `(999) 999-9999`. */
+const PHONE_PATTERN = /^\(\d{3}\) \d{3}-\d{4}$/
 
 /** Form rules of the contact form, a preview of the API validator with the same texts; the API also checks the category and the e-mail already used. */
 export const contactSchema = z.object({
@@ -54,7 +45,6 @@ export const contactSchema = z.object({
     .trim()
     .min(1, CONTACT_MESSAGES.phoneRequired)
     .max(CONTACT_FIELD_LIMITS.phone, CONTACT_MESSAGES.phoneInvalid)
-    .regex(PHONE_PATTERN, CONTACT_MESSAGES.phoneInvalid)
-    .refine(hasPhoneDigits, CONTACT_MESSAGES.phoneInvalid),
+    .regex(PHONE_PATTERN, CONTACT_MESSAGES.phoneInvalid),
   notes: z.string().max(CONTACT_FIELD_LIMITS.notes, CONTACT_MESSAGES.notesTooLong),
 })

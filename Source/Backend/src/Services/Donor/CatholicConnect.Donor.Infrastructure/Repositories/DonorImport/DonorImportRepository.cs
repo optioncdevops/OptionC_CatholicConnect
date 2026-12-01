@@ -56,7 +56,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.DonorImport
         {
             ArgumentNullException.ThrowIfNull(query);
             var parameters = Scoped(DefaultNumber.Three);
-            OrganizationRepository.AddPaging(parameters, query);
+            RepositoryPaging.AddPaging(parameters, query);
             var page = await dapperHandler.QueryMultipleAsync(StoredProcedure.DonorImportManage, parameters, async grid => new PagedResult<DonorImportRevertItemResult> { Items = [.. await grid.ReadAsync<DonorImportRevertItemResult>()], TotalCount = await grid.ReadSingleAsync<int>(), PageNumber = query.PageNumber, PageSize = query.PageSize }, CommandType.StoredProcedure);
             return page;
         }

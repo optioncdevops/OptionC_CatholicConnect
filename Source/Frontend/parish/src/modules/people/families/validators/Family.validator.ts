@@ -17,7 +17,7 @@ export const FAMILY_MESSAGES = Object.freeze({
   nameRequired: 'Family Name Is Required.',
   nameTooLong: 'Family Name Must Be 100 Characters Or Fewer.',
   homePhoneRequired: 'Home Phone Is Required.',
-  homePhoneInvalid: 'Enter A Valid Home Phone With At Least 10 Digits.',
+  homePhoneInvalid: 'Enter A Home Phone As (999) 999-9999.',
   emailRequired: 'Email Is Required.',
   emailInvalid: 'Enter A Valid Email Address.',
   address1Required: 'Address Line 1 Is Required.',
@@ -40,7 +40,7 @@ export const FAMILY_MESSAGES = Object.freeze({
   ethnicityRequired: 'Ethnicity Is Required.',
   relationshipRequired: 'Relationship Is Required.',
   mobileRequired: 'Mobile Number Is Required.',
-  mobileInvalid: 'Enter A Valid Mobile Number With At Least 10 Digits.',
+  mobileInvalid: 'Enter A Mobile Number As (999) 999-9999.',
   bloodGroupRequired: 'Blood Group Is Required.',
   signInDataRequired: 'Sign-In Email And Password Are Required For Sign-In Access.',
   loginEmailInvalid: 'Enter A Valid Sign-In Email Address.',
@@ -57,14 +57,14 @@ export const FAMILY_MESSAGES = Object.freeze({
   pastorFeedbackTooLong: 'Pastor Feedback Must Be 4000 Characters Or Fewer.',
 } as const)
 
-const PHONE_PATTERN = /^[0-9+()\-.\s]+$/
+/** A US phone number as the form shapes it while it is typed: exactly ten digits as `(999) 999-9999`. */
+const PHONE_PATTERN = /^\(\d{3}\) \d{3}-\d{4}$/
 const UNITED_STATES_ZIP = /^\d{5}(-\d{4})?$/
 
 /** A password holds an upper-case letter, a lower-case letter, a digit and a character that is none of those (the portal's policy, `MemberLimits.PasswordPattern`). */
 export const FAMILY_PASSWORD_PATTERN = /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[^A-Za-z\d]).+$/
 
-const digitsOf = (text: string): number => text.replace(/\D/g, '').length
-const validPhone = (value: string): boolean => value.length <= FAMILY_FIELD_LIMITS.phone && PHONE_PATTERN.test(value) && digitsOf(value) >= FAMILY_FIELD_LIMITS.phoneMinDigits
+const validPhone = (value: string): boolean => PHONE_PATTERN.test(value)
 const validPassword = (value: string): boolean => value.length >= FAMILY_MEMBER_FIELD_LIMITS.passwordMin && value.length <= FAMILY_MEMBER_FIELD_LIMITS.passwordMax && FAMILY_PASSWORD_PATTERN.test(value)
 
 /**
@@ -163,7 +163,7 @@ export const familyBulkSchema = () =>
       mailingCity: z.string().trim().max(FAMILY_FIELD_LIMITS.city, FAMILY_MESSAGES.cityTooLong),
       mailingCountryId: z.string(),
       mailingStateId: z.string(),
-      mailingZipCode: z.string().trim().max(FAMILY_FIELD_LIMITS.zip, FAMILY_MESSAGES.zipTooLong),
+      mailingZipCode: z.string().trim().max(FAMILY_FIELD_LIMITS.zip, FAMILY_MESSAGES.zipTooLong).refine((value) => value === '' || UNITED_STATES_ZIP.test(value), FAMILY_MESSAGES.zipInvalidUnitedStates),
       copyPhysicalToMailing: z.boolean(),
     })
     .superRefine((v, ctx) => {

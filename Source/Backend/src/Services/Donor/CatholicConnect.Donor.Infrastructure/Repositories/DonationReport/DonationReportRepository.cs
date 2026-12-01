@@ -33,7 +33,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.DonationReport
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.One, DbType.Int32);
             parameters.Add(Params.Common.OrgId, userContext.OrganizationId, DbType.Int32);
             parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
-            parameters.Add(Params.DonationReport.Kind, query.Kind, DbType.Int32);
+            parameters.Add(Params.Common.Kind, query.Kind, DbType.Int32);
             parameters.Add(Params.Common.DonorTypeId, query.DonorTypeId, DbType.Int32);
             parameters.Add(Params.Common.EventId, query.EventId, DbType.Int32);
             parameters.Add(Params.Common.EventStatusId, query.EventStatusId, DbType.Int32);
@@ -77,7 +77,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.DonationReport
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Two, DbType.Int32);
             parameters.Add(Params.Common.OrgId, userContext.OrganizationId, DbType.Int32);
             parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
-            parameters.Add(Params.DonationReport.Kind, query.Kind, DbType.Int32);
+            parameters.Add(Params.Common.Kind, query.Kind, DbType.Int32);
             parameters.Add(Params.Common.DonorTypeId, query.DonorTypeId, DbType.Int32);
             parameters.Add(Params.Common.CategoryId, query.CategoryId, DbType.Int32);
             parameters.Add(Params.Common.DateFrom, query.DateFrom?.Date, DbType.Date);
@@ -120,7 +120,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.DonationReport
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Three, DbType.Int32);
             parameters.Add(Params.Common.OrgId, userContext.OrganizationId, DbType.Int32);
             parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
-            parameters.Add(Params.DonationReport.Kind, query.Kind, DbType.Int32);
+            parameters.Add(Params.Common.Kind, query.Kind, DbType.Int32);
             parameters.Add(Params.Common.GroupId, query.GroupId, DbType.Int32);
             parameters.Add(Params.Common.DateFrom, query.DateFrom?.Date, DbType.Date);
             parameters.Add(Params.Common.DateTo, query.DateTo?.Date, DbType.Date);
@@ -162,7 +162,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.DonationReport
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Four, DbType.Int32);
             parameters.Add(Params.Common.OrgId, userContext.OrganizationId, DbType.Int32);
             parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
-            parameters.Add(Params.DonationReport.Kind, query.Kind, DbType.Int32);
+            parameters.Add(Params.Common.Kind, query.Kind, DbType.Int32);
             parameters.Add(Params.Common.DonorId, query.DonorId, DbType.Int32);
             parameters.Add(Params.Common.DateFrom, query.DateFrom?.Date, DbType.Date);
             parameters.Add(Params.Common.DateTo, query.DateTo?.Date, DbType.Date);

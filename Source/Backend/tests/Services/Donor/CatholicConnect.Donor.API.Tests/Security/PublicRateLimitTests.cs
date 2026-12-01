@@ -184,12 +184,21 @@ namespace CatholicConnect.Donor.API.Tests.Security
             Assert.Null(typeof(RegistrationController).GetMethod(action, BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)!.GetCustomAttribute<DisableRateLimitingAttribute>());
         }
 
-        /// <summary>The signed payment callback of the provider is not rate-limited, neither on the class nor on the action.</summary>
+        /// <summary>MattMoney's webhook is not rate-limited (MattMoney sends an update again on a 429), neither on the class nor on the action.</summary>
         [Fact]
-        public void PaymentCallback_IsNotRateLimited()
+        public void PaymentWebhook_IsNotRateLimited()
         {
             Assert.Null(Attribute(typeof(PaymentController), null));
-            Assert.Null(Attribute(typeof(PaymentController), nameof(PaymentController.Callback)));
+            Assert.Null(Attribute(typeof(PaymentController), nameof(PaymentController.Webhook)));
+        }
+
+        /// <summary>The calls that send a card or bank account to MattMoney are under the per-user Payment policy (card testing, MattMoney's shared quota).</summary>
+        [Fact]
+        public void PaymentCalls_AreUnderThePaymentPolicy()
+        {
+            Assert.Equal(PublicRateLimit.PaymentPolicy, Attribute(typeof(PaymentMethodController), nameof(PaymentMethodController.Add))!.PolicyName);
+            Assert.Equal(PublicRateLimit.PaymentPolicy, Attribute(typeof(GivingController), nameof(GivingController.SaveDonation))!.PolicyName);
+            Assert.Equal(PublicRateLimit.PaymentPolicy, Attribute(typeof(GivingController), nameof(GivingController.UpdateSchedule))!.PolicyName);
         }
     }
 }

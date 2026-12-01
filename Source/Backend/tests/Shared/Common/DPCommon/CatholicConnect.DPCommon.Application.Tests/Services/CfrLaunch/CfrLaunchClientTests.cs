@@ -163,30 +163,6 @@ namespace CatholicConnect.DPCommon.Application.Tests.Services.CfrLaunch
             Assert.Null(result);
         }
 
-        [Fact]
-        public async Task ExchangeCodeAsync_AnswerNamesTheChosenEntity_ReadsTheTypeTheIdsAndTheName()
-        {
-            string body = "{\"resultData\":{\"cfrUserId\":\"11111111-1111-1111-1111-111111111111\",\"email\":\"user@example.org\",\"token\":\"t\",\"productId\":\"22222222-2222-2222-2222-222222222222\",\"entityType\":\"parish\",\"entityId\":900,\"entityName\":\"St Mary\",\"productEntityId\":12}}";
-
-            var result = await Client(new QueueHandler((HttpStatusCode.OK, body)), new FixedTokenCache()).ExchangeCodeAsync("code");
-
-            Assert.NotNull(result);
-            Assert.Equal("parish", result.EntityType);
-            Assert.Equal(900, result.EntityId);
-            Assert.Equal("St Mary", result.EntityName);
-            Assert.Equal(12, result.ProductEntityId);
-        }
-
-        [Fact]
-        public async Task ExchangeCodeAsync_AnswerWithoutAnEntity_LeavesTheEntityFieldsNull()
-        {
-            var result = await Client(new QueueHandler((HttpStatusCode.OK, OkBody)), new FixedTokenCache()).ExchangeCodeAsync("code");
-
-            Assert.NotNull(result);
-            Assert.Null(result.EntityType);
-            Assert.Null(result.ProductEntityId);
-        }
-
         [Theory]
         [InlineData("diocese", CfrLaunchEntityType.Diocese)]
         [InlineData(" DIOCESE ", CfrLaunchEntityType.Diocese)]

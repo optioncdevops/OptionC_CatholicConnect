@@ -40,12 +40,14 @@ export const ACCOUNT_MESSAGES = Object.freeze({
   genderInvalid: 'Gender Must Be Male, Female Or Other.',
   phoneRequired: 'Phone Number Is Required.',
   phoneTooLong: 'Phone Number Must Be At Most 20 Characters.',
+  phoneInvalid: 'Enter A Phone Number As (999) 999-9999.',
   addressRequired: 'Address Line 1 Is Required.',
   addressTooLong: 'An Address Line Must Be At Most 100 Characters.',
   cityRequired: 'City Is Required.',
   cityTooLong: 'City Must Be At Most 50 Characters.',
   zipCodeRequired: 'Zip Code Is Required.',
   zipCodeTooLong: 'Zip Code Must Be At Most 10 Characters.',
+  zipCodeInvalid: 'Enter A Valid Zip Code.',
   codeRequired: 'Verification Code Is Required.',
   codeInvalid: 'Verification Code Must Be Six Digits.',
 } as const)
@@ -55,6 +57,10 @@ const PASSWORD_PATTERN = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d]).+$/
 const NAME_PATTERN = /^[\p{L}\p{M} '\-.]+$/u
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 const CODE_PATTERN = /^\d{6}$/
+/** A US phone number as the form shapes it while it is typed: exactly ten digits as `(999) 999-9999`. */
+const PHONE_PATTERN = /^\(\d{3}\) \d{3}-\d{4}$/
+/** A US zip code as the form shapes it while it is typed: `12345` or `12345-6789`. */
+const ZIP_PATTERN = /^\d{5}(-\d{4})?$/
 
 const emailRule = z.string().trim().min(1, ACCOUNT_MESSAGES.emailRequired).max(ACCOUNT_FIELD_LIMITS.email, ACCOUNT_MESSAGES.emailInvalid).regex(EMAIL_PATTERN, ACCOUNT_MESSAGES.emailInvalid)
 
@@ -79,13 +85,13 @@ export const signUpSchema = (today: string) =>
       lastName: z.string().trim().min(1, ACCOUNT_MESSAGES.lastNameRequired).max(ACCOUNT_FIELD_LIMITS.name, ACCOUNT_MESSAGES.lastNameTooLong).regex(NAME_PATTERN, ACCOUNT_MESSAGES.nameInvalid),
       dateOfBirth: z.string().refine((value) => value === '' || (DATE_PATTERN.test(value) && value < today), ACCOUNT_MESSAGES.dateOfBirthInvalid),
       gender: z.string().refine((value) => value === '' || Object.values(ACCOUNT_GENDERS).some((code) => code === value), ACCOUNT_MESSAGES.genderInvalid),
-      phone: z.string().trim().max(ACCOUNT_FIELD_LIMITS.phone, ACCOUNT_MESSAGES.phoneTooLong),
+      phone: z.string().trim().max(ACCOUNT_FIELD_LIMITS.phone, ACCOUNT_MESSAGES.phoneTooLong).refine((value) => value === '' || PHONE_PATTERN.test(value), ACCOUNT_MESSAGES.phoneInvalid),
       addressLine1: z.string().trim().max(ACCOUNT_FIELD_LIMITS.address, ACCOUNT_MESSAGES.addressTooLong),
       addressLine2: z.string().trim().max(ACCOUNT_FIELD_LIMITS.address, ACCOUNT_MESSAGES.addressTooLong),
       city: z.string().trim().max(ACCOUNT_FIELD_LIMITS.city, ACCOUNT_MESSAGES.cityTooLong),
       countryId: z.string(),
       stateId: z.string(),
-      zipCode: z.string().trim().max(ACCOUNT_FIELD_LIMITS.zipCode, ACCOUNT_MESSAGES.zipCodeTooLong),
+      zipCode: z.string().trim().max(ACCOUNT_FIELD_LIMITS.zipCode, ACCOUNT_MESSAGES.zipCodeTooLong).refine((value) => value === '' || ZIP_PATTERN.test(value), ACCOUNT_MESSAGES.zipCodeInvalid),
     })
     .refine((v) => v.confirmPassword === v.password, { path: ['confirmPassword'], message: ACCOUNT_MESSAGES.passwordsDoNotMatch })
 

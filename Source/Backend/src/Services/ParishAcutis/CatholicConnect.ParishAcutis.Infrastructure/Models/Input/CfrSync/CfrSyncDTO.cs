@@ -14,6 +14,21 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Input.CfrSync
         /// Gets or sets the status to list (Synced, Failed, Skipped, NotSynced), or null for all.
         /// </summary>
         public CfrSyncStatus? Status { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether only the organizations (dioceses, parishes, missions) are listed: the Enable page.
+        /// </summary>
+        public bool OrganizationsOnly { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether only the users are listed: the Sync Users page.
+        /// </summary>
+        public bool UsersOnly { get; set; }
+
+        /// <summary>
+        /// Gets or sets the diocese, or the parish (its missions included), whose rows are listed; null lists every organization.
+        /// </summary>
+        public int? OrganizationId { get; set; }
     }
 
     /// <summary>
@@ -68,6 +83,11 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Input.CfrSync
         public bool IncludeUsers { get; set; } = true;
 
         /// <summary>
+        /// Gets or sets a value indicating whether only the users are pushed (the "Sync Users" button): their organisations are not pushed, and a user whose organisation failed in its last push is skipped.
+        /// </summary>
+        public bool UsersOnly { get; set; }
+
+        /// <summary>
         /// Gets or sets a value indicating whether to only build and check every payload and report what would be sent: CFR is not called and no audit row is written.
         /// </summary>
         public bool DryRun { get; set; }
@@ -112,6 +132,11 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Input.CfrSync
         /// Gets or sets a value indicating whether the administrators are read too.
         /// </summary>
         public bool IncludeUsers { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether only the user stages are read.
+        /// </summary>
+        public bool UsersOnly { get; set; }
 
         /// <summary>
         /// Gets or sets the most rows to read.

@@ -1,3 +1,4 @@
+import { formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
 import { idToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
 import type { ChangePasswordFormValues, ContactFormValues, ContactInput, Profile } from '../types/Profile.types'
 
@@ -12,19 +13,19 @@ export const addressLine = (parts: (string | null | undefined)[]): string => joi
 
 /** Fills the Contact Details form from the profile (a missing value is an empty field; the ids become text for the selects). */
 export const toContactFormValues = (profile: Profile): ContactFormValues => ({
-  mobile: profile.mobile ?? '',
+  mobile: formatUsPhone(profile.mobile),
   addressLine1: profile.addressLine1 ?? '',
   addressLine2: profile.addressLine2 ?? '',
   city: profile.city ?? '',
   stateId: idToText(profile.stateId),
-  zipCode: profile.zipCode ?? '',
+  zipCode: formatUsZip(profile.zipCode),
   countryId: idToText(profile.countryId),
   mailingSameAsAddress: profile.mailingSameAsAddress,
   mailingAddressLine1: profile.mailingAddressLine1 ?? '',
   mailingAddressLine2: profile.mailingAddressLine2 ?? '',
   mailingCity: profile.mailingCity ?? '',
   mailingStateId: idToText(profile.mailingStateId),
-  mailingZipCode: profile.mailingZipCode ?? '',
+  mailingZipCode: formatUsZip(profile.mailingZipCode),
   mailingCountryId: idToText(profile.mailingCountryId),
 })
 

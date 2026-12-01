@@ -165,9 +165,9 @@ export default function ParishFormPage() {
             <Show when={hasStates}>
               <FormSelect control={control} id="ddlState" name="stateId" label="State" required clearable={false} placeholder="Select state" options={countryStates.map((item) => ({ value: idToText(item.stateId), label: item.stateName }))} />
             </Show>
-            <FormTextField control={control} id="txtZipCode" name="zipCode" label="Zip Code" required placeholder="Enter zip code" maxLength={PARISH_FIELD_LIMITS.zip} />
-            <FormTextField control={control} id="txtMobileNumber" name="mobile" label="Mobile Number" type="tel" required placeholder="Enter mobile number" maxLength={PARISH_FIELD_LIMITS.phone} />
-            <FormTextField control={control} id="txtLandline" name="landline" label="Phone (Landline)" type="tel" placeholder="Enter phone (landline)" maxLength={PARISH_FIELD_LIMITS.phone} />
+            <FormTextField control={control} id="txtZipCode" name="zipCode" label="Zip Code" required placeholder="Enter zip code" inputFormat="zip" />
+            <FormTextField control={control} id="txtMobileNumber" name="mobile" label="Mobile Number" type="tel" required placeholder="Enter mobile number" inputFormat="phone" />
+            <FormTextField control={control} id="txtLandline" name="landline" label="Phone (Landline)" type="tel" placeholder="Enter phone (landline)" inputFormat="phone" />
             <FormTextField control={control} id="txtParishEmail" name="email" label="Parish Email" type="email" required placeholder="Enter parish email" maxLength={PARISH_FIELD_LIMITS.email} autoComplete="off" />
             <FormTextField control={control} id="txtWebsite" name="website" label="Website" type="url" placeholder="Enter website" maxLength={PARISH_FIELD_LIMITS.website} />
           </FormGrid>

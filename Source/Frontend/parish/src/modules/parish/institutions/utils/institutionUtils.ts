@@ -1,4 +1,5 @@
 import type { TableState } from '@app/components/dataTable'
+import { formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
 import { isoDatePart } from '@app/utilities/dateFormat'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
@@ -45,9 +46,9 @@ export const toInstitutionFormValues = (institution: Institution): InstitutionFo
   city: institution.city,
   countryId: idToText(institution.countryId),
   stateId: idToText(institution.stateId),
-  zipCode: institution.zipCode,
-  mobile: institution.mobile,
-  landline: institution.landline ?? '',
+  zipCode: formatUsZip(institution.zipCode),
+  mobile: formatUsPhone(institution.mobile),
+  landline: formatUsPhone(institution.landline),
   email: institution.email,
   website: institution.website ?? '',
   notes: institution.notes ?? '',

@@ -34,7 +34,7 @@ export const surveyKeys = {
   image: (surveyId: number) => ['survey-images', surveyId] as const,
 }
 
-//#region Builder (Admin, SuperAdmin)
+//#region Builder (Admin)
 
 /** One page of the organisation's event surveys. */
 export const useSurveyList = (query: SurveyListQuery) =>
@@ -48,7 +48,7 @@ export const useSurveyEventPicker = (enabled: boolean) =>
 export const useDefaultSurveyEvents = (query: PageQuery) =>
   useQuery({ queryKey: surveyKeys.defaultEvents(query), queryFn: () => surveyService.defaultSurveyEvents(query), select: (result) => result.data, placeholderData: keepPreviousData })
 
-/** The default survey id (SuperAdmin); idle outside the Default Survey page. */
+/** The organisation's default survey id (Admin); idle outside the Default Survey page. */
 export const useDefaultSurveyKey = (enabled: boolean) =>
   useQuery({ queryKey: surveyKeys.defaultSurvey(), queryFn: () => surveyService.defaultSurvey(), select: (result) => result.data.surveyId, enabled })
 
@@ -129,7 +129,7 @@ export const useSaveSurveyAnswers = () => {
 
 //#endregion
 
-//#region Reports (Admin, SuperAdmin)
+//#region Reports (Admin)
 
 /** The surveys of the report's Survey Name select. */
 export const useReportSurveys = () =>

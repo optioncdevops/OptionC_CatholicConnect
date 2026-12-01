@@ -27,7 +27,7 @@ The notes of **this one service**. The databases, the script folders and the rul
 
 **Coupling (recorded on purpose):** every procedure above belongs to Parish (`../Parish/objects.md`). A change to the parameters or result of `Parish.usp_ModuleRight_GetAccess`, or to the two result sets or parameters of ActionId 7 of `Parish.usp_Baptism_Manage`, `usp_Confirmation_Manage`, `usp_Eucharist_Manage` or `usp_Matrimony_Manage`, changes a certificate too, so such a change checks `ReportRepository` and the Report tests in the same change.
 
-**Certificate layouts (2026-11-30):** the Classic and Modern layouts of each certificate (`backend.md` section 3, "Certificate templates") read the same procedures with the same parameters as the Standard one; the layout comes from the report URL, not from SQL. The template codes they answer to are the `Code` column of the Parish catalogue `Parish.CertificateTemplate` (Parish scripts 612 and 617, `../Parish/objects.md`), which the Parish API reads, not this service; a catalogue code with no Report layout prints the Standard layout (`LayoutFactory`).
+**Certificate layouts (2026-11-30):** the Classic and Modern layouts of each certificate (`backend.md` section 3, "Certificate templates") read the same procedures with the same parameters as the Standard one; the layout comes from the report URL, not from SQL. The template codes they answer to are the `Code` column of the Parish catalogue `Parish.CertificateTemplate` (Parish scripts 612 and 627, `../Parish/objects.md`), which the Parish API reads, not this service; a catalogue code with no Report layout prints the Standard layout (`LayoutFactory`).
 
 ## 3. Data-layer files (Infrastructure project)
 

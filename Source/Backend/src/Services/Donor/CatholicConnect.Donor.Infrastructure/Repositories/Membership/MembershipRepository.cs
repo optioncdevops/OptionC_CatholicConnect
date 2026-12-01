@@ -30,7 +30,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Membership
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.One, DbType.Int32);
             parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
             parameters.Add(Params.Membership.Status, string.Equals(query.Status, MembershipLimits.Invited, StringComparison.OrdinalIgnoreCase) ? MembershipLimits.InvitedStatus : MembershipLimits.ReferredStatus, DbType.Int32);
-            OrganizationRepository.AddPaging(parameters, query);
+            RepositoryPaging.AddPaging(parameters, query);
             var page = await dapperHandler.QueryMultipleAsync(StoredProcedure.MembershipManage, parameters, async grid => new PagedResult<MembershipResult> { Items = [.. await grid.ReadAsync<MembershipResult>()], TotalCount = await grid.ReadSingleAsync<int>(), PageNumber = query.PageNumber, PageSize = query.PageSize }, CommandType.StoredProcedure);
             return page;
         }

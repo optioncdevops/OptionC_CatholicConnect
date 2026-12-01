@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { applyInputFormat, type InputFormat } from '@app/utilities/inputFormat'
 import { toNumberOrUndefined } from '@app/utilities/valueConvert'
 import { Controller, useController, type Control, type FieldPath, type FieldValues } from 'react-hook-form'
 import { CheckboxGroup, Checkbox, RadioGroup, Switch, type CheckboxGroupProps, type CheckboxProps, type RadioGroupProps, type SwitchProps } from './Choice'
@@ -30,18 +31,23 @@ function Lockable({ locked, children }: { locked: boolean; children: ReactNode }
 /** The same for a group's options: every option is disabled. */
 const lockOptions = <O extends { disabled?: boolean }>(options: O[], locked: boolean): O[] => (locked ? options.map((o) => ({ ...o, disabled: true })) : options)
 
-/** A `type="number"` field stores a number (or `undefined` when empty) in the form; every other type stores the string. */
-export function FormTextField<T extends FieldValues>({ control, name, ...rest }: Bind<T> & Omit<TextFieldProps, 'name' | 'value' | 'onChange' | 'onBlur' | 'error'>) {
+/**
+ * A `type="number"` field stores a number (or `undefined` when empty) in the form; every other type stores the string. `inputFormat` shapes what is typed or pasted:
+ * `phone` is `(999) 999-9999`, `zip` is `12345` or `12345-6789`, `digits` keeps digits only (the form stores the shaped text, as in the F-15 apps).
+ */
+export function FormTextField<T extends FieldValues>({ control, name, inputFormat, ...rest }: Bind<T> & Omit<TextFieldProps, 'name' | 'value' | 'onChange' | 'onBlur' | 'error'> & { inputFormat?: InputFormat }) {
   const readOnly = useFormReadOnly()
   return (
     <Controller control={control} name={name} render={({ field, fieldState }) => (
       <TextField
         {...rest}
         disabled={rest.disabled || readOnly}
+        inputMode={inputFormat ? 'numeric' : rest.inputMode}
+        maxLength={inputFormat === 'phone' || inputFormat === 'zip' ? undefined : rest.maxLength}
         name={field.name}
         ref={field.ref}
         value={(field.value as string | number | undefined) ?? ''}
-        onChange={(e) => { field.onChange(rest.type === 'number' ? toNumberOrUndefined(e.target.value) : e.target.value) }}
+        onChange={(e) => { field.onChange(inputFormat ? applyInputFormat(inputFormat, e.target.value) : rest.type === 'number' ? toNumberOrUndefined(e.target.value) : e.target.value) }}
         onBlur={field.onBlur}
         error={fieldState.error?.message}
       />

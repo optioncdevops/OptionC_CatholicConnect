@@ -18,5 +18,10 @@ namespace CatholicConnect.Donor.Infrastructure
     /// </example>
     public static class QueryText
     {
+        /// <summary>
+        /// Whether a donor is an accepted, not deleted member of an organisation (Donor.fn_UserOrganization, script 012): checked before a card or bank
+        /// account is sent to MattMoney under that organisation's OrgKey (PaymentMethodService.AddAsync; security review 2026-11-30). Answers 1 or 0.
+        /// </summary>
+        public const string PaymentMethodIsMember = "SELECT CAST(CASE WHEN EXISTS (SELECT 1 FROM Donor.fn_UserOrganization(@DonorId) AS m WHERE m.OrganizationId = @OrganizationId AND m.IsDeleted = 0 AND m.Isaccepted = 1) THEN 1 ELSE 0 END AS bit)";
     }
 }

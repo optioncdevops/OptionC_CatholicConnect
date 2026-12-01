@@ -247,8 +247,8 @@ export default function PriestFormPage() {
               <FormTextField id="txtPassword" control={control} name="password" label={isEdit ? 'New Password' : 'Password'} type="password" required={!isEdit} placeholder={isEdit ? 'Enter new password' : 'Enter password'} maxLength={PRIEST_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
               <FormTextField id="txtConfirmPassword" control={control} name="confirmPassword" label="Confirm Password" type="password" required={!isEdit} placeholder="Re-enter password" maxLength={PRIEST_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
             </Show>
-            <FormCheckbox id="chkIsLocked" control={control} name="isLocked" label="Locked Out Of Account" />
-            <FormCheckbox id="chkIsActive" control={control} name="isActive" label="Account Is Active" />
+            <FormCheckbox fieldAligned id="chkIsLocked" control={control} name="isLocked" label="Locked Out Of Account" />
+            <FormCheckbox fieldAligned id="chkIsActive" control={control} name="isActive" label="Account Is Active" />
           </FormGrid>
         </FormSection>
 

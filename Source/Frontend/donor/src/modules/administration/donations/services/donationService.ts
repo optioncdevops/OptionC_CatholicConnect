@@ -3,13 +3,14 @@ import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
 import type {
   Cheque, ChequeStatusInput, DonationEventOption, DonationListQuery, DonationPage, DonorDonations, DonorDonationsQuery, InHandCreated, InHandDonation, InHandEventItem,
-  InHandFormData, InHandDonor, InHandInput, OnlineDonation, OnlineHistory, OnlineHistoryQuery,
+  InHandFormData, InHandDonor, InHandInput, OnlineDonation, OnlineHistory, OnlineHistoryQuery, PaymentReversal, PaymentReversed, ReversalKind,
 } from '../types/Donation.types'
 
 const donationRoute = (action: string) => apiPath('donor', 'Donation', action)
 const inHandRoute = (action: string) => apiPath('donor', 'InHand', action)
 const eventRoute = (action: string) => apiPath('donor', 'Event', action)
 const donorRoute = (action: string) => apiPath('donor', 'Donor', action)
+const paymentRoute = (action: string) => apiPath('donor', 'Payment', action)
 
 /**
  * The donations of the signed-in Admin's organisation (Donor API, `DonationController` and `InHandController`, Admin only; the organisation and
@@ -25,6 +26,14 @@ export const donationService = {
   /** The Donation History of one Online Cash row, returned whole, oldest first. */
   onlineHistory: async (query: OnlineHistoryQuery): Promise<ApiResult<OnlineHistory>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<OnlineHistory>>(donationRoute('GetOnlineHistory'), { params: query })),
+
+  /** What can be reversed of an online donation (404 for a cash, check or legacy donation). */
+  reversal: async (donationId: number): Promise<ApiResult<PaymentReversal>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<PaymentReversal>>(paymentRoute('GetReversal'), { params: { donationId } })),
+
+  /** Voids (before settlement) or refunds (after) the full amount of an online donation through MattMoney. */
+  reverse: async (kind: ReversalKind, donationId: number): Promise<ApiResult<PaymentReversed>> =>
+    unwrapEnvelope(await httpClient.post<ApiResponse<PaymentReversed>>(paymentRoute(kind === 'void' ? 'Void' : 'Refund'), { donationId })),
 
   /** The In-Hand Cash/Gifts tab: cash, gift lines and approved cheques; `sortBy` `date` / `event` / `donor` / `amount`. */
   inHand: async (query: DonationListQuery): Promise<ApiResult<DonationPage<InHandDonation>>> =>

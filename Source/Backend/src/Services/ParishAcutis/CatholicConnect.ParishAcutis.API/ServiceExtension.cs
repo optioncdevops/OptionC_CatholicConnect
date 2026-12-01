@@ -26,6 +26,7 @@ namespace CatholicConnect.ParishAcutis.API
             services.AddScoped<IAuthenticationRepository, AuthenticationRepository>();
             services.AddScoped<ICfrSyncRepository, CfrSyncRepository>();
             services.AddScoped<ICfrSyncQueueRepository, CfrSyncQueueRepository>();
+            services.AddScoped<ICfrSyncUserRepository, CfrSyncUserRepository>();
             services.AddScoped<ICongregationRepository, CongregationRepository>();
             services.AddScoped<ICongregationProvinceRepository, CongregationProvinceRepository>();
             services.AddScoped<ICongregationUserRepository, CongregationUserRepository>();
@@ -51,6 +52,7 @@ namespace CatholicConnect.ParishAcutis.API
             services.AddScoped<ICfrPayloadService, CfrPayloadService>();
             services.AddScoped<ICfrSyncQueueService, CfrSyncQueueService>();
             services.AddScoped<ICfrSyncQueueProcessor, CfrSyncQueueProcessor>();
+            services.AddScoped<ICfrSyncUserProcessor, CfrSyncUserProcessor>();
             services.AddScoped<ICongregationService, CongregationService>();
             services.AddScoped<ICongregationProvinceService, CongregationProvinceService>();
             services.AddScoped<ICongregationUserService, CongregationUserService>();
@@ -95,6 +97,7 @@ namespace CatholicConnect.ParishAcutis.API
 
             // The background worker of the CFR sync queue (script 601): a save of a parish or of one of its users only writes a queue row; this worker pushes the parish, its missions and the users of both to CFR and retries failures
             services.AddHostedService<CfrSyncQueueWorker>();
+            services.AddHostedService<CfrSyncUserWorker>();
 
             // CFR sync of the Donor and Event organisations (the CFR Sync tab of Edit Organization, moved from Donor, owner decision 2026-11-26): the EDCommon CFR sync of the
             // Event and Donor services with their CFR identity (EventDonorCfrSync:BaseUrl, ClientId and, from user secrets or the EventDonorCfrSync__ClientSecret environment

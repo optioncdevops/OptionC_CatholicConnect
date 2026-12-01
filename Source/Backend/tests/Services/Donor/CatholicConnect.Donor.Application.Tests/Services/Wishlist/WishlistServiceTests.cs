@@ -17,6 +17,8 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Wishlist
 
         private readonly FakePaymentGateway _gateway = new();
 
+        private readonly FakePaymentMethodRepository _methods = new();
+
         /// <summary>Sets the forms of event 27 (organisation 1040) and event 28 (organisation 1041), each with joined group 17.</summary>
         public WishlistServiceTests()
         {
@@ -28,7 +30,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Wishlist
         /// <returns>The service.</returns>
         private WishlistService Service()
         {
-            return new WishlistService(_repository, _giving, _payments, _gateway, new UserContextData { UserId = 1396, OrganizationId = 1040, RoleId = 3 }, NullLogger<WishlistService>.Instance);
+            return new WishlistService(_repository, _giving, _payments, _methods, _gateway, new UserContextData { UserId = 1396, OrganizationId = 1040, RoleId = 3 }, NullLogger<WishlistService>.Instance);
         }
 
         /// <summary>The donation form of an event of an organisation, with joined group 17 and provider ids 55 / 66 (1040) or 56 / 67 (others).</summary>
@@ -58,7 +60,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Wishlist
         private void AssertNothingCreated()
         {
             Assert.DoesNotContain(nameof(IGivingRepository.CreateAsync), _giving.Calls);
-            Assert.Empty(_gateway.Requests);
+            Assert.Empty(_gateway.Charges);
             Assert.Empty(_payments.Applies);
         }
 
@@ -269,18 +271,18 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Wishlist
             AssertNothingCreated();
         }
 
-        /// <summary>A donor without a saved account is refused before anything is created: 422 "Set Up Your Payment Account Before Paying.".</summary>
+        /// <summary>A donor without a Primary payment method is refused before anything is created: 422 "Add A Payment Method Before Paying.".</summary>
         [Fact]
-        public async Task PayAsync_NoSavedAccount_ReturnsUnprocessableAndCreatesNothing()
+        public async Task PayAsync_NoPrimaryMethod_ReturnsUnprocessableAndCreatesNothing()
         {
-            _gateway.HasStoredMethod = false;
+            _methods.Primary = null;
 
             var result = await Service().PayAsync(TwoRows());
 
             Assert.Equal(ErrorCodes.UnprocessableEntity, result.StatusCode);
-            Assert.Equal(DonorMessages.PaymentAccountRequired, result.StatusMessage);
+            Assert.Equal(DonorMessages.PaymentMethodRequired, result.StatusMessage);
             Assert.DoesNotContain(nameof(IGivingRepository.CreateAsync), _giving.Calls);
-            Assert.Empty(_gateway.Requests);
+            Assert.Empty(_gateway.Charges);
         }
 
         /// <summary>Every row Funded answers 201 "Your Payment Has Been Processed Successfully." with each row's event, amount, donation, status 3, reference and details, and the total.</summary>
@@ -352,29 +354,28 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Wishlist
                 });
         }
 
-        /// <summary>Each row is charged through ChargeStoredMethodAsync (never StartPaymentAsync) with its saved donation, amount and the organisation's provider ids, and the answer is applied to that donation.</summary>
+        /// <summary>Each row is charged through ChargeAsync to the donor's Primary method of the organisation, with its saved donation and amount, and the answer is applied to that donation.</summary>
         [Fact]
         public async Task PayAsync_ChargesTheStoredMethodWithTheSavedDonation()
         {
             await Service().PayAsync(TwoRows());
 
-            Assert.Equal([nameof(IPaymentGateway.ChargeStoredMethodAsync), nameof(IPaymentGateway.ChargeStoredMethodAsync)], _gateway.Methods);
+            Assert.Equal([nameof(IPaymentGateway.ChargeAsync), nameof(IPaymentGateway.ChargeAsync)], _gateway.Methods);
+            Assert.All(_methods.PrimaryQueries, query => Assert.Equal(1396, query.DonorId));
             Assert.Collection(
-                _gateway.Requests,
+                _gateway.Charges,
                 request =>
                 {
                     Assert.Equal(501, request.DonationId);
                     Assert.Equal(100m, request.Amount);
                     Assert.Equal(1040, request.OrganizationId);
-                    Assert.Equal(55, request.ProviderOrganizationId);
-                    Assert.Equal(66, request.ProviderUserId);
+                    Assert.Equal("TOKEN-P", request.Method.Token);
                 },
                 request =>
                 {
                     Assert.Equal(502, request.DonationId);
                     Assert.Equal(50.25m, request.Amount);
-                    Assert.Equal(56, request.ProviderOrganizationId);
-                    Assert.Equal(67, request.ProviderUserId);
+                    Assert.Equal(32, request.Method.PaymentMethodId);
                 });
             Assert.Equal([501, 502], _payments.Applies.Select(apply => apply.DonationId));
             Assert.All(_payments.Applies, apply => Assert.Equal((int)PaymentStatus.Funded, apply.PaymentStatusId));
@@ -465,7 +466,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Wishlist
             Assert.Null(refused.ProviderReference);
             Assert.Equal(ErrorMessages.SaveFailed, refused.PaymentDetails);
             Assert.Equal("Failed To Save Record.", refused.PaymentDetails);
-            Assert.Equal(501, Assert.Single(_gateway.Requests).DonationId);
+            Assert.Equal(501, Assert.Single(_gateway.Charges).DonationId);
             Assert.Single(_payments.Applies);
         }
 
@@ -485,7 +486,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Wishlist
             Assert.Equal((int)PaymentStatus.Pending, refused.PaymentStatusId);
             Assert.Null(refused.ProviderReference);
             Assert.Equal(ErrorMessages.SaveFailed, refused.PaymentDetails);
-            Assert.Equal(2, _gateway.Requests.Count);
+            Assert.Equal(2, _gateway.Charges.Count);
         }
 
         /// <summary>When no row could be saved, the answer is 500 "Failed To Save Record." with the summary, and nothing is charged.</summary>
@@ -500,19 +501,19 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Wishlist
             Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
             Assert.Equal(ErrorMessages.SaveFailed, result.StatusMessage);
             Assert.All(Assert.IsType<WishlistPayResult>(result.ResultData).Rows, row => Assert.Equal(0, row.DonationId));
-            Assert.Empty(_gateway.Requests);
+            Assert.Empty(_gateway.Charges);
         }
 
         /// <summary>A failing gateway is a 500 without a summary.</summary>
         [Fact]
-        public async Task PayAsync_GatewayThrows_ReturnsInternalServerError()
+        public async Task PayAsync_GatewayThrows_ReturnsServiceUnavailable()
         {
             _gateway.Throws = true;
 
             var result = await Service().PayAsync(TwoRows());
 
-            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
-            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+            Assert.Equal(DonorErrorCodes.ServiceUnavailable, result.StatusCode);
+            Assert.Equal(DonorMessages.PaymentProviderUnavailable, result.StatusMessage);
             Assert.Null(result.ResultData);
             Assert.Empty(_payments.Applies);
         }

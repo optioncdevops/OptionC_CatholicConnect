@@ -135,5 +135,4 @@ global using CatholicConnect.Unified.MailService;
 global using CatholicConnect.Unified.Models;
 global using CatholicConnect.Unified.PasswordReset;
 global using CatholicConnect.Unified.Services;
-global using CatholicConnect.DPCommon.Application.Constants;
 global using CatholicConnect.DPCommon.Application.Contracts.CfrLaunch;

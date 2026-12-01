@@ -1877,6 +1877,135 @@ namespace CatholicConnect.Diocese.API.Constants
         }
 
         /// <summary>
+        /// Swagger texts of InstitutionController (phase IN0).
+        /// </summary>
+        public static class Institution
+        {
+            /// <summary>Text shown under the Institution controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The institution register of the signed-in user's diocese (menu Institutions, feature 73): schools, hospitals, charities and other Catholic institutions owned by the diocese, a parish or a congregation, or independent and recognised by the diocese. List, details, similar names, add, edit, close, reopen and delete; the diocese changes only what it owns.";
+
+            /// <summary>Summary of GetInstitutions.</summary>
+            public const string GetInstitutionsSummary = "Get the institutions";
+
+            /// <summary>Description of GetInstitutions.</summary>
+            public const string GetInstitutionsDescription = "Returns one page of the institutions of the signed-in user's diocese (server-side paging, search by name or code prefix, sort by name, type, owner, parish, establishedOn or status, optional owner kind, type and status filters).";
+
+            /// <summary>Summary of GetInstitution.</summary>
+            public const string GetInstitutionSummary = "Get an institution";
+
+            /// <summary>Description of GetInstitution.</summary>
+            public const string GetInstitutionDescription = "Returns one institution of the signed-in user's diocese with its owner, parish, address, counts and whether the diocese may change it.";
+
+            /// <summary>Summary of GetInstitutionOptions.</summary>
+            public const string GetInstitutionOptionsSummary = "Get the institution options";
+
+            /// <summary>Description of GetInstitutionOptions.</summary>
+            public const string GetInstitutionOptionsDescription = "Returns the active institution types, the live parishes of the signed-in user's diocese, the job role categories and the document types.";
+
+            /// <summary>Summary of GetSimilarInstitutions.</summary>
+            public const string GetSimilarInstitutionsSummary = "Get similar institution names";
+
+            /// <summary>Description of GetSimilarInstitutions.</summary>
+            public const string GetSimilarInstitutionsDescription = "Returns at most ten live institutions of the signed-in user's diocese whose name is the same as or similar to the name typed (St / Saint, punctuation and spaces ignored).";
+
+            /// <summary>Summary of GetInstitutionAdministrators.</summary>
+            public const string GetInstitutionAdministratorsSummary = "Get the administrators of an institution";
+
+            /// <summary>Description of GetInstitutionAdministrators.</summary>
+            public const string GetInstitutionAdministratorsDescription = "Returns the current administrators of an institution of the signed-in user's diocese and whether their sign-in account exists yet.";
+
+            /// <summary>Summary of SaveInstitution.</summary>
+            public const string SaveInstitutionSummary = "Add an institution";
+
+            /// <summary>Description of SaveInstitution.</summary>
+            public const string SaveInstitutionDescription = "Adds an institution owned by the signed-in user's diocese or an Independent Catholic one, with the starter job roles of its type and, when given, its first administrator.";
+
+            /// <summary>Summary of UpdateInstitution.</summary>
+            public const string UpdateInstitutionSummary = "Update an institution";
+
+            /// <summary>Description of UpdateInstitution.</summary>
+            public const string UpdateInstitutionDescription = "Updates the owner fields of an institution the signed-in user's diocese owns; the institution's own fields are kept by the institution.";
+
+            /// <summary>Summary of CloseInstitution.</summary>
+            public const string CloseInstitutionSummary = "Close an institution";
+
+            /// <summary>Description of CloseInstitution.</summary>
+            public const string CloseInstitutionDescription = "Closes an institution the signed-in user's diocese owns, with the closing date and reason; it stays in the register as closed.";
+
+            /// <summary>Summary of ReopenInstitution.</summary>
+            public const string ReopenInstitutionSummary = "Reopen an institution";
+
+            /// <summary>Description of ReopenInstitution.</summary>
+            public const string ReopenInstitutionDescription = "Reopens a closed institution the signed-in user's diocese owns.";
+
+            /// <summary>Summary of DeleteInstitution.</summary>
+            public const string DeleteInstitutionSummary = "Delete an institution";
+
+            /// <summary>Description of DeleteInstitution.</summary>
+            public const string DeleteInstitutionDescription = "Deletes an institution the signed-in user's diocese owns and that has no current staff other than its administrator (an institution with staff is closed instead).";
+        }
+
+        /// <summary>
+        /// Swagger texts of InstitutionParishController (phase IN0).
+        /// </summary>
+        public static class InstitutionParish
+        {
+            /// <summary>Text shown under the InstitutionParish controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The parishes that support an institution of the signed-in user's diocese (a regional school shared by several parishes; menu Institutions, feature 73): list, add, end and delete.";
+
+            /// <summary>Summary of GetSupportingParishes.</summary>
+            public const string GetSupportingParishesSummary = "Get the supporting parishes";
+
+            /// <summary>Description of GetSupportingParishes.</summary>
+            public const string GetSupportingParishesDescription = "Returns the current and past supporting parishes of an institution of the signed-in user's diocese, current ones first.";
+
+            /// <summary>Summary of SaveSupportingParish.</summary>
+            public const string SaveSupportingParishSummary = "Add a supporting parish";
+
+            /// <summary>Description of SaveSupportingParish.</summary>
+            public const string SaveSupportingParishDescription = "Adds a parish of the signed-in user's diocese as a supporting parish of an institution the diocese owns.";
+
+            /// <summary>Summary of EndSupportingParish.</summary>
+            public const string EndSupportingParishSummary = "End a supporting parish";
+
+            /// <summary>Description of EndSupportingParish.</summary>
+            public const string EndSupportingParishDescription = "Ends the support of a parish for an institution the signed-in user's diocese owns.";
+
+            /// <summary>Summary of DeleteSupportingParish.</summary>
+            public const string DeleteSupportingParishSummary = "Delete a supporting parish";
+
+            /// <summary>Description of DeleteSupportingParish.</summary>
+            public const string DeleteSupportingParishDescription = "Deletes a supporting parish entered by mistake from an institution the signed-in user's diocese owns.";
+        }
+
+        /// <summary>
+        /// Swagger texts of InstitutionImportController (phase IN0).
+        /// </summary>
+        public static class InstitutionImport
+        {
+            /// <summary>Text shown under the InstitutionImport controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The Import Institutions page of the signed-in user's diocese (menu Institutions, feature 73): the Excel template, the check of an uploaded workbook and the import of its valid rows.";
+
+            /// <summary>Summary of GetInstitutionTemplate.</summary>
+            public const string GetInstitutionTemplateSummary = "Download the import template";
+
+            /// <summary>Description of GetInstitutionTemplate.</summary>
+            public const string GetInstitutionTemplateDescription = "Returns the Excel template of the Institutions import with the type and parish lists of the signed-in user's diocese and the instructions.";
+
+            /// <summary>Summary of ValidateInstitutionImport.</summary>
+            public const string ValidateInstitutionImportSummary = "Check an import file";
+
+            /// <summary>Description of ValidateInstitutionImport.</summary>
+            public const string ValidateInstitutionImportDescription = "Reads an uploaded Institutions workbook and returns the errors and warnings of every row without saving anything.";
+
+            /// <summary>Summary of CommitInstitutionImport.</summary>
+            public const string CommitInstitutionImportSummary = "Import the valid rows";
+
+            /// <summary>Description of CommitInstitutionImport.</summary>
+            public const string CommitInstitutionImportDescription = "Checks the uploaded Institutions workbook again and saves every row without an error, each with the starter job roles of its type and its first administrator.";
+        }
+
+        /// <summary>
         /// Swagger text of MenCongregationWorkController and WomenCongregationWorkController (the works of a congregation present in the diocese, phase RC5, shared DPCommon
         /// service).
         /// </summary>

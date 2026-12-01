@@ -27,10 +27,10 @@ export const MEMBER_MESSAGES = Object.freeze({
   dateOfBirthInFuture: 'Date Of Birth Cannot Be In The Future.',
   emailRequired: 'Email Is Required.',
   emailInvalid: 'Enter A Valid Email Address.',
-  mobileInvalid: 'Enter A Valid Mobile Number.',
+  mobileInvalid: 'Enter A Mobile Number As (999) 999-9999.',
   addressTooLong: 'An Address Line Must Be 255 Characters Or Fewer.',
   cityTooLong: 'City Must Be 100 Characters Or Fewer.',
-  zipTooLong: 'Zip Code Must Be 20 Characters Or Fewer.',
+  zipInvalid: 'Enter A Valid Zip Code.',
   statusInvalid: 'Select A Valid Status.',
   entryDateInFuture: 'Entry Date Cannot Be In The Future.',
   firstProfessionInFuture: 'First Profession Date Cannot Be In The Future.',
@@ -83,7 +83,7 @@ export const ASSIGNMENT_MESSAGES = Object.freeze({
   cityRequired: 'City Is Required.',
   hostInstitutionTooLong: 'Host Institution Must Be 200 Characters Or Fewer.',
   addressTooLong: 'Address Must Be 255 Characters Or Fewer.',
-  phoneTooLong: 'Phone Must Be 20 Characters Or Fewer.',
+  phoneInvalid: 'Enter A Phone Number As (999) 999-9999.',
   emailInvalid: 'Enter A Valid Email Address.',
   expectedReturnBeforeStart: 'Expected Return Date Cannot Be Before Start Date.',
   returnBeforeStart: 'Return Date Cannot Be Before Start Date.',
@@ -95,8 +95,9 @@ export const ASSIGNMENT_MESSAGES = Object.freeze({
 const MEMBER_KINDS = ['1', '2', '3', '4']
 const MEMBER_STATUS = /^[1-7]$/
 
-/** A phone number: digits and the usual separators (`ReligiousPersonLimits`). */
-const PHONE_PATTERN = /^[0-9+()\-.\s]+$/
+/** A US phone number as the form shapes it while it is typed: exactly ten digits as `(999) 999-9999`. */
+const PHONE_PATTERN = /^\(\d{3}\) \d{3}-\d{4}$/
+const ZIP_PATTERN = /^\d{5}(-\d{4})?$/
 
 /** The kinds whose place is chosen from a list (residence, congregation work, parish institution, parish) and those typed (office, other / external). */
 const LIST_KINDS = ['1', '2', '3', '4']
@@ -127,11 +128,11 @@ export const memberSchema = (isNew: boolean) =>
       lastName: z.string().trim().min(1, MEMBER_MESSAGES.lastNameRequired).max(MEMBER_FIELD_LIMITS.name, MEMBER_MESSAGES.personNameTooLong),
       dateOfBirth: z.string().min(1, MEMBER_MESSAGES.dateOfBirthRequired).refine((value) => !isFutureIsoDate(value), MEMBER_MESSAGES.dateOfBirthInFuture),
       email: z.string().trim().min(1, MEMBER_MESSAGES.emailRequired).pipe(optionalEmail(MEMBER_MESSAGES.emailInvalid)),
-      mobile: z.string().trim().refine((value) => value === '' || (value.length <= MEMBER_FIELD_LIMITS.phone && PHONE_PATTERN.test(value)), MEMBER_MESSAGES.mobileInvalid),
+      mobile: z.string().trim().refine((value) => value === '' || PHONE_PATTERN.test(value), MEMBER_MESSAGES.mobileInvalid),
       addressLine1: z.string().trim().max(MEMBER_FIELD_LIMITS.address, MEMBER_MESSAGES.addressTooLong),
       addressLine2: z.string().trim().max(MEMBER_FIELD_LIMITS.address, MEMBER_MESSAGES.addressTooLong),
       city: z.string().trim().max(MEMBER_FIELD_LIMITS.city, MEMBER_MESSAGES.cityTooLong),
-      zipCode: z.string().trim().max(MEMBER_FIELD_LIMITS.zip, MEMBER_MESSAGES.zipTooLong),
+      zipCode: z.string().trim().refine((value) => value === '' || ZIP_PATTERN.test(value), MEMBER_MESSAGES.zipInvalid),
       entryDate: notFuture(MEMBER_MESSAGES.entryDateInFuture),
       firstProfessionDate: notFuture(MEMBER_MESSAGES.firstProfessionInFuture),
       perpetualProfessionDate: notFuture(MEMBER_MESSAGES.perpetualProfessionInFuture),
@@ -211,7 +212,7 @@ export const absenceSchema = (needsMember: boolean) =>
       city: z.string().trim().min(1, ASSIGNMENT_MESSAGES.cityRequired).max(ASSIGNMENT_FIELD_LIMITS.city, ASSIGNMENT_MESSAGES.cityTooLong),
       hostInstitution: z.string().trim().max(ASSIGNMENT_FIELD_LIMITS.hostInstitution, ASSIGNMENT_MESSAGES.hostInstitutionTooLong),
       addressAbroad: z.string().trim().max(ASSIGNMENT_FIELD_LIMITS.address, ASSIGNMENT_MESSAGES.addressTooLong),
-      contactPhone: z.string().trim().max(ASSIGNMENT_FIELD_LIMITS.phone, ASSIGNMENT_MESSAGES.phoneTooLong),
+      contactPhone: z.string().trim().refine((value) => value === '' || PHONE_PATTERN.test(value), ASSIGNMENT_MESSAGES.phoneInvalid),
       contactEmail: optionalEmail(ASSIGNMENT_MESSAGES.emailInvalid),
       startDate: z.string().min(1, ASSIGNMENT_MESSAGES.startDateRequired),
       expectedReturnDate: z.string(),

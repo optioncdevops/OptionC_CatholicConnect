@@ -90,12 +90,12 @@ function MemberForm({ existing }: MemberFormProps) {
         <FormSection id="sectionContactDetails" title="Contact Details">
           <FormGrid cols={3}>
             <FormTextField id="txtMemberEmail" control={control} name="email" label="Email" required type="email" placeholder="Enter email" maxLength={MEMBER_FIELD_LIMITS.email} />
-            <FormTextField id="txtMemberMobileNumber" control={control} name="mobile" label="Mobile Number" type="tel" placeholder="Enter mobile number" maxLength={MEMBER_FIELD_LIMITS.phone} />
+            <FormTextField id="txtMemberMobileNumber" control={control} name="mobile" label="Mobile Number" type="tel" placeholder="Enter mobile number" inputFormat="phone" />
           </FormGrid>
           <FormGrid>
             <FormAddressLines control={control} id="txtaMemberAddress" name1="addressLine1" name2="addressLine2" label="Address" maxLength={MEMBER_FIELD_LIMITS.address} />
             <FormTextField id="txtMemberCity" control={control} name="city" label="City" placeholder="Enter city" maxLength={MEMBER_FIELD_LIMITS.city} />
-            <FormTextField id="txtMemberZipCode" control={control} name="zipCode" label="Zip Code" placeholder="Enter zip code" maxLength={MEMBER_FIELD_LIMITS.zip} />
+            <FormTextField id="txtMemberZipCode" control={control} name="zipCode" label="Zip Code" placeholder="Enter zip code" inputFormat="zip" />
           </FormGrid>
         </FormSection>
 

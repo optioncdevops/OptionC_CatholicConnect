@@ -51,7 +51,7 @@ namespace CatholicConnect.Donor.Infrastructure.Models.Input.Survey
     }
 
     /// <summary>
-    /// Input DTO of Create Survey: an Admin's event survey (the event is required) or the SuperAdmin's default survey (no event).
+    /// Input DTO of Create Survey: an Admin's event survey (with the event) or his organisation's default survey (no event).
     /// </summary>
     public class SurveyCreateDTO: SurveyBaseDTO
     {

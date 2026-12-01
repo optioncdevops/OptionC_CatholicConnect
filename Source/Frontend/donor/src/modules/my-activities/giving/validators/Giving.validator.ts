@@ -42,6 +42,10 @@ export const GIVING_MESSAGES = Object.freeze({
   dayOfMonthRange: 'Choose Date Must Be Between 1 And 28.',
   groupRequired: 'Group Is Required.',
   categoryRequired: 'Category Is Required.',
+  /** The API's text (`PaymentMethodChoiceRequired`). */
+  paymentChoiceRequired: 'Select A Payment Method Or Add A New One.',
+  /** The note under Payment Method of a schedule (the instalments are charged later). */
+  recurringChargedToPrimary: 'Recurring Payments Are Charged To Your Primary Payment Method.',
   prayerIntentionTooLong: `Prayer Intention Must Be At Most ${String(GIVING_FIELD_LIMITS.prayerIntention)} Characters.`,
   /** The API's refusal when the organisation cannot take payments (shown beside a disabled Pay, as the legacy note). */
   paymentNotAvailable: 'Online Payment Is Not Available For This Organization.',
@@ -104,14 +108,21 @@ export const maximumAuthorizedUntil = (from: string): string => shiftIsoDate(fro
 export const authorizedUntilBounds = (frequency: string, effectiveFrom: string, today: string): { min: string; max: string | undefined } =>
   effectiveFrom === '' ? { min: today, max: undefined } : { min: minimumAuthorizedUntil(frequency, effectiveFrom), max: maximumAuthorizedUntil(effectiveFrom) }
 
+/**
+ * True when the donation needs a Payment Method (the API's `PaymentChoiceDTOValidator`): every new donation of any frequency (a schedule is
+ * charged later to the Primary method), and an edit only when it is One Time (Immediate) (a money pledge paid now).
+ */
+export const needsPayment = (isEdit: boolean, frequency: string): boolean => !isEdit || frequency === FREQUENCY_IDS.oneTime
+
 /** True when the amount has at most two decimals. */
 const hasTwoDecimalsAtMost = (value: number): boolean => Math.abs(value * 100 - Math.round(value * 100)) < 1e-6
 
 /**
  * The schema of Make Donation, a preview of the API validator with the same texts. `today` is `yyyy-MM-dd`; `isOrganization` hides the
- * frequency (always one-time) and requires a category; the amount is the chosen button or the typed Other amount.
+ * frequency (always one-time) and requires a category; `isEdit` limits the Payment Method to an edit paid now (`needsPayment`); the amount is
+ * the chosen button or the typed Other amount.
  */
-export const donationSchema = (today: string, isOrganization: boolean) =>
+export const donationSchema = (today: string, isOrganization: boolean, isEdit: boolean) =>
   z
     .object({
       amountChoice: z.enum(['100', '200', '500', 'other']),
@@ -127,6 +138,7 @@ export const donationSchema = (today: string, isOrganization: boolean) =>
       categoryId: z.string(),
       hasPrayer: z.boolean(),
       prayerIntention: z.string(),
+      paymentChoice: z.string(),
     })
     .superRefine((values, ctx) => {
       const issue = (path: string[], message: string) => { ctx.addIssue({ code: 'custom', path, message }) }
@@ -156,6 +168,7 @@ export const donationSchema = (today: string, isOrganization: boolean) =>
 
       if (values.donorTypeId === PAY_AS_IDS.group && values.groupId === '') issue(['groupId'], GIVING_MESSAGES.groupRequired)
       if (values.hasPrayer && values.prayerIntention.length > GIVING_FIELD_LIMITS.prayerIntention) issue(['prayerIntention'], GIVING_MESSAGES.prayerIntentionTooLong)
+      if (needsPayment(isEdit, isOrganization ? FREQUENCY_IDS.oneTime : values.frequency) && values.paymentChoice === '') issue(['paymentChoice'], GIVING_MESSAGES.paymentChoiceRequired)
     })
 
 /** The answer limits of the post-donation survey (`Survey.DonorAnsweredDetails.Answer` varchar(100), the API's `SurveyAnswerValidator`). */

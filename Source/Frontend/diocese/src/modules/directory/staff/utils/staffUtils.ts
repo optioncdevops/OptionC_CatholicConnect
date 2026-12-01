@@ -1,6 +1,7 @@
 import type { TableState } from '@app/components/dataTable'
 import { ApiError } from '@app/config/httpClient'
 import { isoDatePart } from '@app/utilities/dateFormat'
+import { formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   StaffDetail, StaffFormValues, StaffGender, StaffImportResult, StaffInput, StaffLookup, StaffMissionParishOption, StaffParishOption, StaffQuery, StaffStateOption, StaffSummary,
@@ -78,21 +79,21 @@ export const toFormValues = ({ staff, roleIds }: StaffDetail): StaffFormValues =
   missionParishId: idToText(staff.missionParishId),
   roleIds: roleIds.map((roleId) => idToText(roleId)),
   primaryRoleId: idToText(staff.primaryRoleId),
-  mobile: staff.mobile ?? '',
+  mobile: formatUsPhone(staff.mobile),
   contactEmail: staff.contactEmail ?? '',
   addressLine1: staff.addressLine1 ?? '',
   addressLine2: staff.addressLine2 ?? '',
   city: staff.city ?? '',
   countryId: idToText(staff.countryId),
   stateId: idToText(staff.stateId),
-  zipCode: staff.zipCode ?? '',
+  zipCode: formatUsZip(staff.zipCode),
   mailingSameAsAddress: staff.mailingSameAsAddress,
   mailingAddressLine1: staff.mailingAddressLine1 ?? '',
   mailingAddressLine2: staff.mailingAddressLine2 ?? '',
   mailingCity: staff.mailingCity ?? '',
   mailingCountryId: idToText(staff.mailingCountryId),
   mailingStateId: idToText(staff.mailingStateId),
-  mailingZipCode: staff.mailingZipCode ?? '',
+  mailingZipCode: formatUsZip(staff.mailingZipCode),
   loginEmail: staff.email,
   isLocked: staff.isLocked,
   isActive: staff.isActive,

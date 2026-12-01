@@ -72,23 +72,6 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Dashboard
             Assert.Equal([1030], _repository.Ids);
         }
 
-        /// <summary>The Super Admin counters answer the data with no user or organisation passed.</summary>
-        [Fact]
-        public async Task GetSuperAdminDashboard_AnswersTheCounters()
-        {
-            _repository.SuperAdminDashboard = new SuperAdminDashboardResult { OverallCount = 40, YearToDateCount = 6 };
-
-            var result = await Service().GetSuperAdminDashboardAsync();
-
-            Assert.Equal(ErrorCodes.Success, result.StatusCode);
-            Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
-            var data = Assert.IsType<SuperAdminDashboardResult>(result.ResultData);
-            Assert.Equal(40, data.OverallCount);
-            Assert.Equal(6, data.YearToDateCount);
-            Assert.Equal([nameof(IDashboardRepository.GetSuperAdminDashboardAsync)], _repository.Calls);
-            Assert.Empty(_repository.Ids);
-        }
-
         /// <summary>The notifications answer the items and the count and are read for the token's user.</summary>
         [Fact]
         public async Task GetNotifications_AnswersTheItems_ForTheTokenUser()
@@ -109,7 +92,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Dashboard
         [Fact]
         public async Task EmptyData_IsASuccess()
         {
-            ResultArgs[] results = [await Service().GetDonorDashboardAsync(), await Service().GetAdminDashboardAsync(), await Service().GetSuperAdminDashboardAsync(), await Service().GetNotificationsAsync()];
+            ResultArgs[] results = [await Service().GetDonorDashboardAsync(), await Service().GetAdminDashboardAsync(), await Service().GetNotificationsAsync()];
 
             Assert.All(results, result =>
             {
@@ -125,8 +108,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Dashboard
             Assert.Null(admin.Counts.LicenceDaysLeft);
             Assert.Empty(admin.UpcomingEvents);
             Assert.Empty(admin.Chart);
-            Assert.Equal(0, Assert.IsType<SuperAdminDashboardResult>(results[2].ResultData).OverallCount);
-            var bell = Assert.IsType<DashboardNotificationResult>(results[3].ResultData);
+            var bell = Assert.IsType<DashboardNotificationResult>(results[2].ResultData);
             Assert.Empty(bell.Items);
             Assert.Equal(0, bell.TotalCount);
         }
@@ -137,7 +119,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Dashboard
         {
             _repository.Throws = true;
 
-            ResultArgs[] results = [await Service().GetDonorDashboardAsync(), await Service().GetAdminDashboardAsync(), await Service().GetSuperAdminDashboardAsync(), await Service().GetNotificationsAsync()];
+            ResultArgs[] results = [await Service().GetDonorDashboardAsync(), await Service().GetAdminDashboardAsync(), await Service().GetNotificationsAsync()];
 
             Assert.All(results, result =>
             {
@@ -145,7 +127,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Dashboard
                 Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
                 Assert.Null(result.ResultData);
             });
-            Assert.Equal(["The Donor dashboard of user 12 in organisation 1030 failed.", "The Admin dashboard of user 12 in organisation 1030 failed.", "The Super Admin dashboard of user 12 in organisation 1030 failed.", "The Notifications dashboard of user 12 in organisation 1030 failed."], _logger.Messages);
+            Assert.Equal(["The Donor dashboard of user 12 in organisation 1030 failed.", "The Admin dashboard of user 12 in organisation 1030 failed.", "The Notifications dashboard of user 12 in organisation 1030 failed."], _logger.Messages);
         }
     }
 }

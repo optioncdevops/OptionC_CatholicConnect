@@ -162,7 +162,7 @@ SELECT CONCAT(@A, '|', @B, '|', (SELECT UserId FROM dbo.UserDetails WHERE Email 
     $adminToken = Get-Token $mail.admin $pass.admin
     $adminBToken = Get-Token $mail.adminB $pass.adminB
     $donorToken = Get-Token $mail.donor $pass.donor
-    Add-Case 'D2-00' 'Setup: the SuperAdmin, the Admins of organisations A and B and a donor of A sign in' 'four tokens' "sa=$([bool]$saToken) admin=$([bool]$adminToken) adminB=$([bool]$adminBToken) donor=$([bool]$donorToken)" ([bool]$saToken -and [bool]$adminToken -and [bool]$adminBToken -and [bool]$donorToken)
+    Add-Case 'D2-00' 'Setup: the Admins of organisations A and B and a donor of A sign in; the retired SuperAdmin account gets no token (script 070)' 'three tokens; no SuperAdmin token' "sa=$([bool]$saToken) admin=$([bool]$adminToken) adminB=$([bool]$adminBToken) donor=$([bool]$donorToken)" (-not [bool]$saToken -and [bool]$adminToken -and [bool]$adminBToken -and [bool]$donorToken)
     #endregion
 
     #region Event
@@ -179,7 +179,7 @@ SELECT CONCAT(
     $r = Invoke-Api 'GET' 'Event/GetList' $null ''
     $d = Invoke-Api 'GET' 'Event/GetList' $null $donorToken
     $s = Invoke-Api 'GET' 'Event/GetList' $null $saToken
-    Add-Case 'D2-E02' 'Event list without a token; as a Donor; as the SuperAdmin' '401; 403; 403' "$($r.Status); $($d.Status); $($s.Status)" ($r.Status -eq 401 -and $d.Status -eq 403 -and $s.Status -eq 403)
+    Add-Case 'D2-E02' 'Event list without a token; as a Donor; as the retired SuperAdmin (no token)' '401; 403; 401' "$($r.Status); $($d.Status); $($s.Status)" ($r.Status -eq 401 -and $d.Status -eq 403 -and $s.Status -eq 401)
 
     $form = [ordered]@{ eventName = "E2E Feast $tag"; description = 'Fictional event of the end-to-end check'; startDate = (& $day 10); startTime = '09:00:00'; endDate = (& $day 12); endTime = '17:30:00'; location = 'Parish Hall'; isFundRaising = $true; targetAmount = 2500.50; statusId = 1; isGlobalShare = $false
         items = @([ordered]@{ itemName = 'Chairs'; requiredQuantity = 40; purpose = 'Seating'; dateFrom = (& $day 5); dateTo = (& $day 12); isActive = $true }, [ordered]@{ itemName = 'Tables'; requiredQuantity = 8; isActive = $true }) }
@@ -293,7 +293,7 @@ SELECT CONCAT(
     $r = Invoke-Api 'GET' 'Category/GetList' $null ''
     $d = Invoke-Api 'GET' 'Category/GetList' $null $donorToken
     $s = Invoke-Api 'GET' 'Category/GetPicker' $null $saToken
-    Add-Case 'D2-C01' 'Category list without a token; as a Donor; picker as the SuperAdmin' '401; 403; 403' "$($r.Status); $($d.Status); $($s.Status)" ($r.Status -eq 401 -and $d.Status -eq 403 -and $s.Status -eq 403)
+    Add-Case 'D2-C01' 'Category list without a token; as a Donor; picker as the retired SuperAdmin (no token)' '401; 403; 401' "$($r.Status); $($d.Status); $($s.Status)" ($r.Status -eq 401 -and $d.Status -eq 403 -and $s.Status -eq 401)
 
     $r = Invoke-Api 'GET' 'Category/GetList?pageSize=100' $null $adminToken
     $rows = @($r.Data.items)
@@ -381,7 +381,7 @@ SELECT CONCAT(@GA, '|', @GB);
     $r = Invoke-Api 'GET' 'InHand/GetFormData' $null ''
     $d = Invoke-Api 'POST' 'InHand/Create' @{ donorId = $donorId; eventId = $plainEvent; donationTypeId = 1; amount = 5 } $donorToken
     $s = Invoke-Api 'GET' 'InHand/GetFormData' $null $saToken
-    Add-Case 'D2-H01' 'In-hand form lists without a token; a save as a Donor; the form lists as the SuperAdmin' '401; 403; 403' "$($r.Status); $($d.Status); $($s.Status)" ($r.Status -eq 401 -and $d.Status -eq 403 -and $s.Status -eq 403)
+    Add-Case 'D2-H01' 'In-hand form lists without a token; a save as a Donor; the form lists as the retired SuperAdmin (no token)' '401; 403; 401' "$($r.Status); $($d.Status); $($s.Status)" ($r.Status -eq 401 -and $d.Status -eq 403 -and $s.Status -eq 401)
 
     $f = Invoke-Api 'GET' 'InHand/GetFormData' $null $adminToken
     $fd = @($f.Data.donors | ForEach-Object { $_.userId }); $fg = @($f.Data.groups | ForEach-Object { $_.groupId }); $fe = @($f.Data.events | ForEach-Object { $_.eventId }); $fc = @($f.Data.categories | ForEach-Object { $_.categoryId })
@@ -470,7 +470,7 @@ SELECT CONCAT(@GA, '|', @GB);
     $r = Invoke-Api 'GET' 'Donation/GetInHand' $null ''
     $d = Invoke-Api 'GET' 'Donation/GetCheques' $null $donorToken
     $s = Invoke-Api 'PUT' 'Donation/SetChequeStatus' @{ chequeId = $cheques[0]; approve = $true } $saToken
-    Add-Case 'D2-D01' 'In-hand list without a token; cheque list as a Donor; cheque approve as the SuperAdmin' '401; 403; 403' "$($r.Status); $($d.Status); $($s.Status)" ($r.Status -eq 401 -and $d.Status -eq 403 -and $s.Status -eq 403)
+    Add-Case 'D2-D01' 'In-hand list without a token; cheque list as a Donor; cheque approve as the retired SuperAdmin (no token)' '401; 403; 401' "$($r.Status); $($d.Status); $($s.Status)" ($r.Status -eq 401 -and $d.Status -eq 403 -and $s.Status -eq 401)
 
     $ih = Invoke-Api 'GET' 'Donation/GetInHand?pageSize=100' $null $adminToken
     $names = @($ih.Data.items | ForEach-Object { $_.giftName })
@@ -554,7 +554,7 @@ SELECT CONCAT((SELECT UserId FROM dbo.UserDetails WHERE Email = '$($mail.donor2)
     $a = Invoke-Api 'GET' 'Commitment/GetMine' $null $adminToken
     $s = Invoke-Api 'GET' 'Commitment/GetEventPicker' $null $saToken
     $p = Invoke-Api 'PUT' 'Commitment/SavePledges' @{ eventId = $giftEvent; donorTypeId = 1; lines = @(@{ itemId = $blankets; quantity = 1; committedOn = (& $day 3) }) } $adminToken
-    Add-Case 'D2-P01' 'My Commitments without a token; as an Admin; event picker as the SuperAdmin; a save as an Admin' '401; 403; 403; 403' "$($r.Status); $($a.Status); $($s.Status); $($p.Status)" ($r.Status -eq 401 -and $a.Status -eq 403 -and $s.Status -eq 403 -and $p.Status -eq 403)
+    Add-Case 'D2-P01' 'My Commitments without a token; as an Admin; event picker as the retired SuperAdmin (no token); a save as an Admin' '401; 403; 401; 403' "$($r.Status); $($a.Status); $($s.Status); $($p.Status)" ($r.Status -eq 401 -and $a.Status -eq 403 -and $s.Status -eq 401 -and $p.Status -eq 403)
 
     $p = Invoke-Api 'GET' 'Commitment/GetEventPicker' $null $donorToken
     $picked = @($p.Data | ForEach-Object { [int]$_.eventId })
@@ -620,7 +620,7 @@ SELECT CONCAT((SELECT UserId FROM dbo.UserDetails WHERE Email = '$($mail.donor2)
     $d = Invoke-Api 'GET' 'Pledge/GetList' $null $donorToken
     $s = Invoke-Api 'GET' 'Pledge/GetStatus' $null $saToken
     $c = Invoke-Api 'POST' 'Pledge/Confirm' @{ eventId = $giftEvent; lines = @(@{ commitmentId = $blanketPledge; quantity = 1; estimatedAmount = 0; receivedBy = $adminA }) } $donorToken
-    Add-Case 'D2-Q01' 'Pledges list without a token; as a Donor; status as the SuperAdmin; a confirm as a Donor' '401; 403; 403; 403' "$($r.Status); $($d.Status); $($s.Status); $($c.Status)" ($r.Status -eq 401 -and $d.Status -eq 403 -and $s.Status -eq 403 -and $c.Status -eq 403)
+    Add-Case 'D2-Q01' 'Pledges list without a token; as a Donor; status as the retired SuperAdmin (no token); a confirm as a Donor' '401; 403; 401; 403' "$($r.Status); $($d.Status); $($s.Status); $($c.Status)" ($r.Status -eq 401 -and $d.Status -eq 403 -and $s.Status -eq 401 -and $c.Status -eq 403)
 
     $l = Invoke-Api 'GET' "Pledge/GetList?eventId=$giftEvent&donorTypeId=1" $null $adminToken
     $rowsA = @($l.Data.items | ForEach-Object { "$($_.kindId):$($_.giftName):$($_.committedQuantity):$($_.amount)" })
