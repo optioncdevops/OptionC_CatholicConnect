@@ -72,6 +72,23 @@ namespace CatholicConnect.Report.API.Tests.Services
             Assert.NotEmpty(layout);
         }
 
+        [Theory]
+        [InlineData("BaptismCertificate?id=7&template=Classic", "Classic")]
+        [InlineData("BaptismCertificate?id=7&template=Modern", "Modern")]
+        [InlineData("HolyCommunionCertificate?id=7&template=Classic", "Classic")]
+        [InlineData("HolyCommunionCertificate?id=7&template=Modern", "Modern")]
+        [InlineData("ConfirmationCertificate?id=7&template=Classic", "Classic")]
+        [InlineData("ConfirmationCertificate?id=7&template=Modern", "Modern")]
+        [InlineData("MatrimonyCertificate?id=7&template=Classic", "Classic")]
+        [InlineData("MatrimonyCertificate?id=7&template=Modern", "Modern")]
+        public void GetData_CertificateTemplate_ReturnsTheLayoutOfTheTemplate(string url, string template)
+        {
+            byte[] layout = Storage().GetData(url);
+
+            Assert.NotEmpty(layout);
+            Assert.Contains(template, System.Text.Encoding.UTF8.GetString(layout), StringComparison.Ordinal);
+        }
+
         [Fact]
         public async Task AfterGetDataAsync_ConfirmationCertificateWithId_PassesTheIdAndSetsTheRow()
         {
@@ -147,7 +164,11 @@ namespace CatholicConnect.Report.API.Tests.Services
         [InlineData("ConfirmationCertificate?id=7", true)]
         [InlineData("HolyCommunionCertificate?id=7", true)]
         [InlineData("MatrimonyCertificate?id=7", true)]
+        [InlineData("BaptismCertificate?id=7&template=Classic", true)]
+        [InlineData("MatrimonyCertificate?id=7&template=Modern", true)]
+        [InlineData("ConfirmationCertificate?id=7&template=Unknown", true)]
         [InlineData("Unknown", false)]
+        [InlineData("Unknown?template=Classic", false)]
         public void IsValidUrl_ReportName_ReturnsWhetherTheReportIsKnown(string url, bool expected)
         {
             Assert.Equal(expected, Storage().IsValidUrl(url));

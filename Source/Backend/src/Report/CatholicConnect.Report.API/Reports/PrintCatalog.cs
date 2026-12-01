@@ -1,8 +1,9 @@
 namespace CatholicConnect.Report.API.Reports
 {
     /// <summary>
-    /// The names of the reports the DevExpress viewer can open (the four sacrament certificates) and the name of their URL parameter. A report URL is
-    /// "{ReportName}?id={entry id}" (for example "BaptismCertificate?id=7"); the parish app uses the same names (REPORT_VIEWER in reportUtils.ts).
+    /// The names of the reports the DevExpress viewer can open (the four sacrament certificates), the names of their URL parameters and the template codes
+    /// of their layouts. A report URL is "{ReportName}?id={entry id}&amp;template={code}" (for example "BaptismCertificate?id=7&amp;template=Classic"); the parish
+    /// app uses the same names (REPORT_VIEWER in reportUtils.ts).
     /// </summary>
     public static class PrintCatalog
     {
@@ -20,5 +21,20 @@ namespace CatholicConnect.Report.API.Reports
 
         /// <summary>The entry id parameter of the sacrament certificates (a positive integer; the frontend sends it as "id").</summary>
         public const string IdParameter = "id";
+
+        /// <summary>
+        /// The layout parameter of the sacrament certificates: the template code the parish chose in Report Settings (Parish.CertificateTemplate.Code), for example
+        /// "BaptismCertificate?id=7&amp;template=Classic". A missing or unknown code prints the Standard layout (LayoutFactory).
+        /// </summary>
+        public const string TemplateParameter = "template";
+
+        /// <summary>The template code of the first layout of each certificate (the Parish.CertificateTemplate default row of each sacrament).</summary>
+        public const string StandardTemplate = "Standard";
+
+        /// <summary>The template code of the black-and-white ornate layout of each certificate (Reports/SacramentCertificates/{Sacrament}/{Sacrament}ClassicCertificateReport).</summary>
+        public const string ClassicTemplate = "Classic";
+
+        /// <summary>The template code of the red caption-and-line layout of each certificate (Reports/SacramentCertificates/{Sacrament}/{Sacrament}ModernCertificateReport).</summary>
+        public const string ModernTemplate = "Modern";
     }
 }

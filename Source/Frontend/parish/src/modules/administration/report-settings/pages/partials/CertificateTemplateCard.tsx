@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormRadioGroup, FormSection } from '@app/components/formControls'
+import { Form, FormActions, FormImageChoiceGroup, FormSection } from '@app/components/formControls'
 import { Show } from '@app/components/layout'
 import { Button, Icon } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -23,7 +23,7 @@ export interface CertificateTemplateCardProps {
 }
 
 /**
- * One sacrament on Report Settings: its templates as radio options (the one the parish prints is checked) and Save / Cancel. Each card saves on its
+ * One sacrament on Report Settings: its templates as picture cards (the one the parish prints is marked; a click on a card chooses it) and Save / Cancel. Each card saves on its
  * own, so a change to one sacrament never posts the others. A Read Only role sees the choice and no buttons.
  */
 export function CertificateTemplateCard({ pageTitle, section, templates, readOnly }: CertificateTemplateCardProps) {
@@ -68,7 +68,7 @@ export function CertificateTemplateCard({ pageTitle, section, templates, readOnl
   return (
     <Form id={`form${section.key}Template`} onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle} dirty={isDirty} submitting={isSubmitting} readOnly={readOnly}>
       <FormSection id={`section${section.key}Template`} title={section.title}>
-        <FormRadioGroup id={`rdo${section.key}Template`} control={control} name="templateId" legend="Template" options={toTemplateOptions(templates)} />
+        <FormImageChoiceGroup id={`rdo${section.key}Template`} control={control} name="templateId" legend={`${section.title} Template`} options={toTemplateOptions(section, templates)} />
         <Show when={!readOnly}>
           <FormActions variant="inline">
             <Button startIcon={<Icon as={Save} />} id={`btnSave${section.key}Template`} type="submit" variant="primary" loading={isSubmitting} disabled={!isDirty}>Save</Button>

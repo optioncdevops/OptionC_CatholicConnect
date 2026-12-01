@@ -29,12 +29,13 @@ namespace CatholicConnect.Report.API.Services
         public override bool IsValidUrl(string url)
         {
             ArgumentNullException.ThrowIfNull(url);
-            using var report = LayoutFactory.GetReport(url.Split('?', 2)[0]);
+            using var report = LayoutFactory.GetReport(url);
             return report != null;
         }
 
         /// <summary>
-        /// Gives the layout of the named report, without data.
+        /// Gives the layout of the named report, without data: the layout of the URL's "template" parameter (the parish's Report Settings choice), or the
+        /// Standard layout when the parameter is missing or unknown (LayoutFactory.GetReport).
         /// </summary>
         /// <param name="url">The report URL.</param>
         /// <returns>The report layout as XML.</returns>
@@ -42,7 +43,7 @@ namespace CatholicConnect.Report.API.Services
         public override byte[] GetData(string url)
         {
             ArgumentNullException.ThrowIfNull(url);
-            using var report = LayoutFactory.GetReport(url.Split('?', 2)[0]) ?? throw new FaultException(ReportMessages.ReportNotFound);
+            using var report = LayoutFactory.GetReport(url) ?? throw new FaultException(ReportMessages.ReportNotFound);
             using var stream = new MemoryStream();
             report.SaveLayoutToXml(stream);
             return stream.ToArray();
