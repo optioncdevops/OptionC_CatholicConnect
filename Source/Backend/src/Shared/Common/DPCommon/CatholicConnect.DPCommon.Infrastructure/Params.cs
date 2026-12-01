@@ -821,5 +821,62 @@ namespace CatholicConnect.DPCommon.Infrastructure
             /// <summary>Whether a failed queue row is given up.</summary>
             public const string GiveUp = "@GiveUp";
         }
+
+        /// <summary>
+        /// Parameters of dbo.usp_Institution_Manage (the institution register, phase IN0, script 623).
+        /// </summary>
+        public static class Institution
+        {
+            /// <summary>The diocese's own code of the institution.</summary>
+            public const string Code = "@Code";
+
+            /// <summary>The institution type (dbo.InstitutionType.Id); NULL for no filter on the list.</summary>
+            public const string InstitutionTypeId = "@InstitutionTypeId";
+
+            /// <summary>The owner kind (1 Diocese, 2 Parish, 3 Congregation, 4 Independent Catholic); NULL for no filter on the list.</summary>
+            public const string SponsorKind = "@SponsorKind";
+
+            /// <summary>The parish the institution is located in.</summary>
+            public const string LocatedInParishId = "@LocatedInParishId";
+
+            /// <summary>The date the diocese recognised an Independent Catholic institution.</summary>
+            public const string CatholicRecognitionOn = "@CatholicRecognitionOn";
+
+            /// <summary>The date the institution was established.</summary>
+            public const string EstablishedOn = "@EstablishedOn";
+
+            /// <summary>The date the institution closed.</summary>
+            public const string ClosedOn = "@ClosedOn";
+
+            /// <summary>The reason of the closing.</summary>
+            public const string ClosedReason = "@ClosedReason";
+
+            /// <summary>The first name of the first Admin.</summary>
+            public const string AdminFirstName = "@AdminFirstName";
+
+            /// <summary>The last name of the first Admin.</summary>
+            public const string AdminLastName = "@AdminLastName";
+
+            /// <summary>The e-mail of the first Admin.</summary>
+            public const string AdminEmail = "@AdminEmail";
+        }
+
+        /// <summary>
+        /// Parameters of dbo.usp_InstitutionParish_Manage (the supporting parishes of an institution, script 624).
+        /// </summary>
+        public static class InstitutionParish
+        {
+            /// <summary>The institution (dbo.Institution.Id).</summary>
+            public const string InstitutionId = "@InstitutionId";
+        }
+
+        /// <summary>
+        /// Parameters of dbo.usp_InstitutionImport_Manage (the Institutions import, script 625).
+        /// </summary>
+        public static class InstitutionImport
+        {
+            /// <summary>The rows of the file as one JSON array.</summary>
+            public const string Rows = "@Rows";
+        }
     }
 }

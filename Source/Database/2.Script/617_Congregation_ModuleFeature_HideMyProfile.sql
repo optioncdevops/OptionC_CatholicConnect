@@ -1,5 +1,5 @@
 -- =============================================================================================================
--- Script      : 580_Congregation_ModuleFeature_HideMyProfile.sql
+-- Script      : 617_Congregation_ModuleFeature_HideMyProfile.sql
 -- Database    : optionccom_parish
 -- Schema      : Congregation
 -- Purpose     : Takes "My Profile" (feature 11) out of the Congregation portal's sidebar (owner, 2026-11-26).

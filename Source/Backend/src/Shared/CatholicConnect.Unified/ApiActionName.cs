@@ -960,6 +960,57 @@ namespace CatholicConnect.Unified
             /// <summary>Returns one work of a congregation (MenCongregationWork and WomenCongregationWork controllers).</summary>
             public const string GetWork = nameof(GetWork);
 
+            /// <summary>Get the institutions (InstitutionController).</summary>
+            public const string GetInstitutions = nameof(GetInstitutions);
+
+            /// <summary>Get an institution (InstitutionController).</summary>
+            public const string GetInstitution = nameof(GetInstitution);
+
+            /// <summary>Get the institution options (InstitutionController).</summary>
+            public const string GetInstitutionOptions = nameof(GetInstitutionOptions);
+
+            /// <summary>Get similar institution names (InstitutionController).</summary>
+            public const string GetSimilarInstitutions = nameof(GetSimilarInstitutions);
+
+            /// <summary>Get the administrators of an institution (InstitutionController).</summary>
+            public const string GetInstitutionAdministrators = nameof(GetInstitutionAdministrators);
+
+            /// <summary>Add an institution (InstitutionController).</summary>
+            public const string SaveInstitution = nameof(SaveInstitution);
+
+            /// <summary>Update an institution (InstitutionController).</summary>
+            public const string UpdateInstitution = nameof(UpdateInstitution);
+
+            /// <summary>Close an institution (InstitutionController).</summary>
+            public const string CloseInstitution = nameof(CloseInstitution);
+
+            /// <summary>Reopen an institution (InstitutionController).</summary>
+            public const string ReopenInstitution = nameof(ReopenInstitution);
+
+            /// <summary>Delete an institution (InstitutionController).</summary>
+            public const string DeleteInstitution = nameof(DeleteInstitution);
+
+            /// <summary>Get the supporting parishes (InstitutionParishController).</summary>
+            public const string GetSupportingParishes = nameof(GetSupportingParishes);
+
+            /// <summary>Add a supporting parish (InstitutionParishController).</summary>
+            public const string SaveSupportingParish = nameof(SaveSupportingParish);
+
+            /// <summary>End a supporting parish (InstitutionParishController).</summary>
+            public const string EndSupportingParish = nameof(EndSupportingParish);
+
+            /// <summary>Delete a supporting parish (InstitutionParishController).</summary>
+            public const string DeleteSupportingParish = nameof(DeleteSupportingParish);
+
+            /// <summary>Download the import template (InstitutionImportController).</summary>
+            public const string GetInstitutionTemplate = nameof(GetInstitutionTemplate);
+
+            /// <summary>Check an import file (InstitutionImportController).</summary>
+            public const string ValidateInstitutionImport = nameof(ValidateInstitutionImport);
+
+            /// <summary>Import the valid rows (InstitutionImportController).</summary>
+            public const string CommitInstitutionImport = nameof(CommitInstitutionImport);
+
             /// <summary>Returns one page of the congregation summary report (CongregationReportController; PortalReportController, Congregation portal).</summary>
             public const string GetSummary = nameof(GetSummary);
 
