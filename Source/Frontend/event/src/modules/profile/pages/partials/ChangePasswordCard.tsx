@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Check, KeyRound, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
+import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormGrid, FormRequiredNote, FormTextField } from '@app/components/form'
@@ -22,6 +23,7 @@ interface ChangePasswordCardProps {
 export function ChangePasswordCard({ pageTitle }: ChangePasswordCardProps) {
   //#region Hooks
   const change = useChangePassword()
+  const navigate = useNavigate()
   //#endregion
 
   //#region States
@@ -52,6 +54,7 @@ export function ChangePasswordCard({ pageTitle }: ChangePasswordCardProps) {
   const handleCancel = () => {
     setFormError(undefined)
     reset(emptyChangePassword())
+    void navigate('/')
   }
   //#endregion
 
@@ -75,7 +78,7 @@ export function ChangePasswordCard({ pageTitle }: ChangePasswordCardProps) {
             ))}
           </Stack>
         </Show>
-        <FormActions variant="inline">
+        <FormActions variant="centered">
           <Button startIcon={<Icon as={KeyRound} />} id="btnChangePassword" type="submit" variant="primary" loading={isSubmitting}>Change Password</Button>
           <Button startIcon={<Icon as={X} />} id="btnCancelPassword" variant="outline" onClick={handleCancel}>Cancel</Button>
         </FormActions>

@@ -81,6 +81,15 @@ export function useSetTaskImportant() {
   })
 }
 
+/** The status dropdown of a row answers with the `ApiResult` for the page's toast; the checklist refetches. */
+export function useSetTaskStatus() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: ({ eventId, id, taskStatus }: { eventId: number; id: number; taskStatus: number }): Promise<ApiResult<null>> => checklistService.setStatus(eventId, id, taskStatus),
+    onSuccess: () => invalidateChecklist(client),
+  })
+}
+
 /** The save of the order answers with the `ApiResult` for the page's toast; the checklist refetches. */
 export function useSaveTaskOrder() {
   const client = useQueryClient()

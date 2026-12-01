@@ -342,6 +342,7 @@ namespace CatholicConnect.Event.API.Tests.Validators.Event
         [Theory]
         [InlineData(0)]
         [InlineData(3)]
+        [InlineData(4)]
         public void QueryDto_TabInRange_IsValid(int tab)
         {
             Assert.True(new EventQueryDTOValidator().Validate(new EventQueryDTO { Tab = tab }).IsValid);
@@ -349,7 +350,7 @@ namespace CatholicConnect.Event.API.Tests.Validators.Event
 
         [Theory]
         [InlineData(-1)]
-        [InlineData(4)]
+        [InlineData(5)]
         public void QueryDto_TabOutOfRange_FailsWithTabInvalid(int tab)
         {
             var result = new EventQueryDTOValidator().Validate(new EventQueryDTO { Tab = tab });

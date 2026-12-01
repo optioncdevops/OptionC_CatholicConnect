@@ -45,8 +45,11 @@ namespace CatholicConnect.Event.Infrastructure.Constants
         /// <summary>The list tab All.</summary>
         public const int TabAll = 0;
 
-        /// <summary>The list tab Past (the last one).</summary>
+        /// <summary>The list tab Past.</summary>
         public const int TabPast = 3;
+
+        /// <summary>The list tab Archived (the last one): the events that were archived.</summary>
+        public const int TabArchived = 4;
 
         /// <summary>The highest mode of an event (0 Offline, 1 Online).</summary>
         public const int ModeOfEventMax = 1;
@@ -207,6 +210,9 @@ namespace CatholicConnect.Event.Infrastructure.Constants
 
         /// <summary>The largest available quantity (legacy: 5 digits; 0 = unlimited).</summary>
         public const int QuantityMax = 99999;
+
+        /// <summary>The longest ticket name (the name of its ticket type row, nvarchar(50)).</summary>
+        public const int NameMaxLength = 50;
 
         /// <summary>The longest description (nvarchar(500), legacy 500).</summary>
         public const int DescriptionMaxLength = 500;

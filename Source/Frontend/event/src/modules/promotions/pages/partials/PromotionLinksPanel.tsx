@@ -3,10 +3,9 @@ import { Copy, Share2 } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { TextField } from '@app/components/form'
-import { Grid, Row, Show, Stack, Text } from '@app/components/layout'
+import { Grid, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Button, PrimaryCard, Icon, PageSpinner } from '@app/components/ui'
 import { openInNewTab } from '@app/utilities/openInNewTab'
-import { useEventBand } from '@modules/event-context'
 import { useShareLinks } from '../../hooks/usePromotions'
 import { COPIED_RESET_MS, copyText } from '../../utils/promotionUtils'
 
@@ -28,7 +27,6 @@ export function PromotionLinksPanel({ eventId, pageTitle }: PromotionLinksPanelP
   //#region States
   const [copied, setCopied] = useState<CopiedLink>(null)
   const links = useShareLinks(eventId)
-  const band = useEventBand(eventId)
   //#endregion
 
   //#region Effects
@@ -59,14 +57,6 @@ export function PromotionLinksPanel({ eventId, pageTitle }: PromotionLinksPanelP
         <Stack gap={4}>
           <Show when={links.data.isCompleted}>
             <Alert tone="warning" title={pageTitle}>This event is completed: its links are shown for reference.</Alert>
-          </Show>
-          <Show when={band.data}>
-            <PrimaryCard title="Share Preview">
-              <Stack gap={2}>
-                <Text id="txtMarketingPreviewName" weight="semibold">{links.data.eventName}</Text>
-                <Text id="txtMarketingPreviewDescription">{band.data?.description}</Text>
-              </Stack>
-            </PrimaryCard>
           </Show>
           <PrimaryCard title="Links">
             <Grid cols={2}>

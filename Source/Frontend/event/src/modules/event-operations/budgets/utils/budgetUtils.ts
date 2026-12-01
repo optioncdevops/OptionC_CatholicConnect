@@ -26,7 +26,7 @@ const AMOUNT_DECIMALS = 2
 const amountFormat = new Intl.NumberFormat('en-US', { minimumFractionDigits: AMOUNT_DECIMALS, maximumFractionDigits: AMOUNT_DECIMALS })
 
 /** The address of the budget list of an event. */
-export const budgetListPath = (eventId: number): string => `/budgets?eventId=${String(eventId)}`
+export const budgetListPath = (eventId: number): string => `/budgets?eventId=${String(eventId)}#sectionBudgets`
 
 /** The edit identity of the router state, or `undefined` when the state holds no valid event (a page opened without the list). */
 export const toBudgetFormState = (state: unknown): BudgetFormState | undefined => {
@@ -61,7 +61,7 @@ export const toExpenseQuery = (eventId: number, budgetId: number, state: TableSt
 export const toCategoryOptions = (items: readonly BudgetLookup[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: item.name }))
 
 /** An amount as the page shows it: two decimals with thousands separators and the currency code of the event (`1,250.00 USD`). */
-export const amountText = (amount: number, currencyCode: string): string => `${amountFormat.format(amount)} ${currencyCode}`.trim()
+export const amountText = (amount: number): string => amountFormat.format(amount)
 
 /** The label of the status of a budget (1 In Progress, 2 Completed). */
 export const budgetStatusLabel = (budget: Budget): string => (budget.status === BUDGET_CODES.budgetCompleted ? 'Completed' : 'In Progress')

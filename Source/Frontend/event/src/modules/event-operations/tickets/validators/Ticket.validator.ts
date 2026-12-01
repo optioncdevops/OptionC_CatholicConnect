@@ -2,6 +2,7 @@ import { z } from 'zod'
 
 /** The column sizes and ranges of Event.Ticket (`TicketLimits` of the Event API); the API validator is authoritative. */
 export const TICKET_FIELD_LIMITS = Object.freeze({
+  nameMax: 50,
   description: 500,
   priceMin: 0,
   priceMax: 999999.99,
@@ -20,7 +21,8 @@ export const TICKET_PRICING = Object.freeze({ free: '0', paid: '1' } as const)
 
 /** The texts of the form rules: the same as the API validator (`TicketDTOValidator`) and its result codes. */
 export const TICKET_MESSAGES = Object.freeze({
-  ticketTypeRequired: 'Ticket Type Is Required.',
+  ticketNameRequired: 'Ticket Name Is Required.',
+  ticketNameTooLong: 'Ticket Name Must Be At Most 50 Characters.',
   priceRequired: 'Ticket Price Is Required.',
   priceRange: 'Ticket Price Must Be Greater Than 0 And At Most 999,999.99.',
   quantityRequired: 'Available Quantity Is Required.',
@@ -66,7 +68,7 @@ const momentOf = (date: string, time: string): string => `${date}T${time.slice(0
  */
 export const ticketSchema = z
   .object({
-    ticketTypeId: z.string().min(1, TICKET_MESSAGES.ticketTypeRequired),
+    ticketName: z.string().trim().min(1, TICKET_MESSAGES.ticketNameRequired).max(TICKET_FIELD_LIMITS.nameMax, TICKET_MESSAGES.ticketNameTooLong),
     isPaid: z.string(),
     price: z.number().optional(),
     quantity: wholeNumber(TICKET_FIELD_LIMITS.quantityMin, TICKET_FIELD_LIMITS.quantityMax, TICKET_MESSAGES.quantityRequired, TICKET_MESSAGES.quantityRange),

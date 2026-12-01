@@ -72,6 +72,8 @@ export interface DiscountFormValues {
   ticketNumbers: string
   validFrom: string
   validTo: string
+  /** none = no limit, limit = at most `usageLimit` orders. */
+  limitType: 'none' | 'limit'
   usageLimit?: number
 }
 

@@ -1,13 +1,13 @@
 import { useState } from 'react'
-import { UploadCloud } from '@app/components/icons/fontAwesome'
+import { UploadCloud, X } from '@app/components/icons/fontAwesome'
 import { notify } from '@app/components/feedback'
 import { FileUpload } from '@app/components/form'
-import { Show, Stack } from '@app/components/layout'
-import { Button, PrimaryCard, Icon } from '@app/components/ui'
+import { Stack } from '@app/components/layout'
+import { Button, Icon, Modal } from '@app/components/ui'
 import { useUploadPhotos } from '../../hooks/usePhotoGallery'
 import { PHOTO_GALLERY_FILE_LIMITS, toUploadBatches, validatePhotoBatch } from '../../validators/PhotoGallery.validator'
 
-export interface PhotoUploadCardProps {
+export interface PhotoUploadModalProps {
   eventId: number
   /** How many photos the event holds now (at most 200 in all). */
   stored: number
@@ -15,13 +15,15 @@ export interface PhotoUploadCardProps {
   pageTitle: string
   /** Called after the photos were saved, so the gallery can show the newest first. */
   onUploaded: () => void
+  onClose: () => void
 }
 
 /**
- * The Upload Photos card of the gallery: up to 10 photos at once (PNG or JPEG, at most 5 MB each), sent in requests of at most 9 MB (the gateway
- * limit), one toast per request with the API's message. A refused request stops the upload and keeps the photos it did not send.
+ * The Upload Photo dialog of the gallery: up to 10 photos at once (PNG or JPEG, at most 5 MB each), sent in requests of at most 9 MB (the gateway
+ * limit), one toast per request with the API's message. A refused request stops the upload and keeps the photos it did not send; when every photo is saved the dialog
+ * closes and the gallery shows them.
  */
-export function PhotoUploadCard({ eventId, stored, pageTitle, onUploaded }: PhotoUploadCardProps) {
+export function PhotoUploadModal({ eventId, stored, pageTitle, onUploaded, onClose }: PhotoUploadModalProps) {
   //#region Hooks
   const upload = useUploadPhotos()
   //#endregion
@@ -52,12 +54,25 @@ export function PhotoUploadCard({ eventId, stored, pageTitle, onUploaded }: Phot
     setFiles(remaining)
     setUploading(false)
     if (remaining.length < files.length) onUploaded()
+    if (remaining.length === 0) onClose()
   }
   //#endregion
 
   //#region Render
   return (
-    <PrimaryCard title="Upload Photos">
+    <Modal
+      id="dlgUploadPhotos"
+      open
+      onClose={onClose}
+      title="Upload Photo"
+      size="lg"
+      footer={(
+        <>
+          <Button id="btnUploadPhotos" startIcon={<Icon as={UploadCloud} />} loading={uploading} disabled={files.length === 0} onClick={() => { void uploadAll() }}>{files.length > 0 ? `Upload ${String(files.length)} Photo${files.length === 1 ? '' : 's'}` : 'Upload'}</Button>
+          <Button id="btnCancelUploadPhotos" variant="outline" startIcon={<Icon as={X} />} onClick={onClose} disabled={uploading}>Cancel</Button>
+        </>
+      )}
+    >
       <Stack gap={4}>
         <FileUpload
           id="filePhotos"
@@ -69,11 +84,8 @@ export function PhotoUploadCard({ eventId, stored, pageTitle, onUploaded }: Phot
           maxSizeMb={PHOTO_GALLERY_FILE_LIMITS.photoMaxSizeMb}
           onReject={(message) => { notify.warning(pageTitle, message) }}
         />
-        <Show when={files.length > 0}>
-          <Button id="btnUploadPhotos" startIcon={<Icon as={UploadCloud} />} loading={uploading} onClick={() => { void uploadAll() }}>{`Upload ${String(files.length)} Photo${files.length === 1 ? '' : 's'}`}</Button>
-        </Show>
       </Stack>
-    </PrimaryCard>
+    </Modal>
   )
   //#endregion
 }

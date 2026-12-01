@@ -71,6 +71,16 @@ namespace CatholicConnect.Event.API.Tests.Controllers.Sponsor
         }
 
         [Fact]
+        public async Task GetSponsorshipTypes_ServiceSucceeds_ReturnsOkAndPassesTheEvent()
+        {
+            var result = await Controller().GetSponsorshipTypes(3);
+
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(ISponsorService.GetSponsorshipTypesAsync)], _service.Calls);
+            Assert.Equal(3, _service.LastEventId);
+        }
+
+        [Fact]
         public async Task GetSponsorById_ServiceSucceeds_ReturnsOkAndPassesTheIds()
         {
             var result = await Controller().GetSponsorById(3, 4);

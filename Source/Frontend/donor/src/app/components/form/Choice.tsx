@@ -49,7 +49,7 @@ function GroupShell({ id, legend, hint, error, required, inline, children }: Gro
     // Shaped like FieldShell (Donor, 2026-11-25): the same 6 px gaps and a message line kept free under the options, so a radio or checkbox
     // group lines up with the text fields and selects beside it in a FilterBar or FormGrid (they are aligned on their bottom edge).
     <fieldset id={id} className="flex min-w-0 flex-col gap-1.5">
-      {legend && <legend className="mb-1.5 text-[15px] font-medium text-fg">{legend}{required && <span className="ml-0.5 text-danger-600 dark:text-danger-400" aria-hidden>*</span>}</legend>}
+      {legend && <legend className="mb-1.5 text-sm font-medium text-fg">{legend}{required && <span className="ml-0.5 text-danger-600 dark:text-danger-400" aria-hidden>*</span>}</legend>}
       <div className={cn('flex gap-x-6 gap-y-2', inline ? 'min-h-9 flex-row flex-wrap items-center' : 'flex-col')}>{children}</div>
       <div className="min-h-5">
         {error ? <p role="alert" className="text-sm text-danger-700 dark:text-danger-400">{displayFieldError(error)}</p> : hint && <p className="text-sm text-fg-muted">{hint}</p>}

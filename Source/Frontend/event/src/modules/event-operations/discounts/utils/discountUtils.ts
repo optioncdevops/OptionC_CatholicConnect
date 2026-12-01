@@ -30,7 +30,7 @@ export const APPLIES_TO_CHOICES: readonly DiscountChoice[] = [
 ]
 
 /** The address of the discount list of an event. */
-export const discountListPath = (eventId: number): string => `/discounts?eventId=${String(eventId)}`
+export const discountListPath = (eventId: number): string => `/discounts?eventId=${String(eventId)}#sectionDiscounts`
 
 /** The edit identity of the router state, or `undefined` when the state holds no valid event (a page opened without the list). */
 export const toDiscountFormState = (state: unknown): DiscountFormState | undefined => {
@@ -100,6 +100,7 @@ export const emptyDiscount = (): DiscountFormValues => ({
   ticketNumbers: '',
   validFrom: '',
   validTo: '',
+  limitType: 'none',
 })
 
 /** Fills the edit form from the API discount. */
@@ -114,6 +115,7 @@ export const toFormValues = (discount: Discount): DiscountFormValues => ({
   ticketNumbers: discount.ticketNumbers ?? '',
   validFrom: discount.validFrom ?? '',
   validTo: discount.validTo ?? '',
+  limitType: discount.usageLimit === null ? 'none' : 'limit',
   usageLimit: discount.usageLimit ?? undefined,
 })
 
@@ -132,6 +134,6 @@ export const toInput = (values: DiscountFormValues): DiscountInput => {
     ticketNumbers: hasNumbers ? (emptyToUndefined(values.ticketNumbers) ?? null) : null,
     validFrom: emptyToUndefined(values.validFrom) ?? null,
     validTo: emptyToUndefined(values.validTo) ?? null,
-    usageLimit: values.usageLimit ?? null,
+    usageLimit: values.limitType === 'limit' ? (values.usageLimit ?? null) : null,
   }
 }

@@ -61,8 +61,8 @@ namespace CatholicConnect.Event.API.Tests.Validators.Sponsor
 
         [Theory]
         [InlineData(0)]
-        [InlineData(3)]
-        public void SponsorshipType_NotOneOrTwo_Fails(int type)
+        [InlineData(-1)]
+        public void SponsorshipType_NotAPositiveId_Fails(int type)
         {
             var input = Amount();
             input.SponsorshipType = type;

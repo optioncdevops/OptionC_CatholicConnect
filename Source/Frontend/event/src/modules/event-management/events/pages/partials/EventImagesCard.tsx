@@ -3,7 +3,7 @@ import { Trash2, UploadCloud } from '@app/components/icons/fontAwesome'
 import { notify } from '@app/components/feedback'
 import { FileUpload } from '@app/components/form'
 import { Grid, Show, Stack, Text } from '@app/components/layout'
-import { Button, PrimaryCard, ConfirmDialog, Icon, IconButton } from '@app/components/ui'
+import { Button, ConfirmDialog, Icon, IconButton } from '@app/components/ui'
 import { EventImageTile } from '../../components/EventImageTile'
 import { useDeleteEventImage, useUploadEventImages } from '../../hooks/useEventFiles'
 import type { EventImage } from '../../types/Event.types'
@@ -61,7 +61,7 @@ export function EventImagesCard({ eventId, images, locked, pageTitle }: EventIma
 
   //#region Render
   return (
-    <PrimaryCard title="Cover Images">
+    <>
       <Stack gap={4}>
         <Show when={images.length === 0 && locked}>
           <Text id="txtNoEventImages" tone="muted">No Cover Images Yet.</Text>
@@ -105,7 +105,7 @@ export function EventImagesCard({ eventId, images, locked, pageTitle }: EventIma
         onConfirm={confirmDelete}
         onCancel={() => { setToDelete(null) }}
       />
-    </PrimaryCard>
+    </>
   )
   //#endregion
 }

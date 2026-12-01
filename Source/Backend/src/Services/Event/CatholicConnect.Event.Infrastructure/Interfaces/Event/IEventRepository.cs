@@ -87,6 +87,21 @@ namespace CatholicConnect.Event.Infrastructure.Interfaces.Event
         /// <returns>The outcome of the insert.</returns>
         Task<EventSaveResult> AddEventAsync(EventDTO input);
 
+        /// <summary>
+        /// Copies an event of the parish with its setup into a new Planned event.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Copy action of the event view page.
+        /// Request Flow: IEventService.CopyEventAsync() -> IEventRepository.CopyEventAsync() -> SQL Server.
+        /// Validation Details: None.
+        /// Business Logic: The procedure copies the event, its settings and its setup rows in one transaction and moves a past event to the next upcoming date.
+        /// Repository Interaction: Runs StoredProcedure.EventCopy through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The outcome row: the new identifier, or 0 (not found) or a negative EventSaveStatus.
+        /// </remarks>
+        /// <param name="id">The identifier of the event to copy.</param>
+        /// <returns>The outcome of the copy.</returns>
+        Task<EventSaveResult> CopyEventAsync(int id);
+
         #endregion POST Methods
 
         #region PUT Methods
@@ -138,6 +153,36 @@ namespace CatholicConnect.Event.Infrastructure.Interfaces.Event
         /// <param name="input">The two greetings.</param>
         /// <returns>The outcome of the update.</returns>
         Task<EventSaveResult> UpdateGreetingsAsync(int id, EventGreetingsDTO input);
+
+        /// <summary>
+        /// Archives an event of the parish: it leaves the lists and becomes read only until it is restored.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Archive icon of the Events grid.
+        /// Request Flow: IEventService.ArchiveEventAsync() -> IEventRepository.ArchiveEventAsync() -> SQL Server.
+        /// Validation Details: None.
+        /// Business Logic: None; the procedure sets the flag of an event of the parish that is not deleted.
+        /// Repository Interaction: Runs StoredProcedure.EventManage with ActionId DefaultNumber.Ten through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The outcome row: 1, or 0 when the event is not found.
+        /// </remarks>
+        /// <param name="id">The event identifier.</param>
+        /// <returns>The outcome.</returns>
+        Task<EventSaveResult> ArchiveEventAsync(int id);
+
+        /// <summary>
+        /// Restores an archived event of the parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Restore icon of the Archived tab.
+        /// Request Flow: IEventService.RestoreEventAsync() -> IEventRepository.RestoreEventAsync() -> SQL Server.
+        /// Validation Details: None.
+        /// Business Logic: None; the procedure clears the flag.
+        /// Repository Interaction: Runs StoredProcedure.EventManage with ActionId DefaultNumber.Eleven through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The outcome row: 1, or 0 when the event is not found.
+        /// </remarks>
+        /// <param name="id">The event identifier.</param>
+        /// <returns>The outcome.</returns>
+        Task<EventSaveResult> RestoreEventAsync(int id);
 
         #endregion PUT Methods
 

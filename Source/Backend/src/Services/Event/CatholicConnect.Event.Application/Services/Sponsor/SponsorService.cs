@@ -155,6 +155,46 @@ namespace CatholicConnect.Event.Application.Services.Sponsor
             return result;
         }
 
+        /// <summary>
+        /// Returns the Sponsorship Type list of the organisation of an event.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The type dropdown of the sponsor form.
+        /// Request Flow: SponsorController.GetSponsorshipTypes() -> SponsorService.GetSponsorshipTypesAsync() -> ISponsorRepository.GetSponsorshipTypesAsync().
+        /// Validation Details: The request must carry a user.
+        /// Business Logic: None; the list is read for the event of the parish.
+        /// Repository Interaction: Calls ISponsorRepository.GetSponsorshipTypesAsync().
+        /// Response Details: Success with "Data Retrieved Successfully." and the list; UnAuthorized; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="eventId">The event identifier.</param>
+        /// <returns>ResultArgs containing the sponsorship types.</returns>
+        public async Task<ResultArgs> GetSponsorshipTypesAsync(int eventId)
+        {
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else
+                {
+                    result.ResultData = await repository.GetSponsorshipTypesAsync(eventId);
+                    result.StatusCode = ErrorCodes.Success;
+                    result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, EventLogMessages.GetSponsorshipTypesFailed, eventId, userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
         #endregion GET Methods
 
         #region POST Methods
@@ -191,6 +231,7 @@ namespace CatholicConnect.Event.Application.Services.Sponsor
                     (result.StatusCode, result.StatusMessage) = saved.Result > 0 ? (ErrorCodes.Created, ErrorMessages.SavedSuccessfully) : (ContentSaveStatus)saved.Result switch
                     {
                         ContentSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
+                        ContentSaveStatus.LookupInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.SponsorshipTypeInvalid),
                         ContentSaveStatus.Completed => (ErrorCodes.Conflict, EventMessages.EventCompleted),
                         ContentSaveStatus.ModuleDisabled => (ErrorCodes.Conflict, EventMessages.SponsorsDisabled),
                         ContentSaveStatus.Exists or ContentSaveStatus.UserInvalid or ContentSaveStatus.PhotoLimit or ContentSaveStatus.Done => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
@@ -252,7 +293,7 @@ namespace CatholicConnect.Event.Application.Services.Sponsor
                         ContentSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                         ContentSaveStatus.Completed => (ErrorCodes.Conflict, EventMessages.EventCompleted),
                         ContentSaveStatus.ModuleDisabled => (ErrorCodes.Conflict, EventMessages.SponsorsDisabled),
-                        ContentSaveStatus.Exists or ContentSaveStatus.UserInvalid or ContentSaveStatus.PhotoLimit => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        ContentSaveStatus.Exists or ContentSaveStatus.UserInvalid or ContentSaveStatus.PhotoLimit or ContentSaveStatus.LookupInvalid => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                     if ((ContentSaveStatus)set.Result == ContentSaveStatus.Done)
@@ -331,9 +372,10 @@ namespace CatholicConnect.Event.Application.Services.Sponsor
                     {
                         ContentSaveStatus.Done => (ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully),
                         ContentSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
+                        ContentSaveStatus.LookupInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.SponsorshipTypeInvalid),
                         ContentSaveStatus.Completed => (ErrorCodes.Conflict, EventMessages.EventCompleted),
                         ContentSaveStatus.ModuleDisabled => (ErrorCodes.Conflict, EventMessages.SponsorsDisabled),
-                        ContentSaveStatus.Exists or ContentSaveStatus.UserInvalid or ContentSaveStatus.PhotoLimit => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        ContentSaveStatus.Exists or ContentSaveStatus.UserInvalid or ContentSaveStatus.PhotoLimit or ContentSaveStatus.LookupInvalid => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                 }
@@ -386,7 +428,7 @@ namespace CatholicConnect.Event.Application.Services.Sponsor
                         ContentSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                         ContentSaveStatus.Completed => (ErrorCodes.Conflict, EventMessages.EventCompleted),
                         ContentSaveStatus.ModuleDisabled => (ErrorCodes.Conflict, EventMessages.SponsorsDisabled),
-                        ContentSaveStatus.Exists or ContentSaveStatus.UserInvalid or ContentSaveStatus.PhotoLimit => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
+                        ContentSaveStatus.Exists or ContentSaveStatus.UserInvalid or ContentSaveStatus.PhotoLimit or ContentSaveStatus.LookupInvalid => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed)
                     };
                 }
@@ -436,7 +478,7 @@ namespace CatholicConnect.Event.Application.Services.Sponsor
                         ContentSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                         ContentSaveStatus.Completed => (ErrorCodes.Conflict, EventMessages.EventCompleted),
                         ContentSaveStatus.ModuleDisabled => (ErrorCodes.Conflict, EventMessages.SponsorsDisabled),
-                        ContentSaveStatus.Exists or ContentSaveStatus.UserInvalid or ContentSaveStatus.PhotoLimit => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
+                        ContentSaveStatus.Exists or ContentSaveStatus.UserInvalid or ContentSaveStatus.PhotoLimit or ContentSaveStatus.LookupInvalid => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed)
                     };
                     staleFile = (ContentSaveStatus)cleared.Result == ContentSaveStatus.Done ? cleared.FileName : null;

@@ -20,7 +20,13 @@ export const eventKeys = {
 
 /** Refetches the lists and the open events after a change; the image and logo files are never refetched (they do not change under the same key). */
 export const invalidateEvents = async (client: QueryClient): Promise<void> => {
-  await Promise.all([client.invalidateQueries({ queryKey: eventKeys.lists }), client.invalidateQueries({ queryKey: eventKeys.details })])
+  // The event band and the tab switches of the pages of an event hold their own copy of the event (mode, dates, status): they refetch too, so a changed event shows on its tabs at once.
+  await Promise.all([
+    client.invalidateQueries({ queryKey: eventKeys.lists }),
+    client.invalidateQueries({ queryKey: eventKeys.details }),
+    client.invalidateQueries({ queryKey: ['events', 'band'] }),
+    client.invalidateQueries({ queryKey: ['events', 'switches'] }),
+  ])
 }
 
 /** One page of the chosen tab; the previous rows stay on screen while the next page loads. */
@@ -88,6 +94,33 @@ export function useUpdateEvent() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: ({ id, input }: { id: number; input: EventInput }): Promise<ApiResult<null>> => eventService.update(id, input),
+    onSuccess: () => invalidateEvents(client),
+  })
+}
+
+/** An archive answers with the `ApiResult` for the page's toast; the lists refetch. */
+export function useArchiveEvent() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (id: number): Promise<ApiResult<null>> => eventService.archive(id),
+    onSuccess: () => invalidateEvents(client),
+  })
+}
+
+/** A restore answers with the `ApiResult` for the page's toast; the lists refetch. */
+export function useRestoreEvent() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (id: number): Promise<ApiResult<null>> => eventService.restore(id),
+    onSuccess: () => invalidateEvents(client),
+  })
+}
+
+/** A copy answers with the `ApiResult` (and the new id) for the page's toast; the lists refetch. */
+export function useCopyEvent() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (id: number): Promise<ApiResult<number>> => eventService.copy(id),
     onSuccess: () => invalidateEvents(client),
   })
 }

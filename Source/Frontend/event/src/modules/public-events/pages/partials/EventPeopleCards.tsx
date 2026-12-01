@@ -10,7 +10,10 @@ export interface EventPeopleCardsProps {
   event: PublicEventDetail
 }
 
-/** The Speakers card and the Sponsors card of the landing page; each shows only when the event has any (the API leaves them out when the module is off). */
+/**
+ * The Speakers card and the Sponsors card of the landing page, each its own banner; each shows only when the event has any (the API leaves them out when the module is off). A person with
+ * a picture shows the picture with the name under it (the caption of the picture); one without a picture shows the name alone.
+ */
 export function EventPeopleCards({ event, section }: EventPeopleCardsProps) {
   //#region Render
   return (
@@ -24,7 +27,9 @@ export function EventPeopleCards({ event, section }: EventPeopleCardsProps) {
                   <Show when={speaker.hasLogo}>
                     <PublicEventImage id={`imgSpeaker${String(speaker.id)}`} eventId={event.id} kind={PUBLIC_FILE_KIND.speaker} fileId={speaker.id} alt={speakerName(speaker)} aspect="square" />
                   </Show>
-                  <Heading id={`txtSpeakerName${String(speaker.id)}`} level={3}>{speakerName(speaker)}</Heading>
+                  <Show when={!speaker.hasLogo}>
+                    <Heading id={`txtSpeakerName${String(speaker.id)}`} level={3}>{speakerName(speaker)}</Heading>
+                  </Show>
                   <Show when={speakerRole(speaker) !== ''}>
                     <Text id={`txtSpeakerRole${String(speaker.id)}`} tone="muted">{speakerRole(speaker)}</Text>
                   </Show>
@@ -47,7 +52,9 @@ export function EventPeopleCards({ event, section }: EventPeopleCardsProps) {
                     <PublicEventImage id={`imgSponsor${String(sponsor.id)}`} eventId={event.id} kind={PUBLIC_FILE_KIND.sponsor} fileId={sponsor.id} alt={sponsor.name} aspect="square" fit="contain" />
                   </Show>
                   <Row gap={2} wrap>
-                    <Text id={`txtSponsorName${String(sponsor.id)}`} weight="medium">{sponsor.name}</Text>
+                    <Show when={!sponsor.hasLogo}>
+                      <Text id={`txtSponsorName${String(sponsor.id)}`} weight="medium">{sponsor.name}</Text>
+                    </Show>
                     <Show when={isTitleSponsor(sponsor)}>
                       <Badge tone="gold">Title Sponsor</Badge>
                     </Show>

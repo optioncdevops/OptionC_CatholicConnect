@@ -1,14 +1,15 @@
-import { ArrowLeftRight } from '@app/components/icons/fontAwesome'
 import { useSearchParams } from 'react-router-dom'
-import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Icon, PageSpinner } from '@app/components/ui'
-import { EventBand, EventMoreMenu, MergedSectionsNav, useMergedSections } from '@modules/event-context'
+import { PageHeader, Stack } from '@app/components/layout'
+import { Alert, PageSpinner } from '@app/components/ui'
+import { EventBand, useMergedSections } from '@modules/event-context'
 import { LiveStreamsPanel } from '@modules/event-operations/live-streaming'
 import { eventIdFromQuery } from '../utils/photoGalleryUtils'
 import { PhotoEventPicker } from './partials/PhotoEventPicker'
 import { PhotoGalleryPanel } from './partials/PhotoGalleryPanel'
 
 const PAGE_TITLE = 'Photos & Live Streaming'
+/** The title when the event has no live streaming (an offline event): only the photo gallery shows. */
+const PHOTO_ONLY_TITLE = 'Photo Gallery'
 
 /**
  * Photos And Live Streaming (`/photo-gallery` and `/live-streaming` open this one page): the photo gallery of one event and, for an online event, its live streams, one section under
@@ -21,6 +22,8 @@ export default function PhotoLiveStreamPage() {
   const [params, setParams] = useSearchParams()
   const eventId = eventIdFromQuery(params.get('eventId'))
   const sections = useMergedSections('photosStreams', eventId)
+  // An offline event has no live streaming, so its page is titled for the photo gallery alone (and while the sections load the full title stays).
+  const pageTitle = eventId !== undefined && !sections.isPending && !sections.paths.includes('/live-streaming') ? PHOTO_ONLY_TITLE : PAGE_TITLE
   //#endregion
 
   //#region Render
@@ -28,24 +31,17 @@ export default function PhotoLiveStreamPage() {
     <Stack gap={4}>
       <PageHeader
         id="txtPageTitle"
-        title={PAGE_TITLE}
-        actions={
-          <Show when={eventId !== undefined}>
-            <EventMoreMenu id="menuPhotoLiveStreamMore" items={[{ key: 'chooseEvent', id: 'menuItemChooseAnotherEvent', label: 'Choose Another Event', icon: <Icon as={ArrowLeftRight} />, onSelect: () => { setParams({}) } }]} />
-          </Show>
-        }
+        title={pageTitle}
       />
       {eventId === undefined ? (
-        <PhotoEventPicker pageTitle={PAGE_TITLE} onPick={(id) => { setParams({ eventId: String(id) }) }} />
+        <PhotoEventPicker pageTitle={pageTitle} onPick={(id) => { setParams({ eventId: String(id) }) }} />
       ) : (
-        <>
-          <EventBand id="txtPhotoLiveStreamEventName" eventId={eventId} name={undefined} />
-          {!sections.isPending && <MergedSectionsNav id="navPhotosAndLiveStreaming" items={sections.items} />}
+        <EventBand id="txtPhotoLiveStreamEventName" eventId={eventId} name={undefined}>
           {sections.isPending && <PageSpinner />}
-          {!sections.isPending && sections.paths.length === 0 && <Alert tone="info" title={PAGE_TITLE}>Photo Gallery & Live Streaming Are Not Available For This Event.</Alert>}
-          {!sections.isPending && sections.paths.includes('/photo-gallery') && <PhotoGalleryPanel eventId={eventId} pageTitle={PAGE_TITLE} />}
-          {!sections.isPending && sections.paths.includes('/live-streaming') && <LiveStreamsPanel eventId={eventId} pageTitle={PAGE_TITLE} />}
-        </>
+          {!sections.isPending && sections.paths.length === 0 && <Alert tone="info" title={pageTitle}>Photo Gallery & Live Streaming Are Not Available For This Event.</Alert>}
+          {!sections.isPending && sections.paths.includes('/photo-gallery') && <PhotoGalleryPanel eventId={eventId} pageTitle={pageTitle} />}
+          {!sections.isPending && sections.paths.includes('/live-streaming') && <LiveStreamsPanel eventId={eventId} pageTitle={pageTitle} />}
+        </EventBand>
       )}
     </Stack>
   )

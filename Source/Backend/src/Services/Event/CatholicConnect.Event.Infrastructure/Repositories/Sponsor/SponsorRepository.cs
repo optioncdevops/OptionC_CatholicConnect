@@ -99,6 +99,29 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Sponsor
             return outcome;
         }
 
+        /// <summary>
+        /// Reads the Sponsorship Type list of the organisation of an event.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The type dropdown of the sponsor form.
+        /// Request Flow: ISponsorService.GetSponsorshipTypesAsync() -> SponsorRepository.GetSponsorshipTypesAsync() -> SQL Server.
+        /// Validation Details: None.
+        /// Business Logic: The parish is the signed-in user's (UserContextData), never a value of the request.
+        /// Repository Interaction: Runs StoredProcedure.SponsorManage with ActionId DefaultNumber.Eight through IDapperHandler.QueryAsync.
+        /// Response Details: The rows (Id, Name), by name.
+        /// </remarks>
+        /// <param name="eventId">The event identifier.</param>
+        /// <returns>The sponsorship types.</returns>
+        public async Task<List<EventLookupResult>> GetSponsorshipTypesAsync(int eventId)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Eight, DbType.Int32);
+            parameters.Add(Params.Common.ParishId, userContext.ParishId, DbType.Int32);
+            parameters.Add(Params.Common.EventId, eventId, DbType.Int32);
+            var rows = await dapperHandler.QueryAsync<EventLookupResult>(StoredProcedure.SponsorManage, parameters, CommandType.StoredProcedure);
+            return [.. rows];
+        }
+
         #endregion GET Methods
 
         #region POST Methods
@@ -126,7 +149,7 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Sponsor
             parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
             parameters.Add(Params.Common.EventId, eventId, DbType.Int32);
             parameters.Add(Params.Common.Name, input.Name, DbType.String, size: SponsorLimits.NameMaxLength);
-            parameters.Add(Params.Sponsor.SponsorshipType, input.SponsorshipType, DbType.Byte);
+            parameters.Add(Params.Sponsor.SponsorshipType, input.SponsorshipType, DbType.Int32);
             parameters.Add(Params.Sponsor.DonationType, input.DonationType, DbType.Byte);
             parameters.Add(Params.Common.Amount, input.Amount, DbType.Decimal);
             parameters.Add(Params.Sponsor.ItemName, input.ItemName, DbType.String, size: SponsorLimits.ItemNameMaxLength);
@@ -164,7 +187,7 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Sponsor
             parameters.Add(Params.Common.EventId, eventId, DbType.Int32);
             parameters.Add(Params.Common.Id, id, DbType.Int32);
             parameters.Add(Params.Common.Name, input.Name, DbType.String, size: SponsorLimits.NameMaxLength);
-            parameters.Add(Params.Sponsor.SponsorshipType, input.SponsorshipType, DbType.Byte);
+            parameters.Add(Params.Sponsor.SponsorshipType, input.SponsorshipType, DbType.Int32);
             parameters.Add(Params.Sponsor.DonationType, input.DonationType, DbType.Byte);
             parameters.Add(Params.Common.Amount, input.Amount, DbType.Decimal);
             parameters.Add(Params.Sponsor.ItemName, input.ItemName, DbType.String, size: SponsorLimits.ItemNameMaxLength);

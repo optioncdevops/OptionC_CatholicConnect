@@ -66,7 +66,7 @@ export function FileUpload({ id: givenId, label, hint, error, required, value, o
         onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
         onDragLeave={() => { setDragging(false) }}
         onDrop={(e) => { e.preventDefault(); setDragging(false); accept(e.dataTransfer.files) }}
-        className={cn('flex items-center gap-3 rounded-lg border-2 border-dashed px-3 py-2 transition-colors', dragging ? 'border-primary-500 bg-primary-50 dark:bg-primary-950' : 'border-field-border bg-surface-muted hover:border-primary-500', (error ?? problem) && 'border-danger-500')}
+        className={cn('flex items-center gap-3 rounded-lg border-2 border-dashed px-3 py-2 transition-colors', dragging ? 'border-primary-500 bg-primary-50 dark:bg-primary-950' : 'border-field-border bg-field hover:border-primary-500', (error ?? problem) && 'border-danger-500')}
       >
         {preview && <div className="shrink-0">{preview}</div>}
         <UploadCloud className="size-6 shrink-0 text-primary-600 dark:text-primary-300" aria-hidden />

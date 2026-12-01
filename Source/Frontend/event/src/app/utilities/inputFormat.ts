@@ -1,5 +1,5 @@
-/** How a text field restricts and shapes what the person types: a US phone `(999) 999-9999`, a US zip code `12345` or `12345-6789`, or digits only. */
-export type InputFormat = 'phone' | 'zip' | 'digits'
+/** How a text field restricts and shapes what the person types: a US phone `(999) 999-9999`, a US zip code `12345` or `12345-6789`, digits only, or letters and digits only (no space, no symbol). */
+export type InputFormat = 'phone' | 'zip' | 'digits' | 'alphanumeric'
 
 /** The digits of a text, in order, with everything else dropped. Blank, `null` and `undefined` give an empty text. */
 export const digitsOnly = (text: string | null | undefined): string => (text ?? '').replace(/\D/g, '')
@@ -23,5 +23,6 @@ export const formatUsZip = (text: string | null | undefined): string => {
 export const applyInputFormat = (format: InputFormat, text: string | null | undefined): string => {
   if (format === 'phone') return formatUsPhone(text)
   if (format === 'zip') return formatUsZip(text)
+  if (format === 'alphanumeric') return (text ?? '').replace(/[^A-Za-z0-9]/g, '')
   return digitsOnly(text)
 }
