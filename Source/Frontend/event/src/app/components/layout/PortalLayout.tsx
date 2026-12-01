@@ -1,6 +1,6 @@
 import { Suspense, type ReactNode } from 'react'
 import { KeyRound, LogIn, LogOut, Moon, Sun } from '@app/components/icons/fontAwesome'
-import { NavLink, Outlet, useNavigate, useNavigation } from 'react-router-dom'
+import { NavLink, Outlet, useLocation, useNavigate, useNavigation } from 'react-router-dom'
 import { appConfig } from '@app/config/app.config'
 import { useTheme } from '@app/stores/themeStore'
 import { cn } from '@app/utilities/cn'
@@ -32,6 +32,9 @@ export interface PortalLayoutProps {
   onSignOut: () => void
 }
 
+/** The pages a Member Login returns to: the event's page and the list of events (other pages, such as the sign-up page, send a member to Find Events). */
+const RETURN_PAGES = ['/registration', '/sharing', '/find-events'] as const
+
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   cn('rounded-lg px-3 py-2 text-sm font-medium transition-colors', isActive ? 'bg-primary-50 text-primary-700 dark:bg-primary-950 dark:text-primary-200' : 'text-fg-muted hover:bg-surface-muted hover:text-fg')
 
@@ -42,6 +45,7 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
 export function PortalLayout({ nav, signedInActions, changePasswordPath, signInPath, token, user, onSignOut }: PortalLayoutProps) {
   const navigate = useNavigate()
   const navigation = useNavigation()
+  const location = useLocation()
   const { mode, toggle } = useTheme()
   const links = nav.filter((item) => !item.requiresAuth || token)
 
@@ -83,7 +87,7 @@ export function PortalLayout({ nav, signedInActions, changePasswordPath, signInP
                 )}
               />
             ) : (
-              <Button id="btnSignIn" size="sm" startIcon={<LogIn className="size-4" />} onClick={() => { void navigate(signInPath) }}>Member Login</Button>
+              <Button id="btnSignIn" size="sm" startIcon={<LogIn className="size-4" />} onClick={() => { void navigate(signInPath, RETURN_PAGES.some((page) => location.pathname.startsWith(page)) ? { state: { from: `${location.pathname}${location.search}` } } : undefined) }}>Member Login</Button>
             )}
           </div>
         </div>

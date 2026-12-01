@@ -13,6 +13,8 @@ import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { authService } from '@app/services/authService'
 import { useSession } from '@app/stores/sessionStore'
 import { takeSessionNotice } from '@app/utilities/sessionNotice'
+import { accountService, isMemberPage, toSessionUser } from '@modules/participant-account'
+import { useParticipantSession } from '@modules/participant-session'
 
 // A preview of the server rules (the API validator is authoritative): the password strength rule applies when a password is set, not at
 // sign-in, so an account with an older password can still sign in.
@@ -27,6 +29,7 @@ export default function LoginPage() {
   const navigation = useNavigation()
   const location = useLocation()
   const login = useSession((s) => s.login)
+  const memberLogin = useParticipantSession((s) => s.login)
   const [error, setError] = useState<string>()
   const [notice] = useState(takeSessionNotice)
   const { control, handleSubmit, formState: { isSubmitting } } = useForm<Values>({ resolver: zodResolver(schema), mode: 'onBlur', defaultValues: { email: '', password: '' } })
@@ -35,15 +38,24 @@ export default function LoginPage() {
 
   const invalid = (errors: FieldErrors<Values>) => { notify.error('Welcome back', collectFieldErrorMessages(errors)) }
 
+  // One login page for everyone: staff sign in first and open the whole app; an e-mail that is not a staff user is tried as a member of the event portal, and a member opens only the event pages
+  // (Find Events, the event, the checkout, My Events). The page a member returns to is the event page they came from, never a staff page.
   const submit = handleSubmit(async ({ email, password }) => {
     setError(undefined)
+    const from = (location.state as { from?: string; fromState?: unknown } | null)?.from
+    const fromState = (location.state as { fromState?: unknown } | null)?.fromState
     try {
       const result = await authService.login(email, password)
       login(result.data.token, result.data.user, result.data.roles, result.data.menu)
-      const from = (location.state as { from?: string } | null)?.from
       void navigate(from ?? '/', { replace: true })
-    } catch (e) {
-      setError(errorMessage(e))
+    } catch (staffError) {
+      try {
+        const answer = await accountService.signIn({ email, password })
+        memberLogin(answer.data.token, toSessionUser(answer.data.participant))
+        void navigate(isMemberPage(from) ? from : '/find-events', { replace: true, state: isMemberPage(from) ? fromState : undefined })
+      } catch {
+        setError(errorMessage(staffError))
+      }
     }
   }, invalid)
 
@@ -63,6 +75,7 @@ export default function LoginPage() {
           <Stack gap={0}>
             <Text tone="default" size="sm" weight="medium">Authorized access only</Text>
             <Text tone="muted" size="sm">Need access? Contact your administrator.</Text>
+            <Text id="txtMemberLoginHint" tone="muted" size="sm">An event member? Sign in here too, or <TextLink id="lnkCreateMemberAccount" to="/sign-up" state={location.state}>create an account</TextLink>.</Text>
           </Stack>
         </Row>
       </Stack>

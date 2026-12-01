@@ -5,8 +5,8 @@ import { useParticipantSession } from '@modules/participant-session'
 /** The links of the header of the public pages: Find Events and My Events, both only for a signed-in member (a visitor who came by an event's link sees only that event). */
 const PARTICIPANT_NAV = [{ label: 'Find Events', to: '/find-events', requiresAuth: true }, { label: 'My Events', to: '/my-events', requiresAuth: true }] as const
 
-/** The sign-in page of the participant. */
-export const PARTICIPANT_SIGN_IN_PATH = '/sign-in'
+/** The sign-in page of the participant: the one login page of the app, which opens the events for a member and everything for staff. */
+export const PARTICIPANT_SIGN_IN_PATH = '/login'
 
 /** The shell of the public pages: the portal header over the participant session (not the staff session of this app). */
 export function ParticipantShell() {
