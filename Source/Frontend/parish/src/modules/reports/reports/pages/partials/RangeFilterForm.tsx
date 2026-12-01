@@ -40,7 +40,7 @@ export function RangeFilterForm({ id, pageTitle, defaultValues, loading, onApply
       <FilterBar>
         <FormTextField control={control} id="dtpFromDate" name="fromDate" label="Date From" type="date" required autoFocus placeholder="Select date from" />
         <FormTextField control={control} id="dtpToDate" name="toDate" label="Date To" type="date" required placeholder="Select date to" />
-        <FilterAction>
+        <FilterAction flush>
           <Button startIcon={<Icon as={ChartColumn} />} id="btnShowReport" type="submit" variant="primary" loading={loading}>Show Report</Button>
         </FilterAction>
       </FilterBar>

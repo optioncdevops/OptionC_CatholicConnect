@@ -8,5 +8,4 @@ export const dioceseRoutes: RouteObject[] = [
   { path: 'add-diocese-details', lazy: form },
   { path: 'edit-diocese-details', lazy: form },
   { path: 'diocese-users', lazy: async () => ({ Component: (await import('../pages/DioceseUsersPage')).default }) },
-  { path: 'diocese-report', lazy: async () => ({ Component: (await import('../reports/DioceseReportPage')).default }) },
 ]

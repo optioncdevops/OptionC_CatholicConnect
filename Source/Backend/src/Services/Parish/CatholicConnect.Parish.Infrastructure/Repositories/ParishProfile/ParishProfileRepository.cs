@@ -40,10 +40,10 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.ParishProfile
         /// Reads the lists of the edit form.
         /// </summary>
         /// <remarks>
-        /// Purpose: Fill the Vicariate, Pastor, clergy, Country and State selects.
+        /// Purpose: Fill the Vicariate, Parish Priest, Pastors, clergy, Country and State selects.
         /// Request Flow: IParishProfileService.GetOptionsAsync() -> IParishProfileRepository.GetOptionsAsync() -> SQL Server.
         /// Validation Details: None.
-        /// Business Logic: Bounded lists of the diocese returned whole.
+        /// Business Logic: Bounded lists of the diocese returned whole; the pastor candidates feed both the Parish Priest and the Pastors selects.
         /// Repository Interaction: Runs StoredProcedure.ParishProfileManage with ActionId DefaultNumber.Three (options) through IDapperHandler.QueryMultipleAsync.
         /// Response Details: The five lists.
         /// </remarks>
@@ -86,13 +86,13 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.ParishProfile
         }
 
         /// <summary>
-        /// Reads the current pastor and clergy of the parish.
+        /// Reads the current parish priest and clergy of the parish.
         /// </summary>
         /// <remarks>
         /// Purpose: Fill the Our Pastors page.
         /// Request Flow: IParishProfileService.GetPastorsAsync() -> IParishProfileRepository.GetPastorsAsync() -> SQL Server.
         /// Validation Details: None.
-        /// Business Logic: The pastor first, then the clergy by role and name; a bounded list.
+        /// Business Logic: The parish priest first (IsParishPriest, role name "Parish Priest"), then the clergy (pastors, associate and assistant pastors) by role and name; a bounded list.
         /// Repository Interaction: Runs StoredProcedure.ParishProfileManage with ActionId DefaultNumber.Five (pastors) through IDapperHandler.QueryAsync.
         /// Response Details: The clergy.
         /// </remarks>
@@ -118,7 +118,7 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.ParishProfile
         /// Request Flow: IParishProfileService.UpdateParishAsync() -> IParishProfileRepository.UpdateParishAsync() -> SQL Server.
         /// Validation Details: Parameter mapping only; the clergy lists go as JSON arrays.
         /// Business Logic: Passes UserContextData.ParishId and UserContextData.UserId as UpdatedBy and the stored logo name (null keeps the current one; RemoveLogo clears it);
-        /// the procedure checks the vicariate, the country and state, the e-mail and the clergy and saves in one transaction.
+        /// the procedure checks the vicariate, the country and state, the e-mail and the clergy (the parish priest and the pastors free, nobody in two lists) and saves in one transaction.
         /// Repository Interaction: Runs StoredProcedure.ParishProfileManage with ActionId DefaultNumber.Two (update) through IDapperHandler.QuerySingleAsync.
         /// Response Details: The outcome row with the previous logo file name.
         /// </remarks>
@@ -135,6 +135,7 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.ParishProfile
             parameters.Add(Params.Common.Patron, input.Patron, DbType.String, size: ParishPlaceLimits.NameMaxLength);
             parameters.Add(Params.ParishProfile.VicariateId, input.VicariateId, DbType.Int32);
             parameters.Add(Params.ParishProfile.PastorId, input.PastorId, DbType.Int32);
+            parameters.Add(Params.ParishProfile.PastorIds, CommonMethods.SerializeObject(input.PastorIds), DbType.String);
             parameters.Add(Params.ParishProfile.AssociatePastorIds, CommonMethods.SerializeObject(input.AssociatePastorIds), DbType.String);
             parameters.Add(Params.ParishProfile.AssistantPastorIds, CommonMethods.SerializeObject(input.AssistantPastorIds), DbType.String);
             parameters.Add(Params.Common.StartedOn, input.StartedOn, DbType.Date);

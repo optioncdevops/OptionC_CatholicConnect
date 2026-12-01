@@ -49,7 +49,7 @@ export default function PublicRegistrationPage() {
           <Stack gap={1}>
             <Text id="txtParishAddress" tone="muted">{form.data ? parishAddress(form.data.parish) : ''}</Text>
             <Show when={form.data?.parish.pastorName}>
-              <Text id="txtPastorName" tone="muted">{`Pastor: ${form.data?.parish.pastorName ?? ''}`}</Text>
+              <Text id="txtPastorName" tone="muted">{`Parish Priest: ${form.data?.parish.pastorName ?? ''}`}</Text>
             </Show>
           </Stack>
           <Show when={form.data && !form.data.parish.isOpen}>

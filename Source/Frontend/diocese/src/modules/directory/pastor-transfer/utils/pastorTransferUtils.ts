@@ -6,8 +6,31 @@ import type { PastorTransferMove, PastorTransferQuery, TransferChoice, TransferP
 /** The route of the transfer screen (rule F-22): one page, no add or edit form. */
 export const PASTOR_TRANSFER_PATHS = Object.freeze({ list: '/pastor-transfer' } as const)
 
-/** The roles a person may hold in the parish he is moved to, as the Role select offers them (the value is the API code as text). */
-export const PASTOR_TRANSFER_ROLE_OPTIONS: Option[] = [{ value: '6', label: 'Pastor' }, { value: '11', label: 'Associate Pastor' }, { value: '12', label: 'Assistant Pastor' }]
+/** The role id of a Pastor (`dbo.Role`): the parish priest and the other pastors of a parish both hold it. */
+const PASTOR_ROLE_ID = 6
+
+/** The Role select value of the parish priest (role 6 sent with `asParishPriest` true); the other values are the role ids as text. */
+export const PARISH_PRIEST_ROLE_VALUE = 'parishPriest'
+
+/** The role a person is shown with when he is the parish priest of his parish. */
+export const PARISH_PRIEST_ROLE_NAME = 'Parish Priest'
+
+/**
+ * The roles a person may hold in the parish he is moved to, as the Role select offers them: Parish Priest (role 6 as parish priest), Pastor (role 6, one of the pastors
+ * of the parish), Associate Pastor and Assistant Pastor.
+ */
+export const PASTOR_TRANSFER_ROLE_OPTIONS: Option[] = [
+  { value: PARISH_PRIEST_ROLE_VALUE, label: PARISH_PRIEST_ROLE_NAME },
+  { value: String(PASTOR_ROLE_ID), label: 'Pastor' },
+  { value: '11', label: 'Associate Pastor' },
+  { value: '12', label: 'Assistant Pastor' },
+]
+
+/** The current role of a person as the grid shows it: "Parish Priest" for the parish priest of his parish, otherwise the role name. */
+export const pastorRoleText = (pastor: TransferPastor): string => (pastor.isParishPriest ? PARISH_PRIEST_ROLE_NAME : pastor.roleName)
+
+/** The current role of a person as a value of the Role select. */
+export const currentRoleValue = (pastor: TransferPastor): string => (pastor.isParishPriest ? PARISH_PRIEST_ROLE_VALUE : String(pastor.roleId))
 
 /** The first option of the Transfer To select: no move for this person. */
 /** The row choice that undoes a pending move, and the placeholder of a row that has none. */
@@ -52,12 +75,12 @@ export const withTransferTarget = (selection: TransferSelection, pastor: Transfe
   else {
     next.set(pastor.id, {
       parishId,
-      roleId: selection.get(pastor.id)?.roleId ?? String(pastor.roleId),
+      roleId: selection.get(pastor.id)?.roleId ?? currentRoleValue(pastor),
       currentParishId: currentParishText(pastor),
-      currentRoleId: String(pastor.roleId),
+      currentRoleId: currentRoleValue(pastor),
       name: personName(pastor),
       currentParishName: pastor.parishName ?? NOT_POSTED_LABEL,
-      currentRoleName: pastor.roleName,
+      currentRoleName: pastorRoleText(pastor),
     })
   }
   return next
@@ -70,13 +93,19 @@ export const withTransferRole = (selection: TransferSelection, pastor: TransferP
   return new Map(selection).set(pastor.id, { ...choice, roleId })
 }
 
-/** The moves of a transfer from the selection: a choice that keeps the person in his parish and role changes nothing and is left out. */
+/**
+ * The moves of a transfer from the selection: a choice that keeps the person in his parish and role (parish priest or not) changes nothing and is left out.
+ * Parish Priest is sent as role 6 with `asParishPriest` true, Pastor as role 6 with false.
+ */
 export const toTransferMoves = (selection: TransferSelection): PastorTransferMove[] =>
   [...selection.entries()]
     .filter(([, choice]) => choice.parishId !== choice.currentParishId || choice.roleId !== choice.currentRoleId)
-    .map(([userId, choice]) => ({ userId, targetParishId: toPositiveInt(choice.parishId) ?? 0, targetRoleId: toPositiveInt(choice.roleId) ?? 0 }))
+    .map(([userId, choice]) => {
+      const asParishPriest = choice.roleId === PARISH_PRIEST_ROLE_VALUE
+      return { userId, targetParishId: toPositiveInt(choice.parishId) ?? 0, targetRoleId: asParishPriest ? PASTOR_ROLE_ID : toPositiveInt(choice.roleId) ?? 0, asParishPriest }
+    })
 
-/** The label of a role code in the Role select ("Pastor"); the code itself when it is not one of the three. */
+/** The label of a value of the Role select ("Parish Priest", "Pastor" ...); the value itself when it is not one of the four. */
 const roleLabel = (roleId: string): string => PASTOR_TRANSFER_ROLE_OPTIONS.find((option) => option.value === roleId)?.label ?? roleId
 
 /**

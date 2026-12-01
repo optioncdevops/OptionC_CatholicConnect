@@ -161,6 +161,7 @@ export const priestSchema = (isNew: boolean) =>
     .object({
       roleId: z.string(),
       parishId: z.string(),
+      isParishPriest: z.boolean(),
       prefixId: z.string(),
       firstName: z.string().trim().min(1, PRIEST_MESSAGES.firstNameRequired).max(PRIEST_FIELD_LIMITS.name, PRIEST_MESSAGES.firstNameTooLong),
       middleName: optionalText(PRIEST_FIELD_LIMITS.middleName, PRIEST_MESSAGES.middleNameTooLong),

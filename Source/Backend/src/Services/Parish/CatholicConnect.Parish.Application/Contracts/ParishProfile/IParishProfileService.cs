@@ -28,7 +28,7 @@ namespace CatholicConnect.Parish.Application.Contracts.ParishProfile
         /// Returns the lists of the edit form.
         /// </summary>
         /// <remarks>
-        /// Purpose: Fill the Vicariate, Pastor, clergy, Country and State selects.
+        /// Purpose: Fill the Vicariate, Parish Priest, Pastors, clergy, Country and State selects.
         /// Request Flow: ParishProfileController.GetOptions() -> IParishProfileService.GetOptionsAsync() -> IParishProfileRepository.GetOptionsAsync().
         /// Validation Details: The request must carry a user.
         /// Business Logic: Bounded lists returned whole.
@@ -53,7 +53,7 @@ namespace CatholicConnect.Parish.Application.Contracts.ParishProfile
         Task<ResultArgs> GetLogoAsync();
 
         /// <summary>
-        /// Returns the current pastor and clergy of the parish.
+        /// Returns the current parish priest and clergy of the parish.
         /// </summary>
         /// <remarks>
         /// Purpose: Fill the Our Pastors page.

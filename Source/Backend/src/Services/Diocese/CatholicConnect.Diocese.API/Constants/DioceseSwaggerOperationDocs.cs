@@ -409,19 +409,19 @@ namespace CatholicConnect.Diocese.API.Constants
             public const string GetParishSummary = "Get parish";
 
             /// <summary>Description of GetParish.</summary>
-            public const string GetParishDescription = "Returns one parish of the diocese with its mission parishes, administrator account (never a password) and clergy.";
+            public const string GetParishDescription = "Returns one parish of the diocese with its mission parishes, administrator account (never a password), parish priest and clergy (pastors, associate and assistant pastors).";
 
             /// <summary>Summary of GetParishOptions.</summary>
             public const string GetParishOptionsSummary = "Get parish form lists";
 
             /// <summary>Description of GetParishOptions.</summary>
-            public const string GetParishOptionsDescription = "Returns the vicariates, the free pastors, the possible clergy, the countries, the states and whether the diocese generates parish ids.";
+            public const string GetParishOptionsDescription = "Returns the vicariates, the free pastors (for the Parish Priest and the Pastors lists), the possible clergy, the countries, the states and whether the diocese generates parish ids.";
 
             /// <summary>Summary of SaveParish.</summary>
             public const string SaveParishSummary = "Add parish";
 
             /// <summary>Description of SaveParish.</summary>
-            public const string SaveParishDescription = "Adds a parish with its administrator account, pastor and clergy.";
+            public const string SaveParishDescription = "Adds a parish with its administrator account, parish priest and clergy: any number of pastors (PastorIds), associate and assistant pastors, each person in one list only.";
 
             /// <summary>Summary of UpdateParish.</summary>
             public const string UpdateParishSummary = "Update parish";
@@ -665,7 +665,7 @@ namespace CatholicConnect.Diocese.API.Constants
             public const string SavePriestSummary = "Add pastor";
 
             /// <summary>Description of SavePriest.</summary>
-            public const string SavePriestDescription = "Adds a pastor (Bishop, Pastor, Associate Pastor or Assistant Pastor) with the account, profile, sacraments, education and formation rows and the posting, in one transaction.";
+            public const string SavePriestDescription = "Adds a pastor (Bishop, Pastor, Associate Pastor or Assistant Pastor) with the account, profile, sacraments, education and formation rows and the posting, in one transaction. A Pastor posted to a parish becomes its parish priest (IsParishPriest true, the default) or one of its pastors (false).";
 
             /// <summary>Summary of UpdatePriest.</summary>
             public const string UpdatePriestSummary = "Update pastor";
@@ -728,7 +728,7 @@ namespace CatholicConnect.Diocese.API.Constants
             public const string GetTransferPastorsSummary = "List pastors for transfer";
 
             /// <summary>Description of GetTransferPastors.</summary>
-            public const string GetTransferPastorsDescription = "Returns one page of the diocese's pastors, associate pastors and assistant pastors with the parish each serves and the time in post, searched and sorted on the server, optionally limited to one parish.";
+            public const string GetTransferPastorsDescription = "Returns one page of the diocese's pastors, associate pastors and assistant pastors with the parish each serves, whether he is its parish priest and the time in post, searched and sorted on the server, optionally limited to one parish.";
 
             /// <summary>Summary of GetTransferParishes.</summary>
             public const string GetTransferParishesSummary = "List parishes for transfer";
@@ -740,7 +740,7 @@ namespace CatholicConnect.Diocese.API.Constants
             public const string TransferPastorsSummary = "Transfer pastors";
 
             /// <summary>Description of TransferPastors.</summary>
-            public const string TransferPastorsDescription = "Moves the listed people to their target parishes and roles in one transaction, or none when any move is invalid; closes and opens the posting history and replaces a displaced pastor.";
+            public const string TransferPastorsDescription = "Moves the listed people to their target parishes and roles in one transaction, or none when any move is invalid; a role 6 move makes the person the parish priest (AsParishPriest true, the default) or one of the pastors (false); closes and opens the posting history and replaces a displaced parish priest.";
         }
 
         /// <summary>

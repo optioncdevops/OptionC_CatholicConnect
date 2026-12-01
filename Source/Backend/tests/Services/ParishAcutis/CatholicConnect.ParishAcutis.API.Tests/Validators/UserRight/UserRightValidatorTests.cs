@@ -121,6 +121,48 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Validators.UserRight
         }
 
         [Theory]
+        [InlineData(2)]
+        [InlineData(3)]
+        public void Portal_ApplyToAllForTheDioceseOrParishPortal_IsValid(int portal)
+        {
+            Assert.True(new UserRightPortalDTOValidator().Validate(new UserRightPortalDTO { PortalId = portal, ApplyToAll = true }).IsValid);
+        }
+
+        [Fact]
+        public void Portal_ApplyToAllForTheAcutisPortal_FailsWithApplyToAllPortalInvalid()
+        {
+            var result = new UserRightPortalDTOValidator().Validate(new UserRightPortalDTO { PortalId = 1, ApplyToAll = true });
+
+            Assert.Equal([ParishAcutisMessages.RightApplyToAllPortalInvalid], result.Errors.Select(error => error.ErrorMessage));
+            Assert.Equal("All Dioceses Or All Parishes Can Only Be Chosen For The Diocese Or Parish Portal.", ParishAcutisMessages.RightApplyToAllPortalInvalid);
+        }
+
+        [Theory]
+        [InlineData(2)]
+        [InlineData(3)]
+        public void Scope_ApplyToAllWithoutDioceseOrParish_IsValid(int portal)
+        {
+            Assert.True(new UserRightScopeDTOValidator().Validate(new UserRightScopeDTO { PortalId = portal, RoleId = 7, ApplyToAll = true }).IsValid);
+        }
+
+        [Fact]
+        public void Save_ApplyToAllForAllParishes_IsValid()
+        {
+            var input = new UserRightDTO { PortalId = 3, RoleId = 7, ApplyToAll = true, Rights = [new UserRightItemDTO { FeatureId = 18, AccessRight = 1 }] };
+
+            Assert.Empty(Messages(input));
+        }
+
+        [Fact]
+        public void Save_ApplyToAllForTheAcutisPortal_FailsWithApplyToAllPortalInvalid()
+        {
+            var input = Valid();
+            input.ApplyToAll = true;
+
+            Assert.Equal([ParishAcutisMessages.RightApplyToAllPortalInvalid], Messages(input));
+        }
+
+        [Theory]
         [InlineData(0)]
         [InlineData(-1)]
         public void Scope_RoleMissing_FailsWithRoleRequired(int role)

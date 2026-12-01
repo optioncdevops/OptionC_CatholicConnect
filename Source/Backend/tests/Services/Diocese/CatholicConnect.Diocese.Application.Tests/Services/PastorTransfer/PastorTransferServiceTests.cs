@@ -42,6 +42,18 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.PastorTransfer
         }
 
         [Fact]
+        public async Task GetPastorListAsync_ParishPriestFlag_IsKeptAsRead()
+        {
+            _repository.Rows = [new PastorTransferSummaryResult { Id = 1, RoleId = PriestLimits.PastorRoleId, IsParishPriest = true }, new PastorTransferSummaryResult { Id = 2, RoleId = PriestLimits.PastorRoleId }];
+
+            var result = await Service().GetPastorListAsync(new PastorTransferQueryDTO());
+
+            var page = Assert.IsType<PagedResult<PastorTransferSummaryResult>>(result.ResultData);
+            Assert.True(page.Items[0].IsParishPriest);
+            Assert.False(page.Items[1].IsParishPriest);
+        }
+
+        [Fact]
         public async Task GetPastorListAsync_RowWithoutAPosting_HasAnEmptyTimeInPostText()
         {
             _repository.Rows = [new PastorTransferSummaryResult { Id = 1, DateFrom = null }];
@@ -117,6 +129,24 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.PastorTransfer
             Assert.Equal(DioceseMessages.TransferSucceeded, result.StatusMessage);
             Assert.Equal(3, result.ResultData);
             Assert.Same(input.Moves, _repository.LastMoves);
+        }
+
+        [Fact]
+        public async Task TransferPastorsAsync_AsOneOfThePastors_PassesTheFlagAsGiven()
+        {
+            _repository.Outcome = new PastorTransferOutcomeResult { Result = 1 };
+            var input = new PastorTransferDTO { Moves = [new PastorTransferMoveDTO { UserId = 4, TargetParishId = 9, TargetRoleId = PriestLimits.PastorRoleId, AsParishPriest = false }] };
+
+            var result = await Service().TransferPastorsAsync(input);
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.False(Assert.Single(_repository.LastMoves!).AsParishPriest);
+        }
+
+        [Fact]
+        public void PastorTransferMoveDTO_AsParishPriest_DefaultsToTrue()
+        {
+            Assert.True(new PastorTransferMoveDTO().AsParishPriest);
         }
 
         [Fact]

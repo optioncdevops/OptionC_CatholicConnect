@@ -143,6 +143,61 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.UserRight
         }
 
         [Fact]
+        public async Task GetRightsAsync_AllDioceses_ReturnsNoDioceseAndKeepsADifferingAccessAsNull()
+        {
+            _repository.Read = new UserRightsReadResult { Result = 1, RoleName = "Staff", Features = [new UserRightFeatureResult { FeatureId = 5, Title = "Announcements", Kind = 1, CanGrant = true, AccessRight = null }] };
+            var query = new UserRightScopeDTO { PortalId = (int)UserRightPortal.Diocese, RoleId = 7, DioceseId = 9, ApplyToAll = true };
+
+            var result = await Service().GetRightsAsync(query);
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
+            var tree = Assert.IsType<UserRightsResult>(result.ResultData);
+            Assert.True(tree.ApplyToAll);
+            Assert.Null(tree.DioceseId);
+            Assert.Null(tree.ParishId);
+            Assert.Null(Assert.Single(tree.Features).AccessRight);
+            Assert.Same(query, _repository.ReceivedArgument);
+        }
+
+        [Fact]
+        public async Task GetRightsAsync_AllParishes_ReturnsNoParish()
+        {
+            _repository.Read = new UserRightsReadResult { Result = 1, RoleName = "Staff" };
+
+            var result = await Service().GetRightsAsync(new UserRightScopeDTO { PortalId = (int)UserRightPortal.Parish, RoleId = 7, ParishId = 12, ApplyToAll = true });
+
+            var tree = Assert.IsType<UserRightsResult>(result.ResultData);
+            Assert.True(tree.ApplyToAll);
+            Assert.Null(tree.ParishId);
+            Assert.Equal("Staff", tree.RoleName);
+        }
+
+        [Fact]
+        public async Task SaveRightsAsync_AllParishes_PassesTheInputWithApplyToAllAndAnswersUpdated()
+        {
+            var input = new UserRightDTO { PortalId = (int)UserRightPortal.Parish, RoleId = 7, ApplyToAll = true, Rights = [new UserRightItemDTO { FeatureId = 18, AccessRight = 1 }] };
+
+            var result = await Service().SaveRightsAsync(input);
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.UpdatedSuccessfully, result.StatusMessage);
+            Assert.True(Assert.IsType<UserRightDTO>(_repository.ReceivedArgument).ApplyToAll);
+        }
+
+        [Fact]
+        public async Task SaveRightsAsync_AllDiocesesWithARoleOfOneDiocese_ReturnsUnprocessableEntity()
+        {
+            _repository.Outcome = Outcome(UserRightStatus.InvalidRole);
+
+            var result = await Service().SaveRightsAsync(new UserRightDTO { PortalId = (int)UserRightPortal.Diocese, RoleId = 40, ApplyToAll = true, Rights = [new UserRightItemDTO { FeatureId = 5, AccessRight = 1 }] });
+
+            Assert.Equal(ErrorCodes.UnprocessableEntity, result.StatusCode);
+            Assert.Equal(ParishAcutisMessages.RightRoleInvalid, result.StatusMessage);
+            Assert.Null(result.ResultData);
+        }
+
+        [Fact]
         public async Task GetRightsAsync_ParishNotValid_ReturnsUnprocessableEntity()
         {
             _repository.Read = new UserRightsReadResult { Result = (int)UserRightStatus.InvalidParish };

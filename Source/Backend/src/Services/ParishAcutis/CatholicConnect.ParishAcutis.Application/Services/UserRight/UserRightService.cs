@@ -99,7 +99,8 @@ namespace CatholicConnect.ParishAcutis.Application.Services.UserRight
         /// Purpose: Fill the feature tree of the screen.
         /// Request Flow: UserRightController.GetRights() -> UserRightService.GetRightsAsync() -> IUserRightRepository.GetRightsAsync().
         /// Validation Details: UserRightScopeDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: A role that does not belong to the portal, or a diocese that is not valid, answers UnprocessableEntity; a feature with no stored right is shown as Deny.
+        /// Business Logic: A role that does not belong to the portal, or a diocese that is not valid, answers UnprocessableEntity; a feature with no stored right is shown as Deny;
+        /// for all dioceses or all parishes (ApplyToAll) the answer carries no diocese or parish and a feature whose access differs between them has a null access.
         /// Repository Interaction: Calls IUserRightRepository.GetRightsAsync().
         /// Response Details: Success with "Data Retrieved Successfully." and the tree; UnAuthorized; UnprocessableEntity; InternalServerError (logged).
         /// </remarks>
@@ -129,7 +130,7 @@ namespace CatholicConnect.ParishAcutis.Application.Services.UserRight
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.InternalServerError)
                     };
                     result.ResultData = read.Result == (int)UserRightStatus.Done
-                        ? new UserRightsResult { PortalId = query.PortalId, RoleId = query.RoleId, RoleName = read.RoleName ?? string.Empty, DioceseId = query.PortalId == (int)UserRightPortal.Diocese ? query.DioceseId : null, DioceseName = read.DioceseName, ParishId = query.PortalId == (int)UserRightPortal.Parish ? query.ParishId : null, ParishName = read.ParishName, Features = read.Features }
+                        ? new UserRightsResult { PortalId = query.PortalId, RoleId = query.RoleId, RoleName = read.RoleName ?? string.Empty, DioceseId = query.PortalId == (int)UserRightPortal.Diocese && !query.ApplyToAll ? query.DioceseId : null, DioceseName = read.DioceseName, ParishId = query.PortalId == (int)UserRightPortal.Parish && !query.ApplyToAll ? query.ParishId : null, ParishName = read.ParishName, ApplyToAll = query.ApplyToAll, Features = read.Features }
                         : null;
                 }
             }
@@ -196,7 +197,8 @@ namespace CatholicConnect.ParishAcutis.Application.Services.UserRight
         /// Request Flow: UserRightController.SaveRights() -> UserRightService.SaveRightsAsync() -> IUserRightRepository.SaveRightsAsync().
         /// Validation Details: UserRightDTOValidator ran before the action; the request must carry a user.
         /// Business Logic: Maps the procedure outcome: Success with "Updated Successfully." and the number of rights changed, UnprocessableEntity for a role, diocese, feature or access right
-        /// that is not valid, Conflict when the save would take away the signed-in user's own User Rights access or lower the Acutis Admin role.
+        /// that is not valid, Conflict when the save would take away the signed-in user's own User Rights access or lower the Acutis Admin role. With ApplyToAll the procedure writes
+        /// the rights of every diocese (and the template of a new diocese) or the default of every parish (removing the parishes' own rows of the saved features).
         /// Repository Interaction: Calls IUserRightRepository.SaveRightsAsync().
         /// Response Details: Success; UnAuthorized; UnprocessableEntity; Conflict; InternalServerError (logged).
         /// </remarks>

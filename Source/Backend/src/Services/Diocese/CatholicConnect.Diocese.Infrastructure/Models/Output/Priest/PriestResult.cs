@@ -21,6 +21,9 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.Priest
         /// <summary>Gets or sets the name of the role (Bishop, Pastor, Associate Pastor, Assistant Pastor).</summary>
         public string RoleName { get; set; } = string.Empty;
 
+        /// <summary>Gets or sets a value indicating whether the person is the parish priest of the parish he serves (the screens then show "Parish Priest" as the role).</summary>
+        public bool IsParishPriest { get; set; }
+
         /// <summary>Gets or sets the name of the designation, or null.</summary>
         public string? DesignationName { get; set; }
 
@@ -303,6 +306,9 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.Priest
 
         /// <summary>Gets or sets the name of the role held in the parish (the Assignments column).</summary>
         public string RoleName { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets a value indicating whether the posting was as parish priest (dbo.PriestHistory.IsParishPriest; the tab then shows "Parish Priest").</summary>
+        public bool IsParishPriest { get; set; }
 
         /// <summary>Gets or sets the day the posting started.</summary>
         public DateTime DateFrom { get; set; }

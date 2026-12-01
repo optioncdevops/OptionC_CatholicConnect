@@ -18,9 +18,9 @@ namespace CatholicConnect.Report.API.Common
         public string? Audience { get; set; }
 
         /// <summary>
-        /// Gets or sets the further audiences the Report API accepts besides Audience (never written into a token). The Report API serves two portals:
-        /// Audience is the Acutis audience (the Diocese List and the Report Portal tokens), and CatholicConnect.Clients, the audience of the tokens the
-        /// Parish API issues, is listed here for the sacrament certificates opened from the Parish app. Each report still checks the token's scope and right.
+        /// Gets or sets the further audiences the Report API accepts besides Audience (never written into a token). CatholicConnect.Clients, the audience of
+        /// the tokens the Parish API issues, is listed here for the sacrament certificates opened from the Parish app (Audience, the Acutis audience, is still configured but no longer
+        /// needed: it served the Diocese List and the Report Portal, both removed on 2026-11-30). Each certificate still checks the token's parish and right.
         /// </summary>
         public string[] AdditionalAudiences { get; set; } = [];
 

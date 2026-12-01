@@ -36,6 +36,7 @@ export const reportKeys = {
   print: (request: ReportRequest) => ['reports', 'print', request] as const,
   mailingLabels: (query: MailingLabelQuery) => ['reports', 'mailing-labels', query] as const,
   massRequests: (query: MassRequestReportQuery) => ['reports', 'mass-requests', query] as const,
+  certificateTemplates: ['reports', 'certificate-templates'] as const,
 }
 
 /** One page of the Birthday Report; the previous rows stay on screen while the next page loads. */
@@ -194,3 +195,7 @@ export function useReportExport() {
     },
   })
 }
+
+/** The parish's template code of each certificate (Report Settings). Read fresh each time a certificate page opens (`staleTime: 0`), so a change saved on Report Settings applies at once; no retry, the page then opens the standard layout. */
+export const useSelectedCertificateTemplates = () =>
+  useQuery({ queryKey: reportKeys.certificateTemplates, queryFn: () => reportService.selectedCertificateTemplates(), select: (result) => result.data, staleTime: 0, retry: false })

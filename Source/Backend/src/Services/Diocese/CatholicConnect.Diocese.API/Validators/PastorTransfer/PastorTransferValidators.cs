@@ -19,7 +19,8 @@ namespace CatholicConnect.Diocese.API.Validators.PastorTransfer
     }
 
     /// <summary>
-    /// FluentValidation validator for PastorTransferDTO (the transfer): one to 200 moves, each valid, a person at most once and at most one pastor (role 6) per target parish.
+    /// FluentValidation validator for PastorTransferDTO (the transfer): one to 200 moves, each valid, a person at most once and at most one parish priest (role 6 with
+    /// AsParishPriest) per target parish; any number of pastors that are not the parish priest may go to one parish (script 614).
     /// These are the same rules as the procedure's, which stays authoritative; the validator answers them before the database is reached.
     /// </summary>
     public class PastorTransferDTOValidator: AbstractValidator<PastorTransferDTO>
@@ -33,7 +34,17 @@ namespace CatholicConnect.Diocese.API.Validators.PastorTransfer
             RuleFor(input => input.Moves).NotEmpty().WithMessage(DioceseMessages.TransferMovesRequired).Must(moves => moves.Count <= PastorTransferLimits.MaxMoves).WithMessage(DioceseMessages.TransferTooManyMoves);
             RuleForEach(input => input.Moves).NotNull().WithMessage(DioceseMessages.TransferMovesRequired).SetValidator(new PastorTransferMoveDTOValidator());
             RuleFor(input => input.Moves).Must(moves => moves.Select(move => move.UserId).Distinct().Count() == moves.Count).WithMessage(DioceseMessages.TransferPersonDuplicate);
-            RuleFor(input => input.Moves).Must(moves => moves.Where(move => move.TargetRoleId == PriestLimits.PastorRoleId).Select(move => move.TargetParishId).Distinct().Count() == moves.Count(move => move.TargetRoleId == PriestLimits.PastorRoleId)).WithMessage(DioceseMessages.TransferPastorConflict);
+            RuleFor(input => input.Moves).Must(moves => moves.Where(IsParishPriestMove).Select(move => move.TargetParishId).Distinct().Count() == moves.Count(IsParishPriestMove)).WithMessage(DioceseMessages.TransferPastorConflict);
+        }
+
+        /// <summary>
+        /// Says whether a move makes the person the parish priest of the target parish: role 6 (Pastor) with AsParishPriest.
+        /// </summary>
+        /// <param name="move">The move to look at.</param>
+        /// <returns>True for a parish priest move.</returns>
+        private static bool IsParishPriestMove(PastorTransferMoveDTO move)
+        {
+            return move.TargetRoleId == PriestLimits.PastorRoleId && move.AsParishPriest;
         }
     }
 

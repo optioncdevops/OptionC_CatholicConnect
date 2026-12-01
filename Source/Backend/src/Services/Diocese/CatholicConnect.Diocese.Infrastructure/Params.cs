@@ -471,8 +471,11 @@ namespace CatholicConnect.Diocese.Infrastructure
         /// </summary>
         public static class Parish
         {
-            /// <summary>The pastor of a new parish (dbo.UserDetails.Id).</summary>
+            /// <summary>The parish priest of a new parish (dbo.UserDetails.Id).</summary>
             public const string PastorId = "@PastorId";
+
+            /// <summary>The pastors of a new parish who are not its parish priest (dbo.ParishClergy role 6), as a JSON array of account ids.</summary>
+            public const string PastorIds = "@PastorIds";
 
             /// <summary>The associate pastors of a new parish, as a JSON array of account ids.</summary>
             public const string AssociatePastorIds = "@AssociatePastorIds";
@@ -572,6 +575,9 @@ namespace CatholicConnect.Diocese.Infrastructure
 
             /// <summary>The formation rows as a JSON array.</summary>
             public const string Formation = "@Formation";
+
+            /// <summary>Whether a new Pastor posted to a parish becomes its parish priest (1) or one of its pastors (0, a dbo.ParishClergy role 6 row).</summary>
+            public const string IsParishPriest = "@IsParishPriest";
         }
         /// <summary>
         /// Parameters of the StaffController procedure (Diocese.usp_Staff_Manage) that no other controller uses. The shared ones (id, names, login, contact, addresses, mobile, notes, audit, paging,
@@ -649,7 +655,7 @@ namespace CatholicConnect.Diocese.Infrastructure
         /// </summary>
         public static class PastorTransfer
         {
-            /// <summary>The moves of a transfer, as a JSON array of { UserId, TargetParishId, TargetRoleId }.</summary>
+            /// <summary>The moves of a transfer, as a JSON array of { UserId, TargetParishId, TargetRoleId, AsParishPriest }.</summary>
             public const string Moves = "@Moves";
 
             /// <summary>The signed-in user who transfers (UserContextData.UserId), written on the new posting.</summary>

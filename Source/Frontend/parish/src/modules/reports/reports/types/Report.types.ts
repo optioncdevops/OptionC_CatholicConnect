@@ -397,3 +397,9 @@ export type ReportPrintData =
   | { kind: 'matrimonies'; print: ReportPrint<MatrimonyReportRow> }
   | { kind: 'funerals'; print: ReportPrint<FuneralReportRow> }
   | { kind: 'massRequests'; print: ReportPrint<MassRequestReportRow> }
+
+/** The template code the parish prints one sacrament's certificate with (Parish API `SelectedCertificateTemplateResult`; Report Settings). */
+export interface SelectedCertificateTemplate {
+  sacramentType: number
+  code: string
+}

@@ -29,6 +29,9 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
         /// <summary>Gets the password passed to the last add or update.</summary>
         public string? LastPassword { get; private set; }
 
+        /// <summary>Gets the input of the last add.</summary>
+        public PriestDTO? LastAdded { get; private set; }
+
         /// <summary>Gets the stored name passed to the last photo or signature save.</summary>
         public string? LastStoredName { get; private set; }
 
@@ -71,13 +74,14 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(FileNames);
         }
 
-        /// <summary>Returns the configured add result and records the password.</summary>
-        /// <param name="input">Ignored.</param>
+        /// <summary>Returns the configured add result and records the input and the password.</summary>
+        /// <param name="input">The input; recorded.</param>
         /// <param name="password">The password passed.</param>
         /// <returns>The configured add result.</returns>
         public Task<int> AddPriestAsync(PriestDTO input, string? password)
         {
             Calls++;
+            LastAdded = input;
             LastPassword = password;
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(AddResult);
         }
