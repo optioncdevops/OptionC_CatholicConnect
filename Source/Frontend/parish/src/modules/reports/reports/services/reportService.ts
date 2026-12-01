@@ -38,6 +38,7 @@ import type {
   ReportPrint,
   ReportRangeFilter,
   ReportRangeQuery,
+  SelectedCertificateTemplate,
 } from '../types/Report.types'
 
 const memberRoute = (action: string) => apiPath('parish', 'MemberReport', action)
@@ -193,6 +194,10 @@ export const reportService = {
 
   exportMassRequests: async (filter: MassRequestReportFilter): Promise<Blob> =>
     await httpClient.get<Blob>(massRequestRoute('ExportMassRequestReport'), { params: filter, responseType: 'blob' }),
+
+  /** The template code of each sacrament certificate of the parish (Parish API `CertificateTemplate/GetSelectedCertificateTemplates`, any signed-in user), for the certificate pages. */
+  selectedCertificateTemplates: async (): Promise<ApiResult<SelectedCertificateTemplate[]>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<SelectedCertificateTemplate[]>>(apiPath('parish', 'CertificateTemplate', 'GetSelectedCertificateTemplates'))),
 }
 
 /**

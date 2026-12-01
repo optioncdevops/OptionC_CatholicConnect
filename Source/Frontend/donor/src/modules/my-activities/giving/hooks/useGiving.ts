@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { givingService } from '../services/givingService'
 import type {
-  DonationInput, DonationSurveyInput, PaymentReturnInput, DonationTarget, DonationValuesInput, FailedDonationQuery, RecurringGivingQuery, ScheduleKey, ScheduleStopInput, SingleGivingQuery,
+  DonationInput, DonationSurveyInput, DonationTarget, DonationValuesInput, FailedDonationQuery, RecurringGivingQuery, ScheduleKey, ScheduleStopInput, SingleGivingQuery,
 } from '../types/Giving.types'
 import { scheduleKeyText, targetKey } from '../utils/givingUtils'
 
@@ -49,14 +49,17 @@ export const useRecurringGiving = (query: RecurringGivingQuery) =>
 export const useFailedDonations = (query: FailedDonationQuery) =>
   useQuery({ queryKey: givingKeys.failed(query), queryFn: () => givingService.failedDonations(query), select: (result) => result.data, placeholderData: keepPreviousData })
 
-/** Every write of the module reads the giving queries and the donor's pledges (a scheduled donation is a money pledge) again. */
+/** Every write of the module reads the giving queries, the donor's pledges (a scheduled donation is a money pledge) and payment methods (a new one may be saved) again. */
 function useGivingMutation<TInput, TResult>(mutationFn: (input: TInput) => Promise<TResult>) {
   const client = useQueryClient()
   return useMutation({
     mutationFn,
+    // A save may carry a new card or bank account: the page resets the mutation after the submit and `gcTime` 0 drops it from the cache at once.
+    gcTime: 0,
     onSettled: async () => {
       await client.invalidateQueries({ queryKey: givingKeys.all })
       await client.invalidateQueries({ queryKey: ['commitments'] })
+      await client.invalidateQueries({ queryKey: ['payment-methods'] })
     },
   })
 }
@@ -88,16 +91,4 @@ export const useFetchDonationSurvey = () => {
 export const useSaveDonationSurvey = () => {
   const client = useQueryClient()
   return useMutation({ mutationFn: (input: DonationSurveyInput) => givingService.saveDonationSurvey(input), onSuccess: () => client.invalidateQueries({ queryKey: ['surveys'] }) })
-}
-
-/** Records the return of the MattMoney page; My Giving, the commitments and the wishlist are read again. */
-export const usePaymentReturn = () => {
-  const client = useQueryClient()
-  return useMutation({
-    mutationFn: (input: PaymentReturnInput) => givingService.paymentReturn(input),
-    onSettled: async () => {
-      await client.invalidateQueries({ queryKey: givingKeys.all })
-      await client.invalidateQueries({ queryKey: ['wishlist'] })
-    },
-  })
 }

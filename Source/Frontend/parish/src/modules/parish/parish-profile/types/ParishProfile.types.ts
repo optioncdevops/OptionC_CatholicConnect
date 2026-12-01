@@ -1,5 +1,5 @@
 /**
- * The parish of the signed-in user (`ParishProfile/GetParishProfile`, `parish`): the details with the names of the diocese, vicariate, pastor,
+ * The parish of the signed-in user (`ParishProfile/GetParishProfile`, `parish`): the details with the names of the diocese, vicariate, parish priest (`pastorId`, `pastorName`),
  * state and country, whether a logo is stored (fetched through `GetParishLogo`) and the number of mission parishes. The code never changes.
  */
 export interface ParishProfile {
@@ -34,13 +34,17 @@ export interface ParishProfile {
   missionParishCount: number
 }
 
-/** One member of the parish clergy (`ParishProfile/GetParishProfile`, `clergy`): the pastor first (role 6), then the associate (11) and assistant (12) pastors. */
+/**
+ * One member of the parish clergy (`ParishProfile/GetParishProfile`, `clergy`): the parish priest first (role 6, `isParishPriest`, role name "Parish Priest"),
+ * then the pastors (6), the associate (11) and the assistant (12) pastors.
+ */
 export interface ParishClergyMember {
   userId: number
   name: string
   email: string
   roleId: number
   roleName: string
+  isParishPriest: boolean
 }
 
 /** One mission parish of the parish as the profile lists it (`ParishProfile/GetParishProfile`, `missionParishes`). */
@@ -59,7 +63,7 @@ export interface ParishProfileDetail {
   missionParishes: MissionParishLink[]
 }
 
-/** An entry of the Vicariate, Pastor and clergy selects (`ParishProfile/GetParishOptions`). */
+/** An entry of the Vicariate, Parish Priest, Pastors and clergy selects (`ParishProfile/GetParishOptions`). */
 export interface LookupOption {
   id: number
   name: string
@@ -79,7 +83,7 @@ export interface StateOption {
   stateName: string
 }
 
-/** The lists of the edit form in one call: the vicariates of the diocese, the free pastors (plus the current one), the clergy candidates, the countries and the states. */
+/** The lists of the edit form in one call: the vicariates of the diocese, the free pastors (the Parish Priest and the Pastors selects), the clergy candidates, the countries and the states. */
 export interface ParishProfileOptions {
   vicariates: LookupOption[]
   pastors: LookupOption[]
@@ -89,7 +93,7 @@ export interface ParishProfileOptions {
 }
 
 /**
- * The multipart body of `ParishProfile/UpdateParishProfile`: the place fields, the vicariate, the pastor and clergy, the landmark and the logo
+ * The multipart body of `ParishProfile/UpdateParishProfile`: the place fields, the vicariate, the parish priest (`pastorId`) and clergy, the landmark and the logo
  * (a new file, or `removeLogo` to drop the stored one). The parish, its code and its diocese are never sent: the API knows them.
  */
 export interface ParishProfileUpdateInput {
@@ -112,6 +116,7 @@ export interface ParishProfileUpdateInput {
   notes?: string
   vicariateId?: number
   pastorId?: number
+  pastorIds: number[]
   associatePastorIds: number[]
   assistantPastorIds: number[]
   logo?: File
@@ -139,6 +144,7 @@ export interface ParishProfileFormValues {
   notes: string
   vicariateId: string
   pastorId: string
+  pastorIds: string[]
   associatePastorIds: string[]
   assistantPastorIds: string[]
   logo: File[]

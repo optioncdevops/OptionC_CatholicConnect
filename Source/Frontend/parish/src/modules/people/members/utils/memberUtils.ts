@@ -1,6 +1,7 @@
 import type { TableState } from '@app/components/dataTable'
 import type { BadgeTone } from '@app/components/ui'
 import { isoDatePart } from '@app/utilities/dateFormat'
+import { formatUsPhone } from '@app/utilities/inputFormat'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   MemberDetail, MemberFormValues, MemberInput, MemberNote, MemberNoteFormValues, MemberNoteInput, MemberNoteUpdateInput, MemberQuery, MemberUpdateInput,
@@ -52,7 +53,7 @@ export const toMemberFormValues = (detail: MemberDetail): MemberFormValues => ({
   ethnicityId: idToText(detail.member.ethnicityId),
   relationshipTypeId: idToText(detail.member.relationshipTypeId),
   email: detail.member.email ?? '',
-  mobile: detail.member.mobile,
+  mobile: formatUsPhone(detail.member.mobile),
   bloodGroupId: idToText(detail.member.bloodGroupId),
   maritalStatus: detail.member.maritalStatus === null ? '' : String(detail.member.maritalStatus),
   studyLevelId: idToText(detail.member.studyLevelId),

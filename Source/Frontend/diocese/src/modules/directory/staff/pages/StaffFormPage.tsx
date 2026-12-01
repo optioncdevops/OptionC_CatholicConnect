@@ -199,8 +199,8 @@ export default function StaffFormPage() {
             <FormTextField id="txtLoginEmail" control={control} name="loginEmail" label="User Name" type="email" required placeholder="Enter user name" maxLength={STAFF_FIELD_LIMITS.email} autoComplete="off" />
             <FormTextField id="txtPassword" control={control} name="password" label={isEdit ? 'New Password' : 'Password'} type="password" required={!isEdit} placeholder={isEdit ? 'Enter new password' : 'Enter password'} maxLength={STAFF_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
             <FormTextField id="txtConfirmPassword" control={control} name="confirmPassword" label="Confirm Password" type="password" required={!isEdit} placeholder="Re-enter password" maxLength={STAFF_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
-            <FormCheckbox id="chkIsLocked" control={control} name="isLocked" label="Locked Out Of Account" />
-            <FormCheckbox id="chkIsActive" control={control} name="isActive" label="Account Is Active" />
+            <FormCheckbox fieldAligned id="chkIsLocked" control={control} name="isLocked" label="Locked Out Of Account" />
+            <FormCheckbox fieldAligned id="chkIsActive" control={control} name="isActive" label="Account Is Active" />
           </FormGrid>
         </FormSection>
 

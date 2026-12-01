@@ -128,10 +128,10 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Security
         }
 
         [Fact]
-        public void Controllers_EachAsksForItsOwnFeature()
+        public void Controllers_BothAskForTheOneCfrSyncFeature()
         {
             Assert.Equal(10, (int)typeof(CfrSyncDioceseController).GetCustomAttribute<FeatureAccessAttribute>()!.Feature);
-            Assert.Equal(11, (int)typeof(CfrSyncParishController).GetCustomAttribute<FeatureAccessAttribute>()!.Feature);
+            Assert.Equal(10, (int)typeof(CfrSyncParishController).GetCustomAttribute<FeatureAccessAttribute>()!.Feature);
         }
 
         [Fact]

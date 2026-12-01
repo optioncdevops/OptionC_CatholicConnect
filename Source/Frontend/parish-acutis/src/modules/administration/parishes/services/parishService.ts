@@ -30,7 +30,7 @@ const parishFields = (input: ParishInput): Record<string, FormValue> => ({
   logo: input.logo,
 })
 
-/** The body of an add: the fields, the diocese, the pastor and the two clergy lists (one form part per person) and the administrator account with the password pair. */
+/** The body of an add: the fields, the diocese, the parish priest, the pastors and the two clergy lists (one form part per person) and the administrator account with the password pair. */
 const toParishCreateFormData = (input: ParishCreateInput): FormData =>
   toFormData({
     ...parishFields(input),
@@ -42,6 +42,7 @@ const toParishCreateFormData = (input: ParishCreateInput): FormData =>
     adminEmail: input.adminEmail,
     password: input.password,
     confirmPassword: input.confirmPassword,
+    pastorIds: input.pastorIds,
     associatePastorIds: input.associatePastorIds,
     assistantPastorIds: input.assistantPastorIds,
   })

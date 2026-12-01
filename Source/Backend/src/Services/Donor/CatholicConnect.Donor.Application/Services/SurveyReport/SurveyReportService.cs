@@ -24,7 +24,7 @@ namespace CatholicConnect.Donor.Application.Services.SurveyReport
         /// Purpose: The Survey Name filter (legacy: every survey of the organisation from the browser, deleted ones too, defect 20).
         /// Request Flow: SurveyReportController.GetSurveys() -> SurveyReportService.GetSurveysAsync() -> ISurveyReportRepository.GetSurveysAsync().
         /// Validation Details: None.
-        /// Business Logic: The Admin's event surveys and the default survey when it has answers for his events; the SuperAdmin's default survey.
+        /// Business Logic: The Admin's event surveys and his organisation's own default survey, and the shared default survey when it has answers for his events.
         /// Repository Interaction: Calls ISurveyReportRepository.GetSurveysAsync() (Donor.usp_SurveyReport_Manage ActionId 1).
         /// Response Details: Success "Data Retrieved Successfully." with the surveys; InternalServerError (logged).
         /// </remarks>

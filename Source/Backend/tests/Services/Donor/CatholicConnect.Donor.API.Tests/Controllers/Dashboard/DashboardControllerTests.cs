@@ -1,7 +1,7 @@
 namespace CatholicConnect.Donor.API.Tests.Controllers.Dashboard
 {
     /// <summary>
-    /// Tests of DashboardController: a token on the class, each action a GET with its own role (Donor, Admin, SuperAdmin, Donor) and its action
+    /// Tests of DashboardController: a token on the class, each action a GET with its own role (Donor, Admin, Donor) and its action
     /// name, no input that could name a user or an organisation, the one-line delegation to the service and the status mapping.
     /// </summary>
     public class DashboardControllerTests
@@ -15,9 +15,9 @@ namespace CatholicConnect.Donor.API.Tests.Controllers.Dashboard
             return new DashboardController(_service) { ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() } };
         }
 
-        /// <summary>The class needs a token and carries no class role; the four actions are GETs, none anonymous and none with a parameter.</summary>
+        /// <summary>The class needs a token and carries no class role; the three actions are GETs, none anonymous and none with a parameter.</summary>
         [Fact]
-        public void Class_NeedsATokenWithFourParameterlessGets()
+        public void Class_NeedsATokenWithThreeParameterlessGets()
         {
             var controller = typeof(DashboardController);
             var actions = controller.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly);
@@ -25,7 +25,7 @@ namespace CatholicConnect.Donor.API.Tests.Controllers.Dashboard
             Assert.NotNull(controller.GetCustomAttribute<AuthorizeAttribute>());
             Assert.Null(controller.GetCustomAttribute<AllowAnonymousAttribute>());
             Assert.Null(controller.GetCustomAttribute<DonorRoleAccessAttribute>());
-            Assert.Equal(4, actions.Length);
+            Assert.Equal(3, actions.Length);
             Assert.All(actions, method => Assert.NotNull(method.GetCustomAttribute<HttpGetAttribute>()));
             Assert.All(actions, method => Assert.Null(method.GetCustomAttribute<AllowAnonymousAttribute>()));
             Assert.All(actions, method => Assert.Empty(method.GetParameters()));
@@ -37,7 +37,6 @@ namespace CatholicConnect.Donor.API.Tests.Controllers.Dashboard
         [Theory]
         [InlineData(nameof(DashboardController.GetDonorDashboard), DonorRole.Donor)]
         [InlineData(nameof(DashboardController.GetAdminDashboard), DonorRole.Admin)]
-        [InlineData(nameof(DashboardController.GetSuperAdminDashboard), DonorRole.SuperAdmin)]
         [InlineData(nameof(DashboardController.GetNotifications), DonorRole.Donor)]
         public void Actions_HaveTheirRoleAndName(string action, DonorRole role)
         {
@@ -58,23 +57,10 @@ namespace CatholicConnect.Donor.API.Tests.Controllers.Dashboard
         {
             _service.Answer = new ResultArgs { StatusCode = status, StatusMessage = ErrorMessages.Success };
 
-            IActionResult[] results = [await Controller().GetDonorDashboard(), await Controller().GetAdminDashboard(), await Controller().GetSuperAdminDashboard(), await Controller().GetNotifications()];
+            IActionResult[] results = [await Controller().GetDonorDashboard(), await Controller().GetAdminDashboard(), await Controller().GetNotifications()];
 
             Assert.All(results, result => Assert.Equal(http, ActionResults.StatusOf(result)));
-            Assert.Equal([nameof(IDashboardService.GetDonorDashboardAsync), nameof(IDashboardService.GetAdminDashboardAsync), nameof(IDashboardService.GetSuperAdminDashboardAsync), nameof(IDashboardService.GetNotificationsAsync)], _service.Calls);
-        }
-
-        /// <summary>The service's data is answered unchanged in the envelope.</summary>
-        [Fact]
-        public async Task GetSuperAdminDashboard_AnswersTheServiceData()
-        {
-            var counters = new SuperAdminDashboardResult { OverallCount = 40, YearToDateCount = 6 };
-            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.Success, StatusMessage = ErrorMessages.DataRetrievedSuccessfully, ResultData = counters };
-
-            var body = Assert.IsType<ResultArgs>(Assert.IsType<ObjectResult>(await Controller().GetSuperAdminDashboard(), false).Value);
-
-            Assert.Same(counters, body.ResultData);
-            Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, body.StatusMessage);
+            Assert.Equal([nameof(IDashboardService.GetDonorDashboardAsync), nameof(IDashboardService.GetAdminDashboardAsync), nameof(IDashboardService.GetNotificationsAsync)], _service.Calls);
         }
     }
 }

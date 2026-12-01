@@ -100,7 +100,8 @@ export const STORE_MESSAGES = Object.freeze({
   mapLinkInvalid: 'Map Link Must Be A Valid Https Address.',
   mapLinkTooLong: 'Map Link Must Be 250 Characters Or Fewer.',
   contactPhoneTooLong: 'Contact Phone Must Be 30 Characters Or Fewer.',
-  contactEmailInvalid: 'Please Enter A Valid Email Address.',
+  contactPhoneInvalid: 'Enter A Contact Phone As (999) 999-9999.',
+  contactEmailInvalid: 'Enter A Valid Email Address.',
   contactEmailTooLong: 'Contact Email Must Be 150 Characters Or Fewer.',
   hoursNoteTooLong: 'Hours Note Must Be 250 Characters Or Fewer.',
   noticeTextTooLong: 'Temporary Notice Must Be 250 Characters Or Fewer.',
@@ -130,8 +131,8 @@ const WHOLE_NUMBER = /^\d+$/
 const AMOUNT = /^\d+(\.\d{1,2})?$/
 /** An https address. */
 const HTTPS_ADDRESS = /^https:\/\/[^\s/$.?#].[^\s]*$/i
-/** A plain e-mail shape (the API checks the same). */
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+/** A US phone number as the form shapes it while it is typed: exactly ten digits as `(999) 999-9999`. */
+const PHONE = /^\(\d{3}\) \d{3}-\d{4}$/
 /** A three letter currency code. */
 const CURRENCY_CODE = /^[A-Za-z]{3}$/
 
@@ -208,8 +209,8 @@ export const storeSettingSchema = z
     about: z.string().trim().max(STORE_FIELD_LIMITS.about, STORE_MESSAGES.aboutTooLong),
     location: z.string().trim().max(STORE_FIELD_LIMITS.location, STORE_MESSAGES.locationTooLong),
     mapLink: z.string().trim().max(STORE_FIELD_LIMITS.mapLink, STORE_MESSAGES.mapLinkTooLong).refine((text) => text === '' || HTTPS_ADDRESS.test(text), STORE_MESSAGES.mapLinkInvalid),
-    contactPhone: z.string().trim().max(STORE_FIELD_LIMITS.contactPhone, STORE_MESSAGES.contactPhoneTooLong),
-    contactEmail: z.string().trim().max(STORE_FIELD_LIMITS.contactEmail, STORE_MESSAGES.contactEmailTooLong).refine((text) => text === '' || EMAIL.test(text), STORE_MESSAGES.contactEmailInvalid),
+    contactPhone: z.string().trim().max(STORE_FIELD_LIMITS.contactPhone, STORE_MESSAGES.contactPhoneTooLong).refine((text) => text === '' || PHONE.test(text), STORE_MESSAGES.contactPhoneInvalid),
+    contactEmail: z.string().trim().max(STORE_FIELD_LIMITS.contactEmail, STORE_MESSAGES.contactEmailTooLong).refine((text) => text === '' || z.email().safeParse(text).success, STORE_MESSAGES.contactEmailInvalid),
     hoursNote: z.string().trim().max(STORE_FIELD_LIMITS.hoursNote, STORE_MESSAGES.hoursNoteTooLong),
     noticeText: z.string().trim().max(STORE_FIELD_LIMITS.noticeText, STORE_MESSAGES.noticeTextTooLong),
     noticeFrom: z.string(),

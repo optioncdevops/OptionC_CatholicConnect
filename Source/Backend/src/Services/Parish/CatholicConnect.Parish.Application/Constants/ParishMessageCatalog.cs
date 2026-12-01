@@ -12,6 +12,15 @@ namespace CatholicConnect.Parish.Application.Constants
     /// </summary>
     public static class ParishMessages
     {
+        /// <summary>The sacrament of a certificate template save is not one of the four (Report Settings).</summary>
+        public const string CertificateSacramentInvalid = "Sacrament Must Be Baptism, First Holy Communion, Confirmation Or Matrimony.";
+
+        /// <summary>A certificate template save carries no template (Report Settings).</summary>
+        public const string CertificateTemplateRequired = "Template Is Required.";
+
+        /// <summary>The chosen template is not an active template of the sacrament (Report Settings, 422).</summary>
+        public const string CertificateTemplateInvalid = "This Template Is Not Available For The Sacrament.";
+
         /// <summary>Sign-in refused: the same text for an unknown e-mail and a wrong password, so an e-mail cannot be probed.</summary>
         public const string SignInFailed = "Invalid Email Or Password.";
 
@@ -24,17 +33,8 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The CFR launch could not be verified (CFR refused the code).</summary>
         public const string LaunchFailed = "Sign In From CFR Failed. Open The App From CFR Again.";
 
-        /// <summary>No Parish portal account matches the CFR e-mail in the parish CFR named.</summary>
-        public const string LaunchAccountNotFound = "No Parish Account Matches Your CFR Email For This Parish. Contact Your Administrator.";
-
-        /// <summary>The launch named no parish (an organization, or nothing).</summary>
-        public const string LaunchEntityRequired = "Open The App From A Parish In CFR.";
-
-        /// <summary>The launch is for the other kind of entity.</summary>
-        public const string LaunchEntityMismatch = "This Launch Is For A Diocese. Open The Diocese App From CFR.";
-
-        /// <summary>CFR does not know this product's id of the parish.</summary>
-        public const string LaunchEntityNotLinked = "This Parish Is Not Linked To Catholic Connect Yet. Contact Your Administrator.";
+        /// <summary>No Parish portal account matches the CFR e-mail.</summary>
+        public const string LaunchAccountNotFound = "No Parish Portal Account Matches Your CFR Email. Contact Your Administrator.";
 
         /// <summary>The launch code is missing.</summary>
         public const string LaunchCodeRequired = "Launch Code Is Required.";
@@ -291,8 +291,11 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>Validation: the vicariate or pastor identifier is not positive.</summary>
         public const string ParishSelectionInvalid = "The Selected Value Is Not Valid.";
 
-        /// <summary>Validation: a priest was chosen more than once.</summary>
+        /// <summary>Validation: a priest was chosen more than once in the Pastors, Associate Pastors and Assistant Pastors lists.</summary>
         public const string ClergyDuplicate = "A Priest Can Be Chosen Only Once.";
+
+        /// <summary>Validation: the parish priest was also chosen as a pastor, associate pastor or assistant pastor.</summary>
+        public const string ParishPriestInClergy = "The Parish Priest Cannot Also Be A Pastor, Associate Pastor Or Assistant Pastor.";
 
         /// <summary>Validation: the logo is larger than 1 MB.</summary>
         public const string LogoTooLarge = "Logo Must Be 1 MB Or Smaller.";
@@ -318,8 +321,8 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The vicariate is not one of the parish's diocese.</summary>
         public const string ParishVicariateInvalid = "The Selected Vicariate Is Not Valid For This Diocese.";
 
-        /// <summary>The pastor or a clergy member is not a valid priest of the diocese or serves another parish.</summary>
-        public const string ParishClergyInvalid = "The Selected Pastor, Associate Pastors Or Assistant Pastors Are Not Valid For This Parish.";
+        /// <summary>The parish priest, a pastor or a clergy member is not a valid priest of the diocese, or the parish priest or a pastor serves another parish.</summary>
+        public const string ParishClergyInvalid = "The Selected Parish Priest, Pastors, Associate Pastors Or Assistant Pastors Are Not Valid For This Parish.";
 
         /// <summary>The parish of the token is not a main parish.</summary>
         public const string MainParishInvalid = "Mission Parishes Can Only Be Added To A Parish.";
@@ -2651,6 +2654,15 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>Saving the General Settings failed with an exception.</summary>
         public const string SaveSettingFailed = "Error while saving the settings of parish {ParishId} by user {UserId}";
+
+        /// <summary>Reading the certificate templates of Report Settings failed with an exception.</summary>
+        public const string GetCertificateTemplatesFailed = "Error while reading the certificate templates of parish {ParishId}";
+
+        /// <summary>Reading the selected certificate templates failed with an exception.</summary>
+        public const string GetSelectedCertificateTemplatesFailed = "Error while reading the selected certificate templates of parish {ParishId}";
+
+        /// <summary>Saving a certificate template of Report Settings failed with an exception.</summary>
+        public const string SaveCertificateTemplateFailed = "Error while saving the certificate template of sacrament {SacramentType} of parish {ParishId} by user {UserId}";
 
         /// <summary>Reading a banner image failed with an exception.</summary>
         public const string GetBannerFailed = "Error while reading banner {BannerId} of parish {ParishId}";

@@ -101,7 +101,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.Parish360
         /// <summary>Gets or sets the counts of the parish.</summary>
         public Parish360CountResult Counts { get; set; } = new();
 
-        /// <summary>Gets or sets the pastor and the clergy (empty without the Our Pastors right).</summary>
+        /// <summary>Gets or sets the parish priest (first, IsParishPriest) and the clergy (empty without the Our Pastors right).</summary>
         public List<ParishClergyResult> Clergy { get; set; } = [];
 
         /// <summary>Gets or sets the mission parishes (empty without the Cluster right).</summary>

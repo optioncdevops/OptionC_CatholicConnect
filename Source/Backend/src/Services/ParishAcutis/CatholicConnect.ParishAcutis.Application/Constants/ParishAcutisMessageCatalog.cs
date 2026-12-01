@@ -326,11 +326,14 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
         /// <summary>Validation: the parish identifier is missing.</summary>
         public const string ParishIdRequired = "Parish Id Is Required.";
 
-        /// <summary>Validation: the pastor or a clergy identifier is not valid.</summary>
-        public const string ParishPersonInvalidValue = "Enter A Valid Pastor Or Clergy Selection.";
+        /// <summary>Validation: the parish priest, a pastor or a clergy identifier is not valid.</summary>
+        public const string ParishPersonInvalidValue = "Enter A Valid Parish Priest, Pastor Or Clergy Selection.";
 
-        /// <summary>Validation: a person is chosen twice among the pastor, the associate pastors and the assistant pastors.</summary>
-        public const string ParishClergyDuplicate = "A Person Can Hold Only One Place In The Pastor And Clergy Selection.";
+        /// <summary>Validation: a person is chosen twice among the parish priest, the pastors, the associate pastors and the assistant pastors.</summary>
+        public const string ParishClergyDuplicate = "A Person Can Hold Only One Place In The Parish Priest, Pastors And Clergy Selection.";
+
+        /// <summary>Validation: the parish priest is also chosen as one of the pastors (script 616).</summary>
+        public const string ParishPriestAlsoPastor = "The Parish Priest Cannot Also Be One Of The Pastors.";
 
         /// <summary>A parish with this code already exists in the diocese.</summary>
         public const string ParishCodeExists = "A Parish Or Mission Parish With This Code Already Exists In The Diocese.";
@@ -341,8 +344,8 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
         /// <summary>The selected diocese does not exist.</summary>
         public const string ParishDioceseInvalid = "The Selected Diocese Is Not Valid.";
 
-        /// <summary>The pastor or a clergy selection is not valid for the diocese.</summary>
-        public const string ParishClergyInvalid = "The Selected Pastor, Associate Pastors Or Assistant Pastors Are Not Valid For This Diocese.";
+        /// <summary>The parish priest, a pastor or a clergy selection is not valid for the diocese, is not free, or a person is in two lists.</summary>
+        public const string ParishClergyInvalid = "The Selected Parish Priest, Pastors, Associate Pastors Or Assistant Pastors Are Not Valid For This Diocese.";
 
         /// <summary>A parish with mission parishes cannot be deleted.</summary>
         public const string ParishHasMissionParishes = "This Parish Has Mission Parishes And Cannot Be Deleted.";
@@ -373,6 +376,9 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
 
         /// <summary>Validation: the Parish portal needs a parish.</summary>
         public const string RightParishRequired = "Parish Is Required For The Parish Portal.";
+
+        /// <summary>Validation: all dioceses or all parishes (ApplyToAll) was asked for the Acutis portal, which has no diocese or parish scope.</summary>
+        public const string RightApplyToAllPortalInvalid = "All Dioceses Or All Parishes Can Only Be Chosen For The Diocese Or Parish Portal.";
 
         /// <summary>Validation: a right has no valid feature.</summary>
         public const string RightFeatureRequired = "Feature Is Required.";
@@ -737,6 +743,12 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
         /// <summary>CFR sync row skipped: the password of the administrator could not be read (CFR would send a generated password by e-mail instead).</summary>
         public const string CfrSyncUserPasswordUnavailable = "Skipped: Password Could Not Be Read.";
 
+        /// <summary>CFR sync row skipped: the diocese of a user is not enabled in CFR (its latest push did not succeed).</summary>
+        public const string CfrSyncDioceseNotEnabled = "Skipped: Diocese Is Not Enabled. Enable The Diocese First.";
+
+        /// <summary>CFR sync row skipped: the parish or mission of a user is not enabled in CFR (its latest push did not succeed).</summary>
+        public const string CfrSyncParishNotEnabled = "Skipped: Parish Is Not Enabled. Enable The Parish First.";
+
         /// <summary>CFR sync row skipped: the diocese of the row was not synced.</summary>
         public const string CfrSyncDioceseNotSynced = "Skipped: Diocese Not Synced.";
 
@@ -1087,6 +1099,12 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
 
         /// <summary>A queue row was given up after the last allowed attempt.</summary>
         public const string CfrQueueItemGivenUp = "CFR sync queue row of parish {ParishId} given up after {Attempts} attempts";
+
+        /// <summary>One round of the CFR user worker failed with an exception (the worker keeps running).</summary>
+        public const string CfrUserRoundFailed = "Error in a round of the CFR user worker";
+
+        /// <summary>One user could not be pushed to CFR or its result could not be recorded (the user is tried again in a later round).</summary>
+        public const string CfrUserItemFailed = "Error while pushing user {UserId} ({EntityType}) to CFR";
 
         /// <summary>A CFR sync was refused because the CfrSync settings are not configured.</summary>
         public const string CfrSyncNotConfigured = "User {UserId} was refused a CFR sync: the CfrSync settings (BaseUrl, ClientId, ClientSecret) are not all set";

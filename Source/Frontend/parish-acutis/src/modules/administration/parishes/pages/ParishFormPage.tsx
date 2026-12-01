@@ -24,7 +24,7 @@ const PAGE_TITLE = 'Parish Details'
 /**
  * Add (`/add-parish-details`, with its administrator account) and edit (`/edit-parish-details`, the parish id in `location.state`; no account
  * fields, the API keeps the account) a parish. The diocese is chosen on an add and shown read only on an edit (the API cannot change it); the
- * pastor and the clergy are chosen on an add only (an edit shows them as text: they change in the Diocese portal); the state is saved on an edit.
+ * parish priest, the pastors and the clergy are chosen on an add only (an edit shows them as text: they change in the Diocese portal); the state is saved on an edit.
  */
 export default function ParishFormPage() {
   //#region Hooks
@@ -57,12 +57,12 @@ export default function ParishFormPage() {
     values: existing.data ? toFormValues(existing.data) : undefined,
   })
 
-  const [name, dioceseId, countryId, stateId, pastorId, associatePastorIds, assistantPastorIds, logo, removeLogo] = useWatch({
+  const [name, dioceseId, countryId, stateId, pastorId, pastorIds, associatePastorIds, assistantPastorIds, logo, removeLogo] = useWatch({
     control,
-    name: ['name', 'dioceseId', 'countryId', 'stateId', 'pastorId', 'associatePastorIds', 'assistantPastorIds', 'logo', 'removeLogo'],
+    name: ['name', 'dioceseId', 'countryId', 'stateId', 'pastorId', 'pastorIds', 'associatePastorIds', 'assistantPastorIds', 'logo', 'removeLogo'],
   })
 
-  // The free pastors and the clergy of the chosen diocese (an add only): the lists of the page come from the call without a diocese.
+  // The free pastors (the Parish Priest and the Pastors selects) and the clergy of the chosen diocese (an add only): the lists of the page come from the call without a diocese.
   const people = useParishOptions(toPositiveInt(dioceseId), !isEdit && dioceseId !== '')
   const pastors = useMemo(() => (people.data?.pastors ?? []).map((person) => ({ value: idToText(person.personId), label: person.personName })), [people.data])
   const clergy = useMemo(() => (people.data?.clergy ?? []).map((person) => ({ value: idToText(person.personId), label: person.personName })), [people.data])
@@ -85,15 +85,16 @@ export default function ParishFormPage() {
   const stateIsStale = allStates !== undefined && (!hasStates || !countryStates.some((item) => idToText(item.stateId) === stateId))
   useClearStaleValue(stateIsStale, stateId !== '', clearState)
 
-  // A chosen pastor or clergy member that is not in the lists of the chosen diocese (the diocese changed, or none is chosen) is cleared.
+  // A chosen parish priest, pastor or clergy member that is not in the lists of the chosen diocese (the diocese changed, or none is chosen) is cleared.
   useEffect(() => {
     if (isEdit) return
     const free = new Set(pastors.map((option) => option.value))
     const listed = new Set(clergy.map((option) => option.value))
     if (pastorId && !free.has(pastorId)) setValue('pastorId', '')
+    if (pastorIds.some((value) => !free.has(value))) setValue('pastorIds', pastorIds.filter((value) => free.has(value)))
     if (associatePastorIds.some((value) => !listed.has(value))) setValue('associatePastorIds', associatePastorIds.filter((value) => listed.has(value)))
     if (assistantPastorIds.some((value) => !listed.has(value))) setValue('assistantPastorIds', assistantPastorIds.filter((value) => listed.has(value)))
-  }, [isEdit, pastors, clergy, pastorId, associatePastorIds, assistantPastorIds, setValue])
+  }, [isEdit, pastors, clergy, pastorId, pastorIds, associatePastorIds, assistantPastorIds, setValue])
   //#endregion
 
   //#region Handlers
@@ -164,9 +165,9 @@ export default function ParishFormPage() {
             <Show when={hasStates}>
               <FormSelect control={control} id="ddlState" name="stateId" label="State" required clearable={false} placeholder="Select state" options={countryStates.map((item) => ({ value: idToText(item.stateId), label: item.stateName }))} />
             </Show>
-            <FormTextField control={control} id="txtZipCode" name="zipCode" label="Zip Code" required placeholder="Enter zip code" maxLength={PARISH_FIELD_LIMITS.zip} />
-            <FormTextField control={control} id="txtMobileNumber" name="mobile" label="Mobile Number" type="tel" required placeholder="Enter mobile number" maxLength={PARISH_FIELD_LIMITS.phone} />
-            <FormTextField control={control} id="txtLandline" name="landline" label="Phone (Landline)" type="tel" placeholder="Enter phone (landline)" maxLength={PARISH_FIELD_LIMITS.phone} />
+            <FormTextField control={control} id="txtZipCode" name="zipCode" label="Zip Code" required placeholder="Enter zip code" inputFormat="zip" />
+            <FormTextField control={control} id="txtMobileNumber" name="mobile" label="Mobile Number" type="tel" required placeholder="Enter mobile number" inputFormat="phone" />
+            <FormTextField control={control} id="txtLandline" name="landline" label="Phone (Landline)" type="tel" placeholder="Enter phone (landline)" inputFormat="phone" />
             <FormTextField control={control} id="txtParishEmail" name="email" label="Parish Email" type="email" required placeholder="Enter parish email" maxLength={PARISH_FIELD_LIMITS.email} autoComplete="off" />
             <FormTextField control={control} id="txtWebsite" name="website" label="Website" type="url" placeholder="Enter website" maxLength={PARISH_FIELD_LIMITS.website} />
           </FormGrid>
@@ -194,7 +195,8 @@ export default function ParishFormPage() {
         <Show when={!isEdit}>
           <FormSection id="sectionPastorAndClergy" title="Pastor And Clergy" description="Optional. Choose the diocese first: the lists hold the people of that diocese.">
             <FormGrid>
-              <FormSelect control={control} id="ddlPastor" name="pastorId" label="Pastor" placeholder="Select pastor" loading={people.isFetching} disabled={dioceseId === ''} options={pastors} />
+              <FormSelect control={control} id="ddlPastor" name="pastorId" label="Parish Priest" placeholder="Select parish priest" loading={people.isFetching} disabled={dioceseId === ''} options={pastors} />
+              <FormMultiSelect control={control} id="ddlPastors" name="pastorIds" label="Pastors" placeholder="Select pastors" loading={people.isFetching} disabled={dioceseId === ''} options={pastors} />
               <FormMultiSelect control={control} id="ddlAssociatePastors" name="associatePastorIds" label="Associate Pastors" placeholder="Select associate pastors" loading={people.isFetching} disabled={dioceseId === ''} options={clergy} />
               <FormMultiSelect control={control} id="ddlAssistantPastors" name="assistantPastorIds" label="Assistant Pastors" placeholder="Select assistant pastors" loading={people.isFetching} disabled={dioceseId === ''} options={clergy} />
             </FormGrid>
@@ -203,7 +205,8 @@ export default function ParishFormPage() {
         <Show when={isEdit && parish}>
           <FormSection id="sectionPastorAndClergyInformation" title="Pastor And Clergy" description="Shown for information: they are changed in the Diocese portal.">
             <Stack gap={2}>
-              <Text id="txtPastorName">{`Pastor: ${parish?.pastorName ?? '-'}`}</Text>
+              <Text id="txtPastorName">{`Parish Priest: ${parish?.pastorName ?? '-'}`}</Text>
+              <Text id="txtPastorNames">{`Pastors: ${parish?.pastorNames ?? '-'}`}</Text>
               <Text id="txtClergyCount">{`Clergy Members: ${String(parish?.clergyCount ?? 0)}`}</Text>
               <Text id="txtMissionParishCount">{`Mission Parishes: ${String(parish?.missionParishCount ?? 0)}`}</Text>
             </Stack>

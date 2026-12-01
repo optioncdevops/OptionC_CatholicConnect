@@ -1,6 +1,7 @@
+import { formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
 import { idToText, emptyToUndefined, toPositiveInt } from '@app/utilities/valueConvert'
 import { isoDatePart } from '@app/utilities/dateFormat'
-import type { Diocese, DioceseAdminGender, DioceseReportFilters, LoginTransfer, DioceseCreateInput, DioceseFormValues, DioceseInput, DioceseSummary, DioceseUpdateInput } from '../types/Diocese.types'
+import type { Diocese, DioceseAdminGender, LoginTransfer, DioceseCreateInput, DioceseFormValues, DioceseInput, DioceseSummary, DioceseUpdateInput } from '../types/Diocese.types'
 
 /** The routes of the diocese screens (rule F-22): the list, the add and edit form (the id travels in `location.state`) and the users of one diocese. */
 export const DIOCESE_PATHS = Object.freeze({
@@ -8,17 +9,7 @@ export const DIOCESE_PATHS = Object.freeze({
   add: '/add-diocese-details',
   edit: '/edit-diocese-details',
   users: '/diocese-users',
-  report: '/diocese-report',
 } as const)
-
-/** The name of the report the Report API prints for the Diocese Report page (`PrintCatalog.DioceseList` in the backend). */
-export const DIOCESE_LIST_REPORT = 'DioceseList'
-
-/** The choices of the status filter of the Diocese Report; the values are the Report API's `isClosed` values, so no mapping is needed. Cleared = all. */
-export const DIOCESE_REPORT_STATUS_OPTIONS = Object.freeze([{ value: 'false', label: 'Open' }, { value: 'true', label: 'Closed' }] as const)
-
-/** The filters the Diocese Report page starts with: every diocese. */
-export const INITIAL_DIOCESE_REPORT_FILTERS: DioceseReportFilters = Object.freeze({ search: '', isClosed: '' })
 
 /** The choices of the administrator's gender; the values are what the API stores (0 male, 1 female). */
 export const DIOCESE_GENDER_OPTIONS = Object.freeze([{ value: '0', label: 'Male' }, { value: '1', label: 'Female' }] as const)
@@ -71,10 +62,10 @@ export const toFormValues = (diocese: Diocese): DioceseFormValues => ({
   city: diocese.city,
   countryId: idToText(diocese.countryId),
   stateId: idToText(diocese.stateId),
-  zipCode: diocese.zipCode,
+  zipCode: formatUsZip(diocese.zipCode),
   email: diocese.email,
-  mobile: diocese.mobile,
-  phone: diocese.phone ?? '',
+  mobile: formatUsPhone(diocese.mobile),
+  phone: formatUsPhone(diocese.phone),
   fax: diocese.fax ?? '',
   website: diocese.website ?? '',
   isClosed: diocese.isClosed,

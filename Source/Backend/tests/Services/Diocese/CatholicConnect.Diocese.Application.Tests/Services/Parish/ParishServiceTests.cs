@@ -91,6 +91,17 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.Parish
             Assert.Equal("Adm1n!Password", _repository.ReceivedPassword);
         }
 
+        [Fact]
+        public async Task AddParishAsync_WithPastors_PassesThePastorsToTheDatabase()
+        {
+            _repository.AddResult = 12;
+
+            var result = await Service().AddParishAsync(new ParishDTO { AdminPassword = "Adm1n!Password", PastorId = 3, PastorIds = [4, 5] });
+
+            Assert.Equal(ErrorCodes.Created, result.StatusCode);
+            Assert.Equal([4, 5], _repository.ReceivedPastorIds);
+        }
+
         [Theory]
         [InlineData(ParishSaveStatus.CodeExists, ErrorCodes.Conflict, DioceseMessages.ParishCodeExists)]
         [InlineData(ParishSaveStatus.EmailExists, ErrorCodes.Conflict, DioceseMessages.ParishEmailExists)]

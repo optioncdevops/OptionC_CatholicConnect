@@ -207,7 +207,7 @@ function CongregationEditForm({ kind, presence, fromList }: { kind: Congregation
           <FormGrid cols={3}>
             <FormTextField id="txtContactName" control={control} name="contactName" label="Contact Name" placeholder="Enter contact name" maxLength={CONGREGATION_DETAIL_LIMITS.contactName} />
             <FormTextField id="txtContactEmail" control={control} name="contactEmail" label="Contact Email" type="email" placeholder="Enter contact email" maxLength={CONGREGATION_DETAIL_LIMITS.email} />
-            <FormTextField id="txtContactPhone" control={control} name="contactPhone" label="Contact Phone" placeholder="Enter contact phone" maxLength={CONGREGATION_DETAIL_LIMITS.phone} />
+            <FormTextField id="txtContactPhone" control={control} name="contactPhone" label="Contact Phone" type="tel" placeholder="Enter contact phone" inputFormat="phone" />
           </FormGrid>
           <FormTextarea id="txtaNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" maxLength={CONGREGATION_DETAIL_LIMITS.presenceNotes} showCount />
         </FormSection>

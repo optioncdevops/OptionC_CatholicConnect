@@ -174,6 +174,9 @@ export default function PriestFormPage() {
             <FormSelect id="ddlRole" control={control} name="roleId" label="Role" required disabled={isEdit} placeholder="Select role" options={toSelectOptions(o?.roles ?? [])} />
             <Show when={!isBishop}>
               <FormSelect id="ddlParish" control={control} name="parishId" label="Name Of Parish" disabled={isEdit} placeholder="Select parish" clearable options={toParishOptions(o?.parishes ?? [])} hint={isEdit ? 'A pastor is moved to another parish with Pastor Transfer.' : undefined} />
+              <Show when={!isEdit && roleId === String(PRIEST_ROLE.pastor) && parishId !== ''}>
+                <FormCheckbox id="chkIsParishPriest" control={control} name="isParishPriest" label="Parish Priest" />
+              </Show>
               <FormSelect id="ddlMissionParish" control={control} name="missionParishId" label="Name Of Cluster" placeholder="Select cluster" clearable options={toMissionParishOptions(o?.missionParishes ?? [], parishId)} />
             </Show>
             <FormSelect id="ddlDesignation" control={control} name="designationId" label="Designation" required placeholder="Select designation" options={toSelectOptions(o?.designations ?? [])} />
@@ -244,8 +247,8 @@ export default function PriestFormPage() {
               <FormTextField id="txtPassword" control={control} name="password" label={isEdit ? 'New Password' : 'Password'} type="password" required={!isEdit} placeholder={isEdit ? 'Enter new password' : 'Enter password'} maxLength={PRIEST_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
               <FormTextField id="txtConfirmPassword" control={control} name="confirmPassword" label="Confirm Password" type="password" required={!isEdit} placeholder="Re-enter password" maxLength={PRIEST_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
             </Show>
-            <FormCheckbox id="chkIsLocked" control={control} name="isLocked" label="Locked Out Of Account" />
-            <FormCheckbox id="chkIsActive" control={control} name="isActive" label="Account Is Active" />
+            <FormCheckbox fieldAligned id="chkIsLocked" control={control} name="isLocked" label="Locked Out Of Account" />
+            <FormCheckbox fieldAligned id="chkIsActive" control={control} name="isActive" label="Account Is Active" />
           </FormGrid>
         </FormSection>
 

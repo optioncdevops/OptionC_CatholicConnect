@@ -5,7 +5,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTablePagination } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { TextField } from '@app/components/form'
-import { Grid, Row, Show, Stack, Text } from '@app/components/layout'
+import { Grid, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, EmptyState, Icon, PrimaryCard, Skeleton } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
 import { useDebounce } from '@app/hooks/useDebounce'
@@ -80,7 +80,7 @@ export function EventSurveysTab({ canWrite, pageTitle }: EventSurveysTabProps) {
       <PrimaryCard
         id="cardEventSurveys"
         title="Surveys"
-        description={<Text id="txtSurveyDeleteNote" tone="muted">{DELETE_NOTE}</Text>}
+        description={DELETE_NOTE}
         actions={<TextField id="txtSearchSurveys" label="Search" hideLabel placeholder="Search..." startIcon={<Icon as={Search} />} value={search} onChange={(e) => { handleSearch(e.target.value) }} />}
       >
         <Stack gap={4}>

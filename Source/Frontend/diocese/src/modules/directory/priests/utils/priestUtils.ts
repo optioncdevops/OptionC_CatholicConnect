@@ -1,5 +1,6 @@
 import type { TableState } from '@app/components/dataTable'
 import { isoDatePart } from '@app/utilities/dateFormat'
+import { formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   PriestDetail, PriestEducation, PriestEducationLevelOption, PriestEducationProgramOption, PriestEducationRow, PriestFormation, PriestFormationRow, PriestFormValues, PriestInput,
@@ -15,6 +16,12 @@ export const PRIEST_PATHS = Object.freeze({
 
 /** The role ids of `dbo.Role` a pastor can have. */
 export const PRIEST_ROLE = Object.freeze({ bishop: 4, pastor: 6, associatePastor: 11, assistantPastor: 12 } as const)
+
+/** The role a pastor is shown with when he is the parish priest of his parish (or the posting was as parish priest). */
+export const PARISH_PRIEST_ROLE_NAME = 'Parish Priest'
+
+/** The role as the screens show it: "Parish Priest" for the parish priest, otherwise the role name ("Pastor", "Associate Pastor" ...). */
+export const priestRoleText = (row: { roleName: string; isParishPriest: boolean }): string => (row.isParishPriest ? PARISH_PRIEST_ROLE_NAME : row.roleName)
 
 /** The id a pastor screen received in `location.state` (`navigate(path, { state: { id } })`), or `undefined` when there is none or it is not a positive whole number. */
 export const priestIdFromState = (state: unknown): number | undefined => {
@@ -67,7 +74,7 @@ export const emptySacrament = (): PriestSacramentValues => ({
 
 /** A new form: sign-in access is on by default, as the legacy form had it, and the mailing address is the physical address. */
 export const emptyPriest = (): PriestFormValues => ({
-  roleId: '', parishId: '', prefixId: '', firstName: '', middleName: '', lastName: '', birthDate: '', bloodGroupId: '', designationId: '', consecrators: '', missionParishId: '',
+  roleId: '', parishId: '', isParishPriest: true, prefixId: '', firstName: '', middleName: '', lastName: '', birthDate: '', bloodGroupId: '', designationId: '', consecrators: '', missionParishId: '',
   mobile: '', contactEmail: '', addressLine1: '', addressLine2: '', city: '', countryId: '', stateId: '', zipCode: '', mailingSameAsAddress: true, mailingAddressLine1: '',
   mailingAddressLine2: '', mailingCity: '', mailingCountryId: '', mailingStateId: '', mailingZipCode: '', hasPortalAccess: true, loginEmail: '', password: '', confirmPassword: '',
   isLocked: false, isActive: true, notes: '', sacrament: emptySacrament(), education: [], formation: [],
@@ -120,6 +127,7 @@ export const toFormValues = ({ priest, sacrament, education, formation }: Priest
   ...emptyPriest(),
   roleId: idToText(priest.roleId),
   parishId: idToText(priest.parishId),
+  isParishPriest: priest.isParishPriest,
   prefixId: idToText(priest.prefixId),
   firstName: priest.firstName,
   middleName: priest.middleName ?? '',
@@ -129,21 +137,21 @@ export const toFormValues = ({ priest, sacrament, education, formation }: Priest
   designationId: idToText(priest.designationId),
   consecrators: priest.consecrators ?? '',
   missionParishId: idToText(priest.missionParishId),
-  mobile: priest.mobile ?? '',
+  mobile: formatUsPhone(priest.mobile),
   contactEmail: priest.contactEmail ?? '',
   addressLine1: priest.addressLine1 ?? '',
   addressLine2: priest.addressLine2 ?? '',
   city: priest.city ?? '',
   countryId: idToText(priest.countryId),
   stateId: idToText(priest.stateId),
-  zipCode: priest.zipCode ?? '',
+  zipCode: formatUsZip(priest.zipCode),
   mailingSameAsAddress: priest.mailingSameAsAddress,
   mailingAddressLine1: priest.mailingAddressLine1 ?? '',
   mailingAddressLine2: priest.mailingAddressLine2 ?? '',
   mailingCity: priest.mailingCity ?? '',
   mailingCountryId: idToText(priest.mailingCountryId),
   mailingStateId: idToText(priest.mailingStateId),
-  mailingZipCode: priest.mailingZipCode ?? '',
+  mailingZipCode: formatUsZip(priest.mailingZipCode),
   hasPortalAccess: priest.hasPortalAccess,
   loginEmail: priest.email,
   isLocked: priest.isLocked,
@@ -160,7 +168,7 @@ const toSacramentInput = (values: PriestSacramentValues): PriestInput['sacrament
 
 /** The body of an add or update call: the role and the parish only on an add, the password only when typed and sign-in access is on. */
 export const toInput = (v: PriestFormValues, isNew: boolean): PriestInput => ({
-  ...(isNew ? { roleId: toPositiveInt(v.roleId) ?? 0, parishId: toPositiveInt(v.parishId) ?? null } : {}),
+  ...(isNew ? { roleId: toPositiveInt(v.roleId) ?? 0, parishId: toPositiveInt(v.parishId) ?? null, isParishPriest: v.isParishPriest } : {}),
   firstName: v.firstName.trim(),
   lastName: v.lastName.trim(),
   prefixId: toPositiveInt(v.prefixId) ?? null,

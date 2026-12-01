@@ -113,7 +113,8 @@ export default function ParishFormPage() {
             <FormTextField id="dtpStartDate" control={control} name="startedOn" label="Start Date" type="date" required placeholder="Select start date" max={today} />
             <FormTextField id="dtpEstablishmentDate" control={control} name="establishedOn" label="Establishment Date" type="date" required placeholder="Select establishment date" max={today} />
             <Show when={!isEdit}>
-              <FormSelect id="ddlPastor" control={control} name="pastorId" label="Pastor" placeholder="Select pastor" clearable options={toSelectOptions(freePastors)} hint="Only pastors without a parish are listed." />
+              <FormSelect id="ddlPastor" control={control} name="pastorId" label="Parish Priest" placeholder="Select parish priest" clearable options={toSelectOptions(freePastors)} hint="Only pastors without a parish are listed." />
+              <FormMultiSelect id="ddlPastors" control={control} name="pastorIds" label="Pastors" placeholder="Select pastors" options={toSelectOptions(freePastors)} hint="Pastors who are not the parish priest; only pastors without a parish are listed." />
               <FormMultiSelect id="ddlAssociatePastors" control={control} name="associatePastorIds" label="Associate Pastors" placeholder="Select associate pastors" options={toSelectOptions(clergy)} />
               <FormMultiSelect id="ddlAssistantPastors" control={control} name="assistantPastorIds" label="Assistant Pastors" placeholder="Select assistant pastors" options={toSelectOptions(clergy)} />
             </Show>

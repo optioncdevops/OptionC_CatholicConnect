@@ -5,6 +5,8 @@ namespace CatholicConnect.Donor.Application.Constants
     /// </summary>
     public static class DonorErrorCodes
     {
+        /// <summary>HTTP 503: a webhook update Donor cannot apply yet (its payment is not stored yet); MattMoney sends it again (contract v3 section 4).</summary>
+        public const int ServiceUnavailable = 503;
     }
 
     /// <summary>
@@ -711,101 +713,131 @@ namespace CatholicConnect.Donor.Application.Constants
         /// <summary>The fixed reason of the stub gateway when it is configured to reject (PaymentGateway:Stub:Outcome Rejected).</summary>
         public const string StubPaymentRejected = "Declined By The Payment Provider.";
 
-        /// <summary>A payment callback without a valid HMAC signature.</summary>
-        public const string PaymentSignatureInvalid = "Invalid Signature.";
-
-        /// <summary>A signed callback changed the status of a donation (the legacy text, in Title Case).</summary>
+        /// <summary>A webhook update changed the status of a donation (the legacy text, in Title Case).</summary>
         public const string PaymentStatusUpdated = "Payment Status Updated.";
 
-        /// <summary>A signed callback that was already applied, or that names the status the donation already has: nothing changed.</summary>
+        /// <summary>A webhook update that was already applied, or that names the status the donation already has: nothing changed.</summary>
         public const string PaymentStatusAlreadyReceived = "Payment Status Already Received.";
 
-        /// <summary>A gateway result or callback whose status is not a forward transition of the donation's status.</summary>
+        /// <summary>A gateway result whose status is not a forward transition of the donation's status.</summary>
         public const string PaymentStatusInvalidState = "The Payment Status Cannot Change From Its Current State.";
 
-        /// <summary>Validation: a callback without a provider reference.</summary>
-        public const string ProviderReferenceRequired = "Provider Reference Is Required.";
+        /// <summary>A webhook update Donor does not act on (an unknown transaction type, or a move the transitions refuse): stored and acknowledged.</summary>
+        public const string PaymentStatusIgnored = "Payment Status Ignored.";
 
-        /// <summary>Validation: a provider reference longer than Donor.Donations.ProviderReference (100).</summary>
-        public const string ProviderReferenceTooLong = "Provider Reference Must Be At Most 100 Characters.";
+        /// <summary>A webhook update whose payment is not known yet (the sale's answer may still be being stored): MattMoney sends it again.</summary>
+        public const string PaymentNotKnownYet = "The Payment Is Not Known Yet.";
 
-        /// <summary>Validation: a callback status that a provider cannot send (only 0, 1, 2, 3, 5 and 6).</summary>
-        public const string PaymentStatusInvalid = "Select A Valid Payment Status.";
-
-        /// <summary>Validation: a failed reason longer than Donor.Donations.FailedReason (250).</summary>
-        public const string FailedReasonTooLong = "Failed Reason Must Be At Most 250 Characters.";
-
-        /// <summary>Start-up: PaymentGateway:Provider names a provider that has no implementation (only Stub exists until MattMoney).</summary>
+        /// <summary>Start-up: PaymentGateway:Provider names a provider that has no implementation.</summary>
         public const string PaymentProviderNotSupported = "The Payment Provider Is Not Supported.";
 
-        /// <summary>Start-up: MattMoney:Enabled is true but a MattMoney setting or the callback secret is missing or invalid.</summary>
+        /// <summary>Start-up: MattMoney:Enabled is true but a MattMoney setting or the webhook path key is missing or invalid.</summary>
         public const string MattMoneySettingsInvalid = "The MattMoney Settings Are Incomplete.";
 
-        /// <summary>Wishlist Pay (a charge of the saved account) by a donor who has no MattMoney account yet.</summary>
-        public const string PaymentAccountRequired = "Set Up Your Payment Account Before Paying.";
+        /// <summary>Wishlist Pay or an automatic instalment by a donor who has no Primary payment method of the organisation.</summary>
+        public const string PaymentMethodRequired = "Add A Payment Method Before Paying.";
 
-        /// <summary>The reason stored when an automatic charge is declined by MattMoney (its ResultDetail is logged, never shown).</summary>
+        /// <summary>The reason stored when MattMoney declines without a message.</summary>
         public const string PaymentDeclinedReason = "Declined By The Payment Provider.";
 
-        /// <summary>The reason stored, and the answer, when the hosted page was declined or cancelled without a transaction.</summary>
-        public const string PaymentNotCompleted = "Your Payment Was Not Completed.";
-
-        /// <summary>MattMoney refused to open the hosted page or could not be reached; nothing was charged.</summary>
+        /// <summary>MattMoney could not be reached or answered an error; nothing was charged.</summary>
         public const string PaymentProviderUnavailable = "The Payment Provider Is Not Available. Please Try Again Later.";
 
-        /// <summary>The hosted-page return carries an invalid or expired signature.</summary>
-        public const string PaymentReturnInvalid = "The Payment Page Answer Could Not Be Verified.";
+        /// <summary>MattMoney refused to store the card or bank account; its reason is in the answer's FailedReason.</summary>
+        public const string PaymentMethodNotAccepted = "The Payment Method Was Not Accepted.";
 
-        /// <summary>A hosted-page return of an account set-up was stored.</summary>
-        public const string PaymentAccountSaved = "Your Payment Account Has Been Saved.";
+        /// <summary>The donor saved a card or bank account.</summary>
+        public const string PaymentMethodSaved = "Payment Method Saved Successfully.";
 
-        /// <summary>The hosted page opens (account set-up).</summary>
-        public const string PaymentPageOpening = "Opening The Payment Page.";
+        /// <summary>The donor changed the Primary method.</summary>
+        public const string PaymentMethodPrimaryUpdated = "Primary Payment Method Updated Successfully.";
 
-        /// <summary>The provider has no hosted page for an account set-up (the stub).</summary>
-        public const string PaymentAccountNotNeeded = "No Payment Account Set-Up Is Needed.";
+        /// <summary>A delete of the Primary method (as MattMoney's own app: choose another Primary first).</summary>
+        public const string PaymentMethodPrimaryNotDeletable = "The Primary Payment Method Cannot Be Deleted.";
 
-        /// <summary>A SuperAdmin registered an organisation with MattMoney (MMUpdateOrgDetails).</summary>
-        public const string OrganizationPaymentRegistered = "Organization Registered For Online Payments.";
+        /// <summary>The organisation does not take the method type chosen (Payment Settings).</summary>
+        public const string PaymentMethodTypeNotAccepted = "This Organization Does Not Accept This Payment Method.";
 
-        /// <summary>The organisation is already registered with MattMoney.</summary>
-        public const string OrganizationPaymentAlreadyRegistered = "The Organization Is Already Registered For Online Payments.";
+        /// <summary>Validation: Make Donation without a saved method and without a new one, or with both.</summary>
+        public const string PaymentMethodChoiceRequired = "Select A Payment Method Or Add A New One.";
 
-        /// <summary>An OptionC school never takes online payments.</summary>
-        public const string OrganizationPaymentNotAllowed = "This Organization Cannot Take Online Payments.";
+        /// <summary>Validation: a method id that is not above 0.</summary>
+        public const string PaymentMethodIdRequired = "Select A Payment Method.";
 
-        /// <summary>MattMoney refused the registration of the organisation.</summary>
-        public const string OrganizationPaymentRefused = "The Payment Provider Refused The Organization.";
+        /// <summary>Validation: a method type that is not 1 Card or 2 eCheck.</summary>
+        public const string PaymentMethodTypeInvalid = "Select A Valid Payment Method Type.";
 
-        /// <summary>The MattMoney id answered for a registration already belongs to another organisation.</summary>
-        public const string OrganizationPaymentIdTaken = "The Payment Provider Id Belongs To Another Organization.";
+        /// <summary>Validation: a holder first name that is empty.</summary>
+        public const string HolderFirstNameRequired = "Holder First Name Is Required.";
 
-        /// <summary>A signed settings push of MattMoney was applied.</summary>
-        public const string OrganizationPaymentSettingsUpdated = "Organization Payment Settings Updated.";
+        /// <summary>Validation: a holder last name that is empty.</summary>
+        public const string HolderLastNameRequired = "Holder Last Name Is Required.";
 
-        /// <summary>Validation: the MattMoney organisation id of a settings push that is not above 0.</summary>
+        /// <summary>Validation: a holder name longer than 32 characters or with characters other than letters, space, apostrophe and hyphen.</summary>
+        public const string HolderNameInvalid = "Holder Name Must Be At Most 32 Letters.";
+
+        /// <summary>Validation: a card type that is not 1 to 4.</summary>
+        public const string CardTypeInvalid = "Select A Valid Card Type.";
+
+        /// <summary>Validation: a card number that is not 15 (American Express) or 16 digits, or fails the check digit.</summary>
+        public const string CardNumberInvalid = "Enter A Valid Card Number.";
+
+        /// <summary>Validation: a card number whose first digits do not belong to the card type chosen.</summary>
+        public const string CardNumberTypeMismatch = "The Card Number Does Not Match The Card Type.";
+
+        /// <summary>Validation: an expiry month or year out of range.</summary>
+        public const string CardExpiryInvalid = "Enter A Valid Expiry Date.";
+
+        /// <summary>Validation: an expiry month and year before the current month.</summary>
+        public const string CardExpired = "The Card Has Expired.";
+
+        /// <summary>Validation: a CVV that is not 3 or 4 digits.</summary>
+        public const string CvvInvalid = "CVV Must Be 3 Or 4 Digits.";
+
+        /// <summary>Validation: a routing number that is not 9 digits.</summary>
+        public const string RoutingNumberInvalid = "Routing Number Must Be 9 Digits.";
+
+        /// <summary>Validation: a bank account number that is not 7 to 17 digits.</summary>
+        public const string BankAccountNumberInvalid = "Account Number Must Be 7 To 17 Digits.";
+
+        /// <summary>Validation: a bank holder type that is not 0 Personal or 1 Business.</summary>
+        public const string AchHolderTypeInvalid = "Select A Valid Account Holder Type.";
+
+        /// <summary>Validation: the MattMoney organisation id of Payment Settings that is not above 0.</summary>
         public const string ProviderOrganizationRequired = "MattMoney Organization Id Is Required.";
 
-        /// <summary>Validation: a payment id or MattMoney user id of a return that is negative.</summary>
-        public const string PaymentReturnIdInvalid = "Payment Id And MattMoney User Id Must Not Be Negative.";
+        /// <summary>Validation: an OrgKey longer than 200 characters.</summary>
+        public const string OrgKeyTooLong = "Organization Key Must Be At Most 200 Characters.";
 
-        /// <summary>Validation: the echoed payer id of a return (contract v2) that is not above 0.</summary>
-        public const string PaymentReturnPartnerRequired = "Partner User Id Is Required.";
+        /// <summary>Validation: an AppKey longer than 64 characters (MattMoney's limit).</summary>
+        public const string AppKeyTooLong = "Application Key Must Be At Most 64 Characters.";
 
-        /// <summary>Validation: the echoed donation or payer id of a callback (contract v2) that is negative.</summary>
-        public const string PaymentCallbackIdsInvalid = "Payment Id And Partner User Id Must Not Be Negative.";
+        /// <summary>MattMoney's health check refused the OrgKey entered on Payment Settings.</summary>
+        public const string OrgKeyNotAccepted = "The Organization Key Was Not Accepted By MattMoney.";
 
-        /// <summary>Validation: a result code of a return that is not 0, 1 or 2.</summary>
-        public const string PaymentReturnResultInvalid = "Result Code Is Not Valid.";
+        /// <summary>The MattMoney id entered on Payment Settings already belongs to another organisation.</summary>
+        public const string OrganizationPaymentIdTaken = "The Payment Provider Id Belongs To Another Organization.";
 
-        /// <summary>Validation: a total amount text of a return that is too long.</summary>
-        public const string PaymentReturnAmountTooLong = "Total Amount Must Be At Most 20 Characters.";
+        /// <summary>An Admin voided a payment.</summary>
+        public const string PaymentVoided = "The Payment Has Been Voided.";
 
-        /// <summary>Validation: a return signature that is not 64 hexadecimal characters.</summary>
-        public const string PaymentReturnSignatureInvalid = "Signature Must Be 64 Hexadecimal Characters.";
+        /// <summary>An Admin refunded a payment.</summary>
+        public const string PaymentRefunded = "The Payment Has Been Refunded.";
 
-        /// <summary>Validation: a return time that is not above 0.</summary>
-        public const string PaymentReturnTimeRequired = "Time Is Required.";
+        /// <summary>MattMoney did not void or refund; its message is in the answer's ProviderMessage.</summary>
+        public const string PaymentReversalRefused = "The Payment Provider Did Not Accept The Request.";
+
+        /// <summary>A void or refund of a payment that was already voided or refunded.</summary>
+        public const string PaymentAlreadyReversed = "This Payment Has Already Been Voided Or Refunded.";
+
+        /// <summary>A void or refund of a payment whose status does not allow it (not Processing or Funded).</summary>
+        public const string PaymentNotReversible = "This Payment Cannot Be Voided Or Refunded.";
+
+        /// <summary>A void or refund of a payment that another request is voiding or refunding now (script 068 claim).</summary>
+        public const string PaymentReversalInProgress = "A Void Or Refund Of This Payment Is Already In Progress.";
+
+        /// <summary>Validation: a void or refund without a donation.</summary>
+        public const string ReversalDonationRequired = "Select A Donation.";
 
         /// <summary>A schedule or money pledge that can no longer be changed (stopped, or the pledge is paid, charged or cancelled).</summary>
         public const string ScheduleNotEditable = "This Donation Can No Longer Be Changed.";
@@ -1284,41 +1316,35 @@ namespace CatholicConnect.Donor.Application.Constants
         /// <summary>The payment procedure refused the gateway result of a donation the API had just saved.</summary>
         public const string PaymentApplyRefused = "The payment result of donation {DonationId} was refused with outcome {Outcome}.";
 
-        /// <summary>A signed payment callback could not be recorded.</summary>
-        public const string PaymentCallbackFailed = "Recording the payment callback of reference {ProviderReference} failed.";
+        /// <summary>A MattMoney webhook update could not be recorded (the body is not logged: it carries payer details and the OrgKey).</summary>
+        public const string PaymentWebhookFailed = "Recording the payment webhook of reference {ProviderReference} failed.";
 
-        /// <summary>A payment callback without a valid signature was refused (the body is not logged).</summary>
-        public const string PaymentSignatureRefused = "A payment callback with an invalid signature was refused.";
+        /// <summary>A webhook whose Custom1 is not the OrgKey of the payment's organisation was refused (never applied).</summary>
+        public const string PaymentWebhookKeyRefused = "A payment webhook of reference {ProviderReference} for organisation {OrganizationId} carried another organisation key.";
 
-        /// <summary>A MattMoney call failed at the transport or answered a non-success HTTP status (no secret or body logged).</summary>
+        /// <summary>A webhook for a reference Donor does not know yet (answered 503 so MattMoney retries).</summary>
+        public const string PaymentWebhookUnknown = "A payment webhook of reference {ProviderReference} matched no payment.";
+
+        /// <summary>A MattMoney call failed at the transport or answered a non-success HTTP status (no key, token, card data or body logged).</summary>
         public const string MattMoneyCallFailed = "The MattMoney call {Operation} for organisation {OrganizationId} failed with HTTP status {StatusCode}.";
 
-        /// <summary>MattMoney refused a call (ResultCode 1 or 2); ResultDetail is a message for the logs (contract, Parties and keys).</summary>
-        public const string MattMoneyRefused = "MattMoney refused {Operation} for organisation {OrganizationId} with result code {ResultCode}: {ResultDetail}";
+        /// <summary>MattMoney declined or refused a call (statusCode 1 or 2); its statusMessage carries no card data.</summary>
+        public const string MattMoneyRefused = "MattMoney refused {Operation} for organisation {OrganizationId} with status code {ResultCode}: {ResultDetail}";
 
-        /// <summary>An organisation has no usable MattMoney key (not registered, or the key cannot be decrypted).</summary>
+        /// <summary>An organisation has no usable MattMoney key (none saved, or the key cannot be decrypted with the configured passphrase).</summary>
         public const string MattMoneyKeyMissing = "Organisation {OrganizationId} has no usable MattMoney key.";
 
-        /// <summary>A hosted-page return with an invalid or expired signature was refused.</summary>
-        public const string PaymentReturnRefused = "A hosted-page return with an invalid or expired signature was refused for user {UserId}.";
+        /// <summary>Reading the saved methods of a donor failed.</summary>
+        public const string PaymentMethodsFailed = "Reading the payment methods of user {UserId} failed.";
 
-        /// <summary>A signed hosted-page return naming another payer than the signed-in user was refused (contract v2: no replay onto another account).</summary>
-        public const string PaymentReturnOtherUser = "A hosted-page return of payer {PartnerUserId} was refused for user {UserId}.";
+        /// <summary>Saving, changing or deleting a saved method failed.</summary>
+        public const string PaymentMethodSaveFailed = "Saving a payment method of user {UserId} failed.";
 
-        /// <summary>A hosted-page return could not be recorded.</summary>
-        public const string PaymentReturnFailed = "Recording the hosted-page return of user {UserId} failed.";
+        /// <summary>Reading or saving the Payment Settings of an organisation failed.</summary>
+        public const string PaymentSettingsFailed = "The payment settings of organisation {OrganizationId} could not be read or saved.";
 
-        /// <summary>A hosted-page return was not applied by the procedure.</summary>
-        public const string PaymentReturnNotApplied = "The hosted-page return of donation {DonationId} was not applied, outcome {Outcome}.";
-
-        /// <summary>The account set-up page could not be started.</summary>
-        public const string StartAccountSetupFailed = "Starting the payment account set-up of user {UserId} failed.";
-
-        /// <summary>The registration of an organisation with MattMoney failed.</summary>
-        public const string RegisterOrganizationPaymentFailed = "Registering organisation {OrganizationId} with MattMoney failed.";
-
-        /// <summary>A signed settings push could not be applied.</summary>
-        public const string OrganizationSettingsFailed = "Applying the MattMoney settings of organisation {OrganizationId} failed.";
+        /// <summary>A void or refund of an Admin failed.</summary>
+        public const string PaymentReversalFailed = "The reversal {Kind} of donation {DonationId} failed.";
 
         /// <summary>The summary of one run of the daily job of the automatic instalments.</summary>
         public const string RecurringChargeRun = "The recurring charge run claimed {Claimed}, charged {Charged} and failed {Failed} instalments.";

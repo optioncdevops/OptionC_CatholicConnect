@@ -23,10 +23,9 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Controllers.CfrSync
         {
             Assert.NotNull(typeof(CfrSyncDioceseController).GetCustomAttribute<AuthorizeAttribute>());
             Assert.NotNull(typeof(CfrSyncParishController).GetCustomAttribute<AuthorizeAttribute>());
-            Assert.Equal(ParishAcutisFeature.CfrSyncDiocese, typeof(CfrSyncDioceseController).GetCustomAttribute<FeatureAccessAttribute>()!.Feature);
-            Assert.Equal(ParishAcutisFeature.CfrSyncParish, typeof(CfrSyncParishController).GetCustomAttribute<FeatureAccessAttribute>()!.Feature);
-            Assert.Equal(10, (int)ParishAcutisFeature.CfrSyncDiocese);
-            Assert.Equal(11, (int)ParishAcutisFeature.CfrSyncParish);
+            Assert.Equal(ParishAcutisFeature.CfrSync, typeof(CfrSyncDioceseController).GetCustomAttribute<FeatureAccessAttribute>()!.Feature);
+            Assert.Equal(ParishAcutisFeature.CfrSync, typeof(CfrSyncParishController).GetCustomAttribute<FeatureAccessAttribute>()!.Feature);
+            Assert.Equal(10, (int)ParishAcutisFeature.CfrSync);
         }
 
         [Theory]

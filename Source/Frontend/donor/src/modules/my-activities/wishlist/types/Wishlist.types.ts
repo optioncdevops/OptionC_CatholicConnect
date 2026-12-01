@@ -103,12 +103,3 @@ export interface WishlistRow extends WishlistItem {
 }
 
 //#endregion
-
-//#region Payment account
-
-/** The answer of `PaymentAccount/StartSetup`: the MattMoney page to open (full page), or `null` when none is needed. */
-export interface PaymentAccountSetup {
-  redirectUrl: string | null
-}
-
-//#endregion

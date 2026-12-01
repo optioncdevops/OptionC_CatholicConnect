@@ -18,7 +18,7 @@ namespace CatholicConnect.ParishAcutis.Application.Services.CfrSync
         /// Purpose: The batch of one RunCfrSync call or one retry.
         /// Request Flow: CfrSyncService.RunCfrSyncAsync() -> CfrPushService.PushBatchAsync() -> CfrPushService.PushRowAsync().
         /// Validation Details: None; the rows come from ICfrSyncRepository.GetCfrSyncSourceAsync().
-        /// Business Logic: A row whose parent (the diocese of a parish or of its administrator, the main parish of a mission, the parish of its administrator) failed or was skipped, in this batch or in the latest push before it, is skipped with "Skipped: ... Not Synced.".
+        /// Business Logic: A mission whose main parish failed or was skipped is skipped ("Skipped: ... Not Synced."). A user is pushed only when its diocese, parish or mission is enabled: its latest real push succeeded, in this batch or before it; otherwise it is skipped with "Skipped: ... Is Not Enabled. Enable ... First.".
         /// Service Interaction: Calls CfrPushService.PushRowAsync() once per row.
         /// Response Details: One CfrSyncRowResult per row, in the same order.
         /// </remarks>
@@ -43,14 +43,15 @@ namespace CatholicConnect.ParishAcutis.Application.Services.CfrSync
                 };
                 string? parentMessage = row.Stage switch
                 {
-                    (int)CfrSyncStage.DioceseUser => ParishAcutisMessages.CfrSyncDioceseNotSynced,
+                    (int)CfrSyncStage.DioceseUser => ParishAcutisMessages.CfrSyncDioceseNotEnabled,
                     (int)CfrSyncStage.Mission => ParishAcutisMessages.CfrSyncMainParishNotSynced,
-                    (int)CfrSyncStage.ParishUser => ParishAcutisMessages.CfrSyncParishNotSynced,
+                    (int)CfrSyncStage.ParishUser => ParishAcutisMessages.CfrSyncParishNotEnabled,
                     _ => null
                 };
                 cancellationToken.ThrowIfCancellationRequested();
                 bool timeLimitReached = deadline.IsCancellationRequested;
-                bool parentFailed = parentKey is not null && (accepted.TryGetValue(parentKey, out bool parentAccepted) ? !parentAccepted : row.ParentState == 0);
+                bool isUser = row.Stage >= (int)CfrSyncStage.DioceseUser;
+                bool parentFailed = parentKey is not null && (accepted.TryGetValue(parentKey, out bool parentAccepted) ? !parentAccepted : isUser ? row.ParentState != 1 : row.ParentState == 0);
                 string? skipMessage = timeLimitReached ? ParishAcutisMessages.CfrSyncTimeLimitReached : parentFailed ? parentMessage : null;
                 var result = await PushRowAsync(new CfrPushRowDTO { Row = row, RunId = batch.RunId, DryRun = batch.DryRun, SkipMessage = skipMessage }, deadline.Token);
                 results.Add(result);

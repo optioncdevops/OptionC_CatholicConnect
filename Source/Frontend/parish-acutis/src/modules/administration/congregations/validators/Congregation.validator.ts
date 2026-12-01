@@ -48,8 +48,9 @@ const CLERICAL_VALUES: readonly string[] = ['true', 'false']
 export const CONGREGATION_MEN = '1'
 export const CONGREGATION_DIOCESAN = '2'
 const YEAR_PATTERN = /^\d{4}$/
-const PHONE_PATTERN = /^[0-9+().\s-]+$/
-const NON_DIGITS = /\D/g
+/** A US phone number as the form shapes it while it is typed: exactly ten digits as `(999) 999-9999`. */
+const PHONE_PATTERN = /^\(\d{3}\) \d{3}-\d{4}$/
+const ZIP_PATTERN = /^\d{5}(-\d{4})?$/
 
 /** The texts of the form rules: Title Case sentences that name the field (the same words as the API validator). */
 export const CONGREGATION_MESSAGES = Object.freeze({
@@ -78,11 +79,12 @@ export const CONGREGATION_MESSAGES = Object.freeze({
   address2TooLong: 'Address Line 2 Is Too Long.',
   cityTooLong: 'City Is Too Long.',
   zipTooLong: 'Zip Code Is Too Long.',
+  zipInvalid: 'Enter A Valid Zip Code.',
   stateCountryRequired: 'Country Is Required For A State.',
   provincialSuperiorTooLong: 'Provincial Superior Must Be At Most 150 Characters.',
   emailTooLong: 'Email Is Too Long.',
   emailInvalid: 'Enter A Valid Email Address.',
-  phoneInvalid: 'Enter A Valid Phone Number With At Least 10 Digits.',
+  phoneInvalid: 'Enter A Phone Number As (999) 999-9999.',
 } as const)
 
 /** The extension of a file name in lower case, without the dot (`''` when there is none). */
@@ -142,8 +144,6 @@ export const congregationSchema = z
     if (logoProblem) ctx.addIssue({ code: 'custom', path: ['logo'], message: logoProblem })
   })
 
-const isValidPhone = (value: string): boolean => value.length <= PROVINCE_FIELD_LIMITS.phone && PHONE_PATTERN.test(value) && value.replace(NON_DIGITS, '').length >= PROVINCE_FIELD_LIMITS.phoneMinDigits
-
 /** The schema of the province form: only the name is required; a state needs its country. */
 export const provinceSchema = z
   .object({
@@ -153,10 +153,10 @@ export const provinceSchema = z
     city: optionalText(PROVINCE_FIELD_LIMITS.city, CONGREGATION_MESSAGES.cityTooLong),
     countryId: z.string(),
     stateId: z.string(),
-    zipCode: optionalText(PROVINCE_FIELD_LIMITS.zip, CONGREGATION_MESSAGES.zipTooLong),
+    zipCode: optionalText(PROVINCE_FIELD_LIMITS.zip, CONGREGATION_MESSAGES.zipTooLong).refine((value) => value === '' || ZIP_PATTERN.test(value), CONGREGATION_MESSAGES.zipInvalid),
     provincialSuperior: optionalText(PROVINCE_FIELD_LIMITS.provincialSuperior, CONGREGATION_MESSAGES.provincialSuperiorTooLong),
     email: z.string().trim().max(PROVINCE_FIELD_LIMITS.email, CONGREGATION_MESSAGES.emailTooLong).refine((value) => value === '' || z.email().safeParse(value).success, CONGREGATION_MESSAGES.emailInvalid),
-    phone: z.string().trim().refine((value) => value === '' || isValidPhone(value), CONGREGATION_MESSAGES.phoneInvalid),
+    phone: z.string().trim().refine((value) => value === '' || PHONE_PATTERN.test(value), CONGREGATION_MESSAGES.phoneInvalid),
     website: optionalWebsite(PROVINCE_FIELD_LIMITS.website),
     isActive: z.boolean(),
   })

@@ -33,7 +33,7 @@ namespace CatholicConnect.Event.Infrastructure.Constants
         /// <summary>Budget Category: the cost types of a budget line, such as Venue or Food And Drink (menu "Budget Categories", script 150).</summary>
         BudgetCategory = 9,
 
-        /// <summary>Sponsorship Type: the types of sponsorship of a sponsor, such as Title Sponsor or Associate Sponsor (menu "Sponsorship Types", script 606).</summary>
+        /// <summary>Sponsorship Type: the types of sponsorship of a sponsor, such as Title Sponsor or Associate Sponsor (menu "Sponsorship Types", script 632).</summary>
         SponsorshipType = 10
     }
 

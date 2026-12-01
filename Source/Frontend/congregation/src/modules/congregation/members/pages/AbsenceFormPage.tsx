@@ -125,7 +125,7 @@ function AbsenceForm({ member, absence, record }: AbsenceFormProps) {
             <FormTextField id="txtAbsenceCity" control={control} name="city" label="City" required placeholder="Enter city" maxLength={ASSIGNMENT_FIELD_LIMITS.city} />
             <FormTextField id="txtAbsenceHostInstitution" control={control} name="hostInstitution" label="Host Institution" placeholder="Enter host institution" maxLength={ASSIGNMENT_FIELD_LIMITS.hostInstitution} />
             <FormTextField id="txtAbsenceAddress" control={control} name="addressAbroad" label="Address" placeholder="Enter address" maxLength={ASSIGNMENT_FIELD_LIMITS.address} />
-            <FormTextField id="txtAbsenceContactPhone" control={control} name="contactPhone" label="Contact Phone" placeholder="Enter contact phone" maxLength={ASSIGNMENT_FIELD_LIMITS.phone} />
+            <FormTextField id="txtAbsenceContactPhone" control={control} name="contactPhone" label="Contact Phone" type="tel" placeholder="Enter contact phone" inputFormat="phone" />
             <FormTextField id="txtAbsenceContactEmail" control={control} name="contactEmail" label="Contact Email" type="email" placeholder="Enter contact email" maxLength={ASSIGNMENT_FIELD_LIMITS.email} />
           </FormGrid>
           <FormTextarea id="txtaAbsenceNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" maxLength={ASSIGNMENT_FIELD_LIMITS.notes} />

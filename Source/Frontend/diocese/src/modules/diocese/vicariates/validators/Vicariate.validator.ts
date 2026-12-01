@@ -23,6 +23,7 @@ export const VICARIATE_MESSAGES = Object.freeze({
   mobileRequired: 'Mobile Number Is Required.',
   mobileInvalid: 'Enter A Mobile Number As (999) 999-9999.',
   landlineTooLong: 'Phone (Landline) Is Too Long.',
+  landlineInvalid: 'Enter A Phone Number As (999) 999-9999.',
   emailRequired: 'Email Is Required.',
   emailInvalid: 'Enter A Valid Email Address.',
 } as const)
@@ -37,7 +38,7 @@ export const vicariateSchema = z.object({
   startedOn: z.string().min(1, VICARIATE_MESSAGES.startedOnRequired).refine((value) => !isFutureIsoDate(value), VICARIATE_MESSAGES.startedOnFuture),
   establishedOn: z.string().min(1, VICARIATE_MESSAGES.establishedOnRequired).refine((value) => !isFutureIsoDate(value), VICARIATE_MESSAGES.establishedOnFuture),
   mobile: z.string().trim().min(1, VICARIATE_MESSAGES.mobileRequired).regex(MOBILE_PATTERN, VICARIATE_MESSAGES.mobileInvalid),
-  landline: z.string().trim().max(VICARIATE_FIELD_LIMITS.landline, VICARIATE_MESSAGES.landlineTooLong),
+  landline: z.string().trim().max(VICARIATE_FIELD_LIMITS.landline, VICARIATE_MESSAGES.landlineTooLong).refine((value) => value === '' || MOBILE_PATTERN.test(value), VICARIATE_MESSAGES.landlineInvalid),
   email: z.string().trim().min(1, VICARIATE_MESSAGES.emailRequired).max(VICARIATE_FIELD_LIMITS.email, VICARIATE_MESSAGES.emailInvalid).pipe(z.email(VICARIATE_MESSAGES.emailInvalid)),
   notes: z.string(),
 })

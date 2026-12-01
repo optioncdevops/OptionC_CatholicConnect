@@ -68,13 +68,13 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
         /// Parish administration across the dioceses selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id, 5 get list, 6 form options, 7 users of a parish, 8 logo file name).
         /// Parameters: @ActionId, @Id, @DioceseId, @Code, @Name, @Patron, @StartedOn, @EstablishedOn, @AddressLine1, @AddressLine2, @City, @StateId, @ZipCode, @CountryId, @Mobile,
         /// @Landline, @Email, @Website, @IsMemberRegistrationEnabled, @LogoFileName, @RemoveLogo, @PastorId, @AssociatePastorIds, @AssistantPastorIds, @AdminEmail, @AdminFirstName,
-        /// @AdminLastName, @AdminGender, @Password, @CreatedBy, @UpdatedBy and the paging parameters.
+        /// @AdminLastName, @AdminGender, @Password, @CreatedBy, @UpdatedBy, the paging parameters and @PastorIds (version 6, script 616).
         /// </summary>
         public const string ParishManage = "ParishAcutis.usp_Parish_Manage";
 
         /// <summary>
         /// CFR data sync operations selected by @ActionId (1 status counts, 2 paged list, 3 next batch of source rows, 4 write an audit row, 5 audit history of an entity), script 158.
-        /// Parameters: @ActionId, @Kind, @Scope, @EntityTypeId, @EntityId, @IncludeUsers, @BatchSize, @AfterStage, @AfterOrgId, @AfterEntityId, @StatusId, @RunId, @ParentDioceseId, @Identifier, @DisplayName,
+        /// Parameters: @ActionId, @Kind, @Scope, @EntityTypeId, @EntityId, @IncludeUsers, @UsersOnly (script 602), @BatchSize, @AfterStage, @AfterOrgId, @AfterEntityId, @StatusId, @RunId, @ParentDioceseId, @Identifier, @DisplayName,
         /// @Success, @Outcome, @ErrorCode, @ErrorMessage, @DryRun, @TriggeredBy and the paging, search and sort parameters. ActionId 3 is the only place a password is read.
         /// </summary>
         public const string CfrSyncManage = "ParishAcutis.usp_CfrSync_Manage";
@@ -84,6 +84,12 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
         /// Parameters: @ActionId, @ParishId, @Id, @Version, @RequestedBy, @MaxRows, @LockSeconds, @Reason, @DelayMinutes, @GiveUp, @StatusId and the paging, search and sort parameters.
         /// </summary>
         public const string CfrSyncQueueManage = "ParishAcutis.usp_CfrSyncQueue_Manage";
+
+        /// <summary>
+        /// CFR user worker operations selected by @ActionId (1 list the users to push, 2 record the result of a push), script 606.
+        /// Parameters: @ActionId, @Kind, @BatchSize, @MaxAttempts, @EntityTypeId, @EntityId, @Success, @Attempts, @DelayMinutes.
+        /// </summary>
+        public const string CfrSyncUserManage = "ParishAcutis.usp_CfrSyncUser_Manage";
 
         /// <summary>
         /// User Rights operations of the Acutis and Diocese portals selected by @ActionId (1 roles of a portal, 2 get the rights of a role, 3 save the rights of a role, 4 dioceses).

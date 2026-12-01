@@ -1,5 +1,4 @@
 import { z } from 'zod'
-import { digitsOnly } from '@app/utilities/inputFormat'
 
 /** The column sizes of Parish.MassRequest (script 149) and the limits of the API validators (`MassRequestLimits`); the API is authoritative. */
 export const MASS_REQUEST_FIELD_LIMITS = Object.freeze({ name: 100, email: 255, mobile: 20, mobileDigits: 10, dedicatedTo: 100, intention: 100, additionalInformation: 255, reason: 500 } as const)
@@ -21,7 +20,7 @@ export const MASS_REQUEST_MESSAGES = Object.freeze({
   emailInvalid: 'Enter A Valid Email Address.',
   emailTooLong: 'Email Is Too Long.',
   mobileRequired: 'Mobile Number Is Required.',
-  mobileInvalid: 'Enter A Valid Mobile Number With At Least 10 Digits.',
+  mobileInvalid: 'Enter A Mobile Number As (999) 999-9999.',
   dedicatedToTooLong: 'Dedicated To Must Be 100 Characters Or Fewer.',
   intentionRequired: 'Intention Is Required.',
   intentionTooLong: 'Intention Must Be 100 Characters Or Fewer.',
@@ -35,14 +34,11 @@ export const MASS_REQUEST_MESSAGES = Object.freeze({
   dateToBeforeDateFrom: 'Date To Cannot Be Before Date From.',
 } as const)
 
-/** The phone characters the API accepts (`ProfileLimits.PhonePattern`). */
-const PHONE_PATTERN = /^[0-9+()\-.\s]+$/
+/** A US phone number as the form shapes it while it is typed: exactly ten digits as `(999) 999-9999`. */
+const PHONE_PATTERN = /^\(\d{3}\) \d{3}-\d{4}$/
 
 /** An amount of zero or more with at most two decimals. */
 const AMOUNT_PATTERN = /^\d{1,16}(\.\d{1,2})?$/
-
-/** A loose e-mail check; the API's EmailAddress rule is authoritative. */
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+$/
 
 /**
  * The schema of the mass request form, a preview of the API validator with the same texts. `isMemberView` (role 10): the requester is the caller's own member,
@@ -75,10 +71,10 @@ export const massRequestSchema = (isMemberView: boolean) =>
       if (isVisitor && v.lastName.trim() === '') ctx.addIssue({ code: 'custom', path: ['lastName'], message: MASS_REQUEST_MESSAGES.lastNameRequired })
       const email = v.email.trim()
       if (isVisitor && email === '') ctx.addIssue({ code: 'custom', path: ['email'], message: MASS_REQUEST_MESSAGES.emailRequired })
-      else if (email !== '' && !EMAIL_PATTERN.test(email)) ctx.addIssue({ code: 'custom', path: ['email'], message: MASS_REQUEST_MESSAGES.emailInvalid })
+      else if (email !== '' && !z.email().safeParse(email).success) ctx.addIssue({ code: 'custom', path: ['email'], message: MASS_REQUEST_MESSAGES.emailInvalid })
       const mobile = v.mobile.trim()
       if (isVisitor && mobile === '') ctx.addIssue({ code: 'custom', path: ['mobile'], message: MASS_REQUEST_MESSAGES.mobileRequired })
-      else if (mobile !== '' && (!PHONE_PATTERN.test(mobile) || digitsOnly(mobile).length < MASS_REQUEST_FIELD_LIMITS.mobileDigits))
+      else if (mobile !== '' && !PHONE_PATTERN.test(mobile))
         ctx.addIssue({ code: 'custom', path: ['mobile'], message: MASS_REQUEST_MESSAGES.mobileInvalid })
     })
 

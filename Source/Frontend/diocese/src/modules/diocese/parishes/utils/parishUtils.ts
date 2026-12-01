@@ -1,7 +1,7 @@
 import type { TableState } from '@app/components/dataTable'
 import { ApiError } from '@app/config/httpClient'
 import { isoDatePart, todayIsoDate } from '@app/utilities/dateFormat'
-import { digitsOnly, formatUsPhone } from '@app/utilities/inputFormat'
+import { digitsOnly, formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
 import { emptyToUndefined, idToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
 import type { Gender, ParishClergyMember, ParishDetail, ParishFormValues, ParishImportResult, ParishInput, ParishLookup, ParishQuery, ParishStateOption, ParishSummary } from '../types/Parish.types'
 
@@ -20,8 +20,8 @@ export const PARISH_PATHS = Object.freeze({
 /** The routes of the mission parish screens the parish pages open (the mission parish module owns them). */
 export const PARISH_MISSION_PATHS = Object.freeze({ list: '/mission-parishes', add: '/add-mission-parish', edit: '/edit-mission-parish' } as const)
 
-/** The clergy role ids of `dbo.Role`. */
-export const CLERGY_ROLE = Object.freeze({ associatePastor: 11, assistantPastor: 12 } as const)
+/** The clergy role ids of `dbo.Role` (a role 6 clergy row is a pastor who is not the parish priest). */
+export const CLERGY_ROLE = Object.freeze({ pastor: 6, associatePastor: 11, assistantPastor: 12 } as const)
 
 /** The choices of the administrator's gender; the values are what the API stores (0 male, 1 female). */
 export const PARISH_GENDER_OPTIONS = Object.freeze([{ value: '0', label: 'Male' }, { value: '1', label: 'Female' }] as const)
@@ -84,7 +84,7 @@ export const parishAddress = (detail: ParishDetail): string => {
 /** A new form starts with today's dates, as the legacy form did. */
 export const emptyParish = (): ParishFormValues => ({
   code: '', name: '', patron: '', startedOn: todayIsoDate(), establishedOn: todayIsoDate(), addressLine1: '', addressLine2: '', city: '', countryId: '', stateId: '', zipCode: '',
-  mobile: '', landline: '', email: '', website: '', history: '', notes: '', vicariateId: '', landmark: '', pastorId: '', associatePastorIds: [], assistantPastorIds: [],
+  mobile: '', landline: '', email: '', website: '', history: '', notes: '', vicariateId: '', landmark: '', pastorId: '', pastorIds: [], associatePastorIds: [], assistantPastorIds: [],
   adminFirstName: '', adminLastName: '', adminGender: '', adminEmail: '', adminPassword: '', adminConfirmPassword: '',
 })
 
@@ -101,7 +101,7 @@ export const toFormValues = ({ parish }: ParishDetail): ParishFormValues => ({
   city: parish.city,
   countryId: idToText(parish.countryId),
   stateId: idToText(parish.stateId),
-  zipCode: parish.zipCode,
+  zipCode: formatUsZip(parish.zipCode),
   mobile: toPhoneFieldValue(parish.mobile),
   landline: toPhoneFieldValue(parish.landline),
   email: parish.email,
@@ -143,6 +143,7 @@ export const toInput = (v: ParishFormValues, isNew: boolean): ParishInput => ({
     ? {
         code: emptyToUndefined(v.code) ?? null,
         pastorId: toPositiveInt(v.pastorId) ?? null,
+        pastorIds: toIdList(v.pastorIds),
         associatePastorIds: toIdList(v.associatePastorIds),
         assistantPastorIds: toIdList(v.assistantPastorIds),
         adminFirstName: v.adminFirstName.trim(),

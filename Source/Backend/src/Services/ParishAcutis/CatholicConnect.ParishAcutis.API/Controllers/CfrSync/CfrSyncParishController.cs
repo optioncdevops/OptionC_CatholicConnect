@@ -7,7 +7,7 @@ namespace CatholicConnect.ParishAcutis.API.Controllers.CfrSync
     /// - ICfrSyncService applies the business rules and returns ResultArgs; the signed-in user is the one of UserContextData, never a value of the request; no secret and no password is ever returned.
     /// </summary>
     [Authorize]
-    [FeatureAccess(ParishAcutisFeature.CfrSyncParish)]
+    [FeatureAccess(ParishAcutisFeature.CfrSync)]
     [ApiExplorerSettings(GroupName = SwaggerModuleDoc.ParishAcutis)]
     [SwaggerTag(ParishAcutisSwaggerOperationDocs.CfrSync.ParishControllerDescription)]
     public class CfrSyncParishController(ICfrSyncService service): BaseController

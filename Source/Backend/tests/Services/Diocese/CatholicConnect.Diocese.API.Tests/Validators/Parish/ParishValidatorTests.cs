@@ -171,6 +171,56 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Parish
         }
 
         [Fact]
+        public void Add_WithPastors_IsValid()
+        {
+            var input = Valid();
+            input.PastorIds = [13, 14];
+
+            Assert.True(new ParishDTOValidator().Validate(input).IsValid);
+        }
+
+        [Fact]
+        public void Add_ParishPriestAlsoInThePastors_Fails()
+        {
+            var input = Valid();
+            input.PastorIds = [10, 13];
+
+            var messages = Messages(input);
+
+            Assert.Contains(DioceseMessages.ParishPriestInPastors, messages);
+            Assert.Contains(DioceseMessages.ClergyDuplicate, messages);
+        }
+
+        [Fact]
+        public void Add_APastorAlsoAnAssociatePastor_Fails()
+        {
+            var input = Valid();
+            input.PastorIds = [11];
+
+            Assert.Contains(DioceseMessages.ClergyDuplicate, Messages(input));
+        }
+
+        [Fact]
+        public void Add_APastorTwice_Fails()
+        {
+            var input = Valid();
+            input.PastorIds = [13, 13];
+
+            Assert.Contains(DioceseMessages.ClergyDuplicate, Messages(input));
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-3)]
+        public void Add_APastorIdNotPositive_Fails(int pastorId)
+        {
+            var input = Valid();
+            input.PastorIds = [pastorId];
+
+            Assert.Contains(DioceseMessages.PastorsInvalid, Messages(input));
+        }
+
+        [Fact]
         public void Add_CodeLongerThanTheColumn_Fails()
         {
             var input = Valid();

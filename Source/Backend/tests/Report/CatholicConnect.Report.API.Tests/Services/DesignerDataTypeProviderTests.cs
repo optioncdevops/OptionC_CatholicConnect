@@ -7,11 +7,11 @@ namespace CatholicConnect.Report.API.Tests.Services
     public class DesignerDataTypeProviderTests
     {
         [Fact]
-        public void GetAvailableTypes_AnyContext_OffersTheDioceseListRows()
+        public void GetAvailableTypes_AnyContext_OffersOnlyTheFourCertificateRows()
         {
             var types = new DesignerDataTypeProvider().GetAvailableTypes(string.Empty);
 
-            Assert.Contains(typeof(DioceseListReportResult), types);
+            Assert.Equal(4, types.Count());
         }
 
         [Fact]
@@ -24,7 +24,7 @@ namespace CatholicConnect.Report.API.Tests.Services
 
         [Theory]
         [InlineData(typeof(ConfirmationCertificateReportResult))]
-        [InlineData(typeof(EucharistCertificateReportResult))]
+        [InlineData(typeof(HolyCommunionCertificateReportResult))]
         [InlineData(typeof(MatrimonyCertificateReportResult))]
         public void GetAvailableTypes_AnyContext_OffersTheSacramentCertificateRows(Type rowType)
         {

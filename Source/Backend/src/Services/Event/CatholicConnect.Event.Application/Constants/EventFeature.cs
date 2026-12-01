@@ -110,7 +110,7 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>The budget categories lookup (menu "Budget Categories", script 150).</summary>
         BudgetCategories = 42,
 
-        /// <summary>The sponsorship types lookup (menu "Sponsorship Types", script 606).</summary>
+        /// <summary>The sponsorship types lookup (menu "Sponsorship Types", script 632).</summary>
         SponsorshipTypes = 45,
 
         /// <summary>The role rights: the page access of each role (menu "User Rights", script 160).</summary>

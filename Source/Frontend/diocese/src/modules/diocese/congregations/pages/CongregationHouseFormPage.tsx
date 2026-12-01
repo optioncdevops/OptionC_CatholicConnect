@@ -106,7 +106,7 @@ function HouseForm({ kind, target, existing }: HouseFormProps) {
             <FormTextField id="dtpEstablishedOn" control={control} name="establishedOn" label="Established On" type="date" placeholder="Select established on" max={today} />
             <FormTextField id="dtpClosedOn" control={control} name="closedOn" label="Closed On" type="date" placeholder="Select closed on" />
           </FormGrid>
-          <FormCheckbox id="chkHouseActive" control={control} name="isActive" label="Active" />
+          <FormCheckbox fieldAligned id="chkHouseActive" control={control} name="isActive" label="Active" />
         </FormSection>
 
         <FormSection id="sectionHouseAddress" title="Address And Contact">
@@ -114,8 +114,8 @@ function HouseForm({ kind, target, existing }: HouseFormProps) {
             <FormTextField id="txtHouseAddressLine1" control={control} name="addressLine1" label="Address Line 1" placeholder="Enter address line 1" maxLength={CONGREGATION_DETAIL_LIMITS.address} />
             <FormTextField id="txtHouseAddressLine2" control={control} name="addressLine2" label="Address Line 2" placeholder="Enter address line 2" maxLength={CONGREGATION_DETAIL_LIMITS.address} />
             <FormTextField id="txtHouseCity" control={control} name="city" label="City" placeholder="Enter city" maxLength={CONGREGATION_DETAIL_LIMITS.city} />
-            <FormTextField id="txtHouseZipCode" control={control} name="zipCode" label="Zip Code" placeholder="Enter zip code" maxLength={CONGREGATION_DETAIL_LIMITS.zip} />
-            <FormTextField id="txtHousePhone" control={control} name="phone" label="Phone" placeholder="Enter phone" maxLength={CONGREGATION_DETAIL_LIMITS.phone} />
+            <FormTextField id="txtHouseZipCode" control={control} name="zipCode" label="Zip Code" placeholder="Enter zip code" inputFormat="zip" />
+            <FormTextField id="txtHousePhone" control={control} name="phone" label="Phone" type="tel" placeholder="Enter phone" inputFormat="phone" />
             <FormTextField id="txtHouseEmail" control={control} name="email" label="Email" type="email" placeholder="Enter email" maxLength={CONGREGATION_DETAIL_LIMITS.email} />
           </FormGrid>
           <FormTextarea id="txtaHouseNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" maxLength={CONGREGATION_DETAIL_LIMITS.notes} />

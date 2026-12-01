@@ -42,6 +42,7 @@ namespace CatholicConnect.Donor.API.Validators.Giving
             RuleFor(input => input.RecurringDays).NotEmpty().WithMessage(DonorMessages.WeekDaysRequired).Matches(GivingLimits.RecurringDaysPattern).WithMessage(DonorMessages.WeekDaysRequired).Must(days => days!.Contains('1', StringComparison.Ordinal)).WithMessage(DonorMessages.WeekDaysRequired).When(input => input.DonationFrequency == GivingLimits.FrequencyWeekly);
             RuleFor(input => input.RecurringDate).NotNull().WithMessage(DonorMessages.DayOfMonthRange).InclusiveBetween(GivingLimits.DayOfMonthMin, GivingLimits.DayOfMonthMax).WithMessage(DonorMessages.DayOfMonthRange).When(input => input.DonationFrequency is GivingLimits.FrequencyMonthly or GivingLimits.FrequencyAnnual);
             RuleFor(input => input.PrayerIntention).MaximumLength(GivingLimits.PrayerIntentionMaxLength).WithMessage(DonorMessages.PrayerIntentionTooLong);
+            RuleFor(input => input.Payment!).NotNull().WithMessage(DonorMessages.PaymentMethodChoiceRequired).SetValidator(new PaymentChoiceDTOValidator()).When(input => input.DonationFrequency == GivingLimits.FrequencyOneTime);
         }
     }
 
@@ -62,6 +63,7 @@ namespace CatholicConnect.Donor.API.Validators.Giving
             Include(new DonationValuesDTOValidator());
             RuleFor(input => input.DonationFrequency).Equal(GivingLimits.FrequencyOneTime).WithMessage(DonorMessages.OrganizationDonationOneTime).When(input => input.OrganizationId is > 0 && input.EventId is null);
             RuleFor(input => input.CategoryId).NotNull().WithMessage(DonorMessages.CategoryRequired).GreaterThan(0).WithMessage(DonorMessages.CategoryRequired).When(input => input.OrganizationId is > 0 && input.EventId is null);
+            RuleFor(input => input.Payment!).NotNull().WithMessage(DonorMessages.PaymentMethodChoiceRequired).SetValidator(new PaymentChoiceDTOValidator()).When(input => input.DonationFrequency != GivingLimits.FrequencyOneTime);
         }
     }
 

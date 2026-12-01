@@ -19,13 +19,6 @@ namespace CatholicConnect.Donor.API.Tests.Controllers
             return Record(nameof(GetAdminDashboardAsync));
         }
 
-        /// <summary>Records GetSuperAdminDashboardAsync.</summary>
-        /// <returns>The configured answer.</returns>
-        public Task<ResultArgs> GetSuperAdminDashboardAsync()
-        {
-            return Record(nameof(GetSuperAdminDashboardAsync));
-        }
-
         /// <summary>Records GetNotificationsAsync.</summary>
         /// <returns>The configured answer.</returns>
         public Task<ResultArgs> GetNotificationsAsync()

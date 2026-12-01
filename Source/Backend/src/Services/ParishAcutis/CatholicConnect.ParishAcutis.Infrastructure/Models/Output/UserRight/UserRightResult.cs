@@ -96,9 +96,10 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Output.UserRight
         public bool CanGrant { get; set; }
 
         /// <summary>
-        /// Gets or sets the effective access of the role: 0 Deny (also when no right is stored), 1 Read/Write, 2 Read Only.
+        /// Gets or sets the effective access of the role: 0 Deny (also when no right is stored), 1 Read/Write, 2 Read Only; for all dioceses or all parishes
+        /// (ApplyToAll) the access they all share, or null when they differ.
         /// </summary>
-        public int AccessRight { get; set; }
+        public int? AccessRight { get; set; }
     }
 
     /// <summary>
@@ -151,6 +152,11 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Output.UserRight
         /// Gets or sets the name of the parish of the Parish portal, or null.
         /// </summary>
         public string? ParishName { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the rights are those of every diocese (Diocese portal) or every parish (Parish portal); DioceseId and ParishId are then null.
+        /// </summary>
+        public bool ApplyToAll { get; set; }
 
         /// <summary>
         /// Gets or sets the features of the portal with the effective access of the role, in menu order.

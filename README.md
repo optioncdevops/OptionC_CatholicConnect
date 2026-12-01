@@ -41,7 +41,7 @@ CLAUDE.md                                       working agreements and which sta
 | Congregation | 5087 | `/congregation` |
 | Report | 5088 | `/report` (in `src/Report`; no frontend app of its own, its reports are shown in `parish-acutis`) |
 
-Next free port: 5088.
+Next free port: 5089 (planned for the Institution service, phase IN2).
 
 ## Data access
 

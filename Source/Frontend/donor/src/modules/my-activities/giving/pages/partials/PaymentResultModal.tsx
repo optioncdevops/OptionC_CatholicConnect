@@ -46,6 +46,7 @@ export function PaymentResultModal({ outcome, closing, onClose }: PaymentResultM
               <Fact id="txtPaymentFailedReason" label="Failed Reason" value={saved.failedReason} />
             </Grid>
           )}
+          {!saved && outcome.failedReason && <Fact id="txtPaymentFailedReason" label="Failed Reason" value={outcome.failedReason} />}
         </Stack>
       )}
     </Modal>

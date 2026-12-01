@@ -4,6 +4,7 @@ import { CircleCheck, CircleX, TriangleAlert, type AppIconComponent } from '@app
 import type { BadgeTone } from '@app/components/ui'
 import { formatAmount } from '@app/utilities/format'
 import { formatDateTime, isoDatePart, toApiTime, toInputTime } from '@app/utilities/dateFormat'
+import { formatUsPhone } from '@app/utilities/inputFormat'
 import { emptyToUndefined, idToText, intToText, joinFilled, toNumberOrUndefined, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   StoreCatalogBanner, StoreCatalogCategory, StoreCatalogQuery, StoreCategory, StoreCategoryFormValues, StoreCategoryInput, StoreChartDatum, StoreHour, StoreHourFormValues, StoreItem, StoreItemFormValues,
@@ -327,7 +328,7 @@ export const toStoreSettingFormValues = (setting: StoreSetting): StoreSettingFor
   about: setting.about ?? '',
   location: setting.location ?? '',
   mapLink: setting.mapLink ?? '',
-  contactPhone: setting.contactPhone ?? '',
+  contactPhone: formatUsPhone(setting.contactPhone),
   contactEmail: setting.contactEmail ?? '',
   hoursNote: setting.hoursNote ?? '',
   noticeText: setting.noticeText ?? '',

@@ -19,7 +19,7 @@ const PAGE_TITLE = 'Holy Eucharist Report'
 /**
  * Holy Eucharist Report (legacy `eucharist-report`, feature 80; P78): the live first holy communion entries of the parish dated in the range, oldest
  * first (the legacy filtered on the member's current parish). Sorted on the server (`code`, `name`, `eucharistDate`, `ministerName`). The last twelve months by default; Print and Export To Excel (the export also holds the parents and the register book reference in
- * their own columns). The certificate icon of a row opens its First Holy Communion Certificate (DevExpress, Report API) at `/eucharist-report-certificate`.
+ * their own columns). The certificate icon of a row opens its First Holy Communion Certificate (DevExpress, Report API) at `/holy-communion-report-certificate`.
  */
 export default function EucharistReportPage() {
   //#region Hooks
@@ -52,7 +52,7 @@ export default function EucharistReportPage() {
     { id: 'ministerName', header: 'Minister', accessorKey: 'ministerName' },
     { id: 'register', header: 'Register', accessorFn: (row) => registerReference(row), enableSorting: false },
     actionsColumn<EucharistReportRow>((row) => [
-      { key: 'certificate', id: 'ibtnEucharistCertificate', label: 'Generate Certificate', icon: <Icon as={Award} />, onSelect: () => { void navigate(REPORT_PATHS.eucharistCertificate, { state: { id: row.id } }) } },
+      { key: 'certificate', id: 'ibtnHolyCommunionCertificate', label: 'Generate Certificate', icon: <Icon as={Award} />, onSelect: () => { void navigate(REPORT_PATHS.holyCommunionCertificate, { state: { id: row.id } }) } },
     ], (row) => row.personName),
   ], [navigate])
   //#endregion
