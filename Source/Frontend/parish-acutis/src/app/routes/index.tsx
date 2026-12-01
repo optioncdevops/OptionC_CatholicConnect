@@ -5,20 +5,19 @@ import { RequireAuth } from '@app/components/layout/RequireAuth'
 import { PageSpinner } from '@app/components/ui'
 import { loginRoute } from '@modules/authentication/routes'
 import { RequireRead } from './RequireRead'
-import { cfrSyncRoutes } from '@modules/cfr-sync'
-import { cfrSyncQueueRoutes } from '@modules/cfr-sync-queue'
-import { CONGREGATION_REQUEST_PATHS, congregationRequestRoutes } from '@modules/congregation-requests'
-import { CONGREGATION_PATHS, congregationRoutes } from '@modules/congregations'
+import { cfrSyncRoutes } from '@modules/settings/cfr-sync'
+import { CONGREGATION_REQUEST_PATHS, congregationRequestRoutes } from '@modules/administration/congregation-requests'
+import { CONGREGATION_PATHS, congregationRoutes } from '@modules/administration/congregations'
 import { dashboardRoutes } from '@modules/dashboard/routes'
-import { dataAcquisitionRoutes } from '@modules/data-acquisition'
-import { DIOCESE_PATHS, dioceseRoutes } from '@modules/dioceses'
-import { LITURGY_PATHS, liturgyCalendarRoutes } from '@modules/liturgy-calendar'
-import { ORGANIZATION_PATHS, organizationAccessRightRoutes, organizationRoutes } from '@modules/organizations'
-import { PARISH_PATHS, parishRoutes } from '@modules/parishes'
+import { dataAcquisitionRoutes } from '@modules/settings/data-acquisition'
+import { DIOCESE_PATHS, dioceseRoutes } from '@modules/administration/dioceses'
+import { LITURGY_PATHS, liturgyCalendarRoutes } from '@modules/settings/liturgy-calendar'
+import { ORGANIZATION_PATHS, organizationAccessRightRoutes, organizationRoutes } from '@modules/administration/organizations'
+import { PARISH_PATHS, parishRoutes } from '@modules/administration/parishes'
 import { passwordResetRoutes } from '@modules/password-reset'
 import { profileRoutes } from '@modules/profile'
-import { USER_RIGHTS_PATH, userRightRoutes } from '@modules/user-rights'
-import { USER_PATHS, userRoutes } from '@modules/users'
+import { USER_RIGHTS_PATH, userRightRoutes } from '@modules/settings/user-rights'
+import { USER_PATHS, userRoutes } from '@modules/administration/users'
 
 /** Wraps a feature's routes in the read guard of its menu page (a role without a right to the page is sent to the dashboard). */
 const guarded = (routePath: string, routes: RouteObject[]): RouteObject => ({ element: <RequireRead routePath={routePath} />, children: routes })
@@ -37,7 +36,6 @@ export const router = createBrowserRouter([
         children: [
           ...dashboardRoutes,
           ...cfrSyncRoutes.map((route) => guarded(`/${route.path ?? ''}`, [route])),
-          ...cfrSyncQueueRoutes.map((route) => guarded(`/${route.path ?? ''}`, [route])),
           guarded(CONGREGATION_PATHS.list, congregationRoutes),
           guarded(CONGREGATION_REQUEST_PATHS.list, congregationRequestRoutes),
           guarded('/data-acquisition', dataAcquisitionRoutes),

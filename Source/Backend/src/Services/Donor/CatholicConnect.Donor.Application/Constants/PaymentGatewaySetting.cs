@@ -1,10 +1,10 @@
 namespace CatholicConnect.Donor.Application.Constants
 {
     /// <summary>
-    /// The settings of the payment gateway of the Donor service (section PaymentGateway, PHASE.md 2.1). Provider picks the IPaymentGateway
-    /// implementation at start-up (only Stub exists until the MattMoney step); Stub configures the stub; CallbackSecret is the HMAC-SHA256 key of
-    /// the provider's callbacks. The secret is never committed: it comes from the user-secrets of the Donor API in Development and from the
-    /// environment elsewhere; the committed files hold an empty value, with which every callback is refused.
+    /// The settings of the payment gateway of the Donor service (section PaymentGateway). Provider picks the IPaymentGateway implementation at
+    /// start-up when MattMoney:Enabled is false (only Stub); Stub configures the stub; WebhookPathKey is the secret key (query string ?key=) of the webhook
+    /// URL set on the MattMoney product (MattMoney's webhooks are not signed, contract v3 section 4). The key is never committed: it comes from the
+    /// user-secrets of the Donor API in Development and from the environment elsewhere; with an empty or short key every webhook is refused.
     /// </summary>
     public class PaymentGatewaySetting
     {
@@ -14,17 +14,14 @@ namespace CatholicConnect.Donor.Application.Constants
         /// <summary>The value of Provider that selects StubPaymentGateway.</summary>
         public const string StubProvider = "Stub";
 
-        /// <summary>The shortest callback secret accepted; a shorter or empty secret refuses every callback.</summary>
-        public const int CallbackSecretMinLength = 32;
-
-        /// <summary>Gets or sets the provider whose implementation is registered (Stub).</summary>
+        /// <summary>Gets or sets the provider whose implementation is registered when MattMoney is off (Stub).</summary>
         public string Provider { get; set; } = StubProvider;
 
         /// <summary>Gets or sets the settings of the stub gateway.</summary>
         public PaymentGatewayStubSetting Stub { get; set; } = new();
 
-        /// <summary>Gets or sets the HMAC-SHA256 key of the callbacks (user-secrets or environment only, never a committed file).</summary>
-        public string CallbackSecret { get; set; } = string.Empty;
+        /// <summary>Gets or sets the secret key of the webhook URL, sent as its query string ?key=, at least 32 characters (user-secrets or environment only, never a committed file).</summary>
+        public string WebhookPathKey { get; set; } = string.Empty;
     }
 
     /// <summary>
@@ -35,7 +32,7 @@ namespace CatholicConnect.Donor.Application.Constants
         /// <summary>The value of Outcome that makes every payment Rejected; any other value answers Funded.</summary>
         public const string RejectedOutcome = "Rejected";
 
-        /// <summary>Gets or sets a value indicating whether every organisation and donor can pay (IPaymentGateway.CanPay); true by default.</summary>
+        /// <summary>Gets or sets a value indicating whether every organisation can take payments (IPaymentGateway.CanPay); true by default.</summary>
         public bool Ready { get; set; } = true;
 
         /// <summary>Gets or sets the answer of every payment: Funded (the default) or Rejected.</summary>

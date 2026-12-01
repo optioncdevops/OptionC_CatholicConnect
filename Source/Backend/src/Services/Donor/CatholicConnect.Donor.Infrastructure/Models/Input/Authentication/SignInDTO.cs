@@ -40,7 +40,7 @@ namespace CatholicConnect.Donor.Infrastructure.Models.Input.Authentication
     public class SwitchRoleDTO
     {
         /// <summary>
-        /// Gets or sets the role: 1 SuperAdmin, 2 Admin, 3 Donor; it must be one the user holds.
+        /// Gets or sets the role: 2 Admin, 3 Donor (1 SuperAdmin was retired by script 070); it must be one the user holds.
         /// </summary>
         public int RoleId { get; set; }
     }

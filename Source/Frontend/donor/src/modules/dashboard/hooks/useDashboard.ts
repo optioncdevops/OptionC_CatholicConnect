@@ -12,7 +12,6 @@ export const dashboardKeys = {
   session: () => [...dashboardKeys.all, 'session'] as const,
   donor: (scope: string) => [...dashboardKeys.all, 'donor', scope] as const,
   admin: (scope: string) => [...dashboardKeys.all, 'admin', scope] as const,
-  superAdmin: (scope: string) => [...dashboardKeys.all, 'super-admin', scope] as const,
   /** Keyed by the page path, so the bell reads the invitations again each time a page opens (not polled). */
   notifications: (scope: string, pathname: string) => [...dashboardKeys.all, 'notifications', scope, pathname] as const,
   failed: (scope: string, query: DashboardFailedDonationQuery) => [...dashboardKeys.all, 'failed', scope, query] as const,
@@ -36,12 +35,6 @@ export const useDonorDashboard = () => {
 export const useAdminDashboard = () => {
   const scope = useDashboardScope()
   return useQuery({ queryKey: dashboardKeys.admin(scope), queryFn: dashboardService.admin, select: (result) => result.data, staleTime: 0, refetchOnMount: 'always' })
-}
-
-/** The Super Admin counters, read fresh each time the dashboard opens. */
-export const useSuperAdminDashboard = () => {
-  const scope = useDashboardScope()
-  return useQuery({ queryKey: dashboardKeys.superAdmin(scope), queryFn: dashboardService.superAdmin, select: (result) => result.data, staleTime: 0, refetchOnMount: 'always' })
 }
 
 /** The bell's invitations of the page `pathname`; idle unless `enabled` (a donor). The previous count of the same user stays while the next page reads it. */
@@ -82,7 +75,7 @@ export const useDeleteDashboardCommitment = () => {
     mutationFn: (target: DashboardCommitmentDeleteTarget) => dashboardService.deleteCommitment(target),
     onSuccess: async () => {
       await client.invalidateQueries({ queryKey: dashboardKeys.all })
-      // The root key of the commitments module (`commitmentKeys.all` in modules/commitments/hooks): My Commitments is read again too.
+      // The root key of the commitments module (`commitmentKeys.all` in modules/my-activities/commitments/hooks): My Commitments is read again too.
       await client.invalidateQueries({ queryKey: ['commitments'] })
     },
   })

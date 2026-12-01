@@ -1,9 +1,9 @@
 namespace CatholicConnect.Donor.Application.Contracts.Payment
 {
     /// <summary>
-    /// Service contract of one run of the daily job that charges the due automatic instalments (contract 3: Donor owns the recurring schedule).
+    /// Service contract of one run of the daily job that charges the due automatic instalments (contract v3 section 2: Donor owns the recurring schedule).
     /// Responsibility:
-    /// - Declares the run: claim the due instalments, charge each through IPaymentGateway.ChargeStoredMethodAsync, apply each answer.
+    /// - Declares the run: claim the due instalments, charge each to the donor's Primary method through IPaymentGateway.ChargeAsync, apply each answer.
     /// </summary>
     public interface IRecurringChargeService
     {
@@ -16,7 +16,7 @@ namespace CatholicConnect.Donor.Application.Contracts.Payment
         /// Purpose: The scheduled and recurring instalments (status 7, IsAutoPayment) are charged on their day (legacy: the MattMoney-side scheduler).
         /// Request Flow: RecurringChargeJob -> IRecurringChargeService.ChargeDueInstalmentsAsync() -> IPaymentRepository, IPaymentGateway.
         /// Validation Details: None; the settings bound the run.
-        /// Business Logic: Idempotent: a claimed row is not claimed again the same day and MattMoney answers a repeated PaymentId with its first result.
+        /// Business Logic: A claimed row is not claimed again the same day; a charge whose call failed becomes New and is never charged again by the job.
         /// Repository Interaction: Calls IPaymentRepository.ClaimDueInstalmentsAsync() and ApplyResultAsync().
         /// Response Details: ResultArgs with the RecurringChargeResult.
         /// </remarks>

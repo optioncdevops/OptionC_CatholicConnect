@@ -94,11 +94,8 @@ namespace CatholicConnect.Donor.Infrastructure.Models.Output.Giving
         /// <summary>Gets or sets the provider's reference of a one-time donation, or null.</summary>
         public string? ProviderReference { get; set; }
 
-        /// <summary>Gets or sets the provider's reason of a rejected one-time donation, or null.</summary>
+        /// <summary>Gets or sets the provider's reason of a rejected one-time donation (or of a refused new payment method), or null.</summary>
         public string? FailedReason { get; set; }
-
-        /// <summary>Gets or sets the provider's page the donor confirms the payment on, or null (the stub never redirects).</summary>
-        public string? RedirectUrl { get; set; }
     }
 
     /// <summary>

@@ -94,7 +94,7 @@ export default function SignUpPage() {
         <FormSection id="sectionSignUpAccount" title="Account">
           <FormGrid cols={2}>
             <FormTextField control={control} id="txtSignUpEmail" name="email" label="Email" type="email" autoComplete="email" autoFocus required placeholder="Enter email" maxLength={ACCOUNT_FIELD_LIMITS.email} />
-            <FormTextField control={control} id="txtSignUpPhone" name="phone" label="Phone Number" type="tel" autoComplete="tel" placeholder="Enter phone number" maxLength={ACCOUNT_FIELD_LIMITS.phone} />
+            <FormTextField control={control} id="txtSignUpPhone" name="phone" label="Phone Number" type="tel" autoComplete="tel" placeholder="Enter phone number" inputFormat="phone" />
             <FormTextField control={control} id="txtSignUpPassword" name="password" label="Password" type="password" autoComplete="new-password" required placeholder="Enter password" maxLength={ACCOUNT_FIELD_LIMITS.passwordMax} />
             <FormTextField control={control} id="txtSignUpConfirmPassword" name="confirmPassword" label="Confirm Password" type="password" autoComplete="new-password" required placeholder="Enter confirm password" maxLength={ACCOUNT_FIELD_LIMITS.passwordMax} />
           </FormGrid>
@@ -112,7 +112,7 @@ export default function SignUpPage() {
           <FormGrid>
             <FormAddressLines control={control} id="txtaSignUpAddress" name1="addressLine1" name2="addressLine2" label="Address" maxLength={ACCOUNT_FIELD_LIMITS.address} />
             <FormTextField control={control} id="txtSignUpCity" name="city" label="City" autoComplete="address-level2" placeholder="Enter city" maxLength={ACCOUNT_FIELD_LIMITS.city} />
-            <FormTextField control={control} id="txtSignUpZipCode" name="zipCode" label="Zip Code" autoComplete="postal-code" placeholder="Enter zip code" maxLength={ACCOUNT_FIELD_LIMITS.zipCode} />
+            <FormTextField control={control} id="txtSignUpZipCode" name="zipCode" label="Zip Code" autoComplete="postal-code" placeholder="Enter zip code" inputFormat="zip" />
             <FormSelect control={control} id="ddlSignUpCountry" name="countryId" label="Country" placeholder="Select country" options={toCountryOptions(countries.data)} loading={countries.isFetching} onSearch={setCountrySearch} />
             <FormSelect control={control} id="ddlSignUpState" name="stateId" label="State" placeholder="Select state" options={stateOptions} loading={states.isFetching} onSearch={setStateSearch} disabled={countryId === ''} />
           </FormGrid>

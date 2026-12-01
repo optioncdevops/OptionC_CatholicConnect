@@ -1,0 +1,164 @@
+import { useEffect, useMemo, useState } from 'react'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useFieldArray, useForm, useWatch } from 'react-hook-form'
+import { useNavigate } from 'react-router-dom'
+import { BookOpen, Church, GraduationCap, Plus, Save, ShieldCheck, Trash2, UserRound, Users, X } from '@app/components/icons/fontAwesome'
+import { errorMessage } from '@app/api/unwrapEnvelope'
+import { notify } from '@app/components/feedback'
+import { Form, FormActions, FormCheckbox, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/formControls'
+import { PageHeader, Row, Show, Stack } from '@app/components/layout'
+import { Alert, Button, Icon, IconButton } from '@app/components/ui'
+import { collectFieldErrorMessages } from '@app/utilities/formErrors'
+import { toPositiveInt } from '@app/utilities/valueConvert'
+import { useAdmissionLookups, useCreateApplication, useFindDuplicates } from '../hooks/useAdmissions'
+import type { ApplicationFormValues, ApplicationInput, DuplicateMatch } from '../types/Admissions.types'
+import { ADMISSIONS_PATHS, ADMISSIONS_TODAY, EMPTY_APPLICATION_VALUES, PATH_OPTIONS, START_YEAR_OPTIONS, toApplicationInput } from '../utils/admissionsUtils'
+import { ADMISSIONS_FIELD_LIMITS, applicationSchema, isUnder18 } from '../validators/Admissions.validator'
+import { DuplicateModal } from './partials/DuplicateModal'
+
+const PAGE_TITLE = 'Add Application'
+
+/**
+ * Add Application (a paper application): the man, his sponsor, the path and start year, his schools and any prior formation. An applicant under 18 needs
+ * a parent or guardian (Safe Environment). Before saving, a person with the same name and date of birth or e-mail is offered as a possible existing record.
+ */
+export default function ApplicationFormPage() {
+  //#region Hooks
+  const navigate = useNavigate()
+  const { data: lookups } = useAdmissionLookups()
+  const findDuplicates = useFindDuplicates()
+  const create = useCreateApplication()
+  //#endregion
+
+  //#region States
+  const [saveError, setSaveError] = useState<string>()
+  const [pending, setPending] = useState<{ input: ApplicationInput; matches: DuplicateMatch[] } | null>(null)
+  //#endregion
+
+  //#region Form
+  const schema = useMemo(() => applicationSchema(ADMISSIONS_TODAY), [])
+  const { control, handleSubmit, setValue, formState: { isDirty } } = useForm<ApplicationFormValues>({ resolver: zodResolver(schema), mode: 'onBlur', defaultValues: EMPTY_APPLICATION_VALUES })
+  const education = useFieldArray({ control, name: 'education' })
+  const dateOfBirth = useWatch({ control, name: 'dateOfBirth' })
+  const sponsorId = useWatch({ control, name: 'sponsorId' })
+  const priorFormation = useWatch({ control, name: 'priorFormation' })
+  const startingStageOther = useWatch({ control, name: 'startingStageOther' })
+  const minor = isUnder18(dateOfBirth, ADMISSIONS_TODAY)
+  const sponsorOptions = useMemo(() => (lookups?.sponsors ?? []).map(({ value, label, type }) => ({ value, label, description: type })), [lookups])
+  //#endregion
+
+  //#region Effects
+  // Choosing the sponsor fills in its Vocation Director as the contact (it can be changed).
+  useEffect(() => {
+    const sponsor = lookups?.sponsors.find((item) => item.value === sponsorId)
+    if (sponsor) setValue('sponsorContact', sponsor.contact, { shouldValidate: true })
+  }, [sponsorId, lookups, setValue])
+  //#endregion
+
+  //#region Handlers
+  const save = (input: ApplicationInput, linkedTo: DuplicateMatch | null) => {
+    create.mutate({ input, linkedTo }, {
+      onSuccess: (result) => {
+        notify.result(PAGE_TITLE, result)
+        setPending(null)
+        void navigate(ADMISSIONS_PATHS.review, { state: { id: result.data }, replace: true })
+      },
+      onError: (e) => { setPending(null); setSaveError(errorMessage(e)) },
+    })
+  }
+
+  const submit = handleSubmit((values) => {
+    setSaveError(undefined)
+    const input = toApplicationInput(values, minor, toPositiveInt)
+    findDuplicates.mutate(input, {
+      onSuccess: (result) => { if (result.data.length > 0) setPending({ input, matches: result.data }); else save(input, null) },
+      onError: (e) => { setSaveError(errorMessage(e)) },
+    })
+  }, (errors) => { notify.error(PAGE_TITLE, collectFieldErrorMessages(errors)) })
+  //#endregion
+
+  //#region Render
+  return (
+    <Stack gap={5}>
+      <PageHeader id="txtPageTitle" title={PAGE_TITLE} breadcrumbs={[{ label: 'Admissions', to: ADMISSIONS_PATHS.list }, { label: PAGE_TITLE }]} />
+      <FormRequiredNote id="txtRequiredNote" />
+      <Form id="formApplication" onSubmit={(e) => { void submit(e) }} error={saveError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={findDuplicates.isPending || create.isPending}>
+        <FormSection id="sectionPersonal" title="Personal" icon={<Icon as={UserRound} />}>
+          <FormGrid cols={3}>
+            <FormTextField control={control} id="txtFirstName" name="firstName" label="First Name" placeholder="Enter first name" maxLength={ADMISSIONS_FIELD_LIMITS.name} autoFocus required />
+            <FormTextField control={control} id="txtLastName" name="lastName" label="Last Name" placeholder="Enter last name" maxLength={ADMISSIONS_FIELD_LIMITS.name} required />
+            <FormTextField control={control} id="dtpDateOfBirth" name="dateOfBirth" label="Date Of Birth" type="date" placeholder="Select date of birth" max={ADMISSIONS_TODAY} required />
+            <FormTextField control={control} id="txtEmail" name="email" label="Email" type="email" placeholder="Enter email" maxLength={ADMISSIONS_FIELD_LIMITS.email} required />
+            <FormTextField control={control} id="txtPhone" name="phone" label="Phone" type="tel" inputFormat="phone" placeholder="Enter phone" />
+            <FormTextField control={control} id="txtParish" name="parish" label="Home Parish" placeholder="Enter home parish" maxLength={ADMISSIONS_FIELD_LIMITS.parish} />
+            <FormTextField control={control} id="txtAddress" name="address" label="Address" placeholder="Enter address" maxLength={ADMISSIONS_FIELD_LIMITS.address} required />
+            <FormTextField control={control} id="txtCity" name="city" label="City" placeholder="Enter city" maxLength={ADMISSIONS_FIELD_LIMITS.city} required />
+            <FormTextField control={control} id="txtState" name="state" label="State" placeholder="Enter state" maxLength={ADMISSIONS_FIELD_LIMITS.state} required />
+          </FormGrid>
+        </FormSection>
+        <Show when={minor}>
+          <FormSection id="sectionGuardian" title="Parent Or Guardian" icon={<Icon as={ShieldCheck} />} description="The applicant is under 18.">
+            <FormGrid cols={3}>
+              <FormSpan>
+                <Alert tone="warning" title="Safe Environment">A minor's file needs a parent or guardian. They are informed of the application, and every contact with the applicant follows the Safe Environment policy.</Alert>
+              </FormSpan>
+              <FormTextField control={control} id="txtGuardianName" name="guardianName" label="Parent Or Guardian Name" placeholder="Enter parent or guardian name" maxLength={ADMISSIONS_FIELD_LIMITS.name} required />
+              <FormTextField control={control} id="txtGuardianEmail" name="guardianEmail" label="Parent Or Guardian Email" type="email" placeholder="Enter parent or guardian email" maxLength={ADMISSIONS_FIELD_LIMITS.email} required />
+              <FormTextField control={control} id="txtGuardianPhone" name="guardianPhone" label="Parent Or Guardian Phone" type="tel" inputFormat="phone" placeholder="Enter parent or guardian phone" required />
+            </FormGrid>
+          </FormSection>
+        </Show>
+        <FormSection id="sectionSponsor" title="Sponsor" icon={<Icon as={Church} />} description="The diocese or congregation that sends him; one sponsor per seminarian.">
+          <FormGrid cols={3}>
+            <FormSelect control={control} id="ddlSponsor" name="sponsorId" label="Sponsor" placeholder="Select sponsor" options={sponsorOptions} required />
+            <FormTextField control={control} id="txtSponsorContact" name="sponsorContact" label="Sponsor Contact" placeholder="Enter sponsor contact" maxLength={ADMISSIONS_FIELD_LIMITS.name} hint="The Vocation Director of the sponsor, filled in from the sponsor." required />
+          </FormGrid>
+        </FormSection>
+        <FormSection id="sectionPath" title="Path And Start Year" icon={<Icon as={BookOpen} />}>
+          <FormGrid cols={3}>
+            <FormSelect control={control} id="ddlPath" name="path" label="Path" placeholder="Select path" options={PATH_OPTIONS} searchable={false} required />
+            <FormSelect control={control} id="ddlStartYear" name="startYear" label="Start Year" placeholder="Select start year" options={START_YEAR_OPTIONS} searchable={false} required />
+          </FormGrid>
+        </FormSection>
+        <FormSection id="sectionEducation" title="Education History" icon={<Icon as={GraduationCap} />}>
+          <Stack gap={3}>
+            {education.fields.map((field, index) => (
+              <Row key={field.id} gap={3} align="start" wrap>
+                <FormTextField control={control} id={`txtSchool${String(index)}`} name={`education.${index}.school`} label="School" placeholder="Enter school" maxLength={ADMISSIONS_FIELD_LIMITS.school} required />
+                <FormTextField control={control} id={`txtProgram${String(index)}`} name={`education.${index}.program`} label="Program Or Degree" placeholder="Enter program or degree" maxLength={ADMISSIONS_FIELD_LIMITS.program} required />
+                <FormTextField control={control} id={`txtYears${String(index)}`} name={`education.${index}.years`} label="Years" placeholder="Enter years" maxLength={ADMISSIONS_FIELD_LIMITS.years} required />
+                <IconButton id={`ibtnRemoveSchool${String(index)}`} label="Remove School" tone="danger" icon={<Icon as={Trash2} />} disabled={education.fields.length === 1} onClick={() => { education.remove(index) }} />
+              </Row>
+            ))}
+            <Row>
+              <Button id="btnAddSchool" variant="outline" size="sm" startIcon={<Icon as={Plus} />} onClick={() => { education.append({ school: '', program: '', years: '' }) }}>Add School</Button>
+            </Row>
+          </Stack>
+        </FormSection>
+        <FormSection id="sectionPriorFormation" title="Prior Formation" icon={<Icon as={Users} />} description="Seminary, novitiate or other formation before this application.">
+          <FormGrid cols={2}>
+            <FormSpan>
+              <FormTextarea control={control} id="txtaPriorFormation" name="priorFormation" label="Prior Formation" placeholder="Enter prior formation" rows={3} maxLength={ADMISSIONS_FIELD_LIMITS.priorFormation} />
+            </FormSpan>
+            <Show when={priorFormation.trim() !== ''}>
+              <FormSpan>
+                <FormCheckbox control={control} id="chkStartingStageOther" name="startingStageOther" label="Starting Stage Other Than Propaedeutic" hint="Allowed only with a written reason." />
+              </FormSpan>
+            </Show>
+            <Show when={priorFormation.trim() !== '' && startingStageOther}>
+              <FormSpan>
+                <FormTextarea control={control} id="txtaStartingStageReason" name="startingStageReason" label="Reason" placeholder="Enter reason" rows={2} maxLength={ADMISSIONS_FIELD_LIMITS.reason} required />
+              </FormSpan>
+            </Show>
+          </FormGrid>
+        </FormSection>
+        <FormActions>
+          <Button id="btnSaveApplication" type="submit" startIcon={<Icon as={Save} />} loading={findDuplicates.isPending || create.isPending}>Save</Button>
+          <Button id="btnCancelApplication" variant="outline" startIcon={<Icon as={X} />} onClick={() => { void navigate(ADMISSIONS_PATHS.list) }}>Cancel</Button>
+        </FormActions>
+      </Form>
+      <DuplicateModal matches={pending?.matches ?? []} saving={create.isPending} onChoose={(match) => { if (pending) save(pending.input, match) }} onCancel={() => { setPending(null) }} />
+    </Stack>
+  )
+  //#endregion
+}

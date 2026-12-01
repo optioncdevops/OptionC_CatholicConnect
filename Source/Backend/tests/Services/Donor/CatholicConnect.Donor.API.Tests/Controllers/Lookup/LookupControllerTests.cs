@@ -1,7 +1,7 @@
 namespace CatholicConnect.Donor.API.Tests.Controllers.Lookup
 {
     /// <summary>
-    /// Tests for <see cref="LookupController"/>: a token is required, every signed-in role may read the lists, each action is a GET that calls
+    /// Tests for <see cref="LookupController"/>: a token is required, the Admin and the Donor may read the lists (the SuperAdmin role was retired, script 070), each action is a GET that calls
     /// its service method once and maps the status of the ResultArgs to the HTTP answer.
     /// </summary>
     public class LookupControllerTests
@@ -9,11 +9,11 @@ namespace CatholicConnect.Donor.API.Tests.Controllers.Lookup
         private readonly FakeServices _service = new();
 
         [Fact]
-        public void Class_NeedsATokenAndAllowsEveryRole()
+        public void Class_NeedsATokenAndAllowsAdminAndDonor()
         {
             Assert.NotNull(typeof(LookupController).GetCustomAttribute<AuthorizeAttribute>());
             Assert.Null(typeof(LookupController).GetCustomAttribute<AllowAnonymousAttribute>());
-            Assert.Equal([DonorRole.SuperAdmin, DonorRole.Admin, DonorRole.Donor], typeof(LookupController).GetCustomAttribute<DonorRoleAccessAttribute>()!.Roles);
+            Assert.Equal([DonorRole.Admin, DonorRole.Donor], typeof(LookupController).GetCustomAttribute<DonorRoleAccessAttribute>()!.Roles);
         }
 
         [Theory]

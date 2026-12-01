@@ -103,18 +103,18 @@ namespace CatholicConnect.DPCommon.Infrastructure
         public const string CongregationWorkManage = "dbo.usp_CongregationWork_Manage";
 
         /// <summary>
-        /// The institution register of the Diocese portal (phase IN0, script 608): insert, update, delete, get, list, options, similar names, close, reopen and
+        /// The institution register of the Diocese portal (phase IN0, script 623): insert, update, delete, get, list, options, similar names, close, reopen and
         /// administrators (ActionIds 1 to 10); @DioceseId is the signed-in user's.
         /// </summary>
         public const string InstitutionManage = "dbo.usp_Institution_Manage";
 
         /// <summary>
-        /// The supporting parishes of an institution (script 609): insert, end, delete and list (ActionIds 1 to 4).
+        /// The supporting parishes of an institution (script 624): insert, end, delete and list (ActionIds 1 to 4).
         /// </summary>
         public const string InstitutionParishManage = "dbo.usp_InstitutionParish_Manage";
 
         /// <summary>
-        /// The Institutions import (script 610): check and commit of a JSON array of rows (ActionIds 1 and 2).
+        /// The Institutions import (script 625): check and commit of a JSON array of rows (ActionIds 1 and 2).
         /// </summary>
         public const string InstitutionImportManage = "dbo.usp_InstitutionImport_Manage";
 

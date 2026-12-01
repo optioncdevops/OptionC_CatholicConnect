@@ -1,7 +1,7 @@
 # End-to-end checks of phase IN0 (Institutions: the institution register of the Diocese portal, menu 73) against a RUNNING Diocese API on the development database. Read
 # .claude/phases/Institution/phase-0-register-and-diocese/TEST.md for the case list.
 #
-# Prerequisites: the Diocese API is running (dotnet run --project Source/Backend/src/Services/Diocese/CatholicConnect.Diocese.API --launch-profile http); scripts 604 to 611 are
+# Prerequisites: the Diocese API is running (dotnet run --project Source/Backend/src/Services/Diocese/CatholicConnect.Diocese.API --launch-profile http); scripts 619 to 626 are
 # applied. No account or password of the system is needed: the script creates two fictional dioceses with one temporary administrator (role 1) each (diocese A: Read/Write on
 # feature 73; diocese B: Read Only on 73), two parishes in A and one in B, one parish-owned institution in A (seeded in SQL: the parish portal adds them from phase IN1), and
 # removes every row it made at the end, whatever the result. The import upload needs a real workbook and is a manual case of TEST.md; the template download is checked here.

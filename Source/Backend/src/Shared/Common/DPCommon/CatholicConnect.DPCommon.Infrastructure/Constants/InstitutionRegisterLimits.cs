@@ -1,7 +1,7 @@
 namespace CatholicConnect.DPCommon.Infrastructure.Constants
 {
     /// <summary>
-    /// Field limits of the institution register (scripts 604 to 610, Doc/Migration/Institution/README.md). Each value equals the column or parameter size; the validators, the
+    /// Field limits of the institution register (scripts 619 to 625, Doc/Migration/Institution/README.md). Each value equals the column or parameter size; the validators, the
     /// repository parameter sizes and the import read them; the frontend validator of the diocese app mirrors them.
     /// </summary>
     public static class InstitutionRegisterLimits
@@ -47,7 +47,7 @@ namespace CatholicConnect.DPCommon.Infrastructure.Constants
     }
 
     /// <summary>
-    /// Limits and fixed texts of the Institutions import (decision IN28; dbo.usp_InstitutionImport_Manage, script 610).
+    /// Limits and fixed texts of the Institutions import (decision IN28; dbo.usp_InstitutionImport_Manage, script 625).
     /// </summary>
     public static class InstitutionImportLimits
     {

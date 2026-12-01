@@ -95,13 +95,14 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Survey
         }
 
         /// <summary>
-        /// Returns the default survey id (0 when none exists).
+        /// Returns the id of the organisation's own default survey (0 when none exists).
         /// </summary>
         /// <remarks>
-        /// Purpose: The Default Survey editor (legacy: the editor merged the questions of every default survey, defect 14).
+        /// Purpose: The Default Survey editor of the Admin (legacy: the editor merged the questions of every default survey, defect 14; one
+        /// default survey per organisation since script 070).
         /// Request Flow: SurveyService -> SurveyRepository.GetDefaultAsync() -> Donor.usp_Survey_Manage.
         /// Validation Details: None.
-        /// Business Logic: Passes the token role (0 for any role but the SuperAdmin).
+        /// Business Logic: Passes the token's organisation and role (the procedure answers 0 for any role but the Admin).
         /// Repository Interaction: Donor.usp_Survey_Manage ActionId 7 (DefaultNumber.Seven).
         /// Response Details: The id row.
         /// </remarks>
@@ -111,6 +112,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Survey
             var parameters = new DynamicParameters();
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Seven, DbType.Int32);
             parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
+            parameters.Add(Params.Common.OrgId, userContext.OrganizationId, DbType.Int32);
             parameters.Add(Params.Common.RoleId, userContext.RoleId, DbType.Int32);
             var row = await dapperHandler.QuerySingleAsync<DefaultSurveyResult>(StoredProcedure.SurveyManage, parameters, CommandType.StoredProcedure);
             return row;

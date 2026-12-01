@@ -8,10 +8,10 @@ namespace CatholicConnect.Donor.Application.Services.Wishlist
     /// - Pays the wishlist as the legacy did (PHASE.md 1.1 Q10), with its defects fixed (D-A.41, defects 15 and 17): a typed list of rows instead
     ///   of a delimited string, decimal amounts checked on the server, every row checked (the event and the group are the caller's, the
     ///   organisation can take the payment) before anything is charged, each row saved as a one-time donation of the event's organisation through
-    ///   the slice A save path (Donor.usp_Giving_Manage ActionId 1), charged through IPaymentGateway.ChargeStoredMethodAsync and its answer applied
+    ///   the slice A save path (Donor.usp_Giving_Manage ActionId 1), charged to the donor's Primary method through IPaymentGateway.ChargeAsync and its answer applied
     ///   through Donor.usp_Payment_Manage ActionId 1 with the donation id it was saved under; a summary per row with the amount the donor typed.
     /// </summary>
-    public class WishlistService(IWishlistRepository repository, IGivingRepository giving, IPaymentRepository payments, IPaymentGateway gateway, UserContextData userContext, ILogger<WishlistService> logger): IWishlistService
+    public class WishlistService(IWishlistRepository repository, IGivingRepository giving, IPaymentRepository payments, IPaymentMethodRepository methods, IPaymentGateway gateway, UserContextData userContext, ILogger<WishlistService> logger): IWishlistService
     {
         #region GET Methods
 
@@ -147,20 +147,20 @@ namespace CatholicConnect.Donor.Application.Services.Wishlist
         /// Purpose: Pay on My Wishlist (legacy update-wishlist: a "$" / "," delimited GET string, float amounts, the session's provider id, the
         /// donation saved with OrgId 0, an empty provider answer taken as success, mismatched ids on the success and failure branches, defect 15).
         /// Request Flow: WishlistController.Pay() -> WishlistService.PayAsync() -> IGivingRepository.GetFormAsync() per row -> IGivingRepository.CreateAsync()
-        /// -> IPaymentGateway.ChargeStoredMethodAsync() -> IPaymentRepository.ApplyResultAsync() per row.
+        /// -> IPaymentMethodRepository.GetPrimaryAsync() -> IPaymentGateway.ChargeAsync() -> IPaymentRepository.ApplyResultAsync() per row.
         /// Validation Details: WishlistPayDTOValidator ran before the action (1 to 50 rows, an event once, amount 1.00 to 999,999.99 with two
         /// decimals, Donate As 1 / 2 with its group).
         /// Business Logic: (1) Every row is checked before anything is charged: an event that is not a fund-raising, not-deleted event of the
         /// caller's organisations, or a group the caller has not joined -> NotFound "No Record Found."; an organisation that cannot take the
-        /// payment (IPaymentGateway.CanPay false) -> UnprocessableEntity "Online Payment Is Not Available For This Organization."; a donor whose
-        /// saved account cannot be charged (IPaymentGateway.CanChargeStoredMethod false: no MattMoney account) -> UnprocessableEntity "Set Up Your
-        /// Payment Account Before Paying.". (2) Each row in
-        /// turn is saved as a one-time donation (Pending) and charged with the stored method; the answer is applied to that donation. A row whose
+        /// payment (IPaymentGateway.CanPay false) -> UnprocessableEntity "Online Payment Is Not Available For This Organization."; a donor who
+        /// has no Primary payment method of the organisation -> UnprocessableEntity "Add A Payment Method Before Paying." (contract v3: Wishlist
+        /// Pay charges the Primary method, as MattMoney's own auto-withdrawal). (2) Each row in
+        /// turn is saved as a one-time donation (Pending) and charged to that Primary method; the answer is applied to that donation. A row whose
         /// save or apply is refused keeps status Pending and the details "Failed To Save Record." (logged). (3) The answer: every row Funded ->
         /// Created "Your Payment Has Been Processed Successfully."; every row Rejected -> UnprocessableEntity "Your Payment Was Rejected." (with
         /// the summary); some rows not funded -> Created "Some Of Your Payments Were Not Successful."; otherwise -> Created "Your Payment Is Being
         /// Processed."; no row saved and charged -> InternalServerError "Failed To Save Record." (with the summary). An exception is
-        /// InternalServerError (logged); rows charged before it keep their result.
+        /// InternalServerError (logged); rows charged before it keep their result. MattMoney unreachable, answering an HTTP error or rate-limiting (HttpRequestException) -> 503 "The Payment Provider Is Not Available. Please Try Again Later." (logged).
         /// Repository Interaction: Calls IGivingRepository.GetFormAsync() (Donor.usp_Giving_Manage ActionId 4), IGivingRepository.CreateAsync()
         /// (ActionId 1) and IPaymentRepository.ApplyResultAsync() (Donor.usp_Payment_Manage ActionId 1).
         /// Response Details: ResultArgs with the WishlistPayResult (Event, Amount, Payment Status, Payment Details per row, and the total).
@@ -174,6 +174,7 @@ namespace CatholicConnect.Donor.Application.Services.Wishlist
             try
             {
                 var forms = new List<DonationFormResult>();
+                var primaries = new List<PaymentMethodChargeResult>();
                 foreach (var line in input.Lines)
                 {
                     var form = await giving.GetFormAsync(new DonationTargetDTO { EventId = line.EventId });
@@ -184,15 +185,23 @@ namespace CatholicConnect.Donor.Application.Services.Wishlist
                         return result;
                     }
 
-                    bool canPay = gateway.CanPay(form.Setup);
-                    if (!canPay || !gateway.CanChargeStoredMethod(form.Setup))
+                    if (!gateway.CanPay(form.Setup))
                     {
                         result.StatusCode = ErrorCodes.UnprocessableEntity;
-                        result.StatusMessage = canPay ? DonorMessages.PaymentAccountRequired : DonorMessages.PaymentNotAvailable;
+                        result.StatusMessage = DonorMessages.PaymentNotAvailable;
+                        return result;
+                    }
+
+                    var primary = await methods.GetPrimaryAsync(new PaymentMethodPrimaryQueryDTO { DonorId = userContext.UserId, OrganizationId = form.Setup.OrganizationId });
+                    if (primary is null)
+                    {
+                        result.StatusCode = ErrorCodes.UnprocessableEntity;
+                        result.StatusMessage = DonorMessages.PaymentMethodRequired;
                         return result;
                     }
 
                     forms.Add(form);
+                    primaries.Add(primary);
                 }
 
                 var summary = new WishlistPayResult();
@@ -212,8 +221,9 @@ namespace CatholicConnect.Donor.Application.Services.Wishlist
                     }
 
                     row.DonationId = saved.DonationId;
-                    var payment = await gateway.ChargeStoredMethodAsync(new PaymentRequestDTO { DonationId = saved.DonationId, Amount = line.Amount, OrganizationId = saved.OrganizationId, ProviderOrganizationId = form.Setup.ProviderOrganizationId, ProviderUserId = form.Setup.ProviderUserId });
-                    var applied = await payments.ApplyResultAsync(new PaymentApplyDTO { DonationId = saved.DonationId, PaymentStatusId = payment.PaymentStatusId, ProviderReference = payment.ProviderReference, FailedReason = payment.FailedReason });
+                    var payer = userContext.UserDetails.FirstOrDefault() ?? new UserDetails();
+                    var payment = await gateway.ChargeAsync(new PaymentChargeDTO { DonationId = saved.DonationId, Amount = line.Amount, OrganizationId = saved.OrganizationId, Method = primaries[index], Email = payer.Email });
+                    var applied = await payments.ApplyResultAsync(new PaymentApplyDTO { DonationId = saved.DonationId, PaymentStatusId = payment.PaymentStatusId, ProviderReference = payment.ProviderReference, ProviderFuzeId = payment.ProviderFuzeId, PaymentMethodId = primaries[index].PaymentMethodId, FailedReason = payment.FailedReason });
                     if (applied.Outcome != (int)GivingOutcome.Done)
                     {
                         AppLogger.LogError(logger, null, DonorLogMessages.PaymentApplyRefused, saved.DonationId, applied.Outcome);
@@ -244,6 +254,12 @@ namespace CatholicConnect.Donor.Application.Services.Wishlist
                     : failed == summary.Rows.Count ? ErrorMessages.SaveFailed
                     : rejected > 0 || failed > 0 ? DonorMessages.WishlistPaymentPartial
                     : DonorMessages.PaymentProcessing;
+            }
+            catch (HttpRequestException ex)
+            {
+                AppLogger.LogError(logger, ex, DonorLogMessages.PayWishlistFailed, userContext.UserId);
+                result.StatusCode = DonorErrorCodes.ServiceUnavailable;
+                result.StatusMessage = DonorMessages.PaymentProviderUnavailable;
             }
             catch (Exception ex)
             {

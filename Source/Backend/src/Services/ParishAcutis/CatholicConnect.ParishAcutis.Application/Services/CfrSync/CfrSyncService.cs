@@ -197,6 +197,7 @@ namespace CatholicConnect.ParishAcutis.Application.Services.CfrSync
                         Scope = input.Scope,
                         EntityId = input.EntityId,
                         IncludeUsers = input.IncludeUsers,
+                        UsersOnly = input.UsersOnly,
                         BatchSize = CfrSyncLimits.RowsPerBatch,
                         AfterStage = cursor.Length == 3 ? ConversionHelper.ToInt32(cursor[0]) : null,
                         AfterOrgId = cursor.Length == 3 ? ConversionHelper.ToInt32(cursor[1]) : null,

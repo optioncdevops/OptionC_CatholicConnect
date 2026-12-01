@@ -3889,20 +3889,23 @@ namespace CatholicConnect.Unified
             /// <summary>Returns the caller's failed online donations or rejected cheques (GivingController).</summary>
             public const string GetFailedDonations = nameof(GetFailedDonations);
 
-            /// <summary>Records and applies a signed callback of the payment provider (PaymentController); anonymous, signature required.</summary>
-            public const string Callback = nameof(Callback);
+            /// <summary>Lists the caller's saved payment methods of an organisation (PaymentMethodController).</summary>
+            public const string List = nameof(List);
 
-            /// <summary>Applies a signed MattMoney settings push of an organisation (PaymentController); anonymous, signature required.</summary>
-            public const string OrganizationSettings = nameof(OrganizationSettings);
+            /// <summary>Makes one of the caller's saved payment methods the Primary one (PaymentMethodController).</summary>
+            public const string SetPrimary = nameof(SetPrimary);
 
-            /// <summary>Opens the MattMoney page to add or change the caller's saved account (PaymentAccountController).</summary>
-            public const string StartSetup = nameof(StartSetup);
+            /// <summary>Tells whether a donation of the Admin's organisation can be voided or refunded (PaymentController, Admin).</summary>
+            public const string GetReversal = nameof(GetReversal);
 
-            /// <summary>Records a signed MattMoney hosted-page return of the caller (PaymentAccountController).</summary>
-            public const string Return = nameof(Return);
+            /// <summary>Voids a payment of the Admin's organisation before settlement (PaymentController, Admin).</summary>
+            public const string Void = nameof(Void);
 
-            /// <summary>Registers an organisation with MattMoney (PaymentAccountController, SuperAdmin).</summary>
-            public const string RegisterOrganization = nameof(RegisterOrganization);
+            /// <summary>Refunds a settled payment of the Admin's organisation in full (PaymentController, Admin).</summary>
+            public const string Refund = nameof(Refund);
+
+            /// <summary>Receives a MattMoney status update on the secret webhook path (PaymentController, anonymous).</summary>
+            public const string Webhook = nameof(Webhook);
 
             /// <summary>Adds an event to the caller's wishlist (WishlistController).</summary>
             public const string Add = nameof(Add);
@@ -4056,9 +4059,6 @@ namespace CatholicConnect.Unified
 
             /// <summary>Returns the Admin dashboard of the token's organisation (DashboardController).</summary>
             public const string GetAdminDashboard = nameof(GetAdminDashboard);
-
-            /// <summary>Returns the Super Admin organisation counters (DashboardController).</summary>
-            public const string GetSuperAdminDashboard = nameof(GetSuperAdminDashboard);
 
             /// <summary>Returns the signed-in donor's unread group invitations of the notification bell (DashboardController).</summary>
             public const string GetNotifications = nameof(GetNotifications);

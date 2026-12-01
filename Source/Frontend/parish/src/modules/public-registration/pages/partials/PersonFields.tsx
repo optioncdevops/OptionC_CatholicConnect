@@ -39,7 +39,7 @@ export function PersonFields({ control, options, emailRequired }: PersonFieldsPr
       <FormSelect control={control} id="ddlEthnicity" name="ethnicityId" label="Ethnicity" required clearable={false} placeholder="Select ethnicity" options={options.ethnicities} />
       <FormSelect control={control} id="ddlRelationship" name="relationshipTypeId" label="Relationship" required clearable={false} placeholder="Select relationship" options={options.relationships} />
       <FormTextField control={control} id="txtPersonEmail" name="email" label="Email" type="email" required={emailRequired} placeholder="Enter email" maxLength={REGISTRATION_FIELD_LIMITS.email} />
-      <FormTextField control={control} id="txtMobileNumber" name="mobile" label="Mobile Number" type="tel" required placeholder="Enter mobile number" maxLength={REGISTRATION_FIELD_LIMITS.phone} />
+      <FormTextField control={control} id="txtMobileNumber" name="mobile" label="Mobile Number" type="tel" required inputFormat="phone" placeholder="Enter mobile number" />
       <FormSelect control={control} id="ddlBloodGroup" name="bloodGroupId" label="Blood Group" required clearable={false} placeholder="Select blood group" options={options.bloodGroups} />
       <FormSelect control={control} id="ddlMaritalStatus" name="maritalStatus" label="Marital Status" placeholder="Select marital status" options={MARITAL_OPTIONS} />
     </FormGrid>

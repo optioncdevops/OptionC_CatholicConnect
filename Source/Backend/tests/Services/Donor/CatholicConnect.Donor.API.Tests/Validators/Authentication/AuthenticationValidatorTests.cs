@@ -59,11 +59,11 @@ namespace CatholicConnect.Donor.API.Tests.Validators.Authentication
 
         [Theory]
         [InlineData(0, false)]
-        [InlineData(1, true)]
+        [InlineData(1, false)]
         [InlineData(2, true)]
         [InlineData(3, true)]
         [InlineData(4, false)]
-        public void SwitchRole_RoleId_MustBeADonorRole(int roleId, bool valid)
+        public void SwitchRole_RoleId_MustBeAdminOrDonor(int roleId, bool valid)
         {
             var result = new SwitchRoleDTOValidator().Validate(new SwitchRoleDTO { RoleId = roleId });
 

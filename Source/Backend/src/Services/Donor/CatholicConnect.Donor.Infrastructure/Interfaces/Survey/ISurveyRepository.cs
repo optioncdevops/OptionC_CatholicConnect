@@ -56,7 +56,7 @@ namespace CatholicConnect.Donor.Infrastructure.Interfaces.Survey
         /// Returns the default survey id (0 when none exists).
         /// </summary>
         /// <remarks>
-        /// Purpose: The Default Survey editor of the SuperAdmin.
+        /// Purpose: The Default Survey editor of the organisation's Admin (script 070).
         /// Request Flow: SurveyService.GetDefaultAsync() -> ISurveyRepository.GetDefaultAsync() -> SQL Server.
         /// Validation Details: None.
         /// Business Logic: The first live default survey.
@@ -73,7 +73,7 @@ namespace CatholicConnect.Donor.Infrastructure.Interfaces.Survey
         /// Purpose: The editor.
         /// Request Flow: SurveyService.GetByIdAsync() -> ISurveyRepository.GetByIdAsync() -> SQL Server.
         /// Validation Details: None; SurveyKeyDTOValidator ran before the action.
-        /// Business Logic: An Admin's event survey or the SuperAdmin's default survey.
+        /// Business Logic: An Admin's event survey, or his organisation's default survey when no event is given.
         /// Repository Interaction: Donor.usp_Survey_Manage ActionId 4.
         /// Response Details: The survey, or null.
         /// </remarks>

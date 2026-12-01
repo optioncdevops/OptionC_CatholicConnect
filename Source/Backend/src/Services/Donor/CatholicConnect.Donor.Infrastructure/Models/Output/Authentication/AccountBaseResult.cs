@@ -45,7 +45,7 @@ namespace CatholicConnect.Donor.Infrastructure.Models.Output.Authentication
         public string LastName { get; set; } = string.Empty;
 
         /// <summary>
-        /// Gets or sets the role the session works with: 1 SuperAdmin, 2 Admin, 3 Donor; 0 when the account may not sign in.
+        /// Gets or sets the role the session works with: 2 Admin, 3 Donor (1 SuperAdmin was retired by script 070); 0 when the account may not sign in.
         /// </summary>
         public int RoleId { get; set; }
 
@@ -73,8 +73,8 @@ namespace CatholicConnect.Donor.Infrastructure.Models.Output.Authentication
         public bool IsDeactivated { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether the account holds a role it may work with now (a SuperAdmin membership, or a membership of an
-        /// organisation with an active Donor licence).
+        /// Gets or sets a value indicating whether the account holds a role it may work with now (a membership of an
+        /// organisation with an active Donor licence; a SuperAdmin membership grants nothing since script 070).
         /// </summary>
         public bool CanSignIn { get; set; }
 
@@ -90,7 +90,7 @@ namespace CatholicConnect.Donor.Infrastructure.Models.Output.Authentication
     public class RoleResult
     {
         /// <summary>
-        /// Gets or sets the role identifier: 1 SuperAdmin, 2 Admin, 3 Donor.
+        /// Gets or sets the role identifier: 2 Admin, 3 Donor (1 SuperAdmin was retired by script 070).
         /// </summary>
         public int RoleId { get; set; }
 

@@ -4,16 +4,15 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Fact, Grid, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Badge, Button, EmptyState, Icon, PageSpinner, PrimaryCard, SecondaryCard } from '@app/components/ui'
-import { useSession } from '@app/stores/sessionStore'
 import { idToText } from '@app/utilities/valueConvert'
 import { useSurveyReportSummary } from '../hooks/useSurveys'
-import { SURVEY_PATHS, SURVEY_ROLES, answersFromState, reportQuestionTitle } from '../utils/surveyUtils'
+import { SURVEY_PATHS, answersFromState, reportQuestionTitle } from '../utils/surveyUtils'
 import { SurveyRespondentsTable } from './partials/SurveyRespondentsTable'
 
 const PAGE_TITLE = 'Survey Answered Details'
 
 /**
- * Survey Answered Details (`/survey-answers`, Admin and SuperAdmin, reached by View on Survey Details; `{ surveyId, eventId? }` in
+ * Survey Answered Details (`/survey-answers`, Admin, reached by View on Survey Details; `{ surveyId, eventId? }` in
  * `location.state`; legacy `survey-question-details`). The survey title (and the event of a default survey), then every question with its
  * number, its text ("Removed" when removed after it was answered) and the respondents with their answers, paged on the server. No counts here.
  */
@@ -24,12 +23,11 @@ export default function SurveyAnswersPage() {
   const target = useMemo(() => answersFromState(routeState), [routeState])
   const filter = useMemo(() => (target ? { surveyId: target.surveyId, eventId: target.eventId } : undefined), [target])
   const { data: summary, isLoading, error } = useSurveyReportSummary(filter)
-  const roleId = useSession((state) => state.user?.roleId)
   //#endregion
 
   //#region Functions
-  /** The page the user came from: the SuperAdmin's Default Survey Report, the Admin's Survey Details. */
-  const backPath = roleId === SURVEY_ROLES.superAdmin ? SURVEY_PATHS.defaultReport : SURVEY_PATHS.list
+  /** The page the user came from: the Admin's Survey Details. */
+  const backPath = SURVEY_PATHS.list
   const eventName = summary?.events.find((event) => event.eventId === target?.eventId)?.eventName
   //#endregion
 

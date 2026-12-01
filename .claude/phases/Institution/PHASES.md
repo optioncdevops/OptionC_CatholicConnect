@@ -22,11 +22,11 @@ A phase folder is created when the phase starts.
 
 - Owner, 2026-11-27: build with the proposed defaults of the module README section 9; the owner reviews each phase and may change a decision then (recorded in the README and the phase `LOG.md`).
 - Owner, 2026-11-27: **no Seminary type** in the register; the Seminary module owns the seminary record (IN18 changed). IN7 type ids renumbered 1 to 14 before anything was built.
-- Script numbers start at **604** (checked 2026-11-27 with `git ls-tree` on every remote branch: the highest is 603 on this branch, 602 elsewhere). Check again before each new script.
+- Script numbers start at **619** (checked 2026-11-27 with `git ls-tree` on every remote branch: the highest is 618 on this branch, 617 elsewhere). Check again before each new script.
 - Every Diocese procedure takes `@DioceseId` from the token; an institution of another diocese answers "not found".
 - Who edits which field (IN22) is enforced in the procedures, not only in the page.
 
 ## Open items
 
 1. The first Admin named on the create form is kept in IN0 as a staff row marked as the portal Admin (`dbo.InstitutionStaff.IsPortalAdmin`); its account and invitation are created in IN2, when the Institution service exists. Confirm at the IN0 review.
-2. Settled 2026-11-27: the Diocese menu id of the Institutions feature is **73** (script 611, `DioceseFeature.Institutions`).
+2. Settled 2026-11-27: the Diocese menu id of the Institutions feature is **73** (script 626, `DioceseFeature.Institutions`).

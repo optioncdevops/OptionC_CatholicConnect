@@ -44,7 +44,8 @@ const toLink = (entry: MenuEntry): NavLinkNode => ({ type: 'link', key: `f${entr
 
 /**
  * Turns the menu the API sends (flat, ordered by `sortOrder`) into the sidebar tree: section headers, top links, and groups with their
- * children. A group without a child the role may use, and a header with nothing under it, are left out.
+ * children. A group without a child the role may use, and a header with nothing under it, are left out; a group with exactly one such
+ * child is shown as that child's link (a folder only when it holds two or more pages).
  */
 export function buildNav(menu: MenuEntry[]): NavNode[] {
   const sorted = [...menu].sort((a, b) => a.sortOrder - b.sortOrder || a.featureId - b.featureId)
@@ -54,7 +55,10 @@ export function buildNav(menu: MenuEntry[]): NavNode[] {
     else if (entry.kind === 1 && entry.routePath) nodes.push(toLink(entry))
     else if (entry.kind === 1) {
       const children = sorted.filter((child) => child.kind === 2 && child.parentId === entry.featureId && child.routePath).map(toLink)
-      if (children.length > 0) nodes.push({ type: 'group', key: `f${entry.featureId}`, label: entry.title, icon: entry.icon, children })
+      const [only] = children
+      // One usable child: the menu shows that page directly (with the group's icon when the page has none); two or more: a folder.
+      if (children.length === 1 && only) nodes.push({ ...only, icon: only.icon ?? entry.icon })
+      else if (children.length > 1) nodes.push({ type: 'group', key: `f${entry.featureId}`, label: entry.title, icon: entry.icon, children })
     }
   }
   return nodes.filter((node, index) => node.type !== 'header' || (index + 1 < nodes.length && nodes[index + 1]?.type !== 'header'))

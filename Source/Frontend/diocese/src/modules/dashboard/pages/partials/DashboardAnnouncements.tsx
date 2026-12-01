@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { Text } from '@app/components/layout'
 import { Badge, Button, Icon } from '@app/components/ui'
 import { Card, CardCell, DateList } from '@app/components/workspace'
-import { ANNOUNCEMENT_PATHS } from '@modules/announcements/utils/announcementUtils'
+import { ANNOUNCEMENT_PATHS } from '@modules/communication/announcements/utils/announcementUtils'
 import type { DashboardDateRow } from '../../types/Dashboard.types'
 
 export interface DashboardAnnouncementsProps {

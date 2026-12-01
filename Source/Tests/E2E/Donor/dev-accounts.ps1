@@ -1,9 +1,10 @@
 # Development sign-in accounts for clicking through the Donor app against optionccom_ed (fictional, three per role):
-#   superadmin, superadmin2, superadmin3 (SuperAdmin 1), admin, admin2, admin3 (Admin 2), donor, donor2, donor3 (Donor 3), all @dev.catholicconnect.local,
+#   admin, admin2, admin3 (Admin 2), donor, donor2, donor3 (Donor 3), all @dev.catholicconnect.local (the SuperAdmin role was retired by
+#   script 070, 2026-11-30: superadmin, superadmin2 and superadmin3 are no longer created, and -Remove deletes them where they still exist),
 # in the organisation 'Dev Test Org' (DMS on, licence from today for one year; its e-mail is the Admin's, as the legacy first Admin).
 # Usage:
 #   powershell -File dev-accounts.ps1            # creates them (or, when they exist, sets a new password); prints the password once
-#   powershell -File dev-accounts.ps1 -Remove    # deletes the three accounts, their memberships and groups, and the organisation
+#   powershell -File dev-accounts.ps1 -Remove    # deletes the accounts (the retired SuperAdmin ones too), their memberships and groups, and the organisation
 # The connection string is read from the user-secrets of the Donor API project (as the e2e scripts do); the password is generated here,
 # encrypted with dbo.usp_Password_Encrypt and never written to a file.
 param([switch]$Remove)
@@ -32,9 +33,6 @@ function Invoke-Sql([string]$query)
 $org = 'Dev Test Org'
 # Three accounts per role: the first keeps the address the e2e scripts use, the others are numbered 2 and 3.
 $accounts = @(
-    @{ Email = 'superadmin@dev.catholicconnect.local';  LastName = 'SuperAdmin';   RoleId = 1; Phone = '5550001001' },
-    @{ Email = 'superadmin2@dev.catholicconnect.local'; LastName = 'SuperAdmin 2'; RoleId = 1; Phone = '5550001011' },
-    @{ Email = 'superadmin3@dev.catholicconnect.local'; LastName = 'SuperAdmin 3'; RoleId = 1; Phone = '5550001021' },
     @{ Email = 'admin@dev.catholicconnect.local';       LastName = 'Admin';        RoleId = 2; Phone = '5550001002' },
     @{ Email = 'admin2@dev.catholicconnect.local';      LastName = 'Admin 2';      RoleId = 2; Phone = '5550001012' },
     @{ Email = 'admin3@dev.catholicconnect.local';      LastName = 'Admin 3';      RoleId = 2; Phone = '5550001022' },
@@ -42,7 +40,9 @@ $accounts = @(
     @{ Email = 'donor2@dev.catholicconnect.local';      LastName = 'Donor 2';      RoleId = 3; Phone = '5550001013' },
     @{ Email = 'donor3@dev.catholicconnect.local';      LastName = 'Donor 3';      RoleId = 3; Phone = '5550001023' }
 )
-$emails = ($accounts | ForEach-Object { "'$($_.Email)'" }) -join ', '
+# The SuperAdmin accounts this script created before the role was retired (script 070): only removed, never created again.
+$retired = @('superadmin@dev.catholicconnect.local', 'superadmin2@dev.catholicconnect.local', 'superadmin3@dev.catholicconnect.local')
+$emails = (@($accounts | ForEach-Object { $_.Email }) + $retired | ForEach-Object { "'$_'" }) -join ', '
 $sourceRows = ($accounts | ForEach-Object { "('$($_.Email)', 'Dev', '$($_.LastName)', $($_.RoleId), '$($_.Phone)')" }) -join ",`n              "
 
 if ($Remove)
@@ -92,8 +92,8 @@ COMMIT TRANSACTION;
 "@ | Out-Null
 
 Write-Host "Organisation: $org"
-foreach ($role in @(@{ Id = 1; Name = 'SuperAdmin' }, @{ Id = 2; Name = 'Admin' }, @{ Id = 3; Name = 'Donor' }))
+foreach ($role in @(@{ Id = 2; Name = 'Admin' }, @{ Id = 3; Name = 'Donor' }))
 {
     Write-Host ("{0,-12}  {1}" -f "$($role.Name):", (($accounts | Where-Object { $_.RoleId -eq $role.Id } | ForEach-Object { $_.Email }) -join ', '))
 }
-Write-Host "Password:     $password   (same for all nine; shown once, not stored)"
+Write-Host "Password:     $password   (same for all six; shown once, not stored)"

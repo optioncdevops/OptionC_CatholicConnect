@@ -108,17 +108,12 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
         /// <summary>Gets the e-mail of the last FindLaunchUserIdAsync call.</summary>
         public string? LaunchEmail { get; private set; }
 
-        /// <summary>Gets the entity id of the last FindLaunchUserIdAsync call.</summary>
-        public int? LaunchEntityId { get; private set; }
-
         /// <summary>Records the look-up of a CFR launch account.</summary>
         /// <param name="email">The e-mail CFR proved.</param>
-        /// <param name="entityId">The entity id CFR sent.</param>
         /// <returns>The configured account id.</returns>
-        public Task<int> FindLaunchUserIdAsync(string email, int entityId)
+        public Task<int> FindLaunchUserIdAsync(string email)
         {
             LaunchEmail = email;
-            LaunchEntityId = entityId;
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(LaunchUserId);
         }
     }

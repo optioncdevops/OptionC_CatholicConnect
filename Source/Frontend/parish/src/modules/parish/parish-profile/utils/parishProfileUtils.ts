@@ -1,0 +1,82 @@
+import type { BadgeTone } from '@app/components/ui'
+import { formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
+import { isoDatePart } from '@app/utilities/dateFormat'
+import { emptyToUndefined, idToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
+import type { ParishProfile, ParishProfileFormValues, ParishProfileUpdateInput } from '../types/ParishProfile.types'
+
+/** The role ids of the clergy as `dbo.Role` seeds them: 6 Pastor, 11 Associate Pastor, 12 Assistant Pastor. */
+export const PASTOR_ROLE_ID = 6
+export const ASSOCIATE_PASTOR_ROLE_ID = 11
+
+/** The badge tone of a clergy role: the pastor stands out, the associates next, the assistants plain. */
+export const clergyRoleTone = (roleId: number): BadgeTone => {
+  if (roleId === PASTOR_ROLE_ID) return 'primary'
+  return roleId === ASSOCIATE_PASTOR_ROLE_ID ? 'info' : 'neutral'
+}
+
+/** The address of the parish on one line (the filled parts of the two lines, the city, the state, the zip code and the country), or `-`. */
+export const parishAddressLine = (parish: ParishProfile): string =>
+  joinFilled([parish.addressLine1, parish.addressLine2, parish.city, parish.stateName, parish.zipCode, parish.countryName])
+
+/** An empty edit form (shown until the profile arrives). */
+export const emptyParishProfile = (): ParishProfileFormValues => ({
+  name: '', patron: '', startedOn: '', establishedOn: '', addressLine1: '', addressLine2: '', city: '', countryId: '', stateId: '', zipCode: '',
+  mobile: '', landline: '', email: '', website: '', landmark: '', history: '', notes: '', vicariateId: '', pastorId: '', associatePastorIds: [], assistantPastorIds: [], logo: [], removeLogo: false,
+})
+
+/** Fills the edit form from the profile: a missing text is an empty field, the ids become text for the selects, the dates `yyyy-MM-dd`, the clergy by role. */
+export const toFormValues = (parish: ParishProfile, clergy: { userId: number; roleId: number }[]): ParishProfileFormValues => ({
+  name: parish.name,
+  patron: parish.patron,
+  startedOn: isoDatePart(parish.startedOn),
+  establishedOn: isoDatePart(parish.establishedOn),
+  addressLine1: parish.addressLine1,
+  addressLine2: parish.addressLine2 ?? '',
+  city: parish.city,
+  countryId: idToText(parish.countryId),
+  stateId: idToText(parish.stateId),
+  zipCode: formatUsZip(parish.zipCode),
+  mobile: formatUsPhone(parish.mobile),
+  landline: formatUsPhone(parish.landline),
+  email: parish.email,
+  website: parish.website ?? '',
+  landmark: parish.landmark ?? '',
+  history: parish.history ?? '',
+  notes: parish.notes ?? '',
+  vicariateId: idToText(parish.vicariateId),
+  pastorId: idToText(parish.pastorId),
+  associatePastorIds: clergy.filter((member) => member.roleId === ASSOCIATE_PASTOR_ROLE_ID).map((member) => idToText(member.userId)),
+  assistantPastorIds: clergy.filter((member) => member.roleId !== ASSOCIATE_PASTOR_ROLE_ID && member.roleId !== PASTOR_ROLE_ID).map((member) => idToText(member.userId)),
+  logo: [],
+  removeLogo: false,
+})
+
+/** The ids of a multi select as numbers (a value that is not an id is left out). */
+const toIds = (values: string[]): number[] => values.flatMap((value) => toPositiveInt(value) ?? [])
+
+/** The body of a save: the trimmed texts, the ids as numbers (a blank select is left out), the first chosen logo as a file; `removeLogo` only when no new logo is sent. */
+export const toUpdateInput = (v: ParishProfileFormValues): ParishProfileUpdateInput => ({
+  name: v.name.trim(),
+  patron: v.patron.trim(),
+  startedOn: v.startedOn,
+  establishedOn: v.establishedOn,
+  addressLine1: v.addressLine1.trim(),
+  addressLine2: emptyToUndefined(v.addressLine2),
+  city: v.city.trim(),
+  stateId: toPositiveInt(v.stateId),
+  zipCode: v.zipCode.trim(),
+  countryId: toPositiveInt(v.countryId) ?? 0,
+  mobile: v.mobile.trim(),
+  landline: emptyToUndefined(v.landline),
+  email: v.email.trim(),
+  website: emptyToUndefined(v.website),
+  landmark: emptyToUndefined(v.landmark),
+  history: emptyToUndefined(v.history),
+  notes: emptyToUndefined(v.notes),
+  vicariateId: toPositiveInt(v.vicariateId),
+  pastorId: toPositiveInt(v.pastorId),
+  associatePastorIds: toIds(v.associatePastorIds),
+  assistantPastorIds: toIds(v.assistantPastorIds),
+  logo: v.logo[0],
+  removeLogo: v.removeLogo && v.logo.length === 0,
+})

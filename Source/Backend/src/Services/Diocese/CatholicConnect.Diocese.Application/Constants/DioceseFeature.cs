@@ -97,7 +97,7 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>The Religious Women Congregations page (menu "Religious Congregations" > "Religious Women Congregations", script 464).</summary>
         ReligiousWomenCongregations = 72,
 
-        /// <summary>The Institutions page (menu "Institutions", the institution register of phase IN0, script 611).</summary>
+        /// <summary>The Institutions page (menu "Institutions", the institution register of phase IN0, script 626).</summary>
         Institutions = 73,
 
         /// <summary>The U.S. Diocese Directory of the legacy school system (menu "Diocese" > "Diocese Directory").</summary>
