@@ -5,7 +5,7 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormFileDropzone, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormSwitch, FormTextField, FormAddressLines } from '@app/components/formControls'
+import { Form, FormActions, FormFileDropzone, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormAddressLines } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Avatar, Button, PageSpinner, Icon } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
@@ -16,7 +16,7 @@ import { idToText } from '@app/utilities/valueConvert'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useCreateDiocese, useDiocese, useDioceseLogo, useDioceseOptions, useUpdateDiocese } from '../hooks/useDioceses'
 import type { DioceseFormValues } from '../types/Diocese.types'
-import { DIOCESE_GENDER_OPTIONS, DIOCESE_PATHS, dioceseIdFromState, emptyDiocese, toCreateInput, toFormValues, toUpdateInput } from '../utils/dioceseUtils'
+import { DIOCESE_CUSTOMERS_TYPE_OPTIONS, DIOCESE_GENDER_OPTIONS, DIOCESE_PATHS, dioceseIdFromState, emptyDiocese, toCreateInput, toFormValues, toUpdateInput } from '../utils/dioceseUtils'
 import { DIOCESE_FIELD_LIMITS, DIOCESE_FILE_LIMITS, DIOCESE_UNITED_STATES_ID, dioceseSchema } from '../validators/Diocese.validator'
 
 const PAGE_TITLE = 'Diocese Details'
@@ -113,10 +113,21 @@ export default function DioceseFormPage() {
             <FormTextField id="txtCode" control={control} name="code" label="Id" required autoFocus placeholder="Enter id" maxLength={DIOCESE_FIELD_LIMITS.code} />
             <FormTextField id="txtName" control={control} name="name" label="Diocese Name" required placeholder="Enter diocese name" maxLength={DIOCESE_FIELD_LIMITS.name} />
             <FormTextField id="txtMotto" control={control} name="motto" label="Motto" placeholder="Enter motto" maxLength={DIOCESE_FIELD_LIMITS.motto} />
-            <FormTextField id="dtpStartDate" control={control} name="startedOn" label="Start Date" type="date" required placeholder="Select start date" max={today} />
-            <FormTextField id="dtpEstablishmentDate" control={control} name="establishedOn" label="Establishment Date" type="date" required placeholder="Select establishment date" max={today} />
+            <FormTextField id="txtBishopName" control={control} name="bishopName" label="Bishop Name" placeholder="Enter bishop name" maxLength={DIOCESE_FIELD_LIMITS.bishopName} />
+            <FormTextField id="dtpStartDate" control={control} name="startedOn" label="Start Date" type="date" placeholder="Select start date" max={today} />
+            <FormTextField id="dtpEstablishmentDate" control={control} name="establishedOn" label="Establishment Date" type="date" placeholder="Select establishment date" max={today} />
           </FormGrid>
-          <FormSwitch id="chkTemporarilyClosed" control={control} name="isClosed" label="Temporarily Closed" />
+          <FormRadioGroup id="rdoCategory" control={control} name="customersType" legend="Category" required inline options={[...DIOCESE_CUSTOMERS_TYPE_OPTIONS]} />
+        </FormSection>
+
+        <FormSection id="sectionContactDetails" title="Contact Details">
+          <FormGrid cols={4}>
+            <FormTextField id="txtMobileNumber" control={control} name="mobile" label="Mobile Number" type="tel" required placeholder="Enter mobile number" inputFormat="phone" />
+            <FormTextField id="txtPhone" control={control} name="phone" label="Phone (Landline)" type="tel" placeholder="Enter phone" inputFormat="phone" />
+            <FormTextField id="txtDioceseEmail" control={control} name="email" label="Diocese Email" type="email" required placeholder="Enter diocese email" maxLength={DIOCESE_FIELD_LIMITS.email} autoComplete="off" />
+            <FormTextField id="txtFax" control={control} name="fax" label="Fax" inputMode="numeric" placeholder="Enter fax" inputFormat="digits" maxLength={DIOCESE_FIELD_LIMITS.fax} />
+            <FormSpan><FormTextField id="txtWebsite" control={control} name="website" label="Website" type="url" placeholder="Enter website" maxLength={DIOCESE_FIELD_LIMITS.website} /></FormSpan>
+          </FormGrid>
         </FormSection>
 
         <FormSection id="sectionAddressDetails" title="Address Details">
@@ -128,16 +139,6 @@ export default function DioceseFormPage() {
               <FormSelect id="ddlState" control={control} name="stateId" label="State" required placeholder="Select state" options={countryStates.map((state) => ({ value: idToText(state.stateId), label: state.stateName }))} />
             </Show>
             <FormTextField id="txtZipCode" control={control} name="zipCode" label="Zip Code" required placeholder="Enter zip code" inputFormat="zip" />
-          </FormGrid>
-        </FormSection>
-
-        <FormSection id="sectionContactDetails" title="Contact Details">
-          <FormGrid cols={4}>
-            <FormTextField id="txtMobileNumber" control={control} name="mobile" label="Mobile Number" type="tel" required placeholder="Enter mobile number" inputFormat="phone" />
-            <FormTextField id="txtPhone" control={control} name="phone" label="Phone (Landline)" type="tel" placeholder="Enter phone" inputFormat="phone" />
-            <FormTextField id="txtDioceseEmail" control={control} name="email" label="Diocese Email" type="email" required placeholder="Enter diocese email" maxLength={DIOCESE_FIELD_LIMITS.email} autoComplete="off" />
-            <FormTextField id="txtFax" control={control} name="fax" label="Fax" inputMode="numeric" placeholder="Enter fax" inputFormat="digits" maxLength={DIOCESE_FIELD_LIMITS.fax} />
-            <FormSpan><FormTextField id="txtWebsite" control={control} name="website" label="Website" type="url" placeholder="Enter website" maxLength={DIOCESE_FIELD_LIMITS.website} /></FormSpan>
           </FormGrid>
         </FormSection>
 

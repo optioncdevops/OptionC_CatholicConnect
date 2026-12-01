@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
-import { Eye, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
+import { Eye, HandCoins, HeartHandshake, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Grid, Show, Stack, StatCard } from '@app/components/layout'
-import { Alert, Button, ConfirmDialog, Icon, PrimaryCard, Tabs } from '@app/components/ui'
+import { Alert, Button, ButtonNavbar, ConfirmDialog, Icon, PrimaryCard, type ButtonNavbarItem } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
 import { DonationLockNotice } from '../../components/DonationLockNotice'
@@ -18,9 +18,9 @@ import { PledgesTable } from './PledgesTable'
 /** The tabs of the section: the donations received and the pledges visitors made on the public event page. */
 type DonationTab = 'donations' | 'pledges'
 
-const TABS: { key: DonationTab; id: string; label: string }[] = [
-  { key: 'donations', id: 'tabDonationsReceived', label: 'Donations' },
-  { key: 'pledges', id: 'tabDonationPledges', label: 'Pledges' },
+const TABS: ButtonNavbarItem<DonationTab>[] = [
+  { key: 'donations', id: 'tabDonationsReceived', label: 'Donations', icon: <Icon as={HandCoins} /> },
+  { key: 'pledges', id: 'tabDonationPledges', label: 'Pledges', icon: <Icon as={HeartHandshake} /> },
 ]
 
 /** What the donation dialog shows: nothing, a new donation, or the donation of a row. */
@@ -95,7 +95,7 @@ export function DonationsPanel({ eventId, pageTitle }: DonationsPanelProps) {
       <Show when={data}>
         <DonationLockNotice pageTitle={pageTitle} isCompleted={data?.isCompleted ?? false} isModuleEnabled={data?.isModuleEnabled ?? true} />
       </Show>
-      <Tabs id="tabsDonations" items={TABS} value={tab} onChange={setTab} />
+      <ButtonNavbar id="navDonations" ariaLabel="Choose Donation List" items={TABS} value={tab} onChange={setTab} />
       <Show when={tab === 'donations'}>
         <Show when={data}>
           <Grid cols={4} gap={3}>

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { RadioGroup } from '@app/components/formControls'
-import { Row, Stack } from '@app/components/layout'
-import { Button, PrimaryCard } from '@app/components/ui'
+import { Stack } from '@app/components/layout'
+import { ButtonNavbar, PrimaryCard, type ButtonNavbarItem } from '@app/components/ui'
 import { usePageTitle } from '@app/hooks/usePageTitle'
 import type { CfrSyncKind } from '../types/CfrSync.types'
 import { CFR_SYNC_KINDS } from '../utils/cfrSyncUtils'
@@ -9,7 +9,10 @@ import { CfrSyncEnableView } from './partials/CfrSyncEnableView'
 import { CfrSyncUsersView } from './partials/CfrSyncUsersView'
 
 /** The two buttons of the page, in the order they are shown. */
-const KIND_BUTTONS: readonly CfrSyncKind[] = ['Diocese', 'Parish']
+const KIND_BUTTONS: ButtonNavbarItem<CfrSyncKind>[] = [
+  { key: 'Diocese', id: 'btnCfrSyncKindDiocese', label: 'Diocese' },
+  { key: 'Parish', id: 'btnCfrSyncKindParish', label: 'Parish' },
+]
 
 /** The two tasks of a kind: enable the organizations, or sync the users of an enabled organization. */
 type CfrSyncTask = 'enable' | 'users'
@@ -29,11 +32,7 @@ export default function CfrSyncPage() {
   const usersTitle = `Sync ${config.organizationLabel} With CFR`
   return (
     <Stack gap={5}>
-      <Row gap={3} wrap>
-        {KIND_BUTTONS.map((item) => (
-          <Button key={item} id={`btnCfrSyncKind${item}`} variant={item === kind ? 'primary' : 'outline'} aria-pressed={item === kind} onClick={() => { setKind(item) }}>{item}</Button>
-        ))}
-      </Row>
+      <ButtonNavbar id="navCfrSyncKind" ariaLabel="Choose Organization Type" items={KIND_BUTTONS} value={kind} onChange={setKind} />
       <PrimaryCard id="sectionCfrSync" title={task === 'enable' ? enableTitle : usersTitle}>
         <Stack gap={5}>
           <RadioGroup name="cfrSyncTask" label="Task" direction="horizontal" options={[{ id: 'enable', value: enableTitle }, { id: 'users', value: usersTitle }]} value={task} onValueChange={(value) => { setTask(value === 'users' ? 'users' : 'enable') }} />

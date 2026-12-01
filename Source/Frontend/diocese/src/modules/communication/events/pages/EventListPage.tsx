@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { Eye, FileText, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
+import { useMemo, useState, type ReactNode } from 'react'
+import { CalendarDays, Eye, FileText, List, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -7,7 +7,7 @@ import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/formControls'
 import { FilterBar, PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, Icon, Tabs } from '@app/components/ui'
+import { Alert, Badge, Button, ButtonNavbar, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate, formatDateTime } from '@app/utilities/dateFormat'
 import { ConvertToNewsModal, type ConvertToNewsTarget } from '../components/ConvertToNewsModal'
@@ -25,7 +25,10 @@ const PAGE_TITLE = 'Events'
 /** The two views of the page. */
 type EventView = 'list' | 'month'
 
-const VIEW_TABS: { key: EventView; id: string; label: string }[] = [{ key: 'list', id: 'tabEventsList', label: 'List' }, { key: 'month', id: 'tabEventsMonth', label: 'Month' }]
+const VIEW_TABS: { key: EventView; id: string; label: string; icon: ReactNode }[] = [
+  { key: 'list', id: 'tabEventsList', label: 'List', icon: <Icon as={List} /> },
+  { key: 'month', id: 'tabEventsMonth', label: 'Month', icon: <Icon as={CalendarDays} /> },
+]
 
 /**
  * Events (`/events`, menu feature Events, a top-level item after News): the diocese events of the diocese (every status for a Read/Write role, the live ones otherwise)
@@ -120,7 +123,7 @@ export default function EventListPage() {
       />
       {/* The List / Month tabs and both views sit inside one card, as on the parish Events page. */}
       <PagePanel>
-        <Tabs id="tabsEventsView" items={VIEW_TABS} value={view} onChange={setView} />
+        <ButtonNavbar id="navEventsView" ariaLabel="Choose View" items={VIEW_TABS} value={view} onChange={setView} />
         <Show when={view === 'list'}>
           <Show when={error ?? options.error}>
             <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error ?? options.error)}</Alert>

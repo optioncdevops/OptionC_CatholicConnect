@@ -4,7 +4,7 @@ import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { NativeSelect } from '@app/components/form'
 import { FilterBar, PageHeader, Show, Stack, PagePanel } from '@app/components/layout'
-import { Alert, Tabs } from '@app/components/ui'
+import { Alert } from '@app/components/ui'
 import { downloadBlob } from '@app/utilities/downloadFile'
 import { todayIsoDate } from '@app/utilities/dateFormat'
 import { DonationReportTable } from '../components/DonationReportTable'
@@ -13,11 +13,12 @@ import { ReportDateRange } from '../components/ReportDateRange'
 import { useExportDonationReport, useReportEvents, useRerunReport } from '../hooks/useReports'
 import type { DonationReportFilterValues, EventDonationFilter } from '../types/Report.types'
 import {
-  DONOR_TYPE_OPTIONS, EVENT_STATUS_OPTIONS, REPORT_DONOR_TYPE_IDS, REPORT_FILE_NAMES, REPORT_KIND_TABS, defaultDonationValues, eventOptions,
+  DONOR_TYPE_OPTIONS, EVENT_STATUS_OPTIONS, REPORT_DONOR_TYPE_IDS, REPORT_FILE_NAMES, defaultDonationValues, eventOptions,
   toEventDonationFilter, toReportKind, toSortQuery, type ReportKindTab,
 } from '../utils/reportUtils'
 import { REPORT_MESSAGES, isValidDateRange } from '../validators/Report.validator'
 
+import { ReportKindNavbar } from './partials/ReportKindNavbar'
 const PAGE_TITLE = 'Event Based Donation'
 
 /**
@@ -86,7 +87,7 @@ export default function EventDonationReportPage() {
       <Show when={events.error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(events.error)}</Alert>
       </Show>
-      <Tabs id="tabsEventDonation" items={REPORT_KIND_TABS} value={tab} onChange={handleTab} />
+      <ReportKindNavbar id="navEventDonation" value={tab} onChange={handleTab} />
       <FilterBar actions={<ReportActions compact onRun={handleRun} onExport={handleExport} exporting={exportReport.isPending} />}>
         <NativeSelect
           id="ddlEventStatus"

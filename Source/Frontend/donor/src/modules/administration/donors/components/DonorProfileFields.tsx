@@ -17,6 +17,8 @@ interface DonorProfileFieldsProps {
   today: string
   /** The page's Account panel (photo, e-mail, password), drawn beside Personal Details (owner, 2026-11-25: panels side by side to save space). */
   account?: ReactNode
+  /** The last part of the last panel: the Save and Cancel bar of the page (rule F-21). */
+  footer?: ReactNode
 }
 
 /**
@@ -24,7 +26,7 @@ interface DonorProfileFieldsProps {
  * address (the mailing fields hide with Same As Physical Address; the server copies the physical address) and the background fields. The
  * e-mail, password and photo are placed by the page, because they differ between the screens.
  */
-export function DonorProfileFields({ control, stateOptions, countryOptions, today, account }: DonorProfileFieldsProps) {
+export function DonorProfileFields({ control, stateOptions, countryOptions, today, account, footer }: DonorProfileFieldsProps) {
   const sameAsPhysical = useWatch({ control, name: 'sameAsPhysicalAddress' })
   return (
     <>
@@ -66,7 +68,7 @@ export function DonorProfileFields({ control, stateOptions, countryOptions, toda
         </FormSection>
       </Grid>
 
-      <FormSection id="sectionBackground" icon={<Icon as={BookUser} />} title="Background">
+      <FormSection id="sectionBackground" icon={<Icon as={BookUser} />} title="Background" footer={footer}>
         <FormGrid cols={4}>
           <FormTextField id="txtEducationLevel" control={control} name="educationLevel" label="Education Level" placeholder="Enter education level" maxLength={DONOR_FIELD_LIMITS.educationLevel} />
           <FormTextField id="txtCollegeAttended" control={control} name="collegeAttended" label="College Attended" placeholder="Enter college attended" maxLength={DONOR_FIELD_LIMITS.collegeAttended} />

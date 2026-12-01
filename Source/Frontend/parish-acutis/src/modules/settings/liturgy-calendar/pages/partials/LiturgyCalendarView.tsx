@@ -60,6 +60,7 @@ export function LiturgyCalendarView({ canWrite, onOpen, onAddDay }: LiturgyCalen
         onDayClick={handleDayClick}
         loading={isLoading || isFetching}
         maxEventsPerDay={2}
+        embedded
       />
     </Stack>
   )

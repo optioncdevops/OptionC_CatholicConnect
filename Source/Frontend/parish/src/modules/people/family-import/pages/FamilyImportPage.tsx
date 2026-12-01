@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { ArrowLeft, CheckCircle2, Download, Trash2, Upload } from '@app/components/icons/fontAwesome'
+import { AlertTriangle, ArrowLeft, CheckCircle2, CircleAlert, Download, House, Trash2, Upload, UserCheck } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { FileDropzone } from '@app/components/formControls'
 import { Fact, Grid, PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, SecondaryCard, ConfirmDialog, Icon, PageSpinner, Tabs } from '@app/components/ui'
+import { Alert, Badge, Button, SecondaryCard, ConfirmDialog, Icon, PageSpinner, ButtonNavbar } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDateTime } from '@app/utilities/dateFormat'
 import { saveFile } from '@app/utilities/fileDownload'
@@ -145,15 +145,16 @@ export default function FamilyImportPage() {
                   <Fact id="txtImportFamilies" label="Families To Import" value={`${familiesToImport(pending)} of ${pending.totalFamilies}`} />
                   <Fact id="txtImportMembers" label="Members To Import" value={`${membersToImport(pending)} of ${pending.totalMembers}`} />
                 </Grid>
-                <Tabs
-                  id="tabsFamilyImportRows"
+                <ButtonNavbar
+                  id="navFamilyImportRows"
+                  ariaLabel="Choose Rows"
                   value={view}
                   onChange={showView}
                   items={[
-                    { key: 'familyErrors', id: 'tabFamilyImportFamilyErrors', label: 'Families With Errors', badge: <Badge tone={pending.familyErrorRows > 0 ? 'danger' : 'neutral'}>{pending.familyErrorRows}</Badge> },
-                    { key: 'familyValid', id: 'tabFamilyImportFamilies', label: 'Families To Import', badge: <Badge tone="success">{familiesToImport(pending)}</Badge> },
-                    { key: 'memberErrors', id: 'tabFamilyImportMemberErrors', label: 'Members With Errors', badge: <Badge tone={pending.memberErrorRows > 0 ? 'danger' : 'neutral'}>{pending.memberErrorRows}</Badge> },
-                    { key: 'memberValid', id: 'tabFamilyImportMembers', label: 'Members To Import', badge: <Badge tone="success">{membersToImport(pending)}</Badge> },
+                    { key: 'familyErrors', id: 'tabFamilyImportFamilyErrors', label: <>Families With Errors <Badge tone={pending.familyErrorRows > 0 ? 'danger' : 'neutral'}>{pending.familyErrorRows}</Badge></>, icon: <Icon as={AlertTriangle} /> },
+                    { key: 'familyValid', id: 'tabFamilyImportFamilies', label: <>Families To Import <Badge tone="success">{familiesToImport(pending)}</Badge></>, icon: <Icon as={House} /> },
+                    { key: 'memberErrors', id: 'tabFamilyImportMemberErrors', label: <>Members With Errors <Badge tone={pending.memberErrorRows > 0 ? 'danger' : 'neutral'}>{pending.memberErrorRows}</Badge></>, icon: <Icon as={CircleAlert} /> },
+                    { key: 'memberValid', id: 'tabFamilyImportMembers', label: <>Members To Import <Badge tone="success">{membersToImport(pending)}</Badge></>, icon: <Icon as={UserCheck} /> },
                   ]}
                 />
                 <Show when={shown.error}>

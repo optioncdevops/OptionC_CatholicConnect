@@ -1,7 +1,7 @@
 import { formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
 import { idToText, emptyToUndefined, toPositiveInt } from '@app/utilities/valueConvert'
 import { isoDatePart } from '@app/utilities/dateFormat'
-import type { Diocese, DioceseAdminGender, LoginTransfer, DioceseCreateInput, DioceseFormValues, DioceseInput, DioceseSummary, DioceseUpdateInput } from '../types/Diocese.types'
+import type { Diocese, DioceseAdminGender, DioceseCustomersType, LoginTransfer, DioceseCreateInput, DioceseFormValues, DioceseInput, DioceseSummary, DioceseUpdateInput } from '../types/Diocese.types'
 
 /** The routes of the diocese screens (rule F-22): the list, the add and edit form (the id travels in `location.state`) and the users of one diocese. */
 export const DIOCESE_PATHS = Object.freeze({
@@ -10,6 +10,26 @@ export const DIOCESE_PATHS = Object.freeze({
   edit: '/edit-diocese-details',
   users: '/diocese-users',
 } as const)
+
+/** The categories of a diocese (Customers Type); the values are what the API stores (1 to 4). */
+export const DIOCESE_CUSTOMERS_TYPE_OPTIONS = Object.freeze([
+  { value: '1', label: 'Active Customers' },
+  { value: '2', label: 'Non-Customers' },
+  { value: '3', label: 'Former Customers' },
+  { value: '4', label: 'Temporarily Closed' },
+] as const)
+
+/** The Customers Type the add form starts with: Active Customers. */
+export const DIOCESE_DEFAULT_CUSTOMERS_TYPE = '1'
+
+/** The choices of the Customers Type radio filter above the grid: 'All' first (id 'all' = no filter), then the four categories (ids are the API values). */
+export const DIOCESE_CUSTOMERS_TYPE_FILTER_OPTIONS = Object.freeze([{ id: 'all', value: 'All' }, ...DIOCESE_CUSTOMERS_TYPE_OPTIONS.map((option) => ({ id: option.value, value: option.label }))])
+
+/** The text of a Customers Type for a grid cell. */
+export const dioceseCustomersTypeLabel = (customersType: DioceseCustomersType): string => DIOCESE_CUSTOMERS_TYPE_OPTIONS.find((option) => option.value === String(customersType))?.label ?? ''
+
+/** The status a grid shows: a diocese that is temporarily closed is Inactive, every other one is Active. */
+export const dioceseStatusLabel = (isClosed: boolean): string => (isClosed ? 'Inactive' : 'Active')
 
 /** The choices of the administrator's gender; the values are what the API stores (0 male, 1 female). */
 export const DIOCESE_GENDER_OPTIONS = Object.freeze([{ value: '0', label: 'Male' }, { value: '1', label: 'Female' }] as const)
@@ -43,10 +63,10 @@ export const toAutoLoginUrl = (transfer: LoginTransfer): string => {
 /** The address of a list row on one line: line 1, line 2 and city, without the empty parts. */
 export const dioceseAddress = (diocese: DioceseSummary): string => [diocese.addressLine1, diocese.addressLine2, diocese.city].filter((part) => part).join(', ')
 
-/** A new form: the country chosen by the page (the legacy default was the United States) and nothing else; the diocese is open. */
+/** A new form: the country chosen by the page (the legacy default was the United States) and nothing else; the category is Active Customers. */
 export const emptyDiocese = (countryId = ''): DioceseFormValues => ({
   code: '', name: '', motto: '', startedOn: '', establishedOn: '', addressLine1: '', addressLine2: '', city: '', countryId, stateId: '', zipCode: '',
-  email: '', mobile: '', phone: '', fax: '', website: '', isClosed: false, adminFirstName: '', adminLastName: '', adminGender: '', adminEmail: '',
+  email: '', mobile: '', phone: '', fax: '', website: '', customersType: DIOCESE_DEFAULT_CUSTOMERS_TYPE, bishopName: '', adminFirstName: '', adminLastName: '', adminGender: '', adminEmail: '',
   password: '', confirmPassword: '', logo: [], removeLogo: false,
 })
 
@@ -68,7 +88,8 @@ export const toFormValues = (diocese: Diocese): DioceseFormValues => ({
   phone: formatUsPhone(diocese.phone),
   fax: diocese.fax ?? '',
   website: diocese.website ?? '',
-  isClosed: diocese.isClosed,
+  customersType: String(diocese.customersType),
+  bishopName: diocese.bishopName ?? '',
   adminFirstName: '',
   adminLastName: '',
   adminGender: '',
@@ -100,7 +121,8 @@ const toDioceseInput = (v: DioceseFormValues): DioceseInput => ({
   phone: emptyToUndefined(v.phone) ?? null,
   fax: emptyToUndefined(v.fax) ?? null,
   website: emptyToUndefined(v.website) ?? null,
-  isClosed: v.isClosed,
+  customersType: toPositiveInt(v.customersType) as DioceseCustomersType,
+  bishopName: emptyToUndefined(v.bishopName) ?? null,
   logo: v.logo[0] ?? null,
 })
 

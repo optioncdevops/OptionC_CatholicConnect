@@ -1,7 +1,7 @@
-import { useState } from 'react'
-import { Printer } from '@app/components/icons/fontAwesome'
+import { useState, type ReactNode } from 'react'
+import { Building2, Briefcase, ChartColumn, Clock, Globe, Printer } from '@app/components/icons/fontAwesome'
 import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Button, Icon, Tabs } from '@app/components/ui'
+import { Button, ButtonNavbar, Icon } from '@app/components/ui'
 import type { ReportPrinter } from '../hooks/usePrintRows'
 import type { CongregationReportTabKey } from '../types/CongregationReport.types'
 import { CONGREGATION_REPORT_TABS } from '../utils/congregationReportUtils'
@@ -11,6 +11,18 @@ import { CongregationAwayTab } from './partials/CongregationAwayTab'
 import { CongregationHousesTab } from './partials/CongregationHousesTab'
 import { CongregationSummaryTab } from './partials/CongregationSummaryTab'
 import { CongregationWorksTab } from './partials/CongregationWorksTab'
+
+/** The icon of each tab, by key (chosen here, in code). */
+const TAB_ICONS: Record<CongregationReportTabKey, ReactNode> = {
+  summary: <Icon as={ChartColumn} />,
+  away: <Icon as={Globe} />,
+  assignmentsEnding: <Icon as={Clock} />,
+  houses: <Icon as={Building2} />,
+  works: <Icon as={Briefcase} />,
+}
+
+/** The tab buttons: the id and label of each tab with its icon. */
+const TAB_ITEMS = CONGREGATION_REPORT_TABS.map((item) => ({ key: item.key, id: item.id, label: item.label, icon: TAB_ICONS[item.key] }))
 
 /**
  * The Congregation Report (menu "Reports" > "Congregation Report", feature 37, which replaced the Institute Report in RC9): five tabs over the congregations present in the diocese,
@@ -31,7 +43,7 @@ export default function CongregationReportPage() {
         title={REPORT_TITLES.congregations}
         actions={<Button id="btnPrintCongregationReport" variant="outline" startIcon={<Icon as={Printer} />} loading={printer?.printing} disabled={printer === undefined} onClick={() => { void printer?.print() }}>Print</Button>}
       />
-      <Tabs id="tabsCongregationReport" items={CONGREGATION_REPORT_TABS} value={tab} onChange={setTab} />
+      <ButtonNavbar id="navCongregationReport" ariaLabel="Choose Report" items={TAB_ITEMS} value={tab} onChange={setTab} />
       <Show when={tab === 'summary'}>
         <CongregationSummaryTab onPrintChange={setPrinter} />
       </Show>

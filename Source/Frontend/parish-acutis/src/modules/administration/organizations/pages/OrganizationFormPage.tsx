@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { Save, Trash2, Undo2, X } from '@app/components/icons/fontAwesome'
+import { useMemo, useState, type ReactNode } from 'react'
+import { Building2, RefreshCw, Save, Trash2, Undo2, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
@@ -7,7 +7,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormFileDropzone, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSwitch, FormTextField } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Avatar, Button, Icon, PageSpinner, TabPanel, Tabs } from '@app/components/ui'
+import { Alert, Avatar, Button, ButtonNavbar, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { todayIsoDate } from '@app/utilities/dateFormat'
@@ -17,6 +17,15 @@ import type { OrganizationFormValues, OrganizationTabKey } from '../types/Organi
 import { ORGANIZATION_PATHS, ORGANIZATION_TABS, countryOptions, emptyOrganization, organizationIdFromState, stateOptions, toCreateInput, toFormValues, toUpdateInput } from '../utils/organizationUtils'
 import { ORGANIZATION_FIELD_LIMITS, ORGANIZATION_FILE_LIMITS, ORGANIZATION_LOGO_HINT, ORGANIZATION_LOGO_PICK_MAX_MB, ORGANIZATION_PASSWORD_HINT, organizationSchema } from '../validators/Organization.validator'
 import { OrganizationCfrSyncTab } from './partials/OrganizationCfrSyncTab'
+
+/** The icon of each tab button, by key (chosen here, in code). */
+const TAB_ICONS: Record<OrganizationTabKey, ReactNode> = {
+  details: <Icon as={Building2} />,
+  cfrSync: <Icon as={RefreshCw} />,
+}
+
+/** The tab buttons: the id and label of each tab with its icon. */
+const TAB_ITEMS = ORGANIZATION_TABS.map((item) => ({ key: item.key, id: item.id, label: item.label, icon: TAB_ICONS[item.key] }))
 
 /**
  * Add (`/add-organization`) and edit (`/edit-organization`, the id in `location.state`) a Donor and Event organisation, as Donor's SuperAdmin form did. An add also
@@ -111,7 +120,7 @@ export default function OrganizationFormPage() {
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={pageTitle} />
       <Show when={isEdit}>
-        <Tabs id="tabsOrganization" value={tab} onChange={setTab} items={ORGANIZATION_TABS} />
+        <ButtonNavbar id="navOrganization" ariaLabel="Choose Section" value={tab} onChange={setTab} items={TAB_ITEMS} />
       </Show>
       <Show when={tab === 'details'}>
         <Form id="formOrganization" readOnly={!access.canWrite} onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={pageTitle}>
@@ -163,9 +172,7 @@ export default function OrganizationFormPage() {
         </Form>
       </Show>
       {tab === 'cfrSync' && id !== undefined && (
-        <TabPanel tabsId="tabsOrganization" tabKey="cfrSync" tabId="tabCfrSync">
-          <OrganizationCfrSyncTab organizationId={id} canWrite={access.canWrite} pageTitle={pageTitle} />
-        </TabPanel>
+        <OrganizationCfrSyncTab organizationId={id} canWrite={access.canWrite} pageTitle={pageTitle} />
       )}
     </Stack>
   )

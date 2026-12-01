@@ -64,6 +64,8 @@ export interface DataTableProps<T> {
   embedded?: boolean
   /** A filter select (or two, with their labels) in a row of their own at the top of the panel, above the toolbar: the list is filtered by a control that belongs to the table, not one floating above its panel. */
   filters?: ReactNode
+  /** The last part of the card, under the pager: the Save and Cancel bar of a page whose form is this table (rule F-21: no action bar outside a card). */
+  footer?: ReactNode
   /** Shown while a row selection exists (bulk actions). */
   bulkActions?: (rows: T[]) => ReactNode
   emptyTitle?: string
@@ -97,11 +99,11 @@ const ALIGN = { left: 'text-left', right: 'text-right', center: 'text-center' }
  * (client mode) or one server page (`server` prop). Cells are defined by column definitions; row actions by `actionsColumn`.
  */
 /** True when a click landed on a control inside a row (a button, link, menu or checkbox): that click belongs to the control, not to the row. */
-const isInteractiveTarget = (target: EventTarget): boolean => target instanceof Element && target.closest('button, a, input, select, textarea, [role="menu"], [role="menuitem"]') !== null
+const isInteractiveTarget = (target: EventTarget): boolean => target instanceof Element && target.closest('button, a, input, select, textarea, label, [role="menu"], [role="menuitem"]') !== null
 
 export function DataTable<T>({
   id, columns, data, getRowId, loading, searchable = true, selectable, onSelectionChange, exportFileName, initiallyHidden, actionsPlacement = 'start', hidePrint, columnMenu = true,
-  onRowClick, toolbarActions, embedded = false, filters, bulkActions, emptyTitle = 'Nothing To Show', emptyDescription, emptyAction, error, onRetry, initialPageSize = appConfig.defaultPageSize, server, exportAll, level = 'primary',
+  onRowClick, toolbarActions, embedded = false, filters, footer, bulkActions, emptyTitle = 'Nothing To Show', emptyDescription, emptyAction, error, onRetry, initialPageSize = appConfig.defaultPageSize, server, exportAll, level = 'primary',
 }: DataTableProps<T>) {
   const [sorting, setSorting] = useState<SortingState>([])
   const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize: initialPageSize })
@@ -341,6 +343,7 @@ export function DataTable<T>({
         onRefresh={() => { void queryClient.invalidateQueries() }}
         allowAll={!server}
       />
+      {footer}
     </div>
     </>
   )

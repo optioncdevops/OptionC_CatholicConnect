@@ -257,16 +257,45 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Validators.Parish
         }
 
         [Fact]
-        public void Add_DatesMissing_GiveTheRequiredMessages()
+        public void Add_DatesMissing_AreAccepted()
         {
             var input = Valid();
             input.StartedOn = null;
             input.EstablishedOn = null;
 
-            string[] messages = Messages(input);
+            Assert.True(new ParishDTOValidator().Validate(input).IsValid);
+        }
 
-            Assert.Contains(ParishAcutisMessages.StartDateRequired, messages);
-            Assert.Contains(ParishAcutisMessages.EstablishmentDateRequired, messages);
+        [Theory]
+        [InlineData(CustomersType.ActiveCustomers)]
+        [InlineData(CustomersType.NonCustomers)]
+        [InlineData(CustomersType.FormerCustomers)]
+        [InlineData(CustomersType.TemporarilyClosed)]
+        public void Add_EveryCustomersType_IsAccepted(CustomersType customersType)
+        {
+            var input = Valid();
+            input.CustomersType = customersType;
+            input.ParishPriest = "Fr Example";
+
+            Assert.True(new ParishDTOValidator().Validate(input).IsValid);
+        }
+
+        [Fact]
+        public void Add_UnknownCustomersType_IsRefused()
+        {
+            var input = Valid();
+            input.CustomersType = (CustomersType)9;
+
+            Assert.Contains(ParishAcutisMessages.CustomersTypeInvalid, Messages(input));
+        }
+
+        [Fact]
+        public void Add_ParishPriestTooLong_IsRefused()
+        {
+            var input = Valid();
+            input.ParishPriest = new string('a', ParishLimits.ParishPriestMaxLength + 1);
+
+            Assert.Contains(ParishAcutisMessages.ParishPriestTooLong, Messages(input));
         }
 
         [Fact]
@@ -645,6 +674,13 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Validators.Parish
             var result = new ParishQueryDTOValidator().Validate(new ParishQueryDTO { DioceseId = 0 });
 
             Assert.Contains(ParishAcutisMessages.ParishDioceseRequired, result.Errors.Select(error => error.ErrorMessage));
+        }
+
+        [Fact]
+        public void Query_UnknownCustomersType_IsRefused()
+        {
+            var errors = new ParishQueryDTOValidator().Validate(new ParishQueryDTO { CustomersType = (CustomersType)9 }).Errors.Select(error => error.ErrorMessage);
+            Assert.Contains(ParishAcutisMessages.CustomersTypeInvalid, errors);
         }
 
         [Fact]

@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { ArrowLeft } from '@app/components/icons/fontAwesome'
+import { ArrowLeft, ClipboardList, GraduationCap, Globe, UserRound } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
-import { Alert, Button, Icon, PageSpinner, Tabs } from '@app/components/ui'
+import { Alert, Button, ButtonNavbar, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { usePortalManaged } from '../hooks/useCongregationApprovals'
 import { useCongregationMember } from '../hooks/useCongregationDetails'
@@ -20,10 +20,10 @@ const PAGE_TITLE = 'Member Details'
  * The tabs of the page, in order. RC3 added Formation, RC4 Assignments and Away & Abroad (and their keys to `CongregationMemberTabKey`); the page itself does not change.
  */
 const MEMBER_TABS: readonly CongregationMemberTab[] = [
-  { key: 'details', label: 'Details', render: (props) => <MemberDetailsTab {...props} /> },
-  { key: 'formation', label: 'Formation', render: (props) => <MemberFormationTab {...props} /> },
-  { key: 'assignments', label: 'Assignments', render: (props) => <MemberAssignmentsTab {...props} /> },
-  { key: 'absences', label: 'Away & Abroad', render: (props) => <MemberAbsencesTab {...props} /> },
+  { key: 'details', label: 'Details', icon: <Icon as={UserRound} />, render: (props) => <MemberDetailsTab {...props} /> },
+  { key: 'formation', label: 'Formation', icon: <Icon as={GraduationCap} />, render: (props) => <MemberFormationTab {...props} /> },
+  { key: 'assignments', label: 'Assignments', icon: <Icon as={ClipboardList} />, render: (props) => <MemberAssignmentsTab {...props} /> },
+  { key: 'absences', label: 'Away & Abroad', icon: <Icon as={Globe} />, render: (props) => <MemberAbsencesTab {...props} /> },
 ]
 
 /** Member Details: one member of a congregation in the diocese, with the tabs of `MEMBER_TABS`. */
@@ -56,7 +56,7 @@ function CongregationMember({ kind, id, initialTab }: { kind: CongregationKindCo
         )}
       />
       <PagePanel>
-        <Tabs id={`tabs${kind.label}MemberDetails`} items={MEMBER_TABS.map((item) => ({ key: item.key, id: `tab${kind.label}Member${item.label.replace(/\W/g, '')}`, label: item.label }))} value={tab} onChange={setTab} />
+        <ButtonNavbar id={`nav${kind.label}MemberDetails`} ariaLabel="Choose Section" items={MEMBER_TABS.map((item) => ({ key: item.key, id: `tab${kind.label}Member${item.label.replace(/\W/g, '')}`, label: item.label, icon: item.icon }))} value={tab} onChange={setTab} />
       </PagePanel>
       <Show when={portalManaged.data === true}>
         <Alert tone="info" title="Managed In The Congregation Portal">The congregation keeps these records in its own portal; the diocese reads them here.</Alert>

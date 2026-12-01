@@ -27,6 +27,8 @@ const parishFields = (input: ParishInput): Record<string, FormValue> => ({
   email: input.email,
   website: input.website,
   isMemberRegistrationEnabled: input.isMemberRegistrationEnabled,
+  customersType: input.customersType,
+  parishPriest: input.parishPriest,
   logo: input.logo,
 })
 
