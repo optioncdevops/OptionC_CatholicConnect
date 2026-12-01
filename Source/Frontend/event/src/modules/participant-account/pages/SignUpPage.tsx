@@ -11,7 +11,7 @@ import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { useDebounce } from '@app/hooks/useDebounce'
 import { appConfig } from '@app/config/app.config'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
-import { todayIsoDate } from '@app/utilities/dateFormat'
+import { shiftIsoDate, todayIsoDate } from '@app/utilities/dateFormat'
 import { useCountries, useSignIn, useSignUp, useStates } from '../hooks/useAccount'
 import type { SignUpFormValues } from '../types/Account.types'
 import { emptySignUp, toCountryOptions, toCountryQuery, toGenderOptions, toReturnState, toSignUpInput, toStateOptions, toStateQuery } from '../utils/accountUtils'
@@ -104,7 +104,7 @@ export default function SignUpPage() {
             <FormTextField control={control} id="txtSignUpFirstName" name="firstName" label="First Name" autoComplete="given-name" required placeholder="Enter first name" maxLength={ACCOUNT_FIELD_LIMITS.name} />
             <FormTextField control={control} id="txtSignUpMiddleName" name="middleName" label="Middle Name" placeholder="Enter middle name" maxLength={ACCOUNT_FIELD_LIMITS.name} />
             <FormTextField control={control} id="txtSignUpLastName" name="lastName" label="Last Name" autoComplete="family-name" required placeholder="Enter last name" maxLength={ACCOUNT_FIELD_LIMITS.name} />
-            <FormTextField control={control} id="dtpSignUpDateOfBirth" name="dateOfBirth" label="Date Of Birth" type="date" placeholder="Select date of birth" />
+            <FormTextField control={control} id="dtpSignUpDateOfBirth" name="dateOfBirth" label="Date Of Birth" type="date" placeholder="Select date of birth" max={shiftIsoDate(todayIsoDate(), 0, -1)} />
             <FormNativeSelect control={control} id="ddlSignUpGender" name="gender" label="Gender" placeholder="Select gender" options={toGenderOptions()} />
           </FormGrid>
         </FormSection>

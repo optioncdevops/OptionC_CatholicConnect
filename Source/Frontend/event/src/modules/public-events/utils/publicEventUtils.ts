@@ -11,8 +11,8 @@ const OFFER_REDUCTION = 2
 /** The sponsorship types of the API (`PublicSponsorResult.SponsorshipType`). */
 const SPONSORSHIP_TITLE = 1
 
-/** The id of the event in the address (`?eventId=12`), or `undefined` when there is none or it is not a positive whole number. */
-export const eventIdFromQuery = (value: string | null): number | undefined => toPositiveInt(value)
+/** The encrypted token of the event in the address (`?e=...`), or `undefined` when there is none. */
+export const linkTokenFromQuery = (value: string | null): string | undefined => (value !== null && value.trim() !== '' ? value.trim() : undefined)
 
 /** The dates of an event as shown (`20 Nov 2026` or `20 Nov 2026 - 22 Nov 2026`). */
 export const eventDatesText = (event: PublicEventBase): string =>
@@ -63,7 +63,7 @@ export const toCheckoutLines = (ticketIds: readonly number[], quantities: Readon
   })
 
 /** The router state of `/checkout` (the contract with the bookings module). */
-export const toCheckoutState = (eventId: number, lines: CheckoutLine[]): CheckoutState => ({ eventId, lines })
+export const toCheckoutState = (eventId: number, lines: CheckoutLine[], answers: Record<string, string>): CheckoutState => ({ eventId, lines, answers })
 
 /** The router state of `/sign-in` that returns to `/checkout` with the order (the contract with the participant-account module). */
 export const toCheckoutSignInState = (checkout: CheckoutState): CheckoutSignInState => ({ from: '/checkout', fromState: checkout })
@@ -103,6 +103,31 @@ export const sectionTabs = (event: PublicEventDetail): TabItem<EventSection>[] =
   ...(event.photos.length > 0 ? [{ key: 'photos' as const, id: 'tabEventPhotoGallery', label: 'Photo Gallery' }] : []),
 ]
 
-/** The address of the landing page of an event (the legacy-compatible public link: the one id on the query string, rule F-22). */
-export const landingPath = (eventId: number): string => `/registration?eventId=${String(eventId)}`
 
+const LANDING_TOKEN_KEY = 'public-event-link'
+
+/** Remembers the encrypted token of the event being registered for, so Cancel on the checkout can return to its landing page (the page itself never knows the token again). */
+export const rememberLandingToken = (eventId: number, token: string): void => {
+  try {
+    sessionStorage.setItem(LANDING_TOKEN_KEY, JSON.stringify({ eventId, token }))
+  } catch {
+    // Session storage can be blocked: the checkout then returns to the home page.
+  }
+}
+
+/** The address of the landing page of an event: its encrypted link when this visit opened it from one, else the home page. */
+export const landingPath = (eventId: number): string => {
+  try {
+    const stored = JSON.parse(sessionStorage.getItem(LANDING_TOKEN_KEY) ?? 'null') as { eventId: number; token: string } | null
+    if (stored !== null && stored.eventId === eventId) return `/registration?e=${encodeURIComponent(stored.token)}`
+  } catch {
+    // A blocked or damaged store is the same as no stored link.
+  }
+  return '/'
+}
+
+/** The input types of the registration questions: 1 Text, 2 Radio Button, 3 Dropdown, 4 Date, 5 Email, 6 Phone, 7 Number. */
+export const QUESTION_TYPE = Object.freeze({ text: 1, radio: 2, dropdown: 3, date: 4, email: 5, phone: 6, number: 7 } as const)
+
+/** The values of a radio button or dropdown question: the comma separated options, trimmed, without blanks. */
+export const questionOptionValues = (options: string | null): string[] => (options ?? '').split(',').map((value) => value.trim()).filter((value) => value !== '')

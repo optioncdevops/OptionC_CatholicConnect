@@ -61,6 +61,11 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.PublicEvent
         /// Gets or sets the first image of the event (PublicEvent/GetEventFile kind Image), or null.
         /// </summary>
         public int? CoverImageId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the encrypted token of the event that its public address carries (filled by the service, never by the database).
+        /// </summary>
+        public string LinkToken { get; set; } = string.Empty;
     }
 
     /// <summary>

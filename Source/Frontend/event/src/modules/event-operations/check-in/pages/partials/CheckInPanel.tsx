@@ -116,7 +116,7 @@ export function CheckInPanel({ eventId, pageTitle }: CheckInPanelProps) {
 
   //#region Render
   return (
-    <Stack gap={4}>
+    <Stack gap={3}>
       <Show when={error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
@@ -128,25 +128,27 @@ export function CheckInPanel({ eventId, pageTitle }: CheckInPanelProps) {
           <Alert tone="info" title={pageTitle}>Your role has read-only access, so the scan box and the check-in actions are hidden.</Alert>
         </Show>
       </Show>
-      <Show when={canChange}>
-        <CheckInScanBox pageTitle={pageTitle} eventId={eventId} onCheckedIn={setLastCheckedIn} />
-        <LastCheckInCard attendee={lastCheckedIn} />
-      </Show>
-      <PrimaryCard id="sectionCheckIn" title="Check-In" flush>
-        <DataTable
-          id="tblCheckIns"
-          embedded
-          filters={<NativeSelect id="ddlCheckInStatus" label="Check-In Status" options={[...CHECK_IN_STATUS_OPTIONS]} value={status} onChange={(e) => { changeStatus(e.target.value) }} />}
-          columns={columns}
-          data={data?.items ?? []}
-          getRowId={(row) => String(row.id)}
-          loading={isLoading || isFetching}
-          exportFileName="check-in"
-          exportAll={{ load: () => loadAllCheckIns(toCheckInQuery(eventId, status, state), exportAnswers.current), onError: (e) => { notify.failure(pageTitle, e) } }}
-          emptyTitle="No Attendees Found"
-          emptyDescription="Try a different search or status."
-          server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
-        />
+      <PrimaryCard id="sectionCheckIn" title="Check-In">
+        <Stack gap={3}>
+          <Show when={canChange}>
+            <CheckInScanBox pageTitle={pageTitle} eventId={eventId} onCheckedIn={setLastCheckedIn} />
+            <LastCheckInCard attendee={lastCheckedIn} />
+          </Show>
+          <DataTable
+            id="tblCheckIns"
+            embedded
+            filters={<NativeSelect id="ddlCheckInStatus" label="Check-In Status" options={[...CHECK_IN_STATUS_OPTIONS]} value={status} onChange={(e) => { changeStatus(e.target.value) }} />}
+            columns={columns}
+            data={data?.items ?? []}
+            getRowId={(row) => String(row.id)}
+            loading={isLoading || isFetching}
+            exportFileName="check-in"
+            exportAll={{ load: () => loadAllCheckIns(toCheckInQuery(eventId, status, state), exportAnswers.current), onError: (e) => { notify.failure(pageTitle, e) } }}
+            emptyTitle="No Attendees Found"
+            emptyDescription="Try a different search or status."
+            server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
+          />
+        </Stack>
         <ConfirmDialog
           id="dlgUndoCheckIn"
           open={toUndo !== null}

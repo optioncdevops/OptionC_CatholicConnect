@@ -7,6 +7,8 @@ global using Microsoft.AspNetCore.Http;
 global using CatholicConnect.Event.Infrastructure.Constants;
 global using CatholicConnect.Event.Infrastructure.Interfaces.Attendee;
 global using CatholicConnect.Event.Infrastructure.Interfaces.Authentication;
+global using CatholicConnect.Event.Infrastructure.Interfaces.PasswordReset;
+global using CatholicConnect.Event.Infrastructure.Models.Output.PasswordReset;
 global using CatholicConnect.Event.Infrastructure.Interfaces.Badge;
 global using CatholicConnect.Event.Infrastructure.Interfaces.Booking;
 global using CatholicConnect.Event.Infrastructure.Interfaces.Budget;

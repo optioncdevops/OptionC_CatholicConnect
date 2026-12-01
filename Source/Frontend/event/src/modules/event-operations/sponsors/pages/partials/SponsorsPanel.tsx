@@ -8,7 +8,6 @@ import { notify } from '@app/components/feedback'
 import { Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon, PrimaryCard } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
-import { useEventCurrency } from '@modules/event-context'
 import { SponsorAvatar } from '../../components/SponsorLogo'
 import { SponsorLockNotice } from '../../components/SponsorLockNotice'
 import { useDeleteSponsor, useSponsorList } from '../../hooks/useSponsors'
@@ -38,7 +37,6 @@ export function SponsorsPanel({ eventId, pageTitle }: SponsorsPanelProps) {
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   const [toDelete, setToDelete] = useState<Sponsor | null>(null)
   const { data, isLoading, isFetching, error } = useSponsorList(toSponsorQuery(eventId, state))
-  const currency = useEventCurrency(eventId)
   //#endregion
 
   //#region Functions
@@ -71,7 +69,7 @@ export function SponsorsPanel({ eventId, pageTitle }: SponsorsPanelProps) {
     { id: 'name', header: 'Sponsor Name', accessorKey: 'name' },
     { id: 'sponsorshipType', header: 'Type Of Sponsorship', accessorFn: (row) => sponsorshipLabel(row), cell: ({ row }) => <Badge tone="primary">{sponsorshipLabel(row.original)}</Badge> },
     { id: 'donationType', header: 'Type Of Donation', accessorFn: (row) => donationLabel(row), enableSorting: false },
-    { id: 'donation', header: 'Donation', accessorFn: (row) => donationText(row, currency), enableSorting: false },
+    { id: 'donation', header: 'Donation', accessorFn: (row) => donationText(row), enableSorting: false },
     actionsColumn<Sponsor>((row) => {
       const formState: SponsorFormState = { eventId, id: row.id }
       return canChange
@@ -81,7 +79,7 @@ export function SponsorsPanel({ eventId, pageTitle }: SponsorsPanelProps) {
           ]
         : [{ key: 'view', id: 'menuItemViewSponsor', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { void navigate('/edit-sponsor', { state: formState }) } }]
     }),
-  ], [eventId, canChange, currency, navigate])
+  ], [eventId, canChange, navigate])
   //#endregion
 
   //#region Render

@@ -48,6 +48,21 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>The password was changed.</summary>
         public const string PasswordChanged = "Password Changed Successfully.";
 
+        /// <summary>The neutral answer of the forgot-password form, whatever the e-mail.</summary>
+        public const string ForgotPasswordNeutral = "If The Email Belongs To An Account, A Password Reset Link Has Been Sent To It.";
+
+        /// <summary>The reset link is unknown, used or expired.</summary>
+        public const string ResetLinkInvalid = "This Password Reset Link Is Invalid Or Has Expired.";
+
+        /// <summary>The password was reset.</summary>
+        public const string PasswordResetSuccessful = "Password Reset Successfully.";
+
+        /// <summary>Validation: reset token missing.</summary>
+        public const string TokenRequired = "Reset Token Is Required.";
+
+        /// <summary>Validation: reset token too long.</summary>
+        public const string TokenTooLong = "Reset Token Is Too Long.";
+
         /// <summary>Validation: e-mail missing.</summary>
         public const string EmailRequired = "Email Is Required.";
 
@@ -216,6 +231,18 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>The event has not started, so it cannot be set to Ongoing.</summary>
         public const string EventOngoingNotStarted = "An Event Cannot Be Set To Ongoing Before It Has Started.";
 
+        /// <summary>The event is archived and read only.</summary>
+        public const string EventArchived = "This Event Is Archived. Restore It To Change It.";
+
+        /// <summary>The event was archived.</summary>
+        public const string EventArchivedSuccessfully = "Archived Successfully.";
+
+        /// <summary>The event was restored.</summary>
+        public const string EventRestoredSuccessfully = "Restored Successfully.";
+
+        /// <summary>The event was copied.</summary>
+        public const string EventCopied = "Copied Successfully.";
+
         /// <summary>The event has started, so it can no longer be edited or deleted (the legacy rule: only an upcoming event).</summary>
         public const string EventNotUpcoming = "Only An Upcoming Event Can Be Edited Or Deleted.";
 
@@ -354,8 +381,8 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>Validation: the sponsor name holds a markup character.</summary>
         public const string SponsorNameInvalid = "Sponsor Name Cannot Contain The Characters < Or >.";
 
-        /// <summary>Validation: the type of sponsorship is not 1 or 2.</summary>
-        public const string SponsorshipTypeInvalid = "Type Of Sponsorship Must Be Title Sponsor Or Associate Sponsor.";
+        /// <summary>Validation: no type of sponsorship is chosen, or it is not one of the list of the organisation (-2).</summary>
+        public const string SponsorshipTypeInvalid = "Select A Valid Type Of Sponsorship.";
 
         /// <summary>Validation: the type of donation is not 1 or 2.</summary>
         public const string SponsorDonationTypeInvalid = "Type Of Donation Must Be Amount Or In Kind Gifts.";
@@ -393,8 +420,11 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>The Photo Gallery module of the event is switched off.</summary>
         public const string PhotoGalleryDisabled = "The Photo Gallery Module Is Switched Off For This Event.";
 
-        /// <summary>Validation: no ticket type was chosen.</summary>
-        public const string TicketTypeRequired = "Ticket Type Is Required.";
+        /// <summary>Validation: the ticket name is missing.</summary>
+        public const string TicketNameRequired = "Ticket Name Is Required.";
+
+        /// <summary>Validation: the ticket name is longer than 50 characters.</summary>
+        public const string TicketNameTooLong = "Ticket Name Must Be At Most 50 Characters.";
 
         /// <summary>Validation: the price of a paid ticket is missing or out of range.</summary>
         public const string TicketPriceInvalid = "Ticket Price Must Be Greater Than 0 And At Most 999,999.99.";
@@ -430,7 +460,7 @@ namespace CatholicConnect.Event.Application.Constants
         public const string TicketPerOrderAboveQuantity = "Maximum Tickets Per Order Cannot Be More Than The Available Quantity.";
 
         /// <summary>The event already has a live ticket of this type (-1).</summary>
-        public const string TicketTypeExists = "This Event Already Has A Ticket Of This Ticket Type.";
+        public const string TicketTypeExists = "This Event Already Has A Ticket With This Name.";
 
         /// <summary>The ticket type is not a ticket type of the parish (-2).</summary>
         public const string TicketTypeInvalid = "The Selected Ticket Type Is Not Valid.";
@@ -1005,11 +1035,14 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>Validation: the due date is not yyyy-MM-dd.</summary>
         public const string TaskDueDateFormatInvalid = "Due Date Must Be A Date Like 2026-12-31.";
 
-        /// <summary>The due date is after the event's last day, or before today when it is set or changed (-5).</summary>
-        public const string TaskDueDateOutOfRange = "The Due Date Must Be Between Today And The End Of The Event.";
+        /// <summary>The due date is before the event's first day or after its last day, when it is set or changed (-5).</summary>
+        public const string TaskDueDateOutOfRange = "The Due Date Must Be Between The Start And End Dates Of The Event.";
 
-        /// <summary>Validation or -3: the assigned user is not an active user of the parish.</summary>
-        public const string TaskUserInvalid = "The Selected User Is Not An Active User Of The Parish.";
+        /// <summary>The task status is not 0 Not Started, 1 In Progress or 2 On Hold.</summary>
+        public const string TaskStatusInvalid = "Task Status Must Be Not Started, In Progress Or On Hold.";
+
+        /// <summary>Validation or procedure: the assigned contact is not one of the contacts of the event.</summary>
+        public const string TaskContactInvalid = "The Selected Contact Is Not A Contact Of This Event.";
 
         /// <summary>The event already has 500 tasks (-8).</summary>
         public const string TaskLimit = "An Event Can Have At Most 500 Tasks.";
@@ -1386,6 +1419,27 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>A password change failed with an exception.</summary>
         public const string ChangePasswordFailed = "Error while changing the password of user {UserId}";
 
+        /// <summary>The forgot-password flow failed with an exception.</summary>
+        public const string ForgotPasswordFailed = "The Event forgot-password request failed.";
+
+        /// <summary>The reset URL setting is empty, so no link can be built.</summary>
+        public const string PasswordResetUrlMissing = "PasswordReset:ResetUrl is not configured; no reset link was built.";
+
+        /// <summary>The reset mail was not sent (mail is off or not configured): the flow logs that it would send.</summary>
+        public const string PasswordResetMailNotSent = "A password reset mail for user {UserId} would be sent, but mail is off.";
+
+        /// <summary>Development only: the reset link, so the flow can be tried without mail.</summary>
+        public const string PasswordResetLinkDevelopment = "Development only: password reset link for user {UserId}: {ResetLink}";
+
+        /// <summary>The reset mail failed with an exception.</summary>
+        public const string PasswordResetMailFailed = "Sending the password reset mail to user {UserId} failed.";
+
+        /// <summary>A reset was refused (unknown, used or expired token).</summary>
+        public const string ResetTokenRefused = "An Event password reset was refused: the token is unknown, used or expired.";
+
+        /// <summary>The reset failed with an exception.</summary>
+        public const string ResetPasswordFailed = "The Event password reset failed.";
+
         /// <summary>The access check failed with an exception.</summary>
         public const string AccessCheckFailed = "Error while checking the access of user {UserId} to feature {FeatureId}";
 
@@ -1439,6 +1493,15 @@ namespace CatholicConnect.Event.Application.Constants
 
         /// <summary>Deleting an event failed with an exception.</summary>
         public const string DeleteEventFailed = "Error while deleting event {Id} by user {UserId}";
+
+        /// <summary>Archiving an event failed with an exception.</summary>
+        public const string ArchiveEventFailed = "Error while archiving event {Id} by user {UserId}";
+
+        /// <summary>Restoring an event failed with an exception.</summary>
+        public const string RestoreEventFailed = "Error while restoring event {Id} by user {UserId}";
+
+        /// <summary>Copying an event failed with an exception.</summary>
+        public const string CopyEventFailed = "Error while copying event {Id} by user {UserId}";
 
         /// <summary>Uploading images failed with an exception.</summary>
         public const string UploadEventImagesFailed = "Error while uploading images of event {EventId} by user {UserId}";
@@ -1532,6 +1595,9 @@ namespace CatholicConnect.Event.Application.Constants
 
         /// <summary>Reading the sponsors failed with an exception.</summary>
         public const string GetSponsorsFailed = "Error while reading the sponsors of event {EventId} for user {UserId}";
+
+        /// <summary>Loading the sponsorship types failed with an exception.</summary>
+        public const string GetSponsorshipTypesFailed = "Error while loading the sponsorship types of event {EventId} by user {UserId}";
 
         /// <summary>Reading one sponsor failed with an exception.</summary>
         public const string GetSponsorByIdFailed = "Error while reading sponsor {Id} of event {EventId}";
@@ -1984,11 +2050,11 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>The body of an invitation: {0} the encoded message (line breaks as &lt;br /&gt;), {1} the encoded link to the event's landing page.</summary>
         public static readonly System.Text.CompositeFormat InvitationBody = System.Text.CompositeFormat.Parse("<p>{0}</p><p>If you are interested, <a href=\"{1}\" target=\"_blank\">click here</a>.</p>");
 
-        /// <summary>The address of the public registration page of an event: {0} the public base address without its last slash, {1} the event.</summary>
-        public static readonly System.Text.CompositeFormat RegistrationUrl = System.Text.CompositeFormat.Parse("{0}/registration?eventId={1}");
+        /// <summary>The address of the public registration page of an event: {0} the public base address without its last slash, {1} the encrypted token of the event (IPublicLinkProtector).</summary>
+        public static readonly System.Text.CompositeFormat RegistrationUrl = System.Text.CompositeFormat.Parse("{0}/registration?e={1}");
 
-        /// <summary>The address of the public landing page an invitation links to: {0} the public base address without its last slash, {1} the event.</summary>
-        public static readonly System.Text.CompositeFormat InvitationUrl = System.Text.CompositeFormat.Parse("{0}/sharing?eventId={1}");
+        /// <summary>The address of the public landing page an invitation links to: {0} the public base address without its last slash, {1} the encrypted token of the event (IPublicLinkProtector).</summary>
+        public static readonly System.Text.CompositeFormat InvitationUrl = System.Text.CompositeFormat.Parse("{0}/sharing?e={1}");
 
         /// <summary>The Facebook share link: {0} the escaped registration address.</summary>
         public static readonly System.Text.CompositeFormat FacebookShareUrl = System.Text.CompositeFormat.Parse("https://www.facebook.com/sharer/sharer.php?u={0}");

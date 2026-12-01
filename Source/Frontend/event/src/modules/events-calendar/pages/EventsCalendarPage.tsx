@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react'
-import { List } from '@app/components/icons/fontAwesome'
+import { List, Plus } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { currentMonth, MonthCalendar } from '@app/components/calendar'
 import { PageHeader, Row, Show, Stack, Text, PagePanel } from '@app/components/layout'
 import { Alert, Badge, Button, Icon, Modal } from '@app/components/ui'
+import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useEventsCalendar } from '../hooks/useEventsCalendar'
 import { calendarEventId, calendarRange, toCalendarEvents } from '../utils/eventsCalendarUtils'
@@ -22,6 +23,7 @@ const CALENDAR_PATH = '/events-calendar'
 export default function EventsCalendarPage() {
   //#region Hooks
   const navigate = useNavigate()
+  const access = useFeatureAccess('/events')
   //#endregion
 
   //#region States
@@ -41,7 +43,14 @@ export default function EventsCalendarPage() {
   //#region Render
   return (
     <Stack gap={4}>
-      <PageHeader id="txtPageTitle" title={PAGE_TITLE} actions={<Button id="btnEventsListView" variant="outline" startIcon={<Icon as={List} />} onClick={() => { void navigate('/events') }}>List View</Button>} />
+      <PageHeader id="txtPageTitle" title={PAGE_TITLE} actions={(
+        <>
+          <Button id="btnEventsListView" variant="outline" startIcon={<Icon as={List} />} onClick={() => { void navigate('/events') }}>List View</Button>
+          <Show when={access.canWrite}>
+            <Button id="btnAddEvent" startIcon={<Icon as={Plus} />} onClick={() => { void navigate('/events/new') }}>Add Event</Button>
+          </Show>
+        </>
+      )} />
       <PagePanel>
       <Show when={entries.error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(entries.error)}</Alert>

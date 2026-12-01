@@ -2989,6 +2989,12 @@ namespace CatholicConnect.Unified
             /// <summary>Changes the signed-in user's password (AuthenticationController).</summary>
             public const string ChangePassword = nameof(ChangePassword);
 
+            /// <summary>Sends a one-time password reset link to an account's e-mail; anonymous (AuthenticationController).</summary>
+            public const string ForgotPassword = nameof(ForgotPassword);
+
+            /// <summary>Sets a new password with the token of a reset link; anonymous (AuthenticationController).</summary>
+            public const string ResetPassword = nameof(ResetPassword);
+
             /// <summary>Returns one page of a support data list (SupportDataController).</summary>
             public const string GetSupportData = nameof(GetSupportData);
 
@@ -3024,6 +3030,15 @@ namespace CatholicConnect.Unified
 
             /// <summary>Deletes an event (EventController).</summary>
             public const string DeleteEvent = nameof(DeleteEvent);
+
+            /// <summary>Copies an event with its setup into a new upcoming event (EventController).</summary>
+            public const string CopyEvent = nameof(CopyEvent);
+
+            /// <summary>Archives an event: it leaves the lists and is read only until restored (EventController).</summary>
+            public const string ArchiveEvent = nameof(ArchiveEvent);
+
+            /// <summary>Restores an archived event (EventController).</summary>
+            public const string RestoreEvent = nameof(RestoreEvent);
 
             /// <summary>Sets the status of an event (EventController).</summary>
             public const string UpdateEventStatus = nameof(UpdateEventStatus);
@@ -3127,6 +3142,9 @@ namespace CatholicConnect.Unified
             /// <summary>Returns one sponsor of an event (SponsorController).</summary>
             public const string GetSponsorById = nameof(GetSponsorById);
 
+            /// <summary>Returns the Sponsorship Type list of the organisation for the sponsor form (SponsorController).</summary>
+            public const string GetSponsorshipTypes = nameof(GetSponsorshipTypes);
+
             /// <summary>Adds a sponsor to an event (SponsorController).</summary>
             public const string SaveSponsor = nameof(SaveSponsor);
 
@@ -3222,6 +3240,9 @@ namespace CatholicConnect.Unified
 
             /// <summary>Returns the public page of an event (PublicEventController).</summary>
             public const string GetEvent = nameof(GetEvent);
+
+            /// <summary>Turns the encrypted link of a public event back into its event identifier (PublicEventController).</summary>
+            public const string ResolveLink = nameof(ResolveLink);
 
             /// <summary>Returns a public image of an event (PublicEventController).</summary>
             public const string GetEventFile = nameof(GetEventFile);
@@ -3390,6 +3411,9 @@ namespace CatholicConnect.Unified
 
             /// <summary>Marks a task important or not (ChecklistController).</summary>
             public const string SetTaskImportant = nameof(SetTaskImportant);
+
+            /// <summary>Sets the status of a checklist task: Not Started, In Progress or On Hold (ChecklistController).</summary>
+            public const string SetTaskStatus = nameof(SetTaskStatus);
 
             /// <summary>Saves the order of the pending tasks (ChecklistController).</summary>
             public const string SaveTaskOrder = nameof(SaveTaskOrder);

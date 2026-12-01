@@ -39,7 +39,8 @@ export const REGISTRATION_MESSAGES = Object.freeze({
   startDateInvalid: 'Registration Start Date Is Not A Valid Date.',
   endDateInvalid: 'Registration End Date Is Not A Valid Date.',
   endBeforeStart: 'Registration End Date Cannot Be Before The Start Date.',
-  endAfterEvent: 'The Registration Period Must End No Later Than The End Date Of The Event.',
+  endAfterEvent: 'The Registration Period Must End No Later Than The Start Date Of The Event.',
+  startAfterEvent: 'The Registration Period Must Start No Later Than The Start Date Of The Event.',
   maxRegistrationsRequired: 'Max Registration Count Is Required.',
   maxRegistrationsRange: 'Max Registration Count Must Be Between 0 And 99,999.',
   titleTooLong: 'Form Title Must Be At Most 100 Characters.',
@@ -76,7 +77,7 @@ const hasDuplicateOptions = (text: string): boolean => {
   return new Set(values).size !== values.length
 }
 
-const questionSchema = z
+export const questionSchema = z
   .object({
     questionId: z.number(),
     label: z.string().trim().min(1, REGISTRATION_MESSAGES.labelRequired).max(REGISTRATION_FIELD_LIMITS.label, REGISTRATION_MESSAGES.labelTooLong).refine((value) => !BUILT_IN_FIELD_LABELS.includes(value.toLowerCase()), REGISTRATION_MESSAGES.labelBuiltIn),
@@ -114,10 +115,10 @@ export const registrationFormSchema = z
 
 /**
  * Form rules of the registration settings, a preview of the API validator with the same texts. When registration is on, both dates are required,
- * the end not before the start and not after the end date of the event (`eventEndDate`, `yyyy-MM-dd`); when it is off the dates are not checked
+ * the end not before the start and neither after the start date of the event (`eventStartDate`, `yyyy-MM-dd`: registration happens before the event); when it is off the dates are not checked
  * (the API clears them). The max registration count is 0 (no limit) to 99,999.
  */
-export const registrationSettingsSchema = (eventEndDate: string) =>
+export const registrationSettingsSchema = (eventStartDate: string) =>
   z
     .object({
       isRegistrationEnabled: z.boolean(),
@@ -139,6 +140,7 @@ export const registrationSettingsSchema = (eventEndDate: string) =>
       else if (!startOk) ctx.addIssue({ code: 'custom', path: ['startDate'], message: REGISTRATION_MESSAGES.startDateInvalid })
       if (v.endDate === '') ctx.addIssue({ code: 'custom', path: ['endDate'], message: REGISTRATION_MESSAGES.endDateRequired })
       else if (!endOk) ctx.addIssue({ code: 'custom', path: ['endDate'], message: REGISTRATION_MESSAGES.endDateInvalid })
+      if (startOk && DATE_PATTERN.test(eventStartDate) && v.startDate > eventStartDate) ctx.addIssue({ code: 'custom', path: ['startDate'], message: REGISTRATION_MESSAGES.startAfterEvent })
       if (startOk && endOk && v.endDate < v.startDate) ctx.addIssue({ code: 'custom', path: ['endDate'], message: REGISTRATION_MESSAGES.endBeforeStart })
-      else if (endOk && DATE_PATTERN.test(eventEndDate) && v.endDate > eventEndDate) ctx.addIssue({ code: 'custom', path: ['endDate'], message: REGISTRATION_MESSAGES.endAfterEvent })
+      else if (endOk && DATE_PATTERN.test(eventStartDate) && v.endDate > eventStartDate) ctx.addIssue({ code: 'custom', path: ['endDate'], message: REGISTRATION_MESSAGES.endAfterEvent })
     })

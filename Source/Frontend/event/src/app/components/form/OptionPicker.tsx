@@ -90,9 +90,9 @@ export function OptionPicker({ label, hint, error, required, placeholder = 'Sele
             fieldBase,
             fieldBorder(error),
             fieldMinHeight,
-            'flex items-center gap-2 py-1 focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/35 dark:focus-within:ring-primary-400/50',
+            'flex items-center gap-2 bg-field! py-1 focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/35 dark:focus-within:ring-primary-400/50',
             error && 'focus-within:border-danger-500 focus-within:ring-danger-500/25',
-            disabled && 'cursor-not-allowed bg-surface-muted text-fg-subtle opacity-60 shadow-none in-data-[readonly=true]:cursor-default in-data-[readonly=true]:text-fg in-data-[readonly=true]:opacity-100',
+            disabled && 'cursor-not-allowed bg-surface-muted! text-fg-subtle opacity-60 shadow-none in-data-[readonly=true]:cursor-default in-data-[readonly=true]:text-fg in-data-[readonly=true]:opacity-100',
           )}
         >
           {startIcon && <span className="shrink-0 text-fg-subtle">{startIcon}</span>}

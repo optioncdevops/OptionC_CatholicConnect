@@ -49,7 +49,7 @@ export interface TicketQuery extends PageQuery {
 
 /** The body of `Ticket/SaveTicket` and `Ticket/UpdateTicket`; the event and the ticket ids travel in the query string. */
 export interface TicketInput {
-  ticketTypeId: number
+  ticketName: string
   isPaid: boolean
   price: number
   quantity: number
@@ -62,9 +62,9 @@ export interface TicketInput {
   maxPerOrder: number
 }
 
-/** The values of the ticket form; the ticket type and the Free / Paid choice are the texts of the select and the radio group. */
+/** The values of the ticket form; the Free / Paid choice is the text of the radio group. */
 export interface TicketFormValues {
-  ticketTypeId: string
+  ticketName: string
   isPaid: string
   price?: number
   quantity?: number
@@ -75,12 +75,6 @@ export interface TicketFormValues {
   salesEndTime: string
   minPerOrder?: number
   maxPerOrder?: number
-}
-
-/** A ticket type of the parish (`Ticket/GetTicketTypes`). */
-export interface TicketType {
-  id: number
-  name: string
 }
 
 /** One choice of a fixed list: the value as text, its label and the control id. */

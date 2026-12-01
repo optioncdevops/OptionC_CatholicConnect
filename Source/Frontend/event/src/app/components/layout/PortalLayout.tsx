@@ -1,6 +1,6 @@
 import { Suspense, type ReactNode } from 'react'
 import { KeyRound, LogIn, LogOut, Moon, Sun } from '@app/components/icons/fontAwesome'
-import { Link, NavLink, Outlet, useNavigate, useNavigation } from 'react-router-dom'
+import { NavLink, Outlet, useNavigate, useNavigation } from 'react-router-dom'
 import { appConfig } from '@app/config/app.config'
 import { useTheme } from '@app/stores/themeStore'
 import { cn } from '@app/utilities/cn'
@@ -49,12 +49,12 @@ export function PortalLayout({ nav, signedInActions, changePasswordPath, signInP
     <div className="min-h-dvh bg-gradient-to-b from-primary-50 via-page to-page dark:from-page dark:via-page">
       <header className="sticky top-0 z-20 print:hidden border-b border-line bg-surface/90 shadow-card backdrop-blur">
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-3 px-4 sm:px-6">
-          <Link id="lnkBrand" to="/" className="flex items-center gap-2 font-semibold text-fg">
+          <span id="txtBrand" className="flex items-center gap-2 font-semibold text-fg">
             <span className="flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-primary-600 to-primary-800 text-white shadow-card">
               <svg viewBox="0 0 32 32" className="size-5" aria-hidden><path d="M14 5h4v7h7v4h-7v11h-4V16H7v-4h7z" fill="currentColor" /></svg>
             </span>
             <span className="hidden sm:inline">{appConfig.moduleTitle}</span>
-          </Link>
+          </span>
           <nav aria-label="Main" className="flex items-center gap-1 overflow-x-auto">
             {links.map((item) => (
               <NavLink key={item.to} id={`lnk${toPascalCase(item.label)}`} to={item.to} end={item.to === '/'} className={linkClass}>{item.label}</NavLink>
@@ -83,7 +83,7 @@ export function PortalLayout({ nav, signedInActions, changePasswordPath, signInP
                 )}
               />
             ) : (
-              <Button id="btnSignIn" size="sm" startIcon={<LogIn className="size-4" />} onClick={() => { void navigate(signInPath) }}>Sign In</Button>
+              <Button id="btnSignIn" size="sm" startIcon={<LogIn className="size-4" />} onClick={() => { void navigate(signInPath) }}>Member Login</Button>
             )}
           </div>
         </div>

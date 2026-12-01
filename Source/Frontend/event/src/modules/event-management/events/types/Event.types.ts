@@ -1,11 +1,11 @@
 import type { PageQuery } from '@app/api/unwrapEnvelope'
 import type { CurrencyRow } from '@modules/event-context'
 
-/** The tabs of the event list as the API sends them (`tab`): 0 All, 1 Ongoing, 2 Upcoming, 3 Past. The API derives them from the dates and its own clock. */
-export type EventTabValue = 0 | 1 | 2 | 3
+/** The tabs of the event list as the API sends them (`tab`): 0 All, 1 Ongoing, 2 Upcoming, 3 Past, 4 Archived. The API derives the first four from the dates and its own clock; they never list an archived event. */
+export type EventTabValue = 0 | 1 | 2 | 3 | 4
 
 /** The key of a tab in the tab strip. */
-export type EventTabKey = 'all' | 'ongoing' | 'upcoming' | 'past'
+export type EventTabKey = 'all' | 'ongoing' | 'upcoming' | 'past' | 'archived'
 
 /** One tab of the event list: its key, its label and the value the API takes. */
 export interface EventTab {
@@ -56,6 +56,8 @@ export interface EventImage {
 
 /** The event of the form and the view page (`Event/GetEventById`). */
 export interface EventDetail extends EventListRow {
+  /** An archived event is hidden from the lists and read only until it is restored. */
+  isArchived: boolean
   description: string
   /** 0 Offline, 1 Online. */
   modeOfEvent: number

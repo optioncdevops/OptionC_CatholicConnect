@@ -1,9 +1,8 @@
-import { ArrowLeftRight } from '@app/components/icons/fontAwesome'
 import { useSearchParams } from 'react-router-dom'
-import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Icon, PageSpinner } from '@app/components/ui'
+import { PageHeader, Stack } from '@app/components/layout'
+import { Alert, PageSpinner } from '@app/components/ui'
 import { BudgetsPanel } from '@modules/event-operations/budgets'
-import { EventBand, EventMoreMenu, MergedSectionsNav, useMergedSections } from '@modules/event-context'
+import { EventBand, useMergedSections } from '@modules/event-context'
 import { InKindPanel } from '@modules/event-operations/in-kind-gifts'
 import { eventIdFromQuery } from '../utils/donationUtils'
 import { DonationEventPicker } from './partials/DonationEventPicker'
@@ -30,24 +29,17 @@ export default function MoneyPage() {
       <PageHeader
         id="txtPageTitle"
         title={PAGE_TITLE}
-        actions={
-          <Show when={eventId !== undefined}>
-            <EventMoreMenu id="menuMoneyMore" items={[{ key: 'chooseEvent', id: 'menuItemChooseAnotherEvent', label: 'Choose Another Event', icon: <Icon as={ArrowLeftRight} />, onSelect: () => { setParams({}) } }]} />
-          </Show>
-        }
       />
       {eventId === undefined ? (
         <DonationEventPicker pageTitle={PAGE_TITLE} onPick={(id) => { setParams({ eventId: String(id) }) }} />
       ) : (
-        <>
-          <EventBand id="txtMoneyEventName" eventId={eventId} name={undefined} />
-          {!sections.isPending && <MergedSectionsNav id="navMoney" items={sections.items} />}
+        <EventBand id="txtMoneyEventName" eventId={eventId} name={undefined}>
           {sections.isPending && <PageSpinner />}
           {!sections.isPending && sections.paths.length === 0 && <Alert tone="info" title={PAGE_TITLE}>Budgets, Donations And In-Kind Gifts Are Switched Off For This Event In Event Settings.</Alert>}
           {!sections.isPending && sections.paths.includes('/budgets') && <BudgetsPanel eventId={eventId} pageTitle={PAGE_TITLE} />}
           {!sections.isPending && sections.paths.includes('/donations') && <DonationsPanel eventId={eventId} pageTitle={PAGE_TITLE} />}
           {!sections.isPending && sections.paths.includes('/in-kind-gifts') && <InKindPanel eventId={eventId} pageTitle={PAGE_TITLE} />}
-        </>
+        </EventBand>
       )}
     </Stack>
   )

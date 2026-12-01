@@ -47,7 +47,7 @@ export default function SignInPage() {
     setFormError(undefined)
     try {
       await signIn.mutateAsync(values)
-      void navigate(returnState.from ?? '/my-events', { replace: true, state: returnState.fromState })
+      void navigate(returnState.from ?? '/find-events', { replace: true, state: returnState.fromState })
     } catch (e) {
       setFormError(errorMessage(e))
     }

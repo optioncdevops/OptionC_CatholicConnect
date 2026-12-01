@@ -61,7 +61,7 @@ namespace CatholicConnect.Event.API.Validators.Event
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
             Include(new PagedQueryDTOValidator());
-            RuleFor(input => input.Tab).InclusiveBetween(EventLimits.TabAll, EventLimits.TabPast).WithMessage(EventMessages.EventTabInvalid);
+            RuleFor(input => input.Tab).InclusiveBetween(EventLimits.TabAll, EventLimits.TabArchived).WithMessage(EventMessages.EventTabInvalid);
         }
     }
 

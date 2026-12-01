@@ -76,8 +76,8 @@ export function TicketRow({ ticket, currencyCode, registrationOpen, quantity, qu
           <Text id={`txtTicketDescription${String(ticket.id)}`} tone="muted">{ticket.description}</Text>
         </Show>
         <Grid cols={2}>
-          <Fact id={`txtTicketRemaining${String(ticket.id)}`} label="Availability" value={remainingText(ticket.remaining)} />
-          <Fact id={`txtTicketPerOrder${String(ticket.id)}`} label="Tickets Per Order" value={perOrderText(ticket.minPerOrder, ticket.maxPerOrder)} />
+          <Fact strongLabel id={`txtTicketRemaining${String(ticket.id)}`} label="Availability" value={remainingText(ticket.remaining)} />
+          <Fact strongLabel id={`txtTicketPerOrder${String(ticket.id)}`} label="Tickets Per Order" value={perOrderText(ticket.minPerOrder, ticket.maxPerOrder)} />
         </Grid>
         <Show when={ticket.offers.length > 0}>
           <Row gap={2} wrap>

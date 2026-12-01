@@ -1,7 +1,9 @@
 import { Badge, HeroBanner } from '@app/components/ui'
 import { formatEventWindow } from '@app/utilities/dateFormat'
 import type { PublicEventDetail } from '../../types/PublicEvent.types'
+import { PUBLIC_FILE_KIND } from '../../types/PublicEvent.types'
 import { EventCountdown } from './EventCountdown'
+import { PublicEventImage } from './PublicEventImage'
 
 export interface EventHeroBandProps {
   event: PublicEventDetail
@@ -17,6 +19,7 @@ export function EventHeroBand({ event }: EventHeroBandProps) {
     <HeroBanner
       id="cardEventHero"
       title={event.name}
+      logo={event.hasOrganizerLogo ? <PublicEventImage id="imgEventLogo" eventId={event.id} kind={PUBLIC_FILE_KIND.organizerLogo} fileId={0} alt={event.parishName} aspect="square" fit="contain" size="sm" showCaption={false} /> : undefined}
       subtitle={formatEventWindow(event.startDate, event.startTime, event.endDate, event.endTime)}
       badge={event.registrationOpen ? <Badge tone="success" dot>Registration Open</Badge> : undefined}
     >

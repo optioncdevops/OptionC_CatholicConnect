@@ -91,6 +91,16 @@
         }
 
         [Fact]
+        public async Task ResolveLink_ServiceSucceeds_ReturnsOkAndPassesTheToken()
+        {
+            var result = await Controller().ResolveLink("abc");
+
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(IPublicEventService.ResolveLinkAsync)], _service.Calls);
+            Assert.Equal("abc", _service.LastArgument);
+        }
+
+        [Fact]
         public async Task GetEventContacts_ServiceSucceeds_ReturnsOkAndPassesTheEventId()
         {
             var result = await Controller().GetEventContacts(5);

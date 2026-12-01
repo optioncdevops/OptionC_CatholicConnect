@@ -1,8 +1,6 @@
-import { useState } from 'react'
 import { Show, Stack } from '@app/components/layout'
-import { Tabs } from '@app/components/ui'
 import type { PublicEventDetail } from '../../types/PublicEvent.types'
-import { sectionTabs, type EventSection } from '../../utils/publicEventUtils'
+import { sectionTabs } from '../../utils/publicEventUtils'
 import { EventPeopleCards } from './EventPeopleCards'
 import { EventPhotoGallery } from './EventPhotoGallery'
 
@@ -11,28 +9,25 @@ export interface EventSectionTabsProps {
 }
 
 /**
- * The tab bar of the legacy preview page: Speakers, Sponsors and Photo Gallery, one section at a time. A tab shows only when the event has something in it (the API leaves a section out
- * when its module is off), and nothing is drawn when the event has none.
+ * The Speakers, Sponsors and Photo Gallery of the landing page, each as a separate banner one under the other (no tabs). A banner shows only when the event has something in it (the API
+ * leaves a section out when its module is off), and nothing is drawn when the event has none.
  */
 export function EventSectionTabs({ event }: EventSectionTabsProps) {
-  //#region States
-  const tabs = sectionTabs(event)
-  const [chosen, setChosen] = useState<EventSection | null>(null)
-  const active: EventSection | undefined = tabs.find((tab) => tab.key === chosen)?.key ?? tabs[0]?.key
+  //#region Functions
+  const sections = sectionTabs(event).map((tab) => tab.key)
   //#endregion
 
   //#region Render
   return (
-    <Show when={active !== undefined}>
+    <Show when={sections.length > 0}>
       <Stack gap={3}>
-        <Tabs id="tabsEventSections" items={tabs} value={active ?? 'speakers'} onChange={setChosen} />
-        <Show when={active === 'speakers'}>
+        <Show when={sections.includes('speakers')}>
           <EventPeopleCards event={event} section="speakers" />
         </Show>
-        <Show when={active === 'sponsors'}>
+        <Show when={sections.includes('sponsors')}>
           <EventPeopleCards event={event} section="sponsors" />
         </Show>
-        <Show when={active === 'photos'}>
+        <Show when={sections.includes('photos')}>
           <EventPhotoGallery event={event} />
         </Show>
       </Stack>

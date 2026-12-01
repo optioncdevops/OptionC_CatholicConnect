@@ -12,7 +12,7 @@ import type {
 const TIME_PART = /T(\d{2}:\d{2})/
 
 /** The address of the live stream list of an event. */
-export const liveStreamListPath = (eventId: number): string => `/live-streaming?eventId=${String(eventId)}`
+export const liveStreamListPath = (eventId: number): string => `/live-streaming?eventId=${String(eventId)}#sectionLiveStreams`
 
 /** The edit identity of the router state, or `undefined` when the state holds no valid event (a page opened without the list). */
 export const toLiveStreamFormState = (state: unknown): LiveStreamFormState | undefined => {

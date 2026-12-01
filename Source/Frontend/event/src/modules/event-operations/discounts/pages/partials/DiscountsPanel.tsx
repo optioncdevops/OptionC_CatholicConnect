@@ -12,7 +12,6 @@ import { DiscountLockNotice } from '../../components/DiscountLockNotice'
 import { useDeleteDiscount, useDiscountList, useDiscountTickets } from '../../hooks/useDiscounts'
 import type { Discount, DiscountFormState } from '../../types/Discount.types'
 import { offerLabel, ticketNumberText, toDiscountQuery, validityText, valueText } from '../../utils/discountUtils'
-import { PricePreviewCard } from './PricePreviewCard'
 
 export interface DiscountsPanelProps {
   /** The event whose discounts are shown. */
@@ -133,9 +132,6 @@ export function DiscountsPanel({ eventId, pageTitle }: DiscountsPanelProps) {
           onCancel={() => { setToDelete(null) }}
         />
       </PrimaryCard>
-      <Show when={data}>
-        <PricePreviewCard eventId={eventId} pageTitle={pageTitle} />
-      </Show>
     </Stack>
   )
   //#endregion

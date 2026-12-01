@@ -133,6 +133,8 @@ export interface CheckoutLine {
 export interface CheckoutState {
   eventId: number
   lines: CheckoutLine[]
+  /** What the visitor answered to the registration questions on the landing page, by the question id as text; it fills the first attendee of the checkout. */
+  answers: Record<string, string>
 }
 
 /** The router state of `/sign-in` when the checkout needs an account (the contract with the participant-account module). */
@@ -149,3 +151,28 @@ export interface LinePreview {
   isFetching: boolean
 }
 
+
+/** One question of the registration form of a public event (`PublicEvent/GetRegistrationForm`): input type 1 Text, 2 Radio Button, 3 Dropdown, 4 Date, 5 Email, 6 Phone, 7 Number. */
+export interface PublicRegistrationQuestion {
+  id: number
+  label: string
+  inputType: number
+  /** The comma separated values of a radio button or a dropdown; `null` for the other types. */
+  options: string | null
+  isRequired: boolean
+  sortOrder: number
+}
+
+/** The registration form of a public event: the title, the description and the extra questions every attendee answers at the checkout. */
+export interface PublicRegistrationForm {
+  eventName: string
+  title: string | null
+  description: string | null
+  questions: PublicRegistrationQuestion[]
+}
+
+/** A card of the find-events list (`PublicEvent/GetEvents`): the public columns, the first image and the encrypted token the address of its landing page carries. */
+export interface PublicEventCard extends PublicEventBase {
+  coverImageId: number | null
+  linkToken: string
+}

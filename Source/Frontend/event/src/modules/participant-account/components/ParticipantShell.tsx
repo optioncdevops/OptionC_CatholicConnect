@@ -2,8 +2,8 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { PortalLayout } from '@app/components/layout'
 import { useParticipantSession } from '@modules/participant-session'
 
-/** The links of the header of the public pages; My Events needs a signed-in participant. */
-const PARTICIPANT_NAV = [{ label: 'My Events', to: '/my-events', requiresAuth: true }] as const
+/** The links of the header of the public pages: Find Events and My Events, both only for a signed-in member (a visitor who came by an event's link sees only that event). */
+const PARTICIPANT_NAV = [{ label: 'Find Events', to: '/find-events', requiresAuth: true }, { label: 'My Events', to: '/my-events', requiresAuth: true }] as const
 
 /** The sign-in page of the participant. */
 export const PARTICIPANT_SIGN_IN_PATH = '/sign-in'

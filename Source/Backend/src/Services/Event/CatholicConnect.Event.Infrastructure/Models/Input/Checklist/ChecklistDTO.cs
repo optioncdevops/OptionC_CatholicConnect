@@ -21,14 +21,30 @@ namespace CatholicConnect.Event.Infrastructure.Models.Input.Checklist
         public int? CategoryId { get; set; }
 
         /// <summary>
-        /// Gets or sets the active user of the parish the task is assigned to, or null.
+        /// Gets or sets the contact of the event the task is assigned to, or null.
         /// </summary>
-        public int? AssignedUserId { get; set; }
+        public int? AssignedContactId { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether the task is completed.
         /// </summary>
         public bool IsCompleted { get; set; }
+
+        /// <summary>
+        /// Gets or sets the status of the task: 0 Not Started, 1 In Progress, 2 On Hold; null keeps the stored status on an edit (Not Started on an add).
+        /// </summary>
+        public int? TaskStatus { get; set; }
+    }
+
+    /// <summary>
+    /// Input DTO of the status of one task (the status dropdown of the grid).
+    /// </summary>
+    public class ChecklistStatusDTO
+    {
+        /// <summary>
+        /// Gets or sets the status: 0 Not Started, 1 In Progress, 2 On Hold. Completed is not a status: the Done flag sets it.
+        /// </summary>
+        public int TaskStatus { get; set; }
     }
 
     /// <summary>
