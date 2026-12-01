@@ -5,6 +5,8 @@ export interface PriestSummary {
   lastName: string | null
   parishName: string | null
   roleName: string
+  /** He is the parish priest of the parish he serves: the role is shown as "Parish Priest". */
+  isParishPriest: boolean
   designationName: string | null
   contactEmail: string | null
   email: string
@@ -108,6 +110,8 @@ export interface PriestHistory {
   parishName: string
   roleId: number
   roleName: string
+  /** The posting was as parish priest: the role is shown as "Parish Priest". */
+  isParishPriest: boolean
   dateFrom: string
   dateTo: string | null
   experienceText: string
@@ -208,6 +212,8 @@ export type PriestSacramentValues = { [Key in keyof PriestSacrament]: string }
 export interface PriestFormValues {
   roleId: string
   parishId: string
+  /** On an add of a Pastor with a parish: he becomes its parish priest (on) or one of its pastors (off). */
+  isParishPriest: boolean
   prefixId: string
   firstName: string
   middleName: string
@@ -248,6 +254,7 @@ export interface PriestFormValues {
 export interface PriestInput {
   roleId?: number
   parishId?: number | null
+  isParishPriest?: boolean
   firstName: string
   lastName: string
   prefixId: number | null

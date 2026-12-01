@@ -12,15 +12,13 @@ export interface OrderSummaryProps {
   previews: readonly (PricePreview | undefined)[]
   /** The name of every line's ticket, in the order of the lines. */
   ticketNames: readonly string[]
-  /** The currency of the prices (ISO code), or blank. */
-  currencyCode: string
 }
 
 /** A price as the summary shows it: `Free` for nothing to pay, else the amount. */
 const priceText = (amount: number): string => (amount === 0 ? 'Free' : amountText(amount))
 
 /** The order summary of the checkout: every line with its server price preview, the discounts that applied and the total to pay. */
-export function OrderSummary({ footer, lines, previews, ticketNames, currencyCode }: OrderSummaryProps) {
+export function OrderSummary({ footer, lines, previews, ticketNames }: OrderSummaryProps) {
   //#region Render
   const totals = sumPreviews(previews)
   return (
@@ -45,7 +43,7 @@ export function OrderSummary({ footer, lines, previews, ticketNames, currencyCod
         })}
         <Row justify="between" gap={4}>
           <Text weight="semibold">Total</Text>
-          <Text id="txtOrderTotal" size="lg" weight="bold">{totals.totalAmount === 0 ? 'Free' : currencyCode === '' ? amountText(totals.totalAmount) : `${amountText(totals.totalAmount)} ${currencyCode}`}</Text>
+          <Text id="txtOrderTotal" size="lg" weight="bold">{totals.totalAmount === 0 ? 'Free' : amountText(totals.totalAmount)}</Text>
         </Row>
       </Stack>
     </PrimaryCard>

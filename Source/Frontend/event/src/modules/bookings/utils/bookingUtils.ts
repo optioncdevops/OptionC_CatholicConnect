@@ -64,8 +64,8 @@ export const canEditDetails = (booking: Pick<BookingHeader, 'isCompleted'>): boo
 export const amountText = (amount: number): string => formatMoney(amount)
 
 /** The start of the event as the page shows it (`20 Nov 2026, 09:00 (America/Chicago)`), in the time zone of the event. */
-export const eventStartText = (booking: Pick<BookingHeader, 'eventStartDate' | 'eventStartTime' | 'timeZoneId'>): string =>
-  `${formatDateTime(`${booking.eventStartDate}T${booking.eventStartTime}`)} (${booking.timeZoneId})`
+export const eventStartText = (booking: Pick<BookingHeader, 'eventStartDate' | 'eventStartTime'>): string =>
+  formatDateTime(`${booking.eventStartDate}T${booking.eventStartTime}`)
 
 /** The query of My Events from the table state (the API pages only; newest first). */
 export const toBookingQuery = (state: TableState): BookingListQuery => ({ pageNumber: state.pageIndex + 1, pageSize: state.pageSize })
@@ -107,11 +107,11 @@ const newAttendee = (ticketId: number, ticketName: string, questions: readonly R
  * The checkout form: one attendee block per ticket bought, in the order of the lines; the first attendee is pre-filled from the profile (name and
  * e-mail of the participant). `ticketNames` holds the name of each line's ticket in the order of the lines.
  */
-export const toCheckoutValues = (lines: readonly CheckoutLine[], ticketNames: readonly string[], questions: readonly RegistrationQuestion[], profile: BookingProfile | undefined): BookingFormValues => {
+export const toCheckoutValues = (lines: readonly CheckoutLine[], ticketNames: readonly string[], questions: readonly RegistrationQuestion[], profile: BookingProfile | undefined, answers: Readonly<Record<string, string>> = {}): BookingFormValues => {
   const attendees = lines.flatMap((line, lineIndex) => Array.from({ length: line.quantity }, () => newAttendee(line.ticketId, ticketNames[lineIndex] ?? '', questions)))
   const [first, ...rest] = attendees
   if (!first) return { attendees }
-  return { attendees: [{ ...first, firstName: profile?.firstName ?? '', lastName: profile?.lastName ?? '', email: profile?.email ?? '' }, ...rest] }
+  return { attendees: [{ ...first, firstName: profile?.firstName ?? '', lastName: profile?.lastName ?? '', email: profile?.email ?? '', answers: questions.map((question) => answers[String(question.id)] ?? '') }, ...rest] }
 }
 
 /** The body of `SaveBooking`: the lines of the router state and the attendees; no amount, no ticket number. */

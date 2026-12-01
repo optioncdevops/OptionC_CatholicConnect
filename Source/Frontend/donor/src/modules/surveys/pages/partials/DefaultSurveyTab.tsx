@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ClipboardList, Eye, Search } from '@app/components/icons/fontAwesome'
+import { ClipboardList, Eye, FilePen, Search } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTablePagination } from '@app/components/dataTable'
@@ -17,13 +17,17 @@ import { SurveyCardTile } from './SurveyCardTile'
 
 interface DefaultSurveyTabProps {
   pageTitle: string
+  /** False when the Admin may only read: no Edit Default Survey. */
+  canWrite: boolean
 }
 
 /**
- * The Default Survey tab of Survey Details (legacy `survey`, tab Default Survey): one card per event of the organisation answered with the
- * default survey, paged and searched (event name) on the server, each with View (the answered details of that event).
+ * The Default Survey tab of Survey Details (legacy `survey`, tab Default Survey): Edit Default Survey opens the organisation's own default survey
+ * in the editor (`/default-survey`; created on its first save; script 070 moved it from the retired SuperAdmin to each organisation's Admin), and
+ * one card per event of the organisation answered with a default survey (its own, or the shared one used before), paged and searched (event
+ * name) on the server, each with View (the answered details of that event).
  */
-export function DefaultSurveyTab({ pageTitle }: DefaultSurveyTabProps) {
+export function DefaultSurveyTab({ pageTitle, canWrite }: DefaultSurveyTabProps) {
   //#region Hooks
   const navigate = useNavigate()
   //#endregion
@@ -49,6 +53,8 @@ export function DefaultSurveyTab({ pageTitle }: DefaultSurveyTabProps) {
   }
 
   const handleView = (row: DefaultSurveyEvent) => { void navigate(SURVEY_PATHS.answers, { state: { surveyId: row.surveyId, eventId: row.eventId } }) }
+
+  const handleEditDefault = () => { void navigate(SURVEY_PATHS.defaultSurvey) }
   //#endregion
 
   //#region Render
@@ -60,7 +66,14 @@ export function DefaultSurveyTab({ pageTitle }: DefaultSurveyTabProps) {
       <PrimaryCard
         id="cardDefaultSurveyEvents"
         title="Default Survey"
-        actions={<TextField id="txtSearchDefaultSurveyEvents" label="Search" hideLabel placeholder="Search..." startIcon={<Icon as={Search} />} value={search} onChange={(e) => { handleSearch(e.target.value) }} />}
+        actions={(
+          <Row gap={2}>
+            <TextField id="txtSearchDefaultSurveyEvents" label="Search" hideLabel placeholder="Search..." startIcon={<Icon as={Search} />} value={search} onChange={(e) => { handleSearch(e.target.value) }} />
+            <Show when={canWrite}>
+              <Button id="btnEditDefaultSurvey" variant="primary" startIcon={<Icon as={FilePen} />} onClick={handleEditDefault}>Edit Default Survey</Button>
+            </Show>
+          </Row>
+        )}
       >
         <Stack gap={4}>
           <Show when={isLoading}>

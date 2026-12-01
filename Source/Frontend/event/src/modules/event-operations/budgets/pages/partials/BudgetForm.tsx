@@ -21,8 +21,6 @@ export interface BudgetFormProps {
   budget: BudgetDetail | null
   /** The categories of the parish for the Category select. */
   categories: BudgetLookup[]
-  /** The currency of the event, shown with the amounts. */
-  currencyCode: string
   /** False for a Read Only role, a Completed event or a switched-off module: every field is read only and there is no Save. */
   canChange: boolean
   /** The title of the page: the title of every toast and of the error alert (rule F-11). */
@@ -34,7 +32,7 @@ export interface BudgetFormProps {
  * computed (expenses, paid, balance, status). A saved add opens the edit of the new budget (its expenses come next); a saved edit returns to the list.
  * The API checks every rule again (a name already used in the event, a category of the parish, a fund allotted not below the expenses).
  */
-export function BudgetForm({ eventId, budget, categories, currencyCode, canChange, pageTitle }: BudgetFormProps) {
+export function BudgetForm({ eventId, budget, categories, canChange, pageTitle }: BudgetFormProps) {
   //#region Hooks
   const navigate = useNavigate()
   const create = useCreateBudget()
@@ -124,9 +122,9 @@ export function BudgetForm({ eventId, budget, categories, currencyCode, canChang
       <Show when={budget}>
         <FormSection id="sectionBudgetTotals" title="Totals">
           <Grid cols={4}>
-            <Fact id="txtBudgetExpenseTotal" label="Expenses" value={amountText(budget?.expenseTotal ?? 0, currencyCode)} />
-            <Fact id="txtBudgetPaidTotal" label="Paid" value={amountText(budget?.paidTotal ?? 0, currencyCode)} />
-            <Fact id="txtBudgetBalance" label="Balance" value={amountText(budget?.balanceAmount ?? 0, currencyCode)} />
+            <Fact id="txtBudgetExpenseTotal" label="Expenses" value={amountText(budget?.expenseTotal ?? 0)} />
+            <Fact id="txtBudgetPaidTotal" label="Paid" value={amountText(budget?.paidTotal ?? 0)} />
+            <Fact id="txtBudgetBalance" label="Balance" value={amountText(budget?.balanceAmount ?? 0)} />
             <Fact id="txtBudgetStatus" label="Status" value={budget ? budgetStatusLabel(budget) : undefined} />
           </Grid>
         </FormSection>

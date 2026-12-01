@@ -10,4 +10,4 @@ What changed for the Diocese Details and Parish Details pages of the Acutis port
 - **Parish Details** and **Diocese Details** have a Category radio filter (All and the four Customers Types) above the grid; the first grid column is headed Parish Code / Diocese Code.
 - **Dashboard**: cards with the number of dioceses and parishes and their split by Customers Type (`Dashboard/GetDashboardSummary`).
 
-Database: script `607_ParishAcutis_DioceseParish_CustomersType.sql`; notes: `.claude/architecture/ParishAcutis/{backend,database,frontend}.md`.
+Database: script `635_ParishAcutis_DioceseParish_CustomersType.sql`; notes: `.claude/architecture/ParishAcutis/{backend,database,frontend}.md`.

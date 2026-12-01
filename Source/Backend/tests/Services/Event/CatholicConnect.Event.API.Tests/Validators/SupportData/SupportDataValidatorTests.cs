@@ -29,7 +29,7 @@ namespace CatholicConnect.Event.API.Tests.Validators.SupportData
 
         [Theory]
         [InlineData(0)]
-        [InlineData(10)]
+        [InlineData(11)]
         [InlineData(-1)]
         public void Dto_NodeOutOfRange_FailsWithNodeInvalid(int node)
         {
@@ -100,7 +100,7 @@ namespace CatholicConnect.Event.API.Tests.Validators.SupportData
         [Fact]
         public void Key_NodeOutOfRange_FailsWithNodeInvalid()
         {
-            var errors = new SupportDataKeyDTOValidator().Validate(new SupportDataKeyDTO { NodeId = 10, Id = 9 }).Errors;
+            var errors = new SupportDataKeyDTOValidator().Validate(new SupportDataKeyDTO { NodeId = 11, Id = 9 }).Errors;
 
             Assert.Equal([EventMessages.SupportDataNodeInvalid], errors.Select(error => error.ErrorMessage));
         }
@@ -121,7 +121,7 @@ namespace CatholicConnect.Event.API.Tests.Validators.SupportData
 
         [Theory]
         [InlineData(0)]
-        [InlineData(10)]
+        [InlineData(11)]
         public void Query_NodeOutOfRange_FailsWithNodeInvalid(int node)
         {
             var errors = new SupportDataQueryDTOValidator().Validate(new SupportDataQueryDTO { NodeId = node }).Errors;

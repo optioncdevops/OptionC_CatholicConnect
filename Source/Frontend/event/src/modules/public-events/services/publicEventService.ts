@@ -1,7 +1,7 @@
-import { unwrapEnvelope, type ApiResponse, type ApiResult } from '@app/api/unwrapEnvelope'
+import { unwrapEnvelope, type ApiResponse, type ApiResult, type PagedResult, type PageQuery } from '@app/api/unwrapEnvelope'
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
-import type { PricePreview, PricePreviewQuery, PublicEventDetail, PublicFileKind, PublicTicketPage } from '../types/PublicEvent.types'
+import type { PricePreview, PricePreviewQuery, PublicEventCard, PublicEventDetail, PublicFileKind, PublicRegistrationForm, PublicTicketPage } from '../types/PublicEvent.types'
 
 const route = (action: string) => apiPath('event', 'PublicEvent', action)
 
@@ -10,9 +10,21 @@ const route = (action: string) => apiPath('event', 'PublicEvent', action)
  * images. Every method returns an `ApiResult` with the API's message (rule F-11); the image is the one exception and returns the file.
  */
 export const publicEventService = {
+  /** One page of the public events that have not ended, searched on the server (the find-events list). */
+  list: async (query: PageQuery): Promise<ApiResult<PagedResult<PublicEventCard>>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<PublicEventCard>>>(route('GetEvents'), { params: query, skipAuthRedirect: true })),
+
   /** The public page of an event; an event that is not public is a 404. */
   get: async (eventId: number): Promise<ApiResult<PublicEventDetail>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<PublicEventDetail>>(route('GetEvent'), { params: { eventId }, skipAuthRedirect: true })),
+
+  /** The event an encrypted public link (the e value of the address) stands for; a token that is not valid is a 404. */
+  resolveLink: async (token: string): Promise<ApiResult<{ eventId: number }>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<{ eventId: number }>>(route('ResolveLink'), { params: { token }, skipAuthRedirect: true })),
+
+  /** The registration form of an event: its title, description and extra questions. */
+  registrationForm: async (eventId: number): Promise<ApiResult<PublicRegistrationForm>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<PublicRegistrationForm>>(route('GetRegistrationForm'), { params: { eventId }, skipAuthRedirect: true })),
 
   /** The live tickets with what is left and their offers of today. */
   tickets: async (eventId: number): Promise<ApiResult<PublicTicketPage>> =>

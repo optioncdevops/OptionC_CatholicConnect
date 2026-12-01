@@ -310,7 +310,6 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
                   <p className="text-xs text-fg-muted">{user.email}</p>
                   <dl className="mt-2 space-y-0.5 text-xs">
                     <div className="flex gap-1.5"><dt className="text-fg-muted">Role</dt><dd className="font-medium text-fg">{user.role}</dd></div>
-                    {(user.parishName ?? user.dioceseName) && <div className="flex gap-1.5"><dt className="text-fg-muted">Organization</dt><dd className="font-medium text-fg">{user.parishName ?? user.dioceseName}</dd></div>}
                   </dl>
                 </>
               )}

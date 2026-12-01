@@ -28,7 +28,7 @@ export const SPEAKER_KINDS: readonly { value: SpeakerKind; label: string; id: st
 export const eventIdFromQuery = (value: string | null): number | undefined => toPositiveInt(value)
 
 /** The address of the speaker list of an event. */
-export const speakerListPath = (eventId: number): string => `/speakers?eventId=${String(eventId)}`
+export const speakerListPath = (eventId: number): string => `/speakers?eventId=${String(eventId)}#sectionSpeakers`
 
 /** The edit identity of the router state, or `undefined` when the state holds no valid event (a page opened without the list). */
 export const toSpeakerFormState = (state: unknown): SpeakerFormState | undefined => {

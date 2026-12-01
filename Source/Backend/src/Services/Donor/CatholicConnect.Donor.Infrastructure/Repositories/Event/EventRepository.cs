@@ -27,7 +27,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Event
         {
             ArgumentNullException.ThrowIfNull(query);
             var parameters = Scoped(DefaultNumber.Five);
-            OrganizationRepository.AddPaging(parameters, query);
+            RepositoryPaging.AddPaging(parameters, query);
             parameters.Add(Params.Common.StatusId, query.StatusId, DbType.Byte);
             parameters.Add(Params.Common.DateFrom, query.DateFrom, DbType.Date);
             parameters.Add(Params.Common.DateTo, query.DateTo, DbType.Date);

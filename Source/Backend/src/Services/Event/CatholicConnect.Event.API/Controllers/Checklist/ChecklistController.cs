@@ -189,6 +189,35 @@ namespace CatholicConnect.Event.API.Controllers.Checklist
         }
 
         /// <summary>
+        /// Sets the status of a task.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Task Status column of the checklist grid.
+        /// Request Flow: Client API PUT (body { taskStatus }) -> ChecklistController.SetTaskStatus() -> IChecklistService.SetTaskStatusAsync() -> Database.
+        /// Validation Details: ChecklistStatusDTOValidator runs before the action; FeatureAccessFilter checks Read/Write on the Checklist feature.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IChecklistService.SetTaskStatusAsync().
+        /// Response Details: Standard ResultArgs with status 200, or 400, 401, 403, 404, 409, 500.
+        /// </remarks>
+        /// <param name="eventId">The event identifier.</param>
+        /// <param name="id">The task identifier.</param>
+        /// <param name="input">The status.</param>
+        /// <returns>The outcome.</returns>
+        /// <response code="200">Updated.</response>
+        /// <response code="400">The status is not Not Started, In Progress or On Hold.</response>
+        /// <response code="403">No Read/Write right on the Checklist feature.</response>
+        /// <response code="404">No such task of the event in the parish.</response>
+        /// <response code="409">The event is Completed or the Checklist module is off.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPut]
+        [ActionName(ApiActionName.Event.SetTaskStatus)]
+        [SwaggerOperation(Summary = EventSwaggerOperationDocs.Checklist.SetTaskStatusSummary, Description = EventSwaggerOperationDocs.Checklist.SetTaskStatusDescription)]
+        public async Task<IActionResult> SetTaskStatus([FromQuery] int eventId, [FromQuery] int id, [FromBody] ChecklistStatusDTO input)
+        {
+            return ApiResultArgs(await service.SetTaskStatusAsync(eventId, id, input), APIHttpType.HttpPut);
+        }
+
+        /// <summary>
         /// Saves the order of the pending tasks.
         /// </summary>
         /// <remarks>

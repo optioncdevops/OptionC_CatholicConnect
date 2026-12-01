@@ -2,16 +2,18 @@ import type { BadgeTone } from '@app/components/ui'
 import { formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
 import { isoDatePart } from '@app/utilities/dateFormat'
 import { emptyToUndefined, idToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
-import type { ParishProfile, ParishProfileFormValues, ParishProfileUpdateInput } from '../types/ParishProfile.types'
+import type { ParishClergyMember, ParishProfile, ParishProfileFormValues, ParishProfileUpdateInput } from '../types/ParishProfile.types'
 
-/** The role ids of the clergy as `dbo.Role` seeds them: 6 Pastor, 11 Associate Pastor, 12 Assistant Pastor. */
+/** The role ids of the clergy as `dbo.Role` seeds them: 6 Pastor, 11 Associate Pastor, 12 Assistant Pastor (the parish priest is a role-6 person flagged `isParishPriest`). */
 export const PASTOR_ROLE_ID = 6
 export const ASSOCIATE_PASTOR_ROLE_ID = 11
+export const ASSISTANT_PASTOR_ROLE_ID = 12
 
-/** The badge tone of a clergy role: the pastor stands out, the associates next, the assistants plain. */
-export const clergyRoleTone = (roleId: number): BadgeTone => {
-  if (roleId === PASTOR_ROLE_ID) return 'primary'
-  return roleId === ASSOCIATE_PASTOR_ROLE_ID ? 'info' : 'neutral'
+/** The badge tone of a clergy member: the parish priest stands out, the pastors next, then the associates, the assistants plain. */
+export const clergyRoleTone = (member: Pick<ParishClergyMember, 'roleId' | 'isParishPriest'>): BadgeTone => {
+  if (member.isParishPriest) return 'primary'
+  if (member.roleId === PASTOR_ROLE_ID) return 'success'
+  return member.roleId === ASSOCIATE_PASTOR_ROLE_ID ? 'info' : 'neutral'
 }
 
 /** The address of the parish on one line (the filled parts of the two lines, the city, the state, the zip code and the country), or `-`. */
@@ -21,11 +23,15 @@ export const parishAddressLine = (parish: ParishProfile): string =>
 /** An empty edit form (shown until the profile arrives). */
 export const emptyParishProfile = (): ParishProfileFormValues => ({
   name: '', patron: '', startedOn: '', establishedOn: '', addressLine1: '', addressLine2: '', city: '', countryId: '', stateId: '', zipCode: '',
-  mobile: '', landline: '', email: '', website: '', landmark: '', history: '', notes: '', vicariateId: '', pastorId: '', associatePastorIds: [], assistantPastorIds: [], logo: [], removeLogo: false,
+  mobile: '', landline: '', email: '', website: '', landmark: '', history: '', notes: '', vicariateId: '', pastorId: '', pastorIds: [], associatePastorIds: [], assistantPastorIds: [], logo: [], removeLogo: false,
 })
 
+/** The ids (as text) of the clergy rows of one role; the parish priest is never one of them. */
+const clergyIdsOf = (clergy: Pick<ParishClergyMember, 'userId' | 'roleId' | 'isParishPriest'>[], roleId: number): string[] =>
+  clergy.filter((member) => !member.isParishPriest && member.roleId === roleId).map((member) => idToText(member.userId))
+
 /** Fills the edit form from the profile: a missing text is an empty field, the ids become text for the selects, the dates `yyyy-MM-dd`, the clergy by role. */
-export const toFormValues = (parish: ParishProfile, clergy: { userId: number; roleId: number }[]): ParishProfileFormValues => ({
+export const toFormValues = (parish: ParishProfile, clergy: Pick<ParishClergyMember, 'userId' | 'roleId' | 'isParishPriest'>[]): ParishProfileFormValues => ({
   name: parish.name,
   patron: parish.patron,
   startedOn: isoDatePart(parish.startedOn),
@@ -45,8 +51,9 @@ export const toFormValues = (parish: ParishProfile, clergy: { userId: number; ro
   notes: parish.notes ?? '',
   vicariateId: idToText(parish.vicariateId),
   pastorId: idToText(parish.pastorId),
-  associatePastorIds: clergy.filter((member) => member.roleId === ASSOCIATE_PASTOR_ROLE_ID).map((member) => idToText(member.userId)),
-  assistantPastorIds: clergy.filter((member) => member.roleId !== ASSOCIATE_PASTOR_ROLE_ID && member.roleId !== PASTOR_ROLE_ID).map((member) => idToText(member.userId)),
+  pastorIds: clergyIdsOf(clergy, PASTOR_ROLE_ID),
+  associatePastorIds: clergyIdsOf(clergy, ASSOCIATE_PASTOR_ROLE_ID),
+  assistantPastorIds: clergyIdsOf(clergy, ASSISTANT_PASTOR_ROLE_ID),
   logo: [],
   removeLogo: false,
 })
@@ -75,6 +82,7 @@ export const toUpdateInput = (v: ParishProfileFormValues): ParishProfileUpdateIn
   notes: emptyToUndefined(v.notes),
   vicariateId: toPositiveInt(v.vicariateId),
   pastorId: toPositiveInt(v.pastorId),
+  pastorIds: toIds(v.pastorIds),
   associatePastorIds: toIds(v.associatePastorIds),
   assistantPastorIds: toIds(v.assistantPastorIds),
   logo: v.logo[0],

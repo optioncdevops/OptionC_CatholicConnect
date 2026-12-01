@@ -49,6 +49,9 @@ namespace CatholicConnect.Donor.Infrastructure.Models.Input.Giving
 
         /// <summary>Gets or sets the prayer intention (at most 200 characters; empty = none).</summary>
         public string? PrayerIntention { get; set; }
+
+        /// <summary>Gets or sets the payment method (contract v3): required for a new donation and for a money pledge paid now; a saved method or a new card / bank account; null when not sent (refused by the validator with the catalog message where it is required).</summary>
+        public PaymentChoiceDTO? Payment { get; set; }
     }
 
     /// <summary>

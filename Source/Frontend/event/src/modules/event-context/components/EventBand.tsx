@@ -29,6 +29,8 @@ export interface EventBandProps {
   eventId: number | undefined
   /** The event name the page already has; it shows at once while the dates load. */
   name: string | undefined
+  /** What sits inside the tab box, under the tabs (the form of the edit page); the other event pages leave it out. */
+  children?: ReactNode
 }
 
 /**
@@ -36,7 +38,7 @@ export interface EventBandProps {
  * status; the header comes first and the tab rows of the event follow it, so the tabs read as belonging to the event (the per-event menu of the legacy EMS: Event Basic Info and the pages its settings allow, in two short rows: the group - Setup, Registration, Promotion, Money - and the pages of the group the shown page belongs to; the group and the page are both shown selected).
  * The dates come from `Event/GetEventById`; until they arrive, or if that call fails, only the name shows, so the page never waits for them.
  */
-export function EventBand({ id, eventId, name }: EventBandProps) {
+export function EventBand({ id, eventId, name, children }: EventBandProps) {
   //#region Hooks
   const band = useEventBand(eventId ?? 0)
   const switches = useEventTabSwitches(eventId ?? 0)
@@ -86,7 +88,7 @@ export function EventBand({ id, eventId, name }: EventBandProps) {
             <Heading id={id} level={3}>{name ?? event?.name}</Heading>
             {event && (
               <Row wrap gap={3}>
-                <Text id={`${id}Schedule`} size="sm" tone="muted">{`${formatDateTime(`${event.startDate}T${event.startTime}`)}  -  ${formatDateTime(`${event.endDate}T${event.endTime}`)} (${event.timeZoneId})`}</Text>
+                <Text id={`${id}Schedule`} size="sm" tone="muted">{`${formatDateTime(`${event.startDate}T${event.startTime}`)}  -  ${formatDateTime(`${event.endDate}T${event.endTime}`)}`}</Text>
                 <Text id={`${id}Location`} size="sm" tone="muted">{event.locationName}</Text>
                 <Badge tone={event.isCompleted ? 'neutral' : 'info'} dot>{event.statusName}</Badge>
               </Row>
@@ -94,12 +96,16 @@ export function EventBand({ id, eventId, name }: EventBandProps) {
           </Stack>
         </Row>
       </PrimaryCard>
-      {tabs.length > 0 && (
+      {(tabs.length > 0 || children) && (
         <PrimaryCard id={`${id}TabCard`}>
-          <ButtonNavbar id={`${id}Tabs`} ariaLabel="Choose Event Page" items={tabs} value={active} onChange={handleTab} />
+          <Stack gap={3}>
+            {tabs.length > 0 && <ButtonNavbar id={`${id}Tabs`} ariaLabel="Choose Event Page" items={tabs} value={active} onChange={handleTab} />}
+            {children ? <EventHeaderSlot /> : null}
+            {children}
+          </Stack>
         </PrimaryCard>
       )}
-      <EventHeaderSlot />
+      {children ? null : <EventHeaderSlot />}
     </Stack>
   )
   //#endregion

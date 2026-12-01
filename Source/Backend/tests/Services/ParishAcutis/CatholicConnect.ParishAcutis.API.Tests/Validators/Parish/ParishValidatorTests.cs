@@ -98,6 +98,7 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Validators.Parish
             input.Website = "https://parish.example.org";
             input.IsMemberRegistrationEnabled = true;
             input.PastorId = 9;
+            input.PastorIds = [13, 14];
             input.AssociatePastorIds = [10, 11];
             input.AssistantPastorIds = [12];
 
@@ -448,6 +449,76 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Validators.Parish
             var input = Valid();
             input.AssociatePastorIds = [10, 11];
             input.AssistantPastorIds = [11];
+
+            Assert.Contains(ParishAcutisMessages.ParishClergyDuplicate, Messages(input));
+        }
+
+        [Fact]
+        public void Add_PastorsWithoutAParishPriest_IsValid()
+        {
+            var input = Valid();
+            input.PastorId = null;
+            input.PastorIds = [13, 14, 15];
+
+            Assert.True(new ParishDTOValidator().Validate(input).IsValid);
+        }
+
+        [Fact]
+        public void Add_PastorIdsNotPositive_GivesTheClergySelectionMessage()
+        {
+            var input = Valid();
+            input.PastorIds = [13, 0];
+
+            Assert.Contains(ParishAcutisMessages.ParishPersonInvalidValue, Messages(input));
+        }
+
+        [Fact]
+        public void Add_MoreThanTheMostPastors_GivesTheClergySelectionMessage()
+        {
+            var input = Valid();
+            input.PastorIds = [.. Enumerable.Range(1, ParishLimits.ClergyMaxCount + 1)];
+
+            Assert.Contains(ParishAcutisMessages.ParishPersonInvalidValue, Messages(input));
+        }
+
+        [Fact]
+        public void Add_ParishPriestAlsoOneOfThePastors_GivesOnlyTheParishPriestMessage()
+        {
+            var input = Valid();
+            input.PastorId = 9;
+            input.PastorIds = [13, 9];
+
+            string[] messages = Messages(input);
+
+            Assert.Contains(ParishAcutisMessages.ParishPriestAlsoPastor, messages);
+            Assert.DoesNotContain(ParishAcutisMessages.ParishClergyDuplicate, messages);
+        }
+
+        [Fact]
+        public void Add_PastorAlsoAnAssociatePastor_GivesTheDuplicateMessage()
+        {
+            var input = Valid();
+            input.PastorIds = [13];
+            input.AssociatePastorIds = [13];
+
+            Assert.Contains(ParishAcutisMessages.ParishClergyDuplicate, Messages(input));
+        }
+
+        [Fact]
+        public void Add_PastorAlsoAnAssistantPastor_GivesTheDuplicateMessage()
+        {
+            var input = Valid();
+            input.PastorIds = [13];
+            input.AssistantPastorIds = [13];
+
+            Assert.Contains(ParishAcutisMessages.ParishClergyDuplicate, Messages(input));
+        }
+
+        [Fact]
+        public void Add_PastorChosenTwiceInPastors_GivesTheDuplicateMessage()
+        {
+            var input = Valid();
+            input.PastorIds = [13, 13];
 
             Assert.Contains(ParishAcutisMessages.ParishClergyDuplicate, Messages(input));
         }

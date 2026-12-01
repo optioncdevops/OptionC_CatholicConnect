@@ -1,7 +1,7 @@
 namespace CatholicConnect.ParishAcutis.Infrastructure.Constants
 {
     /// <summary>
-    /// The category of a diocese or a parish (dbo.Diocese.CustomersType, dbo.Parish.CustomersType, script 607). The values are stored and never change.
+    /// The category of a diocese or a parish (dbo.Diocese.CustomersType, dbo.Parish.CustomersType, script 635). The values are stored and never change.
     /// </summary>
     public enum CustomersType: byte
     {

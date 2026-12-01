@@ -4,6 +4,7 @@ import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueC
 import type {
   ChecklistEventPick,
   ChecklistEventPickQuery,
+  ChecklistFilter,
   ChecklistFormValues,
   ChecklistLookup,
   ChecklistTask,
@@ -32,6 +33,23 @@ export const toChecklistEventOptions = (items: readonly ChecklistEventPick[] | u
 
 /** The categories or the users of the form as the options of a select (the id as text). */
 export const toLookupOptions = (items: readonly ChecklistLookup[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: item.name }))
+
+/** The statuses of a task, as the options of a select. Completed is not one of them: the Done checkbox completes a task. */
+export const TASK_STATUS_OPTIONS: Option[] = [
+  { value: '0', label: 'Not Started' },
+  { value: '1', label: 'In Progress' },
+  { value: '2', label: 'On Hold' },
+]
+
+/** The options of the filter above the list. */
+export const CHECKLIST_FILTER_OPTIONS: Option<ChecklistFilter>[] = [
+  { value: 'all', label: 'All Tasks' },
+  { value: 'pending', label: 'Pending' },
+  { value: 'completed', label: 'Completed' },
+]
+
+/** The filter named in a select value; All Tasks when the value is not one of them. */
+export const filterFromValue = (value: string): ChecklistFilter => (value === 'pending' || value === 'completed' ? value : 'all')
 
 /** The pending tasks of a checklist, in the order the API sent them. */
 export const pendingTasks = (items: readonly ChecklistTask[]): ChecklistTask[] => items.filter((task) => !task.isCompleted)
@@ -72,14 +90,15 @@ export const toTaskIds = (tasks: readonly ChecklistTask[]): number[] => tasks.ma
 export const dueDateValue = (task: ChecklistTask | null): string => isoDatePart(task?.dueDate)
 
 /** A new task form: nothing typed, pending. */
-export const emptyTask = (): ChecklistFormValues => ({ title: '', dueDate: '', categoryId: null, assignedUserId: null, isCompleted: false })
+export const emptyTask = (): ChecklistFormValues => ({ title: '', dueDate: '', categoryId: null, assignedContactId: null, taskStatus: '0', isCompleted: false })
 
 /** Fills the edit form from the API task. */
 export const toFormValues = (task: ChecklistTask): ChecklistFormValues => ({
   title: task.title,
   dueDate: dueDateValue(task),
   categoryId: idToText(task.categoryId) || null,
-  assignedUserId: idToText(task.assignedUserId) || null,
+  assignedContactId: idToText(task.assignedContactId) || null,
+  taskStatus: String(task.taskStatus),
   isCompleted: task.isCompleted,
 })
 
@@ -88,9 +107,7 @@ export const toInput = (values: ChecklistFormValues): ChecklistTaskInput => ({
   title: values.title.trim(),
   dueDate: emptyToUndefined(values.dueDate) ?? null,
   categoryId: toPositiveInt(values.categoryId) ?? null,
-  assignedUserId: toPositiveInt(values.assignedUserId) ?? null,
+  assignedContactId: toPositiveInt(values.assignedContactId) ?? null,
   isCompleted: values.isCompleted,
+  taskStatus: Number(values.taskStatus),
 })
-
-/** The body of a task typed in the quick add box: a pending task with only a name. */
-export const toQuickInput = (title: string): ChecklistTaskInput => ({ title: title.trim(), dueDate: null, categoryId: null, assignedUserId: null, isCompleted: false })

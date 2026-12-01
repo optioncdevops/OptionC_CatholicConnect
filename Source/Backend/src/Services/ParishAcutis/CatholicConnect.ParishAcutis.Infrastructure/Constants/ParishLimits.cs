@@ -36,7 +36,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Constants
         /// <summary>The longest stored logo file name (dbo.Parish.LogoFileName nvarchar(255)).</summary>
         public const int LogoFileNameMaxLength = 255;
 
-        /// <summary>The most associate pastors (and the most assistant pastors) a new parish can be given.</summary>
+        /// <summary>The most pastors (and the most associate pastors, and the most assistant pastors) a new parish can be given.</summary>
         public const int ClergyMaxCount = 100;
 
         /// <summary>The size of the SQL parameter that carries a clergy list as a JSON array of identifiers (100 identifiers of at most 11 digits plus separators fit).</summary>

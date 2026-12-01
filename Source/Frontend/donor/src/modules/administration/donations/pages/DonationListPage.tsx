@@ -149,7 +149,7 @@ export default function DonationListPage() {
       </FilterBar>
       <ButtonNavbar id="navDonations" ariaLabel="Choose Donation Type" items={TABS} value={tab} onChange={setTab} />
       <Show when={tab === 'online'}>
-        <OnlineDonationsTable key={tableKey} filter={applied} pageTitle={PAGE_TITLE} onOpenDonor={handleOpenDonor} />
+        <OnlineDonationsTable key={tableKey} filter={applied} pageTitle={PAGE_TITLE} canWrite={access.canWrite} onOpenDonor={handleOpenDonor} />
       </Show>
       <Show when={tab === 'inHand'}>
         <InHandDonationsTable key={tableKey} filter={applied} pageTitle={PAGE_TITLE} onOpenDonor={handleOpenDonor} />

@@ -263,21 +263,21 @@ namespace CatholicConnect.Event.Application.Tests.Services.Event
             Assert.Equal(message, result.StatusMessage);
         }
 
+        /// <summary>An event that has started (Ongoing or Past, not Completed) is edited like an upcoming one: the procedure is called once and decides.</summary>
         [Theory]
         [InlineData("Ongoing")]
         [InlineData("Past")]
-        public async Task UpdateEventAsync_EventHasStarted_ReturnsConflictWithoutCallingTheProcedure(string phase)
+        public async Task UpdateEventAsync_EventHasStarted_UpdatesIt(string phase)
         {
             _repository.Row = new EventDetailResult { Id = 5, Phase = phase };
 
-            var result = await Service().UpdateEventAsync(5, new EventDTO());
+            var result = await Service().UpdateEventAsync(5, new EventDTO { Name = "Fair" });
 
-            Assert.Equal(ErrorCodes.Conflict, result.StatusCode);
-            Assert.Equal(EventMessages.EventNotUpcoming, result.StatusMessage);
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(1, _repository.Calls);
         }
 
-        /// <summary>A Completed event that has also started answers with the more specific Completed message, from the procedure, not the Upcoming-only message.</summary>
+        /// <summary>A Completed event answers with the Completed message from the procedure.</summary>
         [Fact]
         public async Task UpdateEventAsync_CompletedPastEvent_ReturnsCompletedConflict()
         {
@@ -288,7 +288,7 @@ namespace CatholicConnect.Event.Application.Tests.Services.Event
 
             Assert.Equal(ErrorCodes.Conflict, result.StatusCode);
             Assert.Equal(EventMessages.EventCompleted, result.StatusMessage);
-            Assert.Equal(2, _repository.Calls);
+            Assert.Equal(1, _repository.Calls);
         }
 
         [Fact]
@@ -299,7 +299,7 @@ namespace CatholicConnect.Event.Application.Tests.Services.Event
             var result = await Service().UpdateEventAsync(5, new EventDTO { Name = "Fair" });
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
-            Assert.Equal(2, _repository.Calls);
+            Assert.Equal(1, _repository.Calls);
         }
 
         [Theory]
@@ -451,6 +451,127 @@ namespace CatholicConnect.Event.Application.Tests.Services.Event
 
             Assert.Equal(code, result.StatusCode);
             Assert.Equal(message, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task ArchiveEventAsync_Done_ReturnsSuccessWithArchivedSuccessfully()
+        {
+            _repository.Outcome = new EventSaveResult { Result = 1 };
+
+            var result = await Service().ArchiveEventAsync(8);
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(EventMessages.EventArchivedSuccessfully, result.StatusMessage);
+            Assert.Equal(8, _repository.ReceivedId);
+        }
+
+        [Fact]
+        public async Task RestoreEventAsync_Done_ReturnsSuccessWithRestoredSuccessfully()
+        {
+            _repository.Outcome = new EventSaveResult { Result = 1 };
+
+            var result = await Service().RestoreEventAsync(8);
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(EventMessages.EventRestoredSuccessfully, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task ArchiveEventAsync_NotFound_Returns404()
+        {
+            _repository.Outcome = Outcome(EventSaveStatus.NotFound);
+
+            var result = await Service().ArchiveEventAsync(8);
+
+            Assert.Equal(ErrorCodes.NotFound, result.StatusCode);
+            Assert.Equal(ErrorMessages.NoRecordFound, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task ArchiveEventAsync_NoUser_ReturnsUnAuthorizedWithoutCallingTheRepository()
+        {
+            var result = await Service(TestUsers.Anonymous()).ArchiveEventAsync(8);
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task RestoreEventAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service().RestoreEventAsync(8);
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+        }
+
+        [Theory]
+        [InlineData(5)]
+        [InlineData(6)]
+        [InlineData(7)]
+        public async Task ArchivedEventIsRefused_UpdateStatusAndGreetings_AnswerConflictWithTheArchivedMessage(int action)
+        {
+            _repository.Outcome = Outcome(EventSaveStatus.Archived);
+            _repository.Row = new EventDetailResult { Id = 8, Phase = EventPhase.Upcoming };
+
+            var result = action switch
+            {
+                5 => await Service().UpdateEventAsync(8, new EventDTO()),
+                6 => await Service().UpdateEventStatusAsync(8, new EventStatusDTO()),
+                _ => await Service().UpdateGreetingsAsync(8, new EventGreetingsDTO())
+            };
+
+            Assert.Equal(ErrorCodes.Conflict, result.StatusCode);
+            Assert.Equal(EventMessages.EventArchived, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task CopyEventAsync_NewId_ReturnsCreatedWithTheIdAndCopiedSuccessfully()
+        {
+            _repository.Outcome = new EventSaveResult { Result = 77 };
+
+            var result = await Service().CopyEventAsync(8);
+
+            Assert.Equal(ErrorCodes.Created, result.StatusCode);
+            Assert.Equal(EventMessages.EventCopied, result.StatusMessage);
+            Assert.Equal(77, result.ResultData);
+            Assert.Equal(8, _repository.ReceivedId);
+        }
+
+        [Theory]
+        [InlineData(EventSaveStatus.NotFound, ErrorCodes.NotFound, ErrorMessages.NoRecordFound)]
+        [InlineData(EventSaveStatus.LookupInvalid, ErrorCodes.UnprocessableEntity, EventMessages.EventLookupInvalid)]
+        [InlineData(EventSaveStatus.NameExists, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
+        public async Task CopyEventAsync_Outcome_MapsTheStatusAndMessage(EventSaveStatus status, int code, string message)
+        {
+            _repository.Outcome = Outcome(status);
+
+            var result = await Service().CopyEventAsync(8);
+
+            Assert.Equal(code, result.StatusCode);
+            Assert.Equal(message, result.StatusMessage);
+            Assert.Null(result.ResultData);
+        }
+
+        [Fact]
+        public async Task CopyEventAsync_NoUser_ReturnsUnAuthorizedWithoutCallingTheRepository()
+        {
+            var result = await Service(TestUsers.Anonymous()).CopyEventAsync(8);
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task CopyEventAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service().CopyEventAsync(8);
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
         }
 
         [Fact]

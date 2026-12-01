@@ -25,6 +25,7 @@ import { familyRoutes } from '@modules/people/families'
 import { familyImportRoutes } from '@modules/people/family-import'
 import { funeralRoutes } from '@modules/sacramental-register/funeral'
 import { generalSettingRoutes } from '@modules/administration/general-settings'
+import { reportSettingRoutes } from '@modules/administration/report-settings'
 import { institutionRoutes } from '@modules/parish/institutions'
 import { liturgyCalendarRoutes } from '@modules/worship-and-scheduling/liturgy-calendar'
 import { massRequestRoutes } from '@modules/worship-and-scheduling/mass-requests'
@@ -83,6 +84,7 @@ export const router = createBrowserRouter([
           ...userRightRoutes,
           ...dataAcquisitionRoutes,
           ...generalSettingRoutes,
+          ...reportSettingRoutes,
           ...profileRoutes,
           ...churchProfileRoutes,
           ...parishProfileRoutes,

@@ -66,36 +66,5 @@ namespace CatholicConnect.Report.API
 
             return services;
         }
-
-        /// <summary>
-        /// Registers the Report Portal pages (/reports): MVC views, the ReportPortal settings, the sign-in session, the sign-in rate limit, and a
-        /// hook on the JWT bearer handler that reads the Report Portal cookie when a request carries no Authorization header (so the viewer page
-        /// and its DXXRDV calls are authenticated without script access to the token). Call after AddAuthenticationSetup.
-        /// </summary>
-        /// <param name="services">The service collection to register into.</param>
-        /// <param name="configuration">Application configuration holding the ReportPortal section.</param>
-        /// <returns>The same service collection for chaining.</returns>
-        public static IServiceCollection AddReportPortalSetup(this IServiceCollection services, IConfiguration configuration)
-        {
-            ArgumentNullException.ThrowIfNull(services);
-            ArgumentNullException.ThrowIfNull(configuration);
-
-            services.AddControllersWithViews();
-            services.Configure<ReportPortalSetting>(configuration.GetSection(ReportPortalSetting.SectionName));
-            services.AddScoped<ReportPortalSession>();
-            services.AddReportPortalRateLimit();
-            services.PostConfigure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, options =>
-            {
-                options.Events ??= new JwtBearerEvents();
-                var next = options.Events.OnMessageReceived;
-                options.Events.OnMessageReceived = async context =>
-                {
-                    await next(context);
-                    context.Token ??= ReportPortalSession.ReadCookieToken(context.Request);
-                };
-            });
-
-            return services;
-        }
     }
 }

@@ -21,8 +21,8 @@ import { SurveyQuestionEditor } from './partials/SurveyQuestionEditor'
 
 /**
  * Create Survey / Edit Survey (`/survey-editor`, Admin, the survey in `location.state`; legacy `admin-survey`) and Default Survey
- * (`/default-survey`, SuperAdmin, menu 106; legacy `default-survey`: no event, the default survey loaded by `Survey/GetDefault`, created when
- * none exists). The image (optional), the Survey Title, the event (required on a create, read only in edit) and the questions; a deleted
+ * (`/default-survey`, Admin, from the Default Survey tab of Survey Details; legacy `default-survey` of the SuperAdmin: no event, the
+ * organisation's own default survey loaded by `Survey/GetDefault`, created when none exists; one per organisation since script 070). The image (optional), the Survey Title, the event (required on a create, read only in edit) and the questions; a deleted
  * question is removed on Save. Save creates or updates the survey, then uploads a newly chosen image, then reports and goes back to the list
  * (the Default Survey page stays, as the legacy reloads it).
  */
@@ -31,7 +31,7 @@ export default function SurveyEditorPage() {
   const navigate = useNavigate()
   const { pathname, state: routeState } = useLocation()
   const isDefault = pathname === SURVEY_PATHS.defaultSurvey
-  const access = useFeatureAccess(isDefault ? SURVEY_PATHS.defaultSurvey : SURVEY_PATHS.list)
+  const access = useFeatureAccess(SURVEY_PATHS.list)
   const defaultKey = useDefaultSurveyKey(isDefault)
   const surveyId = isDefault ? (defaultKey.data !== undefined && defaultKey.data > 0 ? defaultKey.data : undefined) : surveyIdFromState(routeState)
   const isEdit = surveyId !== undefined
@@ -113,7 +113,7 @@ export default function SurveyEditorPage() {
 
   const handleInvalid = (invalid: FieldErrors<SurveyFormValues>) => { notify.error(pageTitle, collectFieldErrorMessages(invalid)) }
 
-  const handleCancel = () => { void navigate(isDefault ? SURVEY_PATHS.dashboard : SURVEY_PATHS.list) }
+  const handleCancel = () => { void navigate(SURVEY_PATHS.list) }
   //#endregion
 
   //#region Render

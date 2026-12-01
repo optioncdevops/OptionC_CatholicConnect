@@ -26,6 +26,8 @@ export interface FormProps {
   readOnly?: boolean
   /** Tight spacing between the fields of a short stack, as on the sign-in page. */
   compact?: boolean
+  /** The form panel draws no surface of its own: the form sits inside a box the page already has (the tab box of an event). */
+  flat?: boolean
   children: ReactNode
 }
 
@@ -40,7 +42,7 @@ type SectionElementProps = { id?: string; title: string; description?: string; i
  * panel the way Diocese Details does. A section inside a `Show` joins the panel when the condition holds, and the required-field note never ends the group. The action bar (`FormActions`) right after the sections becomes the footer of that panel.
  * Anything else (an alert, a section wrapped in another element) stays where it is and ends the group.
  */
-function groupSections(children: ReactNode): ReactNode[] {
+function groupSections(children: ReactNode, flat?: boolean): ReactNode[] {
   const out: ReactNode[] = []
   let group: ReactElement<SectionElementProps>[] = []
   // The action bar that follows the sections becomes the footer of the panel (it sits inside the card, not under it).
@@ -48,7 +50,7 @@ function groupSections(children: ReactNode): ReactNode[] {
   const flush = () => {
     if (group.length === 0) return
     out.push(
-      <FormPanel key={`panel${String(out.length)}`} footer={footer}>
+      <FormPanel key={`panel${String(out.length)}`} footer={footer} flat={flat}>
         {group.map((section) => (
           <FormPanelSection key={section.key ?? section.props.title} id={section.props.id} title={section.props.title} description={section.props.description} icon={section.props.icon}>{section.props.children}</FormPanelSection>
         ))}
@@ -95,7 +97,7 @@ function groupSections(children: ReactNode): ReactNode[] {
 }
 
 /** `<form>` with `noValidate` (zod owns validation, so the browser's own bubbles stay out of the way), a top error slot, an unsaved-changes guard and a view-only mode. */
-export function Form({ id, onSubmit, error, errorTitle, dirty, submitting, readOnly, compact, children }: FormProps) {
+export function Form({ id, onSubmit, error, errorTitle, dirty, submitting, readOnly, compact, flat, children }: FormProps) {
   const guard = useUnsavedChangesGuard({ dirty: dirty ?? false, submitting })
   const errorRef = useRef<HTMLDivElement>(null)
 
@@ -109,7 +111,7 @@ export function Form({ id, onSubmit, error, errorTitle, dirty, submitting, readO
       <form id={id} onSubmit={onSubmit} noValidate data-readonly={readOnly ? 'true' : undefined} className={cn('flex flex-col', compact ? 'gap-1.5' : 'gap-4')}>
         {readOnly && <Alert tone="info">You have view-only access to this record.</Alert>}
         {error && <div ref={errorRef}><Alert tone="danger" title={errorTitle}>{error}</Alert></div>}
-        {groupSections(children)}
+        {groupSections(children, flat)}
       </form>
       {guard}
     </FormReadOnlyContext.Provider>
@@ -153,17 +155,18 @@ export function FormGrid({ cols = 3, children }: { cols?: 1 | 2 | 3 | 4; childre
   return <div className="@container"><div className={`grid gap-x-4 gap-y-2.5 ${map[cols]}`}>{children}</div></div>
 }
 
-/** A field that spans the full width of a `FormGrid`. */
-export function FormSpan({ children }: { children: ReactNode }) {
-  return <div className="col-span-full">{children}</div>
+/** A field that spans the full width of a `FormGrid`; `span` (2 or 3) makes it that many columns wide on a four-column grid and the full width below it. */
+export function FormSpan({ children, span }: { children: ReactNode; span?: 2 | 3 }) {
+  return <div className={span === 2 ? 'col-span-full @4xl:col-span-2' : span === 3 ? 'col-span-full @4xl:col-span-3' : 'col-span-full'}>{children}</div>
 }
 
 /**
  * Cancel / Save buttons. `bar` (the default, for a form page) is the action bar: the buttons of the normal size (36 px) and centred, in the order people expect (Cancel first, the primary action last: a page writes
  * the primary first and `inActionOrder` puts them in the display order), running to the edges of the page (it undoes the page padding; a bar that follows the sections of a form is drawn by `Form` as the footer of the card instead) and sticky to
- * the bottom of the window while the fields scroll. `inline` is the plain row at the right for a dialog, a sign-in style page or a card inside a page.
+ * the bottom of the window while the fields scroll. `centered` is the same plain row, centred (the Change Password card of My Profile). `inline` is the plain row at the right for a dialog, a sign-in style page or a card inside a page.
  */
-export function FormActions({ children, variant = 'bar' }: { children: ReactNode; variant?: 'bar' | 'footer' | 'inline' }) {
+export function FormActions({ children, variant = 'bar' }: { children: ReactNode; variant?: 'bar' | 'footer' | 'inline' | 'centered' }) {
+  if (variant === 'centered') return <div className="flex flex-wrap items-center justify-center gap-2">{inActionOrder(children)}</div>
   if (variant === 'inline') return <div className="flex flex-wrap items-center justify-end gap-2">{inActionOrder(children)}</div>
   // `footer` is the bar as the last part of the form's card (`Form` sets it): the same centred buttons, sticky to the bottom of the window while the card is on screen, with no negative margins.
   if (variant === 'footer') return <div className="sticky bottom-0 z-20 flex flex-wrap items-center justify-center gap-2 bg-surface/95 px-3 py-2 backdrop-blur-md sm:px-4 dark:bg-surface-raised/95">{inActionOrder(children)}</div>

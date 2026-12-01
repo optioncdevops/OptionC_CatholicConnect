@@ -166,8 +166,11 @@ namespace CatholicConnect.Parish.Infrastructure
             /// <summary>The vicariate of the parish (dbo.Vicariate.Id), or NULL.</summary>
             public const string VicariateId = "@VicariateId";
 
-            /// <summary>The pastor of the parish (dbo.UserDetails.Id), or NULL.</summary>
+            /// <summary>The parish priest of the parish (dbo.Parish.PastorId, a dbo.UserDetails.Id), or NULL.</summary>
             public const string PastorId = "@PastorId";
+
+            /// <summary>The pastors who are not the parish priest (dbo.ParishClergy role 6) as a JSON array of user ids.</summary>
+            public const string PastorIds = "@PastorIds";
 
             /// <summary>The associate pastors as a JSON array of user ids.</summary>
             public const string AssociatePastorIds = "@AssociatePastorIds";
@@ -193,6 +196,18 @@ namespace CatholicConnect.Parish.Infrastructure
         {
             /// <summary>The node of the Data Acquisition tree: 1 Song Category, 2 User Role, 3 Study Level, 4 Program, 5 Occupation, 6 Blogs and Forums Category, 7 Blogs and Forums Tag (SupportDataNode).</summary>
             public const string SupportDataId = "@SupportDataId";
+        }
+
+        /// <summary>
+        /// Parameters of the CertificateTemplateController procedure (Parish.usp_CertificateTemplate_Manage) that no other controller uses. The parish and the updater are in Common.
+        /// </summary>
+        public static class CertificateTemplate
+        {
+            /// <summary>The sacrament (tinyint, CertificateSacrament).</summary>
+            public const string SacramentType = "@SacramentType";
+
+            /// <summary>The chosen template (int, Parish.CertificateTemplate.Id).</summary>
+            public const string TemplateId = "@TemplateId";
         }
 
         /// <summary>

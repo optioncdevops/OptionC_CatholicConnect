@@ -2,10 +2,10 @@ import { useId, type ReactNode } from 'react'
 import { claimTitleSlot } from '../layout/pageHeaderSlot'
 import { defaultSectionIcon } from './sectionIcon'
 
-/** One panel for a whole form page: its sections are separated by hairlines inside the one surface, not drawn as cards of their own. */
-export function FormPanel({ children, footer }: { children: ReactNode; /** The last part of the card, under the sections (the Save and Cancel bar of the form). */ footer?: ReactNode }) {
+/** One panel for a whole form page: its sections are separated by hairlines inside the one surface, not drawn as cards of their own. `flat` draws no surface of its own (no border, corners or shadow): the form sits inside a box the page already has, such as the tab box of an event. */
+export function FormPanel({ children, footer, flat }: { children: ReactNode; /** The last part of the card, under the sections (the Save and Cancel bar of the form). */ footer?: ReactNode; flat?: boolean }) {
   return (
-    <div className="divide-y divide-line-strong overflow-clip rounded-2xl border border-line bg-surface shadow-card dark:bg-surface-raised">
+    <div className={flat ? 'divide-y divide-line-strong' : 'divide-y divide-line-strong overflow-clip rounded-2xl border border-line bg-surface shadow-card dark:bg-surface-raised'}>
       <div ref={claimTitleSlot} className="empty:hidden" />
       {children}
       {footer}

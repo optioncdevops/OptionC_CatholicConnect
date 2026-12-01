@@ -5,9 +5,9 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormCheckbox, FormGrid, FormMultiSelect, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSwitch, FormTextField, FormTextarea } from '@app/components/form'
-import { FilterAction, FilterBar, Grid, Show, Stack } from '@app/components/layout'
-import { Button, ConfirmDialog, Icon, SecondaryCard } from '@app/components/ui'
+import { Form, FormActions, FormCheckbox, FormGrid, FormMultiSelect, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormSwitch, FormTextField, FormTextarea } from '@app/components/form'
+import { FilterAction, FilterBar, Grid, Show } from '@app/components/layout'
+import { Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
 import { useDebounce } from '@app/hooks/useDebounce'
 import { todayIsoDate } from '@app/utilities/dateFormat'
@@ -15,7 +15,7 @@ import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { toCurrencyOptions, useUnsavedChangesGuard } from '@modules/event-context'
 import { useContactPicks, useCoordinators, useCreateEvent, useEventContacts, useEventModules, useSaveEventContacts, useSaveEventModules, useUpdateEvent, useUpdateGreetings } from '../../hooks/useEvents'
 import type { ContactPick, EventDetail, EventFormValues, EventOptions } from '../../types/Event.types'
-import { EVENT_MODES, EVENT_MODULE_SWITCHES, EVENT_MODULE_SWITCH_GROUPS, defaultTimeZone, emptyEvent, plannedStatusId, toContactIds, toContactPickOptions, toContactPickQuery, toCoordinatorOptions, toCoordinatorQuery, toEventContactsInput, toFormValues, toGreetingsInput, toInput, toLookupOptions, toModuleFlags, toTimeZoneOptions } from '../../utils/eventUtils'
+import { EVENT_MODES, EVENT_MODULE_SWITCHES, EVENT_MODULE_SWITCH_GROUPS, defaultTimeZone, emptyEvent, plannedStatusId, toContactIds, toContactPickOptions, toContactPickQuery, toCoordinatorOptions, toCoordinatorQuery, toEventContactsInput, toFormValues, toGreetingsInput, toInput, toLookupOptions, toModuleFlags } from '../../utils/eventUtils'
 import { EVENT_FIELD_LIMITS, eventSchema } from '../../validators/Event.validator'
 
 export interface EventFormProps {
@@ -28,8 +28,10 @@ export interface EventFormProps {
   locked: boolean
   /** The title of the page: the title of every toast and of the error alert (rule F-11). */
   pageTitle: string
-  /** Sections that act by their own endpoint (status, images, logo), shown above Save so that nothing sits below it. */
-  children?: ReactNode
+  /** The body of the Cover Images section (the edit page only: it acts by its own endpoint and needs a saved event). */
+  coverImages?: ReactNode
+  /** The body of the Event Logo section (the edit page only, like the cover images). */
+  eventLogo?: ReactNode
 }
 
 const MODE_OPTIONS_BASE = [
@@ -38,11 +40,11 @@ const MODE_OPTIONS_BASE = [
 ]
 
 /**
- * The event form, one for an add and an edit: Basic, Schedule, Where And Who (with the contacts: people of the Contact Directory the participants see on the public page), Money and Greetings. The status is chosen on an add
+ * The event form, one for an add and an edit: Basic (with the where-and-who fields and the contacts: people of the Contact Directory the participants see on the public page), Schedule, Money, Greetings and Event Settings. The status is chosen on an add
  * only; an edit changes it through the Status card. The coordinator is searched on the server (debounced). A saved add or edit opens the read-only view page
  * of the event (`/events/:id`). The API checks every rule again, and answers each refusal with its own message.
  */
-export function EventForm({ event, currentStatusId, options, locked, pageTitle, children }: EventFormProps) {
+export function EventForm({ event, currentStatusId, options, locked, pageTitle, coverImages, eventLogo }: EventFormProps) {
   //#region Hooks
   const navigate = useNavigate()
   const create = useCreateEvent()
@@ -66,7 +68,9 @@ export function EventForm({ event, currentStatusId, options, locked, pageTitle, 
     resolver: zodResolver(eventSchema),
     defaultValues: event ? toFormValues(event) : emptyEvent(defaultTimeZone(options.timeZones), options.defaultCurrencyCode, plannedStatusId(options.statuses)),
   })
-  const [isFundRaising, startDate, startTime, endDate, endTime, currencyCode] = useWatch({ control, name: ['isFundRaising', 'startDate', 'startTime', 'endDate', 'endTime', 'currencyCode'] })
+  const [isFundRaising, startDate, startTime, endDate, endTime] = useWatch({ control, name: ['isFundRaising', 'startDate', 'startTime', 'endDate', 'endTime'] })
+  const [budgetEnabled, donationEnabled, inKindGiftsEnabled] = useWatch({ control, name: ['budgetEnabled', 'donationEnabled', 'inKindGiftsEnabled'] })
+  const moneyEnabled = budgetEnabled || donationEnabled || inKindGiftsEnabled
   //#endregion
 
   //#region Functions
@@ -130,8 +134,8 @@ export function EventForm({ event, currentStatusId, options, locked, pageTitle, 
         if (dirtyFields.contactIds) await saveContacts.mutateAsync(toEventContactsInput(event.id, values))
         if (modulesChanged) await saveModules.mutateAsync({ eventId: event.id, input: toModuleFlags(values) })
         notify.result(pageTitle, result)
-        // A saved edit opens the read-only view of the event.
-        void navigate(`/events/${String(event.id)}`, { replace: true })
+        // A saved edit returns to the events grid.
+        void navigate('/events', { replace: true })
       } else {
         const result = await create.mutateAsync(toInput({ ...values, statusId: values.statusId || plannedStatusId(options.statuses) }))
         await updateGreetings.mutateAsync({ id: result.data, input: toGreetingsInput(values) })
@@ -139,8 +143,8 @@ export function EventForm({ event, currentStatusId, options, locked, pageTitle, 
         // A new event starts with every module on; the switches are sent only when one was changed.
         if (modulesChanged) await saveModules.mutateAsync({ eventId: result.data, input: toModuleFlags(values) })
         notify.result(pageTitle, result)
-        // A saved new event opens the read-only view of the event.
-        void navigate(`/events/${String(result.data)}`, { replace: true })
+        // A saved new event returns to the events grid.
+        void navigate('/events', { replace: true })
       }
     } catch (e) {
       setFormError(errorMessage(e))
@@ -154,30 +158,21 @@ export function EventForm({ event, currentStatusId, options, locked, pageTitle, 
 
   //#region Render
   return (
-    <Form id="formEvent" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
+    <Form id="formEvent" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle} flat={event !== undefined}>
       <FormRequiredNote id="txtEventRequiredNote" />
+      {/* One panel: the sections follow each other in the form, so the form gathers them (Basic, the cover images and the event logo of the edit page, Schedule, Money, Greetings, Event Settings). */}
       <FormSection id="sectionEventBasic" title="Basic">
-        <FormGrid cols={3}>
-          <FormTextField control={control} id="txtEventName" name="name" label="Event Name" required autoFocus placeholder="Enter event name" maxLength={EVENT_FIELD_LIMITS.name} disabled={locked} autoComplete="off" />
-          <FormRadioGroup control={control} id="rdoModeOfEvent" name="modeOfEvent" legend="Mode Of Event" inline options={modeOptions} />
-          <FormTextarea control={control} id="txtaEventDescription" name="description" label="Description" required placeholder="Enter description" rows={2} maxLength={EVENT_FIELD_LIMITS.description} showCount disabled={locked} />
-        </FormGrid>
-      </FormSection>
-
-      <FormSection id="sectionEventSchedule" title="Schedule">
-        <FormGrid cols={3}>
-          <FormTextField control={control} id="dtpEventStartDate" name="startDate" label="Start Date" type="date" required placeholder="Select start date" min={event ? undefined : todayIsoDate()} disabled={locked} />
-          <FormTextField control={control} id="dtpEventStartTime" name="startTime" label="Start Time" type="time" required placeholder="Select start time" disabled={locked} />
-          <FormSelect control={control} id="ddlEventTimeZone" name="timeZoneId" label="Time Zone" required clearable={false} placeholder="Select time zone" options={toTimeZoneOptions(options.timeZones)} disabled={locked} />
-          <FormTextField control={control} id="dtpEventEndDate" name="endDate" label="End Date" type="date" required placeholder="Select end date" min={startDate || undefined} disabled={locked} />
-          <FormTextField control={control} id="dtpEventEndTime" name="endTime" label="End Time" type="time" required placeholder="Select end time" disabled={locked} />
-        </FormGrid>
-      </FormSection>
-
-      <FormSection id="sectionEventWhereAndWho" title="Where And Who">
-        <FormGrid cols={3}>
-          <FormSelect control={control} id="ddlEventLocation" name="locationId" label="Location" required clearable={false} placeholder="Select location" options={toLookupOptions(options.locations)} disabled={locked} />
-          <FormSelect control={control} id="ddlEventCategory" name="categoryId" label="Category" required clearable={false} placeholder="Select category" options={toLookupOptions(options.categories)} disabled={locked} />
+        <FormGrid cols={4}>
+          <FormSpan>
+            <FormGrid cols={2}>
+              <FormTextField control={control} id="txtEventName" name="name" label="Event Name" required autoFocus placeholder="Enter event name" maxLength={EVENT_FIELD_LIMITS.name} disabled={locked} autoComplete="off" />
+              <FormGrid cols={2}>
+                <FormSelect control={control} id="ddlEventLocation" name="locationId" label="Location" required clearable={false} placeholder="Select location" options={toLookupOptions(options.locations)} disabled={locked} />
+                <FormRadioGroup control={control} id="rdoModeOfEvent" name="modeOfEvent" legend="Mode Of Event" inline options={modeOptions} />
+              </FormGrid>
+            </FormGrid>
+          </FormSpan>
+          <FormSelect control={control} id="ddlEventCategory" name="categoryId" label="Event Category" required clearable={false} placeholder="Select category" options={toLookupOptions(options.categories)} disabled={locked} />
           <FormSelect control={control} id="ddlEventType" name="eventTypeId" label="Event Type" placeholder="Select type" options={toLookupOptions(options.eventTypes)} disabled={locked} />
           <FormSelect
             control={control}
@@ -193,33 +188,41 @@ export function EventForm({ event, currentStatusId, options, locked, pageTitle, 
             disabled={locked}
           />
           <FormTextField control={control} id="txtNumberOfParticipants" name="numberOfParticipants" label="Capacity" type="number" required placeholder="Enter capacity" min={EVENT_FIELD_LIMITS.participantsMin} max={EVENT_FIELD_LIMITS.participantsMax} disabled={locked} />
-          <FormMultiSelect
-            control={control}
-            id="ddlEventContacts"
-            name="contactIds"
-            label="Contacts"
-            placeholder="Select contacts"
-            options={contactOptions}
-            onSearch={setContactText}
-            loading={contactPicks.isFetching || savedContacts.isFetching}
-            disabled={locked}
-          />
+          <FormSpan>
+            <FormGrid cols={2}>
+              <FormMultiSelect
+                control={control}
+                id="ddlEventContacts"
+                name="contactIds"
+                label="Event Members"
+                placeholder="Select event members"
+                options={contactOptions}
+                onSearch={setContactText}
+                loading={contactPicks.isFetching || savedContacts.isFetching}
+                disabled={locked}
+              />
+              <FormTextarea control={control} id="txtaEventDescription" name="description" label="Description" required placeholder="Enter description" rows={1} maxLength={EVENT_FIELD_LIMITS.description} showCount disabled={locked} />
+            </FormGrid>
+          </FormSpan>
         </FormGrid>
       </FormSection>
+      <Show when={coverImages ?? eventLogo}>
+        <FormSection id="sectionEventImages" title="Cover Images and Event Logo">
+          <FormGrid cols={2}>
+            {coverImages}
+            {eventLogo}
+          </FormGrid>
+        </FormSection>
+      </Show>
 
-      <FormSection id="sectionEventFundRaising" title="Money">
-        <FilterBar cols={4}>
-          <FormSelect control={control} id="ddlEventCurrency" name="currencyCode" label="Currency" required clearable={false} placeholder="Select currency" options={toCurrencyOptions(options.currencies)} disabled={locked} />
-          <FilterAction>
-            <FormCheckbox control={control} id="chkIsFundRaising" name="isFundRaising" label="Is A Fund Raising Event?" disabled={locked} />
-          </FilterAction>
-          <Show when={isFundRaising}>
-            <FormTextField control={control} id="txtTargetAmount" name="targetAmount" label="Target Amount" type="number" required placeholder="Enter target amount" min={0} step="0.01" endSymbol={currencyCode} disabled={locked} />
-          </Show>
-          <FilterAction>
-            <FormCheckbox control={control} id="chkIsGlobalShare" name="isGlobalShare" label="Share Globally" disabled={locked} />
-          </FilterAction>
-        </FilterBar>
+      {/* The time zone field is hidden for now: the form keeps the zone of the event (a new event starts with the zone of the browser). */}
+      <FormSection id="sectionEventSchedule" title="Schedule">
+        <FormGrid cols={4}>
+          <FormTextField control={control} id="dtpEventStartDate" name="startDate" label="Start Date" type="date" required placeholder="Select start date" min={event ? undefined : todayIsoDate()} disabled={locked} />
+          <FormTextField control={control} id="dtpEventStartTime" name="startTime" label="Start Time" type="time" required placeholder="Select start time" disabled={locked} />
+          <FormTextField control={control} id="dtpEventEndDate" name="endDate" label="End Date" type="date" required placeholder="Select end date" min={startDate || undefined} disabled={locked} />
+          <FormTextField control={control} id="dtpEventEndTime" name="endTime" label="End Time" type="time" required placeholder="Select end time" disabled={locked} />
+        </FormGrid>
       </FormSection>
 
       <FormSection id="sectionEventGreetings" title="Greetings">
@@ -229,33 +232,38 @@ export function EventForm({ event, currentStatusId, options, locked, pageTitle, 
         </FormGrid>
       </FormSection>
 
-      <FormSection
-        id="sectionEventSettings"
-        title="Event Settings"
-        footer={(
-          <FormActions variant="footer">
-            <Show when={!locked}>
-              <Button startIcon={<Icon as={Save} />} id="btnSaveEvent" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+      <FormSection id="sectionEventSettings" title="Event Settings">
+        <Grid cols={3} gap={3}>
+          {EVENT_MODULE_SWITCH_GROUPS.flatMap((group) => EVENT_MODULE_SWITCHES.filter((item) => group.names.includes(item.name))).map((item) => (
+            <FormSwitch key={item.name} control={control} id={item.id} name={item.name} label={item.label} disabled={locked || (item.name === 'donationEnabled' && isFundRaising)} />
+          ))}
+        </Grid>
+      </FormSection>
+
+      {/* Money comes last and is hidden only when the three Money switches above (Budget, Donation, In-Kind Gifts) are all off. */}
+      <Show when={moneyEnabled}>
+        <FormSection id="sectionEventFundRaising" title="Money">
+          <FilterBar cols={4}>
+            <FormSelect control={control} id="ddlEventCurrency" name="currencyCode" label="Currency" required clearable={false} placeholder="Select currency" options={toCurrencyOptions(options.currencies)} disabled={locked} />
+            <FilterAction>
+              <FormCheckbox control={control} id="chkIsFundRaising" name="isFundRaising" label="Is A Fund Raising Event?" disabled={locked} />
+            </FilterAction>
+            <Show when={isFundRaising}>
+              <FormTextField control={control} id="txtTargetAmount" name="targetAmount" label="Target Amount" type="number" required placeholder="Enter target amount" min={0} step="0.01" disabled={locked} />
             </Show>
-            <Button startIcon={<Icon as={X} />} id="btnCancelEvent" variant="outline" onClick={guard.requestLeave} disabled={isSubmitting}>Cancel</Button>
-          </FormActions>
-        )}
-      >
-          <Grid cols={5} gap={3}>
-            {EVENT_MODULE_SWITCH_GROUPS.map((group) => (
-              <SecondaryCard key={group.id} id={group.id} title={group.title}>
-                <Stack gap={2}>
-                  {EVENT_MODULE_SWITCHES.filter((item) => group.names.includes(item.name)).map((item) => (
-                    <FormSwitch key={item.name} control={control} id={item.id} name={item.name} label={item.label} disabled={locked || (item.name === 'donationEnabled' && isFundRaising)} />
-                  ))}
-                </Stack>
-              </SecondaryCard>
-            ))}
-          </Grid>
+            <FilterAction>
+              <FormCheckbox control={control} id="chkIsGlobalShare" name="isGlobalShare" label="Share Globally" disabled={locked} />
+            </FilterAction>
+          </FilterBar>
         </FormSection>
+      </Show>
 
-      {children}
-
+      <FormActions variant={event ? 'centered' : 'bar'}>
+        <Show when={!locked}>
+          <Button startIcon={<Icon as={Save} />} id="btnSaveEvent" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+        </Show>
+        <Button startIcon={<Icon as={X} />} id="btnCancelEvent" variant="outline" onClick={guard.requestLeave} disabled={isSubmitting}>Cancel</Button>
+      </FormActions>
       <ConfirmDialog id="dlgDiscardEvent" {...guard.dialogProps} />
     </Form>
   )

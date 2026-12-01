@@ -19,6 +19,8 @@ export const pageTitleSlot = {
   set(element: HTMLElement | null): void {
     if (element === null || slot === null) {
       if (element !== null && element.closest('[role="dialog"]')) return
+      // On an event page the title band always sits under the event tabs (the one place on every tab), never inside a form panel.
+      if (element !== null && eventHeaderSlot.get() !== null) return
       slot = element
       listeners.forEach((listener) => { listener() })
     }

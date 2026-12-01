@@ -54,8 +54,8 @@ namespace CatholicConnect.ParishAcutis.API.Validators.Parish
     }
 
     /// <summary>
-    /// FluentValidation validator for ParishDTO (add): the shared rules, the diocese, the pastor and clergy selections (valid identifiers, at most 100 per
-    /// list, nobody chosen twice) and the administrator account: name, gender and e-mail (lengths of dbo.UserDetails) and the password (8 to 40 characters with
+    /// FluentValidation validator for ParishDTO (add): the shared rules, the diocese, the parish priest, pastors and clergy selections (valid identifiers, at
+    /// most 100 per list, nobody chosen twice, the parish priest not also one of the pastors) and the administrator account: name, gender and e-mail (lengths of dbo.UserDetails) and the password (8 to 40 characters with
     /// an upper-case letter, a lower-case letter, a digit and a special character, the legacy create rule with every special character allowed) typed twice.
     /// </summary>
     public class ParishDTOValidator: AbstractValidator<ParishDTO>
@@ -71,7 +71,9 @@ namespace CatholicConnect.ParishAcutis.API.Validators.Parish
             RuleFor(input => input.PastorId).GreaterThan(0).WithMessage(ParishAcutisMessages.ParishPersonInvalidValue).When(input => input.PastorId.HasValue);
             RuleFor(input => input.AssociatePastorIds).Must(ids => ids is not null && ids.Count <= ParishLimits.ClergyMaxCount && ids.All(id => id > 0)).WithMessage(ParishAcutisMessages.ParishPersonInvalidValue);
             RuleFor(input => input.AssistantPastorIds).Must(ids => ids is not null && ids.Count <= ParishLimits.ClergyMaxCount && ids.All(id => id > 0)).WithMessage(ParishAcutisMessages.ParishPersonInvalidValue);
-            RuleFor(input => input).Must(input => input.AssociatePastorIds.Concat(input.AssistantPastorIds).Concat(input.PastorId.HasValue ? [input.PastorId.Value] : []).GroupBy(id => id).All(group => group.Count() == 1)).WithName(nameof(ParishDTO.AssociatePastorIds)).WithMessage(ParishAcutisMessages.ParishClergyDuplicate);
+            RuleFor(input => input.PastorIds).Must(ids => ids is not null && ids.Count <= ParishLimits.ClergyMaxCount && ids.All(id => id > 0)).WithMessage(ParishAcutisMessages.ParishPersonInvalidValue);
+            RuleFor(input => input.PastorIds).Must((input, ids) => !input.PastorId.HasValue || ids is null || !ids.Contains(input.PastorId.Value)).WithMessage(ParishAcutisMessages.ParishPriestAlsoPastor);
+            RuleFor(input => input).Must(input => input.AssociatePastorIds.Concat(input.AssistantPastorIds).Concat(input.PastorIds).Concat(input.PastorId.HasValue ? [input.PastorId.Value] : []).GroupBy(id => id).All(group => group.Count() == 1)).WithName(nameof(ParishDTO.AssociatePastorIds)).WithMessage(ParishAcutisMessages.ParishClergyDuplicate).When(input => input.AssociatePastorIds is not null && input.AssistantPastorIds is not null && input.PastorIds is not null && !(input.PastorId.HasValue && input.PastorIds.Contains(input.PastorId.Value)));
             RuleFor(input => input.AdminFirstName).NotEmpty().WithMessage(ParishAcutisMessages.FirstNameRequired).MaximumLength(ParishLimits.AdminNameMaxLength).WithMessage(ParishAcutisMessages.FirstNameTooLong);
             RuleFor(input => input.AdminLastName).NotEmpty().WithMessage(ParishAcutisMessages.LastNameRequired).MaximumLength(ParishLimits.AdminNameMaxLength).WithMessage(ParishAcutisMessages.LastNameTooLong);
             RuleFor(input => input.AdminGender).NotNull().WithMessage(ParishAcutisMessages.GenderRequired).Must(gender => gender is UserLimits.GenderMale or UserLimits.GenderFemale).WithMessage(ParishAcutisMessages.GenderRequired);

@@ -1,6 +1,6 @@
 # ParishAcutis login history and Last Login
 
-Added on 2026-12-01 (script `612_ParishAcutis_UserLoginHistory.sql`) at the owner's request: the Acutis portal records who signed in, when, from which address and browser, and the User Details grid shows each user's latest sign-in.
+Added on 2026-12-01 (script `639_ParishAcutis_UserLoginHistory.sql`) at the owner's request: the Acutis portal records who signed in, when, from which address and browser, and the User Details grid shows each user's latest sign-in.
 
 ## What is stored
 
@@ -24,4 +24,4 @@ The API reads them from the request (never from the body): the address is the la
 
 `User/GetUsers` and `User/GetUser` return `lastLoginOn`; the list sorts on it (`sortBy=lastLoginOn`, a user who never signed in comes last when descending). The grid column is "Last Login" (the browser's time zone, a dash when empty).
 
-Check script: `Source/Tests/Database/ParishAcutis/user-login-history/db-test-612-login-history.sql`.
+Check script: `Source/Tests/Database/ParishAcutis/user-login-history/db-test-639-login-history.sql`.

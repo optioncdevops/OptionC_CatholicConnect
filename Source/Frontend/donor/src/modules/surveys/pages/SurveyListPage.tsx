@@ -45,7 +45,7 @@ export default function SurveyListPage() {
       />
       <PagePanel>
       <ButtonNavbar id="navSurveys" ariaLabel="Choose Survey" items={TABS} value={tab} onChange={setTab} />
-      <Show when={tab === 'survey'} fallback={<DefaultSurveyTab pageTitle={PAGE_TITLE} />}>
+      <Show when={tab === 'survey'} fallback={<DefaultSurveyTab pageTitle={PAGE_TITLE} canWrite={access.canWrite} />}>
         <EventSurveysTab canWrite={access.canWrite} pageTitle={PAGE_TITLE} />
       </Show>
       </PagePanel>

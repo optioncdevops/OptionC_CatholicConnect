@@ -27,6 +27,9 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.PastorTransfer
         /// <summary>Gets or sets the name of the current role.</summary>
         public string RoleName { get; set; } = string.Empty;
 
+        /// <summary>Gets or sets a value indicating whether the person is the parish priest of the parish he serves (the grid then shows "Parish Priest" as the role).</summary>
+        public bool IsParishPriest { get; set; }
+
         /// <summary>Gets or sets the date the open posting started, or null when the person has none.</summary>
         public DateTime? DateFrom { get; set; }
 
@@ -72,7 +75,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.PastorTransfer
         /// <summary>The call holds no move.</summary>
         NoMoves = -7,
 
-        /// <summary>Two pastors (role 6) are sent to the same parish.</summary>
+        /// <summary>Two parish priests (role 6 as parish priest) are sent to the same parish.</summary>
         PastorConflict = -6,
 
         /// <summary>The target parish is not a live main parish of the diocese.</summary>

@@ -125,6 +125,36 @@ namespace CatholicConnect.Event.Application.Tests.Services
             ReceivedId = id;
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Outcome);
         }
+
+        /// <summary>Records the identifier and returns the configured outcome.</summary>
+        /// <param name="id">The event identifier.</param>
+        /// <returns>The configured outcome.</returns>
+        public Task<EventSaveResult> ArchiveEventAsync(int id)
+        {
+            Calls++;
+            ReceivedId = id;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Outcome);
+        }
+
+        /// <summary>Records the identifier and returns the configured outcome.</summary>
+        /// <param name="id">The event identifier.</param>
+        /// <returns>The configured outcome.</returns>
+        public Task<EventSaveResult> RestoreEventAsync(int id)
+        {
+            Calls++;
+            ReceivedId = id;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Outcome);
+        }
+
+        /// <summary>Records the identifier and returns the configured outcome.</summary>
+        /// <param name="id">The identifier of the event to copy.</param>
+        /// <returns>The configured outcome.</returns>
+        public Task<EventSaveResult> CopyEventAsync(int id)
+        {
+            Calls++;
+            ReceivedId = id;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Outcome);
+        }
     }
 
     /// <summary>

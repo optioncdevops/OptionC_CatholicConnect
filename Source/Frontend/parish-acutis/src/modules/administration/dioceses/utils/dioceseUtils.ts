@@ -1,7 +1,7 @@
 import { formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
 import { idToText, emptyToUndefined, toPositiveInt } from '@app/utilities/valueConvert'
 import { isoDatePart } from '@app/utilities/dateFormat'
-import type { Diocese, DioceseAdminGender, DioceseCustomersType, DioceseReportFilters, LoginTransfer, DioceseCreateInput, DioceseFormValues, DioceseInput, DioceseSummary, DioceseUpdateInput } from '../types/Diocese.types'
+import type { Diocese, DioceseAdminGender, DioceseCustomersType, LoginTransfer, DioceseCreateInput, DioceseFormValues, DioceseInput, DioceseSummary, DioceseUpdateInput } from '../types/Diocese.types'
 
 /** The routes of the diocese screens (rule F-22): the list, the add and edit form (the id travels in `location.state`) and the users of one diocese. */
 export const DIOCESE_PATHS = Object.freeze({
@@ -9,17 +9,7 @@ export const DIOCESE_PATHS = Object.freeze({
   add: '/add-diocese-details',
   edit: '/edit-diocese-details',
   users: '/diocese-users',
-  report: '/diocese-report',
 } as const)
-
-/** The name of the report the Report API prints for the Diocese Report page (`PrintCatalog.DioceseList` in the backend). */
-export const DIOCESE_LIST_REPORT = 'DioceseList'
-
-/** The choices of the status filter of the Diocese Report; the values are the Report API's `isClosed` values, so no mapping is needed. Cleared = all. */
-export const DIOCESE_REPORT_STATUS_OPTIONS = Object.freeze([{ value: 'false', label: 'Open' }, { value: 'true', label: 'Closed' }] as const)
-
-/** The filters the Diocese Report page starts with: every diocese. */
-export const INITIAL_DIOCESE_REPORT_FILTERS: DioceseReportFilters = Object.freeze({ search: '', isClosed: '' })
 
 /** The categories of a diocese (Customers Type); the values are what the API stores (1 to 4). */
 export const DIOCESE_CUSTOMERS_TYPE_OPTIONS = Object.freeze([

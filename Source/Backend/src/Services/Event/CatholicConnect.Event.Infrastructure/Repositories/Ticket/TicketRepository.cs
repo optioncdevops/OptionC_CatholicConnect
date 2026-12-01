@@ -121,7 +121,7 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Ticket
             parameters.Add(Params.Common.ParishId, userContext.ParishId, DbType.Int32);
             parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
             parameters.Add(Params.Common.EventId, eventId, DbType.Int32);
-            parameters.Add(Params.Ticket.TicketTypeId, input.TicketTypeId, DbType.Int32);
+            parameters.Add(Params.Ticket.TicketName, input.TicketName.Trim(), DbType.String, size: TicketLimits.NameMaxLength);
             parameters.Add(Params.Common.IsPaid, input.IsPaid, DbType.Boolean);
             parameters.Add(Params.Ticket.Price, input.Price, DbType.Decimal);
             parameters.Add(Params.Common.Quantity, input.Quantity, DbType.Int32);
@@ -162,7 +162,7 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Ticket
             parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
             parameters.Add(Params.Common.EventId, eventId, DbType.Int32);
             parameters.Add(Params.Common.Id, id, DbType.Int32);
-            parameters.Add(Params.Ticket.TicketTypeId, input.TicketTypeId, DbType.Int32);
+            parameters.Add(Params.Ticket.TicketName, input.TicketName.Trim(), DbType.String, size: TicketLimits.NameMaxLength);
             parameters.Add(Params.Common.IsPaid, input.IsPaid, DbType.Boolean);
             parameters.Add(Params.Ticket.Price, input.Price, DbType.Decimal);
             parameters.Add(Params.Common.Quantity, input.Quantity, DbType.Int32);

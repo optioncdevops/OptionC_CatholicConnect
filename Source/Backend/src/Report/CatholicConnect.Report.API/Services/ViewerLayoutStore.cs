@@ -7,10 +7,9 @@ namespace CatholicConnect.Report.API.Services
     /// thrown as a FaultException carrying the service's StatusMessage, which the viewer shows unchanged.
     /// </summary>
     /// <param name="reportService">The report data service.</param>
-    /// <param name="dioceseListValidator">The validator of the Diocese List filters.</param>
     /// <param name="baptismCertificateValidator">The validator of the Baptism Certificate entry.</param>
     /// <param name="certificateValidator">The validator of the entry of the Confirmation, First Holy Communion and Holy Matrimony Certificates.</param>
-    public class ViewerLayoutStore(IReportService reportService, IValidator<DioceseListReportQueryDTO> dioceseListValidator, IValidator<BaptismCertificateReportQueryDTO> baptismCertificateValidator, IValidator<CertificateReportQueryDTO> certificateValidator): ReportStorageWebExtension
+    public class ViewerLayoutStore(IReportService reportService, IValidator<BaptismCertificateReportQueryDTO> baptismCertificateValidator, IValidator<CertificateReportQueryDTO> certificateValidator): ReportStorageWebExtension
     {
         /// <summary>
         /// Reports are never saved from the viewer.
@@ -30,12 +29,13 @@ namespace CatholicConnect.Report.API.Services
         public override bool IsValidUrl(string url)
         {
             ArgumentNullException.ThrowIfNull(url);
-            using var report = LayoutFactory.GetReport(url.Split('?', 2)[0]);
+            using var report = LayoutFactory.GetReport(url);
             return report != null;
         }
 
         /// <summary>
-        /// Gives the layout of the named report, without data.
+        /// Gives the layout of the named report, without data: the layout of the URL's "template" parameter (the parish's Report Settings choice), or the
+        /// Standard layout when the parameter is missing or unknown (LayoutFactory.GetReport).
         /// </summary>
         /// <param name="url">The report URL.</param>
         /// <returns>The report layout as XML.</returns>
@@ -43,7 +43,7 @@ namespace CatholicConnect.Report.API.Services
         public override byte[] GetData(string url)
         {
             ArgumentNullException.ThrowIfNull(url);
-            using var report = LayoutFactory.GetReport(url.Split('?', 2)[0]) ?? throw new FaultException(ReportMessages.ReportNotFound);
+            using var report = LayoutFactory.GetReport(url) ?? throw new FaultException(ReportMessages.ReportNotFound);
             using var stream = new MemoryStream();
             report.SaveLayoutToXml(stream);
             return stream.ToArray();
@@ -53,15 +53,11 @@ namespace CatholicConnect.Report.API.Services
         /// Fills the report with its data once the viewer has loaded the layout.
         /// </summary>
         /// <remarks>
-        /// Diocese List: the URL parameters become a DioceseListReportQueryDTO (an absent status means all; a status other than true or false
-        /// is refused), DioceseListReportQueryDTOValidator checks it, and IReportService.GetDioceseListReportAsync reads the rows.
-        /// Users: the designer layout DXItem over the same rows, so it takes the same parameters and the same checks; setting DataSource
-        /// replaces the design-time ObjectDataSource of the layout.
         /// Baptism Certificate: the "id" parameter becomes a BaptismCertificateReportQueryDTO (a missing or non-numeric id is 0),
         /// BaptismCertificateReportQueryDTOValidator refuses anything but a positive number, and IReportService.GetBaptismCertificateReportAsync reads
         /// the one row (Parish token, right on the "Baptism Report" feature, entry of the token's parish).
         /// Confirmation, First Holy Communion and Holy Matrimony Certificates: the same, with a CertificateReportQueryDTO checked by CertificateReportQueryDTOValidator
-        /// and IReportService.GetConfirmationCertificateReportAsync, GetEucharistCertificateReportAsync or GetMatrimonyCertificateReportAsync (right on the
+        /// and IReportService.GetConfirmationCertificateReportAsync, GetHolyCommunionCertificateReportAsync or GetMatrimonyCertificateReportAsync (right on the
         /// "Confirmation Report", "Holy Eucharist Report" or "Matrimony Report" feature).
         /// </remarks>
         /// <param name="url">The report URL with its parameters.</param>
@@ -76,36 +72,6 @@ namespace CatholicConnect.Report.API.Services
             var parameters = QueryHelpers.ParseQuery(parts.Length > 1 ? parts[1] : string.Empty);
             switch (parts[0])
             {
-                case PrintCatalog.DioceseList:
-                case PrintCatalog.Users:
-                    string isClosedText = parameters.TryGetValue(PrintCatalog.IsClosedParameter, out var isClosedValue) ? isClosedValue.ToString() : string.Empty;
-                    bool? isClosed = null;
-                    if (!string.IsNullOrEmpty(isClosedText))
-                    {
-                        isClosed = bool.TryParse(isClosedText, out bool closed) ? closed : throw new FaultException(ReportMessages.IsClosedInvalid);
-                    }
-
-                    var query = new DioceseListReportQueryDTO
-                    {
-                        Search = parameters.TryGetValue(PrintCatalog.SearchParameter, out var search) && !string.IsNullOrWhiteSpace(search) ? search.ToString().Trim() : null,
-                        IsClosed = isClosed,
-                        SortBy = parameters.TryGetValue(PrintCatalog.SortByParameter, out var sortBy) && !string.IsNullOrWhiteSpace(sortBy) ? sortBy.ToString() : null,
-                        SortDescending = parameters.TryGetValue(PrintCatalog.SortDescendingParameter, out var descending) && bool.TryParse(descending.ToString(), out bool isDescending) && isDescending,
-                    };
-                    var validation = await dioceseListValidator.ValidateAsync(query);
-                    if (!validation.IsValid)
-                    {
-                        throw new FaultException(string.Join(" ", validation.Errors.Select(error => error.ErrorMessage)));
-                    }
-
-                    var result = await reportService.GetDioceseListReportAsync(query);
-                    if (result.StatusCode != ErrorCodes.Success || result.ResultData is not List<DioceseListReportResult> rows)
-                    {
-                        throw new FaultException(result.StatusMessage);
-                    }
-
-                    report.DataSource = rows;
-                    break;
                 case PrintCatalog.BaptismCertificate:
                     var certificateQuery = new BaptismCertificateReportQueryDTO
                     {
@@ -144,24 +110,24 @@ namespace CatholicConnect.Report.API.Services
 
                     report.DataSource = confirmationRows;
                     break;
-                case PrintCatalog.EucharistCertificate:
-                    var eucharistQuery = new CertificateReportQueryDTO
+                case PrintCatalog.HolyCommunionCertificate:
+                    var holyCommunionQuery = new CertificateReportQueryDTO
                     {
-                        Id = parameters.TryGetValue(PrintCatalog.IdParameter, out var eucharistId) ? ConversionHelper.ToInt32(eucharistId.ToString()) : 0,
+                        Id = parameters.TryGetValue(PrintCatalog.IdParameter, out var holyCommunionId) ? ConversionHelper.ToInt32(holyCommunionId.ToString()) : 0,
                     };
-                    var eucharistValidation = await certificateValidator.ValidateAsync(eucharistQuery);
-                    if (!eucharistValidation.IsValid)
+                    var holyCommunionValidation = await certificateValidator.ValidateAsync(holyCommunionQuery);
+                    if (!holyCommunionValidation.IsValid)
                     {
-                        throw new FaultException(string.Join(" ", eucharistValidation.Errors.Select(error => error.ErrorMessage)));
+                        throw new FaultException(string.Join(" ", holyCommunionValidation.Errors.Select(error => error.ErrorMessage)));
                     }
 
-                    var eucharistResult = await reportService.GetEucharistCertificateReportAsync(eucharistQuery);
-                    if (eucharistResult.StatusCode != ErrorCodes.Success || eucharistResult.ResultData is not List<EucharistCertificateReportResult> eucharistRows)
+                    var holyCommunionResult = await reportService.GetHolyCommunionCertificateReportAsync(holyCommunionQuery);
+                    if (holyCommunionResult.StatusCode != ErrorCodes.Success || holyCommunionResult.ResultData is not List<HolyCommunionCertificateReportResult> holyCommunionRows)
                     {
-                        throw new FaultException(eucharistResult.StatusMessage);
+                        throw new FaultException(holyCommunionResult.StatusMessage);
                     }
 
-                    report.DataSource = eucharistRows;
+                    report.DataSource = holyCommunionRows;
                     break;
                 case PrintCatalog.MatrimonyCertificate:
                     var matrimonyQuery = new CertificateReportQueryDTO

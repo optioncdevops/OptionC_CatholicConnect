@@ -88,14 +88,17 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>The Data Acquisition page (menu "Settings" > "Data Acquisition").</summary>
         DataAcquisition = 36,
 
-        /// <summary>The Religious Congregations menu group (Church Profile section, beside Institutes); it has no page of its own (script 146).</summary>
+        /// <summary>The Religious Congregations menu group (Church Profile section, beside Institutes); it has no page of its own (script 464).</summary>
         ReligiousCongregations = 70,
 
-        /// <summary>The Religious Men Congregations page (menu "Religious Congregations" > "Religious Men Congregations", script 146).</summary>
+        /// <summary>The Religious Men Congregations page (menu "Religious Congregations" > "Religious Men Congregations", script 464).</summary>
         ReligiousMenCongregations = 71,
 
-        /// <summary>The Religious Women Congregations page (menu "Religious Congregations" > "Religious Women Congregations", script 146).</summary>
+        /// <summary>The Religious Women Congregations page (menu "Religious Congregations" > "Religious Women Congregations", script 464).</summary>
         ReligiousWomenCongregations = 72,
+
+        /// <summary>The Institutions page (menu "Institutions", the institution register of phase IN0, script 626).</summary>
+        Institutions = 73,
 
         /// <summary>The U.S. Diocese Directory of the legacy school system (menu "Diocese" > "Diocese Directory").</summary>
         DioceseDirectory = 45,

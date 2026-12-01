@@ -177,9 +177,14 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Parish
         public bool HasLogo { get; set; }
 
         /// <summary>
-        /// Gets or sets the name of the pastor, or null when the parish has none (the pastor is changed in the Diocese portal).
+        /// Gets or sets the name of the parish priest (dbo.Parish.PastorId), or null when the parish has none (the parish priest is changed in the Diocese portal).
         /// </summary>
         public string? PastorName { get; set; }
+
+        /// <summary>
+        /// Gets or sets the names of the other pastors of the parish (dbo.ParishClergy RoleId 6), comma separated and ordered by name, or null when it has none (script 616).
+        /// </summary>
+        public string? PastorNames { get; set; }
 
         /// <summary>
         /// Gets or sets the number of mission parishes of the parish.
@@ -187,7 +192,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Parish
         public int MissionParishCount { get; set; }
 
         /// <summary>
-        /// Gets or sets the number of associate and assistant pastors of the parish.
+        /// Gets or sets the number of associate and assistant pastors of the parish (the pastors of PastorNames are not counted).
         /// </summary>
         public int ClergyCount { get; set; }
 
@@ -271,7 +276,8 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Parish
         public List<DioceseStateOptionResult> States { get; set; } = [];
 
         /// <summary>
-        /// Gets or sets the pastors of the chosen diocese who can be given a parish (empty when no diocese was chosen).
+        /// Gets or sets the pastors of the chosen diocese who can be given a parish (empty when no diocese was chosen): the list of both the Parish Priest and the
+        /// Pastors selects of the form (script 616).
         /// </summary>
         public List<ParishPersonOptionResult> Pastors { get; set; } = [];
 
@@ -362,7 +368,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Parish
         /// <summary>The state does not exist, is not active or does not belong to the country.</summary>
         InvalidState = -6,
 
-        /// <summary>The pastor or a clergy selection is not an active person of the diocese with the right role.</summary>
+        /// <summary>The parish priest, a pastor or a clergy selection is not an active person of the diocese with the right role, a parish priest or pastor is not free, or a person is in two lists.</summary>
         InvalidClergy = -7,
 
         /// <summary>The parish still has mission parishes.</summary>

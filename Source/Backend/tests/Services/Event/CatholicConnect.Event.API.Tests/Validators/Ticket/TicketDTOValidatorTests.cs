@@ -8,7 +8,7 @@ namespace CatholicConnect.Event.API.Tests.Validators.Ticket
     {
         private static TicketDTO Valid()
         {
-            return new TicketDTO { TicketTypeId = 4, IsPaid = true, Price = 25m, Quantity = 60, SalesStartDate = "2030-01-01", SalesStartTime = "09:00", SalesEndDate = "2030-01-10", SalesEndTime = "18:00", MinPerOrder = 1, MaxPerOrder = 10 };
+            return new TicketDTO { TicketName = "General", IsPaid = true, Price = 25m, Quantity = 60, SalesStartDate = "2030-01-01", SalesStartTime = "09:00", SalesEndDate = "2030-01-10", SalesEndTime = "18:00", MinPerOrder = 1, MaxPerOrder = 10 };
         }
 
         private static string[] Messages(TicketDTO input)
@@ -34,13 +34,24 @@ namespace CatholicConnect.Event.API.Tests.Validators.Ticket
             Assert.Empty(Messages(input));
         }
 
-        [Fact]
-        public void TicketType_Missing_FailsWithTicketTypeRequired()
+        [Theory]
+        [InlineData("")]
+        [InlineData("   ")]
+        public void TicketName_Missing_FailsWithTicketNameRequired(string name)
         {
             var input = Valid();
-            input.TicketTypeId = 0;
+            input.TicketName = name;
 
-            Assert.Equal([EventMessages.TicketTypeRequired], Messages(input));
+            Assert.Equal([EventMessages.TicketNameRequired], Messages(input));
+        }
+
+        [Fact]
+        public void TicketName_TooLong_FailsWithTicketNameTooLong()
+        {
+            var input = Valid();
+            input.TicketName = new string('a', 51);
+
+            Assert.Equal([EventMessages.TicketNameTooLong], Messages(input));
         }
 
         [Theory]

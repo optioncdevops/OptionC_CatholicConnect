@@ -2,16 +2,16 @@ namespace CatholicConnect.Donor.API.Controllers.SurveyReport
 {
     /// <summary>
     /// API controller for the survey reports and answered details (legacy get-survey-questions, fetch-survey-report,
-    /// fetch-default-survey-report and fetch-options-values, all without an organisation scope; D-B.15, D-B.17). Admin or SuperAdmin, re-checked
-    /// on the server by DonorRoleAccessFilter; the procedure keeps every read in the caller's scope (the Admin's organisation, the default survey
-    /// for the Admin's events, the SuperAdmin's default survey).
+    /// fetch-default-survey-report and fetch-options-values, all without an organisation scope; D-B.15, D-B.17). Admin only (the SuperAdmin role
+    /// was retired, script 070), re-checked on the server by DonorRoleAccessFilter; the procedure keeps every read in the caller's scope (the
+    /// Admin's organisation: its event surveys, its own default survey, and the shared default survey for its events).
     /// Service Responsibility:
     /// - ISurveyReportService reads the picker, the summary and the respondents, builds the Excel export, and returns ResultArgs.
     /// </summary>
     [Authorize]
     [ApiExplorerSettings(GroupName = SwaggerModuleDoc.Donor)]
     [SwaggerTag(DonorSwaggerOperationDocs.SurveyReport.ControllerDescription)]
-    [DonorRoleAccess(DonorRole.Admin, DonorRole.SuperAdmin)]
+    [DonorRoleAccess(DonorRole.Admin)]
     public class SurveyReportController(ISurveyReportService service): BaseController
     {
         #region GET Methods
@@ -30,7 +30,7 @@ namespace CatholicConnect.Donor.API.Controllers.SurveyReport
         /// <returns>The surveys.</returns>
         /// <response code="200">The surveys.</response>
         /// <response code="401">No valid token.</response>
-        /// <response code="403">The caller is neither an Admin nor the SuperAdmin.</response>
+        /// <response code="403">The caller is not an Admin.</response>
         /// <response code="500">Internal server error occurred.</response>
         [HttpGet]
         [ActionName(ApiActionName.Donor.GetSurveys)]
@@ -56,7 +56,7 @@ namespace CatholicConnect.Donor.API.Controllers.SurveyReport
         /// <response code="200">The summary.</response>
         /// <response code="400">The query is invalid.</response>
         /// <response code="401">No valid token.</response>
-        /// <response code="403">The caller is neither an Admin nor the SuperAdmin.</response>
+        /// <response code="403">The caller is not an Admin.</response>
         /// <response code="404">The survey is out of the caller's scope.</response>
         /// <response code="500">Internal server error occurred.</response>
         [HttpGet]
@@ -83,7 +83,7 @@ namespace CatholicConnect.Donor.API.Controllers.SurveyReport
         /// <response code="200">The page.</response>
         /// <response code="400">The query is invalid.</response>
         /// <response code="401">No valid token.</response>
-        /// <response code="403">The caller is neither an Admin nor the SuperAdmin.</response>
+        /// <response code="403">The caller is not an Admin.</response>
         /// <response code="404">The survey is out of the caller's scope.</response>
         /// <response code="500">Internal server error occurred.</response>
         [HttpGet]
@@ -110,7 +110,7 @@ namespace CatholicConnect.Donor.API.Controllers.SurveyReport
         /// <response code="200">The workbook.</response>
         /// <response code="400">The query is invalid.</response>
         /// <response code="401">No valid token.</response>
-        /// <response code="403">The caller is neither an Admin nor the SuperAdmin.</response>
+        /// <response code="403">The caller is not an Admin.</response>
         /// <response code="404">The survey is out of the caller's scope.</response>
         /// <response code="500">Internal server error occurred.</response>
         [HttpGet]

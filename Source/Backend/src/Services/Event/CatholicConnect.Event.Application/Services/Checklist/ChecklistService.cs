@@ -133,7 +133,7 @@ namespace CatholicConnect.Event.Application.Services.Checklist
                         OperationsSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                         OperationsSaveStatus.Exists => (ErrorCodes.Conflict, EventMessages.TaskTitleExists),
                         OperationsSaveStatus.LookupInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.OperationsCategoryInvalid),
-                        OperationsSaveStatus.UserInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.TaskUserInvalid),
+                        OperationsSaveStatus.UserInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.TaskContactInvalid),
                         OperationsSaveStatus.DateInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.TaskDueDateOutOfRange),
                         OperationsSaveStatus.Limit => (ErrorCodes.Conflict, EventMessages.TaskLimit),
                         OperationsSaveStatus.Completed => (ErrorCodes.Conflict, EventMessages.EventCompleted),
@@ -193,7 +193,7 @@ namespace CatholicConnect.Event.Application.Services.Checklist
                         OperationsSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                         OperationsSaveStatus.Exists => (ErrorCodes.Conflict, EventMessages.TaskTitleExists),
                         OperationsSaveStatus.LookupInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.OperationsCategoryInvalid),
-                        OperationsSaveStatus.UserInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.TaskUserInvalid),
+                        OperationsSaveStatus.UserInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.TaskContactInvalid),
                         OperationsSaveStatus.DateInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.TaskDueDateOutOfRange),
                         OperationsSaveStatus.Completed => (ErrorCodes.Conflict, EventMessages.EventCompleted),
                         OperationsSaveStatus.ModuleDisabled => (ErrorCodes.Conflict, EventMessages.ChecklistDisabled),
@@ -240,6 +240,56 @@ namespace CatholicConnect.Event.Application.Services.Checklist
                 else
                 {
                     var saved = await repository.SetTaskCompletedAsync(eventId, id, isCompleted);
+                    (result.StatusCode, result.StatusMessage) = (OperationsSaveStatus)saved.Result switch
+                    {
+                        OperationsSaveStatus.Done => (ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully),
+                        OperationsSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
+                        OperationsSaveStatus.Completed => (ErrorCodes.Conflict, EventMessages.EventCompleted),
+                        OperationsSaveStatus.ModuleDisabled => (ErrorCodes.Conflict, EventMessages.ChecklistDisabled),
+                        OperationsSaveStatus.Exists or OperationsSaveStatus.LookupInvalid or OperationsSaveStatus.UserInvalid or OperationsSaveStatus.DateInvalid or OperationsSaveStatus.Limit or OperationsSaveStatus.AllottedBelowExpenses or OperationsSaveStatus.OverBalance or OperationsSaveStatus.NotOnline => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
+                    };
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, EventLogMessages.UpdateTaskFailed, id, eventId, userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Sets the status of a task.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Task Status column of the checklist grid.
+        /// Request Flow: ChecklistController.SetTaskStatus() -> ChecklistService.SetTaskStatusAsync() -> IChecklistRepository.SetTaskStatusAsync().
+        /// Validation Details: ChecklistStatusDTOValidator ran before the action; the request must carry a user.
+        /// Business Logic: Maps the procedure outcome: Success with "Updated Successfully.", NotFound, Conflict for a Completed event or a switched-off module.
+        /// Repository Interaction: Calls IChecklistRepository.SetTaskStatusAsync().
+        /// Response Details: Success; UnAuthorized; NotFound; Conflict; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="eventId">The event identifier.</param>
+        /// <param name="id">The task identifier.</param>
+        /// <param name="input">The status.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        public async Task<ResultArgs> SetTaskStatusAsync(int eventId, int id, ChecklistStatusDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else
+                {
+                    var saved = await repository.SetTaskStatusAsync(eventId, id, input.TaskStatus);
                     (result.StatusCode, result.StatusMessage) = (OperationsSaveStatus)saved.Result switch
                     {
                         OperationsSaveStatus.Done => (ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully),

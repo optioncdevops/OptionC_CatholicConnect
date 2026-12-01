@@ -28,6 +28,9 @@ namespace CatholicConnect.DPCommon.Application
             services.AddScoped<ICongregationAssignmentRepository, CongregationAssignmentRepository>();
             services.AddScoped<ICongregationAbsenceRepository, CongregationAbsenceRepository>();
             services.AddScoped<ICongregationWorkRepository, CongregationWorkRepository>();
+            services.AddScoped<IInstitutionRepository, InstitutionRepository>();
+            services.AddScoped<IInstitutionParishRepository, InstitutionParishRepository>();
+            services.AddScoped<IInstitutionImportRepository, InstitutionImportRepository>();
             services.AddScoped<ICongregationParishViewRepository, CongregationParishViewRepository>();
             services.AddScoped<ICongregationApprovalRepository, CongregationApprovalRepository>();
             services.AddScoped<ICongregationReportRepository, CongregationReportRepository>();
@@ -49,6 +52,9 @@ namespace CatholicConnect.DPCommon.Application
             services.AddScoped<ICongregationAssignmentService, CongregationAssignmentService>();
             services.AddScoped<ICongregationAbsenceService, CongregationAbsenceService>();
             services.AddScoped<ICongregationWorkService, CongregationWorkService>();
+            services.AddScoped<IInstitutionService, InstitutionService>();
+            services.AddScoped<IInstitutionParishService, InstitutionParishService>();
+            services.AddScoped<IInstitutionImportService, InstitutionImportService>();
             services.AddScoped<ICongregationParishViewService, CongregationParishViewService>();
             services.AddScoped<ICongregationApprovalService, CongregationApprovalService>();
             services.AddScoped<ICongregationPortalGuard, CongregationPortalGuard>();

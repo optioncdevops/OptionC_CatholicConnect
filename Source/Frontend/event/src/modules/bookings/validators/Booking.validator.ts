@@ -73,7 +73,7 @@ export const questionOptionValues = (options: string | null | undefined): string
  * and 1 to 100 tickets in all. Anything else gives `undefined` (the page then offers the way back to the events).
  */
 export const parseCheckoutState = (state: unknown): CheckoutState | undefined => {
-  const value = state as { eventId?: unknown; lines?: unknown } | null | undefined
+  const value = state as { eventId?: unknown; lines?: unknown; answers?: unknown } | null | undefined
   if (!isPositiveInt(value?.eventId) || !Array.isArray(value.lines)) return undefined
   const lines: CheckoutLine[] = []
   for (const entry of value.lines as unknown[]) {
@@ -85,7 +85,13 @@ export const parseCheckoutState = (state: unknown): CheckoutState | undefined =>
   const tickets = lines.reduce((sum, line) => sum + line.quantity, 0)
   const distinct = new Set(lines.map((line) => line.ticketId)).size === lines.length
   if (lines.length < 1 || lines.length > BOOKING_FIELD_LIMITS.itemsMax || tickets > BOOKING_FIELD_LIMITS.attendeesMax || !distinct) return undefined
-  return { eventId: value.eventId, lines }
+  const answers: Record<string, string> = {}
+  if (typeof value.answers === 'object' && value.answers !== null) {
+    for (const [key, answer] of Object.entries(value.answers)) {
+      if (typeof answer === 'string') answers[key] = answer
+    }
+  }
+  return { eventId: value.eventId, lines, answers }
 }
 
 /** The router state of `/booking-confirmation` and `/edit-my-details` when it holds a booking id, else `undefined`. */

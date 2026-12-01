@@ -105,8 +105,8 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Input.Parish
     }
 
     /// <summary>
-    /// Input DTO to add a parish with its administrator account: the base columns plus the diocese, and the pastor and the associate and assistant pastors
-    /// (set only when the parish is created; later changes go through the Pastor Transfer of the Diocese portal). Bound from the multipart form of
+    /// Input DTO to add a parish with its administrator account: the base columns plus the diocese, and the parish priest, the pastors and the associate and
+    /// assistant pastors (set only when the parish is created; later changes go through the Pastor Transfer of the Diocese portal). Bound from the multipart form of
     /// ParishController.SaveParish.
     /// </summary>
     public class ParishDTO: ParishBaseDTO
@@ -148,9 +148,15 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Input.Parish
         public int DioceseId { get; set; }
 
         /// <summary>
-        /// Gets or sets the pastor (an active pastor of the diocese who has no parish yet), or null.
+        /// Gets or sets the parish priest (dbo.Parish.PastorId: an active pastor of the diocese who has no parish yet), or null. Labelled "Parish Priest" in the form.
         /// </summary>
         public int? PastorId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the other pastors of the parish (dbo.ParishClergy RoleId 6, not the parish priest): active pastors of the diocese who have no parish yet, any
+        /// number up to the clergy limit, none of them the parish priest or in another list (owner decision 2026-11-30, script 616).
+        /// </summary>
+        public List<int> PastorIds { get; set; } = [];
 
         /// <summary>
         /// Gets or sets the associate pastors (role 11) of the diocese.

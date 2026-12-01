@@ -2,13 +2,13 @@ import type { RouteObject } from 'react-router-dom'
 
 /**
  * The giving screens of a Donor (inside the layout): Make Donation (`/donation`, not in the menu, as in the legacy; the event or organisation,
- * or the schedule or money pledge it edits, in `location.state`), My Giving (`/my-giving`, menu 313) and the return of the MattMoney page
- * (`/payment-return`, not in the menu: MattMoney redirects the browser there with the signed result).
+ * or the schedule or money pledge it edits, in `location.state`), My Giving (`/my-giving`, menu 313) and My Payment Methods (`/payment-methods`,
+ * menu 316: the saved cards and checking accounts Make Donation, the schedules and the wishlist are paid with).
  */
 export const givingRoutes: RouteObject[] = [
   { path: 'donation', lazy: async () => ({ Component: (await import('../pages/MakeDonationPage')).default }) },
   { path: 'my-giving', lazy: async () => ({ Component: (await import('../pages/MyGivingPage')).default }) },
-  { path: 'payment-return', lazy: async () => ({ Component: (await import('../pages/PaymentReturnPage')).default }) },
+  { path: 'payment-methods', lazy: async () => ({ Component: (await import('../pages/PaymentMethodsPage')).default }) },
 ]
 
 /**

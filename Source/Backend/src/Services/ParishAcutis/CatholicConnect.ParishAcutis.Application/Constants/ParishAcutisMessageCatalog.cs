@@ -347,11 +347,14 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
         /// <summary>Validation: the parish identifier is missing.</summary>
         public const string ParishIdRequired = "Parish Id Is Required.";
 
-        /// <summary>Validation: the pastor or a clergy identifier is not valid.</summary>
-        public const string ParishPersonInvalidValue = "Enter A Valid Pastor Or Clergy Selection.";
+        /// <summary>Validation: the parish priest, a pastor or a clergy identifier is not valid.</summary>
+        public const string ParishPersonInvalidValue = "Enter A Valid Parish Priest, Pastor Or Clergy Selection.";
 
-        /// <summary>Validation: a person is chosen twice among the pastor, the associate pastors and the assistant pastors.</summary>
-        public const string ParishClergyDuplicate = "A Person Can Hold Only One Place In The Pastor And Clergy Selection.";
+        /// <summary>Validation: a person is chosen twice among the parish priest, the pastors, the associate pastors and the assistant pastors.</summary>
+        public const string ParishClergyDuplicate = "A Person Can Hold Only One Place In The Parish Priest, Pastors And Clergy Selection.";
+
+        /// <summary>Validation: the parish priest is also chosen as one of the pastors (script 616).</summary>
+        public const string ParishPriestAlsoPastor = "The Parish Priest Cannot Also Be One Of The Pastors.";
 
         /// <summary>A parish with this code already exists in the diocese.</summary>
         public const string ParishCodeExists = "A Parish Or Mission Parish With This Code Already Exists In The Diocese.";
@@ -362,8 +365,8 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
         /// <summary>The selected diocese does not exist.</summary>
         public const string ParishDioceseInvalid = "The Selected Diocese Is Not Valid.";
 
-        /// <summary>The pastor or a clergy selection is not valid for the diocese.</summary>
-        public const string ParishClergyInvalid = "The Selected Pastor, Associate Pastors Or Assistant Pastors Are Not Valid For This Diocese.";
+        /// <summary>The parish priest, a pastor or a clergy selection is not valid for the diocese, is not free, or a person is in two lists.</summary>
+        public const string ParishClergyInvalid = "The Selected Parish Priest, Pastors, Associate Pastors Or Assistant Pastors Are Not Valid For This Diocese.";
 
         /// <summary>A parish with mission parishes cannot be deleted.</summary>
         public const string ParishHasMissionParishes = "This Parish Has Mission Parishes And Cannot Be Deleted.";

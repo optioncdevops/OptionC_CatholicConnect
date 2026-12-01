@@ -268,8 +268,11 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
             /// <summary>The member-registration switch of a save.</summary>
             public const string IsMemberRegistrationEnabled = "@IsMemberRegistrationEnabled";
 
-            /// <summary>The pastor of a new parish (dbo.UserDetails.Id), or NULL.</summary>
+            /// <summary>The parish priest of a new parish (dbo.UserDetails.Id), or NULL.</summary>
             public const string PastorId = "@PastorId";
+
+            /// <summary>The pastors of a new parish who are not the parish priest (dbo.ParishClergy RoleId 6) as a JSON array of account identifiers (script 616).</summary>
+            public const string PastorIds = "@PastorIds";
 
             /// <summary>The associate pastors of a new parish as a JSON array of account identifiers.</summary>
             public const string AssociatePastorIds = "@AssociatePastorIds";
@@ -287,7 +290,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
             /// <summary>The portal: 1 Acutis, 2 Diocese, 3 Parish (UserRightPortal).</summary>
             public const string PortalId = "@PortalId";
 
-            /// <summary>Apply to all: true for the Diocese and Parish portals (the page is a common place: the rights of a system role are set once and apply to every diocese or parish), false for the Acutis portal.</summary>
+            /// <summary>Apply to all: true for the Diocese and Parish portals (the page is a common place: the rights of a system role are set once and apply to every diocese or parish), false for the Acutis portal (bit; procedure version 5, script 612).</summary>
             public const string ApplyToAll = "@ApplyToAll";
 
             /// <summary>The rights to save: a table-valued parameter of the table type ParishAcutis.UserRightType (FeatureId, AccessRight).</summary>

@@ -262,8 +262,14 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>The parish or mission parish code is required because the diocese does not generate codes.</summary>
         public const string ParishCodeRequired = "Id Is Required.";
 
-        /// <summary>The pastor or a priest of the clergy is not valid for the new parish.</summary>
-        public const string ParishClergyInvalid = "The Selected Pastor, Associate Pastors Or Assistant Pastors Are Not Valid For This Parish.";
+        /// <summary>The parish priest or a priest of the clergy is not valid for the new parish, or a person is in two lists.</summary>
+        public const string ParishClergyInvalid = "The Selected Parish Priest, Pastors, Associate Pastors Or Assistant Pastors Are Not Valid For This Parish.";
+
+        /// <summary>Validation: an entry of the Pastors list of a new parish is not a valid account id.</summary>
+        public const string PastorsInvalid = "Pastors Are Not Valid.";
+
+        /// <summary>Validation: the parish priest of a new parish is also in its Pastors list.</summary>
+        public const string ParishPriestInPastors = "The Parish Priest Cannot Also Be One Of The Pastors.";
 
         /// <summary>Validation: patron missing.</summary>
         public const string PatronRequired = "Patron Is Required.";
@@ -583,8 +589,8 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>Transfer refused: a target parish is not a parish of the diocese.</summary>
         public const string TransferParishInvalid = "The Parish To Transfer To Is Not Valid.";
 
-        /// <summary>Transfer refused: two pastors were sent to the same parish.</summary>
-        public const string TransferPastorConflict = "Only One Pastor Can Be Assigned To A Parish.";
+        /// <summary>Transfer refused: two parish priests were sent to the same parish.</summary>
+        public const string TransferPastorConflict = "Only One Parish Priest Can Be Assigned To A Parish.";
 
         /// <summary>Transfer refused: the request holds no move.</summary>
         public const string TransferNoMoves = "Select At Least One Pastor To Transfer.";

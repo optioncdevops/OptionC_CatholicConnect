@@ -169,6 +169,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.Priest
             var parameters = PriestParameters.ForSave(input, (int)DefaultNumber.One, userContext.DioceseId, password);
             parameters.Add(Params.Common.RoleId, input.RoleId, DbType.Int32);
             parameters.Add(Params.Common.ParishId, input.ParishId, DbType.Int32);
+            parameters.Add(Params.Priest.IsParishPriest, input.IsParishPriest, DbType.Boolean);
             parameters.Add(Params.Common.CreatedBy, userContext.UserId, DbType.Int32);
             int result = await dapperHandler.ExecuteScalarAsync<int>(StoredProcedure.PersonManage, parameters, CommandType.StoredProcedure);
             return result;

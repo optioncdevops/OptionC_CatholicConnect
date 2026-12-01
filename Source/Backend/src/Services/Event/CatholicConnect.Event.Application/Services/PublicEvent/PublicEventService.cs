@@ -6,7 +6,7 @@ namespace CatholicConnect.Event.Application.Services.PublicEvent
     /// - Owns the ResultArgs responses of the anonymous reads of the public portal; only public events answer data (decision P5-6), and only their own images are
     ///   served, from the service's file folder (decision P5-15). No user is involved: these reads run without a token.
     /// </summary>
-    public class PublicEventService(IPublicEventRepository repository, ISupportDataRepository supportDataRepository, IFileHandlerService fileHandler, ILogger<PublicEventService> logger): IPublicEventService
+    public class PublicEventService(IPublicEventRepository repository, ISupportDataRepository supportDataRepository, IFileHandlerService fileHandler, IPublicLinkProtector linkProtector, ILogger<PublicEventService> logger): IPublicEventService
     {
         #region GET Methods
 
@@ -17,7 +17,7 @@ namespace CatholicConnect.Event.Application.Services.PublicEvent
         /// Purpose: The find-events page.
         /// Request Flow: PublicEventController.GetEvents() -> PublicEventService.GetEventListAsync() -> IPublicEventRepository.GetEventListAsync().
         /// Validation Details: PublicEventQueryDTOValidator ran before the action.
-        /// Business Logic: An empty page is a normal answer.
+        /// Business Logic: An empty page is a normal answer; every card gets the encrypted token its public address carries (the event identifier is never put in an address).
         /// Repository Interaction: Calls IPublicEventRepository.GetEventListAsync().
         /// Response Details: Success with "Data Retrieved Successfully." and the page; InternalServerError (logged).
         /// </remarks>
@@ -29,7 +29,13 @@ namespace CatholicConnect.Event.Application.Services.PublicEvent
             var result = new ResultArgs();
             try
             {
-                result.ResultData = await repository.GetEventListAsync(query);
+                var page = await repository.GetEventListAsync(query);
+                foreach (var item in page.Items)
+                {
+                    item.LinkToken = linkProtector.Protect(item.Id);
+                }
+
+                result.ResultData = page;
                 result.StatusCode = ErrorCodes.Success;
                 result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
             }
@@ -347,6 +353,36 @@ namespace CatholicConnect.Event.Application.Services.PublicEvent
             return result;
         }
 
+        /// <summary>
+        /// Turns the encrypted link of a public event back into its event identifier.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The registration and sharing landing pages open from an address that carries an encrypted token, not the identifier.
+        /// Request Flow: PublicEventController.ResolveLink() -> PublicEventService.ResolveLinkAsync() -> IPublicLinkProtector.Unprotect().
+        /// Validation Details: None; a token that is empty, altered or from another key is not valid.
+        /// Business Logic: Decrypts the token; an invalid token answers NotFound with "No Record Found.", the same answer as an event that is not public.
+        /// Response Details: Success with a PublicLinkResult; NotFound.
+        /// </remarks>
+        /// <param name="token">The encrypted token of the link.</param>
+        /// <returns>ResultArgs containing the event identifier.</returns>
+        public Task<ResultArgs> ResolveLinkAsync(string token)
+        {
+            var result = new ResultArgs();
+            int? eventId = linkProtector.Unprotect(token);
+            if (eventId is null)
+            {
+                result.StatusCode = ErrorCodes.NotFound;
+                result.StatusMessage = ErrorMessages.NoRecordFound;
+            }
+            else
+            {
+                result.ResultData = new PublicLinkResult { EventId = eventId.Value };
+                result.StatusCode = ErrorCodes.Success;
+                result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+            }
+
+            return Task.FromResult(result);
+        }
         #endregion GET Methods
 
         #region POST Methods

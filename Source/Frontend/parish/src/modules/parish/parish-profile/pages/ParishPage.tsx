@@ -14,7 +14,7 @@ const PAGE_TITLE = 'Parish'
 
 /**
  * Parish (legacy `parish-details` and `parish-profile`, one page): the parish of the signed-in user with its logo, the names of the diocese, vicariate and
- * pastor, the contact details, the pastor and clergy, the mission parishes and the history. A Read/Write role gets the Edit button (`/edit-parish`).
+ * parish priest, the contact details, the parish priest and clergy (pastors, associate and assistant pastors), the mission parishes and the history. A Read/Write role gets the Edit button (`/edit-parish`).
  * Laid out like the Parish 360 View and the form pages: one `SectionPanel` (title band on top, light surface) of hairline `Section`s with a soft icon tile,
  * a bold title and one description line; the identity shows the Id and the diocese and vicariate as pills.
  */
@@ -68,7 +68,7 @@ export default function ParishPage() {
                 <Fact id="txtParishPatron" label="Patron" value={parish.patron} />
                 <Fact id="txtParishDiocese" label="Diocese" value={parish.dioceseName} />
                 <Fact id="txtParishVicariate" label="Vicariate" value={parish.vicariateName} />
-                <Fact id="txtParishPastor" label="Pastor" value={parish.pastorName} />
+                <Fact id="txtParishPastor" label="Parish Priest" value={parish.pastorName} />
                 <Fact id="txtParishStartDate" label="Start Date" value={formatDate(parish.startedOn)} />
                 <Fact id="txtParishEstablishmentDate" label="Establishment Date" value={formatDate(parish.establishedOn)} />
               </Grid>
@@ -90,9 +90,9 @@ export default function ParishPage() {
         </Section>
 
         <SectionRow>
-          <Section id="secParishClergy" title="Pastor And Clergy" description="Pastors serving the parish" icon={<Icon as={UserRound} size="lg" />}>
+          <Section id="secParishClergy" title="Parish Priest And Clergy" description="The parish priest and the pastors serving the parish" icon={<Icon as={UserRound} size="lg" />}>
             {clergy.length === 0 ? (
-              <EmptyState compact title="No Pastor Or Clergy Assigned." icon={<Icon as={UserRound} size="md" />} />
+              <EmptyState compact title="No Parish Priest Or Clergy Assigned." icon={<Icon as={UserRound} size="md" />} />
             ) : (
               <RowList
                 id="ParishClergy"
@@ -101,7 +101,7 @@ export default function ParishPage() {
                   leading: <Avatar name={member.name} size="md" />,
                   primary: member.name,
                   secondary: member.email,
-                  action: <Badge tone={clergyRoleTone(member.roleId)}>{member.roleName}</Badge>,
+                  action: <Badge tone={clergyRoleTone(member)}>{member.roleName}</Badge>,
                 }))}
               />
             )}

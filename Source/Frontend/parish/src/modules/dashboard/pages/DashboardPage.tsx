@@ -83,9 +83,9 @@ export default function DashboardPage() {
                 {parishFacts(parish).map((fact) => <Fact key={fact.id} id={fact.id} label={fact.label} value={fact.value} />)}
               </Grid>
               <Grid cols={4}>
-                <Fact id="txtDashboardPastor" label="Parish Pastor" value={parish.pastorName ?? undefined} />
-                <Fact id="txtDashboardPastorEmail" label="Pastor Email" value={parish.pastorEmail ?? undefined} />
-                <Fact id="txtDashboardPastorPhone" label="Pastor Phone" value={parish.pastorMobile ?? undefined} />
+                <Fact id="txtDashboardPastor" label="Parish Priest" value={parish.pastorName ?? undefined} />
+                <Fact id="txtDashboardPastorEmail" label="Parish Priest Email" value={parish.pastorEmail ?? undefined} />
+                <Fact id="txtDashboardPastorPhone" label="Parish Priest Phone" value={parish.pastorMobile ?? undefined} />
               </Grid>
             </Stack>
           </Card>

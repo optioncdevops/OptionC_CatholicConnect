@@ -80,7 +80,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
         /// Parish administration across the dioceses selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id, 5 get list, 6 form options, 7 users of a parish, 8 logo file name).
         /// Parameters: @ActionId, @Id, @DioceseId, @Code, @Name, @Patron, @StartedOn, @EstablishedOn, @AddressLine1, @AddressLine2, @City, @StateId, @ZipCode, @CountryId, @Mobile,
         /// @Landline, @Email, @Website, @IsMemberRegistrationEnabled, @LogoFileName, @RemoveLogo, @PastorId, @AssociatePastorIds, @AssistantPastorIds, @AdminEmail, @AdminFirstName,
-        /// @AdminLastName, @AdminGender, @Password, @CreatedBy, @UpdatedBy and the paging parameters.
+        /// @AdminLastName, @AdminGender, @Password, @CreatedBy, @UpdatedBy, the paging parameters and @PastorIds (version 6, script 616).
         /// </summary>
         public const string ParishManage = "ParishAcutis.usp_Parish_Manage";
 

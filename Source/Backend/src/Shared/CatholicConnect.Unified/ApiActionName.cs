@@ -975,6 +975,57 @@ namespace CatholicConnect.Unified
             /// <summary>Returns one work of a congregation (MenCongregationWork and WomenCongregationWork controllers).</summary>
             public const string GetWork = nameof(GetWork);
 
+            /// <summary>Get the institutions (InstitutionController).</summary>
+            public const string GetInstitutions = nameof(GetInstitutions);
+
+            /// <summary>Get an institution (InstitutionController).</summary>
+            public const string GetInstitution = nameof(GetInstitution);
+
+            /// <summary>Get the institution options (InstitutionController).</summary>
+            public const string GetInstitutionOptions = nameof(GetInstitutionOptions);
+
+            /// <summary>Get similar institution names (InstitutionController).</summary>
+            public const string GetSimilarInstitutions = nameof(GetSimilarInstitutions);
+
+            /// <summary>Get the administrators of an institution (InstitutionController).</summary>
+            public const string GetInstitutionAdministrators = nameof(GetInstitutionAdministrators);
+
+            /// <summary>Add an institution (InstitutionController).</summary>
+            public const string SaveInstitution = nameof(SaveInstitution);
+
+            /// <summary>Update an institution (InstitutionController).</summary>
+            public const string UpdateInstitution = nameof(UpdateInstitution);
+
+            /// <summary>Close an institution (InstitutionController).</summary>
+            public const string CloseInstitution = nameof(CloseInstitution);
+
+            /// <summary>Reopen an institution (InstitutionController).</summary>
+            public const string ReopenInstitution = nameof(ReopenInstitution);
+
+            /// <summary>Delete an institution (InstitutionController).</summary>
+            public const string DeleteInstitution = nameof(DeleteInstitution);
+
+            /// <summary>Get the supporting parishes (InstitutionParishController).</summary>
+            public const string GetSupportingParishes = nameof(GetSupportingParishes);
+
+            /// <summary>Add a supporting parish (InstitutionParishController).</summary>
+            public const string SaveSupportingParish = nameof(SaveSupportingParish);
+
+            /// <summary>End a supporting parish (InstitutionParishController).</summary>
+            public const string EndSupportingParish = nameof(EndSupportingParish);
+
+            /// <summary>Delete a supporting parish (InstitutionParishController).</summary>
+            public const string DeleteSupportingParish = nameof(DeleteSupportingParish);
+
+            /// <summary>Download the import template (InstitutionImportController).</summary>
+            public const string GetInstitutionTemplate = nameof(GetInstitutionTemplate);
+
+            /// <summary>Check an import file (InstitutionImportController).</summary>
+            public const string ValidateInstitutionImport = nameof(ValidateInstitutionImport);
+
+            /// <summary>Import the valid rows (InstitutionImportController).</summary>
+            public const string CommitInstitutionImport = nameof(CommitInstitutionImport);
+
             /// <summary>Returns one page of the congregation summary report (CongregationReportController; PortalReportController, Congregation portal).</summary>
             public const string GetSummary = nameof(GetSummary);
 
@@ -1240,6 +1291,15 @@ namespace CatholicConnect.Unified
 
             /// <summary>Saves the General Settings of the parish (ParishSettingController).</summary>
             public const string SaveSetting = nameof(SaveSetting);
+
+            /// <summary>Lists the certificate templates of the parish with its choice (CertificateTemplateController, Report Settings).</summary>
+            public const string GetCertificateTemplates = nameof(GetCertificateTemplates);
+
+            /// <summary>Returns the template code of each sacrament certificate of the parish (CertificateTemplateController).</summary>
+            public const string GetSelectedCertificateTemplates = nameof(GetSelectedCertificateTemplates);
+
+            /// <summary>Saves the certificate template of one sacrament (CertificateTemplateController, Report Settings).</summary>
+            public const string SaveCertificateTemplate = nameof(SaveCertificateTemplate);
 
             /// <summary>Returns one banner image of the parish (ParishSettingController), or the banner of a news item (NewsController) or an event (ChurchEventController).</summary>
             public const string GetBanner = nameof(GetBanner);
@@ -3004,6 +3064,12 @@ namespace CatholicConnect.Unified
             /// <summary>Changes the signed-in user's password (AuthenticationController).</summary>
             public const string ChangePassword = nameof(ChangePassword);
 
+            /// <summary>Sends a one-time password reset link to an account's e-mail; anonymous (AuthenticationController).</summary>
+            public const string ForgotPassword = nameof(ForgotPassword);
+
+            /// <summary>Sets a new password with the token of a reset link; anonymous (AuthenticationController).</summary>
+            public const string ResetPassword = nameof(ResetPassword);
+
             /// <summary>Returns one page of a support data list (SupportDataController).</summary>
             public const string GetSupportData = nameof(GetSupportData);
 
@@ -3039,6 +3105,15 @@ namespace CatholicConnect.Unified
 
             /// <summary>Deletes an event (EventController).</summary>
             public const string DeleteEvent = nameof(DeleteEvent);
+
+            /// <summary>Copies an event with its setup into a new upcoming event (EventController).</summary>
+            public const string CopyEvent = nameof(CopyEvent);
+
+            /// <summary>Archives an event: it leaves the lists and is read only until restored (EventController).</summary>
+            public const string ArchiveEvent = nameof(ArchiveEvent);
+
+            /// <summary>Restores an archived event (EventController).</summary>
+            public const string RestoreEvent = nameof(RestoreEvent);
 
             /// <summary>Sets the status of an event (EventController).</summary>
             public const string UpdateEventStatus = nameof(UpdateEventStatus);
@@ -3142,6 +3217,9 @@ namespace CatholicConnect.Unified
             /// <summary>Returns one sponsor of an event (SponsorController).</summary>
             public const string GetSponsorById = nameof(GetSponsorById);
 
+            /// <summary>Returns the Sponsorship Type list of the organisation for the sponsor form (SponsorController).</summary>
+            public const string GetSponsorshipTypes = nameof(GetSponsorshipTypes);
+
             /// <summary>Adds a sponsor to an event (SponsorController).</summary>
             public const string SaveSponsor = nameof(SaveSponsor);
 
@@ -3237,6 +3315,9 @@ namespace CatholicConnect.Unified
 
             /// <summary>Returns the public page of an event (PublicEventController).</summary>
             public const string GetEvent = nameof(GetEvent);
+
+            /// <summary>Turns the encrypted link of a public event back into its event identifier (PublicEventController).</summary>
+            public const string ResolveLink = nameof(ResolveLink);
 
             /// <summary>Returns a public image of an event (PublicEventController).</summary>
             public const string GetEventFile = nameof(GetEventFile);
@@ -3405,6 +3486,9 @@ namespace CatholicConnect.Unified
 
             /// <summary>Marks a task important or not (ChecklistController).</summary>
             public const string SetTaskImportant = nameof(SetTaskImportant);
+
+            /// <summary>Sets the status of a checklist task: Not Started, In Progress or On Hold (ChecklistController).</summary>
+            public const string SetTaskStatus = nameof(SetTaskStatus);
 
             /// <summary>Saves the order of the pending tasks (ChecklistController).</summary>
             public const string SaveTaskOrder = nameof(SaveTaskOrder);
@@ -3853,20 +3937,23 @@ namespace CatholicConnect.Unified
             /// <summary>Returns the caller's failed online donations or rejected cheques (GivingController).</summary>
             public const string GetFailedDonations = nameof(GetFailedDonations);
 
-            /// <summary>Records and applies a signed callback of the payment provider (PaymentController); anonymous, signature required.</summary>
-            public const string Callback = nameof(Callback);
+            /// <summary>Lists the caller's saved payment methods of an organisation (PaymentMethodController).</summary>
+            public const string List = nameof(List);
 
-            /// <summary>Applies a signed MattMoney settings push of an organisation (PaymentController); anonymous, signature required.</summary>
-            public const string OrganizationSettings = nameof(OrganizationSettings);
+            /// <summary>Makes one of the caller's saved payment methods the Primary one (PaymentMethodController).</summary>
+            public const string SetPrimary = nameof(SetPrimary);
 
-            /// <summary>Opens the MattMoney page to add or change the caller's saved account (PaymentAccountController).</summary>
-            public const string StartSetup = nameof(StartSetup);
+            /// <summary>Tells whether a donation of the Admin's organisation can be voided or refunded (PaymentController, Admin).</summary>
+            public const string GetReversal = nameof(GetReversal);
 
-            /// <summary>Records a signed MattMoney hosted-page return of the caller (PaymentAccountController).</summary>
-            public const string Return = nameof(Return);
+            /// <summary>Voids a payment of the Admin's organisation before settlement (PaymentController, Admin).</summary>
+            public const string Void = nameof(Void);
 
-            /// <summary>Registers an organisation with MattMoney (PaymentAccountController, SuperAdmin).</summary>
-            public const string RegisterOrganization = nameof(RegisterOrganization);
+            /// <summary>Refunds a settled payment of the Admin's organisation in full (PaymentController, Admin).</summary>
+            public const string Refund = nameof(Refund);
+
+            /// <summary>Receives a MattMoney status update on the secret webhook path (PaymentController, anonymous).</summary>
+            public const string Webhook = nameof(Webhook);
 
             /// <summary>Adds an event to the caller's wishlist (WishlistController).</summary>
             public const string Add = nameof(Add);
@@ -4020,9 +4107,6 @@ namespace CatholicConnect.Unified
 
             /// <summary>Returns the Admin dashboard of the token's organisation (DashboardController).</summary>
             public const string GetAdminDashboard = nameof(GetAdminDashboard);
-
-            /// <summary>Returns the Super Admin organisation counters (DashboardController).</summary>
-            public const string GetSuperAdminDashboard = nameof(GetSuperAdminDashboard);
 
             /// <summary>Returns the signed-in donor's unread group invitations of the notification bell (DashboardController).</summary>
             public const string GetNotifications = nameof(GetNotifications);

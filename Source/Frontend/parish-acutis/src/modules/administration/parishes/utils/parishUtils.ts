@@ -67,7 +67,7 @@ export const parishIdFromState = (state: unknown): number | undefined => {
 export const emptyParish = (): ParishFormValues => ({
   dioceseId: '', code: '', name: '', patron: '', startedOn: '', establishedOn: '', addressLine1: '', addressLine2: '', city: '', countryId: PARISH_UNITED_STATES_COUNTRY_ID, stateId: '', zipCode: '',
   mobile: '', landline: '', email: '', website: '', isMemberRegistrationEnabled: false, customersType: PARISH_DEFAULT_CUSTOMERS_TYPE, parishPriest: '', adminFirstName: '', adminLastName: '', adminGender: '', adminEmail: '',
-  password: '', confirmPassword: '', pastorId: '', associatePastorIds: [], assistantPastorIds: [], logo: [], removeLogo: false,
+  password: '', confirmPassword: '', pastorId: '', pastorIds: [], associatePastorIds: [], assistantPastorIds: [], logo: [], removeLogo: false,
 })
 
 /** Fills the edit form from the API record; the administrator fields stay empty (an edit neither shows nor sends the account) and the clergy fields are unused on an edit. */
@@ -98,6 +98,7 @@ export const toFormValues = (parish: Parish): ParishFormValues => ({
   password: '',
   confirmPassword: '',
   pastorId: '',
+  pastorIds: [],
   associatePastorIds: [],
   assistantPastorIds: [],
   logo: [],
@@ -136,11 +137,12 @@ const toParishInput = (v: ParishFormValues): ParishInput => ({
   logo: v.logo[0] ?? null,
 })
 
-/** The body of an add: the diocese, the optional pastor and clergy, and the administrator account with the password typed twice. */
+/** The body of an add: the diocese, the optional parish priest, pastors and clergy, and the administrator account with the password typed twice. */
 export const toCreateInput = (v: ParishFormValues): ParishCreateInput => ({
   ...toParishInput(v),
   dioceseId: toId(v.dioceseId),
   pastorId: toPositiveInt(v.pastorId) ?? null,
+  pastorIds: toIds(v.pastorIds),
   associatePastorIds: toIds(v.associatePastorIds),
   assistantPastorIds: toIds(v.assistantPastorIds),
   adminFirstName: v.adminFirstName.trim(),

@@ -65,6 +65,9 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.EventContent
         /// <summary>A live speaker of the event already has this e-mail or this user.</summary>
         Exists = -1,
 
+        /// <summary>A lookup row (the type of sponsorship) is not one of the organisation's list.</summary>
+        LookupInvalid = -2,
+
         /// <summary>The user chosen as speaker is not an active user of the parish.</summary>
         UserInvalid = -3,
 

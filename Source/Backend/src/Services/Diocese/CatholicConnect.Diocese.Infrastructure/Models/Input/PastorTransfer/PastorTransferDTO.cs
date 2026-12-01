@@ -20,6 +20,12 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Input.PastorTransfer
         /// Gets or sets the role the person holds in the target parish: 6 Pastor, 11 Associate Pastor or 12 Assistant Pastor.
         /// </summary>
         public int TargetRoleId { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether a role 6 move makes the person the parish priest of the target parish (true, the default when the field is not sent: the
+        /// current parish priest is detached unless he is moved too) or one of its pastors (false: a dbo.ParishClergy role 6 row). Ignored for roles 11 and 12.
+        /// </summary>
+        public bool AsParishPriest { get; set; } = true;
     }
 
     /// <summary>

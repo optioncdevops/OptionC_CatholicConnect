@@ -15,6 +15,8 @@ interface OnlineDonationsTableProps {
   /** The applied filters of the list. */
   filter: DonationListFilter
   pageTitle: string
+  /** False when the Admin may only read: no Void / Refund in the Donation History. */
+  canWrite: boolean
   /** Opens the single donor view of a donor. */
   onOpenDonor: (donorId: number) => void
 }
@@ -22,9 +24,9 @@ interface OnlineDonationsTableProps {
 /**
  * The Online Cash tab of Donation Details (legacy online grid): paid online donations summed per donor and event (Individual) or per group,
  * member and event (Group), paged and sorted on the server (`event`, the default, `donor`, `amount`), with the total of the whole filter.
- * Funds Given opens the Donation History of the row.
+ * Funds Given opens the Donation History of the row (with Void / Refund per payment).
  */
-export function OnlineDonationsTable({ filter, pageTitle, onOpenDonor }: OnlineDonationsTableProps) {
+export function OnlineDonationsTable({ filter, pageTitle, canWrite, onOpenDonor }: OnlineDonationsTableProps) {
   //#region States
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   const [history, setHistory] = useState<OnlineHistoryQuery>()
@@ -77,7 +79,7 @@ export function OnlineDonationsTable({ filter, pageTitle, onOpenDonor }: OnlineD
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />
       <DonationTotal id="txtTotalOnline" label="Total" amount={data?.totalAmount} />
-      <OnlineHistoryModal query={history} pageTitle={pageTitle} onClose={() => { setHistory(undefined) }} />
+      <OnlineHistoryModal query={history} pageTitle={pageTitle} canWrite={canWrite} onClose={() => { setHistory(undefined) }} />
     </Stack>
   )
   //#endregion

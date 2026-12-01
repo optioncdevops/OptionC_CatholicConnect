@@ -14,7 +14,7 @@ namespace CatholicConnect.Event.API.Validators.Ticket
         public TicketDTOValidator()
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
-            RuleFor(input => input.TicketTypeId).GreaterThan(0).WithMessage(EventMessages.TicketTypeRequired);
+            RuleFor(input => input.TicketName).NotEmpty().WithMessage(EventMessages.TicketNameRequired).Must(name => name.Trim().Length <= TicketLimits.NameMaxLength).WithMessage(EventMessages.TicketNameTooLong);
             RuleFor(input => input.Price).NotNull().WithMessage(EventMessages.TicketPriceInvalid).GreaterThan(0).WithMessage(EventMessages.TicketPriceInvalid).LessThanOrEqualTo(TicketLimits.PriceMax).WithMessage(EventMessages.TicketPriceInvalid).When(input => input.IsPaid);
             RuleFor(input => input.Quantity).InclusiveBetween(0, TicketLimits.QuantityMax).WithMessage(EventMessages.TicketQuantityInvalid);
             RuleFor(input => input.Description).MaximumLength(TicketLimits.DescriptionMaxLength).WithMessage(EventMessages.TicketDescriptionTooLong);

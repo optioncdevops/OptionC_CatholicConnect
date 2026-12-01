@@ -332,19 +332,19 @@ namespace CatholicConnect.ParishAcutis.API.Constants
             public const string GetParishSummary = "Get parish";
 
             /// <summary>Description of GetParish.</summary>
-            public const string GetParishDescription = "Returns one parish with the name, gender and e-mail of its administrator, without any password.";
+            public const string GetParishDescription = "Returns one parish with the names of its parish priest and pastors, the number of its associate and assistant pastors, and the name, gender and e-mail of its administrator, without any password.";
 
             /// <summary>Summary of GetParishOptions.</summary>
             public const string GetParishOptionsSummary = "Get parish options";
 
             /// <summary>Description of GetParishOptions.</summary>
-            public const string GetParishOptionsDescription = "Returns the dioceses, the active countries and states, and the pastors and clergy of the chosen diocese for the selects of the parish form.";
+            public const string GetParishOptionsDescription = "Returns the dioceses, the active countries and states, and the free pastors (for the Parish Priest and Pastors selects) and the clergy of the chosen diocese for the selects of the parish form.";
 
             /// <summary>Summary of SaveParish.</summary>
             public const string SaveParishSummary = "Add parish";
 
             /// <summary>Description of SaveParish.</summary>
-            public const string SaveParishDescription = "Adds a parish, its administrator account and its clergy in one transaction, from a multipart form with an optional PNG or JPEG logo of at most 1 MB.";
+            public const string SaveParishDescription = "Adds a parish, its administrator account, its parish priest, pastors and clergy in one transaction, from a multipart form with an optional PNG or JPEG logo of at most 1 MB.";
 
             /// <summary>Summary of UpdateParish.</summary>
             public const string UpdateParishSummary = "Update parish";
@@ -389,19 +389,19 @@ namespace CatholicConnect.ParishAcutis.API.Constants
             public const string GetRightRolesSummary = "Get roles of a portal";
 
             /// <summary>Description of GetRightRoles.</summary>
-            public const string GetRightRolesDescription = "Returns the roles whose rights the screen can edit: the Acutis roles for the Acutis portal, the global roles plus the roles a diocese added for the Diocese portal, the global roles plus the roles a parish added for the Parish portal.";
+            public const string GetRightRolesDescription = "Returns the roles whose rights the screen can edit: the Acutis roles for the Acutis portal, and for the Diocese and Parish portals the system roles (roles with no diocese and no parish), which are common to every diocese or parish; the roles a diocese or parish added itself are set in its own portal.";
 
             /// <summary>Summary of GetRights.</summary>
             public const string GetRightsSummary = "Get rights of a role";
 
             /// <summary>Description of GetRights.</summary>
-            public const string GetRightsDescription = "Returns the menu features of a portal with the effective access of one role (a feature with no stored right is Deny); headers and groups are marked as not grantable.";
+            public const string GetRightsDescription = "Returns the menu features of a portal with the effective access of one role (a feature with no stored right is Deny); headers and groups are marked as not grantable. For the Diocese and Parish portals the access every diocese or every parish shares, or null where they differ.";
 
             /// <summary>Summary of SaveRights.</summary>
             public const string SaveRightsSummary = "Save rights of a role";
 
             /// <summary>Description of SaveRights.</summary>
-            public const string SaveRightsDescription = "Saves the access of one role to the features of a portal in one transaction, with the portal scope always written; refuses a header, a role of another portal and any save that would take away the User Rights access of the signed-in user or of the Acutis Admin role.";
+            public const string SaveRightsDescription = "Saves the access of one role to the features of a portal in one transaction, with the portal scope always written; refuses a header, a role of another portal and any save that would take away the User Rights access of the signed-in user or of the Acutis Admin role. For the Diocese and Parish portals the rights are written for every diocese and the rights a new diocese gets, or as the default of every parish replacing each parish own value.";
         }
 
         /// <summary>

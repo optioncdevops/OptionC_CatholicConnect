@@ -191,7 +191,7 @@ namespace CatholicConnect.Donor.Infrastructure.Models.Output.Survey
     }
 
     /// <summary>
-    /// The default survey id of the SuperAdmin (ActionId 7).
+    /// The id of the organisation's own default survey (ActionId 7; 0 when none).
     /// </summary>
     public class DefaultSurveyResult
     {

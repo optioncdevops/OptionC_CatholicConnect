@@ -11,14 +11,16 @@ export interface FactProps {
   multiline?: boolean
   /** A dense card (the calendar details): the label is bold and the value is a size smaller. */
   compact?: boolean
+  /** A bold, larger label (the Event Details page and the public pages); the default is a small, muted label. */
+  strongLabel?: boolean
 }
 
 /** One label over its value in a read-only details card (a `Grid` of facts makes the card). */
-export function Fact({ id, label, value, multiline, compact }: FactProps) {
+export function Fact({ id, label, value, multiline, compact, strongLabel }: FactProps) {
   const empty = value === undefined || value === null || value === ''
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
-      <span className={cn('text-xs text-fg-muted', compact ? 'font-bold' : 'font-medium')}>{label}</span>
+      <span className={cn(strongLabel ? 'text-base font-bold text-fg' : cn('text-xs text-fg-muted', compact ? 'font-bold' : 'font-medium'))}>{label}</span>
       <span id={id} className={cn(compact ? 'text-xs' : 'text-sm', 'break-words text-fg', multiline && 'whitespace-pre-line')}>{empty ? '-' : value}</span>
     </div>
   )
