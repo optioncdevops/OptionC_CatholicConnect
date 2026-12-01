@@ -229,7 +229,18 @@ export function EventForm({ event, currentStatusId, options, locked, pageTitle, 
         </FormGrid>
       </FormSection>
 
-      <FormSection id="sectionEventSettings" title="Event Settings">
+      <FormSection
+        id="sectionEventSettings"
+        title="Event Settings"
+        footer={(
+          <FormActions variant="footer">
+            <Show when={!locked}>
+              <Button startIcon={<Icon as={Save} />} id="btnSaveEvent" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+            </Show>
+            <Button startIcon={<Icon as={X} />} id="btnCancelEvent" variant="outline" onClick={guard.requestLeave} disabled={isSubmitting}>Cancel</Button>
+          </FormActions>
+        )}
+      >
           <Grid cols={5} gap={3}>
             {EVENT_MODULE_SWITCH_GROUPS.map((group) => (
               <SecondaryCard key={group.id} id={group.id} title={group.title}>
@@ -245,12 +256,6 @@ export function EventForm({ event, currentStatusId, options, locked, pageTitle, 
 
       {children}
 
-      <FormActions variant={event ? 'inline' : 'bar'}>
-        <Show when={!locked}>
-          <Button startIcon={<Icon as={Save} />} id="btnSaveEvent" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
-        </Show>
-        <Button startIcon={<Icon as={X} />} id="btnCancelEvent" variant="outline" onClick={guard.requestLeave} disabled={isSubmitting}>Cancel</Button>
-      </FormActions>
       <ConfirmDialog id="dlgDiscardEvent" {...guard.dialogProps} />
     </Form>
   )

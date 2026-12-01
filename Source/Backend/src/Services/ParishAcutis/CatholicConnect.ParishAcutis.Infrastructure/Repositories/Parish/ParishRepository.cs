@@ -34,6 +34,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Repositories.Parish
             parameters.Add(Params.Common.SortBy, query.SortBy, DbType.String, size: Constant.Paging.MaxSortByLength);
             parameters.Add(Params.Common.SortDescending, query.SortDescending, DbType.Boolean);
             parameters.Add(Params.Common.DioceseId, query.DioceseId, DbType.Int32);
+            parameters.Add(Params.Common.CustomersType, (byte?)query.CustomersType, DbType.Byte);
             var page = await dapperHandler.QueryMultipleAsync(StoredProcedure.ParishManage, parameters, async grid => new PagedResult<ParishListResult>
             {
                 Items = [.. await grid.ReadAsync<ParishListResult>()],
@@ -198,6 +199,8 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Repositories.Parish
             parameters.Add(Params.Common.Email, input.Email, DbType.String, size: ParishLimits.TextMaxLength);
             parameters.Add(Params.Common.Website, input.Website, DbType.String, size: ParishLimits.TextMaxLength);
             parameters.Add(Params.Parish.IsMemberRegistrationEnabled, input.IsMemberRegistrationEnabled, DbType.Boolean);
+            parameters.Add(Params.Common.CustomersType, (byte)input.CustomersType, DbType.Byte);
+            parameters.Add(Params.Parish.ParishPriest, input.ParishPriest, DbType.String, size: ParishLimits.ParishPriestMaxLength);
             parameters.Add(Params.Common.LogoFileName, logoFileName, DbType.String, size: ParishLimits.LogoFileNameMaxLength);
             parameters.Add(Params.Parish.PastorId, input.PastorId, DbType.Int32);
             parameters.Add(Params.Parish.AssociatePastorIds, CommonMethods.SerializeObject(input.AssociatePastorIds), DbType.String, size: ParishLimits.ClergyIdsSqlSize);
@@ -253,6 +256,8 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Repositories.Parish
             parameters.Add(Params.Common.Email, input.Email, DbType.String, size: ParishLimits.TextMaxLength);
             parameters.Add(Params.Common.Website, input.Website, DbType.String, size: ParishLimits.TextMaxLength);
             parameters.Add(Params.Parish.IsMemberRegistrationEnabled, input.IsMemberRegistrationEnabled, DbType.Boolean);
+            parameters.Add(Params.Common.CustomersType, (byte)input.CustomersType, DbType.Byte);
+            parameters.Add(Params.Parish.ParishPriest, input.ParishPriest, DbType.String, size: ParishLimits.ParishPriestMaxLength);
             parameters.Add(Params.Common.LogoFileName, logoFileName, DbType.String, size: ParishLimits.LogoFileNameMaxLength);
             parameters.Add(Params.Common.RemoveLogo, input.RemoveLogo, DbType.Boolean);
             parameters.Add(Params.Common.UpdatedBy, userContext.UserId, DbType.Int32);

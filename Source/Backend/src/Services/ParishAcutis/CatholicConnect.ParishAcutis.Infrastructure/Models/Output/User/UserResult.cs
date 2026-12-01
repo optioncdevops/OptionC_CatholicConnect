@@ -1,7 +1,7 @@
 namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Output.User
 {
     /// <summary>
-    /// One row of the Acutis user list: who the user is, the role, the status and the work phone. Never carries a password or a hash.
+    /// One row of the Acutis user list: who the user is, the role, the status, the work phone and the last sign-in. Never carries a password or a hash.
     /// Mapped by Dapper from result 1 of ParishAcutis.usp_User_Manage (ActionId 5) and from ActionId 4.
     /// </summary>
     public class UserBaseResult
@@ -45,6 +45,11 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Output.User
         /// Gets or sets the work phone number, or null for a user whose profile has not been saved yet.
         /// </summary>
         public string? OfficePhone { get; set; }
+
+        /// <summary>
+        /// Gets or sets when the user last signed in to the Acutis portal (UTC), or null for a user who never signed in.
+        /// </summary>
+        public DateTime? LastLoginOn { get; set; }
     }
 
     /// <summary>
@@ -158,6 +163,12 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Output.User
 
         /// <summary>Nobody may change the role of the own account.</summary>
         OwnRoleChange = -9,
+
+        /// <summary>Nobody may activate or deactivate the own account.</summary>
+        OwnStatusChange = -10,
+
+        /// <summary>The own password is not set through the administrator action (the profile page asks for the current password).</summary>
+        OwnPasswordReset = -11,
 
         /// <summary>The user does not exist.</summary>
         NotFound = 0,

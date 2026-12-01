@@ -54,3 +54,4 @@ Update it in the same change as the frontend code of this app: a new module, rou
 
 - 2026-11-30: phone, zip, fax and email fields follow the shared contact-field rule (`inputFormat`, matching validator, defaults through `@app/utilities/inputFormat`); here the zip check is unconditional. Details: `../Platform/frontend.md`, "Contact fields".
 - 2026-11-30: shared `InputField` password toggle fixed and `fieldAligned` checkboxes on the account flags; see `../Platform/frontend.md`, "Password toggle and field-aligned checkboxes".
+- Button row (2026-12-01, owner instruction): Member Details uses the shared `ButtonNavbar` (`navMemberDetails`, icon at the end of each label, `TAB_ICONS`) instead of `Tabs`; the button ids (`tabMember...`) are unchanged.

@@ -41,11 +41,16 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Controllers
             return Record(nameof(CheckFeatureAccessAsync), (feature, requiresWrite));
         }
 
+        /// <summary>Gets the client information passed to the last SignInAsync call.</summary>
+        public SignInClientDTO? SignInClient { get; private set; }
+
         /// <summary>Records SignInAsync.</summary>
         /// <param name="input">The body.</param>
+        /// <param name="client">The client address and browser.</param>
         /// <returns>The configured answer.</returns>
-        public Task<ResultArgs> SignInAsync(SignInDTO input)
+        public Task<ResultArgs> SignInAsync(SignInDTO input, SignInClientDTO? client = null)
         {
+            SignInClient = client;
             return Record(nameof(SignInAsync), input);
         }
 

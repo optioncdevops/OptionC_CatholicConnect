@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { PageHeader, PagePanel, Stack } from '@app/components/layout'
-import { Tabs } from '@app/components/ui'
+import { Droplet, House, UserRound } from '@app/components/icons/fontAwesome'
+import { ButtonNavbar, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { RegistrationLinkCard } from './partials/RegistrationLinkCard'
 import { RegistrationsTable } from './partials/RegistrationsTable'
@@ -30,12 +31,13 @@ export default function RegistrationListPage() {
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <PagePanel>
         <RegistrationLinkCard pageTitle={PAGE_TITLE} />
-        <Tabs<RegistrationTab>
-          id="tabsRegistrations"
+        <ButtonNavbar<RegistrationTab>
+          id="navRegistrations"
+          ariaLabel="Choose Requests"
           items={[
-            { key: 'families', id: 'tabFamilyRequests', label: 'Family Requests' },
-            { key: 'members', id: 'tabMemberRequests', label: 'Member Requests' },
-            { key: 'sacraments', id: 'tabSacramentalRequests', label: 'Sacramental Requests' },
+            { key: 'families', id: 'tabFamilyRequests', label: 'Family Requests', icon: <Icon as={House} /> },
+            { key: 'members', id: 'tabMemberRequests', label: 'Member Requests', icon: <Icon as={UserRound} /> },
+            { key: 'sacraments', id: 'tabSacramentalRequests', label: 'Sacramental Requests', icon: <Icon as={Droplet} /> },
           ]}
           value={tab}
           onChange={setTab}

@@ -114,6 +114,9 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>A save would lower the Admin role below Read/Write on User Rights.</summary>
         public const string RightAdminFloor = "The Admin Role Must Keep Read/Write Access To User Rights.";
 
+        /// <summary>User Rights: the role is a system role (added in the Acutis system for every parish), so its rights cannot be changed here.</summary>
+        public const string RightSystemRole = "A System Role Is Common To Every Parish And Can Only Be Changed In The Acutis Portal.";
+
         /// <summary>Validation: the Data Acquisition node is not 1 to 7.</summary>
         public const string SupportDataNodeInvalid = "Support Data Type Is Invalid.";
 

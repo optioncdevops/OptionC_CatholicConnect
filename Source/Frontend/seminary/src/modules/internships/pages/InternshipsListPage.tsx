@@ -1,16 +1,26 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
-import { Eye, Plus } from '@app/components/icons/fontAwesome'
+import { Briefcase, CheckCircle2, ClipboardCheck, Eye, FileText, List, Play, Plus } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { PageHeader, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, Icon, ProgressBar, Tabs } from '@app/components/ui'
+import { Alert, Badge, Button, ButtonNavbar, Icon, ProgressBar } from '@app/components/ui'
 import { intToText } from '@app/utilities/valueConvert'
 import { usePlacementLookups, usePlacements } from '../hooks/useInternships'
 import type { InternshipsTab, PlacementRow } from '../types/Internships.types'
 import { INTERNSHIPS_PATHS, INTERNSHIPS_TABS, PLACEMENT_TONE, countOfTab, rowsOfTab } from '../utils/internshipsUtils'
 import { PlacementFormModal } from './partials/PlacementFormModal'
+
+/** The icon at the end of each status button. */
+const INTERNSHIP_TAB_ICONS: Record<string, ReactNode> = {
+  All: <Icon as={List} />,
+  Proposed: <Icon as={FileText} />,
+  'Sponsor Approved': <Icon as={CheckCircle2} />,
+  Running: <Icon as={Play} />,
+  'Final Submitted': <Icon as={Briefcase} />,
+  Reviewed: <Icon as={ClipboardCheck} />,
+}
 
 const PAGE_TITLE = 'Internships'
 
@@ -69,12 +79,12 @@ export default function InternshipsListPage() {
         title={PAGE_TITLE}
         actions={canAdd ? <Button id="btnNewPlacement" startIcon={<Icon as={Plus} />} onClick={() => { setFormOpen(true) }}>New Placement</Button> : undefined}
       />
-      <Tabs
-        id="tabsInternships"
+      <ButtonNavbar
+        id="navInternships"
+        ariaLabel="Choose Status"
         value={tab}
         onChange={setTab}
-        wrap
-        items={INTERNSHIPS_TABS.map((item) => ({ key: item, id: `tab${item.replace(' ', '')}`, label: item, badge: <Badge tone={item === 'All' ? 'neutral' : PLACEMENT_TONE[item]}>{intToText(countOfTab(data, item))}</Badge> }))}
+        items={INTERNSHIPS_TABS.map((item) => ({ key: item, id: `tab${item.replace(' ', '')}`, label: <>{item}<Badge tone={item === 'All' ? 'neutral' : PLACEMENT_TONE[item]}>{intToText(countOfTab(data, item))}</Badge></>, icon: INTERNSHIP_TAB_ICONS[item] }))}
       />
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>

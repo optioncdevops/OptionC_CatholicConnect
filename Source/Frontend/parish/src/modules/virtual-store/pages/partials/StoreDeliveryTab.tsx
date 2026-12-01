@@ -1,11 +1,15 @@
 import { useState } from 'react'
 import { Stack } from '@app/components/layout'
-import { TabPanel, Tabs } from '@app/components/ui'
+import { ChartColumn, ListTodo, MapPin, type AppIconComponent } from '@app/components/icons/fontAwesome'
+import { ButtonNavbar, Icon, TabPanel } from '@app/components/ui'
 import type { StoreDeliverySubTab } from '../../types/StoreDelivery.types'
 import { STORE_DELIVERY_TABS } from '../../utils/storeDeliveryUtils'
 import { DeliveryQueueTab } from './DeliveryQueueTab'
 import { DeliveryReportTab } from './DeliveryReportTab'
 import { DeliveryZonesTab } from './DeliveryZonesTab'
+
+/** The icon of each sub-tab. */
+const TAB_ICONS: Record<StoreDeliverySubTab, AppIconComponent> = { queue: ListTodo, zones: MapPin, report: ChartColumn }
 
 export interface StoreDeliveryTabProps {
   pageTitle: string
@@ -33,7 +37,7 @@ export function StoreDeliveryTab({ pageTitle, canWrite, addRequest, onSubTabChan
   //#region Render
   return (
     <Stack gap={4}>
-      <Tabs id="tabsStoreDelivery" items={STORE_DELIVERY_TABS.map((item) => ({ key: item.key, id: item.id, label: item.label }))} value={tab} onChange={changeTab} />
+      <ButtonNavbar id="navStoreDelivery" ariaLabel="Choose Section" items={STORE_DELIVERY_TABS.map((item) => ({ key: item.key, id: item.id, label: item.label, icon: <Icon as={TAB_ICONS[item.key]} /> }))} value={tab} onChange={changeTab} />
       <TabPanel tabsId="tabsStoreDelivery" tabKey={tab} tabId={STORE_DELIVERY_TABS.find((item) => item.key === tab)?.id}>
         {tab === 'queue' ? <DeliveryQueueTab pageTitle={pageTitle} canWrite={canWrite} /> : null}
         {tab === 'zones' ? <DeliveryZonesTab pageTitle={pageTitle} canWrite={canWrite} addRequest={addRequest} /> : null}

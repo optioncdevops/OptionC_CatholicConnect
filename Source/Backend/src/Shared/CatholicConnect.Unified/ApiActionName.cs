@@ -54,7 +54,10 @@ namespace CatholicConnect.Unified
             /// <summary>Deactivates a portal account of a congregation (CongregationUserController).</summary>
             public const string DeactivateUser = nameof(DeactivateUser);
 
-            /// <summary>Sets a new password of a portal account of a congregation (CongregationUserController).</summary>
+            /// <summary>Activates or deactivates an Acutis user (UserController).</summary>
+            public const string UpdateUserStatus = nameof(UpdateUserStatus);
+
+            /// <summary>Sets a new password of an Acutis user (UserController); of a portal account of a congregation (CongregationUserController).</summary>
             public const string ResetUserPassword = nameof(ResetUserPassword);
 
             /// <summary>Deletes an Acutis user (UserController).</summary>
@@ -71,6 +74,9 @@ namespace CatholicConnect.Unified
 
             /// <summary>Returns the states of a country (LookupController).</summary>
             public const string GetStates = nameof(GetStates);
+
+            /// <summary>Returns the dashboard counts of the dioceses and the parishes by Customers Type (DashboardController).</summary>
+            public const string GetDashboardSummary = nameof(GetDashboardSummary);
 
             /// <summary>Returns one page of a Data Acquisition list: Diocese Role, Parish Role, Country or State (SupportDataController).</summary>
             public const string GetSupportData = nameof(GetSupportData);
@@ -89,6 +95,21 @@ namespace CatholicConnect.Unified
 
             /// <summary>Deletes a row of a Data Acquisition list (SupportDataController).</summary>
             public const string DeleteSupportData = nameof(DeleteSupportData);
+
+            /// <summary>Returns one page of the Acutis roles (RoleController).</summary>
+            public const string GetRoleList = nameof(GetRoleList);
+
+            /// <summary>Returns one Acutis role (RoleController).</summary>
+            public const string GetRoleById = nameof(GetRoleById);
+
+            /// <summary>Adds an Acutis role (RoleController).</summary>
+            public const string SaveRole = nameof(SaveRole);
+
+            /// <summary>Renames an Acutis role (RoleController).</summary>
+            public const string UpdateRole = nameof(UpdateRole);
+
+            /// <summary>Deletes an Acutis role (RoleController).</summary>
+            public const string DeleteRole = nameof(DeleteRole);
 
             /// <summary>Returns one page of the dioceses (DioceseController).</summary>
             public const string GetDioceses = nameof(GetDioceses);
@@ -137,12 +158,6 @@ namespace CatholicConnect.Unified
 
             /// <summary>Returns the roles of a portal the User Rights screen can edit (UserRightController).</summary>
             public const string GetRightRoles = nameof(GetRightRoles);
-
-            /// <summary>Returns one page of the dioceses for the diocese selector of the User Rights screen (UserRightController).</summary>
-            public const string GetRightDioceses = nameof(GetRightDioceses);
-
-            /// <summary>Returns one page of the parishes for the parish selector of the User Rights screen (UserRightController).</summary>
-            public const string GetRightParishes = nameof(GetRightParishes);
 
             /// <summary>Returns the feature tree of a portal with the access of one role (UserRightController).</summary>
             public const string GetRights = nameof(GetRights);

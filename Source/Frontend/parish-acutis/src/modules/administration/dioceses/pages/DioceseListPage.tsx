@@ -2,23 +2,25 @@ import { useCallback, useMemo, useState } from 'react'
 import { LogIn, Pencil, Plus, Printer, Trash2, Users } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
-import { errorMessage, type PageQuery } from '@app/api/unwrapEnvelope'
+import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { PageHeader, Row, Show, Stack } from '@app/components/layout'
+import { RadioGroup } from '@app/components/formControls'
+import { FilterBar, PageHeader, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
+import { toPositiveInt } from '@app/utilities/valueConvert'
 import { openInNewTab } from '@app/utilities/openInNewTab'
 import { loadAllDioceses, useCreateDioceseLoginTransfer, useDeleteDiocese, useDioceseList } from '../hooks/useDioceses'
-import type { DioceseSummary } from '../types/Diocese.types'
-import { DIOCESE_PATHS, dioceseAddress, toAutoLoginUrl } from '../utils/dioceseUtils'
+import type { DioceseListQuery, DioceseSummary } from '../types/Diocese.types'
+import { DIOCESE_CUSTOMERS_TYPE_FILTER_OPTIONS, DIOCESE_PATHS, dioceseAddress, dioceseCustomersTypeLabel, dioceseStatusLabel, toAutoLoginUrl } from '../utils/dioceseUtils'
 
 const PAGE_TITLE = 'Diocese Details'
 
 /**
  * The dioceses (legacy `/diocese-details`): paged, sorted and searched on the server. The column ids are the sort keys the API whitelists
- * (`name`, `code`, `startedOn`, `establishedOn`); the other columns are not sortable. A diocese that other records refer to cannot be deleted.
+ * (`name`, `code`, `bishopName`, `customersType`, `startedOn`, `establishedOn`, `mobile`, `address`, `email`, `status`). A diocese that other records refer to cannot be deleted.
  */
 export default function DioceseListPage() {
   //#region Hooks
@@ -30,16 +32,18 @@ export default function DioceseListPage() {
 
   //#region States
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
+  const [customersType, setCustomersType] = useState<string | null>(null)
   const [deleteId, setDeleteId] = useState<number | null>(null)
   //#endregion
 
   //#region Functions
-  const query: PageQuery = {
+  const query: DioceseListQuery = {
     pageNumber: state.pageIndex + 1,
     pageSize: state.pageSize,
     search: state.search || undefined,
     sortBy: state.sorting[0]?.id,
     sortDescending: state.sorting[0]?.desc,
+    customersType: toPositiveInt(customersType),
   }
   const { data, isLoading, isFetching, error } = useDioceseList(query)
   //#endregion
@@ -53,6 +57,12 @@ export default function DioceseListPage() {
       onError: (e) => { notify.failure(PAGE_TITLE, e) },
     })
   }, [createTransfer])
+
+  /** The Customers Type radios: 'All' clears the filter; every change returns to the first page. */
+  const handleCustomersTypeChange = (value: string) => {
+    setCustomersType(value === 'all' ? null : value)
+    setState((current) => ({ ...current, pageIndex: 0 }))
+  }
 
   const handleConfirmDelete = () => {
     if (deleteId === null) return
@@ -70,19 +80,20 @@ export default function DioceseListPage() {
 
   //#region Columns
   const columns = useMemo<ColumnDef<DioceseSummary>[]>(() => [
-    { id: 'code', header: 'Id', accessorKey: 'code' },
+    { id: 'code', header: 'Diocese Code', accessorKey: 'code' },
     { id: 'name', header: 'Diocese Name', accessorKey: 'name' },
     { id: 'startedOn', header: 'Start Date', accessorFn: (diocese) => formatDate(diocese.startedOn) },
     { id: 'establishedOn', header: 'Establishment Date', accessorFn: (diocese) => formatDate(diocese.establishedOn) },
-    { id: 'mobile', header: 'Mobile', accessorKey: 'mobile', enableSorting: false },
-    { id: 'address', header: 'Address', accessorFn: dioceseAddress, enableSorting: false },
-    { id: 'email', header: 'Email', accessorKey: 'email', enableSorting: false },
+    { id: 'bishopName', header: 'Bishop Name', accessorFn: (diocese) => diocese.bishopName ?? '' },
+    { id: 'customersType', header: 'Category', accessorFn: (diocese) => dioceseCustomersTypeLabel(diocese.customersType) },
+    { id: 'mobile', header: 'Mobile', accessorKey: 'mobile' },
+    { id: 'address', header: 'Address', accessorFn: dioceseAddress },
+    { id: 'email', header: 'Email', accessorKey: 'email' },
     {
-      id: 'isClosed',
+      id: 'status',
       header: 'Status',
-      accessorFn: (diocese) => (diocese.isClosed ? 'Closed' : 'Open'),
-      cell: ({ row }) => <Badge tone={row.original.isClosed ? 'warning' : 'success'} dot>{row.original.isClosed ? 'Closed' : 'Open'}</Badge>,
-      enableSorting: false,
+      accessorFn: (diocese) => dioceseStatusLabel(diocese.isClosed),
+      cell: ({ row }) => <Badge tone={row.original.isClosed ? 'warning' : 'success'} dot>{dioceseStatusLabel(row.original.isClosed)}</Badge>,
     },
     actionsColumn<DioceseSummary>((diocese) => [
       { key: 'edit', id: 'menuItemEditDiocese', label: access.canWrite ? 'Edit' : 'View', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(DIOCESE_PATHS.edit, { state: { id: diocese.id } }) } },
@@ -115,6 +126,9 @@ export default function DioceseListPage() {
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
+      <FilterBar fit>
+        <RadioGroup name="filterCustomersType" label="Category" direction="horizontal" options={[...DIOCESE_CUSTOMERS_TYPE_FILTER_OPTIONS]} value={customersType ?? 'all'} onValueChange={handleCustomersTypeChange} />
+      </FilterBar>
       <DataTable
         id="tblDioceses"
         columns={columns}

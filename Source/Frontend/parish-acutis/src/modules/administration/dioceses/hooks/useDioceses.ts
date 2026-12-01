@@ -3,19 +3,19 @@ import { fetchAllPages } from '@app/api/fetchAllPages'
 import type { ApiResult, PageQuery } from '@app/api/unwrapEnvelope'
 import { invalidateScopeLists } from '@app/config/crossModuleCache'
 import { dioceseService } from '../services/dioceseService'
-import type { DioceseCreateInput, DioceseSummary, DioceseUpdateInput, DioceseUser } from '../types/Diocese.types'
+import type { DioceseCreateInput, DioceseListQuery, DioceseSummary, DioceseUpdateInput, DioceseUser } from '../types/Diocese.types'
 
 /** Query keys of the diocese module: one place, so a mutation invalidates exactly what it changed. */
 export const dioceseKeys = {
   all: ['dioceses'] as const,
-  list: (query: PageQuery) => ['dioceses', 'list', query] as const,
+  list: (query: DioceseListQuery) => ['dioceses', 'list', query] as const,
   detail: (id: number) => ['dioceses', 'detail', id] as const,
   options: ['dioceses', 'options'] as const,
   users: (id: number, query: PageQuery) => ['dioceses', 'users', id, query] as const,
   logo: (id: number) => ['dioceses', 'logo', id] as const,
 }
 
-export const useDioceseList = (query: PageQuery) =>
+export const useDioceseList = (query: DioceseListQuery) =>
   useQuery({ queryKey: dioceseKeys.list(query), queryFn: () => dioceseService.list(query), select: (result) => result.data, placeholderData: keepPreviousData })
 
 export const useDiocese = (id: number | undefined) =>
@@ -70,7 +70,7 @@ export const useCreateDioceseLoginTransfer = () =>
   useMutation({ mutationFn: (id: number) => dioceseService.createLoginTransfer(id) })
 
 /** Every diocese that matches the current search and sort, for the export of the whole filtered list (all pages, 100 rows at a time). */
-export const loadAllDioceses = (query: PageQuery): Promise<DioceseSummary[]> =>
+export const loadAllDioceses = (query: DioceseListQuery): Promise<DioceseSummary[]> =>
   fetchAllPages(async (pageNumber, pageSize) => (await dioceseService.list({ ...query, pageNumber, pageSize })).data)
 
 /** Every user of one diocese that matches the current search and sort, for the export of the whole filtered list. */

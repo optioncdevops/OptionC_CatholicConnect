@@ -252,7 +252,24 @@ export default function MakeDonationPage() {
                   </Show>
                 </FormGrid>
               </FormSection>
-              <FormSection id="sectionPrayer" icon={<Icon as={Church} />} title="Prayer Intentions">
+              <FormSection
+                id="sectionPrayer"
+                icon={<Icon as={Church} />}
+                title="Prayer Intentions"
+                footer={(
+                  <FormActions variant="footer">
+                    <Show when={access.canWrite}>
+                      <Show
+                        when={isEdit}
+                        fallback={<Button id="btnPay" type="submit" variant="primary" startIcon={<Icon as={CreditCard} />} loading={isSubmitting} disabled={!canPay}>Pay</Button>}
+                      >
+                        <Button id="btnUpdateDonation" type="submit" variant="primary" startIcon={<Icon as={Save} />} loading={isSubmitting} disabled={!canPay || !isEditable}>Update</Button>
+                      </Show>
+                    </Show>
+                    <Button id="btnCancelDonation" variant="outline" startIcon={<Icon as={X} />} onClick={handleCancel}>Cancel</Button>
+                  </FormActions>
+                )}
+              >
                 <FormCheckbox id="chkPrayerIntention" control={control} name="hasPrayer" label="Add A Prayer Intention" />
                 <Show when={hasPrayer}>
                   <FormGrid cols={1}>
@@ -261,17 +278,6 @@ export default function MakeDonationPage() {
                 </Show>
               </FormSection>
             </Grid>
-            <FormActions>
-              <Show when={access.canWrite}>
-                <Show
-                  when={isEdit}
-                  fallback={<Button id="btnPay" type="submit" variant="primary" startIcon={<Icon as={CreditCard} />} loading={isSubmitting} disabled={!canPay}>Pay</Button>}
-                >
-                  <Button id="btnUpdateDonation" type="submit" variant="primary" startIcon={<Icon as={Save} />} loading={isSubmitting} disabled={!canPay || !isEditable}>Update</Button>
-                </Show>
-              </Show>
-              <Button id="btnCancelDonation" variant="outline" startIcon={<Icon as={X} />} onClick={handleCancel}>Cancel</Button>
-            </FormActions>
           </Form>
         </>
       )}

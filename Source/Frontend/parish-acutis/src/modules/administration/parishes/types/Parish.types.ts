@@ -1,11 +1,15 @@
 import type { PageQuery, PagedResult } from '@app/api/unwrapEnvelope'
 
+/** The category of a parish (Customers Type) as the API stores it: 1 Active Customers, 2 Non-Customers, 3 Former Customers, 4 Temporarily Closed. */
+export type ParishCustomersType = 1 | 2 | 3 | 4
+
 /** Gender of the parish administrator as the API stores it: 0 male, 1 female. */
 export type ParishAdminGender = 0 | 1
 
-/** The query of the parish list: the shared paging fields and the optional diocese filter (omitted = every diocese). */
+/** The query of the parish list: the shared paging fields and the optional diocese and Customers Type filters (omitted = every diocese, every category). */
 export interface ParishListQuery extends PageQuery {
   dioceseId?: number
+  customersType?: number
 }
 
 /** A row of the parish list (`Parish/GetParishes`): no administrator, password or file name is ever in a row. Dates are `yyyy-MM-ddT00:00:00`. */
@@ -28,6 +32,8 @@ export interface ParishSummary {
   addressLine2: string | null
   city: string
   email: string
+  customersType: ParishCustomersType
+  parishPriest: string | null
   /** The mission parishes of the parish (they are managed in the Diocese portal). */
   missionParishCount: number
   /** True when the parish has mission parishes, a pastor or clergy, or accounts other than its administrator: it cannot be deleted (409). */
@@ -56,6 +62,8 @@ export interface Parish {
   email: string
   website: string | null
   isMemberRegistrationEnabled: boolean
+  customersType: ParishCustomersType
+  parishPriest: string | null
   hasLogo: boolean
   pastorName: string | null
   missionParishCount: number
@@ -143,6 +151,8 @@ export interface ParishInput {
   email: string
   website: string | null
   isMemberRegistrationEnabled: boolean
+  customersType: ParishCustomersType
+  parishPriest: string | null
   /** A new logo (PNG or JPEG, at most 1 MB), or null to leave the logo as it is. */
   logo: File | null
 }
@@ -185,6 +195,8 @@ export interface ParishFormValues {
   email: string
   website: string
   isMemberRegistrationEnabled: boolean
+  customersType: string
+  parishPriest: string
   adminFirstName: string
   adminLastName: string
   adminGender: string

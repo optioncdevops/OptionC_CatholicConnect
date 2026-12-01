@@ -87,6 +87,7 @@ export function LiturgyReadingGrid({ canWrite, onOpen, onEdit, onDelete }: Litur
       </FilterBar>
       <DataTable
         id="tblReadings"
+        embedded
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.liturgyId)}

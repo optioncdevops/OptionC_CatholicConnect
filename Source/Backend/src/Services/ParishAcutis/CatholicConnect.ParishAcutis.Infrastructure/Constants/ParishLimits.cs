@@ -27,6 +27,9 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Constants
         /// <summary>The longest mobile or landline number (nvarchar(20)).</summary>
         public const int PhoneMaxLength = 20;
 
+        /// <summary>The longest parish priest name (dbo.Parish.ParishPriest nvarchar(150)).</summary>
+        public const int ParishPriestMaxLength = 150;
+
         /// <summary>The longest first or last name of the administrator (dbo.UserDetails nvarchar(100)).</summary>
         public const int AdminNameMaxLength = 100;
 

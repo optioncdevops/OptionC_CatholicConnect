@@ -225,12 +225,15 @@ namespace CatholicConnect.ParishAcutis.Application.Services.Authentication
         /// "Invalid Email Or Password."; only after a correct password is a disabled or locked account told so (Forbidden).
         /// The legacy sign-in told "Username is invalid" and "Password is invalid" apart and returned no menu rights for roles without rows.
         /// The password is compared in SQL Server (AccountCredentialResult.PasswordMatches).
-        /// Repository Interaction: Calls IAuthenticationRepository.GetAccountByEmailAsync() with the e-mail and the password.
+        /// After an allowed sign-in the client address, the browser and the time are written to the login history and the last sign-in of the user is set; a failure to
+        /// write them is logged and never blocks the sign-in, and a refused attempt is not recorded.
+        /// Repository Interaction: Calls IAuthenticationRepository.GetAccountByEmailAsync() with the e-mail and the password, then RecordLoginAsync().
         /// Response Details: Success with "Signed In Successfully." and a SignInResult; UnAuthorized; Forbidden; InternalServerError (logged).
         /// </remarks>
         /// <param name="input">The e-mail and password.</param>
+        /// <param name="client">The client address and browser of the request, or null when unknown.</param>
         /// <returns>ResultArgs containing the session and the token.</returns>
-        public async Task<ResultArgs> SignInAsync(SignInDTO input)
+        public async Task<ResultArgs> SignInAsync(SignInDTO input, SignInClientDTO? client = null)
         {
             ArgumentNullException.ThrowIfNull(input);
             var result = new ResultArgs();
@@ -257,6 +260,15 @@ namespace CatholicConnect.ParishAcutis.Application.Services.Authentication
                 {
                     var user = new AccountBaseResult { UserId = account.UserId, Email = account.Email, FirstName = account.FirstName, LastName = account.LastName, RoleId = account.RoleId, RoleName = account.RoleName };
                     var token = tokenGenerator.CreateToken(user);
+                    try
+                    {
+                        await repository.RecordLoginAsync(user.UserId, client);
+                    }
+                    catch (Exception recordException)
+                    {
+                        AppLogger.LogError(logger, recordException, ParishAcutisLogMessages.RecordLoginFailed, user.UserId);
+                    }
+
                     result.StatusCode = ErrorCodes.Success;
                     result.StatusMessage = ParishAcutisMessages.SignedInSuccessfully;
                     result.ResultData = new SignInResult { User = user, Roles = [new RoleResult { RoleId = user.RoleId, RoleName = user.RoleName }], Menu = lookup.Menu, Token = token.Token, ExpiresAt = token.ExpiresAt };

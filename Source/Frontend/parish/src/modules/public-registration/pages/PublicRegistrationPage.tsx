@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { AuthShell, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, PageSpinner, Tabs, TextLink } from '@app/components/ui'
+import { House, UserRound } from '@app/components/icons/fontAwesome'
+import { Alert, Button, ButtonNavbar, Icon, PageSpinner, TextLink } from '@app/components/ui'
 import { useRegistrationForm } from '../hooks/usePublicRegistration'
 import { REGISTRATION_KINDS, parishAddress, personOptions } from '../utils/publicRegistrationUtils'
 import { FamilyRegistrationForm } from './partials/FamilyRegistrationForm'
@@ -62,9 +63,10 @@ export default function PublicRegistrationPage() {
             </Stack>
           </Show>
           <Show when={form.data?.parish.isOpen && sentMessage === undefined && options}>
-            <Tabs<RegistrationKind>
-              id="tabsRegistrationKind"
-              items={REGISTRATION_KINDS.map((item) => ({ key: item.value as RegistrationKind, id: item.value === 'family' ? 'tabFamilyRegistration' : 'tabMemberRegistration', label: item.label }))}
+            <ButtonNavbar<RegistrationKind>
+              id="navRegistrationKind"
+              ariaLabel="Choose Registration"
+              items={REGISTRATION_KINDS.map((item) => ({ key: item.value as RegistrationKind, id: item.value === 'family' ? 'tabFamilyRegistration' : 'tabMemberRegistration', label: item.label, icon: <Icon as={item.value === 'family' ? House : UserRound} /> }))}
               value={kind}
               onChange={setKind}
             />

@@ -89,6 +89,16 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Input.Parish
         public bool IsMemberRegistrationEnabled { get; set; }
 
         /// <summary>
+        /// Gets or sets the category of the parish (Customers Type).
+        /// </summary>
+        public CustomersType CustomersType { get; set; } = CustomersType.ActiveCustomers;
+
+        /// <summary>
+        /// Gets or sets the name of the parish priest, or null.
+        /// </summary>
+        public string? ParishPriest { get; set; }
+
+        /// <summary>
         /// Gets or sets the logo (PNG or JPEG, at most 1 MB), or null for none.
         /// </summary>
         public IFormFile? Logo { get; set; }
@@ -180,6 +190,11 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Input.Parish
         /// Gets or sets the diocese the list is limited to, or null for the parishes of every diocese.
         /// </summary>
         public int? DioceseId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Customers Type the list is limited to, or null for every category.
+        /// </summary>
+        public CustomersType? CustomersType { get; set; }
     }
 
     /// <summary>

@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { Stack } from '@app/components/layout'
-import { TabPanel, Tabs, type TabItem } from '@app/components/ui'
+import { ClipboardList, FileText, RotateCcw, Store, Wallet, type AppIconComponent } from '@app/components/icons/fontAwesome'
+import { ButtonNavbar, Icon, TabPanel, type ButtonNavbarItem } from '@app/components/ui'
 import { useShopOptions } from '../../hooks/useStoreOrders'
 import type { StoreShopTab } from '../../types/StoreOrders.types'
 import { STORE_SHOP_TABS, storeShopTabFrom } from '../../utils/storeOrdersUtils'
@@ -10,6 +11,9 @@ import { MyOrdersTab } from './MyOrdersTab'
 import { MyReceiptsTab } from './MyReceiptsTab'
 import { MyReturnsTab } from './MyReturnsTab'
 import { StoreMemberView } from './StoreMemberView'
+
+/** The icon of each tab. */
+const TAB_ICONS: Record<StoreShopTab, AppIconComponent> = { shop: Store, cart: Wallet, orders: ClipboardList, receipts: FileText, returns: RotateCcw }
 
 export interface StoreShopViewProps {
   pageTitle: string
@@ -31,14 +35,14 @@ export function StoreShopView({ pageTitle }: StoreShopViewProps) {
 
   //#region Functions
   const showCart = options.data?.orderingEnabled === true && options.data.onlinePaymentAvailable
-  const tabs = useMemo<TabItem<StoreShopTab>[]>(() => STORE_SHOP_TABS.filter((item) => item.key !== 'cart' || showCart).map((item) => ({ key: item.key, id: item.id, label: item.label })), [showCart])
+  const tabs = useMemo<ButtonNavbarItem<StoreShopTab>[]>(() => STORE_SHOP_TABS.filter((item) => item.key !== 'cart' || showCart).map((item) => ({ key: item.key, id: item.id, label: item.label, icon: <Icon as={TAB_ICONS[item.key]} /> })), [showCart])
   const activeTab = tabs.some((item) => item.key === tab) ? tab : 'shop'
   //#endregion
 
   //#region Render
   return (
     <Stack gap={4}>
-      <Tabs id="tabsStoreShop" items={tabs} value={activeTab} onChange={setTab} />
+      <ButtonNavbar id="navStoreShop" ariaLabel="Choose Section" items={tabs} value={activeTab} onChange={setTab} />
       <TabPanel tabsId="tabsStoreShop" tabKey={activeTab} tabId={tabs.find((item) => item.key === activeTab)?.id}>
         {activeTab === 'shop' ? <StoreMemberView /> : null}
         {activeTab === 'cart' ? <MyCartTab pageTitle={pageTitle} onPlaced={() => { setTab('orders') }} /> : null}

@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { ArrowLeftRight, Plus, RotateCcw, Save } from '@app/components/icons/fontAwesome'
+import { ArrowLeftRight, CheckCheck, ListTodo, Plus, RotateCcw, Save } from '@app/components/icons/fontAwesome'
 import { useSearchParams } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
-import { Badge, Alert, Button, ConfirmDialog, Icon, PageSpinner, Tabs, type TabItem } from '@app/components/ui'
+import { Badge, Alert, Button, ConfirmDialog, Icon, ButtonNavbar, PageSpinner, type ButtonNavbarItem } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { EventBand, EventMoreMenu } from '@modules/event-context'
 import { useChecklist, useDeleteTask, useSaveTaskOrder, useSetTaskCompleted, useSetTaskImportant } from '../hooks/useChecklist'
@@ -54,9 +54,9 @@ export default function ChecklistListPage() {
   const canChange = access.canWrite && data !== undefined && !data.isCompleted && data.isModuleEnabled
   const pending = applyOrder(pendingTasks(data?.items ?? []), order)
   const completed = completedTasks(data?.items ?? [])
-  const tabs: TabItem<ChecklistTab>[] = [
-    { key: 'pending', id: 'tabPendingTasks', label: 'Pending Tasks', badge: <Badge tone="primary">{data?.pendingCount ?? 0}</Badge> },
-    { key: 'completed', id: 'tabCompletedTasks', label: 'Completed Tasks', badge: <Badge tone="neutral">{data?.completedCount ?? 0}</Badge> },
+  const tabs: ButtonNavbarItem<ChecklistTab>[] = [
+    { key: 'pending', id: 'tabPendingTasks', label: <>Pending Tasks <Badge tone="primary">{data?.pendingCount ?? 0}</Badge></>, icon: <Icon as={ListTodo} /> },
+    { key: 'completed', id: 'tabCompletedTasks', label: <>Completed Tasks <Badge tone="neutral">{data?.completedCount ?? 0}</Badge></>, icon: <Icon as={CheckCheck} /> },
   ]
   //#endregion
 
@@ -134,7 +134,7 @@ export default function ChecklistListPage() {
           <Show when={canChange}>
             <QuickAddTask eventId={eventId ?? 0} pageTitle={PAGE_TITLE} />
           </Show>
-          <Tabs id="tabsChecklist" items={tabs} value={tab} onChange={setTab} />
+          <ButtonNavbar id="navChecklist" ariaLabel="Choose Task List" items={tabs} value={tab} onChange={setTab} />
           <Show when={tab === 'pending'}>
             <Show when={canChange && pending.length > 1}>
               <Text id="txtChecklistReorderHint" tone="muted" size="sm">To change the order of the tasks, open the row menu and choose Move Up or Move Down, then press Save Order.</Text>

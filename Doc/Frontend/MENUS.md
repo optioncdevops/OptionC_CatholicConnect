@@ -2201,7 +2201,7 @@ App `Source/Frontend/parish-acutis` (port 5181), API `ParishAcutis` (gateway `/p
 | Actions | Toolbar: `Add User`, export all. Row: Edit, Delete (confirm "Delete User") |
 | Form (main fields) | Title "Add User Details" / "Edit User Details". **Basic Information**: Upload Image (+ Remove Photo), First Name, Middle Name, Last Name, Gender. **Contact Details**: Home Phone, Mobile Number, Work Phone. **Address Details**: Address (2 lines), City, Country, State, Zip Code. **User Account**: Email, User Role, Password / Confirm Password (add only), Status. Save, Cancel |
 | Sub-pages | `/add-user-details`, `/edit-user-details` |
-| API | `User/GetUsers`, `GetUser`, `SaveUser`, `UpdateUser` (multipart), `DeleteUser`, `GetPhoto`, `GetRoles`; `Lookup/GetCountries`, `GetStates` |
+| API | `User/GetUsers`, `GetUser`, `SaveUser`, `UpdateUser` (multipart), `UpdateUserStatus`, `ResetUserPassword` (JSON, 2026-12-01), `DeleteUser`, `GetPhoto`, `GetRoles`; `Lookup/GetCountries`, `GetStates` |
 | Legacy | `/user-details`, `/add-user-details[/:userId]`; MAPPING 1.1 to 1.4, 1.6 (1.7 unused Common APIs Dropped) |
 | Notes | Only Acutis staff accounts (`ParishAcutis.UserDetails`, roles from `ParishAcutis.Role`). No password reset from the edit form (only the user's own Change Password / Forgot Password). Acutis roles themselves have no maintenance screen (Data Acquisition holds Diocese Role / Parish Role, not Acutis roles) |
 
@@ -2216,7 +2216,7 @@ App `Source/Frontend/parish-acutis` (port 5181), API `ParishAcutis` (gateway `/p
 | Actions | Save (`btnSaveUserRights`, sends only the changed pages), Cancel (drops unsaved choices). Locked rows: own role's User Rights row, Acutis Admin (role 1) on Acutis, Parish Admin (role 1) on the Parish User Rights row |
 | Form (main fields) | none beyond the filter bar and the tree |
 | Sub-pages | none |
-| API | `UserRight/GetRightRoles`, `GetRightDioceses`, `GetRightParishes`, `GetRights`, `SaveRights` |
+| API | `UserRight/GetRightRoles`, `GetRights`, `SaveRights` (the diocese and parish selectors were removed on 2026-12-01: the Diocese and Parish portals are common places for the system roles) |
 | Legacy | `/user-rights` (`UserRights.jsx`; legacy portals Diocese and Parish only, plus an optional Main Menu filter and a Filter button); MAPPING 5.1, 5.2 |
 | Notes | The Diocese portal (`diocese/src/modules/administration/user-rights`) and the Parish portal (`parish/src/modules/administration/user-rights`) each have their own User Rights page over the same `Diocese.ModuleRight` / `Parish.ModuleRight` tables: the Acutis page is a super-set editor of them. The legacy Main Menu filter is not carried over. The own-role menu does not refresh after a save (next sign-in) |
 
@@ -2310,3 +2310,5 @@ All 8 rows of the legacy menu (`acutis.ModuleFeatures`: Dashboard, Administratio
 > **Virtual Store Phase E (2026-11-26 and 27, scripts 588 to 593).** One more tab right, a child row of 117 with a route marker, not drawn in the sidebar: **125 Store Delivery** (`/virtual-store/delivery`; Admin, Pastor, Staff Read/Write). The Read/Write page gains the tab **Delivery** (125: Delivery Queue and Delivery Zones), between Orders and Returns. Delivery Zones are saved with 125; the delivery setting is in Store Settings, sub-tab Orders And Delivery (118). Members choose Pickup or Delivery in My Cart and follow a delivery in My Orders (right 124).
 
 > **Virtual Store Phase D (2026-11-27, script 594).** One more tab right, a child row of 117 with a route marker, not drawn in the sidebar: **126 Store Online Payment** (`/virtual-store/payments`; Admin and Pastor Read/Write, Staff Read Only). The Read page gains the tab **Payments** (126: Payment Queue, Payment Report; the payment settings are in Store Settings since 2026-11-27), between Delivery and Returns. A refund needs 126 Read/Write and 121. Members choose Pay Online Now in My Cart (right 124), pay on the provider's hosted page and come back to the page `/virtual-store/payment-return` (a route of the module, not a menu row). Built, `npm run check` passes, not checked in a browser. Detail: `Doc/Backend/VirtualStorePhaseD.md` section 18.
+
+> **Role Details added to the Acutis portal (2026-11-30, script 608).** `ParishAcutis.ModuleFeature` 17 "Role Details" (`/role-details`, a top item of the Administration section right after User Details; Read/Write for role 1 Acutis Admin, every other role through User Rights). The page lists, adds, renames and deletes the Acutis roles; a role's menu and access rights are set on User Rights and the role is given to a user on User Details.

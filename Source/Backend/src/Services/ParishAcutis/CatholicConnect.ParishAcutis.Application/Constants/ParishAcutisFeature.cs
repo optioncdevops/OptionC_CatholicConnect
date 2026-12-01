@@ -41,7 +41,10 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
         OrganizationAccessRights = 15,
 
         /// <summary>The queue of the automatic CFR sync of the parishes (menu "CFR Sync Queue", script 601): shows what waits or failed and lets a user queue a parish again.</summary>
-        CfrSyncQueue = 16
+        CfrSyncQueue = 16,
+
+        /// <summary>The Role Details page of the Acutis portal (script 608): add, rename and delete the roles that the User Details and User Rights pages use.</summary>
+        Roles = 17
     }
 
     /// <summary>

@@ -76,11 +76,18 @@ export function CheckoutForm({ eventId, lines, ticketNames, previews, currencyCo
       {defaults.attendees.map((attendee, index) => (
         <AttendeeFields key={`${String(attendee.ticketId)}-${String(index)}`} control={control} index={index} ticketName={attendee.ticketName} questions={questions} autoFocus={index === 0} />
       ))}
-      <OrderSummary lines={lines} previews={previews} ticketNames={ticketNames} currencyCode={currencyCode} />
-      <FormActions>
-        <Button startIcon={<Icon as={CheckCircle2} />} id="btnCompleteRegistration" type="submit" variant="primary" loading={isSubmitting}>Complete Registration</Button>
-        <Button startIcon={<Icon as={X} />} id="btnCancelCheckout" variant="outline" onClick={() => { void navigate(landingPath(eventId)) }} disabled={isSubmitting}>Cancel</Button>
-      </FormActions>
+      <OrderSummary
+        lines={lines}
+        previews={previews}
+        ticketNames={ticketNames}
+        currencyCode={currencyCode}
+        footer={(
+          <FormActions variant="footer">
+            <Button startIcon={<Icon as={CheckCircle2} />} id="btnCompleteRegistration" type="submit" variant="primary" loading={isSubmitting}>Complete Registration</Button>
+            <Button startIcon={<Icon as={X} />} id="btnCancelCheckout" variant="outline" onClick={() => { void navigate(landingPath(eventId)) }} disabled={isSubmitting}>Cancel</Button>
+          </FormActions>
+        )}
+      />
     </Form>
   )
   //#endregion

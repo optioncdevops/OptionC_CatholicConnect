@@ -1,11 +1,11 @@
-import { useCallback, useState } from 'react'
-import { Filter } from '@app/components/icons/fontAwesome'
+import { useCallback, useState, type ReactNode } from 'react'
+import { ClipboardCheck, CreditCard, Filter, HandCoins } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { NativeSelect, Select, TextField } from '@app/components/form'
 import { FilterBar, PageHeader, Show, Stack, PagePanel } from '@app/components/layout'
-import { Alert, Button, Icon, Tabs } from '@app/components/ui'
+import { Alert, Button, ButtonNavbar, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { todayIsoDate } from '@app/utilities/dateFormat'
 import { useDonationEvents, useInHandFormData } from '../hooks/useDonations'
@@ -22,10 +22,10 @@ const PAGE_TITLE = 'Donation Details'
 
 type DonationTab = 'online' | 'inHand' | 'cheques'
 
-const TABS: { key: DonationTab; id: string; label: string }[] = [
-  { key: 'online', id: 'tabOnlineCash', label: 'Online Cash' },
-  { key: 'inHand', id: 'tabInHandCashGifts', label: 'In-Hand Cash/Gifts' },
-  { key: 'cheques', id: 'tabChecksCleared', label: 'Checks Cleared' },
+const TABS: { key: DonationTab; id: string; label: string; icon: ReactNode }[] = [
+  { key: 'online', id: 'tabOnlineCash', label: 'Online Cash', icon: <Icon as={CreditCard} /> },
+  { key: 'inHand', id: 'tabInHandCashGifts', label: 'In-Hand Cash/Gifts', icon: <Icon as={HandCoins} /> },
+  { key: 'cheques', id: 'tabChecksCleared', label: 'Checks Cleared', icon: <Icon as={ClipboardCheck} /> },
 ]
 
 /**
@@ -147,7 +147,7 @@ export default function DonationListPage() {
           onChange={(e) => { change({ dateTo: e.target.value }) }}
         />
       </FilterBar>
-      <Tabs id="tabsDonations" items={TABS} value={tab} onChange={setTab} />
+      <ButtonNavbar id="navDonations" ariaLabel="Choose Donation Type" items={TABS} value={tab} onChange={setTab} />
       <Show when={tab === 'online'}>
         <OnlineDonationsTable key={tableKey} filter={applied} pageTitle={PAGE_TITLE} onOpenDonor={handleOpenDonor} />
       </Show>

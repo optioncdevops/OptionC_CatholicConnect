@@ -26,21 +26,6 @@ namespace CatholicConnect.ParishAcutis.Application.Contracts.UserRight
         Task<ResultArgs> GetRightRoleListAsync(UserRightPortalDTO query);
 
         /// <summary>
-        /// Returns one page of the dioceses for the diocese selector.
-        /// </summary>
-        /// <remarks>
-        /// Purpose: Fill the searchable Diocese select of the Diocese portal.
-        /// Request Flow: UserRightController.GetRightDioceses() -> IUserRightService.GetRightDioceseListAsync() -> IUserRightRepository.GetRightDioceseListAsync().
-        /// Validation Details: UserRightDioceseQueryDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Passes the paging and the search on as given (the validator owns the limits).
-        /// Repository Interaction: Calls IUserRightRepository.GetRightDioceseListAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the page; UnAuthorized; InternalServerError (logged).
-        /// </remarks>
-        /// <param name="query">The paging and search values.</param>
-        /// <returns>ResultArgs containing the page.</returns>
-        Task<ResultArgs> GetRightDioceseListAsync(UserRightDioceseQueryDTO query);
-
-        /// <summary>
         /// Returns the feature tree of a portal with the effective access of one role.
         /// </summary>
         /// <remarks>
@@ -54,21 +39,6 @@ namespace CatholicConnect.ParishAcutis.Application.Contracts.UserRight
         /// <param name="query">The portal, the diocese and the role.</param>
         /// <returns>ResultArgs containing the tree.</returns>
         Task<ResultArgs> GetRightsAsync(UserRightScopeDTO query);
-
-        /// <summary>
-        /// Returns one page of the main parishes for the parish selector.
-        /// </summary>
-        /// <remarks>
-        /// Purpose: Fill the searchable Parish select of the Parish portal.
-        /// Request Flow: UserRightController.GetRightParishes() -> IUserRightService.GetRightParishListAsync() -> IUserRightRepository.GetRightParishListAsync().
-        /// Validation Details: UserRightParishQueryDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Passes the paging, the search and the diocese filter on as given (the validator owns the limits).
-        /// Repository Interaction: Calls IUserRightRepository.GetRightParishListAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the page; UnAuthorized; InternalServerError (logged).
-        /// </remarks>
-        /// <param name="query">The paging, search and diocese values.</param>
-        /// <returns>ResultArgs containing the page.</returns>
-        Task<ResultArgs> GetRightParishListAsync(UserRightParishQueryDTO query);
 
         #endregion GET Methods
 

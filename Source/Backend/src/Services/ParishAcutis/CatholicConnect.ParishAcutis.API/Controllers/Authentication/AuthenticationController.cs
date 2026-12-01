@@ -114,7 +114,7 @@ namespace CatholicConnect.ParishAcutis.API.Controllers.Authentication
         [SwaggerOperation(Summary = ParishAcutisSwaggerOperationDocs.Authentication.SignInSummary, Description = ParishAcutisSwaggerOperationDocs.Authentication.SignInDescription)]
         public async Task<IActionResult> SignIn([FromBody] SignInDTO input)
         {
-            return ApiResultArgs(await service.SignInAsync(input), APIHttpType.HttpPost);
+            return ApiResultArgs(await service.SignInAsync(input, ClientRequestInfo.From(HttpContext)), APIHttpType.HttpPost);
         }
 
         /// <summary>

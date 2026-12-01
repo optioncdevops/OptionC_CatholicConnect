@@ -1,12 +1,12 @@
 import { useCallback, useMemo, useState } from 'react'
 import type { ColumnDef } from '@tanstack/react-table'
-import { Pencil, Plus, Send, UserCheck, UserMinus } from '@app/components/icons/fontAwesome'
+import { KeyRound, Pencil, Plus, Send, UserCheck, UserMinus, Users } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/formControls'
 import { PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, Icon, TabPanel, Tabs } from '@app/components/ui'
+import { Alert, Badge, Button, ButtonNavbar, ConfirmDialog, Icon } from '@app/components/ui'
 import { useSession } from '@app/stores/sessionStore'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useEndAccess, useResendInvitation, useStaffList } from '../hooks/useStaffRights'
@@ -121,38 +121,34 @@ export default function StaffRightsPage() {
         breadcrumbs={[{ label: 'Administration' }, { label: PAGE_TITLE }]}
         actions={tab === 'staff' ? <Button id="btnAddStaff" startIcon={<Icon as={Plus} />} onClick={() => { openForm(null) }}>Add Staff</Button> : undefined}
       />
-      <Tabs id="tabsStaffRights" value={tab} onChange={setTab} items={[{ key: 'staff', id: 'tabStaff', label: 'Staff' }, { key: 'rights', id: 'tabUserRights', label: 'User Rights' }]} />
+      <ButtonNavbar id="navStaffRights" ariaLabel="Choose Section" value={tab} onChange={setTab} items={[{ key: 'staff', id: 'tabStaff', label: 'Staff', icon: <Icon as={Users} /> }, { key: 'rights', id: 'tabUserRights', label: 'User Rights', icon: <Icon as={KeyRound} /> }]} />
       <Show when={tab === 'staff'}>
-        <TabPanel tabsId="tabsStaffRights" tabKey="staff" tabId="tabStaff">
-          <Stack gap={4}>
-            <Show when={error}>
-              <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
-            </Show>
-            <DataTable
-              id="tblStaff"
-              columns={columns}
-              data={rows}
-              getRowId={(staff) => String(staff.id)}
-              loading={isLoading || isFetching}
-              error={error ? errorMessage(error) : undefined}
-              onRetry={() => { void refetch() }}
-              exportFileName="staff-and-rights"
-              filters={(
-                <Row gap={3} wrap align="end">
-                  <Select id="filterRole" label="Role" placeholder="All roles" options={ROLE_FILTER_OPTIONS} value={role} onChange={setRole} searchable={false} />
-                  <Select id="filterStatus" label="Status" placeholder="All statuses" options={STATUS_OPTIONS} value={status} onChange={setStatus} searchable={false} />
-                </Row>
-              )}
-              emptyTitle="No Staff Found"
-              emptyDescription="Try another filter, or add a staff member."
-            />
-          </Stack>
-        </TabPanel>
+        <Stack gap={4}>
+          <Show when={error}>
+            <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
+          </Show>
+          <DataTable
+            id="tblStaff"
+            columns={columns}
+            data={rows}
+            getRowId={(staff) => String(staff.id)}
+            loading={isLoading || isFetching}
+            error={error ? errorMessage(error) : undefined}
+            onRetry={() => { void refetch() }}
+            exportFileName="staff-and-rights"
+            filters={(
+              <Row gap={3} wrap align="end">
+                <Select id="filterRole" label="Role" placeholder="All roles" options={ROLE_FILTER_OPTIONS} value={role} onChange={setRole} searchable={false} />
+                <Select id="filterStatus" label="Status" placeholder="All statuses" options={STATUS_OPTIONS} value={status} onChange={setStatus} searchable={false} />
+              </Row>
+            )}
+            emptyTitle="No Staff Found"
+            emptyDescription="Try another filter, or add a staff member."
+          />
+        </Stack>
       </Show>
       <Show when={tab === 'rights'}>
-        <TabPanel tabsId="tabsStaffRights" tabKey="rights" tabId="tabUserRights">
-          <UserRightsMatrix />
-        </TabPanel>
+        <UserRightsMatrix />
       </Show>
       <StaffFormModal open={formOpen} staff={editing} onClose={() => { setFormOpen(false) }} />
       <ConfirmDialog
