@@ -42,7 +42,7 @@ namespace CatholicConnect.Parish.API.Controllers.ParishProfile
         /// Returns the lists of the edit form.
         /// </summary>
         /// <remarks>
-        /// Purpose: Fill the Vicariate, Pastor, clergy, Country and State selects.
+        /// Purpose: Fill the Vicariate, Parish Priest, Pastors, clergy, Country and State selects.
         /// Request Flow: Client API GET -> ParishProfileController.GetOptions() -> IParishProfileService.GetOptionsAsync() -> Database.
         /// Validation Details: FeatureAccessFilter checks the right on the feature.
         /// Business Logic: None at the controller level; delegates to the service layer.
@@ -86,7 +86,7 @@ namespace CatholicConnect.Parish.API.Controllers.ParishProfile
         }
 
         /// <summary>
-        /// Returns the current pastor and clergy of the parish.
+        /// Returns the current parish priest and clergy of the parish.
         /// </summary>
         /// <remarks>
         /// Purpose: Fill the Our Pastors page.
@@ -131,7 +131,7 @@ namespace CatholicConnect.Parish.API.Controllers.ParishProfile
         /// <response code="403">No Read/Write right on the feature.</response>
         /// <response code="404">The parish no longer exists.</response>
         /// <response code="409">The e-mail is used by another parish.</response>
-        /// <response code="422">The vicariate, state or clergy is not valid.</response>
+        /// <response code="422">The vicariate, state or clergy is not valid, a priest is in two lists, or the parish priest is also in a list.</response>
         /// <response code="500">Internal server error occurred.</response>
         [HttpPut]
         [ActionName(ApiActionName.Parish.UpdateParishProfile)]

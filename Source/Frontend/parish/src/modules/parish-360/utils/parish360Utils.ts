@@ -69,7 +69,7 @@ export const parish360Address = (parish: Parish360Parish): string =>
  */
 export const establishmentDateText = (value: string | null | undefined): string => (value?.startsWith('1900-01-01') ? 'Not Recorded' : formatDate(value))
 
-/** The facts of the profile card: the patron, the diocese, the vicariate, the dates, the phone, the e-mail and the pastor. */
+/** The facts of the profile card: the patron, the diocese, the vicariate, the dates, the phone, the e-mail and the parish priest. */
 export const parish360Facts = (parish: Parish360Parish) => [
   { id: 'txtParish360Patron', label: 'Patron', value: parish.patron },
   { id: 'txtParish360Diocese', label: 'Diocese', value: parish.dioceseName },
@@ -77,6 +77,6 @@ export const parish360Facts = (parish: Parish360Parish) => [
   { id: 'txtParish360EstablishedOn', label: 'Establishment Date', value: establishmentDateText(parish.establishedOn) },
   { id: 'txtParish360Phone', label: 'Phone', value: parish.mobile },
   { id: 'txtParish360Email', label: 'Email', value: parish.email },
-  { id: 'txtParish360Pastor', label: 'Parish Pastor', value: parish.pastorName ?? undefined },
-  { id: 'txtParish360PastorEmail', label: 'Pastor Email', value: parish.pastorEmail ?? undefined },
+  { id: 'txtParish360Pastor', label: 'Parish Priest', value: parish.pastorName ?? undefined },
+  { id: 'txtParish360PastorEmail', label: 'Parish Priest Email', value: parish.pastorEmail ?? undefined },
 ]

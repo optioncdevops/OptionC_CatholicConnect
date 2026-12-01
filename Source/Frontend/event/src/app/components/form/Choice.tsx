@@ -47,8 +47,8 @@ interface GroupShellProps {
 function GroupShell({ id, legend, hint, error, required, inline, dense, children }: GroupShellProps) {
   return (
     <fieldset id={id} className="flex min-w-0 flex-col gap-2">
-      {legend && <legend className="mb-1.5 text-[15px] font-medium text-fg">{legend}{required && <span className="ml-0.5 text-danger-600 dark:text-danger-400" aria-hidden>*</span>}</legend>}
-      <div className={cn('flex gap-x-6 gap-y-2', inline ? cn('flex-row flex-wrap items-center', !dense && 'min-h-9') : 'flex-col')}>{children}</div>
+      {legend && <legend className="mb-1.5 text-sm font-medium text-fg">{legend}{required && <span className="ml-0.5 text-danger-600 dark:text-danger-400" aria-hidden>*</span>}</legend>}
+      <div className={cn('flex gap-x-6 gap-y-2', inline ? 'min-h-9 flex-row flex-wrap items-center' : 'flex-col')}>{children}</div>
       {error ? <p role="alert" className="text-xs text-danger-700 dark:text-danger-400">{displayFieldError(error)}</p> : hint && <p className="text-xs text-fg-muted">{hint}</p>}
     </fieldset>
   )

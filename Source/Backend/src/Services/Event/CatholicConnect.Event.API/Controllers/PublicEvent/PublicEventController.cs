@@ -64,6 +64,29 @@ namespace CatholicConnect.Event.API.Controllers.PublicEvent
         }
 
         /// <summary>
+        /// Turns the encrypted link of a public event back into its event identifier.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The registration and sharing landing pages open from an address that carries an encrypted token (the e value), not the identifier.
+        /// Request Flow: Client API GET -> PublicEventController.ResolveLink() -> IPublicEventService.ResolveLinkAsync() -> IPublicLinkProtector.
+        /// Validation Details: None.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IPublicEventService.ResolveLinkAsync().
+        /// Response Details: Standard ResultArgs holding a PublicLinkResult with status 200, or 404 for a token that is not valid.
+        /// </remarks>
+        /// <param name="token">The encrypted token of the link.</param>
+        /// <returns>The event identifier.</returns>
+        /// <response code="200">The event identifier.</response>
+        /// <response code="404">The token is not valid.</response>
+        [HttpGet]
+        [ActionName(ApiActionName.Event.ResolveLink)]
+        [SwaggerOperation(Summary = EventSwaggerOperationDocs.PublicEvent.ResolveLinkSummary, Description = EventSwaggerOperationDocs.PublicEvent.ResolveLinkDescription)]
+        public async Task<IActionResult> ResolveLink([FromQuery] string token)
+        {
+            return ApiResultArgs(await service.ResolveLinkAsync(token), APIHttpType.HttpGet);
+        }
+
+        /// <summary>
         /// Returns the ticket picker of a public event.
         /// </summary>
         /// <remarks>

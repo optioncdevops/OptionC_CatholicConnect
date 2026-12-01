@@ -26,6 +26,8 @@ export interface FormProps {
   readOnly?: boolean
   /** Tight spacing between the fields of a short stack, as on the sign-in page. */
   compact?: boolean
+  /** The form panel draws no surface of its own: the form sits inside a box the page already has (the tab box of an event). */
+  flat?: boolean
   children: ReactNode
 }
 
@@ -40,13 +42,13 @@ type SectionElementProps = { id?: string; title: string; description?: string; i
  * panel the way Diocese Details does. A section inside a `Show` joins the panel when the condition holds, and the required-field note never ends the group. Anything else (an alert, the action
  * bar, a section wrapped in another element) stays where it is and ends the group.
  */
-function groupSections(children: ReactNode): ReactNode[] {
+function groupSections(children: ReactNode, flat?: boolean): ReactNode[] {
   const out: ReactNode[] = []
   let group: ReactElement<SectionElementProps>[] = []
   const flush = () => {
     if (group.length === 0) return
     out.push(
-      <FormPanel key={`panel${String(out.length)}`}>
+      <FormPanel key={`panel${String(out.length)}`} flat={flat}>
         {group.map((section) => (
           <FormPanelSection key={section.key ?? section.props.title} id={section.props.id} title={section.props.title} description={section.props.description} icon={section.props.icon}>{section.props.children}</FormPanelSection>
         ))}
@@ -73,7 +75,7 @@ function groupSections(children: ReactNode): ReactNode[] {
 }
 
 /** `<form>` with `noValidate` (zod owns validation, so the browser's own bubbles stay out of the way), a top error slot, an unsaved-changes guard and a view-only mode. */
-export function Form({ id, onSubmit, error, errorTitle, dirty, submitting, readOnly, compact, children }: FormProps) {
+export function Form({ id, onSubmit, error, errorTitle, dirty, submitting, readOnly, compact, flat, children }: FormProps) {
   const guard = useUnsavedChangesGuard({ dirty: dirty ?? false, submitting })
   const errorRef = useRef<HTMLDivElement>(null)
 
@@ -87,7 +89,7 @@ export function Form({ id, onSubmit, error, errorTitle, dirty, submitting, readO
       <form id={id} onSubmit={onSubmit} noValidate data-readonly={readOnly ? 'true' : undefined} className={cn('flex flex-col', compact ? 'gap-1.5' : 'gap-4')}>
         {readOnly && <Alert tone="info">You have view-only access to this record.</Alert>}
         {error && <div ref={errorRef}><Alert tone="danger" title={errorTitle}>{error}</Alert></div>}
-        {groupSections(children)}
+        {groupSections(children, flat)}
       </form>
       {guard}
     </FormReadOnlyContext.Provider>
@@ -131,22 +133,19 @@ export function FormGrid({ cols = 3, children }: { cols?: 1 | 2 | 3 | 4; childre
   return <div className="@container"><div className={`grid gap-x-4 gap-y-2.5 ${map[cols]}`}>{children}</div></div>
 }
 
-/** A field that spans the full width of a `FormGrid`. */
-export function FormSpan({ children }: { children: ReactNode }) {
-  return <div className="col-span-full">{children}</div>
+/** A field that spans the full width of a `FormGrid`; `span` (2 or 3) makes it that many columns wide on a four-column grid and the full width below it. */
+export function FormSpan({ children, span }: { children: ReactNode; span?: 2 | 3 }) {
+  return <div className={span === 2 ? 'col-span-full @4xl:col-span-2' : span === 3 ? 'col-span-full @4xl:col-span-3' : 'col-span-full'}>{children}</div>
 }
 
 /**
  * Cancel / Save buttons. `bar` (the default, for a form page) is the action bar: the buttons of the normal size (36 px) and centred, in the order people expect (Cancel first, the primary action last: a page writes
  * the primary first and `inActionOrder` puts them in the display order), running to the edges of the page (it undoes the page padding, so use it only as the last child of a form on a page) and sticky to
- * the bottom of the window while the fields scroll. `inline` is the plain row at the right for a dialog, a sign-in style page or a card inside a page.
+ * the bottom of the window while the fields scroll. `centered` is the same plain row, centred (the Change Password card of My Profile). `inline` is the plain row at the right for a dialog, a sign-in style page or a card inside a page.
  */
-export function FormActions({ children, variant = 'bar' }: { children: ReactNode; variant?: 'bar' | 'inline' }) {
-  const inModal = useModalLayout()
-  if (variant === 'inline') {
-    if (inModal) return <div className="-mx-6 -mb-5 mt-2 flex flex-wrap items-center justify-center gap-2 border-t border-line-strong bg-surface-muted/60 px-6 py-2 dark:bg-surface [&_[data-variant=outline]]:border-line [&_[data-variant=outline]]:hover:border-primary-200 [&_[data-variant=outline]]:hover:bg-primary-50 dark:[&_[data-variant=outline]]:hover:border-primary-800 dark:[&_[data-variant=outline]]:hover:bg-primary-950">{inActionOrder(children)}</div>
-    return <div className="flex flex-wrap items-center justify-center gap-2">{inActionOrder(children)}</div>
-  }
+export function FormActions({ children, variant = 'bar' }: { children: ReactNode; variant?: 'bar' | 'inline' | 'centered' }) {
+  if (variant === 'centered') return <div className="flex flex-wrap items-center justify-center gap-2">{inActionOrder(children)}</div>
+  if (variant === 'inline') return <div className="flex flex-wrap items-center justify-end gap-2">{inActionOrder(children)}</div>
   return (
     <div className="sticky bottom-0 z-20 -mx-3 -mb-3 flex flex-wrap items-center justify-center gap-2 border-t border-line bg-surface/95 px-3 py-2 shadow-[0_-4px_16px_rgb(var(--shadow-color)/0.05)] backdrop-blur-md sm:-mx-4 lg:-mx-4 dark:bg-surface-raised/95">
       {inActionOrder(children)}

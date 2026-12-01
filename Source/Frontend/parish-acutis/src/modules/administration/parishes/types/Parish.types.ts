@@ -57,8 +57,12 @@ export interface Parish {
   website: string | null
   isMemberRegistrationEnabled: boolean
   hasLogo: boolean
+  /** The parish priest (`dbo.Parish.PastorId`), or null. */
   pastorName: string | null
+  /** The other pastors, comma separated and ordered by name, or null when there are none. */
+  pastorNames: string | null
   missionParishCount: number
+  /** The number of associate and assistant pastors (the pastors are not counted). */
   clergyCount: number
   adminEmail: string | null
   adminFirstName: string | null
@@ -99,7 +103,7 @@ export interface ParishOptions {
   dioceses: ParishDioceseOption[]
   countries: ParishCountryOption[]
   states: ParishStateOption[]
-  /** Active pastors of the diocese who have no parish yet (empty when no diocese was asked for). */
+  /** Active pastors of the diocese who have no parish yet (empty when no diocese was asked for): the list of the Parish Priest and the Pastors selects. */
   pastors: ParishPersonOption[]
   /** Pastors, associate pastors and assistant pastors of the diocese (empty when no diocese was asked for). */
   clergy: ParishPersonOption[]
@@ -147,10 +151,11 @@ export interface ParishInput {
   logo: File | null
 }
 
-/** The add form: the diocese (cannot be changed later), the optional pastor and clergy, and the administrator account (name, gender, sign-in e-mail and the password typed twice). */
+/** The add form: the diocese (cannot be changed later), the optional parish priest, pastors and clergy, and the administrator account (name, gender, sign-in e-mail and the password typed twice). */
 export interface ParishCreateInput extends ParishInput {
   dioceseId: number
   pastorId: number | null
+  pastorIds: number[]
   associatePastorIds: number[]
   assistantPastorIds: number[]
   adminFirstName: string
@@ -192,6 +197,7 @@ export interface ParishFormValues {
   password: string
   confirmPassword: string
   pastorId: string | null
+  pastorIds: string[]
   associatePastorIds: string[]
   assistantPastorIds: string[]
   logo: File[]

@@ -9,6 +9,8 @@ export interface TransferPastor {
   parishName: string | null
   roleId: number
   roleName: string
+  /** He is the parish priest of the parish he serves: the grid shows "Parish Priest" as the current role. */
+  isParishPriest: boolean
   dateFrom: string | null
   yearsInPost: string
 }
@@ -20,11 +22,15 @@ export interface TransferParish {
   city: string | null
 }
 
-/** One move of a transfer (`PastorTransferMoveDTO`): the person, the parish he goes to and the role he holds there (6 Pastor, 11 Associate Pastor, 12 Assistant Pastor). */
+/**
+ * One move of a transfer (`PastorTransferMoveDTO`): the person, the parish he goes to and the role he holds there (6 Pastor, 11 Associate Pastor, 12 Assistant Pastor);
+ * for role 6, `asParishPriest` says whether he becomes the parish priest (true) or one of the pastors of the parish (false).
+ */
 export interface PastorTransferMove {
   userId: number
   targetParishId: number
   targetRoleId: number
+  asParishPriest: boolean
 }
 
 /** What the transfer sends (`PastorTransferDTO`). */
@@ -43,6 +49,7 @@ export interface PastorTransferQuery extends PageQuery {
  */
 export interface TransferChoice {
   parishId: string
+  /** The value of the Role select: `parishPriest`, or the role id as text (6 Pastor, 11, 12). */
   roleId: string
   currentParishId: string
   currentRoleId: string

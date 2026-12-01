@@ -7,7 +7,7 @@ namespace CatholicConnect.Event.Application.Services.Invitation
     ///   before handing its mails to the shared mail service (sending stays off until SMTPMailConfig:SendMailFlag is 1, decision EV8) and records what was sent; the
     ///   parish and the user are the signed-in user's (in the repository), never a value of the request.
     /// </summary>
-    public class InvitationService(IInvitationRepository repository, ISmtpMailService mailService, IOptions<EventPortalSetting> portal, UserContextData userContext, ILogger<InvitationService> logger): IInvitationService
+    public class InvitationService(IInvitationRepository repository, ISmtpMailService mailService, IOptions<EventPortalSetting> portal, IPublicLinkProtector linkProtector, UserContextData userContext, ILogger<InvitationService> logger): IInvitationService
     {
         #region GET Methods
 
@@ -94,13 +94,13 @@ namespace CatholicConnect.Event.Application.Services.Invitation
                     }
                     else
                     {
-                        string registrationUrl = string.Format(CultureInfo.InvariantCulture, EventMailContents.RegistrationUrl, baseUrl, eventId);
+                        string registrationUrl = string.Format(CultureInfo.InvariantCulture, EventMailContents.RegistrationUrl, baseUrl, linkProtector.Protect(eventId));
                         result.ResultData = new ShareLinksResult
                         {
                             EventName = header.EventName,
                             IsCompleted = header.IsCompleted,
                             RegistrationUrl = registrationUrl,
-                            InvitationUrl = string.Format(CultureInfo.InvariantCulture, EventMailContents.InvitationUrl, baseUrl, eventId),
+                            InvitationUrl = string.Format(CultureInfo.InvariantCulture, EventMailContents.InvitationUrl, baseUrl, linkProtector.Protect(eventId)),
                             FacebookUrl = string.Format(CultureInfo.InvariantCulture, EventMailContents.FacebookShareUrl, Uri.EscapeDataString(registrationUrl)),
                             TwitterUrl = string.Format(CultureInfo.InvariantCulture, EventMailContents.TwitterShareUrl, Uri.EscapeDataString(registrationUrl), Uri.EscapeDataString(header.EventName))
                         };
@@ -166,7 +166,7 @@ namespace CatholicConnect.Event.Application.Services.Invitation
                     if (saved.Result > 0)
                     {
                         List<string> recipients = [.. input.Recipients.Select(email => email.Trim()).Distinct(StringComparer.OrdinalIgnoreCase)];
-                        string link = string.Format(CultureInfo.InvariantCulture, EventMailContents.InvitationUrl, baseUrl, eventId);
+                        string link = string.Format(CultureInfo.InvariantCulture, EventMailContents.InvitationUrl, baseUrl, linkProtector.Protect(eventId));
                         string body = string.Format(CultureInfo.InvariantCulture, EventMailContents.InvitationBody, WebUtility.HtmlEncode(input.Message ?? string.Empty).Replace("\n", "<br />", StringComparison.Ordinal), WebUtility.HtmlEncode(link));
                         List<string> sent = [];
                         foreach (string email in recipients)

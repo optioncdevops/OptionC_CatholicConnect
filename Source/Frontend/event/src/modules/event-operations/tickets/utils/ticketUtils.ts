@@ -1,9 +1,8 @@
 import type { TableState } from '@app/components/dataTable'
-import type { Option } from '@app/components/form'
-import { formatDateTime, todayIsoDate } from '@app/utilities/dateFormat'
+import { todayIsoDate } from '@app/utilities/dateFormat'
 import { formatAmount } from '@app/utilities/format'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
-import type { Ticket, TicketChoice, TicketFormState, TicketFormValues, TicketInput, TicketPage, TicketQuery, TicketType } from '../types/Ticket.types'
+import type { Ticket, TicketChoice, TicketFormState, TicketFormValues, TicketInput, TicketPage, TicketQuery } from '../types/Ticket.types'
 import { TICKET_FIELD_LIMITS, TICKET_PRICING } from '../validators/Ticket.validator'
 
 /** The Free / Paid choice of the form, in the order shown. */
@@ -17,7 +16,7 @@ export const TICKET_PRICING_CHOICES: readonly TicketChoice[] = [
 export const usedPlaces = (tickets: readonly Ticket[], editedId?: number): number =>
   tickets.filter((ticket) => ticket.id !== editedId && ticket.quantity > 0).reduce((sum, ticket) => sum + ticket.quantity, 0)
 
-export const ticketListPath = (eventId: number): string => `/tickets?eventId=${String(eventId)}`
+export const ticketListPath = (eventId: number): string => `/tickets?eventId=${String(eventId)}#sectionTickets`
 
 /** The edit identity of the router state, or `undefined` when the state holds no valid event (a page opened without the list). */
 export const toTicketFormState = (state: unknown): TicketFormState | undefined => {
@@ -37,18 +36,12 @@ export const toTicketQuery = (eventId: number | undefined, state: TableState): T
   sortDescending: state.sorting[0]?.desc,
 })
 
-/** The ticket types as the options of a select (the id as text). */
-export const toTicketTypeOptions = (items: readonly TicketType[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: item.name }))
 
 /** The price of a ticket as the grid shows it: `Free` for a free ticket, else the amount. */
-export const priceText = (ticket: Ticket, currencyCode = ''): string => (ticket.isPaid ? `${formatAmount(ticket.price)} ${currencyCode}`.trim() : 'Free')
+export const priceText = (ticket: Ticket): string => (ticket.isPaid ? formatAmount(ticket.price) : 'Free')
 
 /** The available quantity as the grid shows it: `Unlimited` for 0. */
 export const quantityText = (ticket: Ticket): string => (ticket.quantity === 0 ? 'Unlimited' : String(ticket.quantity))
-
-/** The sales period as the grid shows it (`20 Nov 2026, 09:00 - 21 Nov 2026, 09:00`), in the time zone of the event. */
-export const salesPeriodText = (ticket: Ticket): string =>
-  `${formatDateTime(`${ticket.salesStartDate}T${ticket.salesStartTime}`)} - ${formatDateTime(`${ticket.salesEndDate}T${ticket.salesEndTime}`)}`
 
 /** The tickets per order as the grid shows them (`1 - 10`). */
 export const perOrderText = (ticket: Ticket): string => `${String(ticket.minPerOrder)} - ${String(ticket.maxPerOrder)}`
@@ -61,7 +54,7 @@ const SALES_DAY_START = '00:00'
  * again: the quantity is the number of participants, sales run from today until the event ends, and the organiser changes only what differs.
  */
 export const emptyTicket = (event?: Pick<TicketPage, 'numberOfParticipants' | 'eventEndDate' | 'eventEndTime'>): TicketFormValues => ({
-  ticketTypeId: '',
+  ticketName: '',
   isPaid: TICKET_PRICING.free,
   quantity: event?.numberOfParticipants ?? TICKET_FIELD_LIMITS.quantityMin,
   description: '',
@@ -75,7 +68,7 @@ export const emptyTicket = (event?: Pick<TicketPage, 'numberOfParticipants' | 'e
 
 /** Fills the edit form from the API ticket. */
 export const toFormValues = (ticket: Ticket): TicketFormValues => ({
-  ticketTypeId: idToText(ticket.ticketTypeId),
+  ticketName: ticket.name,
   isPaid: ticket.isPaid ? TICKET_PRICING.paid : TICKET_PRICING.free,
   price: ticket.isPaid ? ticket.price : undefined,
   quantity: ticket.quantity,
@@ -92,7 +85,7 @@ export const toFormValues = (ticket: Ticket): TicketFormValues => ({
 export const toInput = (values: TicketFormValues): TicketInput => {
   const isPaid = values.isPaid === TICKET_PRICING.paid
   return {
-    ticketTypeId: toPositiveInt(values.ticketTypeId) ?? 0,
+    ticketName: values.ticketName.trim(),
     isPaid,
     price: isPaid ? (values.price ?? 0) : 0,
     quantity: values.quantity ?? 0,

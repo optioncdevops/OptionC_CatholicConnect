@@ -3,7 +3,7 @@ import { UploadCloud } from '@app/components/icons/fontAwesome'
 import { notify } from '@app/components/feedback'
 import { FileUpload } from '@app/components/form'
 import { Show, Stack, Text } from '@app/components/layout'
-import { Button, PrimaryCard, Icon } from '@app/components/ui'
+import { Button, Icon } from '@app/components/ui'
 import { OrganizerLogoTile } from '../../components/EventImageTile'
 import { useUploadOrganizerLogo } from '../../hooks/useEventFiles'
 import { EVENT_FILE_LIMITS, validateEventLogo } from '../../validators/Event.validator'
@@ -46,18 +46,18 @@ export function OrganizerLogoCard({ eventId, fileName, locked, pageTitle }: Orga
 
   //#region Render
   return (
-    <PrimaryCard title="Organizer Logo">
+    <>
       <Stack gap={4}>
         <Show when={fileName !== null && locked}>
           <OrganizerLogoTile eventId={eventId} fileName={fileName} />
         </Show>
         <Show when={fileName === null && locked}>
-          <Text id="txtNoOrganizerLogo" tone="muted">No Organizer Logo Yet.</Text>
+          <Text id="txtNoOrganizerLogo" tone="muted">No Event Logo Yet.</Text>
         </Show>
         <Show when={!locked}>
           <FileUpload
             id="fileOrganizerLogo"
-            label="Upload Organizer Logo"
+            label="Upload Event Logo"
             value={files}
             onChange={setFiles}
             extensions={EVENT_FILE_LIMITS.extensions}
@@ -70,7 +70,7 @@ export function OrganizerLogoCard({ eventId, fileName, locked, pageTitle }: Orga
           </Show>
         </Show>
       </Stack>
-    </PrimaryCard>
+    </>
   )
   //#endregion
 }

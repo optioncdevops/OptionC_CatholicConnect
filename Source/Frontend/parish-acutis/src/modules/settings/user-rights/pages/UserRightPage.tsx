@@ -19,9 +19,9 @@ import { idToText } from '@app/utilities/valueConvert'
 import { useRightDioceses, useRightParishes, useRightRoles, useRights, useSaveRights } from '../hooks/useUserRights'
 import type { UserRightFormValues, UserRightRow } from '../types/UserRight.types'
 import {
-  USER_RIGHTS_PATH, USER_RIGHT_GRID_PAGE_SIZE, USER_RIGHT_PORTAL_OPTIONS, accessGroupName, accessOptions, accessText, applyAccess, canLoadRoles, commitChanges, dioceseListHint,
-  dioceseOptions, discardChanges, emptyUserRights, hasLockedRow, isDiocesePortal, isParishPortal, parishListHint, parishOptions, textToAccess, toDioceseQuery, toParishQuery, toRightsQuery,
-  toRolesQuery, toRows, toSaveInput, changedRights,
+  USER_RIGHTS_PATH, USER_RIGHT_GRID_PAGE_SIZE, USER_RIGHT_PORTAL_OPTIONS, accessGroupName, accessOptions, accessText, allScopeConfirmText, allScopeNote, applyAccess, canLoadRoles, commitChanges,
+  dioceseListHint, dioceseOptions, discardChanges, emptyUserRights, hasLockedRow, isAllScope, isDiocesePortal, isParishPortal, parishListHint, parishOptions, textToAccess, toDioceseQuery,
+  toParishQuery, toRightsQuery, toRolesQuery, toRows, toSaveInput, changedRights,
 } from '../utils/userRightUtils'
 import { USER_RIGHT_LIMITS, userRightSchema } from '../validators/UserRight.validator'
 
@@ -29,10 +29,11 @@ const PAGE_TITLE = 'User Rights'
 
 /**
  * User Rights (legacy `/user-rights`): choose the portal (Acutis, Diocese or Parish), the diocese (Diocese portal) or the parish (Parish portal), each a
- * searchable select bound to the server, and the role, then set Read/Write, Read Only or Deny for every page of the portal menu. Choosing a value on a group row sets it on
- * the pages under it (a UI helper only). A save sends the changed pages in one transaction and the grid is read again afterwards. The User
- * Rights row of the signed-in user's own role and of the Acutis Admin role (Acutis portal), and of the Admin role (Parish portal), cannot be
- * lowered (the API refuses it too).
+ * searchable select bound to the server whose first option is "All Dioceses" / "All Parishes", and the role, then set Read/Write, Read Only or Deny for every page
+ * of the portal menu, listed in menu order (each sub-menu under its main menu) on one page. Choosing a value on a group row sets it on the pages under it (a UI
+ * helper only). A save sends the changed pages in one transaction (for all dioceses or all parishes after a confirmation) and the grid is read again afterwards.
+ * The User Rights row of the signed-in user's own role and of the Acutis Admin role (Acutis portal), and of the Admin role (Parish portal), cannot be lowered
+ * (the API refuses it too).
  */
 export default function UserRightPage() {
   //#region Hooks
@@ -49,6 +50,8 @@ export default function UserRightPage() {
   const [formError, setFormError] = useState<string>()
   /** A selector change waiting for the person to confirm that the unsaved grid edits are dropped. */
   const [pendingChange, setPendingChange] = useState<(() => void) | null>(null)
+  /** A valid save for all dioceses or all parishes waiting for the person to confirm it. */
+  const [pendingSave, setPendingSave] = useState<UserRightFormValues | null>(null)
   //#endregion
 
   //#region Form
@@ -77,6 +80,9 @@ export default function UserRightPage() {
   const clearRole = useCallback(() => { setValue('roleId', '') }, [setValue])
   const dioceseHint = dioceseListHint(dioceseItems?.length ?? 0, dioceses.data?.totalCount ?? 0)
   const parishHint = parishListHint(parishItems?.length ?? 0, parishes.data?.totalCount ?? 0)
+  const allScope = isAllScope(portalId, dioceseId, parishId)
+  const scopeNote = allScopeNote(portalId, dioceseId, parishId)
+  const confirmText = allScopeConfirmText(portalId)
   const isEmpty = rights.length === 0
   const hasChanges = useMemo(() => changedRights(rights).length > 0, [rights])
   const canSave = access.canWrite && hasChanges
@@ -145,7 +151,7 @@ export default function UserRightPage() {
     setFormError(undefined)
   }
 
-  const handleValid = async (values: UserRightFormValues) => {
+  const runSave = async (values: UserRightFormValues) => {
     setFormError(undefined)
     try {
       notify.result(PAGE_TITLE, await save.mutateAsync(toSaveInput(values)))
@@ -153,6 +159,17 @@ export default function UserRightPage() {
     } catch (e) {
       setFormError(errorMessage(e))
     }
+  }
+
+  /** A save for all dioceses or all parishes asks first (it changes every one of them); one diocese or parish saves at once. */
+  const handleValid = async (values: UserRightFormValues) => {
+    if (allScope) setPendingSave(values)
+    else await runSave(values)
+  }
+
+  const handleConfirmSave = async () => {
+    if (pendingSave) await runSave(pendingSave)
+    setPendingSave(null)
   }
 
   const handleInvalid = (errors: FieldErrors<UserRightFormValues>) => {
@@ -251,6 +268,9 @@ export default function UserRightPage() {
           emptyTitle="No Data Available"
           emptyDescription="Choose a portal and a role to see its access rights."
         />
+        <Show when={scopeNote !== undefined && !isEmpty}>
+          <Text id="txtAllScopeNote" size="xs" tone="muted">{scopeNote}</Text>
+        </Show>
         <Show when={hasLockedRow(rights)}>
           <Text id="txtLockedNote" size="xs" tone="muted">A role that must keep Read/Write access to User Rights (your own role, or the Admin role) cannot be lowered, so that row cannot be changed.</Text>
         </Show>
@@ -270,6 +290,17 @@ export default function UserRightPage() {
         tone="warning"
         onConfirm={handleConfirmDiscard}
         onCancel={() => { setPendingChange(null) }}
+      />
+      <ConfirmDialog
+        id="dlgSaveAllScope"
+        open={pendingSave !== null}
+        title={confirmText.title}
+        message={confirmText.message}
+        confirmLabel="Save"
+        tone="warning"
+        loading={save.isPending}
+        onConfirm={() => { void handleConfirmSave() }}
+        onCancel={() => { setPendingSave(null) }}
       />
     </Stack>
   )

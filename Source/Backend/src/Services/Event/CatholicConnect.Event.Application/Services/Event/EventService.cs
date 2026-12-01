@@ -212,7 +212,7 @@ namespace CatholicConnect.Event.Application.Services.Event
                         EventSaveStatus.DateInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.EventDateInvalid),
                         EventSaveStatus.NotStarted => (ErrorCodes.UnprocessableEntity, EventMessages.EventNotStarted),
                         EventSaveStatus.CurrencyInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.CurrencyInvalid),
-                        EventSaveStatus.InUse or EventSaveStatus.Completed or EventSaveStatus.ImageLimit or EventSaveStatus.NotFound or EventSaveStatus.Done or EventSaveStatus.NotUpcoming or EventSaveStatus.CurrencyLocked or EventSaveStatus.OngoingNotStarted => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        EventSaveStatus.InUse or EventSaveStatus.Completed or EventSaveStatus.ImageLimit or EventSaveStatus.NotFound or EventSaveStatus.Done or EventSaveStatus.NotUpcoming or EventSaveStatus.CurrencyLocked or EventSaveStatus.OngoingNotStarted or EventSaveStatus.Archived => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                     result.ResultData = saved.Result > 0 ? saved.Result : null;
@@ -221,6 +221,47 @@ namespace CatholicConnect.Event.Application.Services.Event
             catch (Exception ex)
             {
                 AppLogger.LogError(logger, ex, EventLogMessages.SaveEventFailed, userContext.ParishId, userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Copies an event with its setup into a new Planned event.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Copy action of the event view page.
+        /// Request Flow: EventController.CopyEvent() -> EventService.CopyEventAsync() -> IEventRepository.CopyEventAsync().
+        /// Validation Details: The request must carry a user.
+        /// Business Logic: Maps the procedure outcome: Created with the new id and "Copied Successfully.", NotFound when the event is not the parish's,
+        /// UnprocessableEntity when the parish has no Planned status to give the copy.
+        /// Repository Interaction: Calls IEventRepository.CopyEventAsync().
+        /// Response Details: Created; UnAuthorized; NotFound; UnprocessableEntity; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="id">The identifier of the event to copy.</param>
+        /// <returns>ResultArgs with the new identifier.</returns>
+        public async Task<ResultArgs> CopyEventAsync(int id)
+        {
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else
+                {
+                    var copied = await repository.CopyEventAsync(id);
+                    (result.StatusCode, result.StatusMessage) = copied.Result > 0 ? (ErrorCodes.Created, EventMessages.EventCopied) : copied.Result == (int)EventSaveStatus.NotFound ? (ErrorCodes.NotFound, ErrorMessages.NoRecordFound) : copied.Result == (int)EventSaveStatus.LookupInvalid ? (ErrorCodes.UnprocessableEntity, EventMessages.EventLookupInvalid) : (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed);
+                    result.ResultData = copied.Result > 0 ? copied.Result : null;
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, EventLogMessages.CopyEventFailed, id, userContext.UserId);
                 result.StatusCode = ErrorCodes.InternalServerError;
                 result.StatusMessage = ErrorMessages.InternalServerError;
             }
@@ -239,10 +280,9 @@ namespace CatholicConnect.Event.Application.Services.Event
         /// Purpose: Save the edit form.
         /// Request Flow: EventController.UpdateEvent() -> EventService.UpdateEventAsync() -> IEventRepository.UpdateEventAsync().
         /// Validation Details: EventDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Only an upcoming event can be edited (the legacy rule): the event is read first and one that has started answers Conflict with "Only An Upcoming Event Can Be Edited Or Deleted."
-        /// without calling the procedure. Maps the procedure outcome: Success with "Updated Successfully.", NotFound, Conflict for a duplicate name or a Completed event,
+        /// Business Logic: An event can be edited until it is Completed, also when it has started (the start date stays as it was once the event has begun). Maps the procedure outcome: Success with "Updated Successfully.", NotFound, Conflict for a duplicate name or a Completed event,
         /// UnprocessableEntity for a lookup, coordinator, date or completion rule.
-        /// Repository Interaction: Calls IEventRepository.GetEventByIdAsync() and IEventRepository.UpdateEventAsync().
+        /// Repository Interaction: Calls IEventRepository.UpdateEventAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
         /// </remarks>
         /// <param name="id">The event identifier.</param>
@@ -261,14 +301,14 @@ namespace CatholicConnect.Event.Application.Services.Event
                 }
                 else
                 {
-                    var current = await repository.GetEventByIdAsync(id);
-                    var saved = current is not null && !current.IsCompleted && current.Phase != EventPhase.Upcoming ? new EventSaveResult { Result = (int)EventSaveStatus.NotUpcoming } : await repository.UpdateEventAsync(id, input);
+                    var saved = await repository.UpdateEventAsync(id, input);
                     (result.StatusCode, result.StatusMessage) = (EventSaveStatus)saved.Result switch
                     {
                         EventSaveStatus.Done => (ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully),
                         EventSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                         EventSaveStatus.NameExists => (ErrorCodes.Conflict, EventMessages.EventNameExists),
                         EventSaveStatus.Completed => (ErrorCodes.Conflict, EventMessages.EventCompleted),
+                        EventSaveStatus.Archived => (ErrorCodes.Conflict, EventMessages.EventArchived),
                         EventSaveStatus.CurrencyInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.CurrencyInvalid),
                         EventSaveStatus.CurrencyLocked or EventSaveStatus.OngoingNotStarted => (ErrorCodes.Conflict, EventMessages.EventCurrencyLocked),
                         EventSaveStatus.LookupInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.EventLookupInvalid),
@@ -326,6 +366,7 @@ namespace CatholicConnect.Event.Application.Services.Event
                         EventSaveStatus.LookupInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.EventLookupInvalid),
                         EventSaveStatus.NotStarted => (ErrorCodes.UnprocessableEntity, EventMessages.EventNotStarted),
                         EventSaveStatus.OngoingNotStarted => (ErrorCodes.UnprocessableEntity, EventMessages.EventOngoingNotStarted),
+                        EventSaveStatus.Archived => (ErrorCodes.Conflict, EventMessages.EventArchived),
                         EventSaveStatus.NameExists or EventSaveStatus.CoordinatorInvalid or EventSaveStatus.InUse or EventSaveStatus.DateInvalid or EventSaveStatus.Completed or EventSaveStatus.ImageLimit or EventSaveStatus.NotUpcoming or EventSaveStatus.CurrencyInvalid or EventSaveStatus.CurrencyLocked => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
@@ -374,6 +415,7 @@ namespace CatholicConnect.Event.Application.Services.Event
                         EventSaveStatus.Done => (ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully),
                         EventSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                         EventSaveStatus.Completed => (ErrorCodes.Conflict, EventMessages.EventCompleted),
+                        EventSaveStatus.Archived => (ErrorCodes.Conflict, EventMessages.EventArchived),
                         EventSaveStatus.NameExists or EventSaveStatus.LookupInvalid or EventSaveStatus.CoordinatorInvalid or EventSaveStatus.InUse or EventSaveStatus.DateInvalid or EventSaveStatus.NotStarted or EventSaveStatus.ImageLimit or EventSaveStatus.NotUpcoming or EventSaveStatus.CurrencyInvalid or EventSaveStatus.CurrencyLocked or EventSaveStatus.OngoingNotStarted => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
@@ -382,6 +424,84 @@ namespace CatholicConnect.Event.Application.Services.Event
             catch (Exception ex)
             {
                 AppLogger.LogError(logger, ex, EventLogMessages.UpdateGreetingsFailed, id, userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Archives an event.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Archives action of the Events grid.
+        /// Request Flow: EventController.ArchiveEvent() -> EventService.ArchiveEventAsync() -> IEventRepository.ArchiveEventAsync().
+        /// Validation Details: The request must carry a user.
+        /// Business Logic: Maps the procedure outcome: Success with "Archived Successfully." or NotFound.
+        /// Repository Interaction: Calls IEventRepository.ArchiveEventAsync().
+        /// Response Details: Success; UnAuthorized; NotFound; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="id">The event identifier.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        public async Task<ResultArgs> ArchiveEventAsync(int id)
+        {
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else
+                {
+                    var outcome = await repository.ArchiveEventAsync(id);
+                    (result.StatusCode, result.StatusMessage) = outcome.Result == (int)EventSaveStatus.NotFound ? (ErrorCodes.NotFound, ErrorMessages.NoRecordFound) : outcome.Result > 0 ? (ErrorCodes.Success, EventMessages.EventArchivedSuccessfully) : (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed);
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, EventLogMessages.ArchiveEventFailed, id, userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Restores an event.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Restores action of the Events grid.
+        /// Request Flow: EventController.RestoreEvent() -> EventService.RestoreEventAsync() -> IEventRepository.RestoreEventAsync().
+        /// Validation Details: The request must carry a user.
+        /// Business Logic: Maps the procedure outcome: Success with "Restored Successfully." or NotFound.
+        /// Repository Interaction: Calls IEventRepository.RestoreEventAsync().
+        /// Response Details: Success; UnAuthorized; NotFound; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="id">The event identifier.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        public async Task<ResultArgs> RestoreEventAsync(int id)
+        {
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else
+                {
+                    var outcome = await repository.RestoreEventAsync(id);
+                    (result.StatusCode, result.StatusMessage) = outcome.Result == (int)EventSaveStatus.NotFound ? (ErrorCodes.NotFound, ErrorMessages.NoRecordFound) : outcome.Result > 0 ? (ErrorCodes.Success, EventMessages.EventRestoredSuccessfully) : (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed);
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, EventLogMessages.RestoreEventFailed, id, userContext.UserId);
                 result.StatusCode = ErrorCodes.InternalServerError;
                 result.StatusMessage = ErrorMessages.InternalServerError;
             }
@@ -428,7 +548,7 @@ namespace CatholicConnect.Event.Application.Services.Event
                         EventSaveStatus.Completed => (ErrorCodes.Conflict, EventMessages.EventCompleted),
                         EventSaveStatus.InUse => (ErrorCodes.Conflict, EventMessages.EventInUse),
                         EventSaveStatus.NotUpcoming => (ErrorCodes.Conflict, EventMessages.EventNotUpcoming),
-                        EventSaveStatus.NameExists or EventSaveStatus.LookupInvalid or EventSaveStatus.CoordinatorInvalid or EventSaveStatus.DateInvalid or EventSaveStatus.NotStarted or EventSaveStatus.ImageLimit or EventSaveStatus.CurrencyInvalid or EventSaveStatus.CurrencyLocked or EventSaveStatus.OngoingNotStarted => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
+                        EventSaveStatus.NameExists or EventSaveStatus.LookupInvalid or EventSaveStatus.CoordinatorInvalid or EventSaveStatus.DateInvalid or EventSaveStatus.NotStarted or EventSaveStatus.ImageLimit or EventSaveStatus.CurrencyInvalid or EventSaveStatus.CurrencyLocked or EventSaveStatus.OngoingNotStarted or EventSaveStatus.Archived => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed)
                     };
                 }

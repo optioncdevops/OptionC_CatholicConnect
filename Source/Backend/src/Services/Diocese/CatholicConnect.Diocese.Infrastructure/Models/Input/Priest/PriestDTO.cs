@@ -244,6 +244,12 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Input.Priest
 
         /// <summary>Gets or sets the parish the person is posted to (ignored for a Bishop), or null.</summary>
         public int? ParishId { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether a Pastor posted to a parish becomes its parish priest (true, the default: the current parish priest is detached) or one of its
+        /// pastors (false: a dbo.ParishClergy role 6 row, the parish priest untouched). Ignored for the other roles and without a parish.
+        /// </summary>
+        public bool IsParishPriest { get; set; } = true;
     }
 
     /// <summary>

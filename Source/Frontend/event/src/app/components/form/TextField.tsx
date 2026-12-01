@@ -122,8 +122,8 @@ export function TextField({ label, hint, error, hideLabel, startIcon: startIconP
           aria-describedby={describedBy(fieldId, error, shownHint)}
           className={cn(fieldBase, fieldHeight(size), fieldBorder(error), startIcon && 'pl-10', (isPassword || endAdornment || pickerIcon) && 'pr-10', endSymbol && !isPassword && !endAdornment && 'pr-12', isPicker && 'cursor-pointer accent-primary-600 dark:accent-primary-400 [&::-webkit-calendar-picker-indicator]:hidden')}
           maxLength={inputFormat === 'phone' || inputFormat === 'zip' ? undefined : maxLength}
-          inputMode={inputFormat ? 'numeric' : inputMode}
-          onChange={(e) => { if (calendar) setCalendar(null); if (inputFormat) e.target.value = applyInputFormat(inputFormat, e.target.value); onChange?.(e) }}
+          inputMode={inputFormat && inputFormat !== 'alphanumeric' ? 'numeric' : inputMode}
+          onChange={(e) => { if (inputFormat) e.target.value = applyInputFormat(inputFormat, e.target.value); onChange?.(e) }}
           onClick={openPicker}
           onKeyDown={(e) => { trackCaps(e); onKeyDown?.(e); if ((isDate || isTime) && e.altKey && e.key === 'ArrowDown' && !e.currentTarget.readOnly && !e.currentTarget.disabled) { e.preventDefault(); if (isDate) toggleCalendar(e.currentTarget); else toggleTimes(e.currentTarget) } }}
           onKeyUp={(e) => { trackCaps(e); onKeyUp?.(e) }}

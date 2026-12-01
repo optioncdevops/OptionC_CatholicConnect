@@ -61,6 +61,12 @@ namespace CatholicConnect.Parish.Infrastructure
         public const string ParishSettingManage = "Parish.usp_ParishSetting_Manage";
 
         /// <summary>
+        /// Report Settings operations of the signed-in user's parish selected by @ActionId (1 list the certificate templates with the parish's choice,
+        /// 2 save the template of one sacrament, 3 the template code of each sacrament). Parameters: @ActionId, @ParishId, @SacramentType, @TemplateId, @UpdatedBy.
+        /// </summary>
+        public const string CertificateTemplateManage = "Parish.usp_CertificateTemplate_Manage";
+
+        /// <summary>
         /// My Profile operations of the signed-in user selected by @ActionId (1 get, 2 save the contact details, 3 set the photo returning the previous file name,
         /// 4 the photo file name, 5 the country and state options, 6 remove the photo returning its file name).
         /// Parameters: @ActionId, @UserId, @Mobile, the mailing and physical address columns, @IsPhysicalSameAsMailing, @PhotoFileName, @UpdatedBy.

@@ -29,9 +29,9 @@ export function BookingItems({ items, ticketAmount, discountAmount, totalAmount 
           </Row>
         ))}
         <Grid cols={3}>
-          <Fact id="txtBookingTicketAmount" label="Ticket Amount" value={amountText(ticketAmount)} />
-          <Fact id="txtBookingDiscountAmount" label="Discount" value={amountText(discountAmount)} />
-          <Fact id="txtBookingTotalAmount" label="Total" value={amountText(totalAmount)} />
+          <Fact strongLabel id="txtBookingTicketAmount" label="Ticket Amount" value={amountText(ticketAmount)} />
+          <Fact strongLabel id="txtBookingDiscountAmount" label="Discount" value={amountText(discountAmount)} />
+          <Fact strongLabel id="txtBookingTotalAmount" label="Total" value={amountText(totalAmount)} />
         </Grid>
       </Stack>
     </PrimaryCard>

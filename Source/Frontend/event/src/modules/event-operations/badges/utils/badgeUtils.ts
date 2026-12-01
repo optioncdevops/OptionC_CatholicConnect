@@ -32,7 +32,7 @@ export const roleOfFilter = (filter: BadgeRoleFilter): number => (filter === 'pa
 export const eventIdFromQuery = (value: string | null): number | undefined => toPositiveInt(value)
 
 /** The address of the print page of an event. */
-export const badgeListPath = (eventId: number): string => `/badges?eventId=${String(eventId)}`
+export const badgeListPath = (eventId: number): string => `/badges?eventId=${String(eventId)}#sectionBadges`
 
 /** The address of the template list of an event. */
 export const badgeTemplatesPath = (eventId: number): string => `/badge-templates?eventId=${String(eventId)}`

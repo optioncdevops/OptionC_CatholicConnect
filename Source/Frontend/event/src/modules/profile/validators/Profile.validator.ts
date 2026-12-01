@@ -41,14 +41,15 @@ export const passwordRuleChecks = (value: string): PasswordRuleCheck[] => [
 /** The schema of the change password form: the current password, the new one with the policy, and the new one again. */
 export const changePasswordSchema = z
   .object({
-    currentPassword: z.string().min(1, PROFILE_MESSAGES.currentPasswordRequired).max(PROFILE_FIELD_LIMITS.passwordMax, PROFILE_MESSAGES.currentPasswordTooLong),
+    currentPassword: z.string().trim().min(1, PROFILE_MESSAGES.currentPasswordRequired).max(PROFILE_FIELD_LIMITS.passwordMax, PROFILE_MESSAGES.currentPasswordTooLong),
     newPassword: z
       .string()
+      .trim()
       .min(1, PROFILE_MESSAGES.newPasswordRequired)
       .min(PROFILE_FIELD_LIMITS.passwordMin, PROFILE_MESSAGES.newPasswordTooShort)
       .max(PROFILE_FIELD_LIMITS.passwordMax, PROFILE_MESSAGES.newPasswordTooLong)
       .refine((value) => PASSWORD_UPPER.test(value) && PASSWORD_LOWER.test(value) && PASSWORD_DIGIT.test(value) && PASSWORD_SPECIAL.test(value), PROFILE_MESSAGES.newPasswordWeak),
-    confirmPassword: z.string().min(1, PROFILE_MESSAGES.confirmPasswordRequired),
+    confirmPassword: z.string().trim().min(1, PROFILE_MESSAGES.confirmPasswordRequired),
   })
   .superRefine((values, ctx) => {
     if (values.confirmPassword !== '' && values.confirmPassword !== values.newPassword) ctx.addIssue({ code: 'custom', path: ['confirmPassword'], message: PROFILE_MESSAGES.confirmPasswordMismatch })

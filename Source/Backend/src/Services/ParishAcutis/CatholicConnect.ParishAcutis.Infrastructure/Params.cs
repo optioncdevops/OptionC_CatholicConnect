@@ -253,8 +253,11 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
             /// <summary>The member-registration switch of a save.</summary>
             public const string IsMemberRegistrationEnabled = "@IsMemberRegistrationEnabled";
 
-            /// <summary>The pastor of a new parish (dbo.UserDetails.Id), or NULL.</summary>
+            /// <summary>The parish priest of a new parish (dbo.UserDetails.Id), or NULL.</summary>
             public const string PastorId = "@PastorId";
+
+            /// <summary>The pastors of a new parish who are not the parish priest (dbo.ParishClergy RoleId 6) as a JSON array of account identifiers (script 616).</summary>
+            public const string PastorIds = "@PastorIds";
 
             /// <summary>The associate pastors of a new parish as a JSON array of account identifiers.</summary>
             public const string AssociatePastorIds = "@AssociatePastorIds";
@@ -277,6 +280,9 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
 
             /// <summary>The rights to save: a table-valued parameter of the table type ParishAcutis.UserRightType (FeatureId, AccessRight).</summary>
             public const string Rights = "@Rights";
+
+            /// <summary>1 for every diocese (Diocese portal) or every parish (Parish portal) instead of one (bit; procedure version 5, script 612).</summary>
+            public const string ApplyToAll = "@ApplyToAll";
         }
 
         /// <summary>

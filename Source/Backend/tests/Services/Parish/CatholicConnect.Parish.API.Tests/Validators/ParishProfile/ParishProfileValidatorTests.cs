@@ -26,7 +26,7 @@ namespace CatholicConnect.Parish.API.Tests.Validators.ParishProfile
 
         private static ParishProfileUpdateDTO Parish()
         {
-            var input = new ParishProfileUpdateDTO { VicariateId = 3, PastorId = 10, AssociatePastorIds = [11], AssistantPastorIds = [12] };
+            var input = new ParishProfileUpdateDTO { VicariateId = 3, PastorId = 10, PastorIds = [13, 14], AssociatePastorIds = [11], AssistantPastorIds = [12] };
             Fill(input);
             return input;
         }
@@ -148,10 +148,56 @@ namespace CatholicConnect.Parish.API.Tests.Validators.ParishProfile
             input.AssistantPastorIds = [11];
 
             Assert.Equal([ParishMessages.ClergyDuplicate], Messages(input));
+        }
 
-            var pastorTwice = Parish();
-            pastorTwice.AssociatePastorIds = [10];
-            Assert.Equal([ParishMessages.ClergyDuplicate], Messages(pastorTwice));
+        [Fact]
+        public void Parish_PastorAlsoAnAssociatePastor_FailsWithClergyDuplicate()
+        {
+            var input = Parish();
+            input.AssociatePastorIds = [13];
+
+            Assert.Equal([ParishMessages.ClergyDuplicate], Messages(input));
+        }
+
+        [Fact]
+        public void Parish_PastorChosenTwiceInThePastors_FailsWithClergyDuplicate()
+        {
+            var input = Parish();
+            input.PastorIds = [13, 13];
+
+            Assert.Equal([ParishMessages.ClergyDuplicate], Messages(input));
+        }
+
+        [Theory]
+        [InlineData(1)]
+        [InlineData(2)]
+        [InlineData(3)]
+        public void Parish_ParishPriestAlsoInAList_FailsWithParishPriestInClergy(int list)
+        {
+            var input = Parish();
+            switch (list)
+            {
+                case 1:
+                    input.PastorIds = [10];
+                    break;
+                case 2:
+                    input.AssociatePastorIds = [10];
+                    break;
+                default:
+                    input.AssistantPastorIds = [10];
+                    break;
+            }
+
+            Assert.Equal([ParishMessages.ParishPriestInClergy], Messages(input));
+        }
+
+        [Fact]
+        public void Parish_NoParishPriestWithPastors_IsValid()
+        {
+            var input = Parish();
+            input.PastorId = null;
+
+            Assert.Empty(Messages(input));
         }
 
         [Theory]

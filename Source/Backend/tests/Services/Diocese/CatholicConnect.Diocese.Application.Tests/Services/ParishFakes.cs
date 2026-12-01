@@ -23,6 +23,9 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
         /// <summary>Gets the password of the last add (an update sends none).</summary>
         public string? ReceivedPassword { get; private set; }
 
+        /// <summary>Gets the pastors (not the parish priest) of the last add.</summary>
+        public List<int>? ReceivedPastorIds { get; private set; }
+
         /// <summary>Gets the number of update calls.</summary>
         public int UpdateCalls { get; private set; }
 
@@ -54,13 +57,14 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
         }
 
         /// <summary>Records the password and returns the configured add result.</summary>
-        /// <param name="input">The input; its text is recorded.</param>
+        /// <param name="input">The input; its text and its pastors are recorded.</param>
         /// <param name="adminPassword">The password.</param>
         /// <returns>The configured add result.</returns>
         public Task<int> AddParishAsync(ParishDTO input, string adminPassword)
         {
             ArgumentNullException.ThrowIfNull(input);
             ReceivedHistory = input.History;
+            ReceivedPastorIds = input.PastorIds;
             ReceivedPassword = adminPassword;
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(AddResult);
         }

@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import type { ApiResult } from '@app/api/unwrapEnvelope'
+import { inKindGiftService } from '@modules/event-operations/in-kind-gifts'
 import { sponsorService } from '../services/sponsorService'
 import type { SponsorInput, SponsorQuery } from '../types/Sponsor.types'
 
@@ -9,6 +10,8 @@ export const sponsorKeys = {
   list: (query: SponsorQuery) => ['sponsors', 'list', query] as const,
   details: ['sponsors', 'detail'] as const,
   detail: (eventId: number, id: number) => ['sponsors', 'detail', eventId, id] as const,
+  types: (eventId: number) => ['sponsors', 'types', eventId] as const,
+  inKindItems: (eventId: number) => ['sponsors', 'inKindItems', eventId] as const,
   logo: (eventId: number, id: number, fileName: string) => ['sponsors', 'logo', eventId, id, fileName] as const,
 }
 
@@ -20,6 +23,14 @@ const invalidateSponsors = async (client: QueryClient): Promise<void> => {
 /** One page of the sponsors of the event; the previous rows stay on screen while the next page loads. No event (id 0), no call. */
 export const useSponsorList = (query: SponsorQuery) =>
   useQuery({ queryKey: sponsorKeys.list(query), queryFn: () => sponsorService.list(query), select: (result) => result.data, enabled: query.eventId > 0, placeholderData: keepPreviousData })
+
+/** The types of sponsorship of the organisation for the type dropdown (the Sponsorship Types list). No event, no call. */
+export const useSponsorshipTypes = (eventId: number) =>
+  useQuery({ queryKey: sponsorKeys.types(eventId), queryFn: () => sponsorService.types(eventId), select: (result) => result.data, enabled: eventId > 0 })
+
+/** The in-kind items of the event with their required and received counts, for the item dropdown of an In Kind Gifts donation. Off while the donation is an amount. */
+export const useInKindItemOptions = (eventId: number, enabled: boolean) =>
+  useQuery({ queryKey: sponsorKeys.inKindItems(eventId), queryFn: () => inKindGiftService.list(eventId), select: (result) => result.data.items, enabled: enabled && eventId > 0, retry: false })
 
 /** The sponsor of the edit form, read from the API every time the page opens (never from a cache). No id, no call. */
 export const useSponsor = (eventId: number, id: number | undefined) =>

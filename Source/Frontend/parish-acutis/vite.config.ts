@@ -13,10 +13,6 @@ export default defineConfig({
     sourcemap: false,
     chunkSizeWarningLimit: 700,
     rollupOptions: {
-      // devexpress-reporting-react imports its widgets from the devextreme-react barrel, which does not declare itself free of side effects,
-      // so every DevExtreme widget would ship with the report viewer. The wrappers only define components: marking the top-level wrappers
-      // (not esm/core) side-effect free lets the unused ones drop out.
-      treeshake: { moduleSideEffects: (id: string) => (/node_modules[\\/]devextreme-react[\\/]esm[\\/][\w-]+\.js$/.test(id) ? false : undefined) },
       output: {
         // Hashed vendor chunks: a release that changes only app code leaves these files (and the browser cache) untouched. Priority decides which group takes
         // a module that two of them match. The charts chunk holds recharts and ONLY the libraries it alone uses, so no page
@@ -34,8 +30,6 @@ export default defineConfig({
             { name: 'sonner', test: /node_modules[/]sonner[/]/, priority: 30 },
             { name: 'react-hook-form', test: /node_modules[/](react-hook-form|@hookform)[/]/, priority: 30 },
             { name: 'date-fns', test: /node_modules[/]date-fns[/]/, priority: 30 },
-            // DevExpress Reporting (only the lazy report viewer loads it), in pieces below the chunk-size limit.
-            { name: 'devexpress', test: /node_modules[\\/](devextreme|devextreme-react|devexpress-reporting|devexpress-reporting-react|@devexpress|knockout|jquery|ace-builds)[\\/]/, priority: 20, maxSize: 500_000 },
           ],
         },
       },

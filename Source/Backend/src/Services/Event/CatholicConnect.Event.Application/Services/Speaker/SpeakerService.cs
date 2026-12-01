@@ -236,7 +236,7 @@ namespace CatholicConnect.Event.Application.Services.Speaker
                         ContentSaveStatus.UserInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.SpeakerUserNotValid),
                         ContentSaveStatus.Completed => (ErrorCodes.Conflict, EventMessages.EventCompleted),
                         ContentSaveStatus.ModuleDisabled => (ErrorCodes.Conflict, EventMessages.SpeakersDisabled),
-                        ContentSaveStatus.PhotoLimit or ContentSaveStatus.Done => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        ContentSaveStatus.PhotoLimit or ContentSaveStatus.Done or ContentSaveStatus.LookupInvalid => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                     result.ResultData = saved.Result > 0 ? saved.Result : null;
@@ -295,7 +295,7 @@ namespace CatholicConnect.Event.Application.Services.Speaker
                         ContentSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                         ContentSaveStatus.Completed => (ErrorCodes.Conflict, EventMessages.EventCompleted),
                         ContentSaveStatus.ModuleDisabled => (ErrorCodes.Conflict, EventMessages.SpeakersDisabled),
-                        ContentSaveStatus.Exists or ContentSaveStatus.UserInvalid or ContentSaveStatus.PhotoLimit => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        ContentSaveStatus.Exists or ContentSaveStatus.UserInvalid or ContentSaveStatus.PhotoLimit or ContentSaveStatus.LookupInvalid => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                     if ((ContentSaveStatus)set.Result == ContentSaveStatus.Done)
@@ -378,7 +378,7 @@ namespace CatholicConnect.Event.Application.Services.Speaker
                         ContentSaveStatus.UserInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.SpeakerUserNotValid),
                         ContentSaveStatus.Completed => (ErrorCodes.Conflict, EventMessages.EventCompleted),
                         ContentSaveStatus.ModuleDisabled => (ErrorCodes.Conflict, EventMessages.SpeakersDisabled),
-                        ContentSaveStatus.PhotoLimit => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        ContentSaveStatus.PhotoLimit or ContentSaveStatus.LookupInvalid => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                 }
@@ -431,7 +431,7 @@ namespace CatholicConnect.Event.Application.Services.Speaker
                         ContentSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                         ContentSaveStatus.Completed => (ErrorCodes.Conflict, EventMessages.EventCompleted),
                         ContentSaveStatus.ModuleDisabled => (ErrorCodes.Conflict, EventMessages.SpeakersDisabled),
-                        ContentSaveStatus.Exists or ContentSaveStatus.UserInvalid or ContentSaveStatus.PhotoLimit => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
+                        ContentSaveStatus.Exists or ContentSaveStatus.UserInvalid or ContentSaveStatus.PhotoLimit or ContentSaveStatus.LookupInvalid => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed)
                     };
                 }
@@ -481,7 +481,7 @@ namespace CatholicConnect.Event.Application.Services.Speaker
                         ContentSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                         ContentSaveStatus.Completed => (ErrorCodes.Conflict, EventMessages.EventCompleted),
                         ContentSaveStatus.ModuleDisabled => (ErrorCodes.Conflict, EventMessages.SpeakersDisabled),
-                        ContentSaveStatus.Exists or ContentSaveStatus.UserInvalid or ContentSaveStatus.PhotoLimit => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
+                        ContentSaveStatus.Exists or ContentSaveStatus.UserInvalid or ContentSaveStatus.PhotoLimit or ContentSaveStatus.LookupInvalid => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed)
                     };
                     staleFile = (ContentSaveStatus)cleared.Result == ContentSaveStatus.Done ? cleared.FileName : null;

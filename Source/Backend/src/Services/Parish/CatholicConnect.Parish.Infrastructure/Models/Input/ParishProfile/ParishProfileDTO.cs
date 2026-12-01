@@ -88,7 +88,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.ParishProfile
     }
 
     /// <summary>
-    /// Input DTO of the parish profile edit form: the place fields plus the vicariate, the pastor and clergy, the landmark and the logo. The code and the
+    /// Input DTO of the parish profile edit form: the place fields plus the vicariate, the parish priest and clergy, the landmark and the logo. The code and the
     /// diocese are never part of the request. Bound from the multipart form of ParishProfileController.UpdateParish (the lists as repeated fields).
     /// </summary>
     public class ParishProfileUpdateDTO: ParishPlaceBaseDTO
@@ -99,9 +99,14 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.ParishProfile
         public int? VicariateId { get; set; }
 
         /// <summary>
-        /// Gets or sets the pastor (a Pastor-role user of the diocese), or null for none.
+        /// Gets or sets the parish priest (dbo.Parish.PastorId: a Pastor-role user of the diocese who serves no other parish), or null for none.
         /// </summary>
         public int? PastorId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the pastors who are not the parish priest (dbo.ParishClergy role 6: Pastor-role users of the diocese who serve no other parish).
+        /// </summary>
+        public List<int> PastorIds { get; set; } = [];
 
         /// <summary>
         /// Gets or sets the associate pastors (users of the diocese).

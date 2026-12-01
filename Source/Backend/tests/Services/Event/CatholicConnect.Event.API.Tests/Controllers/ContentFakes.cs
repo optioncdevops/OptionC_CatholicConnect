@@ -153,6 +153,16 @@ namespace CatholicConnect.Event.API.Tests.Controllers
             return Task.FromResult(Answer);
         }
 
+        /// <summary>Records GetSponsorshipTypesAsync.</summary>
+        /// <param name="eventId">The event identifier.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetSponsorshipTypesAsync(int eventId)
+        {
+            Calls.Add(nameof(GetSponsorshipTypesAsync));
+            LastEventId = eventId;
+            return Task.FromResult(Answer);
+        }
+
         /// <summary>Records GetSponsorByIdAsync.</summary>
         /// <param name="eventId">The event identifier.</param>
         /// <param name="id">The sponsor identifier.</param>

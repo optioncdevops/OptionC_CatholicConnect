@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
-import { LogIn, Pencil, Plus, Printer, Trash2, Users } from '@app/components/icons/fontAwesome'
+import { LogIn, Pencil, Plus, Trash2, Users } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage, type PageQuery } from '@app/api/unwrapEnvelope'
@@ -105,7 +105,6 @@ export default function DioceseListPage() {
         title={PAGE_TITLE}
         actions={
           <Row gap={2}>
-            <Button id="btnPrintDioceses" variant="outline" startIcon={<Icon as={Printer} />} onClick={() => { void navigate(DIOCESE_PATHS.report) }}>Print</Button>
             <Show when={access.canWrite}>
               <Button id="btnAddDiocese" startIcon={<Icon as={Plus} />} onClick={() => { void navigate(DIOCESE_PATHS.add) }}>Add Diocese</Button>
             </Show>

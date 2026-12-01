@@ -34,8 +34,9 @@ namespace CatholicConnect.Parish.API.Validators.ParishProfile
     }
 
     /// <summary>
-    /// FluentValidation validator for ParishProfileUpdateDTO (the parish profile edit form): the place rules, positive vicariate and pastor identifiers, a
-    /// priest chosen once, the landmark length and the logo (PNG or JPEG by its signature and extension, at most 1 MB).
+    /// FluentValidation validator for ParishProfileUpdateDTO (the parish profile edit form): the place rules, positive vicariate and parish priest identifiers,
+    /// the parish priest in none of the Pastors, Associate Pastors and Assistant Pastors lists, a priest chosen once in those lists, the landmark length and the
+    /// logo (PNG or JPEG by its signature and extension, at most 1 MB).
     /// </summary>
     public class ParishProfileUpdateDTOValidator: AbstractValidator<ParishProfileUpdateDTO>
     {
@@ -49,7 +50,8 @@ namespace CatholicConnect.Parish.API.Validators.ParishProfile
             RuleFor(input => input.VicariateId).GreaterThan(0).WithMessage(ParishMessages.ParishSelectionInvalid).When(input => input.VicariateId is not null);
             RuleFor(input => input.PastorId).GreaterThan(0).WithMessage(ParishMessages.ParishSelectionInvalid).When(input => input.PastorId is not null);
             RuleFor(input => input.Landmark).MaximumLength(ParishPlaceLimits.AddressMaxLength).WithMessage(ParishMessages.LandmarkTooLong);
-            RuleFor(input => input).Must(input => input.AssociatePastorIds.Concat(input.AssistantPastorIds).Concat(input.PastorId is null ? [] : [input.PastorId.Value]).GroupBy(id => id).All(group => group.Count() == 1)).WithMessage(ParishMessages.ClergyDuplicate).OverridePropertyName(nameof(ParishProfileUpdateDTO.AssistantPastorIds));
+            RuleFor(input => input).Must(input => input.PastorId is null || !input.PastorIds.Concat(input.AssociatePastorIds).Concat(input.AssistantPastorIds).Contains(input.PastorId.Value)).WithMessage(ParishMessages.ParishPriestInClergy).OverridePropertyName(nameof(ParishProfileUpdateDTO.PastorIds));
+            RuleFor(input => input).Must(input => input.PastorIds.Concat(input.AssociatePastorIds).Concat(input.AssistantPastorIds).GroupBy(id => id).All(group => group.Count() == 1)).WithMessage(ParishMessages.ClergyDuplicate).OverridePropertyName(nameof(ParishProfileUpdateDTO.AssistantPastorIds));
             RuleFor(input => input.Logo).Must(logo => logo is not null && logo.Length <= ParishPlaceLimits.LogoMaxBytes).WithMessage(ParishMessages.LogoTooLarge).Must(logo =>
             {
                 if (logo is null)

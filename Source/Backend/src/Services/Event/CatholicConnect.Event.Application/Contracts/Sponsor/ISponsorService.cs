@@ -57,6 +57,21 @@ namespace CatholicConnect.Event.Application.Contracts.Sponsor
         /// <returns>ResultArgs containing the file.</returns>
         Task<ResultArgs> GetSponsorLogoAsync(int eventId, int id);
 
+        /// <summary>
+        /// Returns the Sponsorship Type list of the organisation of an event.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The type dropdown of the sponsor form.
+        /// Request Flow: SponsorController.GetSponsorshipTypes() -> ISponsorService.GetSponsorshipTypesAsync() -> ISponsorRepository.GetSponsorshipTypesAsync().
+        /// Validation Details: The request must carry a user.
+        /// Business Logic: None; the list is read for the event of the parish.
+        /// Repository Interaction: Calls ISponsorRepository.GetSponsorshipTypesAsync().
+        /// Response Details: Success with the list; UnAuthorized; InternalServerError.
+        /// </remarks>
+        /// <param name="eventId">The event identifier.</param>
+        /// <returns>ResultArgs containing the sponsorship types.</returns>
+        Task<ResultArgs> GetSponsorshipTypesAsync(int eventId);
+
         #endregion GET Methods
 
         #region POST Methods

@@ -4,6 +4,7 @@ import { DataTable } from '@app/components/dataTable'
 import { FormSection } from '@app/components/formControls'
 import { formatDate } from '@app/utilities/dateFormat'
 import type { PriestHistory } from '../../types/Priest.types'
+import { priestRoleText } from '../../utils/priestUtils'
 
 export interface PriestHistoryTabProps {
   rows: readonly PriestHistory[]
@@ -16,7 +17,7 @@ export function PriestHistoryTab({ rows }: PriestHistoryTabProps) {
     { id: 'parishName', header: 'Parish', accessorKey: 'parishName' },
     { id: 'dateFrom', header: 'Date From', accessorFn: (posting) => formatDate(posting.dateFrom) },
     { id: 'dateTo', header: 'Date To', accessorFn: (posting) => (posting.dateTo ? formatDate(posting.dateTo) : 'Present') },
-    { id: 'roleName', header: 'Assignments', accessorKey: 'roleName' },
+    { id: 'roleName', header: 'Assignments', accessorFn: priestRoleText },
     { id: 'experienceText', header: 'Experience', accessorKey: 'experienceText' },
   ], [])
   //#endregion

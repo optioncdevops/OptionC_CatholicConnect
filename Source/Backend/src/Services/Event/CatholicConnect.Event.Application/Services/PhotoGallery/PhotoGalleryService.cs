@@ -159,7 +159,7 @@ namespace CatholicConnect.Event.Application.Services.PhotoGallery
                                 ContentSaveStatus.Completed => (ErrorCodes.Conflict, EventMessages.EventCompleted),
                                 ContentSaveStatus.ModuleDisabled => (ErrorCodes.Conflict, EventMessages.PhotoGalleryDisabled),
                                 ContentSaveStatus.PhotoLimit => (ErrorCodes.UnprocessableEntity, EventMessages.PhotoLimit),
-                                ContentSaveStatus.Exists or ContentSaveStatus.UserInvalid or ContentSaveStatus.Done => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                                ContentSaveStatus.Exists or ContentSaveStatus.UserInvalid or ContentSaveStatus.Done or ContentSaveStatus.LookupInvalid => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                                 _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                             };
                             stopped = true;
@@ -236,7 +236,7 @@ namespace CatholicConnect.Event.Application.Services.PhotoGallery
                         ContentSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                         ContentSaveStatus.Completed => (ErrorCodes.Conflict, EventMessages.EventCompleted),
                         ContentSaveStatus.ModuleDisabled => (ErrorCodes.Conflict, EventMessages.PhotoGalleryDisabled),
-                        ContentSaveStatus.Exists or ContentSaveStatus.UserInvalid or ContentSaveStatus.PhotoLimit => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
+                        ContentSaveStatus.Exists or ContentSaveStatus.UserInvalid or ContentSaveStatus.PhotoLimit or ContentSaveStatus.LookupInvalid => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed)
                     };
                     staleFile = (ContentSaveStatus)deleted.Result == ContentSaveStatus.Done ? deleted.FileName : null;

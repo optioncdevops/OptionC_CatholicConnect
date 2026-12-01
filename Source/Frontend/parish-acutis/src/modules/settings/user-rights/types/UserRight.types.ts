@@ -30,11 +30,15 @@ export interface RightParish {
   dioceseName: string | null
 }
 
-/** The query of the roles: the portal and, for the Diocese portal, the diocese, for the Parish portal, the parish. */
+/**
+ * The query of the roles: the portal and, for the Diocese portal, the diocese, for the Parish portal, the parish; or `applyToAll` for every diocese (Diocese portal) or
+ * every parish (Parish portal), when only the global roles are listed.
+ */
 export interface RightRolesQuery {
   portalId: UserRightPortalId
   dioceseId?: number
   parishId?: number
+  applyToAll?: boolean
 }
 
 /** The query of the diocese selector: the server page and the name prefix (the API ignores `sortBy` and `sortDescending`). */
@@ -48,14 +52,17 @@ export interface RightsQuery extends RightRolesQuery {
   roleId: number
 }
 
-/** One feature of the portal menu with the role's effective access (`UserRight/GetRights`); `canGrant` false is a header or a group, which never takes a right of its own. */
+/**
+ * One feature of the portal menu with the role's effective access (`UserRight/GetRights`); `canGrant` false is a header or a group, which never takes a right of its own.
+ * For all dioceses or all parishes `accessRight` is the access they share, or null when they differ.
+ */
 export interface RightFeature {
   featureId: number
   parentId: number | null
   title: string
   kind: UserRightFeatureKind
   canGrant: boolean
-  accessRight: UserRightAccess
+  accessRight: UserRightAccess | null
 }
 
 /** The whole menu of a portal in menu order, with the access of the chosen role. */
@@ -67,6 +74,8 @@ export interface RightsTree {
   dioceseName: string | null
   parishId: number | null
   parishName: string | null
+  /** True for the rights of every diocese or every parish (then `dioceseId` and `parishId` are null). */
+  applyToAll: boolean
   features: RightFeature[]
 }
 
@@ -76,12 +85,16 @@ export interface RightInput {
   accessRight: UserRightAccess
 }
 
-/** The body of `UserRight/SaveRights`: the scope and the rights that changed. The API takes the signed-in user from the token. */
+/**
+ * The body of `UserRight/SaveRights`: the scope and the rights that changed. With `applyToAll` the rights are saved for every diocese (and a new diocese) or as the default
+ * of every parish (replacing each parish's own value of those pages). The API takes the signed-in user from the token.
+ */
 export interface SaveRightsInput {
   portalId: UserRightPortalId
   roleId: number
   dioceseId?: number
   parishId?: number
+  applyToAll?: boolean
   rights: RightInput[]
 }
 
@@ -107,7 +120,7 @@ export interface UserRightRow {
   locked: boolean
 }
 
-/** The values of the page form: the selections as the selects hold them (ids as text) and the grid rows. */
+/** The values of the page form: the selections as the selects hold them (ids as text, or `USER_RIGHT_ALL_SCOPE` for all dioceses or all parishes) and the grid rows. */
 export interface UserRightFormValues {
   portalId: string
   dioceseId: string

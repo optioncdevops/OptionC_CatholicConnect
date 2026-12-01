@@ -12,7 +12,7 @@ namespace CatholicConnect.Event.Application.Tests.Services.Invitation
 
         private InvitationService Service(UserContextData? user = null, string baseUrl = "https://events.example.org/")
         {
-            return new InvitationService(_repository, _mail, Options.Create(new EventPortalSetting { PublicBaseUrl = baseUrl }), user ?? TestUsers.SignedIn(), NullLogger<InvitationService>.Instance);
+            return new InvitationService(_repository, _mail, Options.Create(new EventPortalSetting { PublicBaseUrl = baseUrl }), new FakePublicLinkProtector(), user ?? TestUsers.SignedIn(), NullLogger<InvitationService>.Instance);
         }
 
         private static InvitationDTO Invitation(params string[] recipients)
@@ -68,10 +68,10 @@ namespace CatholicConnect.Event.Application.Tests.Services.Invitation
             Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
             var links = Assert.IsType<ShareLinksResult>(result.ResultData);
             Assert.Equal("Parish Feast", links.EventName);
-            Assert.Equal("https://events.example.org/registration?eventId=7", links.RegistrationUrl);
-            Assert.Equal("https://events.example.org/sharing?eventId=7", links.InvitationUrl);
-            Assert.Equal("https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fevents.example.org%2Fregistration%3FeventId%3D7", links.FacebookUrl);
-            Assert.Equal("https://x.com/intent/post?url=https%3A%2F%2Fevents.example.org%2Fregistration%3FeventId%3D7&text=Parish%20Feast", links.TwitterUrl);
+            Assert.Equal("https://events.example.org/registration?e=token7", links.RegistrationUrl);
+            Assert.Equal("https://events.example.org/sharing?e=token7", links.InvitationUrl);
+            Assert.Equal("https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fevents.example.org%2Fregistration%3Fe%3Dtoken7", links.FacebookUrl);
+            Assert.Equal("https://x.com/intent/post?url=https%3A%2F%2Fevents.example.org%2Fregistration%3Fe%3Dtoken7&text=Parish%20Feast", links.TwitterUrl);
         }
 
         [Fact]
@@ -151,7 +151,7 @@ namespace CatholicConnect.Event.Application.Tests.Services.Invitation
             await Service().SendInvitationAsync(7, Invitation("a@x.org"));
 
             Assert.Contains("Hello &lt;b&gt;all&lt;/b&gt;", _mail.LastBody, StringComparison.Ordinal);
-            Assert.Contains("https://events.example.org/sharing?eventId=7", _mail.LastBody, StringComparison.Ordinal);
+            Assert.Contains("https://events.example.org/sharing?e=token7", _mail.LastBody, StringComparison.Ordinal);
             Assert.DoesNotContain("<b>", _mail.LastBody, StringComparison.Ordinal);
         }
 

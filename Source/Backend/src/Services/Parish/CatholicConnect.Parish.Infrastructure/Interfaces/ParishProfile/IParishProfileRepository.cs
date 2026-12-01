@@ -27,7 +27,7 @@ namespace CatholicConnect.Parish.Infrastructure.Interfaces.ParishProfile
         /// Reads the lists of the edit form.
         /// </summary>
         /// <remarks>
-        /// Purpose: Fill the Vicariate, Pastor, clergy, Country and State selects.
+        /// Purpose: Fill the Vicariate, Parish Priest, Pastors, clergy, Country and State selects.
         /// Request Flow: IParishProfileService.GetOptionsAsync() -> IParishProfileRepository.GetOptionsAsync() -> SQL Server.
         /// Validation Details: None.
         /// Business Logic: Bounded lists of the diocese returned whole.
@@ -52,13 +52,13 @@ namespace CatholicConnect.Parish.Infrastructure.Interfaces.ParishProfile
         Task<string?> GetLogoFileNameAsync();
 
         /// <summary>
-        /// Reads the current pastor and clergy of the parish.
+        /// Reads the current parish priest and clergy of the parish.
         /// </summary>
         /// <remarks>
         /// Purpose: Fill the Our Pastors page.
         /// Request Flow: IParishProfileService.GetPastorsAsync() -> IParishProfileRepository.GetPastorsAsync() -> SQL Server.
         /// Validation Details: None.
-        /// Business Logic: The pastor first, then the clergy by role and name; a bounded list.
+        /// Business Logic: The parish priest first (IsParishPriest, role name "Parish Priest"), then the clergy (pastors, associate and assistant pastors) by role and name; a bounded list.
         /// Repository Interaction: Runs StoredProcedure.ParishProfileManage with ActionId DefaultNumber.Five (pastors) through IDapperHandler.QueryAsync.
         /// Response Details: The clergy.
         /// </remarks>

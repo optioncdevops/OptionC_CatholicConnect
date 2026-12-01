@@ -19,8 +19,6 @@ export interface ExpensesCardProps {
   budgetId: number
   /** What is left of the fund allotted of the budget (fund allotted minus the expenses): a new expense cannot be more, and with nothing left Add Expense is off. */
   balanceAmount: number
-  /** The currency of the event, shown with the amounts. */
-  currencyCode: string
   /** False for a Read Only role, a Completed event or a switched-off module: no Add Expense, no Delete, the dialog is read only. */
   canChange: boolean
   /** The title of the page: the title of every toast and of the error alert (rule F-11). */
@@ -34,7 +32,7 @@ type Editing = { kind: 'none' } | { kind: 'add' } | { kind: 'row'; expense: Expe
  * The Expenses card of the budget form: the expenses of the budget (paged, sorted by Payment For, Amount or Payment Date and searched on the server),
  * the expense dialog (add, edit or view) and the attachment of a row, downloaded with the token. Delete asks first and removes the attachment too.
  */
-export function ExpensesCard({ eventId, budgetId, balanceAmount, currencyCode, canChange, pageTitle }: ExpensesCardProps) {
+export function ExpensesCard({ eventId, budgetId, balanceAmount, canChange, pageTitle }: ExpensesCardProps) {
   //#region Hooks
   const remove = useDeleteExpense()
   const { mutate: fetchAttachment, isPending: isDownloading } = useDownloadExpenseAttachment()
@@ -69,7 +67,7 @@ export function ExpensesCard({ eventId, budgetId, balanceAmount, currencyCode, c
   //#region Columns
   const columns = useMemo<ColumnDef<Expense>[]>(() => [
     { id: 'name', header: 'Payment For', accessorKey: 'name' },
-    { id: 'amount', header: 'Amount', accessorFn: (row) => amountText(row.amount, currencyCode), meta: { align: 'right' } },
+    { id: 'amount', header: 'Amount', accessorFn: (row) => amountText(row.amount), meta: { align: 'right' } },
     { id: 'status', header: 'Payment Status', accessorFn: (row) => expenseStatusLabel(row), enableSorting: false, cell: ({ row }) => <Badge tone={isPaid(row.original) ? 'success' : 'warning'} dot>{expenseStatusLabel(row.original)}</Badge> },
     { id: 'date', header: 'Payment Date', accessorFn: (row) => formatDate(row.paymentDate) },
     { id: 'attachmentName', header: 'Attachment', accessorFn: (row) => row.attachmentName ?? '-', enableSorting: false },
@@ -96,7 +94,7 @@ export function ExpensesCard({ eventId, budgetId, balanceAmount, currencyCode, c
       if (canChange) items.push({ key: 'delete', id: 'menuItemDeleteExpense', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', onSelect: () => { setToDelete(row) } })
       return items
     }),
-  ], [canChange, currencyCode, eventId, pageTitle, fetchAttachment])
+  ], [canChange, eventId, pageTitle, fetchAttachment])
   //#endregion
 
   //#region Render

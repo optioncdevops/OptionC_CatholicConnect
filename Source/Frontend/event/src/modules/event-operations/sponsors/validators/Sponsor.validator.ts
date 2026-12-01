@@ -13,10 +13,8 @@ export const SPONSOR_FIELD_LIMITS = Object.freeze({
   itemCountStep: 1,
 } as const)
 
-/** The codes of the two fixed lists of the API: type of sponsorship (1 Title Sponsor, 2 Associate Sponsor) and type of donation (1 Amount, 2 In Kind Gifts). */
+/** The codes of the fixed list of the API: type of donation (1 Amount, 2 In Kind Gifts). The type of sponsorship is a row of the Sponsorship Types list. */
 export const SPONSOR_CODES = Object.freeze({
-  titleSponsor: '1',
-  associateSponsor: '2',
   amount: '1',
   inKind: '2',
 } as const)
@@ -33,7 +31,7 @@ export const SPONSOR_MESSAGES = Object.freeze({
   nameRequired: 'Sponsor Name Is Required.',
   nameTooLong: 'Sponsor Name Must Be At Most 100 Characters.',
   nameInvalid: 'Sponsor Name Cannot Contain The Characters < Or >.',
-  sponsorshipTypeInvalid: 'Type Of Sponsorship Must Be Title Sponsor Or Associate Sponsor.',
+  sponsorshipTypeInvalid: 'Select A Valid Type Of Sponsorship.',
   donationTypeInvalid: 'Type Of Donation Must Be Amount Or In Kind Gifts.',
   amountRequired: 'Donation Amount Is Required.',
   amountRange: 'Donation Amount Must Be Greater Than 0 And At Most 9,999,999.99.',
@@ -58,7 +56,7 @@ export const sponsorSchema = z
       .min(1, SPONSOR_MESSAGES.nameRequired)
       .max(SPONSOR_FIELD_LIMITS.name, SPONSOR_MESSAGES.nameTooLong)
       .refine((value) => !/[<>]/.test(value), SPONSOR_MESSAGES.nameInvalid),
-    sponsorshipType: z.string().refine((value) => value === SPONSOR_CODES.titleSponsor || value === SPONSOR_CODES.associateSponsor, SPONSOR_MESSAGES.sponsorshipTypeInvalid),
+    sponsorshipType: z.string().refine((value) => /^[1-9]\d*$/.test(value), SPONSOR_MESSAGES.sponsorshipTypeInvalid),
     donationType: z.string().refine((value) => value === SPONSOR_CODES.amount || value === SPONSOR_CODES.inKind, SPONSOR_MESSAGES.donationTypeInvalid),
     amount: z.number().optional(),
     itemName: z.string(),

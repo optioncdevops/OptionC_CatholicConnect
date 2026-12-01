@@ -48,7 +48,7 @@ export const EVENT_MESSAGES = Object.freeze({
   greetingTooLong: 'A Greeting Must Be 200 Characters Or Fewer.',
   imageType: 'An Event Image Must Be A PNG, JPEG Or GIF Image.',
   imageSize: 'An Event Image Must Be 2 MB Or Smaller.',
-  logoSize: 'The Organizer Logo Must Be 1 MB Or Smaller.',
+  logoSize: 'The Event Logo Must Be 1 MB Or Smaller.',
   fileNameTooLong: 'A File Name Must Be 100 Characters Or Fewer.',
   imageCount: 'An Event Can Have At Most 10 Images.',
 } as const)

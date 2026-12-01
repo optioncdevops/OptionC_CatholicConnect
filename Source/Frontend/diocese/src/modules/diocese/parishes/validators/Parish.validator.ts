@@ -65,6 +65,7 @@ export const PARISH_MESSAGES = Object.freeze({
   passwordWeak: 'Password Must Contain An Upper-Case Letter, A Lower-Case Letter, A Digit And A Special Character.',
   passwordMismatch: 'Password And Confirm Password Do Not Match.',
   clergyDuplicate: 'A Priest Can Be Chosen Only Once.',
+  parishPriestInPastors: 'The Parish Priest Cannot Also Be One Of The Pastors.',
 } as const)
 
 const ZIP_PATTERN = /^\d{5}(-\d{4})?$/
@@ -102,6 +103,7 @@ export const parishSchema = (isNew: boolean) =>
       vicariateId: z.string(),
       landmark: z.string().trim().max(PARISH_FIELD_LIMITS.landmark, PARISH_MESSAGES.landmarkTooLong),
       pastorId: z.string(),
+      pastorIds: z.array(z.string()),
       associatePastorIds: z.array(z.string()),
       assistantPastorIds: z.array(z.string()),
       adminFirstName: isNew ? z.string().trim().min(1, PARISH_MESSAGES.adminFirstNameRequired).max(PARISH_FIELD_LIMITS.adminName, PARISH_MESSAGES.adminFirstNameInvalid).regex(PERSON_NAME_PATTERN, PARISH_MESSAGES.adminFirstNameInvalid) : z.string(),
@@ -119,7 +121,8 @@ export const parishSchema = (isNew: boolean) =>
         else if (!PASSWORD_STRENGTH_PATTERN.test(v.adminPassword)) ctx.addIssue({ code: 'custom', path: ['adminPassword'], message: PARISH_MESSAGES.passwordWeak })
         if (v.adminPassword !== v.adminConfirmPassword) ctx.addIssue({ code: 'custom', path: ['adminConfirmPassword'], message: PARISH_MESSAGES.passwordMismatch })
       }
-      const chosen = [v.pastorId, ...v.associatePastorIds, ...v.assistantPastorIds].filter((id) => id !== '')
+      if (v.pastorId !== '' && v.pastorIds.includes(v.pastorId)) ctx.addIssue({ code: 'custom', path: ['pastorIds'], message: PARISH_MESSAGES.parishPriestInPastors })
+      const chosen = [v.pastorId, ...v.pastorIds, ...v.associatePastorIds, ...v.assistantPastorIds].filter((id) => id !== '')
       if (new Set(chosen).size !== chosen.length) ctx.addIssue({ code: 'custom', path: ['assistantPastorIds'], message: PARISH_MESSAGES.clergyDuplicate })
     })
 

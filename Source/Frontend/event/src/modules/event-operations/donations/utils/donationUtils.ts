@@ -43,7 +43,7 @@ export const toDonationEventOptions = (items: readonly DonationEventPick[] | und
 export const toPaymentTypeOptions = (items: readonly DonationLookup[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: item.name }))
 
 /** An amount as the page shows it: two decimals with thousands separators and the currency code of the event (`1,250.00 USD`). */
-export const amountText = (amount: number, currencyCode: string): string => `${amountFormat.format(amount)} ${currencyCode}`.trim()
+export const amountText = (amount: number): string => amountFormat.format(amount)
 
 /** What is still to raise towards the target: the target less the funds raised, never below zero. */
 export const remainingToRaise = (targetAmount: number, fundsRaised: number): number => Math.max(0, targetAmount - fundsRaised)
