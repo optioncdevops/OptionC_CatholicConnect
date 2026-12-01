@@ -98,7 +98,7 @@ export function OptionPicker({ label, hint, error, required, placeholder = 'Sele
           {startIcon && <span className="shrink-0 text-fg-subtle">{startIcon}</span>}
           <span className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
             {hasValue && multiple && selected.map((v) => (
-              <span key={v} className="inline-flex items-center gap-1 rounded bg-primary-50 px-2 py-0.5 text-xs font-medium text-primary-700 dark:bg-primary-950 dark:text-primary-200">
+              <span key={v} className="inline-flex items-center gap-1 rounded-md bg-primary-50 px-2 py-0.5 text-xs font-medium text-primary-700 ring-1 ring-primary-100 ring-inset dark:bg-primary-950 dark:text-primary-200 dark:ring-primary-900">
                 {labelOf(v)}
                 <button
                   type="button"
@@ -174,7 +174,7 @@ export function OptionPicker({ label, hint, error, required, placeholder = 'Sele
               aria-multiselectable={multiple}
               aria-label={label ?? 'Options'}
               onMouseDown={(e) => { e.preventDefault() }}
-              className="max-h-60 overflow-y-auto p-1"
+              className="max-h-60 overflow-y-auto p-1 [scrollbar-width:thin]"
             >
               {loading && <li className="flex justify-center px-3 py-2"><Spinner /></li>}
               {!loading && visible.length === 0 && <li className="px-3 py-2 text-sm text-fg-muted">No results</li>}
@@ -189,7 +189,7 @@ export function OptionPicker({ label, hint, error, required, placeholder = 'Sele
                     aria-disabled={o.disabled}
                     onMouseEnter={() => { setActive(index) }}
                     onClick={() => { if (!o.disabled) pick(o.value) }}
-                    className={cn('flex cursor-pointer items-center justify-between gap-2 rounded-md px-3 py-2 text-sm', index === active && 'bg-surface-muted', isSelected && 'font-medium text-primary-700 dark:text-primary-300', o.disabled && 'cursor-not-allowed opacity-40')}
+                    className={cn('flex cursor-pointer items-center justify-between gap-2 rounded-md px-3 py-2 text-sm', index === active && 'bg-primary-50 dark:bg-primary-950/60', isSelected && 'bg-primary-100/70 font-medium text-primary-800 dark:bg-primary-900/40 dark:text-primary-200', o.disabled && 'cursor-not-allowed opacity-40')}
                   >
                     <span className="min-w-0">
                       <span className="block truncate">{o.label}</span>

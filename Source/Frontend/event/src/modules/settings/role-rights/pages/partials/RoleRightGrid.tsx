@@ -65,6 +65,7 @@ export function RoleRightGrid({ roleId, canWrite, pageTitle }: RoleRightGridProp
       cell: ({ row }) => (
         <RadioGroup
           inline
+          dense
           name={`rdoRoleRightAccess${String(row.original.featureId)}`}
           options={accessOptions(row.original.featureId).map((option) => ({ ...option, disabled: !canWrite }))}
           value={accessOf(row.original, changes)}

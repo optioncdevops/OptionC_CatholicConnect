@@ -2,6 +2,7 @@ import { Children, isValidElement, useEffect, useId, useRef, type FormEventHandl
 import { Show } from '@app/components/layout/primitives'
 import { inActionOrder } from '@app/components/ui/actionOrder'
 import { Alert } from '@app/components/ui/Alert'
+import { useModalLayout } from '@app/components/ui/Modal'
 import { CARD_SPACING, CARD_SURFACE, type CardLevel } from '@app/components/ui/Card'
 import { useUnsavedChangesGuard } from '@app/hooks/useUnsavedChangesGuard'
 import { cn } from '@app/utilities/cn'
@@ -141,7 +142,11 @@ export function FormSpan({ children }: { children: ReactNode }) {
  * the bottom of the window while the fields scroll. `inline` is the plain row at the right for a dialog, a sign-in style page or a card inside a page.
  */
 export function FormActions({ children, variant = 'bar' }: { children: ReactNode; variant?: 'bar' | 'inline' }) {
-  if (variant === 'inline') return <div className="flex flex-wrap items-center justify-end gap-2">{inActionOrder(children)}</div>
+  const inModal = useModalLayout()
+  if (variant === 'inline') {
+    if (inModal) return <div className="-mx-6 -mb-5 mt-2 flex flex-wrap items-center justify-center gap-2 border-t border-line-strong bg-surface-muted/60 px-6 py-2 dark:bg-surface [&_[data-variant=outline]]:border-line [&_[data-variant=outline]]:hover:border-primary-200 [&_[data-variant=outline]]:hover:bg-primary-50 dark:[&_[data-variant=outline]]:hover:border-primary-800 dark:[&_[data-variant=outline]]:hover:bg-primary-950">{inActionOrder(children)}</div>
+    return <div className="flex flex-wrap items-center justify-center gap-2">{inActionOrder(children)}</div>
+  }
   return (
     <div className="sticky bottom-0 z-20 -mx-3 -mb-3 flex flex-wrap items-center justify-center gap-2 border-t border-line bg-surface/95 px-3 py-2 shadow-[0_-4px_16px_rgb(var(--shadow-color)/0.05)] backdrop-blur-md sm:-mx-4 lg:-mx-4 dark:bg-surface-raised/95">
       {inActionOrder(children)}

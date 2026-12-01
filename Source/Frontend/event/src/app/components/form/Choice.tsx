@@ -39,14 +39,16 @@ interface GroupShellProps {
   error?: string
   required?: boolean
   inline?: boolean
+  /** No minimum height: the group is as tall as its options, for a group inside a table cell. */
+  dense?: boolean
   children: ReactNode
 }
 
-function GroupShell({ id, legend, hint, error, required, inline, children }: GroupShellProps) {
+function GroupShell({ id, legend, hint, error, required, inline, dense, children }: GroupShellProps) {
   return (
     <fieldset id={id} className="flex min-w-0 flex-col gap-2">
       {legend && <legend className="mb-1.5 text-[15px] font-medium text-fg">{legend}{required && <span className="ml-0.5 text-danger-600 dark:text-danger-400" aria-hidden>*</span>}</legend>}
-      <div className={cn('flex gap-x-6 gap-y-2', inline ? 'min-h-9 flex-row flex-wrap items-center' : 'flex-col')}>{children}</div>
+      <div className={cn('flex gap-x-6 gap-y-2', inline ? cn('flex-row flex-wrap items-center', !dense && 'min-h-9') : 'flex-col')}>{children}</div>
       {error ? <p role="alert" className="text-xs text-danger-700 dark:text-danger-400">{displayFieldError(error)}</p> : hint && <p className="text-xs text-fg-muted">{hint}</p>}
     </fieldset>
   )
@@ -117,9 +119,9 @@ export function Switch({ label, description, checked, onChange, disabled, id }: 
         aria-checked={checked}
         disabled={disabled}
         onClick={() => { onChange(!checked) }}
-        className={cn('relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors disabled:opacity-50', checked ? 'bg-primary-600 dark:bg-primary-400' : 'bg-field-border')}
+        className={cn('relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full transition-colors before:absolute before:-inset-1.5 before:content-[""] focus-visible:ring-2 focus-visible:ring-primary-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none', checked ? 'bg-primary-600 hover:bg-primary-700 dark:bg-primary-400 dark:hover:bg-primary-300' : 'bg-field-border hover:bg-line-strong')}
       >
-        <span className={cn('inline-block size-5 rounded-full bg-white shadow transition-transform', checked ? 'translate-x-5.5' : 'translate-x-0.5')} />
+        <span className={cn('inline-block size-4 rounded-full bg-white shadow-sm transition-transform motion-reduce:transition-none', checked ? 'translate-x-[1.125rem]' : 'translate-x-0.5')} />
       </button>
     </div>
   )
