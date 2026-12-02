@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Stack, Text } from '@app/components/layout'
-import { TabPanel, Tabs, type TabItem } from '@app/components/ui'
+import { AlertTriangle, ArrowDown, ArrowUp, ChartColumn, History, Layers, SlidersHorizontal, type AppIconComponent } from '@app/components/icons/fontAwesome'
+import { ButtonNavbar, Icon, TabPanel, type ButtonNavbarItem } from '@app/components/ui'
 import type { StoreInventoryTab as StoreInventoryTabKey } from '../../types/VirtualStore.types'
 import { STORE_INVENTORY_TABS } from '../../utils/storeInventoryUtils'
 import { LowStockTab } from './LowStockTab'
@@ -10,6 +11,11 @@ import { StockBalanceTab } from './StockBalanceTab'
 import { StockHistoryTab } from './StockHistoryTab'
 import { StockInForm } from './StockInForm'
 import { StockOutForm } from './StockOutForm'
+
+/** The icon of each sub-tab. */
+const TAB_ICONS: Record<StoreInventoryTabKey, AppIconComponent> = {
+  balance: Layers, stockIn: ArrowDown, stockOut: ArrowUp, adjustments: SlidersHorizontal, history: History, report: ChartColumn, lowStock: AlertTriangle,
+}
 
 export interface StoreInventoryTabProps {
   pageTitle: string
@@ -37,8 +43,8 @@ export function StoreInventoryTab({ pageTitle, canWrite, initialTab, initialItem
   //#endregion
 
   //#region Functions
-  const tabs = useMemo<TabItem<StoreInventoryTabKey>[]>(
-    () => STORE_INVENTORY_TABS.filter((item) => canWrite || (item.key !== 'stockIn' && item.key !== 'stockOut' && item.key !== 'adjustments')).map((item) => ({ key: item.key, id: item.id, label: item.label })),
+  const tabs = useMemo<ButtonNavbarItem<StoreInventoryTabKey>[]>(
+    () => STORE_INVENTORY_TABS.filter((item) => canWrite || (item.key !== 'stockIn' && item.key !== 'stockOut' && item.key !== 'adjustments')).map((item) => ({ key: item.key, id: item.id, label: item.label, icon: <Icon as={TAB_ICONS[item.key]} /> })),
     [canWrite],
   )
   const open = (next: StoreInventoryTabKey, id?: number) => { setItemId(id); setTab(next); onSubTabChange(next) }
@@ -54,7 +60,7 @@ export function StoreInventoryTab({ pageTitle, canWrite, initialTab, initialItem
   return (
     <Stack gap={4}>
       <Text id="txtInventorySubtitle" tone="muted">Record every change of stock here. Posted movements are never deleted: a correction is a linked reversal.</Text>
-      <Tabs id="tabsStoreInventory" items={tabs} value={tab} onChange={(next) => { open(next) }} />
+      <ButtonNavbar id="navStoreInventory" ariaLabel="Choose Section" items={tabs} value={tab} onChange={(next) => { open(next) }} />
       <TabPanel tabsId="tabsStoreInventory" tabKey={tab} tabId={tabs.find((item) => item.key === tab)?.id}>
         {tab === 'balance' ? <StockBalanceTab pageTitle={pageTitle} canWrite={canWrite} onOpen={open} /> : null}
         {tab === 'stockIn' ? <StockInForm key={itemId ?? 0} pageTitle={pageTitle} initialItemId={itemId} /> : null}

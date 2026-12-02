@@ -96,7 +96,8 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Validators.Diocese
             input.Phone = "+1 (555) 123-4568";
             input.Fax = "5551234569";
             input.Website = "https://diocese.example.org";
-            input.IsClosed = true;
+            input.CustomersType = CustomersType.TemporarilyClosed;
+            input.BishopName = "Bishop Example";
 
             Assert.True(new DioceseDTOValidator().Validate(input).IsValid);
         }
@@ -215,21 +216,62 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Validators.Diocese
         }
 
         [Fact]
-        public void Add_StartDateMissing_IsRefused()
+        public void Add_DatesMissing_AreAccepted()
         {
             var input = Valid();
             input.StartedOn = null;
+            input.EstablishedOn = null;
 
-            Assert.Contains(ParishAcutisMessages.StartDateRequired, Messages(input));
+            Assert.True(new DioceseDTOValidator().Validate(input).IsValid);
         }
 
         [Fact]
-        public void Add_EstablishmentDateMissing_IsRefused()
+        public void Add_OnlyTheStartDateGiven_IsAccepted()
         {
             var input = Valid();
             input.EstablishedOn = null;
 
-            Assert.Contains(ParishAcutisMessages.EstablishmentDateRequired, Messages(input));
+            Assert.True(new DioceseDTOValidator().Validate(input).IsValid);
+        }
+
+        [Theory]
+        [InlineData(CustomersType.ActiveCustomers)]
+        [InlineData(CustomersType.NonCustomers)]
+        [InlineData(CustomersType.FormerCustomers)]
+        [InlineData(CustomersType.TemporarilyClosed)]
+        public void Add_EveryCustomersType_IsAccepted(CustomersType customersType)
+        {
+            var input = Valid();
+            input.CustomersType = customersType;
+
+            Assert.True(new DioceseDTOValidator().Validate(input).IsValid);
+        }
+
+        [Fact]
+        public void Add_UnknownCustomersType_IsRefused()
+        {
+            var input = Valid();
+            input.CustomersType = (CustomersType)9;
+
+            Assert.Contains(ParishAcutisMessages.CustomersTypeInvalid, Messages(input));
+        }
+
+        [Fact]
+        public void Add_BishopNameTooLong_IsRefused()
+        {
+            var input = Valid();
+            input.BishopName = new string('a', DioceseLimits.BishopNameMaxLength + 1);
+
+            Assert.Contains(ParishAcutisMessages.BishopNameTooLong, Messages(input));
+        }
+
+        [Fact]
+        public void Update_UnknownCustomersType_IsRefused()
+        {
+            var input = ValidUpdate();
+            input.CustomersType = (CustomersType)5;
+
+            Assert.False(new DioceseUpdateDTOValidator().Validate(input).IsValid);
         }
 
         [Fact]
@@ -455,6 +497,19 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Validators.Diocese
         public void Query_WithClosedFilter_IsValid()
         {
             Assert.True(new DioceseQueryDTOValidator().Validate(new DioceseQueryDTO { IsClosed = true, SortBy = "code", Search = "DIO" }).IsValid);
+        }
+
+        [Fact]
+        public void Query_WithCustomersTypeFilter_IsValid()
+        {
+            Assert.True(new DioceseQueryDTOValidator().Validate(new DioceseQueryDTO { CustomersType = CustomersType.FormerCustomers }).IsValid);
+        }
+
+        [Fact]
+        public void Query_WithUnknownCustomersType_IsRefused()
+        {
+            var errors = new DioceseQueryDTOValidator().Validate(new DioceseQueryDTO { CustomersType = (CustomersType)9 }).Errors.Select(error => error.ErrorMessage);
+            Assert.Contains(ParishAcutisMessages.CustomersTypeInvalid, errors);
         }
 
         [Fact]

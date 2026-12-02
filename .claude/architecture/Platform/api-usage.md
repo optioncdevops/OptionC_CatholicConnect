@@ -53,3 +53,7 @@ The Parish app calls `StoreDelivery/*` (13 actions, the office tab Delivery with
 ## Virtual Store Phase D: online card payment (2026-11-27, features 124 and 126)
 
 The Parish app calls `StoreShop/StartPayment`, `GetPaymentStatus` and `ConfirmReturn` (member, right 124; `PlaceOrder` sends `paymentMode`, `GetShopOptions` answers the payment options) and `StorePaymentOffice/*` (10 actions, the office tab Payments, right 126; refunds also need 121). The anonymous `StorePaymentCallback/Callback` is called by the payment provider, never by an app. Files and screens: `../Parish/pages.md`; endpoints: `../Parish/endpoints.md`.
+
+## ParishAcutis Customers Type (2026-11-30, script 635)
+
+The `parish-acutis` app now calls `Dashboard/GetDashboardSummary` (the dashboard cards); `Diocese/SaveDiocese` and `UpdateDiocese` send `customersType` and `bishopName` instead of `isClosed`; `Parish/SaveParish` and `UpdateParish` send `customersType` and `parishPriest`; `Parish/GetParishes` takes the optional `customersType` filter; the list sort keys `mobile`, `address`, `email`, `status` (and `bishopName`, `parishPriest`, `customersType`) are accepted.

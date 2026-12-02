@@ -6,7 +6,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormRequiredNote, RadioGroup, Select, toDropdownOptions, type Option } from '@app/components/formControls'
+import { Form, FormActions, FormRequiredNote, FormSection, RadioGroup, Select, toDropdownOptions, type Option } from '@app/components/formControls'
 import { FilterBar, PageHeader, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
@@ -55,10 +55,13 @@ export default function UserRightPage() {
   const roleIsStale = rolesReady && roleId !== '' && !(roles.data ?? []).some((role) => idToText(role.id) === roleId)
   const tree = useRights(toRightsQuery(roleId), rolesReady && roleId !== '' && !roleIsStale)
   const ownRoleIds = useMemo(() => ownRoles.map((role) => role.roleId), [ownRoles])
-  const roleChoices = useMemo<Option[]>(() => (roles.data ?? []).map((role) => ({ value: idToText(role.id), label: role.name })), [roles.data])
+  const roleChoices = useMemo<Option[]>(() => (roles.data ?? []).map((role) => ({ value: idToText(role.id), label: role.name, description: role.isSystem ? 'System Role' : undefined })), [roles.data])
+  // A system role (added in the Acutis system for every diocese) is shown read only: only the Acutis administrator changes its rights.
+  const isSystemRole = (roles.data ?? []).some((role) => idToText(role.id) === roleId && role.isSystem)
   const clearRole = useCallback(() => { setValue('roleId', '') }, [setValue])
   const isEmpty = rights.length === 0
-  const canSave = access.canWrite && !isEmpty
+  const canChange = access.canWrite && !isSystemRole
+  const canSave = canChange && !isEmpty
   const isDirty = changedRights(rights).length > 0
   const guard = useUnsavedChangesGuard({ dirty: isDirty, submitting: save.isPending })
   //#endregion
@@ -92,8 +95,9 @@ export default function UserRightPage() {
 
   const changeAccess = useCallback((featureId: number, value: string) => {
     const choice = textToAccess(value)
+    if (!canChange) return
     if (choice !== undefined) setValue('rights', applyAccess(getValues('rights'), featureId, choice))
-  }, [getValues, setValue])
+  }, [canChange, getValues, setValue])
 
   const cancel = () => {
     setValue('rights', discardChanges(getValues('rights')))
@@ -139,13 +143,14 @@ export default function UserRightPage() {
             label={`Access Of ${row.original.title}`}
             hideLabel
             direction="horizontal"
-            options={toDropdownOptions(accessOptions(row.original, access.canWrite))}
+            disabled={row.original.locked || !access.canWrite || isSystemRole}
+            options={toDropdownOptions(accessOptions(row.original, access.canWrite && !isSystemRole))}
             value={accessText(row.original) ?? undefined}
             onValueChange={(value) => { changeAccess(row.original.featureId, value) }}
           />
         ),
     },
-  ], [access.canWrite, changeAccess])
+  ], [access.canWrite, isSystemRole, changeAccess])
   //#endregion
 
   //#region Render
@@ -155,6 +160,10 @@ export default function UserRightPage() {
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <Form id="formUserRights" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
+        <FormSection id="sectionAccessRights" title="Access Rights">
+        <Show when={isSystemRole}>
+          <Alert tone="info" title="System Role">This Role Is Common To Every Diocese. Its Access Rights Are Set In The Acutis Portal And Cannot Be Changed Here. You Can Add Your Own Roles And Give Them Rights.</Alert>
+        </Show>
         <FilterBar>
           <Select id="ddlRole" label="Role" required placeholder="Select role" options={roleChoices} value={roleId} loading={roles.isFetching} onChange={selectRole} />
         </FilterBar>
@@ -163,6 +172,7 @@ export default function UserRightPage() {
         </Show>
         <DataTable
           id="tblUserRights"
+          embedded
           columns={columns}
           data={rights}
           getRowId={(row) => idToText(row.featureId)}
@@ -176,10 +186,9 @@ export default function UserRightPage() {
         <Show when={hasLockedRow(rights)}>
           <Text id="txtLockedNote" size="xs" tone="muted">A role you hold and the Admin role must keep Read/Write access to User Rights, so that row cannot be changed.</Text>
         </Show>
+        </FormSection>
         <FormActions>
-          <Show when={access.canWrite}>
-            <Button startIcon={<Icon as={Save} />} id="btnSaveUserRights" type="submit" variant="primary" loading={save.isPending} disabled={!canSave}>Save</Button>
-          </Show>
+          <Button startIcon={<Icon as={Save} />} id="btnSaveUserRights" type="submit" variant="primary" loading={save.isPending} disabled={!canSave}>Save</Button>
           <Button startIcon={<Icon as={X} />} id="btnCancelUserRights" variant="outline" onClick={cancel} disabled={isEmpty || save.isPending}>Cancel</Button>
         </FormActions>
       </Form>

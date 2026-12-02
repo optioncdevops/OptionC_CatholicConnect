@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { Archive, ArchiveRestore, CalendarDays, Copy, Eye, Globe, Flag, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
+import { useMemo, useState, type ReactNode } from 'react'
+import { Archive, ArchiveRestore, CalendarClock, CalendarDays, CircleCheck, Copy, Eye, Flag, Globe, List, Pencil, Play, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -7,7 +7,7 @@ import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '
 import { notify } from '@app/components/feedback'
 import { promotionService } from '@modules/promotions'
 import { PageHeader, Show, Stack, PagePanel } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, Icon, Tabs } from '@app/components/ui'
+import { Alert, Badge, Button, ButtonNavbar, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDateTimeMedium } from '@app/utilities/dateFormat'
 import { EventStatusModal } from '../components/EventStatusModal'
@@ -16,6 +16,9 @@ import type { EventListSummaryRow, EventTabKey } from '../types/Event.types'
 import { EVENT_TABS, canEditEvent, canEditEventDetails, checklistText, eventHasEnded, eventTabFromQuery, statusIdOfName, statusMovesOf, toEventQuery, toLocalDateTime } from '../utils/eventUtils'
 
 const PAGE_TITLE = 'Events'
+
+/** The icon at the end of each tab button, by tab key. */
+const TAB_ICONS: Record<EventTabKey, ReactNode> = { all: <Icon as={List} />, ongoing: <Icon as={Play} />, upcoming: <Icon as={CalendarClock} />, past: <Icon as={CircleCheck} />, archived: <Icon as={Archive} /> }
 
 /** An upcoming event shows seven row icons (View, Public Preview, Edit, Copy, Change Status, Archive, Delete); the table default of four would fold the last ones into a menu. */
 const MAX_DIRECT_ACTIONS = 7
@@ -132,7 +135,7 @@ export default function EventListPage() {
         }
       />
       <PagePanel>
-      <Tabs id="tabsEvents" items={EVENT_TABS.map((item) => ({ key: item.key, id: `tabEvents${item.label}`, label: item.label }))} value={tab} onChange={changeTab} />
+      <ButtonNavbar id="navEvents" ariaLabel="Choose Event View" items={EVENT_TABS.map((item) => ({ key: item.key, id: `tabEvents${item.label}`, label: item.label, icon: TAB_ICONS[item.key] }))} value={tab} onChange={changeTab} />
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>

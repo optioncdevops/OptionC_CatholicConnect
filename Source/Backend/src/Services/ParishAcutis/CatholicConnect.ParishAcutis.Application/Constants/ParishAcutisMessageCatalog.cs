@@ -182,6 +182,24 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
         /// <summary>A user may not delete the account he is signed in with.</summary>
         public const string UserSelfDelete = "You Cannot Delete Your Own Account.";
 
+        /// <summary>An administrator activated a user from the user grid.</summary>
+        public const string UserActivated = "Activated Successfully.";
+
+        /// <summary>An administrator deactivated a user from the user grid.</summary>
+        public const string UserDeactivated = "Deactivated Successfully.";
+
+        /// <summary>A user may not activate or deactivate the account he is signed in with.</summary>
+        public const string UserOwnStatusChange = "You Cannot Activate Or Deactivate Your Own Account.";
+
+        /// <summary>An administrator set a new password of another user.</summary>
+        public const string UserPasswordChanged = "Password Changed Successfully.";
+
+        /// <summary>A user may not set his own password through the user grid (the profile page asks for the current password).</summary>
+        public const string UserOwnPasswordReset = "Change Your Own Password On Your Profile Page.";
+
+        /// <summary>Validation: the new password of the Change Password popup is missing.</summary>
+        public const string NewPasswordRequired = "New Password Is Required.";
+
         /// <summary>Validation: the name of a Data Acquisition row is missing.</summary>
         public const string SupportDataNameRequired = "Name Is Required.";
 
@@ -242,14 +260,17 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
         /// <summary>Validation: the motto is longer than the column.</summary>
         public const string MottoTooLong = "Motto Is Too Long.";
 
-        /// <summary>Validation: the start date is missing.</summary>
-        public const string StartDateRequired = "Start Date Is Required.";
+        /// <summary>Validation: the bishop name is longer than the column.</summary>
+        public const string BishopNameTooLong = "Bishop Name Is Too Long.";
+
+        /// <summary>Validation: the parish priest name is longer than the column.</summary>
+        public const string ParishPriestTooLong = "Parish Priest Name Is Too Long.";
+
+        /// <summary>Validation: the Customers Type is not one of the four categories.</summary>
+        public const string CustomersTypeInvalid = "Category Must Be One Of The Listed Customers Types.";
 
         /// <summary>Validation: the start date is in the future.</summary>
         public const string StartDateInFuture = "Start Date Cannot Be In The Future.";
-
-        /// <summary>Validation: the establishment date is missing.</summary>
-        public const string EstablishmentDateRequired = "Establishment Date Is Required.";
 
         /// <summary>Validation: the establishment date is in the future.</summary>
         public const string EstablishmentDateInFuture = "Establishment Date Cannot Be In The Future.";
@@ -365,21 +386,6 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
         /// <summary>Validation: the User Rights portal is not 1 (Acutis), 2 (Diocese) or 3 (Parish).</summary>
         public const string RightPortalInvalid = "Portal Must Be Acutis, Diocese Or Parish.";
 
-        /// <summary>Validation: the diocese of the User Rights screen is given but not a valid identifier.</summary>
-        public const string RightDioceseValueInvalid = "Diocese Is Invalid.";
-
-        /// <summary>Validation: the Diocese portal needs a diocese.</summary>
-        public const string RightDioceseRequired = "Diocese Is Required For The Diocese Portal.";
-
-        /// <summary>Validation: the parish of the User Rights screen is given but not a valid identifier.</summary>
-        public const string RightParishValueInvalid = "Parish Is Invalid.";
-
-        /// <summary>Validation: the Parish portal needs a parish.</summary>
-        public const string RightParishRequired = "Parish Is Required For The Parish Portal.";
-
-        /// <summary>Validation: all dioceses or all parishes (ApplyToAll) was asked for the Acutis portal, which has no diocese or parish scope.</summary>
-        public const string RightApplyToAllPortalInvalid = "All Dioceses Or All Parishes Can Only Be Chosen For The Diocese Or Parish Portal.";
-
         /// <summary>Validation: a right has no valid feature.</summary>
         public const string RightFeatureRequired = "Feature Is Required.";
 
@@ -400,12 +406,6 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
 
         /// <summary>The role does not belong to the portal (or the diocese) of the User Rights screen.</summary>
         public const string RightRoleInvalid = "The Selected Role Does Not Belong To This Portal.";
-
-        /// <summary>The diocese of the User Rights screen does not exist or is deleted.</summary>
-        public const string RightDioceseInvalid = "The Selected Diocese Is Not Valid.";
-
-        /// <summary>The parish of the User Rights screen does not exist, is deleted or is a mission parish.</summary>
-        public const string RightParishInvalid = "The Selected Parish Is Not Valid.";
 
         /// <summary>A feature of a save is not a page of the portal (unknown, inactive, a header or a group).</summary>
         public const string RightFeatureInvalid = "One Or More Features Are Not Valid For This Portal.";
@@ -806,6 +806,12 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
         /// <summary>The sign-in failed with an exception.</summary>
         public const string SignInFailed = "Error while signing in";
 
+        /// <summary>Writing the login history of an allowed sign-in failed with an exception; the sign-in went on.</summary>
+        public const string RecordLoginFailed = "Error while recording the sign-in of user {UserId}";
+
+        /// <summary>Reading the dashboard counts failed with an exception.</summary>
+        public const string GetDashboardSummaryFailed = "Error while reading the dashboard counts";
+
         /// <summary>Reading the session failed with an exception.</summary>
         public const string GetSessionFailed = "Error while reading the session of user {UserId}";
 
@@ -850,6 +856,12 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
 
         /// <summary>Deleting a user failed with an exception.</summary>
         public const string DeleteUserFailed = "Error while deleting Acutis user {Id} by user {UserId}";
+
+        /// <summary>Activating or deactivating a user failed with an exception.</summary>
+        public const string UpdateUserStatusFailed = "Error while setting the status of Acutis user {Id} by user {UserId}";
+
+        /// <summary>Setting the password of a user failed with an exception (the password is never logged).</summary>
+        public const string ResetUserPasswordFailed = "Error while setting the password of Acutis user {Id} by user {UserId}";
 
         /// <summary>A photo file could not be removed from the file folder.</summary>
         public const string PhotoCleanupFailed = "The photo file {FileName} could not be removed";
@@ -937,12 +949,6 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
 
         /// <summary>Reading the roles of a portal for the User Rights screen failed with an exception.</summary>
         public const string GetRightRolesFailed = "Error while reading the roles of portal {PortalId} for user {UserId}";
-
-        /// <summary>Reading the diocese selector of the User Rights screen failed with an exception.</summary>
-        public const string GetRightDiocesesFailed = "Error while reading the diocese selector of the User Rights screen for user {UserId}";
-
-        /// <summary>Reading the parish selector of the User Rights screen failed with an exception.</summary>
-        public const string GetRightParishesFailed = "Error while reading the parish selector of the User Rights screen for user {UserId}";
 
         /// <summary>Reading the rights of a role failed with an exception.</summary>
         public const string GetRightsFailed = "Error while reading the rights of role {RoleId} of portal {PortalId} for user {UserId}";

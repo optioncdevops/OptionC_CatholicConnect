@@ -1,7 +1,7 @@
-import { useState } from 'react'
-import { Printer } from '@app/components/icons/fontAwesome'
+import { useState, type ReactNode } from 'react'
+import { Church, Handshake, Network, Printer, Users } from '@app/components/icons/fontAwesome'
 import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Button, Icon, Tabs } from '@app/components/ui'
+import { Button, ButtonNavbar, Icon } from '@app/components/ui'
 import type { ReportPrinter } from '../hooks/usePrintRows'
 import type { DirectoryTabKey } from '../types/Report.types'
 import { DIRECTORY_TABS, REPORT_TITLES } from '../utils/reportUtils'
@@ -9,6 +9,17 @@ import { DirectoryAssociationsTab } from './partials/DirectoryAssociationsTab'
 import { DirectoryCommunitiesTab } from './partials/DirectoryCommunitiesTab'
 import { DirectoryMissionParishesTab } from './partials/DirectoryMissionParishesTab'
 import { DirectoryParishesTab } from './partials/DirectoryParishesTab'
+
+/** The icon of each tab, by key (chosen here, in code). */
+const TAB_ICONS: Record<DirectoryTabKey, ReactNode> = {
+  parishes: <Icon as={Church} />,
+  missionParishes: <Icon as={Network} />,
+  associations: <Icon as={Handshake} />,
+  communities: <Icon as={Users} />,
+}
+
+/** The tab buttons: the id and label of each tab with its icon. */
+const TAB_ITEMS = DIRECTORY_TABS.map((item) => ({ key: item.key, id: item.id, label: item.label, icon: TAB_ICONS[item.key] }))
 
 /**
  * The Directory report (legacy "Parish Details" report, five PDF sets) as four tabs: Parishes, Mission Parishes, Associations and Communities. Each tab is a server-bound table with
@@ -28,7 +39,7 @@ export default function DirectoryReportPage() {
         title={REPORT_TITLES.directory}
         actions={<Button id="btnPrintDirectory" variant="outline" startIcon={<Icon as={Printer} />} loading={printer?.printing} disabled={printer === undefined} onClick={() => { void printer?.print() }}>Print</Button>}
       />
-      <Tabs id="tabsDirectory" items={DIRECTORY_TABS} value={tab} onChange={setTab} />
+      <ButtonNavbar id="navDirectory" ariaLabel="Choose Report" items={TAB_ITEMS} value={tab} onChange={setTab} />
       <Show when={tab === 'parishes'}>
         <DirectoryParishesTab onPrintChange={setPrinter} />
       </Show>

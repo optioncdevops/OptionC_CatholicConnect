@@ -2,7 +2,7 @@ import { unwrapEnvelope, type ApiResponse, type ApiResult, type PageQuery, type 
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
 import { toFormData, type FormValue } from '@app/utilities/multipart'
-import type { RoleOption, User, UserCreateInput, UserInput, UserSummary, UserUpdateInput } from '../types/User.types'
+import type { RoleOption, User, UserCreateInput, UserInput, UserPasswordInput, UserStatusInput, UserSummary, UserUpdateInput } from '../types/User.types'
 
 const route = (action: string) => apiPath('parishAcutis', 'User', action)
 
@@ -52,6 +52,14 @@ export const userService = {
   /** Updates what the form edits; the password is not part of it. */
   update: async (id: number, input: UserUpdateInput): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.put<ApiResponse<null>>(route('UpdateUser'), toFormData({ ...userFields(input), id, removePhoto: input.removePhoto || null }))),
+
+  /** Activates or deactivates an account (the API refuses the own account and the last active Acutis Admin). */
+  setStatus: async (input: UserStatusInput): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.put<ApiResponse<null>>(route('UpdateUserStatus'), input)),
+
+  /** Sets the password of another account (the own password is changed on the profile page). */
+  resetPassword: async (input: UserPasswordInput): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.put<ApiResponse<null>>(route('ResetUserPassword'), input)),
 
   remove: async (id: number): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.delete<ApiResponse<null>>(route('DeleteUser'), { params: { id } })),

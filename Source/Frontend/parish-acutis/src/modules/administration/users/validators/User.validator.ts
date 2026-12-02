@@ -56,6 +56,7 @@ export const USER_MESSAGES = Object.freeze({
   passwordTooShort: `Password Must Be At Least ${String(USER_FIELD_LIMITS.passwordMin)} Characters.`,
   passwordTooLong: 'Password Is Too Long.',
   passwordWeak: 'Password Must Contain An Upper-Case Letter, A Lower-Case Letter, A Digit And A Special Character.',
+  newPasswordRequired: 'New Password Is Required.',
   confirmPasswordRequired: 'Confirm Password Is Required.',
   confirmPasswordMismatch: 'Password And Confirm Password Do Not Match.',
   photoType: 'Photo Must Be A PNG Or JPEG Image.',
@@ -131,3 +132,16 @@ export const userSchema = (isNew: boolean, statesRequired: (countryId: string) =
       if (confirmPassword === '') ctx.addIssue({ code: 'custom', path: ['confirmPassword'], message: USER_MESSAGES.confirmPasswordRequired })
       else if (confirmPassword !== password) ctx.addIssue({ code: 'custom', path: ['confirmPassword'], message: USER_MESSAGES.confirmPasswordMismatch })
     })
+
+/** The schema of the Change Password dialog: the same password rules as an add (a preview of `UserPasswordDTOValidator`; the server is authoritative). */
+export const userPasswordSchema = z
+  .object({ newPassword: z.string(), confirmPassword: z.string() })
+  .superRefine((values, ctx) => {
+    const { newPassword, confirmPassword } = values
+    if (newPassword === '') ctx.addIssue({ code: 'custom', path: ['newPassword'], message: USER_MESSAGES.newPasswordRequired })
+    else if (newPassword.length < USER_FIELD_LIMITS.passwordMin) ctx.addIssue({ code: 'custom', path: ['newPassword'], message: USER_MESSAGES.passwordTooShort })
+    else if (newPassword.length > USER_FIELD_LIMITS.passwordMax) ctx.addIssue({ code: 'custom', path: ['newPassword'], message: USER_MESSAGES.passwordTooLong })
+    else if (!(PASSWORD_UPPER.test(newPassword) && PASSWORD_LOWER.test(newPassword) && PASSWORD_DIGIT.test(newPassword) && PASSWORD_SPECIAL.test(newPassword))) ctx.addIssue({ code: 'custom', path: ['newPassword'], message: USER_MESSAGES.passwordWeak })
+    if (confirmPassword === '') ctx.addIssue({ code: 'custom', path: ['confirmPassword'], message: USER_MESSAGES.confirmPasswordRequired })
+    else if (confirmPassword !== newPassword) ctx.addIssue({ code: 'custom', path: ['confirmPassword'], message: USER_MESSAGES.confirmPasswordMismatch })
+  })

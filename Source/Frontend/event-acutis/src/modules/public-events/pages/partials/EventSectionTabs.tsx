@@ -1,10 +1,14 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
+import { Handshake, Images, Mic } from 'lucide-react'
 import { Show, Stack } from '@app/components/layout'
-import { Tabs } from '@app/components/ui'
+import { ButtonNavbar, Icon } from '@app/components/ui'
 import type { PublicEventDetail } from '../../types/PublicEvent.types'
 import { sectionTabs, type EventSection } from '../../utils/publicEventUtils'
 import { EventPeopleCards } from './EventPeopleCards'
 import { EventPhotoGallery } from './EventPhotoGallery'
+
+/** The icon at the end of each section button, by section. */
+const SECTION_ICONS: Record<EventSection, ReactNode> = { speakers: <Icon as={Mic} />, sponsors: <Icon as={Handshake} />, photos: <Icon as={Images} /> }
 
 export interface EventSectionTabsProps {
   event: PublicEventDetail
@@ -25,7 +29,7 @@ export function EventSectionTabs({ event }: EventSectionTabsProps) {
   return (
     <Show when={active !== undefined}>
       <Stack gap={4}>
-        <Tabs id="tabsEventSections" items={tabs} value={active ?? 'speakers'} onChange={setChosen} />
+        <ButtonNavbar id="navEventSections" ariaLabel="Choose Event Section" items={tabs.map((tab) => ({ key: tab.key, id: tab.id, label: tab.label, icon: SECTION_ICONS[tab.key] }))} value={active ?? 'speakers'} onChange={setChosen} />
         <Show when={active === 'speakers'}>
           <EventPeopleCards event={event} section="speakers" />
         </Show>

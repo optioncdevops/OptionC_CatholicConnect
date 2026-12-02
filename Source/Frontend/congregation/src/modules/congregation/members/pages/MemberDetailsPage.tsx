@@ -1,10 +1,10 @@
-import { useState } from 'react'
-import { ArrowLeft, ArrowRightLeft, Pencil } from '@app/components/icons/fontAwesome'
+import { useState, type ReactNode } from 'react'
+import { ArrowLeft, ArrowRightLeft, Briefcase, GraduationCap, IdCard, MapPin, Pencil } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { PageHeader, PagePanel, Row, Show, Stack } from '@app/components/layout'
 import { PORTAL_PATHS } from '@app/components/layout/nav'
-import { Alert, Button, Icon, PageSpinner, Tabs } from '@app/components/ui'
+import { Alert, Button, Icon, ButtonNavbar, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { usePortalRole } from '@app/hooks/usePortalRole'
 import { toPascalCase } from '@app/utilities/valueConvert'
@@ -18,6 +18,9 @@ import { MemberDetailsTab } from './partials/MemberDetailsTab'
 import { MemberFormationTab } from './partials/MemberFormationTab'
 
 const PAGE_TITLE = 'Member Details'
+
+/** The icon at the end of each tab button, by tab key. */
+const TAB_ICONS: Record<MemberTabKey, ReactNode> = { details: <Icon as={IdCard} />, formation: <Icon as={GraduationCap} />, assignments: <Icon as={Briefcase} />, absences: <Icon as={MapPin} /> }
 
 /** The tabs of the page, in order. */
 const MEMBER_TABS: readonly MemberTab[] = [
@@ -66,7 +69,7 @@ function MemberDetails({ id, initialTab }: { id: number; /** The tab to open on 
         )}
       />
       <PagePanel>
-        <Tabs id="tabsMemberDetails" items={MEMBER_TABS.map((item) => ({ key: item.key, id: `tabMember${toPascalCase(item.label)}`, label: item.label }))} value={tab} onChange={setTab} />
+        <ButtonNavbar id="navMemberDetails" ariaLabel="Choose Member Section" items={MEMBER_TABS.map((item) => ({ key: item.key, id: `tabMember${toPascalCase(item.label)}`, label: item.label, icon: TAB_ICONS[item.key] }))} value={tab} onChange={setTab} />
       </PagePanel>
       {active?.render({ member: data, canWrite: access.canWrite, canManage })}
       {transferring ? <TransferMemberModal pageTitle={PAGE_TITLE} member={data} onClose={() => { setTransferring(false) }} /> : null}
