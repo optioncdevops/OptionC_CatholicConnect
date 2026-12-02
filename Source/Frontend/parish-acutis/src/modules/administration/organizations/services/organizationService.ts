@@ -4,12 +4,13 @@ import { httpClient } from '@app/config/httpClient'
 import { toFormData } from '@app/utilities/multipart'
 import type {
   CfrEnableInput, CfrRunInput, CfrSyncListQuery, CfrSyncOverview, CfrSyncRow, Organization, OrganizationAccessItem, OrganizationAccessRight, OrganizationAccessSaved, OrganizationCreated, OrganizationCreateInput, OrganizationListQuery, OrganizationOptions,
-  OrganizationSummary, OrganizationUpdateInput,
+  OrganizationPayment, OrganizationPaymentInput, OrganizationPaymentSaved, OrganizationSummary, OrganizationUpdateInput,
 } from '../types/Organization.types'
 
 const route = (action: string) => apiPath('parishAcutis', 'Organization', action)
 const accessRoute = (action: string) => apiPath('parishAcutis', 'OrganizationAccessRight', action)
 const cfrRoute = (action: string) => apiPath('parishAcutis', 'OrganizationCfrSync', action)
+const paymentRoute = (action: string) => apiPath('parishAcutis', 'OrganizationPayment', action)
 
 /**
  * The Donor and Event organisations kept by the Acutis portal (ParishAcutis API: `OrganizationController`, feature 14, and `OrganizationAccessRightController`,
@@ -72,4 +73,17 @@ export const cfrSyncService = {
   /** Sends the organisation (when it is not synced) and the users to CFR: the chosen ones, or the next batch of users that are not synced yet. */
   run: async (input: CfrRunInput): Promise<ApiResult<unknown>> =>
     unwrapEnvelope(await httpClient.post<ApiResponse<unknown>>(cfrRoute('RunCfrSync'), input)),
+}
+
+/**
+ * The MattMoney payment settings of a Donor and Event organisation (ParishAcutis API, `OrganizationPaymentController`, feature 14; moved from Donor's Payment Settings
+ * page, owner decision 2026-12-01). The keys are write-only: the read says only whether one is stored, a save with an empty key keeps it. The API checks a new
+ * Organization Key with MattMoney and answers the message the page shows unchanged (rule F-11).
+ */
+export const organizationPaymentService = {
+  get: async (organizationId: number): Promise<ApiResult<OrganizationPayment>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<OrganizationPayment>>(paymentRoute('GetOrganizationPayment'), { params: { organizationId } })),
+
+  save: async (input: OrganizationPaymentInput): Promise<ApiResult<OrganizationPaymentSaved>> =>
+    unwrapEnvelope(await httpClient.post<ApiResponse<OrganizationPaymentSaved>>(paymentRoute('SaveOrganizationPayment'), input)),
 }

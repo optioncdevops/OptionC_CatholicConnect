@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { NativeSelect } from '@app/components/form'
+import { Select } from '@app/components/formControls'
 import { FilterBar, PageHeader, Show, Stack, PagePanel } from '@app/components/layout'
 import { Alert, Tabs } from '@app/components/ui'
 import { downloadBlob } from '@app/utilities/downloadFile'
@@ -88,29 +88,32 @@ export default function EventDonationReportPage() {
       </Show>
       <Tabs id="tabsEventDonation" items={REPORT_KIND_TABS} value={tab} onChange={handleTab} />
       <FilterBar actions={<ReportActions compact onRun={handleRun} onExport={handleExport} exporting={exportReport.isPending} />}>
-        <NativeSelect
+        <Select
           id="ddlEventStatus"
           label="Event Status"
           placeholder="All"
-          options={[...EVENT_STATUS_OPTIONS]}
+          options={EVENT_STATUS_OPTIONS}
+          searchable={false}
           value={values.eventStatusId}
-          onChange={(e) => { change({ eventStatusId: e.target.value, eventId: '' }) }}
+          onChange={(value) => { change({ eventStatusId: value ?? '', eventId: '' }) }}
         />
-        <NativeSelect
+        <Select
           id="ddlDonorType"
           label="Donor Type"
-          options={[...DONOR_TYPE_OPTIONS]}
+          options={DONOR_TYPE_OPTIONS}
+          clearable={false}
+          searchable={false}
           value={values.donorTypeId}
-          onChange={(e) => { change({ donorTypeId: e.target.value }) }}
+          onChange={(value) => { change({ donorTypeId: value ?? '' }) }}
         />
-        <NativeSelect
+        <Select
           id="ddlEvents"
           label="Events"
           placeholder="All"
           options={options}
           disabled={events.isLoading}
           value={values.eventId}
-          onChange={(e) => { change({ eventId: e.target.value }) }}
+          onChange={(value) => { change({ eventId: value ?? '' }) }}
         />
         <ReportDateRange dateFrom={values.dateFrom} dateTo={values.dateTo} onChange={change} />
       </FilterBar>

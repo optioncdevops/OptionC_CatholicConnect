@@ -154,18 +154,6 @@ namespace CatholicConnect.Donor.Infrastructure.Constants
     }
 
     /// <summary>
-    /// Limits of the multi-row saves of the directory (organisation access rights, donor access rights): the rows of one page at most.
-    /// </summary>
-    public static class DirectoryLimits
-    {
-        /// <summary>The fewest rows of an access-rights save.</summary>
-        public const int AccessItemsMin = 1;
-
-        /// <summary>The most rows of an access-rights save: one page of the largest size (Constant.Paging.MaxPageSize).</summary>
-        public const int AccessItemsMax = 100;
-    }
-
-    /// <summary>
     /// Limits of the donor's groups (legacy group-add, now on the server): the columns of the reused legacy tables Donor.GroupsDetails
     /// (GroupName nvarchar(100), Purpose nvarchar(1000) since 051) and Donor.DonorGroupMembers (Email varchar(50)), the invitation batch and the relation
     /// types the legacy page offers (dbo.RelationTypes 101 Mother, 102 Father).
@@ -233,7 +221,7 @@ namespace CatholicConnect.Donor.Infrastructure.Constants
         public const int MaxSheetRows = 5001;
 
         /// <summary>The number of columns of the template; further columns of an upload are ignored.</summary>
-        public const int ColumnCount = 19;
+        public const int ColumnCount = 20;
 
         /// <summary>The file extension an upload must have, lower case with the dot.</summary>
         public const string FileExtension = ".xlsx";
@@ -244,8 +232,14 @@ namespace CatholicConnect.Donor.Infrastructure.Constants
         /// <summary>The download name of the template.</summary>
         public const string TemplateFileName = "DonorImport.xlsx";
 
-        /// <summary>The name of the one worksheet of the template.</summary>
+        /// <summary>The name of the worksheet of the template the donors are typed in (the first one; the only one read back).</summary>
         public const string SheetName = "Donors";
+
+        /// <summary>The name of the second worksheet of the template: the countries a Physical Country cell may name (review 2026-12-01).</summary>
+        public const string CountriesSheetName = "Countries";
+
+        /// <summary>The header of the one column of the Countries worksheet.</summary>
+        public const string CountriesHeader = "Country";
 
         /// <summary>The Excel number format of the two date columns of the template.</summary>
         public const string DateNumberFormat = "mm/dd/yyyy";
@@ -279,14 +273,18 @@ namespace CatholicConnect.Donor.Infrastructure.Constants
         [
             "First Name *", "Last Name *", "Gender * (M/F/O)", "Email *", "Date of Birth * (mm/dd/yyyy)", "Phone Number * (numbers only)",
             "Join Date (mm/dd/yyyy)", "Physical Address 1", "Physical Address 2", "Physical City", "Physical State (e.g. NY)", "Physical Zip Code",
-            "Home Number", "Work Number", "Education Level", "College Attended", "High School Attended", "Occupation", "Interests"
+            "Physical Country (see Countries sheet)", "Home Number", "Work Number", "Education Level", "College Attended", "High School Attended", "Occupation",
+            "Interests"
         ];
 
         /// <summary>The 1-based numbers of the date columns of the template (Date of Birth, Join Date).</summary>
         public static readonly IReadOnlyList<int> DateColumns = [5, 7];
 
         /// <summary>The column widths of the template in characters, in the order of <see cref="Headers"/>.</summary>
-        public static readonly IReadOnlyList<double> ColumnWidths = [16, 16, 18, 30, 26, 28, 22, 28, 28, 18, 22, 18, 16, 16, 20, 22, 24, 20, 30];
+        public static readonly IReadOnlyList<double> ColumnWidths = [16, 16, 18, 30, 26, 28, 22, 28, 28, 18, 22, 18, 34, 16, 16, 20, 22, 24, 20, 30];
+
+        /// <summary>The width in characters of the one column of the Countries worksheet.</summary>
+        public static readonly IReadOnlyList<double> CountriesColumnWidths = [40];
     }
 
     /// <summary>
@@ -541,12 +539,6 @@ namespace CatholicConnect.Donor.Infrastructure.Constants
 
         /// <summary>The status every new donation and instalment starts with (Pending, Donor.PaymentStatus 7).</summary>
         public const int StatusPending = 7;
-
-        /// <summary>The longest OrgKey MattMoney issues (Donor.usp_PaymentProvider_Manage @OrgKey nvarchar(200); MattMoney's are 43 characters).</summary>
-        public const int OrgKeyMaxLength = 200;
-
-        /// <summary>The longest AppKey MattMoney accepts (its partner API: AppKey max 64).</summary>
-        public const int AppKeyMaxLength = 64;
 
         /// <summary>The longest OrgKey encryption passphrase (@EncryptionKey nvarchar(128)).</summary>
         public const int EncryptionKeyMaxLength = 128;

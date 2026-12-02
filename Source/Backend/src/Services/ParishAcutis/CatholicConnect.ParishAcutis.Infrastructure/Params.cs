@@ -628,5 +628,33 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
             /// <summary>The access rights to save: a table-valued parameter of the table type ParishAcutis.OrganizationAccessRightList (OrganizationId, IsDMSAccess, IsEMSAccess).</summary>
             public const string AccessList = "@AccessList";
         }
+
+        /// <summary>
+        /// Parameters of dbo.usp_OrganizationPayment_Manage (optionccom_ed) that only OrganizationPaymentController uses (@ActionId is in <see cref="Common"/>, @OrganizationId in
+        /// <see cref="Organization"/>).
+        /// </summary>
+        public static class OrganizationPayment
+        {
+            /// <summary>The MattMoney organisation id (dbo.OrganizationPayment.ProviderOrganizationId).</summary>
+            public const string ProviderOrganizationId = "@ProviderOrganizationId";
+
+            /// <summary>The Organization Key MattMoney issued (nvarchar(200), stored only encrypted; NULL keeps the stored one).</summary>
+            public const string OrgKey = "@OrgKey";
+
+            /// <summary>The Application Key of the organisation's product at MattMoney (nvarchar(200), stored only encrypted; NULL keeps the stored one).</summary>
+            public const string AppKey = "@AppKey";
+
+            /// <summary>The passphrase the keys are encrypted with (MattMoney:OrgKeyEncryptionKey, nvarchar(128)).</summary>
+            public const string EncryptionKey = "@EncryptionKey";
+
+            /// <summary>The Acutis user who saves (UserContextData.UserId).</summary>
+            public const string UserId = "@UserId";
+
+            /// <summary>Whether the organisation takes credit cards.</summary>
+            public const string IsCardEnabled = "@IsCardEnabled";
+
+            /// <summary>Whether the organisation takes eCheck (ACH).</summary>
+            public const string IsAchEnabled = "@IsAchEnabled";
+        }
     }
 }

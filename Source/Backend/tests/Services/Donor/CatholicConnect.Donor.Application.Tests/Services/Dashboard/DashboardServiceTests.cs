@@ -17,16 +17,17 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Dashboard
             return new DashboardService(_repository, new UserContextData { UserId = 12, OrganizationId = 1030, RoleId = 3 }, _logger);
         }
 
-        /// <summary>The Donor dashboard answers the data and reads it for the token's user.</summary>
+        /// <summary>The Donor dashboard answers the data and reads it for the token's user and organisation.</summary>
         [Fact]
-        public async Task GetDonorDashboard_AnswersTheData_ForTheTokenUser()
+        public async Task GetDonorDashboard_AnswersTheData_ForTheTokenUserAndOrganisation()
         {
             _repository.DonorDashboard = new DonorDashboardResult
             {
                 Totals = new DonorDashboardTotalResult { YearToDateAmount = 25m, OverallAmount = 100m, GiftQuantity = 3, GiftAmount = 40m, ActiveEventCount = 2, CommitmentCount = 1 },
                 RecentDonations = [new DashboardDonationResult { SourceId = 1, RecordId = 9, EventName = "Gala", PaymentMethod = "By CC", Amount = 25m }],
                 RecentCommitments = [new CommitmentResult { KindId = 2, DonationId = 4, GiftName = "Cash", Amount = 10m }],
-                EventInvitations = [new DashboardInvitationResult { SharedId = 5, EventId = 7, GroupName = "Family" }]
+                EventInvitations = [new DashboardInvitationResult { SharedId = 5, EventId = 7, GroupName = "Family" }],
+                UpcomingEvents = [new DashboardEventAmountResult { EventId = 8, EventName = "Fair", TargetAmount = 500m }]
             };
 
             var result = await Service().GetDonorDashboardAsync();
@@ -39,8 +40,9 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Dashboard
             Assert.Equal("By CC", Assert.Single(data.RecentDonations).PaymentMethod);
             Assert.Equal(4, Assert.Single(data.RecentCommitments).DonationId);
             Assert.Equal(5, Assert.Single(data.EventInvitations).SharedId);
+            Assert.Equal(8, Assert.Single(data.UpcomingEvents).EventId);
             Assert.Equal([nameof(IDashboardRepository.GetDonorDashboardAsync)], _repository.Calls);
-            Assert.Equal([12], _repository.Ids);
+            Assert.Equal([12, 1030], _repository.Ids);
         }
 
         /// <summary>The Admin dashboard answers the data and reads it for the token's organisation.</summary>

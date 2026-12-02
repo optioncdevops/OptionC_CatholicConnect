@@ -91,6 +91,9 @@ export const toApiTime = (value: string | null | undefined): string => {
 /** Matches the `yyyy-MM-dd` start of an API date (`2026-11-10`) or date-time (`2026-11-10T09:30:00Z`). */
 const ISO_DATE_START = /^(\d{4}-\d{2}-\d{2})/
 
+/** The local date and time as `yyyyMMdd_HHmmss` for a file name (`20261201_143005`; `now` is for tests); `''` when `now` is not a valid date. */
+export const fileTimestamp = (now: Date = new Date()): string => (isValid(now) ? format(now, 'yyyyMMdd_HHmmss') : '')
+
 /** Today's date in the local time zone as `yyyy-MM-dd` (`now` is for tests); `''` when `now` is not a valid date. */
 export const todayIsoDate = (now: Date = new Date()): string => (isValid(now) ? format(now, 'yyyy-MM-dd') : '')
 

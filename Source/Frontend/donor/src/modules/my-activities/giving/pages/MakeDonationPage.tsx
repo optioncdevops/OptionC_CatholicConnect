@@ -5,10 +5,8 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import {
-  Form, FormActions, FormCheckbox, FormCheckboxGroup, FormGrid, FormNativeSelect, FormRadioGroup, FormRequiredNote, FormSection, FormTextField, FormTextarea,
-  SegmentedControl,
-} from '@app/components/form'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, SegmentedControl } from '@app/components/form'
+import { FormCheckbox, FormCheckboxGroup, FormRadioGroup, FormSelect, FormTextField, FormTextarea } from '@app/components/formControls'
 import { Fact, Grid, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, LinkButton, PageSpinner, PrimaryCard } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -263,7 +261,7 @@ export default function MakeDonationPage() {
               <Show when={!isOrganization}>
                 <FormSection id="sectionFrequency" icon={<Icon as={Repeat} />} title="Donation Frequency">
                   <FormGrid>
-                    <FormNativeSelect id="ddlDonationFrequency" control={control} name="frequency" label="Donation Frequency" required placeholder="Select donation frequency" options={frequencyOptions} />
+                    <FormSelect id="ddlDonationFrequency" control={control} name="frequency" label="Donation Frequency" required placeholder="Select donation frequency" options={frequencyOptions} clearable={false} searchable={false} />
                     <Show when={frequency === FREQUENCY_IDS.scheduled}>
                       <FormTextField id="dtpTransactionOn" control={control} name="transactionOn" label="Date" type="date" required min={today} placeholder="Select date" />
                     </Show>
@@ -272,7 +270,7 @@ export default function MakeDonationPage() {
                       <FormTextField id="dtpAuthorizedUntil" control={control} name="authorizedUntil" label="Authorized Until Date" type="date" required min={untilBounds.min} max={untilBounds.max} placeholder="Select authorized until date" />
                     </Show>
                     <Show when={frequency === FREQUENCY_IDS.monthly || frequency === FREQUENCY_IDS.annual}>
-                      <FormNativeSelect id="ddlChooseDate" control={control} name="dayOfMonth" label="Choose Date" required placeholder="Select choose date" options={[...DAY_OF_MONTH_OPTIONS]} />
+                      <FormSelect id="ddlChooseDate" control={control} name="dayOfMonth" label="Choose Date" required placeholder="Select choose date" options={[...DAY_OF_MONTH_OPTIONS]} clearable={false} />
                     </Show>
                   </FormGrid>
                   <Show when={frequency === FREQUENCY_IDS.weekly}>
@@ -284,10 +282,10 @@ export default function MakeDonationPage() {
                 <FormRadioGroup id="rdoPayAs" control={control} name="donorTypeId" legend="Pay As" inline options={payAsOptions(groups.length > 0)} />
                 <FormGrid>
                   <Show when={donorTypeId === PAY_AS_IDS.group}>
-                    <FormNativeSelect id="ddlGroup" control={control} name="groupId" label="Group" required placeholder="Select group" options={groupOptions(groups)} />
+                    <FormSelect id="ddlGroup" control={control} name="groupId" label="Group" required placeholder="Select group" options={groupOptions(groups)} clearable={false} />
                   </Show>
                   <Show when={isOrganization}>
-                    <FormNativeSelect id="ddlCategory" control={control} name="categoryId" label="Category" required placeholder="Select category" options={categoryOptions(data?.categories ?? [])} />
+                    <FormSelect id="ddlCategory" control={control} name="categoryId" label="Category" required placeholder="Select category" options={categoryOptions(data?.categories ?? [])} clearable={false} />
                   </Show>
                 </FormGrid>
               </FormSection>

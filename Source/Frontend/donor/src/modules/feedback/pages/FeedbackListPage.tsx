@@ -3,7 +3,7 @@ import { Filter, MessageSquare } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTablePagination } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { NativeSelect, TextField } from '@app/components/form'
+import { DatePicker, Select } from '@app/components/formControls'
 import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, EmptyState, Icon, PrimaryCard, Skeleton } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
@@ -69,48 +69,53 @@ export default function FeedbackListPage() {
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(pickerError)}</Alert>
       </Show>
       <FilterBar actions={<Button id="btnFilterFeedback" startIcon={<Icon as={Filter} />} onClick={handleFilter}>Filter</Button>}>
-        <NativeSelect
+        <Select
           id="filterDonor"
           label="Donor List"
           placeholder="All"
           options={donorOptions(donors.data ?? [])}
+          loading={donors.isLoading}
           value={values.donorId}
-          onChange={(e) => { change({ donorId: e.target.value }) }}
+          onChange={(value) => { change({ donorId: value ?? '' }) }}
         />
-        <NativeSelect
+        <Select
           id="filterEvent"
           label="Events"
           placeholder="All"
           options={eventOptions(events.data ?? [])}
+          loading={events.isLoading}
           value={values.eventId}
-          onChange={(e) => { change({ eventId: e.target.value }) }}
+          onChange={(value) => { change({ eventId: value ?? '' }) }}
         />
-        <NativeSelect
+        <Select
           id="filterFeedbackType"
           label="Feedback Type"
           placeholder="All"
-          options={[...FEEDBACK_TYPE_OPTIONS]}
+          options={FEEDBACK_TYPE_OPTIONS}
+          searchable={false}
           value={values.feedbackTypeId}
-          onChange={(e) => { change({ feedbackTypeId: e.target.value }) }}
+          onChange={(value) => { change({ feedbackTypeId: value ?? '' }) }}
         />
-        <TextField
-          id="dtpStartDate"
+        <DatePicker
+          name="dtpStartDate"
           label="Start Date"
-          type="date"
           placeholder="Select start date"
-          max={values.endDate || undefined}
+          format="MM/dd/yyyy"
+          outputFormat="yyyy-MM-dd"
+          maxDate={values.endDate || undefined}
           value={values.startDate}
-          onChange={(e) => { change({ startDate: e.target.value }) }}
+          onChange={(value) => { change({ startDate: value ?? '' }) }}
         />
-        <TextField
-          id="dtpEndDate"
+        <DatePicker
+          name="dtpEndDate"
           label="End Date"
-          type="date"
           placeholder="Select end date"
-          min={values.startDate || undefined}
+          format="MM/dd/yyyy"
+          outputFormat="yyyy-MM-dd"
+          minDate={values.startDate || undefined}
           value={values.endDate}
           error={datesValid ? undefined : FEEDBACK_MESSAGES.endDateBeforeStart}
-          onChange={(e) => { change({ endDate: e.target.value }) }}
+          onChange={(value) => { change({ endDate: value ?? '' }) }}
         />
       </FilterBar>
       <Show when={summary.error}>

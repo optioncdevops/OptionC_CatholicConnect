@@ -63,7 +63,7 @@ export function DonationReportTable({ id, report, layout, filter, kind, isGroupM
     const eventColumn: ColumnDef<DonationReportRow> = { id: 'event', header: 'Event Name', accessorFn: (row) => orDash(row.eventName), cell: ({ row }) => <EventOrCategoryCell row={row.original} /> }
     const donorColumns: ColumnDef<DonationReportRow>[] = [
       { id: 'email', header: 'Email', accessorFn: (row) => orDash(row.email) },
-      { id: 'phone', header: 'Phone Number', accessorFn: (row) => orDash(formatPhoneDisplay(row.phoneNumber)) },
+      { id: 'phone', header: 'Phone Number', accessorFn: (row) => orDash(formatPhoneDisplay(row.phoneNumber)), meta: { nowrap: true } },
     ]
     const groupColumn: ColumnDef<DonationReportRow> = { id: 'group', header: 'Group Name', accessorFn: (row) => orDash(row.groupName) }
     const leading: ColumnDef<DonationReportRow>[] = {

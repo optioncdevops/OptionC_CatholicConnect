@@ -75,7 +75,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services
     /// </summary>
     public static class ImportWorkbooks
     {
-        /// <summary>The 19 headers of the template.</summary>
+        /// <summary>The 20 headers of the template.</summary>
         public static object?[] Header => [.. DonorImportLimits.Headers];
 
         /// <summary>A valid data row as text cells.</summary>
@@ -83,7 +83,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services
         /// <returns>The cells.</returns>
         public static object?[] Row(string email = "jane.doe@e2e.catholicconnect.local")
         {
-            return ["Jane", "Doe", "F", email, "01/02/1990", "(555) 123-4567", "", "1 Main St", "", "Albany", "ny", "12207", "", "", "", "", "", "", ""];
+            return ["Jane", "Doe", "F", email, "01/02/1990", "(555) 123-4567", "", "1 Main St", "", "Albany", "ny", "12207", "", "", "", "", "", "", "", ""];
         }
 
         /// <summary>Writes the rows (row 1 first) into the first worksheet; a DateTime cell gets a date format, so Excel stores a real date.</summary>

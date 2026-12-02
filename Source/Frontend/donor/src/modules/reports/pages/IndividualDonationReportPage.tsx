@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Select } from '@app/components/form'
+import { Select } from '@app/components/formControls'
 import { FilterBar, PageHeader, Show, Stack, PagePanel } from '@app/components/layout'
 import { Alert, Tabs } from '@app/components/ui'
 import { downloadBlob } from '@app/utilities/downloadFile'
@@ -99,6 +99,7 @@ export default function IndividualDonationReportPage() {
           label="Donor"
           placeholder="Select donor"
           options={options}
+          clearable={false}
           loading={formData.isLoading}
           value={values.donorId || idToText(firstDonorId)}
           onChange={(value) => { change({ donorId: value ?? '' }) }}

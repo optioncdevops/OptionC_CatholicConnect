@@ -19,7 +19,7 @@ namespace CatholicConnect.Donor.Application.Contracts.Category
         /// Repository Interaction: Calls ICategoryRepository.GetListAsync().
         /// Response Details: ResultArgs with a PagedResult, or InternalServerError.
         /// </remarks>
-        /// <param name="query">Paging, search and the include-deleted switch.</param>
+        /// <param name="query">Paging and search (every category is listed with its status).</param>
         /// <returns>ResultArgs with the page.</returns>
         Task<ResultArgs> GetListAsync(CategoryQueryDTO query);
 
@@ -89,6 +89,21 @@ namespace CatholicConnect.Donor.Application.Contracts.Category
         /// <param name="input">The category and its name.</param>
         /// <returns>ResultArgs with the outcome.</returns>
         Task<ResultArgs> UpdateAsync(CategoryUpdateDTO input);
+
+        /// <summary>
+        /// Activates or deactivates a category of the organisation.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Activate / Deactivate in the action column of Charitable Organization Donation.
+        /// Request Flow: CategoryController.ChangeStatus() -> ICategoryService.ChangeStatusAsync() -> ICategoryRepository.ChangeStatusAsync().
+        /// Validation Details: CategoryStatusDTOValidator ran before the action.
+        /// Business Logic: The global row, another organisation's and deleted rows are NotFound.
+        /// Repository Interaction: Calls ICategoryRepository.ChangeStatusAsync().
+        /// Response Details: ResultArgs with Success, NotFound or InternalServerError.
+        /// </remarks>
+        /// <param name="input">The category and its new status.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        Task<ResultArgs> ChangeStatusAsync(CategoryStatusDTO input);
 
         #endregion PUT Methods
 

@@ -121,7 +121,44 @@ export interface OrganizationAccessSaved {
 }
 
 /** The tabs of the edit page of an organisation (an add shows the details only). */
-export type OrganizationTabKey = 'details' | 'cfrSync'
+export type OrganizationTabKey = 'details' | 'payment' | 'cfrSync'
+
+/** The MattMoney payment settings of an organisation (`OrganizationPayment/GetOrganizationPayment`): the keys themselves are never returned, only whether one is stored. */
+export interface OrganizationPayment {
+  organizationId: number
+  providerOrganizationId: number | null
+  hasOrgKey: boolean
+  hasAppKey: boolean
+  isCardEnabled: boolean
+  isAchEnabled: boolean
+  settingsUpdatedOn: string | null
+}
+
+/** The body of `OrganizationPayment/SaveOrganizationPayment`: `orgKey` and `appKey` are write-only, `null` keeps the stored key. */
+export interface OrganizationPaymentInput {
+  organizationId: number
+  providerOrganizationId: number
+  orgKey: string | null
+  appKey: string | null
+  isCardEnabled: boolean
+  isAchEnabled: boolean
+}
+
+/** The answer of a save: whether the organisation can now take payments (an Organization Key and at least one method). */
+export interface OrganizationPaymentSaved {
+  outcome: number
+  organizationId: number
+  canPay: boolean
+}
+
+/** The values of the Payment Settings form (the keys typed now; empty keeps the stored one). */
+export interface OrganizationPaymentFormValues {
+  providerOrganizationId: string
+  orgKey: string
+  appKey: string
+  isCardEnabled: boolean
+  isAchEnabled: boolean
+}
 
 /** The status tabs of the CFR table: every row, or only the synced, the failed or the not yet synced ones. */
 export type CfrStatusTabKey = 'all' | 'synced' | 'failed' | 'yetToSync'

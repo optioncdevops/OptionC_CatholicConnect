@@ -109,6 +109,15 @@ namespace CatholicConnect.ParishAcutis.API
             services.AddScoped<EdICfrPushService, EdCfrPushService>();
             services.AddScoped<EdICfrSyncService, EdCfrSyncService>();
 
+            // Payment Settings tab of Edit Organization (owner decision 2026-12-01, moved from Donor): MattMoney:BaseUrl (a new Organization Key is checked there) and
+            // MattMoney:OrgKeyEncryptionKey (the Donor API's passphrase; user secrets or the MattMoney__OrgKeyEncryptionKey environment variable only); a missing value refuses
+            // only the save, never the start-up. The repository gets IEdDapperHandler (dbo.usp_OrganizationPayment_Manage of optionccom_ed)
+            services.Configure<MattMoneySetting>(configuration.GetSection(MattMoneySetting.SectionName));
+            services.AddHttpClient(MattMoneySetting.HttpClientName, (provider, client) => client.Timeout = TimeSpan.FromSeconds(provider.GetRequiredService<IOptions<MattMoneySetting>>().Value.TimeoutSeconds));
+            services.AddScoped<IMattMoneyKeyClient, MattMoneyKeyClient>();
+            services.AddScoped<IOrganizationPaymentRepository, OrganizationPaymentRepository>();
+            services.AddScoped<IOrganizationPaymentService, OrganizationPaymentService>();
+
             // Uploaded files (ApplicationFilePath:Doc_BasePath)
             services.AddFileHandlerSetup(configuration);
 

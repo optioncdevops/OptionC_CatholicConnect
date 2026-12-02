@@ -1,6 +1,7 @@
 import type { PageQuery } from '@app/api/unwrapEnvelope'
 import type { TableState } from '@app/components/dataTable'
-import type { Category, CategoryCreateInput, CategoryFormValues, CategoryUpdateInput } from '../types/Category.types'
+import type { BadgeTone } from '@app/components/ui'
+import type { Category, CategoryCreateInput, CategoryFormValues, CategoryStatusInput, CategoryUpdateInput } from '../types/Category.types'
 
 /** The path of the category page (the menu path of "Charitable Organization Donation"). */
 export const CATEGORY_PATHS = Object.freeze({ list: '/charitable-organization-donation' } as const)
@@ -14,11 +15,18 @@ export const toPageQuery = (state: TableState): PageQuery => ({
   sortDescending: state.sorting[0]?.desc,
 })
 
-/** The legacy grid rule: the global row and a deleted row have no Edit or Delete (the API refuses them too). */
-export const canChangeCategory = (category: Category): boolean => !category.isGlobal && !category.isDeleted
+/** The global row has no action (the API refuses a change of it); every row of the organisation, Active or Inactive, can be edited, activated,
+ * deactivated and deleted (owner review 2026-12-02). */
+export const canChangeCategory = (category: Category): boolean => !category.isGlobal
 
-/** The name as the list shows it: a deleted row gets " *" after the name (legacy grid). */
-export const categoryDisplayName = (category: Category): string => (category.isDeleted ? `${category.categoryName} *` : category.categoryName)
+/** The text of the Status column. */
+export const categoryStatusLabel = (category: Category): string => (category.isActive ? 'Active' : 'Inactive')
+
+/** The badge colour of the Status column. */
+export const categoryStatusTone = (category: Category): BadgeTone => (category.isActive ? 'success' : 'neutral')
+
+/** The body of an Activate (true) or Deactivate (false). */
+export const toStatusInput = (category: Category, isActive: boolean): CategoryStatusInput => ({ categoryId: category.categoryId, isActive })
 
 /** The values of the dialog: empty for an add, the row's name for an edit. */
 export const toFormValues = (category: Category | null): CategoryFormValues => ({ categoryName: category?.categoryName ?? '' })

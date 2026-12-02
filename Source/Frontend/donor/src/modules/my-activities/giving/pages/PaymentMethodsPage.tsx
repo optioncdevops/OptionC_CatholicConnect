@@ -4,7 +4,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { RadioButton } from '@app/components/form'
+import { CommonRadio } from '@app/components/formControls'
 import { PageHeader, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon, IconButton } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -87,13 +87,13 @@ export default function PaymentMethodsPage() {
       meta: { align: 'left', system: true, fit: true },
       cell: ({ row }) => (
         <Row gap={1}>
-          <RadioButton
-            id={`rdoPrimaryPaymentMethod${row.id}`}
+          <CommonRadio
             name="rdoPrimaryPaymentMethod"
+            radioValue={row.id}
             label={row.original.isPrimary ? 'Primary' : 'Make Primary'}
-            checked={row.original.isPrimary}
+            value={row.original.isPrimary ? row.id : ''}
             disabled={!access.canWrite}
-            onChange={() => { if (!row.original.isPrimary) setToPrimary(row.original) }}
+            onValueChange={() => { if (!row.original.isPrimary) setToPrimary(row.original) }}
           />
           <Show when={access.canWrite && !row.original.isPrimary}>
             <IconButton id={`menuItemDeletePaymentMethod${row.id}`} label="Delete" tone="danger" size="sm" icon={<Icon as={Trash2} />} onClick={() => { setToDelete(row.original) }} />

@@ -110,7 +110,9 @@ namespace CatholicConnect.Donor.API
             // Payment gateway (contract v3, MattMoney's partner token API): MattMoney:Enabled picks MattMoneyPaymentGateway (a typed HttpClient on
             // MattMoney:BaseUrl with MattMoney:TimeoutSeconds; every MattMoney setting and the webhook path key are checked here, so a half-configured
             // API does not start), else PaymentGateway:Provider must be Stub (StubPaymentGateway: tests, e2e, Development). Secrets
-            // (OrgKeyEncryptionKey, WebhookPathKey; the OrgKey and AppKey of each organisation are stored encrypted from Payment Settings) come from the user-secrets (Development) or the environment, never a committed file
+            // (OrgKeyEncryptionKey, WebhookPathKey) come from the user-secrets (Development) or the environment, never a committed file. The OrgKey and AppKey of each organisation
+            // are entered in the Acutis portal (Edit Organization > Payment Settings, owner decision 2026-12-01) and stored encrypted in dbo.OrganizationPayment under the same
+            // OrgKeyEncryptionKey, which the ParishAcutis API must therefore hold too; Donor only reads them
             services.Configure<PaymentGatewaySetting>(configuration.GetSection(PaymentGatewaySetting.SectionName));
             services.Configure<MattMoneySetting>(configuration.GetSection(MattMoneySetting.SectionName));
             services.Configure<RecurringChargeSetting>(configuration.GetSection(RecurringChargeSetting.SectionName));
@@ -144,7 +146,6 @@ namespace CatholicConnect.Donor.API
             services.AddScoped<IPaymentProviderRepository, PaymentProviderRepository>();
             services.AddScoped<IPaymentMethodRepository, PaymentMethodRepository>();
             services.AddScoped<IPaymentMethodService, PaymentMethodService>();
-            services.AddScoped<IPaymentSettingsService, PaymentSettingsService>();
             services.AddScoped<IRecurringChargeService, RecurringChargeService>();
             if (mattMoney.Enabled)
             {

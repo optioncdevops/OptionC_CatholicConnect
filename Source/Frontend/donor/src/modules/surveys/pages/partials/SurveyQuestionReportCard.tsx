@@ -1,8 +1,7 @@
 import { useState } from 'react'
-import { Filter } from '@app/components/icons/fontAwesome'
-import { NativeSelect } from '@app/components/form'
+import { Select } from '@app/components/formControls'
 import { Row, Show, Stack, Text } from '@app/components/layout'
-import { Badge, Icon, SecondaryCard } from '@app/components/ui'
+import { Badge, SecondaryCard } from '@app/components/ui'
 import { idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type { ReportQuestion, SurveyReportFilter } from '../../types/Survey.types'
 import { ALL_VALUE, reportOptionOptions, reportQuestionTitle } from '../../utils/surveyUtils'
@@ -38,13 +37,14 @@ export function SurveyQuestionReportCard({ pageTitle, filter, question, index }:
           </Show>
         </Row>
         <Show when={isChoiceType(question.questionType)}>
-          <NativeSelect
+          <Select
             id={`filterReportOption${key}`}
             label="Options"
-            startIcon={<Icon as={Filter} />}
+            placeholder="All"
+            searchable={false}
             options={reportOptionOptions(question)}
             value={optionId}
-            onChange={(e) => { setOptionId(e.target.value) }}
+            onChange={(value) => { setOptionId(value ?? '') }}
           />
         </Show>
         <SurveyRespondentsTable

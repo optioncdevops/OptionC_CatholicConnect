@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { NativeSelect } from '@app/components/form'
+import { Select } from '@app/components/formControls'
 import { FilterBar, PageHeader, Show, Stack, PagePanel } from '@app/components/layout'
 import { Alert, Tabs } from '@app/components/ui'
 import { toPositiveInt } from '@app/utilities/valueConvert'
@@ -54,21 +54,23 @@ export default function PledgeListPage() {
       </Show>
       <Tabs id="tabsPledges" items={TABS} value={tab} onChange={setTab} />
       <FilterBar>
-        <NativeSelect
+        <Select
           id="filterEvent"
           label="Event"
           placeholder="All"
           options={eventOptions(events.data ?? [])}
           value={eventId}
-          onChange={(e) => { setEventId(e.target.value) }}
+          onChange={(value) => { setEventId(value ?? '') }}
         />
         <Show when={tab === 'pledges'}>
-          <NativeSelect
+          <Select
             id="filterDonorType"
             label="Donor Type"
-            options={[...DONOR_TYPE_OPTIONS]}
+            options={DONOR_TYPE_OPTIONS}
+            searchable={false}
+            clearable={false}
             value={donorTypeId}
-            onChange={(e) => { setDonorTypeId(e.target.value) }}
+            onChange={(value) => { setDonorTypeId(value ?? '') }}
           />
         </Show>
       </FilterBar>

@@ -109,6 +109,7 @@ export default function WishlistPage() {
         id: 'description',
         header: 'Description',
         enableSorting: false,
+        meta: { minWidth: 'md' },
         accessorFn: (row) => `${row.description} ${goalRaisedLabel(row)}`,
         cell: ({ row }) => (
           <Stack gap={1}>
@@ -121,21 +122,21 @@ export default function WishlistPage() {
         id: 'amount',
         header: 'Amount',
         enableSorting: false,
-        meta: { system: true, minWidth: 'sm' },
+        meta: { system: true, minWidth: 'md' },
         cell: ({ row }) => <WishlistAmountField rowId={row.id} entry={row.original.entry} enabled={row.original.canPay && access.canWrite} onChange={(patch) => { change(row.original, patch) }} />,
       },
       {
         id: 'donateAs',
         header: 'Donate As',
         enableSorting: false,
-        meta: { system: true, minWidth: 'md' },
+        meta: { system: true, minWidth: 'sm' },
         cell: ({ row }) => <WishlistDonateAsField rowId={row.id} entry={row.original.entry} enabled={row.original.canPay && access.canWrite && groups.length > 0} onChange={(patch) => { change(row.original, patch) }} />,
       },
       {
         id: 'group',
         header: 'Group',
         enableSorting: false,
-        meta: { system: true, minWidth: 'lg' },
+        meta: { system: true, minWidth: 'md' },
         cell: ({ row }) => <WishlistGroupField rowId={row.id} entry={row.original.entry} enabled={row.original.canPay && access.canWrite} groups={groups} onChange={(patch) => { change(row.original, patch) }} />,
       },
     ]

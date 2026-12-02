@@ -75,7 +75,7 @@ export default function OrganizationDetailsPage() {
           { id: 'city', header: 'City', accessorFn: (row: Membership) => row.city || '-', enableSorting: false },
           { id: 'country', header: 'Country', accessorFn: (row: Membership) => row.country || '-', enableSorting: false },
           { id: 'zipCode', header: 'Zip Code', accessorFn: (row: Membership) => row.zipCode || '-', enableSorting: false },
-          { id: 'phone', header: 'Phone Number', accessorFn: (row: Membership) => formatPhoneMask(row.phoneNumber) || row.phoneNumber || '-', enableSorting: false },
+          { id: 'phone', header: 'Phone Number', accessorFn: (row: Membership) => formatPhoneMask(row.phoneNumber) || row.phoneNumber || '-', enableSorting: false, meta: { nowrap: true } },
         ]),
     { id: 'date', header: isInvited ? 'Invited Date' : 'Referred On', accessorFn: (row) => formatDate(row.date) },
     { id: 'referredBy', header: isInvited ? 'Invited By' : 'Referred By', accessorFn: (row) => row.referredBy || '-', enableSorting: false },

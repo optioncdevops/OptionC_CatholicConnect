@@ -124,7 +124,7 @@ $mail = @{ admin = "$tag.admin$domain"; adminB = "$tag.adminb$domain"; donor = "
 $today = (Get-Date).Date
 $day = { param([int]$offset) $today.AddDays($offset).ToString('yyyy-MM-dd') }
 [byte[]]$png = 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52, 0x01, 0x02, 0x03
-$legacyQuery = "SELECT CONCAT((SELECT CONCAT(COUNT(*), ':', CHECKSUM_AGG(CHECKSUM(Id, OrgId, EventId, IsShow, IsEventSurvey))) FROM Donor.EventFundRaisingStatus), '|', (SELECT CONCAT(COUNT(*), ':', CHECKSUM_AGG(CHECKSUM(SharedId, EventId, SharedBy, SharedTo, SharedThrough, SharedOn, HitOn, Level))) FROM Donor.EventShareTreeView), '|', (SELECT CONCAT(COUNT(*), ':', CHECKSUM_AGG(CHECKSUM(SharedId, EventId, GroupId, SharedBy, SharedOn))) FROM Donor.EventsSharedViaGroup), '|', (SELECT CONCAT(COUNT(*), ':', CHECKSUM_AGG(CHECKSUM(Ref_DonorId, DonorId, OrgId, Isaccepted, Issubscribed, IsDeleted, DMSRoleId, IsDMSAccess))) FROM Donor.Ref_DonorDetails), '|', (SELECT CONCAT(COUNT(*), ':', CHECKSUM_AGG(CHECKSUM(DonationId, PaymentStatusId, Amount))) FROM Donor.Donations), '|', (SELECT COUNT(*) FROM Donor.PaymentMethod), '|', (SELECT COUNT(*) FROM Donor.PaymentOrganization), '|', (SELECT COUNT(*) FROM dbo.MattMoneyDetails))"
+$legacyQuery = "SELECT CONCAT((SELECT CONCAT(COUNT(*), ':', CHECKSUM_AGG(CHECKSUM(Id, OrgId, EventId, IsShow, IsEventSurvey))) FROM Donor.EventFundRaisingStatus), '|', (SELECT CONCAT(COUNT(*), ':', CHECKSUM_AGG(CHECKSUM(SharedId, EventId, SharedBy, SharedTo, SharedThrough, SharedOn, HitOn, Level))) FROM Donor.EventShareTreeView), '|', (SELECT CONCAT(COUNT(*), ':', CHECKSUM_AGG(CHECKSUM(SharedId, EventId, GroupId, SharedBy, SharedOn))) FROM Donor.EventsSharedViaGroup), '|', (SELECT CONCAT(COUNT(*), ':', CHECKSUM_AGG(CHECKSUM(Ref_DonorId, DonorId, OrgId, Isaccepted, Issubscribed, IsDeleted, DMSRoleId, IsDMSAccess))) FROM Donor.Ref_DonorDetails), '|', (SELECT CONCAT(COUNT(*), ':', CHECKSUM_AGG(CHECKSUM(DonationId, PaymentStatusId, Amount))) FROM Donor.Donations), '|', (SELECT COUNT(*) FROM Donor.PaymentMethod), '|', (SELECT COUNT(*) FROM dbo.OrganizationPayment), '|', (SELECT COUNT(*) FROM dbo.MattMoneyDetails))"
 $legacyChecksum = Get-SqlValue $legacyQuery
 $imageIds = New-Object System.Collections.Generic.List[object]
 
@@ -427,7 +427,7 @@ DELETE FROM Donor.Prayers WHERE DonorId IN (SELECT UserId FROM @Users);
 DELETE FROM Donor.MyWishlist WHERE DonorId IN (SELECT UserId FROM @Users);
 DELETE FROM Donor.Donations WHERE DonorId IN (SELECT UserId FROM @Users);
 DELETE FROM Donor.PaymentMethod WHERE DonorId IN (SELECT UserId FROM @Users);
-DELETE FROM Donor.PaymentOrganization WHERE OrganizationId IN (SELECT OrganizationId FROM @Orgs);
+DELETE FROM dbo.OrganizationPayment WHERE OrganizationId IN (SELECT OrganizationId FROM @Orgs);
 DELETE FROM dbo.MattMoneyDetails WHERE OrganizationId IN (SELECT OrganizationId FROM @Orgs);
 DELETE gm FROM Donor.DonorGroupMembers AS gm INNER JOIN Donor.GroupsDetails AS g ON g.GroupId = gm.GroupId WHERE g.OrgId IN (SELECT OrganizationId FROM @Orgs);
 DELETE FROM Donor.GroupsDetails WHERE OrgId IN (SELECT OrganizationId FROM @Orgs);

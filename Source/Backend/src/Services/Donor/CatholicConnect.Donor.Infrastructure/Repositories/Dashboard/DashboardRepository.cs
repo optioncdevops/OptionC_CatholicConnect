@@ -14,27 +14,30 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Dashboard
         /// Returns the Donor dashboard of one donor.
         /// </summary>
         /// <remarks>
-        /// Purpose: The totals, the 10 newest donations, the 10 newest commitments and the 5 newest event invitations (legacy
-        /// Donor.FetchDonorDashboardDetails).
+        /// Purpose: The totals, the 10 newest donations, the 10 newest commitments, the 5 newest event invitations (legacy
+        /// Donor.FetchDonorDashboardDetails) and the upcoming events of the organisation (review of 01-Dec-2026, script 075).
         /// Request Flow: DashboardService -> DashboardRepository.GetDonorDashboardAsync() -> Donor.usp_Dashboard_Manage.
         /// Validation Details: None.
-        /// Business Logic: Passes @UserId.
-        /// Repository Interaction: Donor.usp_Dashboard_Manage ActionId 1 (DefaultNumber.One) through IDapperHandler.QueryMultipleAsync, 4 result sets.
+        /// Business Logic: Passes @UserId and @OrgId; the procedure limits the Active Events count, the invitations and the upcoming events to @OrgId.
+        /// Repository Interaction: Donor.usp_Dashboard_Manage ActionId 1 (DefaultNumber.One) through IDapperHandler.QueryMultipleAsync, 5 result sets.
         /// Response Details: A DonorDashboardResult (zero totals when the first result set is empty).
         /// </remarks>
         /// <param name="userId">The donor (the token's user).</param>
+        /// <param name="organizationId">The organisation of the token.</param>
         /// <returns>The dashboard.</returns>
-        public async Task<DonorDashboardResult> GetDonorDashboardAsync(int userId)
+        public async Task<DonorDashboardResult> GetDonorDashboardAsync(int userId, int organizationId)
         {
             var parameters = new DynamicParameters();
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.One, DbType.Int32);
+            parameters.Add(Params.Common.OrgId, organizationId, DbType.Int32);
             parameters.Add(Params.Common.UserId, userId, DbType.Int32);
             var dashboard = await dapperHandler.QueryMultipleAsync(StoredProcedure.DashboardManage, parameters, async grid => new DonorDashboardResult
             {
                 Totals = await grid.ReadFirstOrDefaultAsync<DonorDashboardTotalResult>() ?? new DonorDashboardTotalResult(),
                 RecentDonations = [.. await grid.ReadAsync<DashboardDonationResult>()],
                 RecentCommitments = [.. await grid.ReadAsync<CommitmentResult>()],
-                EventInvitations = [.. await grid.ReadAsync<DashboardInvitationResult>()]
+                EventInvitations = [.. await grid.ReadAsync<DashboardInvitationResult>()],
+                UpcomingEvents = [.. await grid.ReadAsync<DashboardEventAmountResult>()]
             }, CommandType.StoredProcedure);
             return dashboard;
         }

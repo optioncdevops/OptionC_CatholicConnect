@@ -61,6 +61,11 @@ namespace CatholicConnect.Donor.Infrastructure.Models.Output.Donor
         /// else the invitation date).
         /// </summary>
         public DateTime? JoinedDate { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the member is active in the organisation (IsDMSAccess: an inactive member cannot sign in to it).
+        /// </summary>
+        public bool IsActive { get; set; }
     }
 
     /// <summary>
@@ -213,32 +218,6 @@ namespace CatholicConnect.Donor.Infrastructure.Models.Output.Donor
         /// Gets or sets when the account first signed in, or null.
         /// </summary>
         public DateTime? JoinedOn { get; set; }
-    }
-
-    /// <summary>
-    /// One row of the donor access rights (Donor.usp_Donor_Manage ActionId 7).
-    /// </summary>
-    public class DonorRightResult
-    {
-        /// <summary>
-        /// Gets or sets the account identifier.
-        /// </summary>
-        public int UserId { get; set; }
-
-        /// <summary>
-        /// Gets or sets the name as "Last, First".
-        /// </summary>
-        public string Name { get; set; } = string.Empty;
-
-        /// <summary>
-        /// Gets or sets the e-mail address.
-        /// </summary>
-        public string Email { get; set; } = string.Empty;
-
-        /// <summary>
-        /// Gets or sets a value indicating whether the donor may use the Donor app in the organisation.
-        /// </summary>
-        public bool IsDmsAccess { get; set; }
     }
 
     /// <summary>

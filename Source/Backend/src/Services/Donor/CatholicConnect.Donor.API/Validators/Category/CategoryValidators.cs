@@ -33,6 +33,21 @@ namespace CatholicConnect.Donor.API.Validators.Category
     }
 
     /// <summary>
+    /// FluentValidation validator for CategoryStatusDTO (Activate / Deactivate): the category id.
+    /// </summary>
+    public class CategoryStatusDTOValidator: AbstractValidator<CategoryStatusDTO>
+    {
+        /// <summary>
+        /// Declares the rules of a category status change.
+        /// </summary>
+        public CategoryStatusDTOValidator()
+        {
+            RuleLevelCascadeMode = CascadeMode.Stop;
+            RuleFor(input => input.CategoryId).GreaterThan(0).WithMessage(DonorMessages.CategoryRequired);
+        }
+    }
+
+    /// <summary>
     /// FluentValidation validator for CategoryQueryDTO (the category list): the paging rules.
     /// </summary>
     public class CategoryQueryDTOValidator: AbstractValidator<CategoryQueryDTO>

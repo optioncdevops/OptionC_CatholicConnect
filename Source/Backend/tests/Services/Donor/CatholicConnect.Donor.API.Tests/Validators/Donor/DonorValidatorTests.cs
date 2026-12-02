@@ -2,15 +2,15 @@ namespace CatholicConnect.Donor.API.Tests.Validators.Donor
 {
     /// <summary>
     /// Tests for the donor validators (<see cref="DonorCreateDTOValidator"/>, <see cref="DonorUpdateDTOValidator"/>,
-    /// <see cref="DonorPasswordDTOValidator"/>, <see cref="DonorRoleDTOValidator"/>, <see cref="DonorListQueryDTOValidator"/>,
-    /// <see cref="DonorQueryDTOValidator"/>, <see cref="DonorAccessDTOValidator"/>, <see cref="DonorPhotoDTOValidator"/>): a valid input passes
+    /// <see cref="DonorPasswordDTOValidator"/>, <see cref="DonorRoleDTOValidator"/>, <see cref="DonorStatusDTOValidator"/>, <see cref="DonorListQueryDTOValidator"/>,
+    /// <see cref="DonorQueryDTOValidator"/>, <see cref="DonorPhotoDTOValidator"/>): a valid input passes
     /// and each failing rule gives its catalog message.
     /// </summary>
     public class DonorValidatorTests
     {
         private static DonorCreateDTO Create(string email = "user@example.org", string password = "N3w!Password")
         {
-            return new DonorCreateDTO { FirstName = "First", LastName = "Last", PhoneNumber = "5551234567", Email = email, Password = password };
+            return new DonorCreateDTO { FirstName = "First", LastName = "Last", PhoneNumber = "5551234567", Email = email, Password = password, RoleId = (int)DonorRole.Donor };
         }
 
         [Fact]
@@ -36,6 +36,41 @@ namespace CatholicConnect.Donor.API.Tests.Validators.Donor
         public void Create_InvalidPassword_FailsWithTheMessage(string password, string message)
         {
             Assert.Equal(message, Assert.Single(new DonorCreateDTOValidator().Validate(Create(password: password)).Errors).ErrorMessage);
+        }
+
+        [Theory]
+        [InlineData(2, true)]
+        [InlineData(3, true)]
+        [InlineData(0, false)]
+        [InlineData(1, false)]
+        [InlineData(4, false)]
+        public void Create_Role_MustBeAdminOrDonor(int roleId, bool valid)
+        {
+            var input = Create();
+            input.RoleId = roleId;
+
+            var result = new DonorCreateDTOValidator().Validate(input);
+
+            Assert.Equal(valid, result.IsValid);
+            if (!valid)
+            {
+                Assert.Equal(DonorMessages.RoleInvalid, Assert.Single(result.Errors).ErrorMessage);
+            }
+        }
+
+        [Theory]
+        [InlineData(0, false)]
+        [InlineData(-1, false)]
+        [InlineData(5, true)]
+        public void Status_Donor_MustBeGiven(int donorId, bool valid)
+        {
+            var result = new DonorStatusDTOValidator().Validate(new DonorStatusDTO { DonorId = donorId, IsActive = false });
+
+            Assert.Equal(valid, result.IsValid);
+            if (!valid)
+            {
+                Assert.Equal(DonorMessages.DonorRequired, Assert.Single(result.Errors).ErrorMessage);
+            }
         }
 
         [Fact]
@@ -95,15 +130,6 @@ namespace CatholicConnect.Donor.API.Tests.Validators.Donor
         {
             Assert.False(new DonorQueryDTOValidator().Validate(new DonorQueryDTO { PageNumber = 0 }).IsValid);
             Assert.False(new DonorListQueryDTOValidator().Validate(new DonorListQueryDTO { SortBy = "name; drop" }).IsValid);
-        }
-
-        [Fact]
-        public void Access_Rows_FollowTheRules()
-        {
-            Assert.True(new DonorAccessDTOValidator().Validate(new DonorAccessDTO { Items = [new DonorAccessItemDTO { UserId = 5 }] }).IsValid);
-            Assert.Equal(DonorMessages.AccessItemsRequired, Assert.Single(new DonorAccessDTOValidator().Validate(new DonorAccessDTO()).Errors).ErrorMessage);
-            Assert.Equal(DonorMessages.AccessItemsDuplicate, Assert.Single(new DonorAccessDTOValidator().Validate(new DonorAccessDTO { Items = [new DonorAccessItemDTO { UserId = 5 }, new DonorAccessItemDTO { UserId = 5 }] }).Errors).ErrorMessage);
-            Assert.Equal(DonorMessages.DonorRequired, Assert.Single(new DonorAccessDTOValidator().Validate(new DonorAccessDTO { Items = [new DonorAccessItemDTO { UserId = 0 }] }).Errors).ErrorMessage);
         }
 
         [Fact]

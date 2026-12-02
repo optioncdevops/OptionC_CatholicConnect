@@ -182,6 +182,9 @@ namespace CatholicConnect.Donor.Application.Constants
         /// <summary>Demote refused: the caller is the Admin to demote.</summary>
         public const string CannotDemoteSelf = "You Cannot Demote Yourself.";
 
+        /// <summary>Activate / Deactivate refused: only a donor (role 3) can be activated or deactivated.</summary>
+        public const string StatusNotSettable = "Only A Donor Can Be Activated Or Deactivated.";
+
         /// <summary>Promote or demote succeeded (the legacy text).</summary>
         public const string PermissionUpdated = "Permission Updated Successfully.";
 
@@ -250,15 +253,6 @@ namespace CatholicConnect.Donor.Application.Constants
 
         /// <summary>Validation: the licence end date is before the start date (the legacy text, in Title Case).</summary>
         public const string EndDateBeforeStartDate = "End Date Cannot Be Less Than Start Date.";
-
-        /// <summary>Validation: an access-rights save without rows.</summary>
-        public const string AccessItemsRequired = "Select At Least One Row To Save.";
-
-        /// <summary>Validation: an access-rights save with more than 100 rows.</summary>
-        public const string AccessItemsTooMany = "At Most 100 Rows Can Be Saved At Once.";
-
-        /// <summary>Validation: an access-rights save with the same row twice.</summary>
-        public const string AccessItemsDuplicate = "Each Row Can Be Saved Only Once.";
 
         /// <summary>Validation: donor id missing.</summary>
         public const string DonorRequired = "Donor Is Required.";
@@ -434,6 +428,9 @@ namespace CatholicConnect.Donor.Application.Constants
         /// <summary>Import validation: a state abbreviation not in the look-up list.</summary>
         public const string ImportStateInvalid = "Enter A Valid State Abbreviation (E.g. NY).";
 
+        /// <summary>Import: the physical country is not a name or code of the Countries sheet of the template.</summary>
+        public const string ImportCountryInvalid = "Country Must Be One Of The Countries Sheet Of The Template.";
+
         /// <summary>Import validation: an e-mail already used by an earlier row of the file; {0} is that row.</summary>
         public const string ImportEmailRepeated = "This Email Is Already In Row {0}.";
 
@@ -532,6 +529,12 @@ namespace CatholicConnect.Donor.Application.Constants
 
         /// <summary>A category rename refused: the name is in use (the legacy text, in Title Case).</summary>
         public const string CategoryUpdateExists = "Could Not Update, Category Already Exists.";
+
+        /// <summary>A category set Active (Charitable Organization Donation).</summary>
+        public const string CategoryActivated = "Activated Successfully.";
+
+        /// <summary>A category set Inactive (Charitable Organization Donation).</summary>
+        public const string CategoryDeactivated = "Deactivated Successfully.";
 
         /// <summary>A new-donor e-mail of an in-hand donation already had an account: the donation was recorded on it (legacy DonorRegister did it silently, defect 5).</summary>
         public const string InHandExistingDonor = "Saved Successfully. This Email Already Has An Account, So The Donation Was Recorded On It.";
@@ -802,21 +805,6 @@ namespace CatholicConnect.Donor.Application.Constants
 
         /// <summary>Validation: a bank holder type that is not 0 Personal or 1 Business.</summary>
         public const string AchHolderTypeInvalid = "Select A Valid Account Holder Type.";
-
-        /// <summary>Validation: the MattMoney organisation id of Payment Settings that is not above 0.</summary>
-        public const string ProviderOrganizationRequired = "MattMoney Organization Id Is Required.";
-
-        /// <summary>Validation: an OrgKey longer than 200 characters.</summary>
-        public const string OrgKeyTooLong = "Organization Key Must Be At Most 200 Characters.";
-
-        /// <summary>Validation: an AppKey longer than 64 characters (MattMoney's limit).</summary>
-        public const string AppKeyTooLong = "Application Key Must Be At Most 64 Characters.";
-
-        /// <summary>MattMoney's health check refused the OrgKey entered on Payment Settings.</summary>
-        public const string OrgKeyNotAccepted = "The Organization Key Was Not Accepted By MattMoney.";
-
-        /// <summary>The MattMoney id entered on Payment Settings already belongs to another organisation.</summary>
-        public const string OrganizationPaymentIdTaken = "The Payment Provider Id Belongs To Another Organization.";
 
         /// <summary>An Admin voided a payment.</summary>
         public const string PaymentVoided = "The Payment Has Been Voided.";
@@ -1229,9 +1217,6 @@ namespace CatholicConnect.Donor.Application.Constants
         /// <summary>A donor write failed with an exception.</summary>
         public const string SaveDonorFailed = "Saving donor {DonorId} of organisation {OrganizationId} failed.";
 
-        /// <summary>The donor access rights could not be saved.</summary>
-        public const string SaveDonorRightsFailed = "Saving the donor access rights of organisation {OrganizationId} failed.";
-
         /// <summary>A photo upload or download failed with an exception.</summary>
         public const string PhotoFailed = "The photo of user {UserId} failed.";
 
@@ -1339,9 +1324,6 @@ namespace CatholicConnect.Donor.Application.Constants
 
         /// <summary>Saving, changing or deleting a saved method failed.</summary>
         public const string PaymentMethodSaveFailed = "Saving a payment method of user {UserId} failed.";
-
-        /// <summary>Reading or saving the Payment Settings of an organisation failed.</summary>
-        public const string PaymentSettingsFailed = "The payment settings of organisation {OrganizationId} could not be read or saved.";
 
         /// <summary>A void or refund of an Admin failed.</summary>
         public const string PaymentReversalFailed = "The reversal {Kind} of donation {DonationId} failed.";

@@ -3,7 +3,7 @@ import { Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import { useFieldArray, type Control } from 'react-hook-form'
 import type { ColumnDef } from '@tanstack/react-table'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
-import { FormSwitch, FormTextField } from '@app/components/form'
+import { FormSwitch, FormTextField } from '@app/components/formControls'
 import { Button, Icon, SecondaryCard } from '@app/components/ui'
 import type { EventFormValues, EventItemFormValues } from '../../types/Event.types'
 import { newItemRow } from '../../utils/eventUtils'
@@ -45,6 +45,7 @@ export function EventItemsTable({ control, canWrite }: EventItemsTableProps) {
         id: 'itemName',
         header: 'Item Name',
         enableSorting: false,
+        meta: { minWidth: 'sm' },
         cell: ({ row }) => (
           <FormTextField id={`txtItemName${row.original.rowKey}`} control={control} name={`items.${row.index}.itemName`} label="Item Name" hideLabel required disabled={!canWrite} placeholder="Enter item name" maxLength={EVENT_FIELD_LIMITS.itemName} />
         ),
@@ -53,6 +54,7 @@ export function EventItemsTable({ control, canWrite }: EventItemsTableProps) {
         id: 'requiredQuantity',
         header: 'Required Quantity',
         enableSorting: false,
+        meta: { minWidth: 'sm', wrapHeader: true },
         cell: ({ row }) => (
           <FormTextField
             id={`txtRequiredQuantity${row.original.rowKey}`}
@@ -63,7 +65,7 @@ export function EventItemsTable({ control, canWrite }: EventItemsTableProps) {
             required
             disabled={!canWrite}
             inputFormat="integer"
-            placeholder="Enter required quantity"
+            placeholder="Enter quantity"
           />
         ),
       },
@@ -71,6 +73,7 @@ export function EventItemsTable({ control, canWrite }: EventItemsTableProps) {
         id: 'purpose',
         header: 'Purpose',
         enableSorting: false,
+        meta: { minWidth: 'sm' },
         cell: ({ row }) => (
           <FormTextField id={`txtItemPurpose${row.original.rowKey}`} control={control} name={`items.${row.index}.purpose`} label="Purpose" hideLabel disabled={!canWrite} placeholder="Enter purpose" maxLength={EVENT_FIELD_LIMITS.purpose} />
         ),
@@ -79,6 +82,7 @@ export function EventItemsTable({ control, canWrite }: EventItemsTableProps) {
         id: 'dateFrom',
         header: 'Date From',
         enableSorting: false,
+        meta: { minWidth: 'md' },
         cell: ({ row }) => (
           <FormTextField id={`dtpItemDateFrom${row.original.rowKey}`} control={control} name={`items.${row.index}.dateFrom`} label="Date From" hideLabel type="date" disabled={!canWrite} placeholder="Select date from" />
         ),
@@ -87,6 +91,7 @@ export function EventItemsTable({ control, canWrite }: EventItemsTableProps) {
         id: 'dateTo',
         header: 'Date To',
         enableSorting: false,
+        meta: { minWidth: 'md' },
         cell: ({ row }) => (
           <FormTextField id={`dtpItemDateTo${row.original.rowKey}`} control={control} name={`items.${row.index}.dateTo`} label="Date To" hideLabel type="date" disabled={!canWrite} placeholder="Select date to" />
         ),
@@ -95,7 +100,7 @@ export function EventItemsTable({ control, canWrite }: EventItemsTableProps) {
         id: 'isActive',
         header: 'Active',
         enableSorting: false,
-        cell: ({ row }) => <FormSwitch id={`chkItemActive${row.original.rowKey}`} control={control} name={`items.${row.index}.isActive`} label="Active" disabled={!canWrite} />,
+        cell: ({ row }) => <FormSwitch id={`chkItemActive${row.original.rowKey}`} control={control} name={`items.${row.index}.isActive`} label="Active" hideLabel disabled={!canWrite} />,
       },
       ...(canWrite
         ? [actionsColumn<EventItemFormValues>((row) => [

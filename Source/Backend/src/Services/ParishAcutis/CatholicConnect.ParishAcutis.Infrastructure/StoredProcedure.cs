@@ -167,5 +167,12 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
 
         /// <summary>The table type of the @AccessList parameter of <see cref="OrganizationManage"/> (optionccom_ed): OrganizationId, IsDMSAccess, IsEMSAccess.</summary>
         public const string OrganizationAccessRightType = "ParishAcutis.OrganizationAccessRightList";
+
+        /// <summary>
+        /// The MattMoney payment settings of the Donor and Event organisations, in the database <b>optionccom_ed</b> (run it through IEdDapperHandler), a common object of the
+        /// Acutis portal (writes) and the Donor service (reads the keys), selected by @ActionId (1 the decrypted keys, Donor only; 2 the settings without a key; 3 save); script
+        /// Optionccom_ed/071. The keys are encrypted and decrypted in SQL Server with the passphrase passed in @EncryptionKey.
+        /// </summary>
+        public const string OrganizationPaymentManage = "dbo.usp_OrganizationPayment_Manage";
     }
 }

@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { NativeSelect, RadioGroup } from '@app/components/form'
+import { RadioGroup, Select, toFlatOptions } from '@app/components/formControls'
 import { FilterBar, PageHeader, Show, Stack, PagePanel } from '@app/components/layout'
 import { Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -66,39 +66,41 @@ export default function MyGivingPage() {
       <Tabs id="tabsMyGiving" items={TABS} value={tab} onChange={setTab} />
       <FilterBar>
         <RadioGroup
-          id="rdoDonorType"
-          name="donorType"
-          legend="Donor Type"
-          inline
-          options={[...DONOR_TYPE_OPTIONS]}
+          name="rdoDonorType"
+          label="Donor Type"
+          direction="horizontal"
+          options={toFlatOptions(DONOR_TYPE_OPTIONS)}
           value={filter.donorTypeId}
-          onChange={(donorTypeId) => { setFilter((current) => ({ ...current, donorTypeId })) }}
+          onValueChange={(donorTypeId) => { setFilter((current) => ({ ...current, donorTypeId })) }}
         />
         <Show when={tab === 'single'}>
-          <NativeSelect
+          <Select
             id="filterIsOnlineDonation"
             label="Is Online Donation"
             placeholder="All"
-            options={[...ONLINE_FILTER_OPTIONS]}
+            options={ONLINE_FILTER_OPTIONS}
+            searchable={false}
             value={filter.isOnline}
-            onChange={(e) => { handleOnline(e.target.value) }}
+            onChange={(value) => { handleOnline(value ?? '') }}
           />
-          <NativeSelect
+          <Select
             id="filterDonationType"
             label="Donation Type"
             placeholder="All"
             options={donationTypeOptions(filter.isOnline)}
+            searchable={false}
             value={filter.donationTypeId}
-            onChange={(e) => { handleDonationType(e.target.value) }}
+            onChange={(value) => { handleDonationType(value ?? '') }}
           />
-          <NativeSelect
+          <Select
             id="filterPaymentStatus"
             label="Payment Status"
             placeholder="All"
-            options={[...STATUS_GROUP_OPTIONS]}
+            options={STATUS_GROUP_OPTIONS}
+            searchable={false}
             disabled={!statusEnabled}
             value={filter.statusGroupId}
-            onChange={(e) => { setFilter((current) => ({ ...current, statusGroupId: e.target.value })) }}
+            onChange={(value) => { setFilter((current) => ({ ...current, statusGroupId: value ?? '' })) }}
           />
         </Show>
       </FilterBar>
