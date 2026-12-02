@@ -98,6 +98,7 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Validators.Parish
             input.Website = "https://parish.example.org";
             input.IsMemberRegistrationEnabled = true;
             input.PastorId = 9;
+            input.PastorIds = [13, 14];
             input.AssociatePastorIds = [10, 11];
             input.AssistantPastorIds = [12];
 
@@ -256,16 +257,45 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Validators.Parish
         }
 
         [Fact]
-        public void Add_DatesMissing_GiveTheRequiredMessages()
+        public void Add_DatesMissing_AreAccepted()
         {
             var input = Valid();
             input.StartedOn = null;
             input.EstablishedOn = null;
 
-            string[] messages = Messages(input);
+            Assert.True(new ParishDTOValidator().Validate(input).IsValid);
+        }
 
-            Assert.Contains(ParishAcutisMessages.StartDateRequired, messages);
-            Assert.Contains(ParishAcutisMessages.EstablishmentDateRequired, messages);
+        [Theory]
+        [InlineData(CustomersType.ActiveCustomers)]
+        [InlineData(CustomersType.NonCustomers)]
+        [InlineData(CustomersType.FormerCustomers)]
+        [InlineData(CustomersType.TemporarilyClosed)]
+        public void Add_EveryCustomersType_IsAccepted(CustomersType customersType)
+        {
+            var input = Valid();
+            input.CustomersType = customersType;
+            input.ParishPriest = "Fr Example";
+
+            Assert.True(new ParishDTOValidator().Validate(input).IsValid);
+        }
+
+        [Fact]
+        public void Add_UnknownCustomersType_IsRefused()
+        {
+            var input = Valid();
+            input.CustomersType = (CustomersType)9;
+
+            Assert.Contains(ParishAcutisMessages.CustomersTypeInvalid, Messages(input));
+        }
+
+        [Fact]
+        public void Add_ParishPriestTooLong_IsRefused()
+        {
+            var input = Valid();
+            input.ParishPriest = new string('a', ParishLimits.ParishPriestMaxLength + 1);
+
+            Assert.Contains(ParishAcutisMessages.ParishPriestTooLong, Messages(input));
         }
 
         [Fact]
@@ -424,6 +454,76 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Validators.Parish
         }
 
         [Fact]
+        public void Add_PastorsWithoutAParishPriest_IsValid()
+        {
+            var input = Valid();
+            input.PastorId = null;
+            input.PastorIds = [13, 14, 15];
+
+            Assert.True(new ParishDTOValidator().Validate(input).IsValid);
+        }
+
+        [Fact]
+        public void Add_PastorIdsNotPositive_GivesTheClergySelectionMessage()
+        {
+            var input = Valid();
+            input.PastorIds = [13, 0];
+
+            Assert.Contains(ParishAcutisMessages.ParishPersonInvalidValue, Messages(input));
+        }
+
+        [Fact]
+        public void Add_MoreThanTheMostPastors_GivesTheClergySelectionMessage()
+        {
+            var input = Valid();
+            input.PastorIds = [.. Enumerable.Range(1, ParishLimits.ClergyMaxCount + 1)];
+
+            Assert.Contains(ParishAcutisMessages.ParishPersonInvalidValue, Messages(input));
+        }
+
+        [Fact]
+        public void Add_ParishPriestAlsoOneOfThePastors_GivesOnlyTheParishPriestMessage()
+        {
+            var input = Valid();
+            input.PastorId = 9;
+            input.PastorIds = [13, 9];
+
+            string[] messages = Messages(input);
+
+            Assert.Contains(ParishAcutisMessages.ParishPriestAlsoPastor, messages);
+            Assert.DoesNotContain(ParishAcutisMessages.ParishClergyDuplicate, messages);
+        }
+
+        [Fact]
+        public void Add_PastorAlsoAnAssociatePastor_GivesTheDuplicateMessage()
+        {
+            var input = Valid();
+            input.PastorIds = [13];
+            input.AssociatePastorIds = [13];
+
+            Assert.Contains(ParishAcutisMessages.ParishClergyDuplicate, Messages(input));
+        }
+
+        [Fact]
+        public void Add_PastorAlsoAnAssistantPastor_GivesTheDuplicateMessage()
+        {
+            var input = Valid();
+            input.PastorIds = [13];
+            input.AssistantPastorIds = [13];
+
+            Assert.Contains(ParishAcutisMessages.ParishClergyDuplicate, Messages(input));
+        }
+
+        [Fact]
+        public void Add_PastorChosenTwiceInPastors_GivesTheDuplicateMessage()
+        {
+            var input = Valid();
+            input.PastorIds = [13, 13];
+
+            Assert.Contains(ParishAcutisMessages.ParishClergyDuplicate, Messages(input));
+        }
+
+        [Fact]
         public void Add_LogoPng_IsValid()
         {
             var input = Valid();
@@ -574,6 +674,13 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Validators.Parish
             var result = new ParishQueryDTOValidator().Validate(new ParishQueryDTO { DioceseId = 0 });
 
             Assert.Contains(ParishAcutisMessages.ParishDioceseRequired, result.Errors.Select(error => error.ErrorMessage));
+        }
+
+        [Fact]
+        public void Query_UnknownCustomersType_IsRefused()
+        {
+            var errors = new ParishQueryDTOValidator().Validate(new ParishQueryDTO { CustomersType = (CustomersType)9 }).Errors.Select(error => error.ErrorMessage);
+            Assert.Contains(ParishAcutisMessages.CustomersTypeInvalid, errors);
         }
 
         [Fact]

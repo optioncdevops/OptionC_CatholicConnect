@@ -44,9 +44,9 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.Authentication
             return new CfrLaunchService(_repository, _tokens, _client, NullLogger<CfrLaunchService>.Instance);
         }
 
-        private static CfrLaunchExchangeResult Exchange(string? entityType = "diocese", int? productEntityId = DioceseId)
+        private static CfrLaunchExchangeResult Exchange()
         {
-            return new CfrLaunchExchangeResult { CfrUserId = Guid.Parse("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"), Email = " admin@example.org ", Token = "cfr-token", ProductId = Guid.Parse("11111111-2222-3333-4444-555555555555"), EntityType = entityType, EntityId = 900, EntityName = "Name", ProductEntityId = productEntityId };
+            return new CfrLaunchExchangeResult { CfrUserId = Guid.Parse("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"), Email = " admin@example.org ", Token = "cfr-token", ProductId = Guid.Parse("11111111-2222-3333-4444-555555555555") };
         }
 
         private static AccountLookupResult Account(bool isActive = true, bool isLocked = false, int entityId = DioceseId)
@@ -82,7 +82,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.Authentication
         }
 
         [Fact]
-        public async Task AuthenticateLaunchAsync_SignsIn_TrimsTheCodeAndLooksTheAccountUpByTheEmailAndTheProductId()
+        public async Task AuthenticateLaunchAsync_SignsIn_TrimsTheCodeAndLooksTheAccountUpByTheEmailAlone()
         {
             _repository.Lookup = Account();
 
@@ -90,22 +90,8 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.Authentication
 
             Assert.Equal("abc", _client.LastCode);
             Assert.Equal("admin@example.org", _repository.LaunchEmail);
-            Assert.Equal(DioceseId, _repository.LaunchEntityId);
             Assert.Equal(7, _repository.RequestedUserId);
             Assert.Equal(0, _repository.RequestedRoleId);
-        }
-
-        [Theory]
-        [InlineData("2")]
-        [InlineData(" DIOCESE ")]
-        public async Task AuthenticateLaunchAsync_EntityTypeInAnotherSpelling_IsAccepted(string entityType)
-        {
-            _client.Answer = Exchange(entityType);
-            _repository.Lookup = Account();
-
-            var result = await Service().AuthenticateLaunchAsync(new CfrLaunchDTO { Code = "abc" });
-
-            Assert.Equal(ErrorCodes.Success, result.StatusCode);
         }
 
         [Fact]
@@ -132,47 +118,39 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.Authentication
             Assert.Null(_tokens.SignedAccount);
         }
 
-        [Theory]
-        [InlineData(null)]
-        [InlineData("")]
-        [InlineData("organization")]
-        [InlineData("1")]
-        public async Task AuthenticateLaunchAsync_NoEntityOrAnOrganizationChosen_ReturnsForbiddenWithTheEntityRequiredMessage(string? entityType)
+        [Fact]
+        public async Task AuthenticateLaunchAsync_CfrSendsOnlyTheEmail_SignsInByTheAccountsOwnRoleAndMenu()
         {
-            _client.Answer = Exchange(entityType);
+            _repository.Lookup = Account();
 
             var result = await Service().AuthenticateLaunchAsync(new CfrLaunchDTO { Code = "abc" });
 
-            Assert.Equal(ErrorCodes.Forbidden, result.StatusCode);
-            Assert.Equal(DioceseMessages.LaunchEntityRequired, result.StatusMessage);
-            Assert.Null(_repository.LaunchEmail);
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            var data = Assert.IsType<LaunchSignInResult>(result.ResultData);
+            Assert.Equal(1, data.User.RoleId);
+            Assert.Single(data.Menu);
+        }
+
+        [Fact]
+        public async Task AuthenticateLaunchAsync_NoSinglePortalAccountHasTheEmail_ReturnsNotFoundAndIssuesNoToken()
+        {
+            _repository.LaunchUserId = 0;
+
+            var result = await Service().AuthenticateLaunchAsync(new CfrLaunchDTO { Code = "abc" });
+
+            Assert.Equal(ErrorCodes.NotFound, result.StatusCode);
+            Assert.Equal(DioceseMessages.LaunchAccountNotFound, result.StatusMessage);
             Assert.Null(_tokens.SignedAccount);
         }
 
         [Fact]
-        public async Task AuthenticateLaunchAsync_LaunchIsForTheParish_ReturnsForbiddenWithTheMismatchMessage()
+        public async Task AuthenticateLaunchAsync_EmailLongerThanTheLimit_ReturnsNotFoundAndLooksNothingUp()
         {
-            _client.Answer = Exchange("parish");
+            _client.Answer = new CfrLaunchExchangeResult { CfrUserId = Guid.NewGuid(), Email = new string('a', AuthenticationLimits.EmailMaxLength) + "@x.org", Token = "t", ProductId = Guid.NewGuid() };
 
             var result = await Service().AuthenticateLaunchAsync(new CfrLaunchDTO { Code = "abc" });
 
-            Assert.Equal(ErrorCodes.Forbidden, result.StatusCode);
-            Assert.Equal(DioceseMessages.LaunchEntityMismatch, result.StatusMessage);
-            Assert.Null(_repository.LaunchEmail);
-        }
-
-        [Theory]
-        [InlineData(null)]
-        [InlineData(0)]
-        [InlineData(-3)]
-        public async Task AuthenticateLaunchAsync_CfrDoesNotKnowTheProductId_ReturnsForbiddenAndLooksNothingUp(int? productEntityId)
-        {
-            _client.Answer = Exchange(productEntityId: productEntityId);
-
-            var result = await Service().AuthenticateLaunchAsync(new CfrLaunchDTO { Code = "abc" });
-
-            Assert.Equal(ErrorCodes.Forbidden, result.StatusCode);
-            Assert.Equal(DioceseMessages.LaunchEntityNotLinked, result.StatusMessage);
+            Assert.Equal(ErrorCodes.NotFound, result.StatusCode);
             Assert.Null(_repository.LaunchEmail);
         }
 
@@ -185,17 +163,6 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.Authentication
 
             Assert.Equal(ErrorCodes.NotFound, result.StatusCode);
             Assert.Equal(DioceseMessages.LaunchAccountNotFound, result.StatusMessage);
-            Assert.Null(_tokens.SignedAccount);
-        }
-
-        [Fact]
-        public async Task AuthenticateLaunchAsync_AccountBelongsToAnotherDiocese_ReturnsNotFound()
-        {
-            _repository.Lookup = Account(entityId: 99);
-
-            var result = await Service().AuthenticateLaunchAsync(new CfrLaunchDTO { Code = "abc" });
-
-            Assert.Equal(ErrorCodes.NotFound, result.StatusCode);
             Assert.Null(_tokens.SignedAccount);
         }
 

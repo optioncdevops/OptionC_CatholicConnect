@@ -8,36 +8,21 @@ namespace CatholicConnect.Parish.Infrastructure.Interfaces.CertificateTemplate
         #region GET Methods
 
         /// <summary>
-        /// Reads every active certificate template with IsSelected for the signed-in user's parish.
+        /// Reads every active certificate template the signed-in user's parish sees (the built-in ones and its own) with IsSelected.
         /// </summary>
         /// <returns>The templates by sacrament and sort order.</returns>
         Task<List<CertificateTemplateResult>> GetTemplatesAsync();
-
-        /// <summary>
-        /// Reads the template code the signed-in user's parish prints each sacrament's certificate with.
-        /// </summary>
-        /// <returns>One row per sacrament.</returns>
-        Task<List<SelectedCertificateTemplateResult>> GetSelectedTemplatesAsync();
-
-        /// <summary>
-        /// Reads the file names of the preview image of a template the signed-in user's parish may use.
-        /// </summary>
-        /// <param name="templateId">The template identifier.</param>
-        /// <returns>The file names, or null when the template has no image or belongs to another parish.</returns>
-        Task<CertificateTemplateFileResult?> GetTemplateFileAsync(int templateId);
 
         #endregion GET Methods
 
         #region POST Methods
 
         /// <summary>
-        /// Adds a custom template of the signed-in user's parish for an image the service has stored.
+        /// Creates a template of the signed-in user's parish, blank or as an independent copy of a template it sees.
         /// </summary>
-        /// <param name="input">The sacrament, name and description.</param>
-        /// <param name="originalFileName">The name the image was uploaded under.</param>
-        /// <param name="storedFileName">The name the service stored the image under.</param>
-        /// <returns>The outcome: the new id, or a CertificateTemplateSaveStatus.</returns>
-        Task<CertificateTemplateSaveResult> AddCustomTemplateAsync(CustomCertificateTemplateDTO input, string originalFileName, string storedFileName);
+        /// <param name="input">The sacrament, the name, the description and the template to copy (or none).</param>
+        /// <returns>The outcome, read as CertificateTemplateSaveStatus, with the new identifier and code.</returns>
+        Task<CertificateTemplateCreateResult> CreateTemplateAsync(CertificateTemplateCreateDTO input);
 
         #endregion POST Methods
 
@@ -50,16 +35,23 @@ namespace CatholicConnect.Parish.Infrastructure.Interfaces.CertificateTemplate
         /// <returns>The outcome, read as CertificateTemplateSaveStatus.</returns>
         Task<CertificateTemplateSaveResult> SaveTemplateAsync(CertificateTemplateDTO input);
 
+        /// <summary>
+        /// Saves the name and description of a template of the signed-in user's parish.
+        /// </summary>
+        /// <param name="input">The parish template, its name and description.</param>
+        /// <returns>The outcome, read as CertificateTemplateSaveStatus.</returns>
+        Task<CertificateTemplateSaveResult> UpdateTemplateAsync(CertificateTemplateUpdateDTO input);
+
         #endregion PUT Methods
 
         #region DELETE Methods
 
         /// <summary>
-        /// Deletes a custom template of the signed-in user's parish (a parish that printed with it falls back to the default).
+        /// Deletes a template of the signed-in user's parish (soft delete) and the parish's choice of it.
         /// </summary>
-        /// <param name="templateId">The template identifier.</param>
-        /// <returns>The outcome with the stored image name to remove.</returns>
-        Task<CertificateTemplateDeleteResult> DeleteCustomTemplateAsync(int templateId);
+        /// <param name="id">The parish template.</param>
+        /// <returns>The outcome, read as CertificateTemplateSaveStatus.</returns>
+        Task<CertificateTemplateSaveResult> DeleteTemplateAsync(int id);
 
         #endregion DELETE Methods
     }

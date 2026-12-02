@@ -15,7 +15,7 @@ namespace CatholicConnect.Event.Application.Tests.Services.Checklist
 
         private static ChecklistTaskDTO Task1()
         {
-            return new ChecklistTaskDTO { Title = "Book the hall", DueDate = "2026-12-01", CategoryId = 9, AssignedUserId = 2 };
+            return new ChecklistTaskDTO { Title = "Book the hall", DueDate = "2026-12-01", CategoryId = 9, AssignedContactId = 2 };
         }
 
         [Fact]
@@ -65,7 +65,7 @@ namespace CatholicConnect.Event.Application.Tests.Services.Checklist
         [Fact]
         public async Task GetTaskByIdAsync_BlankForm_ReturnsTheForm()
         {
-            _repository.Form = new ChecklistFormResult { Users = [new EventLookupResult { Id = 2 }] };
+            _repository.Form = new ChecklistFormResult { Contacts = [new EventLookupResult { Id = 2 }] };
 
             var result = await Service().GetTaskByIdAsync(3, 0);
 
@@ -134,7 +134,7 @@ namespace CatholicConnect.Event.Application.Tests.Services.Checklist
         [InlineData(0, ErrorCodes.NotFound, ErrorMessages.NoRecordFound)]
         [InlineData(-1, ErrorCodes.Conflict, EventMessages.TaskTitleExists)]
         [InlineData(-2, ErrorCodes.UnprocessableEntity, EventMessages.OperationsCategoryInvalid)]
-        [InlineData(-3, ErrorCodes.UnprocessableEntity, EventMessages.TaskUserInvalid)]
+        [InlineData(-3, ErrorCodes.UnprocessableEntity, EventMessages.TaskContactInvalid)]
         [InlineData(-5, ErrorCodes.UnprocessableEntity, EventMessages.TaskDueDateOutOfRange)]
         [InlineData(-8, ErrorCodes.Conflict, EventMessages.TaskLimit)]
         [InlineData(-6, ErrorCodes.Conflict, EventMessages.EventCompleted)]
@@ -175,7 +175,7 @@ namespace CatholicConnect.Event.Application.Tests.Services.Checklist
         [InlineData(0, ErrorCodes.NotFound, ErrorMessages.NoRecordFound)]
         [InlineData(-1, ErrorCodes.Conflict, EventMessages.TaskTitleExists)]
         [InlineData(-2, ErrorCodes.UnprocessableEntity, EventMessages.OperationsCategoryInvalid)]
-        [InlineData(-3, ErrorCodes.UnprocessableEntity, EventMessages.TaskUserInvalid)]
+        [InlineData(-3, ErrorCodes.UnprocessableEntity, EventMessages.TaskContactInvalid)]
         [InlineData(-5, ErrorCodes.UnprocessableEntity, EventMessages.TaskDueDateOutOfRange)]
         [InlineData(-6, ErrorCodes.Conflict, EventMessages.EventCompleted)]
         [InlineData(-9, ErrorCodes.Conflict, EventMessages.ChecklistDisabled)]
@@ -247,6 +247,32 @@ namespace CatholicConnect.Event.Application.Tests.Services.Checklist
             _repository.Throws = true;
 
             var result = await Service().SetTaskImportantAsync(3, 4, true);
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+        }
+
+        [Theory]
+        [InlineData(1, ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully)]
+        [InlineData(0, ErrorCodes.NotFound, ErrorMessages.NoRecordFound)]
+        [InlineData(-6, ErrorCodes.Conflict, EventMessages.EventCompleted)]
+        [InlineData(-9, ErrorCodes.Conflict, EventMessages.ChecklistDisabled)]
+        public async Task SetTaskStatusAsync_Outcome_ReturnsTheMappedAnswerAndPassesTheStatus(int outcome, long statusCode, string message)
+        {
+            _repository.Outcome = new ContentSaveResult { Result = outcome };
+
+            var result = await Service().SetTaskStatusAsync(3, 4, new ChecklistStatusDTO { TaskStatus = 2 });
+
+            Assert.Equal(statusCode, result.StatusCode);
+            Assert.Equal(message, result.StatusMessage);
+            Assert.Equal(2, _repository.ReceivedArgument);
+        }
+
+        [Fact]
+        public async Task SetTaskStatusAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service().SetTaskStatusAsync(3, 4, new ChecklistStatusDTO { TaskStatus = 1 });
 
             Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
         }

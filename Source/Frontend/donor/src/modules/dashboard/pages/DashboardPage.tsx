@@ -10,13 +10,12 @@ import { useSessionRefresh } from '../hooks/useDashboard'
 import { DASHBOARD_ROLES, toRefreshedSession } from '../utils/dashboardUtils'
 import { AdminDashboardView } from './partials/AdminDashboardView'
 import { DonorDashboardView } from './partials/DonorDashboardView'
-import { SuperAdminDashboardView } from './partials/SuperAdminDashboardView'
 
 const PAGE_TITLE = 'Dashboard'
 
 /**
- * The dashboard of the Donor app (`/` and `/dashboard`), by the role of the session: the Donor dashboard (role 3), the Admin dashboard (role 2)
- * or the Super Admin counters (role 1). It refreshes the session (user, roles, menu) from the API when it opens. Change Password is in the
+ * The dashboard of the Donor app (`/` and `/dashboard`), by the role of the session: the Donor dashboard (role 3) or the Admin dashboard (role 2;
+ * the Super Admin counters went with the SuperAdmin role, script 070). It refreshes the session (user, roles, menu) from the API when it opens. Change Password is in the
  * account menu of the layout (`appConfig.changePasswordPath`). The API checks the role again on every call.
  */
 export default function DashboardPage() {
@@ -49,9 +48,6 @@ export default function DashboardPage() {
       </Show>
       <Show when={roleId === DASHBOARD_ROLES.admin}>
         <AdminDashboardView pageTitle={PAGE_TITLE} />
-      </Show>
-      <Show when={roleId === DASHBOARD_ROLES.superAdmin}>
-        <SuperAdminDashboardView pageTitle={PAGE_TITLE} />
       </Show>
     </Stack>
   )

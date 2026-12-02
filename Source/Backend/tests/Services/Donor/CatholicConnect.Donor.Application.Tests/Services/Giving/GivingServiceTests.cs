@@ -14,11 +14,13 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Giving
 
         private readonly FakePaymentGateway _gateway = new();
 
+        private readonly FakePaymentMethodService _methods = new();
+
         /// <summary>Builds the service as donor 1396.</summary>
         /// <returns>The service.</returns>
         private GivingService Service()
         {
-            return new GivingService(_repository, _payments, _gateway, new UserContextData { UserId = 1396, OrganizationId = 1040, RoleId = 3 }, NullLogger<GivingService>.Instance);
+            return new GivingService(_repository, _payments, _gateway, _methods, new UserContextData { UserId = 1396, OrganizationId = 1040, RoleId = 3 }, NullLogger<GivingService>.Instance);
         }
 
         /// <summary>A one-time event donation of 100.00.</summary>
@@ -79,7 +81,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Giving
 
             Assert.Equal(ErrorCodes.NotFound, result.StatusCode);
             Assert.DoesNotContain(nameof(IGivingRepository.CreateAsync), _repository.Calls);
-            Assert.Empty(_gateway.Requests);
+            Assert.Empty(_gateway.Charges);
         }
 
         /// <summary>An organisation that cannot take the payment answers 422 and creates nothing.</summary>
@@ -113,7 +115,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Giving
             Assert.Equal(status, result.StatusCode);
             Assert.Equal(message, result.StatusMessage);
             Assert.Null(result.ResultData);
-            Assert.Empty(_gateway.Requests);
+            Assert.Empty(_gateway.Charges);
         }
 
         /// <summary>A schedule (frequencies 2 to 5) answers 201 "Saved Successfully." with its instalments Pending and charges nothing.</summary>
@@ -135,34 +137,22 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Giving
             var saved = Assert.IsType<GivingSaveResult>(result.ResultData);
             Assert.Equal(77, saved.ScheduleId);
             Assert.Equal((int)PaymentStatus.Pending, saved.PaymentStatusId);
-            Assert.Empty(_gateway.Requests);
+            Assert.Empty(_gateway.Charges);
             Assert.Null(_payments.LastApply);
         }
 
-        /// <summary>A schedule of a donor without a saved account is saved and answers the account page as RedirectUrl; a failure to open it keeps the save.</summary>
-        /// <param name="fails">Whether the page cannot be opened.</param>
-        [Theory]
-        [InlineData(false)]
-        [InlineData(true)]
-        public async Task SaveDonationAsync_ScheduleWithoutAccount_OpensTheAccountPage(bool fails)
+        /// <summary>A payment method that cannot be used (a refused new card, or a saved one that is not the donor's) answers its refusal and creates nothing.</summary>
+        [Fact]
+        public async Task SaveDonationAsync_PaymentMethodRefused_CreatesNothing()
         {
-            _gateway.HasStoredMethod = false;
-            _gateway.SetupAnswer = new PaymentGatewayResult { PaymentStatusId = (int)PaymentStatus.Pending, RedirectUrl = "https://mm.example/profile#t" };
-            _gateway.Throws = fails;
-            var input = OneTime();
-            input.DonationFrequency = 4;
+            _methods.Resolution = new ResultArgs { StatusCode = ErrorCodes.UnprocessableEntity, StatusMessage = DonorMessages.PaymentMethodNotAccepted, ResultData = new PaymentMethodSavedResult { FailedReason = "Invalid account details!" } };
 
-            var result = await Service().SaveDonationAsync(input);
+            var result = await Service().SaveDonationAsync(OneTime());
 
-            Assert.Equal(ErrorCodes.Created, result.StatusCode);
-            Assert.Equal(ErrorMessages.SavedSuccessfully, result.StatusMessage);
-            var saved = Assert.IsType<GivingSaveResult>(result.ResultData);
-            Assert.Equal(fails ? null : "https://mm.example/profile#t", saved.RedirectUrl);
-            Assert.Equal([nameof(IPaymentGateway.StartAccountSetupAsync)], _gateway.Methods);
-            var request = Assert.Single(_gateway.Requests);
-            Assert.True(request.IsRecurring);
-            Assert.Equal((1396, 0), (request.PartnerUserId, request.DonationId));
-            Assert.Null(_payments.LastApply);
+            Assert.Equal((ErrorCodes.UnprocessableEntity, DonorMessages.PaymentMethodNotAccepted), (result.StatusCode, result.StatusMessage));
+            Assert.Equal("Invalid account details!", Assert.IsType<GivingSaveResult>(result.ResultData).FailedReason);
+            Assert.DoesNotContain(nameof(IGivingRepository.CreateAsync), _repository.Calls);
+            Assert.Empty(_gateway.Charges);
         }
 
         /// <summary>A funded one-time donation answers 201 with the provider's reference; the charge carries the donation, the amount and the set-up ids.</summary>
@@ -177,9 +167,9 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Giving
             Assert.Equal((int)PaymentStatus.Funded, saved.PaymentStatusId);
             Assert.Equal("STUB-1", saved.ProviderReference);
             Assert.Null(saved.FailedReason);
-            var request = Assert.Single(_gateway.Requests);
-            Assert.Equal((501, 100m, 1040, 55, 66), (request.DonationId, request.Amount, request.OrganizationId, request.ProviderOrganizationId!.Value, request.ProviderUserId!.Value));
-            Assert.Equal((501, (int)PaymentStatus.Funded, "STUB-1"), (_payments.LastApply!.DonationId, _payments.LastApply.PaymentStatusId, _payments.LastApply.ProviderReference));
+            var request = Assert.Single(_gateway.Charges);
+            Assert.Equal((501, 100m, 1040, "TOKEN-1"), (request.DonationId, request.Amount, request.OrganizationId, request.Method.Token));
+            Assert.Equal((501, (int)PaymentStatus.Funded, "STUB-1", 31, 42L), (_payments.LastApply!.DonationId, _payments.LastApply.PaymentStatusId, _payments.LastApply.ProviderReference, _payments.LastApply.PaymentMethodId!.Value, _payments.LastApply.ProviderFuzeId!.Value));
         }
 
         /// <summary>A rejected one-time donation answers 422 "Your Payment Was Rejected." with the reason applied to the donation.</summary>
@@ -225,7 +215,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Giving
 
         /// <summary>A failing gateway or repository is a 500 (the donation stays Pending).</summary>
         [Fact]
-        public async Task SaveDonationAsync_Throws_ReturnsInternalServerError()
+        public async Task SaveDonationAsync_Throws_ReturnsServiceUnavailableOrInternalServerError()
         {
             _gateway.Throws = true;
             var gatewayFailure = await Service().SaveDonationAsync(OneTime());
@@ -233,8 +223,8 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Giving
             _repository.Throws = true;
             var repositoryFailure = await Service().SaveDonationAsync(OneTime());
 
-            Assert.Equal(ErrorCodes.InternalServerError, gatewayFailure.StatusCode);
-            Assert.Equal(ErrorMessages.InternalServerError, gatewayFailure.StatusMessage);
+            Assert.Equal(DonorErrorCodes.ServiceUnavailable, gatewayFailure.StatusCode);
+            Assert.Equal(DonorMessages.PaymentProviderUnavailable, gatewayFailure.StatusMessage);
             Assert.Null(_payments.LastApply);
             Assert.Equal(ErrorCodes.InternalServerError, repositoryFailure.StatusCode);
         }

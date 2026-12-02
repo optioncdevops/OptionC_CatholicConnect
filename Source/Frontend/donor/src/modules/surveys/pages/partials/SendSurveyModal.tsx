@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { Send, X } from '@app/components/icons/fontAwesome'
+import { Send, User, UsersRound, X } from '@app/components/icons/fontAwesome'
 import { notify } from '@app/components/feedback'
 import { FormActions } from '@app/components/form'
 import { Show, Stack, Text } from '@app/components/layout'
-import { Badge, Button, Icon, Modal, Tabs } from '@app/components/ui'
+import { Badge, Button, ButtonNavbar, Icon, Modal } from '@app/components/ui'
 import { intToText } from '@app/utilities/valueConvert'
 import { useShareSurvey } from '../../hooks/useSurveys'
 import type { SurveySummary } from '../../types/Survey.types'
@@ -55,11 +55,12 @@ function SendSurveyForm({ survey, pageTitle, onClose }: { survey: SurveySummary;
   return (
     <Stack gap={4}>
       <Text id="txtSendSurveyTitle" tone="muted">{survey.surveyTitle}</Text>
-      <Tabs
-        id="tabsSendSurvey"
+      <ButtonNavbar
+        id="navSendSurvey"
+        ariaLabel="Choose Recipients"
         items={[
-          { key: 'donors', id: 'tabSendSurveyDonors', label: 'Donors', badge: <Badge tone="primary">{intToText(donorIds.length)}</Badge> },
-          { key: 'groups', id: 'tabSendSurveyGroups', label: 'Groups', badge: <Badge tone="primary">{intToText(groupIds.length)}</Badge> },
+          { key: 'donors', id: 'tabSendSurveyDonors', label: <>Donors <Badge tone="primary">{intToText(donorIds.length)}</Badge></>, icon: <Icon as={User} /> },
+          { key: 'groups', id: 'tabSendSurveyGroups', label: <>Groups <Badge tone="primary">{intToText(groupIds.length)}</Badge></>, icon: <Icon as={UsersRound} /> },
         ]}
         value={tab}
         onChange={setTab}

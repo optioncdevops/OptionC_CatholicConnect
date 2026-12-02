@@ -1,4 +1,5 @@
-# End-to-end checks of Donor phase 7 (the Donor dashboard, the Admin dashboard, the Super Admin counters and the donor's notification bell) against
+# End-to-end checks of Donor phase 7 (the Donor dashboard, the Admin dashboard and the donor's notification bell; the Super Admin counters were
+# removed with the SuperAdmin role by script 070, 2026-11-30: case E7-13 now checks that the retired role gets nothing) against
 # a running Donor API and the development database optionccom_ed.
 # Usage (the API must be running in Development; direct: http://localhost:5086, through the gateway: http://localhost:5080/donor):
 #   powershell -File e2e-phase7.ps1 [-BaseUrl http://localhost:5197]
@@ -96,7 +97,7 @@ $monthEnd = $monthStart.AddMonths(1).AddDays(-1)
 $tablesQuery = "SELECT CONCAT((SELECT CONCAT(COUNT(*), ':', CHECKSUM_AGG(CHECKSUM(DonationId, EventId, DonorId, DonorTypeId, DonatedBy, PaymentMethod, Amount, TransactionOn, PaymentStatusId, DonateToOrgId, DonationFequency, FuzeId, IsDeleted))) FROM Donor.Donations), '|', (SELECT CONCAT(COUNT(*), ':', CHECKSUM_AGG(CHECKSUM(InHandId, DonorTypeId, DonatedByGroup, DonatedDonorId, EventId, DonationType, OrganizationId, ReceivedOn, IsOrgDonation))) FROM Donor.InKindOrCashInHand), '|', (SELECT CONCAT(COUNT(*), ':', CHECKSUM_AGG(CHECKSUM(Ref_InHandCashId, Ref_InHandId, Amount))) FROM Donor.Ref_InHandCashDetails), '|', (SELECT CONCAT(COUNT(*), ':', CHECKSUM_AGG(CHECKSUM(Ref_InKindId, Ref_InHandId, GiftQuantity, InkindQuantity, EstimatedAmount))) FROM Donor.Ref_InKindOrGiftDetails), '|', (SELECT CONCAT(COUNT(*), ':', CHECKSUM_AGG(CHECKSUM(Ref_InHandChequeId, Ref_InHandId, ChequeAmount, IsChequeStatus))) FROM Donor.Ref_InHandChequeDetails), '|', (SELECT CONCAT(COUNT(*), ':', CHECKSUM_AGG(CHECKSUM(GroupId, GroupName, OrgId, IsDeleted))) FROM Donor.GroupsDetails), '|', (SELECT CONCAT(COUNT(*), ':', CHECKSUM_AGG(CHECKSUM(GMemberId, GroupId, DonorId, StatusId, IsGroupMemberExit, IsDeleted, IsReaded, Issubscribed))) FROM Donor.DonorGroupMembers), '|', (SELECT CONCAT(COUNT(*), ':', CHECKSUM_AGG(CHECKSUM(CommitmentId, EventId, ItemId, DonatedDonorId, CommittedQuantity, IsItemReceived))) FROM Donor.Commitments), '|', (SELECT CONCAT(COUNT(*), ':', CHECKSUM_AGG(CHECKSUM(SharedId, EventId, GroupId, SharedBy))) FROM Donor.EventsSharedViaGroup), '|', (SELECT CONCAT(COUNT(*), ':', CHECKSUM_AGG(CHECKSUM(EventId, OrgId, EventName, StartDate, EndDate, StatusId, IsDeleted, TargetAmount))) FROM Donor.Event), '|', (SELECT CONCAT(COUNT(*), ':', CHECKSUM_AGG(CHECKSUM(OrganizationId, OrganizationName, CreatedDate, DMSEndDate, IsDMSAccess))) FROM dbo.Organizations))"
 $legacyChecksum = Get-SqlValue $tablesQuery
 
-$endpoints = @('Dashboard/GetDonorDashboard', 'Dashboard/GetAdminDashboard', 'Dashboard/GetSuperAdminDashboard', 'Dashboard/GetNotifications')
+$endpoints = @('Dashboard/GetDonorDashboard', 'Dashboard/GetAdminDashboard', 'Dashboard/GetNotifications')
 
 try
 {
@@ -204,17 +205,17 @@ SELECT CONCAT((SELECT COUNT(*) FROM @H), '|', (SELECT DonationId FROM Donor.Dona
     $donorToken = Get-Token $mail.donor $pass.donor
     $donor3Token = Get-Token $mail.donor3 $pass.donor3
     $saToken = Get-Token $mail.sa $pass.sa
-    Add-Case 'E7-00' 'Setup: organisations A (licence ends in 7 days) and B, their Admins, donors 1, 2 (A) and 3 (B), a deleted donor 4 (A), the SuperAdmin; 7 events of A and 1 of B; an item, a pledge and a money pledge; the family group with a share, the friends group with an open invitation; the donations' 'tokens; 4 in-hand headers' "tokens $([bool]$adminToken)/$([bool]$adminBToken)/$([bool]$donorToken)/$([bool]$donor3Token)/$([bool]$saToken); in-hand $($made[0])" ([bool]$adminToken -and [bool]$adminBToken -and [bool]$donorToken -and [bool]$donor3Token -and [bool]$saToken -and $made[0] -eq '4' -and $moneyPledge -gt 0)
+    Add-Case 'E7-00' 'Setup: organisations A (licence ends in 7 days) and B, their Admins, donors 1, 2 (A) and 3 (B), a deleted donor 4 (A), a retired SuperAdmin account of A (refused at sign-in); 7 events of A and 1 of B; an item, a pledge and a money pledge; the family group with a share, the friends group with an open invitation; the donations' 'tokens; 4 in-hand headers' "tokens $([bool]$adminToken)/$([bool]$adminBToken)/$([bool]$donorToken)/$([bool]$donor3Token)/$([bool]$saToken); in-hand $($made[0])" ([bool]$adminToken -and [bool]$adminBToken -and [bool]$donorToken -and [bool]$donor3Token -and -not [bool]$saToken -and $made[0] -eq '4' -and $moneyPledge -gt 0)
     $afterSetup = Get-SqlValue $tablesQuery
     #endregion
 
     #region Refusals
-    $roleOf = @{ 'Dashboard/GetDonorDashboard' = 'donor'; 'Dashboard/GetAdminDashboard' = 'admin'; 'Dashboard/GetSuperAdminDashboard' = 'sa'; 'Dashboard/GetNotifications' = 'donor' }
-    $tokens = @{ donor = $donorToken; admin = $adminToken; sa = $saToken }
+    $roleOf = @{ 'Dashboard/GetDonorDashboard' = 'donor'; 'Dashboard/GetAdminDashboard' = 'admin'; 'Dashboard/GetNotifications' = 'donor' }
+    $tokens = @{ donor = $donorToken; admin = $adminToken }
     $anonymous = @($endpoints | Where-Object { (Invoke-Api 'GET' $_ $null '').Status -ne 401 })
     $wrongRole = New-Object System.Collections.Generic.List[string]
-    foreach ($endpoint in $endpoints) { foreach ($role in @('donor', 'admin', 'sa')) { if ($role -ne $roleOf[$endpoint]) { $status = (Invoke-Api 'GET' $endpoint $null $tokens[$role]).Status; if ($status -ne 403) { $wrongRole.Add("$endpoint as $role = $status") } } } }
-    Add-Case 'E7-01' "Refusals on the $($endpoints.Count) dashboard endpoints: without a token; with every other role (Donor, Admin, SuperAdmin)" '401 everywhere; 403 for every other role' "not 401: [$($anonymous -join ', ')]; not 403: [$($wrongRole -join ', ')]" ($anonymous.Count -eq 0 -and $wrongRole.Count -eq 0)
+    foreach ($endpoint in $endpoints) { foreach ($role in @('donor', 'admin')) { if ($role -ne $roleOf[$endpoint]) { $status = (Invoke-Api 'GET' $endpoint $null $tokens[$role]).Status; if ($status -ne 403) { $wrongRole.Add("$endpoint as $role = $status") } } } }
+    Add-Case 'E7-01' "Refusals on the $($endpoints.Count) dashboard endpoints: without a token; with the other role (Donor, Admin)" '401 everywhere; 403 for every other role' "not 401: [$($anonymous -join ', ')]; not 403: [$($wrongRole -join ', ')]" ($anonymous.Count -eq 0 -and $wrongRole.Count -eq 0)
     #endregion
 
     #region Donor dashboard
@@ -270,10 +271,10 @@ SELECT CONCAT((SELECT COUNT(*) FROM @H), '|', (SELECT DonationId FROM Donor.Dona
     Add-Case 'E7-12' 'Scope: Admin B sees organisation B only (500.00, top donor 3, no event of A)' "200 500.00 [$donor3Id]" "$($b.Status) $(Money $b.Data.funds.overallAmount) [$((Ids $b.Data.topDonors 'donorId') -join ',')]" ($b.Status -eq 200 -and [decimal]$b.Data.funds.overallAmount -eq 500 -and ((Ids $b.Data.topDonors 'donorId') -join ',') -eq "$donor3Id")
     #endregion
 
-    #region Super Admin
-    $s = Invoke-Api 'GET' 'Dashboard/GetSuperAdminDashboard' $null $saToken
-    $orgCounts = (Get-SqlValue "SELECT CONCAT((SELECT COUNT(*) FROM dbo.Organizations), '/', (SELECT COUNT(*) FROM dbo.Organizations WHERE CreatedDate >= DATEFROMPARTS(YEAR(GETDATE()), 1, 1)))").Split('/')
-    Add-Case 'E7-13' 'Super Admin counters: every organisation and those created this year (both test organisations among them)' "200 $($orgCounts[0]) / $($orgCounts[1]) (>= 2)" "$($s.Status) $($s.Data.overallCount) / $($s.Data.yearToDateCount)" ($s.Status -eq 200 -and [int]$s.Data.overallCount -eq [int]$orgCounts[0] -and [int]$s.Data.yearToDateCount -eq [int]$orgCounts[1] -and [int]$s.Data.yearToDateCount -ge 2)
+    #region Retired SuperAdmin (script 070)
+    $saSignIn = Invoke-Api 'POST' 'Authentication/SignIn' @{ email = $mail.sa; password = $pass.sa } ''
+    $s = Invoke-Api 'GET' 'Dashboard/GetSuperAdminDashboard' $null $adminToken
+    Add-Case 'E7-13' 'Retired SuperAdmin: the account gets no token at sign-in (role-1 memberships grant nothing) and the removed counters endpoint is gone' 'no token; 404' "$($saSignIn.Status) token $([bool]$saSignIn.Data.token); $($s.Status)" (-not [bool]$saSignIn.Data.token -and $s.Status -eq 404)
     #endregion
 
     $afterDashboards = Get-SqlValue $tablesQuery

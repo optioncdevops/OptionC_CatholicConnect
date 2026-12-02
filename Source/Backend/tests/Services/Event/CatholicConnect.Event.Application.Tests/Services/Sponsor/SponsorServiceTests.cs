@@ -85,6 +85,36 @@ namespace CatholicConnect.Event.Application.Tests.Services.Sponsor
         }
 
         [Fact]
+        public async Task GetSponsorshipTypesAsync_Success_ReturnsTheList()
+        {
+            _repository.Types = [new EventLookupResult { Id = 7, Name = "Title Sponsor" }];
+
+            var result = await Service().GetSponsorshipTypesAsync(3);
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Same(_repository.Types, result.ResultData);
+            Assert.Equal(3, _repository.ReceivedEventId);
+        }
+
+        [Fact]
+        public async Task GetSponsorshipTypesAsync_NoUser_ReturnsUnAuthorized()
+        {
+            var result = await Service(TestUsers.Anonymous()).GetSponsorshipTypesAsync(3);
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+        }
+
+        [Fact]
+        public async Task GetSponsorshipTypesAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service().GetSponsorshipTypesAsync(3);
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+        }
+
+        [Fact]
         public async Task GetSponsorByIdAsync_NotFound_ReturnsNotFound()
         {
             var result = await Service().GetSponsorByIdAsync(3, 4);
@@ -191,6 +221,7 @@ namespace CatholicConnect.Event.Application.Tests.Services.Sponsor
         [InlineData(ContentSaveStatus.UserInvalid, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
         [InlineData(ContentSaveStatus.Completed, ErrorCodes.Conflict, EventMessages.EventCompleted)]
         [InlineData(ContentSaveStatus.ModuleDisabled, ErrorCodes.Conflict, EventMessages.SponsorsDisabled)]
+        [InlineData(ContentSaveStatus.LookupInvalid, ErrorCodes.UnprocessableEntity, EventMessages.SponsorshipTypeInvalid)]
         [InlineData(ContentSaveStatus.PhotoLimit, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
         public async Task AddSponsorAsync_Refused_MapsTheStatus(ContentSaveStatus status, int code, string message)
         {
@@ -239,6 +270,7 @@ namespace CatholicConnect.Event.Application.Tests.Services.Sponsor
         [InlineData(ContentSaveStatus.UserInvalid, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
         [InlineData(ContentSaveStatus.Completed, ErrorCodes.Conflict, EventMessages.EventCompleted)]
         [InlineData(ContentSaveStatus.ModuleDisabled, ErrorCodes.Conflict, EventMessages.SponsorsDisabled)]
+        [InlineData(ContentSaveStatus.LookupInvalid, ErrorCodes.UnprocessableEntity, EventMessages.SponsorshipTypeInvalid)]
         [InlineData(ContentSaveStatus.PhotoLimit, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
         public async Task UpdateSponsorAsync_Refused_MapsTheStatus(ContentSaveStatus status, int code, string message)
         {

@@ -4,6 +4,7 @@ import type { Option } from '@app/components/form'
 import type { BadgeTone } from '@app/components/ui'
 import { ApiError } from '@app/config/httpClient'
 import { isoDatePart } from '@app/utilities/dateFormat'
+import { formatUsZip } from '@app/utilities/inputFormat'
 import { toPhoneDigits } from '@app/utilities/phoneFormat'
 import { emptyToUndefined, idToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
@@ -110,14 +111,14 @@ export const toFormValues = (donor: DonorProfile): DonorFormValues => ({
   physicalAddress2: donor.physicalAddress2 ?? '',
   physicalCity: donor.physicalCity ?? '',
   physicalState: idToText(donor.physicalState),
-  physicalZipCode: donor.physicalZipCode ?? '',
+  physicalZipCode: formatUsZip(donor.physicalZipCode),
   physicalCountry: idToText(donor.physicalCountry),
   sameAsPhysicalAddress: donor.sameAsPhysicalAddress,
   mailingAddress1: donor.mailingAddress1 ?? '',
   mailingAddress2: donor.mailingAddress2 ?? '',
   mailingCity: donor.mailingCity ?? '',
   mailingState: idToText(donor.mailingState),
-  mailingZipCode: donor.mailingZipCode ?? '',
+  mailingZipCode: formatUsZip(donor.mailingZipCode),
   mailingCountry: idToText(donor.mailingCountry),
   educationLevel: donor.educationLevel ?? '',
   collegeAttended: donor.collegeAttended ?? '',
@@ -201,9 +202,9 @@ export const toStateCodeOptions = (states: readonly LookupItem[] | undefined): O
 
 /** The values of the Edit Row dialog from a preview row. */
 export const toImportFormValues = (row: DonorImportPreviewRow): DonorImportFields => ({
-  firstName: row.firstName, lastName: row.lastName, gender: row.gender, email: row.email, dateOfBirth: row.dateOfBirth, phoneNumber: row.phoneNumber,
+  firstName: row.firstName, lastName: row.lastName, gender: row.gender, email: row.email, dateOfBirth: row.dateOfBirth, phoneNumber: toPhoneDigits(row.phoneNumber),
   joinDate: row.joinDate, physicalAddress1: row.physicalAddress1, physicalAddress2: row.physicalAddress2, physicalCity: row.physicalCity, physicalState: row.physicalState,
-  physicalZipCode: row.physicalZipCode, homeNumber: row.homeNumber, workNumber: row.workNumber, educationLevel: row.educationLevel, collegeAttended: row.collegeAttended,
+  physicalZipCode: formatUsZip(row.physicalZipCode), homeNumber: toPhoneDigits(row.homeNumber), workNumber: toPhoneDigits(row.workNumber), educationLevel: row.educationLevel, collegeAttended: row.collegeAttended,
   highSchoolAttended: row.highSchoolAttended, occupation: row.occupation, interests: row.interests,
 })
 

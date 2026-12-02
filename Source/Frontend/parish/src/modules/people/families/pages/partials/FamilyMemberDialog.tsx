@@ -82,12 +82,12 @@ export function FamilyMemberDialog({ open, initial, codeRequired, headTaken, use
           <FormSelect control={control} id="ddlEthnicity" name="ethnicityId" label="Ethnicity" required clearable={false} placeholder="Select ethnicity" options={options.ethnicities.map((item) => ({ value: idToText(item.id), label: item.name }))} />
           <FormSelect control={control} id="ddlRelationship" name="relationshipTypeId" label="Relationship" required clearable={false} placeholder="Select relationship" options={options.relationshipTypes.map((item) => ({ value: idToText(item.id), label: item.name }))} />
           <FormTextField control={control} id="txtMemberEmail" name="email" label="Email" type="email" placeholder="Enter email" maxLength={FAMILY_MEMBER_FIELD_LIMITS.email} autoComplete="off" />
-          <FormTextField control={control} id="txtMobileNumber" name="mobile" label="Mobile Number" type="tel" required placeholder="Enter mobile number" maxLength={FAMILY_MEMBER_FIELD_LIMITS.phone} />
+          <FormTextField control={control} id="txtMobileNumber" name="mobile" label="Mobile Number" type="tel" required inputFormat="phone" placeholder="Enter mobile number" />
           <FormSelect control={control} id="ddlBloodGroup" name="bloodGroupId" label="Blood Group" required clearable={false} placeholder="Select blood group" options={options.bloodGroups.map((item) => ({ value: idToText(item.id), label: item.code }))} />
           <FormSelect control={control} id="ddlMaritalStatus" name="maritalStatus" label="Marital Status" placeholder="Select marital status" options={MARITAL_OPTIONS} />
         </FormGrid>
         <FormCheckbox control={control} id="chkIsHead" name="isHead" label="Head Of The Family" hint="At most one member is the head; the first member becomes the head when none is chosen." />
-        <FormCheckbox control={control} id="chkHasPortalAccess" name="hasPortalAccess" label="Portal Sign-In Access" hint="A sign-in account is created with the email and password below." />
+        <FormCheckbox fieldAligned control={control} id="chkHasPortalAccess" name="hasPortalAccess" label="Portal Sign-In Access" hint="A sign-in account is created with the email and password below." />
         <Show when={hasPortalAccess}>
           <FormGrid cols={2}>
             <FormTextField control={control} id="txtLoginEmail" name="loginEmail" label="Sign-In Email" type="email" required placeholder="Enter sign-in email" maxLength={FAMILY_MEMBER_FIELD_LIMITS.email} autoComplete="off" />

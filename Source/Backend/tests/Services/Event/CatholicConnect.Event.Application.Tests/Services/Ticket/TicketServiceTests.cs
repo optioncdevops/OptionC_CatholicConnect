@@ -15,7 +15,7 @@ namespace CatholicConnect.Event.Application.Tests.Services.Ticket
 
         private static TicketDTO Ticket()
         {
-            return new TicketDTO { TicketTypeId = 4, IsPaid = true, Price = 25m, Quantity = 60, SalesStartDate = "2030-01-01", SalesStartTime = "09:00", SalesEndDate = "2030-01-10", SalesEndTime = "18:00", MinPerOrder = 1, MaxPerOrder = 10 };
+            return new TicketDTO { TicketName = "General", IsPaid = true, Price = 25m, Quantity = 60, SalesStartDate = "2030-01-01", SalesStartTime = "09:00", SalesEndDate = "2030-01-10", SalesEndTime = "18:00", MinPerOrder = 1, MaxPerOrder = 10 };
         }
 
         [Fact]

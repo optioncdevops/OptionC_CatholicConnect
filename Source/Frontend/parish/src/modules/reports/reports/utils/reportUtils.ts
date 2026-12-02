@@ -1,5 +1,6 @@
 import type { Datum } from '@app/components/charts'
 import type { TableState } from '@app/components/dataTable'
+import type { FieldOption } from '@app/components/formControls'
 import type { LabelSheetItem, PrintableTableColumn } from '@app/components/ui'
 import { formatDate, formatDateTime, monthEndIsoDate, monthName, monthStartIsoDate, shiftIsoDate, todayIsoDate } from '@app/utilities/dateFormat'
 import { emptyToUndefined, intToText, joinFilled, toNumberOrUndefined, toPositiveInt } from '@app/utilities/valueConvert'
@@ -43,7 +44,7 @@ import type {
   ReportRangeQuery,
   ReportRequest,
   SacramentReportRowBase,
-  SelectedCertificateTemplate,
+  CertificateTemplateOption,
 } from '../types/Report.types'
 import { REPORT_CHOICES } from '../validators/Report.validator'
 
@@ -539,9 +540,13 @@ const CERTIFICATE_SACRAMENT: Readonly<Record<CertificateReportName, number>> = O
   [REPORT_VIEWER.matrimonyCertificate]: 4,
 })
 
-/** The template code the parish prints this certificate with (Report Settings), or `undefined` when it is not known (the Report API then uses its standard layout). */
-export const certificateTemplateCode = (templates: readonly SelectedCertificateTemplate[] | undefined, reportName: CertificateReportName): string | undefined =>
-  templates?.find((template) => template.sacramentType === CERTIFICATE_SACRAMENT[reportName])?.code
+/** The templates this certificate can be printed with (built-in and the parish's own, Report Settings), as the choices of the page's Template select (the code is the value). */
+export const certificateTemplateChoices = (templates: readonly CertificateTemplateOption[] | undefined, reportName: CertificateReportName): FieldOption[] =>
+  (templates ?? []).filter((template) => template.sacramentType === CERTIFICATE_SACRAMENT[reportName]).map((template) => ({ value: template.code, label: template.name }))
+
+/** The template code the parish prints this certificate with by default (Report Settings), or `undefined` when it is not known (the Report API then uses its standard layout). */
+export const defaultCertificateTemplateCode = (templates: readonly CertificateTemplateOption[] | undefined, reportName: CertificateReportName): string | undefined =>
+  templates?.find((template) => template.sacramentType === CERTIFICATE_SACRAMENT[reportName] && template.isSelected)?.code
 
 /** The report URL of a sacrament certificate of one entry in the parish's template (`ConfirmationCertificate?id=7&template=Standard`); without a template, only the id. */
 export const toCertificateReportUrl = (reportName: CertificateReportName, id: number, template?: string): string => {

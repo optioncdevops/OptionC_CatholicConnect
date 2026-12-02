@@ -7,11 +7,13 @@ export interface ChecklistTask {
   dueDate: string | null
   categoryId: number | null
   categoryName: string | null
-  assignedUserId: number | null
-  assignedUserName: string | null
+  assignedContactId: number | null
+  assignedName: string | null
   isCompleted: boolean
   completedAt: string | null
   isImportant: boolean
+  /** 0 Not Started, 1 In Progress, 2 On Hold (Completed is the Done flag, not a status). */
+  taskStatus: number
   /** The place of a pending task in the order. */
   sortOrder: number
   createdByName: string | null
@@ -25,6 +27,8 @@ export interface ChecklistHeader {
   isCompleted: boolean
   /** False when the Checklist module is switched off in the Event Settings of the event: every write is refused (409). */
   isModuleEnabled: boolean
+  /** The first day of the event in its time zone, the earliest due date. */
+  eventStartDate: string
   /** The last day of the event in its time zone, the latest due date. */
   eventEndDate: string
 }
@@ -46,7 +50,7 @@ export interface ChecklistLookup {
 export interface ChecklistForm extends ChecklistHeader {
   task: ChecklistTask | null
   categories: ChecklistLookup[]
-  users: ChecklistLookup[]
+  contacts: ChecklistLookup[]
 }
 
 /** The body of `Checklist/SaveTask` and `Checklist/UpdateTask`; the event and the task ids travel in the query string. */
@@ -54,8 +58,15 @@ export interface ChecklistTaskInput {
   title: string
   dueDate: string | null
   categoryId: number | null
-  assignedUserId: number | null
+  assignedContactId: number | null
   isCompleted: boolean
+  /** 0 Not Started, 1 In Progress, 2 On Hold. */
+  taskStatus: number
+}
+
+/** The body of `Checklist/SetTaskStatus`: Completed is not a status. */
+export interface ChecklistStatusInput {
+  taskStatus: number
 }
 
 /** The body of `Checklist/SaveTaskOrder`: every pending task of the event in the new order. */
@@ -68,7 +79,9 @@ export interface ChecklistFormValues {
   title: string
   dueDate: string
   categoryId: string | null
-  assignedUserId: string | null
+  assignedContactId: string | null
+  /** The status as the text of a select: `0`, `1` or `2`. */
+  taskStatus: string
   isCompleted: boolean
 }
 
@@ -85,3 +98,6 @@ export interface ChecklistEventPick {
 export interface ChecklistEventPickQuery extends PageQuery {
   tab: 0
 }
+
+/** Which tasks the list shows: every task, the pending ones in their order, or the completed ones. */
+export type ChecklistFilter = 'all' | 'pending' | 'completed'

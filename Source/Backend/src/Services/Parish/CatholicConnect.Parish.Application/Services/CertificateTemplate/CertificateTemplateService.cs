@@ -1,21 +1,20 @@
 namespace CatholicConnect.Parish.Application.Services.CertificateTemplate
 {
     /// <summary>
-    /// Business logic of the Report Settings page of the Parish microservice: the certificate templates of each sacrament and the one the parish prints.
+    /// Business logic of the Report Settings page of the Parish microservice: the certificate templates of each sacrament (built-in and the parish's own), the one
+    /// the parish prints, and the parish templates created, renamed and deleted there (their layouts are designed and saved through the Report API designer).
     /// Service Responsibility:
-    /// - Checks the signed-in user, calls ICertificateTemplateRepository, stores and removes the preview images of custom templates under the service
-    ///   file root, answers every outcome with a catalog StatusCode and StatusMessage and logs failures.
+    /// - Checks the signed-in user, calls ICertificateTemplateRepository, answers every outcome with a catalog StatusCode and StatusMessage and logs failures.
     /// </summary>
     /// <param name="repository">The certificate template repository.</param>
-    /// <param name="fileHandler">The file handler of the service file root.</param>
     /// <param name="userContext">The signed-in user.</param>
     /// <param name="logger">The logger.</param>
-    public class CertificateTemplateService(ICertificateTemplateRepository repository, IFileHandlerService fileHandler, UserContextData userContext, ILogger<CertificateTemplateService> logger): ICertificateTemplateService
+    public class CertificateTemplateService(ICertificateTemplateRepository repository, UserContextData userContext, ILogger<CertificateTemplateService> logger): ICertificateTemplateService
     {
         #region GET Methods
 
         /// <summary>
-        /// Returns every active certificate template with the one the parish prints marked.
+        /// Returns every active certificate template the parish sees (the built-in ones and its own) with the one it prints marked.
         /// </summary>
         /// <remarks>
         /// Purpose: Fill the Report Settings page.
@@ -54,18 +53,18 @@ namespace CatholicConnect.Parish.Application.Services.CertificateTemplate
         }
 
         /// <summary>
-        /// Returns the template code the parish prints each sacrament's certificate with.
+        /// Returns the templates a certificate can be printed with and the one the parish prints by default.
         /// </summary>
         /// <remarks>
-        /// Purpose: Tell the certificate pages which layout to ask the Report API for.
-        /// Request Flow: CertificateTemplateController.GetSelectedCertificateTemplates() -> CertificateTemplateService.GetSelectedTemplatesAsync() -> ICertificateTemplateRepository.GetSelectedTemplatesAsync().
-        /// Validation Details: The request must carry a user (no feature right: the answer holds the template codes and no personal data).
-        /// Business Logic: None beyond the read.
-        /// Repository Interaction: Calls ICertificateTemplateRepository.GetSelectedTemplatesAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the codes; UnAuthorized; InternalServerError (logged).
+        /// Purpose: The template choice of the certificate pages (the person's certificate is previewed in the chosen template before it is printed).
+        /// Request Flow: CertificateTemplateController.GetCertificateTemplateOptions() -> CertificateTemplateService.GetTemplateOptionsAsync() -> ICertificateTemplateRepository.GetTemplatesAsync().
+        /// Validation Details: The request must carry a user (no feature right: the answer holds template names and codes, no personal data).
+        /// Business Logic: The same list as Report Settings: the built-in templates and the parish's own, with the parish's choice marked as selected.
+        /// Repository Interaction: Calls ICertificateTemplateRepository.GetTemplatesAsync().
+        /// Response Details: Success with "Data Retrieved Successfully." and the list; UnAuthorized; InternalServerError (logged).
         /// </remarks>
-        /// <returns>The result with the selected codes.</returns>
-        public async Task<ResultArgs> GetSelectedTemplatesAsync()
+        /// <returns>The result with the templates.</returns>
+        public async Task<ResultArgs> GetTemplateOptionsAsync()
         {
             var result = new ResultArgs();
             try
@@ -77,73 +76,14 @@ namespace CatholicConnect.Parish.Application.Services.CertificateTemplate
                 }
                 else
                 {
-                    result.ResultData = await repository.GetSelectedTemplatesAsync();
+                    result.ResultData = await repository.GetTemplatesAsync();
                     result.StatusCode = ErrorCodes.Success;
                     result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
                 }
             }
             catch (Exception ex)
             {
-                AppLogger.LogError(logger, ex, ParishLogMessages.GetSelectedCertificateTemplatesFailed, userContext.ParishId);
-                result.StatusCode = ErrorCodes.InternalServerError;
-                result.StatusMessage = ErrorMessages.InternalServerError;
-            }
-
-            return result;
-        }
-
-        /// <summary>
-        /// Returns the preview image of a template the parish may use, as a file.
-        /// </summary>
-        /// <remarks>
-        /// Purpose: Show the image on a template tile of the Report Settings page; the browser never receives a path.
-        /// Request Flow: CertificateTemplateController.GetCertificateTemplateImage() -> CertificateTemplateService.GetTemplateImageAsync() -> ICertificateTemplateRepository.GetTemplateFileAsync() and IFileHandlerService.GetFileAsync().
-        /// Validation Details: The request must carry a user; FeatureAccessFilter checked the right on Report Settings.
-        /// Business Logic: Reads the file under the service file root only; a template without an image, one of another parish, or a missing file answers NotFound.
-        /// Repository Interaction: Calls ICertificateTemplateRepository.GetTemplateFileAsync().
-        /// Response Details: Success with a FileDownloadResult (image/png or image/jpeg); UnAuthorized; NotFound; InternalServerError (logged).
-        /// </remarks>
-        /// <param name="templateId">The template identifier.</param>
-        /// <returns>The result with the file.</returns>
-        public async Task<ResultArgs> GetTemplateImageAsync(int templateId)
-        {
-            var result = new ResultArgs();
-            try
-            {
-                if (userContext.UserId <= 0)
-                {
-                    result.StatusCode = ErrorCodes.UnAuthorized;
-                    result.StatusMessage = ErrorMessages.UnAuthorized;
-                }
-                else
-                {
-                    var file = await repository.GetTemplateFileAsync(templateId);
-                    byte[]? content = file is null ? null : await fileHandler.GetFileAsync(ParishFilePaths.CertificateTemplateFolder, file.StoredFileName);
-                    if (file is not null && content is null)
-                    {
-                        AppLogger.LogWarning(logger, null, ParishLogMessages.CertificateTemplateImageMissing, templateId, userContext.ParishId);
-                    }
-
-                    if (file is null || content is null)
-                    {
-                        result.StatusCode = ErrorCodes.NotFound;
-                        result.StatusMessage = ErrorMessages.NoRecordFound;
-                    }
-                    else
-                    {
-                        result.StatusCode = ErrorCodes.Success;
-                        result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
-                        result.ResultData = new FileDownloadResult
-                        {
-                            Content = content,
-                            ContentType = string.Equals(Path.GetExtension(file.StoredFileName), ParishSettingLimits.PngExtension, StringComparison.OrdinalIgnoreCase) ? ParishFilePaths.PngContentType : ParishFilePaths.JpegContentType
-                        };
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                AppLogger.LogError(logger, ex, ParishLogMessages.GetCertificateTemplateImageFailed, templateId, userContext.ParishId);
+                AppLogger.LogError(logger, ex, ParishLogMessages.GetCertificateTemplateOptionsFailed, userContext.ParishId);
                 result.StatusCode = ErrorCodes.InternalServerError;
                 result.StatusMessage = ErrorMessages.InternalServerError;
             }
@@ -156,65 +96,53 @@ namespace CatholicConnect.Parish.Application.Services.CertificateTemplate
         #region POST Methods
 
         /// <summary>
-        /// Stores the preview image and adds a custom template of the parish.
+        /// Creates a parish template, blank or as an independent copy of a template the parish sees.
         /// </summary>
         /// <remarks>
-        /// Purpose: The Save action of the Add Template page of Report Settings.
-        /// Request Flow: CertificateTemplateController.SaveCustomCertificateTemplate() -> CertificateTemplateService.AddCustomTemplateAsync() -> IFileHandlerService.SaveFileAsAsync() and ICertificateTemplateRepository.AddCustomTemplateAsync().
-        /// Validation Details: CustomCertificateTemplateDTOValidator ran before the action (name, description, PNG or JPEG image of at most 2 MB); the request must carry a user.
-        /// Business Logic: Stores the image under a server-chosen name in the certificate template folder, then records the template; the image of a refused or failed insert is removed.
-        /// Repository Interaction: Calls ICertificateTemplateRepository.AddCustomTemplateAsync().
-        /// Response Details: Created with the new id and "Saved Successfully."; BadRequest without an image; UnAuthorized; NotFound; Conflict ParishMessages.CertificateTemplateNameExists; InternalServerError (logged).
+        /// Purpose: The New Template and Copy Template actions of the Report Settings page; the new template is then designed in the Report API designer.
+        /// Request Flow: CertificateTemplateController.CreateCertificateTemplate() -> CertificateTemplateService.CreateTemplateAsync() -> ICertificateTemplateRepository.CreateTemplateAsync().
+        /// Validation Details: CertificateTemplateCreateDTOValidator ran before the action; the request must carry a user; FeatureAccessFilter checked Read/Write on Report Settings.
+        /// Business Logic: The template belongs to the signed-in user's parish. A copy is independent: editing it never changes the source. The procedure refuses a
+        /// source of another sacrament, of another parish or inactive (422) and a name already used by an active template of the parish for the sacrament (409).
+        /// Repository Interaction: Calls ICertificateTemplateRepository.CreateTemplateAsync().
+        /// Response Details: Created "Saved Successfully." with the CertificateTemplateCreateResult (Id, Code); NotFound "No Record Found."; UnprocessableEntity
+        /// ParishMessages.CertificateTemplateSourceInvalid; Conflict ParishMessages.CertificateTemplateNameExists; UnAuthorized; InternalServerError (logged).
         /// </remarks>
-        /// <param name="input">The sacrament, name, description and image.</param>
-        /// <returns>The result with the outcome.</returns>
-        public async Task<ResultArgs> AddCustomTemplateAsync(CustomCertificateTemplateDTO input)
+        /// <param name="input">The sacrament, the name, the description and the template to copy (or none).</param>
+        /// <returns>The result with the API's message and the new template.</returns>
+        public async Task<ResultArgs> CreateTemplateAsync(CertificateTemplateCreateDTO input)
         {
             ArgumentNullException.ThrowIfNull(input);
             var result = new ResultArgs();
-            string? storedName = null;
-            string? staleFile = null;
             try
             {
-                if (userContext.UserId <= 0 || input.Image is not { Length: > 0 })
+                if (userContext.UserId <= 0)
                 {
-                    result.StatusCode = userContext.UserId <= 0 ? ErrorCodes.UnAuthorized : ErrorCodes.BadRequest;
-                    result.StatusMessage = userContext.UserId <= 0 ? ErrorMessages.UnAuthorized : ParishMessages.CertificateTemplateImageRequired;
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
                 }
                 else
                 {
-                    storedName = await fileHandler.SaveFileAsAsync(input.Image, ParishFilePaths.CertificateTemplateFolder, $"{Guid.NewGuid():N}{Path.GetExtension(input.Image.FileName).ToLowerInvariant()}");
-                    var saved = await repository.AddCustomTemplateAsync(input, Path.GetFileName(input.Image.FileName), storedName);
-                    (result.StatusCode, result.StatusMessage) = saved.Result > 0 ? (ErrorCodes.Created, ErrorMessages.SavedSuccessfully) : (CertificateTemplateSaveStatus)saved.Result switch
+                    var created = await repository.CreateTemplateAsync(input);
+                    (result.StatusCode, result.StatusMessage) = (CertificateTemplateSaveStatus)created.Result switch
                     {
+                        CertificateTemplateSaveStatus.Done => (ErrorCodes.Created, ErrorMessages.SavedSuccessfully),
                         CertificateTemplateSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
-                        CertificateTemplateSaveStatus.DuplicateName => (ErrorCodes.Conflict, ParishMessages.CertificateTemplateNameExists),
-                        CertificateTemplateSaveStatus.InvalidTemplate => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
-                        CertificateTemplateSaveStatus.Done => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        CertificateTemplateSaveStatus.InvalidTemplate => (ErrorCodes.UnprocessableEntity, ParishMessages.CertificateTemplateSourceInvalid),
+                        CertificateTemplateSaveStatus.NameExists => (ErrorCodes.Conflict, ParishMessages.CertificateTemplateNameExists),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
-                    result.ResultData = saved.Result > 0 ? saved.Result : null;
-                    staleFile = saved.Result > 0 ? null : storedName;
+                    if (result.StatusCode == ErrorCodes.Created)
+                    {
+                        result.ResultData = created;
+                    }
                 }
             }
             catch (Exception ex)
             {
-                AppLogger.LogError(logger, ex, ParishLogMessages.SaveCustomCertificateTemplateFailed, input.SacramentType, userContext.ParishId, userContext.UserId);
+                AppLogger.LogError(logger, ex, ParishLogMessages.CreateCertificateTemplateFailed, input.SacramentType, userContext.ParishId, userContext.UserId);
                 result.StatusCode = ErrorCodes.InternalServerError;
                 result.StatusMessage = ErrorMessages.InternalServerError;
-                staleFile = storedName;
-            }
-
-            if (staleFile is not null)
-            {
-                try
-                {
-                    fileHandler.DeleteFile(Path.Combine(ParishFilePaths.CertificateTemplateFolder, staleFile));
-                }
-                catch (Exception ex)
-                {
-                    AppLogger.LogWarning(logger, ex, ParishLogMessages.CertificateTemplateImageCleanupFailed, staleFile);
-                }
             }
 
             return result;
@@ -256,7 +184,7 @@ namespace CatholicConnect.Parish.Application.Services.CertificateTemplate
                         CertificateTemplateSaveStatus.Done => (ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully),
                         CertificateTemplateSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                         CertificateTemplateSaveStatus.InvalidTemplate => (ErrorCodes.UnprocessableEntity, ParishMessages.CertificateTemplateInvalid),
-                        CertificateTemplateSaveStatus.DuplicateName => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        CertificateTemplateSaveStatus.NameExists => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                 }
@@ -271,28 +199,24 @@ namespace CatholicConnect.Parish.Application.Services.CertificateTemplate
             return result;
         }
 
-        #endregion PUT Methods
-
-        #region DELETE Methods
-
         /// <summary>
-        /// Deletes a custom template of the parish and its preview image.
+        /// Renames a parish template and changes its description.
         /// </summary>
         /// <remarks>
-        /// Purpose: The delete action of a custom template tile on the Report Settings page.
-        /// Request Flow: CertificateTemplateController.DeleteCustomCertificateTemplate() -> CertificateTemplateService.DeleteCustomTemplateAsync() -> ICertificateTemplateRepository.DeleteCustomTemplateAsync() and IFileHandlerService.DeleteFile().
-        /// Validation Details: The request must carry a user; FeatureAccessFilter checked Read/Write on Report Settings.
-        /// Business Logic: Deletes the row first (a catalog layout or a template of another parish is NotFound; a parish that printed with it falls back to the
-        /// default), then the image it named; an image that cannot be removed is logged and does not fail the delete.
-        /// Repository Interaction: Calls ICertificateTemplateRepository.DeleteCustomTemplateAsync().
-        /// Response Details: Success with "Deleted Successfully."; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Purpose: The Edit action of a parish template on the Report Settings page.
+        /// Request Flow: CertificateTemplateController.UpdateCertificateTemplate() -> CertificateTemplateService.UpdateTemplateAsync() -> ICertificateTemplateRepository.UpdateTemplateAsync().
+        /// Validation Details: CertificateTemplateUpdateDTOValidator ran before the action; the request must carry a user; FeatureAccessFilter checked Read/Write on Report Settings.
+        /// Business Logic: Only an active template of the signed-in user's parish can be renamed (a built-in template or one of another parish answers NotFound);
+        /// the name must stay unique among the parish's active templates of the sacrament (409).
+        /// Repository Interaction: Calls ICertificateTemplateRepository.UpdateTemplateAsync().
+        /// Response Details: Success "Updated Successfully."; NotFound "No Record Found."; Conflict ParishMessages.CertificateTemplateNameExists; UnAuthorized; InternalServerError (logged).
         /// </remarks>
-        /// <param name="templateId">The template identifier.</param>
-        /// <returns>The result with the outcome.</returns>
-        public async Task<ResultArgs> DeleteCustomTemplateAsync(int templateId)
+        /// <param name="input">The parish template, its name and description.</param>
+        /// <returns>The result with the API's message.</returns>
+        public async Task<ResultArgs> UpdateTemplateAsync(CertificateTemplateUpdateDTO input)
         {
+            ArgumentNullException.ThrowIfNull(input);
             var result = new ResultArgs();
-            string? staleFile = null;
             try
             {
                 if (userContext.UserId <= 0)
@@ -302,35 +226,73 @@ namespace CatholicConnect.Parish.Application.Services.CertificateTemplate
                 }
                 else
                 {
-                    var deleted = await repository.DeleteCustomTemplateAsync(templateId);
+                    var saved = await repository.UpdateTemplateAsync(input);
+                    (result.StatusCode, result.StatusMessage) = (CertificateTemplateSaveStatus)saved.Result switch
+                    {
+                        CertificateTemplateSaveStatus.Done => (ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully),
+                        CertificateTemplateSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
+                        CertificateTemplateSaveStatus.NameExists => (ErrorCodes.Conflict, ParishMessages.CertificateTemplateNameExists),
+                        CertificateTemplateSaveStatus.InvalidTemplate => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
+                    };
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, ParishLogMessages.UpdateCertificateTemplateFailed, input.Id, userContext.ParishId, userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        #endregion PUT Methods
+
+        #region DELETE Methods
+
+        /// <summary>
+        /// Deletes a parish template; the parish then prints its default layout where it had chosen it.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Delete action of a parish template on the Report Settings page (after the page asked for confirmation).
+        /// Request Flow: CertificateTemplateController.DeleteCertificateTemplate() -> CertificateTemplateService.DeleteTemplateAsync() -> ICertificateTemplateRepository.DeleteTemplateAsync().
+        /// Validation Details: The request must carry a user; FeatureAccessFilter checked Read/Write on Report Settings.
+        /// Business Logic: Only an active template of the signed-in user's parish can be deleted (a built-in template or one of another parish answers NotFound);
+        /// the procedure also removes the parish's choice of it in the same transaction.
+        /// Repository Interaction: Calls ICertificateTemplateRepository.DeleteTemplateAsync().
+        /// Response Details: Success "Deleted Successfully."; NotFound "No Record Found."; UnAuthorized; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="id">The parish template.</param>
+        /// <returns>The result with the API's message.</returns>
+        public async Task<ResultArgs> DeleteTemplateAsync(int id)
+        {
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else
+                {
+                    var deleted = await repository.DeleteTemplateAsync(id);
                     (result.StatusCode, result.StatusMessage) = (CertificateTemplateSaveStatus)deleted.Result switch
                     {
                         CertificateTemplateSaveStatus.Done => (ErrorCodes.Success, ErrorMessages.DeleteSuccess),
                         CertificateTemplateSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                         CertificateTemplateSaveStatus.InvalidTemplate => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
-                        CertificateTemplateSaveStatus.DuplicateName => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
+                        CertificateTemplateSaveStatus.NameExists => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed)
                     };
-                    staleFile = (CertificateTemplateSaveStatus)deleted.Result == CertificateTemplateSaveStatus.Done ? deleted.StoredFileName : null;
                 }
             }
             catch (Exception ex)
             {
-                AppLogger.LogError(logger, ex, ParishLogMessages.DeleteCustomCertificateTemplateFailed, templateId, userContext.ParishId);
+                AppLogger.LogError(logger, ex, ParishLogMessages.DeleteCertificateTemplateFailed, id, userContext.ParishId, userContext.UserId);
                 result.StatusCode = ErrorCodes.InternalServerError;
                 result.StatusMessage = ErrorMessages.InternalServerError;
-            }
-
-            if (staleFile is not null)
-            {
-                try
-                {
-                    fileHandler.DeleteFile(Path.Combine(ParishFilePaths.CertificateTemplateFolder, staleFile));
-                }
-                catch (Exception ex)
-                {
-                    AppLogger.LogWarning(logger, ex, ParishLogMessages.CertificateTemplateImageCleanupFailed, staleFile);
-                }
             }
 
             return result;

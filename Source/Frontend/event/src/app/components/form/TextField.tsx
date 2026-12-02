@@ -75,7 +75,7 @@ export function TextField({ label, hint, error, hideLabel, startIcon: startIconP
           aria-describedby={describedBy(fieldId, error, shownHint)}
           className={cn(fieldBase, fieldHeight(size), fieldBorder(error), startIcon && 'pl-10', (isPassword || endAdornment || pickerIcon) && 'pr-10', endSymbol && !isPassword && !endAdornment && 'pr-12', isPicker && 'cursor-pointer [&::-webkit-calendar-picker-indicator]:hidden')}
           maxLength={inputFormat === 'phone' || inputFormat === 'zip' ? undefined : maxLength}
-          inputMode={inputFormat ? 'numeric' : inputMode}
+          inputMode={inputFormat && inputFormat !== 'alphanumeric' ? 'numeric' : inputMode}
           onChange={(e) => { if (inputFormat) e.target.value = applyInputFormat(inputFormat, e.target.value); onChange?.(e) }}
           onClick={openPicker}
           onKeyDown={(e) => { trackCaps(e); onKeyDown?.(e) }}

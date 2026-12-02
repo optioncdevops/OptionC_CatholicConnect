@@ -1,30 +1,31 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { Save, Trash2, Undo2, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormFileDropzone, FormGrid, FormMultiSelect, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormSwitch, FormTextField, FormAddressLines } from '@app/components/formControls'
-import { PageHeader, Show, Stack, Text } from '@app/components/layout'
+import { Form, FormActions, FormFileDropzone, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormAddressLines } from '@app/components/formControls'
+import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Avatar, Button, PageSpinner, Icon } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { todayIsoDate } from '@app/utilities/dateFormat'
-import { idToText, toPositiveInt } from '@app/utilities/valueConvert'
+import { idToText } from '@app/utilities/valueConvert'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useCreateParish, useParish, useParishLogo, useParishOptions, useUpdateParish } from '../hooks/useParishes'
 import type { ParishFormValues } from '../types/Parish.types'
-import { PARISH_GENDER_OPTIONS, PARISH_PATHS, emptyParish, parishIdFromState, toCreateInput, toFormValues, toUpdateInput } from '../utils/parishUtils'
+import { PARISH_CUSTOMERS_TYPE_OPTIONS, PARISH_GENDER_OPTIONS, PARISH_PATHS, emptyParish, parishIdFromState, toCreateInput, toFormValues, toUpdateInput } from '../utils/parishUtils'
 import { PARISH_FIELD_LIMITS, PARISH_FILE_LIMITS, PARISH_PASSWORD_RULE_HINT, parishSchema } from '../validators/Parish.validator'
 
 const PAGE_TITLE = 'Parish Details'
 
 /**
  * Add (`/add-parish-details`, with its administrator account) and edit (`/edit-parish-details`, the parish id in `location.state`; no account
- * fields, the API keeps the account) a parish. The diocese is chosen on an add and shown read only on an edit (the API cannot change it); the
- * pastor and the clergy are chosen on an add only (an edit shows them as text: they change in the Diocese portal); the state is saved on an edit.
+ * fields, the API keeps the account) a parish. The diocese is chosen on an add and shown read only on an edit (the API cannot change it); the state is
+ * saved on an edit. The Settings section (online registration link) and the Pastor And Clergy section are not shown (owner request 2026-11-30: the link is
+ * handled in the Parish portal, the pastor and clergy are kept by the Diocese portal); the parish priest is a name typed here.
  */
 export default function ParishFormPage() {
   //#region Hooks
@@ -57,15 +58,7 @@ export default function ParishFormPage() {
     values: existing.data ? toFormValues(existing.data) : undefined,
   })
 
-  const [name, dioceseId, countryId, stateId, pastorId, associatePastorIds, assistantPastorIds, logo, removeLogo] = useWatch({
-    control,
-    name: ['name', 'dioceseId', 'countryId', 'stateId', 'pastorId', 'associatePastorIds', 'assistantPastorIds', 'logo', 'removeLogo'],
-  })
-
-  // The free pastors and the clergy of the chosen diocese (an add only): the lists of the page come from the call without a diocese.
-  const people = useParishOptions(toPositiveInt(dioceseId), !isEdit && dioceseId !== '')
-  const pastors = useMemo(() => (people.data?.pastors ?? []).map((person) => ({ value: idToText(person.personId), label: person.personName })), [people.data])
-  const clergy = useMemo(() => (people.data?.clergy ?? []).map((person) => ({ value: idToText(person.personId), label: person.personName })), [people.data])
+  const [name, countryId, stateId, logo, removeLogo] = useWatch({ control, name: ['name', 'countryId', 'stateId', 'logo', 'removeLogo'] })
 
   const hasStates = statesRequired(countryId)
   const allStates = options.data?.states
@@ -85,15 +78,6 @@ export default function ParishFormPage() {
   const stateIsStale = allStates !== undefined && (!hasStates || !countryStates.some((item) => idToText(item.stateId) === stateId))
   useClearStaleValue(stateIsStale, stateId !== '', clearState)
 
-  // A chosen pastor or clergy member that is not in the lists of the chosen diocese (the diocese changed, or none is chosen) is cleared.
-  useEffect(() => {
-    if (isEdit) return
-    const free = new Set(pastors.map((option) => option.value))
-    const listed = new Set(clergy.map((option) => option.value))
-    if (pastorId && !free.has(pastorId)) setValue('pastorId', '')
-    if (associatePastorIds.some((value) => !listed.has(value))) setValue('associatePastorIds', associatePastorIds.filter((value) => listed.has(value)))
-    if (assistantPastorIds.some((value) => !listed.has(value))) setValue('assistantPastorIds', assistantPastorIds.filter((value) => listed.has(value)))
-  }, [isEdit, pastors, clergy, pastorId, associatePastorIds, assistantPastorIds, setValue])
   //#endregion
 
   //#region Handlers
@@ -133,6 +117,7 @@ export default function ParishFormPage() {
             <FormTextField control={control} id="txtParishCode" name="code" label="Id" required autoFocus placeholder="Enter id" maxLength={PARISH_FIELD_LIMITS.code} />
             <FormTextField control={control} id="txtParishName" name="name" label="Parish Name" required placeholder="Enter parish name" maxLength={PARISH_FIELD_LIMITS.name} />
             <FormTextField control={control} id="txtPatron" name="patron" label="Patron" required placeholder="Enter patron" maxLength={PARISH_FIELD_LIMITS.patron} />
+            <FormTextField control={control} id="txtParishPriest" name="parishPriest" label="Parish Priest" placeholder="Enter parish priest" maxLength={PARISH_FIELD_LIMITS.parishPriest} />
             <FormSelect
               control={control}
               id="ddlDiocese"
@@ -145,9 +130,10 @@ export default function ParishFormPage() {
               hint={isEdit ? 'The diocese cannot be changed after the parish is saved.' : undefined}
               options={(options.data?.dioceses ?? []).map((diocese) => ({ value: idToText(diocese.dioceseId), label: diocese.dioceseName }))}
             />
-            <FormTextField control={control} id="dtpStartDate" name="startedOn" label="Start Date" type="date" required placeholder="Select start date" max={today} />
-            <FormTextField control={control} id="dtpEstablishmentDate" name="establishedOn" label="Establishment Date" type="date" required placeholder="Select establishment date" max={today} />
+            <FormTextField control={control} id="dtpStartDate" name="startedOn" label="Start Date" type="date" placeholder="Select start date" max={today} />
+            <FormTextField control={control} id="dtpEstablishmentDate" name="establishedOn" label="Establishment Date" type="date" placeholder="Select establishment date" max={today} />
           </FormGrid>
+          <FormRadioGroup control={control} id="rdoCategory" name="customersType" legend="Category" required inline options={[...PARISH_CUSTOMERS_TYPE_OPTIONS]} />
           <Stack gap={2}>
             <FormFileDropzone control={control} id="fileParishLogo" name="logo" label="Upload Parish Logo" extensions={PARISH_FILE_LIMITS.extensions} maxSizeMb={PARISH_FILE_LIMITS.maxSizeMb} preview={<Avatar name={name.trim() || 'Parish'} src={shownLogoUrl} size="lg" />} />
             <Show when={isEdit && parish?.hasLogo && logo.length === 0}>
@@ -158,17 +144,22 @@ export default function ParishFormPage() {
 
         <FormSection id="sectionContactDetails" title="Contact Details">
           <FormGrid cols={4}>
+            <FormTextField control={control} id="txtMobileNumber" name="mobile" label="Mobile Number" type="tel" required placeholder="Enter mobile number" inputFormat="phone" />
+            <FormTextField control={control} id="txtLandline" name="landline" label="Phone (Landline)" type="tel" placeholder="Enter phone (landline)" inputFormat="phone" />
+            <FormTextField control={control} id="txtParishEmail" name="email" label="Parish Email" type="email" required placeholder="Enter parish email" maxLength={PARISH_FIELD_LIMITS.email} autoComplete="off" />
+            <FormTextField control={control} id="txtWebsite" name="website" label="Website" type="url" placeholder="Enter website" maxLength={PARISH_FIELD_LIMITS.website} />
+          </FormGrid>
+        </FormSection>
+
+        <FormSection id="sectionAddressDetails" title="Address Details">
+          <FormGrid cols={4}>
             <FormSpan><FormAddressLines control={control} id="txtaAddress" name1="addressLine1" name2="addressLine2" label="Address" required maxLength={PARISH_FIELD_LIMITS.address} /></FormSpan>
             <FormTextField control={control} id="txtCity" name="city" label="City" required placeholder="Enter city" maxLength={PARISH_FIELD_LIMITS.city} />
             <FormSelect control={control} id="ddlCountry" name="countryId" label="Country" required clearable={false} placeholder="Select country" options={(options.data?.countries ?? []).map((country) => ({ value: idToText(country.countryId), label: country.countryName }))} />
             <Show when={hasStates}>
               <FormSelect control={control} id="ddlState" name="stateId" label="State" required clearable={false} placeholder="Select state" options={countryStates.map((item) => ({ value: idToText(item.stateId), label: item.stateName }))} />
             </Show>
-            <FormTextField control={control} id="txtZipCode" name="zipCode" label="Zip Code" required placeholder="Enter zip code" maxLength={PARISH_FIELD_LIMITS.zip} />
-            <FormTextField control={control} id="txtMobileNumber" name="mobile" label="Mobile Number" type="tel" required placeholder="Enter mobile number" maxLength={PARISH_FIELD_LIMITS.phone} />
-            <FormTextField control={control} id="txtLandline" name="landline" label="Phone (Landline)" type="tel" placeholder="Enter phone (landline)" maxLength={PARISH_FIELD_LIMITS.phone} />
-            <FormTextField control={control} id="txtParishEmail" name="email" label="Parish Email" type="email" required placeholder="Enter parish email" maxLength={PARISH_FIELD_LIMITS.email} autoComplete="off" />
-            <FormTextField control={control} id="txtWebsite" name="website" label="Website" type="url" placeholder="Enter website" maxLength={PARISH_FIELD_LIMITS.website} />
+            <FormTextField control={control} id="txtZipCode" name="zipCode" label="Zip Code" required placeholder="Enter zip code" inputFormat="zip" />
           </FormGrid>
         </FormSection>
 
@@ -184,29 +175,6 @@ export default function ParishFormPage() {
               <FormTextField control={control} id="txtPassword" name="password" label="Password" type="password" required placeholder="Enter password" maxLength={PARISH_FIELD_LIMITS.passwordMax} autoComplete="new-password" hint={PARISH_PASSWORD_RULE_HINT} />
               <FormTextField control={control} id="txtConfirmPassword" name="confirmPassword" label="Confirm Password" type="password" required placeholder="Enter confirm password" maxLength={PARISH_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
             </FormGrid>
-          </FormSection>
-        </Show>
-
-        <FormSection id="sectionSettings" title="Settings">
-          <FormSwitch control={control} id="chkMemberRegistration" name="isMemberRegistrationEnabled" label="Enable Online Registration Link" />
-        </FormSection>
-
-        <Show when={!isEdit}>
-          <FormSection id="sectionPastorAndClergy" title="Pastor And Clergy" description="Optional. Choose the diocese first: the lists hold the people of that diocese.">
-            <FormGrid>
-              <FormSelect control={control} id="ddlPastor" name="pastorId" label="Pastor" placeholder="Select pastor" loading={people.isFetching} disabled={dioceseId === ''} options={pastors} />
-              <FormMultiSelect control={control} id="ddlAssociatePastors" name="associatePastorIds" label="Associate Pastors" placeholder="Select associate pastors" loading={people.isFetching} disabled={dioceseId === ''} options={clergy} />
-              <FormMultiSelect control={control} id="ddlAssistantPastors" name="assistantPastorIds" label="Assistant Pastors" placeholder="Select assistant pastors" loading={people.isFetching} disabled={dioceseId === ''} options={clergy} />
-            </FormGrid>
-          </FormSection>
-        </Show>
-        <Show when={isEdit && parish}>
-          <FormSection id="sectionPastorAndClergyInformation" title="Pastor And Clergy" description="Shown for information: they are changed in the Diocese portal.">
-            <Stack gap={2}>
-              <Text id="txtPastorName">{`Pastor: ${parish?.pastorName ?? '-'}`}</Text>
-              <Text id="txtClergyCount">{`Clergy Members: ${String(parish?.clergyCount ?? 0)}`}</Text>
-              <Text id="txtMissionParishCount">{`Mission Parishes: ${String(parish?.missionParishCount ?? 0)}`}</Text>
-            </Stack>
           </FormSection>
         </Show>
 

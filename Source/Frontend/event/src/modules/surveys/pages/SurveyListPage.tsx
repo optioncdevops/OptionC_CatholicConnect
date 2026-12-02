@@ -1,12 +1,12 @@
-import { useCallback, useMemo, useState } from 'react'
-import { ChartColumn, CircleCheck, CirclePause, Eye, Pencil, Plus, Share2, Trash2 } from '@app/components/icons/fontAwesome'
+import { useCallback, useMemo, useState, type ReactNode } from 'react'
+import { ChartColumn, CircleCheck, CirclePause, Eye, Pencil, Plus, Share2, Trash2, User, UserCheck, UserCog, Users } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { FilterBar, PageHeader, Show, Stack, PagePanel } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, Icon, Tabs } from '@app/components/ui'
+import { Alert, Badge, Button, ButtonNavbar, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { SurveyAvatar } from '../components/SurveyImage'
 import { SurveyEventSelect } from '../components/SurveyEventSelect'
@@ -15,6 +15,14 @@ import type { SurveyFormState, SurveyListViewKey, SurveyResultsState, SurveyRow 
 import { SURVEY_LIST_VIEWS, audienceLabel, createdText, eventText, isPublished, statusLabel, statusTone, surveyListView, toSurveyQuery } from '../utils/surveyUtils'
 import { SURVEY_STATUS_VALUES } from '../validators/Survey.validator'
 import { ShareSurveyModal } from './partials/ShareSurveyModal'
+
+/** The icon at the end of each list button, by view key. */
+const VIEW_ICONS: Record<SurveyListViewKey, ReactNode> = {
+  eventParticipants: <Icon as={Users} />,
+  eventStaff: <Icon as={UserCog} />,
+  defaultParticipants: <Icon as={User} />,
+  defaultStaff: <Icon as={UserCheck} />,
+}
 
 const PAGE_TITLE = 'Surveys'
 
@@ -126,11 +134,12 @@ export default function SurveyListPage() {
         }
       />
       <PagePanel>
-      <Tabs
-        id="tabsSurveys"
+      <ButtonNavbar
+        id="navSurveys"
+        ariaLabel="Choose Survey List"
         value={viewKey}
         onChange={chooseView}
-        items={SURVEY_LIST_VIEWS.map((item) => ({ key: item.key, id: item.id, label: item.label }))}
+        items={SURVEY_LIST_VIEWS.map((item) => ({ key: item.key, id: item.id, label: item.label, icon: VIEW_ICONS[item.key] }))}
       />
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>

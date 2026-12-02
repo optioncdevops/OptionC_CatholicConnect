@@ -11,7 +11,7 @@ const route = (action: string) => apiPath('donor', 'Survey', action)
 const settingRoute = (action: string) => apiPath('donor', 'SurveySetting', action)
 
 /**
- * The survey builder calls of the Donor API (`SurveyController`, Admin; the default survey SuperAdmin) and Survey Settings
+ * The survey builder calls of the Donor API (`SurveyController`, Admin, his organisation's default survey included) and Survey Settings
  * (`SurveySettingController`, Admin), phase 5 slice B. The caller, his organisation and role come from the token; lists are paged on the server
  * (rule F-14). Every method returns an `ApiResult` with the API's message (rule F-11), except `image`, which is the image file itself.
  */
@@ -28,7 +28,7 @@ export const surveyService = {
   defaultSurveyEvents: async (query: PageQuery): Promise<ApiResult<PagedResult<DefaultSurveyEvent>>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<DefaultSurveyEvent>>>(route('GetDefaultSurveyEvents'), { params: query })),
 
-  /** The default survey id (SuperAdmin; 0 while none exists). */
+  /** The organisation's default survey id (Admin; 0 while none exists). */
   defaultSurvey: async (): Promise<ApiResult<DefaultSurveyKey>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<DefaultSurveyKey>>(route('GetDefault'))),
 
@@ -36,7 +36,7 @@ export const surveyService = {
   byId: async (surveyId: number): Promise<ApiResult<SurveyDetail>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<SurveyDetail>>(route('GetById'), { params: { surveyId } })),
 
-  /** Creates an event survey (Admin) or the default survey (SuperAdmin) ("Saved Successfully."). */
+  /** Creates an event survey, or the organisation's default survey without an event (Admin) ("Saved Successfully."). */
   create: async (input: SurveyCreateInput): Promise<ApiResult<SurveySaved>> =>
     unwrapEnvelope(await httpClient.post<ApiResponse<SurveySaved>>(route('Create'), input)),
 

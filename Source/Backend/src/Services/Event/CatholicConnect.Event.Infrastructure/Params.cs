@@ -188,6 +188,21 @@ namespace CatholicConnect.Event.Infrastructure
         {
             /// <summary>The feature whose access is checked (Event.ModuleFeature.Id).</summary>
             public const string FeatureId = "@FeatureId";
+
+            /// <summary>The new password of a password reset.</summary>
+            public const string NewPassword = "@NewPassword";
+
+            /// <summary>The SHA-256 of a reset token as lower-case hexadecimal (char(64)).</summary>
+            public const string TokenHash = "@TokenHash";
+
+            /// <summary>Minutes a reset token stays valid (PasswordResetLimits.ExpiryMinutes).</summary>
+            public const string ExpiryMinutes = "@ExpiryMinutes";
+
+            /// <summary>The most reset requests in the window (PasswordResetLimits.MaxRequests).</summary>
+            public const string MaxRequests = "@MaxRequests";
+
+            /// <summary>The window of the reset rate limit in minutes (PasswordResetLimits.WindowMinutes).</summary>
+            public const string WindowMinutes = "@WindowMinutes";
         }
 
         /// <summary>
@@ -394,8 +409,8 @@ namespace CatholicConnect.Event.Infrastructure
         /// </summary>
         public static class Ticket
         {
-            /// <summary>The ticket type (Event.SupportData node 8 of the parish).</summary>
-            public const string TicketTypeId = "@TicketTypeId";
+            /// <summary>The ticket name (the procedure finds or creates the Event.SupportData node 8 row of the parish that carries it).</summary>
+            public const string TicketName = "@TicketName";
 
             /// <summary>The price of a paid ticket (0 for a free ticket).</summary>
             public const string Price = "@Price";
@@ -606,14 +621,17 @@ namespace CatholicConnect.Event.Infrastructure
             /// <summary>The due date of a task, or NULL.</summary>
             public const string DueDate = "@DueDate";
 
-            /// <summary>The active user of the parish a task is assigned to, or NULL.</summary>
-            public const string AssignedUserId = "@AssignedUserId";
+            /// <summary>The contact of the event a task is assigned to, or NULL.</summary>
+            public const string AssignedContactId = "@AssignedContactId";
 
             /// <summary>Whether a task is completed.</summary>
             public const string IsCompleted = "@IsCompleted";
 
             /// <summary>Whether a task is marked important.</summary>
             public const string IsImportant = "@IsImportant";
+
+            /// <summary>The status of a task: 0 Not Started, 1 In Progress, 2 On Hold.</summary>
+            public const string TaskStatus = "@TaskStatus";
         }
 
         /// <summary>

@@ -51,7 +51,8 @@ namespace CatholicConnect.Report.Infrastructure
         }
 
         /// <summary>
-        /// Parameters of the report procedures (the reports shown through ReportViewerController) that the paging set does not hold.
+        /// Parameters of the report procedures (the reports shown through ReportViewerController) and of the certificate template layouts the viewer and the
+        /// designer (CertificateDesignerController) read and save, that the paging set does not hold.
         /// </summary>
         public static class Report
         {
@@ -69,6 +70,18 @@ namespace CatholicConnect.Report.Infrastructure
 
             /// <summary>The identifier of the record a report prints (the register entry of a sacrament certificate).</summary>
             public const string Id = "@Id";
+
+            /// <summary>The sacrament of a certificate template (tinyint: 1 Baptism, 2 First Holy Communion, 3 Confirmation, 4 Matrimony; Parish.CertificateTemplate.SacramentType).</summary>
+            public const string SacramentType = "@SacramentType";
+
+            /// <summary>The code of a parish certificate template (varchar(30), "Custom" + Id; the report URL's "template" parameter).</summary>
+            public const string Code = "@Code";
+
+            /// <summary>The DevExpress layout (REPX XML) of a parish certificate template (varbinary(max)).</summary>
+            public const string Layout = "@Layout";
+
+            /// <summary>The signed-in user who saves a layout, from UserContextData (never the request).</summary>
+            public const string UpdatedBy = "@UpdatedBy";
         }
     }
 }

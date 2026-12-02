@@ -32,7 +32,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Donor
             parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
             parameters.Add(Params.Common.DateFrom, query.DateFrom, DbType.Date);
             parameters.Add(Params.Common.DateTo, query.DateTo, DbType.Date);
-            OrganizationRepository.AddPaging(parameters, query);
+            RepositoryPaging.AddPaging(parameters, query);
             var page = await dapperHandler.QueryMultipleAsync(StoredProcedure.DonorManage, parameters, async grid => new PagedResult<DonorListResult> { Items = [.. await grid.ReadAsync<DonorListResult>()], TotalCount = await grid.ReadSingleAsync<int>(), PageNumber = query.PageNumber, PageSize = query.PageSize }, CommandType.StoredProcedure);
             return page;
         }
@@ -105,7 +105,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Donor
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Nine, DbType.Int32);
             parameters.Add(Params.Common.OrgId, userContext.OrganizationId, DbType.Int32);
             parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
-            OrganizationRepository.AddPaging(parameters, query);
+            RepositoryPaging.AddPaging(parameters, query);
             var page = await dapperHandler.QueryMultipleAsync(StoredProcedure.DonorManage, parameters, async grid => new PagedResult<GroupListResult> { Items = [.. await grid.ReadAsync<GroupListResult>()], TotalCount = await grid.ReadSingleAsync<int>(), PageNumber = query.PageNumber, PageSize = query.PageSize }, CommandType.StoredProcedure);
             return page;
         }
@@ -154,7 +154,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Donor
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Seven, DbType.Int32);
             parameters.Add(Params.Common.OrgId, userContext.OrganizationId, DbType.Int32);
             parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
-            OrganizationRepository.AddPaging(parameters, query);
+            RepositoryPaging.AddPaging(parameters, query);
             var page = await dapperHandler.QueryMultipleAsync(StoredProcedure.DonorManage, parameters, async grid => new PagedResult<DonorRightResult> { Items = [.. await grid.ReadAsync<DonorRightResult>()], TotalCount = await grid.ReadSingleAsync<int>(), PageNumber = query.PageNumber, PageSize = query.PageSize }, CommandType.StoredProcedure);
             return page;
         }

@@ -26,10 +26,12 @@ namespace CatholicConnect.ParishAcutis.API
             services.AddScoped<IAuthenticationRepository, AuthenticationRepository>();
             services.AddScoped<ICfrSyncRepository, CfrSyncRepository>();
             services.AddScoped<ICfrSyncQueueRepository, CfrSyncQueueRepository>();
+            services.AddScoped<ICfrSyncUserRepository, CfrSyncUserRepository>();
             services.AddScoped<ICongregationRepository, CongregationRepository>();
             services.AddScoped<ICongregationProvinceRepository, CongregationProvinceRepository>();
             services.AddScoped<ICongregationUserRepository, CongregationUserRepository>();
             services.AddScoped<ICongregationRequestRepository, CongregationRequestRepository>();
+            services.AddScoped<IDashboardRepository, DashboardRepository>();
             services.AddScoped<IDioceseRepository, DioceseRepository>();
             services.AddScoped<ILiturgyReadingRepository, LiturgyReadingRepository>();
             services.AddScoped<ILiturgyReadingImportRepository, LiturgyReadingImportRepository>();
@@ -39,6 +41,7 @@ namespace CatholicConnect.ParishAcutis.API
             services.AddScoped<IParishRepository, ParishRepository>();
             services.AddScoped<IParishAcutisRepository, ParishAcutisRepository>();
             services.AddScoped<IPasswordResetRepository, PasswordResetRepository>();
+            services.AddScoped<IRoleRepository, RoleRepository>();
             services.AddScoped<ISupportDataRepository, SupportDataRepository>();
             services.AddScoped<IUserRepository, UserRepository>();
             services.AddScoped<IUserRightRepository, UserRightRepository>();
@@ -51,10 +54,12 @@ namespace CatholicConnect.ParishAcutis.API
             services.AddScoped<ICfrPayloadService, CfrPayloadService>();
             services.AddScoped<ICfrSyncQueueService, CfrSyncQueueService>();
             services.AddScoped<ICfrSyncQueueProcessor, CfrSyncQueueProcessor>();
+            services.AddScoped<ICfrSyncUserProcessor, CfrSyncUserProcessor>();
             services.AddScoped<ICongregationService, CongregationService>();
             services.AddScoped<ICongregationProvinceService, CongregationProvinceService>();
             services.AddScoped<ICongregationUserService, CongregationUserService>();
             services.AddScoped<ICongregationRequestService, CongregationRequestService>();
+            services.AddScoped<IDashboardService, DashboardService>();
             services.AddScoped<IDioceseService, DioceseService>();
             services.AddScoped<ILiturgyReadingService, LiturgyReadingService>();
             services.AddScoped<ILiturgyReadingImportService, LiturgyReadingImportService>();
@@ -64,6 +69,7 @@ namespace CatholicConnect.ParishAcutis.API
             services.AddScoped<IParishService, ParishService>();
             services.AddScoped<IParishAcutisService, ParishAcutisService>();
             services.AddScoped<IPasswordResetService, PasswordResetService>();
+            services.AddScoped<IRoleService, RoleService>();
             services.AddScoped<ISupportDataService, SupportDataService>();
             services.AddScoped<IUserService, UserService>();
             services.AddScoped<IUserRightService, UserRightService>();
@@ -95,6 +101,7 @@ namespace CatholicConnect.ParishAcutis.API
 
             // The background worker of the CFR sync queue (script 601): a save of a parish or of one of its users only writes a queue row; this worker pushes the parish, its missions and the users of both to CFR and retries failures
             services.AddHostedService<CfrSyncQueueWorker>();
+            services.AddHostedService<CfrSyncUserWorker>();
 
             // CFR sync of the Donor and Event organisations (the CFR Sync tab of Edit Organization, moved from Donor, owner decision 2026-11-26): the EDCommon CFR sync of the
             // Event and Donor services with their CFR identity (EventDonorCfrSync:BaseUrl, ClientId and, from user secrets or the EventDonorCfrSync__ClientSecret environment

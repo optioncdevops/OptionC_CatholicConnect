@@ -3,7 +3,7 @@ namespace CatholicConnect.Donor.API.Controllers.Survey
     /// <summary>
     /// API controller for the survey builder (legacy fetch-survey-details, fetch-admin-survey, save-admin-survey, check-exist-survey,
     /// delete-survey-details and the anonymous image uploads; D-B.13, D-B.14, D-B.15, PHASE.md 1.1). Every action carries its own role,
-    /// re-checked on the server by DonorRoleAccessFilter: the organisation's surveys are the Admin's, the default survey the SuperAdmin's, and
+    /// re-checked on the server by DonorRoleAccessFilter: the organisation's surveys and its default survey are the Admin's, and
     /// the image is read by any role whose scope the procedure checks. The organisation, the creator and the default flag come from the token.
     /// Service Responsibility:
     /// - ISurveyService reads and writes the surveys and their image and returns ResultArgs.
@@ -95,10 +95,10 @@ namespace CatholicConnect.Donor.API.Controllers.Survey
         }
 
         /// <summary>
-        /// Returns the id of the default survey (0 when none exists).
+        /// Returns the id of the organisation's own default survey (0 when none exists).
         /// </summary>
         /// <remarks>
-        /// Purpose: The SuperAdmin's Default Survey editor.
+        /// Purpose: The Default Survey editor of the organisation's Admin (the default survey moved from the retired SuperAdmin, script 070).
         /// Request Flow: Client API GET -> SurveyController.GetDefault() -> ISurveyService.GetDefaultAsync() -> Database.
         /// Validation Details: None.
         /// Business Logic: None at the controller level; delegates to the service layer.
@@ -108,10 +108,10 @@ namespace CatholicConnect.Donor.API.Controllers.Survey
         /// <returns>The id.</returns>
         /// <response code="200">The id.</response>
         /// <response code="401">No valid token.</response>
-        /// <response code="403">The caller is not the SuperAdmin.</response>
+        /// <response code="403">The caller is not an Admin.</response>
         /// <response code="500">Internal server error occurred.</response>
         [HttpGet]
-        [DonorRoleAccess(DonorRole.SuperAdmin)]
+        [DonorRoleAccess(DonorRole.Admin)]
         [ActionName(ApiActionName.Donor.GetDefault)]
         [SwaggerOperation(Summary = DonorSwaggerOperationDocs.Survey.GetDefaultSummary, Description = DonorSwaggerOperationDocs.Survey.GetDefaultDescription)]
         public async Task<IActionResult> GetDefault()
@@ -135,11 +135,11 @@ namespace CatholicConnect.Donor.API.Controllers.Survey
         /// <response code="200">The survey.</response>
         /// <response code="400">The query is invalid.</response>
         /// <response code="401">No valid token.</response>
-        /// <response code="403">The caller is neither an Admin nor the SuperAdmin.</response>
+        /// <response code="403">The caller is not an Admin.</response>
         /// <response code="404">The survey is not the caller's.</response>
         /// <response code="500">Internal server error occurred.</response>
         [HttpGet]
-        [DonorRoleAccess(DonorRole.Admin, DonorRole.SuperAdmin)]
+        [DonorRoleAccess(DonorRole.Admin)]
         [ActionName(ApiActionName.Donor.GetById)]
         [SwaggerOperation(Summary = DonorSwaggerOperationDocs.Survey.GetByIdSummary, Description = DonorSwaggerOperationDocs.Survey.GetByIdDescription)]
         public async Task<IActionResult> GetById([FromQuery] SurveyKeyDTO key)
@@ -167,7 +167,7 @@ namespace CatholicConnect.Donor.API.Controllers.Survey
         /// <response code="404">No image, the file is missing, or the survey is out of scope.</response>
         /// <response code="500">Internal server error occurred.</response>
         [HttpGet]
-        [DonorRoleAccess(DonorRole.SuperAdmin, DonorRole.Admin, DonorRole.Donor)]
+        [DonorRoleAccess(DonorRole.Admin, DonorRole.Donor)]
         [ActionName(ApiActionName.Donor.GetImage)]
         [SwaggerOperation(Summary = DonorSwaggerOperationDocs.Survey.GetImageSummary, Description = DonorSwaggerOperationDocs.Survey.GetImageDescription)]
         public async Task<IActionResult> GetImage([FromQuery] SurveyKeyDTO key)
@@ -180,7 +180,7 @@ namespace CatholicConnect.Donor.API.Controllers.Survey
         #region POST Methods
 
         /// <summary>
-        /// Creates an Admin's event survey or the SuperAdmin's default survey.
+        /// Creates an Admin's event survey, or his organisation's default survey when no event is given.
         /// </summary>
         /// <remarks>
         /// Purpose: Create Survey; the first save of the Default Survey.
@@ -195,12 +195,12 @@ namespace CatholicConnect.Donor.API.Controllers.Survey
         /// <response code="201">The survey was created.</response>
         /// <response code="400">The body is invalid, or an Admin named no event.</response>
         /// <response code="401">No valid token.</response>
-        /// <response code="403">The caller is neither an Admin nor the SuperAdmin.</response>
+        /// <response code="403">The caller is not an Admin.</response>
         /// <response code="404">The event is not one the Admin may create a survey for.</response>
         /// <response code="409">The title is used, the event has a survey, or the default survey exists.</response>
         /// <response code="500">Internal server error occurred.</response>
         [HttpPost]
-        [DonorRoleAccess(DonorRole.Admin, DonorRole.SuperAdmin)]
+        [DonorRoleAccess(DonorRole.Admin)]
         [ActionName(ApiActionName.Donor.Create)]
         [SwaggerOperation(Summary = DonorSwaggerOperationDocs.Survey.CreateSummary, Description = DonorSwaggerOperationDocs.Survey.CreateDescription)]
         public async Task<IActionResult> Create([FromBody] SurveyCreateDTO input)
@@ -224,11 +224,11 @@ namespace CatholicConnect.Donor.API.Controllers.Survey
         /// <response code="200">The image was stored.</response>
         /// <response code="400">No image, too large, or not a PNG, JPG or GIF.</response>
         /// <response code="401">No valid token.</response>
-        /// <response code="403">The caller is neither an Admin nor the SuperAdmin.</response>
+        /// <response code="403">The caller is not an Admin.</response>
         /// <response code="404">The survey is not the caller's.</response>
         /// <response code="500">Internal server error occurred.</response>
         [HttpPost]
-        [DonorRoleAccess(DonorRole.Admin, DonorRole.SuperAdmin)]
+        [DonorRoleAccess(DonorRole.Admin)]
         [ActionName(ApiActionName.Donor.UploadImage)]
         [SwaggerOperation(Summary = DonorSwaggerOperationDocs.Survey.UploadImageSummary, Description = DonorSwaggerOperationDocs.Survey.UploadImageDescription)]
         public async Task<IActionResult> UploadImage([FromForm] SurveyImageDTO input)
@@ -256,12 +256,12 @@ namespace CatholicConnect.Donor.API.Controllers.Survey
         /// <response code="200">The survey was updated.</response>
         /// <response code="400">The body is invalid.</response>
         /// <response code="401">No valid token.</response>
-        /// <response code="403">The caller is neither an Admin nor the SuperAdmin.</response>
+        /// <response code="403">The caller is not an Admin.</response>
         /// <response code="404">The survey or a question is not the caller's.</response>
         /// <response code="409">The title is used by another survey.</response>
         /// <response code="500">Internal server error occurred.</response>
         [HttpPut]
-        [DonorRoleAccess(DonorRole.Admin, DonorRole.SuperAdmin)]
+        [DonorRoleAccess(DonorRole.Admin)]
         [ActionName(ApiActionName.Donor.Update)]
         [SwaggerOperation(Summary = DonorSwaggerOperationDocs.Survey.UpdateSummary, Description = DonorSwaggerOperationDocs.Survey.UpdateDescription)]
         public async Task<IActionResult> Update([FromBody] SurveyUpdateDTO input)

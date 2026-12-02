@@ -98,6 +98,20 @@ namespace CatholicConnect.Event.Infrastructure.Interfaces.Checklist
         Task<ContentSaveResult> SetTaskImportantAsync(int eventId, int id, bool isImportant);
 
         /// <summary>
+        /// Sets the status of a task.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Task Status column of the checklist grid. Request Flow: IChecklistService -> IChecklistRepository.SetTaskStatusAsync() -> SQL Server. Validation Details: None.
+        /// Business Logic: Sets the status. Repository Interaction: StoredProcedure.ChecklistManage, ActionId DefaultNumber.Nine.
+        /// Response Details: The outcome row: 1, or an OperationsSaveStatus.
+        /// </remarks>
+        /// <param name="eventId">The event identifier.</param>
+        /// <param name="id">The task identifier.</param>
+        /// <param name="taskStatus">The status: 0 Not Started, 1 In Progress, 2 On Hold.</param>
+        /// <returns>The outcome row.</returns>
+        Task<ContentSaveResult> SetTaskStatusAsync(int eventId, int id, int taskStatus);
+
+        /// <summary>
         /// Saves the order of the pending tasks of an event.
         /// </summary>
         /// <remarks>

@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, Outlet, useLocation, useNavigate, useNavigation } from 'react-router-dom'
-import { Church, ChevronDown, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Repeat, Sun, UserRound, X } from '@app/components/icons/fontAwesome'
+import { ChevronDown, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Repeat, Sun, UserRound, X } from '@app/components/icons/fontAwesome'
 import { appConfig } from '@app/config/app.config'
 import { useAccountPhoto } from '@app/hooks/useAccountPhoto'
 import { useDialogFocus } from '@app/hooks/useDialogFocus'
@@ -298,13 +298,7 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
           <IconButton id="ibtnOpenMenu" label="Open Menu" icon={<Menu className="size-5" />} onClick={mobile.onOpen} className="lg:hidden" />
           {topNav && <div className="hidden lg:block"><Brand place="Top" /></div>}
           {!topNav && <IconButton id="ibtnToggleSidebar" label={collapsed ? 'Expand Sidebar' : 'Collapse Sidebar'} icon={collapsed ? <PanelLeftOpen className="size-5" /> : <PanelLeftClose className="size-5" />} onClick={toggleCollapsed} className="hidden lg:inline-flex" />}
-          <div className="hidden min-w-0 max-w-80 items-center gap-3 rounded-xl border border-line/70 bg-white px-3 py-1.5 text-sm font-semibold text-fg shadow-[0_1px_6px_rgb(16_24_40/0.06)] sm:flex dark:bg-surface-raised">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-primary-50 to-primary-100 text-primary-700 ring-1 ring-primary-200/60 dark:from-primary-950 dark:to-primary-900 dark:text-primary-300 dark:ring-primary-800"><Church className="size-[1.125rem]" aria-hidden /></span>
-            <span className="flex min-w-0 flex-col leading-tight">
-              <span className="text-xs font-medium text-fg-muted">Organization</span>
-              <span className="truncate">{user?.parishName ?? user?.dioceseName ?? `All ${appConfig.moduleTitle}`}</span>
-            </span>
-          </div>
+          <span id="txtOrganizationName" className="hidden min-w-0 max-w-80 truncate text-sm font-semibold text-fg sm:block">{user?.parishName ?? user?.dioceseName ?? appConfig.moduleTitle}</span>
           <div className="ml-auto flex items-center gap-2">
             {headerActions}
             <IconButton id="ibtnToggleTheme" label={mode === 'dark' ? 'Switch To Light Mode' : 'Switch To Dark Mode'} icon={mode === 'dark' ? <Sun className="size-5" /> : <Moon className="size-5" />} onClick={toggle} />
@@ -316,7 +310,6 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
                   <p className="text-xs text-fg-muted">{user.email}</p>
                   <dl className="mt-2 space-y-0.5 text-xs">
                     <div className="flex gap-1.5"><dt className="text-fg-muted">Role</dt><dd className="font-medium text-fg">{user.role}</dd></div>
-                    {(user.parishName ?? user.dioceseName) && <div className="flex gap-1.5"><dt className="text-fg-muted">Organization</dt><dd className="font-medium text-fg">{user.parishName ?? user.dioceseName}</dd></div>}
                   </dl>
                 </>
               )}

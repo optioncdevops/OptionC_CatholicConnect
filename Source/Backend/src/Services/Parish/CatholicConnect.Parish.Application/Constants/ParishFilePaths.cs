@@ -9,9 +9,6 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The folder of the parish banner images (General Settings), relative to the service file root.</summary>
         public const string BannerFolder = "Parishes/Banners";
 
-        /// <summary>The folder of the custom certificate template preview images (Report Settings), relative to the service file root.</summary>
-        public const string CertificateTemplateFolder = "Parishes/CertificateTemplates";
-
         /// <summary>The folder of the user photos (My Profile), relative to the service file root.</summary>
         public const string PhotoFolder = "Users/Photos";
 

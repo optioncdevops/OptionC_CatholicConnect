@@ -12,7 +12,7 @@ export const REGISTRATION_MESSAGES = Object.freeze({
   nameRequired: 'Family Name Is Required.',
   nameTooLong: 'Family Name Must Be 100 Characters Or Fewer.',
   homePhoneRequired: 'Home Phone Is Required.',
-  homePhoneInvalid: 'Enter A Valid Home Phone With At Least 10 Digits.',
+  homePhoneInvalid: 'Enter A Home Phone As (999) 999-9999.',
   emailRequired: 'Email Is Required.',
   emailInvalid: 'Enter A Valid Email Address.',
   address1Required: 'Address Line 1 Is Required.',
@@ -33,7 +33,7 @@ export const REGISTRATION_MESSAGES = Object.freeze({
   ethnicityRequired: 'Ethnicity Is Required.',
   relationshipRequired: 'Relationship Is Required.',
   mobileRequired: 'Mobile Number Is Required.',
-  mobileInvalid: 'Enter A Valid Mobile Number With At Least 10 Digits.',
+  mobileInvalid: 'Enter A Mobile Number As (999) 999-9999.',
   bloodGroupRequired: 'Blood Group Is Required.',
   oneHeadOnly: 'Choose At Most One Head Of The Family.',
   noMember: 'Add At Least One Member To The Family.',
@@ -41,11 +41,11 @@ export const REGISTRATION_MESSAGES = Object.freeze({
   annualIncomeInvalid: 'Enter A Valid Annual Income.',
 } as const)
 
-const PHONE_PATTERN = /^[0-9+()\-.\s]+$/
+/** A US phone number as the form shapes it while it is typed: exactly ten digits as `(999) 999-9999`. */
+const PHONE_PATTERN = /^\(\d{3}\) \d{3}-\d{4}$/
 const UNITED_STATES_ZIP = /^\d{5}(-\d{4})?$/
 
-const digitsOf = (text: string): number => text.replace(/\D/g, '').length
-const validPhone = (value: string): boolean => value.length <= REGISTRATION_FIELD_LIMITS.phone && PHONE_PATTERN.test(value) && digitsOf(value) >= REGISTRATION_FIELD_LIMITS.phoneMinDigits
+const validPhone = (value: string): boolean => PHONE_PATTERN.test(value)
 const validEmail = (value: string): boolean => value.length <= REGISTRATION_FIELD_LIMITS.email && z.email().safeParse(value).success
 
 /** The rule of the number of people of a family registration (at least one, at most fifty); the message, or undefined when it holds. */

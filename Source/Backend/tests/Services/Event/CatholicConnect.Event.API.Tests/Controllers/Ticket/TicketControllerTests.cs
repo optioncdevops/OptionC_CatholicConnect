@@ -89,7 +89,7 @@ namespace CatholicConnect.Event.API.Tests.Controllers.Ticket
         public async Task SaveTicket_ServiceCreates_Returns201AndPassesTheBody()
         {
             _service.Answer = new ResultArgs { StatusCode = ErrorCodes.Created, StatusMessage = ErrorMessages.SavedSuccessfully, ResultData = 9 };
-            var input = new TicketDTO { TicketTypeId = 4 };
+            var input = new TicketDTO { TicketName = "General" };
 
             var result = await Controller().SaveTicket(3, input);
 
@@ -116,7 +116,7 @@ namespace CatholicConnect.Event.API.Tests.Controllers.Ticket
         [Fact]
         public async Task UpdateTicket_ServiceSucceeds_ReturnsOkAndPassesTheIdsAndBody()
         {
-            var input = new TicketDTO { TicketTypeId = 4 };
+            var input = new TicketDTO { TicketName = "General" };
 
             var result = await Controller().UpdateTicket(3, 4, input);
 

@@ -64,6 +64,8 @@ export interface DataTableProps<T> {
   embedded?: boolean
   /** A filter select (or two, with their labels) in a row of their own at the top of the panel, above the toolbar: the list is filtered by a control that belongs to the table. Same prop as the `parish` and `diocese` tables. */
   filters?: ReactNode
+  /** The last part of the card, under the pager: the Save and Cancel bar of a page whose form is this table (rule F-21: no action bar outside a card). */
+  footer?: ReactNode
   /** Shown while a row selection exists (bulk actions). */
   bulkActions?: (rows: T[]) => ReactNode
   emptyTitle?: string
@@ -101,7 +103,7 @@ const isInteractiveTarget = (target: EventTarget): boolean => target instanceof 
 
 export function DataTable<T>({
   id, columns, data, getRowId, loading, searchable = true, selectable, onSelectionChange, exportFileName, initiallyHidden, actionsPlacement = 'start', hidePrint, columnMenu = true,
-  onRowClick, toolbarActions, embedded = false, filters, bulkActions, emptyTitle = 'Nothing To Show', emptyDescription, emptyAction, error, onRetry, initialPageSize = appConfig.defaultPageSize, server, exportAll, level: levelProp,
+  onRowClick, toolbarActions, embedded = false, filters, footer, bulkActions, emptyTitle = 'Nothing To Show', emptyDescription, emptyAction, error, onRetry, initialPageSize = appConfig.defaultPageSize, server, exportAll, level: levelProp,
 }: DataTableProps<T>) {
   const panelLevel = useContext(CardLevelContext)
   const level = levelProp ?? panelLevel
@@ -340,6 +342,7 @@ export function DataTable<T>({
         onRefresh={() => { void queryClient.invalidateQueries() }}
         allowAll={!server}
       />
+      {footer}
     </div>
     </>
   )

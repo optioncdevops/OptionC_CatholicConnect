@@ -116,6 +116,66 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.Authentication
         }
 
         [Fact]
+        public async Task SignInAsync_ValidCredentials_RecordsTheLoginOfTheUserWithTheClientAddressAndBrowser()
+        {
+            _repository.Lookup = Account();
+            var client = new SignInClientDTO { IpAddress = "203.0.113.9", Browser = "Mozilla/5.0 Test" };
+
+            await Service(TestUsers.Anonymous()).SignInAsync(new SignInDTO { Email = "user@example.org", Password = Password }, client);
+
+            var (userId, recordedClient) = Assert.Single(_repository.RecordedLogins);
+            Assert.Equal(7, userId);
+            Assert.Same(client, recordedClient);
+        }
+
+        [Fact]
+        public async Task SignInAsync_ValidCredentialsWithoutClientInformation_RecordsTheLoginWithoutIt()
+        {
+            _repository.Lookup = Account();
+
+            var result = await Service(TestUsers.Anonymous()).SignInAsync(new SignInDTO { Email = "user@example.org", Password = Password });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            var (_, recordedClient) = Assert.Single(_repository.RecordedLogins);
+            Assert.Null(recordedClient);
+        }
+
+        [Fact]
+        public async Task SignInAsync_RecordingTheLoginFails_StillSignsTheUserIn()
+        {
+            _repository.Lookup = Account();
+            _repository.RecordLoginThrows = true;
+
+            var result = await Service(TestUsers.Anonymous()).SignInAsync(new SignInDTO { Email = "user@example.org", Password = Password }, new SignInClientDTO { IpAddress = "203.0.113.9" });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ParishAcutisMessages.SignedInSuccessfully, result.StatusMessage);
+            Assert.IsType<SignInResult>(result.ResultData);
+            Assert.Empty(_repository.RecordedLogins);
+        }
+
+        [Fact]
+        public async Task SignInAsync_WrongPassword_RecordsNoLogin()
+        {
+            _repository.Lookup = Account();
+
+            await Service().SignInAsync(new SignInDTO { Email = "user@example.org", Password = "Wrong!Passw0rd" }, new SignInClientDTO { IpAddress = "203.0.113.9" });
+
+            Assert.Empty(_repository.RecordedLogins);
+        }
+
+        [Fact]
+        public async Task SignInAsync_DisabledAndLockedAccounts_RecordNoLogin()
+        {
+            _repository.Lookup = Account(isActive: false);
+            await Service().SignInAsync(new SignInDTO { Email = "user@example.org", Password = Password }, new SignInClientDTO { IpAddress = "203.0.113.9" });
+            _repository.Lookup = Account(isLocked: true);
+            await Service().SignInAsync(new SignInDTO { Email = "user@example.org", Password = Password }, new SignInClientDTO { IpAddress = "203.0.113.9" });
+
+            Assert.Empty(_repository.RecordedLogins);
+        }
+
+        [Fact]
         public async Task SignInAsync_RepositoryThrows_ReturnsInternalServerError()
         {
             _repository.Throws = true;

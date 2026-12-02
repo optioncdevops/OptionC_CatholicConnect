@@ -51,3 +51,7 @@ npm run check       # tsc -b + eslint + vite build, zero warnings (the frontend 
 ## 6. Keep this note current
 
 Update it in the same change as the frontend code of this app: a new module, route, service, hook, type or a settled or new open item. **Also update the Platform note**: `../Platform/api-usage.md` (the row of this app), `../Platform/frontend.md` (the app row) and, for a change to the shared code, the same change in every other app and its note.
+
+- 2026-11-30: phone, zip, fax and email fields follow the shared contact-field rule (`inputFormat`, matching validator, defaults through `@app/utilities/inputFormat`); here the zip check is unconditional. Details: `../Platform/frontend.md`, "Contact fields".
+- 2026-11-30: shared `InputField` password toggle fixed and `fieldAligned` checkboxes on the account flags; see `../Platform/frontend.md`, "Password toggle and field-aligned checkboxes".
+- Button row (2026-12-01, owner instruction): Member Details uses the shared `ButtonNavbar` (`navMemberDetails`, icon at the end of each label, `TAB_ICONS`) instead of `Tabs`; the button ids (`tabMember...`) are unchanged.

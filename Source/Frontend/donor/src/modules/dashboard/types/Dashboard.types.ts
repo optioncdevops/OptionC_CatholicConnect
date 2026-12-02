@@ -168,13 +168,7 @@ export interface AdminDashboard {
 
 //#endregion
 
-//#region Super Admin and notifications
-
-/** `Dashboard/GetSuperAdminDashboard`: every organisation, and those created this calendar year. */
-export interface SuperAdminDashboard {
-  overallCount: number
-  yearToDateCount: number
-}
+//#region Notifications
 
 /** An open, unread group invitation of the donor. */
 export interface DashboardNotification {

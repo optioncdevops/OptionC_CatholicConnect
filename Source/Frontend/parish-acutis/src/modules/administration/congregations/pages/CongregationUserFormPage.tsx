@@ -95,7 +95,7 @@ export default function CongregationUserFormPage() {
             </Show>
           </FormGrid>
           <Show when={isEdit}>
-            <FormSwitch id="chkUserActive" control={control} name="isActive" label="Active" />
+            <FormSwitch fieldAligned id="chkUserActive" control={control} name="isActive" label="Active" />
           </Show>
         </FormSection>
 

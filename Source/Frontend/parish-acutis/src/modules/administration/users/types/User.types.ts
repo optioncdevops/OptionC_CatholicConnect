@@ -9,6 +9,8 @@ export interface UserSummary {
   isActive: boolean
   /** The work phone; null for a user whose profile was never saved. */
   officePhone: string | null
+  /** When the user last signed in (UTC, sent without `Z`); null for a user who never signed in. */
+  lastLoginOn: string | null
 }
 
 /** Gender as the API stores it: 0 male, 1 female. */
@@ -110,4 +112,23 @@ export interface UserFormValues {
   confirmPassword: string
   photo: File[]
   removePhoto: boolean
+}
+
+/** The values of the Change Password dialog of the user grid. */
+export interface UserPasswordValues {
+  newPassword: string
+  confirmPassword: string
+}
+
+/** The body of `User/UpdateUserStatus`: the account and the state it gets (true activates, false deactivates). */
+export interface UserStatusInput {
+  id: number
+  isActive: boolean
+}
+
+/** The body of `User/ResetUserPassword`: the account and the new password typed twice. */
+export interface UserPasswordInput {
+  id: number
+  newPassword: string
+  confirmPassword: string
 }

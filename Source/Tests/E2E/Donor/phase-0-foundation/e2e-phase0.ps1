@@ -231,10 +231,10 @@ SELECT CONCAT(@A, '|', @B, '|', @C, '|', (SELECT UserId FROM dbo.UserDetails WHE
     $r = Invoke-Api 'POST' 'Authentication/SignIn' @{ email = $mail.sa; password = $pass.sa } ''
     $saToken = $r.Data.token
     $saRoutes = @($r.Data.menu | Where-Object { $_.routePath } | ForEach-Object { $_.routePath })
-    Add-Case 'D0-26' 'Sign-in, SuperAdmin: no organisation scope, SuperAdmin menu' '200 role 1 org 0 /add-organization' "$($r.Status) role=$($r.Data.user.roleId) org=$($r.Data.user.organizationId) add=$($saRoutes -contains '/add-organization')" ($r.Status -eq 200 -and $r.Data.user.roleId -eq 1 -and $r.Data.user.organizationId -eq 0 -and $saRoutes -contains '/add-organization')
+    Add-Case 'D0-26' 'Sign-in of a SuperAdmin-only account: refused since the role was retired (script 070), no token, no menu' '403 no token' "$($r.Status) token=$([bool]$saToken) routes=$($saRoutes.Count)" ($r.Status -eq 403 -and -not [bool]$saToken -and $saRoutes.Count -eq 0)
 
     $r = Invoke-Api 'POST' 'Authentication/SwitchRole' @{ roleId = 3 } $saToken
-    Add-Case 'D0-27' 'SuperAdmin switches to Donor: home organisation' "200 role 3 org $orgA" "$($r.Status) role=$($r.Data.user.roleId) org=$($r.Data.user.organizationId)" ($r.Status -eq 200 -and $r.Data.user.roleId -eq 3 -and $r.Data.user.organizationId -eq $orgA)
+    Add-Case 'D0-27' 'The retired SuperAdmin cannot switch to Donor (no token)' '401' "$($r.Status)" ($r.Status -eq 401)
     #endregion
 
     #region Access check in the database (Donor.usp_Authentication_GetAccess)
@@ -320,27 +320,27 @@ SELECT CONCAT(@A, '|', @B, '|', @C, '|', (SELECT UserId FROM dbo.UserDetails WHE
     $c3 = Invoke-Api 'POST' 'Registration/CheckEmail' @{ organizationId = $orgA; email = $mail.admin } ''
     Add-Case 'D0-44' 'Check e-mail: new, existing, already a member' 'New, Existing, AlreadyMember' "$($c1.Data.status), $($c2.Data.status), $($c3.Data.status)" ($c1.Data.status -eq 'New' -and $c2.Data.status -eq 'Existing' -and $c3.Data.status -eq 'AlreadyMember')
 
-    $r = Invoke-Api 'POST' 'Registration/SignUp' @{ organizationId = $orgA; firstName = 'E2E'; lastName = 'SignUp'; email = $mail.signup; password = $passSignUp; roleId = 2; dmsRoleId = 2 } ''
+    $r = Invoke-Api 'POST' 'Registration/SignUp' @{ organizationId = $orgA; firstName = 'Test'; phoneNumber = '5550009999'; lastName = 'SignUp'; email = $mail.signup; password = $passSignUp; roleId = 2; dmsRoleId = 2 } ''
     $row = Get-SqlValue "SELECT CONCAT(DMSRoleId, '|', IsDMSAccess, '|', IsPublicUserSignUp, '|', OrgId) FROM dbo.UserDetails WHERE Email = '$($mail.signup)'"
     Add-Case 'D0-45' 'Sign-up of a new e-mail; a role in the body is ignored' "201, row 3|1|1|$orgA" "$($r.Status) $($r.Message), row $row" ($r.Status -eq 201 -and $r.Message -eq 'Signed Up Successfully. Please Sign In.' -and $row -eq "3|1|1|$orgA")
 
     $s = Invoke-Api 'POST' 'Authentication/SignIn' @{ email = $mail.signup; password = $passSignUp } ''
     Add-Case 'D0-46' 'The new donor signs in as Donor' "200 role 3 org $orgA" "$($s.Status) role=$($s.Data.user.roleId) org=$($s.Data.user.organizationId)" ($s.Status -eq 200 -and $s.Data.user.roleId -eq 3 -and $s.Data.user.organizationId -eq $orgA)
 
-    $r = Invoke-Api 'POST' 'Registration/SignUp' @{ organizationId = $orgA; firstName = 'E2E'; lastName = 'Existing'; email = $mail.existing; password = $passNew } ''
+    $r = Invoke-Api 'POST' 'Registration/SignUp' @{ organizationId = $orgA; firstName = 'Test'; phoneNumber = '5550009999'; lastName = 'Existing'; email = $mail.existing; password = $passNew } ''
     Add-Case 'D0-47' 'Sign-up of an existing account with a wrong password' '422' "$($r.Status) $($r.Message)" ($r.Status -eq 422 -and $r.Message -eq 'An Account With This Email Exists. Enter Its Password To Join.')
 
-    $r = Invoke-Api 'POST' 'Registration/SignUp' @{ organizationId = $orgA; firstName = 'E2E'; lastName = 'Existing'; email = $mail.existing; password = $pass.existing } ''
+    $r = Invoke-Api 'POST' 'Registration/SignUp' @{ organizationId = $orgA; firstName = 'Test'; phoneNumber = '5550009999'; lastName = 'Existing'; email = $mail.existing; password = $pass.existing } ''
     $ref = Get-SqlValue "SELECT CONCAT(COUNT(*), '|', MAX(r.DMSRoleId)) FROM Donor.Ref_DonorDetails AS r INNER JOIN dbo.UserDetails AS u ON u.UserId = r.DonorId WHERE u.Email = '$($mail.existing)' AND r.OrgId = $orgA"
     Add-Case 'D0-48' 'Sign-up of an existing account with its password: joins as Donor' '200, one membership row with role 3' "$($r.Status) $($r.Message), $ref" ($r.Status -eq 200 -and $r.Message -eq 'You Have Joined The Organization. Please Sign In.' -and $ref -eq '1|3')
 
-    $r = Invoke-Api 'POST' 'Registration/SignUp' @{ organizationId = $orgA; firstName = 'E2E'; lastName = 'Existing'; email = $mail.existing; password = $pass.existing } ''
+    $r = Invoke-Api 'POST' 'Registration/SignUp' @{ organizationId = $orgA; firstName = 'Test'; phoneNumber = '5550009999'; lastName = 'Existing'; email = $mail.existing; password = $pass.existing } ''
     Add-Case 'D0-49' 'Sign-up again: already a member' '409' "$($r.Status) $($r.Message)" ($r.Status -eq 409 -and $r.Message -eq 'You Are Already A Member Of This Organization.')
 
-    $r = Invoke-Api 'POST' 'Registration/SignUp' @{ organizationId = $orgC; firstName = 'E2E'; lastName = 'Closed'; email = "$tag.closed$domain"; password = $passSignUp } ''
+    $r = Invoke-Api 'POST' 'Registration/SignUp' @{ organizationId = $orgC; firstName = 'Test'; phoneNumber = '5550009999'; lastName = 'Closed'; email = "$tag.closed$domain"; password = $passSignUp } ''
     Add-Case 'D0-50' 'Sign-up to an organisation with an expired licence' '422' "$($r.Status) $($r.Message)" ($r.Status -eq 422 -and $r.Message -eq 'This Organization Is Not Open For Sign Up.')
 
-    $r = Invoke-Api 'POST' 'Registration/SignUp' @{ organizationId = $orgA; firstName = 'E2E'; lastName = 'Weak'; email = "$tag.weak$domain"; password = 'weakpass' } ''
+    $r = Invoke-Api 'POST' 'Registration/SignUp' @{ organizationId = $orgA; firstName = 'Test'; phoneNumber = '5550009999'; lastName = 'Weak'; email = "$tag.weak$domain"; password = 'weakpass' } ''
     Add-Case 'D0-51' 'Sign-up with a weak password' '400' "$($r.Status)" ($r.Status -eq 400)
     #endregion
 }

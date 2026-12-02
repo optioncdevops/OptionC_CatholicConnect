@@ -140,14 +140,15 @@ export default function DonorFormPage() {
               </FormGrid>
             </FormSection>
           )}
+          footer={(
+            <FormActions variant="footer">
+              <Show when={access.canWrite}>
+                <Button startIcon={<Icon as={Save} />} id="btnSaveDonor" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+              </Show>
+              <Button startIcon={<Icon as={X} />} id="btnCancelDonor" variant="outline" onClick={handleCancel}>Cancel</Button>
+            </FormActions>
+          )}
         />
-
-        <FormActions>
-          <Show when={access.canWrite}>
-            <Button startIcon={<Icon as={Save} />} id="btnSaveDonor" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
-          </Show>
-          <Button startIcon={<Icon as={X} />} id="btnCancelDonor" variant="outline" onClick={handleCancel}>Cancel</Button>
-        </FormActions>
       </Form>
       <Show when={id !== undefined}>
         <SetPasswordModal donorId={id ?? 0} open={passwordOpen} pageTitle={pageTitle} onClose={() => { setPasswordOpen(false) }} />

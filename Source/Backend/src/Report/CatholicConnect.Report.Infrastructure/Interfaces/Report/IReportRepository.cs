@@ -44,6 +44,24 @@ namespace CatholicConnect.Report.Infrastructure.Interfaces.Report
         /// <returns>The certificate row, or null when the entry is not in the parish (or, for a parishioner, neither the groom nor the bride is of the own family).</returns>
         Task<MatrimonyCertificateReportResult?> GetMatrimonyCertificateAsync(int id);
 
+        /// <summary>
+        /// Reads the stored state of an active certificate template of the signed-in user's parish: its saved layout, or where an unsaved template starts from.
+        /// </summary>
+        /// <param name="query">The sacrament and the template code.</param>
+        /// <returns>The template, or null when the parish has no active template with that code for the sacrament.</returns>
+        Task<CertificateTemplateLayoutResult?> GetCertificateTemplateLayoutAsync(CertificateLayoutQueryDTO query);
+
         #endregion GET Methods
+
+        #region PUT Methods
+
+        /// <summary>
+        /// Saves the layout of an active certificate template of the signed-in user's parish.
+        /// </summary>
+        /// <param name="input">The sacrament, the template code and the layout.</param>
+        /// <returns>1 when the layout is saved, 0 when the parish has no active template with that code for the sacrament.</returns>
+        Task<int> SaveCertificateTemplateLayoutAsync(CertificateLayoutDTO input);
+
+        #endregion PUT Methods
     }
 }

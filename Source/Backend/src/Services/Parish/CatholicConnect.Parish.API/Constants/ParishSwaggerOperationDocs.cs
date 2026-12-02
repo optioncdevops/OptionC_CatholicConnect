@@ -135,19 +135,25 @@ namespace CatholicConnect.Parish.API.Constants
         public static class CertificateTemplate
         {
             /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
-            public const string ControllerDescription = "The certificate templates of the signed-in user's parish: the layouts each sacrament certificate can be printed with and the one the parish uses.";
+            public const string ControllerDescription = "The certificate templates of the signed-in user's parish: the built-in layouts and the parish's own designs each sacrament certificate can be printed with, and the one the parish uses.";
 
             /// <summary>Summary of GetCertificateTemplates.</summary>
             public const string GetCertificateTemplatesSummary = "Get the certificate templates";
 
             /// <summary>Description of GetCertificateTemplates.</summary>
-            public const string GetCertificateTemplatesDescription = "Returns every certificate template of the four sacraments with the one the parish prints marked as selected.";
+            public const string GetCertificateTemplatesDescription = "Returns every certificate template of the four sacraments the parish can use, built-in and its own, with the one the parish prints marked as selected.";
 
-            /// <summary>Summary of GetSelectedCertificateTemplates.</summary>
-            public const string GetSelectedCertificateTemplatesSummary = "Get the selected templates";
+            /// <summary>Summary of GetCertificateTemplateOptions.</summary>
+            public const string GetCertificateTemplateOptionsSummary = "Get the template choices";
 
-            /// <summary>Description of GetSelectedCertificateTemplates.</summary>
-            public const string GetSelectedCertificateTemplatesDescription = "Returns the template code the parish prints each sacrament certificate with, for the certificate pages.";
+            /// <summary>Description of GetCertificateTemplateOptions.</summary>
+            public const string GetCertificateTemplateOptionsDescription = "Returns the templates a certificate can be printed with and the one the parish prints by default, for the certificate pages.";
+
+            /// <summary>Summary of CreateCertificateTemplate.</summary>
+            public const string CreateCertificateTemplateSummary = "Create a certificate template";
+
+            /// <summary>Description of CreateCertificateTemplate.</summary>
+            public const string CreateCertificateTemplateDescription = "Creates a template of the parish for one sacrament, blank or as an independent copy of a template it can use, to be designed in the report designer.";
 
             /// <summary>Summary of SaveCertificateTemplate.</summary>
             public const string SaveCertificateTemplateSummary = "Save a certificate template";
@@ -155,23 +161,17 @@ namespace CatholicConnect.Parish.API.Constants
             /// <summary>Description of SaveCertificateTemplate.</summary>
             public const string SaveCertificateTemplateDescription = "Sets the template the parish prints one sacrament certificate with.";
 
-            /// <summary>Summary of GetCertificateTemplateImage.</summary>
-            public const string GetCertificateTemplateImageSummary = "Get a template image";
+            /// <summary>Summary of UpdateCertificateTemplate.</summary>
+            public const string UpdateCertificateTemplateSummary = "Rename a certificate template";
 
-            /// <summary>Description of GetCertificateTemplateImage.</summary>
-            public const string GetCertificateTemplateImageDescription = "Returns the preview image of a certificate template the parish may use as a PNG or JPEG file.";
+            /// <summary>Description of UpdateCertificateTemplate.</summary>
+            public const string UpdateCertificateTemplateDescription = "Changes the name and description of one of the parish's own certificate templates.";
 
-            /// <summary>Summary of SaveCustomCertificateTemplate.</summary>
-            public const string SaveCustomCertificateTemplateSummary = "Add a custom template";
+            /// <summary>Summary of DeleteCertificateTemplate.</summary>
+            public const string DeleteCertificateTemplateSummary = "Delete a certificate template";
 
-            /// <summary>Description of SaveCustomCertificateTemplate.</summary>
-            public const string SaveCustomCertificateTemplateDescription = "Adds a custom certificate template of the parish for one sacrament with its name, description and required preview image.";
-
-            /// <summary>Summary of DeleteCustomCertificateTemplate.</summary>
-            public const string DeleteCustomCertificateTemplateSummary = "Delete a custom template";
-
-            /// <summary>Description of DeleteCustomCertificateTemplate.</summary>
-            public const string DeleteCustomCertificateTemplateDescription = "Deletes a custom certificate template of the parish and its image; a sacrament that printed with it falls back to the default template.";
+            /// <summary>Description of DeleteCertificateTemplate.</summary>
+            public const string DeleteCertificateTemplateDescription = "Deletes one of the parish's own certificate templates; where the parish had chosen it, it prints its default layout again.";
         }
 
         /// <summary>
@@ -291,13 +291,13 @@ namespace CatholicConnect.Parish.API.Constants
             public const string GetProfileSummary = "Get the parish profile";
 
             /// <summary>Description of GetProfile.</summary>
-            public const string GetProfileDescription = "Returns the parish with the names of its diocese, vicariate, pastor, state and country, its clergy, its mission parishes and whether a logo is stored.";
+            public const string GetProfileDescription = "Returns the parish with the names of its diocese, vicariate, parish priest, state and country, its clergy (the parish priest first with isParishPriest, then the pastors, associate and assistant pastors), its mission parishes and whether a logo is stored.";
 
             /// <summary>Summary of GetOptions.</summary>
             public const string GetOptionsSummary = "Get the profile form lists";
 
             /// <summary>Description of GetOptions.</summary>
-            public const string GetOptionsDescription = "Returns the vicariates of the diocese, the pastor candidates, the clergy candidates, the countries and the states for the edit form.";
+            public const string GetOptionsDescription = "Returns the vicariates of the diocese, the pastor candidates (for the Parish Priest and the Pastors selects), the clergy candidates, the countries and the states for the edit form.";
 
             /// <summary>Summary of GetLogo.</summary>
             public const string GetLogoSummary = "Get the parish logo";
@@ -309,13 +309,13 @@ namespace CatholicConnect.Parish.API.Constants
             public const string GetPastorsSummary = "Get the pastors";
 
             /// <summary>Description of GetPastors.</summary>
-            public const string GetPastorsDescription = "Returns the current pastor, associate pastors and assistant pastors of the parish with their role and e-mail.";
+            public const string GetPastorsDescription = "Returns the current parish priest (role Parish Priest, isParishPriest), pastors, associate pastors and assistant pastors of the parish with their role and e-mail.";
 
             /// <summary>Summary of UpdateParish.</summary>
             public const string UpdateParishSummary = "Save the parish profile";
 
             /// <summary>Description of UpdateParish.</summary>
-            public const string UpdateParishDescription = "Saves the details, vicariate, pastor and clergy of the parish in one transaction, with a new logo (PNG or JPEG, at most 1 MB) or the current one removed; the code and the diocese never change.";
+            public const string UpdateParishDescription = "Saves the details, vicariate, parish priest, pastors and other clergy of the parish in one transaction (a person in one list only, the parish priest in none), with a new logo (PNG or JPEG, at most 1 MB) or the current one removed; the code and the diocese never change.";
         }
 
         /// <summary>

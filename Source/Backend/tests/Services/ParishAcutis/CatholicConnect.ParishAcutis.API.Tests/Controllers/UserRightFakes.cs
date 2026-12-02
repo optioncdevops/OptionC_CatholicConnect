@@ -33,22 +33,6 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Controllers
             return Record(nameof(GetRightRoleListAsync), query);
         }
 
-        /// <summary>Records GetRightDioceseListAsync.</summary>
-        /// <param name="query">The query.</param>
-        /// <returns>The configured answer.</returns>
-        public Task<ResultArgs> GetRightDioceseListAsync(UserRightDioceseQueryDTO query)
-        {
-            return Record(nameof(GetRightDioceseListAsync), query);
-        }
-
-        /// <summary>Records GetRightParishListAsync.</summary>
-        /// <param name="query">The query.</param>
-        /// <returns>The configured answer.</returns>
-        public Task<ResultArgs> GetRightParishListAsync(UserRightParishQueryDTO query)
-        {
-            return Record(nameof(GetRightParishListAsync), query);
-        }
-
         /// <summary>Records GetRightsAsync.</summary>
         /// <param name="query">The query.</param>
         /// <returns>The configured answer.</returns>

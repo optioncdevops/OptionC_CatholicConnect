@@ -32,7 +32,9 @@ namespace CatholicConnect.Report.API
         }
 
         /// <summary>
-        /// Registers DevExpress Reporting: the controls, the report storage (ViewerLayoutStore: report layouts by name, data from IReportService),
+        /// Registers DevExpress Reporting: the controls, the report storage (ViewerLayoutStore: the built-in layouts by name, a parish's own certificate templates
+        /// from the database for the viewer and the certificate designer, data from IReportService), the denial of report scripts and of every resource
+        /// read from an address or a file, the check of a previewed design (CertificatePreviewCustomizationService),
         /// the reporting services (Web Document Viewer with a cached document and the async engine, so the storage reads data asynchronously),
         /// the data types the designer's ObjectDataSource wizard offers (DesignerDataTypeProvider) and the trusted data types of the
         /// layouts (TrustedDataTypeRegistry), and the report expression functions (ArcTextFunction, registered once). The same setup as the SDBWG AuditReport service.
@@ -59,6 +61,17 @@ namespace CatholicConnect.Report.API
                 configurator.UseAsyncEngine();
             });
             TrustedDataTypeRegistry.Register();
+
+            // Report scripts never run: a parish certificate design comes from the browser (CertificateLayoutDraftValidator also refuses a design with scripts).
+            ScriptPermissionManager.GlobalInstance = new ScriptPermissionManager(ExecutionMode.Deny);
+
+            // No report loads a picture, PDF content, style sheet, subreport or data from an address, a local file or a share: the built-in layouts embed their artwork,
+            // and a parish design arrives from the browser (CertificateLayoutDraftValidator also refuses such a design). The rules can be set once per process.
+            AccessSettings.ReportingSpecificResources.TrySetRules(UrlAccessRule.Deny(), DirectoryAccessRule.Deny());
+            AccessSettings.DataResources.TrySetRules(UrlAccessRule.Deny(), DirectoryAccessRule.Deny());
+
+            // The designer's Preview renders the unsaved design: it is checked like a saved one first.
+            services.AddSingleton<PreviewReportCustomizationService, CertificatePreviewCustomizationService>();
             if (CriteriaOperator.GetCustomFunction(ArcTextFunction.FunctionName) is null)
             {
                 CriteriaOperator.RegisterCustomFunction(new ArcTextFunction());

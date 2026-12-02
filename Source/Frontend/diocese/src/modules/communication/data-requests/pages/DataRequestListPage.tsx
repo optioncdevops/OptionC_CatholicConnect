@@ -1,8 +1,8 @@
-import { useState } from 'react'
-import { Plus } from '@app/components/icons/fontAwesome'
+import { useState, type ReactNode } from 'react'
+import { Archive, Inbox, Plus, School, Tags } from '@app/components/icons/fontAwesome'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { PageHeader, Row, Show, Stack } from '@app/components/layout'
-import { Button, Icon, PrimaryCard, Tabs } from '@app/components/ui'
+import { Button, ButtonNavbar, Icon, PrimaryCard } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import type { DataRequestTab } from '../types/DataRequest.types'
 import { DATA_REQUEST_PATHS, DATA_REQUEST_TITLE, tabFromState } from '../utils/dataRequestUtils'
@@ -12,6 +12,17 @@ import { CategoriesTab } from './partials/CategoriesTab'
 import { CategoryFormModal } from './partials/CategoryFormModal'
 import { RequestsTab } from './partials/RequestsTab'
 import { SchoolStatusTab } from './partials/SchoolStatusTab'
+
+/** The icon of each tab, by key (chosen here, in code). */
+const TAB_ICONS: Record<DataRequestTab, ReactNode> = {
+  requests: <Icon as={Inbox} />,
+  categories: <Icon as={Tags} />,
+  schools: <Icon as={School} />,
+  archive: <Icon as={Archive} />,
+}
+
+/** The tab buttons: the id and label of each tab with its icon. */
+const TAB_ITEMS = DATA_REQUEST_TABS.map((item) => ({ key: item.key, id: item.id, label: item.label, icon: TAB_ICONS[item.key] }))
 
 /**
  * The data requests the diocese sends to its Catholic schools through the legacy school system (legacy `/category-list` and its tabs; menu
@@ -47,7 +58,7 @@ export default function DataRequestListPage() {
       />
       <PrimaryCard id="sectionDataRequests">
         <Stack gap={4}>
-          <Tabs id="tabsDataRequests" items={[...DATA_REQUEST_TABS]} value={tab} onChange={setTab} />
+          <ButtonNavbar id="navDataRequests" ariaLabel="Choose Section" items={TAB_ITEMS} value={tab} onChange={setTab} />
           <Show when={tab === 'requests'}><RequestsTab canWrite={access.canWrite} /></Show>
           <Show when={tab === 'categories'}><CategoriesTab canWrite={access.canWrite} /></Show>
           <Show when={tab === 'schools'}><SchoolStatusTab /></Show>

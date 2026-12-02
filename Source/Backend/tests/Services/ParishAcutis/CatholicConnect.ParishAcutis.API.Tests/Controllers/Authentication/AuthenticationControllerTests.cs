@@ -108,6 +108,20 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Controllers.Authentication
         }
 
         [Fact]
+        public async Task SignIn_PassesTheClientAddressAndBrowserOfTheRequestToTheService()
+        {
+            var context = new Microsoft.AspNetCore.Http.DefaultHttpContext();
+            context.Connection.RemoteIpAddress = System.Net.IPAddress.Parse("198.51.100.7");
+            context.Request.Headers.UserAgent = "Mozilla/5.0 Test";
+            var controller = new AuthenticationController(_service, new FakePasswordResetService()) { ControllerContext = new Microsoft.AspNetCore.Mvc.ControllerContext { HttpContext = context } };
+
+            await controller.SignIn(new SignInDTO { Email = "user@example.org", Password = "secret" });
+
+            Assert.Equal("198.51.100.7", _service.SignInClient?.IpAddress);
+            Assert.Equal("Mozilla/5.0 Test", _service.SignInClient?.Browser);
+        }
+
+        [Fact]
         public async Task SignIn_ServiceAnswersUnAuthorized_Returns401()
         {
             _service.Answer = new ResultArgs { StatusCode = ErrorCodes.UnAuthorized, StatusMessage = ParishAcutisMessages.SignInFailed };

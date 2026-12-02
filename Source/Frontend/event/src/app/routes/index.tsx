@@ -5,6 +5,7 @@ import { RequireAuth } from '@app/components/layout/RequireAuth'
 import { PageSpinner } from '@app/components/ui'
 import { launchRoute, loginRoute } from '@modules/authentication/routes'
 import { bookingRoutes } from '@modules/bookings'
+import { passwordPublicRoutes } from '@modules/password'
 import { participantAccountProtectedRoutes, participantAccountRoutes, ParticipantShell, RequireParticipant } from '@modules/participant-account'
 import { participantSurveyRoutes } from '@modules/participant-surveys'
 import { publicEventRoutes } from '@modules/public-events'
@@ -43,6 +44,7 @@ import { ticketRoutes } from '@modules/event-operations/tickets'
 export const router = createBrowserRouter([
   { ...loginRoute, HydrateFallback: PageSpinner },
   { ...launchRoute, HydrateFallback: PageSpinner },
+  ...passwordPublicRoutes.map((route) => ({ ...route, HydrateFallback: PageSpinner })),
   {
     element: <ParticipantShell />,
     HydrateFallback: PageSpinner,

@@ -7,6 +7,8 @@ export interface HeroBannerProps {
   title: string
   /** The line under the headline (a date, a place). */
   subtitle?: ReactNode
+  /** A logo shown at the very top of the banner, above the badge (a small image element). */
+  logo?: ReactNode
   /** Small items shown above the headline (a status badge). */
   badge?: ReactNode
   /** A picture that fills the banner behind the colour (an image element with `object-cover`); without one the banner is the colour alone. */
@@ -19,12 +21,13 @@ export interface HeroBannerProps {
  * A wide banner for the top of a public page: a deep brand colour over an optional picture, with the title large in white. It reads the same in the
  * light and the dark theme (the text is always white on the colour), and the picture never lowers the contrast because the colour covers it.
  */
-export function HeroBanner({ id, title, subtitle, badge, media, children }: HeroBannerProps) {
+export function HeroBanner({ id, title, subtitle, logo, badge, media, children }: HeroBannerProps) {
   return (
     <section id={id} className="relative isolate overflow-hidden rounded-2xl bg-primary-800 text-white shadow-card">
       {media && <div className="absolute inset-0 -z-20 [&_img]:size-full [&_img]:object-cover" aria-hidden>{media}</div>}
       <div className="absolute inset-0 -z-10 bg-gradient-to-br from-primary-900/95 via-primary-800/90 to-primary-600/80" aria-hidden />
       <div className="flex flex-col gap-4 px-5 py-8 sm:px-10 sm:py-12">
+        {logo && <div>{logo}</div>}
         {badge && <div className="flex flex-wrap items-center gap-2">{badge}</div>}
         <h1 className="max-w-3xl text-3xl font-semibold tracking-tight text-balance sm:text-5xl">{title}</h1>
         {subtitle && <p className="max-w-3xl text-base text-white/90 sm:text-lg">{subtitle}</p>}

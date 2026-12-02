@@ -379,6 +379,7 @@ global using CatholicConnect.Parish.Infrastructure.Repositories.WorshipPlanner;
 global using CatholicConnect.Payments.Constants;
 global using CatholicConnect.Payments;
 global using CatholicConnect.Persistence.Handlers;
+global using CatholicConnect.Unified.Excel;
 global using CatholicConnect.Unified.MailService;
 global using CatholicConnect.Unified.Services;
 global using CatholicConnect.Unified.StoreOrders;

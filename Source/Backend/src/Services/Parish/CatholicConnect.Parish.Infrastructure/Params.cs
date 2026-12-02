@@ -166,8 +166,11 @@ namespace CatholicConnect.Parish.Infrastructure
             /// <summary>The vicariate of the parish (dbo.Vicariate.Id), or NULL.</summary>
             public const string VicariateId = "@VicariateId";
 
-            /// <summary>The pastor of the parish (dbo.UserDetails.Id), or NULL.</summary>
+            /// <summary>The parish priest of the parish (dbo.Parish.PastorId, a dbo.UserDetails.Id), or NULL.</summary>
             public const string PastorId = "@PastorId";
+
+            /// <summary>The pastors who are not the parish priest (dbo.ParishClergy role 6) as a JSON array of user ids.</summary>
+            public const string PastorIds = "@PastorIds";
 
             /// <summary>The associate pastors as a JSON array of user ids.</summary>
             public const string AssociatePastorIds = "@AssociatePastorIds";
@@ -203,17 +206,14 @@ namespace CatholicConnect.Parish.Infrastructure
             /// <summary>The sacrament (tinyint, CertificateSacrament).</summary>
             public const string SacramentType = "@SacramentType";
 
-            /// <summary>The chosen template (int, Parish.CertificateTemplate.Id).</summary>
+            /// <summary>The chosen template, or the parish template that is renamed or deleted (int, Parish.CertificateTemplate.Id).</summary>
             public const string TemplateId = "@TemplateId";
 
-            /// <summary>The short description of a custom template (nvarchar(300)).</summary>
+            /// <summary>The template a new parish template is copied from (int, Parish.CertificateTemplate.Id), or NULL for a blank template.</summary>
+            public const string SourceTemplateId = "@SourceTemplateId";
+
+            /// <summary>The description of a parish template (nvarchar(300), CertificateTemplateLimits.DescriptionMaxLength), or NULL.</summary>
             public const string Description = "@Description";
-
-            /// <summary>The name the preview image of a custom template was uploaded under (nvarchar(255)).</summary>
-            public const string OriginalFileName = "@OriginalFileName";
-
-            /// <summary>The server-chosen name of the preview image of a custom template (nvarchar(100)).</summary>
-            public const string StoredFileName = "@StoredFileName";
         }
 
         /// <summary>

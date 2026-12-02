@@ -25,12 +25,13 @@ import type {
   EventSchedule,
 } from '../types/Event.types'
 
-/** The four tabs of the event list, in the order shown. */
+/** The five tabs of the event list, in the order shown (the last one lists the archived events). */
 export const EVENT_TABS: readonly EventTab[] = [
   { key: 'all', label: 'All', value: 0 },
   { key: 'ongoing', label: 'Ongoing', value: 1 },
   { key: 'upcoming', label: 'Planned', value: 2 },
   { key: 'past', label: 'Completed', value: 3 },
+  { key: 'archived', label: 'Archived', value: 4 },
 ]
 
 /** The tab the list opens on: All (owner instruction 2026-11-24; the legacy list opened on the ongoing events). */
@@ -143,7 +144,7 @@ export const modeLabelOf = (mode: number): string => (String(mode) === EVENT_MOD
 export const toYesNo = (flag: boolean): string => (flag ? 'Yes' : 'No')
 
 /** The target amount of a fund raising event with its currency (USD 1500.5), or an empty text when the event has no target. */
-export const targetAmountText = (event: EventDetail): string => (event.targetAmount === null ? '' : [event.currencyCode ?? '', String(event.targetAmount)].join(' ').trim())
+export const targetAmountText = (event: EventDetail): string => (event.targetAmount === null ? '' : String(event.targetAmount))
 
 /** The id of the event in the address (`/events/12/edit`), or `undefined` when it is not a positive whole number. */
 export const eventIdFromParam = (param: string | undefined): number | undefined => toPositiveInt(param)
@@ -311,8 +312,9 @@ export const toEventOrigin = (state: unknown): EventOrigin => {
 /** The phases the API computes from the dates (`EventListRow.phase`); only an Upcoming event can be edited or deleted (the legacy rule, enforced by the API too). */
 export const EVENT_PHASE = Object.freeze({ upcoming: 'Upcoming' } as const)
 
-/** True when the event can still be edited or deleted: it is not Completed and it has not started. */
+/** True when the event can still be deleted: it is not Completed and it has not started. */
 export const canEditEvent = (event: Pick<EventListRow, 'isCompleted' | 'phase'>): boolean => !event.isCompleted && event.phase === EVENT_PHASE.upcoming
+/** True when the event can be edited: it is not Completed (an event that has started can still be edited; only an upcoming one can be deleted). */export const canEditEventDetails = (event: Pick<EventListRow, 'isCompleted'>): boolean => !event.isCompleted
 
 /** The status names of the event life cycle, in order; any other status of the parish follows them, and Cancelled is always last (it is a separate, destructive action). */
 export const EVENT_STATUS_ORDER = Object.freeze(['planned', 'ongoing', 'completed'] as const)

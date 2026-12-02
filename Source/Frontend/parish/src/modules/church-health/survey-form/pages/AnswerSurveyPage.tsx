@@ -105,16 +105,16 @@ export default function AnswerSurveyPage() {
 
   return (
     <Stack gap={6}>
-      <PageHeader id="txtPageTitle" title={survey.data.name} description={survey.data.description ?? undefined} />
+      <PageHeader
+        id="txtPageTitle"
+        title={survey.data.name}
+        description={survey.data.description ?? undefined}
+        actions={survey.data.answered ? <Button startIcon={<Icon as={X} />} id="btnBackToSurveys" variant="outline" onClick={goToList}>Back</Button> : undefined}
+      />
       <Show when={survey.data.answered}>
-        <Stack gap={4}>
-          <Alert tone="info" title={PAGE_TITLE}>
-            <Text>{`You answered this survey on ${formatDate(survey.data.submittedAt)}. The answers cannot be changed.`}</Text>
-          </Alert>
-          <FormActions>
-            <Button startIcon={<Icon as={X} />} id="btnBackToSurveys" variant="outline" onClick={goToList}>Back</Button>
-          </FormActions>
-        </Stack>
+        <Alert tone="info" title={PAGE_TITLE}>
+          <Text>{`You answered this survey on ${formatDate(survey.data.submittedAt)}. The answers cannot be changed.`}</Text>
+        </Alert>
       </Show>
       <Show when={!survey.data.answered}>
         <AnswerForm key={survey.data.id} survey={survey.data} onDone={goToList} />

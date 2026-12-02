@@ -41,6 +41,6 @@ export function OrganizerLogoTile({ eventId, fileName, actions, compact }: Organ
   //#endregion
 
   //#region Render
-  return <ImagePreview id="imgOrganizerLogo" src={url} alt={fileName ?? 'No Organizer Logo'} caption={fileName ?? 'No Organizer Logo'} loading={Boolean(fileName) && file.isLoading} aspect="square" size={compact ? 'sm' : undefined} actions={actions} />
+  return <ImagePreview id="imgOrganizerLogo" src={url} alt={fileName ?? 'No Event Logo'} caption={fileName ?? 'No Event Logo'} loading={Boolean(fileName) && file.isLoading} aspect="square" size={compact ? 'sm' : undefined} actions={actions} />
   //#endregion
 }

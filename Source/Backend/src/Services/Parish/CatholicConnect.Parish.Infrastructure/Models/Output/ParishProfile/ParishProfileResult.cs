@@ -169,7 +169,8 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.ParishProfile
     }
 
     /// <summary>
-    /// One member of the parish clergy (the pastor, an associate pastor, an assistant pastor): the profile's clergy block and the Our Pastors page.
+    /// One member of the parish clergy (the parish priest, a pastor, an associate pastor, an assistant pastor): the profile's clergy block, the Our Pastors page
+    /// and the clergy of the 360 View.
     /// </summary>
     public class ParishClergyResult
     {
@@ -189,14 +190,19 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.ParishProfile
         public string Email { get; set; } = string.Empty;
 
         /// <summary>
-        /// Gets or sets the role (6 Pastor, 11 Associate Pastor, 12 Assistant Pastor).
+        /// Gets or sets the role (6 Pastor, 11 Associate Pastor, 12 Assistant Pastor); the parish priest is role 6 with IsParishPriest set.
         /// </summary>
         public int RoleId { get; set; }
 
         /// <summary>
-        /// Gets or sets the role name.
+        /// Gets or sets the role name as the pages show it: "Parish Priest" for the parish priest, otherwise the role name ("Pastor", "Associate Pastor", "Assistant Pastor").
         /// </summary>
         public string RoleName { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the person is the parish priest (dbo.Parish.PastorId) rather than a clergy row.
+        /// </summary>
+        public bool IsParishPriest { get; set; }
     }
 
     /// <summary>
@@ -241,7 +247,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.ParishProfile
         public ParishProfileResult Parish { get; set; } = new();
 
         /// <summary>
-        /// Gets or sets the clergy (the pastor first).
+        /// Gets or sets the clergy (the parish priest first, then the pastors, associate and assistant pastors).
         /// </summary>
         public List<ParishClergyResult> Clergy { get; set; } = [];
 
@@ -262,7 +268,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.ParishProfile
         public List<LookupResult> Vicariates { get; set; } = [];
 
         /// <summary>
-        /// Gets or sets the pastor candidates (Pastor-role users of the diocese without another parish, plus the current pastor).
+        /// Gets or sets the pastor candidates of the Parish Priest and the Pastors selects (Pastor-role users of the diocese who serve no other parish).
         /// </summary>
         public List<LookupResult> Pastors { get; set; } = [];
 
@@ -315,7 +321,13 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.ParishProfile
         /// <summary>The vicariate is not one of the diocese.</summary>
         VicariateInvalid = -5,
 
-        /// <summary>The pastor or a clergy member is not a valid priest of the diocese, or serves another parish.</summary>
+        /// <summary>The parish priest is also chosen as a pastor, associate pastor or assistant pastor.</summary>
+        ParishPriestInClergy = -4,
+
+        /// <summary>A person is chosen in two of the Pastors, Associate Pastors and Assistant Pastors lists.</summary>
+        ClergyInTwoLists = -3,
+
+        /// <summary>The parish priest, a pastor or a clergy member is not a valid priest of the diocese, or the parish priest or a pastor serves another parish.</summary>
         ClergyInvalid = -2,
 
         /// <summary>The parish does not exist.</summary>

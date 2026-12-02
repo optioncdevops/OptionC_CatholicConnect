@@ -3,7 +3,7 @@ import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
 import type {
   AdminDashboard, DashboardCommitmentDeleteTarget, DashboardFailedDonationPage, DashboardFailedDonationQuery, DashboardNotifications, DashboardWishlistCount,
-  DonorDashboard, SessionAnswer, SuperAdminDashboard,
+  DonorDashboard, SessionAnswer,
 } from '../types/Dashboard.types'
 
 const route = (action: string) => apiPath('donor', 'Dashboard', action)
@@ -26,9 +26,6 @@ export const dashboardService = {
   admin: async (): Promise<ApiResult<AdminDashboard>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<AdminDashboard>>(route('GetAdminDashboard'))),
 
-  /** The Super Admin counters (role 1). */
-  superAdmin: async (): Promise<ApiResult<SuperAdminDashboard>> =>
-    unwrapEnvelope(await httpClient.get<ApiResponse<SuperAdminDashboard>>(route('GetSuperAdminDashboard'))),
 
   /** The donor's open, unread group invitations (the header bell, role 3). */
   notifications: async (): Promise<ApiResult<DashboardNotifications>> =>

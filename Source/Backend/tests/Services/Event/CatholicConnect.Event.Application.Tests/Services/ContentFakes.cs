@@ -169,6 +169,19 @@ namespace CatholicConnect.Event.Application.Tests.Services
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Page);
         }
 
+        /// <summary>Gets or sets the sponsorship types GetSponsorshipTypesAsync answers.</summary>
+        public List<EventLookupResult> Types { get; set; } = [];
+
+        /// <summary>Records the event and returns the configured sponsorship types.</summary>
+        /// <param name="eventId">The event identifier.</param>
+        /// <returns>The configured types.</returns>
+        public Task<List<EventLookupResult>> GetSponsorshipTypesAsync(int eventId)
+        {
+            CallNames.Add(nameof(GetSponsorshipTypesAsync));
+            ReceivedEventId = eventId;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Types);
+        }
+
         /// <summary>Records the identifiers and returns the configured sponsor.</summary>
         /// <param name="eventId">The event identifier.</param>
         /// <param name="id">The sponsor identifier.</param>

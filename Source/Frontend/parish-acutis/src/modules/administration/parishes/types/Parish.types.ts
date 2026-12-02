@@ -1,11 +1,15 @@
 import type { PageQuery, PagedResult } from '@app/api/unwrapEnvelope'
 
+/** The category of a parish (Customers Type) as the API stores it: 1 Active Customers, 2 Non-Customers, 3 Former Customers, 4 Temporarily Closed. */
+export type ParishCustomersType = 1 | 2 | 3 | 4
+
 /** Gender of the parish administrator as the API stores it: 0 male, 1 female. */
 export type ParishAdminGender = 0 | 1
 
-/** The query of the parish list: the shared paging fields and the optional diocese filter (omitted = every diocese). */
+/** The query of the parish list: the shared paging fields and the optional diocese and Customers Type filters (omitted = every diocese, every category). */
 export interface ParishListQuery extends PageQuery {
   dioceseId?: number
+  customersType?: number
 }
 
 /** A row of the parish list (`Parish/GetParishes`): no administrator, password or file name is ever in a row. Dates are `yyyy-MM-ddT00:00:00`. */
@@ -28,6 +32,8 @@ export interface ParishSummary {
   addressLine2: string | null
   city: string
   email: string
+  customersType: ParishCustomersType
+  parishPriest: string | null
   /** The mission parishes of the parish (they are managed in the Diocese portal). */
   missionParishCount: number
   /** True when the parish has mission parishes, a pastor or clergy, or accounts other than its administrator: it cannot be deleted (409). */
@@ -56,9 +62,15 @@ export interface Parish {
   email: string
   website: string | null
   isMemberRegistrationEnabled: boolean
+  customersType: ParishCustomersType
+  parishPriest: string | null
   hasLogo: boolean
+  /** The parish priest (`dbo.Parish.PastorId`), or null. */
   pastorName: string | null
+  /** The other pastors, comma separated and ordered by name, or null when there are none. */
+  pastorNames: string | null
   missionParishCount: number
+  /** The number of associate and assistant pastors (the pastors are not counted). */
   clergyCount: number
   adminEmail: string | null
   adminFirstName: string | null
@@ -99,7 +111,7 @@ export interface ParishOptions {
   dioceses: ParishDioceseOption[]
   countries: ParishCountryOption[]
   states: ParishStateOption[]
-  /** Active pastors of the diocese who have no parish yet (empty when no diocese was asked for). */
+  /** Active pastors of the diocese who have no parish yet (empty when no diocese was asked for): the list of the Parish Priest and the Pastors selects. */
   pastors: ParishPersonOption[]
   /** Pastors, associate pastors and assistant pastors of the diocese (empty when no diocese was asked for). */
   clergy: ParishPersonOption[]
@@ -143,14 +155,17 @@ export interface ParishInput {
   email: string
   website: string | null
   isMemberRegistrationEnabled: boolean
+  customersType: ParishCustomersType
+  parishPriest: string | null
   /** A new logo (PNG or JPEG, at most 1 MB), or null to leave the logo as it is. */
   logo: File | null
 }
 
-/** The add form: the diocese (cannot be changed later), the optional pastor and clergy, and the administrator account (name, gender, sign-in e-mail and the password typed twice). */
+/** The add form: the diocese (cannot be changed later), the optional parish priest, pastors and clergy, and the administrator account (name, gender, sign-in e-mail and the password typed twice). */
 export interface ParishCreateInput extends ParishInput {
   dioceseId: number
   pastorId: number | null
+  pastorIds: number[]
   associatePastorIds: number[]
   assistantPastorIds: number[]
   adminFirstName: string
@@ -185,6 +200,8 @@ export interface ParishFormValues {
   email: string
   website: string
   isMemberRegistrationEnabled: boolean
+  customersType: string
+  parishPriest: string
   adminFirstName: string
   adminLastName: string
   adminGender: string
@@ -192,6 +209,7 @@ export interface ParishFormValues {
   password: string
   confirmPassword: string
   pastorId: string | null
+  pastorIds: string[]
   associatePastorIds: string[]
   assistantPastorIds: string[]
   logo: File[]

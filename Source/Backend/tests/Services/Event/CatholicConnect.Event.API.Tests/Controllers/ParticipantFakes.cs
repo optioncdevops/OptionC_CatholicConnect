@@ -111,6 +111,15 @@ namespace CatholicConnect.Event.API.Tests.Controllers
             return Record(nameof(GetEventAsync), eventId, 0);
         }
 
+        /// <summary>Records ResolveLinkAsync.</summary>
+        /// <param name="token">The encrypted token of the link.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> ResolveLinkAsync(string token)
+        {
+            LastArgument = token;
+            return Record(nameof(ResolveLinkAsync), 0, 0);
+        }
+
         /// <summary>Records GetEventContactsAsync.</summary>
         /// <param name="eventId">The event identifier.</param>
         /// <returns>The configured answer.</returns>

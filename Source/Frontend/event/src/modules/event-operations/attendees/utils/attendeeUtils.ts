@@ -41,7 +41,7 @@ export const ATTENDEE_PAID_OPTIONS: readonly Option[] = [
 ]
 
 /** The address of the attendee list of an event. */
-export const attendeeListPath = (eventId: number): string => `/attendees?eventId=${String(eventId)}`
+export const attendeeListPath = (eventId: number): string => `/attendees?eventId=${String(eventId)}#sectionAttendees`
 
 /** The edit identity of the router state, or `undefined` when the state holds no valid event (a page opened without the list). */
 export const toAttendeeFormState = (state: unknown): AttendeeFormState | undefined => {

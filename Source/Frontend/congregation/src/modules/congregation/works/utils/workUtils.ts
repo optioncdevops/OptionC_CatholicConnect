@@ -1,3 +1,4 @@
+import { formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
 import type { TableState } from '@app/components/dataTable'
 import { toInputDate } from '@app/utilities/dateFormat'
 import { emptyToUndefined, idToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
@@ -56,8 +57,8 @@ export const toWorkFormValues = (work: WorkDetail): WorkFormValues => ({
   addressLine1: work.addressLine1 ?? '',
   addressLine2: work.addressLine2 ?? '',
   city: work.city ?? '',
-  zipCode: work.zipCode ?? '',
-  phone: work.phone ?? '',
+  zipCode: formatUsZip(work.zipCode),
+  phone: formatUsPhone(work.phone),
   email: work.email ?? '',
   website: work.website ?? '',
   notes: work.notes ?? '',

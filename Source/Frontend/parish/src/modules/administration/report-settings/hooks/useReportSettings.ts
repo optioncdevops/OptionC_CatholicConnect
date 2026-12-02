@@ -1,24 +1,25 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { reportSettingService } from '../services/reportSettingService'
-import type { CertificateTemplateInput, CustomCertificateTemplateInput } from '../types/ReportSetting.types'
+import type { CertificateTemplateCreated, CertificateTemplateCreateInput, CertificateTemplateInput, CertificateTemplateUpdateInput } from '../types/ReportSetting.types'
 
 /** Query keys of the Report Settings module. */
 export const reportSettingKeys = {
   all: ['report-settings'] as const,
   templates: ['report-settings', 'templates'] as const,
-  image: (id: number) => ['report-settings', 'image', id] as const,
 }
 
-/** The certificate templates with the parish's choice. */
+/** The certificate templates with the parish's choice. They never refetch on focus: a card may hold an unsaved choice. */
 export const useCertificateTemplates = () =>
-  useQuery({ queryKey: reportSettingKeys.templates, queryFn: () => reportSettingService.templates(), select: (result) => result.data })
+  useQuery({ queryKey: reportSettingKeys.templates, queryFn: () => reportSettingService.templates(), select: (result) => result.data, refetchOnWindowFocus: false })
 
-/** The preview image of a template, only when it has one; the tile turns it into an object URL. An image never changes, so it is kept while the page lives. */
-export const useCertificateTemplateImage = (id: number, hasImage: boolean) =>
-  useQuery({ queryKey: reportSettingKeys.image(id), queryFn: () => reportSettingService.image(id), enabled: hasImage, staleTime: Infinity, retry: false })
+/** Refetches the template list (after the designer saved a layout, so Last Modified is current). */
+export function useRefreshCertificateTemplates() {
+  const client = useQueryClient()
+  return () => client.invalidateQueries({ queryKey: reportSettingKeys.templates })
+}
 
-/** A choice answers with the `ApiResult` for the page's toast; the list refetches so every tab shows the stored choice. */
+/** A save answers with the `ApiResult` for the page's toast; the list refetches so every card shows the stored choice. */
 export function useSaveCertificateTemplate() {
   const client = useQueryClient()
   return useMutation({
@@ -27,23 +28,29 @@ export function useSaveCertificateTemplate() {
   })
 }
 
-/** An add answers with the `ApiResult` (and the new id) for the page's toast; the list refetches. */
-export function useAddCustomTemplate() {
+/** Creates a parish template (blank or a copy); the list refetches so the new template appears in its sacrament card and the template list. */
+export function useCreateCertificateTemplate() {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (input: CustomCertificateTemplateInput): Promise<ApiResult<number>> => reportSettingService.addTemplate(input),
+    mutationFn: (input: CertificateTemplateCreateInput): Promise<ApiResult<CertificateTemplateCreated>> => reportSettingService.createTemplate(input),
     onSuccess: () => client.invalidateQueries({ queryKey: reportSettingKeys.templates }),
   })
 }
 
-/** A delete answers with the `ApiResult` for the page's toast; the list refetches and the image of the template is dropped. */
-export function useDeleteCustomTemplate() {
+/** Renames a parish template; the list refetches. */
+export function useUpdateCertificateTemplate() {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (id: number): Promise<ApiResult<null>> => reportSettingService.removeTemplate(id),
-    onSuccess: (_, id) => {
-      client.removeQueries({ queryKey: reportSettingKeys.image(id) })
-      void client.invalidateQueries({ queryKey: reportSettingKeys.templates })
-    },
+    mutationFn: (input: CertificateTemplateUpdateInput): Promise<ApiResult<null>> => reportSettingService.updateTemplate(input),
+    onSuccess: () => client.invalidateQueries({ queryKey: reportSettingKeys.templates }),
+  })
+}
+
+/** Deletes a parish template; the list refetches (a sacrament that printed it shows its default again). */
+export function useDeleteCertificateTemplate() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (id: number): Promise<ApiResult<null>> => reportSettingService.deleteTemplate(id),
+    onSuccess: () => client.invalidateQueries({ queryKey: reportSettingKeys.templates }),
   })
 }

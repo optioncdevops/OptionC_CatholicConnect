@@ -34,6 +34,10 @@ export const checklistService = {
   setImportant: async (eventId: number, id: number, isImportant: boolean): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.put<ApiResponse<null>>(route('SetTaskImportant'), undefined, { params: { eventId, id, isImportant } })),
 
+  /** Sets the status of a task: Not Started, In Progress or On Hold. */
+  setStatus: async (eventId: number, id: number, taskStatus: number): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.put<ApiResponse<null>>(route('SetTaskStatus'), { taskStatus }, { params: { eventId, id } })),
+
   /** Saves the order of the pending tasks: every pending task of the event, once, in the new order. */
   saveOrder: async (eventId: number, input: ChecklistOrderInput): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.put<ApiResponse<null>>(route('SaveTaskOrder'), input, { params: { eventId } })),

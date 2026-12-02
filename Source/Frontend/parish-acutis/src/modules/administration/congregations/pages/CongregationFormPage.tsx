@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Save, Trash2, Undo2, X } from '@app/components/icons/fontAwesome'
+import { Church, Landmark, Save, Trash2, Undo2, UsersRound, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
@@ -7,7 +7,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormFileDropzone, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormSwitch, FormTextField, FormTextarea } from '@app/components/formControls'
 import { PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
-import { Alert, Avatar, Button, Icon, PageSpinner, Tabs } from '@app/components/ui'
+import { Alert, Avatar, Button, ButtonNavbar, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -110,14 +110,15 @@ export default function CongregationFormPage() {
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <PagePanel>
-        <Tabs
-          id="tabsCongregation"
+        <ButtonNavbar
+          id="navCongregation"
+          ariaLabel="Choose Section"
           value={tab}
           onChange={setTab}
           items={[
-            { key: 'details', id: 'tabDetails', label: 'Details' },
-            { key: 'provinces', id: 'tabProvinces', label: 'Provinces', disabled: id === undefined },
-            { key: 'users', id: 'tabUsers', label: 'Users', disabled: id === undefined },
+            { key: 'details', id: 'tabDetails', label: 'Details', icon: <Icon as={Church} /> },
+            { key: 'provinces', id: 'tabProvinces', label: 'Provinces', icon: <Icon as={Landmark} />, disabled: id === undefined },
+            { key: 'users', id: 'tabUsers', label: 'Users', icon: <Icon as={UsersRound} />, disabled: id === undefined },
           ]}
         />
       </PagePanel>
@@ -150,7 +151,7 @@ export default function CongregationFormPage() {
             <Show when={congregationType === CONGREGATION_MEN}>
               <FormRadioGroup id="rdoClerical" control={control} name="isClerical" legend="Clerical Or Lay" required inline options={[...CONGREGATION_CLERICAL_OPTIONS]} />
             </Show>
-            <FormSwitch id="chkActive" control={control} name="isActive" label="Active" />
+            <FormSwitch fieldAligned id="chkActive" control={control} name="isActive" label="Active" />
           </FormSection>
 
           <FormSection id="sectionFoundation" title="Foundation">

@@ -191,7 +191,7 @@ function EventForm({ id }: { id: number | undefined }) {
             </Show>
             <FormTextField control={control} id="txtEventContactName" name="contactName" label="Contact Name" placeholder="Enter contact name" maxLength={EVENT_FIELD_LIMITS.contactName} disabled={!canWrite} />
             <FormTextField control={control} id="txtEventContactEmail" name="contactEmail" label="Contact Email" type="email" placeholder="Enter contact email" maxLength={EVENT_FIELD_LIMITS.contactEmail} disabled={!canWrite} />
-            <FormTextField control={control} id="txtEventContactPhone" name="contactPhone" label="Contact Phone" type="tel" placeholder="Enter contact phone" maxLength={EVENT_FIELD_LIMITS.contactPhone} disabled={!canWrite} />
+            <FormTextField control={control} id="txtEventContactPhone" name="contactPhone" label="Contact Phone" type="tel" placeholder="Enter contact phone" inputFormat="phone" disabled={!canWrite} />
           </FormGrid>
         </FormSection>
         <FormSection id="sectionEventPublishing" title="Publishing">

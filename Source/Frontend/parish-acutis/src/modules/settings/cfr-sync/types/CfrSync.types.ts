@@ -48,6 +48,8 @@ export interface CfrSyncListItem {
   /** The row key: the id as text (a user row holds the `dbo.UserDetails.Id`; a user with both portal flags appears once on each page). */
   identifier: string
   displayName: string | null
+  /** The sign-in e-mail of a user row, the contact e-mail of an organization row, or `null`. */
+  email: string | null
   /** `Synced`, `Failed`, `Skipped` or `Not Synced`. */
   status: string
   lastOutcome: string | null
@@ -60,6 +62,12 @@ export interface CfrSyncListItem {
 export interface CfrSyncListQuery extends PageQuery {
   entityType?: CfrSyncEntityType
   status?: CfrSyncStatusFilter
+  /** True lists only dioceses, parishes and missions (the Enable page). */
+  organizationsOnly?: boolean
+  /** True lists only users (the Sync Users page). */
+  usersOnly?: boolean
+  /** The diocese, or the parish with its missions, whose rows are listed. */
+  organizationId?: number
 }
 
 /** The entity of a history or retry call. */
@@ -91,6 +99,8 @@ export interface CfrSyncRunInput {
   scope: CfrSyncScope
   entityId?: number
   includeUsers: boolean
+  /** True for the Sync Users button: only the users are sent (their organizations are not). */
+  usersOnly?: boolean
   dryRun: boolean
   runId?: string
   cursor?: string
@@ -100,7 +110,7 @@ export interface CfrSyncRunInput {
 export type CfrSyncRetryInput = CfrSyncEntityRef
 
 /** What the person chose for a run: the part of the body that stays the same in every batch. */
-export type CfrSyncRunOptions = Pick<CfrSyncRunInput, 'scope' | 'entityId' | 'includeUsers' | 'dryRun'>
+export type CfrSyncRunOptions = Pick<CfrSyncRunInput, 'scope' | 'entityId' | 'includeUsers' | 'usersOnly' | 'dryRun'>
 
 /** The result of one processed row (`rows` of a run answer). */
 export interface CfrSyncRunRow {

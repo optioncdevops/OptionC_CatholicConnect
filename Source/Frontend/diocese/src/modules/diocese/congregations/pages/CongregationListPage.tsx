@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { Plus, Send } from '@app/components/icons/fontAwesome'
+import { CircleCheck, Church, Inbox, Plus, Send } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { PageHeader, PagePanel, Row, Show, Stack } from '@app/components/layout'
-import { Button, Icon, Tabs } from '@app/components/ui'
+import { Button, ButtonNavbar, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { CONGREGATION_TAB_KEYS, congregationKindFromPath, tabFromState, type CongregationKindConfig, type CongregationTabKey } from '../utils/congregationUtils'
 import { CongregationApprovalsTab } from './partials/CongregationApprovalsTab'
@@ -26,9 +26,9 @@ function CongregationList({ kind, initialTab }: { kind: CongregationKindConfig; 
 
   //#region Functions
   const tabs = [
-    { key: 'congregations' as const, id: `tab${kind.label}Congregations`, label: 'Congregations' },
-    { key: 'approvals' as const, id: `tab${kind.label}CongregationApprovals`, label: 'Approvals' },
-    { key: 'requests' as const, id: `tab${kind.label}CongregationRequests`, label: 'My Requests' },
+    { key: 'congregations' as const, id: `tab${kind.label}Congregations`, label: 'Congregations', icon: <Icon as={Church} /> },
+    { key: 'approvals' as const, id: `tab${kind.label}CongregationApprovals`, label: 'Approvals', icon: <Icon as={CircleCheck} /> },
+    { key: 'requests' as const, id: `tab${kind.label}CongregationRequests`, label: 'My Requests', icon: <Icon as={Inbox} /> },
   ]
   //#endregion
 
@@ -46,7 +46,7 @@ function CongregationList({ kind, initialTab }: { kind: CongregationKindConfig; 
         ) : undefined}
       />
       <PagePanel>
-        <Tabs id={`tabs${kind.label}Congregations`} items={tabs} value={tab} onChange={setTab} />
+        <ButtonNavbar id={`nav${kind.label}Congregations`} ariaLabel="Choose Section" items={tabs} value={tab} onChange={setTab} />
       </PagePanel>
       <Show when={tab === 'congregations'}>
         <CongregationPresenceTab kind={kind} canWrite={access.canWrite} />

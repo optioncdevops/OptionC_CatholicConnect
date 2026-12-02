@@ -1,12 +1,12 @@
-import { useCallback, useMemo, useState } from 'react'
-import { Check, Eye, LogOut, Pencil, Plus, Trash2, X } from '@app/components/icons/fontAwesome'
+import { useCallback, useMemo, useState, type ReactNode } from 'react'
+import { Check, Eye, LogOut, Pencil, Plus, Share2, Trash2, UserPlus, Users, X } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { PageHeader, Show, Stack, PagePanel } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, Icon, Tabs } from '@app/components/ui'
+import { Alert, Badge, Button, ButtonNavbar, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
 import { idToText } from '@app/utilities/valueConvert'
@@ -20,10 +20,10 @@ const PAGE_TITLE = 'Group Details'
 
 type GroupTab = 'created' | 'referred' | 'shared'
 
-const TABS: { key: GroupTab; id: string; label: string }[] = [
-  { key: 'created', id: 'tabCreatedGroups', label: 'Created Groups' },
-  { key: 'referred', id: 'tabReferredGroups', label: 'Referred Groups' },
-  { key: 'shared', id: 'tabSharedEvents', label: 'Shared Events' },
+const TABS: { key: GroupTab; id: string; label: string; icon: ReactNode }[] = [
+  { key: 'created', id: 'tabCreatedGroups', label: 'Created Groups', icon: <Icon as={Users} /> },
+  { key: 'referred', id: 'tabReferredGroups', label: 'Referred Groups', icon: <Icon as={UserPlus} /> },
+  { key: 'shared', id: 'tabSharedEvents', label: 'Shared Events', icon: <Icon as={Share2} /> },
 ]
 
 type GroupActionKind = 'join' | 'reject' | 'exit' | 'delete'
@@ -152,7 +152,7 @@ export default function GroupListPage() {
         actions={access.canWrite ? <Button id="btnAddGroup" startIcon={<Icon as={Plus} />} onClick={handleAdd}>Add Group</Button> : undefined}
       />
       <PagePanel>
-      <Tabs id="tabsGroups" items={TABS} value={tab} onChange={handleTab} />
+      <ButtonNavbar id="navGroups" ariaLabel="Choose List" items={TABS} value={tab} onChange={handleTab} />
       <Show when={tab === 'shared'}>
         <SharedEventsTable pageTitle={PAGE_TITLE} />
       </Show>

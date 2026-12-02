@@ -145,6 +145,19 @@ namespace CatholicConnect.Event.Application.Contracts.PublicEvent
         /// <returns>ResultArgs containing the contacts.</returns>
         Task<ResultArgs> GetEventContactsAsync(int eventId);
 
+        /// <summary>
+        /// Turns the encrypted link of a public event back into its event identifier.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The registration and sharing landing pages open from an address that carries an encrypted token, not the identifier.
+        /// Request Flow: PublicEventController.ResolveLink() -> IPublicEventService.ResolveLinkAsync() -> IPublicLinkProtector.Unprotect().
+        /// Validation Details: None.
+        /// Business Logic: An invalid token answers NotFound.
+        /// Response Details: Success with a PublicLinkResult; NotFound.
+        /// </remarks>
+        /// <param name="token">The encrypted token of the link.</param>
+        /// <returns>ResultArgs containing the event identifier.</returns>
+        Task<ResultArgs> ResolveLinkAsync(string token);
         #endregion GET Methods
 
         #region POST Methods

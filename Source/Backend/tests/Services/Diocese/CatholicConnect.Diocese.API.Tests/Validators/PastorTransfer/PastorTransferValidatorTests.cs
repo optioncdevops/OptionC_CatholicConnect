@@ -6,9 +6,9 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.PastorTransfer
     /// </summary>
     public class PastorTransferValidatorTests
     {
-        private static PastorTransferMoveDTO Move(int userId = 1, int parishId = 10, int roleId = PriestLimits.PastorRoleId)
+        private static PastorTransferMoveDTO Move(int userId = 1, int parishId = 10, int roleId = PriestLimits.PastorRoleId, bool asParishPriest = true)
         {
-            return new PastorTransferMoveDTO { UserId = userId, TargetParishId = parishId, TargetRoleId = roleId };
+            return new PastorTransferMoveDTO { UserId = userId, TargetParishId = parishId, TargetRoleId = roleId, AsParishPriest = asParishPriest };
         }
 
         private static PastorTransferDTO Transfer(params PastorTransferMoveDTO[] moves)
@@ -98,6 +98,32 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.PastorTransfer
             var errors = new PastorTransferDTOValidator().Validate(Transfer(Move(userId: 1, parishId: 10), Move(userId: 2, parishId: 10))).Errors;
 
             Assert.Contains(errors, error => error.ErrorMessage == DioceseMessages.TransferPastorConflict);
+        }
+
+        [Fact]
+        public void Transfer_TwoPastorsNotParishPriestToOneParish_IsValid()
+        {
+            Assert.True(new PastorTransferDTOValidator().Validate(Transfer(Move(userId: 1, parishId: 10, asParishPriest: false), Move(userId: 2, parishId: 10, asParishPriest: false))).IsValid);
+        }
+
+        [Fact]
+        public void Transfer_AParishPriestAndAPastorToOneParish_IsValid()
+        {
+            Assert.True(new PastorTransferDTOValidator().Validate(Transfer(Move(userId: 1, parishId: 10), Move(userId: 2, parishId: 10, asParishPriest: false))).IsValid);
+        }
+
+        [Fact]
+        public void Transfer_TwoParishPriestsToOneParish_Fails()
+        {
+            var errors = new PastorTransferDTOValidator().Validate(Transfer(Move(userId: 1, parishId: 10, asParishPriest: true), Move(userId: 2, parishId: 10, asParishPriest: true))).Errors;
+
+            Assert.Contains(errors, error => error.ErrorMessage == DioceseMessages.TransferPastorConflict);
+        }
+
+        [Fact]
+        public void Transfer_TwoAssociatesWithTheFlagToOneParish_IsValid()
+        {
+            Assert.True(new PastorTransferDTOValidator().Validate(Transfer(Move(userId: 1, parishId: 10, roleId: PriestLimits.AssociatePastorRoleId), Move(userId: 2, parishId: 10, roleId: PriestLimits.AssociatePastorRoleId))).IsValid);
         }
 
         [Fact]

@@ -42,8 +42,8 @@ export const RELIGIOUS_MESSAGES = Object.freeze({
   designationRequired: 'Designation Is Required.',
   consecratorsTooLong: 'Consecrators Must Be 150 Characters Or Fewer.',
   mobileRequired: 'Mobile Number Is Required.',
-  mobileInvalid: 'Enter A Valid Mobile Number With At Least 10 Digits.',
-  faxInvalid: 'Enter A Valid Fax Number.',
+  mobileInvalid: 'Enter A Mobile Number As (999) 999-9999.',
+  faxInvalid: 'Fax Must Contain Digits Only.',
   emailRequired: 'Email Is Required.',
   emailInvalid: 'Enter A Valid Email Address.',
   address1Required: 'Address Line 1 Is Required.',
@@ -103,15 +103,16 @@ export const sacramentMaxLength = (name: string): number => {
   return RELIGIOUS_FIELD_LIMITS.sacramentPlace
 }
 
-const PHONE_PATTERN = /^[0-9+()\-.\s]+$/
+/** A US phone number as the form shapes it while it is typed: exactly ten digits as `(999) 999-9999`. */
+const PHONE_PATTERN = /^\(\d{3}\) \d{3}-\d{4}$/
 const UNITED_STATES_ZIP = /^\d{5}(-\d{4})?$/
 
 /** A password holds an upper-case letter, a lower-case letter, a digit and a character that is none of those (`ReligiousPersonLimits.PasswordPattern`). */
 export const RELIGIOUS_PASSWORD_PATTERN = /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[^A-Za-z\d]).+$/
 
-const digitsOf = (text: string): number => text.replace(/\D/g, '').length
-const validPhone = (value: string): boolean => value.length <= RELIGIOUS_FIELD_LIMITS.phone && PHONE_PATTERN.test(value)
-const validMobile = (value: string): boolean => validPhone(value) && digitsOf(value) >= RELIGIOUS_FIELD_LIMITS.phoneMinDigits
+const validPhone = (value: string): boolean => PHONE_PATTERN.test(value)
+/** A fax number holds digits only (the form keeps only the digits typed). */
+const validFax = (value: string): boolean => value.length <= RELIGIOUS_FIELD_LIMITS.phone && /^[0-9]+$/.test(value)
 const validPassword = (value: string): boolean => value.length >= RELIGIOUS_FIELD_LIMITS.passwordMin && value.length <= RELIGIOUS_FIELD_LIMITS.passwordMax && RELIGIOUS_PASSWORD_PATTERN.test(value)
 const validEmail = (value: string): boolean => value.length <= RELIGIOUS_FIELD_LIMITS.email && z.email().safeParse(value).success
 
@@ -208,9 +209,9 @@ export const religiousPersonSchema = ({ kind, choosesParish, passwordRequired, s
       bloodGroupId: z.string(),
       designationId: z.string().min(1, RELIGIOUS_MESSAGES.designationRequired),
       consecrators: text(RELIGIOUS_FIELD_LIMITS.consecrators, RELIGIOUS_MESSAGES.consecratorsTooLong),
-      mobile: z.string().trim().min(1, RELIGIOUS_MESSAGES.mobileRequired).refine(validMobile, RELIGIOUS_MESSAGES.mobileInvalid),
+      mobile: z.string().trim().min(1, RELIGIOUS_MESSAGES.mobileRequired).refine(validPhone, RELIGIOUS_MESSAGES.mobileInvalid),
       email: z.string().trim().min(1, RELIGIOUS_MESSAGES.emailRequired).refine(validEmail, RELIGIOUS_MESSAGES.emailInvalid),
-      fax: z.string().trim().refine((value) => value === '' || validPhone(value), RELIGIOUS_MESSAGES.faxInvalid),
+      fax: z.string().trim().refine((value) => value === '' || validFax(value), RELIGIOUS_MESSAGES.faxInvalid),
       addressLine1: address().min(1, RELIGIOUS_MESSAGES.address1Required),
       addressLine2: address(),
       city: city().min(1, RELIGIOUS_MESSAGES.cityRequired),
@@ -258,5 +259,5 @@ export const religiousPersonSchema = ({ kind, choosesParish, passwordRequired, s
       else if (stateRequired(v.mailingCountryId) && v.mailingStateId === '') ctx.addIssue({ code: 'custom', path: ['mailingStateId'], message: RELIGIOUS_MESSAGES.stateRequired })
       if (v.mailingZipCode === '') ctx.addIssue({ code: 'custom', path: ['mailingZipCode'], message: RELIGIOUS_MESSAGES.zipRequired })
       else if (v.mailingCountryId === RELIGIOUS_UNITED_STATES_ID && !UNITED_STATES_ZIP.test(v.mailingZipCode)) ctx.addIssue({ code: 'custom', path: ['mailingZipCode'], message: RELIGIOUS_MESSAGES.zipInvalidUnitedStates })
-      if (v.mailingFax !== '' && !validPhone(v.mailingFax)) ctx.addIssue({ code: 'custom', path: ['mailingFax'], message: RELIGIOUS_MESSAGES.faxInvalid })
+      if (v.mailingFax !== '' && !validFax(v.mailingFax)) ctx.addIssue({ code: 'custom', path: ['mailingFax'], message: RELIGIOUS_MESSAGES.faxInvalid })
     })

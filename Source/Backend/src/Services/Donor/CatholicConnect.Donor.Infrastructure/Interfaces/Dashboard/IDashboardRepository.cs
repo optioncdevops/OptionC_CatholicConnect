@@ -39,20 +39,6 @@ namespace CatholicConnect.Donor.Infrastructure.Interfaces.Dashboard
         Task<AdminDashboardResult> GetAdminDashboardAsync(int organizationId);
 
         /// <summary>
-        /// Returns the Super Admin organisation counters.
-        /// </summary>
-        /// <remarks>
-        /// Purpose: The counters of the Super Admin dashboard.
-        /// Request Flow: DashboardService.GetSuperAdminDashboardAsync() -> IDashboardRepository.GetSuperAdminDashboardAsync() -> SQL Server.
-        /// Validation Details: None.
-        /// Business Logic: In the procedure.
-        /// Repository Interaction: Donor.usp_Dashboard_Manage ActionId 3.
-        /// Response Details: A SuperAdminDashboardResult.
-        /// </remarks>
-        /// <returns>The counters.</returns>
-        Task<SuperAdminDashboardResult> GetSuperAdminDashboardAsync();
-
-        /// <summary>
         /// Returns the notification bell of one donor.
         /// </summary>
         /// <remarks>

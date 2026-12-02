@@ -1,7 +1,6 @@
 import type { RouteObject } from 'react-router-dom'
 
-/** The two CFR Sync screens (menu "CFR Sync - Diocese", feature 10, and "CFR Sync - Parish", feature 11): one lazy page each (rule F-22). */
+/** The CFR Sync screen (menu "CFR Sync", feature 10): one lazy page (rule F-22) with a Diocese and a Parish button inside it. */
 export const cfrSyncRoutes: RouteObject[] = [
-  { path: 'cfr-sync-diocese', lazy: async () => ({ Component: (await import('../pages/CfrSyncDiocesePage')).default }) },
-  { path: 'cfr-sync-parish', lazy: async () => ({ Component: (await import('../pages/CfrSyncParishPage')).default }) },
+  { path: 'cfr-sync', lazy: async () => ({ Component: (await import('../pages/CfrSyncPage')).default }) },
 ]

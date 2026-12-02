@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react'
 import { ClipboardList, FileSpreadsheet, Printer } from '@app/components/icons/fontAwesome'
-import { useLocation } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { NativeSelect } from '@app/components/form'
@@ -10,21 +9,22 @@ import { downloadBlob } from '@app/utilities/downloadFile'
 import { idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import { useExportSurveyReport, useReportSurveys, useSurveyReportSummary } from '../hooks/useSurveys'
 import {
-  ALL_VALUE, SURVEY_REPORT_FILE_NAME, reportEventOptions, reportQuestionOptions, questionNumberOf, reportSurveyOptions, reportTitleOf, toReportFilter,
+  ALL_VALUE, SURVEY_REPORT_FILE_NAME, reportEventOptions, reportQuestionOptions, questionNumberOf, reportSurveyOptions, toReportFilter,
 } from '../utils/surveyUtils'
 import { SurveyQuestionReportCard } from './partials/SurveyQuestionReportCard'
 import { SurveySummaryTable } from './partials/SurveySummaryTable'
 
+const PAGE_TITLE = 'Survey Report'
+
 /**
- * Survey Report (`/survey-report`, Admin, menu 222; legacy `survey-report`) and Default Survey Report (`/default-survey-report`, SuperAdmin,
- * menu 108; legacy `default-survey-report`): one page, titled by its path; the API scopes the surveys by the token. Filters Survey Name, Question
+ * Survey Report (`/survey-report`, Admin, menu 222; legacy `survey-report`; the SuperAdmin's Default Survey Report was removed with the role,
+ * script 070): the API scopes the surveys by the token (the organisation's event surveys and default surveys). Filters Survey Name, Question
  * Name and Event; the summary table (Sno, Question, Answered Count, Option - Answered Count (Percentage)); per question the Options filter and the
  * respondents (Name, Answer), paged on the server; Export To Excel (built on the server) and Print (the browser).
  */
 export default function SurveyReportPage() {
   //#region Hooks
-  const { pathname } = useLocation()
-  const pageTitle = reportTitleOf(pathname)
+  const pageTitle = PAGE_TITLE
   const surveys = useReportSurveys()
   const exportReport = useExportSurveyReport()
   //#endregion

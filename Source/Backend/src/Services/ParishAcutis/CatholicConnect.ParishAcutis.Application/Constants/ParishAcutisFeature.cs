@@ -25,11 +25,8 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
         /// <summary>The liturgy calendar screens (menu "Liturgy Calendar").</summary>
         LiturgyCalendar = 9,
 
-        /// <summary>The CFR data sync screen of the dioceses (menu "CFR Sync - Diocese"): pushes the dioceses and their users to CFR.</summary>
-        CfrSyncDiocese = 10,
-
-        /// <summary>The CFR data sync screen of the parishes (menu "CFR Sync - Parish"): pushes the parishes, missions and their users to CFR.</summary>
-        CfrSyncParish = 11,
+        /// <summary>The CFR data sync screen (menu "CFR Sync", script 603): one page with a Diocese and a Parish switch; both controllers use this one right. Id 11 (the former "CFR Sync - Parish") is retired and never reused.</summary>
+        CfrSync = 10,
 
         /// <summary>The congregation master screens (menu "Congregations", script 482; ids 10 and 11 of script 463 now belong to CFR Sync).</summary>
         Congregations = 12,
@@ -44,7 +41,10 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
         OrganizationAccessRights = 15,
 
         /// <summary>The queue of the automatic CFR sync of the parishes (menu "CFR Sync Queue", script 601): shows what waits or failed and lets a user queue a parish again.</summary>
-        CfrSyncQueue = 16
+        CfrSyncQueue = 16,
+
+        /// <summary>The Role Details page of the Acutis portal (script 636): add, rename and delete the roles that the User Details and User Rights pages use.</summary>
+        Roles = 17
     }
 
     /// <summary>

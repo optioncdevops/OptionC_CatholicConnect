@@ -34,7 +34,7 @@ export const STAFF_MESSAGES = Object.freeze({
   tooManyRoles: 'Select At Most 20 Roles.',
   emailInvalid: 'Enter A Valid Email Address.',
   mobileRequired: 'Mobile Number Is Required.',
-  mobileInvalid: 'Enter A Valid Mobile Number With At Least 10 Digits.',
+  mobileInvalid: 'Enter A Mobile Number As (999) 999-9999.',
   address1Required: 'Address Line 1 Is Required.',
   addressTooLong: 'An Address Line Must Be 150 Characters Or Fewer.',
   cityRequired: 'City Is Required.',
@@ -60,14 +60,14 @@ export const STAFF_MESSAGES = Object.freeze({
 /** The hint of the password field. */
 export const STAFF_PASSWORD_HINT = `Use ${String(STAFF_FIELD_LIMITS.passwordMin)} to ${String(STAFF_FIELD_LIMITS.passwordMax)} characters with an upper-case letter, a lower-case letter, a digit and a special character.`
 
-const PHONE_PATTERN = /^[0-9+()\-.\s]+$/
+/** A US phone number as the form shapes it while it is typed: exactly ten digits as `(999) 999-9999`. */
+const PHONE_PATTERN = /^\(\d{3}\) \d{3}-\d{4}$/
 const UNITED_STATES_ZIP = /^\d{5}(-\d{4})?$/
 
 /** A password holds an upper-case letter, a lower-case letter, a digit and a character that is none of those (the portal's policy, `MemberLimits.PasswordPattern`). */
 export const STAFF_PASSWORD_PATTERN = /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[^A-Za-z\d]).+$/
 
-const digitsOf = (text: string): number => text.replace(/\D/g, '').length
-const validPhone = (value: string): boolean => value.length <= STAFF_FIELD_LIMITS.phone && PHONE_PATTERN.test(value) && digitsOf(value) >= STAFF_FIELD_LIMITS.phoneMinDigits
+const validPhone = (value: string): boolean => PHONE_PATTERN.test(value)
 const validPassword = (value: string): boolean => value.length >= STAFF_FIELD_LIMITS.passwordMin && value.length <= STAFF_FIELD_LIMITS.passwordMax && STAFF_PASSWORD_PATTERN.test(value)
 const validEmail = (value: string): boolean => value.length <= STAFF_FIELD_LIMITS.email && z.email().safeParse(value).success
 

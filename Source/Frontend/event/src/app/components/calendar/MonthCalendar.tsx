@@ -39,6 +39,8 @@ export interface MonthCalendarProps {
   weekStartsOn?: WeekStart
   /** Events shown in a day before "+N More" (default 2). */
   maxEventsPerDay?: number
+  /** Draws the calendar without its own card (no shadow, no white surface), a thin outline only: for a calendar inside a card of the page. */
+  embedded?: boolean
   className?: string
 }
 
@@ -61,7 +63,7 @@ const TONE: Record<CalendarTone, string> = {
  * A month grid with events. It holds no state: the page owns the shown month and the events (loaded for that month) and
  * reacts to `onMonthChange`, `onEventClick` and `onDayClick`. Dates are plain 'yyyy-MM-dd' text, never shifted by a time zone.
  */
-export function MonthCalendar({ id, month, onMonthChange, events, onEventClick, renderEventHover, onDayClick, loading, weekStartsOn = 0, maxEventsPerDay = 2, className }: MonthCalendarProps) {
+export function MonthCalendar({ id, month, onMonthChange, events, onEventClick, renderEventHover, onDayClick, loading, weekStartsOn = 0, maxEventsPerDay = 2, embedded = false, className }: MonthCalendarProps) {
   const year = month.getFullYear()
   const monthIndex = month.getMonth()
   const grid = useMemo(() => buildMonthGrid(new Date(year, monthIndex, 1), weekStartsOn), [year, monthIndex, weekStartsOn])
@@ -72,7 +74,7 @@ export function MonthCalendar({ id, month, onMonthChange, events, onEventClick, 
   const limit = Math.max(1, maxEventsPerDay)
 
   return (
-    <div id={id} className={cn('rounded-xl border border-line bg-surface shadow-card', className)}>
+    <div id={id} className={cn(embedded ? 'overflow-hidden rounded-lg border border-line' : 'rounded-xl border border-line bg-surface shadow-card', className)}>
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
         <h3 aria-live="polite" className="text-base font-semibold text-fg">{monthTitle(month)}</h3>
         <div className="flex items-center gap-1">

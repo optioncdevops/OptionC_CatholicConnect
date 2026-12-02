@@ -1,6 +1,14 @@
 import type { FieldOption } from '@app/components/formControls'
 import { intToText, toPositiveInt } from '@app/utilities/valueConvert'
-import type { CertificateSacrament, CertificateTemplate, CertificateTemplateRouteState, CustomCertificateTemplateFormValues, CustomCertificateTemplateInput, SacramentSection } from '../types/ReportSetting.types'
+import type {
+  CertificateSacrament,
+  CertificateTemplate,
+  CertificateTemplateCreateInput,
+  CertificateTemplateDetailsFormValues,
+  CertificateTemplateDialogMode,
+  CertificateTemplateUpdateInput,
+  SacramentSection,
+} from '../types/ReportSetting.types'
 
 /** The first tab of the page (Baptism): the one the page opens on. */
 export const DEFAULT_SECTION: SacramentSection = Object.freeze({ sacramentType: 1, title: 'Baptism Certificate', key: 'Baptism' })
@@ -13,38 +21,82 @@ export const SACRAMENT_SECTIONS: readonly SacramentSection[] = Object.freeze([
   { sacramentType: 4, title: 'Holy Matrimony Certificate', key: 'Matrimony' },
 ])
 
-/** The section of a sacrament (the first one for a value the page does not know). */
-export const sectionOf = (sacramentType: CertificateSacrament): SacramentSection =>
-  SACRAMENT_SECTIONS.find((section) => section.sacramentType === sacramentType) ?? DEFAULT_SECTION
+/** The routes of the module: the page and the certificate designer of one parish template (its id travels in `location.state`, F-22). */
+export const REPORT_SETTING_ROUTES = Object.freeze({
+  page: '/report-settings',
+  designer: '/report-settings-designer',
+} as const)
+
+/** The Report API report of each sacrament's certificate (Report API `PrintCatalog`): the designer opens `{report}?template={code}`. */
+const CERTIFICATE_REPORT_NAMES: Readonly<Record<CertificateSacrament, string>> = Object.freeze({
+  1: 'BaptismCertificate',
+  2: 'HolyCommunionCertificate',
+  3: 'ConfirmationCertificate',
+  4: 'MatrimonyCertificate',
+})
+
+/**
+ * The controls the certificate designer's toolbox offers (DevExpress control types; Report API `CertificateDesignRules.AllowedControlTypes`, which is authoritative
+ * and refuses a saved design with any other control): text, check box, page info, bar code, picture, line, shape, panel and table.
+ */
+export const CERTIFICATE_DESIGNER_CONTROLS: ReadonlySet<string> = new Set(['XRLabel', 'XRCheckBox', 'XRPageInfo', 'XRBarCode', 'XRPictureBox', 'XRLine', 'XRShape', 'XRPanel', 'XRTable', 'XRTableRow', 'XRTableCell'])
+
+/** The templates of one sacrament, in the API's order. */
+export const templatesOf = (templates: readonly CertificateTemplate[], sacramentType: CertificateSacrament): CertificateTemplate[] =>
+  templates.filter((template) => template.sacramentType === sacramentType)
 
 /** The section of a tab key (the first one for a key the page does not know). */
 export const sectionByKey = (key: string): SacramentSection => SACRAMENT_SECTIONS.find((section) => section.key === key) ?? DEFAULT_SECTION
 
-/** The sacraments as the options of the Add Template select. */
+/** The title of a sacrament's certificate ("Baptism Certificate"), or '' for an unknown sacrament. */
+export const sacramentTitle = (sacramentType: number): string => SACRAMENT_SECTIONS.find((section) => section.sacramentType === sacramentType)?.title ?? ''
+
+/**
+ * The preview pictures of the templates that ship with the app (`assets/{Key}-{Code}.jpg`: the sacrament key of SACRAMENT_SECTIONS and the template code,
+ * for example `Baptism-Classic.jpg`), each a certificate rendered by the Report API with sample data.
+ */
+const TEMPLATE_PREVIEWS: Readonly<Record<string, string>> = import.meta.glob<string>('../assets/*.jpg', { eager: true, import: 'default' })
+
+/** The preview picture of a template tile, or undefined when none ships with the app (a parish template shows the placeholder). */
+export const templatePreview = (template: CertificateTemplate): string | undefined =>
+  TEMPLATE_PREVIEWS[`../assets/${SACRAMENT_SECTIONS.find((section) => section.sacramentType === template.sacramentType)?.key ?? ''}-${template.code}.jpg`]
+
+/** The sacrament choices of the template dialog. */
 export const SACRAMENT_OPTIONS: readonly FieldOption[] = Object.freeze(SACRAMENT_SECTIONS.map((section) => ({ value: intToText(section.sacramentType), label: section.title })))
 
-/** The templates of one sacrament, in the API's order (the catalog layouts first, then the parish's own). */
-export const templatesOf = (templates: readonly CertificateTemplate[], sacramentType: CertificateSacrament): CertificateTemplate[] =>
-  templates.filter((template) => template.sacramentType === sacramentType)
+/** The "Template To Copy" choices of the template dialog for a sacrament: a blank certificate ('') or any template of that sacrament the parish can use. */
+export const sourceTemplateOptions = (templates: readonly CertificateTemplate[], sacramentType: string): FieldOption[] => [
+  { value: '', label: 'Blank Certificate' },
+  ...templates.filter((template) => intToText(template.sacramentType) === sacramentType).map((template) => ({ value: intToText(template.id), label: template.name })),
+]
 
-/** The sacrament the Add Template page was opened with, read from `location.state`. */
-export const routeSacramentOf = (state: unknown): CertificateSacrament => {
-  const value = (state as CertificateTemplateRouteState | null)?.sacramentType
-  return value === 2 || value === 3 || value === 4 ? value : 1
+/** The starting values of the template dialog: empty for a new template, the source's sacrament for a copy, the template's own values for an edit. */
+export const toTemplateDetailsFormValues = (mode: CertificateTemplateDialogMode): CertificateTemplateDetailsFormValues => {
+  if (mode.kind === 'edit') return { sacramentType: intToText(mode.template.sacramentType), sourceTemplateId: '', name: mode.template.name, description: mode.template.description ?? '' }
+  if (mode.kind === 'copy') return { sacramentType: intToText(mode.source.sacramentType), sourceTemplateId: intToText(mode.source.id), name: '', description: mode.source.description ?? '' }
+  return { sacramentType: '', sourceTemplateId: '', name: '', description: '' }
 }
 
-/** The empty Add Template form for a sacrament. */
-export const emptyCustomTemplate = (sacramentType: CertificateSacrament): CustomCertificateTemplateFormValues => ({
-  sacramentType: intToText(sacramentType),
-  name: '',
-  description: '',
-  image: [],
+/** The create request of the dialog's values (a blank description is sent as null). */
+export const toTemplateCreateInput = (values: CertificateTemplateDetailsFormValues): CertificateTemplateCreateInput => ({
+  sacramentType: toPositiveInt(values.sacramentType) ?? 0,
+  name: values.name.trim(),
+  description: values.description.trim() || null,
+  sourceTemplateId: toPositiveInt(values.sourceTemplateId) ?? null,
 })
 
-/** The multipart input of a valid Add Template form (the schema made sure there is an image; without one the API answers its own 400). */
-export const toCustomTemplateInput = (values: CustomCertificateTemplateFormValues): CustomCertificateTemplateInput => ({
-  sacramentType: sectionOf((toPositiveInt(values.sacramentType) ?? 1) as CertificateSacrament).sacramentType,
+/** The rename request of the dialog's values for a parish template (a blank description is sent as null). */
+export const toTemplateUpdateInput = (id: number, values: CertificateTemplateDetailsFormValues): CertificateTemplateUpdateInput => ({
+  id,
   name: values.name.trim(),
-  description: values.description.trim(),
-  image: values.image[0],
+  description: values.description.trim() || null,
 })
+
+/** The report URL the designer opens for a parish template (`BaptismCertificate?template=Custom100001`). */
+export const toDesignerReportUrl = (template: CertificateTemplate): string => `${CERTIFICATE_REPORT_NAMES[template.sacramentType]}?${new URLSearchParams({ template: template.code }).toString()}`
+
+/** The template id the designer page received in `location.state` (`{ id }`), or `undefined` when the state is missing or holds no positive id. */
+export const designerTemplateIdFromState = (state: unknown): number | undefined => {
+  if (typeof state !== 'object' || state === null || !('id' in state)) return undefined
+  return typeof state.id === 'number' ? toPositiveInt(String(state.id)) : undefined
+}

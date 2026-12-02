@@ -19,6 +19,16 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Diocese
         /// Gets or sets the diocese name.
         /// </summary>
         public string Name { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the category of the diocese (Customers Type): 1 Active Customers, 2 Non-Customers, 3 Former Customers, 4 Temporarily Closed.
+        /// </summary>
+        public byte CustomersType { get; set; }
+
+        /// <summary>
+        /// Gets or sets the bishop's name, or null.
+        /// </summary>
+        public string? BishopName { get; set; }
     }
 
     /// <summary>

@@ -109,6 +109,36 @@ namespace CatholicConnect.ParishAcutis.Application.Contracts.User
         /// <returns>ResultArgs with the outcome.</returns>
         Task<ResultArgs> UpdateUserAsync(UserUpdateDTO input);
 
+        /// <summary>
+        /// Activates or deactivates an Acutis user.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Active / Deactivate action of the user grid.
+        /// Request Flow: UserController.UpdateUserStatus() -> IUserService.UpdateUserStatusAsync() -> IUserRepository.UpdateUserStatusAsync().
+        /// Validation Details: UserStatusDTOValidator ran before the action; the request must carry a user.
+        /// Business Logic: Success with "Activated Successfully." or "Deactivated Successfully.", NotFound, Conflict for the own account or the last active Acutis Admin, Forbidden for an Acutis Admin account when the caller is not one.
+        /// Repository Interaction: Calls IUserRepository.UpdateUserStatusAsync().
+        /// Response Details: Success; UnAuthorized; Forbidden; NotFound; Conflict; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="input">The identifier and the new state.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        Task<ResultArgs> UpdateUserStatusAsync(UserStatusDTO input);
+
+        /// <summary>
+        /// Sets a new password of an Acutis user.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Change Password popup of the user grid.
+        /// Request Flow: UserController.ResetUserPassword() -> IUserService.ResetUserPasswordAsync() -> IUserRepository.ResetUserPasswordAsync().
+        /// Validation Details: UserPasswordDTOValidator ran before the action; the request must carry a user.
+        /// Business Logic: Success with "Password Changed Successfully.", NotFound, Conflict for the own account (the profile page changes it), Forbidden for an Acutis Admin account when the caller is not one.
+        /// Repository Interaction: Calls IUserRepository.ResetUserPasswordAsync().
+        /// Response Details: Success; UnAuthorized; Forbidden; NotFound; Conflict; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="input">The identifier and the new password.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        Task<ResultArgs> ResetUserPasswordAsync(UserPasswordDTO input);
+
         #endregion PUT Methods
 
         #region DELETE Methods

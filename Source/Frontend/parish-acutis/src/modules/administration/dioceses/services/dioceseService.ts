@@ -2,7 +2,7 @@ import { unwrapEnvelope, type ApiResponse, type ApiResult, type PageQuery, type 
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
 import { toFormData, type FormValue } from '@app/utilities/multipart'
-import type { Diocese, DioceseCreateInput, DioceseInput, DioceseOptions, DioceseSummary, DioceseUpdateInput, DioceseUsersPage, LoginTransfer } from '../types/Diocese.types'
+import type { Diocese, DioceseCreateInput, DioceseInput, DioceseListQuery, DioceseOptions, DioceseSummary, DioceseUpdateInput, DioceseUsersPage, LoginTransfer } from '../types/Diocese.types'
 
 const route = (action: string) => apiPath('parishAcutis', 'Diocese', action)
 
@@ -27,7 +27,8 @@ const dioceseFields = (input: DioceseInput): Record<string, FormValue> => ({
   phone: input.phone,
   fax: input.fax,
   website: input.website,
-  isClosed: input.isClosed,
+  customersType: input.customersType,
+  bishopName: input.bishopName,
   logo: input.logo,
 })
 
@@ -37,7 +38,7 @@ const dioceseFields = (input: DioceseInput): Record<string, FormValue> => ({
  * returns an `ApiResult` with the API's message (rule F-11), except `logo`, which is the image file itself.
  */
 export const dioceseService = {
-  list: async (query: PageQuery): Promise<ApiResult<PagedResult<DioceseSummary>>> =>
+  list: async (query: DioceseListQuery): Promise<ApiResult<PagedResult<DioceseSummary>>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<DioceseSummary>>>(route('GetDioceses'), { params: query })),
 
   get: async (id: number): Promise<ApiResult<Diocese>> =>

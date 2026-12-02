@@ -23,8 +23,9 @@ export interface CheckoutFormProps {
   ticketNames: readonly string[]
   /** The server price of every line, in the order of the lines. */
   previews: readonly (PricePreview | undefined)[]
-  currencyCode: string
   questions: readonly RegistrationQuestion[]
+  /** The answers given on the landing page, by the question id as text: they fill the first attendee. */
+  answers: Readonly<Record<string, string>>
   /** The profile of the participant: the first attendee is pre-filled from it. */
   profile: BookingProfile | undefined
   /** The title of the page: the title of every toast and of the error alert (rule F-11). */
@@ -35,7 +36,7 @@ export interface CheckoutFormProps {
  * The checkout form: one attendee block per ticket bought (names, e-mail and the answers to the event's questions) and the order summary. Complete
  * Registration sends only the ticket lines and the attendees; the server prices the order. A booked order opens the confirmation.
  */
-export function CheckoutForm({ eventId, lines, ticketNames, previews, currencyCode, questions, profile, pageTitle }: CheckoutFormProps) {
+export function CheckoutForm({ eventId, lines, ticketNames, previews, questions, answers, profile, pageTitle }: CheckoutFormProps) {
   //#region Hooks
   const navigate = useNavigate()
   const save = useSaveBooking()
@@ -47,7 +48,7 @@ export function CheckoutForm({ eventId, lines, ticketNames, previews, currencyCo
 
   //#region Form
   const schema = useMemo(() => attendeesSchema(questions), [questions])
-  const defaults = useMemo(() => toCheckoutValues(lines, ticketNames, questions, profile), [lines, ticketNames, questions, profile])
+  const defaults = useMemo(() => toCheckoutValues(lines, ticketNames, questions, profile, answers), [lines, ticketNames, questions, profile, answers])
   const { control, handleSubmit, formState: { isSubmitting } } = useForm<BookingFormValues>({ resolver: zodResolver(schema), defaultValues: defaults })
   //#endregion
 
@@ -76,11 +77,17 @@ export function CheckoutForm({ eventId, lines, ticketNames, previews, currencyCo
       {defaults.attendees.map((attendee, index) => (
         <AttendeeFields key={`${String(attendee.ticketId)}-${String(index)}`} control={control} index={index} ticketName={attendee.ticketName} questions={questions} autoFocus={index === 0} />
       ))}
-      <OrderSummary lines={lines} previews={previews} ticketNames={ticketNames} currencyCode={currencyCode} />
-      <FormActions>
-        <Button startIcon={<Icon as={CheckCircle2} />} id="btnCompleteRegistration" type="submit" variant="primary" loading={isSubmitting}>Complete Registration</Button>
-        <Button startIcon={<Icon as={X} />} id="btnCancelCheckout" variant="outline" onClick={() => { void navigate(landingPath(eventId)) }} disabled={isSubmitting}>Cancel</Button>
-      </FormActions>
+      <OrderSummary
+        lines={lines}
+        previews={previews}
+        ticketNames={ticketNames}
+        footer={(
+          <FormActions variant="footer">
+            <Button startIcon={<Icon as={CheckCircle2} />} id="btnCompleteRegistration" type="submit" variant="primary" loading={isSubmitting}>Complete Registration</Button>
+            <Button startIcon={<Icon as={X} />} id="btnCancelCheckout" variant="outline" onClick={() => { void navigate(landingPath(eventId)) }} disabled={isSubmitting}>Cancel</Button>
+          </FormActions>
+        )}
+      />
     </Form>
   )
   //#endregion
