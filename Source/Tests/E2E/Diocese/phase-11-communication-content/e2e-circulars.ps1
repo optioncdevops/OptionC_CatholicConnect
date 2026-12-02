@@ -273,9 +273,9 @@ SELECT CONCAT(@D, '|', @A, '|', @B, '|', (SELECT Id FROM dbo.CircularIssuer WHER
     $w4 = Invoke-Api $DioceseUrl 'PUT' 'SetCircularStatus' @{ id = $ids.Lent; status = 2 } $tokens.dadmin
     $w5 = Invoke-Api $DioceseUrl 'PUT' 'SetCircularStatus' @{ id = $ids.Second; status = 3 } $tokens.dadmin
     Add-Case 'C-08' 'Withdraw: 200, still visible to parish-A staff with status 3; withdraw again 422; a Read Only user 403; republish 200; a Draft cannot be withdrawn 422' `
-        '200 Updated Successfully.; 200 status 3; 422 Only A Published Circular Can Be Withdrawn And Only A Withdrawn Circular Can Be Republished.; 403; 200; 422' `
+        '200 Updated successfully.; 200 status 3; 422 Only A Published Circular Can Be Withdrawn And Only A Withdrawn Circular Can Be Republished.; 403; 200; 422' `
         "$($w1.Status) $($w1.Message); $($wv.Status) status $($wv.Data.item.status); $($w2.Status) $($w2.Message); $($w3.Status); $($w4.Status); $($w5.Status)" `
-        ($w1.Status -eq 200 -and $w1.Message -eq 'Updated Successfully.' -and $wv.Status -eq 200 -and $wv.Data.item.status -eq 3 -and $w2.Status -eq 422 -and $w2.Message -eq 'Only A Published Circular Can Be Withdrawn And Only A Withdrawn Circular Can Be Republished.' -and $w3.Status -eq 403 -and $w4.Status -eq 200 -and $w5.Status -eq 422)
+        ($w1.Status -eq 200 -and $w1.Message -eq 'Updated successfully.' -and $wv.Status -eq 200 -and $wv.Data.item.status -eq 3 -and $w2.Status -eq 422 -and $w2.Message -eq 'Only A Published Circular Can Be Withdrawn And Only A Withdrawn Circular Can Be Republished.' -and $w3.Status -eq 403 -and $w4.Status -eq 200 -and $w5.Status -eq 422)
     #endregion
 
     #region C-09 supersede and the cycle
@@ -410,7 +410,7 @@ SELECT CONCAT(@D, '|', @A, '|', @B, '|', (SELECT Id FROM dbo.CircularIssuer WHER
     $e1 = Invoke-Api $ParishUrl 'DELETE' 'DeleteCircular' $null $tokens.aadmin "?id=$($ids.Notice)"
     $e2 = Invoke-Api $DioceseUrl 'DELETE' 'DeleteCircular' $null $tokens.dadmin "?id=$($ids.Notice)"
     $e3 = Invoke-Api $ParishUrl 'GET' 'GetCircularById' $null $tokens.bstaff "?id=$($ids.Notice)"
-    Add-Case 'C-14' 'Delete: the Parish portal cannot delete a diocese circular (404); the Diocese portal 200; it leaves the parish' '404; 200 Deleted Successfully.; 404' "$($e1.Status); $($e2.Status) $($e2.Message); $($e3.Status)" ($e1.Status -eq 404 -and $e2.Status -eq 200 -and $e2.Message -eq 'Deleted Successfully.' -and $e3.Status -eq 404)
+    Add-Case 'C-14' 'Delete: the Parish portal cannot delete a diocese circular (404); the Diocese portal 200; it leaves the parish' '404; 200 Deleted successfully.; 404' "$($e1.Status); $($e2.Status) $($e2.Message); $($e3.Status)" ($e1.Status -eq 404 -and $e2.Status -eq 200 -and $e2.Message -eq 'Deleted successfully.' -and $e3.Status -eq 404)
     #endregion
 }
 finally

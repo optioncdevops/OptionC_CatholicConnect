@@ -1,7 +1,7 @@
 import type { ChartRow, ProgressRow } from '@app/components/charts'
 import type { Option } from '@app/components/form'
 import { formatLongDate, monthName, shiftIsoDate, todayIsoDate } from '@app/utilities/dateFormat'
-import { formatAmount, formatMoney, formatMoneyWhole } from '@app/utilities/format'
+import { formatAmount, formatMoney } from '@app/utilities/format'
 import { liturgicalSeasonOf } from '@app/utilities/liturgicalCalendar'
 import { intToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
 import type { DashboardCard, DashboardData, DashboardFilter, DashboardFinanceRow, DashboardIncome, DashboardPeriod, DashboardRevenue, DashboardTask } from '../types/Dashboard.types'
@@ -112,7 +112,7 @@ export const financeRows = (revenue: readonly DashboardRevenue[], income: readon
 export const financeKpi = (rows: readonly DashboardFinanceRow[]): { value: string; hint: string } => {
   const [first, ...others] = [...rows].sort((a, b) => b.total - a.total)
   if (!first) return { value: formatAmount(0), hint: 'No income yet' }
-  return { value: formatMoneyWhole(first.total, first.currencyCode), hint: others.length === 0 ? 'Bookings, donations, sponsors' : `And ${intToText(others.length)} more ${others.length === 1 ? 'currency' : 'currencies'}` }
+  return { value: formatMoney(first.total, first.currencyCode), hint: others.length === 0 ? 'Bookings, donations, sponsors' : `And ${intToText(others.length)} more ${others.length === 1 ? 'currency' : 'currencies'}` }
 }
 
 /**

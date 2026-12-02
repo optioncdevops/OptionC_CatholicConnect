@@ -1,23 +1,6 @@
 namespace CatholicConnect.Donor.API.Validators.Payment
 {
     /// <summary>
-    /// FluentValidation validator for PaymentSettingsDTO (Payment Settings, Admin): MattMoney's organisation id above 0 and an OrgKey of at most
-    /// 200 characters (empty keeps the stored one). That MattMoney accepts the key is checked by the service.
-    /// </summary>
-    public class PaymentSettingsDTOValidator: AbstractValidator<PaymentSettingsDTO>
-    {
-        /// <summary>
-        /// Declares the rules of the Payment Settings.
-        /// </summary>
-        public PaymentSettingsDTOValidator()
-        {
-            RuleFor(input => input.ProviderOrganizationId).GreaterThan(0).WithMessage(DonorMessages.ProviderOrganizationRequired);
-            RuleFor(input => input.OrgKey).MaximumLength(PaymentLimits.OrgKeyMaxLength).WithMessage(DonorMessages.OrgKeyTooLong);
-            RuleFor(input => input.AppKey).MaximumLength(PaymentLimits.AppKeyMaxLength).WithMessage(DonorMessages.AppKeyTooLong);
-        }
-    }
-
-    /// <summary>
     /// FluentValidation validator for PaymentMethodQueryDTO (the list of saved methods): an organisation above 0.
     /// </summary>
     public class PaymentMethodQueryDTOValidator: AbstractValidator<PaymentMethodQueryDTO>

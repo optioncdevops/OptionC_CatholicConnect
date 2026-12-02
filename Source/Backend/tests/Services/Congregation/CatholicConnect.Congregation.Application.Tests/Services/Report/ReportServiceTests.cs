@@ -2,7 +2,7 @@ namespace CatholicConnect.Congregation.Application.Tests.Services.Report
 {
     /// <summary>
     /// Tests for <see cref="ReportService"/> (Congregation portal, Religious Congregations RC9): each report calls its Portal repository method once (never a Diocese method, so
-    /// the scope is the token's congregation, province and house), answers "Data Retrieved Successfully.", refuses a request without a congregation account (a staff user included)
+    /// the scope is the token's congregation, province and house), answers "Data retrieved successfully.", refuses a request without a congregation account (a staff user included)
     /// without reading data, and turns a failure into an InternalServerError.
     /// </summary>
     public class ReportServiceTests

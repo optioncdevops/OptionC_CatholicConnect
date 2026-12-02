@@ -57,6 +57,8 @@ namespace CatholicConnect.Event.API.Tests.Security
         [InlineData(7, (int)EventFeature.TaskCategories)]
         [InlineData(8, (int)EventFeature.TicketTypes)]
         [InlineData(9, (int)EventFeature.BudgetCategories)]
+        [InlineData(10, (int)EventFeature.SponsorshipTypes)]
+        [InlineData(11, (int)EventFeature.ContactCategories)]
         public async Task NodeAction_ChecksTheFeatureOfTheNode(int node, int feature)
         {
             var (ran, _, asked) = await Run(nameof(SupportDataController.GetSupportDataById), node, new Dictionary<int, int> { [feature] = (int)AccessRight.ReadOnly });
@@ -130,7 +132,7 @@ namespace CatholicConnect.Event.API.Tests.Security
 
         [Theory]
         [InlineData(0)]
-        [InlineData(11)]
+        [InlineData(12)]
         public async Task NodeAction_UnknownNode_IsRefusedWithoutTheActionRunning(int node)
         {
             var (ran, refusal, asked) = await Run(nameof(SupportDataController.GetSupportData), node, new Dictionary<int, int> { [(int)EventFeature.Locations] = (int)AccessRight.ReadWrite });

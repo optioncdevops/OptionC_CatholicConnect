@@ -41,15 +41,15 @@ namespace CatholicConnect.Donor.API.Tests.Controllers.DonorImport
         }
 
         [Fact]
-        public void GetTemplate_ServiceAnswersAFile_ReturnsTheWorkbook()
+        public async Task GetTemplate_ServiceAnswersAFile_ReturnsTheWorkbook()
         {
             _service.Answer = new ResultArgs { StatusCode = ErrorCodes.Success, ResultData = new FileDownloadResult { Content = [0x50, 0x4B], ContentType = DonorImportLimits.ContentType, FileName = DonorImportLimits.TemplateFileName } };
 
-            var result = Controller().GetTemplate();
+            var result = await Controller().GetTemplate();
 
             var file = Assert.IsType<FileContentResult>(result);
             Assert.Equal(DonorImportLimits.TemplateFileName, file.FileDownloadName);
-            Assert.Equal([nameof(IDonorImportService.GetTemplate)], _service.Calls);
+            Assert.Equal([nameof(IDonorImportService.GetTemplateAsync)], _service.Calls);
         }
 
         [Theory]

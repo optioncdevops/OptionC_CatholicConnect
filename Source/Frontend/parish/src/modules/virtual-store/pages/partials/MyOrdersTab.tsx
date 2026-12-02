@@ -9,14 +9,13 @@ import { Alert, Badge, Button, Icon } from '@app/components/ui'
 import { formatUtcDateTime } from '@app/utilities/dateFormat'
 import { notify } from '@app/components/feedback'
 import { useMyOrders } from '../../hooks/useStoreOrders'
-import { useStartPayment } from '../../hooks/useStorePayment'
 import type { StoreMyOrderRow } from '../../types/StoreOrders.types'
 import { STORE_FULFILMENT_LABEL } from '../../utils/storeDeliveryUtils'
 import { STORE_ORDER_STATUS_OPTIONS, STORE_ORDER_STATUS_VIEW, heldUntilText, isAwaitingPayment, toMyOrderQuery } from '../../utils/storeOrdersUtils'
-import { goToHostedPage, orderPaymentLabel, toStartPaymentInput } from '../../utils/storePaymentUtils'
-import { newSubmissionKey } from '../../utils/storeInventoryUtils'
+import { orderPaymentLabel } from '../../utils/storePaymentUtils'
 import { moneyText } from '../../utils/storeSalesUtils'
 import { MyOrderModal } from './MyOrderModal'
+import { StorePayModal } from './StorePayModal'
 
 export interface MyOrdersTabProps {
   pageTitle: string
@@ -29,7 +28,7 @@ export function MyOrdersTab({ pageTitle }: MyOrdersTabProps) {
   const [orderStatus, setOrderStatus] = useState('')
   const [orderId, setOrderId] = useState<number>()
   const { data, isLoading, isFetching, error } = useMyOrders(toMyOrderQuery(orderStatus, state))
-  const { mutate: startPayment } = useStartPayment()
+  const [payOrder, setPayOrder] = useState<{ orderId: number; totalText: string }>()
   //#endregion
 
   //#region Columns
@@ -44,9 +43,9 @@ export function MyOrdersTab({ pageTitle }: MyOrdersTabProps) {
     { id: 'expires', header: 'Held Until', accessorFn: (row) => heldUntilText(row.status, row.expiresAt), enableSorting: false },
     actionsColumn<StoreMyOrderRow>((row) => [
       { key: 'view', id: 'menuItemViewMyOrder', label: 'View Order', icon: <Icon as={Eye} />, onSelect: () => { setOrderId(row.orderId) } },
-      ...(isAwaitingPayment(row.status) ? [{ key: 'pay', id: 'menuItemPayMyOrder', label: 'Pay Now', icon: <Icon as={CreditCard} />, onSelect: () => { startPayment(toStartPaymentInput(row.orderId, newSubmissionKey()), { onSuccess: (result) => { goToHostedPage(result.data) }, onError: (e) => { notify.failure(pageTitle, e) } }) } }] : []),
+      ...(isAwaitingPayment(row.status) ? [{ key: 'pay', id: 'menuItemPayMyOrder', label: 'Pay Now', icon: <Icon as={CreditCard} />, onSelect: () => { setPayOrder({ orderId: row.orderId, totalText: moneyText(row.total, row.currency) }) } }] : []),
     ], (row) => row.orderNumber),
-  ], [startPayment, pageTitle])
+  ], [])
   //#endregion
 
   //#region Render
@@ -73,6 +72,7 @@ export function MyOrdersTab({ pageTitle }: MyOrdersTabProps) {
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />
       <MyOrderModal orderId={orderId} pageTitle={pageTitle} onClose={() => { setOrderId(undefined) }} />
+      <StorePayModal open={payOrder !== undefined} orderId={payOrder?.orderId ?? 0} totalText={payOrder?.totalText} pageTitle={pageTitle} onClose={() => { setPayOrder(undefined) }} onPaid={(result) => { setPayOrder(undefined); notify.result(pageTitle, result) }} />
     </Stack>
   )
   //#endregion

@@ -7,15 +7,15 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormCheckbox, FormGrid, FormMultiSelect, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormSwitch, FormTextField, FormTextarea } from '@app/components/form'
 import { FilterAction, FilterBar, Grid, Show } from '@app/components/layout'
-import { Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
 import { useDebounce } from '@app/hooks/useDebounce'
-import { todayIsoDate } from '@app/utilities/dateFormat'
+import { formatDate, todayIsoDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { toCurrencyOptions, useUnsavedChangesGuard } from '@modules/event-context'
 import { useContactPicks, useCoordinators, useCreateEvent, useEventContacts, useEventModules, useSaveEventContacts, useSaveEventModules, useUpdateEvent, useUpdateGreetings } from '../../hooks/useEvents'
 import type { ContactPick, EventDetail, EventFormValues, EventOptions } from '../../types/Event.types'
-import { EVENT_MODES, EVENT_MODULE_SWITCHES, EVENT_MODULE_SWITCH_GROUPS, defaultTimeZone, emptyEvent, plannedStatusId, toContactIds, toContactPickOptions, toContactPickQuery, toCoordinatorOptions, toCoordinatorQuery, toEventContactsInput, toFormValues, toGreetingsInput, toInput, toLookupOptions, toModuleFlags } from '../../utils/eventUtils'
+import { EVENT_MODES, EVENT_MODULE_SWITCHES, EVENT_MODULE_SWITCH_GROUPS, defaultTimeZone, emptyEvent, plannedStatusId, toContactIds, toContactPickOptions, toContactPickQuery, toCoordinatorOptions, describeEventDuration, toCoordinatorQuery, toEventContactsInput, toFormValues, toGreetingsInput, toInput, toLookupOptions, toModuleFlags } from '../../utils/eventUtils'
 import { EVENT_FIELD_LIMITS, eventSchema } from '../../validators/Event.validator'
 
 export interface EventFormProps {
@@ -68,7 +68,8 @@ export function EventForm({ event, currentStatusId, options, locked, pageTitle, 
     resolver: zodResolver(eventSchema),
     defaultValues: event ? toFormValues(event) : emptyEvent(defaultTimeZone(options.timeZones), options.defaultCurrencyCode, plannedStatusId(options.statuses)),
   })
-  const [isFundRaising, startDate, startTime, endDate, endTime] = useWatch({ control, name: ['isFundRaising', 'startDate', 'startTime', 'endDate', 'endTime'] })
+  const [isFundRaising, startDate, startTime, endDate, endTime, modeOfEvent] = useWatch({ control, name: ['isFundRaising', 'startDate', 'startTime', 'endDate', 'endTime', 'modeOfEvent'] })
+  const duration = describeEventDuration({ startDate, startTime, endDate, endTime })
   const [budgetEnabled, donationEnabled, inKindGiftsEnabled] = useWatch({ control, name: ['budgetEnabled', 'donationEnabled', 'inKindGiftsEnabled'] })
   const moneyEnabled = budgetEnabled || donationEnabled || inKindGiftsEnabled
   //#endregion
@@ -167,13 +168,15 @@ export function EventForm({ event, currentStatusId, options, locked, pageTitle, 
             <FormGrid cols={2}>
               <FormTextField control={control} id="txtEventName" name="name" label="Event Name" required autoFocus placeholder="Enter event name" maxLength={EVENT_FIELD_LIMITS.name} disabled={locked} autoComplete="off" />
               <FormGrid cols={2}>
-                <FormSelect control={control} id="ddlEventLocation" name="locationId" label="Location" required clearable={false} placeholder="Select location" options={toLookupOptions(options.locations)} disabled={locked} />
+                <Show when={modeOfEvent === EVENT_MODES.online} fallback={<FormSelect control={control} id="ddlEventLocation" name="locationId" label="Location" required clearable={false} placeholder="Select location" options={toLookupOptions(options.locations)} disabled={locked} />}>
+                  <FormTextField control={control} id="txtEventMeetingLink" name="meetingLink" label="Meeting Link" required type="url" placeholder="Enter meeting link" hint="The web address participants use to join, starting with HTTP or HTTPS." maxLength={EVENT_FIELD_LIMITS.meetingLink} disabled={locked} autoComplete="off" />
+                </Show>
                 <FormRadioGroup control={control} id="rdoModeOfEvent" name="modeOfEvent" legend="Mode Of Event" inline options={modeOptions} />
               </FormGrid>
             </FormGrid>
           </FormSpan>
-          <FormSelect control={control} id="ddlEventCategory" name="categoryId" label="Event Category" required clearable={false} placeholder="Select category" options={toLookupOptions(options.categories)} disabled={locked} />
-          <FormSelect control={control} id="ddlEventType" name="eventTypeId" label="Event Type" placeholder="Select type" options={toLookupOptions(options.eventTypes)} disabled={locked} />
+          <FormSelect control={control} id="ddlEventCategory" name="categoryId" label="Event Category" hint="The Broad Group Used For Reports And Budgets, e.g. Fundraiser." required clearable={false} placeholder="Select category" options={toLookupOptions(options.categories)} disabled={locked} />
+          <FormSelect control={control} id="ddlEventType" name="eventTypeId" label="Event Type" hint="The Format Of The Gathering, e.g. Retreat Or Conference." placeholder="Select type" options={toLookupOptions(options.eventTypes)} disabled={locked} />
           <FormSelect
             control={control}
             id="ddlEventCoordinator"
@@ -218,11 +221,14 @@ export function EventForm({ event, currentStatusId, options, locked, pageTitle, 
       {/* The time zone field is hidden for now: the form keeps the zone of the event (a new event starts with the zone of the browser). */}
       <FormSection id="sectionEventSchedule" title="Schedule">
         <FormGrid cols={4}>
-          <FormTextField control={control} id="dtpEventStartDate" name="startDate" label="Start Date" type="date" required placeholder="Select start date" min={event ? undefined : todayIsoDate()} disabled={locked} />
+          <FormTextField control={control} id="dtpEventStartDate" name="startDate" label="Start Date" type="date" required placeholder="Select start date" hint={startDate ? formatDate(startDate) : undefined} min={event ? undefined : todayIsoDate()} disabled={locked} />
           <FormTextField control={control} id="dtpEventStartTime" name="startTime" label="Start Time" type="time" required placeholder="Select start time" disabled={locked} />
-          <FormTextField control={control} id="dtpEventEndDate" name="endDate" label="End Date" type="date" required placeholder="Select end date" min={startDate || undefined} disabled={locked} />
+          <FormTextField control={control} id="dtpEventEndDate" name="endDate" label="End Date" type="date" required placeholder="Select end date" hint={[endDate ? formatDate(endDate) : '', duration ? `Duration: ${duration.text}` : ''].filter(Boolean).join(' - ') || undefined} min={startDate || undefined} disabled={locked} />
           <FormTextField control={control} id="dtpEventEndTime" name="endTime" label="End Time" type="time" required placeholder="Select end time" disabled={locked} />
         </FormGrid>
+        <Show when={duration?.isLong === true}>
+          <Alert tone="warning" title={pageTitle}>{`This event runs for ${duration?.text ?? ''}. Check the start and end dates.`}</Alert>
+        </Show>
       </FormSection>
 
       <FormSection id="sectionEventGreetings" title="Greetings">
@@ -246,13 +252,13 @@ export function EventForm({ event, currentStatusId, options, locked, pageTitle, 
           <FilterBar cols={4}>
             <FormSelect control={control} id="ddlEventCurrency" name="currencyCode" label="Currency" required clearable={false} placeholder="Select currency" options={toCurrencyOptions(options.currencies)} disabled={locked} />
             <FilterAction>
-              <FormCheckbox control={control} id="chkIsFundRaising" name="isFundRaising" label="Is A Fund Raising Event?" disabled={locked} />
+              <FormCheckbox control={control} id="chkIsFundRaising" name="isFundRaising" label="Is a fundraising event?" disabled={locked} />
             </FilterAction>
             <Show when={isFundRaising}>
               <FormTextField control={control} id="txtTargetAmount" name="targetAmount" label="Target Amount" type="number" required placeholder="Enter target amount" min={0} step="0.01" disabled={locked} />
             </Show>
             <FilterAction>
-              <FormCheckbox control={control} id="chkIsGlobalShare" name="isGlobalShare" label="Share Globally" disabled={locked} />
+              <FormCheckbox control={control} id="chkIsGlobalShare" name="isGlobalShare" label="Share Globally" description="When On, This Event Is Shared Outside Your Own Parish. Leave Off To Keep It Within Your Parish." disabled={locked} />
             </FilterAction>
           </FilterBar>
         </FormSection>

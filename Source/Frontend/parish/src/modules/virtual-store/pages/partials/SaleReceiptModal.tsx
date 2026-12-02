@@ -8,7 +8,7 @@ import { Alert, Badge, Button, Icon, Modal, PageSpinner } from '@app/components/
 import { formatDate } from '@app/utilities/dateFormat'
 import { useMyReceipt } from '../../hooks/useStoreOrders'
 import { useSale } from '../../hooks/useStoreSales'
-import type { StoreSaleLine } from '../../types/StoreSales.types'
+import type { StoreSaleLine, StoreSalePayment, StoreSaleReturnSummary } from '../../types/StoreSales.types'
 import { STORE_PAYMENT_METHOD_LABEL, STORE_SALE_STATUS_VIEW, moneyText } from '../../utils/storeSalesUtils'
 import { OrderSectionCard } from './OrderSectionCard'
 
@@ -43,6 +43,19 @@ export function SaleReceiptModal({ saleId, pageTitle, mine = false, onPrint, onC
     { id: 'tax', header: 'Tax', accessorFn: (row) => moneyText(row.taxAmount, currency), enableSorting: false },
     { id: 'total', header: 'Line Total', accessorFn: (row) => moneyText(row.lineTotal, currency), enableSorting: false },
     { id: 'returned', header: 'Returned', accessorFn: (row) => row.returnedQuantity, enableSorting: false },
+  ], [currency])
+
+  const paymentColumns = useMemo<ColumnDef<StoreSalePayment>[]>(() => [
+    { id: 'method', header: 'Payment Method', accessorFn: (row) => STORE_PAYMENT_METHOD_LABEL[row.method] ?? 'Other', enableSorting: false },
+    { id: 'amount', header: 'Amount', accessorFn: (row) => moneyText(row.amount, currency), enableSorting: false },
+    { id: 'reference', header: 'Reference', accessorFn: (row) => row.reference ?? '-', enableSorting: false },
+  ], [currency])
+
+  const returnColumns = useMemo<ColumnDef<StoreSaleReturnSummary>[]>(() => [
+    { id: 'returnNumber', header: 'Return Number', accessorKey: 'returnNumber', enableSorting: false },
+    { id: 'returnDate', header: 'Return Date', accessorFn: (row) => formatDate(row.returnDate), enableSorting: false },
+    { id: 'refund', header: 'Refund', accessorFn: (row) => moneyText(row.refundAmount, currency), enableSorting: false },
+    { id: 'method', header: 'Refunded By', accessorFn: (row) => STORE_PAYMENT_METHOD_LABEL[row.refundMethod] ?? 'Other', enableSorting: false },
   ], [currency])
   //#endregion
 
@@ -82,20 +95,14 @@ export function SaleReceiptModal({ saleId, pageTitle, mine = false, onPrint, onC
               <StatCard label="Total" value={moneyText(sale.header.total, currency)} icon={<Icon as={Tag} />} tone="primary" />
             </Grid>
             <OrderSectionCard id="cardReceiptPayments" icon={Wallet} title="Payments">
-              <Stack gap={1}>
-                {sale.payments.map((payment) => (
-                  <Text key={payment.paymentId} id={`txtReceiptPayment${String(payment.paymentId)}`}>{`${STORE_PAYMENT_METHOD_LABEL[payment.method] ?? 'Other'}: ${moneyText(payment.amount, currency)}${payment.reference ? ` (${payment.reference})` : ''}`}</Text>
-                ))}
+              <Stack gap={2}>
+                <DataTable id="tblReceiptPayments" level="secondary" columns={paymentColumns} data={sale.payments} getRowId={(row) => String(row.paymentId)} searchable={false} hidePrint initialPageSize={100} emptyTitle="No Payments" emptyDescription="No payment was recorded for this sale." />
                 <Text id="txtReceiptChange" weight="semibold">{`Change Given: ${moneyText(sale.header.changeDue, currency)}`}</Text>
               </Stack>
             </OrderSectionCard>
             <Show when={sale.returns.length > 0}>
               <OrderSectionCard id="cardReceiptReturns" icon={Undo2} title="Returns">
-                <Stack gap={1}>
-                  {sale.returns.map((item) => (
-                    <Text key={item.returnId} id={`txtReceiptReturn${String(item.returnId)}`}>{`${item.returnNumber} On ${formatDate(item.returnDate)}: ${moneyText(item.refundAmount, currency)} Refunded By ${STORE_PAYMENT_METHOD_LABEL[item.refundMethod] ?? 'Other'}`}</Text>
-                  ))}
-                </Stack>
+                <DataTable id="tblReceiptReturns" level="secondary" columns={returnColumns} data={sale.returns} getRowId={(row) => String(row.returnId)} searchable={false} hidePrint initialPageSize={100} emptyTitle="No Returns" emptyDescription="No return was made against this sale." />
               </OrderSectionCard>
             </Show>
             <Show when={sale.header.notes}>

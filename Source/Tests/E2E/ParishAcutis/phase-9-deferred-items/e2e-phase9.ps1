@@ -307,7 +307,7 @@ try {
     $before404 = TransferCount
     $nf = @((Call 'POST' 'Diocese/CreateLoginTransfer?id=2147483000' $null $tokA), (Call 'POST' 'Diocese/CreateLoginTransfer?id=0' $null $tokA), (Call 'POST' "Diocese/CreateLoginTransfer?id=$($d[7])" $null $tokA), (Call 'POST' 'Parish/CreateLoginTransfer?id=2147483000' $null $tokA), (Call 'POST' "Parish/CreateLoginTransfer?id=$($p[4])" $null $tokA), (Call 'POST' "Parish/CreateLoginTransfer?id=$m1" $null $tokA))
     foreach ($n in $nf) { $messages.Add($n.Json.statusMessage) }
-    Check 'API-3.5' 'An unknown id, a deleted diocese or parish and a mission parish (it has no administrator) answer 404 "No Record Found." and create nothing' (@($nf | Where-Object { $_.Status -ne 404 -or $_.Json.statusMessage -ne 'No Record Found.' }).Count -eq 0 -and (TransferCount) -eq $before404) (($nf | ForEach-Object { $_.Status }) -join ' ')
+    Check 'API-3.5' 'An unknown id, a deleted diocese or parish and a mission parish (it has no administrator) answer 404 "No record found." and create nothing' (@($nf | Where-Object { $_.Status -ne 404 -or $_.Json.statusMessage -ne 'No record found.' }).Count -eq 0 -and (TransferCount) -eq $before404) (($nf | ForEach-Object { $_.Status }) -join ' ')
     $refused = @(
         @{ Name = 'closed diocese'; Call = (Call 'POST' "Diocese/CreateLoginTransfer?id=$($d[2])" $null $tokA); Message = 'A Closed Diocese Cannot Be Signed In To.' },
         @{ Name = 'no administrator'; Call = (Call 'POST' "Diocese/CreateLoginTransfer?id=$($d[3])" $null $tokA); Message = 'There Is No Administrator Account To Sign In As.' },

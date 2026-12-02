@@ -226,7 +226,7 @@ SELECT CAST(@DioceseId AS varchar(12)) + '|' + CAST(@VicariateId AS varchar(12))
     Add-Case 'E2-01' 'GetDiocese without a token' '401' "$($r.Status)" ($r.Status -eq 401)
 
     $r = Invoke-Api 'GET' 'ChurchProfile' 'GetDiocese' $null $memberToken
-    Add-Case 'E2-02' 'GetDiocese as a member (no right on Diocese)' '403 You Do Not Have Permission To Perform This Action.' "$($r.Status) $($r.Message)" ($r.Status -eq 403 -and $r.Message -eq 'You Do Not Have Permission To Perform This Action.')
+    Add-Case 'E2-02' 'GetDiocese as a member (no right on Diocese)' '403 You do not have permission to perform this action.' "$($r.Status) $($r.Message)" ($r.Status -eq 403 -and $r.Message -eq 'You do not have permission to perform this action.')
 
     $r = Invoke-Api 'GET' 'ChurchProfile' 'GetDiocese' $null $adminToken
     $d = $r.Data
@@ -277,7 +277,7 @@ SELECT CAST(@DioceseId AS varchar(12)) + '|' + CAST(@VicariateId AS varchar(12))
     $g = Invoke-Api 'GET' 'ParishProfile' 'GetParishProfile' $null $adminToken
     $p = $g.Data.parish; $clergy = @($g.Data.clergy)
     $dbRow = Get-Scalar "SELECT CAST(ISNULL((SELECT ParishId FROM dbo.UserDetails WHERE Id = $pastorA), 0) AS varchar(12)) + '|' + CAST((SELECT COUNT(*) FROM dbo.ParishClergy WHERE ParishId = $parishId) AS varchar(12)) + '|' + (SELECT Code + '|' + CAST(DioceseId AS varchar(12)) + '|' + ISNULL(LogoFileName, '') FROM dbo.Parish WHERE Id = $parishId);"
-    Add-Case 'E2-16' 'UpdateParishProfile with the pastor, an associate, an assistant and a PNG logo' "200 Updated Successfully.; name renamed, pastor E2E PastorA, 3 clergy (pastor first), hasLogo true; pastor's user moved to the parish, 2 clergy rows, code and diocese unchanged, logo under a server name, 1 file more" "$($r.Status) $($r.Message); name $($p.name), pastor $($p.pastorName), $($clergy.Count) clergy (first $($clergy[0].roleName)), hasLogo $($p.hasLogo); db $dbRow, files +$((Get-LogoFiles) - $filesBefore)" ($r.Status -eq 200 -and $r.Message -eq 'Updated Successfully.' -and $p.name -eq "E2E Parish $tag Renamed" -and $p.pastorName -eq 'E2E PastorA' -and $clergy.Count -eq 3 -and $clergy[0].roleName -eq 'Pastor' -and $clergy[0].userId -eq $pastorA -and $p.hasLogo -eq $true -and $p.history -eq 'A long history' -and $dbRow -like "$parishId|2|$tag|$dioceseId|*" -and -not ($dbRow -like '*Our Logo*') -and $dbRow -like '*.png' -and ((Get-LogoFiles) - $filesBefore) -eq 1)
+    Add-Case 'E2-16' 'UpdateParishProfile with the pastor, an associate, an assistant and a PNG logo' "200 Updated successfully.; name renamed, pastor E2E PastorA, 3 clergy (pastor first), hasLogo true; pastor's user moved to the parish, 2 clergy rows, code and diocese unchanged, logo under a server name, 1 file more" "$($r.Status) $($r.Message); name $($p.name), pastor $($p.pastorName), $($clergy.Count) clergy (first $($clergy[0].roleName)), hasLogo $($p.hasLogo); db $dbRow, files +$((Get-LogoFiles) - $filesBefore)" ($r.Status -eq 200 -and $r.Message -eq 'Updated successfully.' -and $p.name -eq "E2E Parish $tag Renamed" -and $p.pastorName -eq 'E2E PastorA' -and $clergy.Count -eq 3 -and $clergy[0].roleName -eq 'Pastor' -and $clergy[0].userId -eq $pastorA -and $p.hasLogo -eq $true -and $p.history -eq 'A long history' -and $dbRow -like "$parishId|2|$tag|$dioceseId|*" -and -not ($dbRow -like '*Our Logo*') -and $dbRow -like '*.png' -and ((Get-LogoFiles) - $filesBefore) -eq 1)
 
     $f = Invoke-Download 'ParishProfile' 'GetParishLogo' $adminToken
     Add-Case 'E2-17' 'GetParishLogo returns the stored PNG' '200 image/png, same bytes' "$($f.Status) $($f.ContentType), $($f.Bytes.Length) bytes" ($f.Status -eq 200 -and $f.ContentType -eq 'image/png' -and $f.Bytes.Length -eq $png.Length -and [Linq.Enumerable]::SequenceEqual($f.Bytes, $png))
@@ -349,7 +349,7 @@ SELECT CAST(@DioceseId AS varchar(12)) + '|' + CAST(@VicariateId AS varchar(12))
     $r = Invoke-Api 'POST' 'MissionParish' 'SaveMissionParish' (New-MissionForm @{ name = "E2E Mission One $tag"; code = 'IGNORED' }) $adminToken
     $mission1 = [int]$r.Data
     $g = Invoke-Api 'GET' 'MissionParish' 'GetMissionParish' $null $adminToken "?id=$mission1"
-    Add-Case 'E2-43' 'SaveMissionParish with the diocese generating the codes (the typed code is ignored)' '201 Saved Successfully., the new id; code MP-1' "$($r.Status) $($r.Message), id $mission1; code $($g.Data.code), name $($g.Data.name), state $($g.Data.stateName)" ($r.Status -eq 201 -and $r.Message -eq 'Saved Successfully.' -and $mission1 -gt 0 -and $g.Status -eq 200 -and $g.Data.code -eq 'MP-1' -and $g.Data.name -eq "E2E Mission One $tag" -and $g.Data.stateName)
+    Add-Case 'E2-43' 'SaveMissionParish with the diocese generating the codes (the typed code is ignored)' '201 Saved successfully., the new id; code MP-1' "$($r.Status) $($r.Message), id $mission1; code $($g.Data.code), name $($g.Data.name), state $($g.Data.stateName)" ($r.Status -eq 201 -and $r.Message -eq 'Saved successfully.' -and $mission1 -gt 0 -and $g.Status -eq 200 -and $g.Data.code -eq 'MP-1' -and $g.Data.name -eq "E2E Mission One $tag" -and $g.Data.stateName)
 
     $r = Invoke-Api 'POST' 'MissionParish' 'SaveMissionParish' (New-MissionForm @{ name = "E2E Mission Two $tag"; city = 'Alphaville' }) $adminToken
     $mission2 = [int]$r.Data
@@ -394,7 +394,7 @@ SELECT CAST(@DioceseId AS varchar(12)) + '|' + CAST(@VicariateId AS varchar(12))
     $w = Invoke-Api 'PUT' 'MissionParish' 'UpdateMissionParish' (New-MissionForm @{ id = 0 }) $adminToken
     $x = Invoke-Api 'PUT' 'MissionParish' 'UpdateMissionParish' $form $adminToken
     $g = Invoke-Api 'GET' 'MissionParish' 'GetMissionParish' $null $adminToken "?id=$mission1"
-    Add-Case 'E2-51' 'UpdateMissionParish as staff (Read Only), with id 0, then a valid update (the code never changes)' '403, 400, 200 Updated Successfully.; renamed, code MP-1' "$($r.Status), $($w.Status), $($x.Status) $($x.Message); $($g.Data.name), code $($g.Data.code)" ($r.Status -eq 403 -and $w.Status -eq 400 -and $x.Status -eq 200 -and $x.Message -eq 'Updated Successfully.' -and $g.Data.name -eq "E2E Mission One $tag Renamed" -and $g.Data.code -eq 'MP-1')
+    Add-Case 'E2-51' 'UpdateMissionParish as staff (Read Only), with id 0, then a valid update (the code never changes)' '403, 400, 200 Updated successfully.; renamed, code MP-1' "$($r.Status), $($w.Status), $($x.Status) $($x.Message); $($g.Data.name), code $($g.Data.code)" ($r.Status -eq 403 -and $w.Status -eq 400 -and $x.Status -eq 200 -and $x.Message -eq 'Updated successfully.' -and $g.Data.name -eq "E2E Mission One $tag Renamed" -and $g.Data.code -eq 'MP-1')
 
     $r = Invoke-Api 'PUT' 'MissionParish' 'UpdateMissionParish' (New-MissionForm @{ id = 2147483647 }) $adminToken
     $w = Invoke-Api 'PUT' 'MissionParish' 'UpdateMissionParish' (New-MissionForm @{ id = $mission1; email = $mail.parish2 }) $adminToken
@@ -411,7 +411,7 @@ SELECT CAST(@DioceseId AS varchar(12)) + '|' + CAST(@VicariateId AS varchar(12))
     $w = Invoke-Api 'DELETE' 'MissionParish' 'DeleteMissionParish' $null $adminToken "?id=$mission1"
     $l = Invoke-Api 'GET' 'MissionParish' 'GetMissionParishes' $null $adminToken
     $deleted = Get-Scalar "SELECT CAST(IsDeleted AS varchar(1)) FROM dbo.Parish WHERE Id = $mission1;"
-    Add-Case 'E2-54' 'DeleteMissionParish as staff, then by the administrator, then again' '403, 200 Deleted Successfully., 404; 2 left, soft deleted' "$($s.Status), $($r.Status) $($r.Message), $($w.Status); $($l.Data.totalCount) left, IsDeleted $deleted" ($s.Status -eq 403 -and $r.Status -eq 200 -and $r.Message -eq 'Deleted Successfully.' -and $w.Status -eq 404 -and $l.Data.totalCount -eq 2 -and $deleted -eq '1')
+    Add-Case 'E2-54' 'DeleteMissionParish as staff, then by the administrator, then again' '403, 200 Deleted successfully., 404; 2 left, soft deleted' "$($s.Status), $($r.Status) $($r.Message), $($w.Status); $($l.Data.totalCount) left, IsDeleted $deleted" ($s.Status -eq 403 -and $r.Status -eq 200 -and $r.Message -eq 'Deleted successfully.' -and $w.Status -eq 404 -and $l.Data.totalCount -eq 2 -and $deleted -eq '1')
 
     $r = Invoke-Api 'DELETE' 'MissionParish' 'DeleteMissionParish' $null $adminToken "?id=$parish2Id"
     $check = Get-Scalar "SELECT CAST(IsDeleted AS varchar(1)) FROM dbo.Parish WHERE Id = $parish2Id;"

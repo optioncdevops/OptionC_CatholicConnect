@@ -3,7 +3,7 @@ import { ClipboardList, Eye, FilePen, Search } from '@app/components/icons/fontA
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTablePagination } from '@app/components/dataTable'
-import { TextField } from '@app/components/form'
+import { InputField } from '@app/components/formControls'
 import { Grid, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Button, EmptyState, Icon, PrimaryCard, Skeleton } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
@@ -68,7 +68,7 @@ export function DefaultSurveyTab({ pageTitle, canWrite }: DefaultSurveyTabProps)
         title="Default Survey"
         actions={(
           <Row gap={2}>
-            <TextField id="txtSearchDefaultSurveyEvents" label="Search" hideLabel placeholder="Search..." startIcon={<Icon as={Search} />} value={search} onChange={(e) => { handleSearch(e.target.value) }} />
+            <InputField id="txtSearchDefaultSurveyEvents" name="txtSearchDefaultSurveyEvents" label="Search" hideLabel placeholder="Search..." startIcon={<Icon as={Search} />} value={search} onChange={(e) => { handleSearch(e.target.value) }} />
             <Show when={canWrite}>
               <Button id="btnEditDefaultSurvey" variant="primary" startIcon={<Icon as={FilePen} />} onClick={handleEditDefault}>Edit Default Survey</Button>
             </Show>

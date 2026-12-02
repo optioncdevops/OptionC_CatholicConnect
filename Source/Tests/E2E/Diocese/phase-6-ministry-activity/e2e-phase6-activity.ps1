@@ -221,7 +221,7 @@ try
         Add-Case "$code-A03" "$label activity options: more rows than the limit" '400' "$($badRows.Status)" ($badRows.Status -eq 400)
         $add = Invoke-Api 'POST' $ac 'SaveActivity' (New-Activity 'E2E Walk' '2024-03-10T09:30:00' @($pastorId, $staffId) $ownerId) $token
         $aid = [int]$add.Data
-        Add-Case "$code-A04" "$label activity add with two organizers" '201 Saved Successfully. and an id' "$($add.Status) $($add.Message) id $aid" ($add.Status -eq 201 -and $add.Message -eq 'Saved Successfully.' -and $aid -gt 0)
+        Add-Case "$code-A04" "$label activity add with two organizers" '201 Saved successfully. and an id' "$($add.Status) $($add.Message) id $aid" ($add.Status -eq 201 -and $add.Message -eq 'Saved successfully.' -and $aid -gt 0)
         $row = Invoke-Sql "SELECT Title + '|' + CONVERT(varchar(19), StartsAt, 126) + '|' + CAST(Expenses AS varchar(20)) + '|' + CAST(ParticipantsChildren AS varchar(5)) + '|' + CAST(CreatedBy AS varchar(12)) + '|' + CAST(MinistryId AS varchar(12)) + '|' + CAST((SELECT COUNT(*) FROM Diocese.ActivityOrganizer WHERE ActivityId = Diocese.Activity.Id) AS varchar(3)) FROM Diocese.Activity WHERE Id = $aid"
         Add-Case "$code-A05" "$label activity row: values, creator, owner, two organizers" "E2E Walk|2024-03-10T09:30:00|1234.56|5|$adminId|$ownerId|2" "$row" ($row -eq "E2E Walk|2024-03-10T09:30:00|1234.56|5|$adminId|$ownerId|2")
         $dup = Invoke-Api 'POST' $ac 'SaveActivity' (New-Activity 'E2E Walk' '2024-03-10T18:00:00' @($pastorId) $ownerId) $token
@@ -252,7 +252,7 @@ try
         $upd = New-Activity 'E2E Walk Renamed' '2024-03-12T10:00:00' @($staffId); $upd['id'] = $aid; $upd['status'] = 4; $upd['expenses'] = 0.5
         $updAnswer = Invoke-Api 'PUT' $ac 'UpdateActivity' $upd $token
         $after = Invoke-Sql "SELECT Title + '|' + CAST(Status AS varchar(2)) + '|' + CAST(Expenses AS varchar(20)) + '|' + CAST(UpdatedBy AS varchar(12)) + '|' + (SELECT STRING_AGG(CAST(UserId AS varchar(12)), ',') FROM Diocese.ActivityOrganizer WHERE ActivityId = Diocese.Activity.Id) FROM Diocese.Activity WHERE Id = $aid"
-        Add-Case "$code-A11" "$label activity update: values, status, the organizers replaced, UpdatedBy" "200 Updated Successfully.; E2E Walk Renamed|4|0.50|$adminId|$staffId" "$($updAnswer.Status) $($updAnswer.Message); $after" ($updAnswer.Status -eq 200 -and $updAnswer.Message -eq 'Updated Successfully.' -and $after -eq "E2E Walk Renamed|4|0.50|$adminId|$staffId")
+        Add-Case "$code-A11" "$label activity update: values, status, the organizers replaced, UpdatedBy" "200 Updated successfully.; E2E Walk Renamed|4|0.50|$adminId|$staffId" "$($updAnswer.Status) $($updAnswer.Message); $after" ($updAnswer.Status -eq 200 -and $updAnswer.Message -eq 'Updated successfully.' -and $after -eq "E2E Walk Renamed|4|0.50|$adminId|$staffId")
         $updMissing = New-Activity 'E2E Missing' '2024-03-12T10:00:00' @($staffId); $updMissing['id'] = 999999999
         $updMissingAnswer = Invoke-Api 'PUT' $ac 'UpdateActivity' $updMissing $token
         $updCross = New-Activity 'E2E Hijack' '2024-03-12T10:00:00' @($staffId); $updCross['id'] = $aid
@@ -261,7 +261,7 @@ try
         $delCross = Invoke-Api 'DELETE' $otherKind.Activity 'DeleteActivity' $null $token "?id=$aid"
         $del = Invoke-Api 'DELETE' $ac 'DeleteActivity' $null $token "?id=$aid"
         $delAgain = Invoke-Api 'DELETE' $ac 'DeleteActivity' $null $token "?id=$aid"
-        Add-Case "$code-A13" "$label activity delete: through another kind's controller; delete; delete again" '404; 200 Deleted Successfully.; 404' "$($delCross.Status); $($del.Status) $($del.Message); $($delAgain.Status)" ($delCross.Status -eq 404 -and $del.Status -eq 200 -and $del.Message -eq 'Deleted Successfully.' -and $delAgain.Status -eq 404)
+        Add-Case "$code-A13" "$label activity delete: through another kind's controller; delete; delete again" '404; 200 Deleted successfully.; 404' "$($delCross.Status); $($del.Status) $($del.Message); $($delAgain.Status)" ($delCross.Status -eq 404 -and $del.Status -eq 200 -and $del.Message -eq 'Deleted successfully.' -and $delAgain.Status -eq 404)
 
         # ---- minutes of meeting
         $mAnon = Invoke-Api 'GET' $mc 'GetMeetings' $null $null "?ownerId=$ownerId"
@@ -272,7 +272,7 @@ try
         $items = @((New-Item 'Buy chairs. Quickly | now' $pastorId), (New-Item 'Book the hall' $staffId '2024-07-02'))
         $mAdd = Invoke-Api 'POST' $mc 'SaveMeeting' (New-Meeting 'E2E Board' $items $ownerId) $token
         $mid = [int]$mAdd.Data
-        Add-Case "$code-M03" "$label meeting add with two action items" '201 Saved Successfully. and an id' "$($mAdd.Status) $($mAdd.Message) id $mid" ($mAdd.Status -eq 201 -and $mAdd.Message -eq 'Saved Successfully.' -and $mid -gt 0)
+        Add-Case "$code-M03" "$label meeting add with two action items" '201 Saved successfully. and an id' "$($mAdd.Status) $($mAdd.Message) id $mid" ($mAdd.Status -eq 201 -and $mAdd.Message -eq 'Saved successfully.' -and $mid -gt 0)
         $mRow = Invoke-Sql "SELECT Name + '|' + CAST(Attendees AS varchar(5)) + '|' + CAST(CreatedBy AS varchar(12)) + '|' + (SELECT STRING_AGG(Item, '#') WITHIN GROUP (ORDER BY RowNo) FROM Diocese.MeetingActionItem WHERE MeetingId = Diocese.MinutesOfMeeting.Id) FROM Diocese.MinutesOfMeeting WHERE Id = $mid"
         Add-Case "$code-M04" "$label meeting row: values, creator, the action items in order (a dot and a bar in the text kept)" "E2E Board|12|$adminId|Buy chairs. Quickly | now#Book the hall" "$mRow" ($mRow -eq "E2E Board|12|$adminId|Buy chairs. Quickly | now#Book the hall")
         $mDup = Invoke-Api 'POST' $mc 'SaveMeeting' (New-Meeting 'E2E Board' $null $ownerId '2024-06-02T10:00:00' '2024-06-02T11:00:00') $token
@@ -335,7 +335,7 @@ try
         $rem = Invoke-Api 'DELETE' $mc 'DeleteMeetingAttachment' $null $token "?meetingId=$mid&attachmentId=$att1"
         $remAgain = Invoke-Api 'DELETE' $mc 'DeleteMeetingAttachment' $null $token "?meetingId=$mid&attachmentId=$att1"
         $gone = Invoke-Download $mc $token $mid $att1
-        Add-Case "$code-M17" "$label attachment removal: removed, removed again, downloaded after" '200 Deleted Successfully.; 404; 404' "$($rem.Status) $($rem.Message); $($remAgain.Status); $($gone.Status)" ($rem.Status -eq 200 -and $rem.Message -eq 'Deleted Successfully.' -and $remAgain.Status -eq 404 -and $gone.Status -eq 404)
+        Add-Case "$code-M17" "$label attachment removal: removed, removed again, downloaded after" '200 Deleted successfully.; 404; 404' "$($rem.Status) $($rem.Message); $($remAgain.Status); $($gone.Status)" ($rem.Status -eq 200 -and $rem.Message -eq 'Deleted successfully.' -and $remAgain.Status -eq 404 -and $gone.Status -eq 404)
         $mList = Invoke-Api 'GET' $mc 'GetMeetings' $null $token "?ownerId=$ownerId&search=E2E&sortBy=name"
         $listed = @($mList.Data.items | Where-Object { $_.name -eq 'E2E Board Two' })[0]
         Add-Case "$code-M18" "$label meeting list: search and sort, the attachment count (one of the five was removed)" '200; the board meeting with 4 attachments' "$($mList.Status) $(@($mList.Data.items).Count) rows; attachments $($listed.attachmentCount)" ($mList.Status -eq 200 -and @($mList.Data.items).Count -ge 2 -and $listed.attachmentCount -eq 4)
@@ -346,7 +346,7 @@ try
         $mDel = Invoke-Api 'DELETE' $mc 'DeleteMeeting' $null $token "?id=$mid"
         $mDelAgain = Invoke-Api 'DELETE' $mc 'DeleteMeeting' $null $token "?id=$mid"
         $mDelCross = Invoke-Api 'DELETE' $otherKind.Meeting 'DeleteMeeting' $null $token "?id=$mid2"
-        Add-Case "$code-M19" "$label meeting delete: through another kind's controller; delete; delete again" '404; 200 Deleted Successfully.; 404' "$($mDelCross.Status); $($mDel.Status) $($mDel.Message); $($mDelAgain.Status)" ($mDelCross.Status -eq 404 -and $mDel.Status -eq 200 -and $mDel.Message -eq 'Deleted Successfully.' -and $mDelAgain.Status -eq 404)
+        Add-Case "$code-M19" "$label meeting delete: through another kind's controller; delete; delete again" '404; 200 Deleted successfully.; 404' "$($mDelCross.Status); $($mDel.Status) $($mDel.Message); $($mDelAgain.Status)" ($mDelCross.Status -eq 404 -and $mDel.Status -eq 200 -and $mDel.Message -eq 'Deleted successfully.' -and $mDelAgain.Status -eq 404)
         $stillGuarded = Invoke-Api 'DELETE' $k.Body $k.Delete $null $token "?id=$ownerId"
         Invoke-Api 'DELETE' $mc 'DeleteMeeting' $null $token "?id=$mid2" | Out-Null
         $leftActivity = [int](Invoke-Sql "SELECT COUNT(*) FROM Diocese.Activity WHERE MinistryId = $ownerId AND IsDeleted = 0")
@@ -354,7 +354,7 @@ try
         $walk = Invoke-Api 'GET' $ac 'GetActivities' $null $token "?ownerId=$ownerId"
         Invoke-Api 'DELETE' $ac 'DeleteActivity' $null $token "?id=$([int]$walk.Data.items[0].id)" | Out-Null
         $finalDelete = Invoke-Api 'DELETE' $k.Body $k.Delete $null $token "?id=$ownerId"
-        Add-Case "$code-G03" "$label body delete succeeds once nothing live is under it" '200 Deleted Successfully.' "$($finalDelete.Status) $($finalDelete.Message)" ($finalDelete.Status -eq 200 -and $finalDelete.Message -eq 'Deleted Successfully.')
+        Add-Case "$code-G03" "$label body delete succeeds once nothing live is under it" '200 Deleted successfully.' "$($finalDelete.Status) $($finalDelete.Message)" ($finalDelete.Status -eq 200 -and $finalDelete.Message -eq 'Deleted successfully.')
     }
     #endregion
 
@@ -364,7 +364,7 @@ try
     $pBody = @{ name = 'E2E Program One'; establishedOn = '2010-05-05'; status = 1; vision = 'V'; mission = 'M'; description = 'D' }
     $pAdd = Invoke-Api 'POST' 'Program' 'SaveProgram' $pBody $token
     $programId = [int]$pAdd.Data
-    Add-Case 'PR-02' 'Program add' '201 Saved Successfully. and an id' "$($pAdd.Status) $($pAdd.Message) id $programId" ($pAdd.Status -eq 201 -and $pAdd.Message -eq 'Saved Successfully.' -and $programId -gt 0)
+    Add-Case 'PR-02' 'Program add' '201 Saved successfully. and an id' "$($pAdd.Status) $($pAdd.Message) id $programId" ($pAdd.Status -eq 201 -and $pAdd.Message -eq 'Saved successfully.' -and $programId -gt 0)
     $pDup = Invoke-Api 'POST' 'Program' 'SaveProgram' $pBody $token
     Add-Case 'PR-03' 'Program add: the same name' '409 Program Name Already Exists.' "$($pDup.Status) $($pDup.Message)" ($pDup.Status -eq 409 -and $pDup.Message -eq 'Program Name Already Exists.')
     $pBad1 = Invoke-Api 'POST' 'Program' 'SaveProgram' @{ name = ''; establishedOn = '2010-05-05'; status = 1 } $token
@@ -379,7 +379,7 @@ try
     $pUpd = Invoke-Api 'PUT' 'Program' 'UpdateProgram' @{ id = $programId; name = 'E2E Program Renamed'; establishedOn = '2010-06-06'; status = 3; vision = 'V2' } $token
     $pRow = Invoke-Sql "SELECT Name + '|' + CAST(Status AS varchar(2)) + '|' + CAST(UpdatedBy AS varchar(12)) FROM Diocese.Program WHERE Id = $programId"
     $pUpdMissing = Invoke-Api 'PUT' 'Program' 'UpdateProgram' @{ id = 999999999; name = 'E2E Nothing'; establishedOn = '2010-06-06'; status = 1 } $token
-    Add-Case 'PR-06' 'Program update, and an unknown id' "200 Updated Successfully.; E2E Program Renamed|3|$adminId; 404" "$($pUpd.Status) $($pUpd.Message); $pRow; $($pUpdMissing.Status)" ($pUpd.Status -eq 200 -and $pRow -eq "E2E Program Renamed|3|$adminId" -and $pUpdMissing.Status -eq 404)
+    Add-Case 'PR-06' 'Program update, and an unknown id' "200 Updated successfully.; E2E Program Renamed|3|$adminId; 404" "$($pUpd.Status) $($pUpd.Message); $pRow; $($pUpdMissing.Status)" ($pUpd.Status -eq 200 -and $pRow -eq "E2E Program Renamed|3|$adminId" -and $pUpdMissing.Status -eq 404)
     $pOptions = Invoke-Api 'GET' 'ProgramActivity' 'GetActivityOptions' $null $token "?ownerId=$programId&pageSize=50"
     $pNames = @($pOptions.Data.people | ForEach-Object { $_.name })
     Add-Case 'PR-07' 'Program activity options: the active people of the diocese (the non-member pastor too), not only members' '200; owner name; the three people' "$($pOptions.Status) $($pOptions.Data.owner.name)" ($pOptions.Status -eq 200 -and $pOptions.Data.owner.name -eq 'E2E Program Renamed' -and ($pNames -contains 'E2ePastor Actoutsider') -and ($pNames -contains 'E2ePastor Actone') -and ($pNames -contains 'E2eStaffer Acttwo'))
@@ -396,7 +396,7 @@ try
     Invoke-Api 'DELETE' 'ProgramActivity' 'DeleteActivity' $null $token "?id=$paId" | Out-Null
     $pDel = Invoke-Api 'DELETE' 'Program' 'DeleteProgram' $null $token "?id=$programId"
     $pDelAgain = Invoke-Api 'DELETE' 'Program' 'DeleteProgram' $null $token "?id=$programId"
-    Add-Case 'PR-11' 'Program delete once its activity is gone, and again' '200 Deleted Successfully.; 404' "$($pDel.Status) $($pDel.Message); $($pDelAgain.Status)" ($pDel.Status -eq 200 -and $pDel.Message -eq 'Deleted Successfully.' -and $pDelAgain.Status -eq 404)
+    Add-Case 'PR-11' 'Program delete once its activity is gone, and again' '200 Deleted successfully.; 404' "$($pDel.Status) $($pDel.Message); $($pDelAgain.Status)" ($pDel.Status -eq 200 -and $pDel.Message -eq 'Deleted successfully.' -and $pDelAgain.Status -eq 404)
     #endregion
 
     #region Groups: the ministries of the signed-in user

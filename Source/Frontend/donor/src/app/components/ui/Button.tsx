@@ -57,7 +57,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 /** The one button. `loading` disables it and shows a spinner; `type` defaults to `button` so it never submits a form by accident. */
 export function Button({ variant, size = 'md', loading, startIcon, endIcon, fullWidth, className, children, disabled, type = 'button', ref, ...rest }: ButtonProps) {
   return (
-    <button ref={ref} type={type} data-variant={variant ?? 'primary'} disabled={disabled || loading} aria-busy={loading || undefined} className={buttonClass(variant, size, cn(fullWidth && 'w-full', className))} {...rest}>
+    <button ref={ref} type={type} data-variant={variant ?? 'primary'} disabled={disabled || loading} aria-busy={loading || undefined} className={buttonClass(variant, size, cn(fullWidth && 'w-full', children == null && 'aspect-square px-0', className))} {...rest}>
       {loading ? <Loader2 className={cn(ICON_SIZE[size], 'animate-spin')} aria-hidden /> : startIcon}
       {children}
       {!loading && endIcon}

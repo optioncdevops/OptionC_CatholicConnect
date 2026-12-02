@@ -105,6 +105,8 @@ namespace CatholicConnect.Event.Application.Tests.Services.OrganizationProfile
         [InlineData(OrganizationProfileSaveStatus.IndustryInvalid, ErrorCodes.UnprocessableEntity, EventMessages.OrganizationIndustryInvalid)]
         [InlineData(OrganizationProfileSaveStatus.BusinessTypeInvalid, ErrorCodes.UnprocessableEntity, EventMessages.OrganizationBusinessTypeInvalid)]
         [InlineData(OrganizationProfileSaveStatus.CurrencyInvalid, ErrorCodes.UnprocessableEntity, EventMessages.CurrencyInvalid)]
+        [InlineData(OrganizationProfileSaveStatus.ZipInvalid, ErrorCodes.UnprocessableEntity, EventMessages.OrganizationZipInvalid)]
+        [InlineData(OrganizationProfileSaveStatus.ZipNotInState, ErrorCodes.UnprocessableEntity, EventMessages.OrganizationZipNotInState)]
         public async Task SaveOrganizationProfileAsync_Outcome_MapsTheStatusAndMessage(OrganizationProfileSaveStatus status, int code, string message)
         {
             _repository.Outcome = new OrganizationProfileSaveResult { Result = (int)status };

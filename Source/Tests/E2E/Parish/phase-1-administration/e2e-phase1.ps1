@@ -152,7 +152,7 @@ SELECT CAST(@ParishId AS varchar(12)) + '|' + CAST(@ParishRoleId AS varchar(12))
     Add-Case 'E1-01' 'GetRightRoles without a token' '401' "$($r.Status)" ($r.Status -eq 401)
 
     $r = Invoke-Api 'GET' 'UserRight' 'GetRightRoles' $null $memberToken
-    Add-Case 'E1-02' 'GetRightRoles as a member (no right on User Rights)' '403 You Do Not Have Permission To Perform This Action.' "$($r.Status) $($r.Message)" ($r.Status -eq 403)
+    Add-Case 'E1-02' 'GetRightRoles as a member (no right on User Rights)' '403 You do not have permission to perform this action.' "$($r.Status) $($r.Message)" ($r.Status -eq 403)
 
     $r = Invoke-Api 'GET' 'UserRight' 'GetRightRoles' $null $adminToken
     $roleIds = @($r.Data | ForEach-Object { $_.id })
@@ -199,7 +199,7 @@ SELECT CAST(@ParishId AS varchar(12)) + '|' + CAST(@ParishRoleId AS varchar(12))
     Add-Case 'E1-14' 'SaveRights: staff with the right lowers the Admin role on User Rights' '409 The Admin Role Must Keep Read/Write Access To User Rights.' "$($r.Status) $($r.Message)" ($r.Status -eq 409 -and $r.Message -eq 'The Admin Role Must Keep Read/Write Access To User Rights.')
 
     $r = Invoke-Api 'PUT' 'UserRight' 'SaveRights' @{ roleId = 7; rights = @(@{ featureId = 5; accessRight = 2 }, @{ featureId = 6; accessRight = 0 }, @{ featureId = 9; accessRight = 1 }) } $adminToken
-    Add-Case 'E1-15' 'SaveRights for Staff: Families Read Only, Members Deny, Baptism unchanged' '200 Updated Successfully., 2 changed' "$($r.Status) $($r.Message) changed=$($r.Data)" ($r.Status -eq 200 -and $r.Message -eq 'Updated Successfully.' -and $r.Data -eq 2)
+    Add-Case 'E1-15' 'SaveRights for Staff: Families Read Only, Members Deny, Baptism unchanged' '200 Updated successfully., 2 changed' "$($r.Status) $($r.Message) changed=$($r.Data)" ($r.Status -eq 200 -and $r.Message -eq 'Updated successfully.' -and $r.Data -eq 2)
 
     $rows = (Invoke-Sql "SELECT CAST(COUNT(*) AS varchar(12)) FROM Parish.ModuleRight WHERE ParishId = $parishId AND RoleId = 7 AND FeatureId IN (5, 6, 9);" | Select-Object -Last 1).Trim()
     Add-Case 'E1-16' 'Only the rights that differ from the default got a parish row' '2 rows (5 and 6; 9 equals the default)' "$rows rows" ($rows -eq '2')
@@ -260,7 +260,7 @@ SELECT CAST(@ParishId AS varchar(12)) + '|' + CAST(@ParishRoleId AS varchar(12))
 
     $r = Invoke-Api 'POST' 'SupportData' 'SaveSupportData' @{ supportDataId = 3; name = "Primary $tag" } $adminToken
     $studyLevelId = [int]$r.Data
-    Add-Case 'E1-38' 'Add a study level' '201 Saved Successfully., new id' "$($r.Status) $($r.Message) id=$studyLevelId" ($r.Status -eq 201 -and $r.Message -eq 'Saved Successfully.' -and $studyLevelId -gt 0)
+    Add-Case 'E1-38' 'Add a study level' '201 Saved successfully., new id' "$($r.Status) $($r.Message) id=$studyLevelId" ($r.Status -eq 201 -and $r.Message -eq 'Saved successfully.' -and $studyLevelId -gt 0)
 
     $r = Invoke-Api 'POST' 'SupportData' 'SaveSupportData' @{ supportDataId = 3; name = "primary $tag" } $adminToken
     Add-Case 'E1-39' 'Add the same study level again (case-insensitive)' '409 A Record With This Name Already Exists In This List.' "$($r.Status) $($r.Message)" ($r.Status -eq 409 -and $r.Message -eq 'A Record With This Name Already Exists In This List.')
@@ -295,7 +295,7 @@ SELECT CAST(@ParishId AS varchar(12)) + '|' + CAST(@ParishRoleId AS varchar(12))
     Add-Case 'E1-46' 'Get a program by id: name and study level' "Grade 1 / Primary $tag" "$($r.Status) $($r.Data.name) / $($r.Data.studyLevelName)" ($r.Status -eq 200 -and $r.Data.name -eq 'Grade 1' -and $r.Data.studyLevelId -eq $studyLevelId -and $r.Data.studyLevelName -eq "Primary $tag")
 
     $r = Invoke-Api 'GET' 'SupportData' 'GetSupportDataById' $null $adminToken '?supportDataId=3&id=999999999'
-    Add-Case 'E1-47' 'Get a study level that is not of the parish' '404 No Record Found.' "$($r.Status) $($r.Message)" ($r.Status -eq 404 -and $r.Message -eq 'No Record Found.')
+    Add-Case 'E1-47' 'Get a study level that is not of the parish' '404 No record found.' "$($r.Status) $($r.Message)" ($r.Status -eq 404 -and $r.Message -eq 'No record found.')
 
     $r = Invoke-Api 'GET' 'SupportData' 'GetSupportData' $null $adminToken "?supportDataId=4&studyLevelId=$studyLevelId&search=gra&sortBy=studyLevel"
     $first = @($r.Data.items) | Select-Object -First 1
@@ -313,7 +313,7 @@ SELECT CAST(@ParishId AS varchar(12)) + '|' + CAST(@ParishRoleId AS varchar(12))
 
     $r = Invoke-Api 'PUT' 'SupportData' 'UpdateSupportData' @{ supportDataId = 3; id = $studyLevelId; name = "Elementary $tag" } $adminToken
     $g = Invoke-Api 'GET' 'SupportData' 'GetSupportDataById' $null $adminToken "?supportDataId=3&id=$studyLevelId"
-    Add-Case 'E1-52' 'Rename a study level' '200 Updated Successfully., new name stored' "$($r.Status) $($r.Message) name=$($g.Data.name)" ($r.Status -eq 200 -and $r.Message -eq 'Updated Successfully.' -and $g.Data.name -eq "Elementary $tag")
+    Add-Case 'E1-52' 'Rename a study level' '200 Updated successfully., new name stored' "$($r.Status) $($r.Message) name=$($g.Data.name)" ($r.Status -eq 200 -and $r.Message -eq 'Updated successfully.' -and $g.Data.name -eq "Elementary $tag")
 
     $r = Invoke-Api 'PUT' 'SupportData' 'UpdateSupportData' @{ supportDataId = 4; id = $programId; name = 'Grade 1'; studyLevelId = 999999999 } $adminToken
     Add-Case 'E1-53' 'Move a program to a study level that is not of the parish' '422' "$($r.Status)" ($r.Status -eq 422)
@@ -331,7 +331,7 @@ SELECT CAST(@ParishId AS varchar(12)) + '|' + CAST(@ParishRoleId AS varchar(12))
 
     $r = Invoke-Api 'DELETE' 'SupportData' 'DeleteSupportData' $null $adminToken "?supportDataId=4&id=$programId"
     $s = Invoke-Api 'DELETE' 'SupportData' 'DeleteSupportData' $null $adminToken "?supportDataId=3&id=$studyLevelId"
-    Add-Case 'E1-57' 'Delete the program, then the study level' '200 Deleted Successfully., 200' "$($r.Status) $($r.Message), $($s.Status)" ($r.Status -eq 200 -and $r.Message -eq 'Deleted Successfully.' -and $s.Status -eq 200)
+    Add-Case 'E1-57' 'Delete the program, then the study level' '200 Deleted successfully., 200' "$($r.Status) $($r.Message), $($s.Status)" ($r.Status -eq 200 -and $r.Message -eq 'Deleted successfully.' -and $s.Status -eq 200)
 
     $r = Invoke-Api 'DELETE' 'SupportData' 'DeleteSupportData' $null $adminToken "?supportDataId=3&id=$studyLevelId"
     Add-Case 'E1-58' 'Delete the same study level again' '404' "$($r.Status)" ($r.Status -eq 404)
@@ -365,7 +365,7 @@ SELECT CAST(@ParishId AS varchar(12)) + '|' + CAST(@ParishRoleId AS varchar(12))
     $r = Invoke-Api 'PUT' 'ParishSetting' 'SaveSetting' ($prefixes + @{ isAutomaticCode = $true; isMemberRegistrationEnabled = $true }) $adminToken
     $g = Invoke-Api 'GET' 'ParishSetting' 'GetSetting' $null $adminToken
     $flag = (Invoke-Sql "SELECT CAST(IsMemberRegistrationEnabled AS varchar(1)) FROM dbo.Parish WHERE Id = $parishId;" | Select-Object -Last 1).Trim()
-    Add-Case 'E1-65' 'SaveSetting: automatic ids with every prefix and the registration link on' '200 Updated Successfully., stored, dbo.Parish flag 1' "$($r.Status) $($r.Message) family=$($g.Data.setting.familyCodePrefix) ber=$($g.Data.setting.bereavementCodePrefix) link=$($g.Data.setting.isMemberRegistrationEnabled) flag=$flag" ($r.Status -eq 200 -and $r.Message -eq 'Updated Successfully.' -and $g.Data.setting.familyCodePrefix -eq 'E2E/FC/' -and $g.Data.setting.bereavementCodePrefix -eq 'BER' -and $g.Data.setting.isMemberRegistrationEnabled -eq $true -and $flag -eq '1')
+    Add-Case 'E1-65' 'SaveSetting: automatic ids with every prefix and the registration link on' '200 Updated successfully., stored, dbo.Parish flag 1' "$($r.Status) $($r.Message) family=$($g.Data.setting.familyCodePrefix) ber=$($g.Data.setting.bereavementCodePrefix) link=$($g.Data.setting.isMemberRegistrationEnabled) flag=$flag" ($r.Status -eq 200 -and $r.Message -eq 'Updated successfully.' -and $g.Data.setting.familyCodePrefix -eq 'E2E/FC/' -and $g.Data.setting.bereavementCodePrefix -eq 'BER' -and $g.Data.setting.isMemberRegistrationEnabled -eq $true -and $flag -eq '1')
 
     $r = Invoke-Api 'PUT' 'ParishSetting' 'SaveSetting' @{ isAutomaticCode = $false; isMemberRegistrationEnabled = $false } $adminToken
     $g = Invoke-Api 'GET' 'ParishSetting' 'GetSetting' $null $adminToken
@@ -397,7 +397,7 @@ SELECT CAST(@ParishId AS varchar(12)) + '|' + CAST(@ParishRoleId AS varchar(12))
     $g = Invoke-Api 'GET' 'ParishSetting' 'GetSetting' $null $adminToken
     $first = @($g.Data.banners) | Select-Object -First 1
     $filesAfter = @(Get-ChildItem $bannerFolder -File -ErrorAction SilentlyContinue).Count
-    Add-Case 'E1-71' 'SaveBanner with a PNG: listed with its uploaded name, stored under the service folder' '201 Saved Successfully., 1 banner, 1 more file' "$($r.Status) $($r.Message) id=$bannerId listed=$($first.originalFileName)/$($first.sortOrder) files=+$($filesAfter - $filesBefore)" ($r.Status -eq 201 -and $r.Message -eq 'Saved Successfully.' -and $bannerId -gt 0 -and $first.id -eq $bannerId -and $first.originalFileName -eq 'E2E Banner.png' -and $first.sortOrder -eq 1 -and ($filesAfter - $filesBefore) -eq 1)
+    Add-Case 'E1-71' 'SaveBanner with a PNG: listed with its uploaded name, stored under the service folder' '201 Saved successfully., 1 banner, 1 more file' "$($r.Status) $($r.Message) id=$bannerId listed=$($first.originalFileName)/$($first.sortOrder) files=+$($filesAfter - $filesBefore)" ($r.Status -eq 201 -and $r.Message -eq 'Saved successfully.' -and $bannerId -gt 0 -and $first.id -eq $bannerId -and $first.originalFileName -eq 'E2E Banner.png' -and $first.sortOrder -eq 1 -and ($filesAfter - $filesBefore) -eq 1)
 
     $d = Invoke-Download 'ParishSetting' 'GetBanner' "?id=$bannerId" $adminToken
     Add-Case 'E1-72' 'GetBanner: the image itself with its media type' '200 image/png, same bytes' "$($d.Status) $($d.ContentType) bytes=$($d.Bytes.Length)" ($d.Status -eq 200 -and $d.ContentType -eq 'image/png' -and $d.Bytes.Length -eq $png.Length -and [Linq.Enumerable]::SequenceEqual([byte[]]$d.Bytes, $png))
@@ -418,7 +418,7 @@ SELECT CAST(@ParishId AS varchar(12)) + '|' + CAST(@ParishRoleId AS varchar(12))
     $r = Invoke-Api 'DELETE' 'ParishSetting' 'DeleteBanner' $null $adminToken "?id=$bannerId"
     $d = Invoke-Download 'ParishSetting' 'GetBanner' "?id=$bannerId" $adminToken
     $after = @(Get-ChildItem $bannerFolder -File).Count
-    Add-Case 'E1-76' 'DeleteBanner: the row and the file go' '200 Deleted Successfully., then 404, 1 file fewer' "$($r.Status) $($r.Message) then $($d.Status) files=$($after - $before)" ($r.Status -eq 200 -and $r.Message -eq 'Deleted Successfully.' -and $d.Status -eq 404 -and ($after - $before) -eq -1)
+    Add-Case 'E1-76' 'DeleteBanner: the row and the file go' '200 Deleted successfully., then 404, 1 file fewer' "$($r.Status) $($r.Message) then $($d.Status) files=$($after - $before)" ($r.Status -eq 200 -and $r.Message -eq 'Deleted successfully.' -and $d.Status -eq 404 -and ($after - $before) -eq -1)
 
     $r = Invoke-Api 'DELETE' 'ParishSetting' 'DeleteBanner' $null $adminToken "?id=$bannerId"
     Add-Case 'E1-77' 'DeleteBanner of the same banner again' '404' "$($r.Status)" ($r.Status -eq 404)
@@ -453,7 +453,7 @@ SELECT CAST(@ParishId AS varchar(12)) + '|' + CAST(@ParishRoleId AS varchar(12))
 
     $r = Invoke-Api 'PUT' 'Profile' 'UpdateContact' $contact $memberToken
     $g = Invoke-Api 'GET' 'Profile' 'GetProfile' $null $memberToken
-    Add-Case 'E1-86' 'UpdateContact: mailing address with the physical the same' '200 Updated Successfully., stored, physical copied, state name' "$($r.Status) $($r.Message) mobile=$($g.Data.mobile) state=$($g.Data.mailingStateName) physical=$($g.Data.physicalCity)/$($g.Data.isPhysicalSameAsMailing)" ($r.Status -eq 200 -and $r.Message -eq 'Updated Successfully.' -and $g.Data.mobile -eq '(555) 123-4567' -and $g.Data.mailingStateName -eq $usState.stateName -and $g.Data.physicalCity -eq 'Springfield' -and $g.Data.isPhysicalSameAsMailing -eq $true)
+    Add-Case 'E1-86' 'UpdateContact: mailing address with the physical the same' '200 Updated successfully., stored, physical copied, state name' "$($r.Status) $($r.Message) mobile=$($g.Data.mobile) state=$($g.Data.mailingStateName) physical=$($g.Data.physicalCity)/$($g.Data.isPhysicalSameAsMailing)" ($r.Status -eq 200 -and $r.Message -eq 'Updated successfully.' -and $g.Data.mobile -eq '(555) 123-4567' -and $g.Data.mailingStateName -eq $usState.stateName -and $g.Data.physicalCity -eq 'Springfield' -and $g.Data.isPhysicalSameAsMailing -eq $true)
 
     $different = $contact.Clone(); $different['isPhysicalSameAsMailing'] = $false; $different['physicalAddressLine1'] = '2 Side St'; $different['physicalCity'] = 'Shelbyville'; $different['physicalCountryId'] = $otherState.countryId; $different['physicalStateId'] = $otherState.stateId; $different['physicalZipCode'] = 'A1B 2C3'
     $r = Invoke-Api 'PUT' 'Profile' 'UpdateContact' $different $memberToken
@@ -467,7 +467,7 @@ SELECT CAST(@ParishId AS varchar(12)) + '|' + CAST(@ParishRoleId AS varchar(12))
     $r = Invoke-Upload 'Profile' 'UploadPhoto' 'photo' 'Me.PNG' $png $memberToken
     $g = Invoke-Api 'GET' 'Profile' 'GetProfile' $null $memberToken
     $photosAfter = @(Get-ChildItem $photoFolder -File -ErrorAction SilentlyContinue).Count
-    Add-Case 'E1-89' 'UploadPhoto with a PNG: stored under the service folder' '200 Updated Successfully., hasPhoto, 1 more file' "$($r.Status) $($r.Message) hasPhoto=$($g.Data.hasPhoto) files=+$($photosAfter - $photosBefore)" ($r.Status -eq 200 -and $r.Message -eq 'Updated Successfully.' -and $g.Data.hasPhoto -eq $true -and ($photosAfter - $photosBefore) -eq 1)
+    Add-Case 'E1-89' 'UploadPhoto with a PNG: stored under the service folder' '200 Updated successfully., hasPhoto, 1 more file' "$($r.Status) $($r.Message) hasPhoto=$($g.Data.hasPhoto) files=+$($photosAfter - $photosBefore)" ($r.Status -eq 200 -and $r.Message -eq 'Updated successfully.' -and $g.Data.hasPhoto -eq $true -and ($photosAfter - $photosBefore) -eq 1)
 
     $d = Invoke-Download 'Profile' 'GetPhoto' '' $memberToken
     Add-Case 'E1-90' 'GetPhoto: the image itself' '200 image/png, same bytes' "$($d.Status) $($d.ContentType) bytes=$($d.Bytes.Length)" ($d.Status -eq 200 -and $d.ContentType -eq 'image/png' -and [Linq.Enumerable]::SequenceEqual([byte[]]$d.Bytes, $png))
@@ -481,7 +481,7 @@ SELECT CAST(@ParishId AS varchar(12)) + '|' + CAST(@ParishRoleId AS varchar(12))
     $d = Invoke-Download 'Profile' 'GetPhoto' '' $memberToken
     $g = Invoke-Api 'GET' 'Profile' 'GetProfile' $null $memberToken
     $photosRemoved = @(Get-ChildItem $photoFolder -File -ErrorAction SilentlyContinue).Count
-    Add-Case 'E1-92' 'RemovePhoto: the row and the file go' '200 Deleted Successfully., then 404, no photo, 1 file fewer' "$($r.Status) $($r.Message) then $($d.Status) hasPhoto=$($g.Data.hasPhoto) files=$($photosRemoved - $photosReplaced)" ($r.Status -eq 200 -and $r.Message -eq 'Deleted Successfully.' -and $d.Status -eq 404 -and $g.Data.hasPhoto -eq $false -and ($photosRemoved - $photosReplaced) -eq -1)
+    Add-Case 'E1-92' 'RemovePhoto: the row and the file go' '200 Deleted successfully., then 404, no photo, 1 file fewer' "$($r.Status) $($r.Message) then $($d.Status) hasPhoto=$($g.Data.hasPhoto) files=$($photosRemoved - $photosReplaced)" ($r.Status -eq 200 -and $r.Message -eq 'Deleted successfully.' -and $d.Status -eq 404 -and $g.Data.hasPhoto -eq $false -and ($photosRemoved - $photosReplaced) -eq -1)
 
     $r = Invoke-Api 'DELETE' 'Profile' 'RemovePhoto' $null $memberToken
     Add-Case 'E1-93' 'RemovePhoto without a photo' '404' "$($r.Status)" ($r.Status -eq 404)

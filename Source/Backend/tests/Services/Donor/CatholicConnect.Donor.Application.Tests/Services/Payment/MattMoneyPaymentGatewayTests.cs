@@ -161,21 +161,6 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Payment
             var body = JsonElement.Parse(_handler.Requests[0].Body);
             Assert.Equal((313991068494501L, 42L, 25m), (body.GetProperty("TransRefID").GetInt64(), body.GetProperty("FuzeID").GetInt64(), body.GetProperty("Amount").GetDecimal()));
         }
-
-        /// <summary>The health check accepts a key with statusCode 0 and refuses another answer or an HTTP error.</summary>
-        [Fact]
-        public async Task CheckOrganizationKeyAsync_FollowsTheHealthCheck()
-        {
-            _handler.Answer = "{\"statusCode\":0,\"statusMessage\":\"Success\",\"fuzeResultCode\":0,\"isLive\":false}";
-            Assert.True(await Gateway().CheckOrganizationKeyAsync("KEY"));
-            Assert.Equal(MattMoneySetting.HealthCheckPath, _handler.Requests[0].Path);
-
-            _handler.Answer = "{\"statusCode\":2,\"statusMessage\":\"Invalid organization key.\"}";
-            Assert.False(await Gateway().CheckOrganizationKeyAsync("KEY"));
-
-            _handler.Status = HttpStatusCode.ServiceUnavailable;
-            Assert.False(await Gateway().CheckOrganizationKeyAsync("KEY"));
-        }
     }
 
     /// <summary>

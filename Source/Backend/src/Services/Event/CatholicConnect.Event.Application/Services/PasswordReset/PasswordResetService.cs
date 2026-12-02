@@ -6,7 +6,7 @@ namespace CatholicConnect.Event.Application.Services.PasswordReset
     /// - Makes the one-time token (HashEncryption.CreateToken) and its SHA-256 hash, passes only the hash to the repository, sends the link
     ///   by mail (ISmtpMailService; mail is off until SMTP is supplied, then the service logs that it would send) and owns every ResultArgs.
     /// </summary>
-    public class PasswordResetService(IPasswordResetRepository repository, ISmtpMailService mailService, IOptions<PasswordResetSetting> options, IHostEnvironment environment, ILogger<PasswordResetService> logger): IPasswordResetService
+    public class PasswordResetService(IPasswordResetRepository repository, ISmtpMailService mailService, IOptions<SmtpMailConfig> mailOptions, IOptions<PasswordResetSetting> options, IHostEnvironment environment, ILogger<PasswordResetService> logger): IPasswordResetService
     {
         #region POST Methods
 
@@ -18,7 +18,9 @@ namespace CatholicConnect.Event.Application.Services.PasswordReset
         /// Request Flow: AuthenticationController.ForgotPassword() -> PasswordResetService.ForgotPasswordAsync() -> IPasswordResetRepository.CreateTokenAsync().
         /// Validation Details: ForgotPasswordDTOValidator ran before the action.
         /// Business Logic: A random token is made and only its hash is stored (24-hour expiry, earlier tokens invalidated, 3 requests per 15
-        /// minutes). When the procedure returns the account, the link PasswordReset:ResetUrl + "token=..." is mailed; when mail is off the
+        /// minutes). When the procedure returns the account, the link PasswordReset:ResetUrl + "token=..." is mailed (ResetUrl must be an absolute
+        /// http or https address of the Event app's reset page; an empty value or a placeholder such as "&lt;set-at-deployment&gt;" builds no link,
+        /// because a link that leads to another product's reset page can never accept an Event token); when mail is off the
         /// service logs that it would send, and in Development only it also writes the link to the log so the flow can be tried. The answer is
         /// the same neutral message whatever happened, so an e-mail cannot be probed; the token never appears in the answer.
         /// Repository Interaction: Calls IPasswordResetRepository.CreateTokenAsync().
@@ -37,7 +39,8 @@ namespace CatholicConnect.Event.Application.Services.PasswordReset
                 if (user is not null)
                 {
                     string baseUrl = options.Value.ResetUrl;
-                    if (baseUrl.Length == 0)
+                    bool usableUrl = Uri.TryCreate(baseUrl, UriKind.Absolute, out var parsedUrl) && (parsedUrl.Scheme == Uri.UriSchemeHttps || parsedUrl.Scheme == Uri.UriSchemeHttp);
+                    if (!usableUrl)
                     {
                         AppLogger.LogWarning(logger, null, EventLogMessages.PasswordResetUrlMissing);
                     }
@@ -51,7 +54,7 @@ namespace CatholicConnect.Event.Application.Services.PasswordReset
 
                         try
                         {
-                            bool sent = await mailService.SendMailAsync(MailContents.PasswordResetSubject, MailContents.PasswordResetLink(user.FirstName, link, PasswordResetLimits.ExpiryMinutes), user.Email);
+                            bool sent = await mailService.SendMailAsync(MailContents.PasswordResetSubjectFor(mailOptions.Value.DisplayName), MailContents.PasswordResetLink(user.FirstName, link, PasswordResetLimits.ExpiryMinutes, mailOptions.Value.DisplayName), user.Email);
                             if (!sent)
                             {
                                 AppLogger.LogInformation(logger, null, EventLogMessages.PasswordResetMailNotSent, user.UserId);
@@ -87,7 +90,7 @@ namespace CatholicConnect.Event.Application.Services.PasswordReset
         /// Business Logic: The hash of the trimmed token is passed; the procedure consumes the token once (even under two concurrent calls)
         /// and encrypts the new password. An unknown, used or expired token answers UnprocessableEntity (logged as a warning).
         /// Repository Interaction: Calls IPasswordResetRepository.ResetPasswordAsync().
-        /// Response Details: Success with "Password Reset Successfully."; UnprocessableEntity with "This Password Reset Link Is Invalid Or
+        /// Response Details: Success with "Password reset successfully."; UnprocessableEntity with "This Password Reset Link Is Invalid Or
         /// Has Expired."; InternalServerError (logged).
         /// </remarks>
         /// <param name="input">The token and the new password.</param>

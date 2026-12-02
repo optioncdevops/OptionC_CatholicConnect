@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { Check, ChevronDown, Search, X } from '@app/components/icons/fontAwesome'
 import { Spinner } from '@app/components/ui/Spinner'
 import { useClickOutside } from '@app/hooks/useClickOutside'
@@ -6,6 +6,9 @@ import { cn } from '@app/utilities/cn'
 import { toPascalCase } from '@app/utilities/valueConvert'
 import { FieldShell, fieldBase, fieldBorder, fieldMinHeight } from './FieldShell'
 import type { Option } from './NativeSelect'
+
+/** Room the open list needs: the search box and up to 15 rem of options. */
+const LIST_HEIGHT = 320
 
 export interface OptionPickerProps {
   label?: string
@@ -61,6 +64,25 @@ export function OptionPicker({ label, hint, error, required, placeholder = 'Sele
     listRef.current?.querySelectorAll<HTMLElement>('[role="option"]')[active]?.scrollIntoView({ block: 'nearest' })
   }, [open, active])
 
+  // Opens upwards when the list would not fit below the field (inside the window or the nearest scrolling or clipping parent).
+  const [up, setUp] = useState(false)
+  useLayoutEffect(() => {
+    const box = ref.current
+    if (!open || !box) return
+    const rect = box.getBoundingClientRect()
+    let bottom = window.innerHeight
+    let top = 0
+    for (let el = box.parentElement; el; el = el.parentElement) {
+      const { overflowY } = getComputedStyle(el)
+      if (overflowY === 'visible') continue
+      const r = el.getBoundingClientRect()
+      bottom = Math.min(bottom, r.bottom)
+      top = Math.max(top, r.top)
+    }
+    const below = bottom - rect.bottom
+    setUp(below < LIST_HEIGHT && rect.top - top > below)
+  }, [open])
+
   const focusTrigger = () => { triggerRef.current?.focus({ preventScroll: true }) }
 
   const pick = (value: string) => {
@@ -98,7 +120,7 @@ export function OptionPicker({ label, hint, error, required, placeholder = 'Sele
           {startIcon && <span className="shrink-0 text-fg-subtle">{startIcon}</span>}
           <span className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
             {hasValue && multiple && selected.map((v) => (
-              <span key={v} className="inline-flex items-center gap-1 rounded bg-primary-50 px-2 py-0.5 text-xs font-medium text-primary-700 dark:bg-primary-950 dark:text-primary-200">
+              <span key={v} className="inline-flex items-center gap-1 rounded-md bg-primary-50 px-2 py-0.5 text-xs font-medium text-primary-700 ring-1 ring-primary-100 ring-inset dark:bg-primary-950 dark:text-primary-200 dark:ring-primary-900">
                 {labelOf(v)}
                 <button
                   type="button"
@@ -147,7 +169,7 @@ export function OptionPicker({ label, hint, error, required, placeholder = 'Sele
         </div>
 
         {open && (
-          <div className="absolute z-40 mt-1 w-full animate-pop-in rounded-lg border border-line bg-surface-raised shadow-pop">
+          <div className={cn('absolute z-40 w-full animate-pop-in rounded-lg border border-line bg-surface-raised shadow-pop', up ? 'bottom-full mb-1' : 'mt-1')}>
             {searchable && (
               <div className="relative border-b border-line p-2">
                 <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-fg-subtle" aria-hidden />
@@ -174,7 +196,7 @@ export function OptionPicker({ label, hint, error, required, placeholder = 'Sele
               aria-multiselectable={multiple}
               aria-label={label ?? 'Options'}
               onMouseDown={(e) => { e.preventDefault() }}
-              className="max-h-60 overflow-y-auto p-1"
+              className="max-h-60 overflow-y-auto p-1 [scrollbar-width:thin]"
             >
               {loading && <li className="flex justify-center px-3 py-2"><Spinner /></li>}
               {!loading && visible.length === 0 && <li className="px-3 py-2 text-sm text-fg-muted">No results</li>}
@@ -189,7 +211,7 @@ export function OptionPicker({ label, hint, error, required, placeholder = 'Sele
                     aria-disabled={o.disabled}
                     onMouseEnter={() => { setActive(index) }}
                     onClick={() => { if (!o.disabled) pick(o.value) }}
-                    className={cn('flex cursor-pointer items-center justify-between gap-2 rounded-md px-3 py-2 text-sm', index === active && 'bg-surface-muted', isSelected && 'font-medium text-primary-700 dark:text-primary-300', o.disabled && 'cursor-not-allowed opacity-40')}
+                    className={cn('flex cursor-pointer items-center justify-between gap-2 rounded-md px-3 py-2 text-sm', index === active && 'bg-primary-50 dark:bg-primary-950/60', isSelected && 'bg-primary-100/70 font-medium text-primary-800 dark:bg-primary-900/40 dark:text-primary-200', o.disabled && 'cursor-not-allowed opacity-40')}
                   >
                     <span className="min-w-0">
                       <span className="block truncate">{o.label}</span>

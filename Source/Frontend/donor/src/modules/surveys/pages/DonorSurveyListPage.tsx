@@ -3,7 +3,7 @@ import { ClipboardList, Eye, Home, Search } from '@app/components/icons/fontAwes
 import { useNavigate } from 'react-router-dom'
 import { errorMessage, type PageQuery } from '@app/api/unwrapEnvelope'
 import { DataTablePagination } from '@app/components/dataTable'
-import { TextField } from '@app/components/form'
+import { InputField } from '@app/components/formControls'
 import { FilterBar, Grid, PageHeader, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Button, EmptyState, Icon, PrimaryCard, Skeleton } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
@@ -58,7 +58,7 @@ export default function DonorSurveyListPage() {
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <FilterBar>
-        <TextField id="txtSearchMySurveys" label="Search" placeholder="Search..." startIcon={<Icon as={Search} />} value={search} onChange={(e) => { handleSearch(e.target.value) }} />
+        <InputField id="txtSearchMySurveys" name="txtSearchMySurveys" label="Search" placeholder="Search..." startIcon={<Icon as={Search} />} value={search} onChange={(e) => { handleSearch(e.target.value) }} />
       </FilterBar>
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>

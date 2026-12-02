@@ -229,7 +229,7 @@ SELECT CONCAT(@A, '|', @B, '|', @DonorA, '|', @DonorB, '|', (SELECT UserId FROM 
     $r = Invoke-Api 'POST' 'Donor/Create' $donorForm $adminToken
     $newDonor = [int]$r.Data.userId
     $row = Get-SqlValue "SELECT CONCAT(OrgId, '|', DMSRoleId, '|', IsDMSAccess, '|', Sharedthrough, '|', CreatedBy, '|', PhysicalCountry, '|', MailingCity, '|', Gender, '|', CASE WHEN JoinedDate IS NULL THEN 'null' ELSE 'set' END) FROM dbo.UserDetails WHERE UserId = $newDonor"
-    Add-Case 'D1-D06' 'Add Donor: a new account in organisation A, role 3, Sharedthrough 5, the posted country, mailing copied, gender Others kept' "201, $orgA|3|1|5|$adminA|1|Albany|3|null" "$($r.Status) $($r.Message), $row" ($r.Status -eq 201 -and $r.Message -eq 'Saved Successfully.' -and $row -eq "$orgA|3|1|5|$adminA|1|Albany|3|null")
+    Add-Case 'D1-D06' 'Add Donor: a new account in organisation A, role 3, Sharedthrough 5, the posted country, mailing copied, gender Others kept' "201, $orgA|3|1|5|$adminA|1|Albany|3|null" "$($r.Status) $($r.Message), $row" ($r.Status -eq 201 -and $r.Message -eq 'Saved successfully.' -and $row -eq "$orgA|3|1|5|$adminA|1|Albany|3|null")
 
     $s = Invoke-Api 'POST' 'Authentication/SignIn' @{ email = $mail.newDonor; password = $passNewDonor } ''
     Add-Case 'D1-D07' 'The new donor signs in with the password the Admin typed' "200 role 3 org $orgA" "$($s.Status) role=$($s.Data.user.roleId) org=$($s.Data.user.organizationId)" ($s.Status -eq 200 -and $s.Data.user.roleId -eq 3 -and $s.Data.user.organizationId -eq $orgA)
@@ -256,7 +256,7 @@ SELECT CONCAT(@A, '|', @B, '|', @DonorA, '|', @DonorB, '|', (SELECT UserId FROM 
     $row = Get-SqlValue "SELECT CONCAT(Gender, '|', WorkNumber, '|', Interests, '|', MailingCity, '|', Email) FROM dbo.UserDetails WHERE UserId = $donorA"
     $other = $edit.Clone(); $other.donorId = $donorB
     $o = Invoke-Api 'PUT' 'Donor/Update' $other $adminToken
-    Add-Case 'D1-D12' 'Admin edits a donor (e-mail never changed); another organisation''s donor' "200 3|5559998888|Choir|Troy|$($mail.donor); 404" "$($r.Status) $row; $($o.Status)" ($r.Status -eq 200 -and $r.Message -eq 'Updated Successfully.' -and $row -eq "3|5559998888|Choir|Troy|$($mail.donor)" -and $o.Status -eq 404)
+    Add-Case 'D1-D12' 'Admin edits a donor (e-mail never changed); another organisation''s donor' "200 3|5559998888|Choir|Troy|$($mail.donor); 404" "$($r.Status) $row; $($o.Status)" ($r.Status -eq 200 -and $r.Message -eq 'Updated successfully.' -and $row -eq "3|5559998888|Choir|Troy|$($mail.donor)" -and $o.Status -eq 404)
 
     $r = Invoke-Api 'PUT' 'Donor/SetPassword' @{ donorId = $newDonor; newPassword = $passSet } $adminToken
     $s = Invoke-Api 'POST' 'Authentication/SignIn' @{ email = $mail.newDonor; password = $passSet } ''
@@ -269,7 +269,7 @@ SELECT CONCAT(@A, '|', @B, '|', @DonorA, '|', @DonorB, '|', (SELECT UserId FROM 
     $flag = Get-SqlValue "SELECT CONCAT(DMSRoleId, '|', CAST(IsDMSRoleChanged AS int)) FROM dbo.UserDetails WHERE UserId = $donorA"
     $again = Invoke-Api 'PUT' 'Donor/ChangeRole' @{ donorId = $donorA; roleId = 2 } $adminToken
     $d = Invoke-Api 'PUT' 'Donor/ChangeRole' @{ donorId = $donorA; roleId = 3 } $adminToken
-    Add-Case 'D1-D14' 'Promote a donor; promote again (already Admin); demote the promoted Admin' '200 2|1; 422; 200' "$($r.Status) $($r.Message) $flag; $($again.Status) $($again.Message); $($d.Status)" ($r.Status -eq 200 -and $r.Message -eq 'Permission Updated Successfully.' -and $flag -eq '2|1' -and $again.Status -eq 422 -and $again.Message -eq 'Only A Donor Can Be Promoted.' -and $d.Status -eq 200)
+    Add-Case 'D1-D14' 'Promote a donor; promote again (already Admin); demote the promoted Admin' '200 2|1; 422; 200' "$($r.Status) $($r.Message) $flag; $($again.Status) $($again.Message); $($d.Status)" ($r.Status -eq 200 -and $r.Message -eq 'Permission Updated successfully.' -and $flag -eq '2|1' -and $again.Status -eq 422 -and $again.Message -eq 'Only A Donor Can Be Promoted.' -and $d.Status -eq 200)
 
     $n = Invoke-Api 'PUT' 'Donor/ChangeRole' @{ donorId = $admin2; roleId = 3 } $adminToken
     $self = Invoke-Api 'PUT' 'Donor/ChangeRole' @{ donorId = $adminA; roleId = 3 } $adminToken
@@ -292,21 +292,16 @@ SELECT CONCAT(@A, '|', @B, '|', @DonorA, '|', @DonorB, '|', (SELECT UserId FROM 
     Add-Case 'D1-D17' 'Groups of the organisation and the members of one; a group of another organisation' '200 group A only, 1 joined member; 404' "$($r.Status) A=$($groups -contains $groupA) B=$($groups -contains $groupB); $($m.Status) $(@($m.Data)[0].statusName) $(@($m.Data)[0].name); $($o.Status)" ($r.Status -eq 200 -and $groups -contains $groupA -and -not ($groups -contains $groupB) -and $m.Status -eq 200 -and @($m.Data).Count -eq 1 -and @($m.Data)[0].statusName -eq 'Joined' -and @($m.Data)[0].name -eq 'Donor, Test' -and $o.Status -eq 404)
 
     $r = Invoke-Api 'GET' "Donor/GetRights?search=$tag&pageSize=50" $null $adminToken
-    $rights = @($r.Data.items | ForEach-Object { $_.userId })
-    Add-Case 'D1-D18' 'Donor rights: role-3 members who signed in once (not the Admins, not the never-signed-in new donor)' '200 donor A listed, Admin not' "$($r.Status) donorA=$($rights -contains $donorA) admin=$($rights -contains $adminA)" ($r.Status -eq 200 -and $rights -contains $donorA -and -not ($rights -contains $adminA))
-
-    $r = Invoke-Api 'PUT' 'Donor/SaveRights' @{ items = @(@{ userId = $donorA; isDmsAccess = $false }, @{ userId = $donorB; isDmsAccess = $false }, @{ userId = $admin2; isDmsAccess = $false }) } $adminToken
-    $flags = Get-SqlValue "SELECT CONCAT((SELECT CAST(IsDMSAccess AS int) FROM dbo.UserDetails WHERE UserId = $donorA), '|', (SELECT CAST(IsDMSAccess AS int) FROM dbo.UserDetails WHERE UserId = $donorB), '|', (SELECT CAST(IsDMSAccess AS int) FROM dbo.UserDetails WHERE UserId = $admin2))"
-    $l = Invoke-Api 'GET' "Donor/GetList?search=$tag&pageSize=50" $null $adminToken
-    $back = Invoke-Api 'PUT' 'Donor/SaveRights' @{ items = @(@{ userId = $donorA; isDmsAccess = $true }) } $adminToken
-    Add-Case 'D1-D19' 'Save rights: only the role-3 member of the organisation is switched off (not another organisation''s donor, not an Admin); it leaves the donor list' '200 0|1|1, not listed, 200' "$($r.Status) $flags listed=$(@($l.Data.items | ForEach-Object { $_.userId }) -contains $donorA) $($back.Status)" ($r.Status -eq 200 -and $flags -eq '0|1|1' -and -not (@($l.Data.items | ForEach-Object { $_.userId }) -contains $donorA) -and $back.Status -eq 200)
+    $w = Invoke-Api 'PUT' 'Donor/SaveRights' @{ items = @(@{ userId = $donorA; isDmsAccess = $false }) } $adminToken
+    $flag = Get-SqlValue "SELECT CAST(IsDMSAccess AS int) FROM dbo.UserDetails WHERE UserId = $donorA"
+    Add-Case 'D1-D18' 'Donor Rights removed (owner review 2026-12-01; Activate / Deactivate of Donor Details instead): the list and the save no longer exist and change nothing' '404; 404; access unchanged 1' "$($r.Status); $($w.Status); $flag" ($r.Status -eq 404 -and $w.Status -eq 404 -and $flag -eq '1')
 
     $a = Invoke-Api 'DELETE' "Donor/Delete?donorId=$admin2" $null $adminToken
     $o = Invoke-Api 'DELETE' "Donor/Delete?donorId=$donorB" $null $adminToken
     $r = Invoke-Api 'DELETE' "Donor/Delete?donorId=$newDonor" $null $adminToken
     $g = Invoke-Api 'GET' "Donor/GetById?donorId=$newDonor" $null $adminToken
     $flag = Get-SqlValue "SELECT CAST(IsDeleted AS int) FROM dbo.UserDetails WHERE UserId = $newDonor"
-    Add-Case 'D1-D20' 'Delete: an Admin (not a donor); another organisation''s donor; a donor (soft delete, then 404)' '422; 404; 200 + 404, IsDeleted 1' "$($a.Status) $($a.Message); $($o.Status); $($r.Status) $($r.Message) + $($g.Status) flag=$flag" ($a.Status -eq 422 -and $a.Message -eq 'Only Donors Can Be Deleted.' -and $o.Status -eq 404 -and $r.Status -eq 200 -and $r.Message -eq 'Deleted Successfully.' -and $g.Status -eq 404 -and $flag -eq '1')
+    Add-Case 'D1-D20' 'Delete: an Admin (not a donor); another organisation''s donor; a donor (soft delete, then 404)' '422; 404; 200 + 404, IsDeleted 1' "$($a.Status) $($a.Message); $($o.Status); $($r.Status) $($r.Message) + $($g.Status) flag=$flag" ($a.Status -eq 422 -and $a.Message -eq 'Only Donors Can Be Deleted.' -and $o.Status -eq 404 -and $r.Status -eq 200 -and $r.Message -eq 'Deleted successfully.' -and $g.Status -eq 404 -and $flag -eq '1')
 
     $r = Invoke-Api 'POST' 'Donor/Create' $donorForm $adminToken
     $flag = Get-SqlValue "SELECT CAST(IsDeleted AS int) FROM dbo.UserDetails WHERE UserId = $newDonor"
@@ -331,7 +326,7 @@ SELECT CONCAT(@A, '|', @B, '|', @DonorA, '|', @DonorB, '|', (SELECT UserId FROM 
     $r = Invoke-Api 'PUT' 'Profile/Update' $mine $donorToken
     $row = Get-SqlValue "SELECT CONCAT(Gender, '|', Occupation, '|', MailingCity, '|', Email) FROM dbo.UserDetails WHERE UserId = $donorA"
     $other = Get-SqlValue "SELECT ISNULL(Occupation, '') FROM dbo.UserDetails WHERE UserId = $donorB"
-    Add-Case 'D1-P04' 'Save My Profile: an e-mail or user id in the body is ignored; gender Others kept' "200 3|Teacher|Albany|$($mail.donor), other untouched" "$($r.Status) $row other='$other'" ($r.Status -eq 200 -and $r.Message -eq 'Updated Successfully.' -and $row -eq "3|Teacher|Albany|$($mail.donor)" -and $other -eq '')
+    Add-Case 'D1-P04' 'Save My Profile: an e-mail or user id in the body is ignored; gender Others kept' "200 3|Teacher|Albany|$($mail.donor), other untouched" "$($r.Status) $row other='$other'" ($r.Status -eq 200 -and $r.Message -eq 'Updated successfully.' -and $row -eq "3|Teacher|Albany|$($mail.donor)" -and $other -eq '')
 
     $bad = $mine.Clone(); $bad.firstName = ''; $bad.phoneNumber = '12'
     $r = Invoke-Api 'PUT' 'Profile/Update' $bad $donorToken
@@ -361,7 +356,7 @@ SELECT CONCAT(@A, '|', @B, '|', @DonorA, '|', @DonorB, '|', (SELECT UserId FROM 
     $r = Invoke-Api 'POST' 'Group/Create' @{ groupName = "E2E Group C $tag"; purpose = 'E2E family'; isFamilyGroup = $true; createdBy = $donorB; orgId = $orgB } $donorToken
     $groupC = [int]$r.Data.groupId
     $row = Get-SqlValue "SELECT CONCAT(g.CreatedBy, '|', g.OrgId, '|', CAST(g.IsFamilyGroup AS int), '|', m.DonorId, '|', CAST(m.IsGroupAdmin AS int), '|', m.StatusId, '|', m.IsSuperAdmin) FROM Donor.GroupsDetails AS g INNER JOIN Donor.DonorGroupMembers AS m ON m.GroupId = g.GroupId WHERE g.GroupId = $groupC"
-    Add-Case 'D1-G02' 'Create a family group: creator and organisation from the token (body ids ignored), creator joined as admin' "201, $donorA|$orgA|1|$donorA|1|2|1" "$($r.Status) $($r.Message), $row" ($r.Status -eq 201 -and $r.Message -eq 'Saved Successfully.' -and $row -eq "$donorA|$orgA|1|$donorA|1|2|1")
+    Add-Case 'D1-G02' 'Create a family group: creator and organisation from the token (body ids ignored), creator joined as admin' "201, $donorA|$orgA|1|$donorA|1|2|1" "$($r.Status) $($r.Message), $row" ($r.Status -eq 201 -and $r.Message -eq 'Saved successfully.' -and $row -eq "$donorA|$orgA|1|$donorA|1|2|1")
 
     $r = Invoke-Api 'POST' 'Group/Create' @{ groupName = ''; purpose = '' } $donorToken
     Add-Case 'D1-G03' 'Create a group without name and purpose' '400 with 2 field errors' "$($r.Status) errors=$(@($r.Body.errors).Count)" ($r.Status -eq 400 -and @($r.Body.errors).Count -eq 2)
@@ -373,7 +368,7 @@ SELECT CONCAT(@A, '|', @B, '|', @DonorA, '|', @DonorB, '|', (SELECT UserId FROM 
     $r = Invoke-Api 'PUT' 'Group/Update' @{ groupId = $groupC; groupName = "E2E Group C $tag"; purpose = 'E2E renamed' } $donorToken
     $o = Invoke-Api 'PUT' 'Group/Update' @{ groupId = $groupB; groupName = "E2E Group B $tag"; purpose = 'hijack' } $donorToken
     $purpose = Get-SqlValue "SELECT Purpose FROM Donor.GroupsDetails WHERE GroupId = $groupC"
-    Add-Case 'D1-G05' 'Update the group; a group of another donor (not a member)' '200 E2E renamed; 404' "$($r.Status) $purpose; $($o.Status)" ($r.Status -eq 200 -and $r.Message -eq 'Updated Successfully.' -and $purpose -eq 'E2E renamed' -and $o.Status -eq 404)
+    Add-Case 'D1-G05' 'Update the group; a group of another donor (not a member)' '200 E2E renamed; 404' "$($r.Status) $purpose; $($o.Status)" ($r.Status -eq 200 -and $r.Message -eq 'Updated successfully.' -and $purpose -eq 'E2E renamed' -and $o.Status -eq 404)
 
     $r = Invoke-Api 'POST' 'Group/Invite' @{ groupId = $groupC; emails = @($mail.donorB, $mail.pending, $mail.donor) } $donorToken
     $rows = Get-SqlValue "SELECT CONCAT((SELECT CONCAT(StatusId, ':', InvitedBy) FROM Donor.DonorGroupMembers WHERE GroupId = $groupC AND DonorId = $donorB), '|', (SELECT COUNT(*) FROM Donor.Ref_NewGroupMemberDetails WHERE GroupId = $groupC AND Email = '$($mail.pending)'), '|', (SELECT COUNT(*) FROM Donor.DonorGroupMembers WHERE GroupId = $groupC AND DonorId = 0 AND IsNewToSystem = 1 AND Email = '$($mail.pending)'))"
@@ -434,7 +429,7 @@ SELECT CONCAT(@A, '|', @B, '|', @DonorA, '|', @DonorB, '|', (SELECT UserId FROM 
 
     $r = Invoke-Api 'DELETE' "Group/DeletePendingInvitation?groupId=$groupC&invitationId=$pendingId" $null $donorBToken
     $left = Get-SqlValue "SELECT CONCAT((SELECT COUNT(*) FROM Donor.Ref_NewGroupMemberDetails WHERE GroupId = $groupC AND Email = '$($mail.pending)'), '|', (SELECT COUNT(*) FROM Donor.DonorGroupMembers WHERE GroupId = $groupC AND Email = '$($mail.pending)'))"
-    Add-Case 'D1-G16' 'B (admin now) deletes the pending invitation: the invitation and its placeholder are gone' '200 0|0' "$($r.Status) $($r.Message) $left" ($r.Status -eq 200 -and $r.Message -eq 'Deleted Successfully.' -and $left -eq '0|0')
+    Add-Case 'D1-G16' 'B (admin now) deletes the pending invitation: the invitation and its placeholder are gone' '200 0|0' "$($r.Status) $($r.Message) $left" ($r.Status -eq 200 -and $r.Message -eq 'Deleted successfully.' -and $left -eq '0|0')
 
     $r = Invoke-Api 'PUT' 'Group/Exit' @{ groupId = $groupC } $donorBToken
     $again = Invoke-Api 'PUT' 'Group/Exit' @{ groupId = $groupC } $donorBToken
@@ -444,7 +439,7 @@ SELECT CONCAT(@A, '|', @B, '|', @DonorA, '|', @DonorB, '|', (SELECT UserId FROM 
     $r = Invoke-Api 'DELETE' "Group/Delete?groupId=$groupC" $null $donorToken
     $flag = Get-SqlValue "SELECT CONCAT(CAST(IsDeleted AS int), '|', DeletedBy) FROM Donor.GroupsDetails WHERE GroupId = $groupC"
     $g = Invoke-Api 'GET' "Group/GetById?groupId=$groupC" $null $donorToken
-    Add-Case 'D1-G18' 'The creator deletes the group (soft delete); it is no longer found' "200 1|$donorA; 404" "$($r.Status) $($r.Message) $flag; $($g.Status)" ($r.Status -eq 200 -and $r.Message -eq 'Deleted Successfully.' -and $flag -eq "1|$donorA" -and $g.Status -eq 404)
+    Add-Case 'D1-G18' 'The creator deletes the group (soft delete); it is no longer found' "200 1|$donorA; 404" "$($r.Status) $($r.Message) $flag; $($g.Status)" ($r.Status -eq 200 -and $r.Message -eq 'Deleted successfully.' -and $flag -eq "1|$donorA" -and $g.Status -eq 404)
 
     $i = Invoke-Api 'POST' 'Group/Invite' @{ groupId = $groupA; emails = @($mail.existing) } $donorToken
     $r = Invoke-Api 'PUT' 'Group/Respond' @{ groupId = $groupA; accept = $false } $existingToken

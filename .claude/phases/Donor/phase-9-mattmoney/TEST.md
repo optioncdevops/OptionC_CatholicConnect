@@ -107,3 +107,17 @@ Contract 1 (P9-12, P9-16, unit), 2 (P9-01 to P9-03, P9-13, P9-14, unit), 3 (P9-1
 ## Result
 
 Testing: all Required cases Pass. Open before Closed: the notes (architecture, PHASES.md, MAPPING.md, Optionccom_ed README rows), and a live check once MattMoney is deployed.
+
+## Payment settings moved to the Acutis portal (2026-12-01)
+
+Owner decision 2026-12-01: the Payment Settings page and API left Donor (script `071_dbo_OrganizationPayment.sql`; the settings are now saved by the ParishAcutis `OrganizationPayment` API, cases `.claude/phases/ParishAcutis/phase-11-organizations/TEST.md` section 8). The cases above that called `PaymentSettings/*` were reworked; the rows above are the record of 2026-11-30.
+
+| Id | Case (2026-12-01) | Status |
+|---|---|---|
+| P9-01 | Payment Settings left Donor: `PaymentSettings/Get` and `Save` answer 404 | Pass |
+| P9-02 | The Admin menu has no Payment Settings entry | Pass |
+| P9-03 | Settings saved in SQL as the Acutis portal does (`dbo.usp_OrganizationPayment_Manage` 3): CanPay, `dbo.MattMoneyDetails` mirrored, and Donor decrypts the key with its passphrase | Pass |
+| P9-04 | An Admin cannot use the Donor-only saved methods (403) | Pass |
+| P9-20 | Live: the real MattMoney keys of the test organisation saved as the Acutis portal does (the key check is now ParishAcutis PAY-4 / PAY-5) | Pass |
+
+Counts: `e2e-phase9.ps1` 25 / 25, regressions `e2e-phase3.ps1` 38 / 38 and `e2e-phase4.ps1` 28 / 28; unit API 1110, Application 656; `Source/Tests/Database/Donor/phase-9-mattmoney/db-test-065-payment-method.sql` 41 PASS (now over `dbo.usp_OrganizationPayment_Manage`).

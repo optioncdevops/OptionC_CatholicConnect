@@ -1,11 +1,13 @@
-import { Fragment, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Save, X } from '@app/components/icons/fontAwesome'
+import type { ColumnDef } from '@tanstack/react-table'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
+import { ALL_ROWS_PAGE_SIZE, DataTable } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSpan, FormSwitch, FormTextField, FormTextarea } from '@app/components/formControls'
-import { Grid, Row, Show, Stack, Text } from '@app/components/layout'
+import { Grid, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useSaveStoreSetting, useStoreSetting } from '../../hooks/useVirtualStore'
@@ -13,6 +15,7 @@ import type { StoreSettingFormValues } from '../../types/VirtualStore.types'
 import { STORE_WEEKDAYS, emptyStoreSetting, toStoreSettingFormValues, toStoreSettingInput } from '../../utils/virtualStoreUtils'
 import { STORE_FIELD_LIMITS, storeSettingSchema } from '../../validators/VirtualStore.validator'
 import { InfoTip } from './InfoTip'
+import { StoreHourTimeField } from './StoreHourTimeField'
 
 export interface StoreSettingsTabProps {
   pageTitle: string
@@ -21,7 +24,7 @@ export interface StoreSettingsTabProps {
 }
 
 /** The seven weekdays by their position in the form (0 Monday to 6 Sunday), so each row has a typed field name. */
-const DAYS = [0, 1, 2, 3, 4, 5, 6] as const
+const DAY_ROWS: (0 | 1 | 2 | 3 | 4 | 5 | 6)[] = [0, 1, 2, 3, 4, 5, 6]
 
 /**
  * The Store Settings tab (feature 118, the Admin by default): the store on or off, its name, about text, location and map link, the contact, the opening hours of the
@@ -41,7 +44,6 @@ export function StoreSettingsTab({ pageTitle, canWrite }: StoreSettingsTabProps)
   //#region Form
   const values = useMemo(() => (setting.data ? toStoreSettingFormValues(setting.data) : undefined), [setting.data])
   const { control, handleSubmit, reset, formState: { isSubmitting, isDirty } } = useForm<StoreSettingFormValues>({ resolver: zodResolver(storeSettingSchema), defaultValues: emptyStoreSetting(), values })
-  const hours = useWatch({ control, name: 'hours' })
   const showPrices = useWatch({ control, name: 'showPrices' })
   //#endregion
 
@@ -58,6 +60,15 @@ export function StoreSettingsTab({ pageTitle, canWrite }: StoreSettingsTabProps)
   const onInvalid = (errors: FieldErrors<StoreSettingFormValues>) => { notify.error(pageTitle, collectFieldErrorMessages(errors)) }
 
   const cancel = () => { setFormError(undefined); reset(values) }
+  //#endregion
+
+  //#region Columns
+  const hourColumns = useMemo<ColumnDef<(typeof DAY_ROWS)[number]>[]>(() => [
+    { id: 'day', header: 'Day', accessorFn: (day) => STORE_WEEKDAYS[day], enableSorting: false },
+    { id: 'open', header: 'Open', enableSorting: false, cell: ({ row }) => <FormSwitch control={control} id={`chkStoreDayOpen${String(row.original + 1)}`} name={`hours.${row.original}.isOpen`} label="Open" /> },
+    { id: 'opensAt', header: 'Opens At', enableSorting: false, cell: ({ row }) => <StoreHourTimeField control={control} day={row.original} kind="open" /> },
+    { id: 'closesAt', header: 'Closes At', enableSorting: false, cell: ({ row }) => <StoreHourTimeField control={control} day={row.original} kind="close" /> },
+  ], [control])
   //#endregion
 
   //#region Render
@@ -88,17 +99,8 @@ export function StoreSettingsTab({ pageTitle, canWrite }: StoreSettingsTabProps)
       </FormSection>
       <Grid cols="2-1" gap={8}>
       <FormSection id="sectionStoreHours" title="Opening Hours">
+        <DataTable id="tblStoreHours" level="secondary" columns={hourColumns} data={DAY_ROWS} getRowId={(day) => String(day)} searchable={false} columnMenu={false} hidePrint initialPageSize={ALL_ROWS_PAGE_SIZE} emptyTitle="No Days" />
         <FormGrid cols={3}>
-          {DAYS.map((day) => (
-            <Fragment key={day}>
-              <Stack gap={0}>
-                <Text id={`txtStoreDay${String(day + 1)}`} weight="semibold">{STORE_WEEKDAYS[day]}</Text>
-                <FormSwitch control={control} id={`chkStoreDayOpen${String(day + 1)}`} name={`hours.${day}.isOpen`} label="Open" />
-              </Stack>
-              <FormTextField control={control} id={`dtpStoreDayOpenTime${String(day + 1)}`} name={`hours.${day}.openTime`} label="Opens At" type="time" placeholder="Select opening time" disabled={hours[day]?.isOpen !== true} />
-              <FormTextField control={control} id={`dtpStoreDayCloseTime${String(day + 1)}`} name={`hours.${day}.closeTime`} label="Closes At" type="time" placeholder="Select closing time" disabled={hours[day]?.isOpen !== true} />
-            </Fragment>
-          ))}
           <FormSpan>
             <FormTextField control={control} id="txtStoreHoursNote" name="hoursNote" label="Hours Note" placeholder="Enter note, for example Closed On Holy Days" maxLength={STORE_FIELD_LIMITS.hoursNote} autoComplete="off" />
           </FormSpan>

@@ -2,7 +2,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.PastorMessage
 {
     /// <summary>
     /// Tests for <see cref="PastorMessageService"/>: the read answers the saved message or, when the parish has saved none, an empty message without a change
-    /// date with Success; the save answers "Saved Successfully." (200, not 201: one row per parish) or the refusal MapRefusal gives (404 when the parish is gone,
+    /// date with Success; the save answers "Saved successfully." (200, not 201: one row per parish) or the refusal MapRefusal gives (404 when the parish is gone,
     /// a failed save otherwise), the unauthenticated refusal without a database call, the logged exception paths with the context's parish and user, the null
     /// input, and the repository that sends the parish and the user of the context.
     /// </summary>
@@ -58,7 +58,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.PastorMessage
             Assert.Empty(_logger.Entries);
         }
 
-        /// <summary>A done save answers Success (200) with "Saved Successfully.", no data, and passes the message.</summary>
+        /// <summary>A done save answers Success (200) with "Saved successfully.", no data, and passes the message.</summary>
         /// <returns>A task.</returns>
         [Fact]
         public async Task SaveMessageAsync_Done_ReturnsSavedAndPassesTheMessage()
@@ -69,7 +69,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.PastorMessage
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(ErrorMessages.SavedSuccessfully, result.StatusMessage);
-            Assert.Equal("Saved Successfully.", result.StatusMessage);
+            Assert.Equal("Saved successfully.", result.StatusMessage);
             Assert.Null(result.ResultData);
             Assert.Same(input, _repository.ReceivedArgument);
             Assert.Equal([nameof(IPastorMessageRepository.SaveAsync)], _repository.Calls);

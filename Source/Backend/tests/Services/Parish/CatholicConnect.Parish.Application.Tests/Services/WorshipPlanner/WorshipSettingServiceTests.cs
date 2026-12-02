@@ -2,7 +2,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.WorshipPlanner
 {
     /// <summary>
     /// Tests for <see cref="WorshipSettingService"/>: the read answers the saved settings or, when the parish has saved none, every time null with Success; the
-    /// save answers "Saved Successfully." (200, not 201: one row per parish) or the refusal MapRefusal gives (404 when the parish is gone, a failed save
+    /// save answers "Saved successfully." (200, not 201: one row per parish) or the refusal MapRefusal gives (404 when the parish is gone, a failed save
     /// otherwise), the unauthenticated refusal without a database call, the logged exception paths with the context's parish and user, the null input and the
     /// repository that takes the user and the parish from the context.
     /// </summary>
@@ -61,7 +61,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.WorshipPlanner
             Assert.All(properties, property => Assert.Null(property.GetValue(settings)));
         }
 
-        /// <summary>A done save answers Success (200) with "Saved Successfully.", no identifier, and passes the settings.</summary>
+        /// <summary>A done save answers Success (200) with "Saved successfully.", no identifier, and passes the settings.</summary>
         /// <returns>A task.</returns>
         [Fact]
         public async Task SaveSettingAsync_Done_ReturnsSavedAndPassesTheSettings()
@@ -72,7 +72,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.WorshipPlanner
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(ErrorMessages.SavedSuccessfully, result.StatusMessage);
-            Assert.Equal("Saved Successfully.", result.StatusMessage);
+            Assert.Equal("Saved successfully.", result.StatusMessage);
             Assert.Null(result.ResultData);
             Assert.Same(input, _repository.ReceivedArgument);
             Assert.Equal([nameof(IWorshipSettingRepository.SaveAsync)], _repository.Calls);

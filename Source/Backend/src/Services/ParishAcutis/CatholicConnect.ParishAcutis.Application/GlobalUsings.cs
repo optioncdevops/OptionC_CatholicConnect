@@ -76,6 +76,7 @@ global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Diocese;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.LiturgyReading;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.LiturgyReadingImport;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.LoginTransfer;
+global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Organization;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Parish;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Role;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.SupportData;

@@ -164,7 +164,7 @@ SELECT 1;
     $r0 = Invoke-Api $BaseUrl 'GET' 'Parish360' 'GetParish360' $null ''
     $r1 = Invoke-Api $BaseUrl 'GET' 'Parish360' 'GetParish360' $null $tokens.outsider
     $m = Invoke-Api $BaseUrl 'GET' 'Parish360' 'GetParish360' $null $tokens.member
-    Add-Case 'E14C-02' 'Rights: no token; a role without the 360 View right; role 10 Member (Read Only by default, script 148)' '401; 403; 200 Data Retrieved Successfully.' "$($r0.Status); $($r1.Status); $($m.Status) $($m.Message)" ($r0.Status -eq 401 -and $r1.Status -eq 403 -and $m.Status -eq 200 -and $m.Message -eq 'Data Retrieved Successfully.')
+    Add-Case 'E14C-02' 'Rights: no token; a role without the 360 View right; role 10 Member (Read Only by default, script 148)' '401; 403; 200 Data retrieved successfully.' "$($r0.Status); $($r1.Status); $($m.Status) $($m.Message)" ($r0.Status -eq 401 -and $r1.Status -eq 403 -and $m.Status -eq 200 -and $m.Message -eq 'Data retrieved successfully.')
     #endregion
 
     #region E14C-03 the administrator: header and counts

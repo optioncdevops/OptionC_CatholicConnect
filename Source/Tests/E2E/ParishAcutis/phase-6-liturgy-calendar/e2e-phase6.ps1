@@ -145,7 +145,7 @@ try {
     )
     Check 'API-5.2' 'A role WITHOUT the Liturgy Calendar right gets 403 on all six actions; nothing was written' (@($no | Where-Object { $_.Status -ne 403 }).Count -eq 0 -and [int](SqlValue "SELECT COUNT(*) FROM ParishAcutis.LiturgyReading WHERE LiturgyTitle LIKE N'E2E6%'") -eq 0) (($no | ForEach-Object { $_.Status }) -join ' ')
     $messages.Add($no[0].Json.statusMessage)
-    Check 'API-5.3' 'The 403 body carries the standard permission message' ($no[0].Json.statusMessage -eq 'You Do Not Have Permission To Perform This Action.') $no[0].Json.statusMessage
+    Check 'API-5.3' 'The 403 body carries the standard permission message' ($no[0].Json.statusMessage -eq 'You do not have permission to perform this action.') $no[0].Json.statusMessage
 
     # A reading made by the administrator for the Read Only cases.
     $seedRO = Call 'POST' 'LiturgyReading/SaveReading' (Reading '2095-01-10' 'E2E6 Read Only Target') $tokA
@@ -166,7 +166,7 @@ try {
     $c1 = Call 'POST' 'LiturgyReading/SaveReading' $full $tokA
     $id1 = [int]$c1.Json.resultData
     $messages.Add($c1.Json.statusMessage)
-    Check 'API-1.1' 'Add a reading: 201 "Saved Successfully." with the new id' ($c1.Status -eq 201 -and $c1.Json.statusMessage -eq 'Saved Successfully.' -and $id1 -gt 0) "id=$id1"
+    Check 'API-1.1' 'Add a reading: 201 "Saved successfully." with the new id' ($c1.Status -eq 201 -and $c1.Json.statusMessage -eq 'Saved successfully.' -and $id1 -gt 0) "id=$id1"
     $g1 = Call 'GET' "LiturgyReading/GetReading?id=$id1" $null $tokRO
     $r1 = $g1.Json.resultData
     $messages.Add($g1.Json.statusMessage)
@@ -181,7 +181,7 @@ try {
     $messages.Add($u1.Json.statusMessage)
     $g1b = Call 'GET' "LiturgyReading/GetReading?id=$id1" $null $tokRW
     $r1b = $g1b.Json.resultData
-    Check 'API-1.5' 'Update (keeping its own date): 200 "Updated Successfully."; the get shows every change and a cleared optional field comes back null' ($u1.Status -eq 200 -and $u1.Json.statusMessage -eq 'Updated Successfully.' -and $r1b.liturgyTitle -eq 'E2E6 Sunday 1 Changed' -and $r1b.firstReading -eq 'Genesis changed' -and $null -eq $r1b.psalms -and $r1b.secondReading -eq 'Romans changed' -and $r1b.alleluia -eq 'Alleluia changed' -and $r1b.gospel -eq 'Matthew changed' -and $null -eq $r1b.dayOfSpecial -and $r1b.notes -eq 'Changed notes') "status=$($u1.Status)"
+    Check 'API-1.5' 'Update (keeping its own date): 200 "Updated successfully."; the get shows every change and a cleared optional field comes back null' ($u1.Status -eq 200 -and $u1.Json.statusMessage -eq 'Updated successfully.' -and $r1b.liturgyTitle -eq 'E2E6 Sunday 1 Changed' -and $r1b.firstReading -eq 'Genesis changed' -and $null -eq $r1b.psalms -and $r1b.secondReading -eq 'Romans changed' -and $r1b.alleluia -eq 'Alleluia changed' -and $r1b.gospel -eq 'Matthew changed' -and $null -eq $r1b.dayOfSpecial -and $r1b.notes -eq 'Changed notes') "status=$($u1.Status)"
     $audit1c = SqlValue "SELECT CAST(CreatedBy AS varchar(10)) + '|' + CAST(UpdatedBy AS varchar(10)) + '|' + CASE WHEN UpdatedAt IS NULL THEN 'null' ELSE 'set' END FROM ParishAcutis.LiturgyReading WHERE LiturgyId = $id1"
     Check 'API-1.6' 'The updater is the signed-in user and UpdatedAt is set; the creator is untouched' ($audit1c -eq "$idA|$idRW|set") $audit1c
     $moveDate = Call 'PUT' 'LiturgyReading/UpdateReading' (With $upd @{ liturgyDate = '2095-03-03' }) $tokRW
@@ -192,14 +192,14 @@ try {
     $gDel = Call 'GET' "LiturgyReading/GetReading?id=$id1" $null $tokA
     $messages.Add($gDel.Json.statusMessage)
     $auditDel = SqlValue "SELECT CAST(IsDeleted AS varchar(2)) + '|' + CAST(UpdatedBy AS varchar(10)) FROM ParishAcutis.LiturgyReading WHERE LiturgyId = $id1"
-    Check 'API-1.8' 'Delete: 200 "Deleted Successfully."; the get then answers 404 "No Record Found."; the row is only marked deleted and the updater is the signed-in user (soft delete)' ($d1.Status -eq 200 -and $d1.Json.statusMessage -eq 'Deleted Successfully.' -and $gDel.Status -eq 404 -and $gDel.Json.statusMessage -eq 'No Record Found.' -and $auditDel -eq "1|$idRW") "delete=$($d1.Status) get=$($gDel.Status) row=$auditDel"
+    Check 'API-1.8' 'Delete: 200 "Deleted successfully."; the get then answers 404 "No record found."; the row is only marked deleted and the updater is the signed-in user (soft delete)' ($d1.Status -eq 200 -and $d1.Json.statusMessage -eq 'Deleted successfully.' -and $gDel.Status -eq 404 -and $gDel.Json.statusMessage -eq 'No record found.' -and $auditDel -eq "1|$idRW") "delete=$($d1.Status) get=$($gDel.Status) row=$auditDel"
     $d2 = Call 'DELETE' "LiturgyReading/DeleteReading?id=$id1" $null $tokA
     $u2 = Call 'PUT' 'LiturgyReading/UpdateReading' $upd $tokA
     $u3 = Call 'PUT' 'LiturgyReading/UpdateReading' (With $upd @{ id = 999999999 }) $tokA
     $g3 = Call 'GET' 'LiturgyReading/GetReading?id=999999999' $null $tokA
     $d3 = Call 'DELETE' 'LiturgyReading/DeleteReading?id=999999999' $null $tokA
     $messages.Add($d2.Json.statusMessage)
-    Check 'API-1.9' 'A deleted or unknown reading answers 404 "No Record Found." on delete (again), update and get (the legacy answered 200 for anything)' (@($d2, $u2, $u3, $g3, $d3 | Where-Object { $_.Status -ne 404 -or $_.Json.statusMessage -ne 'No Record Found.' }).Count -eq 0) "$($d2.Status) $($u2.Status) $($u3.Status) $($g3.Status) $($d3.Status)"
+    Check 'API-1.9' 'A deleted or unknown reading answers 404 "No record found." on delete (again), update and get (the legacy answered 200 for anything)' (@($d2, $u2, $u3, $g3, $d3 | Where-Object { $_.Status -ne 404 -or $_.Json.statusMessage -ne 'No record found.' }).Count -eq 0) "$($d2.Status) $($u2.Status) $($u3.Status) $($g3.Status) $($d3.Status)"
     $re = Call 'POST' 'LiturgyReading/SaveReading' (Reading '2095-03-03' 'E2E6 Date Reused') $tokA
     Check 'API-1.10' 'The date of a deleted reading can be given to a new reading (201)' ($re.Status -eq 201) "status=$($re.Status)"
     [void](Call 'DELETE' "LiturgyReading/DeleteReading?id=$([int]$c1b.Json.resultData)" $null $tokA)

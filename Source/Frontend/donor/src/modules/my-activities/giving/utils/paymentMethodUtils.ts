@@ -1,4 +1,4 @@
-import type { Option } from '@app/components/form'
+import type { Option } from '@app/components/formControls'
 import { ApiError } from '@app/config/httpClient'
 import { monthName } from '@app/utilities/dateFormat'
 import { idToText, toNumberOrUndefined, toPositiveInt } from '@app/utilities/valueConvert'

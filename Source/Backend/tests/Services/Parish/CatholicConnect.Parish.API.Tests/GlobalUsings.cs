@@ -1,3 +1,4 @@
+global using System.Text.Json;
 global using System.Reflection;
 global using System.Security.Claims;
 global using System.Text;
@@ -96,6 +97,7 @@ global using CatholicConnect.Parish.API.Controllers.StoreSalesReport;
 global using CatholicConnect.Parish.API.Controllers.StoreShop;
 global using CatholicConnect.Parish.API.Controllers.StorePaymentOffice;
 global using CatholicConnect.Parish.API.Controllers.StorePaymentCallback;
+global using CatholicConnect.Parish.API.Controllers.StorePaymentWebhook;
 global using CatholicConnect.Parish.API.Controllers.StoreOrder;
 global using CatholicConnect.Parish.API.Controllers.StoreOrderSetting;
 global using CatholicConnect.Parish.API.Controllers.StoreDelivery;

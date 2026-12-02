@@ -48,7 +48,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StoreDelivery
 
         #region Reads
 
-        /// <summary>Each read answers Success with "Data Retrieved Successfully." and the repository data.</summary>
+        /// <summary>Each read answers Success with "Data retrieved successfully." and the repository data.</summary>
         /// <returns>A task.</returns>
         [Fact]
         public async Task Reads_ReturnTheRepositoryData()
@@ -83,7 +83,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StoreDelivery
             Assert.Same(queue, _repository.ReceivedArgument);
         }
 
-        /// <summary>A zone or a delivery that the parish does not have answers 404 with "No Record Found." and no data.</summary>
+        /// <summary>A zone or a delivery that the parish does not have answers 404 with "No record found." and no data.</summary>
         /// <returns>A task.</returns>
         [Fact]
         public async Task Reads_NothingFound_NotFound()
@@ -148,7 +148,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StoreDelivery
 
         #region Zones
 
-        /// <summary>A new zone answers Created with "Saved Successfully." and the outcome; a change answers Success with "Updated Successfully.".</summary>
+        /// <summary>A new zone answers Created with "Saved successfully." and the outcome; a change answers Success with "Updated successfully.".</summary>
         /// <returns>A task.</returns>
         [Fact]
         public async Task SaveDeliveryZoneAsync_NewAndChanged()
@@ -156,13 +156,13 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StoreDelivery
             var added = new StoreDeliveryZoneSaveDTO { Name = "Local", ZipPrefixes = "770", Fee = 5m };
             var created = await Service().SaveDeliveryZoneAsync(added);
             Assert.Equal(ErrorCodes.Created, created.StatusCode);
-            Assert.Equal("Saved Successfully.", created.StatusMessage);
+            Assert.Equal("Saved successfully.", created.StatusMessage);
             Assert.Same(_repository.ZoneOutcome, created.ResultData);
             Assert.Same(added, _repository.ReceivedArgument);
 
             var updated = await Service().SaveDeliveryZoneAsync(new StoreDeliveryZoneSaveDTO { ZoneId = 3, Name = "Local", ZipPrefixes = "770", Fee = 6m });
             Assert.Equal(ErrorCodes.Success, updated.StatusCode);
-            Assert.Equal("Updated Successfully.", updated.StatusMessage);
+            Assert.Equal("Updated successfully.", updated.StatusMessage);
         }
 
         /// <summary>Every refused outcome of the zone save becomes its status code and message and carries no data.</summary>
@@ -197,7 +197,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StoreDelivery
             Assert.Equal(8, Assert.IsType<StoreDeliveryZoneOutcomeResult>(result.ResultData).ConflictZoneId);
         }
 
-        /// <summary>The delete answers Success with "Deleted Successfully." and refuses a zone that an open delivery order uses with 409.</summary>
+        /// <summary>The delete answers Success with "Deleted successfully." and refuses a zone that an open delivery order uses with 409.</summary>
         /// <returns>A task.</returns>
         [Fact]
         public async Task DeleteDeliveryZoneAsync_DoneAndInUse()
@@ -205,7 +205,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StoreDelivery
             var input = new StoreDeliveryZoneIdDTO { ZoneId = 3 };
             var done = await Service().DeleteDeliveryZoneAsync(input);
             Assert.Equal(ErrorCodes.Success, done.StatusCode);
-            Assert.Equal("Deleted Successfully.", done.StatusMessage);
+            Assert.Equal("Deleted successfully.", done.StatusMessage);
             Assert.Same(input, _repository.ReceivedArgument);
 
             _repository.ZoneOutcome = new StoreDeliveryZoneOutcomeResult { Result = (int)StoreOrderRefusal.ZoneInUse };

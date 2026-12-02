@@ -39,32 +39,6 @@ namespace CatholicConnect.Donor.Application.Services.Payment
         }
 
         /// <summary>
-        /// Checks an OrgKey with MattMoney's health check (no money moves).
-        /// </summary>
-        /// <remarks>
-        /// Purpose: Payment Settings refuses an OrgKey MattMoney does not know.
-        /// Business Logic: POST api/FuzeHealthCheck { OrgKey }: statusCode 0 -> accepted; any other answer, an HTTP error (503 when the processor is
-        /// down) or a transport failure -> not accepted (logged without the key).
-        /// Response Details: True when MattMoney accepted the key.
-        /// </remarks>
-        /// <param name="orgKey">The OrgKey entered.</param>
-        /// <param name="cancellationToken">Cancels the call.</param>
-        /// <returns>True when the key is accepted.</returns>
-        public async Task<bool> CheckOrganizationKeyAsync(string orgKey, CancellationToken cancellationToken = default)
-        {
-            ArgumentNullException.ThrowIfNull(orgKey);
-            using var response = await httpClient.PostAsJsonAsync(MattMoneySetting.HealthCheckPath, new MattMoneyOrganizationKeyDTO { OrgKey = orgKey.Trim() }, Json, cancellationToken);
-            if (!response.IsSuccessStatusCode)
-            {
-                AppLogger.LogWarning(logger, null, DonorLogMessages.MattMoneyCallFailed, nameof(MattMoneySetting.HealthCheckPath), 0, (int)response.StatusCode);
-                return false;
-            }
-
-            var answer = await response.Content.ReadFromJsonAsync<MattMoneyResult>(Json, cancellationToken);
-            return answer is not null && answer.StatusCode == PaymentLimits.ResultCodeApproved;
-        }
-
-        /// <summary>
         /// Stores a card or bank account with MattMoney: api/CreateCCAccount or api/CreateACHAccount.
         /// </summary>
         /// <remarks>

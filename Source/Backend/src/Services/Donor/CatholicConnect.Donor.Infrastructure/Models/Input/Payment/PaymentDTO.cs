@@ -33,46 +33,11 @@ namespace CatholicConnect.Donor.Infrastructure.Models.Input.Payment
     }
 
     /// <summary>
-    /// The organisation a key is read for (Donor.usp_PaymentProvider_Manage ActionId 1), with the passphrase from the settings.
+    /// The organisation a key is read for (dbo.usp_OrganizationPayment_Manage ActionId 1, script 071), with the passphrase from the settings.
     /// </summary>
     public class PaymentOrganizationKeyQueryDTO
     {
         /// <summary>Gets or sets the organisation.</summary>
-        public int OrganizationId { get; set; }
-
-        /// <summary>Gets or sets the passphrase of the OrgKeys (MattMoney:OrgKeyEncryptionKey).</summary>
-        public string EncryptionKey { get; set; } = string.Empty;
-    }
-
-    /// <summary>
-    /// The body of POST PaymentSettings/Save (Admin): MattMoney's id of the Admin's organisation, its OrgKey and the methods it takes. The
-    /// organisation is the token's, never a value of the request.
-    /// </summary>
-    public class PaymentSettingsDTO
-    {
-        /// <summary>Gets or sets MattMoney's id of the organisation (MattMoney's OrganizationID).</summary>
-        public int ProviderOrganizationId { get; set; }
-
-        /// <summary>Gets or sets the OrgKey MattMoney issued, or null to keep the stored one (write-only: it is never read back).</summary>
-        public string? OrgKey { get; set; }
-
-        /// <summary>Gets or sets the AppKey of the organisation's "Catholic Connect Donor" product at MattMoney (an AppKey belongs to one organisation), or null to keep the stored one (write-only).</summary>
-        public string? AppKey { get; set; }
-
-        /// <summary>Gets or sets a value indicating whether the organisation takes cards.</summary>
-        public bool IsCardEnabled { get; set; }
-
-        /// <summary>Gets or sets a value indicating whether the organisation takes bank accounts (eCheck).</summary>
-        public bool IsAchEnabled { get; set; }
-    }
-
-    /// <summary>
-    /// The settings saved for an organisation (Donor.usp_PaymentProvider_Manage ActionId 3): the body plus the organisation and the passphrase.
-    /// Built by the service, never bound from a request.
-    /// </summary>
-    public class PaymentSettingsSaveDTO: PaymentSettingsDTO
-    {
-        /// <summary>Gets or sets the organisation (UserContextData.OrganizationId).</summary>
         public int OrganizationId { get; set; }
 
         /// <summary>Gets or sets the passphrase of the OrgKeys (MattMoney:OrgKeyEncryptionKey).</summary>

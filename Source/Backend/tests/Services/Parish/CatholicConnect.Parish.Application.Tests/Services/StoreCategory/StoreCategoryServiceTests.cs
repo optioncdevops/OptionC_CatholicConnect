@@ -91,7 +91,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StoreCategory
             Assert.Same(_repository.Options, result.ResultData);
         }
 
-        /// <summary>An add answers Created with "Saved Successfully." and the new identifier.</summary>
+        /// <summary>An add answers Created with "Saved successfully." and the new identifier.</summary>
         /// <returns>A task.</returns>
         [Fact]
         public async Task AddStoreCategoryAsync_Done_ReturnsCreatedWithTheId()
@@ -125,7 +125,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StoreCategory
             Assert.Null(result.ResultData);
         }
 
-        /// <summary>An update answers "Updated Successfully.", or the mapped refusal.</summary>
+        /// <summary>An update answers "Updated successfully.", or the mapped refusal.</summary>
         /// <param name="status">The procedure outcome.</param>
         /// <param name="code">The status code.</param>
         /// <param name="message">The message.</param>
@@ -142,7 +142,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StoreCategory
             Assert.Equal(message, result.StatusMessage);
         }
 
-        /// <summary>A done update answers Success with "Updated Successfully.".</summary>
+        /// <summary>A done update answers Success with "Updated successfully.".</summary>
         /// <returns>A task.</returns>
         [Fact]
         public async Task UpdateStoreCategoryAsync_Done_ReturnsUpdatedSuccessfully()
@@ -153,7 +153,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StoreCategory
             Assert.Equal(ErrorMessages.UpdatedSuccessfully, result.StatusMessage);
         }
 
-        /// <summary>A delete answers "Deleted Successfully.", the category-holds-items refusal, or not found.</summary>
+        /// <summary>A delete answers "Deleted successfully.", the category-holds-items refusal, or not found.</summary>
         /// <param name="status">The procedure outcome.</param>
         /// <param name="code">The status code.</param>
         /// <param name="message">The message.</param>
@@ -170,7 +170,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StoreCategory
             Assert.Equal(message, result.StatusMessage);
         }
 
-        /// <summary>A done delete answers "Deleted Successfully.".</summary>
+        /// <summary>A done delete answers "Deleted successfully.".</summary>
         /// <returns>A task.</returns>
         [Fact]
         public async Task DeleteStoreCategoryAsync_Done_ReturnsDeletedSuccessfully()

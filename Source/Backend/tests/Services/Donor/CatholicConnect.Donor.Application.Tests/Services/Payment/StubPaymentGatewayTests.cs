@@ -23,14 +23,6 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Payment
             Assert.False(Stub(ready: false).CanPay(new PaymentSetupResult()));
         }
 
-        /// <summary>Any non-empty key is accepted.</summary>
-        [Fact]
-        public async Task CheckOrganizationKeyAsync_AcceptsANonEmptyKey()
-        {
-            Assert.True(await Stub().CheckOrganizationKeyAsync("KEY"));
-            Assert.False(await Stub().CheckOrganizationKeyAsync(" "));
-        }
-
         /// <summary>An account gets a STUB token that fits MattMoney's 25 characters.</summary>
         [Fact]
         public async Task CreateAccountAsync_GeneratesAStubToken()

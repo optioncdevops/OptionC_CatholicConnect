@@ -37,7 +37,7 @@ export function FailedReportTable({ filter, state, onStateChange, pageTitle }: F
   const columns = useMemo<ColumnDef<FailedReportRow>[]>(() => [
     { id: 'donor', header: 'Donor Name', accessorFn: (row) => orDash(row.donorName) },
     { id: 'email', header: 'Email', accessorFn: (row) => orDash(row.email), enableSorting: false },
-    { id: 'phone', header: 'Phone Number', accessorFn: (row) => orDash(formatPhoneDisplay(row.phoneNumber)), enableSorting: false },
+    { id: 'phone', header: 'Phone Number', accessorFn: (row) => orDash(formatPhoneDisplay(row.phoneNumber)), enableSorting: false, meta: { nowrap: true } },
     { id: 'event', header: 'Event Name', accessorFn: (row) => orDash(row.eventName ?? row.categoryName), cell: ({ row }) => <EventOrCategoryCell row={row.original} />, enableSorting: false },
     { id: 'group', header: 'Group Name', accessorFn: (row) => orDash(row.groupName), enableSorting: false },
     { id: 'date', header: 'Donated On', accessorFn: (row) => formatDate(row.donatedOn) },

@@ -88,3 +88,13 @@ export const timeUntil = (date: string, time: string, now: Date = new Date()): T
     seconds: total % SECONDS_PER_MINUTE,
   }
 }
+
+/** The English name of a month number (`1` gives `January`, short `Jan`); `''` for a number that is not a whole number from 1 to 12. */
+export const monthName = (month: number, style: 'long' | 'short' = 'long'): string =>
+  Number.isInteger(month) && month >= 1 && month <= 12 ? format(new Date(2000, month - 1, 1), style === 'long' ? 'MMMM' : 'MMM') : ''
+
+/** The year of an ISO date or date-time (`2026` for `2026-11-19`); undefined when there is no real date. */
+export const isoYear = (value: string | null | undefined): number | undefined => {
+  const date = isoDatePart(value)
+  return date === '' ? undefined : Number(date.slice(0, 4))
+}

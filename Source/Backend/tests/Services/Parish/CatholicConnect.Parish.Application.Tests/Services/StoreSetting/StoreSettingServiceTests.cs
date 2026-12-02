@@ -1,7 +1,7 @@
 namespace CatholicConnect.Parish.Application.Tests.Services.StoreSetting
 {
     /// <summary>
-    /// Tests for <see cref="StoreSettingService"/>: the read (found, a parish that is gone answers not found), the save with "Saved Successfully." and every refused outcome
+    /// Tests for <see cref="StoreSettingService"/>: the read (found, a parish that is gone answers not found), the save with "Saved successfully." and every refused outcome
     /// (the parish is gone 404, prices without a currency 422); the unauthenticated refusal without a database call; and the logged exception paths.
     /// </summary>
     public class StoreSettingServiceTests
@@ -45,7 +45,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StoreSetting
             Assert.Equal(ErrorMessages.NoRecordFound, result.StatusMessage);
         }
 
-        /// <summary>The save passes the form on and answers "Saved Successfully.".</summary>
+        /// <summary>The save passes the form on and answers "Saved successfully.".</summary>
         /// <returns>A task.</returns>
         [Fact]
         public async Task SaveStoreSettingAsync_Done_ReturnsSavedSuccessfully()
@@ -65,9 +65,9 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StoreSetting
         /// <param name="message">The message.</param>
         /// <returns>A task.</returns>
         [Theory]
-        [InlineData(StoreSaveStatus.NotFound, ErrorCodes.NotFound, "No Record Found.")]
+        [InlineData(StoreSaveStatus.NotFound, ErrorCodes.NotFound, "No record found.")]
         [InlineData(StoreSaveStatus.CategoryInvalid, ErrorCodes.UnprocessableEntity, "Currency Is Required To Show Prices.")]
-        [InlineData(StoreSaveStatus.NameExists, ErrorCodes.InternalServerError, "Failed To Save Record.")]
+        [InlineData(StoreSaveStatus.NameExists, ErrorCodes.InternalServerError, "Failed to save record.")]
         public async Task SaveStoreSettingAsync_Refused_ReturnsTheMappedAnswer(StoreSaveStatus status, int code, string message)
         {
             _repository.Outcome = new StoreOutcomeResult { Result = (int)status };
@@ -82,9 +82,9 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StoreSetting
         [Fact]
         public void Messages_AreTheCatalogConstants()
         {
-            Assert.Equal("No Record Found.", ErrorMessages.NoRecordFound);
+            Assert.Equal("No record found.", ErrorMessages.NoRecordFound);
             Assert.Equal("Currency Is Required To Show Prices.", ParishMessages.StoreCurrencyRequired);
-            Assert.Equal("Failed To Save Record.", ErrorMessages.SaveFailed);
+            Assert.Equal("Failed to save record.", ErrorMessages.SaveFailed);
         }
 
         /// <summary>Both methods answer Unauthorized without a database call when no user is signed in.</summary>

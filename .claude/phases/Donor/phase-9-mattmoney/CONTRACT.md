@@ -49,3 +49,7 @@ The processor key and the payer details of the body are never stored or logged.
 ## 6. Not used
 
 `TransactionSummary` (reconciliation, later), `MMAccessToken`, `MMAutoPayment`, `MMUpdateOrgDetails`, the signed settings push, the hosted page, partial refunds.
+
+## Change 2026-12-01 (Donor side only, MattMoney's API unchanged)
+
+The OrgKey, the AppKey and the MattMoney organisation id are entered on the **Payment Settings tab of Edit Organization in the Acutis portal** (ParishAcutis), not on Donor's Payment Settings page, and kept in `dbo.OrganizationPayment` (not `Donor.PaymentOrganization`), still mirrored into `dbo.MattMoneyDetails.MMOrganizationId`. The table "Parties and keys" above keeps the 2026-11-30 wording.

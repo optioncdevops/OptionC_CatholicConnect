@@ -102,19 +102,33 @@ namespace CatholicConnect.Parish.Application.Contracts.StorePayment
         Task<ResultArgs> SavePaymentSettingsAsync(StorePaymentSettingDTO input);
 
         /// <summary>
-        /// Saves the merchant account.
+        /// Saves the MattMoney settings of the parish.
         /// </summary>
         /// <remarks>
-        /// Purpose: Save the Account sub-tab.
-        /// Request Flow: StorePaymentOfficeController.SavePaymentAccount() -> IStorePaymentOfficeService.SavePaymentAccountAsync() -> IStorePaymentRepository.SaveAccountAsync().
+        /// Purpose: Save the Payment Settings (a copy of Donor's).
+        /// Request Flow: StorePaymentOfficeController.SavePaymentAccount() -> IStorePaymentOfficeService.SavePaymentAccountAsync() -> IStorePaymentGateway.CheckOrganizationKeyAsync() -> IStorePaymentRepository.SaveAccountAsync().
         /// Validation Details: StorePaymentAccountDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: The key is written once and never answered; it is encrypted in SQL Server with the passphrase of the server settings, and a server without that passphrase answers 503.
+        /// Business Logic: The keys are written once and never answered; a new Organization Key is checked with MattMoney; a MattMoney id of another parish is refused; a server without the passphrase answers 503.
         /// Repository Interaction: Calls IStorePaymentRepository.SaveAccountAsync().
-        /// Response Details: Success with "Updated Successfully." and whether a key is saved; UnAuthorized; UnprocessableEntity; 503; InternalServerError (logged).
+        /// Response Details: Success with "Updated Successfully." and whether the parish can take payments; UnAuthorized; Conflict; UnprocessableEntity; 503; InternalServerError (logged).
         /// </remarks>
-        /// <param name="input">The account.</param>
+        /// <param name="input">The settings.</param>
         /// <returns>ResultArgs with the outcome.</returns>
         Task<ResultArgs> SavePaymentAccountAsync(StorePaymentAccountDTO input);
+
+        /// <summary>
+        /// Returns the MattMoney settings of the parish (never a key).
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the Payment Settings page (a copy of Donor's).
+        /// Request Flow: StorePaymentOfficeController.GetPaymentAccount() -> IStorePaymentOfficeService.GetPaymentAccountAsync() -> IStorePaymentRepository.GetAccountAsync().
+        /// Validation Details: The request must carry a user.
+        /// Business Logic: Only whether each key is saved is answered, never a key.
+        /// Repository Interaction: Calls IStorePaymentRepository.GetAccountAsync().
+        /// Response Details: Success with the settings; UnAuthorized; NotFound; InternalServerError (logged).
+        /// </remarks>
+        /// <returns>ResultArgs containing the settings.</returns>
+        Task<ResultArgs> GetPaymentAccountAsync();
 
         /// <summary>
         /// Requests a refund of a cancelled paid order or of a return and sends it to the gateway.

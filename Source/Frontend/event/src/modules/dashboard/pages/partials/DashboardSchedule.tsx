@@ -2,7 +2,7 @@ import { CalendarX } from '@app/components/icons/fontAwesome'
 import { Divider, Row, Show, Stack, Text } from '@app/components/layout'
 import { Badge, EmptyState, Icon } from '@app/components/ui'
 import { Card } from '@app/components/workspace'
-import { formatDateTimeMedium } from '@app/utilities/dateFormat'
+import { formatDateTime } from '@app/utilities/dateFormat'
 import { joinFilled } from '@app/utilities/valueConvert'
 import type { DashboardCard } from '../../types/Dashboard.types'
 import { CARD_PHASES, checklistText } from '../../utils/dashboardUtils'
@@ -36,7 +36,7 @@ export function DashboardSchedule({ cards }: DashboardScheduleProps) {
                       <DashboardLink id={`lnkDashboardEvent${String(card.id)}`} feature="/events" to={`/events/${String(card.id)}`} state={{ from: '/' }}>
                         <Text weight="semibold">{card.name}</Text>
                       </DashboardLink>
-                      <Text tone="muted" size="sm">{joinFilled([formatDateTimeMedium(card.startsAt), card.locationName], ' · ')}</Text>
+                      <Text tone="muted" size="sm">{joinFilled([formatDateTime(card.startsAt), card.locationName], ' · ')}</Text>
                     </Stack>
                     <Row gap={2} wrap>
                       <Show when={card.eventTypeName !== ''}><Badge tone="neutral">{card.eventTypeName}</Badge></Show>

@@ -1,4 +1,4 @@
--- Row-level check of scripts 065, 067 (the AppKey per organisation) , 068 (the void / refund claim) and 069 (the legacy payment type text) (Donor phase 9 rework): every ActionId of Donor.usp_PaymentMethod_Manage, usp_PaymentProvider_Manage,
+-- Row-level check of scripts 065, 067 (the AppKey per organisation) , 068 (the void / refund claim) and 069 (the legacy payment type text) (Donor phase 9 rework): every ActionId of Donor.usp_PaymentMethod_Manage, dbo.usp_OrganizationPayment_Manage (071),
 -- usp_Payment_Manage and usp_PaymentRefund_Manage, inside one transaction that is rolled back (nothing stays). Uses the demo donor 1638 of
 -- organisation 1040 and fictional tokens and keys. Run: sqlcmd -C -I -b -d optionccom_ed -i db-test-065-payment-method.sql
 -- Each check returns one row: CHECK <name> PASS or FAIL.
@@ -54,19 +54,19 @@ CREATE TABLE #list (PaymentMethodId int, MethodType tinyint, Last4 char(4), Card
 INSERT #list EXEC Donor.usp_PaymentMethod_Manage @ActionId = 5, @DonorId = @Donor, @OrganizationId = @Org;
 SELECT 'CHECK list-primary-first ' + CASE WHEN (SELECT TOP (1) PaymentMethodId FROM #list) = @m2 AND (SELECT COUNT(*) FROM #list WHERE PaymentMethodId IN (@m1, @m2)) = 2 THEN 'PASS' ELSE 'FAIL' END;
 
--- usp_PaymentProvider_Manage 3, 2, 1: save with a key, read settings (no key), read the key back; another org with the same MattMoney id -> 3
-INSERT @p EXEC Donor.usp_PaymentProvider_Manage @ActionId = 3, @OrganizationId = @Org, @ProviderOrganizationId = 999901, @OrgKey = N'TEST-ORG-KEY', @AppKey = N'TEST-APP-KEY', @EncryptionKey = N'test-passphrase-of-at-least-32-chars!!', @IsCardEnabled = 1, @IsAchEnabled = 1, @UserId = 1;
+-- dbo.usp_OrganizationPayment_Manage 3, 2, 1 (script 071 moved Donor.usp_PaymentProvider_Manage to dbo, same ActionIds, 2026-12-01): save with a key, read settings (no key), read the key back; another org with the same MattMoney id -> 3
+INSERT @p EXEC dbo.usp_OrganizationPayment_Manage @ActionId = 3, @OrganizationId = @Org, @ProviderOrganizationId = 999901, @OrgKey = N'TEST-ORG-KEY', @AppKey = N'TEST-APP-KEY', @EncryptionKey = N'test-passphrase-of-at-least-32-chars!!', @IsCardEnabled = 1, @IsAchEnabled = 1, @UserId = 1;
 SELECT 'CHECK settings-save ' + CASE WHEN EXISTS (SELECT 1 FROM @p WHERE Outcome = 1 AND CanPay = 1) AND (SELECT MMOrganizationId FROM dbo.MattMoneyDetails WHERE OrganizationId = @Org) = 999901 THEN 'PASS' ELSE 'FAIL' END; DELETE @p;
 CREATE TABLE #key (OrganizationId int, ProviderOrganizationId int, OrgKey nvarchar(200), AppKey nvarchar(200), IsActive bit, IsCardEnabled bit, IsAchEnabled bit);
-INSERT #key EXEC Donor.usp_PaymentProvider_Manage @ActionId = 1, @OrganizationId = @Org, @EncryptionKey = N'test-passphrase-of-at-least-32-chars!!';
+INSERT #key EXEC dbo.usp_OrganizationPayment_Manage @ActionId = 1, @OrganizationId = @Org, @EncryptionKey = N'test-passphrase-of-at-least-32-chars!!';
 SELECT 'CHECK key-roundtrip ' + CASE WHEN (SELECT OrgKey FROM #key) = N'TEST-ORG-KEY' AND (SELECT AppKey FROM #key) = N'TEST-APP-KEY' THEN 'PASS' ELSE 'FAIL' END; DELETE #key;
-INSERT @p EXEC Donor.usp_PaymentProvider_Manage @ActionId = 3, @OrganizationId = @Org, @ProviderOrganizationId = 999901, @OrgKey = NULL, @EncryptionKey = N'test-passphrase-of-at-least-32-chars!!', @IsCardEnabled = 0, @IsAchEnabled = 1, @UserId = 1;
-INSERT #key EXEC Donor.usp_PaymentProvider_Manage @ActionId = 1, @OrganizationId = @Org, @EncryptionKey = N'test-passphrase-of-at-least-32-chars!!';
+INSERT @p EXEC dbo.usp_OrganizationPayment_Manage @ActionId = 3, @OrganizationId = @Org, @ProviderOrganizationId = 999901, @OrgKey = NULL, @EncryptionKey = N'test-passphrase-of-at-least-32-chars!!', @IsCardEnabled = 0, @IsAchEnabled = 1, @UserId = 1;
+INSERT #key EXEC dbo.usp_OrganizationPayment_Manage @ActionId = 1, @OrganizationId = @Org, @EncryptionKey = N'test-passphrase-of-at-least-32-chars!!';
 SELECT 'CHECK settings-keep-key ' + CASE WHEN (SELECT OrgKey FROM #key) = N'TEST-ORG-KEY' AND (SELECT AppKey FROM #key) = N'TEST-APP-KEY' AND (SELECT IsCardEnabled FROM #key) = 0 THEN 'PASS' ELSE 'FAIL' END; DELETE #key; DELETE @p;
-INSERT @p EXEC Donor.usp_PaymentProvider_Manage @ActionId = 3, @OrganizationId = @Other, @ProviderOrganizationId = 999901, @OrgKey = N'X', @EncryptionKey = N'test-passphrase-of-at-least-32-chars!!', @IsCardEnabled = 1, @IsAchEnabled = 0, @UserId = 1;
+INSERT @p EXEC dbo.usp_OrganizationPayment_Manage @ActionId = 3, @OrganizationId = @Other, @ProviderOrganizationId = 999901, @OrgKey = N'X', @EncryptionKey = N'test-passphrase-of-at-least-32-chars!!', @IsCardEnabled = 1, @IsAchEnabled = 0, @UserId = 1;
 SELECT 'CHECK settings-duplicate-provider-id ' + CASE WHEN EXISTS (SELECT 1 FROM @p WHERE Outcome = 3) THEN 'PASS' ELSE 'FAIL' END; DELETE @p;
 CREATE TABLE #set (OrganizationId int, ProviderOrganizationId int, HasOrgKey bit, HasAppKey bit, IsCardEnabled bit, IsAchEnabled bit, SettingsUpdatedOn datetime2(0));
-INSERT #set EXEC Donor.usp_PaymentProvider_Manage @ActionId = 2, @OrganizationId = @Org;
+INSERT #set EXEC dbo.usp_OrganizationPayment_Manage @ActionId = 2, @OrganizationId = @Org;
 SELECT 'CHECK settings-read ' + CASE WHEN (SELECT HasOrgKey FROM #set) = 1 AND (SELECT HasAppKey FROM #set) = 1 AND (SELECT ProviderOrganizationId FROM #set) = 999901 THEN 'PASS' ELSE 'FAIL' END;
 
 -- usp_Payment_Manage 1 / 2 / 4 and usp_PaymentRefund_Manage 1 / 2 on a fictional Pending donation of the donor (copied from one of his rows)

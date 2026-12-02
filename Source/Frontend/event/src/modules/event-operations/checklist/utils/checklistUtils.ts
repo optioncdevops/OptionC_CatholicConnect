@@ -34,6 +34,26 @@ export const toChecklistEventOptions = (items: readonly ChecklistEventPick[] | u
 /** The categories or the users of the form as the options of a select (the id as text). */
 export const toLookupOptions = (items: readonly ChecklistLookup[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: item.name }))
 
+/** The prefixes of the one Assigned To select: a contact of the event or a user of the organization (the two id spaces differ). */
+const CONTACT_PREFIX = 'c:'
+const USER_PREFIX = 'u:'
+
+/** The id in an assignee value (`c:5` / `u:7`) when it starts with `prefix`, else `null`. */
+const assigneeId = (value: string | null, prefix: string): string | null => (value?.startsWith(prefix) ? value.slice(prefix.length) : null)
+
+/** The assignee of a task as the value of the select: the contact, else the user, else `null`. */
+const assigneeValue = (task: ChecklistTask): string | null =>
+  task.assignedContactId !== null ? `${CONTACT_PREFIX}${idToText(task.assignedContactId)}` : task.assignedUserId !== null ? `${USER_PREFIX}${idToText(task.assignedUserId)}` : null
+
+/** The contacts and the users of the form as the options of the Assigned To select; the label names the kind ("Mary Jones (Contact)", "John Doe (User)"). */
+export const toAssigneeOptions = (contacts: readonly ChecklistLookup[] | undefined, users: readonly ChecklistLookup[] | undefined): Option[] => [
+  ...(contacts ?? []).map((item) => ({ value: `${CONTACT_PREFIX}${idToText(item.id)}`, label: `${item.name} (Contact)` })),
+  ...(users ?? []).map((item) => ({ value: `${USER_PREFIX}${idToText(item.id)}`, label: `${item.name} (User)` })),
+]
+
+/** The one placeholder of an empty table cell (the same text the shared date formatter returns for an empty date). */
+export const EMPTY_CELL = '-'
+
 /** The statuses of a task, as the options of a select. Completed is not one of them: the Done checkbox completes a task. */
 export const TASK_STATUS_OPTIONS: Option[] = [
   { value: '0', label: 'Not Started' },
@@ -90,14 +110,14 @@ export const toTaskIds = (tasks: readonly ChecklistTask[]): number[] => tasks.ma
 export const dueDateValue = (task: ChecklistTask | null): string => isoDatePart(task?.dueDate)
 
 /** A new task form: nothing typed, pending. */
-export const emptyTask = (): ChecklistFormValues => ({ title: '', dueDate: '', categoryId: null, assignedContactId: null, taskStatus: '0', isCompleted: false })
+export const emptyTask = (): ChecklistFormValues => ({ title: '', dueDate: '', categoryId: null, assignee: null, taskStatus: '0', isCompleted: false })
 
 /** Fills the edit form from the API task. */
 export const toFormValues = (task: ChecklistTask): ChecklistFormValues => ({
   title: task.title,
   dueDate: dueDateValue(task),
   categoryId: idToText(task.categoryId) || null,
-  assignedContactId: idToText(task.assignedContactId) || null,
+  assignee: assigneeValue(task),
   taskStatus: String(task.taskStatus),
   isCompleted: task.isCompleted,
 })
@@ -107,7 +127,8 @@ export const toInput = (values: ChecklistFormValues): ChecklistTaskInput => ({
   title: values.title.trim(),
   dueDate: emptyToUndefined(values.dueDate) ?? null,
   categoryId: toPositiveInt(values.categoryId) ?? null,
-  assignedContactId: toPositiveInt(values.assignedContactId) ?? null,
+  assignedContactId: toPositiveInt(assigneeId(values.assignee, CONTACT_PREFIX)) ?? null,
+  assignedUserId: toPositiveInt(assigneeId(values.assignee, USER_PREFIX)) ?? null,
   isCompleted: values.isCompleted,
   taskStatus: Number(values.taskStatus),
 })

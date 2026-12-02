@@ -11,14 +11,14 @@ namespace CatholicConnect.Event.API.Validators.SupportData
         public SupportDataKeyDTOValidator()
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
-            RuleFor(input => input.NodeId).InclusiveBetween((int)SupportDataNode.Location, (int)SupportDataNode.SponsorshipType).WithMessage(EventMessages.SupportDataNodeInvalid);
+            RuleFor(input => input.NodeId).InclusiveBetween((int)SupportDataNode.Location, (int)SupportDataNode.ContactCategory).WithMessage(EventMessages.SupportDataNodeInvalid);
             RuleFor(input => input.Id).GreaterThan(0).WithMessage(EventMessages.SupportDataIdRequired);
         }
     }
 
     /// <summary>
     /// FluentValidation validator for SupportDataDTO (add and update): the node and the name (required, at most the column size, letters, spaces and
-    /// the apostrophe, hyphen, ampersand and period); the name messages name the node ("Location Is Required.", SupportDataNodeName). Whether the name is free is a business rule of the procedure.
+    /// the apostrophe, hyphen, ampersand and period); the name messages name the node ("Location is required.", SupportDataNodeName). Whether the name is free is a business rule of the procedure.
     /// </summary>
     public class SupportDataDTOValidator: AbstractValidator<SupportDataDTO>
     {
@@ -28,7 +28,7 @@ namespace CatholicConnect.Event.API.Validators.SupportData
         public SupportDataDTOValidator()
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
-            RuleFor(input => input.NodeId).InclusiveBetween((int)SupportDataNode.Location, (int)SupportDataNode.SponsorshipType).WithMessage(EventMessages.SupportDataNodeInvalid);
+            RuleFor(input => input.NodeId).InclusiveBetween((int)SupportDataNode.Location, (int)SupportDataNode.ContactCategory).WithMessage(EventMessages.SupportDataNodeInvalid);
             RuleFor(input => input.Name).NotEmpty().WithMessage(input => string.Format(CultureInfo.InvariantCulture, EventMessages.SupportDataNameRequired, SupportDataNodeName.Map.GetValueOrDefault(input.NodeId, SupportDataNodeName.Default))).MaximumLength(SupportDataLimits.NameMaxLength).WithMessage(input => string.Format(CultureInfo.InvariantCulture, EventMessages.SupportDataNameTooLong, SupportDataNodeName.Map.GetValueOrDefault(input.NodeId, SupportDataNodeName.Default))).Matches(SupportDataLimits.NamePattern).WithMessage(input => string.Format(CultureInfo.InvariantCulture, EventMessages.SupportDataNameInvalid, SupportDataNodeName.Map.GetValueOrDefault(input.NodeId, SupportDataNodeName.Default)));
         }
     }
@@ -45,7 +45,7 @@ namespace CatholicConnect.Event.API.Validators.SupportData
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
             Include(new PagedQueryDTOValidator());
-            RuleFor(input => input.NodeId).InclusiveBetween((int)SupportDataNode.Location, (int)SupportDataNode.SponsorshipType).WithMessage(EventMessages.SupportDataNodeInvalid);
+            RuleFor(input => input.NodeId).InclusiveBetween((int)SupportDataNode.Location, (int)SupportDataNode.ContactCategory).WithMessage(EventMessages.SupportDataNodeInvalid);
         }
     }
 

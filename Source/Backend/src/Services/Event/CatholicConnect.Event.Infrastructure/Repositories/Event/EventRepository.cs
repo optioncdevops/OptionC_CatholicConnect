@@ -173,6 +173,7 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Event
             parameters.Add(Params.Event.StatusId, input.StatusId, DbType.Int32);
             parameters.Add(Params.Event.CoordinatorUserId, input.CoordinatorUserId, DbType.Int32);
             parameters.Add(Params.Event.Tags, input.Tags, DbType.String, size: EventLimits.TagsMaxLength);
+            parameters.Add(Params.Event.MeetingLink, input.MeetingLink, DbType.String, size: EventLimits.MeetingLinkMaxLength);
             parameters.Add(Params.Event.IsFundRaising, input.IsFundRaising, DbType.Boolean);
             parameters.Add(Params.Event.TargetAmount, input.TargetAmount, DbType.Decimal);
             parameters.Add(Params.Event.IsGlobalShare, input.IsGlobalShare, DbType.Boolean);
@@ -243,6 +244,7 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Event
             parameters.Add(Params.Event.StatusId, input.StatusId, DbType.Int32);
             parameters.Add(Params.Event.CoordinatorUserId, input.CoordinatorUserId, DbType.Int32);
             parameters.Add(Params.Event.Tags, input.Tags, DbType.String, size: EventLimits.TagsMaxLength);
+            parameters.Add(Params.Event.MeetingLink, input.MeetingLink, DbType.String, size: EventLimits.MeetingLinkMaxLength);
             parameters.Add(Params.Event.IsFundRaising, input.IsFundRaising, DbType.Boolean);
             parameters.Add(Params.Event.TargetAmount, input.TargetAmount, DbType.Decimal);
             parameters.Add(Params.Event.IsGlobalShare, input.IsGlobalShare, DbType.Boolean);

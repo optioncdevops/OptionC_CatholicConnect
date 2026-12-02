@@ -26,11 +26,12 @@ const toneOf = (item: MenuItemDef): NonNullable<IconButtonProps['tone']> => (ite
  * Each button is named by its action only ("View", "Edit", "Delete"), in its label and tooltip (Donor owner rule, 2026-11-25: no row name added).
  * A disabled item with a `disabledReason` adds the reason to its name and shows it in a tooltip.
  * `maxDirect` raises the number of icon buttons shown before the "..." menu (default 4) for a page whose rows must show every action.
+ * `header` shows a visible column title ("Action"); left out, the title is read by a screen reader only.
  */
-export function actionsColumn<T>(items: (row: T) => RowActionItem[], maxDirect: number = DEFAULT_MAX_DIRECT_ACTIONS): ColumnDef<T> {
+export function actionsColumn<T>(items: (row: T) => RowActionItem[], maxDirect: number = DEFAULT_MAX_DIRECT_ACTIONS, header?: string): ColumnDef<T> {
   return {
     id: 'actions',
-    header: () => <span className="sr-only">Actions</span>,
+    header: () => (header ? <span>{header}</span> : <span className="sr-only">Actions</span>),
     enableSorting: false,
     enableHiding: false,
     meta: { align: 'left', system: true, fit: true },

@@ -45,6 +45,7 @@ namespace CatholicConnect.Event.API.Tests.Validators.Event
             input.IsFundRaising = true;
             input.TargetAmount = 1234.5m;
             input.ModeOfEvent = 1;
+            input.MeetingLink = "https://meet.example.org/room";
             input.NumberOfParticipants = 99999;
 
             Assert.True(new EventDTOValidator().Validate(input).IsValid);
@@ -231,6 +232,71 @@ namespace CatholicConnect.Event.API.Tests.Validators.Event
             input.LocationId = 0;
 
             Assert.Equal([EventMessages.EventLocationRequired], Messages(input));
+        }
+
+        [Fact]
+        public void Dto_OfflineWithoutLocationId_FailsWithLocationRequired()
+        {
+            var input = Valid();
+            input.LocationId = null;
+
+            Assert.Equal([EventMessages.EventLocationRequired], Messages(input));
+        }
+
+        [Fact]
+        public void Dto_OnlineWithLinkAndNoLocation_IsValid()
+        {
+            var input = Valid();
+            input.ModeOfEvent = 1;
+            input.LocationId = null;
+            input.MeetingLink = "https://meet.example.org/room";
+
+            Assert.True(new EventDTOValidator().Validate(input).IsValid);
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData("   ")]
+        public void Dto_OnlineWithoutLink_FailsWithMeetingLinkRequired(string? link)
+        {
+            var input = Valid();
+            input.ModeOfEvent = 1;
+            input.LocationId = null;
+            input.MeetingLink = link;
+
+            Assert.Equal([EventMessages.EventMeetingLinkRequired], Messages(input));
+        }
+
+        [Theory]
+        [InlineData("meet.example.org/room")]
+        [InlineData("ftp://meet.example.org/room")]
+        [InlineData("javascript:alert(1)")]
+        public void Dto_MeetingLinkNotHttpOrHttps_FailsWithMeetingLinkInvalid(string link)
+        {
+            var input = Valid();
+            input.ModeOfEvent = 1;
+            input.MeetingLink = link;
+
+            Assert.Equal([EventMessages.EventMeetingLinkInvalid], Messages(input));
+        }
+
+        [Fact]
+        public void Dto_MeetingLinkOver500Characters_FailsWithMeetingLinkTooLong()
+        {
+            var input = Valid();
+            input.MeetingLink = "https://meet.example.org/" + new string('a', 500);
+
+            Assert.Equal([EventMessages.EventMeetingLinkTooLong], Messages(input));
+        }
+
+        [Fact]
+        public void Dto_OfflineWithOptionalLink_IsValid()
+        {
+            var input = Valid();
+            input.MeetingLink = "http://meet.example.org/room";
+
+            Assert.True(new EventDTOValidator().Validate(input).IsValid);
         }
 
         [Fact]

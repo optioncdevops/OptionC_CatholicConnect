@@ -32,23 +32,6 @@ namespace CatholicConnect.Donor.Application.Services.Payment
         }
 
         /// <summary>
-        /// Checks an OrgKey: the stub accepts any key that is not empty.
-        /// </summary>
-        /// <remarks>
-        /// Purpose: Payment Settings without a provider.
-        /// Business Logic: True for a non-empty key.
-        /// Response Details: True when the key is accepted.
-        /// </remarks>
-        /// <param name="orgKey">The OrgKey entered.</param>
-        /// <param name="cancellationToken">Cancels the call.</param>
-        /// <returns>True for a non-empty key.</returns>
-        public Task<bool> CheckOrganizationKeyAsync(string orgKey, CancellationToken cancellationToken = default)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            return Task.FromResult(!string.IsNullOrWhiteSpace(orgKey));
-        }
-
-        /// <summary>
         /// Stores a card or bank account: the stub answers a generated token and no secondary token.
         /// </summary>
         /// <remarks>

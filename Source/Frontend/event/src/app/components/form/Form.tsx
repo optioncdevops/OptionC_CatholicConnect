@@ -3,6 +3,7 @@ import { PagePanel } from '@app/components/layout/PagePanel'
 import { Show } from '@app/components/layout/primitives'
 import { inActionOrder } from '@app/components/ui/actionOrder'
 import { Alert } from '@app/components/ui/Alert'
+import { useModalLayout } from '@app/components/ui/Modal'
 import { CARD_SPACING, CARD_SURFACE, PrimaryCard, SecondaryCard, type CardLevel } from '@app/components/ui/Card'
 import { useUnsavedChangesGuard } from '@app/hooks/useUnsavedChangesGuard'
 import { cn } from '@app/utilities/cn'
@@ -163,11 +164,12 @@ export function FormSpan({ children, span }: { children: ReactNode; span?: 2 | 3
 /**
  * Cancel / Save buttons. `bar` (the default, for a form page) is the action bar: the buttons of the normal size (36 px) and centred, in the order people expect (Cancel first, the primary action last: a page writes
  * the primary first and `inActionOrder` puts them in the display order), running to the edges of the page (it undoes the page padding; a bar that follows the sections of a form is drawn by `Form` as the footer of the card instead) and sticky to
- * the bottom of the window while the fields scroll. `centered` is the same plain row, centred (the Change Password card of My Profile). `inline` is the plain row at the right for a dialog, a sign-in style page or a card inside a page.
+ * the bottom of the window while the fields scroll. `centered` is the same plain row, centred (the Change Password card of My Profile). `inline` is the plain row at the right for a sign-in style page or a card inside a page (centred inside a dialog).
  */
 export function FormActions({ children, variant = 'bar' }: { children: ReactNode; variant?: 'bar' | 'footer' | 'inline' | 'centered' }) {
+  const inModal = useModalLayout()
   if (variant === 'centered') return <div className="flex flex-wrap items-center justify-center gap-2">{inActionOrder(children)}</div>
-  if (variant === 'inline') return <div className="flex flex-wrap items-center justify-end gap-2">{inActionOrder(children)}</div>
+  if (variant === 'inline') return <div className={cn('flex flex-wrap items-center gap-2', inModal ? 'justify-center -mx-6 -mb-5 mt-2 border-t border-line-strong bg-surface-muted/60 px-6 py-2 dark:bg-surface' : 'justify-end')}>{inActionOrder(children)}</div>
   // `footer` is the bar as the last part of the form's card (`Form` sets it): the same centred buttons, sticky to the bottom of the window while the card is on screen, with no negative margins.
   if (variant === 'footer') return <div className="sticky bottom-0 z-20 flex flex-wrap items-center justify-center gap-2 bg-surface/95 px-3 py-2 backdrop-blur-md sm:px-4 dark:bg-surface-raised/95">{inActionOrder(children)}</div>
   return (

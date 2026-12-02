@@ -31,23 +31,24 @@ export const BUDGET_CODES = Object.freeze({
 
 /** The texts of the form rules: the same as the API validators (`BudgetDTOValidator`, `ExpenseDTOValidator`, `ExpenseAttachmentDTOValidator`). */
 export const BUDGET_MESSAGES = Object.freeze({
-  nameRequired: 'Budget Name Is Required And Must Be At Most 100 Characters.',
-  categoryRequired: 'Category Is Required.',
-  estimatedRequired: 'Estimated Cost Is Required.',
+  nameRequired: 'Budget name is required and must be at most 100 characters.',
+  categoryRequired: 'Category is required.',
+  estimatedRequired: 'Estimated cost is required.',
   estimatedInvalid: 'Estimated Cost Must Be Between 0 And 99,999,999.99.',
-  allottedRequired: 'Fund Allotted Is Required.',
+  allottedRequired: 'Fund allotted is required.',
   allottedInvalid: 'Fund Allotted Must Be Between 0 And 99,999,999.99.',
-  notesTooLong: 'Notes Must Be At Most 500 Characters.',
-  expenseNameRequired: 'Payment For Is Required And Must Be At Most 150 Characters.',
-  expenseAmountRequired: 'Amount Is Required.',
+  allottedOverEstimate: 'Fund allotted cannot be more than the estimated cost.',
+  notesTooLong: 'Notes must be at most 500 characters.',
+  expenseNameRequired: 'Payment for is required and must be at most 150 characters.',
+  expenseAmountRequired: 'Amount is required.',
   expenseAmountInvalid: 'Amount Must Be Between 0.01 And 99,999,999.99.',
-  expenseOverBalance: 'Amount Is More Than The Balance Available Of The Budget.',
-  expenseStatusInvalid: 'Payment Status Must Be Pending Or Paid.',
-  paymentDateRequired: 'Payment Date Is Required.',
-  paymentDateInvalid: 'Payment Date Is Required For A Paid Expense And Cannot Be In The Future.',
-  attachmentType: 'The Attachment Must Be A PDF, PNG Or JPEG File.',
-  attachmentTooLarge: 'The Attachment Must Be At Most 2 MB.',
-  attachmentNameTooLong: 'The File Name Must Be At Most 100 Characters.',
+  expenseOverBalance: 'Amount is more than the balance available of the budget.',
+  expenseStatusInvalid: 'Payment status must be pending or paid.',
+  paymentDateRequired: 'Payment date is required.',
+  paymentDateInvalid: 'Payment date is required for a paid expense and cannot be in the future.',
+  attachmentType: 'The attachment must be a PDF, PNG or JPEG file.',
+  attachmentTooLarge: 'The attachment must be at most 2 MB.',
+  attachmentNameTooLong: 'The file name must be at most 100 characters.',
 } as const)
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
@@ -74,6 +75,10 @@ export const budgetSchema = z.object({
     else if (!isAmount(value, BUDGET_FIELD_LIMITS.amountMin)) ctx.addIssue({ code: 'custom', message: BUDGET_MESSAGES.allottedInvalid })
   }),
   notes: z.string().max(BUDGET_FIELD_LIMITS.notes, BUDGET_MESSAGES.notesTooLong),
+}).superRefine((v, ctx) => {
+  if (isAmount(v.estimatedAmount, BUDGET_FIELD_LIMITS.amountMin) && isAmount(v.fundAllotted, BUDGET_FIELD_LIMITS.amountMin) && (v.fundAllotted ?? 0) > (v.estimatedAmount ?? 0)) {
+    ctx.addIssue({ code: 'custom', path: ['fundAllotted'], message: BUDGET_MESSAGES.allottedOverEstimate })
+  }
 })
 
 /** Form rules of the expense form: Paid needs a payment date that is not in the future, Pending has none (the API checks the date in the event's time zone and the balance). */

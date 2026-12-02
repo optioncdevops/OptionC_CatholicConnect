@@ -127,7 +127,7 @@ namespace CatholicConnect.Event.Application.Contracts.Survey
         /// Purpose: Save the add form of the survey builder.
         /// Request Flow: SurveyController.SaveSurvey() -> ISurveyService.AddSurveyAsync() -> ISurveyRepository.AddSurveyAsync().
         /// Validation Details: SurveyDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Created with the new id and "Saved Successfully.", Conflict for a used title or the 200-survey limit,
+        /// Business Logic: Maps the procedure outcome: Created with the new id and "Saved successfully.", Conflict for a used title or the 200-survey limit,
         /// UnprocessableEntity for an event that is not of the parish or an invalid structure.
         /// Repository Interaction: Calls ISurveyRepository.AddSurveyAsync().
         /// Response Details: Created; UnAuthorized; Conflict; UnprocessableEntity; InternalServerError (logged).
@@ -146,7 +146,7 @@ namespace CatholicConnect.Event.Application.Contracts.Survey
         /// Business Logic: The row is written first and the file saved second under a server-chosen name in the survey image folder; a failed save restores the previous image;
         /// the previous file is removed after a success.
         /// Repository Interaction: Calls ISurveyRepository.SetSurveyImageAsync().
-        /// Response Details: Success with "Saved Successfully."; BadRequest; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Saved successfully."; BadRequest; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="id">The survey identifier.</param>
         /// <param name="input">The file.</param>
@@ -164,7 +164,7 @@ namespace CatholicConnect.Event.Application.Contracts.Survey
         /// recorded and the status text. NotFound for a survey or event of another parish; Conflict for a survey that is not Published; UnprocessableEntity for an attendee
         /// that is not of the event or when no selected attendee has an e-mail address.
         /// Repository Interaction: Calls IEventSurveyRepository.ShareSurveyAsync().
-        /// Response Details: Success with "Saved Successfully." and a SurveyShareResult; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
+        /// Response Details: Success with "Saved successfully." and a SurveyShareResult; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
         /// </remarks>
         /// <param name="id">The survey identifier.</param>
         /// <param name="eventId">The event identifier.</param>
@@ -183,7 +183,7 @@ namespace CatholicConnect.Event.Application.Contracts.Survey
         /// Purpose: Save the edit form of the survey builder.
         /// Request Flow: SurveyController.UpdateSurvey() -> ISurveyService.UpdateSurveyAsync() -> ISurveyRepository.UpdateSurveyAsync().
         /// Validation Details: SurveyDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Success with "Updated Successfully.", NotFound, Conflict for a used title or a survey that already has answers,
+        /// Business Logic: Maps the procedure outcome: Success with "Updated successfully.", NotFound, Conflict for a used title or a survey that already has answers,
         /// UnprocessableEntity for an event that is not of the parish or an invalid structure.
         /// Repository Interaction: Calls ISurveyRepository.UpdateSurveyAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
@@ -200,7 +200,7 @@ namespace CatholicConnect.Event.Application.Contracts.Survey
         /// Purpose: The Draft, Published and Closed actions of the survey list.
         /// Request Flow: SurveyController.SetSurveyStatus() -> ISurveyService.SetSurveyStatusAsync() -> ISurveyRepository.SetSurveyStatusAsync().
         /// Validation Details: SurveyStatusDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Success with "Updated Successfully."; a survey of another parish or a deleted one answers NotFound.
+        /// Business Logic: Success with "Updated successfully."; a survey of another parish or a deleted one answers NotFound.
         /// Repository Interaction: Calls ISurveyRepository.SetSurveyStatusAsync().
         /// Response Details: Success; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
@@ -219,7 +219,7 @@ namespace CatholicConnect.Event.Application.Contracts.Survey
         /// Purpose: The delete button of a survey.
         /// Request Flow: SurveyController.DeleteSurvey() -> ISurveyService.DeleteSurveyAsync() -> ISurveyRepository.DeleteSurveyAsync().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: Success with "Deleted Successfully."; the responses and the image file stay (decision P9-5).
+        /// Business Logic: Success with "Deleted successfully."; the responses and the image file stay (decision P9-5).
         /// Repository Interaction: Calls ISurveyRepository.DeleteSurveyAsync().
         /// Response Details: Success; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
@@ -234,7 +234,7 @@ namespace CatholicConnect.Event.Application.Contracts.Survey
         /// Purpose: The delete button of one question in the survey builder.
         /// Request Flow: SurveyController.DeleteSurveyQuestion() -> ISurveyService.DeleteSurveyQuestionAsync() -> IEventSurveyRepository.DeleteSurveyQuestionAsync().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: Success with "Deleted Successfully."; a survey that already has answers is locked (409) and a survey with one question keeps it (422).
+        /// Business Logic: Success with "Deleted successfully."; a survey that already has answers is locked (409) and a survey with one question keeps it (422).
         /// Repository Interaction: Calls IEventSurveyRepository.DeleteSurveyQuestionAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
         /// </remarks>
@@ -251,9 +251,9 @@ namespace CatholicConnect.Event.Application.Contracts.Survey
         /// Request Flow: SurveyController.DeleteSurveyImage() -> ISurveyService.DeleteSurveyImageAsync() -> ISurveyRepository.SetSurveyImageAsync() and IFileHandlerService.DeleteFile().
         /// Validation Details: The request must carry a user.
         /// Business Logic: The row is cleared first and the previous file removed second (a failed removal is logged, not shown); a survey without an image answers
-        /// "Deleted Successfully." as well.
+        /// "Deleted successfully." as well.
         /// Repository Interaction: Calls ISurveyRepository.SetSurveyImageAsync() with no file name.
-        /// Response Details: Success with "Deleted Successfully."; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Deleted successfully."; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="id">The survey identifier.</param>
         /// <returns>ResultArgs with the outcome.</returns>

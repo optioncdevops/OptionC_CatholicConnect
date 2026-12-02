@@ -148,7 +148,7 @@ export function DonationsPanel({ eventId, pageTitle }: DonationsPanelProps) {
         id="dlgDeleteDonation"
         open={toDelete !== null}
         title="Delete Donation"
-        message={toDelete ? `The Donation Of ${toDelete.name} Will Be Deleted. This Cannot Be Undone.` : ''}
+        message={toDelete ? `The donation of ${toDelete.name} will be deleted. This cannot be undone.` : ''}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}
