@@ -124,9 +124,9 @@ namespace CatholicConnect.Donor.API.Tests.Security
             var service = new PaymentService(payments, providers, new StubPaymentGateway(Options.Create(new PaymentGatewaySetting())), Options.Create(new PaymentGatewaySetting { WebhookPathKey = PathKey }), Options.Create(new MattMoneySetting { OrgKeyEncryptionKey = new string('k', 40) }), NullLogger<PaymentService>.Instance);
             var controller = new PaymentController(service) { ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() } };
 
-            var wrongPath = await controller.Webhook("not-the-key", JsonDocument.Parse("{\"TransRefID\":1,\"Custom1\":\"ORG-KEY\",\"Transaction_Type\":3}").RootElement);
-            var wrongKey = await controller.Webhook(PathKey, JsonDocument.Parse("{\"TransRefID\":1,\"Custom1\":\"FORGED\",\"Transaction_Type\":3}").RootElement);
-            var accepted = await controller.Webhook(PathKey, JsonDocument.Parse("{\"TransRefID\":1,\"Custom1\":\"ORG-KEY\",\"Transaction_Type\":3}").RootElement);
+            var wrongPath = await controller.Webhook("not-the-key", JsonElement.Parse("{\"TransRefID\":1,\"Custom1\":\"ORG-KEY\",\"Transaction_Type\":3}"));
+            var wrongKey = await controller.Webhook(PathKey, JsonElement.Parse("{\"TransRefID\":1,\"Custom1\":\"FORGED\",\"Transaction_Type\":3}"));
+            var accepted = await controller.Webhook(PathKey, JsonElement.Parse("{\"TransRefID\":1,\"Custom1\":\"ORG-KEY\",\"Transaction_Type\":3}"));
 
             Assert.Equal(StatusCodes.Status404NotFound, Controllers.ActionResults.StatusOf(wrongPath));
             Assert.Equal(StatusCodes.Status403Forbidden, Controllers.ActionResults.StatusOf(wrongKey));

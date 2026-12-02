@@ -27,7 +27,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Payment
         /// <returns>The element.</returns>
         private static JsonElement Body(string json)
         {
-            return JsonDocument.Parse(json).RootElement;
+            return JsonElement.Parse(json);
         }
 
         /// <summary>The state of a Funded donation allows a void and a refund; a Processing one only a void; a reversed one neither; a cash one is 404.</summary>
