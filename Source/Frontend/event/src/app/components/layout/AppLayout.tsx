@@ -295,11 +295,11 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
 
       <div className="sticky top-0 z-20 print:hidden">
         <header className={cn('relative z-30 flex h-16 items-center justify-between gap-3 border-b border-line/60 bg-white px-4 shadow-[0_2px_12px_rgb(16_24_40/0.08)] dark:bg-surface sm:px-6 lg:pr-8', topNav ? 'lg:pl-8' : 'lg:pl-2')}>
-          <IconButton id="ibtnOpenMenu" label="Open Menu" icon={<Menu className="size-5" />} onClick={mobile.onOpen} className="lg:hidden" />
+          <IconButton id="ibtnOpenMenu" label="Open Menu" icon={<Menu className="size-5" />} onClick={mobile.onOpen} tooltipSide="right" className="lg:hidden" />
           {topNav && <div className="hidden lg:block"><Brand place="Top" /></div>}
-          <div className="min-w-0 sm:hidden"><Brand place="Header" /></div>
+          <div className="shrink-0 sm:hidden"><Brand place="Header" iconOnly /></div>
           {!topNav && <IconButton id="ibtnToggleSidebar" label={collapsed ? 'Expand Sidebar' : 'Collapse Sidebar'} icon={collapsed ? <PanelLeftOpen className="size-5" /> : <PanelLeftClose className="size-5" />} onClick={toggleCollapsed} tooltipSide="right" className="hidden lg:inline-flex" />}
-          <span id="txtOrganizationName" className="hidden min-w-0 max-w-80 truncate text-sm font-semibold text-fg sm:block">{user?.parishName ?? user?.dioceseName ?? appConfig.moduleTitle}</span>
+          <span id="txtOrganizationName" className="min-w-0 max-w-80 flex-1 truncate text-sm font-semibold text-fg sm:flex-none">{user?.parishName ?? user?.dioceseName ?? appConfig.moduleTitle}</span>
           <div className="ml-auto flex items-center gap-2">
             {headerActions}
             <IconButton id="ibtnToggleTheme" label={mode === 'dark' ? 'Switch To Light Mode' : 'Switch To Dark Mode'} icon={mode === 'dark' ? <Sun className="size-5" /> : <Moon className="size-5" />} onClick={toggle} tooltipSide="left" />

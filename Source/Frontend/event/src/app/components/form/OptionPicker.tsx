@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { Check, ChevronDown, Search, X } from '@app/components/icons/fontAwesome'
 import { Spinner } from '@app/components/ui/Spinner'
 import { useClickOutside } from '@app/hooks/useClickOutside'
@@ -6,6 +6,9 @@ import { cn } from '@app/utilities/cn'
 import { toPascalCase } from '@app/utilities/valueConvert'
 import { FieldShell, fieldBase, fieldBorder, fieldMinHeight } from './FieldShell'
 import type { Option } from './NativeSelect'
+
+/** Room the open list needs: the search box and up to 15 rem of options. */
+const LIST_HEIGHT = 320
 
 export interface OptionPickerProps {
   label?: string
@@ -60,6 +63,25 @@ export function OptionPicker({ label, hint, error, required, placeholder = 'Sele
     if (!open) return
     listRef.current?.querySelectorAll<HTMLElement>('[role="option"]')[active]?.scrollIntoView({ block: 'nearest' })
   }, [open, active])
+
+  // Opens upwards when the list would not fit below the field (inside the window or the nearest scrolling or clipping parent).
+  const [up, setUp] = useState(false)
+  useLayoutEffect(() => {
+    const box = ref.current
+    if (!open || !box) return
+    const rect = box.getBoundingClientRect()
+    let bottom = window.innerHeight
+    let top = 0
+    for (let el = box.parentElement; el; el = el.parentElement) {
+      const { overflowY } = getComputedStyle(el)
+      if (overflowY === 'visible') continue
+      const r = el.getBoundingClientRect()
+      bottom = Math.min(bottom, r.bottom)
+      top = Math.max(top, r.top)
+    }
+    const below = bottom - rect.bottom
+    setUp(below < LIST_HEIGHT && rect.top - top > below)
+  }, [open])
 
   const focusTrigger = () => { triggerRef.current?.focus({ preventScroll: true }) }
 
@@ -147,7 +169,7 @@ export function OptionPicker({ label, hint, error, required, placeholder = 'Sele
         </div>
 
         {open && (
-          <div className="absolute z-40 mt-1 w-full animate-pop-in rounded-lg border border-line bg-surface-raised shadow-pop">
+          <div className={cn('absolute z-40 w-full animate-pop-in rounded-lg border border-line bg-surface-raised shadow-pop', up ? 'bottom-full mb-1' : 'mt-1')}>
             {searchable && (
               <div className="relative border-b border-line p-2">
                 <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-fg-subtle" aria-hidden />

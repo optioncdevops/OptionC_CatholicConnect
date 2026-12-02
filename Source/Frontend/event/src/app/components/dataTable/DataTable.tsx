@@ -229,7 +229,7 @@ export function DataTable<T>({
     {fullscreen && <div className="fixed inset-0 z-40 bg-slate-900/70 backdrop-blur-[1px] print:hidden" onClick={() => { setFullscreen(false) }} aria-hidden />}
     <div className={cn('relative min-w-0 overflow-hidden print:overflow-visible', !embedded && CARD_SURFACE[level], 'bg-surface dark:bg-surface-raised', fullscreen && 'fixed inset-4 z-[41] flex flex-col print:static print:inset-auto')}>
       {loading && <div className="absolute inset-x-0 top-0 z-10 h-1 animate-pulse bg-primary-600" role="progressbar" aria-label="Loading" />}
-      {!fullscreen && !embedded && level === 'primary' && <div ref={claimTitleSlot} className="border-b border-line empty:hidden" />}
+      {!fullscreen && !embedded && level === 'primary' && <div ref={claimTitleSlot} className="border-b border-line empty:hidden [&>div]:px-3 sm:[&>div]:px-4" />}
       {filters && <div className="flex flex-wrap items-end gap-4 border-b border-line bg-surface px-3 py-2.5 sm:px-4 print:hidden [&>*:not([data-auto-width])]:w-full sm:[&>*:not([data-auto-width])]:w-72">{filters}</div>}
       {(searchable || columnMenu || exportFileName || toolbarActions) && (
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface px-3 py-2 sm:px-4 print:hidden">
