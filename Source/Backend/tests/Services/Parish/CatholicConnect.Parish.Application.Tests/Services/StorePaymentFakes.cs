@@ -32,7 +32,10 @@ namespace CatholicConnect.Parish.Application.Tests.Services
         public StoreOutcomeResult SettingsOutcome { get; set; } = new() { Result = (int)StoreSaveStatus.Done };
 
         /// <summary>Gets or sets the outcome answered by SaveAccountAsync.</summary>
-        public StorePaymentAccountOutcomeResult AccountOutcome { get; set; } = new() { Result = (int)StoreSaveStatus.Done, HasKey = true };
+        public StorePaymentAccountOutcomeResult AccountOutcome { get; set; } = new() { Result = (int)StoreSaveStatus.Done, HasOrgKey = true, HasAppKey = true, CanPay = true };
+
+        /// <summary>Gets or sets the settings answered by GetAccountAsync (null: unknown parish).</summary>
+        public StorePaymentAccountResult? Account { get; set; } = new() { ParishId = 12, ProviderOrganizationId = 900, HasOrgKey = true, HasAppKey = false, IsCardEnabled = true, IsAchEnabled = false };
 
         /// <summary>Gets or sets the outcome answered by StartAttemptAsync.</summary>
         public StorePaymentAttemptResult Attempt { get; set; } = new()
@@ -156,6 +159,38 @@ namespace CatholicConnect.Parish.Application.Tests.Services
             return Task.FromResult(SettingsOutcome);
         }
 
+        /// <summary>Records GetAccountAsync.</summary>
+        /// <returns>The configured settings.</returns>
+        public Task<StorePaymentAccountResult?> GetAccountAsync()
+        {
+            Record(nameof(GetAccountAsync), null);
+            return Task.FromResult(Account);
+        }
+
+        /// <summary>Gets or sets the keys answered by GetProviderKeysAsync.</summary>
+        public StorePaymentProviderKeyResult? ProviderKeys { get; set; } = new() { ParishId = 12, ProviderOrganizationId = 900, OrgKey = "org-key", AppKey = "app-key", IsActive = true, IsCardEnabled = true, IsAchEnabled = true };
+
+        /// <summary>Records GetProviderKeysAsync.</summary>
+        /// <param name="input">The passphrase.</param>
+        /// <returns>The configured keys.</returns>
+        public Task<StorePaymentProviderKeyResult?> GetProviderKeysAsync(StorePaymentKeyQueryDTO input)
+        {
+            Record(nameof(GetProviderKeysAsync), input);
+            return Task.FromResult(ProviderKeys);
+        }
+
+        /// <summary>Gets or sets the attempts answered by FindByReferenceAsync.</summary>
+        public List<StorePaymentReferenceResult> ByReference { get; set; } = [new() { AttemptId = 41, ParishId = 12, Amount = 25.50m, Status = 3 }];
+
+        /// <summary>Records FindByReferenceAsync.</summary>
+        /// <param name="input">The reference.</param>
+        /// <returns>The configured attempts.</returns>
+        public Task<List<StorePaymentReferenceResult>> FindByReferenceAsync(StorePaymentReferenceDTO input)
+        {
+            Record(nameof(FindByReferenceAsync), input);
+            return Task.FromResult(ByReference);
+        }
+
         /// <summary>Records SaveAccountAsync.</summary>
         /// <param name="input">The account.</param>
         /// <returns>The configured outcome.</returns>
@@ -181,6 +216,23 @@ namespace CatholicConnect.Parish.Application.Tests.Services
         {
             Record(nameof(RecordStartAsync), input);
             return Task.FromResult(StartRecord);
+        }
+
+        /// <summary>Gets the method records received, in order.</summary>
+        public List<StorePaymentMethodRecordDTO> MethodRecords { get; } = [];
+
+        /// <summary>Gets or sets the exception RecordMethodAsync throws once the fuzeID is written, or null.</summary>
+        public Exception? FuzeRecordThrows { get; set; }
+
+        /// <summary>Records RecordMethodAsync.</summary>
+        /// <param name="input">The method or the fuzeID.</param>
+        /// <returns>Written.</returns>
+        public Task<StoreOutcomeResult> RecordMethodAsync(StorePaymentMethodRecordDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            Record(nameof(RecordMethodAsync), input);
+            MethodRecords.Add(input);
+            return input.FuzeId is not null && FuzeRecordThrows is not null ? Task.FromException<StoreOutcomeResult>(FuzeRecordThrows) : Task.FromResult(new StoreOutcomeResult { Result = 1 });
         }
 
         /// <summary>Records ApplyEventAsync.</summary>
@@ -396,6 +448,62 @@ namespace CatholicConnect.Parish.Application.Tests.Services
         public override DateTimeOffset GetUtcNow()
         {
             return now;
+        }
+    }
+    /// <summary>
+    /// Hand-written fake of IStorePaymentGateway: accepts or refuses an Organization Key and records the key it was asked about.
+    /// </summary>
+    public sealed class FakeStorePaymentGateway: IStorePaymentGateway
+    {
+        /// <summary>Gets or sets a value indicating whether the provider accepts an Organization Key.</summary>
+        public bool KeyAccepted { get; set; } = true;
+
+        /// <summary>Gets the Organization Key of the last call (null: never called).</summary>
+        public string? KeyChecked { get; private set; }
+
+        /// <summary>Records the key and returns the configured answer.</summary>
+        /// <param name="orgKey">The Organization Key entered.</param>
+        /// <param name="cancellationToken">Cancels the call.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<bool> CheckOrganizationKeyAsync(string orgKey, CancellationToken cancellationToken = default)
+        {
+            KeyChecked = orgKey;
+            return Task.FromResult(KeyAccepted);
+        }
+
+        /// <summary>Gets or sets the answer of CreateAccountAsync.</summary>
+        public StorePaymentAccountGatewayResult Account { get; set; } = new() { IsCreated = true, Token = "tok-1", TokenSf = "sf-1" };
+
+        /// <summary>Gets or sets the answer of ChargeAsync.</summary>
+        public StorePaymentChargeGatewayResult Charge { get; set; } = new() { IsApproved = true, ProviderReference = "TR-900" };
+
+        /// <summary>Gets or sets the exception ChargeAsync throws, or null.</summary>
+        public Exception? ChargeThrows { get; set; }
+
+        /// <summary>Gets the account requests received.</summary>
+        public List<StorePaymentAccountRequestDTO> Accounts { get; } = [];
+
+        /// <summary>Gets the charges received.</summary>
+        public List<StorePaymentChargeDTO> Charges { get; } = [];
+
+        /// <summary>Records the request and returns the configured answer.</summary>
+        /// <param name="request">The method as typed.</param>
+        /// <param name="cancellationToken">Cancels the call.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<StorePaymentAccountGatewayResult> CreateAccountAsync(StorePaymentAccountRequestDTO request, CancellationToken cancellationToken = default)
+        {
+            Accounts.Add(request);
+            return Task.FromResult(Account);
+        }
+
+        /// <summary>Records the charge and returns the configured answer, or throws.</summary>
+        /// <param name="request">The charge.</param>
+        /// <param name="cancellationToken">Cancels the call.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<StorePaymentChargeGatewayResult> ChargeAsync(StorePaymentChargeDTO request, CancellationToken cancellationToken = default)
+        {
+            Charges.Add(request);
+            return ChargeThrows is null ? Task.FromResult(Charge) : Task.FromException<StorePaymentChargeGatewayResult>(ChargeThrows);
         }
     }
 }

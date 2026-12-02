@@ -179,7 +179,7 @@ export function AttendeesPanel({ eventId, pageTitle }: AttendeesPanelProps) {
           id="dlgDeleteAttendee"
           open={toDelete !== null}
           title="Delete Attendee"
-          message={toDelete ? `${attendeeName(toDelete)} Will Be Deleted. This Cannot Be Undone.` : ''}
+          message={toDelete ? `${attendeeName(toDelete)} will be deleted. This cannot be undone.` : ''}
           confirmLabel="Delete"
           tone="danger"
           loading={remove.isPending}

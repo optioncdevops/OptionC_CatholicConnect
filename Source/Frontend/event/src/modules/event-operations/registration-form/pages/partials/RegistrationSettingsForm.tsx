@@ -45,7 +45,7 @@ export function RegistrationSettingsForm({ eventId, settings, canChange, pageTit
 
   //#region Form
   const { control, handleSubmit, getValues, setValue, formState: { isDirty } } = useForm<RegistrationSettingsFormValues>({
-    resolver: zodResolver(registrationSettingsSchema(settings.eventStartDate)),
+    resolver: zodResolver(registrationSettingsSchema(settings.eventStartDate, settings.eventCapacity)),
     defaultValues: toSettingsFormValues(settings),
   })
   const [isEnabled, startDate, endDate] = useWatch({ control, name: ['isRegistrationEnabled', 'startDate', 'endDate'] })
@@ -56,6 +56,7 @@ export function RegistrationSettingsForm({ eventId, settings, canChange, pageTit
   //#region Effects
   // Switching registration on offers a period (today until the event starts) so the dates are not typed again; the organiser can change them.
   useEffect(() => {
+    if (isEnabled && getValues('maxRegistrations') === 0 && settings.eventCapacity > 0) setValue('maxRegistrations', settings.eventCapacity, { shouldDirty: true })
     if (!isEnabled || getValues('startDate') !== '' || getValues('endDate') !== '') return
     const period = defaultRegistrationPeriod(settings)
     setValue('startDate', period.startDate, { shouldDirty: true })
@@ -100,8 +101,9 @@ export function RegistrationSettingsForm({ eventId, settings, canChange, pageTit
             type="number"
             required
             placeholder="Enter max registration count"
-            min={REGISTRATION_FIELD_LIMITS.maxRegistrationsMin}
-            max={REGISTRATION_FIELD_LIMITS.maxRegistrationsMax}
+            min={REGISTRATION_FIELD_LIMITS.maxRegistrationsOpenMin}
+            max={settings.eventCapacity > 0 ? Math.min(settings.eventCapacity, REGISTRATION_FIELD_LIMITS.maxRegistrationsMax) : REGISTRATION_FIELD_LIMITS.maxRegistrationsMax}
+            hint={settings.eventCapacity > 0 ? `Capacity Of The Event: ${String(settings.eventCapacity)}` : undefined}
             step={REGISTRATION_FIELD_LIMITS.maxRegistrationsStep}
             disabled={!canChange}
           />

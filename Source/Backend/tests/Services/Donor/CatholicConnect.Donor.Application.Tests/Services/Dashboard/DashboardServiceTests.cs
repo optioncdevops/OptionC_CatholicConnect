@@ -1,7 +1,7 @@
 namespace CatholicConnect.Donor.Application.Tests.Services.Dashboard
 {
     /// <summary>
-    /// Tests of DashboardService: each read answers 200 "Data Retrieved Successfully." with the repository's data (also when it is empty), passes
+    /// Tests of DashboardService: each read answers 200 "Data retrieved successfully." with the repository's data (also when it is empty), passes
     /// the user or the organisation of UserContextData to the repository, and answers a logged 500 for an exception.
     /// </summary>
     public class DashboardServiceTests

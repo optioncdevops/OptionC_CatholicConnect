@@ -249,6 +249,9 @@ namespace CatholicConnect.Event.Infrastructure
             /// <summary>The tags text, or NULL.</summary>
             public const string Tags = "@Tags";
 
+            /// <summary>The meeting link of an online event.</summary>
+            public const string MeetingLink = "@MeetingLink";
+
             /// <summary>Whether the event is a fund-raising event.</summary>
             public const string IsFundRaising = "@IsFundRaising";
 
@@ -623,6 +626,9 @@ namespace CatholicConnect.Event.Infrastructure
 
             /// <summary>The contact of the event a task is assigned to, or NULL.</summary>
             public const string AssignedContactId = "@AssignedContactId";
+
+            /// <summary>The user of the organization (event staff) a task is assigned to, or NULL.</summary>
+            public const string AssignedUserId = "@AssignedUserId";
 
             /// <summary>Whether a task is completed.</summary>
             public const string IsCompleted = "@IsCompleted";

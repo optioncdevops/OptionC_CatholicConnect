@@ -68,7 +68,7 @@ namespace CatholicConnect.Event.Application.Contracts.ParticipantSurvey
         /// Purpose: The answer form of a participant survey.
         /// Request Flow: ParticipantSurveyController.SaveMySurvey() -> IParticipantSurveyService.SaveMySurveyAsync() -> IEventSurveyRepository.SaveMySurveyAsync().
         /// Validation Details: SurveyAnswersDTOValidator ran before the action; the request must carry a participant.
-        /// Business Logic: Maps the procedure outcome: Created with "Saved Successfully.", NotFound, Conflict for a second answer or a survey that is not open,
+        /// Business Logic: Maps the procedure outcome: Created with "Saved successfully.", NotFound, Conflict for a second answer or a survey that is not open,
         /// UnprocessableEntity for a required question left unanswered or an answer that is not one of the options.
         /// Repository Interaction: Calls IEventSurveyRepository.SaveMySurveyAsync().
         /// Response Details: Created; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).

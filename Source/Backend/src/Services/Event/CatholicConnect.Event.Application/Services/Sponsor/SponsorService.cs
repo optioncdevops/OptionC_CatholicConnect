@@ -18,9 +18,9 @@ namespace CatholicConnect.Event.Application.Services.Sponsor
         /// Purpose: Fill the Sponsors page.
         /// Request Flow: SponsorController.GetSponsors() -> SponsorService.GetSponsorListAsync() -> ISponsorRepository.GetSponsorListAsync().
         /// Validation Details: EventContentQueryDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: An event of another parish (no header) answers NotFound with "No Record Found.".
+        /// Business Logic: An event of another parish (no header) answers NotFound with "No record found.".
         /// Repository Interaction: Calls ISponsorRepository.GetSponsorListAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the page; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the page; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="query">The event, paging, search and sort values.</param>
         /// <returns>ResultArgs containing the page.</returns>
@@ -60,9 +60,9 @@ namespace CatholicConnect.Event.Application.Services.Sponsor
         /// Purpose: Fill the edit form.
         /// Request Flow: SponsorController.GetSponsorById() -> SponsorService.GetSponsorByIdAsync() -> ISponsorRepository.GetSponsorByIdAsync().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: A sponsor of another event or parish, or a deleted one, answers NotFound with "No Record Found.".
+        /// Business Logic: A sponsor of another event or parish, or a deleted one, answers NotFound with "No record found.".
         /// Repository Interaction: Calls ISponsorRepository.GetSponsorByIdAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the sponsor; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the sponsor; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="eventId">The event identifier.</param>
         /// <param name="id">The sponsor identifier.</param>
@@ -164,7 +164,7 @@ namespace CatholicConnect.Event.Application.Services.Sponsor
         /// Validation Details: The request must carry a user.
         /// Business Logic: None; the list is read for the event of the parish.
         /// Repository Interaction: Calls ISponsorRepository.GetSponsorshipTypesAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the list; UnAuthorized; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the list; UnAuthorized; InternalServerError (logged).
         /// </remarks>
         /// <param name="eventId">The event identifier.</param>
         /// <returns>ResultArgs containing the sponsorship types.</returns>
@@ -206,7 +206,7 @@ namespace CatholicConnect.Event.Application.Services.Sponsor
         /// Purpose: Save the add form.
         /// Request Flow: SponsorController.SaveSponsor() -> SponsorService.AddSponsorAsync() -> ISponsorRepository.AddSponsorAsync().
         /// Validation Details: SponsorDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Created with the new id and "Saved Successfully.", NotFound for an event that is not of the parish, Conflict for a
+        /// Business Logic: Maps the procedure outcome: Created with the new id and "Saved successfully.", NotFound for an event that is not of the parish, Conflict for a
         /// Completed event or a switched-off module (no duplicate check: the legacy had none and a sponsor may give money and goods as two rows).
         /// Repository Interaction: Calls ISponsorRepository.AddSponsorAsync().
         /// Response Details: Created; UnAuthorized; NotFound; Conflict; InternalServerError (logged).
@@ -260,7 +260,7 @@ namespace CatholicConnect.Event.Application.Services.Sponsor
         /// Business Logic: The row is written first and the file saved second under a server-chosen name in EventFilePaths.SponsorLogoFolder; a failed save restores the
         /// previous logo; the previous file is removed after a success (a failed removal is logged, not shown).
         /// Repository Interaction: Calls ISponsorRepository.SetSponsorLogoAsync().
-        /// Response Details: Success with "Saved Successfully."; BadRequest; UnAuthorized; NotFound; Conflict for a Completed event or a switched-off module; InternalServerError (logged).
+        /// Response Details: Success with "Saved successfully."; BadRequest; UnAuthorized; NotFound; Conflict for a Completed event or a switched-off module; InternalServerError (logged).
         /// </remarks>
         /// <param name="eventId">The event identifier.</param>
         /// <param name="id">The sponsor identifier.</param>
@@ -345,7 +345,7 @@ namespace CatholicConnect.Event.Application.Services.Sponsor
         /// Purpose: Save the edit form.
         /// Request Flow: SponsorController.UpdateSponsor() -> SponsorService.UpdateSponsorAsync() -> ISponsorRepository.UpdateSponsorAsync().
         /// Validation Details: SponsorDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Success with "Updated Successfully.", NotFound for an event or sponsor that is not of the parish, Conflict for a
+        /// Business Logic: Maps the procedure outcome: Success with "Updated successfully.", NotFound for an event or sponsor that is not of the parish, Conflict for a
         /// Completed event or a switched-off module.
         /// Repository Interaction: Calls ISponsorRepository.UpdateSponsorAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; InternalServerError (logged).
@@ -401,7 +401,7 @@ namespace CatholicConnect.Event.Application.Services.Sponsor
         /// Purpose: The delete button of a sponsor card.
         /// Request Flow: SponsorController.DeleteSponsor() -> SponsorService.DeleteSponsorAsync() -> ISponsorRepository.DeleteSponsorAsync().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Success with "Deleted Successfully.", NotFound, Conflict for a Completed event or a switched-off module. The row is
+        /// Business Logic: Maps the procedure outcome: Success with "Deleted successfully.", NotFound, Conflict for a Completed event or a switched-off module. The row is
         /// kept flagged deleted and its logo file stays (decision P3-8).
         /// Repository Interaction: Calls ISponsorRepository.DeleteSponsorAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; InternalServerError (logged).
@@ -451,9 +451,9 @@ namespace CatholicConnect.Event.Application.Services.Sponsor
         /// Request Flow: SponsorController.DeleteSponsorLogo() -> SponsorService.DeleteSponsorLogoAsync() -> ISponsorRepository.SetSponsorLogoAsync() and IFileHandlerService.DeleteFile().
         /// Validation Details: The request must carry a user.
         /// Business Logic: The row is cleared first and the previous file removed second (a failed removal is logged, not shown); a sponsor without a logo answers
-        /// "Deleted Successfully." as well.
+        /// "Deleted successfully." as well.
         /// Repository Interaction: Calls ISponsorRepository.SetSponsorLogoAsync() with no file name.
-        /// Response Details: Success with "Deleted Successfully."; UnAuthorized; NotFound; Conflict for a Completed event or a switched-off module; InternalServerError (logged).
+        /// Response Details: Success with "Deleted successfully."; UnAuthorized; NotFound; Conflict for a Completed event or a switched-off module; InternalServerError (logged).
         /// </remarks>
         /// <param name="eventId">The event identifier.</param>
         /// <param name="id">The sponsor identifier.</param>

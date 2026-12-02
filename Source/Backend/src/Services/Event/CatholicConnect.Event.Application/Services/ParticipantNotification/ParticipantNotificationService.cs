@@ -18,7 +18,7 @@ namespace CatholicConnect.Event.Application.Services.ParticipantNotification
         /// Validation Details: ParticipantPageQueryDTOValidator ran before the action; the request must carry a participant.
         /// Business Logic: An empty page is a normal answer.
         /// Repository Interaction: Calls IParticipantNotificationRepository.GetNotificationListAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the page; UnAuthorized; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the page; UnAuthorized; InternalServerError (logged).
         /// </remarks>
         /// <param name="query">The page.</param>
         /// <returns>ResultArgs containing the page.</returns>
@@ -100,9 +100,9 @@ namespace CatholicConnect.Event.Application.Services.ParticipantNotification
         /// Purpose: Opening a notification.
         /// Request Flow: ParticipantNotificationController.MarkNotificationRead() -> ParticipantNotificationService.MarkNotificationReadAsync() -> IParticipantNotificationRepository.
         /// Validation Details: The request must carry a participant.
-        /// Business Logic: A notification of another participant (0) answers NotFound "No Record Found.".
+        /// Business Logic: A notification of another participant (0) answers NotFound "No record found.".
         /// Repository Interaction: Calls IParticipantNotificationRepository.MarkNotificationReadAsync().
-        /// Response Details: Success with "Updated Successfully."; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Updated successfully."; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="id">The notification identifier.</param>
         /// <returns>ResultArgs with the outcome.</returns>

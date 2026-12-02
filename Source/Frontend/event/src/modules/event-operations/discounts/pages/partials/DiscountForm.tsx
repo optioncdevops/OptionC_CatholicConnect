@@ -98,9 +98,9 @@ export function DiscountForm({ eventId, discount, tickets, canChange, pageTitle 
         </FormGrid>
       </FormSection>
 
-      <FormSection id="sectionDiscountOffer" title="Offer">
+      <FormSection id="sectionDiscountOffer" title="Discount">
         <FormGrid>
-          <FormRadioGroup control={control} id="rdoDiscountOfferType" name="offerType" legend="Offer Type" required inline options={offerOptions} />
+          <FormRadioGroup control={control} id="rdoDiscountOfferType" name="offerType" legend="Discount Type" required inline options={offerOptions} />
           <Show when={isBuyGet}>
             <FormTextField
               control={control}

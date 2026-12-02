@@ -2,12 +2,12 @@ namespace CatholicConnect.Event.API.Controllers.LiveStream
 {
     /// <summary>
     /// API controller for the live streams of an online event of the signed-in user's parish (link-only, decision EV7: no meeting is created with a provider, no key,
-    /// no signature). Every action needs a signed-in user with the right on the Live Streaming feature: Read Only may read, Read/Write may also change.
+    /// no signature). Every action needs a signed-in user with the right on the Photo Gallery feature (live streaming has no right of its own): Read Only may read, Read/Write may also change.
     /// Service Responsibility:
     /// - ILiveStreamService applies the business rules and returns ResultArgs; the parish and the user are the signed-in user's, never a value of the request.
     /// </summary>
     [Authorize]
-    [FeatureAccess(EventFeature.LiveStreaming)]
+    [FeatureAccess(EventFeature.PhotoGallery)]
     [ApiExplorerSettings(GroupName = SwaggerModuleDoc.Event)]
     [SwaggerTag(EventSwaggerOperationDocs.LiveStreaming.ControllerDescription)]
     public class LiveStreamController(ILiveStreamService service): BaseController
@@ -20,7 +20,7 @@ namespace CatholicConnect.Event.API.Controllers.LiveStream
         /// <remarks>
         /// Purpose: The Live Streaming page.
         /// Request Flow: Client API GET -> LiveStreamController.GetLiveStreams() -> ILiveStreamService.GetLiveStreamListAsync() -> Database.
-        /// Validation Details: FeatureAccessFilter checks the right on the Live Streaming feature.
+        /// Validation Details: FeatureAccessFilter checks the right on the Photo Gallery feature.
         /// Business Logic: None at the controller level; delegates to the service layer.
         /// Service Interaction: Calls ILiveStreamService.GetLiveStreamListAsync().
         /// Response Details: Standard ResultArgs holding a LiveStreamListResult with status 200, or 401, 403, 404, 500.
@@ -28,7 +28,7 @@ namespace CatholicConnect.Event.API.Controllers.LiveStream
         /// <param name="eventId">The event identifier.</param>
         /// <returns>The live streams and the header.</returns>
         /// <response code="200">The list.</response>
-        /// <response code="403">No right on the Live Streaming feature.</response>
+        /// <response code="403">No right on the Photo Gallery feature.</response>
         /// <response code="404">No such event in the parish.</response>
         /// <response code="500">Internal server error occurred.</response>
         [HttpGet]
@@ -45,7 +45,7 @@ namespace CatholicConnect.Event.API.Controllers.LiveStream
         /// <remarks>
         /// Purpose: Fill the edit form.
         /// Request Flow: Client API GET -> LiveStreamController.GetLiveStreamById() -> ILiveStreamService.GetLiveStreamByIdAsync() -> Database.
-        /// Validation Details: FeatureAccessFilter checks the right on the Live Streaming feature.
+        /// Validation Details: FeatureAccessFilter checks the right on the Photo Gallery feature.
         /// Business Logic: None at the controller level; delegates to the service layer.
         /// Service Interaction: Calls ILiveStreamService.GetLiveStreamByIdAsync().
         /// Response Details: Standard ResultArgs holding a LiveStreamResult with status 200, or 401, 403, 404, 500.
@@ -54,7 +54,7 @@ namespace CatholicConnect.Event.API.Controllers.LiveStream
         /// <param name="id">The live stream identifier.</param>
         /// <returns>The live stream.</returns>
         /// <response code="200">The live stream.</response>
-        /// <response code="403">No right on the Live Streaming feature.</response>
+        /// <response code="403">No right on the Photo Gallery feature.</response>
         /// <response code="404">No such live stream of the event in the parish.</response>
         /// <response code="500">Internal server error occurred.</response>
         [HttpGet]
@@ -75,7 +75,7 @@ namespace CatholicConnect.Event.API.Controllers.LiveStream
         /// <remarks>
         /// Purpose: Save the add form.
         /// Request Flow: Client API POST -> LiveStreamController.SaveLiveStream() -> ILiveStreamService.AddLiveStreamAsync() -> Database.
-        /// Validation Details: LiveStreamDTOValidator runs before the action; FeatureAccessFilter checks Read/Write on the Live Streaming feature.
+        /// Validation Details: LiveStreamDTOValidator runs before the action; FeatureAccessFilter checks Read/Write on the Photo Gallery feature.
         /// Business Logic: None at the controller level; delegates to the service layer.
         /// Service Interaction: Calls ILiveStreamService.AddLiveStreamAsync().
         /// Response Details: Standard ResultArgs holding the new id with status 201, or 400, 401, 403, 404, 409, 422, 500.
@@ -85,7 +85,7 @@ namespace CatholicConnect.Event.API.Controllers.LiveStream
         /// <returns>The new live stream identifier.</returns>
         /// <response code="201">Created.</response>
         /// <response code="400">The form values are invalid.</response>
-        /// <response code="403">No Read/Write right on the Live Streaming feature.</response>
+        /// <response code="403">No Read/Write right on the Photo Gallery feature.</response>
         /// <response code="404">No such event in the parish.</response>
         /// <response code="409">The event is Completed, not online or already has 50 live streams.</response>
         /// <response code="422">The live stream is not within the event's start and end.</response>
@@ -108,7 +108,7 @@ namespace CatholicConnect.Event.API.Controllers.LiveStream
         /// <remarks>
         /// Purpose: Save the edit form.
         /// Request Flow: Client API PUT -> LiveStreamController.UpdateLiveStream() -> ILiveStreamService.UpdateLiveStreamAsync() -> Database.
-        /// Validation Details: LiveStreamDTOValidator runs before the action; FeatureAccessFilter checks Read/Write on the Live Streaming feature.
+        /// Validation Details: LiveStreamDTOValidator runs before the action; FeatureAccessFilter checks Read/Write on the Photo Gallery feature.
         /// Business Logic: None at the controller level; delegates to the service layer.
         /// Service Interaction: Calls ILiveStreamService.UpdateLiveStreamAsync().
         /// Response Details: Standard ResultArgs with status 200, or 400, 401, 403, 404, 409, 422, 500.
@@ -119,7 +119,7 @@ namespace CatholicConnect.Event.API.Controllers.LiveStream
         /// <returns>The outcome.</returns>
         /// <response code="200">Updated.</response>
         /// <response code="400">The form values are invalid.</response>
-        /// <response code="403">No Read/Write right on the Live Streaming feature.</response>
+        /// <response code="403">No Read/Write right on the Photo Gallery feature.</response>
         /// <response code="404">No such live stream of the event in the parish.</response>
         /// <response code="409">The event is Completed or not online.</response>
         /// <response code="422">The live stream is not within the event's start and end.</response>
@@ -142,7 +142,7 @@ namespace CatholicConnect.Event.API.Controllers.LiveStream
         /// <remarks>
         /// Purpose: The delete button of a live stream.
         /// Request Flow: Client API DELETE -> LiveStreamController.DeleteLiveStream() -> ILiveStreamService.DeleteLiveStreamAsync() -> Database.
-        /// Validation Details: FeatureAccessFilter checks Read/Write on the Live Streaming feature.
+        /// Validation Details: FeatureAccessFilter checks Read/Write on the Photo Gallery feature.
         /// Business Logic: None at the controller level; delegates to the service layer.
         /// Service Interaction: Calls ILiveStreamService.DeleteLiveStreamAsync().
         /// Response Details: Standard ResultArgs with status 200, or 401, 403, 404, 409, 500.
@@ -151,7 +151,7 @@ namespace CatholicConnect.Event.API.Controllers.LiveStream
         /// <param name="id">The live stream identifier.</param>
         /// <returns>The outcome.</returns>
         /// <response code="200">Deleted.</response>
-        /// <response code="403">No Read/Write right on the Live Streaming feature.</response>
+        /// <response code="403">No Read/Write right on the Photo Gallery feature.</response>
         /// <response code="404">No such live stream of the event in the parish.</response>
         /// <response code="409">The event is Completed.</response>
         /// <response code="500">Internal server error occurred.</response>

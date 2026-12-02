@@ -480,7 +480,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services.DonorImport
 
         [Theory]
         [InlineData(1, ErrorCodes.Success, "Reverted Successfully.")]
-        [InlineData(2, ErrorCodes.NotFound, "No Record Found.")]
+        [InlineData(2, ErrorCodes.NotFound, "No record found.")]
         [InlineData(9, ErrorCodes.InternalServerError, null)]
         public async Task Revert_Outcomes_MapToTheirStatus(int outcome, long status, string? message)
         {

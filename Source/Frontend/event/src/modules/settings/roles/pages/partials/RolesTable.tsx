@@ -13,8 +13,8 @@ import { toRoleQuery } from '../../utils/roleUtils'
 
 /** Why a row action is disabled: the tooltip of the greyed icon. Same rules as the API (403 for the Event Manager role and a Read Only role, 409 while staff hold the role). */
 const ROLE_REASONS = Object.freeze({
-  eventManager: 'The Event Manager Role Cannot Be Changed.',
-  readOnly: 'Your Role Has Read-Only Access.',
+  eventManager: 'The event manager role cannot be changed.',
+  readOnly: 'Your role has read-only access.',
   inUse: 'A Role That Staff Still Hold Cannot Be Deleted.',
 })
 
@@ -96,7 +96,7 @@ export function RolesTable({ canChange, pageTitle, onOpen }: RolesTableProps) {
         id="dlgDeleteRole"
         open={toDelete !== null}
         title="Delete Role"
-        message={toDelete ? `The Role ${toDelete.roleName} Will Be Deleted Together With Its Page Rights. This Cannot Be Undone.` : ''}
+        message={toDelete ? `The role ${toDelete.roleName} will be deleted together with its page rights. This cannot be undone.` : ''}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

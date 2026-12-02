@@ -17,7 +17,7 @@ namespace CatholicConnect.Parish.API.Validators.StorePayment
     }
 
     /// <summary>
-    /// FluentValidation validator for StorePaymentAccountDTO: a provider organisation above zero and a merchant key within its length.
+    /// FluentValidation validator for StorePaymentAccountDTO (a copy of Donor's): MattMoney's organisation above zero, an Organization Key of at most 200 and an Application Key of at most 64 characters (empty keeps the stored one).
     /// </summary>
     public class StorePaymentAccountDTOValidator: AbstractValidator<StorePaymentAccountDTO>
     {
@@ -29,6 +29,7 @@ namespace CatholicConnect.Parish.API.Validators.StorePayment
             RuleLevelCascadeMode = CascadeMode.Stop;
             RuleFor(input => input.ProviderOrganizationId).GreaterThan(0).WithMessage(StorePaymentMessages.OrganizationInvalid);
             RuleFor(input => input.OrgKey).MaximumLength(StorePaymentLimits.OrgKeyMaxLength).WithMessage(StorePaymentMessages.OrgKeyTooLong);
+            RuleFor(input => input.AppKey).MaximumLength(StorePaymentLimits.AppKeyMaxLength).WithMessage(StorePaymentMessages.AppKeyTooLong);
         }
     }
 
@@ -46,6 +47,69 @@ namespace CatholicConnect.Parish.API.Validators.StorePayment
             RuleFor(input => input.OrderId).GreaterThan(0).WithMessage(ParishMessages.StoreOrderInvalid);
             RuleFor(input => input.IdempotencyKey).NotEmpty().WithMessage(StorePaymentMessages.KeyRequired)
                 .MaximumLength(StoreLimits.IdempotencyKeyMaxLength).WithMessage(StorePaymentMessages.KeyTooLong);
+        }
+    }
+
+    /// <summary>
+    /// FluentValidation validator for the card or bank account typed on the checkout page: the method, the holder, and for a card the type, a number that fits the type and passes the Luhn
+    /// check, an expiry not in the past and the security code; for a bank account the holder type, a 9 digit routing number and an account number of 7 to 17 digits. Nothing here is logged.
+    /// </summary>
+    public class StorePayMethodDTOValidator: AbstractValidator<StorePayMethodDTO>
+    {
+        /// <summary>The letters, spaces, apostrophes and hyphens a holder name may have.</summary>
+        public const string HolderNamePattern = @"^[\p{L}' \-]+$";
+
+        /// <summary>
+        /// Declares the rules of the typed method.
+        /// </summary>
+        public StorePayMethodDTOValidator()
+        {
+            RuleLevelCascadeMode = CascadeMode.Stop;
+            RuleFor(input => input.MethodType).Must(type => type is StorePaymentLimits.MethodCard or StorePaymentLimits.MethodECheck).WithMessage(StorePaymentMessages.MethodInvalid);
+            RuleFor(input => input.HolderFirstName).NotEmpty().WithMessage(StorePaymentMessages.HolderFirstNameRequired).MaximumLength(StorePaymentLimits.HolderNameMaxLength).WithMessage(StorePaymentMessages.HolderNameInvalid).Matches(HolderNamePattern).WithMessage(StorePaymentMessages.HolderNameInvalid);
+            RuleFor(input => input.HolderLastName).NotEmpty().WithMessage(StorePaymentMessages.HolderLastNameRequired).MaximumLength(StorePaymentLimits.HolderNameMaxLength).WithMessage(StorePaymentMessages.HolderNameInvalid).Matches(HolderNamePattern).WithMessage(StorePaymentMessages.HolderNameInvalid);
+
+            When(input => input.MethodType == StorePaymentLimits.MethodCard, () =>
+            {
+                RuleFor(input => input.CardType).NotNull().WithMessage(StorePaymentMessages.CardTypeInvalid).InclusiveBetween(StorePaymentLimits.CardAmex, StorePaymentLimits.CardVisa).WithMessage(StorePaymentMessages.CardTypeInvalid);
+                RuleFor(input => input.CardNumber).NotEmpty().WithMessage(StorePaymentMessages.CardNumberInvalid).Must(number => number!.All(char.IsAsciiDigit)).WithMessage(StorePaymentMessages.CardNumberInvalid).Must((input, number) => number!.Length == (input.CardType == StorePaymentLimits.CardAmex ? StorePaymentLimits.CardNumberAmexLength : StorePaymentLimits.CardNumberLength)).WithMessage(StorePaymentMessages.CardNumberInvalid).Must((input, number) => input.CardType switch
+                {
+                    StorePaymentLimits.CardAmex => number!.StartsWith("34", StringComparison.Ordinal) || number.StartsWith("37", StringComparison.Ordinal),
+                    StorePaymentLimits.CardVisa => number!.StartsWith('4'),
+                    StorePaymentLimits.CardMasterCard => int.Parse(number![..2], CultureInfo.InvariantCulture) is >= 51 and <= 55 || int.Parse(number[..4], CultureInfo.InvariantCulture) is >= 2221 and <= 2720,
+                    StorePaymentLimits.CardDiscover => number!.StartsWith("6011", StringComparison.Ordinal) || number.StartsWith("65", StringComparison.Ordinal) || int.Parse(number[..3], CultureInfo.InvariantCulture) is >= 644 and <= 649,
+                    _ => false
+                }).WithMessage(StorePaymentMessages.CardNumberTypeMismatch).Must(number => number!.Reverse().Select((digit, index) => index % 2 == 1 ? ((digit - '0') * 2 > 9 ? ((digit - '0') * 2) - 9 : (digit - '0') * 2) : digit - '0').Sum() % 10 == 0).WithMessage(StorePaymentMessages.CardNumberInvalid);
+                RuleFor(input => input.ExpirationMonth).NotNull().WithMessage(StorePaymentMessages.CardExpiryInvalid).InclusiveBetween(1, StorePaymentLimits.MonthMax).WithMessage(StorePaymentMessages.CardExpiryInvalid);
+                RuleFor(input => input.ExpirationYear).NotNull().WithMessage(StorePaymentMessages.CardExpiryInvalid).LessThanOrEqualTo(StorePaymentLimits.ExpirationYearMax).WithMessage(StorePaymentMessages.CardExpiryInvalid);
+                RuleFor(input => input).Must(input => (input.ExpirationYear!.Value * StorePaymentLimits.MonthMax) + input.ExpirationMonth!.Value >= (DateTime.UtcNow.Year * StorePaymentLimits.MonthMax) + DateTime.UtcNow.Month).WithMessage(StorePaymentMessages.CardExpired).OverridePropertyName(nameof(StorePayMethodDTO.ExpirationYear)).When(input => input.ExpirationYear.HasValue && input.ExpirationMonth is >= 1 and <= StorePaymentLimits.MonthMax);
+                RuleFor(input => input.Cvv).NotEmpty().WithMessage(StorePaymentMessages.CvvInvalid).Length(StorePaymentLimits.CvvMinLength, StorePaymentLimits.CvvMaxLength).WithMessage(StorePaymentMessages.CvvInvalid).Must(cvv => cvv!.All(char.IsAsciiDigit)).WithMessage(StorePaymentMessages.CvvInvalid);
+            });
+
+            When(input => input.MethodType == StorePaymentLimits.MethodECheck, () =>
+            {
+                RuleFor(input => input.AchHolderType).NotNull().WithMessage(StorePaymentMessages.AchHolderTypeInvalid).Must(type => type is StorePaymentLimits.AchHolderPersonal or StorePaymentLimits.AchHolderBusiness).WithMessage(StorePaymentMessages.AchHolderTypeInvalid);
+                RuleFor(input => input.RoutingNumber).NotEmpty().WithMessage(StorePaymentMessages.RoutingNumberInvalid).Length(StorePaymentLimits.RoutingNumberLength).WithMessage(StorePaymentMessages.RoutingNumberInvalid).Must(number => number!.All(char.IsAsciiDigit)).WithMessage(StorePaymentMessages.RoutingNumberInvalid);
+                RuleFor(input => input.AccountNumber).NotEmpty().WithMessage(StorePaymentMessages.BankAccountNumberInvalid).Length(StorePaymentLimits.AccountNumberMinLength, StorePaymentLimits.AccountNumberMaxLength).WithMessage(StorePaymentMessages.BankAccountNumberInvalid).Must(number => number!.All(char.IsAsciiDigit)).WithMessage(StorePaymentMessages.BankAccountNumberInvalid);
+            });
+        }
+    }
+
+    /// <summary>
+    /// FluentValidation validator for StorePayOrderDTO: an order, a submission key within its column and the typed method.
+    /// </summary>
+    public class StorePayOrderDTOValidator: AbstractValidator<StorePayOrderDTO>
+    {
+        /// <summary>
+        /// Declares the rules of Pay Order.
+        /// </summary>
+        public StorePayOrderDTOValidator()
+        {
+            RuleLevelCascadeMode = CascadeMode.Stop;
+            RuleFor(input => input.OrderId).GreaterThan(0).WithMessage(ParishMessages.StoreOrderInvalid);
+            RuleFor(input => input.IdempotencyKey).NotEmpty().WithMessage(StorePaymentMessages.KeyRequired)
+                .MaximumLength(StoreLimits.IdempotencyKeyMaxLength).WithMessage(StorePaymentMessages.KeyTooLong);
+            Include(new StorePayMethodDTOValidator());
         }
     }
 

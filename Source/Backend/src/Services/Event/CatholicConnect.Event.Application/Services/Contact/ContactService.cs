@@ -19,7 +19,7 @@ namespace CatholicConnect.Event.Application.Services.Contact
         /// Validation Details: ContactQueryDTOValidator ran before the action; the request must carry a user.
         /// Business Logic: The page is read as given (favourites first, then the sort; prefix search); an empty page is a normal answer.
         /// Repository Interaction: Calls IContactRepository.GetContactListAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the page; UnAuthorized; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the page; UnAuthorized; InternalServerError (logged).
         /// </remarks>
         /// <param name="query">The paging, search and sort values.</param>
         /// <returns>ResultArgs containing the page.</returns>
@@ -60,7 +60,7 @@ namespace CatholicConnect.Event.Application.Services.Contact
         /// Validation Details: ContactQueryDTOValidator ran before the action; the request must carry a user.
         /// Business Logic: The page is read as given (favourites first, then the sort; prefix search); an empty page is a normal answer.
         /// Repository Interaction: Calls IContactRepository.GetParishUserListAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the page; UnAuthorized; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the page; UnAuthorized; InternalServerError (logged).
         /// </remarks>
         /// <param name="query">The paging, search and sort values.</param>
         /// <returns>ResultArgs containing the page.</returns>
@@ -99,9 +99,9 @@ namespace CatholicConnect.Event.Application.Services.Contact
         /// Purpose: Fill the add and edit forms (the categories of the parish).
         /// Request Flow: ContactController.GetContactById() -> ContactService.GetContactByIdAsync() -> IContactRepository.GetContactByIdAsync().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: An id above 0 whose contact is not of the parish answers NotFound with "No Record Found.".
+        /// Business Logic: An id above 0 whose contact is not of the parish answers NotFound with "No record found.".
         /// Repository Interaction: Calls IContactRepository.GetContactByIdAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the ContactFormResult; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the ContactFormResult; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="id">The contact identifier, or 0 for the blank form.</param>
         /// <returns>ResultArgs containing the form.</returns>
@@ -143,7 +143,7 @@ namespace CatholicConnect.Event.Application.Services.Contact
         /// Validation Details: The request must carry a user.
         /// Business Logic: The list is read as given; an event that is not of the parish gives an empty list.
         /// Repository Interaction: Calls IContactRepository.GetEventContactListAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the list; UnAuthorized; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the list; UnAuthorized; InternalServerError (logged).
         /// </remarks>
         /// <param name="eventId">The event identifier.</param>
         /// <returns>ResultArgs containing the list.</returns>
@@ -185,7 +185,7 @@ namespace CatholicConnect.Event.Application.Services.Contact
         /// Purpose: Save the add form.
         /// Request Flow: ContactController.SaveContact() -> ContactService.AddContactAsync() -> IContactRepository.AddContactAsync().
         /// Validation Details: ContactDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Created with the new id and "Saved Successfully.", Conflict for an e-mail already used by a contact of the parish
+        /// Business Logic: Maps the procedure outcome: Created with the new id and "Saved successfully.", Conflict for an e-mail already used by a contact of the parish
         /// (any letter case), UnprocessableEntity for a category that is not of the parish or an event that is not of the parish (-3).
         /// Repository Interaction: Calls IContactRepository.AddContactAsync().
         /// Response Details: Created; UnAuthorized; Conflict; UnprocessableEntity; InternalServerError (logged).
@@ -235,7 +235,7 @@ namespace CatholicConnect.Event.Application.Services.Contact
         /// Validation Details: EventContactsDTOValidator ran before the action; the request must carry a user.
         /// Business Logic: Maps the procedure outcome (EventContactSaveStatus) to catalog messages and explicit status codes.
         /// Repository Interaction: Calls IContactRepository.SaveEventContactsAsync().
-        /// Response Details: Success with "Saved Successfully."; UnAuthorized; NotFound (event); UnprocessableEntity (contact, too many); InternalServerError (logged).
+        /// Response Details: Success with "Saved successfully."; UnAuthorized; NotFound (event); UnprocessableEntity (contact, too many); InternalServerError (logged).
         /// </remarks>
         /// <param name="input">The event and the picked contacts.</param>
         /// <returns>ResultArgs with the outcome.</returns>
@@ -284,7 +284,7 @@ namespace CatholicConnect.Event.Application.Services.Contact
         /// Purpose: Save the edit form.
         /// Request Flow: ContactController.UpdateContact() -> ContactService.UpdateContactAsync() -> IContactRepository.UpdateContactAsync().
         /// Validation Details: ContactDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Success with "Updated Successfully.", NotFound for a contact that is not of the parish, Conflict for an e-mail
+        /// Business Logic: Maps the procedure outcome: Success with "Updated successfully.", NotFound for a contact that is not of the parish, Conflict for an e-mail
         /// already used, UnprocessableEntity for a category that is not of the parish; the favourite flag is kept.
         /// Repository Interaction: Calls IContactRepository.UpdateContactAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
@@ -334,7 +334,7 @@ namespace CatholicConnect.Event.Application.Services.Contact
         /// Purpose: The star of a contact row.
         /// Request Flow: ContactController.SetContactFavourite() -> ContactService.SetContactFavouriteAsync() -> IContactRepository.SetContactFavouriteAsync().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: Success with "Updated Successfully."; a contact that is not of the parish answers NotFound with "No Record Found.".
+        /// Business Logic: Success with "Updated successfully."; a contact that is not of the parish answers NotFound with "No record found.".
         /// Repository Interaction: Calls IContactRepository.SetContactFavouriteAsync().
         /// Response Details: Success; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
@@ -376,7 +376,7 @@ namespace CatholicConnect.Event.Application.Services.Contact
         /// Purpose: The star of a Parish Users row.
         /// Request Flow: ContactController.SetUserFavourite() -> ContactService.SetUserFavouriteAsync() -> IContactRepository.SetUserFavouriteAsync().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: Success with "Updated Successfully."; a user who is not an active user of the parish answers NotFound with "No Record Found.".
+        /// Business Logic: Success with "Updated successfully."; a user who is not an active user of the parish answers NotFound with "No record found.".
         /// Repository Interaction: Calls IContactRepository.SetUserFavouriteAsync().
         /// Response Details: Success; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
@@ -422,7 +422,7 @@ namespace CatholicConnect.Event.Application.Services.Contact
         /// Purpose: The delete button of a contact.
         /// Request Flow: ContactController.DeleteContact() -> ContactService.DeleteContactAsync() -> IContactRepository.DeleteContactAsync().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: Success with "Deleted Successfully."; a contact that is not of the parish answers NotFound with "No Record Found.".
+        /// Business Logic: Success with "Deleted successfully."; a contact that is not of the parish answers NotFound with "No record found.".
         /// Repository Interaction: Calls IContactRepository.DeleteContactAsync().
         /// Response Details: Success; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>

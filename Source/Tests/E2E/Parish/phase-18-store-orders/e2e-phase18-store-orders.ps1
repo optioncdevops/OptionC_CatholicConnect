@@ -464,7 +464,7 @@ SELECT CONCAT(@ParishId, '|', @Parish2Id, '|', @NoneRoleId, '|', (SELECT UserId 
     $r.qtyNegative = (Set-Cart $member $rosary -1).Status
     $r.itemZero = (Set-Cart $member 0 1).Status
     $r.unknownItem = (Set-Cart $member 999999999 1).Status
-    $cartExpected = 'add1 200; add2 200 Cart Updated Successfully. lines 2; change 200 lines 2; cart lines 2 rosary 3 x 5.00 = 15.00 available 20 problem 0; subtotal 27.50 tax 2.75 total 30.25; remove 1; addBack 2; third 3; fourthLine 422 Your Cart Is Empty Or Has Too Many Items.; changeExisting 200; qty100000 400; qtyNegative 400; itemZero 400; unknownItem 422'
+    $cartExpected = 'add1 200; add2 200 Cart Updated successfully. lines 2; change 200 lines 2; cart lines 2 rosary 3 x 5.00 = 15.00 available 20 problem 0; subtotal 27.50 tax 2.75 total 30.25; remove 1; addBack 2; third 3; fourthLine 422 Your Cart Is Empty Or Has Too Many Items.; changeExisting 200; qty100000 400; qtyNegative 400; itemZero 400; unknownItem 422'
     Add-Compare 'E18-08' 'The cart: add a rosary and a Bible, change the rosary to 3 (the line count stays 2), the totals with the 10 percent store tax (15.00 and 12.50 is 27.50, tax 2.75, total 30.25), remove a line (quantity 0) and add it back, a fourth line is refused at the 3 line limit (422) while changing an existing line is allowed, quantity 100000, -1 and item 0 are 400, an unknown item is 422 (it cannot be ordered)' $cartExpected (Join-Result $r)
     Set-Cart $member $candle 0 | Out-Null
     $clear = Invoke-Api $BaseUrl 'POST' 'StoreShop' 'ClearCart' $null $member
@@ -579,7 +579,7 @@ SELECT CONCAT(@ParishId, '|', @Parish2Id, '|', @NoneRoleId, '|', (SELECT UserId 
     $r.state = Get-OrderState $orderA
     $hist = (Get-OfficeOrder $admin $orderA).Data.history
     $r.history = (@($hist) | Sort-Object historyId | ForEach-Object { $_.toStatus }) -join '>'
-    $steps = 'completeNew 409; confirmByStaff 200 Order Status Updated Successfully.; confirmAgain 409; packByPastor 200; backToConfirmed 409; toCompleted 400; toNew 400; readyByAdmin 200; backToPacked 409; unknownOrder 404; state 4/0; history 12>1>2>3>4'
+    $steps = 'completeNew 409; confirmByStaff 200 Order Status Updated successfully.; confirmAgain 409; packByPastor 200; backToConfirmed 409; toCompleted 400; toNew 400; readyByAdmin 200; backToPacked 409; unknownOrder 404; state 4/0; history 12>1>2>3>4'
     Add-Compare 'E18-23' 'Status steps: a paid order that is only New cannot be completed (409); Confirmed (Staff), Packed (Pastor) and Ready For Pickup (Admin) each move forward (200); the same status again, a backward move, a move to Completed or New (the validator) and an unknown order are refused (409, 409, 400, 400, 404); the history holds 12>1>2>3>4 (Awaiting Payment, New by the payment, then the steps)' $steps (Join-Result $r)
     $mc = Get-MyOrder $member $orderA
     Add-Compare 'E18-24' 'The member sees the order Ready For Pickup (status 4) and can no longer cancel it (Can Cancel false, Cancel My Order 409); the payment, the office confirmation and the Ready step wrote notifications to the member' "status 4 canCancel False; 409; 3 notifications (when the API wrote them)" "status $($mc.Data.header.status) canCancel $($mc.Data.header.canCancel); $((Send-MemberCancel $member $orderA).Status); $(Get-Scalar "SELECT COUNT(*) FROM Parish.Notification WHERE ParishId = $parishId AND ToUserId = (SELECT UserId FROM Parish.Member WHERE Code = N'$tag-M1') AND Content LIKE N'%$numberA%'") notifications (when the API wrote them)"

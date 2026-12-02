@@ -1,7 +1,7 @@
 namespace CatholicConnect.Event.API.Tests.Controllers.LiveStream
 {
     /// <summary>
-    /// Tests for <see cref="LiveStreamController"/>: the class needs a token and the Live Streaming right, each action has its verb, calls its service method once
+    /// Tests for <see cref="LiveStreamController"/>: the class needs a token and the Photo Gallery right (live streaming has none of its own), each action has its verb, calls its service method once
     /// with the bound arguments and maps the status of the ResultArgs to the HTTP answer; no DTO carries the parish, an audit field or a provider key.
     /// </summary>
     public class LiveStreamControllerTests
@@ -14,11 +14,11 @@ namespace CatholicConnect.Event.API.Tests.Controllers.LiveStream
         }
 
         [Fact]
-        public void Class_RequiresATokenAndTheLiveStreamingRight()
+        public void Class_RequiresATokenAndThePhotoGalleryRight()
         {
             Assert.NotNull(typeof(LiveStreamController).GetCustomAttribute<AuthorizeAttribute>());
             Assert.Null(typeof(LiveStreamController).GetCustomAttribute<AllowAnonymousAttribute>());
-            Assert.Equal(EventFeature.LiveStreaming, typeof(LiveStreamController).GetCustomAttribute<FeatureAccessAttribute>()!.Feature);
+            Assert.Equal(EventFeature.PhotoGallery, typeof(LiveStreamController).GetCustomAttribute<FeatureAccessAttribute>()!.Feature);
         }
 
         [Fact]

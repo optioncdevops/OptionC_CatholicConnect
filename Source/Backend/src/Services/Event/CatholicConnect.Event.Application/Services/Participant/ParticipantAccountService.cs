@@ -20,7 +20,7 @@ namespace CatholicConnect.Event.Application.Services.Participant
         /// Validation Details: The request must carry a participant (UserContextData.UserId above 0).
         /// Business Logic: An inactive or unknown participant answers UnAuthorized.
         /// Repository Interaction: Calls IParticipantRepository.GetProfileAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and a ParticipantProfileResult; UnAuthorized; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and a ParticipantProfileResult; UnAuthorized; InternalServerError (logged).
         /// </remarks>
         /// <returns>ResultArgs containing the profile.</returns>
         public async Task<ResultArgs> GetProfileAsync()
@@ -58,7 +58,7 @@ namespace CatholicConnect.Event.Application.Services.Participant
         /// next. An address that already has an account gets the "You Already Have An Account" mail (off while SMTPMailConfig:SendMailFlag is 0: logged, nothing about
         /// the address).
         /// Repository Interaction: Calls IParticipantRepository.AddParticipantAsync().
-        /// Response Details: Created with "Registration Received. Please Sign In To Continue." and no data; InternalServerError (logged).
+        /// Response Details: Created with "Registration received. Please sign in to continue." and no data; InternalServerError (logged).
         /// </remarks>
         /// <param name="input">The sign-up form.</param>
         /// <returns>ResultArgs with the neutral outcome and no data.</returns>
@@ -103,10 +103,10 @@ namespace CatholicConnect.Event.Application.Services.Participant
         /// Purpose: The sign-in form.
         /// Request Flow: ParticipantAccountController.SignIn() -> ParticipantAccountService.SignInAsync() -> IParticipantRepository.GetSignInAsync(), IParticipantTokenGenerator.
         /// Validation Details: SignInDTOValidator ran before the action.
-        /// Business Logic: An unknown e-mail and a wrong password answer the same UnAuthorized text "Invalid Email Or Password." (P5-4); a disabled account answers
+        /// Business Logic: An unknown e-mail and a wrong password answer the same UnAuthorized text "Invalid email or password." (P5-4); a disabled account answers
         /// Forbidden; no password is returned.
         /// Repository Interaction: Calls IParticipantRepository.GetSignInAsync().
-        /// Response Details: Success with "Signed In Successfully." and a ParticipantSignInResult; UnAuthorized; Forbidden; InternalServerError (logged).
+        /// Response Details: Success with "Signed in successfully." and a ParticipantSignInResult; UnAuthorized; Forbidden; InternalServerError (logged).
         /// </remarks>
         /// <param name="input">The e-mail and the password.</param>
         /// <returns>ResultArgs containing the token and the participant.</returns>
@@ -153,10 +153,10 @@ namespace CatholicConnect.Event.Application.Services.Participant
         /// Purpose: The participant Change Password page.
         /// Request Flow: ParticipantAccountController.ChangePassword() -> ParticipantAccountService.ChangePasswordAsync() -> IParticipantRepository.ChangePasswordAsync().
         /// Validation Details: ChangePasswordDTOValidator ran before the action; the request must carry a participant.
-        /// Business Logic: The current password is required (P5-5): -3 answers UnprocessableEntity "The Current Password Is Incorrect."; 0 (no active account)
+        /// Business Logic: The current password is required (P5-5): -3 answers UnprocessableEntity "The current password is incorrect."; 0 (no active account)
         /// answers UnAuthorized.
         /// Repository Interaction: Calls IParticipantRepository.ChangePasswordAsync().
-        /// Response Details: Success with "Password Changed Successfully."; UnAuthorized; UnprocessableEntity; InternalServerError (logged).
+        /// Response Details: Success with "Password changed successfully."; UnAuthorized; UnprocessableEntity; InternalServerError (logged).
         /// </remarks>
         /// <param name="input">The current and the new password.</param>
         /// <returns>ResultArgs with the outcome.</returns>
@@ -197,7 +197,7 @@ namespace CatholicConnect.Event.Application.Services.Participant
         /// RandomNumberGenerator) are stored as a hash (valid ParticipantLimits.CodeMinutes) and handed to the mail service (EventMailContents.VerificationBody); the
         /// code is never returned. When the mail is not sent (mail off) the answer says so and the miss is logged.
         /// Repository Interaction: Calls IParticipantRepository.GetProfileAsync() and SaveCodeAsync().
-        /// Response Details: Success with "A Verification Code Is Sent To Your Email Address."; CustomMessage (HTTP 200) with "The Verification Code Could Not Be Sent.
+        /// Response Details: Success with "A verification code is sent to your email address."; CustomMessage (HTTP 200) with "The Verification Code Could Not Be Sent.
         /// Please Try Again Later."; UnAuthorized; Conflict; InternalServerError (logged).
         /// </remarks>
         /// <returns>ResultArgs with the outcome.</returns>
@@ -251,7 +251,7 @@ namespace CatholicConnect.Event.Application.Services.Participant
         /// Validation Details: VerifyEmailDTOValidator ran before the action; the request must carry a participant.
         /// Business Logic: -4 (no live code or expired), -5 (wrong) and -7 (too many tries) answer UnprocessableEntity with their message; 0 answers UnAuthorized.
         /// Repository Interaction: Calls IParticipantRepository.VerifyCodeAsync().
-        /// Response Details: Success with "Email Address Verified Successfully."; UnAuthorized; UnprocessableEntity; InternalServerError (logged).
+        /// Response Details: Success with "Email address verified successfully."; UnAuthorized; UnprocessableEntity; InternalServerError (logged).
         /// </remarks>
         /// <param name="input">The code.</param>
         /// <returns>ResultArgs with the outcome.</returns>

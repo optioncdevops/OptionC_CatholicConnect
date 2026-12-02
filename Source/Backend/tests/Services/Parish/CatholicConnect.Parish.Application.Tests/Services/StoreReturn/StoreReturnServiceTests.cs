@@ -35,7 +35,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StoreReturn
             return new StoreReturnService(_repository, _sales, _reports, _refunds, user ?? TestUsers.SignedIn(), _logger);
         }
 
-        /// <summary>Each read answers Success with "Data Retrieved Successfully." and the repository data.</summary>
+        /// <summary>Each read answers Success with "Data retrieved successfully." and the repository data.</summary>
         /// <returns>A task.</returns>
         [Fact]
         public async Task Reads_ReturnTheRepositoryData()
@@ -55,7 +55,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StoreReturn
             Assert.Equal<(int, int)?>((2, 20), _repository.ListedPaging);
         }
 
-        /// <summary>A return or a sale that the parish does not have answers 404 with "No Record Found.".</summary>
+        /// <summary>A return or a sale that the parish does not have answers 404 with "No record found.".</summary>
         /// <returns>A task.</returns>
         [Fact]
         public async Task Reads_NothingFound_NotFound()

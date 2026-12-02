@@ -18,9 +18,9 @@ namespace CatholicConnect.Event.Application.Services.Attendee
         /// Purpose: The Attendees page.
         /// Request Flow: AttendeeController.GetAttendees() -> AttendeeService.GetAttendeeListAsync() -> IAttendeeRepository.GetAttendeeListAsync().
         /// Validation Details: AttendeeQueryDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: An event of another parish (no header) answers NotFound with "No Record Found.".
+        /// Business Logic: An event of another parish (no header) answers NotFound with "No record found.".
         /// Repository Interaction: Calls IAttendeeRepository.GetAttendeeListAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the page; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the page; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="query">The event, paging, search, sort and filter values.</param>
         /// <returns>ResultArgs containing the page.</returns>
@@ -62,7 +62,7 @@ namespace CatholicConnect.Event.Application.Services.Attendee
         /// Validation Details: The request must carry a user.
         /// Business Logic: An event of another parish, or an id above 0 that is not an attendee of the event, answers NotFound; id 0 is the blank form.
         /// Repository Interaction: Calls IAttendeeRepository.GetAttendeeByIdAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the detail; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the detail; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="eventId">The event identifier.</param>
         /// <param name="id">The attendee identifier, or 0 for the blank form.</param>
@@ -161,7 +161,7 @@ namespace CatholicConnect.Event.Application.Services.Attendee
         /// Purpose: Save the add form.
         /// Request Flow: AttendeeController.SaveAttendee() -> AttendeeService.AddAttendeeAsync() -> IAttendeeRepository.AddAttendeeAsync().
         /// Validation Details: AttendeeDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Created with the new id and "Saved Successfully."; NotFound; Conflict for a Completed event (-6); UnprocessableEntity for
+        /// Business Logic: Maps the procedure outcome: Created with the new id and "Saved successfully."; NotFound; Conflict for a Completed event (-6); UnprocessableEntity for
         /// a ticket that is not live (-16), sold out (-17), a missing required answer (-18) or an answer that is not valid (-19).
         /// Repository Interaction: Calls IAttendeeRepository.AddAttendeeAsync().
         /// Response Details: Created; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
@@ -217,7 +217,7 @@ namespace CatholicConnect.Event.Application.Services.Attendee
         /// Business Logic: NotFound for an event of another parish; Conflict for a Completed event; UnprocessableEntity with the row list (nothing written) when a row is wrong, or
         /// with a message for a file that is not a workbook, empty, over 500 rows or not the template; the procedure re-checks the capacity (-17) and the answers inside one transaction; Created with the counts.
         /// Repository Interaction: Calls IAttendeeRepository.GetImportTemplateAsync() and ImportAttendeesAsync().
-        /// Response Details: Created with "Imported Successfully." and the counts; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
+        /// Response Details: Created with "Imported successfully." and the counts; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
         /// </remarks>
         /// <param name="eventId">The event identifier.</param>
         /// <param name="input">The uploaded workbook.</param>
@@ -300,7 +300,7 @@ namespace CatholicConnect.Event.Application.Services.Attendee
         /// Purpose: Save the edit form.
         /// Request Flow: AttendeeController.UpdateAttendee() -> AttendeeService.UpdateAttendeeAsync() -> IAttendeeRepository.UpdateAttendeeAsync().
         /// Validation Details: AttendeeBaseDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Success with "Updated Successfully."; NotFound; Conflict for a Completed event (-6); UnprocessableEntity for a missing required answer (-18) or an answer that is not valid (-19).
+        /// Business Logic: Maps the procedure outcome: Success with "Updated successfully."; NotFound; Conflict for a Completed event (-6); UnprocessableEntity for a missing required answer (-18) or an answer that is not valid (-19).
         /// Repository Interaction: Calls IAttendeeRepository.UpdateAttendeeAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
         /// </remarks>
@@ -355,7 +355,7 @@ namespace CatholicConnect.Event.Application.Services.Attendee
         /// Purpose: The delete button of an attendee row.
         /// Request Flow: AttendeeController.DeleteAttendee() -> AttendeeService.DeleteAttendeeAsync() -> IAttendeeRepository.DeleteAttendeeAsync().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Success with "Deleted Successfully."; NotFound; Conflict for a Completed event (-6), an attendee of a participant booking (-14) or a checked-in attendee (-15).
+        /// Business Logic: Maps the procedure outcome: Success with "Deleted successfully."; NotFound; Conflict for a Completed event (-6), an attendee of a participant booking (-14) or a checked-in attendee (-15).
         /// Repository Interaction: Calls IAttendeeRepository.DeleteAttendeeAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; InternalServerError (logged).
         /// </remarks>

@@ -57,7 +57,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StoreShop
 
         #region Reads
 
-        /// <summary>Each read answers Success with "Data Retrieved Successfully." and the repository data.</summary>
+        /// <summary>Each read answers Success with "Data retrieved successfully." and the repository data.</summary>
         /// <returns>A task.</returns>
         [Fact]
         public async Task Reads_ReturnTheRepositoryData()
@@ -96,7 +96,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StoreShop
             Assert.Same(query, _repository.ReceivedArgument);
         }
 
-        /// <summary>An order or a receipt that is not the member's answers 404 with "No Record Found." and no data.</summary>
+        /// <summary>An order or a receipt that is not the member's answers 404 with "No record found." and no data.</summary>
         /// <returns>A task.</returns>
         [Fact]
         public async Task GetMyOrderAndReceipt_NotTheMembers_NotFound()
@@ -353,7 +353,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StoreShop
 
         #region Delivery
 
-        /// <summary>The fee answers Success with "Data Retrieved Successfully." and the fee, passing the ZIP code on.</summary>
+        /// <summary>The fee answers Success with "Data retrieved successfully." and the fee, passing the ZIP code on.</summary>
         /// <returns>A task.</returns>
         [Fact]
         public async Task GetDeliveryFeeAsync_Done_ReturnsTheFee()

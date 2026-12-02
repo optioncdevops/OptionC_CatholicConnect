@@ -10,7 +10,7 @@ import { formatDateTime } from '@app/utilities/dateFormat'
 import { useLastEvent } from '@modules/event-context'
 import { EventImageTile, OrganizerLogoTile } from '../components/EventImageTile'
 import { useEvent } from '../hooks/useEvents'
-import { eventIdFromParam, modeLabelOf, targetAmountText, toEventOrigin, toLocalDateTime, toYesNo } from '../utils/eventUtils'
+import { EVENT_MODES, eventIdFromParam, modeLabelOf, stripGreetingLabel, targetAmountText, toEventOrigin, toLocalDateTime, toYesNo } from '../utils/eventUtils'
 
 const PAGE_TITLE = 'Event Details'
 
@@ -80,7 +80,9 @@ export default function EventViewPage() {
           </Section>
           <Section id="secEventWhereWho" title="Where And Who" icon={<Icon as={MapPin} size="lg" />}>
             <Grid cols={2}>
-              <Fact strongLabel id="txtViewLocation" label="Location" value={event.locationName} />
+              <Show when={String(event.modeOfEvent) === EVENT_MODES.online} fallback={<Fact strongLabel id="txtViewLocation" label="Location" value={event.locationName} />}>
+                <Fact strongLabel id="txtViewMeetingLink" label="Meeting Link" value={event.meetingLink ?? ''} />
+              </Show>
               <Fact strongLabel id="txtViewCategory" label="Category" value={event.categoryName} />
               <Fact strongLabel id="txtViewEventType" label="Event Type" value={event.eventTypeName} />
               <Fact strongLabel id="txtViewCoordinator" label="Coordinator" value={event.coordinatorName} />
@@ -88,10 +90,10 @@ export default function EventViewPage() {
           </Section>
         </SectionRow>
         <SectionRow>
-          <Section id="secEventFundRaising" title="Fund Raising And Sharing" icon={<Icon as={HandHeart} size="lg" />}>
+          <Section id="secEventFundRaising" title="Fundraising And Sharing" icon={<Icon as={HandHeart} size="lg" />}>
             <Grid cols={2}>
               <Fact strongLabel id="txtViewCurrency" label="Currency" value={event.currencyCode ?? ''} />
-              <Fact strongLabel id="txtViewFundRaising" label="Is A Fund Raising Event?" value={toYesNo(event.isFundRaising)} />
+              <Fact strongLabel id="txtViewFundRaising" label="Is a fundraising event?" value={toYesNo(event.isFundRaising)} />
               <Show when={event.isFundRaising}>
                 <Fact strongLabel id="txtViewTargetAmount" label="Target Amount" value={targetAmountText(event)} />
               </Show>
@@ -100,8 +102,8 @@ export default function EventViewPage() {
           </Section>
           <Section id="secEventGreetings" title="Greetings" icon={<Icon as={MessageSquare} size="lg" />}>
             <Grid cols={1}>
-              <Fact strongLabel id="txtViewGreeting1" label="Welcome Headline" value={event.greeting1} multiline />
-              <Fact strongLabel id="txtViewGreeting2" label="Welcome Message" value={event.greeting2} multiline />
+              <Fact strongLabel id="txtViewGreeting1" label="Welcome Headline" value={stripGreetingLabel(event.greeting1)} multiline />
+              <Fact strongLabel id="txtViewGreeting2" label="Welcome Message" value={stripGreetingLabel(event.greeting2)} multiline />
             </Grid>
           </Section>
         </SectionRow>

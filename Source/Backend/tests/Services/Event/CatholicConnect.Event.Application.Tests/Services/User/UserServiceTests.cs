@@ -165,11 +165,11 @@ namespace CatholicConnect.Event.Application.Tests.Services.User
         }
 
         [Theory]
-        [InlineData(UserSaveStatus.EmailExists, ErrorCodes.Conflict, "An Account With This Email Already Exists.")]
-        [InlineData(UserSaveStatus.EmailRemoved, ErrorCodes.Conflict, "A Removed Account Uses This Email. Contact Support To Restore It.")]
-        [InlineData(UserSaveStatus.ValueRejected, ErrorCodes.UnprocessableEntity, "A Value Contains A Character That Cannot Be Saved.")]
-        [InlineData(UserSaveStatus.RoleInvalid, ErrorCodes.UnprocessableEntity, "The Selected Role Is Not A Role Of This Organization.")]
-        [InlineData(UserSaveStatus.NotFound, ErrorCodes.NotFound, "No Record Found.")]
+        [InlineData(UserSaveStatus.EmailExists, ErrorCodes.Conflict, "An account with this email already exists.")]
+        [InlineData(UserSaveStatus.EmailRemoved, ErrorCodes.Conflict, "A removed account uses this email. Contact support to restore it.")]
+        [InlineData(UserSaveStatus.ValueRejected, ErrorCodes.UnprocessableEntity, "A value contains a character that cannot be saved.")]
+        [InlineData(UserSaveStatus.RoleInvalid, ErrorCodes.UnprocessableEntity, "The selected role is not a role of this organization.")]
+        [InlineData(UserSaveStatus.NotFound, ErrorCodes.NotFound, "No record found.")]
         public async Task AddUserAsync_Refused_MapsTheOutcome(UserSaveStatus status, int code, string message)
         {
             _repository.Outcome = new ContentSaveResult { Result = (int)status };
@@ -227,12 +227,12 @@ namespace CatholicConnect.Event.Application.Tests.Services.User
         }
 
         [Theory]
-        [InlineData(UserSaveStatus.NotFound, ErrorCodes.NotFound, "No Record Found.")]
-        [InlineData(UserSaveStatus.OtherOrganization, ErrorCodes.Forbidden, "This User Belongs To Another Organization And Cannot Be Changed Here.")]
-        [InlineData(UserSaveStatus.ValueRejected, ErrorCodes.UnprocessableEntity, "A Value Contains A Character That Cannot Be Saved.")]
-        [InlineData(UserSaveStatus.RoleInvalid, ErrorCodes.UnprocessableEntity, "The Selected Role Is Not A Role Of This Organization.")]
-        [InlineData(UserSaveStatus.OwnRoleChange, ErrorCodes.Conflict, "You Cannot Change Your Own Role.")]
-        [InlineData(UserSaveStatus.LastManager, ErrorCodes.Conflict, "The Last Event Manager Of The Organization Must Keep The Event Manager Role.")]
+        [InlineData(UserSaveStatus.NotFound, ErrorCodes.NotFound, "No record found.")]
+        [InlineData(UserSaveStatus.OtherOrganization, ErrorCodes.Forbidden, "This user belongs to another organization and cannot be changed here.")]
+        [InlineData(UserSaveStatus.ValueRejected, ErrorCodes.UnprocessableEntity, "A value contains a character that cannot be saved.")]
+        [InlineData(UserSaveStatus.RoleInvalid, ErrorCodes.UnprocessableEntity, "The selected role is not a role of this organization.")]
+        [InlineData(UserSaveStatus.OwnRoleChange, ErrorCodes.Conflict, "You cannot change your own role.")]
+        [InlineData(UserSaveStatus.LastManager, ErrorCodes.Conflict, "The last event manager of the organization must keep the event manager role.")]
         public async Task UpdateUserAsync_Refused_MapsTheOutcome(UserSaveStatus status, int code, string message)
         {
             _repository.Outcome = new ContentSaveResult { Result = (int)status };
@@ -286,9 +286,9 @@ namespace CatholicConnect.Event.Application.Tests.Services.User
         }
 
         [Theory]
-        [InlineData(UserSaveStatus.NotFound, ErrorCodes.NotFound, "No Record Found.")]
-        [InlineData(UserSaveStatus.OtherOrganization, ErrorCodes.Forbidden, "This User Belongs To Another Organization And Cannot Be Changed Here.")]
-        [InlineData(UserSaveStatus.ValueRejected, ErrorCodes.UnprocessableEntity, "Password Is Required.")]
+        [InlineData(UserSaveStatus.NotFound, ErrorCodes.NotFound, "No record found.")]
+        [InlineData(UserSaveStatus.OtherOrganization, ErrorCodes.Forbidden, "This user belongs to another organization and cannot be changed here.")]
+        [InlineData(UserSaveStatus.ValueRejected, ErrorCodes.UnprocessableEntity, "Password is required.")]
         public async Task SetUserPasswordAsync_Refused_MapsTheOutcome(UserSaveStatus status, int code, string message)
         {
             _repository.Outcome = new ContentSaveResult { Result = (int)status };
@@ -339,10 +339,10 @@ namespace CatholicConnect.Event.Application.Tests.Services.User
         }
 
         [Theory]
-        [InlineData(UserSaveStatus.NotFound, ErrorCodes.NotFound, "No Record Found.")]
-        [InlineData(UserSaveStatus.OtherOrganization, ErrorCodes.Forbidden, "This User Belongs To Another Organization And Cannot Be Changed Here.")]
-        [InlineData(UserSaveStatus.CannotDeleteSelf, ErrorCodes.Conflict, "You Cannot Delete Your Own Account.")]
-        [InlineData(UserSaveStatus.LastManager, ErrorCodes.Conflict, "The Last Event Manager Of The Organization Cannot Be Deleted.")]
+        [InlineData(UserSaveStatus.NotFound, ErrorCodes.NotFound, "No record found.")]
+        [InlineData(UserSaveStatus.OtherOrganization, ErrorCodes.Forbidden, "This user belongs to another organization and cannot be changed here.")]
+        [InlineData(UserSaveStatus.CannotDeleteSelf, ErrorCodes.Conflict, "You cannot delete your own account.")]
+        [InlineData(UserSaveStatus.LastManager, ErrorCodes.Conflict, "The last event manager of the organization cannot be deleted.")]
         public async Task DeleteUserAsync_Refused_MapsTheOutcome(UserSaveStatus status, int code, string message)
         {
             _repository.Outcome = new ContentSaveResult { Result = (int)status };

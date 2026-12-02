@@ -441,6 +441,25 @@ export interface StoreStockFilters {
   pageIndex: number
 }
 
+/** One row of the quantity grid as the table shows it: the item, the number typed so far and the message of the last check. */
+export interface StoreQuantityGridRow {
+  itemId: number
+  name: string
+  quantity: string
+  error: string | undefined
+}
+
+/** One row of the bulk adjustment grid as the table shows it: the item and its quantity on record, the count typed so far and the message of the last check. */
+export interface StoreBulkAdjustmentGridRow {
+  itemId: number
+  code: string | null
+  name: string
+  categoryName: string
+  current: number
+  counted: string
+  error: string | undefined
+}
+
 //#endregion
 
 //#region Inventory (the stock ledger, feature 119)

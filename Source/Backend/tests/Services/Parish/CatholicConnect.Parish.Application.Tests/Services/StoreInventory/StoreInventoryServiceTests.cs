@@ -39,7 +39,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StoreInventory
 
         #region Reads
 
-        /// <summary>Each read answers Success with "Data Retrieved Successfully." and the repository data.</summary>
+        /// <summary>Each read answers Success with "Data retrieved successfully." and the repository data.</summary>
         /// <returns>A task.</returns>
         [Fact]
         public async Task Reads_ReturnTheRepositoryData()

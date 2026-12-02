@@ -98,7 +98,7 @@ try {
     # --- T2 add ---
     $add = Call 'POST' 'Institution/SaveInstitution' @{ name = "Zzin0e Saint Mary's School"; code = 'ZZSM'; institutionTypeId = $typeId; sponsorKind = 1; locatedInParishId = $parish1; establishedOn = '1961-09-01'; adminFirstName = 'Helen'; adminLastName = 'Zzward'; adminEmail = "hward$suffix" } $tokenA
     $sm = $add.Json.resultData
-    Check 'T2a' 'Add a diocesan institution with its first Admin: 201 Saved Successfully.' ($add.Status -eq 201 -and $add.Json.statusMessage -eq 'Saved Successfully.' -and $sm -gt 0) "status=$($add.Status) id=$sm"
+    Check 'T2a' 'Add a diocesan institution with its first Admin: 201 Saved successfully.' ($add.Status -eq 201 -and $add.Json.statusMessage -eq 'Saved successfully.' -and $sm -gt 0) "status=$($add.Status) id=$sm"
     $roles = Sql "SELECT CONCAT((SELECT COUNT(1) FROM Institution.JobRole WHERE InstitutionId = $sm AND IsDeleted = 0), '|', (SELECT COUNT(1) FROM dbo.InstitutionStaff WHERE InstitutionId = $sm AND IsPortalAdmin = 1 AND DateTo IS NULL))" | Select-Object -Last 1
     $parts = $roles -split '\|'
     Check 'T2b' 'The starter job roles of the type are copied and the Admin is one current staff row' ([int]$parts[0] -gt 0 -and [int]$parts[1] -eq 1) "jobRoles=$($parts[0]) admins=$($parts[1])"
@@ -136,7 +136,7 @@ try {
     Check 'T5a' 'Get: the owner fields, CanEdit and the counts' ($get.Status -eq 200 -and $get.Json.resultData.name -eq "Zzin0e Saint Mary's School" -and $get.Json.resultData.canEdit -and $get.Json.resultData.staffCount -eq 1) "status=$($get.Status)"
     $upd = Call 'PUT' 'Institution/UpdateInstitution' @{ id = $sm; name = "Zzin0e Saint Mary's High School"; code = 'ZZSM'; institutionTypeId = $typeId; sponsorKind = 1; locatedInParishId = $parish2; establishedOn = '1961-09-01' } $tokenA
     $updP = Call 'PUT' 'Institution/UpdateInstitution' @{ id = $parishOwned; name = 'Zzin0e Parish School'; institutionTypeId = $typeId; sponsorKind = 1 } $tokenA
-    Check 'T5b' 'Update the owner fields: 200 Updated Successfully.; a parish-owned institution: 403' ($upd.Status -eq 200 -and $upd.Json.statusMessage -eq 'Updated Successfully.' -and $updP.Status -eq 403) "upd=$($upd.Status) parish=$($updP.Status)"
+    Check 'T5b' 'Update the owner fields: 200 Updated successfully.; a parish-owned institution: 403' ($upd.Status -eq 200 -and $upd.Json.statusMessage -eq 'Updated successfully.' -and $updP.Status -eq 403) "upd=$($upd.Status) parish=$($updP.Status)"
     $admins = Call 'GET' "Institution/GetInstitutionAdministrators?id=$sm" $null $tokenA
     Check 'T5c' 'Administrators: Helen, no account yet (phase IN2)' ($admins.Status -eq 200 -and @($admins.Json.resultData).Count -eq 1 -and -not @($admins.Json.resultData)[0].hasAccount) "count=$(@($admins.Json.resultData).Count)"
 

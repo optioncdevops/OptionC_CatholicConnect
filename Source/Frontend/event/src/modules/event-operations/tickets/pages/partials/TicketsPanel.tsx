@@ -117,7 +117,7 @@ export function TicketsPanel({ eventId, pageTitle }: TicketsPanelProps) {
           id="dlgDeleteTicket"
           open={toDelete !== null}
           title="Delete Ticket"
-          message={toDelete ? `${toDelete.name} Will Be Deleted With Its Discounts. This Cannot Be Undone.` : ''}
+          message={toDelete ? `${toDelete.name} will be deleted with its discounts. This cannot be undone.` : ''}
           confirmLabel="Delete"
           tone="danger"
           loading={remove.isPending}

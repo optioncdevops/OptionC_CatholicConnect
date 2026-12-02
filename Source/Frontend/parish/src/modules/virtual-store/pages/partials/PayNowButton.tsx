@@ -1,9 +1,8 @@
+import { useState } from 'react'
 import { CreditCard } from '@app/components/icons/fontAwesome'
 import { notify } from '@app/components/feedback'
 import { Button, Icon } from '@app/components/ui'
-import { useStartPayment } from '../../hooks/useStorePayment'
-import { newSubmissionKey } from '../../utils/storeInventoryUtils'
-import { goToHostedPage, toStartPaymentInput } from '../../utils/storePaymentUtils'
+import { StorePayModal } from './StorePayModal'
 
 export interface PayNowButtonProps {
   orderId: number
@@ -15,19 +14,18 @@ export interface PayNowButtonProps {
   variant?: 'primary' | 'outline'
 }
 
-/** Starts a new payment attempt for an order that waits for its payment and sends the browser to the hosted payment page (card details are entered only there). A refusal is shown as a toast. */
+/** Opens the payment dialog for an order that waits for its payment (the card or bank account is typed there and goes to the API only; the API's answer is shown as a toast). */
 export function PayNowButton({ orderId, pageTitle, id, label = 'Pay Now', variant = 'primary' }: PayNowButtonProps) {
-  //#region Hooks
-  const start = useStartPayment()
-  //#endregion
-
-  //#region Handlers
-  const pay = () => {
-    start.mutate(toStartPaymentInput(orderId, newSubmissionKey()), { onSuccess: (result) => { goToHostedPage(result.data) }, onError: (e) => { notify.failure(pageTitle, e) } })
-  }
+  //#region States
+  const [open, setOpen] = useState(false)
   //#endregion
 
   //#region Render
-  return <Button id={id} variant={variant} startIcon={<Icon as={CreditCard} />} loading={start.isPending} onClick={pay}>{label}</Button>
+  return (
+    <>
+      <Button id={id} variant={variant} startIcon={<Icon as={CreditCard} />} onClick={() => { setOpen(true) }}>{label}</Button>
+      <StorePayModal open={open} orderId={orderId} pageTitle={pageTitle} onClose={() => { setOpen(false) }} onPaid={(result) => { setOpen(false); notify.result(pageTitle, result) }} />
+    </>
+  )
   //#endregion
 }

@@ -142,7 +142,7 @@ try {
     # ----- Diocese Congregation Report (feature 37)
     $r = D 'GET' 'CongregationReport/GetSummary?pageNumber=1&pageSize=10&sortBy=congregation' $null $staff
     $men = @($r.Json.resultData.items | Where-Object { $_.congregationName -eq "$tag Men" })[0]
-    Check 'T1' 'GetSummary: the two congregations of diocese A, message from the API' ($r.Status -eq 200 -and (Total $r) -eq 2 -and $r.Json.statusMessage -eq 'Data Retrieved Successfully.') "status $($r.Status) total $(Total $r)"
+    Check 'T1' 'GetSummary: the two congregations of diocese A, message from the API' ($r.Status -eq 200 -and (Total $r) -eq 2 -and $r.Json.statusMessage -eq 'Data retrieved successfully.') "status $($r.Status) total $(Total $r)"
     Check 'T2' 'GetSummary: men row counts (houses 2, members 2, away 2, overdue 1, works 1)' ($men.houseCount -eq 2 -and $men.memberCount -eq 2 -and $men.awayNowCount -eq 2 -and $men.overdueCount -eq 1 -and $men.workCount -eq 1) "$($men.houseCount)/$($men.memberCount)/$($men.awayNowCount)/$($men.overdueCount)/$($men.workCount)"
     $r = D 'GET' 'CongregationReport/GetSummary?congregationType=2' $null $staff
     Check 'T3' 'GetSummary: type Women gives one row' ((Total $r) -eq 1) "total $(Total $r)"

@@ -220,7 +220,7 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@D A
     $locB = [int]$o2.locations[0].id; $catB = [int]$o2.categories[0].id; $statusB = [int](@($o2.statuses | Where-Object { $_.name -eq 'Planned' })[0].id)
     Add-Case 'E2-04' 'Another organisation gets its own option rows' 'different ids' "$locB vs $locId" ($locB -ne $locId)
     $r = Invoke-Api 'DELETE' 'SupportData' 'DeleteSupportData' "nodeId=4&id=$completedId" $null $adminToken
-    Add-Case 'E2-05' 'The Completed status cannot be deleted (phase 1 delete, -3)' '409 This Status Is Required By The System And Cannot Be Deleted.' "$($r.Status) $($r.Message)" ($r.Status -eq 409 -and $r.Message -eq 'This Status Is Required By The System And Cannot Be Deleted.')
+    Add-Case 'E2-05' 'The Completed status cannot be deleted (phase 1 delete, -3)' '409 This status is required by the system and cannot be deleted.' "$($r.Status) $($r.Message)" ($r.Status -eq 409 -and $r.Message -eq 'This status is required by the system and cannot be deleted.')
     $r = Invoke-Api 'PUT' 'SupportData' 'UpdateSupportData' "id=$completedId" @{ nodeId = 4; name = 'Closed' } $adminToken
     $keyedAfter = Get-Scalar "SELECT CAST(SystemKey AS varchar(5)) FROM Event.SupportData WHERE Id = $completedId"
     Add-Case 'E2-06' 'The Completed status can be renamed and keeps its key' '200 and SystemKey 1' "$($r.Status) key=$keyedAfter" ($r.Status -eq 200 -and $keyedAfter -eq '1')
@@ -238,30 +238,30 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@D A
     $body = Event-Body "$prefix Created A" $locId $catId $plannedId $adminId $d3 $d3
     $r = Invoke-Api 'POST' 'Event' 'SaveEvent' '' $body $adminToken
     $evA = [int]$r.Data
-    Add-Case 'E2-10' 'Create an event' '201 Saved Successfully., new id' "$($r.Status) $($r.Message) id=$evA" ($r.Status -eq 201 -and $r.Message -eq 'Saved Successfully.' -and $evA -gt 0)
+    Add-Case 'E2-10' 'Create an event' '201 Saved successfully., new id' "$($r.Status) $($r.Message) id=$evA" ($r.Status -eq 201 -and $r.Message -eq 'Saved successfully.' -and $evA -gt 0)
     $row = Get-Scalar "SELECT CAST(CreatedBy AS varchar(12)) + '|' + CAST(OrgId AS varchar(12)) + '|' + CurrencyCode + '|' + CAST((SELECT COUNT(*) FROM Event.EventDetail WHERE EventId = $evA) AS varchar(3)) + '|' + CAST((SELECT COUNT(*) FROM Event.EventSetting WHERE EventId = $evA) AS varchar(3)) FROM dbo.Event WHERE Id = $evA"
     Add-Case 'E2-11' 'CreatedBy and OrgId are the signed-in user''s; currency USD; detail and setting rows created' "$adminId|$orgA|USD|1|1" $row ($row -eq "$adminId|$orgA|USD|1|1")
     $r = Invoke-Api 'POST' 'Event' 'SaveEvent' '' $body $adminToken
-    Add-Case 'E2-12' 'Duplicate name (-1)' '409 An Event With This Name Already Exists.' "$($r.Status) $($r.Message)" ($r.Status -eq 409 -and $r.Message -eq 'An Event With This Name Already Exists.')
+    Add-Case 'E2-12' 'Duplicate name (-1)' '409 An event with this name already exists.' "$($r.Status) $($r.Message)" ($r.Status -eq 409 -and $r.Message -eq 'An event with this name already exists.')
     $dup = Event-Body "$($prefix.ToLower()) created a" $locId $catId $plannedId $adminId $d3 $d3
     $r = Invoke-Api 'POST' 'Event' 'SaveEvent' '' $dup $adminToken
     Add-Case 'E2-13' 'Duplicate name in another case' '409' "$($r.Status)" ($r.Status -eq 409)
     $r = Invoke-Api 'POST' 'Event' 'SaveEvent' '' (Event-Body "$prefix Lookup Wrong" $locB $catId $plannedId $adminId $d3 $d3) $adminToken
-    Add-Case 'E2-14' 'A location of another organisation (-2)' '422 The Selected Location, Category, Event Type Or Status Is Not Valid.' "$($r.Status) $($r.Message)" ($r.Status -eq 422 -and $r.Message -eq 'The Selected Location, Category, Event Type Or Status Is Not Valid.')
+    Add-Case 'E2-14' 'A location of another organisation (-2)' '422 The selected location, category, event type or status is not valid.' "$($r.Status) $($r.Message)" ($r.Status -eq 422 -and $r.Message -eq 'The selected location, category, event type or status is not valid.')
     $r = Invoke-Api 'POST' 'Event' 'SaveEvent' '' (Event-Body "$prefix Node Wrong" $catId $catId $plannedId $adminId $d3 $d3) $adminToken
     Add-Case 'E2-15' 'A category row used as the location (wrong node, -2)' '422' "$($r.Status)" ($r.Status -eq 422)
     $r = Invoke-Api 'POST' 'Event' 'SaveEvent' '' (Event-Body "$prefix Status Wrong" $locId $catId $statusB $adminId $d3 $d3) $adminToken
     Add-Case 'E2-16' 'A status of another organisation (-2)' '422' "$($r.Status)" ($r.Status -eq 422)
     $r = Invoke-Api 'POST' 'Event' 'SaveEvent' '' (Event-Body "$prefix Coord Other" $locId $catId $plannedId $admin2Id $d3 $d3) $adminToken
-    Add-Case 'E2-17' 'A coordinator of another organisation (-3)' '422 The Selected Coordinator Is Not Valid.' "$($r.Status) $($r.Message)" ($r.Status -eq 422 -and $r.Message -eq 'The Selected Coordinator Is Not Valid.')
+    Add-Case 'E2-17' 'A coordinator of another organisation (-3)' '422 The selected coordinator is not valid.' "$($r.Status) $($r.Message)" ($r.Status -eq 422 -and $r.Message -eq 'The selected coordinator is not valid.')
     $r = Invoke-Api 'POST' 'Event' 'SaveEvent' '' (Event-Body "$prefix Coord Off" $locId $catId $plannedId $inactiveId $d3 $d3) $adminToken
     Add-Case 'E2-18' 'A deleted legacy account (IsDeleted 1) as coordinator (-3)' '422' "$($r.Status)" ($r.Status -eq 422)
     $r = Invoke-Api 'POST' 'Event' 'SaveEvent' '' (Event-Body "$prefix Past Start" $locId $catId $plannedId $adminId $yesterday $yesterday) $adminToken
-    Add-Case 'E2-19' 'A start in the past (-5)' '422 The Start Must Not Be In The Past And The End Must Not Be Before The Start.' "$($r.Status) $($r.Message)" ($r.Status -eq 422 -and $r.Message -eq 'The Start Must Not Be In The Past And The End Must Not Be Before The Start.')
+    Add-Case 'E2-19' 'A start in the past (-5)' '422 The start must not be in the past and the end must not be before the start.' "$($r.Status) $($r.Message)" ($r.Status -eq 422 -and $r.Message -eq 'The start must not be in the past and the end must not be before the start.')
     $r = Invoke-Api 'POST' 'Event' 'SaveEvent' '' (Event-Body "$prefix Bad Zone" $locId $catId $plannedId $adminId $d3 $d3 'Mars Standard Time') $adminToken
     Add-Case 'E2-20' 'An unknown time zone (-5)' '422' "$($r.Status)" ($r.Status -eq 422)
     $r = Invoke-Api 'POST' 'Event' 'SaveEvent' '' (Event-Body "$prefix Completed New" $locId $catId $completedId $adminId $d3 $d3) $adminToken
-    Add-Case 'E2-21' 'Created as Completed before it started (-7)' '422 An Event Cannot Be Completed Before It Has Started.' "$($r.Status) $($r.Message)" ($r.Status -eq 422 -and $r.Message -eq 'An Event Cannot Be Completed Before It Has Started.')
+    Add-Case 'E2-21' 'Created as Completed before it started (-7)' '422 An event cannot be completed before it has started.' "$($r.Status) $($r.Message)" ($r.Status -eq 422 -and $r.Message -eq 'An event cannot be completed before it has started.')
     $r = Invoke-Api 'POST' 'Event' 'SaveEvent' '' (Event-Body "$prefix End Before" $locId $catId $plannedId $adminId $d3 $d3 'UTC' '12:00' '10:00') $adminToken
     Add-Case 'E2-22' 'End before start on one day (validator)' '400' "$($r.Status)" ($r.Status -eq 400)
     $r = Invoke-Api 'POST' 'Event' 'SaveEvent' '' (Event-Body "$prefix Bad Date" $locId $catId $plannedId $adminId '03/05/2099' $d3) $adminToken
@@ -378,13 +378,13 @@ SELECT 'ok';
 
     #region Get, update, isolation
     $r = Invoke-Api 'GET' 'Event' 'GetEventById' "id=$evA" $null $admin2Token
-    Add-Case 'E2-60' 'Another organisation asks for the event by id' '404 No Record Found.' "$($r.Status) $($r.Message)" ($r.Status -eq 404 -and $r.Message -eq 'No Record Found.')
+    Add-Case 'E2-60' 'Another organisation asks for the event by id' '404 No record found.' "$($r.Status) $($r.Message)" ($r.Status -eq 404 -and $r.Message -eq 'No record found.')
     $r = Invoke-Api 'GET' 'Event' 'GetEventById' 'id=99999999' $null $adminToken
     Add-Case 'E2-61' 'An event that does not exist' '404' "$($r.Status)" ($r.Status -eq 404)
     $upd = Event-Body "$prefix Created A2" $loc2Id $cat2Id $plannedId $staffId $d4 $d4 'Eastern Standard Time' '08:30' '09:45'
     $upd.description = 'Changed'; $upd.eventTypeId = $typeId
     $r = Invoke-Api 'PUT' 'Event' 'UpdateEvent' "id=$evA" $upd $adminToken
-    Add-Case 'E2-62' 'Update an event' '200 Updated Successfully.' "$($r.Status) $($r.Message)" ($r.Status -eq 200 -and $r.Message -eq 'Updated Successfully.')
+    Add-Case 'E2-62' 'Update an event' '200 Updated successfully.' "$($r.Status) $($r.Message)" ($r.Status -eq 200 -and $r.Message -eq 'Updated successfully.')
     $g = (Invoke-Api 'GET' 'Event' 'GetEventById' "id=$evA" $null $adminToken).Data
     $updatedBy = Get-Scalar "SELECT CAST(UpdatedBy AS varchar(12)) FROM dbo.Event WHERE Id = $evA"
     Add-Case 'E2-63' 'The change is stored and UpdatedBy is the user' "Created A2, Parish Hall, Eastern 08:30, UpdatedBy $adminId" "$($g.name), $($g.locationName), $($g.timeZoneId) $($g.startTime), UpdatedBy $updatedBy" ($g.name -eq "$prefix Created A2" -and $g.locationName -eq 'Parish Hall' -and $g.timeZoneId -eq 'Eastern Standard Time' -and $g.startTime -eq '08:30' -and $g.description -eq 'Changed' -and $updatedBy -eq "$adminId")
@@ -403,7 +403,7 @@ SELECT 'ok';
     $running.description = 'Edited while running'; $running.startDate = $runInfo.Data.startDate; $running.startTime = $runInfo.Data.startTime; $running.endDate = $runInfo.Data.endDate; $running.endTime = $runInfo.Data.endTime
     # $running holds the unchanged dates of an Ongoing event: the rule is Upcoming only, so the answer is 409.
     $r = Invoke-Api 'PUT' 'Event' 'UpdateEvent' "id=$ongoingA" $running $adminToken
-    Add-Case 'E2-68' 'A running (Ongoing) event cannot be edited (owner decision 2026-11-19: only an Upcoming event)' '409 Only An Upcoming Event Can Be Edited Or Deleted.' "$($r.Status) $($r.Message)" ($r.Status -eq 409 -and $r.Message -eq 'Only An Upcoming Event Can Be Edited Or Deleted.')
+    Add-Case 'E2-68' 'A running (Ongoing) event cannot be edited (owner decision 2026-11-19: only an Upcoming event)' '409 Only an upcoming event can be edited or deleted.' "$($r.Status) $($r.Message)" ($r.Status -eq 409 -and $r.Message -eq 'Only an upcoming event can be edited or deleted.')
     $greet = @{ greeting1 = 'Welcome all'; greeting2 = '' }
     $r = Invoke-Api 'PUT' 'Event' 'UpdateGreetings' "id=$evA" $greet $adminToken
     $g = (Invoke-Api 'GET' 'Event' 'GetEventById' "id=$evA" $null $adminToken).Data
@@ -416,13 +416,13 @@ SELECT 'ok';
 
     #region Status lifecycle and the Completed locks
     $r = Invoke-Api 'PUT' 'Event' 'UpdateEventStatus' "id=$evA" @{ statusId = $completedId } $adminToken
-    Add-Case 'E2-80' 'Complete an event that has not started (-7)' '422 An Event Cannot Be Completed Before It Has Started.' "$($r.Status) $($r.Message)" ($r.Status -eq 422 -and $r.Message -eq 'An Event Cannot Be Completed Before It Has Started.')
+    Add-Case 'E2-80' 'Complete an event that has not started (-7)' '422 An event cannot be completed before it has started.' "$($r.Status) $($r.Message)" ($r.Status -eq 422 -and $r.Message -eq 'An event cannot be completed before it has started.')
     $r = Invoke-Api 'PUT' 'Event' 'UpdateEventStatus' "id=$evA" @{ statusId = $statusB } $adminToken
     Add-Case 'E2-81' 'A status of another organisation (-2)' '422' "$($r.Status)" ($r.Status -eq 422)
     $r = Invoke-Api 'PUT' 'Event' 'UpdateEventStatus' "id=$evA" @{ statusId = 0 } $adminToken
     Add-Case 'E2-82' 'A missing status' '400' "$($r.Status)" ($r.Status -eq 400)
     $r = Invoke-Api 'PUT' 'Event' 'UpdateEventStatus' "id=$evA" @{ statusId = $cancelledId } $adminToken
-    Add-Case 'E2-83' 'Any other status change is free' '200 Updated Successfully.' "$($r.Status) $($r.Message)" ($r.Status -eq 200)
+    Add-Case 'E2-83' 'Any other status change is free' '200 Updated successfully.' "$($r.Status) $($r.Message)" ($r.Status -eq 200)
     Invoke-Api 'PUT' 'Event' 'UpdateEventStatus' "id=$evA" @{ statusId = $plannedId } $adminToken | Out-Null
     $png = New-ImageBytes 'png'
     $r = Upload-Images $pastC @(@{ Name = 'p.png'; Bytes = $png }) $adminToken
@@ -435,7 +435,7 @@ SELECT 'ok';
     Add-Case 'E2-85' 'The event reads as Completed' 'isCompleted true, statusName Completed' "$($c.isCompleted) $($c.statusName)" ($c.isCompleted -eq $true -and $c.statusName -eq 'Completed')
     $locked = Event-Body "$prefix Past C" $locId $catId $plannedId $adminId $c.startDate $c.endDate 'UTC' $c.startTime $c.endTime
     $r = Invoke-Api 'PUT' 'Event' 'UpdateEvent' "id=$pastC" $locked $adminToken
-    Add-Case 'E2-86' 'Update of a Completed event (-6)' '409 This Event Is Completed And Cannot Be Changed.' "$($r.Status) $($r.Message)" ($r.Status -eq 409 -and $r.Message -eq 'This Event Is Completed And Cannot Be Changed.')
+    Add-Case 'E2-86' 'Update of a Completed event (-6)' '409 This event is completed and cannot be changed.' "$($r.Status) $($r.Message)" ($r.Status -eq 409 -and $r.Message -eq 'This event is completed and cannot be changed.')
     $r = Invoke-Api 'PUT' 'Event' 'UpdateGreetings' "id=$pastC" @{ greeting1 = 'x'; greeting2 = 'y' } $adminToken
     Add-Case 'E2-87' 'Greetings of a Completed event (-6)' '409' "$($r.Status)" ($r.Status -eq 409)
     $r = Upload-Images $pastC @(@{ Name = 'n.png'; Bytes = $png }) $adminToken
@@ -460,12 +460,12 @@ SELECT 'ok';
     $r = Invoke-Api 'PUT' 'Event' 'UpdateEventStatus' "id=$pastC" @{ statusId = $plannedId } $adminToken
     Add-Case 'E2-96' 'Reopen: the status change is the one write a Completed event accepts' '200' "$($r.Status)" ($r.Status -eq 200)
     $r = Invoke-Api 'PUT' 'Event' 'UpdateEvent' "id=$pastC" $locked $adminToken
-    Add-Case 'E2-97' 'After the reopen a started event is still not editable (only an Upcoming event can be)' '409 Only An Upcoming Event Can Be Edited Or Deleted.' "$($r.Status) $($r.Message)" ($r.Status -eq 409 -and $r.Message -eq 'Only An Upcoming Event Can Be Edited Or Deleted.')
+    Add-Case 'E2-97' 'After the reopen a started event is still not editable (only an Upcoming event can be)' '409 Only an upcoming event can be edited or deleted.' "$($r.Status) $($r.Message)" ($r.Status -eq 409 -and $r.Message -eq 'Only an upcoming event can be edited or deleted.')
     #endregion
 
     #region Soft delete and re-use of the name
     $r = Invoke-Api 'DELETE' 'Event' 'DeleteEvent' "id=$evFund" $null $adminToken
-    Add-Case 'E2-100' 'Delete an event' '200 Deleted Successfully.' "$($r.Status) $($r.Message)" ($r.Status -eq 200 -and $r.Message -eq 'Deleted Successfully.')
+    Add-Case 'E2-100' 'Delete an event' '200 Deleted successfully.' "$($r.Status) $($r.Message)" ($r.Status -eq 200 -and $r.Message -eq 'Deleted successfully.')
     $flag = Get-Scalar "SELECT CAST(IsDeleted AS varchar(2)) FROM dbo.Event WHERE Id = $evFund"
     Add-Case 'E2-101' 'The row is kept and flagged (soft delete)' 'IsDeleted 1' "$flag" ($flag -eq '1')
     $r = Invoke-Api 'GET' 'Event' 'GetEventById' "id=$evFund" $null $adminToken
@@ -485,7 +485,7 @@ SELECT 'ok';
     $jpg = New-ImageBytes 'jpeg'
     $r = Upload-Images $evA @(@{ Name = '../../evil name.PNG'; Bytes = $png }, @{ Name = 'cover.jpg'; Bytes = $jpg }) $adminToken
     $ids = @($r.Data)
-    Add-Case 'E2-110' 'Upload two images (a hostile client name is ignored)' '201 Saved Successfully., two ids' "$($r.Status) $($r.Message) ids=$($ids -join ',')" ($r.Status -eq 201 -and $r.Message -eq 'Saved Successfully.' -and $ids.Count -eq 2)
+    Add-Case 'E2-110' 'Upload two images (a hostile client name is ignored)' '201 Saved successfully., two ids' "$($r.Status) $($r.Message) ids=$($ids -join ',')" ($r.Status -eq 201 -and $r.Message -eq 'Saved successfully.' -and $ids.Count -eq 2)
     $names = @(Invoke-Sql "SELECT FileName FROM Event.EventImage WHERE EventId = $evA ORDER BY SortOrder" | Where-Object { $_ -ne '' })
     foreach ($n in $names) { $trackedFiles.Add("I|$($n.Trim())") }
     Add-Case 'E2-111' 'Files are named by the server: a GUID and the extension, no client name' '32 hex characters + .png / .jpg' "$($names -join ', ')" ($names.Count -eq 2 -and $names[0].Trim() -match '^[0-9a-f]{32}\.png$' -and $names[1].Trim() -match '^[0-9a-f]{32}\.jpg$')
@@ -509,12 +509,12 @@ SELECT 'ok';
     $r = Upload-Images $evA @(@{ Name = 'mismatch.jpg'; Bytes = $png }) $adminToken
     Add-Case 'E2-121' 'A PNG sent with a .jpg extension' '400' "$($r.Status)" ($r.Status -eq 400)
     $r = Upload-Images $evA @(@{ Name = 'big.png'; Bytes = (New-ImageBytes 'png' (2 * 1024 * 1024 + 1)) }) $adminToken
-    Add-Case 'E2-122' 'An image over 2 MB' '400 Each Image Must Be At Most 2 MB.' "$($r.Status) $($r.Message)" ($r.Status -eq 400)
+    Add-Case 'E2-122' 'An image over 2 MB' '400 Each image must be at most 2 MB.' "$($r.Status) $($r.Message)" ($r.Status -eq 400)
     $r = Upload-Images $evA @(@{ Name = ('n' * 97 + '.png'); Bytes = $png }) $adminToken
     Add-Case 'E2-123' 'A client file name over 100 characters' '400' "$($r.Status)" ($r.Status -eq 400)
     $eleven = @(1..11 | ForEach-Object { @{ Name = "i$_.png"; Bytes = $png } })
     $r = Upload-Images $evA $eleven $adminToken
-    Add-Case 'E2-124' 'Eleven files in one request' '400 At Most 10 Images Can Be Uploaded At Once.' "$($r.Status)" ($r.Status -eq 400)
+    Add-Case 'E2-124' 'Eleven files in one request' '400 At most 10 images can be uploaded at once.' "$($r.Status)" ($r.Status -eq 400)
     $r = Invoke-Api 'POST' 'EventFile' 'UploadEventImages' "eventId=$evA" $null $adminToken (New-Multipart @())
     Add-Case 'E2-125' 'An upload with no file' '400' "$($r.Status)" ($r.Status -eq 400)
     $count = [int](Get-Scalar "SELECT COUNT(*) FROM Event.EventImage WHERE EventId = $evA")
@@ -526,7 +526,7 @@ SELECT 'ok';
     $r = Upload-Images $evA @(@{ Name = 'eleventh.png'; Bytes = $png }) $adminToken
     $count = [int](Get-Scalar "SELECT COUNT(*) FROM Event.EventImage WHERE EventId = $evA")
     $strays = Get-Strays
-    Add-Case 'E2-128' 'The 11th image (-8)' '422 An Event Can Have At Most 10 Images., still 10 rows, no stray file' "$($r.Status) $($r.Message) rows=$count strays=$strays" ($r.Status -eq 422 -and $r.Message -eq 'An Event Can Have At Most 10 Images.' -and $count -eq 10 -and $strays -eq 0)
+    Add-Case 'E2-128' 'The 11th image (-8)' '422 An event can have at most 10 images., still 10 rows, no stray file' "$($r.Status) $($r.Message) rows=$count strays=$strays" ($r.Status -eq 422 -and $r.Message -eq 'An event can have at most 10 images.' -and $count -eq 10 -and $strays -eq 0)
     $r = Upload-Images $evA @(@{ Name = 'x.png'; Bytes = $png }) $admin2Token
     Add-Case 'E2-129' 'Another organisation uploads to the event' '404' "$($r.Status)" ($r.Status -eq 404)
     $r = Invoke-Api 'DELETE' 'EventFile' 'DeleteEventImage' "eventId=$evA&imageId=$($ids[0])" $null $adminToken
@@ -544,7 +544,7 @@ SELECT 'ok';
     $r = Invoke-Api 'GET' 'EventFile' 'GetOrganizerLogo' "eventId=$evJ" $null $adminToken
     Add-Case 'E2-140' 'An event without a logo' '404' "$($r.Status)" ($r.Status -eq 404)
     $r = Upload-Logo $evJ 'logo.png' $png $adminToken
-    Add-Case 'E2-141' 'Upload the organizer logo' '200 Saved Successfully.' "$($r.Status) $($r.Message)" ($r.Status -eq 200 -and $r.Message -eq 'Saved Successfully.')
+    Add-Case 'E2-141' 'Upload the organizer logo' '200 Saved successfully.' "$($r.Status) $($r.Message)" ($r.Status -eq 200 -and $r.Message -eq 'Saved successfully.')
     $r = Invoke-Api 'GET' 'EventFile' 'GetOrganizerLogo' "eventId=$evJ" $null $adminToken
     Add-Case 'E2-142' 'Serve the logo' '200 image/png, the same bytes' "$($r.Status) $($r.ContentType) $($r.Bytes.Length)" ($r.Status -eq 200 -and $r.ContentType -eq 'image/png' -and $r.Bytes.Length -eq $png.Length)
     $logoOld = Get-Scalar "SELECT OrganizerLogoFileName FROM Event.EventDetail WHERE EventId = $evJ"
@@ -571,7 +571,7 @@ SELECT 'ok';
     Add-Case 'E2-150' 'The settings of a new event: nine switches on' '200; all true, eventName, isCompleted false, isFundRaising false, modeOfEvent 1' "$($r.Status) $($sw.eventName) completed=$($sw.isCompleted) fund=$($sw.isFundRaising) mode=$($sw.modeOfEvent)" ($r.Status -eq 200 -and $sw.checklistEnabled -and $sw.budgetEnabled -and $sw.donationEnabled -and $sw.inKindGiftsEnabled -and $sw.registrationFormEnabled -and $sw.discountsEnabled -and $sw.sponsorsEnabled -and $sw.speakersEnabled -and $sw.photoGalleryEnabled -and $sw.eventName -eq "$prefix Json" -and $sw.isCompleted -eq $false -and $sw.modeOfEvent -eq 1)
     $s9 = @{ checklistEnabled = $false; budgetEnabled = $true; donationEnabled = $false; inKindGiftsEnabled = $true; registrationFormEnabled = $true; discountsEnabled = $false; sponsorsEnabled = $true; speakersEnabled = $false; photoGalleryEnabled = $true }
     $r = Invoke-Api 'PUT' 'EventSetting' 'UpdateEventSetting' "eventId=$evJ" $s9 $adminToken
-    Add-Case 'E2-151' 'Update the switches' '200 Updated Successfully.' "$($r.Status) $($r.Message)" ($r.Status -eq 200 -and $r.Message -eq 'Updated Successfully.')
+    Add-Case 'E2-151' 'Update the switches' '200 Updated successfully.' "$($r.Status) $($r.Message)" ($r.Status -eq 200 -and $r.Message -eq 'Updated successfully.')
     $sw = (Invoke-Api 'GET' 'EventSetting' 'GetEventSetting' "eventId=$evJ" $null $adminToken).Data
     Add-Case 'E2-152' 'The switches are stored' 'checklist, donation, discounts, speakers off; budget on' "$($sw.checklistEnabled) $($sw.donationEnabled) $($sw.discountsEnabled) $($sw.speakersEnabled) $($sw.budgetEnabled)" (-not $sw.checklistEnabled -and -not $sw.donationEnabled -and -not $sw.discountsEnabled -and -not $sw.speakersEnabled -and $sw.budgetEnabled)
     $r = Invoke-Api 'GET' 'EventSetting' 'GetEventSetting' "eventId=$evJ" $null $admin2Token
@@ -589,7 +589,7 @@ SELECT 'ok';
     $usState = [int](Invoke-Api 'GET' 'OrganizationProfile' 'GetOrganizationProfileOptions' 'countryId=1' $null $adminToken).Data.states[0].id
     $profile = @{ organizationName = 'E2E Organization'; addressLine1 = '2 Main Street'; addressLine2 = 'Suite 4'; city = 'Springfield'; stateId = $usState; zipCode = '62704'; countryId = 1; phone = '(555) 123-4567'; email = "org$domain"; webAddress = 'https://org.example.org'; twitter = 'https://twitter.com/e2e'; facebook = 'https://facebook.com/e2e' }
     $r = Invoke-Api 'PUT' 'OrganizationProfile' 'SaveOrganizationProfile' '' $profile $adminToken
-    Add-Case 'E2-161' 'Save the profile' '200 Saved Successfully.' "$($r.Status) $($r.Message)" ($r.Status -eq 200 -and $r.Message -eq 'Saved Successfully.')
+    Add-Case 'E2-161' 'Save the profile' '200 Saved successfully.' "$($r.Status) $($r.Message)" ($r.Status -eq 200 -and $r.Message -eq 'Saved successfully.')
     $pr = (Invoke-Api 'GET' 'OrganizationProfile' 'GetOrganizationProfile' '' $null $adminToken).Data
     Add-Case 'E2-162' 'The saved profile is read back, no longer pre-filled' 'E2E Organization, Springfield, state, not pre-filled' "$($pr.organizationName) $($pr.city) $($pr.stateId) prefilled=$($pr.isPrefilled)" ($pr.organizationName -eq 'E2E Organization' -and $pr.city -eq 'Springfield' -and $pr.stateId -eq $usState -and $pr.isPrefilled -eq $false -and $pr.twitter -eq 'https://twitter.com/e2e')
     $profile.organizationName = 'E2E Organization Two'
@@ -600,10 +600,10 @@ SELECT 'ok';
     Add-Case 'E2-164' 'Another organisation has its own (pre-filled) profile; no country match gives 0' "name E2E Org $tag B, pre-filled, country 0" "$($other.organizationName) prefilled=$($other.isPrefilled) country=$($other.countryId)" ($other.organizationName -eq "E2E Org $tag B" -and $other.isPrefilled -eq $true -and $other.countryId -eq 0)
     $profile.stateId = 99999999
     $r = Invoke-Api 'PUT' 'OrganizationProfile' 'SaveOrganizationProfile' '' $profile $adminToken
-    Add-Case 'E2-165' 'A state that is not a state of the country (-2)' '422 The State Does Not Belong To The Selected Country.' "$($r.Status) $($r.Message)" ($r.Status -eq 422 -and $r.Message -eq 'The State Does Not Belong To The Selected Country.')
+    Add-Case 'E2-165' 'A state that is not a state of the country (-2)' '422 The state does not belong to the selected country.' "$($r.Status) $($r.Message)" ($r.Status -eq 422 -and $r.Message -eq 'The state does not belong to the selected country.')
     $profile.stateId = $null
     $r = Invoke-Api 'PUT' 'OrganizationProfile' 'SaveOrganizationProfile' '' $profile $adminToken
-    Add-Case 'E2-166' 'No state for a country that has states (-3)' '422 State Is Required For This Country.' "$($r.Status) $($r.Message)" ($r.Status -eq 422 -and $r.Message -eq 'State Is Required For This Country.')
+    Add-Case 'E2-166' 'No state for a country that has states (-3)' '422 State is required for this country.' "$($r.Status) $($r.Message)" ($r.Status -eq 422 -and $r.Message -eq 'State is required for this country.')
     $noStates = [int](@((Invoke-Api 'GET' 'OrganizationProfile' 'GetOrganizationProfileOptions' 'countryId=1' $null $adminToken).Data.countries | Where-Object { $_.hasStates -eq $false })[0].id)
     $profile.countryId = $noStates
     $r = Invoke-Api 'PUT' 'OrganizationProfile' 'SaveOrganizationProfile' '' $profile $adminToken
@@ -754,7 +754,7 @@ SELECT 'ok';
     Add-Case 'ED-E1' 'An event of organisation B is invisible to organisation A (get, list, delete, settings, status) and visible to B' 'B creates 201; A: 404, total 0, 404, 404, 404; B reads 200; event stays IsDeleted 0' "create=$($rB.Status) get=$($g1.Status) list=$($g2.Data.totalCount) delete=$($g3.Status) settings=$($g4.Status) status=$($g5.Status) B reads=$($g6.Status) IsDeleted=$flagB" ($rB.Status -eq 201 -and $g1.Status -eq 404 -and $g2.Data.totalCount -eq 0 -and $g3.Status -eq 404 -and $g4.Status -eq 404 -and $g5.Status -eq 404 -and $g6.Status -eq 200 -and $flagB -eq '0')
     # ED-E2: an organiser whose licence has already ended cannot sign in
     $r = Invoke-Api 'POST' 'Authentication' 'SignIn' '' @{ email = $mail.mgrE; password = $passOther } ''
-    Add-Case 'ED-E2' 'Organiser of an organisation whose EMS licence ended is refused at sign-in' '403 Your Account Is Disabled. Contact Your Administrator.' "$($r.Status) $($r.Message)" ($r.Status -eq 403 -and $r.Message -eq 'Your Account Is Disabled. Contact Your Administrator.')
+    Add-Case 'ED-E2' 'Organiser of an organisation whose EMS licence ended is refused at sign-in' '403 Your account is disabled. Contact your administrator.' "$($r.Status) $($r.Message)" ($r.Status -eq 403 -and $r.Message -eq 'Your account is disabled. Contact your administrator.')
     # ED-E3: a token issued while the licence was valid stops working when the licence ends (only this run's organisation D row is changed)
     $r0 = Invoke-Api 'GET' 'Event' 'GetEvents' 'pageSize=5' $null $mgrDToken
     Invoke-Sql "UPDATE dbo.Organizations SET DMSEndDate = DATEADD(day, -1, CAST(GETDATE() AS date)) WHERE OrganizationId = $orgD AND OrganizationName = 'E2E Org $tag D'" | Out-Null

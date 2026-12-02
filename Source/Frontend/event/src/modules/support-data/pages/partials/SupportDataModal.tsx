@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Save, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
@@ -33,10 +33,15 @@ function SupportDataForm({ node, row, pageTitle, onClose }: SupportDataFormProps
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<SupportDataFormValues>({
+  const { control, handleSubmit, watch, formState: { isSubmitting } } = useForm<SupportDataFormValues>({
     resolver: zodResolver(supportDataSchema(node.label)),
     defaultValues: row ? toFormValues(row) : emptySupportData(),
   })
+  // A refused save (for example a duplicate name) stays until the person edits the name; then the old banner is cleared.
+  useEffect(() => {
+    const subscription = watch(() => { setFormError(undefined) })
+    return () => { subscription.unsubscribe() }
+  }, [watch])
   //#endregion
 
   //#region Handlers

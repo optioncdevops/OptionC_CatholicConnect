@@ -146,6 +146,11 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.Event
         public string? Tags { get; set; }
 
         /// <summary>
+        /// Gets or sets the meeting link of an online event, or null.
+        /// </summary>
+        public string? MeetingLink { get; set; }
+
+        /// <summary>
         /// Gets or sets a value indicating whether the event is a fund-raising event.
         /// </summary>
         public bool IsFundRaising { get; set; }
