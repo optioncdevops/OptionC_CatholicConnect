@@ -24,6 +24,9 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.CertificateTemplate
         [Theory]
         [InlineData(nameof(CertificateTemplateController.GetCertificateTemplates))]
         [InlineData(nameof(CertificateTemplateController.SaveCertificateTemplate))]
+        [InlineData(nameof(CertificateTemplateController.GetCertificateTemplateImage))]
+        [InlineData(nameof(CertificateTemplateController.SaveCustomCertificateTemplate))]
+        [InlineData(nameof(CertificateTemplateController.DeleteCustomCertificateTemplate))]
         public void SettingsActions_RequireTheReportSettingsRight(string action)
         {
             var access = typeof(CertificateTemplateController).GetMethod(action)!.GetCustomAttribute<FeatureAccessAttribute>();
@@ -45,6 +48,103 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.CertificateTemplate
             Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(typeof(CertificateTemplateController), nameof(CertificateTemplateController.GetCertificateTemplates)));
             Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(typeof(CertificateTemplateController), nameof(CertificateTemplateController.GetSelectedCertificateTemplates)));
             Assert.Single(ActionResults.AttributesOf<HttpPutAttribute>(typeof(CertificateTemplateController), nameof(CertificateTemplateController.SaveCertificateTemplate)));
+            Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(typeof(CertificateTemplateController), nameof(CertificateTemplateController.GetCertificateTemplateImage)));
+            Assert.Single(ActionResults.AttributesOf<HttpPostAttribute>(typeof(CertificateTemplateController), nameof(CertificateTemplateController.SaveCustomCertificateTemplate)));
+            Assert.Single(ActionResults.AttributesOf<HttpDeleteAttribute>(typeof(CertificateTemplateController), nameof(CertificateTemplateController.DeleteCustomCertificateTemplate)));
+        }
+
+        [Fact]
+        public void SaveCustomCertificateTemplate_ReadsItsBodyAsAForm()
+        {
+            var parameter = typeof(CertificateTemplateController).GetMethod(nameof(CertificateTemplateController.SaveCustomCertificateTemplate))!.GetParameters().Single();
+
+            Assert.NotNull(parameter.GetCustomAttribute<FromFormAttribute>());
+        }
+
+        [Fact]
+        public void CustomTemplateRequest_DoesNotCarryAParishAnAuditValueOrAFileName()
+        {
+            string[] names = [.. typeof(CustomCertificateTemplateDTO).GetProperties().Select(property => property.Name)];
+
+            Assert.DoesNotContain("ParishId", names);
+            Assert.DoesNotContain("CreatedBy", names);
+            Assert.DoesNotContain("StoredFileName", names);
+        }
+
+        [Fact]
+        public async Task GetCertificateTemplateImage_ServiceReturnsAFile_ReturnsTheImageFile()
+        {
+            byte[] content = [1, 2, 3];
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.Success, ResultData = new FileDownloadResult { Content = content, ContentType = "image/png" } };
+
+            var result = await Controller().GetCertificateTemplateImage(1001);
+
+            var file = Assert.IsType<FileContentResult>(result);
+            Assert.Equal("image/png", file.ContentType);
+            Assert.Equal(content, file.FileContents);
+            Assert.Equal([nameof(ICertificateTemplateService.GetTemplateImageAsync)], _service.Calls);
+            Assert.Equal(1001, _service.LastArgument);
+        }
+
+        [Fact]
+        public async Task GetCertificateTemplateImage_ServiceAnswersNotFound_Returns404()
+        {
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.NotFound, StatusMessage = ErrorMessages.NoRecordFound };
+
+            var result = await Controller().GetCertificateTemplateImage(1);
+
+            Assert.Equal(StatusCodes.Status404NotFound, ActionResults.StatusOf(result));
+        }
+
+        [Fact]
+        public async Task SaveCustomCertificateTemplate_ServiceCreates_Returns201AndPassesTheBody()
+        {
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.Created, StatusMessage = ErrorMessages.SavedSuccessfully, ResultData = 1001 };
+            var input = new CustomCertificateTemplateDTO { SacramentType = 1, Name = "Classic" };
+
+            var result = await Controller().SaveCustomCertificateTemplate(input);
+
+            Assert.Equal(StatusCodes.Status201Created, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(ICertificateTemplateService.AddCustomTemplateAsync)], _service.Calls);
+            Assert.Same(input, _service.LastArgument);
+        }
+
+        [Theory]
+        [InlineData(ErrorCodes.BadRequest, StatusCodes.Status400BadRequest)]
+        [InlineData(ErrorCodes.NotFound, StatusCodes.Status404NotFound)]
+        [InlineData(ErrorCodes.Conflict, StatusCodes.Status409Conflict)]
+        [InlineData(ErrorCodes.InternalServerError, StatusCodes.Status500InternalServerError)]
+        public async Task SaveCustomCertificateTemplate_ServiceRefuses_ReturnsTheMappedStatus(int code, int http)
+        {
+            _service.Answer = new ResultArgs { StatusCode = code, StatusMessage = ErrorMessages.SaveFailed };
+
+            var result = await Controller().SaveCustomCertificateTemplate(new CustomCertificateTemplateDTO());
+
+            Assert.Equal(http, ActionResults.StatusOf(result));
+        }
+
+        [Fact]
+        public async Task DeleteCustomCertificateTemplate_ServiceSucceeds_ReturnsOkAndPassesTheId()
+        {
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.Success, StatusMessage = ErrorMessages.DeleteSuccess };
+
+            var result = await Controller().DeleteCustomCertificateTemplate(1001);
+
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(ICertificateTemplateService.DeleteCustomTemplateAsync)], _service.Calls);
+            Assert.Equal(1001, _service.LastArgument);
+        }
+
+        [Theory]
+        [InlineData(ErrorCodes.NotFound, StatusCodes.Status404NotFound)]
+        [InlineData(ErrorCodes.InternalServerError, StatusCodes.Status500InternalServerError)]
+        public async Task DeleteCustomCertificateTemplate_ServiceRefuses_ReturnsTheMappedStatus(int code, int http)
+        {
+            _service.Answer = new ResultArgs { StatusCode = code, StatusMessage = ErrorMessages.DeleteFailed };
+
+            var result = await Controller().DeleteCustomCertificateTemplate(1);
+
+            Assert.Equal(http, ActionResults.StatusOf(result));
         }
 
         [Fact]

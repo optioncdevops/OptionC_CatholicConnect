@@ -154,6 +154,24 @@ namespace CatholicConnect.Parish.API.Constants
 
             /// <summary>Description of SaveCertificateTemplate.</summary>
             public const string SaveCertificateTemplateDescription = "Sets the template the parish prints one sacrament certificate with.";
+
+            /// <summary>Summary of GetCertificateTemplateImage.</summary>
+            public const string GetCertificateTemplateImageSummary = "Get a template image";
+
+            /// <summary>Description of GetCertificateTemplateImage.</summary>
+            public const string GetCertificateTemplateImageDescription = "Returns the preview image of a certificate template the parish may use as a PNG or JPEG file.";
+
+            /// <summary>Summary of SaveCustomCertificateTemplate.</summary>
+            public const string SaveCustomCertificateTemplateSummary = "Add a custom template";
+
+            /// <summary>Description of SaveCustomCertificateTemplate.</summary>
+            public const string SaveCustomCertificateTemplateDescription = "Adds a custom certificate template of the parish for one sacrament with its name, description and required preview image.";
+
+            /// <summary>Summary of DeleteCustomCertificateTemplate.</summary>
+            public const string DeleteCustomCertificateTemplateSummary = "Delete a custom template";
+
+            /// <summary>Description of DeleteCustomCertificateTemplate.</summary>
+            public const string DeleteCustomCertificateTemplateDescription = "Deletes a custom certificate template of the parish and its image; a sacrament that printed with it falls back to the default template.";
         }
 
         /// <summary>

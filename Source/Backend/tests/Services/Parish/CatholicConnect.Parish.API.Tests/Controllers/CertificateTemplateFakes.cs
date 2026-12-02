@@ -46,5 +46,29 @@ namespace CatholicConnect.Parish.API.Tests.Controllers
         {
             return Record(nameof(SaveTemplateAsync), input);
         }
+
+        /// <summary>Records GetTemplateImageAsync and its id.</summary>
+        /// <param name="templateId">The template identifier.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetTemplateImageAsync(int templateId)
+        {
+            return Record(nameof(GetTemplateImageAsync), templateId);
+        }
+
+        /// <summary>Records AddCustomTemplateAsync and its input.</summary>
+        /// <param name="input">The custom template.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> AddCustomTemplateAsync(CustomCertificateTemplateDTO input)
+        {
+            return Record(nameof(AddCustomTemplateAsync), input);
+        }
+
+        /// <summary>Records DeleteCustomTemplateAsync and its id.</summary>
+        /// <param name="templateId">The template identifier.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> DeleteCustomTemplateAsync(int templateId)
+        {
+            return Record(nameof(DeleteCustomTemplateAsync), templateId);
+        }
     }
 }

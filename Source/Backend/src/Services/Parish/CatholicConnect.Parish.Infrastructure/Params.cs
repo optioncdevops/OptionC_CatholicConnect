@@ -205,6 +205,15 @@ namespace CatholicConnect.Parish.Infrastructure
 
             /// <summary>The chosen template (int, Parish.CertificateTemplate.Id).</summary>
             public const string TemplateId = "@TemplateId";
+
+            /// <summary>The short description of a custom template (nvarchar(300)).</summary>
+            public const string Description = "@Description";
+
+            /// <summary>The name the preview image of a custom template was uploaded under (nvarchar(255)).</summary>
+            public const string OriginalFileName = "@OriginalFileName";
+
+            /// <summary>The server-chosen name of the preview image of a custom template (nvarchar(100)).</summary>
+            public const string StoredFileName = "@StoredFileName";
         }
 
         /// <summary>

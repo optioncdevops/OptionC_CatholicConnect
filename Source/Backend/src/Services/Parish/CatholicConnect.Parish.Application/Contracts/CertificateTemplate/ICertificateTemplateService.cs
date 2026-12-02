@@ -19,7 +19,25 @@ namespace CatholicConnect.Parish.Application.Contracts.CertificateTemplate
         /// <returns>The result with a List of SelectedCertificateTemplateResult.</returns>
         Task<ResultArgs> GetSelectedTemplatesAsync();
 
+        /// <summary>
+        /// Returns the preview image of a template the parish may use, as a file.
+        /// </summary>
+        /// <param name="templateId">The template identifier.</param>
+        /// <returns>The result with a FileDownloadResult.</returns>
+        Task<ResultArgs> GetTemplateImageAsync(int templateId);
+
         #endregion GET Methods
+
+        #region POST Methods
+
+        /// <summary>
+        /// Stores the preview image and adds a custom template of the parish.
+        /// </summary>
+        /// <param name="input">The sacrament, name, description and image.</param>
+        /// <returns>The result with the new template id and the API's message.</returns>
+        Task<ResultArgs> AddCustomTemplateAsync(CustomCertificateTemplateDTO input);
+
+        #endregion POST Methods
 
         #region PUT Methods
 
@@ -31,5 +49,16 @@ namespace CatholicConnect.Parish.Application.Contracts.CertificateTemplate
         Task<ResultArgs> SaveTemplateAsync(CertificateTemplateDTO input);
 
         #endregion PUT Methods
+
+        #region DELETE Methods
+
+        /// <summary>
+        /// Deletes a custom template of the parish and its preview image.
+        /// </summary>
+        /// <param name="templateId">The template identifier.</param>
+        /// <returns>The result with the API's message.</returns>
+        Task<ResultArgs> DeleteCustomTemplateAsync(int templateId);
+
+        #endregion DELETE Methods
     }
 }

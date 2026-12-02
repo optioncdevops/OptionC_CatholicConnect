@@ -1235,6 +1235,15 @@ namespace CatholicConnect.Unified
             /// <summary>Saves the certificate template of one sacrament (CertificateTemplateController, Report Settings).</summary>
             public const string SaveCertificateTemplate = nameof(SaveCertificateTemplate);
 
+            /// <summary>Returns the preview image of a certificate template (CertificateTemplateController, Report Settings).</summary>
+            public const string GetCertificateTemplateImage = nameof(GetCertificateTemplateImage);
+
+            /// <summary>Adds a custom certificate template with its preview image (CertificateTemplateController, Report Settings).</summary>
+            public const string SaveCustomCertificateTemplate = nameof(SaveCustomCertificateTemplate);
+
+            /// <summary>Deletes a custom certificate template of the parish (CertificateTemplateController, Report Settings).</summary>
+            public const string DeleteCustomCertificateTemplate = nameof(DeleteCustomCertificateTemplate);
+
             /// <summary>Returns one banner image of the parish (ParishSettingController), or the banner of a news item (NewsController) or an event (ChurchEventController).</summary>
             public const string GetBanner = nameof(GetBanner);
 

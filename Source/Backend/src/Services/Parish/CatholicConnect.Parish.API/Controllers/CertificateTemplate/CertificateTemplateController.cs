@@ -61,7 +61,65 @@ namespace CatholicConnect.Parish.API.Controllers.CertificateTemplate
             return ApiResultArgs(await service.GetSelectedTemplatesAsync(), APIHttpType.HttpGet);
         }
 
+        /// <summary>
+        /// Returns the preview image of a certificate template as an image file.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Show the image on a template tile of the Report Settings page; the browser never receives a file path.
+        /// Request Flow: Client API GET -> CertificateTemplateController.GetCertificateTemplateImage() -> ICertificateTemplateService.GetTemplateImageAsync() -> Database and file folder.
+        /// Validation Details: FeatureAccessFilter checks the right on Report Settings.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls ICertificateTemplateService.GetTemplateImageAsync().
+        /// Response Details: The image file (image/png or image/jpeg) with status 200, or the ResultArgs envelope with 401, 403, 404, 500.
+        /// </remarks>
+        /// <param name="id">The template identifier.</param>
+        /// <returns>The image.</returns>
+        /// <response code="200">The image.</response>
+        /// <response code="403">No right on the feature.</response>
+        /// <response code="404">No image, or a template of another parish.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpGet]
+        [ActionName(ApiActionName.Parish.GetCertificateTemplateImage)]
+        [FeatureAccess(ParishFeature.ReportSettings)]
+        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.CertificateTemplate.GetCertificateTemplateImageSummary, Description = ParishSwaggerOperationDocs.CertificateTemplate.GetCertificateTemplateImageDescription)]
+        public async Task<IActionResult> GetCertificateTemplateImage([FromQuery] int id)
+        {
+            return ApiFileResultArgs(await service.GetTemplateImageAsync(id), APIHttpType.HttpGet);
+        }
+
         #endregion GET Methods
+
+        #region POST Methods
+
+        /// <summary>
+        /// Adds a custom certificate template of the parish with its preview image.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Save action of the Add Template page of Report Settings.
+        /// Request Flow: Client API POST (multipart) -> CertificateTemplateController.SaveCustomCertificateTemplate() -> ICertificateTemplateService.AddCustomTemplateAsync() -> File folder and Database.
+        /// Validation Details: CustomCertificateTemplateDTOValidator (400 before the action); FeatureAccessFilter checks Read/Write on Report Settings.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls ICertificateTemplateService.AddCustomTemplateAsync().
+        /// Response Details: Standard ResultArgs holding the new template id with status 201, or 400, 401, 403, 404, 409, 500.
+        /// </remarks>
+        /// <param name="input">The sacrament, name, description and image.</param>
+        /// <returns>The new template identifier.</returns>
+        /// <response code="201">Saved Successfully.</response>
+        /// <response code="400">The form is invalid or the image is missing, too large, or not a PNG or JPEG.</response>
+        /// <response code="403">No Read/Write right on the feature.</response>
+        /// <response code="404">The parish no longer exists.</response>
+        /// <response code="409">The parish already has a template of that name for the sacrament.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPost]
+        [ActionName(ApiActionName.Parish.SaveCustomCertificateTemplate)]
+        [FeatureAccess(ParishFeature.ReportSettings)]
+        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.CertificateTemplate.SaveCustomCertificateTemplateSummary, Description = ParishSwaggerOperationDocs.CertificateTemplate.SaveCustomCertificateTemplateDescription)]
+        public async Task<IActionResult> SaveCustomCertificateTemplate([FromForm] CustomCertificateTemplateDTO input)
+        {
+            return ApiResultArgs(await service.AddCustomTemplateAsync(input), APIHttpType.HttpPost);
+        }
+
+        #endregion POST Methods
 
         #region PUT Methods
 
@@ -94,5 +152,35 @@ namespace CatholicConnect.Parish.API.Controllers.CertificateTemplate
         }
 
         #endregion PUT Methods
+
+        #region DELETE Methods
+
+        /// <summary>
+        /// Deletes a custom certificate template of the parish and its preview image.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The delete action of a custom template tile on the Report Settings page.
+        /// Request Flow: Client API DELETE -> CertificateTemplateController.DeleteCustomCertificateTemplate() -> ICertificateTemplateService.DeleteCustomTemplateAsync() -> Database and file folder.
+        /// Validation Details: FeatureAccessFilter checks Read/Write on Report Settings.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls ICertificateTemplateService.DeleteCustomTemplateAsync().
+        /// Response Details: Standard ResultArgs with status 200, or 401, 403, 404, 500.
+        /// </remarks>
+        /// <param name="id">The template identifier.</param>
+        /// <returns>The API's message.</returns>
+        /// <response code="200">Deleted Successfully.</response>
+        /// <response code="403">No Read/Write right on the feature.</response>
+        /// <response code="404">No such custom template in the parish (a catalog layout cannot be deleted).</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpDelete]
+        [ActionName(ApiActionName.Parish.DeleteCustomCertificateTemplate)]
+        [FeatureAccess(ParishFeature.ReportSettings)]
+        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.CertificateTemplate.DeleteCustomCertificateTemplateSummary, Description = ParishSwaggerOperationDocs.CertificateTemplate.DeleteCustomCertificateTemplateDescription)]
+        public async Task<IActionResult> DeleteCustomCertificateTemplate([FromQuery] int id)
+        {
+            return ApiResultArgs(await service.DeleteCustomTemplateAsync(id), APIHttpType.HttpDelete);
+        }
+
+        #endregion DELETE Methods
     }
 }
