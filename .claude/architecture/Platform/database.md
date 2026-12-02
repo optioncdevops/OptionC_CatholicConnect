@@ -260,7 +260,7 @@ Role Details (2026-11-30): `Source/Database/2.Script/636_ParishAcutis_Role_Manag
 
 Customers Type (2026-11-30): `Source/Database/2.Script/635_ParishAcutis_DioceseParish_CustomersType.sql` adds `CustomersType` to `dbo.Diocese` and `dbo.Parish`, `BishopName`, `ParishPriest`, nullable Parish dates, `ParishAcutis.usp_Dashboard_Manage`, and re-creates `usp_Diocese_Manage` / `usp_Parish_Manage` from the deployed text; see `ParishAcutis/database.md`.
 
-Parish code clean-up (2026-12-01): script `637_dbo_Parish_Code_SingleHyphen.sql` (written, NOT applied) turns `MIG--nnnn` parish codes into `MIG-nnnn`, guarded by `UX_Parish_DioceseId_Code`; see the `2.Script` README.
+Parish code clean-up (2026-12-01): script `637_dbo_Parish_Code_SingleHyphen.sql` (applied to the development database on 2026-12-01: 17,981 codes changed) turns `MIG--nnnn` parish codes into `MIG-nnnn`, guarded by `UX_Parish_DioceseId_Code`; see the `2.Script` README.
 
 System roles in the Acutis User Rights page (2026-12-01, owner decision): a role added in the Acutis system (`dbo.Role` with no diocese and no parish) is a SYSTEM ROLE for every diocese and every parish. The Acutis page `/user-rights` therefore has NO Diocese and NO Parish select: Portal (Acutis, Diocese, Parish) and Role only; for the Diocese and Parish portals it lists the system roles only and a save applies to ALL dioceses or ALL parishes. Script 612 (`@ApplyToAll`, the text already deployed; the repository keeps it once, as `dev`'s 612), and 640 and 641 (system role read only in the Diocese and Parish procedures): see `../ParishAcutis/database.md`. Next free script number: 642 (2026-12-01, after the merge of `dev`: 617 to 634 are `dev`'s, 635 to 641 are the ParishAcutis scripts of this branch).
 
