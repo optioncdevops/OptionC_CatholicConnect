@@ -7,8 +7,8 @@ export const ROLE_FIELD_LIMITS = Object.freeze({
 
 /** The texts of the form rules: the same as the API validator (`RoleDTOValidator`). */
 export const ROLE_MESSAGES = Object.freeze({
-  nameRequired: 'Role Name Is Required And Must Be At Most 50 Characters.',
-  nameInvalid: 'Role Name Can Contain Letters, Digits, Spaces, Apostrophes, Hyphens, Dots, Ampersands And Parentheses Only.',
+  nameRequired: 'Role name is required and must be at most 50 characters.',
+  nameInvalid: 'Role name can contain letters, digits, spaces, apostrophes, hyphens, dots, ampersands and parentheses only.',
 } as const)
 
 /** Letters, digits, spaces, apostrophes, hyphens, dots, ampersands and parentheses (`RoleLimits.NamePattern`). */

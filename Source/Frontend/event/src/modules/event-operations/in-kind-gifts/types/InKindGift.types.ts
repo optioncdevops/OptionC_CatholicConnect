@@ -4,7 +4,7 @@ import type { PageQuery, PagedResult } from '@app/api/unwrapEnvelope'
 export interface InKindItem {
   id: number
   name: string
-  /** The quantity wanted; 0 means no fixed target (the page shows "-"). */
+  /** The quantity wanted (at least 1 for a new or edited item; older items may hold 0 = no fixed target, shown as "-"). */
   requiredQuantity: number
   /** The sum of the quantities of the item's donor gifts. */
   receivedQuantity: number

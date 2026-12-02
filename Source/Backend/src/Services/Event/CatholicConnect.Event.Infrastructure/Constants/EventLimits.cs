@@ -45,11 +45,20 @@ namespace CatholicConnect.Event.Infrastructure.Constants
         /// <summary>The list tab All.</summary>
         public const int TabAll = 0;
 
-        /// <summary>The list tab Past (the last one).</summary>
+        /// <summary>The list tab Past.</summary>
         public const int TabPast = 3;
+
+        /// <summary>The list tab Archived (the last one): the events that were archived.</summary>
+        public const int TabArchived = 4;
 
         /// <summary>The highest mode of an event (0 Offline, 1 Online).</summary>
         public const int ModeOfEventMax = 1;
+
+        /// <summary>The mode value of an online event (it needs a meeting link and has no physical location).</summary>
+        public const int ModeOnline = 1;
+
+        /// <summary>The longest meeting link (Event.EventDetail.MeetingLink nvarchar(500), script 650).</summary>
+        public const int MeetingLinkMaxLength = 500;
 
         /// <summary>The most images an event may have (the procedure answers -8 beyond it).</summary>
         public const int ImagesMax = 10;
@@ -110,6 +119,18 @@ namespace CatholicConnect.Event.Infrastructure.Constants
 
         /// <summary>The longest zip code (nvarchar(10)).</summary>
         public const int ZipMaxLength = 10;
+
+        /// <summary>The shortest address line 1 when one is given (a single character is not an address).</summary>
+        public const int AddressMinLength = 3;
+
+        /// <summary>The shortest city when one is given.</summary>
+        public const int CityMinLength = 2;
+
+        /// <summary>A city is letters, spaces, apostrophes, hyphens and dots (a digit or another symbol is refused).</summary>
+        public const string CityPattern = @"^[\p{L}\p{M} '\-\.]+$";
+
+        /// <summary>An address line 1 holds at least one letter (for example 123 Main Street).</summary>
+        public const string AddressPattern = @"\p{L}";
 
         /// <summary>The longest phone number as typed (nvarchar(20), script 129); the phone rule is the one of the contact directory (ContactLimits): the same length, characters and 10 to 15 digits.</summary>
         public const int PhoneMaxLength = ContactLimits.PhoneMaxLength;
@@ -207,6 +228,9 @@ namespace CatholicConnect.Event.Infrastructure.Constants
 
         /// <summary>The largest available quantity (legacy: 5 digits; 0 = unlimited).</summary>
         public const int QuantityMax = 99999;
+
+        /// <summary>The longest ticket name (the name of its ticket type row, nvarchar(50)).</summary>
+        public const int NameMaxLength = 50;
 
         /// <summary>The longest description (nvarchar(500), legacy 500).</summary>
         public const int DescriptionMaxLength = 500;

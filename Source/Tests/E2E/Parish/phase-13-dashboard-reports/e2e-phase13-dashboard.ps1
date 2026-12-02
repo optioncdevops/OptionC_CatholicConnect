@@ -218,7 +218,7 @@ SELECT 1;
     $r0 = Invoke-Api $BaseUrl 'GET' 'Dashboard' 'GetDashboard' $null ''
     $r1 = Invoke-Api $BaseUrl 'GET' 'Dashboard' 'GetDashboard' $null $tokens.outsider
     $r2 = Invoke-Api $BaseUrl 'GET' 'Dashboard' 'GetDashboard' $null $tokens.viewer
-    Add-Case 'E13A-02' 'Rights: no token; a role without the Dashboard right; Read Only on the Dashboard' '401; 403; 200 Data Retrieved Successfully.' "$($r0.Status); $($r1.Status); $($r2.Status) $($r2.Message)" ($r0.Status -eq 401 -and $r1.Status -eq 403 -and $r2.Status -eq 200 -and $r2.Message -eq 'Data Retrieved Successfully.')
+    Add-Case 'E13A-02' 'Rights: no token; a role without the Dashboard right; Read Only on the Dashboard' '401; 403; 200 Data retrieved successfully.' "$($r0.Status); $($r1.Status); $($r2.Status) $($r2.Message)" ($r0.Status -eq 401 -and $r1.Status -eq 403 -and $r2.Status -eq 200 -and $r2.Message -eq 'Data retrieved successfully.')
     #endregion
 
     #region E13A-03 the administrator's dashboard

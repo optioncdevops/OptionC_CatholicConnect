@@ -203,7 +203,7 @@ SELECT CONCAT(@Bec, '|', @Anna, '|', @Council, '|', @OtherCouncil, '|', @AnnaRow
     $d2 = Invoke-Api $BaseUrl 'DELETE' 'CouncilActivity' 'DeleteActivity' $null $tokens.admin "?id=$church"
     $d3 = Invoke-Api $BaseUrl 'DELETE' 'Activity' 'DeleteActivity' $null $tokens.admin "?id=$church"
     $d4 = Invoke-Api $BaseUrl 'GET' 'Activity' 'GetActivity' $null $tokens.admin "?id=$church"
-    Add-Case 'E7C-08' 'DeleteActivity: the church activity by parish two; through the council controller; by the admin; GetActivity after' '404; 404; 200 Deleted Successfully.; 404' "$($d1.Status); $($d2.Status); $($d3.Status) $($d3.Message); $($d4.Status)" ($d1.Status -eq 404 -and $d2.Status -eq 404 -and $d3.Status -eq 200 -and $d3.Message -eq 'Deleted Successfully.' -and $d4.Status -eq 404)
+    Add-Case 'E7C-08' 'DeleteActivity: the church activity by parish two; through the council controller; by the admin; GetActivity after' '404; 404; 200 Deleted successfully.; 404' "$($d1.Status); $($d2.Status); $($d3.Status) $($d3.Message); $($d4.Status)" ($d1.Status -eq 404 -and $d2.Status -eq 404 -and $d3.Status -eq 200 -and $d3.Message -eq 'Deleted successfully.' -and $d4.Status -eq 404)
     #endregion
 }
 finally

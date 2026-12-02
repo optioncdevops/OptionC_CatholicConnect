@@ -152,9 +152,9 @@ export default function Parish360Page() {
 
         <SectionRow>
           <Show when={access.canReadClergy}>
-            <Section id="secParish360Clergy" title="Clergy" description="Pastors serving the parish" icon={<Icon as={UserRound} size="lg" />} actions={viewAll('lnkParish360ClergyViewAll', linkTo(PARISH_360_PATHS.ourPastors), 'clergy')}>
+            <Section id="secParish360Clergy" title="Clergy" description="The parish priest and the pastors serving the parish" icon={<Icon as={UserRound} size="lg" />} actions={viewAll('lnkParish360ClergyViewAll', linkTo(PARISH_360_PATHS.ourPastors), 'clergy')}>
               {clergy.length === 0 ? (
-                <EmptyState compact title="No pastor assigned." icon={<Icon as={UserRound} size="md" />} />
+                <EmptyState compact title="No Parish Priest Or Clergy Assigned." icon={<Icon as={UserRound} size="md" />} />
               ) : (
                 <RowList id="Parish360Clergy" items={clergy.map((person) => ({ id: intToText(person.userId), leading: <Avatar name={person.name} size="md" />, primary: person.name, secondary: person.email, badge: person.roleName }))} />
               )}

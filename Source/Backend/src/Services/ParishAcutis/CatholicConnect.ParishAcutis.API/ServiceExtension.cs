@@ -31,6 +31,7 @@ namespace CatholicConnect.ParishAcutis.API
             services.AddScoped<ICongregationProvinceRepository, CongregationProvinceRepository>();
             services.AddScoped<ICongregationUserRepository, CongregationUserRepository>();
             services.AddScoped<ICongregationRequestRepository, CongregationRequestRepository>();
+            services.AddScoped<IDashboardRepository, DashboardRepository>();
             services.AddScoped<IDioceseRepository, DioceseRepository>();
             services.AddScoped<ILiturgyReadingRepository, LiturgyReadingRepository>();
             services.AddScoped<ILiturgyReadingImportRepository, LiturgyReadingImportRepository>();
@@ -40,6 +41,7 @@ namespace CatholicConnect.ParishAcutis.API
             services.AddScoped<IParishRepository, ParishRepository>();
             services.AddScoped<IParishAcutisRepository, ParishAcutisRepository>();
             services.AddScoped<IPasswordResetRepository, PasswordResetRepository>();
+            services.AddScoped<IRoleRepository, RoleRepository>();
             services.AddScoped<ISupportDataRepository, SupportDataRepository>();
             services.AddScoped<IUserRepository, UserRepository>();
             services.AddScoped<IUserRightRepository, UserRightRepository>();
@@ -57,6 +59,7 @@ namespace CatholicConnect.ParishAcutis.API
             services.AddScoped<ICongregationProvinceService, CongregationProvinceService>();
             services.AddScoped<ICongregationUserService, CongregationUserService>();
             services.AddScoped<ICongregationRequestService, CongregationRequestService>();
+            services.AddScoped<IDashboardService, DashboardService>();
             services.AddScoped<IDioceseService, DioceseService>();
             services.AddScoped<ILiturgyReadingService, LiturgyReadingService>();
             services.AddScoped<ILiturgyReadingImportService, LiturgyReadingImportService>();
@@ -66,6 +69,7 @@ namespace CatholicConnect.ParishAcutis.API
             services.AddScoped<IParishService, ParishService>();
             services.AddScoped<IParishAcutisService, ParishAcutisService>();
             services.AddScoped<IPasswordResetService, PasswordResetService>();
+            services.AddScoped<IRoleService, RoleService>();
             services.AddScoped<ISupportDataService, SupportDataService>();
             services.AddScoped<IUserService, UserService>();
             services.AddScoped<IUserRightService, UserRightService>();

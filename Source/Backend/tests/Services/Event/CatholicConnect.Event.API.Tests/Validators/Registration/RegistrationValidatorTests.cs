@@ -36,13 +36,13 @@ namespace CatholicConnect.Event.API.Tests.Validators.Registration
         [Fact]
         public void Settings_OpenWithoutDates_FailsWithBothDateMessages()
         {
-            Assert.Equal([EventMessages.RegistrationStartDateInvalid, EventMessages.RegistrationEndDateInvalid], SettingMessages(new RegistrationSettingDTO { IsRegistrationEnabled = true }));
+            Assert.Equal([EventMessages.RegistrationStartDateInvalid, EventMessages.RegistrationEndDateInvalid], SettingMessages(new RegistrationSettingDTO { IsRegistrationEnabled = true, MaxRegistrations = 10 }));
         }
 
         [Fact]
         public void Settings_EndBeforeStart_FailsWithEndBeforeStart()
         {
-            Assert.Equal([EventMessages.RegistrationEndBeforeStart], SettingMessages(new RegistrationSettingDTO { IsRegistrationEnabled = true, StartDate = "2030-01-02", EndDate = "2030-01-01" }));
+            Assert.Equal([EventMessages.RegistrationEndBeforeStart], SettingMessages(new RegistrationSettingDTO { IsRegistrationEnabled = true, StartDate = "2030-01-02", EndDate = "2030-01-01", MaxRegistrations = 10 }));
         }
 
         [Theory]
@@ -51,6 +51,18 @@ namespace CatholicConnect.Event.API.Tests.Validators.Registration
         public void Settings_MaxRegistrationsOutOfRange_FailsWithMaxInvalid(int max)
         {
             Assert.Equal([EventMessages.RegistrationMaxInvalid], SettingMessages(new RegistrationSettingDTO { MaxRegistrations = max }));
+        }
+
+        [Fact]
+        public void Settings_OpenWithZeroMax_FailsWithMaxRequired()
+        {
+            Assert.Equal([EventMessages.RegistrationMaxRequired], SettingMessages(new RegistrationSettingDTO { IsRegistrationEnabled = true, StartDate = "2030-01-01", EndDate = "2030-01-02", MaxRegistrations = 0 }));
+        }
+
+        [Fact]
+        public void Settings_ClosedWithZeroMax_IsValid()
+        {
+            Assert.Empty(SettingMessages(new RegistrationSettingDTO { IsRegistrationEnabled = false, MaxRegistrations = 0 }));
         }
 
         [Fact]

@@ -40,18 +40,18 @@ export const BADGE_DEFAULT_FONT_SIZE = 24
 
 /** The texts of the form rules: the same as the API validator and its result codes. */
 export const BADGE_MESSAGES = Object.freeze({
-  titleRequired: 'Template Title Is Required And Must Be At Most 100 Characters.',
-  bodyTextRequired: 'Badge Text Is Required And Must Be At Most 500 Characters.',
-  colorRequired: 'Text Color Is Required.',
+  titleRequired: 'Template title is required and must be at most 100 characters.',
+  bodyTextRequired: 'Badge text is required and must be at most 500 characters.',
+  colorRequired: 'Text color is required.',
   colorInvalid: 'Text Color Must Be A Color Like #1A2B3C.',
-  fontSizeRequired: 'Font Size Is Required.',
-  fontSizeRange: 'Font Size Must Be Between 12 And 48.',
-  alignmentInvalid: 'Alignment Must Be Left, Center Or Right.',
-  imageType: 'The Background Image Must Be A PNG Or JPEG Image.',
-  imageSize: 'The Background Image Must Be At Most 1 MB.',
-  fileNameTooLong: 'The File Name Must Be At Most 100 Characters.',
-  selectionRange: 'Select Between 1 And 200 People To Print.',
-  templateRequired: 'Choose A Badge Template.',
+  fontSizeRequired: 'Font size is required.',
+  fontSizeRange: 'Font size must be between 12 and 48.',
+  alignmentInvalid: 'Alignment must be left, center or right.',
+  imageType: 'The background image must be a PNG or JPEG image.',
+  imageSize: 'The background image must be at most 1 MB.',
+  fileNameTooLong: 'The file name must be at most 100 characters.',
+  selectionRange: 'Select between 1 and 200 people to print.',
+  templateRequired: 'Choose a badge template.',
 } as const)
 
 const COLOR_PATTERN = /^#[0-9a-fA-F]{6}$/

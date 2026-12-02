@@ -65,9 +65,11 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Checklist
                 var header = await grid.ReadFirstOrDefaultAsync<ChecklistFormResult>();
                 var task = grid.IsConsumed ? null : await grid.ReadFirstOrDefaultAsync<ChecklistTaskResult>();
                 var categories = grid.IsConsumed ? [] : await grid.ReadAsync<EventLookupResult>();
+                var contacts = grid.IsConsumed ? [] : await grid.ReadAsync<EventLookupResult>();
                 var users = grid.IsConsumed ? [] : await grid.ReadAsync<EventLookupResult>();
                 header?.Task = task;
                 header?.Categories = [.. categories];
+                header?.Contacts = [.. contacts];
                 header?.Users = [.. users];
                 return header;
             }, CommandType.StoredProcedure);
@@ -104,8 +106,10 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Checklist
             parameters.Add(Params.Common.Title, input.Title, DbType.String, size: ChecklistLimits.TitleMaxLength);
             parameters.Add(Params.Checklist.DueDate, ConversionHelper.ToDateOnlyNull(input.DueDate, EventLimits.DateFormat)?.ToDateTime(TimeOnly.MinValue), DbType.Date);
             parameters.Add(Params.Common.CategoryId, input.CategoryId, DbType.Int32);
+            parameters.Add(Params.Checklist.AssignedContactId, input.AssignedContactId, DbType.Int32);
             parameters.Add(Params.Checklist.AssignedUserId, input.AssignedUserId, DbType.Int32);
             parameters.Add(Params.Checklist.IsCompleted, input.IsCompleted, DbType.Boolean);
+            parameters.Add(Params.Checklist.TaskStatus, input.TaskStatus, DbType.Byte);
             var outcome = await dapperHandler.QuerySingleAsync<ContentSaveResult>(StoredProcedure.ChecklistManage, parameters, CommandType.StoredProcedure);
             return outcome;
         }
@@ -141,8 +145,10 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Checklist
             parameters.Add(Params.Common.Title, input.Title, DbType.String, size: ChecklistLimits.TitleMaxLength);
             parameters.Add(Params.Checklist.DueDate, ConversionHelper.ToDateOnlyNull(input.DueDate, EventLimits.DateFormat)?.ToDateTime(TimeOnly.MinValue), DbType.Date);
             parameters.Add(Params.Common.CategoryId, input.CategoryId, DbType.Int32);
+            parameters.Add(Params.Checklist.AssignedContactId, input.AssignedContactId, DbType.Int32);
             parameters.Add(Params.Checklist.AssignedUserId, input.AssignedUserId, DbType.Int32);
             parameters.Add(Params.Checklist.IsCompleted, input.IsCompleted, DbType.Boolean);
+            parameters.Add(Params.Checklist.TaskStatus, input.TaskStatus, DbType.Byte);
             var outcome = await dapperHandler.QuerySingleAsync<ContentSaveResult>(StoredProcedure.ChecklistManage, parameters, CommandType.StoredProcedure);
             return outcome;
         }
@@ -199,6 +205,34 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Checklist
             parameters.Add(Params.Common.EventId, eventId, DbType.Int32);
             parameters.Add(Params.Common.Id, id, DbType.Int32);
             parameters.Add(Params.Checklist.IsImportant, isImportant, DbType.Boolean);
+            var outcome = await dapperHandler.QuerySingleAsync<ContentSaveResult>(StoredProcedure.ChecklistManage, parameters, CommandType.StoredProcedure);
+            return outcome;
+        }
+
+        /// <summary>
+        /// Sets the status of a task (the status dropdown of the grid).
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Task Status column of the checklist grid.
+        /// Request Flow: IChecklistService.SetTaskStatusAsync() -> ChecklistRepository.SetTaskStatusAsync() -> SQL Server.
+        /// Validation Details: None; ChecklistStatusDTOValidator ran before.
+        /// Business Logic: The procedure sets the status; the updater is the signed-in user.
+        /// Repository Interaction: Runs StoredProcedure.ChecklistManage with ActionId DefaultNumber.Nine (set status) through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The outcome row: 1, or an OperationsSaveStatus.
+        /// </remarks>
+        /// <param name="eventId">The event identifier.</param>
+        /// <param name="id">The task identifier.</param>
+        /// <param name="taskStatus">The status: 0 Not Started, 1 In Progress, 2 On Hold.</param>
+        /// <returns>The outcome row.</returns>
+        public async Task<ContentSaveResult> SetTaskStatusAsync(int eventId, int id, int taskStatus)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Nine, DbType.Int32);
+            parameters.Add(Params.Common.ParishId, userContext.ParishId, DbType.Int32);
+            parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
+            parameters.Add(Params.Common.EventId, eventId, DbType.Int32);
+            parameters.Add(Params.Common.Id, id, DbType.Int32);
+            parameters.Add(Params.Checklist.TaskStatus, taskStatus, DbType.Byte);
             var outcome = await dapperHandler.QuerySingleAsync<ContentSaveResult>(StoredProcedure.ChecklistManage, parameters, CommandType.StoredProcedure);
             return outcome;
         }

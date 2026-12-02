@@ -31,14 +31,19 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.Checklist
         public string? CategoryName { get; set; }
 
         /// <summary>
-        /// Gets or sets the assigned user identifier, or null.
+        /// Gets or sets the assigned contact identifier, or null.
+        /// </summary>
+        public int? AssignedContactId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the assigned user (event staff) identifier, or null.
         /// </summary>
         public int? AssignedUserId { get; set; }
 
         /// <summary>
-        /// Gets or sets the assigned user's name, or null.
+        /// Gets or sets the name of the assigned contact, else of the assigned user, or null.
         /// </summary>
-        public string? AssignedUserName { get; set; }
+        public string? AssignedName { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether the task is completed.
@@ -54,6 +59,11 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.Checklist
         /// Gets or sets a value indicating whether the task is marked important.
         /// </summary>
         public bool IsImportant { get; set; }
+
+        /// <summary>
+        /// Gets or sets the status of the task: 0 Not Started, 1 In Progress, 2 On Hold (Completed is the IsCompleted flag, not a status).
+        /// </summary>
+        public int TaskStatus { get; set; }
 
         /// <summary>
         /// Gets or sets the place of a pending task in the order.
@@ -80,6 +90,11 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.Checklist
         /// Gets or sets a value indicating whether the Checklist module of the event is switched on.
         /// </summary>
         public bool IsModuleEnabled { get; set; }
+
+        /// <summary>
+        /// Gets or sets the first day of the event in its time zone (the earliest due date).
+        /// </summary>
+        public DateTime EventStartDate { get; set; }
 
         /// <summary>
         /// Gets or sets the last day of the event in its time zone (the latest due date).
@@ -124,7 +139,12 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.Checklist
         public List<EventLookupResult> Categories { get; set; } = [];
 
         /// <summary>
-        /// Gets or sets the active users of the parish (at most 500).
+        /// Gets or sets the contacts of the event the task can be assigned to (at most 500).
+        /// </summary>
+        public List<EventLookupResult> Contacts { get; set; } = [];
+
+        /// <summary>
+        /// Gets or sets the users of the organization (event staff, and the user a task already holds) the task can be assigned to (at most 500).
         /// </summary>
         public List<EventLookupResult> Users { get; set; } = [];
     }

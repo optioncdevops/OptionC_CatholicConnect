@@ -88,6 +88,8 @@ namespace CatholicConnect.Event.API.Tests.Security
         [Theory]
         [InlineData(typeof(PublicEventController), null, PublicRateLimit.PublicPolicy)]
         [InlineData(typeof(AuthenticationController), nameof(AuthenticationController.SignIn), PublicRateLimit.CredentialsPolicy)]
+        [InlineData(typeof(AuthenticationController), nameof(AuthenticationController.ForgotPassword), PublicRateLimit.CredentialsPolicy)]
+        [InlineData(typeof(AuthenticationController), nameof(AuthenticationController.ResetPassword), PublicRateLimit.CredentialsPolicy)]
         [InlineData(typeof(ParticipantAccountController), nameof(ParticipantAccountController.SignUp), PublicRateLimit.CredentialsPolicy)]
         [InlineData(typeof(ParticipantAccountController), nameof(ParticipantAccountController.SignIn), PublicRateLimit.CredentialsPolicy)]
         [InlineData(typeof(ParticipantAccountController), nameof(ParticipantAccountController.SendVerificationCode), PublicRateLimit.CredentialsPolicy)]

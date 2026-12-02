@@ -19,7 +19,7 @@ namespace CatholicConnect.Event.Application.Services.Authentication
         /// Validation Details: The request must carry a user (UserContextData.UserId greater than 0).
         /// Business Logic: Loads the account with the role of the token; a missing, disabled or locked account answers UnAuthorized.
         /// Repository Interaction: Calls IAuthenticationRepository.GetAccountByIdAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and a SessionResult; UnAuthorized; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and a SessionResult; UnAuthorized; InternalServerError (logged).
         /// </remarks>
         /// <returns>ResultArgs containing the session.</returns>
         public async Task<ResultArgs> GetSessionAsync()
@@ -65,7 +65,7 @@ namespace CatholicConnect.Event.Application.Services.Authentication
         /// Validation Details: The request must carry a user.
         /// Business Logic: Read/Write allows everything; Read Only allows an action that does not change data; Deny refuses (logged as a warning).
         /// Repository Interaction: Calls IAuthenticationRepository.GetAccessRightAsync().
-        /// Response Details: Success; UnAuthorized; Forbidden with "You Do Not Have Permission To Perform This Action."; InternalServerError (logged).
+        /// Response Details: Success; UnAuthorized; Forbidden with "You do not have permission to perform this action."; InternalServerError (logged).
         /// </remarks>
         /// <param name="feature">The feature of the action.</param>
         /// <param name="requiresWrite">True when the action changes data.</param>
@@ -119,10 +119,10 @@ namespace CatholicConnect.Event.Application.Services.Authentication
         /// Request Flow: AuthenticationController.SignIn() -> AuthenticationService.SignInAsync() -> IAuthenticationRepository.GetAccountByEmailAsync().
         /// Validation Details: SignInDTOValidator ran before the action.
         /// Business Logic: An unknown e-mail, an account that may not use the portal (the SQL rule), an account without a password and a wrong password all
-        /// answer UnAuthorized with "Invalid Email Or Password."; only after a correct password is a disabled or locked account told so (Forbidden).
+        /// answer UnAuthorized with "Invalid email or password."; only after a correct password is a disabled or locked account told so (Forbidden).
         /// The password is compared in SQL Server (AccountCredentialResult.PasswordMatches). The token is issued for the primary role.
         /// Repository Interaction: Calls IAuthenticationRepository.GetAccountByEmailAsync() with the e-mail and the password.
-        /// Response Details: Success with "Signed In Successfully." and a SignInResult; UnAuthorized; Forbidden; InternalServerError (logged).
+        /// Response Details: Success with "Signed in successfully." and a SignInResult; UnAuthorized; Forbidden; InternalServerError (logged).
         /// </remarks>
         /// <param name="input">The e-mail and password.</param>
         /// <returns>ResultArgs containing the session and the token.</returns>
@@ -182,7 +182,7 @@ namespace CatholicConnect.Event.Application.Services.Authentication
         /// stored and the address of that app is answered instead, with nothing issued here (ICfrLaunchRouter); otherwise this app is recorded as the last one. The
         /// other app is opened with a transfer token instead of a CFR code: the e-mail then comes from the redeemed hand-over, and this app is recorded.
         /// Repository Interaction: Calls IAuthenticationRepository.GetAccountByEmailAsync() with an empty password.
-        /// Response Details: Success with "Signed In Successfully." and a LaunchSignInResult; UnAuthorized; Forbidden; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Signed in successfully." and a LaunchSignInResult; UnAuthorized; Forbidden; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="input">The one-time launch code.</param>
         /// <returns>ResultArgs containing the session, the token and the CFR App Switcher values.</returns>
@@ -272,9 +272,9 @@ namespace CatholicConnect.Event.Application.Services.Authentication
         /// Purpose: The role menu of the header.
         /// Request Flow: AuthenticationController.SwitchRole() -> AuthenticationService.SwitchRoleAsync() -> IAuthenticationRepository.GetAccountByIdAsync().
         /// Validation Details: SwitchRoleDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: A role the account does not hold answers Forbidden with "You Do Not Hold This Role.".
+        /// Business Logic: A role the account does not hold answers Forbidden with "You do not hold this role.".
         /// Repository Interaction: Calls IAuthenticationRepository.GetAccountByIdAsync() with the requested role.
-        /// Response Details: Success with "Role Changed Successfully." and a SignInResult; UnAuthorized; Forbidden; InternalServerError (logged).
+        /// Response Details: Success with "Role changed successfully." and a SignInResult; UnAuthorized; Forbidden; InternalServerError (logged).
         /// </remarks>
         /// <param name="input">The role to switch to.</param>
         /// <returns>ResultArgs containing the new session and token.</returns>
@@ -326,7 +326,7 @@ namespace CatholicConnect.Event.Application.Services.Authentication
         /// SQL Server, so no row changed means the current password is wrong (UnprocessableEntity); only the signed-in user's own password can
         /// change.
         /// Repository Interaction: Calls IAuthenticationRepository.GetAccountByIdAsync() and ChangePasswordAsync().
-        /// Response Details: Success with "Password Changed Successfully."; UnAuthorized; UnprocessableEntity; InternalServerError (logged).
+        /// Response Details: Success with "Password changed successfully."; UnAuthorized; UnprocessableEntity; InternalServerError (logged).
         /// </remarks>
         /// <param name="input">The current and the new password.</param>
         /// <returns>ResultArgs with the outcome.</returns>

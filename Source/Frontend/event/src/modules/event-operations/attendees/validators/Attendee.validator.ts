@@ -21,12 +21,12 @@ export const ATTENDEE_QUESTION_TYPE = Object.freeze({ text: 1, radio: 2, dropdow
 
 /** The texts of the form rules: the same as the API validator where it has one. */
 export const ATTENDEE_MESSAGES = Object.freeze({
-  ticketRequired: 'Ticket Is Required.',
-  firstName: 'Attendee First Name Is Required And Must Be At Most 50 Characters.',
-  lastName: 'Attendee Last Name Is Required And Must Be At Most 50 Characters.',
-  nameInvalid: 'Attendee First Name And Last Name Can Only Contain Letters, Spaces, Apostrophes, Hyphens And Periods.',
-  email: 'Attendee Email Must Be A Valid Email Address Of At Most 255 Characters.',
-  fileRequired: 'An Excel File Is Required.',
+  ticketRequired: 'Ticket is required.',
+  firstName: 'Attendee first name is required and must be at most 50 characters.',
+  lastName: 'Attendee last name is required and must be at most 50 characters.',
+  nameInvalid: 'Attendee first name and last name can only contain letters, spaces, apostrophes, hyphens and periods.',
+  email: 'Attendee email must be a valid email address of at most 255 characters.',
+  fileRequired: 'An Excel file is required.',
 } as const)
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -83,15 +83,15 @@ export const attendeeSchema = (questions: readonly AttendeeQuestion[], isNew: bo
         const answer = (values.answers[index] ?? '').trim()
         const path = ['answers', index]
         if (answer === '') {
-          if (question.isRequired) ctx.addIssue({ code: 'custom', path, message: `${question.label} Is Required.` })
+          if (question.isRequired) ctx.addIssue({ code: 'custom', path, message: `${question.label} is required.` })
           return
         }
         if (answer.length > ATTENDEE_FIELD_LIMITS.answer) {
-          ctx.addIssue({ code: 'custom', path, message: `${question.label} Must Be At Most ${String(ATTENDEE_FIELD_LIMITS.answer)} Characters.` })
+          ctx.addIssue({ code: 'custom', path, message: `${question.label} must be at most ${String(ATTENDEE_FIELD_LIMITS.answer)} characters.` })
         } else if ((question.inputType === ATTENDEE_QUESTION_TYPE.radio || question.inputType === ATTENDEE_QUESTION_TYPE.dropdown) && !splitQuestionOptions(question.options).includes(answer)) {
-          ctx.addIssue({ code: 'custom', path, message: `${question.label} Is Not Valid.` })
+          ctx.addIssue({ code: 'custom', path, message: `${question.label} is not valid.` })
         } else if (question.inputType === ATTENDEE_QUESTION_TYPE.date && !DATE_PATTERN.test(answer)) {
-          ctx.addIssue({ code: 'custom', path, message: `${question.label} Must Be A Valid Date.` })
+          ctx.addIssue({ code: 'custom', path, message: `${question.label} must be a valid date.` })
         } else if (!isValidTypedAnswer(question.inputType, answer)) {
           ctx.addIssue({ code: 'custom', path, message: `${question.label} Must Be A Valid ${typedAnswerKind(question.inputType) ?? 'Answer'}.` })
         }

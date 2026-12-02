@@ -37,6 +37,8 @@ interface BaseSwitchProps {
   onCheckedChange?: (checked: boolean) => void;
   /** Additional CSS classes */
   className?: string;
+  /** Hides the label visually (it stays for a screen reader), for a switch in a table row whose meaning a tooltip gives. */
+  hideLabel?: boolean;
 }
 
 export interface CommonSwitchProps<
@@ -89,6 +91,7 @@ const SwitchInner = <TFieldValues extends FieldValues = FieldValues>({
   size = "md",
   labelPosition = "right",
   disabled = false,
+  hideLabel = false,
   checked,
   defaultChecked = false,
   onCheckedChange,
@@ -130,11 +133,8 @@ const SwitchInner = <TFieldValues extends FieldValues = FieldValues>({
     const switchTrackClasses = cn(
       "relative inline-flex items-center rounded-full transition-colors duration-200 ease-in-out",
       sizeConfig.track,
-      isDisabled
-        ? themeSwitchDisabledTrackClass
-        : currentChecked
-          ? "bg-primary-600 dark:bg-primary-500"
-          : "bg-border dark:bg-muted",
+      currentChecked ? "bg-primary-600 dark:bg-primary-500" : "bg-border dark:bg-muted",
+      isDisabled && themeSwitchDisabledTrackClass,
       isDisabled ? "cursor-not-allowed" : "cursor-pointer",
       mergedError && "border border-danger-400",
     );
@@ -142,7 +142,8 @@ const SwitchInner = <TFieldValues extends FieldValues = FieldValues>({
     const switchThumbClasses = cn(
       "inline-block transform rounded-full transition-transform duration-200 ease-in-out",
       sizeConfig.thumb,
-      isDisabled ? themeSwitchDisabledThumbClass : "bg-white",
+      "bg-white",
+      isDisabled && themeSwitchDisabledThumbClass,
       currentChecked ? sizeConfig.translate : "translate-x-0.5",
     );
 
@@ -160,6 +161,7 @@ const SwitchInner = <TFieldValues extends FieldValues = FieldValues>({
             className={cn(
               themeLabelClass,
               sizeConfig.label,
+              hideLabel && "sr-only",
               isDisabled ? themeChoiceLabelDisabledClass : "cursor-pointer",
             )}
             htmlFor={switchId}

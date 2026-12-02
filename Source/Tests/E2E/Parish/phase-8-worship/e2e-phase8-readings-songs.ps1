@@ -163,7 +163,7 @@ SELECT CAST(SCOPE_IDENTITY() AS int);
     $d4 = Invoke-Api $BaseUrl 'DELETE' 'Song' 'DeleteSong' $null $tokens.admin2 "?id=$songId"
     $d5 = Invoke-Api $BaseUrl 'DELETE' 'Song' 'DeleteSong' $null $tokens.admin "?id=$songId"
     $d6 = Invoke-Api $BaseUrl 'POST' 'DailyReading' 'SaveDailyReading' $reading $tokens.admin
-    Add-Case 'E8A-05' 'Deletes: the reading by parish two; by the admin; read after; the song by parish two; by the admin; the deleted title used again' '404; 200 Deleted Successfully.; 404; 404; 200; 201' "$($d1.Status); $($d2.Status) $($d2.Message); $($d3.Status); $($d4.Status); $($d5.Status); $($d6.Status)" ($d1.Status -eq 404 -and $d2.Status -eq 200 -and $d2.Message -eq 'Deleted Successfully.' -and $d3.Status -eq 404 -and $d4.Status -eq 404 -and $d5.Status -eq 200 -and $d6.Status -eq 201)
+    Add-Case 'E8A-05' 'Deletes: the reading by parish two; by the admin; read after; the song by parish two; by the admin; the deleted title used again' '404; 200 Deleted successfully.; 404; 404; 200; 201' "$($d1.Status); $($d2.Status) $($d2.Message); $($d3.Status); $($d4.Status); $($d5.Status); $($d6.Status)" ($d1.Status -eq 404 -and $d2.Status -eq 200 -and $d2.Message -eq 'Deleted successfully.' -and $d3.Status -eq 404 -and $d4.Status -eq 404 -and $d5.Status -eq 200 -and $d6.Status -eq 201)
     #endregion
 }
 finally

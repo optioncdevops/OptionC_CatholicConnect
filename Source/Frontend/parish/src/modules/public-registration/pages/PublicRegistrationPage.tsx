@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { AuthShell, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, PageSpinner, Tabs, TextLink } from '@app/components/ui'
+import { House, UserRound } from '@app/components/icons/fontAwesome'
+import { Alert, Button, ButtonNavbar, Icon, PageSpinner, TextLink } from '@app/components/ui'
 import { useRegistrationForm } from '../hooks/usePublicRegistration'
 import { REGISTRATION_KINDS, parishAddress, personOptions } from '../utils/publicRegistrationUtils'
 import { FamilyRegistrationForm } from './partials/FamilyRegistrationForm'
@@ -49,7 +50,7 @@ export default function PublicRegistrationPage() {
           <Stack gap={1}>
             <Text id="txtParishAddress" tone="muted">{form.data ? parishAddress(form.data.parish) : ''}</Text>
             <Show when={form.data?.parish.pastorName}>
-              <Text id="txtPastorName" tone="muted">{`Pastor: ${form.data?.parish.pastorName ?? ''}`}</Text>
+              <Text id="txtPastorName" tone="muted">{`Parish Priest: ${form.data?.parish.pastorName ?? ''}`}</Text>
             </Show>
           </Stack>
           <Show when={form.data && !form.data.parish.isOpen}>
@@ -62,9 +63,10 @@ export default function PublicRegistrationPage() {
             </Stack>
           </Show>
           <Show when={form.data?.parish.isOpen && sentMessage === undefined && options}>
-            <Tabs<RegistrationKind>
-              id="tabsRegistrationKind"
-              items={REGISTRATION_KINDS.map((item) => ({ key: item.value as RegistrationKind, id: item.value === 'family' ? 'tabFamilyRegistration' : 'tabMemberRegistration', label: item.label }))}
+            <ButtonNavbar<RegistrationKind>
+              id="navRegistrationKind"
+              ariaLabel="Choose Registration"
+              items={REGISTRATION_KINDS.map((item) => ({ key: item.value as RegistrationKind, id: item.value === 'family' ? 'tabFamilyRegistration' : 'tabMemberRegistration', label: item.label, icon: <Icon as={item.value === 'family' ? House : UserRound} /> }))}
               value={kind}
               onChange={setKind}
             />

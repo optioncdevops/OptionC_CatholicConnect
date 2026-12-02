@@ -1,7 +1,7 @@
 namespace CatholicConnect.Event.API.Validators.InKindItem
 {
     /// <summary>
-    /// FluentValidation validator for InKindItemDTO (add and update, decision P8-6): the item name (1 to 50 characters) and the required quantity (a whole number from 0
+    /// FluentValidation validator for InKindItemDTO (add and update, decision P8-6): the item name (1 to 50 characters) and the required quantity (a whole number from 1
     /// to 99,999). The unique name and the 200-item limit are business rules of the procedure.
     /// </summary>
     public class InKindItemDTOValidator: AbstractValidator<InKindItemDTO>
@@ -13,7 +13,7 @@ namespace CatholicConnect.Event.API.Validators.InKindItem
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
             RuleFor(input => input.Name).NotEmpty().WithMessage(EventMessages.InKindItemNameRequired).Must(name => name.Trim().Length <= InKindLimits.ItemNameMaxLength).WithMessage(EventMessages.InKindItemNameRequired);
-            RuleFor(input => input.RequiredQuantity).InclusiveBetween(0, InKindLimits.RequiredQuantityMax).WithMessage(EventMessages.InKindRequiredQuantityInvalid);
+            RuleFor(input => input.RequiredQuantity).InclusiveBetween(InKindLimits.RequiredQuantityMin, InKindLimits.RequiredQuantityMax).WithMessage(EventMessages.InKindRequiredQuantityInvalid);
         }
     }
 

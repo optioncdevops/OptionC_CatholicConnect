@@ -125,6 +125,36 @@ namespace CatholicConnect.Event.Application.Tests.Services
             ReceivedId = id;
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Outcome);
         }
+
+        /// <summary>Records the identifier and returns the configured outcome.</summary>
+        /// <param name="id">The event identifier.</param>
+        /// <returns>The configured outcome.</returns>
+        public Task<EventSaveResult> ArchiveEventAsync(int id)
+        {
+            Calls++;
+            ReceivedId = id;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Outcome);
+        }
+
+        /// <summary>Records the identifier and returns the configured outcome.</summary>
+        /// <param name="id">The event identifier.</param>
+        /// <returns>The configured outcome.</returns>
+        public Task<EventSaveResult> RestoreEventAsync(int id)
+        {
+            Calls++;
+            ReceivedId = id;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Outcome);
+        }
+
+        /// <summary>Records the identifier and returns the configured outcome.</summary>
+        /// <param name="id">The identifier of the event to copy.</param>
+        /// <returns>The configured outcome.</returns>
+        public Task<EventSaveResult> CopyEventAsync(int id)
+        {
+            Calls++;
+            ReceivedId = id;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Outcome);
+        }
     }
 
     /// <summary>
@@ -229,6 +259,9 @@ namespace CatholicConnect.Event.Application.Tests.Services
         /// <summary>Gets or sets a value indicating whether saving a file throws.</summary>
         public bool SaveThrows { get; set; }
 
+        /// <summary>Gets or sets a value indicating whether saving a file throws the "storage folder not configured" error (an InvalidOperationException).</summary>
+        public bool SaveThrowsNotConfigured { get; set; }
+
         /// <summary>Gets or sets a value indicating whether deleting a file throws.</summary>
         public bool DeleteThrows { get; set; }
 
@@ -274,6 +307,11 @@ namespace CatholicConnect.Event.Application.Tests.Services
         public async Task<string> SaveFileAsAsync(IFormFile file, string directoryPath, string fileName, CancellationToken cancellationToken = default)
         {
             ArgumentNullException.ThrowIfNull(file);
+            if (SaveThrowsNotConfigured)
+            {
+                throw new InvalidOperationException("test");
+            }
+
             if (SaveThrows)
             {
                 throw new IOException("test");

@@ -143,6 +143,32 @@ namespace CatholicConnect.Event.API.Controllers.Event
             return ApiResultArgs(await service.AddEventAsync(input), APIHttpType.HttpPost);
         }
 
+        /// <summary>
+        /// Copies an event of the parish with its setup into a new Planned event.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Copy action of the event view page.
+        /// Request Flow: Client API POST -> EventController.CopyEvent() -> IEventService.CopyEventAsync() -> Database.
+        /// Validation Details: FeatureAccessFilter checks Read/Write on the Events feature.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IEventService.CopyEventAsync().
+        /// Response Details: Standard ResultArgs holding the new id with status 201, or 401, 403, 404, 422, 500.
+        /// </remarks>
+        /// <param name="id">The identifier of the event to copy.</param>
+        /// <returns>The new identifier.</returns>
+        /// <response code="201">Copied.</response>
+        /// <response code="403">No Read/Write right on the Events feature.</response>
+        /// <response code="404">No such event in the parish.</response>
+        /// <response code="422">The parish has no Planned status.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPost]
+        [ActionName(ApiActionName.Event.CopyEvent)]
+        [SwaggerOperation(Summary = EventSwaggerOperationDocs.Event.CopyEventSummary, Description = EventSwaggerOperationDocs.Event.CopyEventDescription)]
+        public async Task<IActionResult> CopyEvent([FromQuery] int id)
+        {
+            return ApiResultArgs(await service.CopyEventAsync(id), APIHttpType.HttpPost);
+        }
+
         #endregion POST Methods
 
         #region PUT Methods
@@ -230,6 +256,56 @@ namespace CatholicConnect.Event.API.Controllers.Event
         public async Task<IActionResult> UpdateGreetings([FromQuery] int id, [FromBody] EventGreetingsDTO input)
         {
             return ApiResultArgs(await service.UpdateGreetingsAsync(id, input), APIHttpType.HttpPut);
+        }
+
+        /// <summary>
+        /// Archives an event of the parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Archive icon of the Events grid.
+        /// Request Flow: Client API PUT -> EventController.ArchiveEvent() -> IEventService.ArchiveEventAsync() -> Database.
+        /// Validation Details: FeatureAccessFilter checks Read/Write on the Events feature.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IEventService.ArchiveEventAsync().
+        /// Response Details: Standard ResultArgs with status 200, or 401, 403, 404, 500.
+        /// </remarks>
+        /// <param name="id">The event identifier.</param>
+        /// <returns>The outcome.</returns>
+        /// <response code="200">Archived.</response>
+        /// <response code="403">No Read/Write right on the Events feature.</response>
+        /// <response code="404">No such event in the parish.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPut]
+        [ActionName(ApiActionName.Event.ArchiveEvent)]
+        [SwaggerOperation(Summary = EventSwaggerOperationDocs.Event.ArchiveEventSummary, Description = EventSwaggerOperationDocs.Event.ArchiveEventDescription)]
+        public async Task<IActionResult> ArchiveEvent([FromQuery] int id)
+        {
+            return ApiResultArgs(await service.ArchiveEventAsync(id), APIHttpType.HttpPut);
+        }
+
+        /// <summary>
+        /// Restores an event of the parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Restore icon of the Archived tab.
+        /// Request Flow: Client API PUT -> EventController.RestoreEvent() -> IEventService.RestoreEventAsync() -> Database.
+        /// Validation Details: FeatureAccessFilter checks Read/Write on the Events feature.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IEventService.RestoreEventAsync().
+        /// Response Details: Standard ResultArgs with status 200, or 401, 403, 404, 500.
+        /// </remarks>
+        /// <param name="id">The event identifier.</param>
+        /// <returns>The outcome.</returns>
+        /// <response code="200">Restored.</response>
+        /// <response code="403">No Read/Write right on the Events feature.</response>
+        /// <response code="404">No such event in the parish.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPut]
+        [ActionName(ApiActionName.Event.RestoreEvent)]
+        [SwaggerOperation(Summary = EventSwaggerOperationDocs.Event.RestoreEventSummary, Description = EventSwaggerOperationDocs.Event.RestoreEventDescription)]
+        public async Task<IActionResult> RestoreEvent([FromQuery] int id)
+        {
+            return ApiResultArgs(await service.RestoreEventAsync(id), APIHttpType.HttpPut);
         }
 
         #endregion PUT Methods

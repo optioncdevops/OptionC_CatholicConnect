@@ -44,12 +44,17 @@ export function DiscountForm({ eventId, discount, tickets, canChange, pageTitle 
   //#endregion
 
   //#region Form
+  // With one paid ticket the discount belongs to it and the Ticket dropdown is not shown; an edit keeps the ticket of the saved discount.
+  const ticketOptions = toDiscountTicketOptions(tickets)
+  const showTicket = discount === undefined && ticketOptions.length !== 1
   const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<DiscountFormValues>({
     resolver: zodResolver(discountSchema),
-    defaultValues: discount ? toFormValues(discount) : emptyDiscount(),
+    defaultValues: discount ? toFormValues(discount) : { ...emptyDiscount(), ticketId: ticketOptions.length === 1 ? (ticketOptions[0]?.value ?? '') : '' },
   })
   const offerType = useWatch({ control, name: 'offerType' })
   const appliesTo = useWatch({ control, name: 'appliesTo' })
+  const limitType = useWatch({ control, name: 'limitType' })
+  const [validFrom, validTo] = useWatch({ control, name: ['validFrom', 'validTo'] })
   const isBuyGet = offerType === DISCOUNT_CODES.buyGetFree
   const isPercentage = offerType === DISCOUNT_CODES.percentage
   const hasNumbers = !isBuyGet && (appliesTo === DISCOUNT_CODES.specificTickets || appliesTo === DISCOUNT_CODES.ticketRange)
@@ -58,6 +63,7 @@ export function DiscountForm({ eventId, discount, tickets, canChange, pageTitle 
   //#region Functions
   const offerOptions = useMemo(() => toChoiceOptions(OFFER_TYPES).map((option) => ({ ...option, disabled: !canChange })), [canChange])
   const appliesToOptions = useMemo(() => toChoiceOptions(APPLIES_TO_CHOICES).map((option) => ({ ...option, disabled: !canChange })), [canChange])
+  const limitOptions = useMemo(() => [{ value: 'none', label: 'No Limit', disabled: !canChange }, { value: 'limit', label: 'Limit', disabled: !canChange }], [canChange])
   const goToList = () => { void navigate(discountListPath(eventId)) }
   const guard = useUnsavedChangesGuard(isDirty, goToList)
   //#endregion
@@ -85,14 +91,16 @@ export function DiscountForm({ eventId, discount, tickets, canChange, pageTitle 
       <FormRequiredNote id="txtDiscountRequiredNote" />
       <FormSection id="sectionDiscount" title="Discount">
         <FormGrid>
-          <FormNativeSelect control={control} id="ddlDiscountTicket" name="ticketId" label="Ticket" required autoFocus placeholder="Select ticket" options={toDiscountTicketOptions(tickets)} disabled={!canChange || discount !== undefined} />
-          <FormTextField control={control} id="txtDiscountCode" name="code" label="Discount Code" required placeholder="Enter discount code" maxLength={DISCOUNT_FIELD_LIMITS.code} disabled={!canChange} />
+          <Show when={showTicket}>
+            <FormNativeSelect control={control} id="ddlDiscountTicket" name="ticketId" label="Ticket" required placeholder="Select ticket" options={ticketOptions} disabled={!canChange || discount !== undefined} />
+          </Show>
+          <FormTextField control={control} id="txtDiscountCode" name="code" label="Discount Code" required autoFocus placeholder="Enter discount code" inputFormat="alphanumeric" maxLength={DISCOUNT_FIELD_LIMITS.code} disabled={!canChange} />
         </FormGrid>
       </FormSection>
 
-      <FormSection id="sectionDiscountOffer" title="Offer">
+      <FormSection id="sectionDiscountOffer" title="Discount">
         <FormGrid>
-          <FormRadioGroup control={control} id="rdoDiscountOfferType" name="offerType" legend="Offer Type" required inline options={offerOptions} />
+          <FormRadioGroup control={control} id="rdoDiscountOfferType" name="offerType" legend="Discount Type" required inline options={offerOptions} />
           <Show when={isBuyGet}>
             <FormTextField
               control={control}
@@ -156,20 +164,24 @@ export function DiscountForm({ eventId, discount, tickets, canChange, pageTitle 
 
       <FormSection id="sectionDiscountValidity" title="Validity">
         <FormGrid cols={3}>
-          <FormTextField control={control} id="dtpDiscountValidFrom" name="validFrom" label="Valid From" type="date" placeholder="Select valid from" disabled={!canChange} />
-          <FormTextField control={control} id="dtpDiscountValidTo" name="validTo" label="Valid To" type="date" placeholder="Select valid to" disabled={!canChange} />
-          <FormTextField
-            control={control}
-            id="txtDiscountUsageLimit"
-            name="usageLimit"
-            label="Usage Limit"
-            type="number"
-            placeholder="Enter usage limit"
-            min={DISCOUNT_FIELD_LIMITS.usageLimitMin}
-            max={DISCOUNT_FIELD_LIMITS.usageLimitMax}
-            step={DISCOUNT_FIELD_LIMITS.usageLimitStep}
-            disabled={!canChange}
-          />
+          <FormTextField control={control} id="dtpDiscountValidFrom" name="validFrom" label="Valid From" type="date" placeholder="Select valid from" max={validTo !== '' ? validTo : undefined} disabled={!canChange} />
+          <FormTextField control={control} id="dtpDiscountValidTo" name="validTo" label="Valid To" type="date" placeholder="Select valid to" min={validFrom !== '' ? validFrom : undefined} disabled={!canChange} />
+          <FormRadioGroup control={control} id="rdoDiscountLimitType" name="limitType" legend="Usage Limit" inline options={limitOptions} />
+          <Show when={limitType === 'limit'}>
+            <FormTextField
+              control={control}
+              id="txtDiscountUsageLimit"
+              name="usageLimit"
+              label="Number Of Orders"
+              type="number"
+              required
+              placeholder="Enter number of orders"
+              min={DISCOUNT_FIELD_LIMITS.usageLimitMin}
+              max={DISCOUNT_FIELD_LIMITS.usageLimitMax}
+              step={DISCOUNT_FIELD_LIMITS.usageLimitStep}
+              disabled={!canChange}
+            />
+          </Show>
         </FormGrid>
       </FormSection>
 

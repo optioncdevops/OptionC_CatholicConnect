@@ -15,37 +15,13 @@ namespace CatholicConnect.Report.API.Constants
         /// <summary>Text shown for the DevExpress Web Document Viewer controller (hidden from the Swagger and Scalar pages).</summary>
         public const string ReportViewerControllerDescription = "The DevExpress Web Document Viewer endpoint (DXXRDV) that shows, prints and exports the reports.";
 
-        /// <summary>Text shown for the Report Portal pages (MVC views, hidden from the Swagger and Scalar pages).</summary>
-        public const string ReportPortalControllerDescription = "The Report Portal pages: sign in with an Acutis account, list the reports and open one in the viewer with its filters.";
+        /// <summary>Text shown for the certificate designer controller (hidden from the Swagger and Scalar pages).</summary>
+        public const string CertificateDesignerControllerDescription = "The DevExpress Web Report Designer endpoint (DXXRD) where a parish designs its own certificate templates.";
 
-        /// <summary>Summary of the Report Portal list page.</summary>
-        public const string PortalIndexSummary = "Report List";
+        /// <summary>Summary of GetDesignerModel.</summary>
+        public const string GetDesignerModelSummary = "Get the certificate designer";
 
-        /// <summary>Description of the Report Portal list page.</summary>
-        public const string PortalIndexDescription = "Shows the reports that can be printed; each opens its viewer page. Redirects to the sign-in page when not signed in.";
-
-        /// <summary>Summary of the Report Portal viewer page.</summary>
-        public const string PortalViewerSummary = "Report Viewer";
-
-        /// <summary>Description of the Report Portal viewer page.</summary>
-        public const string PortalViewerDescription = "Shows the filters of one report and the DevExpress viewer; Print loads the report with the values typed.";
-
-        /// <summary>Summary of the Report Portal sign-in page.</summary>
-        public const string PortalLoginSummary = "Sign-In Page";
-
-        /// <summary>Description of the Report Portal sign-in page.</summary>
-        public const string PortalLoginDescription = "Shows the sign-in form of the Report Portal (an Acutis account's e-mail and password).";
-
-        /// <summary>Summary of the Report Portal sign-in form post.</summary>
-        public const string PortalSignInSummary = "Sign In";
-
-        /// <summary>Description of the Report Portal sign-in form post.</summary>
-        public const string PortalSignInDescription = "Checks the credentials in SQL Server and sets the HttpOnly token cookie; rate limited per client address.";
-
-        /// <summary>Summary of the Report Portal sign-out form post.</summary>
-        public const string PortalSignOutSummary = "Sign Out";
-
-        /// <summary>Description of the Report Portal sign-out form post.</summary>
-        public const string PortalSignOutDescription = "Removes the token cookie and returns to the sign-in page.";
+        /// <summary>Description of GetDesignerModel.</summary>
+        public const string GetDesignerModelDescription = "Returns the designer model of one certificate template of the parish, limited to the controls and fields of a certificate.";
     }
 }

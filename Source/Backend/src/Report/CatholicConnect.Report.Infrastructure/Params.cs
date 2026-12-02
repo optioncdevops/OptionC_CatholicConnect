@@ -51,7 +51,8 @@ namespace CatholicConnect.Report.Infrastructure
         }
 
         /// <summary>
-        /// Parameters of the report procedures (the reports shown through ReportViewerController) that the paging set does not hold.
+        /// Parameters of the report procedures (the reports shown through ReportViewerController) and of the certificate template layouts the viewer and the
+        /// designer (CertificateDesignerController) read and save, that the paging set does not hold.
         /// </summary>
         public static class Report
         {
@@ -61,29 +62,26 @@ namespace CatholicConnect.Report.Infrastructure
             /// <summary>The role of the signed-in user, from UserContextData (never the request).</summary>
             public const string RoleId = "@RoleId";
 
-            /// <summary>The Acutis menu feature whose right is checked (ParishAcutis.usp_ModuleRight_GetAccess).</summary>
+            /// <summary>The Parish menu feature whose right is checked (Parish.usp_ModuleRight_GetAccess; ParishFeature).</summary>
             public const string FeatureId = "@FeatureId";
-
-            /// <summary>The status filter of the Diocese List (ParishAcutis.usp_Diocese_Manage): 1 closed, 0 open, NULL all.</summary>
-            public const string IsClosed = "@IsClosed";
 
             /// <summary>The parish of the signed-in user, from UserContextData (never the request): the scope of the Parish procedures.</summary>
             public const string ParishId = "@ParishId";
 
             /// <summary>The identifier of the record a report prints (the register entry of a sacrament certificate).</summary>
             public const string Id = "@Id";
-        }
 
-        /// <summary>
-        /// Parameters of the Report Portal sign-in (ReportPortalController), passed to ParishAcutis.usp_Authentication_GetUser.
-        /// </summary>
-        public static class ReportPortal
-        {
-            /// <summary>The e-mail address typed on the sign-in page.</summary>
-            public const string Email = "@Email";
+            /// <summary>The sacrament of a certificate template (tinyint: 1 Baptism, 2 First Holy Communion, 3 Confirmation, 4 Matrimony; Parish.CertificateTemplate.SacramentType).</summary>
+            public const string SacramentType = "@SacramentType";
 
-            /// <summary>The password typed on the sign-in page (compared inside SQL Server, never stored or logged).</summary>
-            public const string Password = "@Password";
+            /// <summary>The code of a parish certificate template (varchar(30), "Custom" + Id; the report URL's "template" parameter).</summary>
+            public const string Code = "@Code";
+
+            /// <summary>The DevExpress layout (REPX XML) of a parish certificate template (varbinary(max)).</summary>
+            public const string Layout = "@Layout";
+
+            /// <summary>The signed-in user who saves a layout, from UserContextData (never the request).</summary>
+            public const string UpdatedBy = "@UpdatedBy";
         }
     }
 }

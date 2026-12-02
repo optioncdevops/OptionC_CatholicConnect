@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormSwitch, FormGrid, FormRequiredNote, FormSection, FormTextField } from '@app/components/form'
-import { Show, Stack } from '@app/components/layout'
+import { Show } from '@app/components/layout'
 import { Alert, ConfirmDialog } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useUnsavedChangesGuard } from '@modules/event-context'
@@ -45,10 +45,10 @@ export function RegistrationSettingsForm({ eventId, settings, canChange, pageTit
 
   //#region Form
   const { control, handleSubmit, getValues, setValue, formState: { isDirty } } = useForm<RegistrationSettingsFormValues>({
-    resolver: zodResolver(registrationSettingsSchema(settings.eventEndDate)),
+    resolver: zodResolver(registrationSettingsSchema(settings.eventStartDate, settings.eventCapacity)),
     defaultValues: toSettingsFormValues(settings),
   })
-  const isEnabled = useWatch({ control, name: 'isRegistrationEnabled' })
+  const [isEnabled, startDate, endDate] = useWatch({ control, name: ['isRegistrationEnabled', 'startDate', 'endDate'] })
   const goToList = () => { void navigate('/events') }
   const guard = useUnsavedChangesGuard(isDirty, goToList)
   //#endregion
@@ -56,6 +56,7 @@ export function RegistrationSettingsForm({ eventId, settings, canChange, pageTit
   //#region Effects
   // Switching registration on offers a period (today until the event starts) so the dates are not typed again; the organiser can change them.
   useEffect(() => {
+    if (isEnabled && getValues('maxRegistrations') === 0 && settings.eventCapacity > 0) setValue('maxRegistrations', settings.eventCapacity, { shouldDirty: true })
     if (!isEnabled || getValues('startDate') !== '' || getValues('endDate') !== '') return
     const period = defaultRegistrationPeriod(settings)
     setValue('startDate', period.startDate, { shouldDirty: true })
@@ -89,30 +90,27 @@ export function RegistrationSettingsForm({ eventId, settings, canChange, pageTit
   /** The fields of the box: the switch, the most registrations and the period; drawn alone (embedded) or in a section of their own. */
   const fields = (
     <>
-      <Stack gap={3}>
-        <Alert tone={isEnabled ? 'success' : 'info'}>
-          <FormSwitch control={control} id="chkRegistrationEnabled" name="isRegistrationEnabled" label="Enable Registration" disabled={!canChange} />
-        </Alert>
-          <Show when={isEnabled}>
-          <FormGrid cols={3}>
-              <FormTextField
-                control={control}
-                id="txtMaxRegistrations"
-                name="maxRegistrations"
-                label="Max Registration Count"
-                type="number"
-                required
-                placeholder="Enter max registration count"
-                min={REGISTRATION_FIELD_LIMITS.maxRegistrationsMin}
-                max={REGISTRATION_FIELD_LIMITS.maxRegistrationsMax}
-                step={REGISTRATION_FIELD_LIMITS.maxRegistrationsStep}
-                disabled={!canChange}
-              />
-              <FormTextField control={control} id="dtpRegistrationStartDate" name="startDate" label="Registration Start Date" type="date" required placeholder="Select registration start date" max={settings.eventEndDate} disabled={!canChange} />
-              <FormTextField control={control} id="dtpRegistrationEndDate" name="endDate" label="Registration End Date" type="date" required placeholder="Select registration end date" max={settings.eventEndDate} disabled={!canChange} />
-          </FormGrid>
-          </Show>
-        </Stack>
+      <FormGrid cols={4}>
+        <FormSwitch control={control} id="chkRegistrationEnabled" name="isRegistrationEnabled" label="Enable Registration" disabled={!canChange} />
+        <Show when={isEnabled}>
+          <FormTextField
+            control={control}
+            id="txtMaxRegistrations"
+            name="maxRegistrations"
+            label="Max Registration Count"
+            type="number"
+            required
+            placeholder="Enter max registration count"
+            min={REGISTRATION_FIELD_LIMITS.maxRegistrationsOpenMin}
+            max={settings.eventCapacity > 0 ? Math.min(settings.eventCapacity, REGISTRATION_FIELD_LIMITS.maxRegistrationsMax) : REGISTRATION_FIELD_LIMITS.maxRegistrationsMax}
+            hint={settings.eventCapacity > 0 ? `Capacity Of The Event: ${String(settings.eventCapacity)}` : undefined}
+            step={REGISTRATION_FIELD_LIMITS.maxRegistrationsStep}
+            disabled={!canChange}
+          />
+          <FormTextField control={control} id="dtpRegistrationStartDate" name="startDate" label="Registration Start Date" type="date" required placeholder="Select registration start date" max={endDate !== '' && endDate < settings.eventStartDate ? endDate : settings.eventStartDate} disabled={!canChange} />
+          <FormTextField control={control} id="dtpRegistrationEndDate" name="endDate" label="Registration End Date" type="date" required placeholder="Select registration end date" min={startDate !== '' ? startDate : undefined} max={settings.eventStartDate} disabled={!canChange} />
+        </Show>
+      </FormGrid>
     </>
   )
   //#endregion

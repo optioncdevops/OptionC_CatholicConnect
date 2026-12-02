@@ -1,18 +1,30 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
-import { CalendarPlus, Eye, Lock, MessageSquareText } from '@app/components/icons/fontAwesome'
+import { ArrowLeft, CalendarPlus, CheckCheck, ClipboardCheck, Eye, List, Lock, MessageSquareText, PencilLine, Send, ShieldCheck } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, Icon, Tabs, Tooltip } from '@app/components/ui'
+import { Alert, Badge, Button, ButtonNavbar, Icon, Tooltip } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { intToText } from '@app/utilities/valueConvert'
 import { useAttemptLocked, useEvaluationList } from '../hooks/useEvaluations'
 import type { EvaluationRow, EvaluationsTab } from '../types/Evaluations.types'
 import { EVALUATIONS_PATHS, EVALUATIONS_TABS, SELF_TONE, STATUS_TONE, countOfTab, rowsOfTab } from '../utils/evaluationsUtils'
 import { OpenCycleModal } from './partials/OpenCycleModal'
+
+/** The icon at the end of each status button. */
+const EVALUATION_TAB_ICONS: Record<string, ReactNode> = {
+  All: <Icon as={List} />,
+  Draft: <Icon as={PencilLine} />,
+  'Faculty Review': <Icon as={ClipboardCheck} />,
+  'Sent Back': <Icon as={ArrowLeft} />,
+  'Admin Signed': <Icon as={ShieldCheck} />,
+  'Seminarian Read': <Icon as={Eye} />,
+  Released: <Icon as={Send} />,
+  Acknowledged: <Icon as={CheckCheck} />,
+}
 
 const PAGE_TITLE = 'Evaluations'
 
@@ -107,12 +119,12 @@ export default function EvaluationsListPage() {
         title={PAGE_TITLE}
         actions={data?.canOpenCycle ? <Button id="btnOpenCycle" startIcon={<Icon as={CalendarPlus} />} onClick={() => { setOpening(true) }}>Open Cycle</Button> : undefined}
       />
-      <Tabs
-        id="tabsEvaluations"
+      <ButtonNavbar
+        id="navEvaluations"
+        ariaLabel="Choose Status"
         value={tab}
         onChange={setTab}
-        wrap
-        items={EVALUATIONS_TABS.map((item) => ({ key: item, id: `tab${item.replace(' ', '')}`, label: item, badge: <Badge tone={item === 'All' ? 'neutral' : STATUS_TONE[item]}>{intToText(countOfTab(all, item))}</Badge> }))}
+        items={EVALUATIONS_TABS.map((item) => ({ key: item, id: `tab${item.replace(' ', '')}`, label: <>{item}<Badge tone={item === 'All' ? 'neutral' : STATUS_TONE[item]}>{intToText(countOfTab(all, item))}</Badge></>, icon: EVALUATION_TAB_ICONS[item] }))}
       />
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>

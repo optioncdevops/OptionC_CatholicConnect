@@ -1,8 +1,9 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useState, type ReactNode } from 'react'
+import { Repeat, Wallet } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { RadioGroup, Select, toFlatOptions } from '@app/components/formControls'
 import { FilterBar, PageHeader, Show, Stack, PagePanel } from '@app/components/layout'
-import { Tabs } from '@app/components/ui'
+import { ButtonNavbar, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import type { MyGivingFilterValues, RecurringGiving } from '../types/Giving.types'
 import {
@@ -17,9 +18,9 @@ const PAGE_TITLE = 'My Giving'
 
 type GivingTab = 'single' | 'recurring'
 
-const TABS: { key: GivingTab; id: string; label: string }[] = [
-  { key: 'single', id: 'tabSingleTransaction', label: 'Single Transaction' },
-  { key: 'recurring', id: 'tabRecurringTransaction', label: 'Recurring Transaction' },
+const TABS: { key: GivingTab; id: string; label: string; icon: ReactNode }[] = [
+  { key: 'single', id: 'tabSingleTransaction', label: 'Single Transaction', icon: <Icon as={Wallet} /> },
+  { key: 'recurring', id: 'tabRecurringTransaction', label: 'Recurring Transaction', icon: <Icon as={Repeat} /> },
 ]
 
 /**
@@ -63,7 +64,7 @@ export default function MyGivingPage() {
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <PagePanel>
-      <Tabs id="tabsMyGiving" items={TABS} value={tab} onChange={setTab} />
+      <ButtonNavbar id="navMyGiving" ariaLabel="Choose Transaction Type" items={TABS} value={tab} onChange={setTab} />
       <FilterBar>
         <RadioGroup
           name="rdoDonorType"

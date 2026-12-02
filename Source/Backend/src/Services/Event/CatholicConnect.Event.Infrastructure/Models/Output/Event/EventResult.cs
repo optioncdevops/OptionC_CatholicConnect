@@ -121,6 +121,11 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.Event
     public class EventDetailResult: EventListResult
     {
         /// <summary>
+        /// Gets or sets a value indicating whether the event is archived (hidden from the lists and read only until it is restored).
+        /// </summary>
+        public bool IsArchived { get; set; }
+
+        /// <summary>
         /// Gets or sets the description.
         /// </summary>
         public string Description { get; set; } = string.Empty;
@@ -139,6 +144,11 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.Event
         /// Gets or sets the tags text, or null.
         /// </summary>
         public string? Tags { get; set; }
+
+        /// <summary>
+        /// Gets or sets the meeting link of an online event, or null.
+        /// </summary>
+        public string? MeetingLink { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether the event is a fund-raising event.
@@ -388,6 +398,9 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.Event
 
         /// <summary>The event cannot be set to Ongoing before it has started.</summary>
         OngoingNotStarted = -12,
+
+        /// <summary>The event is archived: it is read only until it is restored.</summary>
+        Archived = -13,
 
         /// <summary>The event does not exist in the parish.</summary>
         NotFound = 0,

@@ -83,6 +83,7 @@ namespace CatholicConnect.Event.API.Tests.Validators.Budget
         {
             var input = ValidBudget();
             input.EstimatedAmount = (decimal)amount;
+            input.FundAllotted = 0m;
 
             Assert.Equal([EventMessages.BudgetEstimatedInvalid], BudgetMessages(input));
         }
@@ -97,10 +98,30 @@ namespace CatholicConnect.Event.API.Tests.Validators.Budget
         }
 
         [Fact]
+        public void Budget_AllottedMoreThanEstimated_FailsWithAllottedOverEstimate()
+        {
+            var input = ValidBudget();
+            input.EstimatedAmount = 500m;
+            input.FundAllotted = 900m;
+
+            Assert.Equal([EventMessages.BudgetAllottedOverEstimate], BudgetMessages(input));
+        }
+
+        [Fact]
+        public void Budget_AllottedEqualToEstimated_IsValid()
+        {
+            var input = ValidBudget();
+            input.EstimatedAmount = 500m;
+            input.FundAllotted = 500m;
+
+            Assert.Empty(BudgetMessages(input));
+        }
+
+        [Fact]
         public void Budget_ZeroAmountsAndTheMaximum_AreValid()
         {
             var input = ValidBudget();
-            input.EstimatedAmount = 0m;
+            input.EstimatedAmount = BudgetLimits.AmountMax;
             input.FundAllotted = BudgetLimits.AmountMax;
 
             Assert.Empty(BudgetMessages(input));

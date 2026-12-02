@@ -17,9 +17,9 @@ namespace CatholicConnect.Event.Application.Services.Registration
         /// Purpose: Fill the Registration Settings page.
         /// Request Flow: RegistrationController.GetRegistrationSettings() -> RegistrationService.GetRegistrationSettingAsync() -> IRegistrationRepository.GetRegistrationSettingAsync().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: An event of another parish answers NotFound with "No Record Found."; an event without saved settings answers the defaults (registration off).
+        /// Business Logic: An event of another parish answers NotFound with "No record found."; an event without saved settings answers the defaults (registration off).
         /// Repository Interaction: Calls IRegistrationRepository.GetRegistrationSettingAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the settings; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the settings; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="eventId">The event identifier.</param>
         /// <returns>ResultArgs containing the settings.</returns>
@@ -58,9 +58,9 @@ namespace CatholicConnect.Event.Application.Services.Registration
         /// Purpose: Fill the Registration Form page.
         /// Request Flow: RegistrationController.GetRegistrationForm() -> RegistrationService.GetRegistrationFormAsync() -> IRegistrationRepository.GetRegistrationFormAsync().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: An event of another parish answers NotFound with "No Record Found."; an event without a saved form answers an empty form.
+        /// Business Logic: An event of another parish answers NotFound with "No record found."; an event without a saved form answers an empty form.
         /// Repository Interaction: Calls IRegistrationRepository.GetRegistrationFormAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the form; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the form; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="eventId">The event identifier.</param>
         /// <returns>ResultArgs containing the form.</returns>
@@ -103,8 +103,8 @@ namespace CatholicConnect.Event.Application.Services.Registration
         /// Purpose: Save the Registration Settings page.
         /// Request Flow: RegistrationController.SaveRegistrationSettings() -> RegistrationService.SaveRegistrationSettingAsync() -> IRegistrationRepository.SaveRegistrationSettingAsync().
         /// Validation Details: RegistrationSettingDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Success with "Saved Successfully." (the legacy text of this page), NotFound, Conflict for a Completed event (-6),
-        /// UnprocessableEntity for a period that ends after the event's end date (-5).
+        /// Business Logic: Maps the procedure outcome: Success with "Saved successfully." (the legacy text of this page), NotFound, Conflict for a Completed event (-6),
+        /// UnprocessableEntity for a period that ends after the event's end date (-5), UnprocessableEntity for a most registrations above the number of participants of the event (-10).
         /// Repository Interaction: Calls IRegistrationRepository.SaveRegistrationSettingAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
         /// </remarks>
@@ -131,7 +131,8 @@ namespace CatholicConnect.Event.Application.Services.Registration
                         TicketingSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                         TicketingSaveStatus.DateInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.RegistrationPeriodInvalid),
                         TicketingSaveStatus.Completed => (ErrorCodes.Conflict, EventMessages.EventCompleted),
-                        TicketingSaveStatus.Exists or TicketingSaveStatus.LookupInvalid or TicketingSaveStatus.TicketLimit or TicketingSaveStatus.ModuleDisabled or TicketingSaveStatus.CapacityExceeded or TicketingSaveStatus.Overlap or TicketingSaveStatus.NotBelowPrice or TicketingSaveStatus.NumbersAboveQuantity or TicketingSaveStatus.QuantityOutsideOrder or TicketingSaveStatus.QuestionsLocked => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        TicketingSaveStatus.CapacityExceeded => (ErrorCodes.UnprocessableEntity, EventMessages.RegistrationMaxAboveCapacity),
+                        TicketingSaveStatus.Exists or TicketingSaveStatus.LookupInvalid or TicketingSaveStatus.TicketLimit or TicketingSaveStatus.ModuleDisabled or TicketingSaveStatus.Overlap or TicketingSaveStatus.NotBelowPrice or TicketingSaveStatus.NumbersAboveQuantity or TicketingSaveStatus.QuantityOutsideOrder or TicketingSaveStatus.QuestionsLocked => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                 }
@@ -153,7 +154,7 @@ namespace CatholicConnect.Event.Application.Services.Registration
         /// Purpose: Save the Registration Form page.
         /// Request Flow: RegistrationController.SaveRegistrationForm() -> RegistrationService.SaveRegistrationFormAsync() -> IRegistrationRepository.SaveRegistrationFormAsync().
         /// Validation Details: RegistrationFormDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Success with "Saved Successfully.", NotFound, Conflict for a Completed event (-6), a switched-off Registration
+        /// Business Logic: Maps the procedure outcome: Success with "Saved successfully.", NotFound, Conflict for a Completed event (-6), a switched-off Registration
         /// Form module (-9) or questions locked by attendees (-15), UnprocessableEntity for a question that is not of the event (-2).
         /// Repository Interaction: Calls IRegistrationRepository.SaveRegistrationFormAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
@@ -209,7 +210,7 @@ namespace CatholicConnect.Event.Application.Services.Registration
         /// Purpose: The delete button of a question.
         /// Request Flow: RegistrationController.DeleteRegistrationQuestion() -> RegistrationService.DeleteRegistrationQuestionAsync() -> IRegistrationRepository.DeleteRegistrationQuestionAsync().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Success with "Deleted Successfully.", NotFound, Conflict for a Completed event or a switched-off module.
+        /// Business Logic: Maps the procedure outcome: Success with "Deleted successfully.", NotFound, Conflict for a Completed event or a switched-off module.
         /// Repository Interaction: Calls IRegistrationRepository.DeleteRegistrationQuestionAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; InternalServerError (logged).
         /// </remarks>

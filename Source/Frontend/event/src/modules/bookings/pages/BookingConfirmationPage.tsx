@@ -59,7 +59,7 @@ export default function BookingConfirmationPage() {
     return (
       <Stack gap={4}>
         <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-        <EmptyState title="No Booking Selected" description="Open a booking from My Events." action={<Button id="btnGoToMyEvents" onClick={goToMyEvents}>My Events</Button>} />
+        <EmptyState title="No Booking Selected" description="Open a booking from my events." action={<Button id="btnGoToMyEvents" onClick={goToMyEvents}>My Events</Button>} />
       </Stack>
     )
   }

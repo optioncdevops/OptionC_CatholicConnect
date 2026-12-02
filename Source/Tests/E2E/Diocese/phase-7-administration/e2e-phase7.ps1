@@ -302,7 +302,7 @@ try
 
     $s1 = Invoke-Api 'PUT' 'UserRight' 'SaveRights' @{ roleId = 7; rights = @(@{ featureId = 9; accessRight = 2 }, @{ featureId = 10; accessRight = 1 }, @{ featureId = 11; accessRight = 0 }) } $admin
     $row = Get-One "SELECT CONCAT(AccessRight, '|', CreatedBy, '|', ISNULL(CAST(UpdatedBy AS varchar(12)), 'null')) FROM Diocese.ModuleRight WHERE DioceseId = $dA AND RoleId = 7 AND FeatureId = 9"
-    Add-Case 'UR-06' 'Save: two grants inserted, a Deny with no row writes nothing; the audit columns are the signed-in user' "200 Updated Successfully. changed 2; feature 11 has no row; feature 9 = 2|$adminId|null" "$($s1.Status) $($s1.Message) $($s1.Data); f11 $(Get-Right $dA 7 11); f9 $row" ($s1.Status -eq 200 -and $s1.Message -eq 'Updated Successfully.' -and $s1.Data -eq 2 -and (Get-Right $dA 7 11) -eq 'none' -and $row -eq "2|$adminId|null")
+    Add-Case 'UR-06' 'Save: two grants inserted, a Deny with no row writes nothing; the audit columns are the signed-in user' "200 Updated successfully. changed 2; feature 11 has no row; feature 9 = 2|$adminId|null" "$($s1.Status) $($s1.Message) $($s1.Data); f11 $(Get-Right $dA 7 11); f9 $row" ($s1.Status -eq 200 -and $s1.Message -eq 'Updated successfully.' -and $s1.Data -eq 2 -and (Get-Right $dA 7 11) -eq 'none' -and $row -eq "2|$adminId|null")
     $s2 = Invoke-Api 'PUT' 'UserRight' 'SaveRights' @{ roleId = 7; rights = @(@{ featureId = 9; accessRight = 2 }, @{ featureId = 10; accessRight = 1 }) } $admin
     Add-Case 'UR-07' 'Save the same rights again: nothing changes' '200 changed 0' "$($s2.Status) $($s2.Data)" ($s2.Status -eq 200 -and $s2.Data -eq 0)
     $s3 = Invoke-Api 'PUT' 'UserRight' 'SaveRights' @{ roleId = 7; rights = @(@{ featureId = 9; accessRight = 0 }, @{ featureId = 10; accessRight = 2 }) } $admin
@@ -371,7 +371,7 @@ try
     $roleId1 = [int]$c1.Data
     $row = Get-One "SELECT CONCAT(RoleType, '|', DioceseId, '|', IsSystem, '|', CreatedBy) FROM dbo.Role WHERE Id = $roleId1"
     $rights1 = [int](Get-One "SELECT COUNT(*) FROM Diocese.ModuleRight WHERE RoleId = $roleId1")
-    Add-Case 'SD-05' 'Add a role: 201, RoleType 1, the diocese of the token, not a system role, no rights, creator = the signed-in user' "201 Saved Successfully. and an id; 1|$dA|0|$adminId; 0 rights" "$($c1.Status) $($c1.Message) id $roleId1; $row; $rights1 rights" ($c1.Status -eq 201 -and $c1.Message -eq 'Saved Successfully.' -and $roleId1 -gt 0 -and $row -eq "1|$dA|0|$adminId" -and $rights1 -eq 0)
+    Add-Case 'SD-05' 'Add a role: 201, RoleType 1, the diocese of the token, not a system role, no rights, creator = the signed-in user' "201 Saved successfully. and an id; 1|$dA|0|$adminId; 0 rights" "$($c1.Status) $($c1.Message) id $roleId1; $row; $rights1 rights" ($c1.Status -eq 201 -and $c1.Message -eq 'Saved successfully.' -and $roleId1 -gt 0 -and $row -eq "1|$dA|0|$adminId" -and $rights1 -eq 0)
     $c2 = Invoke-Api 'POST' 'SupportData' 'SaveSupportData' @{ supportDataId = 1; name = 'e2e chancellor' } $admin
     $c3 = Invoke-Api 'POST' 'SupportData' 'SaveSupportData' @{ supportDataId = 1; name = 'Bishop' } $admin
     $c4 = Invoke-Api 'POST' 'SupportData' 'SaveSupportData' @{ supportDataId = 1; name = '  E2E Chancellor  ' } $admin
@@ -393,7 +393,7 @@ try
 
     $u1 = Invoke-Api 'PUT' 'SupportData' 'UpdateSupportData' @{ supportDataId = 1; id = $roleId1; name = 'E2E Chancellor General' } $admin
     $row = Get-One "SELECT CONCAT(Name, '|', UpdatedBy) FROM dbo.Role WHERE Id = $roleId1"
-    Add-Case 'SD-10' 'Rename an own role: 200, UpdatedBy = the signed-in user' "200 Updated Successfully.; E2E Chancellor General|$adminId" "$($u1.Status) $($u1.Message); $row" ($u1.Status -eq 200 -and $u1.Message -eq 'Updated Successfully.' -and $row -eq "E2E Chancellor General|$adminId")
+    Add-Case 'SD-10' 'Rename an own role: 200, UpdatedBy = the signed-in user' "200 Updated successfully.; E2E Chancellor General|$adminId" "$($u1.Status) $($u1.Message); $row" ($u1.Status -eq 200 -and $u1.Message -eq 'Updated successfully.' -and $row -eq "E2E Chancellor General|$adminId")
     $u2 = Invoke-Api 'PUT' 'SupportData' 'UpdateSupportData' @{ supportDataId = 1; id = $roleId1; name = 'Pastor' } $admin
     $u3 = Invoke-Api 'PUT' 'SupportData' 'UpdateSupportData' @{ supportDataId = 1; id = $roleId1; name = 'E2E Chancellor General' } $admin
     Add-Case 'SD-11' 'Rename to a global name is refused; renaming to its own name is allowed' '409; 200' "$($u2.Status); $($u3.Status)" ($u2.Status -eq 409 -and $u3.Status -eq 200)
@@ -417,14 +417,14 @@ try
     Add-Case 'SD-15' 'Delete a role held as an ADDED role (dbo.UserRole) is refused too' '409' "$($del2.Status)" ($del2.Status -eq 409)
     Invoke-Sql "UPDATE dbo.UserDetails SET IsDeleted = 1 WHERE Id = $holderId" | Out-Null
     $del2b = Invoke-Api 'DELETE' 'SupportData' 'DeleteSupportData' $null $admin "?supportDataId=1&id=$heldRole"
-    Add-Case 'SD-16' 'Once the only holder account is deleted the role can be deleted' '200 Deleted Successfully.' "$($del2b.Status) $($del2b.Message)" ($del2b.Status -eq 200 -and $del2b.Message -eq 'Deleted Successfully.')
+    Add-Case 'SD-16' 'Once the only holder account is deleted the role can be deleted' '200 Deleted successfully.' "$($del2b.Status) $($del2b.Message)" ($del2b.Status -eq 200 -and $del2b.Message -eq 'Deleted successfully.')
 
     $save = Invoke-Api 'PUT' 'UserRight' 'SaveRights' @{ roleId = $roleId1; rights = @(@{ featureId = 5; accessRight = 1 }, @{ featureId = 9; accessRight = 2 }) } $admin
     $before = [int](Get-One "SELECT COUNT(*) FROM Diocese.ModuleRight WHERE DioceseId = $dA AND RoleId = $roleId1")
     $del3 = Invoke-Api 'DELETE' 'SupportData' 'DeleteSupportData' $null $admin "?supportDataId=1&id=$roleId1"
     $after = [int](Get-One "SELECT COUNT(*) FROM Diocese.ModuleRight WHERE RoleId = $roleId1")
     $row = Get-One "SELECT CONCAT(IsDeleted, '|', UpdatedBy) FROM dbo.Role WHERE Id = $roleId1"
-    Add-Case 'SD-17' "Delete an unused own role: 200 Deleted Successfully., soft delete, the diocese's rights of it are removed" "200; 2 rights before, 0 after; 1|$adminId" "$($del3.Status) $($del3.Message); $before before, $after after; $row" ($del3.Status -eq 200 -and $del3.Message -eq 'Deleted Successfully.' -and $before -eq 2 -and $after -eq 0 -and $row -eq "1|$adminId")
+    Add-Case 'SD-17' "Delete an unused own role: 200 Deleted successfully., soft delete, the diocese's rights of it are removed" "200; 2 rights before, 0 after; 1|$adminId" "$($del3.Status) $($del3.Message); $before before, $after after; $row" ($del3.Status -eq 200 -and $del3.Message -eq 'Deleted successfully.' -and $before -eq 2 -and $after -eq 0 -and $row -eq "1|$adminId")
     $del4 = Invoke-Api 'DELETE' 'SupportData' 'DeleteSupportData' $null $admin "?supportDataId=1&id=$roleId1"
     $gone = Invoke-Api 'GET' 'SupportData' 'GetSupportDataById' $null $admin "?supportDataId=1&id=$roleId1"
     $tree = Invoke-Api 'GET' 'UserRight' 'GetRights' $null $admin "?roleId=$roleId1"
@@ -490,7 +490,7 @@ try
     $contact = @{ mobile = '(555) 123-4567'; addressLine1 = '1 Main St'; addressLine2 = 'Suite 2'; city = 'Springfield'; stateId = $st; zipCode = '12345-6789'; countryId = $us; mailingSameAsAddress = $true }
     $s1 = Invoke-Api 'PUT' 'Profile' 'UpdateContact' $contact $admin
     $row = Get-One "SELECT CONCAT(DioceseId, '|', Mobile, '|', AddressLine1, '|', City, '|', StateId, '|', ZipCode, '|', CountryId, '|', MailingSameAsAddress, '|', ISNULL(MailingAddressLine1, 'null'), '|', ISNULL(CAST(CreatedBy AS varchar(12)), 'null')) FROM Diocese.Person WHERE UserId = $adminId"
-    Add-Case 'PR-05' 'Save contact for an account with no Person row: a minimal row is inserted with the diocese of the token' "200 Updated Successfully.; $dA|(555) 123-4567|1 Main St|Springfield|$st|12345-6789|$us|1|null|$adminId" "$($s1.Status) $($s1.Message); $row" ($s1.Status -eq 200 -and $s1.Message -eq 'Updated Successfully.' -and $row -eq "$dA|(555) 123-4567|1 Main St|Springfield|$st|12345-6789|$us|1|null|$adminId")
+    Add-Case 'PR-05' 'Save contact for an account with no Person row: a minimal row is inserted with the diocese of the token' "200 Updated successfully.; $dA|(555) 123-4567|1 Main St|Springfield|$st|12345-6789|$us|1|null|$adminId" "$($s1.Status) $($s1.Message); $row" ($s1.Status -eq 200 -and $s1.Message -eq 'Updated successfully.' -and $row -eq "$dA|(555) 123-4567|1 Main St|Springfield|$st|12345-6789|$us|1|null|$adminId")
     $p = Invoke-Api 'GET' 'Profile' 'GetProfile' $null $admin
     Add-Case 'PR-06' 'The saved contact is read back with the state and country names' 'values and names' "$($p.Data.mobile) $($p.Data.addressLine1) $($p.Data.city) $($p.Data.stateName) $($p.Data.countryName)" ($p.Data.mobile -eq '(555) 123-4567' -and $p.Data.addressLine2 -eq 'Suite 2' -and $p.Data.stateName -eq $stateOfCountry.stateName -and $p.Data.countryName -eq $countryWithStates.countryName -and $p.Data.mailingSameAsAddress -eq $true)
     $contact2 = @{ mobile = '(555) 765-4321'; addressLine1 = '1 Main St'; city = 'Springfield'; stateId = $st; zipCode = '12345'; countryId = $us; mailingSameAsAddress = $false; mailingAddressLine1 = 'PO Box 9'; mailingCity = 'Shelbyville'; mailingStateId = $st; mailingZipCode = '54321'; mailingCountryId = $us }
@@ -533,7 +533,7 @@ try
     $u1 = Invoke-Form 'POST' 'Profile' 'UploadPhoto' $admin @{} $png 'My Face.PNG'
     $stored = Get-One "SELECT PhotoFileName FROM Diocese.Person WHERE UserId = $adminId"
     $ph = Invoke-Download 'Profile' 'GetPhoto' $admin
-    Add-Case 'PR-13' 'Photo: none yet 404; upload a PNG 200; the server chose the stored name (not the client name); GetPhoto returns the same bytes as image/png' "404; 200 Updated Successfully.; name is a 32-hex GUID .png; 200 image/png same bytes" "$($np.Status); $($u1.Status) $($u1.Message); '$stored'; $($ph.Status) $($ph.Type)" ($np.Status -eq 404 -and $u1.Status -eq 200 -and $u1.Message -eq 'Updated Successfully.' -and $stored -match '^[0-9a-f]{32}\.png$' -and $ph.Status -eq 200 -and $ph.Type -like 'image/png*' -and (Equal-Bytes $ph.Bytes $png))
+    Add-Case 'PR-13' 'Photo: none yet 404; upload a PNG 200; the server chose the stored name (not the client name); GetPhoto returns the same bytes as image/png' "404; 200 Updated successfully.; name is a 32-hex GUID .png; 200 image/png same bytes" "$($np.Status); $($u1.Status) $($u1.Message); '$stored'; $($ph.Status) $($ph.Type)" ($np.Status -eq 404 -and $u1.Status -eq 200 -and $u1.Message -eq 'Updated successfully.' -and $stored -match '^[0-9a-f]{32}\.png$' -and $ph.Status -eq 200 -and $ph.Type -like 'image/png*' -and (Equal-Bytes $ph.Bytes $png))
     if ($FileRoot)
     {
         $inStaff = Test-Path (Join-Path $FileRoot "Staff\Photos\$stored")
@@ -571,7 +571,7 @@ try
     $fileGone = $true
     if ($FileRoot) { $fileGone = -not (Test-Path (Join-Path $FileRoot "Staff\Photos\$stored2")) }
     $pr = Invoke-Api 'GET' 'Profile' 'GetProfile' $null $admin
-    Add-Case 'PR-20' 'Remove the photo: 200 Deleted Successfully., the file is removed, GetPhoto 404, hasPhoto false, a second remove 404' '200; 404; 404; file gone; false' "$($rm.Status) $($rm.Message); $($gone.Status); $($rm2.Status); gone $fileGone; $($pr.Data.hasPhoto)" ($rm.Status -eq 200 -and $rm.Message -eq 'Deleted Successfully.' -and $gone.Status -eq 404 -and $rm2.Status -eq 404 -and $fileGone -and $pr.Data.hasPhoto -eq $false)
+    Add-Case 'PR-20' 'Remove the photo: 200 Deleted successfully., the file is removed, GetPhoto 404, hasPhoto false, a second remove 404' '200; 404; 404; file gone; false' "$($rm.Status) $($rm.Message); $($gone.Status); $($rm2.Status); gone $fileGone; $($pr.Data.hasPhoto)" ($rm.Status -eq 200 -and $rm.Message -eq 'Deleted successfully.' -and $gone.Status -eq 404 -and $rm2.Status -eq 404 -and $fileGone -and $pr.Data.hasPhoto -eq $false)
     Invoke-Api 'DELETE' 'Profile' 'RemovePhoto' $null $pastor | Out-Null
     $own = Invoke-Api 'GET' 'Profile' 'GetProfile' $null $pastor
     Add-Case 'PR-21' 'The profile is the signed-in user only: the pastor reads their own data, not the administrator; Person rows of the other user stay' "E2Epastor; Pastor" "$($own.Data.firstName) $($own.Data.roleName) mobile $($own.Data.mobile)" ($own.Data.firstName -eq 'E2Epastor' -and $own.Data.roleName -eq 'Pastor' -and $own.Data.mobile -eq '(222) 222-2222')

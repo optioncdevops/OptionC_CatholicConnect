@@ -2,7 +2,6 @@ import { X } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { BarChartCard } from '@app/components/charts'
-import { FormActions } from '@app/components/formControls'
 import { Grid, PageHeader, Show, Stack, StatCard } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { intToText } from '@app/utilities/valueConvert'
@@ -32,7 +31,12 @@ export default function SurveyResultsPage() {
   const data = results.data
   return (
     <Stack gap={6}>
-      <PageHeader id="txtPageTitle" title={PAGE_TITLE} description={data.name} />
+      <PageHeader
+        id="txtPageTitle"
+        title={PAGE_TITLE}
+        description={data.name}
+        actions={<Button startIcon={<Icon as={X} />} id="btnBackToSurveys" variant="outline" onClick={() => { void navigate('/surveys') }}>Back</Button>}
+      />
       <Grid cols={3}>
         <StatCard label="Responses" value={intToText(data.responseCount)} />
         <StatCard label="Questions" value={intToText(data.questions.length)} tone="info" />
@@ -48,9 +52,6 @@ export default function SurveyResultsPage() {
           </Show>
         </Stack>
       ))}
-      <FormActions>
-        <Button startIcon={<Icon as={X} />} id="btnBackToSurveys" variant="outline" onClick={() => { void navigate('/surveys') }}>Back</Button>
-      </FormActions>
     </Stack>
   )
   //#endregion

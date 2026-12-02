@@ -12,7 +12,6 @@ import { DiscountLockNotice } from '../../components/DiscountLockNotice'
 import { useDeleteDiscount, useDiscountList, useDiscountTickets } from '../../hooks/useDiscounts'
 import type { Discount, DiscountFormState } from '../../types/Discount.types'
 import { offerLabel, ticketNumberText, toDiscountQuery, validityText, valueText } from '../../utils/discountUtils'
-import { PricePreviewCard } from './PricePreviewCard'
 
 export interface DiscountsPanelProps {
   /** The event whose discounts are shown. */
@@ -70,7 +69,7 @@ export function DiscountsPanel({ eventId, pageTitle }: DiscountsPanelProps) {
   //#region Columns
   const columns = useMemo<ColumnDef<Discount>[]>(() => [
     { id: 'code', header: 'Code', accessorKey: 'code' },
-    { id: 'offerType', header: 'Offer Type', accessorFn: (row) => offerLabel(row), enableSorting: false },
+    { id: 'offerType', header: 'Discount Type', accessorFn: (row) => offerLabel(row), enableSorting: false },
     { id: 'ticketName', header: 'Ticket', accessorKey: 'ticketName', enableSorting: false },
     { id: 'value', header: 'Discount Value', accessorFn: (row) => valueText(row), enableSorting: false },
     { id: 'ticketNumbers', header: 'Ticket Numbers', accessorFn: (row) => ticketNumberText(row), enableSorting: false },
@@ -125,7 +124,7 @@ export function DiscountsPanel({ eventId, pageTitle }: DiscountsPanelProps) {
           id="dlgDeleteDiscount"
           open={toDelete !== null}
           title="Delete Discount"
-          message={toDelete ? `The Discount ${toDelete.code} Will Be Deleted. This Cannot Be Undone.` : ''}
+          message={toDelete ? `The discount ${toDelete.code} will be deleted. This cannot be undone.` : ''}
           confirmLabel="Delete"
           tone="danger"
           loading={remove.isPending}
@@ -133,9 +132,6 @@ export function DiscountsPanel({ eventId, pageTitle }: DiscountsPanelProps) {
           onCancel={() => { setToDelete(null) }}
         />
       </PrimaryCard>
-      <Show when={data}>
-        <PricePreviewCard eventId={eventId} pageTitle={pageTitle} />
-      </Show>
     </Stack>
   )
   //#endregion

@@ -54,7 +54,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.UserRight
             var rights = await dapperHandler.QueryMultipleAsync(StoredProcedure.UserRightManage, parameters, async grid =>
             {
                 var header = await grid.ReadSingleAsync<UserRightHeaderResult>();
-                return new UserRightsReadResult { Result = header.Result, RoleName = header.RoleName, Features = [.. await grid.ReadAsync<UserRightFeatureResult>()] };
+                return new UserRightsReadResult { Result = header.Result, RoleName = header.RoleName, IsSystem = header.IsSystem, Features = [.. await grid.ReadAsync<UserRightFeatureResult>()] };
             }, CommandType.StoredProcedure);
             return rights;
         }

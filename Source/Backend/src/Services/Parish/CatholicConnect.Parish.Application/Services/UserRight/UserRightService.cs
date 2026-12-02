@@ -80,10 +80,10 @@ namespace CatholicConnect.Parish.Application.Services.UserRight
                     {
                         UserRightStatus.Done => (ErrorCodes.Success, ErrorMessages.DataRetrievedSuccessfully),
                         UserRightStatus.InvalidRole => (ErrorCodes.UnprocessableEntity, ParishMessages.RightRoleInvalid),
-                        UserRightStatus.InvalidFeature or UserRightStatus.InvalidAccess or UserRightStatus.OwnAccess or UserRightStatus.AdminFloor => (ErrorCodes.InternalServerError, ErrorMessages.InternalServerError),
+                        UserRightStatus.InvalidFeature or UserRightStatus.InvalidAccess or UserRightStatus.OwnAccess or UserRightStatus.AdminFloor or UserRightStatus.SystemRole => (ErrorCodes.InternalServerError, ErrorMessages.InternalServerError),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.InternalServerError)
                     };
-                    result.ResultData = read.Result == (int)UserRightStatus.Done ? new UserRightsResult { RoleId = query.RoleId, RoleName = read.RoleName ?? string.Empty, Features = read.Features } : null;
+                    result.ResultData = read.Result == (int)UserRightStatus.Done ? new UserRightsResult { RoleId = query.RoleId, RoleName = read.RoleName ?? string.Empty, IsSystem = read.IsSystem, Features = read.Features } : null;
                 }
             }
             catch (Exception ex)
@@ -136,6 +136,7 @@ namespace CatholicConnect.Parish.Application.Services.UserRight
                         UserRightStatus.InvalidAccess => (ErrorCodes.UnprocessableEntity, ParishMessages.RightAccessInvalid),
                         UserRightStatus.OwnAccess => (ErrorCodes.Conflict, ParishMessages.RightOwnAccess),
                         UserRightStatus.AdminFloor => (ErrorCodes.Conflict, ParishMessages.RightAdminFloor),
+                        UserRightStatus.SystemRole => (ErrorCodes.Forbidden, ParishMessages.RightSystemRole),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                     result.ResultData = saved.Result == (int)UserRightStatus.Done ? saved.Changed : null;

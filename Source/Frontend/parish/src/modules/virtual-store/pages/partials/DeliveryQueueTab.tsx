@@ -67,7 +67,7 @@ export function DeliveryQueueTab({ pageTitle, canWrite }: DeliveryQueueTabProps)
       <Show when={error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
-      <Grid cols={3} gap={4}>
+      <Grid cols={5} gap={4}>
         <StatCard label="New" value={String(cards?.newCount ?? 0)} tone="info" muted={(cards?.newCount ?? 0) === 0} />
         <StatCard label="Confirmed" value={String(cards?.confirmedCount ?? 0)} tone="primary" muted={(cards?.confirmedCount ?? 0) === 0} />
         <StatCard label="Packed" value={String(cards?.packedCount ?? 0)} tone="primary" muted={(cards?.packedCount ?? 0) === 0} />
@@ -78,7 +78,7 @@ export function DeliveryQueueTab({ pageTitle, canWrite }: DeliveryQueueTabProps)
         <StatCard label="Returned To Parish" value={String(cards?.returnedCount ?? 0)} tone="warning" muted={(cards?.returnedCount ?? 0) === 0} />
         <StatCard label="Open Deliveries" value={String(cards?.openCount ?? 0)} tone="info" muted={(cards?.openCount ?? 0) === 0} />
       </Grid>
-      <FilterBar>
+      <FilterBar tight>
         <Select id="filterDeliveryStatus" label="Status" placeholder="All" value={filters.orderStatus} onChange={(value) => { changeFilters({ orderStatus: value ?? '' }) }} options={STORE_DELIVERY_STATUS_OPTIONS} />
         <Select id="filterDeliveryZone" label="Zone" placeholder="All" value={filters.zoneId} onChange={(value) => { changeFilters({ zoneId: value ?? '' }) }} options={zoneOptions} />
         <InputField id="dtpDeliveryFrom" label="From" type="date" placeholder="Select start date" value={filters.dateFrom} onChange={(e) => { changeFilters({ dateFrom: e.target.value }) }} />

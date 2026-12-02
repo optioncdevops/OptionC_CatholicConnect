@@ -241,10 +241,10 @@ SELECT CAST(@b1 AS varchar(12)) + '|' + CAST(@b2 AS varchar(12)) + '|' + CAST(@b
     $r = Invoke-Api 'POST' 'Survey' 'SaveSurvey' '' (Survey-Body $titleA $evA 1 1 (Std-Questions)) $adminToken
     $sA = [int]$r.Data
     $row = Get-Scalar "SELECT CAST(ParishId AS varchar(12)) + '|' + CAST(CreatedBy AS varchar(12)) + '|' + CAST(EventId AS varchar(12)) + '|' + CAST(Audience AS varchar(3)) + '|' + CAST(Status AS varchar(3)) FROM dbo.Survey WHERE Id = $sA"
-    Add-Case 'E9-11' 'Add an event survey with 3 questions: ParishId and CreatedBy from the token' "201 Saved Successfully.; $parishId|$adminId|$evA|1|1" "$($r.Status) $($r.Message) $row" ($r.Status -eq 201 -and $r.Message -eq 'Saved Successfully.' -and $row -eq "$parishId|$adminId|$evA|1|1")
+    Add-Case 'E9-11' 'Add an event survey with 3 questions: ParishId and CreatedBy from the token' "201 Saved successfully.; $parishId|$adminId|$evA|1|1" "$($r.Status) $($r.Message) $row" ($r.Status -eq 201 -and $r.Message -eq 'Saved successfully.' -and $row -eq "$parishId|$adminId|$evA|1|1")
 
     $r = Invoke-Api 'POST' 'Survey' 'SaveSurvey' '' (Survey-Body $titleA.ToUpper() $evA 1 1 (Std-Questions)) $adminToken
-    Add-Case 'E9-12' 'The same title in another letter case (same audience)' '409 A Survey With This Title Already Exists.' "$($r.Status) $($r.Message)" ($r.Status -eq 409 -and $r.Message -eq 'A Survey With This Title Already Exists.')
+    Add-Case 'E9-12' 'The same title in another letter case (same audience)' '409 A survey with this title already exists.' "$($r.Status) $($r.Message)" ($r.Status -eq 409 -and $r.Message -eq 'A survey with this title already exists.')
 
     $evalQuestions = @((Question-Body 'How Did The Event Go?' 2 $true @((Option-Body 'Well'), (Option-Body 'Badly'))), (Question-Body 'What Should We Change?' 1 $true))
     $r = Invoke-Api 'POST' 'Survey' 'SaveSurvey' '' (Survey-Body $titleA $null 3 1 $evalQuestions) $adminToken
@@ -276,9 +276,9 @@ SELECT CAST(@b1 AS varchar(12)) + '|' + CAST(@b2 AS varchar(12)) + '|' + CAST(@b
     $badStatus = @($bad | ForEach-Object { "$($_[0])=$((Invoke-Api 'POST' 'Survey' 'SaveSurvey' '' $_[1] $adminToken).Status)" })
     Add-Case 'E9-16' 'Invalid survey forms' 'all 400' ($badStatus -join ' ') (@($badStatus | Where-Object { $_ -notlike '*=400' }).Count -eq 0)
     $r = Invoke-Api 'POST' 'Survey' 'SaveSurvey' '' (Survey-Body "$prefix Dup Option" $evA 1 1 $dupOptions) $adminToken
-    Add-Case 'E9-17' 'The same option twice in a question (any letter case)' '400, 409 or 422 This Option Already Exists.' "$($r.Status) $($r.Message)" ($r.Status -in 400, 409, 422 -and ($r.Status -eq 400 -or $r.Message -eq 'This Option Already Exists.'))
+    Add-Case 'E9-17' 'The same option twice in a question (any letter case)' '400, 409 or 422 This option already exists.' "$($r.Status) $($r.Message)" ($r.Status -in 400, 409, 422 -and ($r.Status -eq 400 -or $r.Message -eq 'This option already exists.'))
     $r = Invoke-Api 'POST' 'Survey' 'SaveSurvey' '' (Survey-Body "$prefix Other Event" $evD 1 1 (Std-Questions)) $adminToken
-    Add-Case 'E9-18' 'An event of another parish' '422 The Selected Event Is Not Valid.' "$($r.Status) $($r.Message)" ($r.Status -eq 422 -and $r.Message -eq 'The Selected Event Is Not Valid.')
+    Add-Case 'E9-18' 'An event of another parish' '422 The selected event is not valid.' "$($r.Status) $($r.Message)" ($r.Status -eq 422 -and $r.Message -eq 'The selected event is not valid.')
 
     $r = Invoke-Api 'GET' 'Survey' 'GetSurveyById' "id=$sA" $null $adminToken
     $detail = $r.Data.survey
@@ -312,12 +312,12 @@ SELECT CAST(@b1 AS varchar(12)) + '|' + CAST(@b2 AS varchar(12)) + '|' + CAST(@b
     $r = Invoke-Api 'PUT' 'Survey' 'UpdateSurvey' "id=$sA" (Survey-Body $titleA $evA 1 1 $updQuestions) $adminToken
     $after = (Invoke-Api 'GET' 'Survey' 'GetSurveyById' "id=$sA" $null $adminToken).Data.survey
     $by = Get-Scalar "SELECT CAST(UpdatedBy AS varchar(12)) FROM dbo.Survey WHERE Id = $sA"
-    Add-Case 'E9-24' 'Update before any answer: retext, drop an option, add a question; UpdatedBy the signed-in user' "200 Updated Successfully.; 4 questions; 2 options on Q2; $adminId" "$($r.Status) $($r.Message) q=$(@($after.questions).Count) q2opts=$(@($after.questions[1].options).Count) text=$($after.questions[0].text) by=$by" ($r.Status -eq 200 -and $r.Message -eq 'Updated Successfully.' -and @($after.questions).Count -eq 4 -and @($after.questions[1].options).Count -eq 2 -and $after.questions[0].text -eq 'How Was The Event Overall?' -and $by -eq $adminId)
+    Add-Case 'E9-24' 'Update before any answer: retext, drop an option, add a question; UpdatedBy the signed-in user' "200 Updated successfully.; 4 questions; 2 options on Q2; $adminId" "$($r.Status) $($r.Message) q=$(@($after.questions).Count) q2opts=$(@($after.questions[1].options).Count) text=$($after.questions[0].text) by=$by" ($r.Status -eq 200 -and $r.Message -eq 'Updated successfully.' -and @($after.questions).Count -eq 4 -and @($after.questions[1].options).Count -eq 2 -and $after.questions[0].text -eq 'How Was The Event Overall?' -and $by -eq $adminId)
     $r = Invoke-Api 'PUT' 'Survey' 'UpdateSurvey' "id=$sA" (Survey-Body $titleDef $evA 1 1 $updQuestions) $adminToken
     $r2 = Invoke-Api 'PUT' 'Survey' 'UpdateSurvey' "id=$sA" (Survey-Body $titleA $evD 1 1 $updQuestions) $adminToken
     $r3 = Invoke-Api 'PUT' 'Survey' 'UpdateSurvey' "id=$sA" (Survey-Body $titleA $evA 1 1 $updQuestions) $admin2Token
     $r4 = Invoke-Api 'PUT' 'Survey' 'UpdateSurvey' 'id=999999999' (Survey-Body $titleA $evA 1 1 $updQuestions) $adminToken
-    Add-Case 'E9-25' 'Update to a title in use (409), to an event of another parish (422), by another parish (404), an unknown id (404)' '409, 422, 404, 404' "$($r.Status) $($r.Message) | $($r2.Status) | $($r3.Status) | $($r4.Status)" ($r.Status -eq 409 -and $r.Message -eq 'A Survey With This Title Already Exists.' -and $r2.Status -eq 422 -and $r3.Status -eq 404 -and $r4.Status -eq 404)
+    Add-Case 'E9-25' 'Update to a title in use (409), to an event of another parish (422), by another parish (404), an unknown id (404)' '409, 422, 404, 404' "$($r.Status) $($r.Message) | $($r2.Status) | $($r3.Status) | $($r4.Status)" ($r.Status -eq 409 -and $r.Message -eq 'A survey with this title already exists.' -and $r2.Status -eq 422 -and $r3.Status -eq 404 -and $r4.Status -eq 404)
     $badUpdate = Invoke-Api 'PUT' 'Survey' 'UpdateSurvey' "id=$sA" (Survey-Body '' $evA 1 1 $updQuestions) $adminToken
     Add-Case 'E9-26' 'Update with an invalid form' '400' "$($badUpdate.Status)" ($badUpdate.Status -eq 400)
 
@@ -326,7 +326,7 @@ SELECT CAST(@b1 AS varchar(12)) + '|' + CAST(@b2 AS varchar(12)) + '|' + CAST(@b
     $r2 = Invoke-Api 'PUT' 'Survey' 'SetSurveyStatus' "id=$sA&status=9" $null $adminToken
     $r3 = Invoke-Api 'PUT' 'Survey' 'SetSurveyStatus' "id=$sA&status=2" $null $admin2Token
     $r4 = Invoke-Api 'PUT' 'Survey' 'SetSurveyStatus' 'id=999999999&status=2' $null $adminToken
-    Add-Case 'E9-27' 'Set the status: Published; status 9 is invalid; another parish and an unknown survey 404' '200 Updated Successfully. stored 2; 400; 404; 404' "$($r.Status) $($r.Message) stored=$stat | $($r2.Status) | $($r3.Status) | $($r4.Status)" ($r.Status -eq 200 -and $r.Message -eq 'Updated Successfully.' -and $stat -eq '2' -and $r2.Status -eq 400 -and $r3.Status -eq 404 -and $r4.Status -eq 404)
+    Add-Case 'E9-27' 'Set the status: Published; status 9 is invalid; another parish and an unknown survey 404' '200 Updated successfully. stored 2; 400; 404; 404' "$($r.Status) $($r.Message) stored=$stat | $($r2.Status) | $($r3.Status) | $($r4.Status)" ($r.Status -eq 200 -and $r.Message -eq 'Updated successfully.' -and $stat -eq '2' -and $r2.Status -eq 400 -and $r3.Status -eq 404 -and $r4.Status -eq 404)
     #endregion
 
     #region Cover image
@@ -334,7 +334,7 @@ SELECT CAST(@b1 AS varchar(12)) + '|' + CAST(@b2 AS varchar(12)) + '|' + CAST(@b
     $r = Upload-Image $sA 'cover.png' $png $adminToken
     $file1 = Get-Scalar "SELECT ImageFile FROM dbo.Survey WHERE Id = $sA"
     $g = Invoke-Api 'GET' 'Survey' 'GetSurveyImage' "id=$sA" $null $adminToken
-    Add-Case 'E9-30' 'Upload a PNG: stored under a server-chosen name; the download returns the same bytes as image/png' '200 Saved Successfully.; file stored; 200 image/png same bytes' "$($r.Status) $($r.Message) file=$file1; $($g.Status) $($g.ContentType) $($g.Bytes.Length) bytes" ($r.Status -eq 200 -and $r.Message -eq 'Saved Successfully.' -and $file1 -ne '' -and $file1 -ne 'cover.png' -and $g.Status -eq 200 -and $g.ContentType -eq 'image/png' -and $g.Bytes.Length -eq 200 -and [Convert]::ToBase64String($g.Bytes) -eq [Convert]::ToBase64String($png))
+    Add-Case 'E9-30' 'Upload a PNG: stored under a server-chosen name; the download returns the same bytes as image/png' '200 Saved successfully.; file stored; 200 image/png same bytes' "$($r.Status) $($r.Message) file=$file1; $($g.Status) $($g.ContentType) $($g.Bytes.Length) bytes" ($r.Status -eq 200 -and $r.Message -eq 'Saved successfully.' -and $file1 -ne '' -and $file1 -ne 'cover.png' -and $g.Status -eq 200 -and $g.ContentType -eq 'image/png' -and $g.Bytes.Length -eq 200 -and [Convert]::ToBase64String($g.Bytes) -eq [Convert]::ToBase64String($png))
     $r = Upload-Image $sA 'cover.jpg' $jpg $adminToken
     $file2 = Get-Scalar "SELECT ImageFile FROM dbo.Survey WHERE Id = $sA"
     $g = Invoke-Api 'GET' 'Survey' 'GetSurveyImage' "id=$sA" $null $adminToken
@@ -353,7 +353,7 @@ SELECT CAST(@b1 AS varchar(12)) + '|' + CAST(@b2 AS varchar(12)) + '|' + CAST(@b
     $r = Invoke-Api 'DELETE' 'Survey' 'DeleteSurveyImage' "id=$sA" $null $adminToken
     $g = Invoke-Api 'GET' 'Survey' 'GetSurveyImage' "id=$sA" $null $adminToken
     $r2 = Invoke-Api 'DELETE' 'Survey' 'DeleteSurveyImage' "id=$sA" $null $admin2Token
-    Add-Case 'E9-34' 'Remove the image: 200 Deleted Successfully., then the download 404; another parish 404' '200 Deleted Successfully.; 404; 404' "$($r.Status) $($r.Message); $($g.Status); $($r2.Status)" ($r.Status -eq 200 -and $r.Message -eq 'Deleted Successfully.' -and $g.Status -eq 404 -and $r2.Status -eq 404)
+    Add-Case 'E9-34' 'Remove the image: 200 Deleted successfully., then the download 404; another parish 404' '200 Deleted successfully.; 404; 404' "$($r.Status) $($r.Message); $($g.Status); $($r2.Status)" ($r.Status -eq 200 -and $r.Message -eq 'Deleted successfully.' -and $g.Status -eq 404 -and $r2.Status -eq 404)
     $null = Upload-Image $sA 'cover.png' $png $adminToken
     #endregion
 
@@ -404,19 +404,19 @@ SELECT CAST(@b1 AS varchar(12)) + '|' + CAST(@b2 AS varchar(12)) + '|' + CAST(@b
     $r3 = Invoke-Api 'POST' 'ParticipantSurvey' 'SaveMySurvey' "bookingId=$b1&surveyId=$sA" @{ answers = @((Answer-Body $q1 @($q2Options[0])), (Answer-Body $q3 @() 'Fine')) } $p1Token
     $r4 = Invoke-Api 'POST' 'ParticipantSurvey' 'SaveMySurvey' "bookingId=$b1&surveyId=$sA" @{ answers = @((Answer-Body $q1 @($q1Options[0])), (Answer-Body $q3 @() ('x' * 1001))) } $p1Token
     $none = Get-Scalar "SELECT CAST(COUNT(*) AS varchar(12)) FROM dbo.SurveyResponse WHERE SurveyId = $sA"
-    Add-Case 'E9-55' 'Refused answers: a required question missing, two options on a single choice, an option of another question, a text over 1000' '422 Answer Every Required Question.; 422 An Answer Is Not One Of The Allowed Options. (twice); 400; nothing stored' "$($r1.Status) $($r1.Message) | $($r2.Status) $($r2.Message) | $($r3.Status) | $($r4.Status) stored=$none" ($r1.Status -eq 422 -and $r1.Message -eq 'Answer Every Required Question.' -and $r2.Status -eq 422 -and $r2.Message -eq 'An Answer Is Not One Of The Allowed Options.' -and $r3.Status -eq 422 -and $r4.Status -eq 400 -and $none -eq '0')
+    Add-Case 'E9-55' 'Refused answers: a required question missing, two options on a single choice, an option of another question, a text over 1000' '422 Answer every required question.; 422 An answer is not one of the allowed options. (twice); 400; nothing stored' "$($r1.Status) $($r1.Message) | $($r2.Status) $($r2.Message) | $($r3.Status) | $($r4.Status) stored=$none" ($r1.Status -eq 422 -and $r1.Message -eq 'Answer every required question.' -and $r2.Status -eq 422 -and $r2.Message -eq 'An answer is not one of the allowed options.' -and $r3.Status -eq 422 -and $r4.Status -eq 400 -and $none -eq '0')
     $r = Invoke-Api 'POST' 'ParticipantSurvey' 'SaveMySurvey' "bookingId=$b1&surveyId=$sA" @{ answers = @((Answer-Body $q1 @($q1Options[0])), (Answer-Body $q2 @($q2Options[0], $q2Options[1])), (Answer-Body $q3 @() 'A very good event.')) } $p1Token
     $row = Get-Scalar "SELECT CAST(r.RespondentType AS varchar(3)) + '|' + CAST(r.RespondentId AS varchar(12)) + '|' + r.RespondentName + '|' + CAST(r.EventId AS varchar(12)) + '|' + CAST((SELECT COUNT(*) FROM dbo.SurveyAnswer WHERE ResponseId = r.Id) AS varchar(12)) FROM dbo.SurveyResponse AS r WHERE r.SurveyId = $sA"
-    Add-Case 'E9-56' 'Answer the survey: the respondent is the participant of the token (type 1), 4 answer rows (one per chosen option, one text)' "201 Saved Successfully.; 1|$p1|Paul One|$evA|4" "$($r.Status) $($r.Message) $row" ($r.Status -eq 201 -and $r.Message -eq 'Saved Successfully.' -and $row -eq "1|$p1|Paul One|$evA|4")
+    Add-Case 'E9-56' 'Answer the survey: the respondent is the participant of the token (type 1), 4 answer rows (one per chosen option, one text)' "201 Saved successfully.; 1|$p1|Paul One|$evA|4" "$($r.Status) $($r.Message) $row" ($r.Status -eq 201 -and $r.Message -eq 'Saved successfully.' -and $row -eq "1|$p1|Paul One|$evA|4")
     $r = Invoke-Api 'POST' 'ParticipantSurvey' 'SaveMySurvey' "bookingId=$b1&surveyId=$sA" @{ answers = @((Answer-Body $q1 @($q1Options[1])), (Answer-Body $q3 @() 'Again')) } $p1Token
-    Add-Case 'E9-57' 'A second answer to the same survey' '409 You Have Already Answered This Survey.' "$($r.Status) $($r.Message)" ($r.Status -eq 409 -and $r.Message -eq 'You Have Already Answered This Survey.')
+    Add-Case 'E9-57' 'A second answer to the same survey' '409 You have already answered this survey.' "$($r.Status) $($r.Message)" ($r.Status -eq 409 -and $r.Message -eq 'You have already answered this survey.')
     $r = Invoke-Api 'GET' 'ParticipantSurvey' 'GetMySurvey' "bookingId=$b1&surveyId=$sA" $null $p1Token
     $list = Invoke-Api 'GET' 'ParticipantSurvey' 'GetMySurveys' "bookingId=$b1" $null $p1Token
     $itemA = @($list.Data.items | Where-Object { $_.surveyId -eq $sA })[0]
     Add-Case 'E9-58' 'After answering: the form shows the answers (read only) and the list marks it answered' '200; 4 answer rows of 3 questions; isAnswered true' "$($r.Status) answers=$(@($r.Data.answers).Count) answered=$($itemA.isAnswered) at=$($itemA.answeredAt)" ($r.Status -eq 200 -and @($r.Data.answers).Count -eq 3 -and $itemA.isAnswered -eq $true -and $null -ne $itemA.answeredAt)
     $r = Invoke-Api 'POST' 'ParticipantSurvey' 'SaveMySurvey' "bookingId=$b1&surveyId=$sClosed" @{ answers = @((Answer-Body ([int](Get-Scalar "SELECT TOP (1) Id FROM dbo.SurveyQuestion WHERE SurveyId = $sClosed")) @() 'Late')) } $p1Token
     $r2 = Invoke-Api 'POST' 'ParticipantSurvey' 'SaveMySurvey' "bookingId=$b1&surveyId=$sDraft" @{ answers = @((Answer-Body ([int](Get-Scalar "SELECT TOP (1) Id FROM dbo.SurveyQuestion WHERE SurveyId = $sDraft")) @() 'Early')) } $p1Token
-    Add-Case 'E9-59' 'Answer a Closed survey and a Draft survey' '409 This Survey Is Not Open For Answers. for both' "closed=$($r.Status) $($r.Message) | draft=$($r2.Status) $($r2.Message)" ($r.Status -eq 409 -and $r.Message -eq 'This Survey Is Not Open For Answers.' -and $r2.Status -eq 409 -and $r2.Message -eq 'This Survey Is Not Open For Answers.')
+    Add-Case 'E9-59' 'Answer a Closed survey and a Draft survey' '409 This survey is not open for answers. for both' "closed=$($r.Status) $($r.Message) | draft=$($r2.Status) $($r2.Message)" ($r.Status -eq 409 -and $r.Message -eq 'This survey is not open for answers.' -and $r2.Status -eq 409 -and $r2.Message -eq 'This survey is not open for answers.')
     $r = Invoke-Api 'POST' 'ParticipantSurvey' 'SaveMySurvey' "bookingId=$b2&surveyId=$sA" @{ answers = @((Answer-Body $q3 @() 'Pending')) } $p2Token
     $r2 = Invoke-Api 'POST' 'ParticipantSurvey' 'SaveMySurvey' "bookingId=$b1&surveyId=$sA" @{ answers = @((Answer-Body $q3 @() 'Not mine')) } $p2Token
     $r3 = Invoke-Api 'POST' 'ParticipantSurvey' 'SaveMySurvey' "bookingId=$b1&surveyId=$sEval" @{ answers = @() } $p1Token
@@ -461,7 +461,7 @@ SELECT CAST(@b1 AS varchar(12)) + '|' + CAST(@b2 AS varchar(12)) + '|' + CAST(@b
     $r3 = Invoke-Api 'PUT' 'Survey' 'UpdateSurvey' "id=$sA" (Survey-Body $titleA $evB 1 1 $lockedQuestions) $adminToken
     $r4 = Invoke-Api 'PUT' 'Survey' 'UpdateSurvey' "id=$sA" (Survey-Body "$titleA Renamed" $evA 1 3 $lockedQuestions) $adminToken
     $g = Invoke-Api 'GET' 'Survey' 'GetSurveyById' "id=$sA" $null $adminToken
-    Add-Case 'E9-80' 'After a response: removing a question, adding one or moving the event is refused; only the title and status change' '409 This Survey Already Has Answers. Only The Title, The Image And The Status Can Change. (x3); 200; isLocked; Closed; new title' "$($r1.Status) | $($r2.Status) | $($r3.Status) | $($r4.Status) locked=$($g.Data.survey.isLocked) status=$($g.Data.survey.status) title=$($g.Data.survey.title) $($r1.Message)" ($r1.Status -eq 409 -and $r1.Message -eq 'This Survey Already Has Answers. Only The Title, The Image And The Status Can Change.' -and $r2.Status -eq 409 -and $r3.Status -eq 409 -and $r4.Status -eq 200 -and $g.Data.survey.isLocked -eq $true -and $g.Data.survey.status -eq 3 -and $g.Data.survey.title -eq "$titleA Renamed")
+    Add-Case 'E9-80' 'After a response: removing a question, adding one or moving the event is refused; only the title and status change' '409 This survey already has answers. Only the title, the image and the status can change. (x3); 200; isLocked; Closed; new title' "$($r1.Status) | $($r2.Status) | $($r3.Status) | $($r4.Status) locked=$($g.Data.survey.isLocked) status=$($g.Data.survey.status) title=$($g.Data.survey.title) $($r1.Message)" ($r1.Status -eq 409 -and $r1.Message -eq 'This survey already has answers. Only the title, the image and the status can change.' -and $r2.Status -eq 409 -and $r3.Status -eq 409 -and $r4.Status -eq 200 -and $g.Data.survey.isLocked -eq $true -and $g.Data.survey.status -eq 3 -and $g.Data.survey.title -eq "$titleA Renamed")
     $r = Invoke-Api 'POST' 'ParticipantSurvey' 'SaveMySurvey' "bookingId=$b4&surveyId=$sA" @{ answers = @((Answer-Body $q3 @() 'x')) } $p1Token
     $img = Upload-Image $sA 'again.png' $png $adminToken
     Add-Case 'E9-81' 'A Closed survey takes no answer (404 for another event); the image can still be changed after a response' 'event B booking 404; image upload 200' "$($r.Status) image=$($img.Status)" ($r.Status -eq 404 -and $img.Status -eq 200)
@@ -472,15 +472,15 @@ SELECT CAST(@b1 AS varchar(12)) + '|' + CAST(@b2 AS varchar(12)) + '|' + CAST(@b
     $shareBody = @{ attendeeIds = @($att1, $att2); subject = 'Please Tell Us How It Went'; message = 'We would value your feedback.' }
     $r = Invoke-Api 'POST' 'Survey' 'ShareSurvey' "id=$sA&eventId=$evA" $shareBody $adminToken
     $row = Get-Scalar "SELECT CAST(COUNT(*) AS varchar(12)) + '|' + MIN(Email) + '|' + CAST(MIN(Status) AS varchar(3)) + '|' + MIN(Subject) FROM Event.SurveyInvitation WHERE SurveyId = $sA AND EventId = $evA"
-    Add-Case 'E9-90' 'Share with 2 attendees, one without an e-mail address: 1 recorded Not Sent, the address read from the attendee row' "200 Saved Successfully. recorded 1 Not Sent; 1|$($mail.p1)|1|Please Tell Us How It Went" "$($r.Status) $($r.Message) recorded=$($r.Data.recorded) $($r.Data.status); $row" ($r.Status -eq 200 -and $r.Message -eq 'Saved Successfully.' -and $r.Data.recorded -eq 1 -and $r.Data.status -eq 'Not Sent' -and $row -eq "1|$($mail.p1)|1|Please Tell Us How It Went")
+    Add-Case 'E9-90' 'Share with 2 attendees, one without an e-mail address: 1 recorded Not Sent, the address read from the attendee row' "200 Saved successfully. recorded 1 Not Sent; 1|$($mail.p1)|1|Please Tell Us How It Went" "$($r.Status) $($r.Message) recorded=$($r.Data.recorded) $($r.Data.status); $row" ($r.Status -eq 200 -and $r.Message -eq 'Saved successfully.' -and $r.Data.recorded -eq 1 -and $r.Data.status -eq 'Not Sent' -and $row -eq "1|$($mail.p1)|1|Please Tell Us How It Went")
     $r = Invoke-Api 'POST' 'Survey' 'ShareSurvey' "id=$sA&eventId=$evA" @{ attendeeIds = @($att2); subject = 'Subject'; message = 'Message' } $adminToken
-    Add-Case 'E9-91' 'Share with only an attendee that has no e-mail address (the -3 path)' '422 None Of The Selected Attendees Has An Email Address.' "$($r.Status) $($r.Message)" ($r.Status -eq 422 -and $r.Message -eq 'None Of The Selected Attendees Has An Email Address.')
+    Add-Case 'E9-91' 'Share with only an attendee that has no e-mail address (the -3 path)' '422 None of the selected attendees has an email address.' "$($r.Status) $($r.Message)" ($r.Status -eq 422 -and $r.Message -eq 'None of the selected attendees has an email address.')
     $r = Invoke-Api 'POST' 'Survey' 'ShareSurvey' "id=$sA&eventId=$evA" @{ attendeeIds = @($att1, $att3); subject = 'Subject'; message = 'Message' } $adminToken
     $count = Get-Scalar "SELECT CAST(COUNT(*) AS varchar(12)) FROM Event.SurveyInvitation WHERE SurveyId = $sA"
-    Add-Case 'E9-92' 'Share with an attendee of another event: nothing recorded' '422 The Selected Attendees Must Belong To This Event.; 1 row' "$($r.Status) $($r.Message) rows=$count" ($r.Status -eq 422 -and $r.Message -eq 'The Selected Attendees Must Belong To This Event.' -and $count -eq '1')
+    Add-Case 'E9-92' 'Share with an attendee of another event: nothing recorded' '422 The selected attendees must belong to this event.; 1 row' "$($r.Status) $($r.Message) rows=$count" ($r.Status -eq 422 -and $r.Message -eq 'The selected attendees must belong to this event.' -and $count -eq '1')
     $r = Invoke-Api 'POST' 'Survey' 'ShareSurvey' "id=$sDraft&eventId=$evA" $shareBody $adminToken
     $r2 = Invoke-Api 'POST' 'Survey' 'ShareSurvey' "id=$sEval&eventId=$evA" $shareBody $adminToken
-    Add-Case 'E9-93' 'A Draft survey cannot be shared; a staff survey cannot be shared' '409 Only A Published Survey Can Be Shared.; 404 or 409' "$($r.Status) $($r.Message) | $($r2.Status)" ($r.Status -eq 409 -and $r.Message -eq 'Only A Published Survey Can Be Shared.' -and $r2.Status -in 404, 409)
+    Add-Case 'E9-93' 'A Draft survey cannot be shared; a staff survey cannot be shared' '409 Only a published survey can be shared.; 404 or 409' "$($r.Status) $($r.Message) | $($r2.Status)" ($r.Status -eq 409 -and $r.Message -eq 'Only a published survey can be shared.' -and $r2.Status -in 404, 409)
     $badShare = @(
         @('no attendees', @{ attendeeIds = @(); subject = 'S'; message = 'M' }), @('same attendee twice', @{ attendeeIds = @($att1, $att1); subject = 'S'; message = 'M' }), @('201 attendees', @{ attendeeIds = @(1..201); subject = 'S'; message = 'M' }),
         @('no subject', @{ attendeeIds = @($att1); subject = ''; message = 'M' }), @('subject 151', @{ attendeeIds = @($att1); subject = ('s' * 151); message = 'M' }),
@@ -497,7 +497,7 @@ SELECT CAST(@b1 AS varchar(12)) + '|' + CAST(@b2 AS varchar(12)) + '|' + CAST(@b
     #region Event evaluation (the staff survey sEval is Draft until published)
     $r = Invoke-Api 'GET' 'Evaluation' 'GetEvaluationForm' "eventId=$evA" $null $adminToken
     $r2 = Invoke-Api 'GET' 'Evaluation' 'GetEventEvaluation' "eventId=$evA" $null $adminToken
-    Add-Case 'E9-100' 'No Published staff survey: the form and the results are 404' '404 No Evaluation Form Is Published For This Organization.; 404' "$($r.Status) $($r.Message) | $($r2.Status)" ($r.Status -eq 404 -and $r.Message -eq 'No Evaluation Form Is Published For This Organization.' -and $r2.Status -eq 404)
+    Add-Case 'E9-100' 'No Published staff survey: the form and the results are 404' '404 No evaluation form is published for this organization.; 404' "$($r.Status) $($r.Message) | $($r2.Status)" ($r.Status -eq 404 -and $r.Message -eq 'No evaluation form is published for this organization.' -and $r2.Status -eq 404)
     $null = Invoke-Api 'PUT' 'Survey' 'SetSurveyStatus' "id=$sEval&status=2" $null $adminToken
     $r = Invoke-Api 'GET' 'Evaluation' 'GetEvaluationForm' "eventId=$evA" $null $adminToken
     $r2 = Invoke-Api 'GET' 'Evaluation' 'GetEvaluationForm' "eventId=$evD" $null $adminToken
@@ -509,15 +509,15 @@ SELECT CAST(@b1 AS varchar(12)) + '|' + CAST(@b2 AS varchar(12)) + '|' + CAST(@b
     $e3 = Invoke-Api 'POST' 'Evaluation' 'SaveEvaluation' "eventId=$evA" @{ surveyId = $sEval; answers = @((Answer-Body $eqChoice @($eqOptions[0])), (Answer-Body $eqText @() ('x' * 1001))) } $adminToken
     $e4 = Invoke-Api 'POST' 'Evaluation' 'SaveEvaluation' "eventId=$evD" @{ surveyId = $sEval; answers = @((Answer-Body $eqChoice @($eqOptions[0])), (Answer-Body $eqText @() 'x')) } $adminToken
     $e5 = Invoke-Api 'POST' 'Evaluation' 'SaveEvaluation' "eventId=$evA" @{ surveyId = $sDef; answers = @((Answer-Body $dq1 $dOpts)) } $adminToken
-    Add-Case 'E9-102' 'Evaluation refused: a required question missing, two options on a single choice, text over 1000, an event of another parish, a participant survey' '422; 422; 400; 404; 404 or 409 or 422' "$($e1.Status) $($e1.Message) | $($e2.Status) | $($e3.Status) | $($e4.Status) | $($e5.Status)" ($e1.Status -eq 422 -and $e1.Message -eq 'Answer Every Required Question.' -and $e2.Status -eq 422 -and $e3.Status -eq 400 -and $e4.Status -eq 404 -and $e5.Status -in 404, 409, 422)
+    Add-Case 'E9-102' 'Evaluation refused: a required question missing, two options on a single choice, text over 1000, an event of another parish, a participant survey' '422; 422; 400; 404; 404 or 409 or 422' "$($e1.Status) $($e1.Message) | $($e2.Status) | $($e3.Status) | $($e4.Status) | $($e5.Status)" ($e1.Status -eq 422 -and $e1.Message -eq 'Answer every required question.' -and $e2.Status -eq 422 -and $e3.Status -eq 400 -and $e4.Status -eq 404 -and $e5.Status -in 404, 409, 422)
     $r = Invoke-Api 'POST' 'Evaluation' 'SaveEvaluation' "eventId=$evA" @{ surveyId = $sEval; answers = @((Answer-Body $eqChoice @($eqOptions[0])), (Answer-Body $eqText @() 'More signage please.')) } $adminToken
     $row = Get-Scalar "SELECT CAST(RespondentType AS varchar(3)) + '|' + CAST(RespondentId AS varchar(12)) + '|' + CAST(EventId AS varchar(12)) FROM dbo.SurveyResponse WHERE SurveyId = $sEval"
-    Add-Case 'E9-103' 'Save the evaluation: the respondent is the signed-in staff user (type 3)' "200 Saved Successfully.; 3|$adminId|$evA" "$($r.Status) $($r.Message) $row" ($r.Status -eq 200 -and $r.Message -eq 'Saved Successfully.' -and $row -eq "3|$adminId|$evA")
+    Add-Case 'E9-103' 'Save the evaluation: the respondent is the signed-in staff user (type 3)' "200 Saved successfully.; 3|$adminId|$evA" "$($r.Status) $($r.Message) $row" ($r.Status -eq 200 -and $r.Message -eq 'Saved successfully.' -and $row -eq "3|$adminId|$evA")
     $r = Invoke-Api 'POST' 'Evaluation' 'SaveEvaluation' "eventId=$evA" @{ surveyId = $sEval; answers = @((Answer-Body $eqChoice @($eqOptions[1])), (Answer-Body $eqText @() 'Better signage and food.')) } $adminToken
     $form = (Invoke-Api 'GET' 'Evaluation' 'GetEvaluationForm' "eventId=$evA" $null $adminToken).Data
     $rows = Get-Scalar "SELECT CAST(COUNT(*) AS varchar(12)) FROM dbo.SurveyResponse WHERE SurveyId = $sEval"
     $mine = @($form.answers | Where-Object { $_.questionId -eq $eqText })[0]
-    Add-Case 'E9-104' 'Save again: the same row is updated (not a second response) and the form shows the user''s own answers' '200 Updated Successfully.; 1 response; own text' "$($r.Status) $($r.Message) responses=$rows text=$($mine.answerText) answers=$(@($form.answers).Count)" ($r.Status -eq 200 -and $r.Message -eq 'Updated Successfully.' -and $rows -eq '1' -and $mine.answerText -eq 'Better signage and food.' -and @($form.answers).Count -eq 2)
+    Add-Case 'E9-104' 'Save again: the same row is updated (not a second response) and the form shows the user''s own answers' '200 Updated successfully.; 1 response; own text' "$($r.Status) $($r.Message) responses=$rows text=$($mine.answerText) answers=$(@($form.answers).Count)" ($r.Status -eq 200 -and $r.Message -eq 'Updated successfully.' -and $rows -eq '1' -and $mine.answerText -eq 'Better signage and food.' -and @($form.answers).Count -eq 2)
     $r = Invoke-Api 'GET' 'Evaluation' 'GetEvaluations' 'pageNumber=1&pageSize=20' $null $adminToken
     $rowA = @($r.Data.items | Where-Object { $_.eventId -eq $evA })[0]; $rowB = @($r.Data.items | Where-Object { $_.eventId -eq $evB })[0]
     $evIds = @($r.Data.items | ForEach-Object { [int]$_.eventId })
@@ -539,7 +539,7 @@ SELECT CAST(@b1 AS varchar(12)) + '|' + CAST(@b2 AS varchar(12)) + '|' + CAST(@b
     $r3 = Invoke-Api 'DELETE' 'Survey' 'DeleteSurvey' "id=$sDraft" $null $adminToken
     $row = Get-Scalar "SELECT CAST(IsDeleted AS varchar(3)) FROM dbo.Survey WHERE Id = $sDraft"
     $list = Invoke-Api 'GET' 'Survey' 'GetSurveys' 'eventScope=1&audience=1&pageNumber=1&pageSize=20' $null $adminToken
-    Add-Case 'E9-110' 'Delete a survey: another parish 404; 200 Deleted Successfully.; soft delete (row kept, IsDeleted 1); then 404 by id and not in the list; a second delete 404' '404; 200; 1; 404; not listed; 404' "$($r.Status) | $($r2.Status) $($r2.Message) | isDeleted=$row | $($g.Status) | listed=$(@($list.Data.items | Where-Object { $_.id -eq $sDraft }).Count) | $($r3.Status)" ($r.Status -eq 404 -and $r2.Status -eq 200 -and $r2.Message -eq 'Deleted Successfully.' -and $row -eq '1' -and $g.Status -eq 404 -and @($list.Data.items | Where-Object { $_.id -eq $sDraft }).Count -eq 0 -and $r3.Status -eq 404)
+    Add-Case 'E9-110' 'Delete a survey: another parish 404; 200 Deleted successfully.; soft delete (row kept, IsDeleted 1); then 404 by id and not in the list; a second delete 404' '404; 200; 1; 404; not listed; 404' "$($r.Status) | $($r2.Status) $($r2.Message) | isDeleted=$row | $($g.Status) | listed=$(@($list.Data.items | Where-Object { $_.id -eq $sDraft }).Count) | $($r3.Status)" ($r.Status -eq 404 -and $r2.Status -eq 200 -and $r2.Message -eq 'Deleted successfully.' -and $row -eq '1' -and $g.Status -eq 404 -and @($list.Data.items | Where-Object { $_.id -eq $sDraft }).Count -eq 0 -and $r3.Status -eq 404)
     $before = Get-Scalar "SELECT CAST(COUNT(*) AS varchar(12)) FROM dbo.SurveyResponse WHERE SurveyId = $sA"
     $r = Invoke-Api 'DELETE' 'Survey' 'DeleteSurvey' "id=$sA" $null $adminToken
     $after = Get-Scalar "SELECT CAST(COUNT(*) AS varchar(12)) FROM dbo.SurveyResponse WHERE SurveyId = $sA"

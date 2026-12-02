@@ -104,8 +104,20 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Controllers.Parish
 
             Assert.DoesNotContain("DioceseId", names);
             Assert.DoesNotContain("PastorId", names);
+            Assert.DoesNotContain("PastorIds", names);
             Assert.DoesNotContain("AssociatePastorIds", names);
             Assert.DoesNotContain("AssistantPastorIds", names);
+        }
+
+        [Fact]
+        public void AddForm_CarriesTheParishPriestThePastorsAndTheClergy()
+        {
+            string[] names = [.. typeof(ParishDTO).GetProperties().Select(property => property.Name)];
+
+            Assert.Contains("PastorId", names);
+            Assert.Contains("PastorIds", names);
+            Assert.Contains("AssociatePastorIds", names);
+            Assert.Contains("AssistantPastorIds", names);
         }
 
         [Fact]

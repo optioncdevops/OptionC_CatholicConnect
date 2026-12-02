@@ -7,7 +7,7 @@ namespace CatholicConnect.Event.API.Tests.Validators.Checklist
     {
         private static ChecklistTaskDTO Valid()
         {
-            return new ChecklistTaskDTO { Title = "Book the hall", DueDate = "2026-12-01", CategoryId = 9, AssignedUserId = 2 };
+            return new ChecklistTaskDTO { Title = "Book the hall", DueDate = "2026-12-01", CategoryId = 9, AssignedContactId = 2 };
         }
 
         private static string[] Messages(ChecklistTaskDTO input)
@@ -19,6 +19,39 @@ namespace CatholicConnect.Event.API.Tests.Validators.Checklist
         public void Task_Valid_HasNoError()
         {
             Assert.Empty(Messages(Valid()));
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(2)]
+        public void Task_StatusInRange_IsValid(int taskStatus)
+        {
+            var input = Valid();
+            input.TaskStatus = taskStatus;
+
+            Assert.Empty(Messages(input));
+        }
+
+        [Theory]
+        [InlineData(-1)]
+        [InlineData(3)]
+        public void Task_StatusOutOfRange_FailsWithStatusInvalid(int taskStatus)
+        {
+            var input = Valid();
+            input.TaskStatus = taskStatus;
+
+            Assert.Equal([EventMessages.TaskStatusInvalid], Messages(input));
+        }
+
+        [Theory]
+        [InlineData(0, true)]
+        [InlineData(1, true)]
+        [InlineData(2, true)]
+        [InlineData(3, false)]
+        [InlineData(-1, false)]
+        public void Status_Dto_AcceptsOnlyNotStartedInProgressAndOnHold(int taskStatus, bool valid)
+        {
+            Assert.Equal(valid, new ChecklistStatusDTOValidator().Validate(new ChecklistStatusDTO { TaskStatus = taskStatus }).IsValid);
         }
 
         [Fact]
@@ -66,12 +99,41 @@ namespace CatholicConnect.Event.API.Tests.Validators.Checklist
         }
 
         [Fact]
-        public void Task_UserZero_FailsWithUserInvalid()
+        public void Task_ContactZero_FailsWithContactInvalid()
         {
             var input = Valid();
+            input.AssignedContactId = 0;
+
+            Assert.Equal([EventMessages.TaskContactInvalid], Messages(input));
+        }
+
+        [Fact]
+        public void Task_UserOnly_IsValid()
+        {
+            var input = Valid();
+            input.AssignedContactId = null;
+            input.AssignedUserId = 7;
+
+            Assert.Empty(Messages(input));
+        }
+
+        [Fact]
+        public void Task_UserZero_FailsWithAssigneeInvalid()
+        {
+            var input = Valid();
+            input.AssignedContactId = null;
             input.AssignedUserId = 0;
 
-            Assert.Equal([EventMessages.TaskUserInvalid], Messages(input));
+            Assert.Equal([EventMessages.TaskAssigneeInvalid], Messages(input));
+        }
+
+        [Fact]
+        public void Task_ContactAndUser_FailsWithAssigneeInvalid()
+        {
+            var input = Valid();
+            input.AssignedUserId = 7;
+
+            Assert.Equal([EventMessages.TaskAssigneeInvalid], Messages(input));
         }
 
         [Fact]

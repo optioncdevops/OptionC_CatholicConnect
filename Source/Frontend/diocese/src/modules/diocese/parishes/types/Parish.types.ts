@@ -64,7 +64,7 @@ export interface ParishAdministrator {
   email: string
 }
 
-/** An associate (role 11) or assistant (role 12) pastor of the parish (`ParishClergyResult`). */
+/** A pastor who is not the parish priest (role 6), an associate (role 11) or an assistant (role 12) pastor of the parish (`ParishClergyResult`). */
 export interface ParishClergyMember {
   userId: number
   name: string
@@ -84,7 +84,7 @@ export interface ParishOptions {
   isAutoCode: boolean
   prefix: string | null
   vicariates: ParishLookup[]
-  /** Pastors without a parish: the choices for the pastor of a new parish. */
+  /** Pastors without a parish: the choices for the parish priest and the pastors of a new parish. */
   freePastors: ParishLookup[]
   /** Every active priest: the choices for associate and assistant pastors. */
   clergy: ParishLookup[]
@@ -123,6 +123,7 @@ export interface ParishInput {
   adminConfirmPassword?: string
   code?: string | null
   pastorId?: number | null
+  pastorIds?: number[]
   associatePastorIds?: number[]
   assistantPastorIds?: number[]
 }
@@ -154,6 +155,7 @@ export interface ParishFormValues {
   vicariateId: string
   landmark: string
   pastorId: string
+  pastorIds: string[]
   associatePastorIds: string[]
   assistantPastorIds: string[]
   adminFirstName: string

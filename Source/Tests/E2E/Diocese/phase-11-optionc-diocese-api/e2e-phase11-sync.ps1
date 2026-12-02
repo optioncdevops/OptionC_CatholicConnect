@@ -319,7 +319,7 @@ try
     $b = Call-Form 'POST' "$acutisBase/Diocese/SaveDiocese" (Diocese-Form "E2ESB$suffix" 'E2E Sync Diocese B' "admin-b$domain" (New-Secret)) $acutis
     $dB = [int]$b.Json.resultData
     $linkB = Get-DioceseLink $dB
-    Add-Case 'DOWN-1' 'Legacy API down: Acutis SaveDiocese still answers 201 "Saved Successfully." and the link stays empty' '201 Saved Successfully. 0/0' "$($b.Status) $($b.Message) $linkB" (($b.Status -eq 201) -and ($b.Message -eq 'Saved Successfully.') -and ($linkB -eq '0/0'))
+    Add-Case 'DOWN-1' 'Legacy API down: Acutis SaveDiocese still answers 201 "Saved successfully." and the link stays empty' '201 Saved successfully. 0/0' "$($b.Status) $($b.Message) $linkB" (($b.Status -eq 201) -and ($b.Message -eq 'Saved successfully.') -and ($linkB -eq '0/0'))
     $p3 = Call-Form 'POST' "$acutisBase/Parish/SaveParish" (Parish-Form $dB "E2ESP3$suffix" 'E2E Sync Parish Three' (New-Secret)) $acutis
     $parish3 = [int]$p3.Json.resultData
     $before = (Read-LegacyLog).Count

@@ -18,9 +18,9 @@ namespace CatholicConnect.Event.Application.Services.Budget
         /// Purpose: Fill the Budgets page (summary cards and the table).
         /// Request Flow: BudgetController.GetBudgets() -> BudgetService.GetBudgetListAsync() -> IBudgetRepository.GetBudgetListAsync().
         /// Validation Details: EventContentQueryDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: An event of another parish (no header) answers NotFound with "No Record Found.".
+        /// Business Logic: An event of another parish (no header) answers NotFound with "No record found.".
         /// Repository Interaction: Calls IBudgetRepository.GetBudgetListAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the BudgetPage; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the BudgetPage; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="query">The event, paging, search and sort values.</param>
         /// <returns>ResultArgs containing the page.</returns>
@@ -60,9 +60,9 @@ namespace CatholicConnect.Event.Application.Services.Budget
         /// Purpose: Fill the add and edit forms.
         /// Request Flow: BudgetController.GetBudgetById() -> BudgetService.GetBudgetByIdAsync() -> IBudgetRepository.GetBudgetByIdAsync().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: An event of another parish (no header), or an id above 0 whose budget is not of the event, answers NotFound with "No Record Found.".
+        /// Business Logic: An event of another parish (no header), or an id above 0 whose budget is not of the event, answers NotFound with "No record found.".
         /// Repository Interaction: Calls IBudgetRepository.GetBudgetByIdAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the BudgetFormResult; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the BudgetFormResult; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="eventId">The event identifier.</param>
         /// <param name="id">The budget identifier, or 0 for the blank form.</param>
@@ -105,7 +105,7 @@ namespace CatholicConnect.Event.Application.Services.Budget
         /// Validation Details: ExpenseQueryDTOValidator ran before the action; the request must carry a user.
         /// Business Logic: A budget that is not of an event of the parish gives an empty page (the procedure reads nothing for it).
         /// Repository Interaction: Calls IBudgetRepository.GetExpenseListAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the page; UnAuthorized; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the page; UnAuthorized; InternalServerError (logged).
         /// </remarks>
         /// <param name="query">The event, the budget, paging and sort values.</param>
         /// <returns>ResultArgs containing the page.</returns>
@@ -144,9 +144,9 @@ namespace CatholicConnect.Event.Application.Services.Budget
         /// Purpose: Fill the expense form.
         /// Request Flow: BudgetController.GetExpenseById() -> BudgetService.GetExpenseByIdAsync() -> IBudgetRepository.GetExpenseByIdAsync().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: An expense of another event or parish answers NotFound with "No Record Found.".
+        /// Business Logic: An expense of another event or parish answers NotFound with "No record found.".
         /// Repository Interaction: Calls IBudgetRepository.GetExpenseByIdAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the ExpenseResult; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the ExpenseResult; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="eventId">The event identifier.</param>
         /// <param name="id">The expense identifier.</param>
@@ -253,7 +253,7 @@ namespace CatholicConnect.Event.Application.Services.Budget
         /// Purpose: Save the add form.
         /// Request Flow: BudgetController.SaveBudget() -> BudgetService.AddBudgetAsync() -> IBudgetRepository.AddBudgetAsync().
         /// Validation Details: BudgetDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Created with the new id and "Saved Successfully.", NotFound for an event that is not of the parish, Conflict for a
+        /// Business Logic: Maps the procedure outcome: Created with the new id and "Saved successfully.", NotFound for an event that is not of the parish, Conflict for a
         /// name already used in the event, a Completed event or a switched-off Budget module, UnprocessableEntity for a category that is not of the parish.
         /// Repository Interaction: Calls IBudgetRepository.AddBudgetAsync().
         /// Response Details: Created; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
@@ -305,7 +305,7 @@ namespace CatholicConnect.Event.Application.Services.Budget
         /// Purpose: Save the expense form.
         /// Request Flow: BudgetController.SaveExpense() -> BudgetService.AddExpenseAsync() -> IBudgetRepository.AddExpenseAsync().
         /// Validation Details: ExpenseDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Created with the new id and "Saved Successfully.", NotFound for an event or budget that is not of the parish,
+        /// Business Logic: Maps the procedure outcome: Created with the new id and "Saved successfully.", NotFound for an event or budget that is not of the parish,
         /// Conflict for a Completed event or a switched-off Budget module, UnprocessableEntity for a payment date after today in the event's time zone or an amount
         /// above the balance (pending and paid expenses count against the fund allotted).
         /// Repository Interaction: Calls IBudgetRepository.AddExpenseAsync().
@@ -363,7 +363,7 @@ namespace CatholicConnect.Event.Application.Services.Budget
         /// not changed (not found, Completed, module off, or an exception) the new file is removed again; after a success the previous file is removed (a failed
         /// removal is logged, not shown).
         /// Repository Interaction: Calls IBudgetRepository.GetExpenseByIdAsync() and IBudgetRepository.SetExpenseAttachmentAsync().
-        /// Response Details: Success with "Saved Successfully."; BadRequest; UnAuthorized; NotFound; Conflict; InternalServerError (logged).
+        /// Response Details: Success with "Saved successfully."; BadRequest; UnAuthorized; NotFound; Conflict; InternalServerError (logged).
         /// </remarks>
         /// <param name="eventId">The event identifier.</param>
         /// <param name="id">The expense identifier.</param>
@@ -446,7 +446,7 @@ namespace CatholicConnect.Event.Application.Services.Budget
         /// Purpose: Save the edit form.
         /// Request Flow: BudgetController.UpdateBudget() -> BudgetService.UpdateBudgetAsync() -> IBudgetRepository.UpdateBudgetAsync().
         /// Validation Details: BudgetDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Success with "Updated Successfully.", NotFound, Conflict for a name already used, a Completed event or a
+        /// Business Logic: Maps the procedure outcome: Success with "Updated successfully.", NotFound, Conflict for a name already used, a Completed event or a
         /// switched-off module, UnprocessableEntity for a category that is not of the parish or a fund allotted below the expenses of the budget.
         /// Repository Interaction: Calls IBudgetRepository.UpdateBudgetAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
@@ -500,7 +500,7 @@ namespace CatholicConnect.Event.Application.Services.Budget
         /// Purpose: Save the expense form.
         /// Request Flow: BudgetController.UpdateExpense() -> BudgetService.UpdateExpenseAsync() -> IBudgetRepository.UpdateExpenseAsync().
         /// Validation Details: ExpenseDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Success with "Updated Successfully.", NotFound, Conflict for a Completed event or a switched-off module,
+        /// Business Logic: Maps the procedure outcome: Success with "Updated successfully.", NotFound, Conflict for a Completed event or a switched-off module,
         /// UnprocessableEntity for a payment date after today or an amount above the balance (the old amount of the expense is not counted).
         /// Repository Interaction: Calls IBudgetRepository.UpdateExpenseAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
@@ -557,7 +557,7 @@ namespace CatholicConnect.Event.Application.Services.Budget
         /// Purpose: The multi delete of the Budgets page.
         /// Request Flow: BudgetController.DeleteBudgets() -> BudgetService.DeleteBudgetsAsync() -> IBudgetRepository.DeleteBudgetsAsync() and IFileHandlerService.DeleteFile().
         /// Validation Details: BudgetIdsDTOValidator ran before the action (1 to 100 ids, each once); the request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Success with "Deleted Successfully.", NotFound when none of the ids is a budget of the event, Conflict for a
+        /// Business Logic: Maps the procedure outcome: Success with "Deleted successfully.", NotFound when none of the ids is a budget of the event, Conflict for a
         /// Completed event or a switched-off module. The rows go first in one transaction; the attachment files of the deleted expenses are removed afterwards (a failed
         /// removal is logged, not shown).
         /// Repository Interaction: Calls IBudgetRepository.DeleteBudgetsAsync().
@@ -622,7 +622,7 @@ namespace CatholicConnect.Event.Application.Services.Budget
         /// Purpose: The delete button of an expense row.
         /// Request Flow: BudgetController.DeleteExpense() -> BudgetService.DeleteExpenseAsync() -> IBudgetRepository.DeleteExpenseAsync() and IFileHandlerService.DeleteFile().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Success with "Deleted Successfully.", NotFound, Conflict for a Completed event or a switched-off module. The row
+        /// Business Logic: Maps the procedure outcome: Success with "Deleted successfully.", NotFound, Conflict for a Completed event or a switched-off module. The row
         /// goes first and its attachment file second (a failed removal is logged, not shown).
         /// Repository Interaction: Calls IBudgetRepository.DeleteExpenseAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; InternalServerError (logged).
@@ -686,9 +686,9 @@ namespace CatholicConnect.Event.Application.Services.Budget
         /// Request Flow: BudgetController.DeleteExpenseAttachment() -> BudgetService.DeleteExpenseAttachmentAsync() -> IBudgetRepository.SetExpenseAttachmentAsync() and IFileHandlerService.DeleteFile().
         /// Validation Details: The request must carry a user.
         /// Business Logic: The row is cleared first and the previous file removed second (a failed removal is logged, not shown); an expense without an attachment answers
-        /// "Deleted Successfully." as well.
+        /// "Deleted successfully." as well.
         /// Repository Interaction: Calls IBudgetRepository.SetExpenseAttachmentAsync() with no file.
-        /// Response Details: Success with "Deleted Successfully."; UnAuthorized; NotFound; Conflict; InternalServerError (logged).
+        /// Response Details: Success with "Deleted successfully."; UnAuthorized; NotFound; Conflict; InternalServerError (logged).
         /// </remarks>
         /// <param name="eventId">The event identifier.</param>
         /// <param name="id">The expense identifier.</param>

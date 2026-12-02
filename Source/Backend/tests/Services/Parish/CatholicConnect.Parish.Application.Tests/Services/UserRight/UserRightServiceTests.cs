@@ -126,7 +126,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.UserRight
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(ErrorMessages.UpdatedSuccessfully, result.StatusMessage);
-            Assert.Equal("Updated Successfully.", result.StatusMessage);
+            Assert.Equal("Updated successfully.", result.StatusMessage);
             Assert.Equal(2, result.ResultData);
             Assert.Same(input, _repository.ReceivedArgument);
         }
@@ -191,6 +191,42 @@ namespace CatholicConnect.Parish.Application.Tests.Services.UserRight
         }
 
         [Fact]
+        public async Task SaveRightsAsync_SystemRole_ReturnsForbiddenWithTheSystemRoleMessage()
+        {
+            _repository.Outcome = Outcome(UserRightStatus.SystemRole);
+
+            var result = await Service().SaveRightsAsync(Save());
+
+            Assert.Equal(ErrorCodes.Forbidden, result.StatusCode);
+            Assert.Equal(ParishMessages.RightSystemRole, result.StatusMessage);
+            Assert.Equal("A System Role Is Common To Every Parish And Can Only Be Changed In The Acutis Portal.", result.StatusMessage);
+            Assert.Null(result.ResultData);
+        }
+
+        [Fact]
+        public async Task GetRightsAsync_SystemRole_ReturnsTheTreeFlaggedAsSystem()
+        {
+            _repository.Read = new UserRightsReadResult { Result = (int)UserRightStatus.Done, RoleName = "Bishop", IsSystem = true };
+
+            var result = await Service().GetRightsAsync(new UserRightScopeDTO { RoleId = 4 });
+
+            var tree = Assert.IsType<UserRightsResult>(result.ResultData);
+            Assert.True(tree.IsSystem);
+            Assert.Equal("Bishop", tree.RoleName);
+        }
+
+        [Fact]
+        public async Task GetRightsAsync_OutcomeSystemRole_ReturnsInternalServerError()
+        {
+            _repository.Read = new UserRightsReadResult { Result = (int)UserRightStatus.SystemRole };
+
+            var result = await Service().GetRightsAsync(new UserRightScopeDTO { RoleId = 4 });
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Null(result.ResultData);
+        }
+
+        [Fact]
         public async Task SaveRightsAsync_AdminWouldBeLowered_ReturnsConflict()
         {
             _repository.Outcome = Outcome(UserRightStatus.AdminFloor);
@@ -239,7 +275,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.UserRight
         {
             string[] messages =
             [
-                ParishMessages.RightRoleInvalid, ParishMessages.RightFeatureInvalid, ParishMessages.RightAccessInvalid, ParishMessages.RightOwnAccess, ParishMessages.RightAdminFloor,
+                ParishMessages.RightRoleInvalid, ParishMessages.RightFeatureInvalid, ParishMessages.RightAccessInvalid, ParishMessages.RightOwnAccess, ParishMessages.RightAdminFloor, ParishMessages.RightSystemRole,
                 ParishMessages.RightFeatureRequired, ParishMessages.RightsRequired, ParishMessages.RightsTooMany, ParishMessages.RightsDuplicate, ParishMessages.RightsItemMissing
             ];
 

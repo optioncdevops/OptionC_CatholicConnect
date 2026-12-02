@@ -41,7 +41,6 @@ export function BudgetsPanel({ eventId, pageTitle }: BudgetsPanelProps) {
 
   //#region Functions
   const canChange = access.canWrite && data !== undefined && !data.isCompleted && data.isModuleEnabled
-  const currency = data?.currencyCode ?? ''
   //#endregion
 
   //#region Handlers
@@ -68,12 +67,12 @@ export function BudgetsPanel({ eventId, pageTitle }: BudgetsPanelProps) {
   const columns = useMemo<ColumnDef<Budget>[]>(() => [
     { id: 'name', header: 'Budget Name', accessorKey: 'name' },
     { id: 'categoryName', header: 'Category', accessorKey: 'categoryName', enableSorting: false },
-    { id: 'estimated', header: 'Estimated Cost', accessorFn: (row) => amountText(row.estimatedAmount, currency), meta: { align: 'right' } },
-    { id: 'allotted', header: 'Fund Allotted', accessorFn: (row) => amountText(row.fundAllotted, currency), meta: { align: 'right' } },
-    { id: 'expenseTotal', header: 'Expenses', accessorFn: (row) => amountText(row.expenseTotal, currency), enableSorting: false, meta: { align: 'right' } },
-    { id: 'paidTotal', header: 'Paid', accessorFn: (row) => amountText(row.paidTotal, currency), enableSorting: false, meta: { align: 'right' } },
+    { id: 'estimated', header: 'Estimated Cost', accessorFn: (row) => amountText(row.estimatedAmount), meta: { align: 'right' } },
+    { id: 'allotted', header: 'Fund Allotted', accessorFn: (row) => amountText(row.fundAllotted), meta: { align: 'right' } },
+    { id: 'expenseTotal', header: 'Expenses', accessorFn: (row) => amountText(row.expenseTotal), enableSorting: false, meta: { align: 'right' } },
+    { id: 'paidTotal', header: 'Paid', accessorFn: (row) => amountText(row.paidTotal), enableSorting: false, meta: { align: 'right' } },
     { id: 'expenseCount', header: 'No Of Payments', accessorFn: (row) => row.expenseCount, enableSorting: false, meta: { align: 'right' } },
-    { id: 'balance', header: 'Balance', accessorFn: (row) => amountText(row.balanceAmount, currency), meta: { align: 'right' } },
+    { id: 'balance', header: 'Balance', accessorFn: (row) => amountText(row.balanceAmount), meta: { align: 'right' } },
     {
       id: 'status',
       header: 'Status',
@@ -90,7 +89,7 @@ export function BudgetsPanel({ eventId, pageTitle }: BudgetsPanelProps) {
           ]
         : [{ key: 'view', id: 'menuItemViewBudget', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { void navigate('/edit-budget', { state: formState }) } }]
     }),
-  ], [eventId, canChange, currency, navigate])
+  ], [eventId, canChange, navigate])
   //#endregion
 
   //#region Render
@@ -102,14 +101,14 @@ export function BudgetsPanel({ eventId, pageTitle }: BudgetsPanelProps) {
       <Show when={data}>
         <BudgetLockNotice pageTitle={pageTitle} isCompleted={data?.isCompleted ?? false} isModuleEnabled={data?.isModuleEnabled ?? true} />
         <Grid cols={data?.targetAmount === null || data?.targetAmount === undefined ? 4 : 3} gap={3}>
-          <StatCard label="Total Estimated" value={amountText(data?.totalEstimated ?? 0, currency)} />
+          <StatCard label="Total Estimated" value={amountText(data?.totalEstimated ?? 0)} />
           <Show when={data?.targetAmount !== null && data?.targetAmount !== undefined}>
-            <StatCard label="Fund Raised" value={amountText(data?.fundRaised ?? 0, currency)} />
-            <StatCard label="Fund Raising Target" value={amountText(data?.targetAmount ?? 0, currency)} />
+            <StatCard label="Fund Raised" value={amountText(data?.fundRaised ?? 0)} />
+            <StatCard label="Fundraising Target" value={amountText(data?.targetAmount ?? 0)} />
           </Show>
-          <StatCard label="Total Allotted" value={amountText(data?.totalAllotted ?? 0, currency)} />
-          <StatCard label="Total Expenses" value={amountText(data?.totalExpenses ?? 0, currency)} />
-          <StatCard label="Total Paid" value={amountText(data?.totalPaid ?? 0, currency)} />
+          <StatCard label="Total Allotted" value={amountText(data?.totalAllotted ?? 0)} />
+          <StatCard label="Total Expenses" value={amountText(data?.totalExpenses ?? 0)} />
+          <StatCard label="Total Paid" value={amountText(data?.totalPaid ?? 0)} />
         </Grid>
       </Show>
       <PrimaryCard
@@ -142,7 +141,7 @@ export function BudgetsPanel({ eventId, pageTitle }: BudgetsPanelProps) {
           id="dlgDeleteBudget"
           open={toDelete.length > 0}
           title={toDelete.length > 1 ? 'Delete Budgets' : 'Delete Budget'}
-          message={toDelete.length === 1 ? `The Budget ${toDelete[0]?.name ?? ''} Will Be Deleted With Its Expenses And Attachments. This Cannot Be Undone.` : `${String(toDelete.length)} Budgets Will Be Deleted With Their Expenses And Attachments. This Cannot Be Undone.`}
+          message={toDelete.length === 1 ? `The budget ${toDelete[0]?.name ?? ''} Will be deleted with its expenses and attachments. This cannot be undone.` : `${String(toDelete.length)} budgets will be deleted with their expenses and attachments. This cannot be undone.`}
           confirmLabel="Delete"
           tone="danger"
           loading={remove.isPending}

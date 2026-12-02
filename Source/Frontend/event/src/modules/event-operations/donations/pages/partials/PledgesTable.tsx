@@ -42,7 +42,6 @@ export function PledgesTable({ eventId, pageTitle, canWrite }: PledgesTableProps
 
   //#region Functions
   const canChange = canWrite && data !== undefined && !data.isCompleted && data.isModuleEnabled
-  const currency = data?.currencyCode ?? ''
   //#endregion
 
   //#region Handlers
@@ -64,7 +63,7 @@ export function PledgesTable({ eventId, pageTitle, canWrite }: PledgesTableProps
   const columns = useMemo<ColumnDef<Pledge>[]>(() => [
     { id: 'name', header: 'Name', accessorFn: (row) => pledgeName(row) },
     { id: 'email', header: 'Email', accessorKey: 'email', enableSorting: false },
-    { id: 'amount', header: 'Pledged Amount', accessorFn: (row) => amountText(row.amount, currency), meta: { align: 'right' } },
+    { id: 'amount', header: 'Pledged Amount', accessorFn: (row) => amountText(row.amount), meta: { align: 'right' } },
     { id: 'message', header: 'Message', accessorFn: (row) => shortenText(row.message, MESSAGE_PREVIEW_LENGTH) || '-', enableSorting: false },
     { id: 'date', header: 'Pledged On', accessorFn: (row) => formatUtcDateTime(row.createdAt) },
     ...(canChange
@@ -72,7 +71,7 @@ export function PledgesTable({ eventId, pageTitle, canWrite }: PledgesTableProps
           { key: 'delete', id: 'menuItemDeletePledge', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } },
         ])]
       : []),
-  ], [canChange, currency])
+  ], [canChange])
   //#endregion
 
   //#region Render
@@ -84,7 +83,7 @@ export function PledgesTable({ eventId, pageTitle, canWrite }: PledgesTableProps
       </Show>
       <Show when={data}>
         <Grid cols={4} gap={3}>
-          <StatCard label="Total Pledged" value={amountText(data?.totalAmount ?? 0, currency)} />
+          <StatCard label="Total Pledged" value={amountText(data?.totalAmount ?? 0)} />
         </Grid>
       </Show>
       <PrimaryCard id="sectionPledges" title="Pledges" flush>
@@ -104,7 +103,7 @@ export function PledgesTable({ eventId, pageTitle, canWrite }: PledgesTableProps
           id="dlgDeletePledge"
           open={toDelete !== null}
           title="Delete Pledge"
-          message={toDelete ? `The Pledge Of ${pledgeName(toDelete)} Will Be Deleted. This Cannot Be Undone.` : ''}
+          message={toDelete ? `The pledge of ${pledgeName(toDelete)} will be deleted. This cannot be undone.` : ''}
           confirmLabel="Delete"
           tone="danger"
           loading={remove.isPending}

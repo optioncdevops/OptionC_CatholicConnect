@@ -44,6 +44,18 @@ export const eventService = {
   remove: async (id: number): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.delete<ApiResponse<null>>(route('DeleteEvent'), { params: { id } })),
 
+  /** Archives an event: it leaves the lists and is read only until it is restored. */
+  archive: async (id: number): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.put<ApiResponse<null>>(route('ArchiveEvent'), null, { params: { id } })),
+
+  /** Restores an archived event. */
+  restore: async (id: number): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.put<ApiResponse<null>>(route('RestoreEvent'), null, { params: { id } })),
+
+  /** Copies an event with its setup into a new Planned event (201); the answer data is the new event id. */
+  copy: async (id: number): Promise<ApiResult<number>> =>
+    unwrapEnvelope(await httpClient.post<ApiResponse<number>>(route('CopyEvent'), null, { params: { id } })),
+
   /** Moves an event to another status of the parish; the one write a Completed event accepts. */
   setStatus: async (id: number, input: EventStatusInput): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.put<ApiResponse<null>>(route('UpdateEventStatus'), input, { params: { id } })),

@@ -131,9 +131,9 @@ export default function DioceseFormPage() {
 
         <FormActions>
           <Show when={access.canWrite}>
-            <Button startIcon={<Icon as={Save} />} id="btnSaveDiocese" type="submit" variant="primary" size="lg" loading={isSubmitting} disabled={!isDirty}>Save</Button>
+            <Button startIcon={<Icon as={Save} />} id="btnSaveDiocese" type="submit" variant="primary" loading={isSubmitting} disabled={!isDirty}>Save</Button>
           </Show>
-          <Button startIcon={<Icon as={X} />} id="btnCancelDiocese" variant="outline" size="lg" onClick={() => { void navigate(DIOCESE_PATHS.home) }}>Cancel</Button>
+          <Button startIcon={<Icon as={X} />} id="btnCancelDiocese" variant="outline" onClick={() => { void navigate(DIOCESE_PATHS.home) }}>Cancel</Button>
         </FormActions>
       </Form>
     </Stack>

@@ -22,6 +22,8 @@ namespace CatholicConnect.Event.API.Tests.Validators.SupportData
         [Theory]
         [InlineData("Mary-Anne & Co.")]
         [InlineData("Café Hall")]
+        [InlineData("Hall 2")]
+        [InlineData("Room 12 (Annex)")]
         public void Dto_AllowedPunctuationAndLetters_IsValid(string name)
         {
             Assert.True(new SupportDataDTOValidator().Validate(new SupportDataDTO { NodeId = 1, Name = name }).IsValid);
@@ -29,7 +31,7 @@ namespace CatholicConnect.Event.API.Tests.Validators.SupportData
 
         [Theory]
         [InlineData(0)]
-        [InlineData(10)]
+        [InlineData(12)]
         [InlineData(-1)]
         public void Dto_NodeOutOfRange_FailsWithNodeInvalid(int node)
         {
@@ -41,7 +43,7 @@ namespace CatholicConnect.Event.API.Tests.Validators.SupportData
         [InlineData("   ")]
         public void Dto_NameMissing_FailsWithNameRequired(string name)
         {
-            Assert.Equal(["Location Is Required."], Messages(new SupportDataDTO { NodeId = 1, Name = name }));
+            Assert.Equal(["Location is required."], Messages(new SupportDataDTO { NodeId = 1, Name = name }));
         }
 
         [Theory]
@@ -49,15 +51,16 @@ namespace CatholicConnect.Event.API.Tests.Validators.SupportData
         [InlineData(2, "Category")]
         [InlineData(3, "Event Type")]
         [InlineData(4, "Status")]
-        [InlineData(5, "Offer Type")]
+        [InlineData(5, "Gift Type")]
         [InlineData(6, "Payment Type")]
         [InlineData(7, "Task Category")]
         [InlineData(8, "Ticket Type")]
+        [InlineData(11, "Contact Category")]
         public void Dto_NameMessages_NameTheNodeOfTheList(int node, string label)
         {
-            Assert.Equal([$"{label} Is Required."], Messages(new SupportDataDTO { NodeId = node, Name = "" }));
-            Assert.Equal([$"{label} Must Be At Most 50 Characters."], Messages(new SupportDataDTO { NodeId = node, Name = new string('a', 51) }));
-            Assert.Equal([$"{label} Can Only Contain Letters, Spaces, Apostrophes, Hyphens, Ampersands, Periods, Commas, Slashes And Parentheses."], Messages(new SupportDataDTO { NodeId = node, Name = "Hall 2" }));
+            Assert.Equal([$"{label} is required."], Messages(new SupportDataDTO { NodeId = node, Name = "" }));
+            Assert.Equal([$"{label} must be at most 50 characters."], Messages(new SupportDataDTO { NodeId = node, Name = new string('a', 51) }));
+            Assert.Equal([$"{label} can only contain letters, digits, spaces, apostrophes, hyphens, ampersands, periods, commas, slashes and parentheses."], Messages(new SupportDataDTO { NodeId = node, Name = "Hall <2>" }));
         }
 
         [Fact]
@@ -69,16 +72,15 @@ namespace CatholicConnect.Event.API.Tests.Validators.SupportData
         [Fact]
         public void Dto_NameLongerThanTheColumn_FailsWithNameTooLong()
         {
-            Assert.Equal(["Location Must Be At Most 50 Characters."], Messages(new SupportDataDTO { NodeId = 1, Name = new string('a', 51) }));
+            Assert.Equal(["Location must be at most 50 characters."], Messages(new SupportDataDTO { NodeId = 1, Name = new string('a', 51) }));
         }
 
         [Theory]
-        [InlineData("Hall 2")]
         [InlineData("'; DROP TABLE Event.SupportData; --")]
         [InlineData("<b>x</b>")]
         public void Dto_CharacterNotAllowed_FailsWithNameInvalid(string name)
         {
-            Assert.Equal(["Location Can Only Contain Letters, Spaces, Apostrophes, Hyphens, Ampersands, Periods, Commas, Slashes And Parentheses."], Messages(new SupportDataDTO { NodeId = 1, Name = name }));
+            Assert.Equal(["Location can only contain letters, digits, spaces, apostrophes, hyphens, ampersands, periods, commas, slashes and parentheses."], Messages(new SupportDataDTO { NodeId = 1, Name = name }));
         }
 
         [Theory]
@@ -100,7 +102,7 @@ namespace CatholicConnect.Event.API.Tests.Validators.SupportData
         [Fact]
         public void Key_NodeOutOfRange_FailsWithNodeInvalid()
         {
-            var errors = new SupportDataKeyDTOValidator().Validate(new SupportDataKeyDTO { NodeId = 10, Id = 9 }).Errors;
+            var errors = new SupportDataKeyDTOValidator().Validate(new SupportDataKeyDTO { NodeId = 12, Id = 9 }).Errors;
 
             Assert.Equal([EventMessages.SupportDataNodeInvalid], errors.Select(error => error.ErrorMessage));
         }
@@ -121,7 +123,7 @@ namespace CatholicConnect.Event.API.Tests.Validators.SupportData
 
         [Theory]
         [InlineData(0)]
-        [InlineData(10)]
+        [InlineData(12)]
         public void Query_NodeOutOfRange_FailsWithNodeInvalid(int node)
         {
             var errors = new SupportDataQueryDTOValidator().Validate(new SupportDataQueryDTO { NodeId = node }).Errors;

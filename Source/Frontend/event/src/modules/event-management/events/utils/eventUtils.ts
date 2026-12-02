@@ -25,12 +25,13 @@ import type {
   EventSchedule,
 } from '../types/Event.types'
 
-/** The four tabs of the event list, in the order shown. */
+/** The five tabs of the event list, in the order shown (the last one lists the archived events). */
 export const EVENT_TABS: readonly EventTab[] = [
   { key: 'all', label: 'All', value: 0 },
   { key: 'ongoing', label: 'Ongoing', value: 1 },
   { key: 'upcoming', label: 'Planned', value: 2 },
   { key: 'past', label: 'Completed', value: 3 },
+  { key: 'archived', label: 'Archived', value: 4 },
 ]
 
 /** The tab the list opens on: All (owner instruction 2026-11-24; the legacy list opened on the ongoing events). */
@@ -143,7 +144,7 @@ export const modeLabelOf = (mode: number): string => (String(mode) === EVENT_MOD
 export const toYesNo = (flag: boolean): string => (flag ? 'Yes' : 'No')
 
 /** The target amount of a fund raising event with its currency (USD 1500.5), or an empty text when the event has no target. */
-export const targetAmountText = (event: EventDetail): string => (event.targetAmount === null ? '' : [event.currencyCode ?? '', String(event.targetAmount)].join(' ').trim())
+export const targetAmountText = (event: EventDetail): string => (event.targetAmount === null ? '' : String(event.targetAmount))
 
 /** The id of the event in the address (`/events/12/edit`), or `undefined` when it is not a positive whole number. */
 export const eventIdFromParam = (param: string | undefined): number | undefined => toPositiveInt(param)
@@ -209,6 +210,7 @@ export const emptyEvent = (timeZoneId = '', currencyCode = '', statusId = ''): E
   isFundRaising: false,
   isGlobalShare: false,
   locationId: '',
+  meetingLink: '',
   categoryId: '',
   eventTypeId: null,
   statusId,
@@ -243,6 +245,7 @@ export const toFormValues = (event: EventDetail): EventFormValues => ({
   targetAmount: event.targetAmount ?? undefined,
   isGlobalShare: event.isGlobalShare,
   locationId: idToText(event.locationId),
+  meetingLink: event.meetingLink ?? '',
   categoryId: idToText(event.categoryId),
   eventTypeId: event.eventTypeId === null ? null : idToText(event.eventTypeId),
   statusId: idToText(event.statusId),
@@ -257,8 +260,8 @@ export const toFormValues = (event: EventDetail): EventFormValues => ({
   sponsorsEnabled: true,
   speakersEnabled: true,
   photoGalleryEnabled: true,
-  greeting1: event.greeting1 ?? '',
-  greeting2: event.greeting2 ?? '',
+  greeting1: stripGreetingLabel(event.greeting1),
+  greeting2: stripGreetingLabel(event.greeting2),
 })
 
 /**
@@ -279,15 +282,22 @@ export const toInput = (values: EventFormValues, statusId?: number): EventInput 
   isFundRaising: values.isFundRaising,
   targetAmount: values.isFundRaising ? (values.targetAmount ?? null) : null,
   isGlobalShare: values.isGlobalShare,
-  locationId: toPositiveInt(values.locationId) ?? 0,
+  locationId: values.modeOfEvent === EVENT_MODES.online ? null : (toPositiveInt(values.locationId) ?? 0),
+  meetingLink: values.meetingLink.trim() === '' ? null : values.meetingLink.trim(),
   categoryId: toPositiveInt(values.categoryId) ?? 0,
   eventTypeId: toPositiveInt(values.eventTypeId) ?? null,
   statusId: statusId ?? toPositiveInt(values.statusId) ?? 0,
   coordinatorUserId: toPositiveInt(values.coordinatorUserId) ?? 0,
 })
 
-/** The body of the greetings save: the trimmed texts of the event form. */
-export const toGreetingsInput = (values: EventGreetingsFormValues): EventGreetingsInput => ({ greeting1: values.greeting1.trim(), greeting2: values.greeting2.trim() })
+/** Legacy greetings were stored with a field label in front ("Headline : ..."); only the text the person wrote is kept (QA D06). */
+export const stripGreetingLabel = (text: string | null | undefined): string => (text ?? '').replace(/^\s*(?:headline|message)\s*:\s*/i, '').trim()
+
+/** The body of the greetings save: the trimmed texts of the event form, without a legacy label prefix. */
+export const toGreetingsInput = (values: EventGreetingsFormValues): EventGreetingsInput => ({
+  greeting1: stripGreetingLabel(values.greeting1),
+  greeting2: stripGreetingLabel(values.greeting2),
+})
 
 
 /** Where the view page of an event was opened from, as it travels in the router state (`{ from: '/events-calendar' }`): the page it returns to and the label of its Back button. */
@@ -311,8 +321,12 @@ export const toEventOrigin = (state: unknown): EventOrigin => {
 /** The phases the API computes from the dates (`EventListRow.phase`); only an Upcoming event can be edited or deleted (the legacy rule, enforced by the API too). */
 export const EVENT_PHASE = Object.freeze({ upcoming: 'Upcoming' } as const)
 
-/** True when the event can still be edited or deleted: it is not Completed and it has not started. */
+/** True when the event can still be deleted: it is not Completed and it has not started. */
 export const canEditEvent = (event: Pick<EventListRow, 'isCompleted' | 'phase'>): boolean => !event.isCompleted && event.phase === EVENT_PHASE.upcoming
+/** True when the event can be edited: it is not Completed (an event that has started can still be edited; only an upcoming one can be deleted). */
+export const canEditEventDetails = (event: Pick<EventListRow, 'isCompleted'>): boolean => !event.isCompleted
+/** True when the grid row shows the Edit action: only an event whose status is Planned (not Ongoing, Completed, Cancelled or another status). */
+export const canEditPlannedEvent = (event: Pick<EventListRow, 'isCompleted' | 'statusName'>): boolean => canEditEventDetails(event) && event.statusName.trim().toLowerCase() === 'planned'
 
 /** The status names of the event life cycle, in order; any other status of the parish follows them, and Cancelled is always last (it is a separate, destructive action). */
 export const EVENT_STATUS_ORDER = Object.freeze(['planned', 'ongoing', 'completed'] as const)
@@ -357,3 +371,27 @@ export const statusIdOfName = (statuses: EventStatusOption[], statusName: string
 /** The button text of a status move: Planned is Reopen, Completed is Complete, Cancelled is Cancel Event, any other status keeps its name. */
 export const statusMoveLabel = (status: EventStatusOption): string =>
   status.systemKey === EVENT_STATUS_KEYS.planned ? 'Reopen' : status.systemKey === EVENT_STATUS_KEYS.completed ? 'Complete' : status.systemKey === EVENT_STATUS_KEYS.cancelled ? 'Cancel Event' : status.name
+
+/** An event that runs longer than this many days gets a warning on the form (the dates are most likely a typo); the save is not blocked. */
+export const EVENT_LONG_DURATION_DAYS = 14
+
+const MS_PER_DAY = 86_400_000
+
+/**
+ * The length of the schedule as text ("2 days 8 hours"), or `undefined` while a date or time is missing or the end is not after the start; `isLong` is true above
+ * `EVENT_LONG_DURATION_DAYS`. The dates and times are of the event's own clock, so the difference needs no time zone.
+ */
+export const describeEventDuration = (schedule: Pick<EventSchedule, 'startDate' | 'startTime' | 'endDate' | 'endTime'>): { text: string; isLong: boolean } | undefined => {
+  if (schedule.startDate === '' || schedule.startTime === '' || schedule.endDate === '' || schedule.endTime === '') return undefined
+  const minutes = Math.round((new Date(toLocalDateTime(schedule.endDate, schedule.endTime)).getTime() - new Date(toLocalDateTime(schedule.startDate, schedule.startTime)).getTime()) / 60_000)
+  if (!Number.isFinite(minutes) || minutes <= 0) return undefined
+  const days = Math.floor(minutes / 1440)
+  const hours = Math.floor((minutes % 1440) / 60)
+  const rest = minutes % 60
+  const parts = [
+    days > 0 ? `${String(days)} ${days === 1 ? 'Day' : 'Days'}` : '',
+    hours > 0 ? `${String(hours)} ${hours === 1 ? 'Hour' : 'Hours'}` : '',
+    days === 0 && rest > 0 ? `${String(rest)} Min` : '',
+  ].filter((part) => part !== '')
+  return { text: parts.join(' '), isLong: minutes * 60_000 > EVENT_LONG_DURATION_DAYS * MS_PER_DAY }
+}

@@ -19,7 +19,7 @@ namespace CatholicConnect.Event.Application.Services.OrganizationProfile
         /// Validation Details: The request must carry a user.
         /// Business Logic: A parish without a saved profile gets one pre-filled from the parish record; a parish that is gone answers NotFound.
         /// Repository Interaction: Calls IOrganizationProfileRepository.GetOrganizationProfileAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the profile; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the profile; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <returns>ResultArgs containing the profile.</returns>
         public async Task<ResultArgs> GetOrganizationProfileAsync()
@@ -59,7 +59,7 @@ namespace CatholicConnect.Event.Application.Services.OrganizationProfile
         /// Validation Details: OrganizationProfileOptionsQueryDTOValidator ran before the action; the request must carry a user.
         /// Business Logic: Small global lists returned whole.
         /// Repository Interaction: Calls IOrganizationProfileRepository.GetOrganizationProfileOptionsAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the lists; UnAuthorized; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the lists; UnAuthorized; InternalServerError (logged).
         /// </remarks>
         /// <param name="query">The country whose states are listed.</param>
         /// <returns>ResultArgs containing the lists.</returns>
@@ -102,7 +102,7 @@ namespace CatholicConnect.Event.Application.Services.OrganizationProfile
         /// Purpose: Save the Organization Profile form.
         /// Request Flow: OrganizationProfileController.SaveOrganizationProfile() -> OrganizationProfileService.SaveOrganizationProfileAsync() -> IOrganizationProfileRepository.SaveOrganizationProfileAsync().
         /// Validation Details: OrganizationProfileDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Success with "Saved Successfully.", UnprocessableEntity when the state does not belong to the country, is required, or the country is invalid.
+        /// Business Logic: Maps the procedure outcome: Success with "Saved successfully.", UnprocessableEntity when the state does not belong to the country, is required, or the country is invalid.
         /// Repository Interaction: Calls IOrganizationProfileRepository.SaveOrganizationProfileAsync().
         /// Response Details: Success; UnAuthorized; UnprocessableEntity; InternalServerError (logged).
         /// </remarks>
@@ -130,6 +130,8 @@ namespace CatholicConnect.Event.Application.Services.OrganizationProfile
                         OrganizationProfileSaveStatus.CountryInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.CountryIdInvalid),
                         OrganizationProfileSaveStatus.IndustryInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.OrganizationIndustryInvalid),
                         OrganizationProfileSaveStatus.BusinessTypeInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.OrganizationBusinessTypeInvalid),
+                        OrganizationProfileSaveStatus.ZipInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.OrganizationZipInvalid),
+                        OrganizationProfileSaveStatus.ZipNotInState => (ErrorCodes.UnprocessableEntity, EventMessages.OrganizationZipNotInState),
                         OrganizationProfileSaveStatus.CurrencyInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.CurrencyInvalid),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };

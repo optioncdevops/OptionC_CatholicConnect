@@ -13,10 +13,8 @@ export const SPONSOR_FIELD_LIMITS = Object.freeze({
   itemCountStep: 1,
 } as const)
 
-/** The codes of the two fixed lists of the API: type of sponsorship (1 Title Sponsor, 2 Associate Sponsor) and type of donation (1 Amount, 2 In Kind Gifts). */
+/** The codes of the fixed list of the API: type of donation (1 Amount, 2 In Kind Gifts). The type of sponsorship is a row of the Sponsorship Types list. */
 export const SPONSOR_CODES = Object.freeze({
-  titleSponsor: '1',
-  associateSponsor: '2',
   amount: '1',
   inKind: '2',
 } as const)
@@ -30,20 +28,20 @@ export const SPONSOR_FILE_LIMITS = Object.freeze({
 
 /** The texts of the form rules: the same as the API validator. */
 export const SPONSOR_MESSAGES = Object.freeze({
-  nameRequired: 'Sponsor Name Is Required.',
-  nameTooLong: 'Sponsor Name Must Be At Most 100 Characters.',
+  nameRequired: 'Sponsor name is required.',
+  nameTooLong: 'Sponsor name must be at most 100 characters.',
   nameInvalid: 'Sponsor Name Cannot Contain The Characters < Or >.',
-  sponsorshipTypeInvalid: 'Type Of Sponsorship Must Be Title Sponsor Or Associate Sponsor.',
-  donationTypeInvalid: 'Type Of Donation Must Be Amount Or In Kind Gifts.',
-  amountRequired: 'Donation Amount Is Required.',
+  sponsorshipTypeInvalid: 'Select a valid type of sponsorship.',
+  donationTypeInvalid: 'Type of donation must be amount or in kind gifts.',
+  amountRequired: 'Donation amount is required.',
   amountRange: 'Donation Amount Must Be Greater Than 0 And At Most 9,999,999.99.',
-  itemNameRequired: 'Item Name Is Required For In Kind Gifts.',
-  itemNameTooLong: 'Item Name Must Be At Most 150 Characters.',
-  itemCountRequired: 'Item Count Is Required.',
-  itemCountRange: 'Item Count Must Be Between 1 And 99,999,999.',
-  logoType: 'Only PNG, JPEG Or GIF Images Are Allowed.',
-  logoSize: 'The Logo Must Be At Most 1 MB.',
-  fileNameTooLong: 'The File Name Must Be At Most 100 Characters.',
+  itemNameRequired: 'Item name is required for in kind gifts.',
+  itemNameTooLong: 'Item name must be at most 150 characters.',
+  itemCountRequired: 'Item count is required.',
+  itemCountRange: 'Item count must be between 1 and 99,999,999.',
+  logoType: 'Only PNG, JPEG or GIF images are allowed.',
+  logoSize: 'The logo must be at most 1 MB.',
+  fileNameTooLong: 'The file name must be at most 100 characters.',
 } as const)
 
 /**
@@ -58,7 +56,7 @@ export const sponsorSchema = z
       .min(1, SPONSOR_MESSAGES.nameRequired)
       .max(SPONSOR_FIELD_LIMITS.name, SPONSOR_MESSAGES.nameTooLong)
       .refine((value) => !/[<>]/.test(value), SPONSOR_MESSAGES.nameInvalid),
-    sponsorshipType: z.string().refine((value) => value === SPONSOR_CODES.titleSponsor || value === SPONSOR_CODES.associateSponsor, SPONSOR_MESSAGES.sponsorshipTypeInvalid),
+    sponsorshipType: z.string().refine((value) => /^[1-9]\d*$/.test(value), SPONSOR_MESSAGES.sponsorshipTypeInvalid),
     donationType: z.string().refine((value) => value === SPONSOR_CODES.amount || value === SPONSOR_CODES.inKind, SPONSOR_MESSAGES.donationTypeInvalid),
     amount: z.number().optional(),
     itemName: z.string(),

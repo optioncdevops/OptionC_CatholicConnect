@@ -1,7 +1,7 @@
 namespace CatholicConnect.Donor.Application.Tests.Services.Feedback
 {
     /// <summary>
-    /// Tests of FeedbackService: every read answers its data with "Data Retrieved Successfully."; the Events select of an organisation that is
+    /// Tests of FeedbackService: every read answers its data with "Data retrieved successfully."; the Events select of an organisation that is
     /// not the donor's is 404; a save is 201 with the new id or 404; a reply is 200 "Replied Successfully.", 404 or 409 "This Feedback Is Already
     /// Replied." (one reply per feedback, legacy defect 18); an unknown outcome and an exception answer 500 with the catalogue text.
     /// </summary>
@@ -38,7 +38,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Feedback
             Assert.Single(Assert.IsType<List<FeedbackEventResult>>(events.ResultData));
         }
 
-        /// <summary>The Events select of an organisation that is not the donor's answers 404 "No Record Found.".</summary>
+        /// <summary>The Events select of an organisation that is not the donor's answers 404 "No record found.".</summary>
         [Fact]
         public async Task GetEventsAsync_NotHisOrganization_ReturnsNotFound()
         {
@@ -51,7 +51,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Feedback
             Assert.Null(result.ResultData);
         }
 
-        /// <summary>A saved feedback answers 201 "Saved Successfully." with the new id.</summary>
+        /// <summary>A saved feedback answers 201 "Saved successfully." with the new id.</summary>
         [Fact]
         public async Task SaveAsync_Done_ReturnsCreated()
         {

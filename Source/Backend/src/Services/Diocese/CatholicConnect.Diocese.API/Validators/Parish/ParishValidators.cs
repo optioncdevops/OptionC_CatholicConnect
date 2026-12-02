@@ -52,7 +52,8 @@ namespace CatholicConnect.Diocese.API.Validators.Parish
 
     /// <summary>
     /// FluentValidation validator for ParishDTO (add): the base rules, the code length, the administrator account (first and last name, gender, login
-    /// e-mail, and the password: required, the legacy strength rule, typed twice) and a clergy where no priest is chosen twice.
+    /// e-mail, and the password: required, the legacy strength rule, typed twice) and a clergy where no priest is chosen twice: the parish priest, the pastors, the associate
+    /// and the assistant pastors are each in one list only, and the pastors are valid account ids (script 614). Whether they are free pastors is checked by the procedure.
     /// </summary>
     public class ParishDTOValidator: AbstractValidator<ParishDTO>
     {
@@ -70,7 +71,9 @@ namespace CatholicConnect.Diocese.API.Validators.Parish
             RuleFor(input => input.AdminEmail).NotEmpty().WithMessage(DioceseMessages.EmailRequired).MaximumLength(AuthenticationLimits.EmailMaxLength).WithMessage(DioceseMessages.EmailTooLong).EmailAddress().WithMessage(DioceseMessages.EmailInvalid);
             RuleFor(input => input.AdminPassword).NotEmpty().WithMessage(DioceseMessages.PasswordRequired).MinimumLength(AuthenticationLimits.PasswordMinLength).WithMessage(DioceseMessages.NewPasswordTooShort).MaximumLength(AuthenticationLimits.PasswordMaxLength).WithMessage(DioceseMessages.PasswordTooLong).Matches(AuthenticationLimits.PasswordPattern).WithMessage(DioceseMessages.NewPasswordWeak);
             RuleFor(input => input.AdminConfirmPassword).Equal(input => input.AdminPassword).WithMessage(DioceseMessages.PasswordsDoNotMatch);
-            RuleFor(input => input).Must(input => input.AssociatePastorIds.Concat(input.AssistantPastorIds).Concat(input.PastorId.HasValue ? [input.PastorId.Value] : []).GroupBy(id => id).All(group => group.Count() == 1)).WithName(nameof(ParishDTO.AssociatePastorIds)).WithMessage(DioceseMessages.ClergyDuplicate);
+            RuleForEach(input => input.PastorIds).GreaterThan(0).WithMessage(DioceseMessages.PastorsInvalid);
+            RuleFor(input => input.PastorIds).Must((input, pastorIds) => !input.PastorId.HasValue || !pastorIds.Contains(input.PastorId.Value)).WithMessage(DioceseMessages.ParishPriestInPastors);
+            RuleFor(input => input).Must(input => input.PastorIds.Concat(input.AssociatePastorIds).Concat(input.AssistantPastorIds).Concat(input.PastorId.HasValue ? [input.PastorId.Value] : []).GroupBy(id => id).All(group => group.Count() == 1)).WithName(nameof(ParishDTO.AssociatePastorIds)).WithMessage(DioceseMessages.ClergyDuplicate);
         }
     }
 

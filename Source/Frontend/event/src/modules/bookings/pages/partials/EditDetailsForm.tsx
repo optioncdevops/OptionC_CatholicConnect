@@ -68,12 +68,15 @@ export function EditDetailsForm({ booking, pageTitle }: EditDetailsFormProps) {
     <Form id="formEditMyDetails" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
       <FormRequiredNote id="txtEditMyDetailsRequiredNote" />
       {defaults.attendees.map((attendee, index) => (
-        <AttendeeFields key={attendee.attendeeId} control={control} index={index} ticketName={attendee.ticketName} questions={booking.questions} autoFocus={index === 0} />
+        <AttendeeFields key={attendee.attendeeId} control={control} index={index} ticketName={attendee.ticketName} questions={booking.questions} autoFocus={index === 0}
+          footer={index === defaults.attendees.length - 1 ? (
+            <FormActions variant="footer">
+              <Button startIcon={<Icon as={Save} />} id="btnSaveEditMyDetails" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+              <Button startIcon={<Icon as={X} />} id="btnCancelEditMyDetails" variant="outline" onClick={goToBooking} disabled={isSubmitting}>Cancel</Button>
+            </FormActions>
+          ) : undefined}
+         />
       ))}
-      <FormActions>
-        <Button startIcon={<Icon as={Save} />} id="btnSaveEditMyDetails" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
-        <Button startIcon={<Icon as={X} />} id="btnCancelEditMyDetails" variant="outline" onClick={goToBooking} disabled={isSubmitting}>Cancel</Button>
-      </FormActions>
     </Form>
   )
   //#endregion

@@ -167,6 +167,22 @@ namespace CatholicConnect.Parish.Application.Tests.Services.ParishProfile
         }
 
         [Fact]
+        public async Task GetPastorsAsync_ParishPriestAndPastor_ReturnsBothWithTheirFlag()
+        {
+            _repository.Pastors =
+            [
+                new ParishClergyResult { UserId = 10, Name = "Fr. John", RoleId = 6, RoleName = "Parish Priest", IsParishPriest = true },
+                new ParishClergyResult { UserId = 11, Name = "Fr. Paul", RoleId = 6, RoleName = "Pastor" }
+            ];
+
+            var result = await Service().GetPastorsAsync();
+
+            var clergy = Assert.IsType<List<ParishClergyResult>>(result.ResultData);
+            Assert.Equal([true, false], clergy.Select(member => member.IsParishPriest));
+            Assert.Equal(["Parish Priest", "Pastor"], clergy.Select(member => member.RoleName));
+        }
+
+        [Fact]
         public async Task GetPastorsAsync_NoUser_ReturnsUnAuthorized()
         {
             var result = await Service(TestUsers.Anonymous()).GetPastorsAsync();
@@ -240,12 +256,14 @@ namespace CatholicConnect.Parish.Application.Tests.Services.ParishProfile
         }
 
         [Theory]
-        [InlineData(ParishSaveStatus.NotFound, ErrorCodes.NotFound, "No Record Found.")]
+        [InlineData(ParishSaveStatus.NotFound, ErrorCodes.NotFound, "No record found.")]
         [InlineData(ParishSaveStatus.EmailExists, ErrorCodes.Conflict, "A Parish Or Mission Parish With This Email Already Exists.")]
         [InlineData(ParishSaveStatus.VicariateInvalid, ErrorCodes.UnprocessableEntity, "The Selected Vicariate Is Not Valid For This Diocese.")]
         [InlineData(ParishSaveStatus.StateNotInCountry, ErrorCodes.UnprocessableEntity, "The Selected State Does Not Belong To The Country.")]
         [InlineData(ParishSaveStatus.StateRequired, ErrorCodes.UnprocessableEntity, "State Is Required For The Selected Country.")]
-        [InlineData(ParishSaveStatus.ClergyInvalid, ErrorCodes.UnprocessableEntity, "The Selected Pastor, Associate Pastors Or Assistant Pastors Are Not Valid For This Parish.")]
+        [InlineData(ParishSaveStatus.ClergyInvalid, ErrorCodes.UnprocessableEntity, "The Selected Parish Priest, Pastors, Associate Pastors Or Assistant Pastors Are Not Valid For This Parish.")]
+        [InlineData(ParishSaveStatus.ClergyInTwoLists, ErrorCodes.UnprocessableEntity, "A Priest Can Be Chosen Only Once.")]
+        [InlineData(ParishSaveStatus.ParishPriestInClergy, ErrorCodes.UnprocessableEntity, "The Parish Priest Cannot Also Be A Pastor, Associate Pastor Or Assistant Pastor.")]
         public async Task UpdateParishAsync_Refused_ReturnsTheStatusAndRemovesTheNewLogo(ParishSaveStatus status, int code, string message)
         {
             _repository.Outcome = Outcome(status);

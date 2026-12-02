@@ -1,11 +1,11 @@
-import { useMemo, useState } from 'react'
-import { Eye, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
+import { useMemo, useState, type ReactNode } from 'react'
+import { BookOpen, CalendarDays, Eye, FileText, GraduationCap, HandHeart, IdCard, Mail, Pencil, Plus, Send, ShieldCheck, Tags, Trash2 } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { PageHeader, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, Icon, Tabs } from '@app/components/ui'
+import { Alert, Badge, Button, ButtonNavbar, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { toPascalCase } from '@app/utilities/valueConvert'
 import { useDeleteSupportData, useSupportDataList } from '../hooks/useSupportData'
@@ -14,6 +14,12 @@ import { PROGRAM_NODE_ID, SUPPORT_NODES, nodeOf, nodeOfKey, toSupportDataQuery }
 import { SupportDataModal } from './partials/SupportDataModal'
 
 const PAGE_TITLE = 'Data Acquisition'
+
+/** The icon at the end of each list button, by node id (User Role, Designation, Education Level, Program, Ministries Role, News Category, Event Category, Newsletter Publication, Circular Issuer, Circular Category). */
+const NODE_ICONS: Record<number, ReactNode> = {
+  1: <Icon as={ShieldCheck} />, 2: <Icon as={IdCard} />, 3: <Icon as={GraduationCap} />, 4: <Icon as={BookOpen} />, 5: <Icon as={HandHeart} />,
+  6: <Icon as={FileText} />, 7: <Icon as={CalendarDays} />, 8: <Icon as={Mail} />, 9: <Icon as={Send} />, 10: <Icon as={Tags} />,
+}
 
 /** The form the dialog is open for: an add (no id) or an edit of one row. */
 interface ModalTarget {
@@ -45,7 +51,7 @@ export default function DataAcquisitionListPage() {
   const node = nodeOf(nodeId)
   const isProgram = nodeId === PROGRAM_NODE_ID
   const canEdit = access.canWrite && node.editable
-  const tabs = useMemo(() => SUPPORT_NODES.map((item) => ({ key: String(item.id), id: `tab${toPascalCase(item.label)}`, label: item.label })), [])
+  const tabs = useMemo(() => SUPPORT_NODES.map((item) => ({ key: String(item.id), id: `tab${toPascalCase(item.label)}`, label: item.label, icon: NODE_ICONS[item.id] })), [])
   const { data, isLoading, isFetching, error, refetch } = useSupportDataList(toSupportDataQuery(nodeId, state))
   //#endregion
 
@@ -117,7 +123,7 @@ export default function DataAcquisitionListPage() {
           </Show>
         }
       />
-      <Tabs id="tabsDataAcquisition" items={tabs} value={String(nodeId)} onChange={selectNode} />
+      <ButtonNavbar id="navDataAcquisition" ariaLabel="Choose List" items={tabs} value={String(nodeId)} onChange={selectNode} />
       <Show when={!node.editable}>
         <Text id="txtReadOnlyNote" size="xs" tone="muted">This list is shared by every diocese, so it is shown here for reference and cannot be changed.</Text>
       </Show>

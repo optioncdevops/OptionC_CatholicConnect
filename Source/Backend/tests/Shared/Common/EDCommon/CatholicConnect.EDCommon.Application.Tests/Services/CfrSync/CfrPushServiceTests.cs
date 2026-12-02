@@ -52,7 +52,7 @@ namespace CatholicConnect.EDCommon.Application.Tests.Services.CfrSync
             var row = await Service().PushOrganizationAsync(Organization(), null, Guid.NewGuid());
 
             Assert.False(row.Success);
-            Assert.Equal("CFR Refused The Request. Status 422: invalid", row.ErrorMessage);
+            Assert.Equal("CFR refused the request. Status 422: invalid", row.ErrorMessage);
             Assert.Equal(row.ErrorMessage, Assert.Single(_repository.Audit).ErrorMessage);
         }
 
@@ -118,7 +118,7 @@ namespace CatholicConnect.EDCommon.Application.Tests.Services.CfrSync
             var row = await Service().PushUserAsync(User(), Guid.NewGuid());
 
             Assert.False(row.Success);
-            Assert.Equal("CFR Refused The Request. Status 500: down", row.ErrorMessage);
+            Assert.Equal("CFR refused the request. Status 500: down", row.ErrorMessage);
         }
 
         [Theory]

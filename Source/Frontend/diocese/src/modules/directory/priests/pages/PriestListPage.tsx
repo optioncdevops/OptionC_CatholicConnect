@@ -11,7 +11,7 @@ import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { joinFilled } from '@app/utilities/valueConvert'
 import { useDeletePriest, usePriestList } from '../hooks/usePriests'
 import type { PriestSummary } from '../types/Priest.types'
-import { PRIEST_PATHS, toPriestQuery } from '../utils/priestUtils'
+import { PRIEST_PATHS, priestRoleText, toPriestQuery } from '../utils/priestUtils'
 
 const PAGE_TITLE = 'Pastors Details'
 
@@ -47,7 +47,7 @@ export default function PriestListPage() {
     { id: 'firstName', header: 'First Name', accessorKey: 'firstName' },
     { id: 'lastName', header: 'Last Name', accessorFn: (priest) => priest.lastName ?? '-' },
     { id: 'parishName', header: 'Current Parish', accessorFn: (priest) => priest.parishName ?? '-' },
-    { id: 'roleName', header: 'Role', accessorKey: 'roleName' },
+    { id: 'roleName', header: 'Role', accessorFn: priestRoleText },
     { id: 'designationName', header: 'Designation', accessorFn: (priest) => priest.designationName ?? '-' },
     { id: 'congregation', header: 'Congregation', accessorFn: (priest) => priest.congregationAbbreviation ?? priest.congregationName ?? 'Diocesan', enableSorting: false },
     { id: 'email', header: 'Email', accessorFn: (priest) => priest.contactEmail ?? priest.email },

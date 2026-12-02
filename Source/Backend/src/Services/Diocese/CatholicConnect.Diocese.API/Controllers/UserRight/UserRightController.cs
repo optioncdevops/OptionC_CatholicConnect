@@ -82,7 +82,7 @@ namespace CatholicConnect.Diocese.API.Controllers.UserRight
         /// <returns>The outcome.</returns>
         /// <response code="200">Saved.</response>
         /// <response code="400">The body is invalid.</response>
-        /// <response code="403">No Read/Write right on the feature.</response>
+        /// <response code="403">No Read/Write right on the feature, or the role is a system role (common to every diocese, changed only in the Acutis portal).</response>
         /// <response code="409">The save would take away the User Rights access of the signed-in user or of the Admin role.</response>
         /// <response code="422">The role, a feature or an access right is not valid.</response>
         /// <response code="500">Internal server error occurred.</response>

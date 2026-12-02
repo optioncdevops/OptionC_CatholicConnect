@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { ArrowDownCircle, ArrowUpCircle, Eye, FileUp, HandCoins, Pencil, Plus, Trash2, UserCheck, UserMinus } from '@app/components/icons/fontAwesome'
+import { useMemo, useState, type ReactNode } from 'react'
+import { ArrowDownCircle, ArrowUpCircle, Eye, FileUp, HandCoins, Pencil, Plus, Trash2, User, UserCheck, UserMinus, Users } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -7,7 +7,7 @@ import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '
 import { notify } from '@app/components/feedback'
 import { DatePicker, type DateRange } from '@app/components/formControls'
 import { FilterBar, PageHeader, Row, Show, Stack, PagePanel } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, Icon, Tabs } from '@app/components/ui'
+import { Alert, Badge, Button, ButtonNavbar, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useSession } from '@app/stores/sessionStore'
 import { formatDate } from '@app/utilities/dateFormat'
@@ -30,9 +30,9 @@ const MAX_DIRECT_ACTIONS = 8
 /** The Joined Date filter starts empty (review 2026-12-01: every donor is listed until a date is chosen). */
 const NO_DATES: DateRange = Object.freeze({ from: '', to: '' })
 
-const TABS: { key: DonorTab; id: string; label: string }[] = [
-  { key: 'individual', id: 'tabIndividualDonors', label: 'Individual Donors' },
-  { key: 'group', id: 'tabGroupDonors', label: 'Group Donors' },
+const TABS: { key: DonorTab; id: string; label: string; icon: ReactNode }[] = [
+  { key: 'individual', id: 'tabIndividualDonors', label: 'Individual Donors', icon: <Icon as={User} /> },
+  { key: 'group', id: 'tabGroupDonors', label: 'Group Donors', icon: <Icon as={Users} /> },
 ]
 
 /** A role change waiting for its confirmation. */
@@ -178,7 +178,7 @@ export default function DonorListPage() {
           : undefined}
       />
       <PagePanel>
-      <Tabs id="tabsDonors" items={TABS} value={tab} onChange={setTab} />
+      <ButtonNavbar id="navDonors" ariaLabel="Choose Donor Type" items={TABS} value={tab} onChange={setTab} />
       <Show when={tab === 'individual'} fallback={<DonorGroupsTable pageTitle={PAGE_TITLE} />}>
         <FilterBar>
           <DatePicker name="dtpJoinedDateFrom" label="Joined Date From" placeholder="Select joined date from" format="MM/dd/yyyy" outputFormat="yyyy-MM-dd" maxDate={dates.to || undefined} value={dates.from} onChange={(value) => { handleDates({ ...dates, from: value ?? '' }) }} />

@@ -1,18 +1,34 @@
 import { keepPreviousData, useQueries, useQuery } from '@tanstack/react-query'
+import type { PageQuery } from '@app/api/unwrapEnvelope'
 import { publicEventService } from '../services/publicEventService'
 import type { CheckoutLine, LinePreview, PublicFileKind } from '../types/PublicEvent.types'
 
 /** Query keys of the public events module. */
 export const publicEventKeys = {
+  list: (query: PageQuery) => ['public-events', 'list', query] as const,
+  link: (token: string) => ['public-events', 'link', token] as const,
   detail: (eventId: number) => ['public-events', 'detail', eventId] as const,
   tickets: (eventId: number) => ['public-events', 'tickets', eventId] as const,
+  form: (eventId: number) => ['public-events', 'form', eventId] as const,
   preview: (eventId: number, ticketId: number, quantity: number) => ['public-events', 'preview', eventId, ticketId, quantity] as const,
   file: (eventId: number, kind: PublicFileKind, id: number) => ['public-events', 'file', eventId, kind, id] as const,
 }
 
+/** One page of the public events for the find-events list; the previous cards stay on screen while the next page loads. */
+export const usePublicEventList = (query: PageQuery) =>
+  useQuery({ queryKey: publicEventKeys.list(query), queryFn: () => publicEventService.list(query), select: (result) => result.data, placeholderData: keepPreviousData })
+
+/** The event of an encrypted public link; a link never changes, so the answer is kept. No token, no call. */
+export const useResolvePublicLink = (token: string | undefined) =>
+  useQuery({ queryKey: publicEventKeys.link(token ?? ''), queryFn: () => publicEventService.resolveLink(token ?? ''), select: (result) => result.data.eventId, enabled: token !== undefined, retry: false, staleTime: Infinity })
+
 /** The public page of an event. No event (undefined), no call. */
 export const usePublicEvent = (eventId: number | undefined) =>
   useQuery({ queryKey: publicEventKeys.detail(eventId ?? 0), queryFn: () => publicEventService.get(eventId ?? 0), select: (result) => result.data, enabled: eventId !== undefined })
+
+/** The registration form of an event (shown above the tickets). No event (undefined), no call. */
+export const usePublicRegistrationForm = (eventId: number | undefined) =>
+  useQuery({ queryKey: publicEventKeys.form(eventId ?? 0), queryFn: () => publicEventService.registrationForm(eventId ?? 0), select: (result) => result.data, enabled: eventId !== undefined, retry: false })
 
 /** The ticket picker of an event; fresh on every visit, because what is left changes. */
 export const usePublicTickets = (eventId: number | undefined) =>

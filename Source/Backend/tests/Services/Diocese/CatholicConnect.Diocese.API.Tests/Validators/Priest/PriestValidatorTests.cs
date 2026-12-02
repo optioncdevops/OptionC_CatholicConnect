@@ -119,6 +119,19 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Priest
             Assert.True(new PriestDTOValidator().Validate(input).IsValid);
         }
 
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void Add_PastorAsParishPriestOrAsOneOfThePastors_IsValid(bool isParishPriest)
+        {
+            var input = Valid();
+            input.RoleId = PriestLimits.PastorRoleId;
+            input.ParishId = 7;
+            input.IsParishPriest = isParishPriest;
+
+            Assert.True(new PriestDTOValidator().Validate(input).IsValid);
+        }
+
         [Fact]
         public void Add_ParishIdZero_Fails()
         {

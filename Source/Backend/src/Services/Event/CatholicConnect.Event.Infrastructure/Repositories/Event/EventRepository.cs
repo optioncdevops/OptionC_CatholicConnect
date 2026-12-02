@@ -173,11 +173,35 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Event
             parameters.Add(Params.Event.StatusId, input.StatusId, DbType.Int32);
             parameters.Add(Params.Event.CoordinatorUserId, input.CoordinatorUserId, DbType.Int32);
             parameters.Add(Params.Event.Tags, input.Tags, DbType.String, size: EventLimits.TagsMaxLength);
+            parameters.Add(Params.Event.MeetingLink, input.MeetingLink, DbType.String, size: EventLimits.MeetingLinkMaxLength);
             parameters.Add(Params.Event.IsFundRaising, input.IsFundRaising, DbType.Boolean);
             parameters.Add(Params.Event.TargetAmount, input.TargetAmount, DbType.Decimal);
             parameters.Add(Params.Event.IsGlobalShare, input.IsGlobalShare, DbType.Boolean);
             parameters.Add(Params.Common.CurrencyCode, input.CurrencyCode, DbType.AnsiStringFixedLength, size: EventLimits.CurrencyCodeLength);
             var outcome = await dapperHandler.QuerySingleAsync<EventSaveResult>(StoredProcedure.EventManage, parameters, CommandType.StoredProcedure);
+            return outcome;
+        }
+
+        /// <summary>
+        /// Copies an event of the parish with its setup into a new Planned event.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Copy action of the event view page.
+        /// Request Flow: IEventService.CopyEventAsync() -> EventRepository.CopyEventAsync() -> SQL Server.
+        /// Validation Details: None.
+        /// Business Logic: The parish and the user are the signed-in user's (UserContextData), never values of the request.
+        /// Repository Interaction: Runs StoredProcedure.EventCopy through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The outcome row: the new identifier, or 0 (not found) or a negative EventSaveStatus.
+        /// </remarks>
+        /// <param name="id">The identifier of the event to copy.</param>
+        /// <returns>The outcome of the copy.</returns>
+        public async Task<EventSaveResult> CopyEventAsync(int id)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ParishId, userContext.ParishId, DbType.Int32);
+            parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
+            parameters.Add(Params.Common.Id, id, DbType.Int32);
+            var outcome = await dapperHandler.QuerySingleAsync<EventSaveResult>(StoredProcedure.EventCopy, parameters, CommandType.StoredProcedure);
             return outcome;
         }
 
@@ -220,6 +244,7 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Event
             parameters.Add(Params.Event.StatusId, input.StatusId, DbType.Int32);
             parameters.Add(Params.Event.CoordinatorUserId, input.CoordinatorUserId, DbType.Int32);
             parameters.Add(Params.Event.Tags, input.Tags, DbType.String, size: EventLimits.TagsMaxLength);
+            parameters.Add(Params.Event.MeetingLink, input.MeetingLink, DbType.String, size: EventLimits.MeetingLinkMaxLength);
             parameters.Add(Params.Event.IsFundRaising, input.IsFundRaising, DbType.Boolean);
             parameters.Add(Params.Event.TargetAmount, input.TargetAmount, DbType.Decimal);
             parameters.Add(Params.Event.IsGlobalShare, input.IsGlobalShare, DbType.Boolean);
@@ -279,6 +304,54 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Event
             parameters.Add(Params.Common.Id, id, DbType.Int32);
             parameters.Add(Params.Event.Greeting1, input.Greeting1, DbType.String, size: EventLimits.GreetingMaxLength);
             parameters.Add(Params.Event.Greeting2, input.Greeting2, DbType.String, size: EventLimits.GreetingMaxLength);
+            var outcome = await dapperHandler.QuerySingleAsync<EventSaveResult>(StoredProcedure.EventManage, parameters, CommandType.StoredProcedure);
+            return outcome;
+        }
+
+        /// <summary>
+        /// Archives an event of the parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Archives action of the Events grid.
+        /// Request Flow: IEventService.ArchiveEventAsync() -> EventRepository.ArchiveEventAsync() -> SQL Server.
+        /// Validation Details: None.
+        /// Business Logic: The parish and the user are the signed-in user's (UserContextData), never values of the request.
+        /// Repository Interaction: Runs StoredProcedure.EventManage with ActionId DefaultNumber.Ten through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The outcome row: 1, or 0 when the event is not found.
+        /// </remarks>
+        /// <param name="id">The event identifier.</param>
+        /// <returns>The outcome.</returns>
+        public async Task<EventSaveResult> ArchiveEventAsync(int id)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Ten, DbType.Int32);
+            parameters.Add(Params.Common.ParishId, userContext.ParishId, DbType.Int32);
+            parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
+            parameters.Add(Params.Common.Id, id, DbType.Int32);
+            var outcome = await dapperHandler.QuerySingleAsync<EventSaveResult>(StoredProcedure.EventManage, parameters, CommandType.StoredProcedure);
+            return outcome;
+        }
+
+        /// <summary>
+        /// Restores an event of the parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Restores action of the Events grid.
+        /// Request Flow: IEventService.RestoreEventAsync() -> EventRepository.RestoreEventAsync() -> SQL Server.
+        /// Validation Details: None.
+        /// Business Logic: The parish and the user are the signed-in user's (UserContextData), never values of the request.
+        /// Repository Interaction: Runs StoredProcedure.EventManage with ActionId DefaultNumber.Eleven through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The outcome row: 1, or 0 when the event is not found.
+        /// </remarks>
+        /// <param name="id">The event identifier.</param>
+        /// <returns>The outcome.</returns>
+        public async Task<EventSaveResult> RestoreEventAsync(int id)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Eleven, DbType.Int32);
+            parameters.Add(Params.Common.ParishId, userContext.ParishId, DbType.Int32);
+            parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
+            parameters.Add(Params.Common.Id, id, DbType.Int32);
             var outcome = await dapperHandler.QuerySingleAsync<EventSaveResult>(StoredProcedure.EventManage, parameters, CommandType.StoredProcedure);
             return outcome;
         }

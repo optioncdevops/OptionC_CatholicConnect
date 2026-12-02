@@ -1,111 +1,210 @@
 namespace CatholicConnect.Report.API.Services
 {
     /// <summary>
-    /// The report storage of the DevExpress Web Document Viewer (ReportViewerController, route DXXRDV): gives the viewer the layout of a report
-    /// by name (LayoutFactory) and fills it with the data of IReportService, which checks the signed-in user and the right. A report URL is
-    /// "{ReportName}?{parameter}={value}" (PrintCatalog). Reports are read only: nothing is saved from the viewer. A refusal or a failure is
-    /// thrown as a FaultException carrying the service's StatusMessage, which the viewer shows unchanged.
+    /// The report storage of the DevExpress Web Document Viewer (ReportViewerController, route DXXRDV) and of the certificate designer (CertificateDesignerController,
+    /// route DXXRD): gives the viewer and the designer the layout of a report URL and fills it with the data of IReportService, which checks the signed-in user and the
+    /// right. A report URL is "{ReportName}?{parameter}={value}" (PrintCatalog). A built-in layout comes from LayoutFactory and is never saved; a parish's own
+    /// template ("template=Custom{Id}") comes from the database for the token's parish and is the only layout the designer may save, after
+    /// CertificateLayoutDraftValidator accepted it. A refusal or a failure is thrown as a FaultException carrying the service's or the validator's message, which the
+    /// viewer and the designer show unchanged.
     /// </summary>
     /// <param name="reportService">The report data service.</param>
-    /// <param name="dioceseListValidator">The validator of the Diocese List filters.</param>
     /// <param name="baptismCertificateValidator">The validator of the Baptism Certificate entry.</param>
     /// <param name="certificateValidator">The validator of the entry of the Confirmation, First Holy Communion and Holy Matrimony Certificates.</param>
-    public class ViewerLayoutStore(IReportService reportService, IValidator<DioceseListReportQueryDTO> dioceseListValidator, IValidator<BaptismCertificateReportQueryDTO> baptismCertificateValidator, IValidator<CertificateReportQueryDTO> certificateValidator): ReportStorageWebExtension
+    /// <param name="layoutValidator">The validator of a certificate design the designer saves.</param>
+    public class ViewerLayoutStore(IReportService reportService, IValidator<BaptismCertificateReportQueryDTO> baptismCertificateValidator, IValidator<CertificateReportQueryDTO> certificateValidator, IValidator<CertificateLayoutDraft> layoutValidator): ReportStorageWebExtension
     {
         /// <summary>
-        /// Reports are never saved from the viewer.
+        /// Only a parish's own certificate template can be saved (from the certificate designer); a built-in layout never is.
         /// </summary>
         /// <param name="url">The report URL.</param>
-        /// <returns>Always false.</returns>
+        /// <returns>True for a parish template (LayoutFactory.IsCustomTemplate).</returns>
         public override bool CanSetData(string url)
         {
-            return false;
+            ArgumentNullException.ThrowIfNull(url);
+            return LayoutFactory.IsCustomTemplate(url);
         }
 
         /// <summary>
-        /// Accepts a URL whose report name is known to LayoutFactory.
+        /// Accepts a URL whose report name is a known certificate.
         /// </summary>
         /// <param name="url">The report URL.</param>
         /// <returns>True when the report name is known.</returns>
         public override bool IsValidUrl(string url)
         {
             ArgumentNullException.ThrowIfNull(url);
-            using var report = LayoutFactory.GetReport(url.Split('?', 2)[0]);
-            return report != null;
+            return LayoutFactory.GetDataType(url) is not null;
         }
 
         /// <summary>
-        /// Gives the layout of the named report, without data.
+        /// Gives the layout of a report URL, without data; the synchronous entry DevExpress uses when the asynchronous engine is not in charge (it waits for GetDataAsync).
         /// </summary>
         /// <param name="url">The report URL.</param>
         /// <returns>The report layout as XML.</returns>
-        /// <exception cref="FaultException">The report name is not known.</exception>
+        /// <exception cref="FaultException">The report name is not known, or the parish template cannot be read.</exception>
         public override byte[] GetData(string url)
         {
+            return GetDataAsync(url).GetAwaiter().GetResult();
+        }
+
+        /// <summary>
+        /// Gives the layout of a report URL, without data. A built-in certificate: the layout of the URL's "template" parameter (the parish's Report Settings choice),
+        /// or the Standard layout when the parameter is missing or unknown (LayoutFactory.GetReport). A parish's own template: its saved layout; until it is first saved,
+        /// the built-in layout it was copied from (BaseCode), or a blank page bound to the certificate's fields (LayoutFactory.CreateBlankReport).
+        /// </summary>
+        /// <param name="url">The report URL.</param>
+        /// <returns>The report layout as XML.</returns>
+        /// <exception cref="FaultException">The report name is not known, or the service refused the parish template (its message is shown).</exception>
+        public override async Task<byte[]> GetDataAsync(string url)
+        {
             ArgumentNullException.ThrowIfNull(url);
-            using var report = LayoutFactory.GetReport(url.Split('?', 2)[0]) ?? throw new FaultException(ReportMessages.ReportNotFound);
+            if (!LayoutFactory.IsCustomTemplate(url))
+            {
+                using var builtIn = LayoutFactory.GetReport(url) ?? throw new FaultException(ReportMessages.ReportNotFound);
+                using var builtInStream = new MemoryStream();
+                builtIn.SaveLayoutToXml(builtInStream);
+                return builtInStream.ToArray();
+            }
+
+            var templateResult = await reportService.GetCertificateTemplateLayoutAsync(LayoutFactory.GetTemplateQuery(url));
+            if (templateResult.StatusCode != ErrorCodes.Success || templateResult.ResultData is not CertificateTemplateLayoutResult template)
+            {
+                throw new FaultException(templateResult.StatusMessage);
+            }
+
+            if (template.Layout is { Length: > 0 })
+            {
+                return template.Layout;
+            }
+
+            using var start = (string.IsNullOrEmpty(template.BaseCode) ? LayoutFactory.CreateBlankReport(url) : LayoutFactory.GetReport(QueryHelpers.AddQueryString(url.Split('?', 2)[0], PrintCatalog.TemplateParameter, template.BaseCode))) ?? throw new FaultException(ReportMessages.ReportNotFound);
+            using var stream = new MemoryStream();
+            start.SaveLayoutToXml(stream);
+            return stream.ToArray();
+        }
+
+        /// <summary>
+        /// Saves a design from the certificate designer; the synchronous entry DevExpress uses when the asynchronous engine is not in charge (it waits for SetDataAsync).
+        /// </summary>
+        /// <param name="report">The design.</param>
+        /// <param name="url">The report URL of the parish template.</param>
+        /// <exception cref="FaultException">The design is refused or cannot be saved.</exception>
+        public override void SetData(XtraReport report, string url)
+        {
+            SetDataAsync(report, url).GetAwaiter().GetResult();
+        }
+
+        /// <summary>
+        /// Saves a design from the certificate designer as the layout of the parish template the URL names: CertificateLayoutDraftValidator checks the design (size,
+        /// data, parameters, scripts, controls, addresses, fields), then IReportService.SaveCertificateTemplateLayoutAsync checks Read/Write on Report Settings and
+        /// stores it for the token's parish.
+        /// </summary>
+        /// <param name="report">The design.</param>
+        /// <param name="url">The report URL of the parish template, for example "BaptismCertificate?template=Custom100001".</param>
+        /// <returns>A task that completes when the design is saved.</returns>
+        /// <exception cref="FaultException">The URL is not a parish template, the design breaks a rule (every message, joined), or the service refused or failed.</exception>
+        public override async Task SetDataAsync(XtraReport report, string url)
+        {
+            ArgumentNullException.ThrowIfNull(report);
+            ArgumentNullException.ThrowIfNull(url);
+            var dataType = (LayoutFactory.IsCustomTemplate(url) ? LayoutFactory.GetDataType(url) : null) ?? throw new FaultException(ReportMessages.CertificateTemplateNotFound);
+
             using var stream = new MemoryStream();
             report.SaveLayoutToXml(stream);
-            return stream.ToArray();
+            byte[] layout = stream.ToArray();
+            var validation = await layoutValidator.ValidateAsync(new CertificateLayoutDraft(report, dataType, layout.Length));
+            if (!validation.IsValid)
+            {
+                throw new FaultException(string.Join(" ", validation.Errors.Select(error => error.ErrorMessage).Distinct()));
+            }
+
+            var query = LayoutFactory.GetTemplateQuery(url);
+            var saved = await reportService.SaveCertificateTemplateLayoutAsync(new CertificateLayoutDTO { SacramentType = query.SacramentType, Code = query.Code, Layout = layout });
+            if (saved.StatusCode != ErrorCodes.Success)
+            {
+                throw new FaultException(saved.StatusMessage);
+            }
+        }
+
+        /// <summary>
+        /// Refuses "Save As": a new certificate template is created on the Report Settings page, which gives it its parish, sacrament and name.
+        /// </summary>
+        /// <param name="report">The design.</param>
+        /// <param name="defaultUrl">The name the designer proposes.</param>
+        /// <returns>Never returns.</returns>
+        /// <exception cref="FaultException">Always, with ReportMessages.CertificateSaveAsNotSupported.</exception>
+        public override string SetNewData(XtraReport report, string defaultUrl)
+        {
+            throw new FaultException(ReportMessages.CertificateSaveAsNotSupported);
+        }
+
+        /// <summary>
+        /// Refuses "Save As" (asynchronous entry): a new certificate template is created on the Report Settings page.
+        /// </summary>
+        /// <param name="report">The design.</param>
+        /// <param name="defaultUrl">The name the designer proposes.</param>
+        /// <returns>Never returns.</returns>
+        /// <exception cref="FaultException">Always, with ReportMessages.CertificateSaveAsNotSupported.</exception>
+        public override Task<string> SetNewDataAsync(XtraReport report, string defaultUrl)
+        {
+            throw new FaultException(ReportMessages.CertificateSaveAsNotSupported);
+        }
+
+        /// <summary>
+        /// Lists no report for the designer's Open dialog: a template is opened from the Report Settings page, one at a time.
+        /// </summary>
+        /// <returns>An empty list.</returns>
+        public override Dictionary<string, string> GetUrls()
+        {
+            return [];
+        }
+
+        /// <summary>
+        /// Lists no report for the designer's Open dialog (asynchronous entry): a template is opened from the Report Settings page, one at a time.
+        /// </summary>
+        /// <returns>An empty list.</returns>
+        public override Task<Dictionary<string, string>> GetUrlsAsync()
+        {
+            return Task.FromResult(new Dictionary<string, string>());
         }
 
         /// <summary>
         /// Fills the report with its data once the viewer has loaded the layout.
         /// </summary>
         /// <remarks>
-        /// Diocese List: the URL parameters become a DioceseListReportQueryDTO (an absent status means all; a status other than true or false
-        /// is refused), DioceseListReportQueryDTOValidator checks it, and IReportService.GetDioceseListReportAsync reads the rows.
-        /// Users: the designer layout DXItem over the same rows, so it takes the same parameters and the same checks; setting DataSource
-        /// replaces the design-time ObjectDataSource of the layout.
+        /// A parish's own template opened without an "id" parameter (the certificate designer, which loads the design through this storage) gets no data and is
+        /// shown with its fields empty, but only to a user with Read/Write on Report Settings (IReportService.GetCertificateDesignerAccessAsync), so the viewer cannot
+        /// be used to open a design without that right. Every certificate page sends an id, so a printed certificate is always filled and checked as below.
         /// Baptism Certificate: the "id" parameter becomes a BaptismCertificateReportQueryDTO (a missing or non-numeric id is 0),
         /// BaptismCertificateReportQueryDTOValidator refuses anything but a positive number, and IReportService.GetBaptismCertificateReportAsync reads
         /// the one row (Parish token, right on the "Baptism Report" feature, entry of the token's parish).
         /// Confirmation, First Holy Communion and Holy Matrimony Certificates: the same, with a CertificateReportQueryDTO checked by CertificateReportQueryDTOValidator
-        /// and IReportService.GetConfirmationCertificateReportAsync, GetEucharistCertificateReportAsync or GetMatrimonyCertificateReportAsync (right on the
+        /// and IReportService.GetConfirmationCertificateReportAsync, GetHolyCommunionCertificateReportAsync or GetMatrimonyCertificateReportAsync (right on the
         /// "Confirmation Report", "Holy Eucharist Report" or "Matrimony Report" feature).
         /// </remarks>
         /// <param name="url">The report URL with its parameters.</param>
         /// <param name="report">The loaded report.</param>
         /// <returns>A task that completes when the data is set.</returns>
-        /// <exception cref="FaultException">The report is not known, a parameter is invalid, or the service refused or failed (its message is shown in the viewer).</exception>
+        /// <exception cref="FaultException">The report is not known, a parameter is invalid, a design is opened without the designer right, or the service refused or failed (its message is shown in the viewer).</exception>
         public override async Task AfterGetDataAsync(string url, XtraReport report)
         {
             ArgumentNullException.ThrowIfNull(url);
             ArgumentNullException.ThrowIfNull(report);
             string[] parts = url.Split('?', 2);
             var parameters = QueryHelpers.ParseQuery(parts.Length > 1 ? parts[1] : string.Empty);
+            if (LayoutFactory.IsCustomTemplate(url) && !parameters.ContainsKey(PrintCatalog.IdParameter))
+            {
+                var access = await reportService.GetCertificateDesignerAccessAsync();
+                if (access.StatusCode != ErrorCodes.Success)
+                {
+                    throw new FaultException(access.StatusMessage);
+                }
+
+                return;
+            }
+
             switch (parts[0])
             {
-                case PrintCatalog.DioceseList:
-                case PrintCatalog.Users:
-                    string isClosedText = parameters.TryGetValue(PrintCatalog.IsClosedParameter, out var isClosedValue) ? isClosedValue.ToString() : string.Empty;
-                    bool? isClosed = null;
-                    if (!string.IsNullOrEmpty(isClosedText))
-                    {
-                        isClosed = bool.TryParse(isClosedText, out bool closed) ? closed : throw new FaultException(ReportMessages.IsClosedInvalid);
-                    }
-
-                    var query = new DioceseListReportQueryDTO
-                    {
-                        Search = parameters.TryGetValue(PrintCatalog.SearchParameter, out var search) && !string.IsNullOrWhiteSpace(search) ? search.ToString().Trim() : null,
-                        IsClosed = isClosed,
-                        SortBy = parameters.TryGetValue(PrintCatalog.SortByParameter, out var sortBy) && !string.IsNullOrWhiteSpace(sortBy) ? sortBy.ToString() : null,
-                        SortDescending = parameters.TryGetValue(PrintCatalog.SortDescendingParameter, out var descending) && bool.TryParse(descending.ToString(), out bool isDescending) && isDescending,
-                    };
-                    var validation = await dioceseListValidator.ValidateAsync(query);
-                    if (!validation.IsValid)
-                    {
-                        throw new FaultException(string.Join(" ", validation.Errors.Select(error => error.ErrorMessage)));
-                    }
-
-                    var result = await reportService.GetDioceseListReportAsync(query);
-                    if (result.StatusCode != ErrorCodes.Success || result.ResultData is not List<DioceseListReportResult> rows)
-                    {
-                        throw new FaultException(result.StatusMessage);
-                    }
-
-                    report.DataSource = rows;
-                    break;
                 case PrintCatalog.BaptismCertificate:
                     var certificateQuery = new BaptismCertificateReportQueryDTO
                     {
@@ -144,24 +243,24 @@ namespace CatholicConnect.Report.API.Services
 
                     report.DataSource = confirmationRows;
                     break;
-                case PrintCatalog.EucharistCertificate:
-                    var eucharistQuery = new CertificateReportQueryDTO
+                case PrintCatalog.HolyCommunionCertificate:
+                    var holyCommunionQuery = new CertificateReportQueryDTO
                     {
-                        Id = parameters.TryGetValue(PrintCatalog.IdParameter, out var eucharistId) ? ConversionHelper.ToInt32(eucharistId.ToString()) : 0,
+                        Id = parameters.TryGetValue(PrintCatalog.IdParameter, out var holyCommunionId) ? ConversionHelper.ToInt32(holyCommunionId.ToString()) : 0,
                     };
-                    var eucharistValidation = await certificateValidator.ValidateAsync(eucharistQuery);
-                    if (!eucharistValidation.IsValid)
+                    var holyCommunionValidation = await certificateValidator.ValidateAsync(holyCommunionQuery);
+                    if (!holyCommunionValidation.IsValid)
                     {
-                        throw new FaultException(string.Join(" ", eucharistValidation.Errors.Select(error => error.ErrorMessage)));
+                        throw new FaultException(string.Join(" ", holyCommunionValidation.Errors.Select(error => error.ErrorMessage)));
                     }
 
-                    var eucharistResult = await reportService.GetEucharistCertificateReportAsync(eucharistQuery);
-                    if (eucharistResult.StatusCode != ErrorCodes.Success || eucharistResult.ResultData is not List<EucharistCertificateReportResult> eucharistRows)
+                    var holyCommunionResult = await reportService.GetHolyCommunionCertificateReportAsync(holyCommunionQuery);
+                    if (holyCommunionResult.StatusCode != ErrorCodes.Success || holyCommunionResult.ResultData is not List<HolyCommunionCertificateReportResult> holyCommunionRows)
                     {
-                        throw new FaultException(eucharistResult.StatusMessage);
+                        throw new FaultException(holyCommunionResult.StatusMessage);
                     }
 
-                    report.DataSource = eucharistRows;
+                    report.DataSource = holyCommunionRows;
                     break;
                 case PrintCatalog.MatrimonyCertificate:
                     var matrimonyQuery = new CertificateReportQueryDTO

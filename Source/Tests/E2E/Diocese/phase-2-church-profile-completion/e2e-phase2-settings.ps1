@@ -141,7 +141,7 @@ try
 
     #region Save settings
     $save = Invoke-Api 'PUT' 'DioceseSetting' 'SaveSetting' @{ isAutoCode = $true; vicariatePrefix = 'VIC'; parishPrefix = 'PAR'; missionParishPrefix = 'MIS'; staffPrefix = 'STF'; googleCalendarId = 'cal-id'; googleCalendarUrl = 'https://example.test/cal' } $token
-    Add-Case 'ST-4' 'Save automatic ids with the four prefixes and the Google fields' '200 Updated Successfully.' "$($save.Status) $($save.Message)" ($save.Status -eq 200 -and $save.Message -eq 'Updated Successfully.')
+    Add-Case 'ST-4' 'Save automatic ids with the four prefixes and the Google fields' '200 Updated successfully.' "$($save.Status) $($save.Message)" ($save.Status -eq 200 -and $save.Message -eq 'Updated successfully.')
 
     $get = Invoke-Api 'GET' 'DioceseSetting' 'GetSetting' $null $token
     $s = $get.Data.setting
@@ -170,7 +170,7 @@ try
     Add-Case 'ST-11' 'A banner over 2 MB' '400 A Banner Image Must Be 2 MB Or Smaller.' "$($big.Status) $(($big.Body.errors | ForEach-Object { $_.message }) -join ' ')" ($big.Status -eq 400 -and (($big.Body.errors | ForEach-Object { $_.message }) -join ' ') -like '*A Banner Image Must Be 2 MB Or Smaller.*')
 
     $first = Invoke-Upload 'POST' 'SaveBanner' 'one.png' (Get-Image 'png' 2048) $token
-    Add-Case 'ST-12' 'Upload a PNG banner' '201 Saved Successfully. and an id' "$($first.Status) $($first.Message) id=$($first.Data)" ($first.Status -eq 201 -and $first.Message -eq 'Saved Successfully.' -and [int]$first.Data -gt 0)
+    Add-Case 'ST-12' 'Upload a PNG banner' '201 Saved successfully. and an id' "$($first.Status) $($first.Message) id=$($first.Data)" ($first.Status -eq 201 -and $first.Message -eq 'Saved successfully.' -and [int]$first.Data -gt 0)
     $bannerId = [int]$first.Data
 
     $image = Invoke-WebRequest -Uri "$BaseUrl/api/v1/DioceseSetting/GetBanner?id=$bannerId" -Headers @{ Authorization = "Bearer $token" } -UseBasicParsing
@@ -191,9 +191,9 @@ try
     }
 
     $delete = Invoke-Api 'DELETE' 'DioceseSetting' 'DeleteBanner' $null $token "?id=$bannerId"
-    Add-Case 'ST-17' 'Delete a banner' '200 Deleted Successfully.' "$($delete.Status) $($delete.Message)" ($delete.Status -eq 200 -and $delete.Message -eq 'Deleted Successfully.')
+    Add-Case 'ST-17' 'Delete a banner' '200 Deleted successfully.' "$($delete.Status) $($delete.Message)" ($delete.Status -eq 200 -and $delete.Message -eq 'Deleted successfully.')
     $again = Invoke-Api 'DELETE' 'DioceseSetting' 'DeleteBanner' $null $token "?id=$bannerId"
-    Add-Case 'ST-18' 'Delete it again' '404 No Record Found.' "$($again.Status) $($again.Message)" ($again.Status -eq 404)
+    Add-Case 'ST-18' 'Delete it again' '404 No record found.' "$($again.Status) $($again.Message)" ($again.Status -eq 404)
     $gone = Invoke-Api 'GET' 'DioceseSetting' 'GetBanner' $null $token "?id=$bannerId"
     Add-Case 'ST-19' 'The deleted banner is not served' '404' "$($gone.Status)" ($gone.Status -eq 404)
     if ($FileRoot)
@@ -211,7 +211,7 @@ try
     Add-Case 'ST-22' 'No logo yet' '404' "$($noLogo.Status)" ($noLogo.Status -eq 404)
 
     $logo = Invoke-Upload 'PUT' 'SaveLogo' 'logo.png' (Get-Image 'png' 4096) $token
-    Add-Case 'ST-23' 'Upload the logo' '200 Updated Successfully.' "$($logo.Status) $($logo.Message)" ($logo.Status -eq 200 -and $logo.Message -eq 'Updated Successfully.')
+    Add-Case 'ST-23' 'Upload the logo' '200 Updated successfully.' "$($logo.Status) $($logo.Message)" ($logo.Status -eq 200 -and $logo.Message -eq 'Updated successfully.')
     $logoImage = Invoke-WebRequest -Uri "$BaseUrl/api/v1/DioceseSetting/GetLogo" -Headers @{ Authorization = "Bearer $token" } -UseBasicParsing
     Add-Case 'ST-24' 'The logo is served as an image' '200 image/png 4096 bytes' "$($logoImage.StatusCode) $($logoImage.Headers['Content-Type']) $($logoImage.Content.Length)" ($logoImage.StatusCode -eq 200 -and $logoImage.Headers['Content-Type'] -eq 'image/png' -and $logoImage.Content.Length -eq 4096)
 
@@ -229,7 +229,7 @@ try
 
     $sign = Invoke-Upload 'PUT' 'SaveSignature' 'sign.png' (Get-Image 'png' 1500) $token
     $signImage = Invoke-WebRequest -Uri "$BaseUrl/api/v1/DioceseSetting/GetSignature" -Headers @{ Authorization = "Bearer $token" } -UseBasicParsing
-    Add-Case 'ST-28' 'Upload and read the digital signature' '200 Updated Successfully. and image/png 1500 bytes' "$($sign.Status) $($sign.Message) $($signImage.Content.Length)" ($sign.Status -eq 200 -and $sign.Message -eq 'Updated Successfully.' -and $signImage.Content.Length -eq 1500)
+    Add-Case 'ST-28' 'Upload and read the digital signature' '200 Updated successfully. and image/png 1500 bytes' "$($sign.Status) $($sign.Message) $($signImage.Content.Length)" ($sign.Status -eq 200 -and $sign.Message -eq 'Updated successfully.' -and $signImage.Content.Length -eq 1500)
     $logoStill = Invoke-WebRequest -Uri "$BaseUrl/api/v1/DioceseSetting/GetLogo" -Headers @{ Authorization = "Bearer $token" } -UseBasicParsing
     Add-Case 'ST-29' 'The signature did not replace the logo' 'the logo is still 3000 bytes' "$($logoStill.Content.Length)" ($logoStill.Content.Length -eq 3000)
 

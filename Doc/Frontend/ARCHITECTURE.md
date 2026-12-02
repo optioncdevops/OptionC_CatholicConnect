@@ -43,4 +43,16 @@ Frontend only. The event form and Event Details no longer have a volunteer part;
 
 ## Event form layout (2026-11-19)
 
-The event form is grouped in cards with one-line descriptions (Basic and Where And Who in two columns, Schedule in three, a Fund Raising card); Status, Cover Images and Organizer Logo sit above Save / Cancel; the status card shows the current status and one button per other status. The shared choice group (`CheckboxGroup`, `RadioGroup`) has a 15px legend and 36px inline rows in all six apps. Details: `.claude/architecture/Event/frontend.md` and `Platform/frontend.md`.
+The event form is grouped in cards with one-line descriptions (Basic and Where And Who in two columns, Schedule in three, a Fundraising card); Status, Cover Images and Organizer Logo sit above Save / Cancel; the status card shows the current status and one button per other status. The shared choice group (`CheckboxGroup`, `RadioGroup`) has a 15px legend and 36px inline rows in all six apps. Details: `.claude/architecture/Event/frontend.md` and `Platform/frontend.md`.
+
+## Event QA fixes, part A (2026-12-02)
+
+Dates are shown as `d MMM yyyy` in every app (`formatDate`, `formatDateTime`; the shared `dateFormat.ts`, byte-identical in the F-15 apps). In the Event app the route `events/:id/:tab` redirects to `/<tab>?eventId=<id>`, Registration Setup has one Save and Cancel at the bottom, Edit Event shows the duration and warns above 14 days, an empty table cell shows `-`, and the discount, in-kind and checklist labels changed. The clipped Task Status dropdown is settled by the `minWidth` column option (parts H, I and J, below). Script 671 (former 643) (Event registration capacity checks) is written, not applied. See `.claude/architecture/Event/frontend.md`.
+
+## Event QA fixes, parts F and G (2026-12-02)
+
+`KpiCard` takes an optional `description` shown as a hover title (event, donor, diocese, parish and seminary copies; the event and donor copies match each other, as do the other three). The Event dashboard KPI cards and Action Center rows carry definitions. Chart axis labels wrap onto two lines and calendar events draw their names along the span bar (event only). The Events list shows View, Public Preview and Edit as icons and the rest in the row menu; the Surveys list hides Audience and Questions at first. Greeting text loses a leading "Headline :" or "Message :" label (`stripGreetingLabel`). Print Badges stays disabled until 1 to 200 people are selected. Countries, States and support-data lists have export icons (current page rows only). Open: duplicate event with description and name defaults (D06); calendar name overlay width needs a visual check (D18).
+
+## Event QA fixes, parts H, I and J (2026-12-02)
+
+Edit Event shows a Meeting Link for an Online event and hides Location; Event Details shows the link. The Users list shows the organization name. A checklist task has one Assigned To select (a contact `Name (Contact)` or a staff user `Name (User)`, control id `ddlTaskAssignee`). Contact Categories is a new master page at `/contact-categories`. `DataTable` gets an optional column `meta.minWidth` (`sm` 8rem, `md` 10rem, `lg` 14rem) for columns that hold a control, used for the checklist Task Status column (congregation, diocese, event, parish, parish-acutis and seminary; donor already had it; the copies are not all byte-identical). Scripts 671 (former 649), 650 and 651 are written, not applied. See `.claude/architecture/Event/frontend.md`.

@@ -303,7 +303,7 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
           <IconButton id="ibtnOpenMenu" label="Open Menu" icon={<Menu className="size-5" />} onClick={mobile.onOpen} className="lg:hidden" />
           {topNav && <div className="hidden lg:block"><Brand place="Top" /></div>}
           {!topNav && <IconButton id="ibtnToggleSidebar" label={collapsed ? 'Expand Sidebar' : 'Collapse Sidebar'} icon={collapsed ? <PanelLeftOpen className="size-5" /> : <PanelLeftClose className="size-5" />} onClick={toggleCollapsed} className="hidden lg:inline-flex" />}
-          <div className="hidden min-w-0 max-w-80 items-center gap-3 rounded-xl border border-line/70 bg-white px-3 py-1.5 text-sm font-semibold text-fg shadow-[0_1px_6px_rgb(16_24_40/0.06)] sm:flex dark:bg-surface-raised">
+          <div id="txtOrganizationName" className="hidden min-w-0 max-w-80 items-center gap-3 rounded-xl border border-line/70 bg-white px-3 py-1.5 text-sm font-semibold text-fg shadow-[0_1px_6px_rgb(16_24_40/0.06)] sm:flex dark:bg-surface-raised">
             <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-primary-50 to-primary-100 text-primary-700 ring-1 ring-primary-200/60 dark:from-primary-950 dark:to-primary-900 dark:text-primary-300 dark:ring-primary-800"><Church className="size-[1.125rem]" aria-hidden /></span>
             <span className="min-w-0 truncate leading-tight">{user?.organizationName ?? user?.parishName ?? user?.dioceseName ?? `All ${appConfig.moduleTitle}`}</span>
           </div>

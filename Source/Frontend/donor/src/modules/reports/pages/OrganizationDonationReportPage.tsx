@@ -4,7 +4,7 @@ import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/formControls'
 import { FilterBar, PageHeader, Show, Stack, PagePanel } from '@app/components/layout'
-import { Alert, Tabs } from '@app/components/ui'
+import { Alert } from '@app/components/ui'
 import { downloadBlob } from '@app/utilities/downloadFile'
 import { todayIsoDate } from '@app/utilities/dateFormat'
 import { DonationReportTable } from '../components/DonationReportTable'
@@ -13,11 +13,12 @@ import { ReportDateRange } from '../components/ReportDateRange'
 import { useExportDonationReport, useReportCategories, useRerunReport } from '../hooks/useReports'
 import type { DonationReportFilterValues, OrganizationDonationFilter } from '../types/Report.types'
 import {
-  DONOR_TYPE_OPTIONS, REPORT_DONOR_TYPE_IDS, REPORT_FILE_NAMES, REPORT_KIND_TABS, categoryOptions, defaultDonationValues, toOrganizationDonationFilter,
+  DONOR_TYPE_OPTIONS, REPORT_DONOR_TYPE_IDS, REPORT_FILE_NAMES, categoryOptions, defaultDonationValues, toOrganizationDonationFilter,
   toReportKind, toSortQuery, type ReportKindTab,
 } from '../utils/reportUtils'
 import { REPORT_MESSAGES, isValidDateRange } from '../validators/Report.validator'
 
+import { ReportKindNavbar } from './partials/ReportKindNavbar'
 const PAGE_TITLE = 'Organization Based Donation'
 
 /**
@@ -86,7 +87,7 @@ export default function OrganizationDonationReportPage() {
       <Show when={categories.error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(categories.error)}</Alert>
       </Show>
-      <Tabs id="tabsOrganizationDonation" items={REPORT_KIND_TABS} value={tab} onChange={handleTab} />
+      <ReportKindNavbar id="navOrganizationDonation" value={tab} onChange={handleTab} />
       <FilterBar actions={<ReportActions compact onRun={handleRun} onExport={handleExport} exporting={exportReport.isPending} />}>
         <Select
           id="ddlCategory"

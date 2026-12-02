@@ -1,7 +1,7 @@
 namespace CatholicConnect.Event.Application.Constants
 {
     /// <summary>
-    /// The name each support data node is called in a validation message ("Location Is Required."), the same words as the field label on the Event app form of that list.
+    /// The name each support data node is called in a validation message ("Location is required."), the same words as the field label on the Event app form of that list.
     /// </summary>
     public static class SupportDataNodeName
     {
@@ -15,11 +15,13 @@ namespace CatholicConnect.Event.Application.Constants
             [(int)SupportDataNode.Category] = "Category",
             [(int)SupportDataNode.EventType] = "Event Type",
             [(int)SupportDataNode.Status] = "Status",
-            [(int)SupportDataNode.OfferType] = "Offer Type",
+            [(int)SupportDataNode.OfferType] = "Gift Type",
             [(int)SupportDataNode.PaymentType] = "Payment Type",
             [(int)SupportDataNode.TaskCategory] = "Task Category",
             [(int)SupportDataNode.TicketType] = "Ticket Type",
-            [(int)SupportDataNode.BudgetCategory] = "Budget Category"
+            [(int)SupportDataNode.BudgetCategory] = "Budget Category",
+            [(int)SupportDataNode.SponsorshipType] = "Sponsorship Type",
+            [(int)SupportDataNode.ContactCategory] = "Contact Category"
         };
     }
 }

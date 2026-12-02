@@ -7,7 +7,7 @@ import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/formControls'
 import { FilterBar, PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, Icon, Tabs } from '@app/components/ui'
+import { Alert, Badge, Button, ButtonNavbar, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
 import { ConvertToNewsModal, type ConvertToNewsTarget } from '../components/ConvertToNewsModal'
@@ -126,8 +126,9 @@ export default function EventListPage() {
         }
       />
       <PagePanel>
-        <Tabs<EventView>
-          id="tabsEvents"
+        <ButtonNavbar<EventView>
+          id="navEvents"
+          ariaLabel="Choose View"
           items={[
             { key: 'list', id: 'tabEventList', label: 'List', icon: <Icon as={List} /> },
             { key: 'month', id: 'tabEventMonth', label: 'Month', icon: <Icon as={CalendarDays} /> },

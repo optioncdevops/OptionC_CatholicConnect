@@ -1,7 +1,7 @@
 import { formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
 import { isoDatePart } from '@app/utilities/dateFormat'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
-import type { LoginTransfer, Parish, ParishAdminGender, ParishCreateInput, ParishFormValues, ParishInput, ParishUpdateInput } from '../types/Parish.types'
+import type { LoginTransfer, Parish, ParishAdminGender, ParishCustomersType, ParishSummary, ParishCreateInput, ParishFormValues, ParishInput, ParishUpdateInput } from '../types/Parish.types'
 import { PARISH_UNITED_STATES_COUNTRY_ID } from '../validators/Parish.validator'
 
 /** The routes of the Parish module (rule F-22); the list path is also the route of the menu entry that `useFeatureAccess` reads. */
@@ -14,6 +14,29 @@ export const PARISH_PATHS = Object.freeze({
 
 /** The two genders of the administrator, as the radio group lists them (the value is the API's 0 / 1). */
 export const PARISH_GENDER_OPTIONS = [{ value: '0', label: 'Male' }, { value: '1', label: 'Female' }]
+
+/** The categories of a parish (Customers Type); the values are what the API stores (1 to 4). */
+export const PARISH_CUSTOMERS_TYPE_OPTIONS = Object.freeze([
+  { value: '1', label: 'Active Customers' },
+  { value: '2', label: 'Non-Customers' },
+  { value: '3', label: 'Former Customers' },
+  { value: '4', label: 'Temporarily Closed' },
+] as const)
+
+/** The Customers Type the add form starts with: Active Customers. */
+export const PARISH_DEFAULT_CUSTOMERS_TYPE = '1'
+
+/** The text of a Customers Type for a grid cell. */
+export const parishCustomersTypeLabel = (customersType: ParishCustomersType): string => PARISH_CUSTOMERS_TYPE_OPTIONS.find((option) => option.value === String(customersType))?.label ?? ''
+
+/** True for a parish that is temporarily closed (Customers Type 4): the grids show it as Inactive. */
+export const isParishInactive = (customersType: ParishCustomersType): boolean => customersType === 4
+
+/** The status a grid shows: a parish that is temporarily closed is Inactive, every other one is Active. */
+export const parishStatusLabel = (customersType: ParishCustomersType): string => (isParishInactive(customersType) ? 'Inactive' : 'Active')
+
+/** The address of a list row on one line: line 1, line 2 and city, without the empty parts. */
+export const parishAddress = (parish: ParishSummary): string => [parish.addressLine1, parish.addressLine2, parish.city].filter((part) => part).join(', ')
 
 /** The id a screen received in `location.state` (`{ id }`), or `undefined` when the state is missing or holds no positive id. */
 /** The path of the auto-login page of the Parish portal, used when the API sends only the address of the portal. */
@@ -40,11 +63,11 @@ export const parishIdFromState = (state: unknown): number | undefined => {
   return typeof state.id === 'number' ? toPositiveInt(String(state.id)) : undefined
 }
 
-/** A new form: the United States chosen as the country (the legacy default); the dates stay empty (the user must choose them). */
+/** A new form: the United States chosen as the country (the legacy default); the dates stay empty (they are optional); the category is Active Customers. */
 export const emptyParish = (): ParishFormValues => ({
   dioceseId: '', code: '', name: '', patron: '', startedOn: '', establishedOn: '', addressLine1: '', addressLine2: '', city: '', countryId: PARISH_UNITED_STATES_COUNTRY_ID, stateId: '', zipCode: '',
-  mobile: '', landline: '', email: '', website: '', isMemberRegistrationEnabled: false, adminFirstName: '', adminLastName: '', adminGender: '', adminEmail: '',
-  password: '', confirmPassword: '', pastorId: '', associatePastorIds: [], assistantPastorIds: [], logo: [], removeLogo: false,
+  mobile: '', landline: '', email: '', website: '', isMemberRegistrationEnabled: false, customersType: PARISH_DEFAULT_CUSTOMERS_TYPE, parishPriest: '', adminFirstName: '', adminLastName: '', adminGender: '', adminEmail: '',
+  password: '', confirmPassword: '', pastorId: '', pastorIds: [], associatePastorIds: [], assistantPastorIds: [], logo: [], removeLogo: false,
 })
 
 /** Fills the edit form from the API record; the administrator fields stay empty (an edit neither shows nor sends the account) and the clergy fields are unused on an edit. */
@@ -66,6 +89,8 @@ export const toFormValues = (parish: Parish): ParishFormValues => ({
   email: parish.email,
   website: parish.website ?? '',
   isMemberRegistrationEnabled: parish.isMemberRegistrationEnabled,
+  customersType: String(parish.customersType),
+  parishPriest: parish.parishPriest ?? '',
   adminFirstName: '',
   adminLastName: '',
   adminGender: '',
@@ -73,6 +98,7 @@ export const toFormValues = (parish: Parish): ParishFormValues => ({
   password: '',
   confirmPassword: '',
   pastorId: '',
+  pastorIds: [],
   associatePastorIds: [],
   assistantPastorIds: [],
   logo: [],
@@ -106,14 +132,17 @@ const toParishInput = (v: ParishFormValues): ParishInput => ({
   email: v.email.trim(),
   website: emptyToUndefined(v.website) ?? null,
   isMemberRegistrationEnabled: v.isMemberRegistrationEnabled,
+  customersType: toId(v.customersType) as ParishCustomersType,
+  parishPriest: emptyToUndefined(v.parishPriest) ?? null,
   logo: v.logo[0] ?? null,
 })
 
-/** The body of an add: the diocese, the optional pastor and clergy, and the administrator account with the password typed twice. */
+/** The body of an add: the diocese, the optional parish priest, pastors and clergy, and the administrator account with the password typed twice. */
 export const toCreateInput = (v: ParishFormValues): ParishCreateInput => ({
   ...toParishInput(v),
   dioceseId: toId(v.dioceseId),
   pastorId: toPositiveInt(v.pastorId) ?? null,
+  pastorIds: toIds(v.pastorIds),
   associatePastorIds: toIds(v.associatePastorIds),
   assistantPastorIds: toIds(v.assistantPastorIds),
   adminFirstName: v.adminFirstName.trim(),

@@ -7,7 +7,6 @@ global using CatholicConnect.Report.Infrastructure.Constants;
 global using CatholicConnect.Report.Infrastructure.Interfaces.Report;
 global using CatholicConnect.Report.Infrastructure.Models.Input.Report;
 global using CatholicConnect.Report.Infrastructure.Models.Output.Report;
-global using CatholicConnect.Report.Infrastructure.Common;
 global using CatholicConnect.Report.Infrastructure.Common.Enums;
 global using CatholicConnect.Report.Infrastructure.Common.Models;
 

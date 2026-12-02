@@ -97,7 +97,7 @@ try {
     $men = @{ congregationType = 1; name = "$tag Society"; abbreviation = 'ZER'; canonicalRight = 1; instituteForm = 1; isClerical = $true; foundedYear = 1540; website = 'https://example.org'; isActive = $true }
     $add = Call 'POST' 'Congregation/SaveCongregation' $men $token
     $cid = [int]$add.Json.resultData
-    Check 'T2a' 'Add a men congregation answers 201 "Saved Successfully."' ($add.Status -eq 201 -and $add.Json.statusMessage -eq 'Saved Successfully.' -and $cid -gt 0) "status=$($add.Status)"
+    Check 'T2a' 'Add a men congregation answers 201 "Saved successfully."' ($add.Status -eq 201 -and $add.Json.statusMessage -eq 'Saved successfully.' -and $cid -gt 0) "status=$($add.Status)"
     $dup = Call 'POST' 'Congregation/SaveCongregation' $men $token
     Check 'T3' 'The same name in the same type answers 409 with the duplicate message' ($dup.Status -eq 409 -and $dup.Json.statusMessage -eq 'A Congregation With This Name Already Exists.') "status=$($dup.Status)"
     $women = @{ congregationType = 2; name = "$tag Society"; canonicalRight = 2; instituteForm = 1; isClerical = $true; homeDioceseId = $dioceseId; isActive = $true }
@@ -112,7 +112,7 @@ try {
     Check 'T2b' 'The same name as a women congregation of diocesan right is accepted' ($wadd.Status -eq 201) "status=$($wadd.Status)"
     $men['id'] = $cid; $men['abbreviation'] = 'ZER1'
     $upd = Call 'PUT' 'Congregation/UpdateCongregation' $men $token
-    Check 'T2c' 'Update answers 200 "Updated Successfully."' ($upd.Status -eq 200 -and $upd.Json.statusMessage -eq 'Updated Successfully.') "status=$($upd.Status)"
+    Check 'T2c' 'Update answers 200 "Updated successfully."' ($upd.Status -eq 200 -and $upd.Json.statusMessage -eq 'Updated successfully.') "status=$($upd.Status)"
     $list = Call 'GET' "Congregation/GetCongregations?congregationType=1&search=$([uri]::EscapeDataString($tag))&sortBy=name&pageSize=10" $null $token
     Check 'T2d' 'The list is paged, searched and filtered by type in SQL' ($list.Status -eq 200 -and $list.Json.resultData.totalCount -eq 1 -and $list.Json.resultData.items[0].abbreviation -eq 'ZER1') "total=$($list.Json.resultData.totalCount)"
     $get = Call 'GET' "Congregation/GetCongregation?id=$cid" $null $token
@@ -132,11 +132,11 @@ try {
     $inUse = Call 'DELETE' "Congregation/DeleteCongregation?id=$cid" $null $token
     Check 'T4a' 'Delete a congregation with a province answers 409 "In Use"' ($inUse.Status -eq 409 -and $inUse.Json.statusMessage -eq 'This Congregation Cannot Be Deleted Because It Still Has Dioceses, Provinces Or Active Portal Users.') "status=$($inUse.Status)"
     $pdel = Call 'DELETE' "CongregationProvince/DeleteProvince?id=$pid2" $null $token
-    Check 'T6d' 'Delete the free province answers 200' ($pdel.Status -eq 200 -and $pdel.Json.statusMessage -eq 'Deleted Successfully.') ''
+    Check 'T6d' 'Delete the free province answers 200' ($pdel.Status -eq 200 -and $pdel.Json.statusMessage -eq 'Deleted successfully.') ''
 
     # --- T7 logo ---
     $up = UploadLogo $cid $png 'crest.png' $token
-    Check 'T7a' 'Upload a PNG logo answers 200' ($up.Status -eq 200 -and $up.Json.statusMessage -eq 'Updated Successfully.') "status=$($up.Status)"
+    Check 'T7a' 'Upload a PNG logo answers 200' ($up.Status -eq 200 -and $up.Json.statusMessage -eq 'Updated successfully.') "status=$($up.Status)"
     $logo = Call 'GET' "Congregation/GetCongregationLogo?id=$cid" $null $token
     Check 'T7b' 'Download the logo answers the image file' ($logo.Status -eq 200 -and "$($logo.Type)" -match 'image/png') "status=$($logo.Status)"
     $stored = Sql "SELECT LogoFileName FROM dbo.Congregation WHERE Id = $cid;" | Select-Object -First 1

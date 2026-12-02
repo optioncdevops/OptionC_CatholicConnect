@@ -247,7 +247,7 @@ SELECT CAST(@DioceseId AS varchar(12)) + '|' + CAST(@ParishId AS varchar(12)) + 
     $g = Invoke-Api 'GET' 'Family' 'GetFamily' $null $adminToken "?id=$familyA"
     $fam = $g.Data.family; $rows = @($g.Data.members)
     $account = Get-Scalar "SELECT CAST(PrimaryRoleId AS varchar(12)) + '|' + CAST(ParishId AS varchar(12)) + '|' + CAST(HasParishPortalAccess AS varchar(1)) + '|' + CAST(IsActive AS varchar(1)) FROM dbo.UserDetails WHERE Email = N'$($mail.head)' AND IsDeleted = 0;"
-    Add-Case 'E3-10' 'SaveFamily with two members, the head with sign-in access (auto codes)' "201 Saved Successfully.; code FAM-1, 2 members, head first with code MEM-1 and a role 10 account of the parish" "$($r.Status) $($r.Message); code $($fam.code), $($rows.Count) members, first $($rows[0].code) isHead $($rows[0].isHead), account $account" ($r.Status -eq 201 -and $r.Message -eq 'Saved Successfully.' -and $familyA -gt 0 -and $fam.code -eq 'FAM-1' -and $rows.Count -eq 2 -and $rows[0].isHead -eq $true -and $rows[0].code -eq 'MEM-1' -and $rows[1].code -eq 'MEM-2' -and $account -eq "10|$parishId|1|1")
+    Add-Case 'E3-10' 'SaveFamily with two members, the head with sign-in access (auto codes)' "201 Saved successfully.; code FAM-1, 2 members, head first with code MEM-1 and a role 10 account of the parish" "$($r.Status) $($r.Message); code $($fam.code), $($rows.Count) members, first $($rows[0].code) isHead $($rows[0].isHead), account $account" ($r.Status -eq 201 -and $r.Message -eq 'Saved successfully.' -and $familyA -gt 0 -and $fam.code -eq 'FAM-1' -and $rows.Count -eq 2 -and $rows[0].isHead -eq $true -and $rows[0].code -eq 'MEM-1' -and $rows[1].code -eq 'MEM-2' -and $account -eq "10|$parishId|1|1")
 
     $r = Invoke-Api 'POST' 'Family' 'SaveFamily' (New-FamilyForm @{ name = "E2E Beta $tag"; email = $mail.famB; members = @(New-FamilyMember @{ firstName = 'Solo'; isHead = $true }) }) $adminToken
     $familyB = [int]$r.Data
@@ -293,7 +293,7 @@ SELECT CAST(@DioceseId AS varchar(12)) + '|' + CAST(@ParishId AS varchar(12)) + 
     $soloId = @($gb.Data.members)[0].id
     $r = Invoke-Api 'PUT' 'Family' 'UpdateFamily' (New-FamilyForm @{ id = $familyA; name = "E2E Alpha $tag Renamed"; headMemberId = $member2 }) $adminToken
     $g = Invoke-Api 'GET' 'Family' 'GetFamily' $null $adminToken "?id=$familyA"
-    Add-Case 'E3-17' 'UpdateFamily: a new name and the second member as the head (the code never changes)' '200 Updated Successfully.; renamed, head MEM-2, code FAM-1' "$($r.Status) $($r.Message); $($g.Data.family.name), head $(@($g.Data.members)[0].code), code $($g.Data.family.code)" ($r.Status -eq 200 -and $r.Message -eq 'Updated Successfully.' -and $g.Data.family.name -eq "E2E Alpha $tag Renamed" -and @($g.Data.members)[0].id -eq $member2 -and $g.Data.family.code -eq 'FAM-1')
+    Add-Case 'E3-17' 'UpdateFamily: a new name and the second member as the head (the code never changes)' '200 Updated successfully.; renamed, head MEM-2, code FAM-1' "$($r.Status) $($r.Message); $($g.Data.family.name), head $(@($g.Data.members)[0].code), code $($g.Data.family.code)" ($r.Status -eq 200 -and $r.Message -eq 'Updated successfully.' -and $g.Data.family.name -eq "E2E Alpha $tag Renamed" -and @($g.Data.members)[0].id -eq $member2 -and $g.Data.family.code -eq 'FAM-1')
 
     $r = Invoke-Api 'PUT' 'Family' 'UpdateFamily' (New-FamilyForm @{ id = $familyA; name = "E2E Alpha $tag Renamed"; headMemberId = $soloId }) $adminToken
     $w = Invoke-Api 'PUT' 'Family' 'UpdateFamily' (New-FamilyForm @{ id = $familyA; email = $mail.famB }) $adminToken
@@ -364,7 +364,7 @@ SELECT CAST(@DioceseId AS varchar(12)) + '|' + CAST(@ParishId AS varchar(12)) + 
     $g = Invoke-Api 'GET' 'Member' 'GetMember' $null $adminToken "?id=$noahId"
     $f = Invoke-Download 'Member' 'GetMemberPhoto' $adminToken "?id=$noahId"
     $stored = Get-Scalar "SELECT Code + '|' + ISNULL(PhotoFileName, 'NULL') FROM Parish.Member WHERE Id = $noahId;"
-    Add-Case 'E3-41' 'SaveMember with a photo, sign-in access and sacrament details (auto code)' "201 Saved Successfully.; code MEM-4, photo under a server name (+1 file), image/png with the same bytes; the detail has the sign-in e-mail, the godfather and never a password" "$($r.Status) $($r.Message); $stored (+$((Get-PhotoFiles) - $filesBefore)), $($f.ContentType) $($f.Bytes.Length)B; login $($g.Data.member.loginEmail), godfather $($g.Data.sacrament.baptismGodfather), password leak $($g.Raw -match '(?i)password')" ($r.Status -eq 201 -and $r.Message -eq 'Saved Successfully.' -and $noahId -gt 0 -and $stored -like 'MEM-4|*' -and -not ($stored -like '*My Face*') -and ((Get-PhotoFiles) - $filesBefore) -eq 1 -and $f.Status -eq 200 -and $f.ContentType -eq 'image/png' -and [Linq.Enumerable]::SequenceEqual($f.Bytes, $png) -and $g.Data.member.loginEmail -eq $mail.noah -and $g.Data.sacrament.baptismGodfather -eq 'Peter Stone' -and -not ($g.Raw -match '(?i)"password'))
+    Add-Case 'E3-41' 'SaveMember with a photo, sign-in access and sacrament details (auto code)' "201 Saved successfully.; code MEM-4, photo under a server name (+1 file), image/png with the same bytes; the detail has the sign-in e-mail, the godfather and never a password" "$($r.Status) $($r.Message); $stored (+$((Get-PhotoFiles) - $filesBefore)), $($f.ContentType) $($f.Bytes.Length)B; login $($g.Data.member.loginEmail), godfather $($g.Data.sacrament.baptismGodfather), password leak $($g.Raw -match '(?i)password')" ($r.Status -eq 201 -and $r.Message -eq 'Saved successfully.' -and $noahId -gt 0 -and $stored -like 'MEM-4|*' -and -not ($stored -like '*My Face*') -and ((Get-PhotoFiles) - $filesBefore) -eq 1 -and $f.Status -eq 200 -and $f.ContentType -eq 'image/png' -and [Linq.Enumerable]::SequenceEqual($f.Bytes, $png) -and $g.Data.member.loginEmail -eq $mail.noah -and $g.Data.sacrament.baptismGodfather -eq 'Peter Stone' -and -not ($g.Raw -match '(?i)"password'))
     $noah = Invoke-Api 'POST' 'Authentication' 'SignIn' @{ email = $mail.noah; password = $passNoah } ''
     Add-Case 'E3-41b' 'The new member account signs in' '200' "$($noah.Status)" ($noah.Status -eq 200)
 
@@ -427,12 +427,12 @@ SELECT CAST(@DioceseId AS varchar(12)) + '|' + CAST(@ParishId AS varchar(12)) + 
     $w = Invoke-Api 'DELETE' 'Member' 'DeleteMember' $null $adminToken "?id=$noahId"
     $g = Invoke-Api 'GET' 'Member' 'GetMember' $null $adminToken "?id=$noahId"
     $account = Get-Scalar "SELECT CAST(IsDeleted AS varchar(1)) FROM dbo.UserDetails WHERE Email = N'$($mail.noah)';"
-    Add-Case 'E3-54' 'DeleteMember: the head is refused; another member is soft deleted with the account' '409, 200 Deleted Successfully.; 404, account deleted' "$($r.Status), $($w.Status) $($w.Message); $($g.Status), account $account" ($r.Status -eq 409 -and $w.Status -eq 200 -and $w.Message -eq 'Deleted Successfully.' -and $g.Status -eq 404 -and $account -eq '1')
+    Add-Case 'E3-54' 'DeleteMember: the head is refused; another member is soft deleted with the account' '409, 200 Deleted successfully.; 404, account deleted' "$($r.Status), $($w.Status) $($w.Message); $($g.Status), account $account" ($r.Status -eq 409 -and $w.Status -eq 200 -and $w.Message -eq 'Deleted successfully.' -and $g.Status -eq 404 -and $account -eq '1')
 
     $r = Invoke-Form 'PUT' 'Member' 'UpdateMember' (New-MemberFields @{ id = "$soloId"; familyId = "$familyA"; firstName = 'Solo'; relationshipTypeId = '3' }) $adminToken
     $heads = Get-Scalar "SELECT CAST(ISNULL((SELECT HeadMemberId FROM Parish.Family WHERE Id = $familyB), 0) AS varchar(12)) + '|' + CAST((SELECT COUNT(*) FROM Parish.Member WHERE FamilyId = $familyB AND IsDeleted = 0) AS varchar(12));"
     $w = Invoke-Api 'DELETE' 'Family' 'DeleteFamily' $null $adminToken "?id=$familyB"
-    Add-Case 'E3-55' 'Moving the only member to another family clears the old head; the empty family can then be deleted' '200; head 0, 0 members; 200 Deleted Successfully.' "$($r.Status); $heads; $($w.Status) $($w.Message)" ($r.Status -eq 200 -and $heads -eq '0|0' -and $w.Status -eq 200 -and $w.Message -eq 'Deleted Successfully.')
+    Add-Case 'E3-55' 'Moving the only member to another family clears the old head; the empty family can then be deleted' '200; head 0, 0 members; 200 Deleted successfully.' "$($r.Status); $heads; $($w.Status) $($w.Message)" ($r.Status -eq 200 -and $heads -eq '0|0' -and $w.Status -eq 200 -and $w.Message -eq 'Deleted successfully.')
     #endregion
 
     #region Member notes
@@ -452,11 +452,11 @@ SELECT CAST(@DioceseId AS varchar(12)) + '|' + CAST(@ParishId AS varchar(12)) + 
     $r = Invoke-Api 'PUT' 'MemberNote' 'UpdateNote' @{ id = $note2Id; memberId = $member1; noteDate = '2026-02-16'; title = 'Edited'; notes = 'Second Note Edited.' } $adminToken
     $w = Invoke-Api 'PUT' 'MemberNote' 'UpdateNote' @{ id = $note2Id; memberId = $member1; noteDate = '2026-01-10'; notes = 'Visited The Family.' } $adminToken
     $x = Invoke-Api 'PUT' 'MemberNote' 'UpdateNote' @{ id = 2147483647; memberId = $member1; noteDate = '2026-01-10'; notes = 'x' } $adminToken
-    Add-Case 'E3-62' 'UpdateNote; an edit that duplicates another note; an unknown id' '200 Updated Successfully., 409, 404' "$($r.Status) $($r.Message), $($w.Status), $($x.Status)" ($r.Status -eq 200 -and $r.Message -eq 'Updated Successfully.' -and $w.Status -eq 409 -and $x.Status -eq 404)
+    Add-Case 'E3-62' 'UpdateNote; an edit that duplicates another note; an unknown id' '200 Updated successfully., 409, 404' "$($r.Status) $($r.Message), $($w.Status), $($x.Status)" ($r.Status -eq 200 -and $r.Message -eq 'Updated successfully.' -and $w.Status -eq 409 -and $x.Status -eq 404)
 
     $r = Invoke-Api 'DELETE' 'MemberNote' 'DeleteNote' $null $adminToken "?id=$note2Id"
     $g = Invoke-Api 'GET' 'MemberNote' 'GetNote' $null $adminToken "?id=$note2Id"
-    Add-Case 'E3-63' 'DeleteNote removes the note' '200 Deleted Successfully., then 404' "$($r.Status) $($r.Message), then $($g.Status)" ($r.Status -eq 200 -and $r.Message -eq 'Deleted Successfully.' -and $g.Status -eq 404)
+    Add-Case 'E3-63' 'DeleteNote removes the note' '200 Deleted successfully., then 404' "$($r.Status) $($r.Message), then $($g.Status)" ($r.Status -eq 200 -and $r.Message -eq 'Deleted successfully.' -and $g.Status -eq 404)
     #endregion
 }
 finally

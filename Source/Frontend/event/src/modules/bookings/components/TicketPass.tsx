@@ -5,7 +5,7 @@ import type { BookingAttendee, BookingDetail } from '../types/Booking.types'
 import { eventStartText, ticketPassTitle } from '../utils/bookingUtils'
 
 export interface TicketPassProps {
-  booking: Pick<BookingDetail, 'eventName' | 'bookingCode' | 'eventStartDate' | 'eventStartTime' | 'timeZoneId'>
+  booking: Pick<BookingDetail, 'eventName' | 'bookingCode' | 'eventStartDate' | 'eventStartTime'>
   attendee: BookingAttendee
 }
 

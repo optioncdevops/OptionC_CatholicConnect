@@ -12,6 +12,33 @@ namespace CatholicConnect.Parish.Application.Constants
     /// </summary>
     public static class ParishMessages
     {
+        /// <summary>The sacrament of a certificate template save is not one of the four (Report Settings).</summary>
+        public const string CertificateSacramentInvalid = "Sacrament Must Be Baptism, First Holy Communion, Confirmation Or Matrimony.";
+
+        /// <summary>A certificate template save carries no template (Report Settings).</summary>
+        public const string CertificateTemplateRequired = "Template Is Required.";
+
+        /// <summary>The chosen template is not an active template of the sacrament (Report Settings, 422).</summary>
+        public const string CertificateTemplateInvalid = "This Template Is Not Available For The Sacrament.";
+
+        /// <summary>A certificate template is created or renamed without a name (Report Settings).</summary>
+        public const string CertificateTemplateNameRequired = "Template Name Is Required.";
+
+        /// <summary>A certificate template name is longer than CertificateTemplateLimits.NameMaxLength (Report Settings).</summary>
+        public const string CertificateTemplateNameTooLong = "Template Name Must Be At Most 100 Characters.";
+
+        /// <summary>A certificate template description is longer than CertificateTemplateLimits.DescriptionMaxLength (Report Settings).</summary>
+        public const string CertificateTemplateDescriptionTooLong = "Description Must Be At Most 300 Characters.";
+
+        /// <summary>The template to copy is given but is not a positive identifier (Report Settings).</summary>
+        public const string CertificateTemplateSourceRequired = "Template To Copy Is Not Valid.";
+
+        /// <summary>The template to copy is not an active template of the sacrament that the parish sees (Report Settings, 422).</summary>
+        public const string CertificateTemplateSourceInvalid = "The Template To Copy Is Not Available For The Sacrament.";
+
+        /// <summary>Another active template of the parish for the sacrament already has the name (Report Settings, 409).</summary>
+        public const string CertificateTemplateNameExists = "A Template With This Name Already Exists For The Sacrament.";
+
         /// <summary>Sign-in refused: the same text for an unknown e-mail and a wrong password, so an e-mail cannot be probed.</summary>
         public const string SignInFailed = "Invalid Email Or Password.";
 
@@ -113,6 +140,9 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>A save would lower the Admin role below Read/Write on User Rights.</summary>
         public const string RightAdminFloor = "The Admin Role Must Keep Read/Write Access To User Rights.";
+
+        /// <summary>User Rights: the role is a system role (added in the Acutis system for every parish), so its rights cannot be changed here.</summary>
+        public const string RightSystemRole = "A System Role Is Common To Every Parish And Can Only Be Changed In The Acutis Portal.";
 
         /// <summary>Validation: the Data Acquisition node is not 1 to 7.</summary>
         public const string SupportDataNodeInvalid = "Support Data Type Is Invalid.";
@@ -282,8 +312,11 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>Validation: the vicariate or pastor identifier is not positive.</summary>
         public const string ParishSelectionInvalid = "The Selected Value Is Not Valid.";
 
-        /// <summary>Validation: a priest was chosen more than once.</summary>
+        /// <summary>Validation: a priest was chosen more than once in the Pastors, Associate Pastors and Assistant Pastors lists.</summary>
         public const string ClergyDuplicate = "A Priest Can Be Chosen Only Once.";
+
+        /// <summary>Validation: the parish priest was also chosen as a pastor, associate pastor or assistant pastor.</summary>
+        public const string ParishPriestInClergy = "The Parish Priest Cannot Also Be A Pastor, Associate Pastor Or Assistant Pastor.";
 
         /// <summary>Validation: the logo is larger than 1 MB.</summary>
         public const string LogoTooLarge = "Logo Must Be 1 MB Or Smaller.";
@@ -309,8 +342,8 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The vicariate is not one of the parish's diocese.</summary>
         public const string ParishVicariateInvalid = "The Selected Vicariate Is Not Valid For This Diocese.";
 
-        /// <summary>The pastor or a clergy member is not a valid priest of the diocese or serves another parish.</summary>
-        public const string ParishClergyInvalid = "The Selected Pastor, Associate Pastors Or Assistant Pastors Are Not Valid For This Parish.";
+        /// <summary>The parish priest, a pastor or a clergy member is not a valid priest of the diocese, or the parish priest or a pastor serves another parish.</summary>
+        public const string ParishClergyInvalid = "The Selected Parish Priest, Pastors, Associate Pastors Or Assistant Pastors Are Not Valid For This Parish.";
 
         /// <summary>The parish of the token is not a main parish.</summary>
         public const string MainParishInvalid = "Mission Parishes Can Only Be Added To A Parish.";
@@ -2642,6 +2675,24 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>Saving the General Settings failed with an exception.</summary>
         public const string SaveSettingFailed = "Error while saving the settings of parish {ParishId} by user {UserId}";
+
+        /// <summary>Reading the certificate templates of Report Settings failed with an exception.</summary>
+        public const string GetCertificateTemplatesFailed = "Error while reading the certificate templates of parish {ParishId}";
+
+        /// <summary>Reading the certificate template choices of the certificate pages failed with an exception.</summary>
+        public const string GetCertificateTemplateOptionsFailed = "Error while reading the certificate template options of parish {ParishId}";
+
+        /// <summary>Saving a certificate template of Report Settings failed with an exception.</summary>
+        public const string SaveCertificateTemplateFailed = "Error while saving the certificate template of sacrament {SacramentType} of parish {ParishId} by user {UserId}";
+
+        /// <summary>Creating a parish certificate template failed with an exception.</summary>
+        public const string CreateCertificateTemplateFailed = "Error while creating a certificate template of sacrament {SacramentType} of parish {ParishId} by user {UserId}";
+
+        /// <summary>Renaming a parish certificate template failed with an exception.</summary>
+        public const string UpdateCertificateTemplateFailed = "Error while updating certificate template {TemplateId} of parish {ParishId} by user {UserId}";
+
+        /// <summary>Deleting a parish certificate template failed with an exception.</summary>
+        public const string DeleteCertificateTemplateFailed = "Error while deleting certificate template {TemplateId} of parish {ParishId} by user {UserId}";
 
         /// <summary>Reading a banner image failed with an exception.</summary>
         public const string GetBannerFailed = "Error while reading banner {BannerId} of parish {ParishId}";

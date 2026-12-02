@@ -87,6 +87,7 @@ namespace CatholicConnect.Event.Application.Tests.Services.Registration
         [InlineData(-5, ErrorCodes.UnprocessableEntity, EventMessages.RegistrationPeriodInvalid)]
         [InlineData(-6, ErrorCodes.Conflict, EventMessages.EventCompleted)]
         [InlineData(-9, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
+        [InlineData(-10, ErrorCodes.UnprocessableEntity, EventMessages.RegistrationMaxAboveCapacity)]
         public async Task SaveRegistrationSettingAsync_MapsTheOutcome(int code, int status, string message)
         {
             _repository.Outcome = new TicketingSaveResult { Result = code };

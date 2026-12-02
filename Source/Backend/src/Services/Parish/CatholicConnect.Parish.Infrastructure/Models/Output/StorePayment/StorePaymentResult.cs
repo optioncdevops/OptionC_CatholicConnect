@@ -69,12 +69,49 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.StorePayment
     }
 
     /// <summary>
-    /// The outcome of saving the merchant account (ActionId 3): the result and whether a key is saved.
+    /// The MattMoney settings of the parish for its Admin (Parish.usp_StorePaymentAccount_Manage ActionId 2); never a key.
+    /// </summary>
+    public class StorePaymentAccountResult
+    {
+        /// <summary>Gets or sets the parish.</summary>
+        public int ParishId { get; set; }
+
+        /// <summary>Gets or sets MattMoney's organisation id, or null when none is saved.</summary>
+        public int? ProviderOrganizationId { get; set; }
+
+        /// <summary>Gets or sets a value indicating whether an Organization Key is saved (the key itself is never answered).</summary>
+        public bool HasOrgKey { get; set; }
+
+        /// <summary>Gets or sets a value indicating whether an Application Key is saved (the key itself is never answered).</summary>
+        public bool HasAppKey { get; set; }
+
+        /// <summary>Gets or sets a value indicating whether the account takes cards.</summary>
+        public bool IsCardEnabled { get; set; }
+
+        /// <summary>Gets or sets a value indicating whether the account takes bank accounts (eCheck).</summary>
+        public bool IsAchEnabled { get; set; }
+
+        /// <summary>Gets or sets the time the settings were last saved (UTC), or null when never.</summary>
+        public DateTime? SettingsUpdatedOn { get; set; }
+    }
+
+    /// <summary>
+    /// The outcome of saving the MattMoney settings (Parish.usp_StorePaymentAccount_Manage ActionId 3): the result (1 saved, 0 unknown parish, -11 invalid, -61 the MattMoney id belongs to another parish),
+    /// whether the two keys are saved and whether members can now pay (both keys and a method).
     /// </summary>
     public class StorePaymentAccountOutcomeResult: StoreOutcomeResult
     {
-        /// <summary>Gets or sets a value indicating whether a merchant key is saved.</summary>
-        public bool HasKey { get; set; }
+        /// <summary>The result code of a MattMoney id that belongs to another parish.</summary>
+        public const int ProviderIdTakenResult = -61;
+
+        /// <summary>Gets or sets a value indicating whether an Organization Key is saved.</summary>
+        public bool HasOrgKey { get; set; }
+
+        /// <summary>Gets or sets a value indicating whether an Application Key is saved.</summary>
+        public bool HasAppKey { get; set; }
+
+        /// <summary>Gets or sets a value indicating whether the account is ready to take payments (both keys and a method).</summary>
+        public bool CanPay { get; set; }
     }
 
     /// <summary>

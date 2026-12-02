@@ -49,6 +49,18 @@ namespace CatholicConnect.Event.API.Constants
 
             /// <summary>Description of ChangePassword.</summary>
             public const string ChangePasswordDescription = "Changes the signed-in user's password after checking the current one.";
+
+            /// <summary>Summary of ForgotPassword.</summary>
+            public const string ForgotPasswordSummary = "Forgot password";
+
+            /// <summary>Description of ForgotPassword.</summary>
+            public const string ForgotPasswordDescription = "Sends a one-time password reset link to the e-mail of an account; the answer is the same whatever the e-mail.";
+
+            /// <summary>Summary of ResetPassword.</summary>
+            public const string ResetPasswordSummary = "Reset password";
+
+            /// <summary>Description of ResetPassword.</summary>
+            public const string ResetPasswordDescription = "Sets a new password with the one-time token of a reset link.";
         }
 
         /// <summary>
@@ -137,6 +149,24 @@ namespace CatholicConnect.Event.API.Constants
 
             /// <summary>Description of DeleteEvent.</summary>
             public const string DeleteEventDescription = "Soft-deletes an event of the parish, or answers 404 when it is not found and 409 when it is Completed or in use.";
+
+            /// <summary>Summary of ArchiveEvent.</summary>
+            public const string ArchiveEventSummary = "Archive an event";
+
+            /// <summary>Description of ArchiveEvent.</summary>
+            public const string ArchiveEventDescription = "Archives an event of the parish: it leaves the event tabs, the dashboard, the calendar and the public page and is read only until it is restored. Answers 404 when the event is not found.";
+
+            /// <summary>Summary of RestoreEvent.</summary>
+            public const string RestoreEventSummary = "Restore an event";
+
+            /// <summary>Description of RestoreEvent.</summary>
+            public const string RestoreEventDescription = "Restores an archived event of the parish so that it is listed and can be changed again. Answers 404 when the event is not found.";
+
+            /// <summary>Summary of CopyEvent.</summary>
+            public const string CopyEventSummary = "Copy an event";
+
+            /// <summary>Description of CopyEvent.</summary>
+            public const string CopyEventDescription = "Creates a new Planned event from an event of the parish with all its setup (settings, registration form, tickets, discounts, speakers, sponsors, budget, checklist, in-kind items, live streams, contacts, badge templates), without bookings, donations, orders or files. A past event is copied to the next upcoming date. Answers 201 with the new id, 404 when the event is not found and 422 when the parish has no Planned status.";
 
             /// <summary>Summary of UpdateEventStatus.</summary>
             public const string UpdateEventStatusSummary = "Set the status of an event";
@@ -326,6 +356,12 @@ namespace CatholicConnect.Event.API.Constants
 
             /// <summary>Description of GetSponsors.</summary>
             public const string GetSponsorsDescription = "Returns one page of the sponsors of an event with the event name, whether it is Completed and whether the Sponsors module is on.";
+
+            /// <summary>Summary of GetSponsorshipTypes.</summary>
+            public const string GetSponsorshipTypesSummary = "Get the sponsorship types";
+
+            /// <summary>Description of GetSponsorshipTypes.</summary>
+            public const string GetSponsorshipTypesDescription = "Returns the Sponsorship Type list of the organisation (Title Sponsor, Associate Sponsor and the types added in Support Data) for the type dropdown of the sponsor form.";
 
             /// <summary>Summary of GetSponsorById.</summary>
             public const string GetSponsorByIdSummary = "Get a sponsor";
@@ -590,6 +626,12 @@ namespace CatholicConnect.Event.API.Constants
 
             /// <summary>Description of GetEvent.</summary>
             public const string GetEventDescription = "Returns the public page of an event: details, registration status, images, speakers, sponsors and photos.";
+
+            /// <summary>Summary of ResolveLink.</summary>
+            public const string ResolveLinkSummary = "Resolve a public event link";
+
+            /// <summary>Description of ResolveLink.</summary>
+            public const string ResolveLinkDescription = "Turns the encrypted link of a public event (the e value of its registration or sharing address) back into the event identifier the public pages read with.";
 
             /// <summary>Summary of GetTickets.</summary>
             public const string GetTicketsSummary = "Get the tickets on sale";
@@ -1064,6 +1106,12 @@ namespace CatholicConnect.Event.API.Constants
 
             /// <summary>Description of SetTaskCompleted.</summary>
             public const string SetTaskCompletedDescription = "Marks a task completed (stamping who and when) or reopens it at the end of the pending list.";
+
+            /// <summary>Summary of SetTaskStatus.</summary>
+            public const string SetTaskStatusSummary = "Set the status of a task";
+
+            /// <summary>Description of SetTaskStatus.</summary>
+            public const string SetTaskStatusDescription = "Sets a task to Not Started, In Progress or On Hold. Completed is the Done flag, not a status.";
 
             /// <summary>Summary of SetTaskImportant.</summary>
             public const string SetTaskImportantSummary = "Mark a task important";

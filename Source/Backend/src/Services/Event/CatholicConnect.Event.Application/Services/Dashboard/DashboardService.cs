@@ -18,7 +18,7 @@ namespace CatholicConnect.Event.Application.Services.Dashboard
         /// Validation Details: The request must carry a user; the month filter was checked by its validator.
         /// Business Logic: A parish without events gives zeros and empty lists with the success message; the month filter is passed on as it arrives.
         /// Repository Interaction: Calls IDashboardRepository.GetDashboardAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the figures; UnAuthorized; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the figures; UnAuthorized; InternalServerError (logged).
         /// </remarks>
         /// <param name="query">The optional month filter (year and month together, or neither for every event).</param>
         /// <returns>ResultArgs containing the dashboard figures.</returns>
@@ -59,7 +59,7 @@ namespace CatholicConnect.Event.Application.Services.Dashboard
         /// Validation Details: The request must carry a user; the window was validated before the action.
         /// Business Logic: A window without events gives an empty list with the success message.
         /// Repository Interaction: Calls IDashboardRepository.GetCalendarAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the entries; UnAuthorized; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the entries; UnAuthorized; InternalServerError (logged).
         /// </remarks>
         /// <param name="query">The window of dates and the optional event type.</param>
         /// <returns>ResultArgs containing the calendar entries.</returns>

@@ -13,7 +13,7 @@ export default function ComingSoonPage() {
     <Stack gap={4}>
       <PageHeader title={title} />
       <PrimaryCard>
-        <EmptyState icon={<Icon as={Hammer} size="lg" />} title="Coming Soon" description="This screen is being migrated from the legacy Event portal." />
+        <EmptyState icon={<Icon as={Hammer} size="lg" />} title="Coming Soon" description="This screen is being migrated from the legacy event portal." />
       </PrimaryCard>
     </Stack>
   )

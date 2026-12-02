@@ -8,7 +8,7 @@ import { Form, FormActions, FormGrid, FormRequiredNote, FormSwitch, FormTextFiel
 import { Grid, PagePanel, Row, Show } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
-import { usePaymentSettings, useSavePaymentSettings } from '../../hooks/useStorePayment'
+import { usePaymentAccount, usePaymentSettings, useSavePaymentSettings } from '../../hooks/useStorePayment'
 import type { StorePaymentSettingFormValues } from '../../types/StorePayment.types'
 import { emptyStorePaymentSetting, toPaymentSettingFormValues, toPaymentSettingInput } from '../../utils/storePaymentUtils'
 import { STORE_PAYMENT_FIELD_LIMITS, storePaymentSettingSchema } from '../../validators/StorePayment.validator'
@@ -23,11 +23,12 @@ export interface PaymentSettingsTabProps {
 
 /**
  * The Payment Settings (feature 126, Admin and Pastor): whether members can pay online, whether paying at pickup stays allowed and how long an unpaid online order is held, and, in a second
- * form, the Merchant Account. Online payment is off until it is turned on, and the API refuses to turn it on until the account is ready.
+ * form, the MattMoney settings (a copy of Donor's Payment Settings). Online payment is off until it is turned on, and the API refuses to turn it on until the account is ready.
  */
 export function PaymentSettingsTab({ pageTitle, canWrite }: PaymentSettingsTabProps) {
   //#region Hooks
   const setting = usePaymentSettings(true)
+  const account = usePaymentAccount(true)
   const save = useSavePaymentSettings()
   //#endregion
 
@@ -56,8 +57,9 @@ export function PaymentSettingsTab({ pageTitle, canWrite }: PaymentSettingsTabPr
   //#endregion
 
   //#region Render
-  if (setting.isLoading) return <PageSpinner />
+  if (setting.isLoading || account.isLoading) return <PageSpinner />
   if (setting.error || !setting.data) return <Alert tone="danger" title={pageTitle}>{errorMessage(setting.error)}</Alert>
+  if (account.error || !account.data) return <Alert tone="danger" title={pageTitle}>{errorMessage(account.error)}</Alert>
 
   return (
     <Grid cols={2} gap={8}>
@@ -76,7 +78,7 @@ export function PaymentSettingsTab({ pageTitle, canWrite }: PaymentSettingsTabPr
           </FormActions>
         </Show>
       </Form>
-      <PaymentAccountForm pageTitle={pageTitle} setting={setting.data} canWrite={canWrite} />
+      <PaymentAccountForm pageTitle={pageTitle} account={account.data} canWrite={canWrite} />
     </Grid>
   )
   //#endregion

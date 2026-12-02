@@ -108,7 +108,7 @@ try {
     # --- T2 add ---
     $add1 = Call 'POST' 'MenCongregationMember/SaveMember' @{ presenceId = $pm; religiousPersonId = $ids['r:priest']; entryDate = '1990-09-01'; firstProfessionDate = '1992-09-01'; perpetualProfessionDate = '1996-09-01'; memberStatus = 1; notes = 'E2E' } $tokenA
     $mPriest = [int]$add1.Json.resultData
-    Check 'T2a' 'SaveMember of a religious man answers 201 "Saved Successfully."' ($add1.Status -eq 201 -and $add1.Json.statusMessage -eq 'Saved Successfully.' -and $mPriest -gt 0) "status=$($add1.Status) $($add1.Raw)"
+    Check 'T2a' 'SaveMember of a religious man answers 201 "Saved successfully."' ($add1.Status -eq 201 -and $add1.Json.statusMessage -eq 'Saved successfully.' -and $mPriest -gt 0) "status=$($add1.Status) $($add1.Raw)"
     $add2 = Call 'POST' 'MenCongregationMember/SaveMember' @{ presenceId = $pm; userId = $ids['u:pastor']; memberStatus = 1 } $tokenA
     $add3 = Call 'POST' 'MenCongregationMember/SaveMember' @{ presenceId = $pm; religiousPersonId = $ids['r:sem']; memberStatus = 2 } $tokenA
     $add4 = Call 'POST' 'WomenCongregationMember/SaveMember' @{ presenceId = $pw; religiousPersonId = $ids['r:sister']; memberStatus = 1 } $tokenA
@@ -144,7 +144,7 @@ try {
     Check 'T3d' 'The member read through the Women menu, or by diocese B, answers 404' ($getWomen.Status -eq 404 -and $getB.Status -eq 404) "women=$($getWomen.Status) dioceseB=$($getB.Status)"
     $upd = Call 'PUT' 'MenCongregationMember/UpdateMember' @{ id = $mPriest; entryDate = '1990-09-01'; firstProfessionDate = '1992-09-01'; perpetualProfessionDate = '1996-09-01'; memberStatus = 3; statusDate = '2024-01-01'; notes = 'Retired' } $tokenA
     $row = Sql "SELECT CONCAT(MemberStatus, '|', CONVERT(char(10), StatusDate, 23), '|', Notes) FROM dbo.CongregationMember WHERE Id = $mPriest;" | Select-Object -First 1
-    Check 'T3e' 'UpdateMember answers 200 "Updated Successfully." and stores the fields' ($upd.Status -eq 200 -and $upd.Json.statusMessage -eq 'Updated Successfully.' -and "$row" -eq '3|2024-01-01|Retired') "row=$row"
+    Check 'T3e' 'UpdateMember answers 200 "Updated successfully." and stores the fields' ($upd.Status -eq 200 -and $upd.Json.statusMessage -eq 'Updated successfully.' -and "$row" -eq '3|2024-01-01|Retired') "row=$row"
     $updBad = Call 'PUT' 'MenCongregationMember/UpdateMember' @{ id = $mPriest; firstProfessionDate = '2000-01-01'; perpetualProfessionDate = '1999-01-01'; memberStatus = 1 } $tokenA
     $updWomen = Call 'PUT' 'WomenCongregationMember/UpdateMember' @{ id = $mPriest; memberStatus = 1 } $tokenA
     Check 'T3f' 'UpdateMember with dates out of order answers 400; through the Women menu 404' ($updBad.Status -eq 400 -and $updWomen.Status -eq 404) "bad=$($updBad.Status) women=$($updWomen.Status)"
@@ -178,7 +178,7 @@ try {
     $del = Call 'DELETE' "WomenCongregationMember/DeleteMember?id=$mSister" $null $tokenA
     $delAgain = Call 'DELETE' "WomenCongregationMember/DeleteMember?id=$mSister" $null $tokenA
     $womenAgain = Call 'GET' 'WomenCongregationMember/GetPersonOptions?search=Zzmary' $null $tokenA
-    Check 'T7a' 'DeleteMember answers 200 "Deleted Successfully.", again 404; the sister is offered again' ($del.Status -eq 200 -and $del.Json.statusMessage -eq 'Deleted Successfully.' -and $delAgain.Status -eq 404 -and @($womenAgain.Json.resultData).Count -eq 1) "delete=$($del.Status) again=$($delAgain.Status)"
+    Check 'T7a' 'DeleteMember answers 200 "Deleted successfully.", again 404; the sister is offered again' ($del.Status -eq 200 -and $del.Json.statusMessage -eq 'Deleted successfully.' -and $delAgain.Status -eq 404 -and @($womenAgain.Json.resultData).Count -eq 1) "delete=$($del.Status) again=$($delAgain.Status)"
     $wdel = Call 'DELETE' "WomenCongregation/DeleteCongregation?id=$pw" $null $tokenA
     Check 'T7b' 'With its only member unlinked, the women presence delete answers 200' ($wdel.Status -eq 200) "status=$($wdel.Status)"
     $null = Call 'DELETE' "MenCongregationMember/DeleteMember?id=$mPastor" $null $tokenA

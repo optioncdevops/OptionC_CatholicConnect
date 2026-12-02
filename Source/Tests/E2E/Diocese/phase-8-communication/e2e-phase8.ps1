@@ -281,9 +281,9 @@ try
         $created[$spec.key] = [int]$answer.Data
     }
     $trimRow = Get-One "SELECT CONCAT(Title, '|', CreatedBy, '|', DioceseId, '|', ISNULL(CAST(ParishId AS varchar(12)), 'null'), '|', IsDeleted, '|', (SELECT COUNT(*) FROM dbo.AnnouncementAudience WHERE AnnouncementId = a.Id)) FROM dbo.Announcement AS a WHERE Id = $($created['trim'])"
-    Add-Case 'ADD-1' 'Add by the Pastor (Read/Write): 201 Saved Successfully. with the new id; the row is the diocese''s own, written by the token user, a diocese announcement (no parish), the title trimmed, three audience rows' "201 x10; row E2E8 Trim|$($ids['pastor'])|$dA|null|0|3" "$($statuses -join ','); $trimRow" (@($statuses | Where-Object { $_ -eq 201 }).Count -eq 10 -and $trimRow -eq "E2E8 Trim|$($ids['pastor'])|$dA|null|0|3")
+    Add-Case 'ADD-1' 'Add by the Pastor (Read/Write): 201 Saved successfully. with the new id; the row is the diocese''s own, written by the token user, a diocese announcement (no parish), the title trimmed, three audience rows' "201 x10; row E2E8 Trim|$($ids['pastor'])|$dA|null|0|3" "$($statuses -join ','); $trimRow" (@($statuses | Where-Object { $_ -eq 201 }).Count -eq 10 -and $trimRow -eq "E2E8 Trim|$($ids['pastor'])|$dA|null|0|3")
     $one = Invoke-Api 'POST' 'Announcement' 'SaveAnnouncement' (New-Body 'E2E8 Creates Message' 'x' (Day 0) $null @(-1)) $t['staff']
-    Add-Case 'ADD-2' 'Add answers 201 with the standard text and the id' '201 Saved Successfully. id > 0' "$($one.Status) $($one.Message) $($one.Data)" ($one.Status -eq 201 -and $one.Message -eq 'Saved Successfully.' -and [int]$one.Data -gt 0)
+    Add-Case 'ADD-2' 'Add answers 201 with the standard text and the id' '201 Saved successfully. id > 0' "$($one.Status) $($one.Message) $($one.Data)" ($one.Status -eq 201 -and $one.Message -eq 'Saved successfully.' -and [int]$one.Data -gt 0)
     Invoke-Api 'DELETE' 'Announcement' 'DeleteAnnouncement' $null $t['staff'] "?id=$($one.Data)" | Out-Null
 
     $forged = Invoke-Api 'POST' 'Announcement' 'SaveAnnouncement' (@{ title = 'E2E8 Forged'; content = 'x'; dateFrom = (Day 0); dateTo = $null; audienceIds = @(-1); createdBy = 999999; dioceseId = $dB; parishId = 1 }) $t['staff']
@@ -412,7 +412,7 @@ try
     $gh = Invoke-Api 'GET' 'Announcement' 'GetAnnouncement' $null $t['head'] "?id=$($created['head'])"
     $gb = Invoke-Api 'GET' 'Announcement' 'GetAnnouncement' $null $adminB "?id=$($created['all'])"
     $gu = Invoke-Api 'GET' 'Announcement' 'GetAnnouncement' $null $admin '?id=99999999'
-    Add-Case 'GET-2' 'Visibility on get: the author isAuthor true; an announcement outside the user''s audience, another diocese''s and an unknown id are 404 No Record Found.; one in the audience (Staff role, ministry Director) is 200' 'author true; 404 (staff2 Pastor-only); 200; 404 reader Head; 200 head; 404 other diocese; 404 unknown' "$($gp.Data.isAuthor); $($gs2.Status); $($gs2ok.Status); $($gr.Status); $($gh.Status); $($gb.Status); $($gu.Status) $($gu.Message)" ($gp.Status -eq 200 -and $gp.Data.isAuthor -eq $true -and $gs2.Status -eq 404 -and $gs2ok.Status -eq 200 -and $gr.Status -eq 404 -and $gh.Status -eq 200 -and $gb.Status -eq 404 -and $gu.Status -eq 404 -and $gu.Message -eq 'No Record Found.')
+    Add-Case 'GET-2' 'Visibility on get: the author isAuthor true; an announcement outside the user''s audience, another diocese''s and an unknown id are 404 No record found.; one in the audience (Staff role, ministry Director) is 200' 'author true; 404 (staff2 Pastor-only); 200; 404 reader Head; 200 head; 404 other diocese; 404 unknown' "$($gp.Data.isAuthor); $($gs2.Status); $($gs2ok.Status); $($gr.Status); $($gh.Status); $($gb.Status); $($gu.Status) $($gu.Message)" ($gp.Status -eq 200 -and $gp.Data.isAuthor -eq $true -and $gs2.Status -eq 404 -and $gs2ok.Status -eq 200 -and $gr.Status -eq 404 -and $gh.Status -eq 200 -and $gb.Status -eq 404 -and $gu.Status -eq 404 -and $gu.Message -eq 'No record found.')
     $plain = "<script>alert(1)</script> & <b>bold</b>`nsecond line"
     $pt = Invoke-Api 'POST' 'Announcement' 'SaveAnnouncement' (New-Body 'E2E8 Plain Text' $plain (Day 0) $null @(-1)) $t['staff']
     $ptg = Invoke-Api 'GET' 'Announcement' 'GetAnnouncement' $null $t['staff'] "?id=$($pt.Data)"
@@ -424,7 +424,7 @@ try
     $ownId = $created['pastor']
     $up = Invoke-Api 'PUT' 'Announcement' 'UpdateAnnouncement' (@{ id = $ownId } + (New-Body 'E2E8 Pastor Changed' 'New text.' (Day -2) (Day 10) @(-1, 8))) $t['pastor']
     $upRow = Get-One "SELECT CONCAT(Title, '|', Content, '|', CreatedBy, '|', UpdatedBy, '|', DioceseId, '|', (SELECT COUNT(*) FROM dbo.AnnouncementAudience WHERE AnnouncementId = $ownId), '|', (SELECT COUNT(*) FROM dbo.AnnouncementAudience WHERE AnnouncementId = $ownId AND AudienceId IN (-1, 8))) FROM dbo.Announcement WHERE Id = $ownId"
-    Add-Case 'UPD-1' 'The author updates: 200 Updated Successfully.; the values change, the audience is replaced (6 gone, -1 and 8 now), UpdatedBy is the author, CreatedBy and the diocese are unchanged' "200; E2E8 Pastor Changed|New text.|$($ids['pastor'])|$($ids['pastor'])|$dA|2|2" "$($up.Status) $($up.Message); $upRow" ($up.Status -eq 200 -and $up.Message -eq 'Updated Successfully.' -and $upRow -eq "E2E8 Pastor Changed|New text.|$($ids['pastor'])|$($ids['pastor'])|$dA|2|2")
+    Add-Case 'UPD-1' 'The author updates: 200 Updated successfully.; the values change, the audience is replaced (6 gone, -1 and 8 now), UpdatedBy is the author, CreatedBy and the diocese are unchanged' "200; E2E8 Pastor Changed|New text.|$($ids['pastor'])|$($ids['pastor'])|$dA|2|2" "$($up.Status) $($up.Message); $upRow" ($up.Status -eq 200 -and $up.Message -eq 'Updated successfully.' -and $upRow -eq "E2E8 Pastor Changed|New text.|$($ids['pastor'])|$($ids['pastor'])|$dA|2|2")
     $same = Invoke-Api 'PUT' 'Announcement' 'UpdateAnnouncement' (@{ id = $ownId } + (New-Body 'E2E8 Pastor Changed' 'New text.' (Day -2) (Day 10) @(-1, 8))) $t['pastor']
     Add-Case 'UPD-2' 'Saving the same values again (same title, the row itself excluded from the title check) succeeds' '200' "$($same.Status)" ($same.Status -eq 200)
     $nb = Invoke-Api 'PUT' 'Announcement' 'UpdateAnnouncement' (@{ id = $ownId } + (New-Body 'E2E8 Pastor Changed' 'Hacked.' (Day 0) $null @(-1))) $admin
@@ -434,7 +434,7 @@ try
     $xo = Invoke-Api 'PUT' 'Announcement' 'UpdateAnnouncement' (@{ id = $ownId } + (New-Body 'E2E8 Pastor Changed' 'Other diocese.' (Day 0) $null @(-1))) $adminB
     $xu = Invoke-Api 'PUT' 'Announcement' 'UpdateAnnouncement' (@{ id = 99999999 } + (New-Body 'E2E8 Unknown' 'x' (Day 0) $null @(-1))) $admin
     $xr = Invoke-Api 'PUT' 'Announcement' 'UpdateAnnouncement' (@{ id = $ownId } + (New-Body 'E2E8 Pastor Changed' 'Read only.' (Day 0) $null @(-1))) $t['reader']
-    Add-Case 'UPD-4' 'Another diocese and an unknown id are 404 No Record Found. (the legacy updated any diocese''s row); Read Only is 403 before anything else' '404, 404, 403' "$($xo.Status) $($xo.Message); $($xu.Status); $($xr.Status); db diocese $(Get-One "SELECT DioceseId FROM dbo.Announcement WHERE Id = $ownId")" ($xo.Status -eq 404 -and $xo.Message -eq 'No Record Found.' -and $xu.Status -eq 404 -and $xr.Status -eq 403 -and (Get-One "SELECT DioceseId FROM dbo.Announcement WHERE Id = $ownId") -eq "$dA")
+    Add-Case 'UPD-4' 'Another diocese and an unknown id are 404 No record found. (the legacy updated any diocese''s row); Read Only is 403 before anything else' '404, 404, 403' "$($xo.Status) $($xo.Message); $($xu.Status); $($xr.Status); db diocese $(Get-One "SELECT DioceseId FROM dbo.Announcement WHERE Id = $ownId")" ($xo.Status -eq 404 -and $xo.Message -eq 'No record found.' -and $xu.Status -eq 404 -and $xr.Status -eq 403 -and (Get-One "SELECT DioceseId FROM dbo.Announcement WHERE Id = $ownId") -eq "$dA")
     $uc = Invoke-Api 'PUT' 'Announcement' 'UpdateAnnouncement' (@{ id = $ownId } + (New-Body 'E2E8 All' 'x' (Day 0) $null @(-1))) $t['pastor']
     $ua = Invoke-Api 'PUT' 'Announcement' 'UpdateAnnouncement' (@{ id = $ownId } + (New-Body 'E2E8 Pastor Changed' 'x' (Day 0) $null @(1))) $t['pastor']
     $uv = Invoke-Api 'PUT' 'Announcement' 'UpdateAnnouncement' (@{ id = $ownId } + (New-Body '' 'x' (Day 0) $null @(-1))) $t['pastor']
@@ -450,7 +450,7 @@ try
     Add-Case 'DEL-1' 'Not the author (Admin) is 403 Only The Author Can Edit Or Delete This Announcement.; Read Only 403; another diocese 404; the row is not deleted' '403, 403, 404; IsDeleted 0' "$($dn.Status) $($dn.Message); $($dr.Status); $($dx.Status); $still" ($dn.Status -eq 403 -and $dn.Message -eq 'Only The Author Can Edit Or Delete This Announcement.' -and $dr.Status -eq 403 -and $dx.Status -eq 404 -and $still -eq '0')
     $delByAuthor = Invoke-Api 'DELETE' 'Announcement' 'DeleteAnnouncement' $null $t['staff'] "?id=$delId"
     $row = Get-One "SELECT CONCAT(IsDeleted, '|', UpdatedBy, '|', (SELECT COUNT(*) FROM dbo.AnnouncementAudience WHERE AnnouncementId = $delId)) FROM dbo.Announcement WHERE Id = $delId"
-    Add-Case 'DEL-2' 'The author deletes: 200 Deleted Successfully.; a soft delete (IsDeleted 1, UpdatedBy the author)' "200; 1|$($ids['staff'])|1" "$($delByAuthor.Status) $($delByAuthor.Message); $row" ($delByAuthor.Status -eq 200 -and $delByAuthor.Message -eq 'Deleted Successfully.' -and $row -eq "1|$($ids['staff'])|1")
+    Add-Case 'DEL-2' 'The author deletes: 200 Deleted successfully.; a soft delete (IsDeleted 1, UpdatedBy the author)' "200; 1|$($ids['staff'])|1" "$($delByAuthor.Status) $($delByAuthor.Message); $row" ($delByAuthor.Status -eq 200 -and $delByAuthor.Message -eq 'Deleted successfully.' -and $row -eq "1|$($ids['staff'])|1")
     $afterList = (Get-Titles $admin) -notlike '*E2E8 StaffOwn*'
     $afterGet = Invoke-Api 'GET' 'Announcement' 'GetAnnouncement' $null $admin "?id=$delId"
     $again = Invoke-Api 'DELETE' 'Announcement' 'DeleteAnnouncement' $null $t['staff'] "?id=$delId"
@@ -475,11 +475,11 @@ try
 
     #region Bishop's Message
     $e1 = Invoke-Api 'GET' 'BishopMessage' 'GetMessage' $null $admin
-    Add-Case 'BM-1' 'A diocese with no message yet: 200 with an empty message (not 404)' '200; ""' "$($e1.Status); '$($e1.Data.message)'" ($e1.Status -eq 200 -and $e1.Data.message -eq '' -and $e1.Message -eq 'Data Retrieved Successfully.')
+    Add-Case 'BM-1' 'A diocese with no message yet: 200 with an empty message (not 404)' '200; ""' "$($e1.Status); '$($e1.Data.message)'" ($e1.Status -eq 200 -and $e1.Data.message -eq '' -and $e1.Message -eq 'Data retrieved successfully.')
     $s1 = Invoke-Api 'PUT' 'BishopMessage' 'SaveMessage' @{ message = 'Peace be with you.' } $admin
     $g1 = Invoke-Api 'GET' 'BishopMessage' 'GetMessage' $null $admin
     $row = Get-One "SELECT CONCAT(CreatedBy, '|', ISNULL(CAST(UpdatedBy AS varchar(12)), 'null')) FROM Diocese.BishopMessage WHERE DioceseId = $dA"
-    Add-Case 'BM-2' 'The first save inserts: 200 Saved Successfully.; the message reads back; CreatedBy is the token user' "200 Saved Successfully.; Peace be with you.; $adminId|null" "$($s1.Status) $($s1.Message); $($g1.Data.message); $row" ($s1.Status -eq 200 -and $s1.Message -eq 'Saved Successfully.' -and $g1.Data.message -eq 'Peace be with you.' -and $row -eq "$adminId|null")
+    Add-Case 'BM-2' 'The first save inserts: 200 Saved successfully.; the message reads back; CreatedBy is the token user' "200 Saved successfully.; Peace be with you.; $adminId|null" "$($s1.Status) $($s1.Message); $($g1.Data.message); $row" ($s1.Status -eq 200 -and $s1.Message -eq 'Saved successfully.' -and $g1.Data.message -eq 'Peace be with you.' -and $row -eq "$adminId|null")
     $s2 = Invoke-Api 'PUT' 'BishopMessage' 'SaveMessage' @{ message = 'Grace and peace.' } $t['pastor']
     $row = Get-One "SELECT CONCAT(Message, '|', CreatedBy, '|', UpdatedBy, '|', (SELECT COUNT(*) FROM Diocese.BishopMessage WHERE DioceseId = $dA)) FROM Diocese.BishopMessage WHERE DioceseId = $dA"
     $s3 = Invoke-Api 'PUT' 'BishopMessage' 'SaveMessage' @{ message = 'Grace and peace.' } $t['pastor']

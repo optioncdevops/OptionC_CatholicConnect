@@ -69,3 +69,9 @@ export const toStateOptions = (rows: readonly StateRow[] | undefined): Option[] 
 
 /** The genders as select options. */
 export const toGenderOptions = (): Option[] => GENDERS.map((choice) => ({ value: choice.value, label: choice.label }))
+
+/** The pages a signed-in member may open: the event pages, the booking pages and the account pages of the portal. A page outside this list is a staff page, so a member never returns to one. */
+const MEMBER_PAGES = ['/registration', '/sharing', '/find-events', '/checkout', '/booking-', '/my-events', '/edit-my-details', '/my-surveys', '/answer-survey', '/verify-email', '/change-password'] as const
+
+/** True when `path` is a page of the member portal (the page a member returns to after signing in). */
+export const isMemberPage = (path: string | undefined): path is string => path !== undefined && MEMBER_PAGES.some((page) => path.startsWith(page))

@@ -111,13 +111,13 @@ export default function EventSettingsPage() {
         emptyTitle="No Data Available In Table"
         emptyDescription="The fund-raising events of your organization appear here."
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
-      />
-      <Show when={access.canWrite && (data?.totalCount ?? 0) > 0}>
-        <FormActions>
+        footer={access.canWrite && (data?.totalCount ?? 0) > 0 ? (
+        <FormActions variant="footer">
           <Button id="btnSaveEventSettings" variant="primary" startIcon={<Icon as={Save} />} loading={save.isPending} disabled={changedCount === 0} onClick={() => { void handleSave() }}>Save</Button>
           <Button id="btnCancelEventSettings" variant="outline" startIcon={<Icon as={X} />} disabled={changedCount === 0} onClick={handleCancel}>Cancel</Button>
         </FormActions>
-      </Show>
+        ) : undefined}
+      />
     </Stack>
   )
   //#endregion

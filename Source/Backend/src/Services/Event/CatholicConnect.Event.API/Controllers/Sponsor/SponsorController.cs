@@ -92,6 +92,30 @@ namespace CatholicConnect.Event.API.Controllers.Sponsor
             return ApiFileResultArgs(await service.GetSponsorLogoAsync(eventId, id), APIHttpType.HttpGet);
         }
 
+        /// <summary>
+        /// Returns the Sponsorship Type list of the organisation of an event.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The type dropdown of the sponsor form.
+        /// Request Flow: Client API GET -> SponsorController.GetSponsorshipTypes() -> ISponsorService.GetSponsorshipTypesAsync() -> Database.
+        /// Validation Details: FeatureAccessFilter checks the right on the Sponsors feature.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls ISponsorService.GetSponsorshipTypesAsync().
+        /// Response Details: Standard ResultArgs holding the list of EventLookupResult with status 200, or 401, 403, 500.
+        /// </remarks>
+        /// <param name="eventId">The event identifier.</param>
+        /// <returns>The sponsorship types.</returns>
+        /// <response code="200">The list.</response>
+        /// <response code="403">No right on the Sponsors feature.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpGet]
+        [ActionName(ApiActionName.Event.GetSponsorshipTypes)]
+        [SwaggerOperation(Summary = EventSwaggerOperationDocs.Sponsor.GetSponsorshipTypesSummary, Description = EventSwaggerOperationDocs.Sponsor.GetSponsorshipTypesDescription)]
+        public async Task<IActionResult> GetSponsorshipTypes([FromQuery] int eventId)
+        {
+            return ApiResultArgs(await service.GetSponsorshipTypesAsync(eventId), APIHttpType.HttpGet);
+        }
+
         #endregion GET Methods
 
         #region POST Methods

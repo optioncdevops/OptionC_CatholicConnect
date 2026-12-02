@@ -28,6 +28,12 @@ const SCOPE_LIST_KEYS = [
 const invalidateAll = (client: QueryClient, keys: readonly (readonly string[])[]): Promise<void[]> =>
   Promise.all(keys.map((queryKey) => client.invalidateQueries({ queryKey })))
 
+/** The query key roots of the Acutis role lists that other modules read: the Role select of User Details and the Role select of User Rights. */
+const ROLE_LIST_KEYS = [['users', 'roles'], ['user-rights', 'roles']] as const
+
+/** A role changed in Role Details: the role selects of User Details and User Rights are read again. */
+export const invalidateRoleLists = (client: QueryClient): Promise<void[]> => invalidateAll(client, ROLE_LIST_KEYS)
+
 /** A country, state or role changed in Data Acquisition: every module's copy of those lookup lists is read again. */
 export const invalidateSupportLookups = (client: QueryClient): Promise<void[]> => invalidateAll(client, SUPPORT_LOOKUP_KEYS)
 

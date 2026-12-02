@@ -130,6 +130,51 @@ namespace CatholicConnect.Parish.API.Constants
         }
 
         /// <summary>
+        /// Swagger text of CertificateTemplateController (Report Settings).
+        /// </summary>
+        public static class CertificateTemplate
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The certificate templates of the signed-in user's parish: the built-in layouts and the parish's own designs each sacrament certificate can be printed with, and the one the parish uses.";
+
+            /// <summary>Summary of GetCertificateTemplates.</summary>
+            public const string GetCertificateTemplatesSummary = "Get the certificate templates";
+
+            /// <summary>Description of GetCertificateTemplates.</summary>
+            public const string GetCertificateTemplatesDescription = "Returns every certificate template of the four sacraments the parish can use, built-in and its own, with the one the parish prints marked as selected.";
+
+            /// <summary>Summary of GetCertificateTemplateOptions.</summary>
+            public const string GetCertificateTemplateOptionsSummary = "Get the template choices";
+
+            /// <summary>Description of GetCertificateTemplateOptions.</summary>
+            public const string GetCertificateTemplateOptionsDescription = "Returns the templates a certificate can be printed with and the one the parish prints by default, for the certificate pages.";
+
+            /// <summary>Summary of CreateCertificateTemplate.</summary>
+            public const string CreateCertificateTemplateSummary = "Create a certificate template";
+
+            /// <summary>Description of CreateCertificateTemplate.</summary>
+            public const string CreateCertificateTemplateDescription = "Creates a template of the parish for one sacrament, blank or as an independent copy of a template it can use, to be designed in the report designer.";
+
+            /// <summary>Summary of SaveCertificateTemplate.</summary>
+            public const string SaveCertificateTemplateSummary = "Save a certificate template";
+
+            /// <summary>Description of SaveCertificateTemplate.</summary>
+            public const string SaveCertificateTemplateDescription = "Sets the template the parish prints one sacrament certificate with.";
+
+            /// <summary>Summary of UpdateCertificateTemplate.</summary>
+            public const string UpdateCertificateTemplateSummary = "Rename a certificate template";
+
+            /// <summary>Description of UpdateCertificateTemplate.</summary>
+            public const string UpdateCertificateTemplateDescription = "Changes the name and description of one of the parish's own certificate templates.";
+
+            /// <summary>Summary of DeleteCertificateTemplate.</summary>
+            public const string DeleteCertificateTemplateSummary = "Delete a certificate template";
+
+            /// <summary>Description of DeleteCertificateTemplate.</summary>
+            public const string DeleteCertificateTemplateDescription = "Deletes one of the parish's own certificate templates; where the parish had chosen it, it prints its default layout again.";
+        }
+
+        /// <summary>
         /// Swagger text of ParishSettingController.
         /// </summary>
         public static class ParishSetting
@@ -246,13 +291,13 @@ namespace CatholicConnect.Parish.API.Constants
             public const string GetProfileSummary = "Get the parish profile";
 
             /// <summary>Description of GetProfile.</summary>
-            public const string GetProfileDescription = "Returns the parish with the names of its diocese, vicariate, pastor, state and country, its clergy, its mission parishes and whether a logo is stored.";
+            public const string GetProfileDescription = "Returns the parish with the names of its diocese, vicariate, parish priest, state and country, its clergy (the parish priest first with isParishPriest, then the pastors, associate and assistant pastors), its mission parishes and whether a logo is stored.";
 
             /// <summary>Summary of GetOptions.</summary>
             public const string GetOptionsSummary = "Get the profile form lists";
 
             /// <summary>Description of GetOptions.</summary>
-            public const string GetOptionsDescription = "Returns the vicariates of the diocese, the pastor candidates, the clergy candidates, the countries and the states for the edit form.";
+            public const string GetOptionsDescription = "Returns the vicariates of the diocese, the pastor candidates (for the Parish Priest and the Pastors selects), the clergy candidates, the countries and the states for the edit form.";
 
             /// <summary>Summary of GetLogo.</summary>
             public const string GetLogoSummary = "Get the parish logo";
@@ -264,13 +309,13 @@ namespace CatholicConnect.Parish.API.Constants
             public const string GetPastorsSummary = "Get the pastors";
 
             /// <summary>Description of GetPastors.</summary>
-            public const string GetPastorsDescription = "Returns the current pastor, associate pastors and assistant pastors of the parish with their role and e-mail.";
+            public const string GetPastorsDescription = "Returns the current parish priest (role Parish Priest, isParishPriest), pastors, associate pastors and assistant pastors of the parish with their role and e-mail.";
 
             /// <summary>Summary of UpdateParish.</summary>
             public const string UpdateParishSummary = "Save the parish profile";
 
             /// <summary>Description of UpdateParish.</summary>
-            public const string UpdateParishDescription = "Saves the details, vicariate, pastor and clergy of the parish in one transaction, with a new logo (PNG or JPEG, at most 1 MB) or the current one removed; the code and the diocese never change.";
+            public const string UpdateParishDescription = "Saves the details, vicariate, parish priest, pastors and other clergy of the parish in one transaction (a person in one list only, the parish priest in none), with a new logo (PNG or JPEG, at most 1 MB) or the current one removed; the code and the diocese never change.";
         }
 
         /// <summary>
@@ -4434,6 +4479,12 @@ namespace CatholicConnect.Parish.API.Constants
             /// <summary>Description of StartPayment.</summary>
             public const string StartPaymentDescription = "Starts the online payment of an order of the signed-in member and returns the address of the provider's hosted payment page; the amount is the stored order total and the card is entered only on the provider's page.";
 
+            /// <summary>Summary of PayOrder.</summary>
+            public const string PayOrderSummary = "Pay order";
+
+            /// <summary>Description of PayOrder.</summary>
+            public const string PayOrderDescription = "Takes the payment of an order of the signed-in member with the card or bank account typed on the checkout page: the details go to the payment provider server to server, are never stored, and the stored order total is charged.";
+
             /// <summary>Summary of GetPaymentStatus.</summary>
             public const string GetPaymentStatusSummary = "Get payment status";
 
@@ -4466,10 +4517,16 @@ namespace CatholicConnect.Parish.API.Constants
             public const string SavePaymentSettingsDescription = "Saves whether online payment is on, whether pay at pickup stays allowed and the hold time of an unpaid online order; turning it on needs a ready merchant account.";
 
             /// <summary>Summary of SavePaymentAccount.</summary>
-            public const string SavePaymentAccountSummary = "Save payment account";
+            public const string SavePaymentAccountSummary = "Save MattMoney settings";
 
             /// <summary>Description of SavePaymentAccount.</summary>
-            public const string SavePaymentAccountDescription = "Saves the merchant account of the parish; the merchant key is written once, encrypted in the database and never returned.";
+            public const string SavePaymentAccountDescription = "Saves MattMoney's organization id, the organization key and application key (stored encrypted, never returned; an empty key keeps the stored one) and the accepted methods; the API checks a new organization key with MattMoney.";
+
+            /// <summary>Summary of GetPaymentAccount.</summary>
+            public const string GetPaymentAccountSummary = "Get MattMoney settings";
+
+            /// <summary>Description of GetPaymentAccount.</summary>
+            public const string GetPaymentAccountDescription = "Returns MattMoney's organization id, whether the organization key and the application key are saved and which methods the parish takes; never a key.";
 
             /// <summary>Summary of GetPayments.</summary>
             public const string GetPaymentsSummary = "Get payments";
@@ -4512,6 +4569,19 @@ namespace CatholicConnect.Parish.API.Constants
 
             /// <summary>Description of MarkRefundDone.</summary>
             public const string MarkRefundDoneDescription = "Closes a refund the office made by hand in the payment provider admin by typing its reference; it needs Read/Write on the payments and on the returns.";
+        }
+
+        /// <summary>Swagger text of StorePaymentWebhookController (the anonymous MattMoney webhook).</summary>
+        public static class StorePaymentWebhook
+        {
+            /// <summary>Text shown under the controller on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The MattMoney webhook of the Virtual Store: the final word on a bank debit, a void, a refund, a return or a dispute. It has no sign-in; a secret key in the URL and the Organization Key in the body are its controls.";
+
+            /// <summary>Summary of Webhook.</summary>
+            public const string WebhookSummary = "Receive MattMoney webhook";
+
+            /// <summary>Description of Webhook.</summary>
+            public const string WebhookDescription = "Receives a MattMoney transaction event named by its TransRefID; the key query value must match the secret of the store; it is applied once through the payment procedure and the stored amount decides.";
         }
 
         /// <summary>Swagger text of StorePaymentCallbackController (the anonymous callback of the payment provider).</summary>

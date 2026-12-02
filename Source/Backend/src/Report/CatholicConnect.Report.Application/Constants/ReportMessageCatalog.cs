@@ -12,14 +12,8 @@ namespace CatholicConnect.Report.Application.Constants
     /// </summary>
     public static class ReportMessages
     {
-        /// <summary>The list has more rows than one report holds; {0} is ReportLimits.MaxRows.</summary>
-        public static readonly System.Text.CompositeFormat TooManyRows = System.Text.CompositeFormat.Parse("The Report Has More Than {0} Rows. Narrow The Search Or The Status And Print Again.");
-
         /// <summary>The report name in the viewer's URL is not known.</summary>
         public const string ReportNotFound = "The Report Was Not Found.";
-
-        /// <summary>The status filter is not true or false.</summary>
-        public const string IsClosedInvalid = "Status Must Be Open Or Closed.";
 
         /// <summary>The entry id of the Baptism Certificate is missing or is not a positive number.</summary>
         public const string BaptismEntryInvalid = "The Baptism Entry Is Not Valid.";
@@ -27,17 +21,35 @@ namespace CatholicConnect.Report.Application.Constants
         /// <summary>The entry id of a Confirmation, First Holy Communion or Holy Matrimony Certificate is missing or is not a positive number.</summary>
         public const string CertificateEntryInvalid = "The Certificate Entry Is Not Valid.";
 
-        /// <summary>The Report Portal sign-in was refused: the e-mail or the password is wrong (one message for both, so neither is confirmed).</summary>
-        public const string PortalInvalidCredentials = "The Email Or Password Is Incorrect.";
+        /// <summary>The parish has no active certificate template with the code of the report URL for the sacrament (deleted, of another parish, or a built-in one).</summary>
+        public const string CertificateTemplateNotFound = "The Certificate Template Was Not Found.";
 
-        /// <summary>The Report Portal sign-in found the account, but it is disabled or locked.</summary>
-        public const string PortalAccountUnavailable = "This Account Is Disabled Or Locked.";
+        /// <summary>The designer offered "Save As": a new certificate template is created on the Report Settings page, not in the designer.</summary>
+        public const string CertificateSaveAsNotSupported = "Create A New Certificate Template On The Report Settings Page.";
 
-        /// <summary>The Report Portal sign-in succeeded.</summary>
-        public const string PortalSignedIn = "Signed In Successfully.";
+        /// <summary>The saved design is larger than CertificateLayoutLimits.LayoutMaxBytes.</summary>
+        public const string CertificateDesignTooLarge = "The Certificate Design Is Too Large. Use Smaller Pictures.";
 
-        /// <summary>Too many sign-in attempts from one address in the rate-limit window.</summary>
-        public const string PortalTooManyAttempts = "Too Many Sign-In Attempts. Try Again In A Minute.";
+        /// <summary>The design does not use the certificate's own data, or adds another data source.</summary>
+        public const string CertificateDataSourceInvalid = "The Certificate Design Must Use Only The Certificate Fields.";
+
+        /// <summary>The design contains a control the certificate designer does not support; {0} is the control's name.</summary>
+        public static readonly System.Text.CompositeFormat CertificateControlNotSupported = System.Text.CompositeFormat.Parse("The Control {0} Is Not Supported On A Certificate.");
+
+        /// <summary>The design contains report scripts.</summary>
+        public const string CertificateScriptsNotAllowed = "The Certificate Design Must Not Contain Scripts.";
+
+        /// <summary>The design contains report parameters or calculated fields.</summary>
+        public const string CertificateParametersNotAllowed = "The Certificate Design Must Not Contain Parameters Or Calculated Fields.";
+
+        /// <summary>The design loads a picture or opens a link from an address.</summary>
+        public const string CertificateExternalContentNotAllowed = "The Certificate Design Must Not Load Pictures Or Links From An Address.";
+
+        /// <summary>An expression of the design cannot be read; {0} is the control's name.</summary>
+        public static readonly System.Text.CompositeFormat CertificateExpressionInvalid = System.Text.CompositeFormat.Parse("The Expression Of {0} Is Not Valid.");
+
+        /// <summary>An expression of the design uses a field the certificate does not have; {0} is the field, {1} the control's name.</summary>
+        public static readonly System.Text.CompositeFormat CertificateFieldUnknown = System.Text.CompositeFormat.Parse("The Field {0} Used By {1} Is Not A Field Of This Certificate.");
     }
 
     /// <summary>
@@ -45,12 +57,6 @@ namespace CatholicConnect.Report.Application.Constants
     /// </summary>
     public static class ReportLogMessages
     {
-        /// <summary>Reading the Diocese List report failed.</summary>
-        public const string GetDioceseListReportFailed = "Reading the Diocese List report failed for user {UserId}.";
-
-        /// <summary>A user without the right on the Acutis "Diocese" feature, or a token of another portal, asked for the Diocese List report.</summary>
-        public const string DioceseListReportDenied = "User {UserId} with role {RoleId} was refused the Diocese List report.";
-
         /// <summary>Reading the Baptism Certificate failed.</summary>
         public const string GetBaptismCertificateReportFailed = "Reading the Baptism Certificate of entry {Id} failed for user {UserId} of parish {ParishId}.";
 
@@ -64,10 +70,10 @@ namespace CatholicConnect.Report.Application.Constants
         public const string ConfirmationCertificateReportDenied = "User {UserId} with role {RoleId} of parish {ParishId} was refused the Confirmation Certificate.";
 
         /// <summary>Reading the First Holy Communion Certificate failed.</summary>
-        public const string GetEucharistCertificateReportFailed = "Reading the First Holy Communion Certificate of entry {Id} failed for user {UserId} of parish {ParishId}.";
+        public const string GetHolyCommunionCertificateReportFailed = "Reading the First Holy Communion Certificate of entry {Id} failed for user {UserId} of parish {ParishId}.";
 
         /// <summary>A token without a parish, or a role without the right on the Parish "Holy Eucharist Report" feature, asked for a First Holy Communion Certificate.</summary>
-        public const string EucharistCertificateReportDenied = "User {UserId} with role {RoleId} of parish {ParishId} was refused the First Holy Communion Certificate.";
+        public const string HolyCommunionCertificateReportDenied = "User {UserId} with role {RoleId} of parish {ParishId} was refused the First Holy Communion Certificate.";
 
         /// <summary>Reading the Holy Matrimony Certificate failed.</summary>
         public const string GetMatrimonyCertificateReportFailed = "Reading the Holy Matrimony Certificate of entry {Id} failed for user {UserId} of parish {ParishId}.";
@@ -75,13 +81,19 @@ namespace CatholicConnect.Report.Application.Constants
         /// <summary>A token without a parish, or a role without the right on the Parish "Matrimony Report" feature, asked for a Holy Matrimony Certificate.</summary>
         public const string MatrimonyCertificateReportDenied = "User {UserId} with role {RoleId} of parish {ParishId} was refused the Holy Matrimony Certificate.";
 
-        /// <summary>A Report Portal sign-in was refused. Nothing typed is logged: users sometimes type the password in the e-mail box.</summary>
-        public const string PortalSignInRefused = "A Report Portal sign-in was refused.";
+        /// <summary>A token without a parish asked for the layout of a parish certificate template (to print with it or to design it).</summary>
+        public const string CertificateTemplateLayoutDenied = "User {UserId} with role {RoleId} of parish {ParishId} was refused a certificate template layout.";
 
-        /// <summary>A Report Portal sign-in succeeded.</summary>
-        public const string PortalSignedIn = "Report Portal sign-in for user {UserId} with role {RoleId}.";
+        /// <summary>Reading the layout of a parish certificate template failed.</summary>
+        public const string GetCertificateTemplateLayoutFailed = "Reading certificate template {Code} of sacrament {SacramentType} failed for user {UserId} of parish {ParishId}.";
 
-        /// <summary>The Report Portal sign-in lookup failed.</summary>
-        public const string PortalSignInFailed = "The Report Portal sign-in lookup failed.";
+        /// <summary>Checking the right to design certificate templates failed.</summary>
+        public const string GetCertificateDesignerAccessFailed = "Checking the certificate designer right failed for user {UserId} of parish {ParishId}.";
+
+        /// <summary>A token without a parish, or a role without Read/Write on the Parish "Report Settings" feature, asked to design or save a certificate template.</summary>
+        public const string CertificateDesignerDenied = "User {UserId} with role {RoleId} of parish {ParishId} was refused the certificate designer.";
+
+        /// <summary>Saving the layout of a parish certificate template failed.</summary>
+        public const string SaveCertificateTemplateLayoutFailed = "Saving certificate template {Code} of sacrament {SacramentType} failed for user {UserId} of parish {ParishId}.";
     }
 }

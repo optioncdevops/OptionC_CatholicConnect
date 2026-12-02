@@ -115,8 +115,8 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.Parish
         /// Purpose: Save the add form.
         /// Request Flow: IParishService.AddParishAsync() -> IParishRepository.AddParishAsync() -> SQL Server.
         /// Validation Details: Parameter mapping only.
-        /// Business Logic: Passes UserContextData.DioceseId as the diocese and UserContextData.UserId as CreatedBy; the clergy lists are serialised
-        /// as JSON arrays of ids with CommonMethods.SerializeObject.
+        /// Business Logic: Passes UserContextData.DioceseId as the diocese and UserContextData.UserId as CreatedBy; the clergy lists (pastors, associate and
+        /// assistant pastors) are serialised as JSON arrays of ids with CommonMethods.SerializeObject.
         /// Repository Interaction: Runs StoredProcedure.ParishManage with ActionId DefaultNumber.One (insert) through IDapperHandler.ExecuteScalarAsync.
         /// Response Details: The new identifier, or a negative ParishSaveStatus.
         /// </remarks>
@@ -133,6 +133,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.Parish
             parameters.Add(Params.Parish.PastorId, input.PastorId, DbType.Int32);
             parameters.Add(Params.Parish.AssociatePastorIds, CommonMethods.SerializeObject(input.AssociatePastorIds), DbType.String, size: SqlSize.Max);
             parameters.Add(Params.Parish.AssistantPastorIds, CommonMethods.SerializeObject(input.AssistantPastorIds), DbType.String, size: SqlSize.Max);
+            parameters.Add(Params.Parish.PastorIds, CommonMethods.SerializeObject(input.PastorIds), DbType.String, size: SqlSize.Max);
             parameters.Add(Params.Common.Name, input.Name, DbType.String, size: ParishLimits.NameMaxLength);
             parameters.Add(Params.Common.Patron, input.Patron, DbType.String, size: ParishLimits.NameMaxLength);
             parameters.Add(Params.Common.VicariateId, input.VicariateId, DbType.Int32);
