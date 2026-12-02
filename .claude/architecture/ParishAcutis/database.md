@@ -81,7 +81,7 @@ Hardening pass (2026-11-25, written, NOT applied; no secret is available to the 
 
 ## Script 636 (Role Details, 2026-11-30)
 
-- `636_ParishAcutis_Role_Manage.sql`: menu feature 17 "Role Details" and `ParishAcutis.usp_Role_Manage` v1 on the existing `ParishAcutis.Role` (script 051; no new column: the role is deleted, not deactivated, and a role that users have cannot be deleted). Detail in `objects.md`. Applied twice and checked (`db-test-636-role-manage.sql`) on a scratch LocalDB copy of `ParishAcutis.Role`, `UserDetails`, `ModuleFeature` and `ModuleRight` on 2026-11-30; NOT applied to `optionccom_parish` (no database secret available to the author): apply it with `sqlcmd -C -I -b -d optionccom_parish -i` twice.
+- `636_ParishAcutis_Role_Manage.sql`: menu feature 17 "Role Details" and `ParishAcutis.usp_Role_Manage` v1 on the existing `ParishAcutis.Role` (script 051; no new column: the role is deleted, not deactivated, and a role that users have cannot be deleted). Detail in `objects.md`. Applied twice and checked (`db-test-636-role-manage.sql`) on a scratch LocalDB copy of `ParishAcutis.Role`, `UserDetails`, `ModuleFeature` and `ModuleRight` on 2026-11-30; applied to the development database on 2026-12-01 to `optionccom_parish` (no database secret available to the author): apply it with `sqlcmd -C -I -b -d optionccom_parish -i` twice.
 
 ## Script 635 (Customers Type, Bishop Name, Parish Priest, dashboard, 2026-11-30)
 
