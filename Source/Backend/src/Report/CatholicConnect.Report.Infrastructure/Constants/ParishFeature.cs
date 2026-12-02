@@ -16,5 +16,8 @@ namespace CatholicConnect.Report.Infrastructure.Constants
 
         /// <summary>The Matrimony Report (menu "Matrimony" of Sacramental Reports): the Holy Matrimony Certificate, opened from its rows, needs Read Only or Read/Write on it.</summary>
         public const int MatrimonyReport = 82;
+
+        /// <summary>Report Settings (menu "Report Settings" under Administration): opening a parish certificate template in the designer and saving its layout need Read/Write on it.</summary>
+        public const int ReportSettings = 127;
     }
 }

@@ -135,25 +135,43 @@ namespace CatholicConnect.Parish.API.Constants
         public static class CertificateTemplate
         {
             /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
-            public const string ControllerDescription = "The certificate templates of the signed-in user's parish: the layouts each sacrament certificate can be printed with and the one the parish uses.";
+            public const string ControllerDescription = "The certificate templates of the signed-in user's parish: the built-in layouts and the parish's own designs each sacrament certificate can be printed with, and the one the parish uses.";
 
             /// <summary>Summary of GetCertificateTemplates.</summary>
             public const string GetCertificateTemplatesSummary = "Get the certificate templates";
 
             /// <summary>Description of GetCertificateTemplates.</summary>
-            public const string GetCertificateTemplatesDescription = "Returns every certificate template of the four sacraments with the one the parish prints marked as selected.";
+            public const string GetCertificateTemplatesDescription = "Returns every certificate template of the four sacraments the parish can use, built-in and its own, with the one the parish prints marked as selected.";
 
-            /// <summary>Summary of GetSelectedCertificateTemplates.</summary>
-            public const string GetSelectedCertificateTemplatesSummary = "Get the selected templates";
+            /// <summary>Summary of GetCertificateTemplateOptions.</summary>
+            public const string GetCertificateTemplateOptionsSummary = "Get the template choices";
 
-            /// <summary>Description of GetSelectedCertificateTemplates.</summary>
-            public const string GetSelectedCertificateTemplatesDescription = "Returns the template code the parish prints each sacrament certificate with, for the certificate pages.";
+            /// <summary>Description of GetCertificateTemplateOptions.</summary>
+            public const string GetCertificateTemplateOptionsDescription = "Returns the templates a certificate can be printed with and the one the parish prints by default, for the certificate pages.";
+
+            /// <summary>Summary of CreateCertificateTemplate.</summary>
+            public const string CreateCertificateTemplateSummary = "Create a certificate template";
+
+            /// <summary>Description of CreateCertificateTemplate.</summary>
+            public const string CreateCertificateTemplateDescription = "Creates a template of the parish for one sacrament, blank or as an independent copy of a template it can use, to be designed in the report designer.";
 
             /// <summary>Summary of SaveCertificateTemplate.</summary>
             public const string SaveCertificateTemplateSummary = "Save a certificate template";
 
             /// <summary>Description of SaveCertificateTemplate.</summary>
             public const string SaveCertificateTemplateDescription = "Sets the template the parish prints one sacrament certificate with.";
+
+            /// <summary>Summary of UpdateCertificateTemplate.</summary>
+            public const string UpdateCertificateTemplateSummary = "Rename a certificate template";
+
+            /// <summary>Description of UpdateCertificateTemplate.</summary>
+            public const string UpdateCertificateTemplateDescription = "Changes the name and description of one of the parish's own certificate templates.";
+
+            /// <summary>Summary of DeleteCertificateTemplate.</summary>
+            public const string DeleteCertificateTemplateSummary = "Delete a certificate template";
+
+            /// <summary>Description of DeleteCertificateTemplate.</summary>
+            public const string DeleteCertificateTemplateDescription = "Deletes one of the parish's own certificate templates; where the parish had chosen it, it prints its default layout again.";
         }
 
         /// <summary>

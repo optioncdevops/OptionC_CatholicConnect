@@ -2,7 +2,8 @@ namespace CatholicConnect.Report.API.Tests.Services
 {
     /// <summary>
     /// Tests for <see cref="ViewerLayoutStore"/>: the known and unknown report names, the layouts of the four sacrament certificates, the entry id read from the report
-    /// URL, the data set on the report, and the refusals (an invalid id, a refusal of the service) shown with the API's message.
+    /// URL, the data set on the report, and the refusals (an invalid id, a refusal of the service) shown with the API's message; for a parish's own template the
+    /// layout read (saved, copied from a built-in layout, blank), the save of a valid design, the refusal of an invalid design or a built-in URL, and Save As refused.
     /// </summary>
     public class ViewerLayoutStoreTests
     {
@@ -10,7 +11,7 @@ namespace CatholicConnect.Report.API.Tests.Services
 
         private ViewerLayoutStore Storage()
         {
-            return new ViewerLayoutStore(_service, new BaptismCertificateReportQueryDTOValidator(), new CertificateReportQueryDTOValidator());
+            return new ViewerLayoutStore(_service, new BaptismCertificateReportQueryDTOValidator(), new CertificateReportQueryDTOValidator(), new CertificateLayoutDraftValidator());
         }
 
         [Fact]
@@ -153,10 +154,183 @@ namespace CatholicConnect.Report.API.Tests.Services
             Assert.Null(report.DataSource);
         }
 
-        [Fact]
-        public void CanSetData_AnyUrl_ReturnsFalse()
+        [Theory]
+        [InlineData(PrintCatalog.BaptismCertificate, false)]
+        [InlineData("BaptismCertificate?id=7&template=Classic", false)]
+        [InlineData("BaptismCertificate?template=Custom100001", true)]
+        [InlineData("MatrimonyCertificate?template=Custom100002", true)]
+        [InlineData("Unknown?template=Custom100001", false)]
+        public void CanSetData_Url_ReturnsTrueOnlyForAParishTemplate(string url, bool expected)
         {
-            Assert.False(Storage().CanSetData(PrintCatalog.BaptismCertificate));
+            Assert.Equal(expected, Storage().CanSetData(url));
+        }
+
+        [Fact]
+        public async Task GetDataAsync_ParishTemplateWithSavedLayout_ReturnsThatLayout()
+        {
+            _service.Template = new CertificateTemplateLayoutResult { Id = 100001, Code = "Custom100001", Layout = [1, 2, 3] };
+
+            byte[] layout = await Storage().GetDataAsync("BaptismCertificate?id=7&template=Custom100001");
+
+            Assert.Equal([1, 2, 3], layout);
+            Assert.NotNull(_service.ReceivedLayoutQuery);
+            Assert.Equal(1, _service.ReceivedLayoutQuery.SacramentType);
+            Assert.Equal("Custom100001", _service.ReceivedLayoutQuery.Code);
+        }
+
+        [Fact]
+        public async Task GetDataAsync_UnsavedCopyOfABuiltInLayout_ReturnsTheBuiltInLayout()
+        {
+            _service.Template = new CertificateTemplateLayoutResult { Id = 100001, Code = "Custom100001", BaseCode = PrintCatalog.ClassicTemplate };
+            using var classic = LayoutFactory.GetReport("ConfirmationCertificate?template=Classic")!;
+            using var expected = new MemoryStream();
+            classic.SaveLayoutToXml(expected);
+
+            byte[] layout = await Storage().GetDataAsync("ConfirmationCertificate?template=Custom100001");
+
+            Assert.Equal(expected.ToArray().Length, layout.Length);
+        }
+
+        [Fact]
+        public async Task GetDataAsync_UnsavedBlankTemplate_ReturnsABlankPageBoundToTheCertificate()
+        {
+            _service.Template = new CertificateTemplateLayoutResult { Id = 100001, Code = "Custom100001" };
+            TrustedDataTypeRegistry.Register();
+
+            byte[] layout = await Storage().GetDataAsync("MatrimonyCertificate?template=Custom100001");
+
+            using var stream = new MemoryStream(layout);
+            using var report = XtraReport.FromXmlStream(stream, true);
+            var dataSource = Assert.IsType<DevExpress.DataAccess.ObjectBinding.ObjectDataSource>(report.DataSource);
+            Assert.Equal(typeof(MatrimonyCertificateReportResult), dataSource.DataSource);
+            Assert.Empty(report.AllControls<XRLabel>());
+        }
+
+        [Fact]
+        public async Task GetDataAsync_ParishTemplateRefused_ThrowsTheServiceMessage()
+        {
+            _service.TemplateAnswer = new ResultArgs { StatusCode = ErrorCodes.NotFound, StatusMessage = ReportMessages.CertificateTemplateNotFound };
+
+            var error = await Assert.ThrowsAsync<FaultException>(() => Storage().GetDataAsync("BaptismCertificate?template=Custom999"));
+
+            Assert.Equal(ReportMessages.CertificateTemplateNotFound, error.Message);
+        }
+
+        [Fact]
+        public async Task SetDataAsync_ValidDesignOfAParishTemplate_SavesTheLayout()
+        {
+            using var report = LayoutFactory.CreateBlankReport(PrintCatalog.BaptismCertificate)!;
+            report.Bands[BandKind.Detail].Controls.Add(new XRLabel { Name = "lblName", ExpressionBindings = { new ExpressionBinding("BeforePrint", "Text", "[FirstName]") } });
+
+            await Storage().SetDataAsync(report, "BaptismCertificate?template=Custom100001");
+
+            Assert.NotNull(_service.ReceivedLayout);
+            Assert.Equal(1, _service.ReceivedLayout.SacramentType);
+            Assert.Equal("Custom100001", _service.ReceivedLayout.Code);
+            Assert.NotEmpty(_service.ReceivedLayout.Layout);
+        }
+
+        [Fact]
+        public async Task SetDataAsync_InvalidDesign_ThrowsTheRuleMessageWithoutSaving()
+        {
+            using var report = LayoutFactory.CreateBlankReport(PrintCatalog.BaptismCertificate)!;
+            report.Bands[BandKind.Detail].Controls.Add(new XRSubreport { Name = "subOther" });
+
+            var error = await Assert.ThrowsAsync<FaultException>(() => Storage().SetDataAsync(report, "BaptismCertificate?template=Custom100001"));
+
+            Assert.Contains("subOther", error.Message, StringComparison.Ordinal);
+            Assert.Null(_service.ReceivedLayout);
+        }
+
+        [Theory]
+        [InlineData("BaptismCertificate?template=Classic")]
+        [InlineData("BaptismCertificate")]
+        [InlineData("Unknown?template=Custom100001")]
+        public async Task SetDataAsync_NotAParishTemplate_ThrowsCertificateTemplateNotFoundWithoutSaving(string url)
+        {
+            using var report = LayoutFactory.CreateBlankReport(PrintCatalog.BaptismCertificate)!;
+
+            var error = await Assert.ThrowsAsync<FaultException>(() => Storage().SetDataAsync(report, url));
+
+            Assert.Equal(ReportMessages.CertificateTemplateNotFound, error.Message);
+            Assert.Null(_service.ReceivedLayout);
+        }
+
+        [Fact]
+        public async Task SetDataAsync_ServiceRefuses_ThrowsTheServiceMessage()
+        {
+            _service.SaveAnswer = new ResultArgs { StatusCode = ErrorCodes.Forbidden, StatusMessage = ErrorMessages.Forbidden };
+            using var report = LayoutFactory.CreateBlankReport(PrintCatalog.BaptismCertificate)!;
+
+            var error = await Assert.ThrowsAsync<FaultException>(() => Storage().SetDataAsync(report, "BaptismCertificate?template=Custom100001"));
+
+            Assert.Equal(ErrorMessages.Forbidden, error.Message);
+        }
+
+        [Fact]
+        public async Task AfterGetDataAsync_ParishTemplateWithoutId_SetsNoData()
+        {
+            using var report = new XtraReport();
+
+            await Storage().AfterGetDataAsync("BaptismCertificate?template=Custom100001", report);
+
+            Assert.Null(report.DataSource);
+            Assert.Null(_service.ReceivedCertificateQuery);
+        }
+
+        [Fact]
+        public async Task AfterGetDataAsync_ParishTemplateWithoutIdAndWithoutTheDesignerRight_ThrowsTheServiceMessage()
+        {
+            _service.DesignerAccess = new ResultArgs { StatusCode = ErrorCodes.Forbidden, StatusMessage = ErrorMessages.Forbidden };
+            using var report = new XtraReport();
+
+            var error = await Assert.ThrowsAsync<FaultException>(() => Storage().AfterGetDataAsync("BaptismCertificate?template=Custom100001", report));
+
+            Assert.Equal(ErrorMessages.Forbidden, error.Message);
+            Assert.Null(report.DataSource);
+        }
+
+        [Fact]
+        public async Task AfterGetDataAsync_ParishTemplateWithId_FillsTheCertificate()
+        {
+            using var report = new XtraReport();
+
+            await Storage().AfterGetDataAsync("BaptismCertificate?id=7&template=Custom100001", report);
+
+            Assert.Same(_service.Certificates, report.DataSource);
+            Assert.Equal(7, _service.ReceivedCertificateQuery?.Id);
+        }
+
+        [Fact]
+        public async Task AfterGetDataAsync_ParishTemplateWithAnInvalidId_ThrowsBaptismEntryInvalid()
+        {
+            using var report = new XtraReport();
+
+            var error = await Assert.ThrowsAsync<FaultException>(() => Storage().AfterGetDataAsync("BaptismCertificate?id=&template=Custom100001", report));
+
+            Assert.Equal(ReportMessages.BaptismEntryInvalid, error.Message);
+        }
+
+        [Fact]
+        public async Task SetNewDataAsync_AnyDesign_ThrowsCertificateSaveAsNotSupported()
+        {
+            using var report = new XtraReport();
+
+            var error = await Assert.ThrowsAsync<FaultException>(() => Storage().SetNewDataAsync(report, "Copy"));
+
+            Assert.Equal(ReportMessages.CertificateSaveAsNotSupported, error.Message);
+        }
+
+        [Fact]
+        public async Task GetUrlsAsync_Always_ReturnsNoReport()
+        {
+            Assert.Empty(await Storage().GetUrlsAsync());
+        }
+
+        [Fact]
+        public void GetUrls_Always_ReturnsNoReport()
+        {
+            Assert.Empty(Storage().GetUrls());
         }
 
         [Theory]
@@ -198,6 +372,54 @@ namespace CatholicConnect.Report.API.Tests.Services
         /// </summary>
         private sealed class FakeReportService: IReportService
         {
+            /// <summary>Gets or sets the parish template a successful layout read answers.</summary>
+            public CertificateTemplateLayoutResult Template { get; set; } = new() { Id = 100001, Code = "Custom100001", Layout = [1] };
+
+            /// <summary>Gets or sets an answer of the layout read that replaces the successful one.</summary>
+            public ResultArgs? TemplateAnswer { get; set; }
+
+            /// <summary>Gets the query of the last layout read, or null when it was not called.</summary>
+            public CertificateLayoutQueryDTO? ReceivedLayoutQuery { get; private set; }
+
+            /// <summary>Gets or sets an answer of the layout save that replaces the successful one.</summary>
+            public ResultArgs? SaveAnswer { get; set; }
+
+            /// <summary>Gets the input of the last layout save, or null when it was not called.</summary>
+            public CertificateLayoutDTO? ReceivedLayout { get; private set; }
+
+            /// <summary>
+            /// Records the query and answers <see cref="TemplateAnswer"/>, or success with <see cref="Template"/>.
+            /// </summary>
+            /// <param name="query">The sacrament and the template code.</param>
+            /// <returns>The configured answer.</returns>
+            public Task<ResultArgs> GetCertificateTemplateLayoutAsync(CertificateLayoutQueryDTO query)
+            {
+                ReceivedLayoutQuery = query;
+                return Task.FromResult(TemplateAnswer ?? new ResultArgs { StatusCode = ErrorCodes.Success, StatusMessage = ErrorMessages.DataRetrievedSuccessfully, ResultData = Template });
+            }
+
+            /// <summary>Gets or sets an answer of the designer gate that replaces the successful one.</summary>
+            public ResultArgs? DesignerAccess { get; set; }
+
+            /// <summary>
+            /// Answers <see cref="DesignerAccess"/>, or success.
+            /// </summary>
+            /// <returns>The configured answer.</returns>
+            public Task<ResultArgs> GetCertificateDesignerAccessAsync()
+            {
+                return Task.FromResult(DesignerAccess ?? new ResultArgs { StatusCode = ErrorCodes.Success, StatusMessage = ErrorMessages.Success });
+            }
+
+            /// <summary>
+            /// Records the input and answers <see cref="SaveAnswer"/>, or success.
+            /// </summary>
+            /// <param name="input">The sacrament, the template code and the layout.</param>
+            /// <returns>The configured answer.</returns>
+            public Task<ResultArgs> SaveCertificateTemplateLayoutAsync(CertificateLayoutDTO input)
+            {
+                ReceivedLayout = SaveAnswer is null ? input : null;
+                return Task.FromResult(SaveAnswer ?? new ResultArgs { StatusCode = ErrorCodes.Success, StatusMessage = ErrorMessages.UpdatedSuccessfully });
+            }
 
             /// <summary>Gets or sets an answer that replaces the successful one.</summary>
             public ResultArgs? Answer { get; set; }

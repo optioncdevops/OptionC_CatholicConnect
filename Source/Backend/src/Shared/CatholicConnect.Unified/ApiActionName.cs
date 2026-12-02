@@ -1295,11 +1295,20 @@ namespace CatholicConnect.Unified
             /// <summary>Lists the certificate templates of the parish with its choice (CertificateTemplateController, Report Settings).</summary>
             public const string GetCertificateTemplates = nameof(GetCertificateTemplates);
 
-            /// <summary>Returns the template code of each sacrament certificate of the parish (CertificateTemplateController).</summary>
-            public const string GetSelectedCertificateTemplates = nameof(GetSelectedCertificateTemplates);
+            /// <summary>Returns the templates a certificate can be printed with and the parish's default (CertificateTemplateController, the certificate pages).</summary>
+            public const string GetCertificateTemplateOptions = nameof(GetCertificateTemplateOptions);
+
+            /// <summary>Creates a parish certificate template, blank or as a copy (CertificateTemplateController, Report Settings).</summary>
+            public const string CreateCertificateTemplate = nameof(CreateCertificateTemplate);
 
             /// <summary>Saves the certificate template of one sacrament (CertificateTemplateController, Report Settings).</summary>
             public const string SaveCertificateTemplate = nameof(SaveCertificateTemplate);
+
+            /// <summary>Renames a parish certificate template (CertificateTemplateController, Report Settings).</summary>
+            public const string UpdateCertificateTemplate = nameof(UpdateCertificateTemplate);
+
+            /// <summary>Deletes a parish certificate template (CertificateTemplateController, Report Settings).</summary>
+            public const string DeleteCertificateTemplate = nameof(DeleteCertificateTemplate);
 
             /// <summary>Returns one banner image of the parish (ParishSettingController), or the banner of a news item (NewsController) or an event (ChurchEventController).</summary>
             public const string GetBanner = nameof(GetBanner);
