@@ -180,14 +180,6 @@ namespace CatholicConnect.Donor.API.Tests.Controllers
             return Record(nameof(GetGroupMembersAsync), groupId);
         }
 
-        /// <summary>Records GetRightsAsync.</summary>
-        /// <param name="query">The argument.</param>
-        /// <returns>The configured answer.</returns>
-        public Task<ResultArgs> GetRightsAsync(DonorQueryDTO query)
-        {
-            return Record(nameof(GetRightsAsync), query);
-        }
-
         /// <summary>Records GetDateRangeAsync.</summary>
         /// <returns>The configured answer.</returns>
         public Task<ResultArgs> GetDateRangeAsync()
@@ -235,12 +227,12 @@ namespace CatholicConnect.Donor.API.Tests.Controllers
             return Record(nameof(ChangeRoleAsync), input);
         }
 
-        /// <summary>Records SaveRightsAsync.</summary>
+        /// <summary>Records ChangeStatusAsync.</summary>
         /// <param name="input">The argument.</param>
         /// <returns>The configured answer.</returns>
-        public Task<ResultArgs> SaveRightsAsync(DonorAccessDTO input)
+        public Task<ResultArgs> ChangeStatusAsync(DonorStatusDTO input)
         {
-            return Record(nameof(SaveRightsAsync), input);
+            return Record(nameof(ChangeStatusAsync), input);
         }
 
         /// <summary>Records DeleteAsync.</summary>

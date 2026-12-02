@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { megabytesToBytes } from '@app/utilities/fileSize'
+import { toPositiveInt } from '@app/utilities/valueConvert'
 
 /*
  * Form rules of the add and edit organisation screens: a preview of the API validators (`OrganizationCreateDTOValidator`, `OrganizationUpdateDTOValidator`), which
@@ -132,3 +133,25 @@ export const organizationSchema = (isNew: boolean, today: string) =>
       if (v.confirmPassword === '') ctx.addIssue({ code: 'custom', path: ['confirmPassword'], message: ORGANIZATION_MESSAGES.confirmRequired })
       else if (v.confirmPassword !== v.adminPassword) ctx.addIssue({ code: 'custom', path: ['confirmPassword'], message: ORGANIZATION_MESSAGES.confirmMismatch })
     })
+
+/** Limits of the Payment Settings tab: `OrganizationPaymentLimits.cs` of ParishAcutis (@OrgKey nvarchar(200); MattMoney's AppKey max 64). The API validator is authoritative. */
+export const ORGANIZATION_PAYMENT_LIMITS = Object.freeze({ orgKey: 200, appKey: 64 } as const)
+
+/** The texts of the Payment Settings tab: the API's own texts (`OrganizationMessages`), and the hints under the key fields. */
+export const ORGANIZATION_PAYMENT_MESSAGES = Object.freeze({
+  providerOrganizationRequired: 'MattMoney Organization Id Is Required.',
+  orgKeyTooLong: `Organization Key Must Be At Most ${String(ORGANIZATION_PAYMENT_LIMITS.orgKey)} Characters.`,
+  appKeyTooLong: `Application Key Must Be At Most ${String(ORGANIZATION_PAYMENT_LIMITS.appKey)} Characters.`,
+  /** The hint under a key field when one is stored (the key itself is never shown). */
+  keySaved: 'A key is saved. Leave empty to keep it.',
+  keyMissing: 'No key is saved yet.',
+} as const)
+
+/** The schema of the Payment Settings tab: a MattMoney Organization Id above 0; the keys optional (empty keeps the stored one) within their lengths. */
+export const organizationPaymentSchema = z.object({
+  providerOrganizationId: z.string().refine((value) => toPositiveInt(value) !== undefined, ORGANIZATION_PAYMENT_MESSAGES.providerOrganizationRequired),
+  orgKey: z.string().max(ORGANIZATION_PAYMENT_LIMITS.orgKey, ORGANIZATION_PAYMENT_MESSAGES.orgKeyTooLong),
+  appKey: z.string().max(ORGANIZATION_PAYMENT_LIMITS.appKey, ORGANIZATION_PAYMENT_MESSAGES.appKeyTooLong),
+  isCardEnabled: z.boolean(),
+  isAchEnabled: z.boolean(),
+})

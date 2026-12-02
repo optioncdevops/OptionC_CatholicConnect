@@ -270,6 +270,10 @@ namespace CatholicConnect.Unified
             public const string DeleteOrganizationLogo = nameof(DeleteOrganizationLogo);
             /// <summary>Gets an organisation's logo without a sign-in, for Donor's server (OrganizationLogoController).</summary>
             public const string GetOrganizationLogoImage = nameof(GetOrganizationLogoImage);
+            /// <summary>Gets the MattMoney payment settings of an organisation, never a key (OrganizationPaymentController).</summary>
+            public const string GetOrganizationPayment = nameof(GetOrganizationPayment);
+            /// <summary>Saves the MattMoney payment settings of an organisation (OrganizationPaymentController).</summary>
+            public const string SaveOrganizationPayment = nameof(SaveOrganizationPayment);
         }
 
         /// <summary>
@@ -3787,6 +3791,9 @@ namespace CatholicConnect.Unified
             /// <summary>Promotes a donor to Admin or demotes an Admin to donor (DonorController).</summary>
             public const string ChangeRole = nameof(ChangeRole);
 
+            /// <summary>Activates or deactivates a donor of the organisation (DonorController) or a donation category (CategoryController).</summary>
+            public const string ChangeStatus = nameof(ChangeStatus);
+
             /// <summary>Stores a photo (DonorController, ProfileController).</summary>
             public const string UploadPhoto = nameof(UploadPhoto);
 
@@ -3798,12 +3805,6 @@ namespace CatholicConnect.Unified
 
             /// <summary>Returns the members of a group of the organisation (DonorController, InHandController).</summary>
             public const string GetGroupMembers = nameof(GetGroupMembers);
-
-            /// <summary>Returns one page of the donor access rights (DonorController).</summary>
-            public const string GetRights = nameof(GetRights);
-
-            /// <summary>Saves the donor access rights (DonorController).</summary>
-            public const string SaveRights = nameof(SaveRights);
 
             /// <summary>Returns the signed-in user's own profile (ProfileController).</summary>
             public const string Get = nameof(Get);

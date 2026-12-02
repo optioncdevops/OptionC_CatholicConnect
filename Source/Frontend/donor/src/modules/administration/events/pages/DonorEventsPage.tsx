@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTablePagination } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { NativeSelect, TextField } from '@app/components/form'
+import { InputField, Select } from '@app/components/formControls'
 import { FilterBar, Grid, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, EmptyState, Icon, PrimaryCard, Skeleton } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
@@ -87,8 +87,8 @@ export default function DonorEventsPage() {
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <FilterBar>
-        <NativeSelect id="filterEventStatus" label="Status" placeholder="Planning And Active" options={[...DONOR_STATUS_OPTIONS]} value={status} onChange={(e) => { handleStatus(e.target.value) }} />
-        <TextField id="txtSearchEvents" label="Search" placeholder="Search..." startIcon={<Icon as={Search} />} value={search} onChange={(e) => { handleSearch(e.target.value) }} />
+        <Select id="filterEventStatus" label="Status" placeholder="Planning And Active" options={DONOR_STATUS_OPTIONS} searchable={false} value={status} onChange={(value) => { handleStatus(value ?? '') }} />
+        <InputField id="txtSearchEvents" name="txtSearchEvents" label="Search" placeholder="Search..." startIcon={<Icon as={Search} />} value={search} onChange={(e) => { handleSearch(e.target.value) }} />
       </FilterBar>
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>

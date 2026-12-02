@@ -1,4 +1,4 @@
-import { TextField } from '@app/components/form'
+import { DatePicker } from '@app/components/formControls'
 import { REPORT_MESSAGES, isValidDateRange } from '../validators/Report.validator'
 
 interface ReportDateRangeProps {
@@ -12,24 +12,26 @@ export function ReportDateRange({ dateFrom, dateTo, onChange }: ReportDateRangeP
   //#region Render
   return (
     <>
-      <TextField
-        id="dtpStartDate"
+      <DatePicker
+        name="dtpStartDate"
         label="Start Date"
-        type="date"
         placeholder="Select start date"
-        max={dateTo || undefined}
+        format="MM/dd/yyyy"
+        outputFormat="yyyy-MM-dd"
+        maxDate={dateTo || undefined}
         value={dateFrom}
-        onChange={(e) => { onChange({ dateFrom: e.target.value }) }}
+        onChange={(value) => { onChange({ dateFrom: value ?? '' }) }}
       />
-      <TextField
-        id="dtpEndDate"
+      <DatePicker
+        name="dtpEndDate"
         label="End Date"
-        type="date"
         placeholder="Select end date"
-        min={dateFrom || undefined}
+        format="MM/dd/yyyy"
+        outputFormat="yyyy-MM-dd"
+        minDate={dateFrom || undefined}
         value={dateTo}
         error={isValidDateRange(dateFrom, dateTo) ? undefined : REPORT_MESSAGES.endDateBeforeStart}
-        onChange={(e) => { onChange({ dateTo: e.target.value }) }}
+        onChange={(value) => { onChange({ dateTo: value ?? '' }) }}
       />
     </>
   )

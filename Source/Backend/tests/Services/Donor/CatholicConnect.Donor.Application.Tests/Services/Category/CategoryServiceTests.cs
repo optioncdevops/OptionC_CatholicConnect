@@ -17,7 +17,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Category
         [Fact]
         public async Task GetListAsync_Page_ReturnsIt()
         {
-            var query = new CategoryQueryDTO { IncludeDeleted = true };
+            var query = new CategoryQueryDTO { Search = "Books" };
 
             var result = await Service().GetListAsync(query);
 
@@ -113,9 +113,28 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Category
         }
 
         [Theory]
+        [InlineData(true, DonationOutcome.Done, ErrorCodes.Success, DonorMessages.CategoryActivated)]
+        [InlineData(false, DonationOutcome.Done, ErrorCodes.Success, DonorMessages.CategoryDeactivated)]
+        [InlineData(false, DonationOutcome.NotFound, ErrorCodes.NotFound, ErrorMessages.NoRecordFound)]
+        [InlineData(true, DonationOutcome.NotFound, ErrorCodes.NotFound, ErrorMessages.NoRecordFound)]
+        [InlineData(true, DonationOutcome.NameInUse, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
+        [InlineData(true, DonationOutcome.Paid, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
+        public async Task ChangeStatusAsync_Outcome_MapsToStatusAndMessage(bool isActive, DonationOutcome outcome, int status, string message)
+        {
+            _repository.Outcome = (int)outcome;
+            var input = new CategoryStatusDTO { CategoryId = 17, IsActive = isActive };
+
+            var result = await Service().ChangeStatusAsync(input);
+
+            Assert.Equal(status, result.StatusCode);
+            Assert.Equal(message, result.StatusMessage);
+            Assert.Same(input, _repository.LastInput);
+        }
+
+        [Theory]
         [InlineData(DonationOutcome.Done, ErrorCodes.Success, ErrorMessages.DeleteSuccess)]
         [InlineData(DonationOutcome.NotFound, ErrorCodes.NotFound, ErrorMessages.NoRecordFound)]
-        [InlineData(DonationOutcome.NameInUse, ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed)]
+        [InlineData(DonationOutcome.Paid, ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed)]
         public async Task DeleteAsync_Outcome_MapsToStatusAndMessage(DonationOutcome outcome, int status, string message)
         {
             _repository.Outcome = (int)outcome;
@@ -134,6 +153,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Category
 
             Assert.Equal(ErrorCodes.InternalServerError, (await Service().CreateAsync(new CategoryCreateDTO())).StatusCode);
             Assert.Equal(ErrorCodes.InternalServerError, (await Service().UpdateAsync(new CategoryUpdateDTO())).StatusCode);
+            Assert.Equal(ErrorCodes.InternalServerError, (await Service().ChangeStatusAsync(new CategoryStatusDTO { CategoryId = 1 })).StatusCode);
             Assert.Equal(ErrorCodes.InternalServerError, (await Service().DeleteAsync(1)).StatusCode);
         }
     }

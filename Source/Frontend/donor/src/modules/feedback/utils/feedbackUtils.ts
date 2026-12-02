@@ -1,4 +1,4 @@
-import type { Option } from '@app/components/form'
+import type { Option } from '@app/components/formControls'
 import { formatDate, formatDateTime } from '@app/utilities/dateFormat'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {

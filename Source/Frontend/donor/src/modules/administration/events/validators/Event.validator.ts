@@ -28,7 +28,6 @@ export const EVENT_MESSAGES = Object.freeze({
   descriptionRequired: 'Description Is Required.',
   descriptionTooLong: `Description Must Be At Most ${String(EVENT_FIELD_LIMITS.description)} Characters.`,
   startDateRequired: 'Start Date Is Required.',
-  startDateBeforeToday: 'Start Date Cannot Be Before Today.',
   startTimeRequired: 'Start Time Is Required.',
   endDateRequired: 'End Date Is Required.',
   endDateBeforeStart: 'End Date Cannot Be Less Than Start Date.',
@@ -96,10 +95,9 @@ const itemSchema = z
   })
 
 /**
- * The schema of the event form, a preview of the API validator with the same texts. `isNew` adds the rule that the start date is not before
- * `today` (`yyyy-MM-dd`), as the API does on a create only. The server stays authoritative (it also checks the name is unique in the organisation).
+* The schema of the event edit form, a preview of the API validator with the same texts. The server stays authoritative (it also checks the name is unique in the organisation).
  */
-export const eventSchema = (isNew: boolean, today: string) =>
+export const eventSchema = () =>
   z
     .object({
       eventName: requiredText(EVENT_MESSAGES.eventNameRequired, EVENT_MESSAGES.eventNameTooLong, EVENT_FIELD_LIMITS.eventName),
@@ -116,7 +114,6 @@ export const eventSchema = (isNew: boolean, today: string) =>
       items: z.array(itemSchema).max(EVENT_FIELD_LIMITS.itemsMax, EVENT_MESSAGES.itemsTooMany),
     })
     .superRefine((values, ctx) => {
-      if (isNew && values.startDate !== '' && values.startDate < today) ctx.addIssue({ code: 'custom', path: ['startDate'], message: EVENT_MESSAGES.startDateBeforeToday })
       if (values.startDate !== '' && values.endDate !== '') {
         if (values.endDate < values.startDate) ctx.addIssue({ code: 'custom', path: ['endDate'], message: EVENT_MESSAGES.endDateBeforeStart })
         else if (values.endDate === values.startDate && values.startTime !== '' && values.endTime !== '' && values.endTime <= values.startTime) {

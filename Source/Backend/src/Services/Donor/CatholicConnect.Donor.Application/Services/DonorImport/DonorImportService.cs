@@ -22,6 +22,7 @@ namespace CatholicConnect.Donor.Application.Services.DonorImport
         private const string PhysicalCityField = "physicalCity";
         private const string PhysicalStateField = "physicalState";
         private const string PhysicalZipCodeField = "physicalZipCode";
+        private const string PhysicalCountryField = "physicalCountry";
         private const string HomeNumberField = "homeNumber";
         private const string WorkNumberField = "workNumber";
         private const string EducationLevelField = "educationLevel";
@@ -39,19 +40,24 @@ namespace CatholicConnect.Donor.Application.Services.DonorImport
         /// </summary>
         /// <remarks>
         /// Purpose: The Download Template step (legacy export-donors served a stored file; now built in memory).
-        /// Request Flow: DonorImportController.GetTemplate() -> DonorImportService.GetTemplate() -> IExcelWorkbookService.CreateWorkbook().
+        /// Request Flow: DonorImportController.GetTemplate() -> DonorImportService.GetTemplateAsync() -> ILookupRepository.GetCountriesAsync(),
+        /// IExcelWorkbookService.CreateWorkbook().
         /// Validation Details: None.
-        /// Business Logic: One worksheet "Donors": the 19 headers of DonorImportLimits.Headers in bold, the Date of Birth and Join Date columns
-        /// formatted mm/dd/yyyy for 2,000 rows, the column widths.
-        /// Repository Interaction: None.
+        /// Business Logic: Worksheet "Donors": the 20 headers of DonorImportLimits.Headers in bold, the Date of Birth and Join Date columns
+        /// formatted mm/dd/yyyy for 2,000 rows, the column widths. Worksheet "Countries": the names the Physical Country column accepts (review
+        /// 2026-12-01). The download name is chosen by the page (organisation name, id and time).
+        /// Repository Interaction: Calls ILookupRepository.GetCountriesAsync() (Donor.usp_Lookup_Get).
         /// Response Details: Success with a FileDownloadResult (DonorImport.xlsx); InternalServerError (logged).
         /// </remarks>
         /// <returns>ResultArgs with the file.</returns>
-        public ResultArgs GetTemplate()
+        public async Task<ResultArgs> GetTemplateAsync()
         {
             var result = new ResultArgs();
             try
             {
+                var countries = await lookupRepository.GetCountriesAsync();
+                List<IReadOnlyList<string?>> countryRows = [[DonorImportLimits.CountriesHeader]];
+                countryRows.AddRange(countries.Select(country => (IReadOnlyList<string?>)[country.Name]));
                 byte[] content = excel.CreateWorkbook(
                 [
                     new ExcelSheetData
@@ -63,6 +69,13 @@ namespace CatholicConnect.Donor.Application.Services.DonorImport
                         DateRows = DonorImportLimits.MaxDataRows,
                         DateFormat = DonorImportLimits.DateNumberFormat,
                         ColumnWidths = DonorImportLimits.ColumnWidths
+                    },
+                    new ExcelSheetData
+                    {
+                        Name = DonorImportLimits.CountriesSheetName,
+                        Rows = countryRows,
+                        BoldFirstRow = true,
+                        ColumnWidths = DonorImportLimits.CountriesColumnWidths
                     }
                 ]);
                 result.ResultData = new FileDownloadResult { Content = content, ContentType = DonorImportLimits.ContentType, FileName = DonorImportLimits.TemplateFileName };
@@ -125,10 +138,10 @@ namespace CatholicConnect.Donor.Application.Services.DonorImport
         /// staged the rows in dbo.ImportedUserDetails and parsed dates with the server culture).
         /// Request Flow: DonorImportController.Validate() -> DonorImportService.ValidateAsync() -> IExcelWorkbookService.ReadFirstSheet(), AnalyzeAsync().
         /// Validation Details: DonorImportFileDTOValidator ran before the action (required, .xlsx, at most 2 MB). Here: the content must be a zip
-        /// package Excel can open, the first row must hold the 19 headers of the template in order (case and spaces ignored), and there must be
+        /// package Excel can open, the first row must hold the 20 headers of the template in order (case and spaces ignored), and there must be
         /// 1 to 2,000 data rows. Each row is checked by the import rules (CheckRow).
-        /// Business Logic: Rows whose 19 cells are all empty are skipped; the row number is the worksheet row.
-        /// Repository Interaction: Through AnalyzeAsync (the states once, the e-mail statuses once).
+        /// Business Logic: Rows whose 20 cells are all empty are skipped; the row number is the worksheet row.
+        /// Repository Interaction: Through AnalyzeAsync (the states and the countries once, the e-mail statuses once).
         /// Response Details: Success "Data Validated Successfully." or "Data Validated With Errors." with a DonorImportValidationResult; BadRequest
         /// with the file's message; InternalServerError (logged).
         /// </remarks>
@@ -374,13 +387,14 @@ namespace CatholicConnect.Donor.Application.Services.DonorImport
                     PhysicalCity = Cell(9),
                     PhysicalState = Cell(10),
                     PhysicalZipCode = Cell(11),
-                    HomeNumber = Cell(12),
-                    WorkNumber = Cell(13),
-                    EducationLevel = Cell(14),
-                    CollegeAttended = Cell(15),
-                    HighSchoolAttended = Cell(16),
-                    Occupation = Cell(17),
-                    Interests = Cell(18)
+                    PhysicalCountry = Cell(12),
+                    HomeNumber = Cell(13),
+                    WorkNumber = Cell(14),
+                    EducationLevel = Cell(15),
+                    CollegeAttended = Cell(16),
+                    HighSchoolAttended = Cell(17),
+                    Occupation = Cell(18),
+                    Interests = Cell(19)
                 };
                 if (IsEmpty(row))
                 {
@@ -430,12 +444,22 @@ namespace CatholicConnect.Donor.Application.Services.DonorImport
         private async Task<DonorImportValidationResult> AnalyzeAsync(List<DonorImportRowDTO> rows, List<DonorImportRecord>? records = null)
         {
             var states = (await lookupRepository.GetStatesAsync()).Select(state => state.Code).Where(code => !string.IsNullOrWhiteSpace(code)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var countries = new Dictionary<string, LookupResult>(StringComparer.OrdinalIgnoreCase);
+            foreach (var country in await lookupRepository.GetCountriesAsync())
+            {
+                countries.TryAdd(country.Name.Trim(), country);
+                if (!string.IsNullOrWhiteSpace(country.Code))
+                {
+                    countries.TryAdd(country.Code.Trim(), country);
+                }
+            }
+
             var today = DateOnly.FromDateTime(DateTime.Today);
             var checkedRows = new List<(DonorImportRowResult Row, DonorImportRecord? Record)>(rows.Count);
             var firstRowOfEmail = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
             foreach (var row in rows)
             {
-                var (preview, record) = CheckRow(row, states, today);
+                var (preview, record) = CheckRow(row, states, countries, today);
                 if (!preview.Errors.Exists(error => error.Field == EmailField))
                 {
                     if (firstRowOfEmail.TryGetValue(preview.Email!, out int firstRow))
@@ -481,13 +505,14 @@ namespace CatholicConnect.Donor.Application.Services.DonorImport
         }
 
         /// <summary>
-        /// Checks one row and normalises its text: names, gender, e-mail, dates, phone numbers, address, state, zip and the free texts.
+        /// Checks one row and normalises its text: names, gender, e-mail, dates, phone numbers, address, state, zip, country and the free texts.
         /// </summary>
         /// <param name="row">The row as text.</param>
         /// <param name="states">The known state abbreviations.</param>
+        /// <param name="countries">The enabled countries by name and by code (case ignored).</param>
         /// <param name="today">Today (the date of birth must be before it).</param>
         /// <returns>The preview row with its errors, and the typed row when the row has no error.</returns>
-        internal static (DonorImportRowResult Preview, DonorImportRecord? Record) CheckRow(DonorImportRowDTO row, IReadOnlySet<string> states, DateOnly today)
+        internal static (DonorImportRowResult Preview, DonorImportRecord? Record) CheckRow(DonorImportRowDTO row, IReadOnlySet<string> states, IReadOnlyDictionary<string, LookupResult> countries, DateOnly today)
         {
             var errors = new List<ErrorDetail>();
             string firstName = Text(row.FirstName);
@@ -594,6 +619,13 @@ namespace CatholicConnect.Donor.Application.Services.DonorImport
                 errors.Add(new ErrorDetail(PhysicalZipCodeField, DonorMessages.ZipCodeInvalid));
             }
 
+            string countryText = Text(row.PhysicalCountry);
+            countries.TryGetValue(countryText, out var country);
+            if (countryText.Length > 0 && country is null)
+            {
+                errors.Add(new ErrorDetail(PhysicalCountryField, DonorMessages.ImportCountryInvalid));
+            }
+
             string education = Text(row.EducationLevel);
             string college = Text(row.CollegeAttended);
             string highSchool = Text(row.HighSchoolAttended);
@@ -620,6 +652,7 @@ namespace CatholicConnect.Donor.Application.Services.DonorImport
                 PhysicalCity = city,
                 PhysicalState = state,
                 PhysicalZipCode = zip,
+                PhysicalCountry = country?.Name ?? countryText,
                 HomeNumber = home.Length == ProfileLimits.PhoneDigits ? home : Text(row.HomeNumber),
                 WorkNumber = work.Length == ProfileLimits.PhoneDigits ? work : Text(row.WorkNumber),
                 EducationLevel = education,
@@ -649,6 +682,7 @@ namespace CatholicConnect.Donor.Application.Services.DonorImport
                 PhysicalCity = NullIfEmpty(city),
                 StateAbbr = NullIfEmpty(state),
                 PhysicalZipCode = NullIfEmpty(zip),
+                CountryId = country?.Id,
                 HomeNumber = NullIfEmpty(home),
                 WorkNumber = NullIfEmpty(work),
                 EducationLevel = NullIfEmpty(education),
@@ -745,7 +779,7 @@ namespace CatholicConnect.Donor.Application.Services.DonorImport
         /// <summary>Tells whether every column of a row is empty.</summary>
         private static bool IsEmpty(DonorImportRowDTO row)
         {
-            string?[] cells = [row.FirstName, row.LastName, row.Gender, row.Email, row.DateOfBirth, row.PhoneNumber, row.JoinDate, row.PhysicalAddress1, row.PhysicalAddress2, row.PhysicalCity, row.PhysicalState, row.PhysicalZipCode, row.HomeNumber, row.WorkNumber, row.EducationLevel, row.CollegeAttended, row.HighSchoolAttended, row.Occupation, row.Interests];
+            string?[] cells = [row.FirstName, row.LastName, row.Gender, row.Email, row.DateOfBirth, row.PhoneNumber, row.JoinDate, row.PhysicalAddress1, row.PhysicalAddress2, row.PhysicalCity, row.PhysicalState, row.PhysicalZipCode, row.PhysicalCountry, row.HomeNumber, row.WorkNumber, row.EducationLevel, row.CollegeAttended, row.HighSchoolAttended, row.Occupation, row.Interests];
             return cells.All(string.IsNullOrWhiteSpace);
         }
 

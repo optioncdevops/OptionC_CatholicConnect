@@ -4,10 +4,9 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useFieldArray, useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import {
-  Form, FormActions, FormGrid, FormNativeSelect, FormPhoneField, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormTextField, FormTextarea,
-} from '@app/components/form'
-import { Grid, PageHeader, Show, Stack } from '@app/components/layout'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormSection } from '@app/components/form'
+import { FormPhoneField, FormRadioGroup, FormSelect, FormTextField, FormTextarea } from '@app/components/formControls'
+import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -111,9 +110,8 @@ export default function InHandFormPage() {
       <Form id="formInHand" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionDonation" icon={<Icon as={HandCoins} />} title="Donation">
-          <Grid cols={3} gap={4}>
-            <FormSection id="sectionDonationFrom" level="secondary" icon={<Icon as={UserRound} />} title="Donation From">
-          <FormGrid cols={1}>
+        <FormSection id="sectionDonationFrom" level="secondary" icon={<Icon as={UserRound} />} title="Donation From">
+          <FormGrid cols={4}>
             <FormRadioGroup id="rdoDonationFrom" control={control} name="donationFrom" legend="Donation From" inline options={[...DONATION_FROM_OPTIONS]} />
             <Show
               when={isExisting}
@@ -126,12 +124,12 @@ export default function InHandFormPage() {
                 </>
               )}
             >
-              <FormNativeSelect id="ddlDonorType" control={control} name="donorTypeId" label="Donor Type" required autoFocus placeholder="Select donor type" options={[...DONOR_TYPE_OPTIONS]} />
+              <FormSelect id="ddlDonorType" control={control} name="donorTypeId" label="Donor Type" required searchable={false} clearable={false} placeholder="Select donor type" options={[...DONOR_TYPE_OPTIONS]} />
               <Show
                 when={isGroup}
                 fallback={<FormSelect id="ddlDonorName" control={control} name="donorId" label="Donor Name" required clearable={false} placeholder="Select donor name" options={donorOptions(formData.data?.donors ?? [])} />}
               >
-                <FormNativeSelect id="ddlGroupDonors" control={control} name="groupId" label="Group" required placeholder="Select group" options={groupOptions(formData.data?.groups ?? [])} />
+                <FormSelect id="ddlGroupDonors" control={control} name="groupId" label="Group" required placeholder="Select group" options={groupOptions(formData.data?.groups ?? [])} />
                 <FormSelect
                   id="ddlGroupMember"
                   control={control}
@@ -153,19 +151,19 @@ export default function InHandFormPage() {
         </FormSection>
 
         <FormSection id="sectionDonationFor" level="secondary" icon={<Icon as={HandHeart} />} title="Donation For">
-          <FormGrid cols={1}>
-            <FormNativeSelect id="ddlDonationFor" control={control} name="donationFor" label="Donation For" required placeholder="Select donation for" options={donationForOptions(hasEvents)} />
+          <FormGrid cols={4}>
+            <FormSelect id="ddlDonationFor" control={control} name="donationFor" label="Donation For" required searchable={false} clearable={false} placeholder="Select donation for" options={donationForOptions(hasEvents)} />
             <Show
               when={isEvent}
-              fallback={<FormNativeSelect id="ddlCategory" control={control} name="categoryId" label="Category" required placeholder="Select category" options={categoryOptions(formData.data?.categories ?? [])} />}
+              fallback={<FormSelect id="ddlCategory" control={control} name="categoryId" label="Category" required placeholder="Select category" options={categoryOptions(formData.data?.categories ?? [])} />}
             >
-              <FormNativeSelect id="ddlEvent" control={control} name="eventId" label="Event" required placeholder="Select event" options={eventOptions(events)} />
+              <FormSelect id="ddlEvent" control={control} name="eventId" label="Event" required placeholder="Select event" options={eventOptions(events)} />
             </Show>
           </FormGrid>
         </FormSection>
 
         <FormSection id="sectionDonationType" level="secondary" icon={<Icon as={Wallet} />} title="Donation Type">
-          <FormGrid cols={1}>
+          <FormGrid cols={4}>
             <FormRadioGroup id="rdoDonationType" control={control} name="donationTypeId" legend="Donation Type" inline options={[...DONATION_TYPE_OPTIONS]} />
             <Show when={isCheck}>
               <FormTextField id="txtCheckNumber" control={control} name="chequeNumber" label="Check Number" required inputFormat="digits" placeholder="Enter check number" maxLength={DONATION_FIELD_LIMITS.chequeNumber} />
@@ -201,7 +199,6 @@ export default function InHandFormPage() {
             <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(eventItems.error)}</Alert>
           </Show>
         </FormSection>
-          </Grid>
         </FormSection>
 
         <FormSection id="sectionDonationDetails" icon={<Icon as={NotepadText} />} title={isInKind ? 'Gifts And Description' : 'Description'}>

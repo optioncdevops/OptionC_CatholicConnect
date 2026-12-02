@@ -25,11 +25,13 @@ namespace CatholicConnect.Donor.Application.Tests.Services
 
         /// <summary>Answers the configured Donor dashboard.</summary>
         /// <param name="userId">The donor.</param>
+        /// <param name="organizationId">The organisation of the token.</param>
         /// <returns>The dashboard.</returns>
-        public Task<DonorDashboardResult> GetDonorDashboardAsync(int userId)
+        public Task<DonorDashboardResult> GetDonorDashboardAsync(int userId, int organizationId)
         {
             Calls.Add(nameof(GetDonorDashboardAsync));
             Ids.Add(userId);
+            Ids.Add(organizationId);
             return Throws ? throw new InvalidOperationException("Test failure.") : Task.FromResult(DonorDashboard);
         }
 

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { NativeSelect } from '@app/components/form'
+import { Select } from '@app/components/formControls'
 import { FilterBar, PageHeader, Show, Stack, PagePanel } from '@app/components/layout'
 import { Alert } from '@app/components/ui'
 import { downloadBlob } from '@app/utilities/downloadFile'
@@ -96,14 +96,15 @@ export default function FamilyDonationReportPage() {
       </Show>
       <ReportKindNavbar id="navFamilyDonation" value={tab} onChange={handleTab} />
       <FilterBar actions={<ReportActions compact onRun={handleRun} onExport={handleExport} exporting={exportReport.isPending} />}>
-        <NativeSelect
+        <Select
           id="ddlFamilyGroup"
           label="Family Group"
           placeholder="Select family group"
           options={options}
+          clearable={false}
           disabled={formData.isLoading}
           value={values.groupId || idToText(firstGroupId)}
-          onChange={(e) => { change({ groupId: e.target.value }) }}
+          onChange={(value) => { change({ groupId: value ?? '' }) }}
         />
         <ReportDateRange dateFrom={values.dateFrom} dateTo={values.dateTo} onChange={change} />
       </FilterBar>

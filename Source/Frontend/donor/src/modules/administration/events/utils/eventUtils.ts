@@ -1,6 +1,6 @@
 import type { PageQuery } from '@app/api/unwrapEnvelope'
 import type { TableState } from '@app/components/dataTable'
-import type { Option } from '@app/components/form'
+import type { Option } from '@app/components/formControls'
 import type { BadgeTone } from '@app/components/ui'
 import { isoDatePart } from '@app/utilities/dateFormat'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
@@ -8,10 +8,9 @@ import type {
   EventDetail, EventFormValues, EventInput, EventItem, EventItemFormValues, EventItemInput, EventRouteState, EventUpdateInput,
 } from '../types/Event.types'
 
-/** The paths of the event screens (the menu path `/events`, add and edit; the id of an edit travels in `location.state`, rule F-22). */
+/** The paths of the event screens (the menu path `/events` and edit; the id of an edit travels in `location.state`, rule F-22). */
 export const EVENT_PATHS = Object.freeze({
   list: '/events',
-  add: '/events/add',
   edit: '/events/edit',
 } as const)
 

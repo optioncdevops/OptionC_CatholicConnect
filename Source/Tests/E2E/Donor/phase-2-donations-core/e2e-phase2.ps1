@@ -320,34 +320,47 @@ SELECT CONCAT(
     Add-Case 'D2-C05' 'Rename as Admin A; its own name in another case; the name of another category of A' "200 Updated successfully.; 200; 409 Could Not Update, Category Already Exists.; e2e books and bibles $tag" "$($r.Status) $($r.Message); $($same.Status); $($clash.Status) $($clash.Message); $stored" ($r.Status -eq 200 -and $r.Message -eq 'Updated successfully.' -and $same.Status -eq 200 -and $clash.Status -eq 409 -and $clash.Message -eq 'Could Not Update, Category Already Exists.' -and $stored -eq "e2e books and bibles $tag")
 
     $gu = Invoke-Api 'PUT' 'Category/Update' @{ categoryId = $globalId; categoryName = "E2E General $tag" } $adminToken
-    $gd = Invoke-Api 'DELETE' "Category/Delete?categoryId=$globalId" $null $adminToken
+    $gd = Invoke-Api 'PUT' 'Category/ChangeStatus' @{ categoryId = $globalId; isActive = $false } $adminToken
+    $gx = Invoke-Api 'DELETE' "Category/Delete?categoryId=$globalId" $null $adminToken
     $gg = Invoke-Api 'GET' "Category/GetById?categoryId=$globalId" $null $adminToken
     $globalAfter = Get-SqlValue "SELECT CONCAT(CategoryId, '|', CategoryName, '|', CAST(ISNULL(IsDeleted, 0) AS int), '|', CONVERT(varchar(23), ISNULL(LastUpdatedOn, '19000101'), 121)) FROM Donor.OrgDonationPurposeCategory WHERE OrgId = -1"
-    Add-Case 'D2-C06' 'The global category: update and delete refused, read allowed, the row unchanged' '404; 404; 200 isGlobal; unchanged' "$($gu.Status); $($gd.Status); $($gg.Status) $($gg.Data.isGlobal); $($globalAfter -eq $global)" ($gu.Status -eq 404 -and $gd.Status -eq 404 -and $gg.Status -eq 200 -and $gg.Data.isGlobal -eq $true -and $globalAfter -eq $global)
+    Add-Case 'D2-C06' 'The global category: update, deactivate and delete refused, read allowed, the row unchanged' '404; 404; 404; 200 isGlobal; unchanged' "$($gu.Status); $($gd.Status); $($gx.Status); $($gg.Status) $($gg.Data.isGlobal); $($globalAfter -eq $global)" ($gu.Status -eq 404 -and $gd.Status -eq 404 -and $gx.Status -eq 404 -and $gg.Status -eq 200 -and $gg.Data.isGlobal -eq $true -and $globalAfter -eq $global)
 
     $xu = Invoke-Api 'PUT' 'Category/Update' @{ categoryId = $cat1; categoryName = "E2E Taken $tag" } $adminBToken
-    $xd = Invoke-Api 'DELETE' "Category/Delete?categoryId=$cat1" $null $adminBToken
+    $xd = Invoke-Api 'PUT' 'Category/ChangeStatus' @{ categoryId = $cat1; isActive = $false } $adminBToken
+    $xx = Invoke-Api 'DELETE' "Category/Delete?categoryId=$cat1" $null $adminBToken
     $xg = Invoke-Api 'GET' "Category/GetById?categoryId=$cat1" $null $adminBToken
-    $xl = Invoke-Api 'GET' 'Category/GetList?pageSize=100&includeDeleted=true' $null $adminBToken
+    $xl = Invoke-Api 'GET' 'Category/GetList?pageSize=100' $null $adminBToken
     $legacy = Get-SqlValue 'SELECT TOP (1) CategoryId FROM Donor.OrgDonationPurposeCategory WHERE OrgId > 0 AND ISNULL(IsDeleted, 0) = 0 ORDER BY CategoryId'
-    $lg = Invoke-Api 'DELETE' "Category/Delete?categoryId=$legacy" $null $adminToken
-    Add-Case 'D2-C07' 'A category of A as Admin B (update, delete, get, list); a legacy category of another organisation deleted as Admin A' '404; 404; 404; not listed (2 rows: B + General); 404' "$($xu.Status); $($xd.Status); $($xg.Status); $($xl.Data.totalCount); $($lg.Status)" ($xu.Status -eq 404 -and $xd.Status -eq 404 -and $xg.Status -eq 404 -and $xl.Data.totalCount -eq 2 -and -not (@($xl.Data.items | ForEach-Object { $_.categoryId }) -contains $cat1) -and $lg.Status -eq 404)
+    $lg = Invoke-Api 'PUT' 'Category/ChangeStatus' @{ categoryId = $legacy; isActive = $false } $adminToken
+    Add-Case 'D2-C07' 'A category of A as Admin B (update, deactivate, delete, get, list); a legacy category of another organisation deactivated as Admin A' '404; 404; 404; 404; not listed (2 rows: B + General); 404' "$($xu.Status); $($xd.Status); $($xx.Status); $($xg.Status); $($xl.Data.totalCount); $($lg.Status)" ($xu.Status -eq 404 -and $xd.Status -eq 404 -and $xx.Status -eq 404 -and $xg.Status -eq 404 -and $xl.Data.totalCount -eq 2 -and -not (@($xl.Data.items | ForEach-Object { $_.categoryId }) -contains $cat1) -and $lg.Status -eq 404)
 
-    $r = Invoke-Api 'DELETE' "Category/Delete?categoryId=$cat2" $null $adminToken
-    $again = Invoke-Api 'DELETE' "Category/Delete?categoryId=$cat2" $null $adminToken
+    $r = Invoke-Api 'PUT' 'Category/ChangeStatus' @{ categoryId = $cat2; isActive = $false } $adminToken
+    $again = Invoke-Api 'PUT' 'Category/ChangeStatus' @{ categoryId = $cat2; isActive = $false } $adminToken
     $ed = Invoke-Api 'PUT' 'Category/Update' @{ categoryId = $cat2; categoryName = "E2E Revived $tag" } $adminToken
-    $without = Invoke-Api 'GET' 'Category/GetList?pageSize=100' $null $adminToken
-    $with = Invoke-Api 'GET' 'Category/GetList?pageSize=100&includeDeleted=true' $null $adminToken
-    $deletedRow = @($with.Data.items | Where-Object { $_.categoryId -eq $cat2 })
-    Add-Case 'D2-C08' 'Delete category 2 (soft); again; rename the deleted one; list without and with deleted rows' '200 Deleted successfully.; 404; 404; 2 rows; 3 rows, the deleted one isDeleted' "$($r.Status) $($r.Message); $($again.Status); $($ed.Status); $($without.Data.totalCount); $($with.Data.totalCount) $($deletedRow[0].isDeleted)" ($r.Status -eq 200 -and $r.Message -eq 'Deleted successfully.' -and $again.Status -eq 404 -and $ed.Status -eq 404 -and $without.Data.totalCount -eq 2 -and $with.Data.totalCount -eq 3 -and $deletedRow[0].isDeleted -eq $true)
+    $with = Invoke-Api 'GET' 'Category/GetList?pageSize=100' $null $adminToken
+    $inactiveRow = @($with.Data.items | Where-Object { $_.categoryId -eq $cat2 })
+    $flags = Get-SqlValue "SELECT CONCAT(CAST(IsActive AS int), '|', CAST(ISNULL(IsDeleted, 0) AS int), '|', CategoryName) FROM Donor.OrgDonationPurposeCategory WHERE CategoryId = $cat2"
+    Add-Case 'D2-C08' 'Deactivate category 2 (status only, owner review 2026-12-02); again (no change); rename the Inactive one; the list shows every row with its status' "200 Deactivated Successfully.; 200; 200 Updated successfully.; 3 rows, the Inactive one isActive false; 0|0|E2E Revived $tag" "$($r.Status) $($r.Message); $($again.Status); $($ed.Status) $($ed.Message); $($with.Data.totalCount) $($inactiveRow[0].isActive); $flags" ($r.Status -eq 200 -and $r.Message -eq 'Deactivated Successfully.' -and $again.Status -eq 200 -and $ed.Status -eq 200 -and $ed.Message -eq 'Updated successfully.' -and $with.Data.totalCount -eq 3 -and $inactiveRow[0].isActive -eq $false -and $flags -eq "0|0|E2E Revived $tag")
 
-    $r = Invoke-Api 'POST' 'Category/Create' @{ categoryName = "E2E Fund #2 $tag & More" } $adminToken
-    $search = Invoke-Api 'GET' "Category/GetList?search=E2E%20Fund&includeDeleted=true&sortDescending=true" $null $adminToken
-    Add-Case 'D2-C09' 'The name of a deleted category can be added again (legacy counted deleted rows, defect 20); search by prefix with deleted rows' '201; 2 rows' "$($r.Status); $($search.Data.totalCount)" ($r.Status -eq 201 -and $search.Data.totalCount -eq 2)
+    $dup = Invoke-Api 'POST' 'Category/Create' @{ categoryName = "e2e revived $tag" } $adminToken
+    $on = Invoke-Api 'PUT' 'Category/ChangeStatus' @{ categoryId = $cat2; isActive = $true } $adminToken
+    $off = Invoke-Api 'PUT' 'Category/ChangeStatus' @{ categoryId = $cat2; isActive = $false } $adminToken
+    $r = Invoke-Api 'POST' 'Category/Create' @{ categoryName = "E2E Delete Me $tag" } $adminToken
+    $cat3 = [int]$r.Data.categoryId
+    $del = Invoke-Api 'DELETE' "Category/Delete?categoryId=$cat3" $null $adminToken
+    $delAgain = Invoke-Api 'DELETE' "Category/Delete?categoryId=$cat3" $null $adminToken
+    $delStatus = Invoke-Api 'PUT' 'Category/ChangeStatus' @{ categoryId = $cat3; isActive = $true } $adminToken
+    $delGet = Invoke-Api 'GET' "Category/GetById?categoryId=$cat3" $null $adminToken
+    $after = Invoke-Api 'GET' 'Category/GetList?pageSize=100' $null $adminToken
+    $reuse = Invoke-Api 'POST' 'Category/Create' @{ categoryName = "E2E Delete Me $tag" } $adminToken
+    $null = Invoke-Api 'DELETE' "Category/Delete?categoryId=$([int]$reuse.Data.categoryId)" $null $adminToken
+    $bad = Invoke-Api 'PUT' 'Category/ChangeStatus' @{ categoryId = 0; isActive = $true } $adminToken
+    Add-Case 'D2-C09' 'The name of an Inactive category is still taken; Activate and Deactivate it again; Delete a category (soft); again; status and get of the deleted one; the list leaves it out; its name is free again; no category' "409 Could Not Save, Category Already Exists.; 200 Activated Successfully.; 200; 201; 200 Deleted successfully.; 404; 404; 404; 3 rows; 201; 400" "$($dup.Status) $($dup.Message); $($on.Status) $($on.Message); $($off.Status); $($r.Status); $($del.Status) $($del.Message); $($delAgain.Status); $($delStatus.Status); $($delGet.Status); $($after.Data.totalCount); $($reuse.Status); $($bad.Status)" ($dup.Status -eq 409 -and $dup.Message -eq 'Could Not Save, Category Already Exists.' -and $on.Status -eq 200 -and $on.Message -eq 'Activated Successfully.' -and $off.Status -eq 200 -and $r.Status -eq 201 -and $del.Status -eq 200 -and $del.Message -eq 'Deleted successfully.' -and $delAgain.Status -eq 404 -and $delStatus.Status -eq 404 -and $delGet.Status -eq 404 -and $after.Data.totalCount -eq 3 -and -not (@($after.Data.items | ForEach-Object { $_.categoryId }) -contains $cat3) -and $reuse.Status -eq 201 -and $bad.Status -eq 400)
 
     $p = Invoke-Api 'GET' 'Category/GetPicker' $null $adminToken
     $picked = @($p.Data | ForEach-Object { $_.categoryId })
-    Add-Case 'D2-C10' 'Category picker of Admin A: General and the not-deleted categories of A, by name; not the deleted one, not the one of B' "200 3 rows, General first" "$($p.Status) $($picked.Count) [$((@($p.Data) | ForEach-Object { $_.categoryName }) -join ', ')]" ($p.Status -eq 200 -and $picked.Count -eq 3 -and $picked -contains $globalId -and $picked -contains $cat1 -and -not ($picked -contains $cat2) -and -not ($picked -contains $catB))
+    Add-Case 'D2-C10' 'Category picker of Admin A: General and the Active categories of A, by name; not the Inactive one, not the deleted one, not the one of B' "200 2 rows, General first" "$($p.Status) $($picked.Count) [$((@($p.Data) | ForEach-Object { $_.categoryName }) -join ', ')]" ($p.Status -eq 200 -and $picked.Count -eq 2 -and $picked -contains $globalId -and $picked -contains $cat1 -and -not ($picked -contains $cat2) -and -not ($picked -contains $cat3) -and -not ($picked -contains $catB))
     #endregion
 
     #region InHand
@@ -409,7 +422,8 @@ SELECT CONCAT(@GA, '|', @GB);
     $x4 = Invoke-Api 'POST' 'InHand/Create' @{ donorTypeId = 2; groupId = $groupB; donorId = $adminBId; eventId = $plainEvent; donationTypeId = 1; amount = 5 } $adminToken
     $x5 = Invoke-Api 'POST' 'InHand/Create' @{ donorTypeId = 1; donorId = $adminA; eventId = $plainEvent; donationTypeId = 1; amount = 5 } $adminToken
     $x6 = Invoke-Api 'POST' 'InHand/Create' @{ donorTypeId = 1; donorId = $donorId; eventId = $nfEvent; donationTypeId = 1; amount = 5 } $adminToken
-    Add-Case 'D2-H06' 'Save as Admin A with a donor of B, an event of B, a category of B, a group of B, an Admin as donor, a non-fund-raising event' '404 x6' "$($x1.Status); $($x2.Status); $($x3.Status); $($x4.Status); $($x5.Status); $($x6.Status)" ($x1.Status -eq 404 -and $x2.Status -eq 404 -and $x3.Status -eq 404 -and $x4.Status -eq 404 -and $x5.Status -eq 404 -and $x6.Status -eq 404)
+    $x7 = Invoke-Api 'POST' 'InHand/Create' @{ donorTypeId = 1; donorId = $donorId; isOrgDonation = $true; categoryId = $cat2; donationTypeId = 1; amount = 5 } $adminToken
+    Add-Case 'D2-H06' 'Save as Admin A with a donor of B, an event of B, a category of B, a group of B, an Admin as donor, a non-fund-raising event, an Inactive category of A' '404 x7' "$($x1.Status); $($x2.Status); $($x3.Status); $($x4.Status); $($x5.Status); $($x6.Status); $($x7.Status)" ($x1.Status -eq 404 -and $x2.Status -eq 404 -and $x3.Status -eq 404 -and $x4.Status -eq 404 -and $x5.Status -eq 404 -and $x6.Status -eq 404 -and $x7.Status -eq 404)
 
     $a1 = Invoke-Api 'POST' 'InHand/Create' @{ donorId = $donorId; eventId = $plainEvent; donationTypeId = 1; amount = 0.99 } $adminToken
     $a2 = Invoke-Api 'POST' 'InHand/Create' @{ donorId = $donorId; eventId = $plainEvent; donationTypeId = 1; amount = 100000000 } $adminToken

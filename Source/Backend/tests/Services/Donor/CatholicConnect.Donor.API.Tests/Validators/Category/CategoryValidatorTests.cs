@@ -51,8 +51,22 @@ namespace CatholicConnect.Donor.API.Tests.Validators.Category
         {
             var validator = new CategoryQueryDTOValidator();
 
-            Assert.True(validator.Validate(new CategoryQueryDTO { IncludeDeleted = true }).IsValid);
+            Assert.True(validator.Validate(new CategoryQueryDTO { Search = "Books" }).IsValid);
             Assert.False(validator.Validate(new CategoryQueryDTO { PageNumber = 0 }).IsValid);
+        }
+
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void Status_ValidCategory_Passes(bool isActive)
+        {
+            Assert.True(new CategoryStatusDTOValidator().Validate(new CategoryStatusDTO { CategoryId = 17, IsActive = isActive }).IsValid);
+        }
+
+        [Fact]
+        public void Status_NoCategory_FailsWithItsMessage()
+        {
+            Assert.Equal(DonorMessages.CategoryRequired, Assert.Single(new CategoryStatusDTOValidator().Validate(new CategoryStatusDTO { IsActive = true }).Errors).ErrorMessage);
         }
     }
 }

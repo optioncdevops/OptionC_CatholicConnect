@@ -34,7 +34,10 @@ if ($database -ne 'optionccom_ed') { throw "The Donor connection string points a
 $keyLine = $secrets | Where-Object { $_ -like 'PaymentGateway:WebhookPathKey*' } | Select-Object -First 1
 if (-not $keyLine) { throw 'PaymentGateway:WebhookPathKey is not in the user-secrets of the Donor API project.' }
 $pathKey = $keyLine.Substring($keyLine.IndexOf('=') + 1).Trim()
-$secrets = $null; $keyLine = $null; $line = $null
+$phraseLine = $secrets | Where-Object { $_ -like 'MattMoney:OrgKeyEncryptionKey*' } | Select-Object -First 1
+if (-not $phraseLine) { throw 'MattMoney:OrgKeyEncryptionKey is not in the user-secrets of the Donor API project.' }
+$passphrase = $phraseLine.Substring($phraseLine.IndexOf('=') + 1).Trim()
+$secrets = $null; $keyLine = $null; $line = $null; $phraseLine = $null
 
 function Invoke-Sql([string]$query)
 {
@@ -119,7 +122,7 @@ $pass = @{ sa = New-Password; admin = New-Password; adminB = New-Password; donor
 $mail = @{ sa = "$tag.sa$domain"; admin = "$tag.admin$domain"; adminB = "$tag.adminb$domain"; donor = "$tag.donor$domain"; donor2 = "$tag.donor2$domain" }
 $today = (Get-Date).Date
 $day = { param([int]$offset) $today.AddDays($offset).ToString('yyyy-MM-dd') }
-$legacyQuery = "SELECT CONCAT(COUNT(*), ':', CHECKSUM_AGG(CHECKSUM(DonationId, PaymentStatusId, ProviderReference, FailedReason, IsDeleted, Amount)), ':', (SELECT COUNT(*) FROM dbo.RecurringTransactions), ':', (SELECT COUNT(*) FROM Donor.Prayers), ':', (SELECT COUNT(*) FROM dbo.MattMoneyDetails), ':', (SELECT CHECKSUM_AGG(CHECKSUM(OrganizationId, MMOrganizationId, IsAchEnable)) FROM dbo.MattMoneyDetails), ':', (SELECT COUNT(*) FROM Donor.PaymentOrganization), ':', (SELECT COUNT(*) FROM Donor.PaymentMethod), ':', (SELECT COUNT(*) FROM Donor.PaymentRefund)) FROM Donor.Donations"
+$legacyQuery = "SELECT CONCAT(COUNT(*), ':', CHECKSUM_AGG(CHECKSUM(DonationId, PaymentStatusId, ProviderReference, FailedReason, IsDeleted, Amount)), ':', (SELECT COUNT(*) FROM dbo.RecurringTransactions), ':', (SELECT COUNT(*) FROM Donor.Prayers), ':', (SELECT COUNT(*) FROM dbo.MattMoneyDetails), ':', (SELECT CHECKSUM_AGG(CHECKSUM(OrganizationId, MMOrganizationId, IsAchEnable)) FROM dbo.MattMoneyDetails), ':', (SELECT COUNT(*) FROM dbo.OrganizationPayment), ':', (SELECT COUNT(*) FROM Donor.PaymentMethod), ':', (SELECT COUNT(*) FROM Donor.PaymentRefund)) FROM Donor.Donations"
 $legacyChecksum = Get-SqlValue $legacyQuery
 
 try
@@ -171,14 +174,15 @@ SELECT CONCAT(@A, '|', @B, '|', @Donor, '|', @GA, '|', @GB, '|', (SELECT TOP (1)
     $eventB = [int](Invoke-Api 'POST' 'Event/Create' $otherForm $adminBToken).Data.eventId
     $categoryA = [int](Invoke-Api 'POST' 'Category/Create' @{ categoryName = "E2E Fund $tag" } $adminToken).Data.categoryId
     $categoryB = [int](Invoke-Api 'POST' 'Category/Create' @{ categoryName = "E2E Other Fund $tag" } $adminBToken).Data.categoryId
-    # Payment Settings of A (a stub OrgKey, sent back as Custom1 by the webhook cases) and the donor's stub card for A (his first: Primary)
+    # Payment settings of A (a stub OrgKey, sent back as Custom1 by the webhook cases), saved as the Acutis portal saves them since 2026-12-01
+    # (dbo.usp_OrganizationPayment_Manage ActionId 3, script 071, with Donor's passphrase), and the donor's stub card for A (his first: Primary)
     $orgKey = "stub-org-key-$tag"
-    $settings = Invoke-Api 'POST' 'PaymentSettings/Save' @{ providerOrganizationId = 990000 + (Get-Random -Minimum 1 -Maximum 9999); orgKey = $orgKey; isCardEnabled = $true; isAchEnabled = $true } $adminToken
+    $settings = (Invoke-Sql "DECLARE @r TABLE (Outcome int, OrganizationId int, CanPay bit); INSERT @r EXEC dbo.usp_OrganizationPayment_Manage @ActionId = 3, @OrganizationId = $orgA, @ProviderOrganizationId = $(990000 + (Get-Random -Minimum 1 -Maximum 9999)), @OrgKey = N'$orgKey', @EncryptionKey = N'$($passphrase.Replace("'", "''"))', @IsCardEnabled = 1, @IsAchEnabled = 1, @UserId = -1; SELECT CONCAT(Outcome, '|', CAST(CanPay AS int)) FROM @r;" | Select-Object -First 1)
     $card = New-Card; $card.organizationId = $orgA
     $added = Invoke-Api 'POST' 'PaymentMethod/Add' $card $donorToken
     $cardId = [int]$added.Data.paymentMethodId
     $pay = @{ paymentMethodId = $cardId }
-    Add-Case 'G3-00' 'Setup: three tokens (the SuperAdmin is refused at sign-in: role retired, script 070), organisations A and B, the donor''s joined group of A, a group of B, a fund-raising and a plain event of A, an event of B, a category of A and of B, Payment Settings of A, the donor''s stub card for A (Primary)' 'all ids; settings 201; card 201 Primary' "tokens $([bool]$saToken)/$([bool]$adminToken)/$([bool]$adminBToken)/$([bool]$donorToken) events $giftEvent/$plainEvent/$eventB categories $categoryA/$categoryB/$globalCategory groups $groupA/$groupB; settings $($settings.Status); card $($added.Status) $cardId Primary $($added.Data.isPrimary)" (-not [bool]$saToken -and [bool]$adminToken -and [bool]$adminBToken -and [bool]$donorToken -and $giftEvent -gt 0 -and $plainEvent -gt 0 -and $eventB -gt 0 -and $categoryA -gt 0 -and $categoryB -gt 0 -and $globalCategory -gt 0 -and $settings.Status -eq 201 -and $added.Status -eq 201 -and $cardId -gt 0 -and $added.Data.isPrimary -eq $true)
+    Add-Case 'G3-00' 'Setup: three tokens (the SuperAdmin is refused at sign-in: role retired, script 070), organisations A and B, the donor''s joined group of A, a group of B, a fund-raising and a plain event of A, an event of B, a category of A and of B, payment settings of A, the donor''s stub card for A (Primary)' 'all ids; settings 201; card 201 Primary' "tokens $([bool]$saToken)/$([bool]$adminToken)/$([bool]$adminBToken)/$([bool]$donorToken) events $giftEvent/$plainEvent/$eventB categories $categoryA/$categoryB/$globalCategory groups $groupA/$groupB; settings $settings; card $($added.Status) $cardId Primary $($added.Data.isPrimary)" (-not [bool]$saToken -and [bool]$adminToken -and [bool]$adminBToken -and [bool]$donorToken -and $giftEvent -gt 0 -and $plainEvent -gt 0 -and $eventB -gt 0 -and $categoryA -gt 0 -and $categoryB -gt 0 -and $globalCategory -gt 0 -and $settings -eq '1|1' -and $added.Status -eq 201 -and $cardId -gt 0 -and $added.Data.isPrimary -eq $true)
     #endregion
 
     #region Giving
@@ -524,7 +528,7 @@ DELETE FROM Donor.MyWishlist WHERE DonorId IN (SELECT UserId FROM @Users);
 DELETE FROM Donor.Donations WHERE DonorId IN (SELECT UserId FROM @Users);
 DELETE FROM dbo.RecurringTransactions WHERE DonorId IN (SELECT UserId FROM @Users);
 DELETE FROM Donor.PaymentMethod WHERE DonorId IN (SELECT UserId FROM @Users);
-DELETE FROM Donor.PaymentOrganization WHERE OrganizationId IN (SELECT OrganizationId FROM @Orgs);
+DELETE FROM dbo.OrganizationPayment WHERE OrganizationId IN (SELECT OrganizationId FROM @Orgs);
 DELETE FROM dbo.MattMoneyDetails WHERE OrganizationId IN (SELECT OrganizationId FROM @Orgs);
 DELETE c FROM Donor.Ref_InHandCashDetails AS c INNER JOIN Donor.InKindOrCashInHand AS h ON h.InHandId = c.Ref_InHandId WHERE h.OrganizationId IN (SELECT OrganizationId FROM @Orgs);
 DELETE q FROM Donor.Ref_InHandChequeDetails AS q INNER JOIN Donor.InKindOrCashInHand AS h ON h.InHandId = q.Ref_InHandId WHERE h.OrganizationId IN (SELECT OrganizationId FROM @Orgs);
@@ -538,7 +542,7 @@ DELETE r FROM Donor.Ref_DonorDetails AS r INNER JOIN dbo.UserDetails AS u ON u.U
 DELETE FROM dbo.UserDetails WHERE Email LIKE '$tag.%$domain';
 DELETE FROM dbo.Organizations WHERE OrganizationId IN (SELECT OrganizationId FROM @Orgs);
 COMMIT TRANSACTION;
-SELECT CAST((SELECT COUNT(*) FROM Donor.Donations WHERE DonorId IN (SELECT UserId FROM @Users)) + (SELECT COUNT(*) FROM Donor.Prayers WHERE DonorId IN (SELECT UserId FROM @Users)) + (SELECT COUNT(*) FROM Donor.MyWishlist WHERE DonorId IN (SELECT UserId FROM @Users)) + (SELECT COUNT(*) FROM dbo.RecurringTransactions WHERE DonorId IN (SELECT UserId FROM @Users)) + (SELECT COUNT(*) FROM Donor.PaymentCallback WHERE ProviderReference = 'STUB-UNKNOWN-$tag') + (SELECT COUNT(*) FROM Donor.PaymentMethod WHERE DonorId IN (SELECT UserId FROM @Users)) + (SELECT COUNT(*) FROM Donor.PaymentOrganization WHERE OrganizationId IN (SELECT OrganizationId FROM @Orgs)) + (SELECT COUNT(*) FROM dbo.MattMoneyDetails WHERE OrganizationId IN (SELECT OrganizationId FROM @Orgs)) + (SELECT COUNT(*) FROM Donor.GroupsDetails WHERE GroupName LIKE 'E2E % $tag') + (SELECT COUNT(*) FROM Donor.Event WHERE EventName LIKE 'E2E % $tag') + (SELECT COUNT(*) FROM Donor.OrgDonationPurposeCategory WHERE CategoryName LIKE '%$tag%') + (SELECT COUNT(*) FROM dbo.UserDetails WHERE Email LIKE '$tag.%$domain') + (SELECT COUNT(*) FROM dbo.Organizations WHERE OrganizationName LIKE 'E2E Org % $tag') AS varchar(12));
+SELECT CAST((SELECT COUNT(*) FROM Donor.Donations WHERE DonorId IN (SELECT UserId FROM @Users)) + (SELECT COUNT(*) FROM Donor.Prayers WHERE DonorId IN (SELECT UserId FROM @Users)) + (SELECT COUNT(*) FROM Donor.MyWishlist WHERE DonorId IN (SELECT UserId FROM @Users)) + (SELECT COUNT(*) FROM dbo.RecurringTransactions WHERE DonorId IN (SELECT UserId FROM @Users)) + (SELECT COUNT(*) FROM Donor.PaymentCallback WHERE ProviderReference = 'STUB-UNKNOWN-$tag') + (SELECT COUNT(*) FROM Donor.PaymentMethod WHERE DonorId IN (SELECT UserId FROM @Users)) + (SELECT COUNT(*) FROM dbo.OrganizationPayment WHERE OrganizationId IN (SELECT OrganizationId FROM @Orgs)) + (SELECT COUNT(*) FROM dbo.MattMoneyDetails WHERE OrganizationId IN (SELECT OrganizationId FROM @Orgs)) + (SELECT COUNT(*) FROM Donor.GroupsDetails WHERE GroupName LIKE 'E2E % $tag') + (SELECT COUNT(*) FROM Donor.Event WHERE EventName LIKE 'E2E % $tag') + (SELECT COUNT(*) FROM Donor.OrgDonationPurposeCategory WHERE CategoryName LIKE '%$tag%') + (SELECT COUNT(*) FROM dbo.UserDetails WHERE Email LIKE '$tag.%$domain') + (SELECT COUNT(*) FROM dbo.Organizations WHERE OrganizationName LIKE 'E2E Org % $tag') AS varchar(12));
 "@
     $left = Get-SqlValue $cleanup
     $legacyAfter = Get-SqlValue $legacyQuery

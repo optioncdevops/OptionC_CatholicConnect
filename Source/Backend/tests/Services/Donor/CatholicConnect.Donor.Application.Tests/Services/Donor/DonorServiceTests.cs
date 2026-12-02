@@ -18,7 +18,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Donor
 
         private static DonorCreateDTO Form()
         {
-            return new DonorCreateDTO { FirstName = "First", LastName = "Last", Email = "user@example.org", PhoneNumber = "5551234567", Password = "N3w!Password" };
+            return new DonorCreateDTO { FirstName = "First", LastName = "Last", Email = "user@example.org", PhoneNumber = "5551234567", Password = "N3w!Password", RoleId = (int)DonorRole.Donor };
         }
 
         [Fact]
@@ -120,25 +120,6 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Donor
             _repository.Throws = true;
 
             var result = await Service().GetGroupMembersAsync(3);
-
-            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
-        }
-
-        [Fact]
-        public async Task GetRightsAsync_Page_ReturnsIt()
-        {
-            var result = await Service().GetRightsAsync(new DonorQueryDTO());
-
-            Assert.Equal(ErrorCodes.Success, result.StatusCode);
-            Assert.IsType<PagedResult<DonorRightResult>>(result.ResultData);
-        }
-
-        [Fact]
-        public async Task GetRightsAsync_RepositoryThrows_ReturnsInternalServerError()
-        {
-            _repository.Throws = true;
-
-            var result = await Service().GetRightsAsync(new DonorQueryDTO());
 
             Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
         }
@@ -313,26 +294,32 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Donor
             Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
         }
 
-        [Fact]
-        public async Task SaveRightsAsync_Rows_ReturnsUpdated()
+        [Theory]
+        [InlineData(DirectoryOutcome.Done, ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully)]
+        [InlineData(DirectoryOutcome.NotFound, ErrorCodes.NotFound, ErrorMessages.NoRecordFound)]
+        [InlineData(DirectoryOutcome.NotADonor, ErrorCodes.UnprocessableEntity, DonorMessages.StatusNotSettable)]
+        [InlineData(DirectoryOutcome.EmailInUse, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
+        public async Task ChangeStatusAsync_Outcome_ReturnsItsStatusAndMessage(DirectoryOutcome outcome, int status, string message)
         {
-            var input = new DonorAccessDTO { Items = [new DonorAccessItemDTO { UserId = 5, IsDmsAccess = false }] };
+            _repository.Outcome = (int)outcome;
+            var input = new DonorStatusDTO { DonorId = 5, IsActive = false };
 
-            var result = await Service().SaveRightsAsync(input);
+            var result = await Service().ChangeStatusAsync(input);
 
-            Assert.Equal(ErrorCodes.Success, result.StatusCode);
-            Assert.Equal(ErrorMessages.UpdatedSuccessfully, result.StatusMessage);
+            Assert.Equal(status, result.StatusCode);
+            Assert.Equal(message, result.StatusMessage);
             Assert.Same(input, _repository.LastInput);
         }
 
         [Fact]
-        public async Task SaveRightsAsync_RepositoryThrows_ReturnsInternalServerError()
+        public async Task ChangeStatusAsync_RepositoryThrows_ReturnsInternalServerError()
         {
             _repository.Throws = true;
 
-            var result = await Service().SaveRightsAsync(new DonorAccessDTO());
+            var result = await Service().ChangeStatusAsync(new DonorStatusDTO { DonorId = 5, IsActive = true });
 
             Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
         }
 
         [Theory]

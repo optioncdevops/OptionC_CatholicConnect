@@ -6,6 +6,8 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
     /// </summary>
     public static class ParishAcutisErrorCodes
     {
+        /// <summary>A provider the service calls (MattMoney) did not answer or answered with an unexpected status (HTTP 503).</summary>
+        public const int ServiceUnavailable = 503;
     }
 
     /// <summary>
@@ -1156,5 +1158,20 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
 
         /// <summary>Saving the organisation access rights (optionccom_ed) failed with an exception.</summary>
         public const string SaveOrganizationAccessRightsFailed = "Error while saving the organization access rights for user {UserId}";
+
+        /// <summary>Reading the payment settings of an organisation (optionccom_ed) failed with an exception.</summary>
+        public const string GetOrganizationPaymentFailed = "Error while reading the payment settings of organization {Id}";
+
+        /// <summary>Saving the payment settings of an organisation failed with an exception (the keys are never logged).</summary>
+        public const string SaveOrganizationPaymentFailed = "Error while saving the payment settings of organization {Id} for user {UserId}";
+
+        /// <summary>MattMoney:BaseUrl or MattMoney:OrgKeyEncryptionKey is missing or too short, so payment settings cannot be saved.</summary>
+        public const string OrganizationPaymentSettingsMissing = "The MattMoney settings (BaseUrl, OrgKeyEncryptionKey of at least 32 characters) are missing; the payment settings of organization {Id} were not saved";
+
+        /// <summary>MattMoney's health check answered with an HTTP error while an OrgKey was checked (the key is never logged).</summary>
+        public const string MattMoneyKeyCheckFailed = "MattMoney answered HTTP {StatusCode} to an OrgKey check";
+
+        /// <summary>MattMoney could not be reached while an OrgKey was checked.</summary>
+        public const string MattMoneyUnavailable = "MattMoney could not be reached while the payment settings of organization {Id} were saved";
     }
 }

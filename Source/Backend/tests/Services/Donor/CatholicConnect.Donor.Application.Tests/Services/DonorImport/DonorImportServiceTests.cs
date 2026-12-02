@@ -31,17 +31,62 @@ namespace CatholicConnect.Donor.Application.Tests.Services.DonorImport
         }
 
         [Fact]
-        public void GetTemplate_ReturnsAWorkbookWithThe19Headers()
+        public async Task GetTemplateAsync_ReturnsAWorkbookWithThe20HeadersAndTheCountries()
         {
-            var result = Service().GetTemplate();
+            var result = await Service().GetTemplateAsync();
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             var file = Assert.IsType<FileDownloadResult>(result.ResultData);
             Assert.Equal("DonorImport.xlsx", file.FileName);
             Assert.Equal(DonorImportLimits.ContentType, file.ContentType);
-            var sheet = new ExcelWorkbookService().ReadFirstSheet(new MemoryStream(file.Content), 2, 19);
+            var sheet = new ExcelWorkbookService().ReadFirstSheet(new MemoryStream(file.Content), 2, 20);
             Assert.Equal(DonorImportLimits.Headers, sheet.Rows[0]);
-            Assert.Equal(19, DonorImportLimits.Headers.Count);
+            Assert.Equal(20, DonorImportLimits.Headers.Count);
+            Assert.Equal("Physical Country (see Countries sheet)", DonorImportLimits.Headers[12]);
+            using var workbook = BSoft.XlsxForge.WorkbookObjectModel.Workbook.Open(new MemoryStream(file.Content));
+            var countries = workbook.Worksheets[2];
+            Assert.Equal(DonorImportLimits.CountriesSheetName, countries.Name);
+            Assert.Equal(DonorImportLimits.CountriesHeader, countries.Cells[1, 1].Value?.ToString());
+            Assert.Equal("New York", countries.Cells[2, 1].Value?.ToString());
+            Assert.Equal("California", countries.Cells[3, 1].Value?.ToString());
+        }
+
+        [Fact]
+        public async Task GetTemplateAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _lookup.Throws = true;
+
+            var result = await Service().GetTemplateAsync();
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+        }
+
+        [Theory]
+        [InlineData("new york", "New York")]
+        [InlineData("CA", "California")]
+        public async Task Validate_CountryByNameOrCode_IsNormalisedAndSaved(string text, string expected)
+        {
+            object?[] row = ImportWorkbooks.Row();
+            row[12] = text;
+
+            var result = await Validate(ImportWorkbooks.Header, row);
+
+            var preview = Assert.Single(Preview(result).Rows);
+            Assert.Empty(preview.Errors);
+            Assert.Equal(expected, preview.PhysicalCountry);
+        }
+
+        [Fact]
+        public async Task Validate_UnknownCountry_IsARowError()
+        {
+            object?[] row = ImportWorkbooks.Row();
+            row[12] = "Atlantis";
+
+            var result = await Validate(ImportWorkbooks.Header, row);
+
+            var error = Assert.Single(Assert.Single(Preview(result).Rows).Errors);
+            Assert.Equal("physicalCountry", error.Field);
+            Assert.Equal(DonorMessages.ImportCountryInvalid, error.Message);
         }
 
         [Fact]
@@ -171,8 +216,8 @@ namespace CatholicConnect.Donor.Application.Tests.Services.DonorImport
         {
             object?[] row = ImportWorkbooks.Row();
             row[5] = "555.123.4567";
-            row[12] = "(555) 222-3333";
-            row[13] = "555 444";
+            row[13] = "(555) 222-3333";
+            row[14] = "555 444";
 
             var result = await Validate(ImportWorkbooks.Header, row);
 
@@ -200,7 +245,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services.DonorImport
         [Fact]
         public async Task Validate_RequiredFieldsMissing_AreRowErrors()
         {
-            object?[] row = [.. Enumerable.Repeat<object?>("", 19)];
+            object?[] row = [.. Enumerable.Repeat<object?>("", 20)];
             row[7] = "1 Main St";
 
             var result = await Validate(ImportWorkbooks.Header, row);
@@ -214,7 +259,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services.DonorImport
         public async Task Validate_LongTextIsNotTruncatedButRefused()
         {
             object?[] row = ImportWorkbooks.Row();
-            row[14] = new string('a', 201);
+            row[15] = new string('a', 201);
 
             var result = await Validate(ImportWorkbooks.Header, row);
 
@@ -237,8 +282,8 @@ namespace CatholicConnect.Donor.Application.Tests.Services.DonorImport
         [Fact]
         public async Task Validate_EmptyRows_AreSkipped()
         {
-            object?[] empty = [.. Enumerable.Repeat<object?>("", 19)];
-            object?[] spaces = [.. Enumerable.Repeat<object?>("   ", 19)];
+            object?[] empty = [.. Enumerable.Repeat<object?>("", 20)];
+            object?[] spaces = [.. Enumerable.Repeat<object?>("   ", 20)];
 
             var result = await Validate(ImportWorkbooks.Header, empty, ImportWorkbooks.Row("a@e2e.catholicconnect.local"), spaces, ImportWorkbooks.Row("b@e2e.catholicconnect.local"));
 
@@ -347,6 +392,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services.DonorImport
             row.JoinDate = "2020-03-04";
             row.PhysicalState = "ca";
             row.HomeNumber = "(555) 222-3333";
+            row.PhysicalCountry = "California";
 
             var result = await Service().CommitAsync(new DonorImportCommitDTO { Rows = [row, new DonorImportRowDTO()] });
 
@@ -358,6 +404,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services.DonorImport
             Assert.Equal(new DateOnly(1990, 1, 2), record.DateOfBirth);
             Assert.Equal(new DateOnly(2020, 3, 4), record.JoinDate);
             Assert.Equal("CA", record.StateAbbr);
+            Assert.Equal(5, record.CountryId);
             Assert.Equal("5552223333", record.HomeNumber);
             Assert.Null(record.WorkNumber);
         }

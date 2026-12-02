@@ -3,7 +3,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { NativeSelect } from '@app/components/form'
+import { Select } from '@app/components/formControls'
 import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Badge } from '@app/components/ui'
 import { downloadBlob } from '@app/utilities/downloadFile'
@@ -72,14 +72,14 @@ export default function DonorGroupReportPage() {
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(picker.error ?? error)}</Alert>
       </Show>
       <FilterBar actions={<ReportActions compact onExport={handleExport} exporting={exportReport.isPending} />}>
-        <NativeSelect
+        <Select
           id="ddlGroup"
           label="Group"
           placeholder="All"
           options={options}
           disabled={picker.isLoading}
           value={groupText}
-          onChange={(e) => { handleGroup(e.target.value) }}
+          onChange={(value) => { handleGroup(value ?? '') }}
         />
       </FilterBar>
       <DataTable
