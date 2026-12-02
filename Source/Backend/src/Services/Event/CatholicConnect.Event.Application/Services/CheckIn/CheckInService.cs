@@ -18,9 +18,9 @@ namespace CatholicConnect.Event.Application.Services.CheckIn
         /// Purpose: The Check-In page list with the check-in status filter.
         /// Request Flow: CheckInController.GetCheckIns() -> CheckInService.GetCheckInListAsync() -> IAttendeeRepository.GetAttendeeListAsync().
         /// Validation Details: AttendeeQueryDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: The same list as the Attendees page; an event of another parish answers NotFound with "No Record Found.".
+        /// Business Logic: The same list as the Attendees page; an event of another parish answers NotFound with "No record found.".
         /// Repository Interaction: Calls IAttendeeRepository.GetAttendeeListAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the page; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the page; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="query">The event, paging, search, sort and filter values.</param>
         /// <returns>ResultArgs containing the page.</returns>
@@ -64,7 +64,7 @@ namespace CatholicConnect.Event.Application.Services.CheckIn
         /// Purpose: The scan box.
         /// Request Flow: CheckInController.CheckIn() -> CheckInService.CheckInAsync() -> IAttendeeRepository.CheckInByCodeAsync().
         /// Validation Details: CheckInDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Success with "Checked In Successfully." and the attendee; NotFound with "No Attendee Found For This Code." for a code that is not one of this event; Conflict for an attendee already checked in (-15, with the attendee) or a Completed event (-6).
+        /// Business Logic: Success with "Checked in successfully." and the attendee; NotFound with "No attendee found for this code." for a code that is not one of this event; Conflict for an attendee already checked in (-15, with the attendee) or a Completed event (-6).
         /// Repository Interaction: Calls IAttendeeRepository.CheckInByCodeAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; InternalServerError (logged).
         /// </remarks>
@@ -172,7 +172,7 @@ namespace CatholicConnect.Event.Application.Services.CheckIn
         /// Purpose: The Undo Check-In row action.
         /// Request Flow: CheckInController.UndoCheckIn() -> CheckInService.UndoCheckInAsync() -> IAttendeeRepository.UndoCheckInAsync().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: Success with "Check-In Undone Successfully." and the attendee; NotFound; Conflict for an attendee who is not checked in (-21) or a Completed event (-6).
+        /// Business Logic: Success with "Check-in undone successfully." and the attendee; NotFound; Conflict for an attendee who is not checked in (-21) or a Completed event (-6).
         /// Repository Interaction: Calls IAttendeeRepository.UndoCheckInAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; InternalServerError (logged).
         /// </remarks>

@@ -28,20 +28,20 @@ export const SPONSOR_FILE_LIMITS = Object.freeze({
 
 /** The texts of the form rules: the same as the API validator. */
 export const SPONSOR_MESSAGES = Object.freeze({
-  nameRequired: 'Sponsor Name Is Required.',
-  nameTooLong: 'Sponsor Name Must Be At Most 100 Characters.',
+  nameRequired: 'Sponsor name is required.',
+  nameTooLong: 'Sponsor name must be at most 100 characters.',
   nameInvalid: 'Sponsor Name Cannot Contain The Characters < Or >.',
-  sponsorshipTypeInvalid: 'Select A Valid Type Of Sponsorship.',
-  donationTypeInvalid: 'Type Of Donation Must Be Amount Or In Kind Gifts.',
-  amountRequired: 'Donation Amount Is Required.',
+  sponsorshipTypeInvalid: 'Select a valid type of sponsorship.',
+  donationTypeInvalid: 'Type of donation must be amount or in kind gifts.',
+  amountRequired: 'Donation amount is required.',
   amountRange: 'Donation Amount Must Be Greater Than 0 And At Most 9,999,999.99.',
-  itemNameRequired: 'Item Name Is Required For In Kind Gifts.',
-  itemNameTooLong: 'Item Name Must Be At Most 150 Characters.',
-  itemCountRequired: 'Item Count Is Required.',
-  itemCountRange: 'Item Count Must Be Between 1 And 99,999,999.',
-  logoType: 'Only PNG, JPEG Or GIF Images Are Allowed.',
-  logoSize: 'The Logo Must Be At Most 1 MB.',
-  fileNameTooLong: 'The File Name Must Be At Most 100 Characters.',
+  itemNameRequired: 'Item name is required for in kind gifts.',
+  itemNameTooLong: 'Item name must be at most 150 characters.',
+  itemCountRequired: 'Item count is required.',
+  itemCountRange: 'Item count must be between 1 and 99,999,999.',
+  logoType: 'Only PNG, JPEG or GIF images are allowed.',
+  logoSize: 'The logo must be at most 1 MB.',
+  fileNameTooLong: 'The file name must be at most 100 characters.',
 } as const)
 
 /**

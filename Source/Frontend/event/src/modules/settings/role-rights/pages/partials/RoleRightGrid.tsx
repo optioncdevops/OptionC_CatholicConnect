@@ -77,7 +77,7 @@ export function RoleRightGrid({ roleId, canWrite, pageTitle }: RoleRightGridProp
 
   //#region Render
   return (
-    <Form id="formRoleRight" onSubmit={(e) => { e.preventDefault(); void save() }} error={formError} errorTitle={pageTitle}>
+    <Form id="formRoleRight" onSubmit={(e) => { e.preventDefault(); void save() }} dirty={Object.keys(changes).length > 0} submitting={update.isPending} error={formError} errorTitle={pageTitle}>
       <Stack gap={3}>
         <DataTable
           id="tblRoleRights"

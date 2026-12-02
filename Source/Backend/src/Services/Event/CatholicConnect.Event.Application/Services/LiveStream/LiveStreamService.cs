@@ -17,9 +17,9 @@ namespace CatholicConnect.Event.Application.Services.LiveStream
         /// Purpose: Fill the Live Streaming page (the online flag, the time zone and the event's start and end for the form).
         /// Request Flow: LiveStreamController.GetLiveStreams() -> LiveStreamService.GetLiveStreamListAsync() -> ILiveStreamRepository.GetLiveStreamListAsync().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: An event of another parish (no header) answers NotFound with "No Record Found."; the list is bounded at 50 streams (rule 0.28.2).
+        /// Business Logic: An event of another parish (no header) answers NotFound with "No record found."; the list is bounded at 50 streams (rule 0.28.2).
         /// Repository Interaction: Calls ILiveStreamRepository.GetLiveStreamListAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the LiveStreamListResult; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the LiveStreamListResult; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="eventId">The event identifier.</param>
         /// <returns>ResultArgs containing the list.</returns>
@@ -58,9 +58,9 @@ namespace CatholicConnect.Event.Application.Services.LiveStream
         /// Purpose: Fill the edit form.
         /// Request Flow: LiveStreamController.GetLiveStreamById() -> LiveStreamService.GetLiveStreamByIdAsync() -> ILiveStreamRepository.GetLiveStreamByIdAsync().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: A stream of another event or parish answers NotFound with "No Record Found.".
+        /// Business Logic: A stream of another event or parish answers NotFound with "No record found.".
         /// Repository Interaction: Calls ILiveStreamRepository.GetLiveStreamByIdAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the LiveStreamResult; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the LiveStreamResult; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="eventId">The event identifier.</param>
         /// <param name="id">The live stream identifier.</param>
@@ -100,10 +100,10 @@ namespace CatholicConnect.Event.Application.Services.LiveStream
         /// Purpose: The join links of My Events in the participant portal (phase 5 item E-A.42, decision P7-12).
         /// Request Flow: ParticipantBookingController.GetMyLiveStreams() -> LiveStreamService.GetMyLiveStreamsAsync() -> ILiveStreamRepository.GetParticipantLiveStreamsAsync().
         /// Validation Details: The request must carry a participant (UserContextData.UserId of the participant token).
-        /// Business Logic: A booking of another participant, or one that is Pending Payment or Cancelled, answers NotFound with "No Record Found."; the join link and the
+        /// Business Logic: A booking of another participant, or one that is Pending Payment or Cancelled, answers NotFound with "No record found."; the join link and the
         /// passcode reach only a participant with a Confirmed booking.
         /// Repository Interaction: Calls ILiveStreamRepository.GetParticipantLiveStreamsAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the ParticipantLiveStreamResult; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the ParticipantLiveStreamResult; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="bookingId">The booking identifier.</param>
         /// <returns>ResultArgs containing the streams.</returns>
@@ -146,7 +146,7 @@ namespace CatholicConnect.Event.Application.Services.LiveStream
         /// Purpose: Save the add form.
         /// Request Flow: LiveStreamController.SaveLiveStream() -> LiveStreamService.AddLiveStreamAsync() -> ILiveStreamRepository.AddLiveStreamAsync().
         /// Validation Details: LiveStreamDTOValidator ran before the action (https link, lengths, end after start); the request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Created with the new id and "Saved Successfully.", NotFound for an event that is not of the parish, Conflict for a
+        /// Business Logic: Maps the procedure outcome: Created with the new id and "Saved successfully.", NotFound for an event that is not of the parish, Conflict for a
         /// Completed event, an event that is not online or the 50-stream limit, UnprocessableEntity for a stream that is not within the event's start and end.
         /// Repository Interaction: Calls ILiveStreamRepository.AddLiveStreamAsync().
         /// Response Details: Created; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
@@ -202,7 +202,7 @@ namespace CatholicConnect.Event.Application.Services.LiveStream
         /// Purpose: Save the edit form (the row only; no second meeting is created, legacy defect 18).
         /// Request Flow: LiveStreamController.UpdateLiveStream() -> LiveStreamService.UpdateLiveStreamAsync() -> ILiveStreamRepository.UpdateLiveStreamAsync().
         /// Validation Details: LiveStreamDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Success with "Updated Successfully.", NotFound for an event or stream that is not of the parish, Conflict for a
+        /// Business Logic: Maps the procedure outcome: Success with "Updated successfully.", NotFound for an event or stream that is not of the parish, Conflict for a
         /// Completed event or an event that is not online, UnprocessableEntity for a stream that is not within the event's start and end.
         /// Repository Interaction: Calls ILiveStreamRepository.UpdateLiveStreamAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
@@ -258,7 +258,7 @@ namespace CatholicConnect.Event.Application.Services.LiveStream
         /// Purpose: The delete button of a live stream.
         /// Request Flow: LiveStreamController.DeleteLiveStream() -> LiveStreamService.DeleteLiveStreamAsync() -> ILiveStreamRepository.DeleteLiveStreamAsync().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Success with "Deleted Successfully.", NotFound, Conflict for a Completed event.
+        /// Business Logic: Maps the procedure outcome: Success with "Deleted successfully.", NotFound, Conflict for a Completed event.
         /// Repository Interaction: Calls ILiveStreamRepository.DeleteLiveStreamAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; InternalServerError (logged).
         /// </remarks>

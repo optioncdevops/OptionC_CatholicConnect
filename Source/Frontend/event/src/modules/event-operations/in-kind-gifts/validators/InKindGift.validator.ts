@@ -4,7 +4,7 @@ import { isFutureIsoDate } from '@app/utilities/dateFormat'
 /** The column sizes and ranges of Event.InKindItem and Event.InKindGift (`InKindLimits` of the Event API); the API validator is authoritative. */
 export const INKIND_FIELD_LIMITS = Object.freeze({
   itemName: 50,
-  requiredMin: 0,
+  requiredMin: 1,
   quantityMin: 1,
   quantityMax: 99999,
   donorName: 100,
@@ -13,12 +13,12 @@ export const INKIND_FIELD_LIMITS = Object.freeze({
 
 /** The texts of the form rules: the same as the API validators (`InKindItemDTOValidator`, `InKindGiftDTOValidator`). */
 export const INKIND_MESSAGES = Object.freeze({
-  itemNameRequired: 'Item Name Is Required And Must Be At Most 50 Characters.',
-  requiredQuantityInvalid: 'Required Quantity Must Be A Whole Number Between 0 And 99,999.',
-  donorNameRequired: 'Donor Name Is Required And Must Be At Most 100 Characters.',
-  donorRoleTooLong: 'Role Must Be At Most 50 Characters.',
-  quantityInvalid: 'Quantity Must Be A Whole Number Between 1 And 99,999.',
-  giftDateInvalid: 'Gift Date Is Required And Cannot Be In The Future.',
+  itemNameRequired: 'Item name is required and must be at most 50 characters.',
+  requiredQuantityInvalid: 'Required quantity must be a whole number between 1 and 99,999.',
+  donorNameRequired: 'Donor name is required and must be at most 100 characters.',
+  donorRoleTooLong: 'Role must be at most 50 characters.',
+  quantityInvalid: 'Quantity must be a whole number between 1 and 99,999.',
+  giftDateInvalid: 'Gift date is required and cannot be in the future.',
 } as const)
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/

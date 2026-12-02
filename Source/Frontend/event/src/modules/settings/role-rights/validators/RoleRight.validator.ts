@@ -5,9 +5,9 @@ export const ROLE_RIGHT_ACCESS = Object.freeze({ none: '0', readWrite: '1', read
 
 /** The messages of the User Rights page, the same texts as the server where the server has one. */
 export const ROLE_RIGHT_MESSAGES = Object.freeze({
-  roleRequired: 'Role Is Required.',
-  rightsRequired: 'At Least One Page Right Is Required.',
-  featureInvalid: 'Page Is Not Valid.',
+  roleRequired: 'Role is required.',
+  rightsRequired: 'At least one page right is required.',
+  featureInvalid: 'Page is not valid.',
   accessInvalid: 'Access Must Be None, Read Only Or Read/Write.',
   duplicate: 'A Page Appears More Than Once.',
 } as const)

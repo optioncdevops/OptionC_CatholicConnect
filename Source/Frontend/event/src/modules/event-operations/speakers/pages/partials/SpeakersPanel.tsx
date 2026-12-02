@@ -117,7 +117,7 @@ export function SpeakersPanel({ eventId, pageTitle }: SpeakersPanelProps) {
           id="dlgDeleteSpeaker"
           open={toDelete !== null}
           title="Delete Speaker"
-          message={toDelete ? `${speakerName(toDelete)} Will Be Deleted. This Cannot Be Undone.` : ''}
+          message={toDelete ? `${speakerName(toDelete)} will be deleted. This cannot be undone.` : ''}
           confirmLabel="Delete"
           tone="danger"
           loading={remove.isPending}

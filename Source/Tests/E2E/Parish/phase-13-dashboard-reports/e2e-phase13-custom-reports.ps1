@@ -210,7 +210,7 @@ SELECT 1;
     $s4 = Invoke-Api $BaseUrl 'POST' 'CustomReport' 'SaveCustomReport' @{ reportType = 1; name = ''; columnIds = @() } $tokens.admin
     $code = Get-Scalar "SELECT Code FROM Parish.CustomReport WHERE Id = $([int]$reportId)"
     $text = "$($s1.Status) $($s1.Message) $code; same name: $($s2.Status) $($s2.Message); staff column: $($s3.Status) $($s3.Message); empty: $($s4.Status) $((@($s4.Body.errors) | ForEach-Object { $_.message }) -join ' ')"
-    $expected = "201 Saved Successfully. CR/MR/0001; same name: 409 A Report With This Name Already Exists.; staff column: 422 A Selected Column Is Not Valid For The Report Type.; empty: 400 Report Name Is Required. Choose At Least One Column."
+    $expected = "201 Saved successfully. CR/MR/0001; same name: 409 A Report With This Name Already Exists.; staff column: 422 A Selected Column Is Not Valid For The Report Type.; empty: 400 Report Name Is Required. Choose At Least One Column."
     Add-Case 'E13F-05' 'Save: the code from the counter; a used name, a column of another type and an empty form refused with their messages' $expected $text ($text -eq $expected)
     #endregion
 
@@ -232,7 +232,7 @@ SELECT 1;
     $w1 = Invoke-Api $BaseUrl 'GET' 'CustomReport' 'PreviewCustomReport' $null $tokens.admin "?reportType=7&columnIds=$($columnIds['7:FirstName'])&columnIds=$($columnIds['7:City'])&pageNumber=1&pageSize=10"
     $age = [int]((Get-Scalar "SELECT DATEDIFF(YEAR, '1990-06-15', CAST(SYSUTCDATETIME() AS date)) - CASE WHEN DATEADD(YEAR, DATEDIFF(YEAR, '1990-06-15', CAST(SYSUTCDATETIME() AS date)), '1990-06-15') > CAST(SYSUTCDATETIME() AS date) THEN 1 ELSE 0 END"))
     $text = "update $($e1.Status) $($e1.Message): $(Get-Values $u2.Data) || family $($f1.Status): $(Get-Values $f2.Data) || women: $(Get-Values $w1.Data)"
-    $expected = "update 200 Updated Successfully.: Alpha, Ann, $age / Beta, Bob, 41 || family 201: Alpha, Ann Alpha, 1, 1 Main St / Beta, -, 1, PO Box 9 || women: Sara, Testville"
+    $expected = "update 200 Updated successfully.: Alpha, Ann, $age / Beta, Bob, 41 || family 201: Alpha, Ann Alpha, 1, 1 Main St / Beta, -, 1, PO Box 9 || women: Sara, Testville"
     Add-Case 'E13F-07' 'Update (rename, other columns, the age in completed years); a family report (the head, the live member count, the mailing address); religious women' $expected $text ($text -match '^update 200 Updated Successfully\.: Alpha, Ann, \d+ / Beta, Bob, \d+ \|\| family 201: Alpha, Ann Alpha, 1, 1 Main St / Beta, -, 1, PO Box 9 \|\| women: Sara, Testville$' -and $text -like "*Alpha, Ann, $age*")
     #endregion
 
@@ -262,7 +262,7 @@ SELECT 1;
     $n1 = Invoke-Api $BaseUrl 'POST' 'CustomReport' 'SaveCustomReport' @{ reportType = 1; name = 'Member Ages'; columnIds = @([int]$m.Last) } $tokens.admin
     $codes = (Invoke-Sql "SELECT r.Code FROM Parish.CustomReport r INNER JOIN dbo.Parish p ON p.Id = r.ParishId WHERE p.Code = N'$tag' ORDER BY r.Id" | Where-Object { $_ -and $_.Trim() } | ForEach-Object { $_.Trim() }) -join ', '
     $text = "delete $($d1.Status) $($d1.Message); read again $($d2.Status); the name again $($n1.Status); codes $codes"
-    $expected = 'delete 200 Deleted Successfully.; read again 404; the name again 201; codes CR/MR/0001, CR/FR/0002, CR/MR/0003'
+    $expected = 'delete 200 Deleted successfully.; read again 404; the name again 201; codes CR/MR/0001, CR/FR/0002, CR/MR/0003'
     Add-Case 'E13F-10' 'Delete: the report is gone, its name is free again and its code is never given again (the legacy reused the number)' $expected $text ($text -eq $expected)
     #endregion
 }

@@ -5,7 +5,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Wishlist
     /// add and the remove, and every path of the payment (an event or group that is not the caller's 404 and an organisation that cannot take
     /// the payment 422, both before anything is created or charged; each row saved as a one-time donation and charged with the stored method;
     /// every row Funded 201, every row Rejected 422 with the provider's reason, some not successful 201 partial, a refused create or apply kept
-    /// Pending with "Failed To Save Record."; an exception 500). A failure is never reported as paid.
+    /// Pending with "Failed to save record."; an exception 500). A failure is never reported as paid.
     /// </summary>
     public class WishlistServiceTests
     {
@@ -445,7 +445,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Wishlist
             Assert.All(Assert.IsType<WishlistPayResult>(result.ResultData).Rows, row => Assert.Equal(DonorMessages.PaymentProcessing, row.PaymentDetails));
         }
 
-        /// <summary>A row whose create is refused keeps donation 0, status Pending and "Failed To Save Record.", is not charged, and the answer is partial.</summary>
+        /// <summary>A row whose create is refused keeps donation 0, status Pending and "Failed to save record.", is not charged, and the answer is partial.</summary>
         [Fact]
         public async Task PayAsync_CreateRefusedForOneRow_KeepsItPendingAndAnswersPartial()
         {
@@ -465,12 +465,12 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Wishlist
             Assert.Equal(7, refused.PaymentStatusId);
             Assert.Null(refused.ProviderReference);
             Assert.Equal(ErrorMessages.SaveFailed, refused.PaymentDetails);
-            Assert.Equal("Failed To Save Record.", refused.PaymentDetails);
+            Assert.Equal("Failed to save record.", refused.PaymentDetails);
             Assert.Equal(501, Assert.Single(_gateway.Charges).DonationId);
             Assert.Single(_payments.Applies);
         }
 
-        /// <summary>A row whose apply is refused keeps its donation, status Pending, no reference and "Failed To Save Record.", and the answer is partial.</summary>
+        /// <summary>A row whose apply is refused keeps its donation, status Pending, no reference and "Failed to save record.", and the answer is partial.</summary>
         [Fact]
         public async Task PayAsync_ApplyRefusedForOneRow_KeepsItPendingAndAnswersPartial()
         {
@@ -489,7 +489,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Wishlist
             Assert.Equal(2, _gateway.Charges.Count);
         }
 
-        /// <summary>When no row could be saved, the answer is 500 "Failed To Save Record." with the summary, and nothing is charged.</summary>
+        /// <summary>When no row could be saved, the answer is 500 "Failed to save record." with the summary, and nothing is charged.</summary>
         [Fact]
         public async Task PayAsync_CreateRefusedForEveryRow_ReturnsSaveFailed()
         {

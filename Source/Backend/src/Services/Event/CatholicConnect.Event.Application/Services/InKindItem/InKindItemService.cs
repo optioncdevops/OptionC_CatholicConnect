@@ -18,9 +18,9 @@ namespace CatholicConnect.Event.Application.Services.InKindItem
         /// Purpose: Fill the In-Kind Gifts page.
         /// Request Flow: InKindItemController.GetInKindItems() -> InKindItemService.GetInKindItemListAsync() -> IInKindItemRepository.GetInKindItemListAsync().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: An event of another parish (no header) answers NotFound with "No Record Found."; the list is bounded at 200 items (rule 0.28.2).
+        /// Business Logic: An event of another parish (no header) answers NotFound with "No record found."; the list is bounded at 200 items (rule 0.28.2).
         /// Repository Interaction: Calls IInKindItemRepository.GetInKindItemListAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the InKindItemListResult; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the InKindItemListResult; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="eventId">The event identifier.</param>
         /// <returns>ResultArgs containing the list.</returns>
@@ -59,9 +59,9 @@ namespace CatholicConnect.Event.Application.Services.InKindItem
         /// Purpose: Fill the edit item form.
         /// Request Flow: InKindItemController.GetInKindItemById() -> InKindItemService.GetInKindItemByIdAsync() -> IInKindItemRepository.GetInKindItemByIdAsync().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: An event of another parish (no header), or an item that is not of the event, answers NotFound with "No Record Found.".
+        /// Business Logic: An event of another parish (no header), or an item that is not of the event, answers NotFound with "No record found.".
         /// Repository Interaction: Calls IInKindItemRepository.GetInKindItemByIdAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the InKindItemFormResult; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the InKindItemFormResult; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="eventId">The event identifier.</param>
         /// <param name="id">The item identifier.</param>
@@ -102,9 +102,9 @@ namespace CatholicConnect.Event.Application.Services.InKindItem
         /// Purpose: Fill the donor gifts dialog (the legacy "View In Kind Gifts" modal).
         /// Request Flow: InKindItemController.GetInKindGifts() -> InKindItemService.GetInKindGiftListAsync() -> IInKindItemRepository.GetInKindGiftListAsync().
         /// Validation Details: InKindGiftQueryDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: An item that is not of an event of the parish (no header) answers NotFound with "No Record Found.".
+        /// Business Logic: An item that is not of an event of the parish (no header) answers NotFound with "No record found.".
         /// Repository Interaction: Calls IInKindItemRepository.GetInKindGiftListAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the InKindGiftPage; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the InKindGiftPage; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="query">The event, the item, paging, search and sort values.</param>
         /// <returns>ResultArgs containing the page.</returns>
@@ -144,9 +144,9 @@ namespace CatholicConnect.Event.Application.Services.InKindItem
         /// Purpose: Fill the edit gift form.
         /// Request Flow: InKindItemController.GetInKindGiftById() -> InKindItemService.GetInKindGiftByIdAsync() -> IInKindItemRepository.GetInKindGiftByIdAsync().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: A gift of another event or parish answers NotFound with "No Record Found.".
+        /// Business Logic: A gift of another event or parish answers NotFound with "No record found.".
         /// Repository Interaction: Calls IInKindItemRepository.GetInKindGiftByIdAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the InKindGiftResult; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the InKindGiftResult; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="eventId">The event identifier.</param>
         /// <param name="id">The gift identifier.</param>
@@ -190,7 +190,7 @@ namespace CatholicConnect.Event.Application.Services.InKindItem
         /// Purpose: Save the add item form.
         /// Request Flow: InKindItemController.SaveInKindItem() -> InKindItemService.AddInKindItemAsync() -> IInKindItemRepository.AddInKindItemAsync().
         /// Validation Details: InKindItemDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Created with the new id and "Saved Successfully.", NotFound for an event that is not of the parish, Conflict for a
+        /// Business Logic: Maps the procedure outcome: Created with the new id and "Saved successfully.", NotFound for an event that is not of the parish, Conflict for a
         /// name already used, a Completed event, a switched-off In-Kind Gifts module or the 200-item limit.
         /// Repository Interaction: Calls IInKindItemRepository.AddInKindItemAsync().
         /// Response Details: Created; UnAuthorized; NotFound; Conflict; InternalServerError (logged).
@@ -242,7 +242,7 @@ namespace CatholicConnect.Event.Application.Services.InKindItem
         /// Purpose: Save the add gift form.
         /// Request Flow: InKindItemController.SaveInKindGift() -> InKindItemService.AddInKindGiftAsync() -> IInKindItemRepository.AddInKindGiftAsync().
         /// Validation Details: InKindGiftDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Created with the new id and "Saved Successfully.", NotFound for an event or item that is not of the parish, Conflict
+        /// Business Logic: Maps the procedure outcome: Created with the new id and "Saved successfully.", NotFound for an event or item that is not of the parish, Conflict
         /// for a Completed event, a switched-off In-Kind Gifts module or an inactive item, UnprocessableEntity for a date in the future.
         /// Repository Interaction: Calls IInKindItemRepository.AddInKindGiftAsync().
         /// Response Details: Created; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
@@ -299,7 +299,7 @@ namespace CatholicConnect.Event.Application.Services.InKindItem
         /// Purpose: Save the edit item form.
         /// Request Flow: InKindItemController.UpdateInKindItem() -> InKindItemService.UpdateInKindItemAsync() -> IInKindItemRepository.UpdateInKindItemAsync().
         /// Validation Details: InKindItemDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Success with "Updated Successfully.", NotFound, Conflict for a name used by another item, a Completed event or a
+        /// Business Logic: Maps the procedure outcome: Success with "Updated successfully.", NotFound, Conflict for a name used by another item, a Completed event or a
         /// switched-off In-Kind Gifts module.
         /// Repository Interaction: Calls IInKindItemRepository.UpdateInKindItemAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; InternalServerError (logged).
@@ -351,7 +351,7 @@ namespace CatholicConnect.Event.Application.Services.InKindItem
         /// Purpose: The activate / deactivate action of an item (the legacy deactivate-donation-inkind-detailsById).
         /// Request Flow: InKindItemController.SetInKindItemActive() -> InKindItemService.SetInKindItemActiveAsync() -> IInKindItemRepository.SetInKindItemActiveAsync().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Success with "Updated Successfully.", NotFound, Conflict for a Completed event or a switched-off In-Kind Gifts module.
+        /// Business Logic: Maps the procedure outcome: Success with "Updated successfully.", NotFound, Conflict for a Completed event or a switched-off In-Kind Gifts module.
         /// Repository Interaction: Calls IInKindItemRepository.SetInKindItemActiveAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; InternalServerError (logged).
         /// </remarks>
@@ -400,7 +400,7 @@ namespace CatholicConnect.Event.Application.Services.InKindItem
         /// Purpose: Save the edit gift form.
         /// Request Flow: InKindItemController.UpdateInKindGift() -> InKindItemService.UpdateInKindGiftAsync() -> IInKindItemRepository.UpdateInKindGiftAsync().
         /// Validation Details: InKindGiftDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Success with "Updated Successfully.", NotFound, Conflict for a Completed event or a switched-off In-Kind Gifts
+        /// Business Logic: Maps the procedure outcome: Success with "Updated successfully.", NotFound, Conflict for a Completed event or a switched-off In-Kind Gifts
         /// module, UnprocessableEntity for a date in the future.
         /// Repository Interaction: Calls IInKindItemRepository.UpdateInKindGiftAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
@@ -456,7 +456,7 @@ namespace CatholicConnect.Event.Application.Services.InKindItem
         /// Purpose: The delete button of an item.
         /// Request Flow: InKindItemController.DeleteInKindItem() -> InKindItemService.DeleteInKindItemAsync() -> IInKindItemRepository.DeleteInKindItemAsync().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Success with "Deleted Successfully.", NotFound, Conflict for an item that has donor gifts (deactivate it instead), a
+        /// Business Logic: Maps the procedure outcome: Success with "Deleted successfully.", NotFound, Conflict for an item that has donor gifts (deactivate it instead), a
         /// Completed event or a switched-off In-Kind Gifts module.
         /// Repository Interaction: Calls IInKindItemRepository.DeleteInKindItemAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; InternalServerError (logged).
@@ -506,7 +506,7 @@ namespace CatholicConnect.Event.Application.Services.InKindItem
         /// Purpose: The delete button of a gift.
         /// Request Flow: InKindItemController.DeleteInKindGift() -> InKindItemService.DeleteInKindGiftAsync() -> IInKindItemRepository.DeleteInKindGiftAsync().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Success with "Deleted Successfully.", NotFound, Conflict for a Completed event or a switched-off In-Kind Gifts module.
+        /// Business Logic: Maps the procedure outcome: Success with "Deleted successfully.", NotFound, Conflict for a Completed event or a switched-off In-Kind Gifts module.
         /// Repository Interaction: Calls IInKindItemRepository.DeleteInKindGiftAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; InternalServerError (logged).
         /// </remarks>

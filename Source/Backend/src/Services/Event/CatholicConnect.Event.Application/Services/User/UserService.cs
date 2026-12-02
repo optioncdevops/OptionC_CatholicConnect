@@ -19,7 +19,7 @@ namespace CatholicConnect.Event.Application.Services.User
         /// Validation Details: UserQueryDTOValidator ran before the action; the request must carry a user.
         /// Business Logic: The page is read as given; an empty page is a normal answer.
         /// Repository Interaction: Calls IUserRepository.GetUserListAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the page; UnAuthorized; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the page; UnAuthorized; InternalServerError (logged).
         /// </remarks>
         /// <param name="query">The paging, search and sort values.</param>
         /// <returns>ResultArgs containing the page.</returns>
@@ -57,10 +57,10 @@ namespace CatholicConnect.Event.Application.Services.User
         /// <remarks>
         /// Purpose: Fill the edit form.
         /// Request Flow: UserController.GetUserById() -> UserService.GetUserByIdAsync() -> IUserRepository.GetUserByIdAsync().
-        /// Validation Details: The request must carry a user; an id below 1 answers BadRequest with "User Is Invalid.".
-        /// Business Logic: A user who is not staff of the organisation answers NotFound with "No Record Found.".
+        /// Validation Details: The request must carry a user; an id below 1 answers BadRequest with "User is invalid.".
+        /// Business Logic: A user who is not staff of the organisation answers NotFound with "No record found.".
         /// Repository Interaction: Calls IUserRepository.GetUserByIdAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the user; BadRequest; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the user; BadRequest; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="id">The user identifier.</param>
         /// <returns>ResultArgs containing the user.</returns>
@@ -108,7 +108,7 @@ namespace CatholicConnect.Event.Application.Services.User
         /// Purpose: Save the add form.
         /// Request Flow: UserController.SaveUser() -> UserService.AddUserAsync() -> IUserRepository.AddUserAsync().
         /// Validation Details: UserDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Created with the new id and "Saved Successfully."; Conflict for an e-mail that already has an account (the account is never
+        /// Business Logic: Maps the procedure outcome: Created with the new id and "Saved successfully."; Conflict for an e-mail that already has an account (the account is never
         /// taken over) or that belongs to a removed account; UnprocessableEntity for a value the column cannot store.
         /// Repository Interaction: Calls IUserRepository.AddUserAsync().
         /// Response Details: Created; UnAuthorized; Conflict; UnprocessableEntity; InternalServerError (logged).
@@ -168,7 +168,7 @@ namespace CatholicConnect.Event.Application.Services.User
         /// Purpose: Save the edit form.
         /// Request Flow: UserController.UpdateUser() -> UserService.UpdateUserAsync() -> IUserRepository.UpdateUserAsync().
         /// Validation Details: UserBaseDTOValidator ran before the action; the request must carry a user; an id below 1 answers BadRequest.
-        /// Business Logic: Maps the procedure outcome: Success with "Updated Successfully."; NotFound for a user who is not staff of the organisation; Forbidden for a member whose
+        /// Business Logic: Maps the procedure outcome: Success with "Updated successfully."; NotFound for a user who is not staff of the organisation; Forbidden for a member whose
         /// account belongs to another organisation; UnprocessableEntity for a value the column cannot store or a role that is not one of the organisation; Conflict when the caller
         /// changes his own role or the last Event Manager would lose the role.
         /// Repository Interaction: Calls IUserRepository.UpdateUserAsync().
@@ -232,7 +232,7 @@ namespace CatholicConnect.Event.Application.Services.User
         /// Purpose: The Set Password dialog.
         /// Request Flow: UserController.SetUserPassword() -> UserService.SetUserPasswordAsync() -> IUserRepository.SetUserPasswordAsync().
         /// Validation Details: UserPasswordDTOValidator ran before the action; the request must carry a user; an id below 1 answers BadRequest.
-        /// Business Logic: Maps the procedure outcome: Success with "Password Changed Successfully."; NotFound for a user who is not staff of the organisation; Forbidden for a member
+        /// Business Logic: Maps the procedure outcome: Success with "Password changed successfully."; NotFound for a user who is not staff of the organisation; Forbidden for a member
         /// of another organisation; UnprocessableEntity for an empty password. The password is never logged: the log line holds the identifiers only.
         /// Repository Interaction: Calls IUserRepository.SetUserPasswordAsync().
         /// Response Details: Success; BadRequest; UnAuthorized; NotFound; Forbidden; UnprocessableEntity; InternalServerError (logged).
@@ -291,7 +291,7 @@ namespace CatholicConnect.Event.Application.Services.User
         /// Purpose: The delete button of a user.
         /// Request Flow: UserController.DeleteUser() -> UserService.DeleteUserAsync() -> IUserRepository.DeleteUserAsync().
         /// Validation Details: The request must carry a user; an id below 1 answers BadRequest.
-        /// Business Logic: Maps the procedure outcome: Success with "Deleted Successfully."; NotFound for a user who is not staff of the organisation; Forbidden for a member of another
+        /// Business Logic: Maps the procedure outcome: Success with "Deleted successfully."; NotFound for a user who is not staff of the organisation; Forbidden for a member of another
         /// organisation; Conflict when the caller deletes himself or the user is the last Event Manager of the organisation.
         /// Repository Interaction: Calls IUserRepository.DeleteUserAsync().
         /// Response Details: Success; BadRequest; UnAuthorized; NotFound; Forbidden; Conflict; InternalServerError (logged).

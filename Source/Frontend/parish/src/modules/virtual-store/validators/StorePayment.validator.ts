@@ -9,6 +9,7 @@ export const STORE_PAYMENT_FIELD_LIMITS = Object.freeze({
   organizationIdMax: 2147483647,
   organizationIdDigits: 10,
   orgKey: 200,
+  appKey: 64,
   refundReason: 250,
   gatewayReference: 100,
   refundAmountMax: STORE_SALES_FIELD_LIMITS.amountMax,
@@ -34,9 +35,13 @@ export const STORE_PAYMENT_SORT = Object.freeze({ date: 'date', amount: 'amount'
 export const STORE_PAYMENT_MESSAGES = Object.freeze({
   holdRequired: 'Payment Hold Minutes Is Required.',
   holdInvalid: 'Payment Hold Minutes Must Be A Whole Number From 5 To 240.',
-  organizationRequired: 'Merchant Organization Id Is Required.',
+  organizationRequired: 'MattMoney Organization Id Is Required.',
   organizationInvalid: 'Merchant Organization Id Must Be A Whole Number Above 0.',
-  orgKeyTooLong: 'Merchant Key Must Be 200 Characters Or Fewer.',
+  orgKeyTooLong: 'Organization Key Must Be 200 Characters Or Fewer.',
+  appKeyTooLong: 'Application Key Must Be 64 Characters Or Fewer.',
+  /** The hint under a key when one is saved (the key itself is never shown). */
+  keySaved: 'A key is saved. Leave empty to keep it.',
+  keyMissing: 'No key is saved yet.',
   refundAmountInvalid: 'Refund Amount Must Be An Amount Above 0 With Two Decimals At Most.',
   refundReasonRequired: 'Reason Is Required.',
   refundReasonTooLong: 'Reason Must Be 250 Characters Or Fewer.',
@@ -53,12 +58,13 @@ export const storePaymentSettingSchema = z.object({
   paymentHoldMinutes: z.string().trim().min(1, STORE_PAYMENT_MESSAGES.holdRequired).refine((text) => isWholeNumberBetween(text, STORE_PAYMENT_FIELD_LIMITS.holdMinutesMin, STORE_PAYMENT_FIELD_LIMITS.holdMinutesMax), STORE_PAYMENT_MESSAGES.holdInvalid),
 })
 
-/** The schema of the Merchant Account form: the organization id is a whole number above 0; the key is optional (blank keeps the saved one) and at most 200 characters. */
+/** The schema of the MattMoney form (a copy of Donor's): the organization id is a whole number above 0; the keys are optional (blank keeps the saved one), at most 200 and 64 characters. */
 export const storePaymentAccountSchema = z.object({
   providerOrganizationId: z.string().trim().min(1, STORE_PAYMENT_MESSAGES.organizationRequired).refine((text) => isWholeNumberBetween(text, 1, STORE_PAYMENT_FIELD_LIMITS.organizationIdMax), STORE_PAYMENT_MESSAGES.organizationInvalid),
   orgKey: z.string().max(STORE_PAYMENT_FIELD_LIMITS.orgKey, STORE_PAYMENT_MESSAGES.orgKeyTooLong),
-  isActive: z.boolean(),
+  appKey: z.string().max(STORE_PAYMENT_FIELD_LIMITS.appKey, STORE_PAYMENT_MESSAGES.appKeyTooLong),
   isCardEnabled: z.boolean(),
+  isAchEnabled: z.boolean(),
 })
 
 /** The schema of the Request Refund form: an empty amount refunds what is left; the reason is required. */

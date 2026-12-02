@@ -81,6 +81,12 @@ Detail (every column, value, result set, the callback algorithm): `Doc/Backend/V
 
 `Parish.fn_StorePaymentCanPay` (re-created: `AllowPayAtPickup` always 0), default `DF_StorePaymentSetting_PayAtPickup` 0 (rows set to 0), `Parish.usp_StoreDelivery_Manage` (re-created, 597 definition, status 12 in the zone-in-use lists). Rules and open items: `database.md` of this folder. Next free script number then: **601** (now: the Report Settings section below).
 
+## Virtual Store payment steps B and C: MattMoney (2026-12-01, script 670 (merges 638, 639 and 640), applied to the development database `optionccom_parish`, 670 twice)
+
+- `670_Parish_StorePaymentMattMoney.sql` (merges the former 638, 639 and 640), part 1: `usp_StorePaymentAccount_Manage` action 1, the provider keys read for PayOrder (`StorePaymentKeyQueryDTO`, optional `ParishId` since the webhook part).
+  Part 2, the webhook lookup: index `IX_StorePaymentAttempt_GatewayReference` on `Parish.StorePaymentAttempt (GatewayReference)` (filtered, INCLUDE ParishId, Amount, Status) and `Parish.usp_StorePayment_FindByReference` (`@GatewayReference` -> AttemptId, ParishId, Amount, Status; no row when unknown; one index seek). The webhook is applied through `usp_StorePayment_Manage` action 6. Flow: `backend.md` (MattMoney webhook).
+- `670_Parish_StorePaymentMattMoney.sql` (former 640) (2026-12-01, applied twice to dev `optionccom_parish`): `Parish.StorePaymentAttempt` gains `MethodType`, `CardType`, `Last4`, `ExpirationMonth`, `ExpirationYear`, `AchHolderType`, `HolderFirstName`, `HolderLastName`, `Token`, `TokenSf`, `ProviderFuzeId` (all NULL) and `Parish.usp_StorePaymentMethod_Record` (`@ParishId`, `@AttemptId` + the columns; NULL keeps the stored value; result 1 / 0 / -11). Written by `PayOrderAsync` through `IStorePaymentRepository.RecordMethodAsync` (never the number, CVV, routing or account number). It is the data a void or refund needs; the store refund flow does not use it yet (open, `backend.md`).
+
 ## Report Settings: certificate templates (2026-11-30, scripts 612 and 627, applied to Development)
 
 Script `612_Parish_CertificateTemplate.sql` (612, not 602: `origin/dev_institution` already uses 602 to 611) and `627_Parish_CertificateTemplate_ClassicModern.sql` (the Classic and Modern rows). Both re-runnable; run with `sqlcmd -C -I -b` (filtered index). Both are on the development database `optionccom_parish` (627, then numbered 617, applied twice on 2026-11-30; 612 was found already there, a re-run changed nothing), not on Pilot, Staging or Live.

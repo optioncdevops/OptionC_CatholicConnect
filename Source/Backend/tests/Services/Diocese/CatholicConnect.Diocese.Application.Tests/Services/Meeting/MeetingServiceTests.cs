@@ -388,7 +388,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.Meeting
         }
 
         [Theory]
-        [InlineData(MeetingSaveStatus.NotFound, ErrorCodes.NotFound, "No Record Found.")]
+        [InlineData(MeetingSaveStatus.NotFound, ErrorCodes.NotFound, "No record found.")]
         [InlineData(MeetingSaveStatus.NameExists, ErrorCodes.Conflict, "Meeting Name Already Exists In This Body.")]
         [InlineData(MeetingSaveStatus.MinistryInactive, ErrorCodes.UnprocessableEntity, "The Minutes Of An Inactive Body Cannot Be Changed.")]
         [InlineData(MeetingSaveStatus.StartedBeforeEstablished, ErrorCodes.UnprocessableEntity, "Meeting Cannot Start Before The Establishment Date.")]

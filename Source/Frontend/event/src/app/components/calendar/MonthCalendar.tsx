@@ -18,6 +18,8 @@ export interface CalendarEvent {
   tone?: CalendarTone
   /** For one day of a multi-day event: where the day sits in the event. The days join into one bar and the title shows on the first day and on the first day of each week. */
   span?: 'start' | 'middle' | 'end'
+  /** Ties the days of one event together (the event id): the name drawn on a labelled day then runs along the bar to the end of the week row instead of being cut at the day. */
+  group?: string | number
 }
 
 export interface MonthCalendarProps {
@@ -88,9 +90,16 @@ export function MonthCalendar({ id, month, onMonthChange, events, onEventClick, 
               <div key={name} role="columnheader" aria-label={name} className="px-2 py-2 text-center text-xs font-medium tracking-wide text-fg-subtle uppercase">{name.slice(0, 3)}</div>
             ))}
           </div>
-          {grid.map((week) => (
+          {grid.map((week) => {
+            /** How many days of this row, from the day at `from` on, the event of `group` covers without a break. */
+            const runInWeek = (group: string | number, from: number) => {
+              let run = 1
+              while (from + run < week.length && (byDay.get(week[from + run]?.iso ?? '') ?? []).some((item) => item.group === group)) run += 1
+              return run
+            }
+            return (
             <div key={week[0]?.iso} role="row" className="grid grid-cols-7">
-              {week.map((day) => {
+              {week.map((day, dayIndex) => {
                 const items = byDay.get(day.iso) ?? []
                 const shown = items.slice(0, limit)
                 const hidden = items.length - shown.length
@@ -126,6 +135,10 @@ export function MonthCalendar({ id, month, onMonthChange, events, onEventClick, 
                     ) : (
                       <>
                         {shown.map((event) => {
+                          // The name is drawn on the first day of the event and on the first day of each week row; there it runs along the bar over the days the event still covers in this row.
+                          const labelled = !event.span || event.span === 'start' || day.iso === week[0]?.iso
+                          const run = event.group === undefined ? 1 : runInWeek(event.group, dayIndex)
+                          const along = labelled && event.span !== undefined && run > 1
                           const chip = (
                             <button
                               id={id ? `${id}Event${String(event.id)}` : undefined}
@@ -133,9 +146,9 @@ export function MonthCalendar({ id, month, onMonthChange, events, onEventClick, 
                               aria-label={`${event.title}, ${longDate(event.date)}`}
                               title={renderEventHover ? undefined : event.title}
                               onClick={() => { onEventClick?.(event) }}
-                              className={cn('block min-h-6 truncate rounded px-1.5 py-1 text-left text-xs font-medium ring-1 ring-inset transition-opacity hover:opacity-80', event.span ? SPAN[event.span] : 'w-full', TONE[event.tone ?? 'primary'], !day.inMonth && 'opacity-60')}
+                              className={cn('block min-h-6 rounded px-1.5 py-1 text-left text-xs font-medium ring-1 ring-inset transition-opacity hover:opacity-80', event.span ? SPAN[event.span] : 'w-full', along ? 'relative' : 'truncate', TONE[event.tone ?? 'primary'], !day.inMonth && 'opacity-60')}
                             >
-                              {event.span && event.span !== 'start' && day.iso !== week[0]?.iso ? '\u00A0' : event.title}
+                              {!labelled ? '\u00A0' : along ? <span className="relative z-10 block overflow-hidden text-ellipsis whitespace-nowrap" style={{ width: `calc(${String(run * 100)}% + ${String((run - 1) * 13)}px)`}}>{event.title}</span> : event.title}
                             </button>
                           )
                           return renderEventHover ? <HoverCard key={event.id} content={renderEventHover(event)}>{chip}</HoverCard> : <Fragment key={event.id}>{chip}</Fragment>
@@ -157,7 +170,8 @@ export function MonthCalendar({ id, month, onMonthChange, events, onEventClick, 
                 )
               })}
             </div>
-          ))}
+            )
+          })}
         </div>
       </div>
     </div>

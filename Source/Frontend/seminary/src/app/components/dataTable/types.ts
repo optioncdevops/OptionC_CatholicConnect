@@ -13,6 +13,8 @@ declare module '@tanstack/react-table' {
     readonly _types?: readonly [TData, TValue]
     /** Text alignment of the header and cells. */
     align?: 'left' | 'right' | 'center'
+    /** The least width of a column that holds a control (an amount box, a picker), so the control stays readable: sm 8rem, md 10rem, lg 14rem. */
+    minWidth?: 'sm' | 'md' | 'lg'
     /** Keep the column out of the column-visibility menu and CSV export (an actions column). */
     system?: boolean
     /** Header text for the visibility menu and CSV when `header` is not a plain string. */

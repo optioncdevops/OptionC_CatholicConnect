@@ -1,7 +1,7 @@
 namespace CatholicConnect.Event.Infrastructure.Constants
 {
     /// <summary>
-    /// The ten editable lists of the Event support data, the value of NodeId. The values are stored in Event.SupportData.NodeId and passed to
+    /// The eleven editable lists of the Event support data, the value of NodeId. The values are stored in Event.SupportData.NodeId and passed to
     /// Event.usp_SupportData_Manage and never change.
     /// </summary>
     public enum SupportDataNode
@@ -34,7 +34,10 @@ namespace CatholicConnect.Event.Infrastructure.Constants
         BudgetCategory = 9,
 
         /// <summary>Sponsorship Type: the types of sponsorship of a sponsor, such as Title Sponsor or Associate Sponsor (menu "Sponsorship Types", script 632).</summary>
-        SponsorshipType = 10
+        SponsorshipType = 10,
+
+        /// <summary>Contact Category: the kinds of contact of the contact directory, such as Vendor or Speaker (menu "Contact Categories", script 650).</summary>
+        ContactCategory = 11
     }
 
     /// <summary>
@@ -46,7 +49,7 @@ namespace CatholicConnect.Event.Infrastructure.Constants
         /// <summary>The longest name of a row (Event.SupportData.Name nvarchar(50)).</summary>
         public const int NameMaxLength = 50;
 
-        /// <summary>The characters a name may hold (decision P1-2, widened 2026-11-18 to the legacy input rule): letters, spaces, the apostrophe, the hyphen, the ampersand, the period, the comma, the slash and the parentheses.</summary>
-        public const string NamePattern = @"^[\p{L} '\-&.,/()]+$";
+        /// <summary>The characters a name may hold (decision P1-2, widened 2026-11-18 to the legacy input rule, digits added for QA defect D32): letters, digits, spaces, the apostrophe, the hyphen, the ampersand, the period, the comma, the slash and the parentheses.</summary>
+        public const string NamePattern = @"^[\p{L}\p{N} '\-&.,/()]+$";
     }
 }

@@ -108,6 +108,35 @@ namespace CatholicConnect.Event.API.Tests.Validators.Checklist
         }
 
         [Fact]
+        public void Task_UserOnly_IsValid()
+        {
+            var input = Valid();
+            input.AssignedContactId = null;
+            input.AssignedUserId = 7;
+
+            Assert.Empty(Messages(input));
+        }
+
+        [Fact]
+        public void Task_UserZero_FailsWithAssigneeInvalid()
+        {
+            var input = Valid();
+            input.AssignedContactId = null;
+            input.AssignedUserId = 0;
+
+            Assert.Equal([EventMessages.TaskAssigneeInvalid], Messages(input));
+        }
+
+        [Fact]
+        public void Task_ContactAndUser_FailsWithAssigneeInvalid()
+        {
+            var input = Valid();
+            input.AssignedUserId = 7;
+
+            Assert.Equal([EventMessages.TaskAssigneeInvalid], Messages(input));
+        }
+
+        [Fact]
         public void Order_FiveHundredDistinct_IsValid()
         {
             Assert.True(new ChecklistOrderDTOValidator().Validate(new ChecklistOrderDTO { Ids = [.. Enumerable.Range(1, ChecklistLimits.TasksMax)] }).IsValid);

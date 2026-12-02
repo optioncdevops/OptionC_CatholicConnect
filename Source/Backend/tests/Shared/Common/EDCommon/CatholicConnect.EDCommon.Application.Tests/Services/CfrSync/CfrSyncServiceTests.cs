@@ -267,7 +267,7 @@ namespace CatholicConnect.EDCommon.Application.Tests.Services.CfrSync
             Assert.Single(_client.Requests);
             var audit = Assert.Single(_repository.Audit);
             Assert.False(audit.Success);
-            Assert.Equal("CFR Refused The Request. Status 400: bad", audit.ErrorMessage);
+            Assert.Equal("CFR refused the request. Status 400: bad", audit.ErrorMessage);
         }
 
         [Fact]
@@ -350,7 +350,7 @@ namespace CatholicConnect.EDCommon.Application.Tests.Services.CfrSync
             Assert.Equal(EDCommonMessages.CfrSyncIncomplete, result.StatusMessage);
             var run = Assert.IsType<CfrSyncRunResult>(result.ResultData);
             Assert.Equal(["2"], run.Rows.Select(row => row.Identifier));
-            Assert.Equal(["1 Of The Selected Users Cannot Be Sent To CFR."], run.Warnings);
+            Assert.Equal(["1 of the selected users cannot be sent to CFR."], run.Warnings);
         }
 
         [Fact]

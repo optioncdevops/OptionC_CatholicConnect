@@ -44,7 +44,7 @@ export default function DashboardPage() {
 
   //#region Functions
   const periodText = dashboardPeriodText(period)
-  const filterHint = period.period === PERIOD.custom && (period.year === '') !== (period.month === '') ? 'Select Both A Month And A Year.' : undefined
+  const filterHint = period.period === PERIOD.custom && (period.year === '') !== (period.month === '') ? 'Select both a month and a year.' : undefined
   const changePeriod = (next: { period?: string; year?: string; month?: string }) => {
     const merged = { period: period.period, year: period.year, month: period.month, ...next }
     setSearchParams(merged.period === PERIOD.allTime ? {} : merged.period === PERIOD.custom ? { period: merged.period, year: merged.year, month: merged.month } : { period: merged.period }, { replace: true })
@@ -128,7 +128,7 @@ export default function DashboardPage() {
         id="dlgCompleteTask"
         open={taskToComplete !== null}
         title="Complete Task"
-        message={taskToComplete ? `${taskToComplete.title} Will Be Marked As Completed.` : ''}
+        message={taskToComplete ? `${taskToComplete.title} will be marked as completed.` : ''}
         confirmLabel="Complete"
         loading={completeTask.isPending}
         onConfirm={confirmComplete}

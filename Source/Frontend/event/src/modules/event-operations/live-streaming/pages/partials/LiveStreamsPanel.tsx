@@ -29,7 +29,7 @@ export interface LiveStreamsPanelProps {
 export function LiveStreamsPanel({ eventId, pageTitle }: LiveStreamsPanelProps) {
   //#region Hooks
   const navigate = useNavigate()
-  const access = useFeatureAccess('/live-streaming')
+  const access = useFeatureAccess('/photo-gallery')
   const remove = useDeleteLiveStream()
   //#endregion
 
@@ -126,7 +126,7 @@ export function LiveStreamsPanel({ eventId, pageTitle }: LiveStreamsPanelProps) 
           id="dlgDeleteLiveStream"
           open={toDelete !== null}
           title="Delete Live Stream"
-          message={toDelete ? `The Live Stream ${toDelete.title} Will Be Deleted. This Cannot Be Undone.` : ''}
+          message={toDelete ? `The live stream ${toDelete.title} will be deleted. This cannot be undone.` : ''}
           confirmLabel="Delete"
           tone="danger"
           loading={remove.isPending}

@@ -13,7 +13,7 @@ import { useUnsavedChangesGuard } from '@modules/event-context'
 import { useCreateUser, useUpdateUser, useUserRoles } from '../../hooks/useUsers'
 import type { StaffUser, UserFormValues } from '../../types/User.types'
 import { USER_LIST_PATH, emptyUser, toCreateInput, toFormValues, toRoleOptions, toUpdateInput } from '../../utils/userUtils'
-import { USER_FIELD_LIMITS, userSchema } from '../../validators/User.validator'
+import { PASSWORD_HINT, USER_FIELD_LIMITS, userSchema } from '../../validators/User.validator'
 
 export interface UserFormProps {
   /** The user to edit; `null` for an add. */
@@ -86,7 +86,7 @@ export function UserForm({ user, canChange, pageTitle }: UserFormProps) {
           <FormTextField control={control} id="txtUserPhone" name="phone" label="Phone Number" type="tel" placeholder="Enter phone number" inputFormat="phone" disabled={!editable} />
           <FormSelect control={control} id="ddlUserRole" name="roleId" label="Role" required clearable={false} placeholder="Select role" options={roleOptions} disabled={!editable || ownRole} />
           <Show when={isNew}>
-            <FormTextField control={control} id="txtUserPassword" name="password" label="Password" type="password" required autoComplete="new-password" placeholder="Enter password" maxLength={USER_FIELD_LIMITS.passwordMax} />
+            <FormTextField control={control} id="txtUserPassword" name="password" label="Password" type="password" required autoComplete="new-password" placeholder="Enter password" maxLength={USER_FIELD_LIMITS.passwordMax} hint={PASSWORD_HINT} />
             <FormTextField control={control} id="txtUserConfirmPassword" name="confirmPassword" label="Confirm Password" type="password" required autoComplete="new-password" placeholder="Enter password again" maxLength={USER_FIELD_LIMITS.passwordMax} />
           </Show>
         </FormGrid>

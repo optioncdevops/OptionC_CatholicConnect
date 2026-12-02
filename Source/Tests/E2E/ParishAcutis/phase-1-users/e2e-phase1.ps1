@@ -188,7 +188,7 @@ try {
     $noSave = CallForm 'POST' 'User/SaveUser' (UserForm "e2e-norights-new$suffix") $null $tokNo
     $noUpdate = CallForm 'PUT' 'User/UpdateUser' (UserForm "e2e-norights-new$suffix" @{ id = '1' }) $null $tokNo
     Check 'API-3.2' 'A role WITHOUT the UserDetails right gets 403 on every User action (closes phase 0 API-28)' ((@($no | Where-Object { $_.Status -ne 403 }).Count -eq 0) -and $noPhoto.Status -eq 403 -and $noSave.Status -eq 403 -and $noUpdate.Status -eq 403) "list=$($no[0].Status) get=$($no[1].Status) roles=$($no[2].Status) del=$($no[3].Status) photo=$($noPhoto.Status) save=$($noSave.Status) update=$($noUpdate.Status)"
-    Check 'API-3.3' 'The 403 body carries the standard permission message' ($no[0].Json.statusMessage -eq 'You Do Not Have Permission To Perform This Action.') $no[0].Json.statusMessage
+    Check 'API-3.3' 'The 403 body carries the standard permission message' ($no[0].Json.statusMessage -eq 'You do not have permission to perform this action.') $no[0].Json.statusMessage
     Check 'API-3.4' 'Nothing was created by the refused SaveUser' ([int](SqlValue "SELECT COUNT(*) FROM ParishAcutis.UserDetails WHERE Email = N'e2e-norights-new$suffix'") -eq 0) ''
     $c1 = Call 'GET' 'Lookup/GetCountries' $null $tokNo
     $c2 = Call 'GET' 'Lookup/GetStates?countryId=1' $null $tokNo
@@ -208,7 +208,7 @@ try {
     $countries = Call 'GET' 'Lookup/GetCountries' $null $tokA
     $us = @($countries.Json.resultData | Where-Object { $_.countryId -eq 1 })[0]
     $noStates = @($countries.Json.resultData | Where-Object { $_.countryId -eq 3 })[0]
-    Check 'API-L1' 'GetCountries answers 200 with the countries; the United States has states, St. Maartens has none' ($countries.Status -eq 200 -and $countries.Json.resultData.Count -ge 200 -and $us.hasStates -eq $true -and $noStates.hasStates -eq $false -and $countries.Json.statusMessage -eq 'Data Retrieved Successfully.') "count=$($countries.Json.resultData.Count)"
+    Check 'API-L1' 'GetCountries answers 200 with the countries; the United States has states, St. Maartens has none' ($countries.Status -eq 200 -and $countries.Json.resultData.Count -ge 200 -and $us.hasStates -eq $true -and $noStates.hasStates -eq $false -and $countries.Json.statusMessage -eq 'Data retrieved successfully.') "count=$($countries.Json.resultData.Count)"
     $st1 = Call 'GET' 'Lookup/GetStates?countryId=1' $null $tokA
     $st2 = Call 'GET' 'Lookup/GetStates?countryId=2' $null $tokA
     $st3 = Call 'GET' 'Lookup/GetStates?countryId=3' $null $tokA
@@ -223,7 +223,7 @@ try {
     $form = UserForm "e2e-eve$suffix" @{ isActive = 'false'; createdBy = '99999'; passwordEncrypted = 'x'; dioceseId = '3'; hasAcutisPortalAccess = 'false' }
     $created = CallForm 'POST' 'User/SaveUser' $form (Photo 'my holiday photo.png' (PngBytes 200) 'image/png') $tokA
     $eveId = [int]$created.Json.resultData
-    Check 'API-4.1' 'SaveUser answers 201 "Saved Successfully." with the new id' ($created.Status -eq 201 -and $created.Json.statusMessage -eq 'Saved Successfully.' -and $eveId -gt 0) "status=$($created.Status) id=$eveId $($created.Json.statusMessage)"
+    Check 'API-4.1' 'SaveUser answers 201 "Saved successfully." with the new id' ($created.Status -eq 201 -and $created.Json.statusMessage -eq 'Saved successfully.' -and $eveId -gt 0) "status=$($created.Status) id=$eveId $($created.Json.statusMessage)"
     $row = (Sql "SELECT CAST(IsActive AS int), CAST((SELECT COUNT(*) FROM dbo.UserDetails WHERE Email = N'e2e-eve$suffix') AS int), CreatedBy, RoleId, Gender FROM ParishAcutis.UserDetails WHERE Id = $eveId" | Select-Object -First 1) -split '\s+'
     Check 'API-6.1' 'Status honoured on create: an Inactive user is created Inactive (the legacy ignored it)' ($row[0] -eq '0') "IsActive=$($row[0])"
     Check 'API-4.2' 'The account is a row of ParishAcutis.UserDetails only (none in dbo.UserDetails), and CreatedBy is the signed-in user (a createdBy / dioceseId / flag / password value in the form is ignored)' ($row[1] -eq '0' -and $row[2] -eq "$idA") "dboRows=$($row[1]) createdBy=$($row[2]) (admin A = $idA)"
@@ -332,7 +332,7 @@ try {
     # ===================== Update =====================
     $before = (Sql "SELECT CONVERT(varchar(64), HASHBYTES('SHA2_256', PasswordEncrypted), 2), CreatedBy, IsLocked FROM ParishAcutis.UserDetails WHERE Id = $eveId" | Select-Object -First 1)
     $up = CallForm 'PUT' 'User/UpdateUser' (UserForm "e2e-eve$suffix" @{ id = "$eveId"; firstName = 'Evelyn'; lastName = 'Changed'; gender = '0'; cellPhone = '(555) 999-8888'; roleId = '3'; isActive = 'true'; city = 'Shelbyville'; createdBy = '99999'; password = 'Ignored#1Aa'; confirmPassword = 'Ignored#1Aa' }) $null $tokA
-    Check 'API-4.17' 'UpdateUser answers 200 "Updated Successfully."' ($up.Status -eq 200 -and $up.Json.statusMessage -eq 'Updated Successfully.') "status=$($up.Status) $($up.Json.statusMessage)"
+    Check 'API-4.17' 'UpdateUser answers 200 "Updated successfully."' ($up.Status -eq 200 -and $up.Json.statusMessage -eq 'Updated successfully.') "status=$($up.Status) $($up.Json.statusMessage)"
     $after = (Sql "SELECT CONVERT(varchar(64), HASHBYTES('SHA2_256', PasswordEncrypted), 2), CreatedBy, IsLocked FROM ParishAcutis.UserDetails WHERE Id = $eveId" | Select-Object -First 1)
     $upRow = (Sql "SELECT UpdatedBy, CAST(IsActive AS int), FirstName, RoleId FROM ParishAcutis.UserDetails WHERE Id = $eveId" | Select-Object -First 1) -split '\s+'
     Check 'API-4.18' 'Update changes ONLY the form columns: encrypted password, creator and lock are untouched (a password in the form is ignored); UpdatedBy is the signed-in user' ($before -eq $after -and $upRow[0] -eq "$idA" -and $upRow[1] -eq '1' -and $upRow[2] -eq 'Evelyn' -and $upRow[3] -eq '3') "unchanged=$($before -eq $after) updatedBy=$($upRow[0])"
@@ -352,7 +352,7 @@ try {
     $dupUp = CallForm 'PUT' 'User/UpdateUser' (UserForm "e2e-bob$suffix" @{ id = "$eveId"; roleId = '3'; firstName = 'Evelyn'; lastName = 'Changed' }) $null $tokA
     Check 'API-4.20' 'Update to an e-mail another user has answers 409 (the legacy had no check on update)' ($dupUp.Status -eq 409 -and $dupUp.Json.statusMessage -eq 'A User With This Email Already Exists.') "status=$($dupUp.Status)"
     $notFoundUp = CallForm 'PUT' 'User/UpdateUser' (UserForm "e2e-ghost$suffix" @{ id = '999999999' }) $null $tokA
-    Check 'API-4.21' 'Update of an unknown id answers 404 "No Record Found."' ($notFoundUp.Status -eq 404 -and $notFoundUp.Json.statusMessage -eq 'No Record Found.') "status=$($notFoundUp.Status)"
+    Check 'API-4.21' 'Update of an unknown id answers 404 "No record found."' ($notFoundUp.Status -eq 404 -and $notFoundUp.Json.statusMessage -eq 'No record found.') "status=$($notFoundUp.Status)"
     $roleUp = CallForm 'PUT' 'User/UpdateUser' (UserForm "e2e-eve$suffix" @{ id = "$eveId"; roleId = '6' }) $null $tokA
     $noIdUp = CallForm 'PUT' 'User/UpdateUser' (UserForm "e2e-eve$suffix" @{ id = '0' }) $null $tokA
     Check 'API-4.22' 'Update with a non-Acutis role answers 422; without an id answers 400' ($roleUp.Status -eq 422 -and $noIdUp.Status -eq 400) "$($roleUp.Status) $($noIdUp.Status)"
@@ -406,8 +406,8 @@ try {
     $getBob = Call 'GET' "User/GetUser?id=$bobId" $null $tokA
     $delBobAgain = Call 'DELETE' "User/DeleteUser?id=$bobId" $null $tokA
     $dbBob = (Sql "SELECT CAST(IsDeleted AS int) FROM ParishAcutis.UserDetails WHERE Id = $bobId" | Select-Object -First 1)
-    Check 'API-4.23' 'DeleteUser answers 200 "Deleted Successfully."; the row is soft-deleted; GetUser then answers 404' ($delBob.Status -eq 200 -and $delBob.Json.statusMessage -eq 'Deleted Successfully.' -and $dbBob -eq '1' -and $getBob.Status -eq 404) "delete=$($delBob.Status) get=$($getBob.Status) IsDeleted=$dbBob"
-    Check 'API-4.24' 'Deleting a user that is already deleted (or unknown) answers 404, not success (the legacy always said success)' ($delBobAgain.Status -eq 404 -and $delBobAgain.Json.statusMessage -eq 'No Record Found.' -and (Call 'DELETE' 'User/DeleteUser?id=999999999' $null $tokA).Status -eq 404) "status=$($delBobAgain.Status)"
+    Check 'API-4.23' 'DeleteUser answers 200 "Deleted successfully."; the row is soft-deleted; GetUser then answers 404' ($delBob.Status -eq 200 -and $delBob.Json.statusMessage -eq 'Deleted successfully.' -and $dbBob -eq '1' -and $getBob.Status -eq 404) "delete=$($delBob.Status) get=$($getBob.Status) IsDeleted=$dbBob"
+    Check 'API-4.24' 'Deleting a user that is already deleted (or unknown) answers 404, not success (the legacy always said success)' ($delBobAgain.Status -eq 404 -and $delBobAgain.Json.statusMessage -eq 'No record found.' -and (Call 'DELETE' 'User/DeleteUser?id=999999999' $null $tokA).Status -eq 404) "status=$($delBobAgain.Status)"
     $reuse = CallForm 'POST' 'User/SaveUser' (UserForm "e2e-bob$suffix") $null $tokA
     Check 'API-4.25' 'The e-mail of a deleted user can be used again (the unique index covers live rows only)' ($reuse.Status -eq 201) "status=$($reuse.Status)"
     $eveWithPhoto = CallForm 'PUT' 'User/UpdateUser' (UserForm "e2e-eve$suffix" @{ id = "$eveId"; roleId = '3'; firstName = 'Evelyn'; lastName = 'Changed' }) (Photo 'again.png' (PngBytes 90) 'image/png') $tokA

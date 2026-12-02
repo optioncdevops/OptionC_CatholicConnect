@@ -15,6 +15,15 @@ namespace CatholicConnect.Parish.Infrastructure.Constants
         /// <summary>The longest merchant key (the SQL parameter is nvarchar(200)).</summary>
         public const int OrgKeyMaxLength = 200;
 
+        /// <summary>The longest Application Key accepted (as Donor).</summary>
+        public const int AppKeyMaxLength = 64;
+
+        /// <summary>The call that checks an Organization Key and the processor without moving money (POST api/FuzeHealthCheck).</summary>
+        public const string HealthCheckPath = "api/FuzeHealthCheck";
+
+        /// <summary>MattMoney's statusCode of an approved call.</summary>
+        public const int ResultCodeApproved = 0;
+
         /// <summary>The largest provider organisation identifier.</summary>
         public const int ProviderOrganizationIdMax = int.MaxValue;
 
@@ -107,5 +116,89 @@ namespace CatholicConnect.Parish.Infrastructure.Constants
 
         /// <summary>The sort key of the payments queue by status.</summary>
         public const string SortByStatus = "status";
+
+        /// <summary>The call that stores a card with MattMoney (POST api/CreateCCAccount).</summary>
+        public const string CreateCardAccountPath = "api/CreateCCAccount";
+
+        /// <summary>The call that stores a bank account with MattMoney (POST api/CreateACHAccount).</summary>
+        public const string CreateBankAccountPath = "api/CreateACHAccount";
+
+        /// <summary>The call that charges a stored card (POST api/CCSale).</summary>
+        public const string CardSalePath = "api/CCSale";
+
+        /// <summary>The call that debits a stored bank account (POST api/ACHSale).</summary>
+        public const string BankSalePath = "api/ACHSale";
+
+        /// <summary>The payment method Card.</summary>
+        public const int MethodCard = 1;
+
+        /// <summary>The payment method eCheck (a bank debit).</summary>
+        public const int MethodECheck = 2;
+
+        /// <summary>MattMoney's card type American Express.</summary>
+        public const int CardAmex = 1;
+
+        /// <summary>MattMoney's card type Discover.</summary>
+        public const int CardDiscover = 2;
+
+        /// <summary>MattMoney's card type MasterCard.</summary>
+        public const int CardMasterCard = 3;
+
+        /// <summary>MattMoney's card type Visa.</summary>
+        public const int CardVisa = 4;
+
+        /// <summary>The length of an American Express card number.</summary>
+        public const int CardNumberAmexLength = 15;
+
+        /// <summary>The length of every other card number.</summary>
+        public const int CardNumberLength = 16;
+
+        /// <summary>The shortest card security code.</summary>
+        public const int CvvMinLength = 3;
+
+        /// <summary>The longest card security code.</summary>
+        public const int CvvMaxLength = 4;
+
+        /// <summary>The length of a bank routing number.</summary>
+        public const int RoutingNumberLength = 9;
+
+        /// <summary>The shortest bank account number.</summary>
+        public const int AccountNumberMinLength = 7;
+
+        /// <summary>The longest bank account number.</summary>
+        public const int AccountNumberMaxLength = 17;
+
+        /// <summary>The bank account holder type Personal.</summary>
+        public const int AchHolderPersonal = 0;
+
+        /// <summary>The bank account holder type Business.</summary>
+        public const int AchHolderBusiness = 1;
+
+        /// <summary>The bank account type Checking (the only one MattMoney takes).</summary>
+        public const int AchTypeChecking = 0;
+
+        /// <summary>The longest holder name MattMoney takes.</summary>
+        public const int HolderNameMaxLength = 32;
+
+        /// <summary>The last month of a year.</summary>
+        public const int MonthMax = 12;
+
+        /// <summary>The last card expiry year accepted.</summary>
+        public const int ExpirationYearMax = 2099;
+
+        /// <summary>The longest e-mail MattMoney takes on a sale.</summary>
+        public const int EmailMaxLength = 50;
+
+        /// <summary>The largest webhook body accepted, in bytes.</summary>
+        public const int WebhookBodyMaxBytes = 16384;
+
+        /// <summary>The start of the reference a sale carries in Custom1 (then the attempt id).</summary>
+        public const string ReferencePrefix = "STO-";
+
+        /// <summary>The number of last digits of a card or account number that are kept.</summary>
+        public const int Last4Length = 4;
+
+        /// <summary>The longest MattMoney token kept (varchar(25)).</summary>
+        public const int TokenMaxLength = 25;
     }
 }

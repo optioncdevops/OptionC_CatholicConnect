@@ -172,23 +172,48 @@ namespace CatholicConnect.Parish.API.Controllers.StorePaymentOffice
         }
 
         /// <summary>
-        /// Saves the merchant account of the parish.
+        /// Returns the MattMoney settings of the parish (never a key).
         /// </summary>
         /// <remarks>
-        /// Purpose: Save the Account sub-tab.
+        /// Purpose: Fill the Payment Settings (a copy of Donor's).
+        /// Request Flow: Client API GET -> StorePaymentOfficeController.GetPaymentAccount() -> IStorePaymentOfficeService.GetPaymentAccountAsync() -> Database.
+        /// Validation Details: FeatureAccessFilter checks the right on the online payment feature.
+        /// Business Logic: None at the controller level; only whether each key is saved is answered.
+        /// Service Interaction: Calls IStorePaymentOfficeService.GetPaymentAccountAsync().
+        /// Response Details: Standard ResultArgs holding a StorePaymentAccountResult with status 200, or 401, 403, 404, 500.
+        /// </remarks>
+        /// <returns>The settings.</returns>
+        /// <response code="200">The settings (HasOrgKey and HasAppKey, never a key).</response>
+        /// <response code="403">No right on the online payment feature.</response>
+        /// <response code="404">Unknown parish.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpGet]
+        [ActionName(ApiActionName.Parish.GetPaymentAccount)]
+        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.StorePaymentOffice.GetPaymentAccountSummary, Description = ParishSwaggerOperationDocs.StorePaymentOffice.GetPaymentAccountDescription)]
+        public async Task<IActionResult> GetPaymentAccount()
+        {
+            return ApiResultArgs(await service.GetPaymentAccountAsync(), APIHttpType.HttpGet);
+        }
+
+        /// <summary>
+        /// Saves the MattMoney settings of the parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Save the Payment Settings (a copy of Donor's).
         /// Request Flow: Client API POST -> StorePaymentOfficeController.SavePaymentAccount() -> IStorePaymentOfficeService.SavePaymentAccountAsync() -> Database.
         /// Validation Details: StorePaymentAccountDTOValidator runs before the action; FeatureAccessFilter checks Read/Write on the online payment feature.
-        /// Business Logic: None at the controller level; the key is write-only: encrypted in the database and never returned.
+        /// Business Logic: None at the controller level; the keys are write-only: encrypted in the database and never returned.
         /// Service Interaction: Calls IStorePaymentOfficeService.SavePaymentAccountAsync().
-        /// Response Details: Standard ResultArgs with status 200, "Updated Successfully." and whether a key is saved, or 400, 401, 403, 422, 503, 500.
+        /// Response Details: Standard ResultArgs with status 200, "Updated Successfully." and whether the parish can take payments, or 400, 401, 403, 409, 422, 503, 500.
         /// </remarks>
-        /// <param name="input">The account.</param>
+        /// <param name="input">The settings.</param>
         /// <returns>The outcome.</returns>
         /// <response code="200">Saved.</response>
         /// <response code="400">The form is invalid.</response>
         /// <response code="403">No Read/Write right on the online payment feature.</response>
-        /// <response code="422">A value is out of range.</response>
-        /// <response code="503">The server has no passphrase for the merchant keys.</response>
+        /// <response code="409">The MattMoney id belongs to another parish.</response>
+        /// <response code="422">A value is out of range, or MattMoney did not accept the organization key.</response>
+        /// <response code="503">The server has no passphrase for the keys.</response>
         /// <response code="500">Internal server error occurred.</response>
         [HttpPost]
         [ActionName(ApiActionName.Parish.SavePaymentAccount)]

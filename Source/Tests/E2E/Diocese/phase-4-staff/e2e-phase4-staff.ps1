@@ -238,7 +238,7 @@ try
     if ($missionId -gt 0) { $alpha['missionParishId'] = $missionId }
     $add = Add-Staff $token $alpha
     $alphaId = [int]$add.Data
-    Add-Case 'SF-4' 'Add a staff member with a typed code, two roles and a profile' '201 Saved Successfully. and the new id' "$($add.Status) $($add.Message) id $alphaId" ($add.Status -eq 201 -and $add.Message -eq 'Saved Successfully.' -and $alphaId -gt 0)
+    Add-Case 'SF-4' 'Add a staff member with a typed code, two roles and a profile' '201 Saved successfully. and the new id' "$($add.Status) $($add.Message) id $alphaId" ($add.Status -eq 201 -and $add.Message -eq 'Saved successfully.' -and $alphaId -gt 0)
 
     $account = Invoke-Sql "SELECT CAST(u.PrimaryRoleId AS varchar(6)) + '|' + CAST(u.Gender AS varchar(2)) + '|' + CAST(u.HasDiocesePortalAccess AS varchar(1)) + '|' + ISNULL(CAST(u.ParishId AS varchar(12)), 'null') + '|' + CAST(u.IsActive AS varchar(1)) + '|' + CAST(u.IsLocked AS varchar(1)) + '|' + CAST(u.CreatedBy AS varchar(12)) FROM dbo.UserDetails u WHERE u.Id = $alphaId"
     Add-Case 'SF-5' 'The account: primary role, gender, diocese access, no parish scope, active, unlocked, created by the signed-in user' "7|1|1|null|1|0|$adminId" "$account" ($account -eq "7|1|1|null|1|0|$adminId")
@@ -338,7 +338,7 @@ try
     $up = New-StaffBody 'E2eFirst' 'E2eStaffAlphaChanged' "alpha$domain" '' @($ownRole, $secondRole) $secondRole
     $up['id'] = $alphaId; $up['contactEmail'] = "alpha-contact$domain"; $up['mobile'] = '(555) 999-8888'; $up['parishId'] = $parishId; $up.Remove('password'); $up.Remove('confirmPassword'); $up['code'] = 'E2E999'
     $update = Invoke-Api 'PUT' 'Staff' 'UpdateStaff' $up $token
-    Add-Case 'SF-35' 'Update a staff member without a password' '200 Updated Successfully.' "$($update.Status) $($update.Message)" ($update.Status -eq 200 -and $update.Message -eq 'Updated Successfully.')
+    Add-Case 'SF-35' 'Update a staff member without a password' '200 Updated successfully.' "$($update.Status) $($update.Message)" ($update.Status -eq 200 -and $update.Message -eq 'Updated successfully.')
     $after = Invoke-Sql "SELECT u.LastName + '|' + CAST(u.PrimaryRoleId AS varchar(8)) + '|' + s.Code + '|' + p.Mobile + '|' + CAST(dbo.fn_PasswordMatches(u.PasswordEncrypted, N'$strong') AS varchar(1)) FROM dbo.UserDetails u INNER JOIN Diocese.Staff s ON s.UserId = u.Id INNER JOIN Diocese.Person p ON p.UserId = u.Id WHERE u.Id = $alphaId"
     Add-Case 'SF-36' 'The update changed the profile and the primary role, kept the code (a code in the body is ignored) and kept the password' "E2eStaffAlphaChanged|$secondRole|E2E001|(555) 999-8888|1" "$after" ($after -eq "E2eStaffAlphaChanged|$secondRole|E2E001|(555) 999-8888|1")
     $rolesAfter = Invoke-Sql "SELECT STRING_AGG(CAST(RoleId AS varchar(8)), ',') WITHIN GROUP (ORDER BY RoleId) FROM dbo.UserRole WHERE UserId = $alphaId"
@@ -420,7 +420,7 @@ try
 
     #region Delete
     $delete = Invoke-Api 'DELETE' 'Staff' 'DeleteStaff' $null $token "?id=$auto2Id"
-    Add-Case 'SF-59' 'Delete another staff member' '200 Deleted Successfully.' "$($delete.Status) $($delete.Message)" ($delete.Status -eq 200 -and $delete.Message -eq 'Deleted Successfully.')
+    Add-Case 'SF-59' 'Delete another staff member' '200 Deleted successfully.' "$($delete.Status) $($delete.Message)" ($delete.Status -eq 200 -and $delete.Message -eq 'Deleted successfully.')
     $soft = Invoke-Sql "SELECT CAST(u.IsDeleted AS varchar(1)) + CAST(u.IsActive AS varchar(1)) + CAST(p.IsDeleted AS varchar(1)) + CAST(s.IsDeleted AS varchar(1)) + '|' + CAST(u.UpdatedBy AS varchar(12)) FROM dbo.UserDetails u INNER JOIN Diocese.Person p ON p.UserId = u.Id INNER JOIN Diocese.Staff s ON s.UserId = u.Id WHERE u.Id = $auto2Id"
     Add-Case 'SF-60' 'The account, the person and the staff row are soft deleted, the account is inactive, the audit user is the signed-in user' "1011|$adminId" "$soft" ($soft -eq "1011|$adminId")
     $again = Invoke-Api 'DELETE' 'Staff' 'DeleteStaff' $null $token "?id=$auto2Id"

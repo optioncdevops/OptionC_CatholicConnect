@@ -118,7 +118,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Giving
             Assert.Empty(_gateway.Charges);
         }
 
-        /// <summary>A schedule (frequencies 2 to 5) answers 201 "Saved Successfully." with its instalments Pending and charges nothing.</summary>
+        /// <summary>A schedule (frequencies 2 to 5) answers 201 "Saved successfully." with its instalments Pending and charges nothing.</summary>
         /// <param name="frequency">The frequency.</param>
         [Theory]
         [InlineData(2)]

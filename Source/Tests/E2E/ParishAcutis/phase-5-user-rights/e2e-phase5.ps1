@@ -192,7 +192,7 @@ try {
     )
     Check 'API-1.2' 'A role WITHOUT the User Rights right gets 403 on every action; nothing was written' (@($no | Where-Object { $_.Status -ne 403 }).Count -eq 0 -and $null -eq (SqlValue 'SELECT AccessRight FROM ParishAcutis.ModuleRight WHERE RoleId = 2 AND FeatureId = 5')) (($no | ForEach-Object { $_.Status }) -join ' ')
     $messages.Add($no[0].Json.statusMessage)
-    Check 'API-1.3' 'The 403 body carries the standard permission message' ($no[0].Json.statusMessage -eq 'You Do Not Have Permission To Perform This Action.') $no[0].Json.statusMessage
+    Check 'API-1.3' 'The 403 body carries the standard permission message' ($no[0].Json.statusMessage -eq 'You do not have permission to perform this action.') $no[0].Json.statusMessage
     $ro = @((Call 'GET' 'UserRight/GetRightRoles?portalId=1' $null $tokRO), (Call 'GET' 'UserRight/GetRightDioceses' $null $tokRO), (Call 'GET' $q $null $tokRO))
     $roSave = Call 'PUT' 'UserRight/SaveRights' (SaveBody 1 2 $null @((Right 5 1))) $tokRO
     Check 'API-1.4' 'Read Only on User Rights can read all three lists (200) but SaveRights answers 403 and writes nothing' (@($ro | Where-Object { $_.Status -ne 200 }).Count -eq 0 -and $roSave.Status -eq 403 -and $null -eq (SqlValue 'SELECT AccessRight FROM ParishAcutis.ModuleRight WHERE RoleId = 2 AND FeatureId = 5')) "$(($ro | ForEach-Object { $_.Status }) -join ' ') save=$($roSave.Status)"
@@ -228,7 +228,7 @@ try {
     $s1 = Call 'PUT' 'UserRight/SaveRights' (SaveBody 1 2 $null @((Right 5 2), (Right 8 1))) $tokA
     $messages.Add($s1.Json.statusMessage)
     $rowsAfter1 = Column 'SELECT CAST(FeatureId AS varchar(5)) + ''='' + CAST(AccessRight AS varchar(3)) + '' by '' + CAST(CreatedBy AS varchar(10)) FROM ParishAcutis.ModuleRight WHERE RoleId = 2 ORDER BY FeatureId'
-    Check 'API-3.3' 'SaveRights (Read Only on User Details, Read/Write on Data Acquisition) answers 200 "Updated Successfully." with the number of rights changed (2); the rows are stored with the creator stamped from the TOKEN' ($s1.Status -eq 200 -and $s1.Json.statusMessage -eq 'Updated Successfully.' -and $s1.Json.resultData -eq 2 -and ($rowsAfter1 -join ';') -eq "5=2 by $idA;8=1 by $idA") ($rowsAfter1 -join ';')
+    Check 'API-3.3' 'SaveRights (Read Only on User Details, Read/Write on Data Acquisition) answers 200 "Updated successfully." with the number of rights changed (2); the rows are stored with the creator stamped from the TOKEN' ($s1.Status -eq 200 -and $s1.Json.statusMessage -eq 'Updated successfully.' -and $s1.Json.resultData -eq 2 -and ($rowsAfter1 -join ';') -eq "5=2 by $idA;8=1 by $idA") ($rowsAfter1 -join ';')
     $m1 = Call 'GET' 'Authentication/GetSession' $null $tokM
     $m1users = Call 'GET' 'User/GetUsers' $null $tokM
     $m1del = Call 'DELETE' 'User/DeleteUser?id=2147483000' $null $tokM
@@ -448,7 +448,7 @@ try {
     $tAfter = Call 'GET' "UserRight/GetRights?portalId=3&roleId=7&parishId=$parA" $null $tokA
     $tBeta = Call 'GET' "UserRight/GetRights?portalId=3&roleId=7&parishId=$parB" $null $tokA
     $defNow = [int](SqlValue "SELECT ISNULL((SELECT AccessRight FROM Parish.ModuleRight WHERE ParishId IS NULL AND RoleId = 7 AND FeatureId = $pf), 0)")
-    Check 'API-9.7' 'SaveRights for a parish answers 200 "Updated Successfully." with 1 changed; a parish row is stored with the creator stamped from the TOKEN, the tree shows the new access for that parish only, and the default row of the role is untouched' ($s9.Status -eq 200 -and $s9.Json.statusMessage -eq 'Updated Successfully.' -and $s9.Json.resultData -eq 1 -and $rowA -eq "$new1/$idA/-" -and (@($tAfter.Json.resultData.features) | Where-Object { $_.featureId -eq $pf }).accessRight -eq $new1 -and (@($tBeta.Json.resultData.features) | Where-Object { $_.featureId -eq $pf }).accessRight -eq $def1 -and $defNow -eq $def1) "status=$($s9.Status) changed=$($s9.Json.resultData) row=$rowA"
+    Check 'API-9.7' 'SaveRights for a parish answers 200 "Updated successfully." with 1 changed; a parish row is stored with the creator stamped from the TOKEN, the tree shows the new access for that parish only, and the default row of the role is untouched' ($s9.Status -eq 200 -and $s9.Json.statusMessage -eq 'Updated successfully.' -and $s9.Json.resultData -eq 1 -and $rowA -eq "$new1/$idA/-" -and (@($tAfter.Json.resultData.features) | Where-Object { $_.featureId -eq $pf }).accessRight -eq $new1 -and (@($tBeta.Json.resultData.features) | Where-Object { $_.featureId -eq $pf }).accessRight -eq $def1 -and $defNow -eq $def1) "status=$($s9.Status) changed=$($s9.Json.resultData) row=$rowA"
 
     $s9b = Call 'PUT' 'UserRight/SaveRights' (SaveBody3 7 $parA @((Right $pf $new1))) $tokA
     $s9c = Call 'PUT' 'UserRight/SaveRights' (SaveBody3 7 $parA @((Right $pf $def1))) $tokA

@@ -88,16 +88,16 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST((SEL
     $orgA = [int]$ids[0]; $orgB = [int]$ids[1]; $mgrId = [int]$ids[2]
 
     $r = Invoke-Api 'POST' 'SignIn' @{ email = "$tag.nobody$domain"; password = $passMgr } ''
-    Add-Case 'ED-01' 'Unknown e-mail' '401 Invalid Email Or Password.' "$($r.Status) $($r.Message)" ($r.Status -eq 401 -and $r.Message -eq 'Invalid Email Or Password.')
+    Add-Case 'ED-01' 'Unknown e-mail' '401 Invalid email or password.' "$($r.Status) $($r.Message)" ($r.Status -eq 401 -and $r.Message -eq 'Invalid email or password.')
 
     $r = Invoke-Api 'POST' 'SignIn' @{ email = $mail.mgr; password = "$passMgr-x" } ''
-    Add-Case 'ED-02' 'Wrong password (same answer)' '401 Invalid Email Or Password.' "$($r.Status) $($r.Message)" ($r.Status -eq 401 -and $r.Message -eq 'Invalid Email Or Password.')
+    Add-Case 'ED-02' 'Wrong password (same answer)' '401 Invalid email or password.' "$($r.Status) $($r.Message)" ($r.Status -eq 401 -and $r.Message -eq 'Invalid email or password.')
 
     $r = Invoke-Api 'POST' 'SignIn' @{ email = $mail.mgr; password = $passMgr } ''
     $token = $r.Data.token
     $pages = @($r.Data.menu | Where-Object { $_.routePath }).Count
     $headers = @($r.Data.menu | Where-Object { -not $_.routePath }).Count
-    Add-Case 'ED-03' 'Organiser, right password' "200 Signed In Successfully., org $orgA, role 2, 33 pages, 8 headers" "$($r.Status) $($r.Message), org $($r.Data.user.parishId) ($($r.Data.user.parishName)), role $($r.Data.user.roleId) $($r.Data.user.roleName), $pages pages, $headers headers" ($r.Status -eq 200 -and $token -and $r.Data.user.parishId -eq $orgA -and $r.Data.user.roleId -eq 2 -and $pages -eq 33 -and $headers -eq 8)
+    Add-Case 'ED-03' 'Organiser, right password' "200 Signed in successfully., org $orgA, role 2, 33 pages, 8 headers" "$($r.Status) $($r.Message), org $($r.Data.user.parishId) ($($r.Data.user.parishName)), role $($r.Data.user.roleId) $($r.Data.user.roleName), $pages pages, $headers headers" ($r.Status -eq 200 -and $token -and $r.Data.user.parishId -eq $orgA -and $r.Data.user.roleId -eq 2 -and $pages -eq 33 -and $headers -eq 8)
     Add-Case 'ED-04' 'No password in the answer' 'no "password"' "contains=$($r.Raw -match '(?i)password')" (-not ($r.Raw -match '(?i)password'))
 
     $claims = Get-Claims $token
@@ -110,25 +110,25 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST((SEL
     Add-Case 'ED-07' 'GetSession without a token' '401' "$($r.Status)" ($r.Status -eq 401)
 
     $r = Invoke-Api 'POST' 'SignIn' @{ email = $mail.plain; password = $passOther } ''
-    Add-Case 'ED-08' 'Account without EMS access' '401 Invalid Email Or Password.' "$($r.Status) $($r.Message)" ($r.Status -eq 401 -and $r.Message -eq 'Invalid Email Or Password.')
+    Add-Case 'ED-08' 'Account without EMS access' '401 Invalid email or password.' "$($r.Status) $($r.Message)" ($r.Status -eq 401 -and $r.Message -eq 'Invalid email or password.')
 
     $r = Invoke-Api 'POST' 'SignIn' @{ email = $mail.expired; password = $passOther } ''
-    Add-Case 'ED-09' 'Organiser whose licence expired' '403 Your Account Is Disabled. Contact Your Administrator.' "$($r.Status) $($r.Message)" ($r.Status -eq 403 -and $r.Message -eq 'Your Account Is Disabled. Contact Your Administrator.')
+    Add-Case 'ED-09' 'Organiser whose licence expired' '403 Your account is disabled. Contact your administrator.' "$($r.Status) $($r.Message)" ($r.Status -eq 403 -and $r.Message -eq 'Your account is disabled. Contact your administrator.')
 
     $r = Invoke-Api 'POST' 'SignIn' @{ email = $mail.ref; password = $passOther } ''
     Add-Case 'ED-10' 'Organiser through Ref_EventManagerDetails (home licence expired)' "200, org $orgA" "$($r.Status) org $($r.Data.user.parishId)" ($r.Status -eq 200 -and $r.Data.user.parishId -eq $orgA)
 
     $r = Invoke-Api 'POST' 'SwitchRole' @{ roleId = 2 } $token
-    Add-Case 'ED-11' 'Switch to the held role 2' '200 Role Changed Successfully.' "$($r.Status) $($r.Message)" ($r.Status -eq 200 -and $r.Message -eq 'Role Changed Successfully.')
+    Add-Case 'ED-11' 'Switch to the held role 2' '200 Role changed successfully.' "$($r.Status) $($r.Message)" ($r.Status -eq 200 -and $r.Message -eq 'Role changed successfully.')
 
     $r = Invoke-Api 'POST' 'SwitchRole' @{ roleId = 1 } $token
-    Add-Case 'ED-12' 'Switch to a role not held' '403 You Do Not Hold This Role.' "$($r.Status) $($r.Message)" ($r.Status -eq 403 -and $r.Message -eq 'You Do Not Hold This Role.')
+    Add-Case 'ED-12' 'Switch to a role not held' '403 You do not hold this role.' "$($r.Status) $($r.Message)" ($r.Status -eq 403 -and $r.Message -eq 'You do not hold this role.')
 
     $r = Invoke-Api 'POST' 'ChangePassword' @{ currentPassword = "$passMgr-x"; newPassword = $passNew; confirmPassword = $passNew } $token
-    Add-Case 'ED-13' 'Change password, wrong current' '422 The Current Password Is Incorrect.' "$($r.Status) $($r.Message)" ($r.Status -eq 422 -and $r.Message -eq 'The Current Password Is Incorrect.')
+    Add-Case 'ED-13' 'Change password, wrong current' '422 The current password is incorrect.' "$($r.Status) $($r.Message)" ($r.Status -eq 422 -and $r.Message -eq 'The current password is incorrect.')
 
     $r = Invoke-Api 'POST' 'ChangePassword' @{ currentPassword = $passMgr; newPassword = $passNew; confirmPassword = $passNew } $token
-    Add-Case 'ED-14' 'Change password' '200 Password Changed Successfully.' "$($r.Status) $($r.Message)" ($r.Status -eq 200 -and $r.Message -eq 'Password Changed Successfully.')
+    Add-Case 'ED-14' 'Change password' '200 Password changed successfully.' "$($r.Status) $($r.Message)" ($r.Status -eq 200 -and $r.Message -eq 'Password changed successfully.')
 
     $old = Invoke-Api 'POST' 'SignIn' @{ email = $mail.mgr; password = $passMgr } ''
     $new = Invoke-Api 'POST' 'SignIn' @{ email = $mail.mgr; password = $passNew } ''

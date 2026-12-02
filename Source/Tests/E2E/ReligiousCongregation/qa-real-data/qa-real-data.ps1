@@ -164,7 +164,7 @@ try {
     $changed = ($g1.abbreviation -eq 'QRDB' -and $g1.founder -eq 'Bl. Bernard Of Clairvaux' -and $g1.foundedYear -eq 1115)
     $kept = ($g1.website -eq $g0.website -and $g1.foundedPlace -eq $g0.foundedPlace -and $g1.instituteForm -eq $g0.instituteForm -and $g1.name -eq $g0.name)
     $dbv = Sql "SELECT CONCAT(Abbreviation, '|', FoundedYear) FROM dbo.Congregation WHERE Id = $bid;" | Select-Object -First 1
-    Check 'QA-A13' 'Edit: 3 changed fields persist, the unchanged fields stay, the database agrees' ($ur.Status -eq 200 -and $ur.Json.statusMessage -eq 'Updated Successfully.' -and $changed -and $kept -and "$dbv" -like 'QRDB|1115*') 'abbreviation, founder, year' "$bid" 'changed + kept + DB' "status $($ur.Status), changed=$changed, kept=$kept, db=$dbv"
+    Check 'QA-A13' 'Edit: 3 changed fields persist, the unchanged fields stay, the database agrees' ($ur.Status -eq 200 -and $ur.Json.statusMessage -eq 'Updated successfully.' -and $changed -and $kept -and "$dbv" -like 'QRDB|1115*') 'abbreviation, founder, year' "$bid" 'changed + kept + DB' "status $($ur.Status), changed=$changed, kept=$kept, db=$dbv"
 
     $bad = @((Call 'A' 'GET' 'Congregation/GetCongregation?id=0' $null $at).Status, (Call 'A' 'GET' 'Congregation/GetCongregation?id=-5' $null $at).Status, (Call 'A' 'GET' 'Congregation/GetCongregation?id=2147483647' $null $at).Status)
     $upd['id'] = 2147483647; $badU = Call 'A' 'PUT' 'Congregation/UpdateCongregation' $upd $at

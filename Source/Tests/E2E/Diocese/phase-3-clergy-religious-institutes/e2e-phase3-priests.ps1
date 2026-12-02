@@ -238,7 +238,7 @@ try
     $body['formation'] = @(@{ formationStageId = $stageId; institution = 'E2E Seminary'; dateFrom = '1992-01-01'; dateTo = '1996-01-01'; place = 'Hilltown'; head = 'Rector One' })
     $add = Add-Priest $token $body
     $alphaId = [int]$add.Data
-    Add-Case 'PR-5' 'Add a pastor to a parish' '201 Saved Successfully. and the new id' "$($add.Status) $($add.Message) id $alphaId" ($add.Status -eq 201 -and $add.Message -eq 'Saved Successfully.' -and $alphaId -gt 0)
+    Add-Case 'PR-5' 'Add a pastor to a parish' '201 Saved successfully. and the new id' "$($add.Status) $($add.Message) id $alphaId" ($add.Status -eq 201 -and $add.Message -eq 'Saved successfully.' -and $alphaId -gt 0)
 
     $posting = Invoke-Sql "SELECT CAST(p.PastorId AS varchar(12)) + '|' + CAST(u.ParishId AS varchar(12)) + '|' + CAST(u.PrimaryRoleId AS varchar(4)) + '|' + CAST((SELECT COUNT(*) FROM dbo.PriestHistory h WHERE h.UserId = u.Id AND h.ParishId = p.Id AND h.RoleId = 6 AND h.DateTo IS NULL) AS varchar(4)) FROM dbo.Parish p INNER JOIN dbo.UserDetails u ON u.Id = $alphaId WHERE p.Id = $p1"
     Add-Case 'PR-6' 'The parish has the pastor, the account is posted there, one open history row' "$alphaId|$p1|6|1" "$posting" ($posting -eq "$alphaId|$p1|6|1")
@@ -336,7 +336,7 @@ try
     $hashAfter = Invoke-Sql "SELECT CONVERT(varchar(max), PasswordEncrypted, 2) FROM dbo.UserDetails WHERE Id = $alphaId"
     $afterUpdate = Invoke-Api 'GET' 'Priest' 'GetPriest' $null $token "?id=$alphaId"
     $a = $afterUpdate.Data
-    Add-Case 'PR-33' 'Update with an empty password: the profile and the three lists change' '200 Updated Successfully.; new first name, city, one education row, no formation, new baptism date' "$($update.Status) $($update.Message) $($a.priest.firstName) $($a.priest.city) edu $(@($a.education).Count) form $(@($a.formation).Count) $($a.sacrament.baptismDate)" ($update.Status -eq 200 -and $update.Message -eq 'Updated Successfully.' -and $a.priest.firstName -eq 'E2eFirstEdited' -and $a.priest.city -eq 'Shelbyville' -and @($a.education).Count -eq 1 -and @($a.formation).Count -eq 0 -and $a.sacrament.baptismDate -like '1970-06-02*' -and $a.sacrament.ordinationBishop -eq 'Bishop Jones')
+    Add-Case 'PR-33' 'Update with an empty password: the profile and the three lists change' '200 Updated successfully.; new first name, city, one education row, no formation, new baptism date' "$($update.Status) $($update.Message) $($a.priest.firstName) $($a.priest.city) edu $(@($a.education).Count) form $(@($a.formation).Count) $($a.sacrament.baptismDate)" ($update.Status -eq 200 -and $update.Message -eq 'Updated successfully.' -and $a.priest.firstName -eq 'E2eFirstEdited' -and $a.priest.city -eq 'Shelbyville' -and @($a.education).Count -eq 1 -and @($a.formation).Count -eq 0 -and $a.sacrament.baptismDate -like '1970-06-02*' -and $a.sacrament.ordinationBishop -eq 'Bishop Jones')
     Add-Case 'PR-34' 'An empty password keeps the stored password' 'the encrypted value is unchanged' "$(if ($hashBefore -eq $hashAfter) { 'unchanged' } else { 'CHANGED' })" ($hashBefore -eq $hashAfter -and $hashBefore.Length -gt 10)
     $placement = Invoke-Sql "SELECT CAST(PrimaryRoleId AS varchar(4)) + '|' + ISNULL(CAST(ParishId AS varchar(12)), 'null') FROM dbo.UserDetails WHERE Id = $alphaId"
     Add-Case 'PR-35' 'An update never changes the role or the parish (the body asked for role 12 and the other parish)' 'role 6 and no parish, as before' "$placement" ($placement -eq '6|null')
@@ -351,7 +351,7 @@ try
     Add-Case 'PR-38' 'Update to the contact e-mail of another person' '409 Contact Email Already Exists.' "$($clashAnswer.Status) $($clashAnswer.Message)" ($clashAnswer.Status -eq 409 -and $clashAnswer.Message -eq 'Contact Email Already Exists.')
     $notThere = New-PriestBody 'E2eNobody' 'E2ePriestNobody' "nobody$domain" 6 $null $false; $notThere['id'] = 2147483000
     $notThereAnswer = Invoke-Api 'PUT' 'Priest' 'UpdatePriest' $notThere $token
-    Add-Case 'PR-39' 'Update a pastor that does not exist' '404 No Record Found.' "$($notThereAnswer.Status) $($notThereAnswer.Message)" ($notThereAnswer.Status -eq 404 -and $notThereAnswer.Message -eq 'No Record Found.')
+    Add-Case 'PR-39' 'Update a pastor that does not exist' '404 No record found.' "$($notThereAnswer.Status) $($notThereAnswer.Message)" ($notThereAnswer.Status -eq 404 -and $notThereAnswer.Message -eq 'No record found.')
     #endregion
 
     #region List: paging, search and sort
@@ -375,7 +375,7 @@ try
 
     #region Photo and signature
     $upload = Invoke-Upload 'SavePriestPhoto' $token $bravoId $png 'face.png'
-    Add-Case 'PR-47' 'Upload a photo' '200 Updated Successfully.' "$($upload.Status) $($upload.Message)" ($upload.Status -eq 200 -and $upload.Message -eq 'Updated Successfully.')
+    Add-Case 'PR-47' 'Upload a photo' '200 Updated successfully.' "$($upload.Status) $($upload.Message)" ($upload.Status -eq 200 -and $upload.Message -eq 'Updated successfully.')
     $file = Invoke-ApiFile 'GetPriestPhoto' $token "?id=$bravoId"
     Add-Case 'PR-48' 'The photo is served as the image that was uploaded, with nosniff' '200 image/png, same bytes' "$($file.Status) $($file.ContentType) $($file.Bytes.Length) bytes" ($file.Status -eq 200 -and $file.ContentType -like 'image/png*' -and ($file.Bytes -join ',') -eq ($png -join ','))
     $detailHas = (Invoke-Api 'GET' 'Priest' 'GetPriest' $null $token "?id=$bravoId").Data.priest
@@ -425,7 +425,7 @@ try
     $free = Add-Priest $token (New-PriestBody 'E2eFree' 'E2ePriestPapa' "papa$domain" 11 $null $false)
     $freeId = [int]$free.Data
     $delete = Invoke-Api 'DELETE' 'Priest' 'DeletePriest' $null $token "?id=$freeId"
-    Add-Case 'PR-62' 'Delete a person who is not posted' '200 Deleted Successfully.' "$($delete.Status) $($delete.Message)" ($delete.Status -eq 200 -and $delete.Message -eq 'Deleted Successfully.')
+    Add-Case 'PR-62' 'Delete a person who is not posted' '200 Deleted successfully.' "$($delete.Status) $($delete.Message)" ($delete.Status -eq 200 -and $delete.Message -eq 'Deleted successfully.')
     $soft = Invoke-Sql "SELECT CAST(u.IsDeleted AS varchar(1)) + CAST(u.IsActive AS varchar(1)) + CAST(p.IsDeleted AS varchar(1)) FROM dbo.UserDetails u INNER JOIN Diocese.Person p ON p.UserId = u.Id WHERE u.Id = $freeId"
     Add-Case 'PR-63' 'The account and the profile are soft deleted and the account is inactive' 'deleted, inactive, deleted' "$soft" ($soft -eq '101')
     $again = Invoke-Api 'DELETE' 'Priest' 'DeletePriest' $null $token "?id=$freeId"
