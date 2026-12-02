@@ -3,22 +3,22 @@ import { Plus } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
+import { Alert, Button, Icon, PageSpinner, TabPanel, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useCertificateTemplates } from '../hooks/useReportSettings'
 import type { CertificateTemplate, CertificateTemplateCreated, CertificateTemplateDialogMode } from '../types/ReportSetting.types'
-import { REPORT_SETTING_ROUTES, SACRAMENT_SECTIONS, templatesOf } from '../utils/reportSettingUtils'
-import { CertificateTemplateCard } from './partials/CertificateTemplateCard'
+import { DEFAULT_SECTION, REPORT_SETTING_ROUTES, SACRAMENT_SECTIONS, sectionByKey, templatesOf } from '../utils/reportSettingUtils'
 import { CertificateTemplateDialog } from './partials/CertificateTemplateDialog'
-import { ParishTemplatesCard } from './partials/ParishTemplatesCard'
+import { CertificateTemplateList } from './partials/CertificateTemplateList'
 
 const PAGE_TITLE = 'Report Settings'
+const TABS_ID = 'tabsCertificateTemplates'
 
 /**
- * Report Settings (menu "Report Settings" under Administration, feature 127): one card per sacrament with its templates (built-in and the parish's own) and the one the
- * parish prints, then the parish's own certificate templates (New Template creates one blank or as a copy of any template, then the certificate designer opens it). The
- * sacrament cards come first because the page title band is drawn into the first form panel of the page (`pageHeaderSlot`).
- * The certificate pages of the Reports menu print the chosen template by default and let the user pick another. A Read Only role sees the list and the choices, and no action.
+ * Report Settings (menu "Report Settings" under Administration, feature 127): one tab per sacrament certificate, each listing the built-in layouts and the parish's
+ * own templates as small tiles with the one the parish prints marked. New Template creates a parish template blank or as a copy of any template, then the certificate
+ * designer opens it. The certificate pages of the Reports menu print the chosen template by default and let the user pick another. A Read Only role sees the tiles
+ * and no action.
  */
 export default function ReportSettingsPage() {
   //#region Hooks
@@ -28,7 +28,9 @@ export default function ReportSettingsPage() {
   //#endregion
 
   //#region States
+  const [tab, setTab] = useState<string>(DEFAULT_SECTION.key)
   const [dialog, setDialog] = useState<CertificateTemplateDialogMode | null>(null)
+  const section = sectionByKey(tab)
   //#endregion
 
   //#region Handlers
@@ -53,10 +55,12 @@ export default function ReportSettingsPage() {
         description="Design the parish's certificate templates and choose the layout each sacrament certificate is printed with."
         actions={access.canWrite ? <Button id="btnNewTemplate" variant="primary" startIcon={<Icon as={Plus} />} onClick={() => { setDialog({ kind: 'create' }) }}>New Template</Button> : undefined}
       />
-      {SACRAMENT_SECTIONS.map((section) => (
-        <CertificateTemplateCard key={section.key} pageTitle={PAGE_TITLE} section={section} templates={templatesOf(all, section.sacramentType)} readOnly={!access.canWrite} />
-      ))}
-      <ParishTemplatesCard templates={all} pageTitle={PAGE_TITLE} readOnly={!access.canWrite} onOpenDialog={setDialog} onDesign={handleDesign} />
+      <Stack gap={0}>
+        <Tabs id={TABS_ID} items={SACRAMENT_SECTIONS.map((item) => ({ key: item.key, id: `tab${item.key}`, label: item.title }))} value={tab} onChange={setTab} />
+        <TabPanel tabsId={TABS_ID} tabKey={section.key} tabId={`tab${section.key}`}>
+          <CertificateTemplateList key={section.key} pageTitle={PAGE_TITLE} section={section} templates={templatesOf(all, section.sacramentType)} canWrite={access.canWrite} onOpenDialog={setDialog} onDesign={handleDesign} />
+        </TabPanel>
+      </Stack>
       <Show when={dialog !== null}>
         {dialog && <CertificateTemplateDialog mode={dialog} templates={all} pageTitle={PAGE_TITLE} onClose={() => { setDialog(null) }} onCreated={handleCreated} />}
       </Show>
