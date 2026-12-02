@@ -38,6 +38,30 @@ namespace CatholicConnect.Report.Application.Contracts.Report
         /// <returns>ResultArgs holding a List of one MatrimonyCertificateReportResult on success.</returns>
         Task<ResultArgs> GetMatrimonyCertificateReportAsync(CertificateReportQueryDTO query);
 
+        /// <summary>
+        /// Returns the stored state of a certificate template of the signed-in user's parish (its saved layout, or where an unsaved template starts from).
+        /// </summary>
+        /// <param name="query">The sacrament and the template code of the report URL.</param>
+        /// <returns>ResultArgs holding a CertificateTemplateLayoutResult on success.</returns>
+        Task<ResultArgs> GetCertificateTemplateLayoutAsync(CertificateLayoutQueryDTO query);
+
+        /// <summary>
+        /// Checks that the signed-in user may design the certificate templates of the parish (Read/Write on Report Settings).
+        /// </summary>
+        /// <returns>ResultArgs with Success, or the refusal.</returns>
+        Task<ResultArgs> GetCertificateDesignerAccessAsync();
+
         #endregion GET Methods
+
+        #region PUT Methods
+
+        /// <summary>
+        /// Saves the layout of a certificate template of the signed-in user's parish (the designer's Save).
+        /// </summary>
+        /// <param name="input">The sacrament, the template code and the validated layout.</param>
+        /// <returns>ResultArgs with the API's message.</returns>
+        Task<ResultArgs> SaveCertificateTemplateLayoutAsync(CertificateLayoutDTO input);
+
+        #endregion PUT Methods
     }
 }

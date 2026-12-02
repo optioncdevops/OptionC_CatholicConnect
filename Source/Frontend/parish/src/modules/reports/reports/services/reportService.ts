@@ -3,8 +3,10 @@ import { apiPath, apiServiceRoot } from '@app/config/apiRoutes'
 import { env } from '@app/config/env'
 import { httpClient } from '@app/config/httpClient'
 import { useSession } from '@app/stores/sessionStore'
+import { withoutTrailingSlash } from '@app/utilities/valueConvert'
 import type {
   BaptismReportRow,
+  CertificateTemplateOption,
   ConfirmationReportRow,
   DirectoryEntry,
   DirectoryFamily,
@@ -38,7 +40,6 @@ import type {
   ReportPrint,
   ReportRangeFilter,
   ReportRangeQuery,
-  SelectedCertificateTemplate,
 } from '../types/Report.types'
 
 const memberRoute = (action: string) => apiPath('parish', 'MemberReport', action)
@@ -195,16 +196,16 @@ export const reportService = {
   exportMassRequests: async (filter: MassRequestReportFilter): Promise<Blob> =>
     await httpClient.get<Blob>(massRequestRoute('ExportMassRequestReport'), { params: filter, responseType: 'blob' }),
 
-  /** The template code of each sacrament certificate of the parish (Parish API `CertificateTemplate/GetSelectedCertificateTemplates`, any signed-in user), for the certificate pages. */
-  selectedCertificateTemplates: async (): Promise<ApiResult<SelectedCertificateTemplate[]>> =>
-    unwrapEnvelope(await httpClient.get<ApiResponse<SelectedCertificateTemplate[]>>(apiPath('parish', 'CertificateTemplate', 'GetSelectedCertificateTemplates'))),
+  /** The templates each sacrament certificate can be printed with and the parish's default (Parish API `CertificateTemplate/GetCertificateTemplateOptions`, any signed-in user), for the certificate pages. */
+  certificateTemplateOptions: async (): Promise<ApiResult<CertificateTemplateOption[]>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<CertificateTemplateOption[]>>(apiPath('parish', 'CertificateTemplate', 'GetCertificateTemplateOptions'))),
 }
 
 /**
  * The Report API behind the gateway (`{VITE_API_BASE_URL}/report/`): the DevExpress report viewer of the Baptism Certificate adds its endpoint `DXXRDV`
  * and sends its own requests (they do not go through httpClient), so the certificate page gives it this address and `reportViewerAuthorization`.
  */
-export const reportViewerHost = (): string => `${env.apiBaseUrl.replace(/\/+$/, '')}${apiServiceRoot('report')}`
+export const reportViewerHost = (): string => `${withoutTrailingSlash(env.apiBaseUrl)}${apiServiceRoot('report')}`
 
 /** The Authorization header value of the signed-in user for the viewer's requests, read at each request; `undefined` when signed out. */
 export const reportViewerAuthorization = (): string | undefined => {

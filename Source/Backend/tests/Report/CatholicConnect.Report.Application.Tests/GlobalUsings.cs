@@ -1,5 +1,6 @@
 global using Microsoft.Extensions.Logging.Abstractions;
 
+global using CatholicConnect.Report.Application.Constants;
 global using CatholicConnect.Report.Application.Services.Report;
 global using CatholicConnect.Report.Infrastructure.Constants;
 global using CatholicConnect.Report.Infrastructure.Interfaces.Report;

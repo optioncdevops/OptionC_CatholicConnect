@@ -206,8 +206,14 @@ namespace CatholicConnect.Parish.Infrastructure
             /// <summary>The sacrament (tinyint, CertificateSacrament).</summary>
             public const string SacramentType = "@SacramentType";
 
-            /// <summary>The chosen template (int, Parish.CertificateTemplate.Id).</summary>
+            /// <summary>The chosen template, or the parish template that is renamed or deleted (int, Parish.CertificateTemplate.Id).</summary>
             public const string TemplateId = "@TemplateId";
+
+            /// <summary>The template a new parish template is copied from (int, Parish.CertificateTemplate.Id), or NULL for a blank template.</summary>
+            public const string SourceTemplateId = "@SourceTemplateId";
+
+            /// <summary>The description of a parish template (nvarchar(300), CertificateTemplateLimits.DescriptionMaxLength), or NULL.</summary>
+            public const string Description = "@Description";
         }
 
         /// <summary>

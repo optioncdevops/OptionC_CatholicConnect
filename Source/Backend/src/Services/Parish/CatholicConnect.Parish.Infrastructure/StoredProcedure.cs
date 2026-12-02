@@ -61,8 +61,10 @@ namespace CatholicConnect.Parish.Infrastructure
         public const string ParishSettingManage = "Parish.usp_ParishSetting_Manage";
 
         /// <summary>
-        /// Report Settings operations of the signed-in user's parish selected by @ActionId (1 list the certificate templates with the parish's choice,
-        /// 2 save the template of one sacrament, 3 the template code of each sacrament). Parameters: @ActionId, @ParishId, @SacramentType, @TemplateId, @UpdatedBy.
+        /// Report Settings operations of the signed-in user's parish selected by @ActionId (1 list the certificate templates the parish sees with its choice,
+        /// 2 save the template of one sacrament, 3 the template code of each sacrament (retired, no caller since script 628), 4 create a parish template blank or
+        /// as a copy, 5 and 6 the layout read and save of the Report API, 7 rename a parish template, 8 delete a parish template). Parameters: @ActionId,
+        /// @ParishId, @SacramentType, @TemplateId, @SourceTemplateId, @Name, @Description, @Code, @Layout, @UpdatedBy (scripts 612 and 628).
         /// </summary>
         public const string CertificateTemplateManage = "Parish.usp_CertificateTemplate_Manage";
 

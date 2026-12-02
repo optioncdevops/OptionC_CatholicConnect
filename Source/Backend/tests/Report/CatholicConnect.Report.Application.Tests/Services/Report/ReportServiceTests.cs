@@ -292,6 +292,180 @@ namespace CatholicConnect.Report.Application.Tests.Services.Report
             Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
         }
 
+        [Fact]
+        public async Task GetCertificateTemplateLayoutAsync_ParishUser_ReturnsSuccessWithTheTemplate()
+        {
+            var query = new CertificateLayoutQueryDTO { SacramentType = 1, Code = "Custom100001" };
+
+            var result = await Service(ParishUser()).GetCertificateTemplateLayoutAsync(query);
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
+            Assert.Same(_repository.Template, result.ResultData);
+            Assert.Same(query, _repository.ReceivedLayoutQuery);
+        }
+
+        [Fact]
+        public async Task GetCertificateTemplateLayoutAsync_NoUser_ReturnsUnAuthorizedWithoutReadingData()
+        {
+            var result = await Service(new UserContextData()).GetCertificateTemplateLayoutAsync(new CertificateLayoutQueryDTO { SacramentType = 1, Code = "Custom100001" });
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(ErrorMessages.UnAuthorized, result.StatusMessage);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task GetCertificateTemplateLayoutAsync_TokenWithoutParish_ReturnsForbiddenWithoutReadingData()
+        {
+            var result = await Service().GetCertificateTemplateLayoutAsync(new CertificateLayoutQueryDTO { SacramentType = 1, Code = "Custom100001" });
+
+            Assert.Equal(ErrorCodes.Forbidden, result.StatusCode);
+            Assert.Equal(ErrorMessages.Forbidden, result.StatusMessage);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task GetCertificateTemplateLayoutAsync_NoSuchTemplate_ReturnsCertificateTemplateNotFound()
+        {
+            _repository.Template = null;
+
+            var result = await Service(ParishUser()).GetCertificateTemplateLayoutAsync(new CertificateLayoutQueryDTO { SacramentType = 1, Code = "Custom999" });
+
+            Assert.Equal(ErrorCodes.NotFound, result.StatusCode);
+            Assert.Equal(ReportMessages.CertificateTemplateNotFound, result.StatusMessage);
+            Assert.Null(result.ResultData);
+        }
+
+        [Fact]
+        public async Task GetCertificateTemplateLayoutAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service(ParishUser()).GetCertificateTemplateLayoutAsync(new CertificateLayoutQueryDTO { SacramentType = 1, Code = "Custom100001" });
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task GetCertificateDesignerAccessAsync_ReadWriteOnReportSettings_ReturnsSuccess()
+        {
+            var result = await Service(ParishUser()).GetCertificateDesignerAccessAsync();
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.Success, result.StatusMessage);
+            Assert.Equal(ParishFeature.ReportSettings, _repository.ReceivedFeatureId);
+        }
+
+        [Theory]
+        [InlineData(ParishAccessRight.None)]
+        [InlineData(ParishAccessRight.ReadOnly)]
+        public async Task GetCertificateDesignerAccessAsync_NotReadWrite_ReturnsForbidden(int accessRight)
+        {
+            _repository.AccessRight = accessRight;
+
+            var result = await Service(ParishUser()).GetCertificateDesignerAccessAsync();
+
+            Assert.Equal(ErrorCodes.Forbidden, result.StatusCode);
+            Assert.Equal(ErrorMessages.Forbidden, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task GetCertificateDesignerAccessAsync_TokenWithoutParish_ReturnsForbiddenWithoutReadingTheRight()
+        {
+            var result = await Service().GetCertificateDesignerAccessAsync();
+
+            Assert.Equal(ErrorCodes.Forbidden, result.StatusCode);
+            Assert.Equal(ErrorMessages.Forbidden, result.StatusMessage);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task GetCertificateDesignerAccessAsync_NoUser_ReturnsUnAuthorized()
+        {
+            var result = await Service(new UserContextData()).GetCertificateDesignerAccessAsync();
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(ErrorMessages.UnAuthorized, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task GetCertificateDesignerAccessAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service(ParishUser()).GetCertificateDesignerAccessAsync();
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task SaveCertificateTemplateLayoutAsync_ReadWrite_SavesAndReturnsUpdatedSuccessfully()
+        {
+            var input = new CertificateLayoutDTO { SacramentType = 1, Code = "Custom100001", Layout = [1, 2, 3] };
+
+            var result = await Service(ParishUser()).SaveCertificateTemplateLayoutAsync(input);
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.UpdatedSuccessfully, result.StatusMessage);
+            Assert.Same(input, _repository.ReceivedLayout);
+            Assert.Equal(ParishFeature.ReportSettings, _repository.ReceivedFeatureId);
+        }
+
+        [Theory]
+        [InlineData(ParishAccessRight.None)]
+        [InlineData(ParishAccessRight.ReadOnly)]
+        public async Task SaveCertificateTemplateLayoutAsync_NotReadWrite_ReturnsForbiddenWithoutSaving(int accessRight)
+        {
+            _repository.AccessRight = accessRight;
+
+            var result = await Service(ParishUser()).SaveCertificateTemplateLayoutAsync(new CertificateLayoutDTO { SacramentType = 1, Code = "Custom100001", Layout = [1] });
+
+            Assert.Equal(ErrorCodes.Forbidden, result.StatusCode);
+            Assert.Equal(ErrorMessages.Forbidden, result.StatusMessage);
+            Assert.Null(_repository.ReceivedLayout);
+        }
+
+        [Fact]
+        public async Task SaveCertificateTemplateLayoutAsync_NoUser_ReturnsUnAuthorizedWithoutSaving()
+        {
+            var result = await Service(new UserContextData()).SaveCertificateTemplateLayoutAsync(new CertificateLayoutDTO { SacramentType = 1, Code = "Custom100001", Layout = [1] });
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(ErrorMessages.UnAuthorized, result.StatusMessage);
+            Assert.Null(_repository.ReceivedLayout);
+        }
+
+        [Fact]
+        public async Task SaveCertificateTemplateLayoutAsync_NoSuchTemplate_ReturnsCertificateTemplateNotFound()
+        {
+            _repository.LayoutSaved = 0;
+
+            var result = await Service(ParishUser()).SaveCertificateTemplateLayoutAsync(new CertificateLayoutDTO { SacramentType = 1, Code = "Custom999", Layout = [1] });
+
+            Assert.Equal(ErrorCodes.NotFound, result.StatusCode);
+            Assert.Equal(ReportMessages.CertificateTemplateNotFound, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task SaveCertificateTemplateLayoutAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service(ParishUser()).SaveCertificateTemplateLayoutAsync(new CertificateLayoutDTO { SacramentType = 1, Code = "Custom100001", Layout = [1] });
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task SaveCertificateTemplateLayoutAsync_NullInput_Throws()
+        {
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service(ParishUser()).SaveCertificateTemplateLayoutAsync(null!));
+        }
+
         /// <summary>
         /// A signed-in user of a parish (the token the Parish app sends).
         /// </summary>
@@ -396,6 +570,44 @@ namespace CatholicConnect.Report.Application.Tests.Services.Report
                 Calls++;
                 ReceivedCertificateId = id;
                 return Throws ? throw new InvalidOperationException("Database unavailable.") : Task.FromResult(MatrimonyCertificate);
+            }
+
+            /// <summary>Gets or sets the answer of the certificate template read (null: no such template of the parish).</summary>
+            public CertificateTemplateLayoutResult? Template { get; set; } = new() { Id = 100001, Code = "Custom100001", BaseCode = "Classic" };
+
+            /// <summary>Gets the query of the last template read, or null when it was not called.</summary>
+            public CertificateLayoutQueryDTO? ReceivedLayoutQuery { get; private set; }
+
+            /// <summary>Gets or sets the answer of the layout save (1 saved, 0 no such template).</summary>
+            public int LayoutSaved { get; set; } = 1;
+
+            /// <summary>Gets the input of the last layout save, or null when it was not called.</summary>
+            public CertificateLayoutDTO? ReceivedLayout { get; private set; }
+
+            /// <summary>
+            /// Records the call and answers <see cref="Template"/>, or throws when <see cref="Throws"/> is set.
+            /// </summary>
+            /// <param name="query">The sacrament and the template code.</param>
+            /// <returns>The configured template.</returns>
+            /// <exception cref="InvalidOperationException">Thrown when <see cref="Throws"/> is set.</exception>
+            public Task<CertificateTemplateLayoutResult?> GetCertificateTemplateLayoutAsync(CertificateLayoutQueryDTO query)
+            {
+                Calls++;
+                ReceivedLayoutQuery = query;
+                return Throws ? throw new InvalidOperationException("Database unavailable.") : Task.FromResult(Template);
+            }
+
+            /// <summary>
+            /// Records the call and answers <see cref="LayoutSaved"/>, or throws when <see cref="Throws"/> is set.
+            /// </summary>
+            /// <param name="input">The sacrament, the template code and the layout.</param>
+            /// <returns>The configured outcome.</returns>
+            /// <exception cref="InvalidOperationException">Thrown when <see cref="Throws"/> is set.</exception>
+            public Task<int> SaveCertificateTemplateLayoutAsync(CertificateLayoutDTO input)
+            {
+                Calls++;
+                ReceivedLayout = input;
+                return Throws ? throw new InvalidOperationException("Database unavailable.") : Task.FromResult(LayoutSaved);
             }
         }
     }
