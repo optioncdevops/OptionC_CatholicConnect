@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { ArrowLeft, CheckCircle2, Download, Trash2, Upload } from '@app/components/icons/fontAwesome'
+import { AlertTriangle, ArrowLeft, CheckCircle2, Download, Trash2, Upload } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { FileDropzone } from '@app/components/formControls'
 import { Fact, Grid, PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, SecondaryCard, ConfirmDialog, Icon, PageSpinner, Tabs } from '@app/components/ui'
+import { Alert, Badge, Button, SecondaryCard, ConfirmDialog, Icon, PageSpinner, ButtonNavbar } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDateTime } from '@app/utilities/dateFormat'
 import { saveFile } from '@app/utilities/fileDownload'
@@ -158,13 +158,14 @@ function RegisterImport({ register }: { register: SacramentImportRegister }) {
                   <Fact id="txtImportErrorRows" label="Rows With Errors" value={pending.errorRows} />
                   <Fact id="txtImportValidRows" label="Rows To Import" value={rowsToImport(pending)} />
                 </Grid>
-                <Tabs
-                  id="tabsImportRows"
+                <ButtonNavbar
+                  id="navImportRows"
+                  ariaLabel="Choose Rows"
                   value={filter}
                   onChange={showRows}
                   items={[
-                    { key: 'errors', id: 'tabImportErrors', label: 'Rows With Errors', badge: <Badge tone={pending.errorRows > 0 ? 'danger' : 'neutral'}>{pending.errorRows}</Badge> },
-                    { key: 'valid', id: 'tabImportValid', label: 'Rows To Import', badge: <Badge tone="success">{rowsToImport(pending)}</Badge> },
+                    { key: 'errors', id: 'tabImportErrors', label: <>Rows With Errors <Badge tone={pending.errorRows > 0 ? 'danger' : 'neutral'}>{pending.errorRows}</Badge></>, icon: <Icon as={AlertTriangle} /> },
+                    { key: 'valid', id: 'tabImportValid', label: <>Rows To Import <Badge tone="success">{rowsToImport(pending)}</Badge></>, icon: <Icon as={CheckCircle2} /> },
                   ]}
                 />
                 <Show when={rows.error}>

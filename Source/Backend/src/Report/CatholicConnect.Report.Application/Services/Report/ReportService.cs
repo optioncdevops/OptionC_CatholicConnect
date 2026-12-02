@@ -250,6 +250,168 @@ namespace CatholicConnect.Report.Application.Services.Report
             return result;
         }
 
+        /// <summary>
+        /// Returns the stored state of a certificate template of the signed-in user's parish (its saved layout, or where an unsaved template starts from).
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The layout of a parish certificate template, which the report storage gives the viewer (a certificate printed in that template) and the designer.
+        /// Request Flow: ViewerLayoutStore.GetDataAsync() or CertificateDesignerController.GetDesignerModel() -> ReportService.GetCertificateTemplateLayoutAsync() ->
+        /// IReportRepository.GetCertificateTemplateLayoutAsync().
+        /// Validation Details: LayoutFactory built the query from the report URL; the request must carry a user of a parish.
+        /// Business Logic: The template is read only in the token's parish, so a code of another parish, a built-in code or a deleted template answers NotFound.
+        /// The layout holds no personal data; the certificate's entry is still checked by the certificate's own right when the viewer fills it.
+        /// Repository Interaction: Calls IReportRepository.GetCertificateTemplateLayoutAsync().
+        /// Response Details: Success with "Data Retrieved Successfully." and the CertificateTemplateLayoutResult; UnAuthorized; Forbidden (no parish, logged);
+        /// NotFound with ReportMessages.CertificateTemplateNotFound; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="query">The sacrament and the template code of the report URL.</param>
+        /// <returns>ResultArgs holding a CertificateTemplateLayoutResult on success.</returns>
+        public async Task<ResultArgs> GetCertificateTemplateLayoutAsync(CertificateLayoutQueryDTO query)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else if (userContext.ParishId <= 0)
+                {
+                    AppLogger.LogWarning(logger, null, ReportLogMessages.CertificateTemplateLayoutDenied, userContext.UserId, userContext.RoleId, userContext.ParishId);
+                    result.StatusCode = ErrorCodes.Forbidden;
+                    result.StatusMessage = ErrorMessages.Forbidden;
+                }
+                else
+                {
+                    var template = await repository.GetCertificateTemplateLayoutAsync(query);
+                    if (template is null)
+                    {
+                        result.StatusCode = ErrorCodes.NotFound;
+                        result.StatusMessage = ReportMessages.CertificateTemplateNotFound;
+                    }
+                    else
+                    {
+                        result.ResultData = template;
+                        result.StatusCode = ErrorCodes.Success;
+                        result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, ReportLogMessages.GetCertificateTemplateLayoutFailed, query.Code, query.SacramentType, userContext.UserId, userContext.ParishId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Checks that the signed-in user may design the certificate templates of the parish (Read/Write on Report Settings).
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The gate of the certificate designer: CertificateDesignerController builds the designer only after this answers Success.
+        /// Request Flow: CertificateDesignerController.GetDesignerModel() -> ReportService.GetCertificateDesignerAccessAsync() -> IReportRepository.GetParishAccessRightAsync().
+        /// Validation Details: The request must carry a user of a parish.
+        /// Business Logic: The role's right on the Parish "Report Settings" feature (127) is read fresh from the database (never the token); only Read/Write may design,
+        /// the same right the Report Settings page needs to create a template.
+        /// Repository Interaction: Calls IReportRepository.GetParishAccessRightAsync(ParishFeature.ReportSettings).
+        /// Response Details: Success with "Success"; UnAuthorized; Forbidden (no parish or not Read/Write, logged); InternalServerError (logged).
+        /// </remarks>
+        /// <returns>ResultArgs with Success, or the refusal.</returns>
+        public async Task<ResultArgs> GetCertificateDesignerAccessAsync()
+        {
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else if (userContext.ParishId <= 0 || await repository.GetParishAccessRightAsync(ParishFeature.ReportSettings) != ParishAccessRight.ReadWrite)
+                {
+                    AppLogger.LogWarning(logger, null, ReportLogMessages.CertificateDesignerDenied, userContext.UserId, userContext.RoleId, userContext.ParishId);
+                    result.StatusCode = ErrorCodes.Forbidden;
+                    result.StatusMessage = ErrorMessages.Forbidden;
+                }
+                else
+                {
+                    result.StatusCode = ErrorCodes.Success;
+                    result.StatusMessage = ErrorMessages.Success;
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, ReportLogMessages.GetCertificateDesignerAccessFailed, userContext.UserId, userContext.ParishId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
         #endregion GET Methods
+
+        #region PUT Methods
+
+        /// <summary>
+        /// Saves the layout of a certificate template of the signed-in user's parish (the designer's Save).
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Store the design a user saved in the certificate designer.
+        /// Request Flow: ViewerLayoutStore.SetDataAsync() -> ReportService.SaveCertificateTemplateLayoutAsync() -> IReportRepository.GetParishAccessRightAsync() and
+        /// IReportRepository.SaveCertificateTemplateLayoutAsync().
+        /// Validation Details: CertificateLayoutDraftValidator accepted the design in the report storage (controls, data, scripts, links, fields, size); the request
+        /// must carry a user of a parish.
+        /// Business Logic: Only Read/Write on the Parish "Report Settings" feature (read fresh from the database) may save, checked before anything is written; only an
+        /// active template of the token's parish is changed, so a deleted template or a code of another parish answers NotFound. UpdatedBy is the signed-in user.
+        /// Repository Interaction: Calls IReportRepository.GetParishAccessRightAsync(ParishFeature.ReportSettings), then IReportRepository.SaveCertificateTemplateLayoutAsync().
+        /// Response Details: Success "Updated Successfully."; UnAuthorized; Forbidden (logged); NotFound with ReportMessages.CertificateTemplateNotFound; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="input">The sacrament, the template code and the validated layout.</param>
+        /// <returns>ResultArgs with the API's message.</returns>
+        public async Task<ResultArgs> SaveCertificateTemplateLayoutAsync(CertificateLayoutDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else if (userContext.ParishId <= 0 || await repository.GetParishAccessRightAsync(ParishFeature.ReportSettings) != ParishAccessRight.ReadWrite)
+                {
+                    AppLogger.LogWarning(logger, null, ReportLogMessages.CertificateDesignerDenied, userContext.UserId, userContext.RoleId, userContext.ParishId);
+                    result.StatusCode = ErrorCodes.Forbidden;
+                    result.StatusMessage = ErrorMessages.Forbidden;
+                }
+                else if (await repository.SaveCertificateTemplateLayoutAsync(input) <= 0)
+                {
+                    result.StatusCode = ErrorCodes.NotFound;
+                    result.StatusMessage = ReportMessages.CertificateTemplateNotFound;
+                }
+                else
+                {
+                    result.StatusCode = ErrorCodes.Success;
+                    result.StatusMessage = ErrorMessages.UpdatedSuccessfully;
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, ReportLogMessages.SaveCertificateTemplateLayoutFailed, input.Code, input.SacramentType, userContext.UserId, userContext.ParishId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        #endregion PUT Methods
     }
 }

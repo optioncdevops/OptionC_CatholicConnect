@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { PageHeader, PagePanel, Stack } from '@app/components/layout'
-import { Tabs } from '@app/components/ui'
+import { CalendarDays, Church } from '@app/components/icons/fontAwesome'
+import { ButtonNavbar, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { ActivitiesTable } from './partials/ActivitiesTable'
 import { ActivityCalendar } from './partials/ActivityCalendar'
@@ -29,11 +30,12 @@ export default function ActivitiesPage() {
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <PagePanel>
-        <Tabs<ActivitiesTab>
-          id="tabsActivities"
+        <ButtonNavbar<ActivitiesTab>
+          id="navActivities"
+          ariaLabel="Choose View"
           items={[
-            { key: 'calendar', id: 'tabActivityCalendar', label: 'Calendar' },
-            { key: 'church', id: 'tabChurchActivities', label: 'Church Activities' },
+            { key: 'calendar', id: 'tabActivityCalendar', label: 'Calendar', icon: <Icon as={CalendarDays} /> },
+            { key: 'church', id: 'tabChurchActivities', label: 'Church Activities', icon: <Icon as={Church} /> },
           ]}
           value={tab}
           onChange={setTab}

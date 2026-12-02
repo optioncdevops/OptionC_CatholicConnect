@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { Pencil, Plus, Trash2, Users } from '@app/components/icons/fontAwesome'
+import { useMemo, useState, type ReactNode } from 'react'
+import { Award, CalendarDays, Pencil, Plus, Trash2, Users } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -7,7 +7,7 @@ import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/formControls'
 import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, ConfirmDialog, Icon, Tabs } from '@app/components/ui'
+import { Alert, Button, ButtonNavbar, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate, formatDateTime } from '@app/utilities/dateFormat'
 import { toNumberOrUndefined } from '@app/utilities/valueConvert'
@@ -20,9 +20,9 @@ import { CertificationPeriodsTab } from './partials/CertificationPeriodsTab'
 /** The two sections of the Training page. */
 type TrainingTab = 'events' | 'certification'
 
-const TRAINING_TABS: { key: TrainingTab; id: string; label: string }[] = [
-  { key: 'events', id: 'tabTrainingEvents', label: 'Training Events' },
-  { key: 'certification', id: 'tabPdCertificationPeriods', label: 'PD Certification Periods' },
+const TRAINING_TABS: { key: TrainingTab; id: string; label: string; icon: ReactNode }[] = [
+  { key: 'events', id: 'tabTrainingEvents', label: 'Training Events', icon: <Icon as={CalendarDays} /> },
+  { key: 'certification', id: 'tabPdCertificationPeriods', label: 'PD Certification Periods', icon: <Icon as={Award} /> },
 ]
 
 /** The Time Period options of the filter. */
@@ -89,7 +89,7 @@ export default function TrainingListPage() {
         title={TRAINING_TITLE}
         actions={access.canWrite && tab === 'events' ? <Button id="btnAddTrainingEvent" startIcon={<Icon as={Plus} />} onClick={() => { void navigate(TRAINING_PATHS.add) }}>Add Event</Button> : undefined}
       />
-      <Tabs id="tabsTraining" items={TRAINING_TABS} value={tab} onChange={setTab} />
+      <ButtonNavbar id="navTraining" ariaLabel="Choose Section" items={TRAINING_TABS} value={tab} onChange={setTab} />
       {tab === 'events' ? (
         <Stack gap={6}>
           <FilterBar>

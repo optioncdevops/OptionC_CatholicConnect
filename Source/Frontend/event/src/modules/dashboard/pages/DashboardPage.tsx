@@ -71,8 +71,8 @@ export default function DashboardPage() {
         <>
           <Select id="ddlDashboardPeriod" label="Period" hideLabel placeholder="Select period" options={PERIOD_OPTIONS} value={period.period} onChange={(value) => { changePeriod({ period: value ?? PERIOD.allTime }) }} />
           <Show when={period.period === PERIOD.custom}>
-            <Select id="ddlDashboardMonth" label="Month" hideLabel placeholder="Select month" options={MONTH_OPTIONS} value={period.month} onChange={(value) => { changePeriod({ month: value ?? '' }) }} hint={filterHint} />
-            <Select id="ddlDashboardYear" label="Year" hideLabel placeholder="Select year" options={yearOptions()} value={period.year} onChange={(value) => { changePeriod({ year: value ?? '' }) }} hint={filterHint} />
+            <Select id="ddlDashboardMonth" label="Month" hideLabel placeholder="Select month" options={MONTH_OPTIONS} value={period.month} onChange={(value) => { changePeriod({ month: value ?? '' }) }} />
+            <Select id="ddlDashboardYear" label="Year" hideLabel placeholder="Select year" options={yearOptions()} value={period.year} onChange={(value) => { changePeriod({ year: value ?? '' }) }} />
           </Show>
           <Show when={events.canWrite}>
             <Button id="btnDashboardNewEvent" startIcon={<Icon as={Plus} />} onClick={() => { void navigate('/events/new') }}>New Event</Button>
@@ -100,7 +100,7 @@ export default function DashboardPage() {
   return (
     <Stack gap={5}>
       {toolbar}
-      <Text id="txtDashboardPeriod" tone="muted" size="sm">{`Figures cover: ${periodText}`}</Text>
+      <Text id="txtDashboardPeriod" tone="muted" size="sm">{filterHint ? `Figures cover: ${periodText} · ${filterHint}` : `Figures cover: ${periodText}`}</Text>
       <CardGrid>
         <DashboardKpiRow data={data} finance={finance} />
         <CardCell span="7"><DashboardSchedule cards={scheduleCards(data.cards)} /></CardCell>

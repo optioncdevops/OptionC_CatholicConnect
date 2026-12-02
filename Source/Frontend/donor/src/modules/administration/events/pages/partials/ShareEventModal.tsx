@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { Share2, X } from '@app/components/icons/fontAwesome'
+import { Mail, Share2, Users, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormMultiSelect, FormRequiredNote, FormTextarea } from '@app/components/form'
 import { Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, Icon, Modal, Skeleton, Tabs } from '@app/components/ui'
+import { Alert, Button, ButtonNavbar, Icon, Modal, Skeleton } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { openInNewTab } from '@app/utilities/openInNewTab'
 import { ShareEmailForm } from '../../components/ShareEmailForm'
@@ -83,8 +83,8 @@ function SharePanel({ event, pageTitle, onClose }: { event: DonorEventCard; page
 
   //#region States
   const tabs = [
-    ...(event.isGlobalShare ? [{ key: 'social' as const, id: 'tabShareSocial', label: 'Social Media' }, { key: 'email' as const, id: 'tabShareEmail', label: 'Email' }] : []),
-    { key: 'group' as const, id: 'tabShareGroup', label: 'Group' },
+    ...(event.isGlobalShare ? [{ key: 'social' as const, id: 'tabShareSocial', label: 'Social Media', icon: <Icon as={Share2} /> }, { key: 'email' as const, id: 'tabShareEmail', label: 'Email', icon: <Icon as={Mail} /> }] : []),
+    { key: 'group' as const, id: 'tabShareGroup', label: 'Group', icon: <Icon as={Users} /> },
   ]
   const [tab, setTab] = useState<ShareTab>(event.isGlobalShare ? 'social' : 'group')
   const [pending, setPending] = useState<SocialChannel | null>(null)
@@ -109,7 +109,7 @@ function SharePanel({ event, pageTitle, onClose }: { event: DonorEventCard; page
   return (
     <Stack gap={4}>
       <Text id="txtShareEventName" weight="semibold">{event.eventName}</Text>
-      <Tabs id="tabsShareEvent" items={tabs} value={tab} onChange={setTab} />
+      <ButtonNavbar id="navShareEvent" ariaLabel="Choose Share Option" items={tabs} value={tab} onChange={setTab} />
       <Show when={tab === 'social'}>
         <Stack gap={3}>
           <Text tone="muted">The share page opens in a new window with a link to this event.</Text>

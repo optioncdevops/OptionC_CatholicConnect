@@ -79,12 +79,14 @@ namespace CatholicConnect.ParishAcutis.Application.Contracts.Authentication
         /// Validation Details: SignInDTOValidator ran before the action.
         /// Business Logic: Verifies the password against the stored hash; one message for an unknown e-mail and a wrong password; a
         /// disabled or locked account is refused after the password check; issues the token for the role of the account.
-        /// Repository Interaction: Calls IAuthenticationRepository.GetAccountByEmailAsync().
+        /// An allowed sign-in is written to the login history (client address, browser, time) and sets the last sign-in of the user; a refused attempt is not recorded.
+        /// Repository Interaction: Calls IAuthenticationRepository.GetAccountByEmailAsync() and, after an allowed sign-in, RecordLoginAsync().
         /// Response Details: ResultArgs with a SignInResult, UnAuthorized, Forbidden or InternalServerError.
         /// </remarks>
         /// <param name="input">The e-mail and password.</param>
+        /// <param name="client">The client address and browser the controller read from the request, kept in the login history of an allowed sign-in; null when unknown.</param>
         /// <returns>ResultArgs containing the session and the token.</returns>
-        Task<ResultArgs> SignInAsync(SignInDTO input);
+        Task<ResultArgs> SignInAsync(SignInDTO input, SignInClientDTO? client = null);
 
         /// <summary>
         /// Changes the password of the signed-in user.

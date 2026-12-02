@@ -12,9 +12,6 @@ export const LITURGY_PATHS = Object.freeze({
   import: '/import-reading',
 } as const)
 
-/** The choices of the "Choose View" switch; the values are the `LiturgyView` names. */
-export const LITURGY_VIEW_OPTIONS = Object.freeze([{ value: 'calendar', label: 'Calendar' }, { value: 'grid', label: 'Grid' }] as const)
-
 /** The view the switch holds (`'calendar'` or `'grid'`) as a `LiturgyView`; anything else is the calendar, the default. */
 export const toLiturgyView = (value: string): LiturgyView => (value === 'grid' ? 'grid' : 'calendar')
 

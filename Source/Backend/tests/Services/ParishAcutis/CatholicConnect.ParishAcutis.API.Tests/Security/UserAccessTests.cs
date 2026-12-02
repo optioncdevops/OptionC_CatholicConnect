@@ -44,6 +44,15 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Security
         {
             throw new NotSupportedException();
         }
+
+        /// <summary>Not supported by this fake.</summary>
+        /// <param name="userId">The user.</param>
+        /// <param name="client">The client.</param>
+        /// <returns>Nothing: this fake does not support the call.</returns>
+        public Task<int> RecordLoginAsync(int userId, SignInClientDTO? client)
+        {
+            throw new NotSupportedException();
+        }
     }
 
     /// <summary>
@@ -54,7 +63,7 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Security
     public class UserAccessTests
     {
         private static readonly string[] _readActions = [nameof(UserController.GetUsers), nameof(UserController.GetUser), nameof(UserController.GetRoles), nameof(UserController.GetPhoto)];
-        private static readonly string[] _writeActions = [nameof(UserController.SaveUser), nameof(UserController.UpdateUser), nameof(UserController.DeleteUser)];
+        private static readonly string[] _writeActions = [nameof(UserController.SaveUser), nameof(UserController.UpdateUser), nameof(UserController.UpdateUserStatus), nameof(UserController.ResetUserPassword), nameof(UserController.DeleteUser)];
 
         /// <summary>Gets every read action of the UserController.</summary>
         public static TheoryData<string> ReadActions { get; } = [.. _readActions];

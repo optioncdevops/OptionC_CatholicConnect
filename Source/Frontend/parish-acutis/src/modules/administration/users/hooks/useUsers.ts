@@ -2,7 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { fetchAllPages } from '@app/api/fetchAllPages'
 import type { ApiResult, PageQuery } from '@app/api/unwrapEnvelope'
 import { userService } from '../services/userService'
-import type { UserCreateInput, UserSummary, UserUpdateInput } from '../types/User.types'
+import type { UserCreateInput, UserPasswordInput, UserStatusInput, UserSummary, UserUpdateInput } from '../types/User.types'
 
 /** Query keys of the user module: one place, so a mutation invalidates exactly what it changed. */
 export const userKeys = {
@@ -41,6 +41,22 @@ export function useUpdateUser(id: number | undefined) {
   return useMutation({
     mutationFn: (input: UserUpdateInput): Promise<ApiResult<null>> => userService.update(id ?? 0, input),
     onSuccess: () => client.invalidateQueries({ queryKey: userKeys.all }),
+  })
+}
+
+/** Activates or deactivates a user; the list refetches so the row shows the new status. */
+export function useSetUserStatus() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (input: UserStatusInput): Promise<ApiResult<null>> => userService.setStatus(input),
+    onSuccess: () => client.invalidateQueries({ queryKey: userKeys.all }),
+  })
+}
+
+/** Sets a new password of another user; nothing refetches (no list column shows it). */
+export function useResetUserPassword() {
+  return useMutation({
+    mutationFn: (input: UserPasswordInput): Promise<ApiResult<null>> => userService.resetPassword(input),
   })
 }
 

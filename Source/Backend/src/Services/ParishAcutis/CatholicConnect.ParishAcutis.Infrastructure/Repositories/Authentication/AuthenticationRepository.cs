@@ -132,6 +132,30 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Repositories.Authenticatio
             return rows;
         }
 
+        /// <summary>
+        /// Records a successful sign-in in the login history and sets the last sign-in of the user.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Keep who signed in, when, from which address and browser, and show the latest sign-in in the user list.
+        /// Request Flow: IAuthenticationService.SignInAsync() -> IAuthenticationRepository.RecordLoginAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only; the values were trimmed and capped before they reach this method.
+        /// Business Logic: The procedure inserts the history row and sets LastLoginOn in one transaction.
+        /// Repository Interaction: Runs StoredProcedure.AuthenticationRecordLogin through IDapperHandler.ExecuteScalarAsync.
+        /// Response Details: 1 when recorded, 0 when the user does not exist.
+        /// </remarks>
+        /// <param name="userId">The user who signed in.</param>
+        /// <param name="client">The client address and browser, or null when unknown.</param>
+        /// <returns>The procedure result.</returns>
+        public async Task<int> RecordLoginAsync(int userId, SignInClientDTO? client)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.UserId, userId, DbType.Int32);
+            parameters.Add(Params.Authentication.IpAddress, client?.IpAddress, DbType.String, size: AuthenticationLimits.IpAddressMaxLength);
+            parameters.Add(Params.Authentication.Browser, client?.Browser, DbType.String, size: AuthenticationLimits.BrowserMaxLength);
+            int result = await dapperHandler.ExecuteScalarAsync<int>(StoredProcedure.AuthenticationRecordLogin, parameters, CommandType.StoredProcedure);
+            return result;
+        }
+
         #endregion POST Methods
     }
 }

@@ -1,10 +1,10 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
-import { Briefcase, CheckCircle2, Pencil, Play } from '@app/components/icons/fontAwesome'
+import { Briefcase, CalendarDays, CheckCircle2, ClipboardCheck, ClipboardList, Pencil, Play, ShieldCheck } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { IdentityCard, PageHeader, Row, Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, Icon, PageSpinner, TabPanel, Tabs } from '@app/components/ui'
+import { Alert, Badge, Button, ButtonNavbar, ConfirmDialog, Icon, PageSpinner } from '@app/components/ui'
 import { usePlacement, useSimulateSponsorApproved, useStartPlacement } from '../hooks/useInternships'
 import type { PlacementTab } from '../types/Internships.types'
 import { INTERNSHIPS_PATHS, PLACEMENT_TONE } from '../utils/internshipsUtils'
@@ -16,11 +16,11 @@ import { WeeklyLogsTab } from './partials/WeeklyLogsTab'
 
 const PAGE_TITLE = 'Placement Details'
 
-const TABS: { key: PlacementTab; id: string; label: string }[] = [
-  { key: 'overview', id: 'tabPlacementOverview', label: 'Overview' },
-  { key: 'logs', id: 'tabWeeklyLogs', label: 'Weekly Logs' },
-  { key: 'evaluations', id: 'tabSupervisorEvaluations', label: 'Supervisor Evaluations' },
-  { key: 'review', id: 'tabAdminReview', label: 'Admin Review' },
+const TABS: { key: PlacementTab; id: string; label: string; icon: ReactNode }[] = [
+  { key: 'overview', id: 'tabPlacementOverview', label: 'Overview', icon: <Icon as={ClipboardList} /> },
+  { key: 'logs', id: 'tabWeeklyLogs', label: 'Weekly Logs', icon: <Icon as={CalendarDays} /> },
+  { key: 'evaluations', id: 'tabSupervisorEvaluations', label: 'Supervisor Evaluations', icon: <Icon as={ClipboardCheck} /> },
+  { key: 'review', id: 'tabAdminReview', label: 'Admin Review', icon: <Icon as={ShieldCheck} /> },
 ]
 
 /**
@@ -91,13 +91,11 @@ export default function PlacementDetailsPage() {
             facts={[{ label: 'Site Type', value: placement.siteType }, { label: 'Supervisor', value: placement.supervisorName }, { label: 'Channel', value: placement.channel }]}
             aside={<Badge tone={PLACEMENT_TONE[placement.status]} dot>{placement.status}</Badge>}
           />
-          <Tabs id="tabsPlacement" value={tab} onChange={setTab} items={TABS} />
-          <TabPanel tabsId="tabsPlacement" tabKey={tab} tabId={TABS.find((item) => item.key === tab)?.id}>
-            <Show when={tab === 'overview'}><OverviewTab placement={placement} /></Show>
-            <Show when={tab === 'logs'}><WeeklyLogsTab placement={placement} /></Show>
-            <Show when={tab === 'evaluations'}><SupervisorEvaluationsTab placement={placement} /></Show>
-            <Show when={tab === 'review'}><ReviewTab placement={placement} /></Show>
-          </TabPanel>
+          <ButtonNavbar id="navPlacement" ariaLabel="Choose Section" value={tab} onChange={setTab} items={TABS} />
+          <Show when={tab === 'overview'}><OverviewTab placement={placement} /></Show>
+          <Show when={tab === 'logs'}><WeeklyLogsTab placement={placement} /></Show>
+          <Show when={tab === 'evaluations'}><SupervisorEvaluationsTab placement={placement} /></Show>
+          <Show when={tab === 'review'}><ReviewTab placement={placement} /></Show>
           <PlacementFormModal open={editing} placement={placement} onClose={() => { setEditing(false) }} />
           <ConfirmDialog
             id="dlgStartPlacement"

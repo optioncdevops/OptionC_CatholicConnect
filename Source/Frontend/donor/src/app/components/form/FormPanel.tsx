@@ -3,11 +3,12 @@ import { claimTitleSlot } from '../layout/pageHeaderSlot'
 import { defaultSectionIcon } from './sectionIcon'
 
 /** One panel for a whole form page: its sections are separated by hairlines inside the one surface, not drawn as cards of their own. */
-export function FormPanel({ children }: { children: ReactNode }) {
+export function FormPanel({ children, footer }: { children: ReactNode; /** The last part of the card, under the sections (the Save and Cancel bar of the form). */ footer?: ReactNode }) {
   return (
-    <div className="divide-y divide-line-strong overflow-hidden rounded-2xl border border-line bg-surface shadow-card dark:bg-surface-raised">
+    <div className="divide-y divide-line-strong overflow-clip rounded-2xl border border-line bg-surface shadow-card dark:bg-surface-raised">
       <div ref={claimTitleSlot} className="empty:hidden" />
       {children}
+      {footer}
     </div>
   )
 }

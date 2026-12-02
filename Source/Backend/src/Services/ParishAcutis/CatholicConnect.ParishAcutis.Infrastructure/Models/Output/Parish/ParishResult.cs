@@ -29,6 +29,16 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Parish
         /// Gets or sets the parish name.
         /// </summary>
         public string Name { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the category of the parish (Customers Type): 1 Active Customers, 2 Non-Customers, 3 Former Customers, 4 Temporarily Closed.
+        /// </summary>
+        public byte CustomersType { get; set; }
+
+        /// <summary>
+        /// Gets or sets the name of the parish priest, or null.
+        /// </summary>
+        public string? ParishPriest { get; set; }
     }
 
     /// <summary>

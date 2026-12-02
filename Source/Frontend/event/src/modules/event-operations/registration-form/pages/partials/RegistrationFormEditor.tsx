@@ -31,6 +31,8 @@ export interface RegistrationFormEditorProps {
   handleRef: Ref<RegistrationSectionHandle>
   /** The registration settings fields (enable, most registrations, period), drawn at the top of the Registration section, above the form title. */
   leading?: ReactNode
+  /** The last part of the last panel: the Save and Cancel bar of the page (rule F-21). */
+  footer?: ReactNode
 }
 
 /** A saved question waiting for the delete confirmation: its place in the editor and its id. */
@@ -46,7 +48,7 @@ interface PendingDelete {
  * question deletes it at once after a confirmation, a new row is only taken out. A saved question keeps its database id (`questionId`, 0 for a new row); the order of the
  * form is the order of the rows, which the API turns into the sort order.
  */
-export function RegistrationFormEditor({ eventId, form, canChange, pageTitle, active, handleRef, leading }: RegistrationFormEditorProps) {
+export function RegistrationFormEditor({ eventId, form, canChange, pageTitle, active, handleRef, leading, footer }: RegistrationFormEditorProps) {
   //#region Hooks
   const navigate = useNavigate()
   const save = useSaveRegistrationForm()
@@ -160,7 +162,7 @@ export function RegistrationFormEditor({ eventId, form, canChange, pageTitle, ac
         </FormGrid>
       </FormSection>
 
-      <FormSection id="sectionRegistrationQuestions" title="Questions">
+      <FormSection id="sectionRegistrationQuestions" title="Questions" footer={footer}>
         <SecondaryCard
           actions={
             <Show when={canEditQuestions}>

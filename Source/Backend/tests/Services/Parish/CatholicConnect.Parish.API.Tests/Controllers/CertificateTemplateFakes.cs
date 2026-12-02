@@ -32,11 +32,19 @@ namespace CatholicConnect.Parish.API.Tests.Controllers
             return Record(nameof(GetTemplatesAsync));
         }
 
-        /// <summary>Records GetSelectedTemplatesAsync.</summary>
+        /// <summary>Records GetTemplateOptionsAsync.</summary>
         /// <returns>The configured answer.</returns>
-        public Task<ResultArgs> GetSelectedTemplatesAsync()
+        public Task<ResultArgs> GetTemplateOptionsAsync()
         {
-            return Record(nameof(GetSelectedTemplatesAsync));
+            return Record(nameof(GetTemplateOptionsAsync));
+        }
+
+        /// <summary>Records CreateTemplateAsync and its input.</summary>
+        /// <param name="input">The new template.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> CreateTemplateAsync(CertificateTemplateCreateDTO input)
+        {
+            return Record(nameof(CreateTemplateAsync), input);
         }
 
         /// <summary>Records SaveTemplateAsync and its input.</summary>
@@ -45,6 +53,22 @@ namespace CatholicConnect.Parish.API.Tests.Controllers
         public Task<ResultArgs> SaveTemplateAsync(CertificateTemplateDTO input)
         {
             return Record(nameof(SaveTemplateAsync), input);
+        }
+
+        /// <summary>Records UpdateTemplateAsync and its input.</summary>
+        /// <param name="input">The template, its name and description.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> UpdateTemplateAsync(CertificateTemplateUpdateDTO input)
+        {
+            return Record(nameof(UpdateTemplateAsync), input);
+        }
+
+        /// <summary>Records DeleteTemplateAsync and its identifier.</summary>
+        /// <param name="id">The template.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> DeleteTemplateAsync(int id)
+        {
+            return Record(nameof(DeleteTemplateAsync), id);
         }
     }
 }

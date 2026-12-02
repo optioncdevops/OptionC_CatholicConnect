@@ -32,6 +32,9 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services
         /// <summary>Gets the photo file name received by the last AddUserAsync or UpdateUserAsync call.</summary>
         public string? ReceivedPhotoFileName { get; private set; }
 
+        /// <summary>Gets the state received by the last UpdateUserStatusAsync call.</summary>
+        public bool? ReceivedIsActive { get; private set; }
+
         /// <summary>Gets the identifier received by the last GetUserByIdAsync, GetPhotoFileNameAsync or DeleteUserAsync call.</summary>
         public int ReceivedId { get; private set; }
 
@@ -93,6 +96,30 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services
         {
             Calls++;
             ReceivedPhotoFileName = photoFileName;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Outcome);
+        }
+
+        /// <summary>Records the identifier and the new state and returns the configured outcome.</summary>
+        /// <param name="input">The status change.</param>
+        /// <returns>The configured outcome.</returns>
+        public Task<UserSaveResult> UpdateUserStatusAsync(UserStatusDTO input)
+        {
+            Calls++;
+            ArgumentNullException.ThrowIfNull(input);
+            ReceivedId = input.Id;
+            ReceivedIsActive = input.IsActive;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Outcome);
+        }
+
+        /// <summary>Records the identifier and the password and returns the configured outcome.</summary>
+        /// <param name="input">The new password.</param>
+        /// <returns>The configured outcome.</returns>
+        public Task<UserSaveResult> ResetUserPasswordAsync(UserPasswordDTO input)
+        {
+            Calls++;
+            ArgumentNullException.ThrowIfNull(input);
+            ReceivedId = input.Id;
+            ReceivedPassword = input.NewPassword;
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Outcome);
         }
 

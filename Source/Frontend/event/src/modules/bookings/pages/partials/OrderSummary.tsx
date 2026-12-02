@@ -1,9 +1,12 @@
+import type { ReactNode } from 'react'
 import { Row, Show, Stack, Text } from '@app/components/layout'
 import { PrimaryCard } from '@app/components/ui'
 import type { CheckoutLine, PricePreview } from '../../types/Booking.types'
 import { amountText, sumPreviews } from '../../utils/bookingUtils'
 
 export interface OrderSummaryProps {
+  /** The last part of the card: the Complete Registration bar of the page (rule F-21). */
+  footer?: ReactNode
   lines: readonly CheckoutLine[]
   /** The server price of every line, in the order of the lines. */
   previews: readonly (PricePreview | undefined)[]
@@ -15,11 +18,11 @@ export interface OrderSummaryProps {
 const priceText = (amount: number): string => (amount === 0 ? 'Free' : amountText(amount))
 
 /** The order summary of the checkout: every line with its server price preview, the discounts that applied and the total to pay. */
-export function OrderSummary({ lines, previews, ticketNames }: OrderSummaryProps) {
+export function OrderSummary({ footer, lines, previews, ticketNames }: OrderSummaryProps) {
   //#region Render
   const totals = sumPreviews(previews)
   return (
-    <PrimaryCard title="Order Summary">
+    <PrimaryCard title="Order Summary" footer={footer}>
       <Stack gap={4}>
         {lines.map((line, index) => {
           const preview = previews[index]

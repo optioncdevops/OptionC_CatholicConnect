@@ -1,11 +1,11 @@
-import { useMemo, useState } from 'react'
-import { Check, X } from '@app/components/icons/fontAwesome'
+import { useMemo, useState, type ReactNode } from 'react'
+import { Check, Handshake, Mail, X } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { PageHeader, Show, Stack, PagePanel } from '@app/components/layout'
-import { Alert, ConfirmDialog, Icon, Tabs } from '@app/components/ui'
+import { Alert, ButtonNavbar, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
 import { formatPhoneMask } from '@app/utilities/phoneFormat'
@@ -17,9 +17,9 @@ import { isMembershipStatus } from '../validators/Membership.validator'
 
 const PAGE_TITLE = 'Organization Details'
 
-const TABS: { key: MembershipStatus; id: string; label: string }[] = [
-  { key: 'Referred', id: 'tabReferredOrganization', label: 'Referred Organization' },
-  { key: 'Invited', id: 'tabInvitedOrganization', label: 'Invited Organization' },
+const TABS: { key: MembershipStatus; id: string; label: string; icon: ReactNode }[] = [
+  { key: 'Referred', id: 'tabReferredOrganization', label: 'Referred Organization', icon: <Icon as={Handshake} /> },
+  { key: 'Invited', id: 'tabInvitedOrganization', label: 'Invited Organization', icon: <Icon as={Mail} /> },
 ]
 
 /** An answer waiting for its confirmation. */
@@ -93,7 +93,7 @@ export default function OrganizationDetailsPage() {
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <PagePanel>
-      <Tabs id="tabsOrganizations" items={TABS} value={tab} onChange={handleTab} />
+      <ButtonNavbar id="navOrganizations" ariaLabel="Choose List" items={TABS} value={tab} onChange={handleTab} />
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
