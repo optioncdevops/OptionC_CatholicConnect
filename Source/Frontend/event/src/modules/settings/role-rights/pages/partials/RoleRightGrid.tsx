@@ -65,6 +65,7 @@ export function RoleRightGrid({ roleId, canWrite, pageTitle }: RoleRightGridProp
       cell: ({ row }) => (
         <RadioGroup
           inline
+          dense
           name={`rdoRoleRightAccess${String(row.original.featureId)}`}
           options={accessOptions(row.original.featureId).map((option) => ({ ...option, disabled: !canWrite }))}
           value={accessOf(row.original, changes)}
@@ -93,7 +94,7 @@ export function RoleRightGrid({ roleId, canWrite, pageTitle }: RoleRightGridProp
           columnMenu={false}
           hidePrint
         />
-        <FormActions variant="inline">
+        <FormActions variant="centered">
           {canWrite && <Button startIcon={<Icon as={Save} />} id="btnSaveRoleRight" type="submit" variant="primary" size="sm" loading={update.isPending}>Save</Button>}
           <Button startIcon={<Icon as={X} />} id="btnCancelRoleRight" variant="outline" size="sm" onClick={() => { setChanges({}); setFormError(undefined) }} disabled={update.isPending}>Cancel</Button>
         </FormActions>

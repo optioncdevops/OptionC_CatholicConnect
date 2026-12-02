@@ -58,6 +58,7 @@ function SupportDataForm({ node, row, pageTitle, onClose }: SupportDataFormProps
   //#region Render
   return (
     <Form id="formSupportData" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
+      <FormRequiredNote id="txtSupportDataRequiredNote" placement="inline" />
       <FormTextField
         id="txtSupportDataName"
         control={control}
@@ -69,7 +70,6 @@ function SupportDataForm({ node, row, pageTitle, onClose }: SupportDataFormProps
         autoFocus
         autoComplete="off"
       />
-      <FormRequiredNote id="txtSupportDataRequiredNote" placement="inline" />
       <FormActions variant="inline">
         <Button startIcon={<Icon as={Save} />} id="btnSaveSupportData" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         <Button startIcon={<Icon as={X} />} id="btnCancelSupportData" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
