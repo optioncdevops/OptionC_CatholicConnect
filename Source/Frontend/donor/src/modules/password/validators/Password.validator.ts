@@ -27,13 +27,13 @@ const newPasswordPair = <T extends { newPassword: string; confirmPassword: strin
 export const forgotPasswordSchema = z.object({ email: emailField() })
 
 /** The schema of the reset password form: the new password with the policy, and the new password again. */
-export const resetPasswordSchema = z.object({ newPassword: z.string(), confirmPassword: z.string() }).superRefine(newPasswordPair)
+export const resetPasswordSchema = z.object({ newPassword: z.string().trim(), confirmPassword: z.string().trim() }).superRefine(newPasswordPair)
 
 /** The schema of the change password form: the current password, the new one with the policy, and the new one again. */
 export const changePasswordSchema = z
   .object({
-    currentPassword: z.string().min(1, PASSWORD_FORM_MESSAGES.currentPasswordRequired).max(PASSWORD_LIMITS.max, PASSWORD_FORM_MESSAGES.currentPasswordTooLong),
-    newPassword: z.string(),
-    confirmPassword: z.string(),
+    currentPassword: z.string().trim().min(1, PASSWORD_FORM_MESSAGES.currentPasswordRequired).max(PASSWORD_LIMITS.max, PASSWORD_FORM_MESSAGES.currentPasswordTooLong),
+    newPassword: z.string().trim(),
+    confirmPassword: z.string().trim(),
   })
   .superRefine(newPasswordPair)

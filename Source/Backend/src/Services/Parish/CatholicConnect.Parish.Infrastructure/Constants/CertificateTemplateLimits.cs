@@ -1,7 +1,7 @@
 namespace CatholicConnect.Parish.Infrastructure.Constants
 {
     /// <summary>
-    /// The limits of a parish certificate template (the columns of Parish.CertificateTemplate, scripts 612 and 628). The validator is authoritative and the frontend mirrors these values.
+    /// The limits of a parish certificate template (the columns of Parish.CertificateTemplate, scripts 612 and 642). The validator is authoritative and the frontend mirrors these values.
     /// </summary>
     public static class CertificateTemplateLimits
     {

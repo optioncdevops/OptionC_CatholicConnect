@@ -130,7 +130,7 @@ namespace CatholicConnect.Event.API.Tests.Security
 
         [Theory]
         [InlineData(0)]
-        [InlineData(10)]
+        [InlineData(11)]
         public async Task NodeAction_UnknownNode_IsRefusedWithoutTheActionRunning(int node)
         {
             var (ran, refusal, asked) = await Run(nameof(SupportDataController.GetSupportData), node, new Dictionary<int, int> { [(int)EventFeature.Locations] = (int)AccessRight.ReadWrite });

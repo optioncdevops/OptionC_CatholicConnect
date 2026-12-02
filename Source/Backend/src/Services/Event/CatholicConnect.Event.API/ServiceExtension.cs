@@ -21,6 +21,7 @@ namespace CatholicConnect.Event.API
 
             // Infrastructure
             services.AddScoped<IAuthenticationRepository, AuthenticationRepository>();
+            services.AddScoped<IPasswordResetRepository, PasswordResetRepository>();
             services.AddScoped<IEventRepository, EventRepository>();
             services.AddScoped<IEventFileRepository, EventFileRepository>();
             services.AddScoped<IEventSettingRepository, EventSettingRepository>();
@@ -54,6 +55,7 @@ namespace CatholicConnect.Event.API
 
             // Application
             services.AddScoped<IAuthenticationService, AuthenticationService>();
+            services.AddScoped<IPasswordResetService, PasswordResetService>();
             services.AddScoped<IEventService, EventService>();
             services.AddScoped<IEventFileService, EventFileService>();
             services.AddScoped<IEventSettingService, EventSettingService>();
@@ -69,6 +71,8 @@ namespace CatholicConnect.Event.API
             services.AddScoped<IRegistrationService, RegistrationService>();
             services.AddScoped<IInvitationService, InvitationService>();
             services.AddScoped<IPublicEventService, PublicEventService>();
+            // The public links carry a short keyed token of the event (HMAC with a key derived from the JWT signing key: no new secret in the code or the settings).
+            services.AddSingleton<IPublicLinkProtector, PublicLinkProtector>();
             services.AddScoped<IParticipantAccountService, ParticipantAccountService>();
             services.AddScoped<IParticipantNotificationService, ParticipantNotificationService>();
             services.AddScoped<IBookingService, BookingService>();
@@ -110,6 +114,9 @@ namespace CatholicConnect.Event.API
 
             // Mail (SMTPMailConfig)
             services.AddMailServiceSetup(configuration);
+
+            // Forgot / reset password: the address of the reset page of the event app (PasswordReset:ResetUrl)
+            services.Configure<PasswordResetSetting>(configuration.GetSection(PasswordResetSetting.SectionName));
 
             // Public address of the event portal for the share links and the invitation mails (EventPortal:PublicBaseUrl)
             services.Configure<EventPortalSetting>(configuration.GetSection(EventPortalSetting.SectionName));

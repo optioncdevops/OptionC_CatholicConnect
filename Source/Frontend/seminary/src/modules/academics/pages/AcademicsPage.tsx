@@ -1,7 +1,8 @@
 import { useState } from 'react'
+import { FileText, GraduationCap } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, PageSpinner, TabPanel, Tabs } from '@app/components/ui'
+import { Alert, ButtonNavbar, Icon, PageSpinner } from '@app/components/ui'
 import { useAcademicsLookups, useSemesters } from '../hooks/useAcademics'
 import type { AcademicsTab } from '../types/Academics.types'
 import { CoursesTab } from './partials/CoursesTab'
@@ -29,7 +30,7 @@ export default function AcademicsPage() {
     <Stack gap={5}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <Show when={showTranscripts}>
-        <Tabs id="tabsAcademics" value={tab} onChange={setTab} items={[{ key: 'courses', id: 'tabCoursesAndGrades', label: 'Courses And Grades' }, { key: 'transcripts', id: 'tabTranscripts', label: 'Transcripts' }]} />
+        <ButtonNavbar id="navAcademics" ariaLabel="Choose Section" value={tab} onChange={setTab} items={[{ key: 'courses', id: 'tabCoursesAndGrades', label: 'Courses And Grades', icon: <Icon as={GraduationCap} /> }, { key: 'transcripts', id: 'tabTranscripts', label: 'Transcripts', icon: <Icon as={FileText} /> }]} />
       </Show>
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
@@ -38,14 +39,10 @@ export default function AcademicsPage() {
         <PageSpinner />
       </Show>
       <Show when={!isLoading && (tab === 'courses' || !showTranscripts)}>
-        <TabPanel tabsId="tabsAcademics" tabKey="courses" tabId="tabCoursesAndGrades">
-          <CoursesTab semesters={semesters} lookups={lookups} />
-        </TabPanel>
+        <CoursesTab semesters={semesters} lookups={lookups} />
       </Show>
       <Show when={showTranscripts && tab === 'transcripts'}>
-        <TabPanel tabsId="tabsAcademics" tabKey="transcripts" tabId="tabTranscripts">
-          <TranscriptsTab />
-        </TabPanel>
+        <TranscriptsTab />
       </Show>
     </Stack>
   )

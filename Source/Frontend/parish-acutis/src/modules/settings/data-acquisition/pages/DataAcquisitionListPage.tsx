@@ -1,12 +1,12 @@
-import { useMemo, useState } from 'react'
-import { Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
+import { useMemo, useState, type ReactNode } from 'react'
+import { Building2, Church, Globe, Map, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/formControls'
 import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, Icon, Tabs } from '@app/components/ui'
+import { Alert, Badge, Button, ConfirmDialog, ButtonNavbar, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { toPascalCase } from '@app/utilities/valueConvert'
 import { useCountryOptions, useDeleteSupportData, useSupportDataList } from '../hooks/useSupportData'
@@ -16,8 +16,9 @@ import { SupportDataModal } from './partials/SupportDataModal'
 
 const PAGE_TITLE = 'Data Acquisition'
 
-/** The node picker items: the key is the node id as text (the tab strip keys are strings), the id is `tab` plus the label (`tabDioceseRole`). */
-const TABS = SUPPORT_NODES.map((node) => ({ key: String(node.id), id: `tab${toPascalCase(node.label)}`, label: node.label }))
+/** The node picker items: the key is the node id as text (the button keys are strings), the id is `tab` plus the label (`tabDioceseRole`). */
+const NODE_ICONS: Record<number, ReactNode> = { 1: <Icon as={Church} />, 2: <Icon as={Building2} />, 3: <Icon as={Globe} />, 4: <Icon as={Map} /> }
+const TABS = SUPPORT_NODES.map((node) => ({ key: String(node.id), id: `tab${toPascalCase(node.label)}`, label: node.label, icon: NODE_ICONS[node.id] }))
 
 /** The form the dialog is open for: an add (no id) or an edit of one row. */
 interface ModalTarget {
@@ -116,7 +117,7 @@ export default function DataAcquisitionListPage() {
           </Show>
         }
       />
-      <Tabs id="tabsDataAcquisition" items={TABS} value={String(nodeId)} onChange={selectNode} />
+      <ButtonNavbar id="navDataAcquisition" ariaLabel="Choose List" items={TABS} value={String(nodeId)} onChange={selectNode} />
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>

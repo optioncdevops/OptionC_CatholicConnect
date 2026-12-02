@@ -30,6 +30,7 @@ namespace CatholicConnect.Event.API.Tests.Controllers.Checklist
             Assert.Single(ActionResults.AttributesOf<HttpPutAttribute>(typeof(ChecklistController), nameof(ChecklistController.UpdateTask)));
             Assert.Single(ActionResults.AttributesOf<HttpPutAttribute>(typeof(ChecklistController), nameof(ChecklistController.SetTaskCompleted)));
             Assert.Single(ActionResults.AttributesOf<HttpPutAttribute>(typeof(ChecklistController), nameof(ChecklistController.SetTaskImportant)));
+            Assert.Single(ActionResults.AttributesOf<HttpPutAttribute>(typeof(ChecklistController), nameof(ChecklistController.SetTaskStatus)));
             Assert.Single(ActionResults.AttributesOf<HttpPutAttribute>(typeof(ChecklistController), nameof(ChecklistController.SaveTaskOrder)));
             Assert.Single(ActionResults.AttributesOf<HttpDeleteAttribute>(typeof(ChecklistController), nameof(ChecklistController.DeleteTask)));
         }
@@ -136,6 +137,18 @@ namespace CatholicConnect.Event.API.Tests.Controllers.Checklist
             Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
             Assert.Equal([nameof(IChecklistService.SetTaskImportantAsync)], _service.Calls);
             Assert.Equal(false, _service.LastArgument);
+        }
+
+        [Fact]
+        public async Task SetTaskStatus_ServiceSucceeds_ReturnsOkAndPassesTheBody()
+        {
+            var input = new ChecklistStatusDTO { TaskStatus = 1 };
+
+            var result = await Controller().SetTaskStatus(3, 4, input);
+
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(IChecklistService.SetTaskStatusAsync)], _service.Calls);
+            Assert.Same(input, _service.LastArgument);
         }
 
         [Fact]

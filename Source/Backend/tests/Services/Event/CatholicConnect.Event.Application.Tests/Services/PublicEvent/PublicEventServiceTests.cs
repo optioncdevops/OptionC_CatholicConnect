@@ -12,7 +12,38 @@ namespace CatholicConnect.Event.Application.Tests.Services.PublicEvent
 
         private PublicEventService Service()
         {
-            return new PublicEventService(_repository, _supportData, _files, NullLogger<PublicEventService>.Instance);
+            return new PublicEventService(_repository, _supportData, _files, new FakePublicLinkProtector(), NullLogger<PublicEventService>.Instance);
+        }
+
+        [Fact]
+        public async Task ResolveLinkAsync_ValidToken_ReturnsTheEventId()
+        {
+            var result = await Service().ResolveLinkAsync("token42");
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(42, Assert.IsType<PublicLinkResult>(result.ResultData).EventId);
+        }
+
+        [Theory]
+        [InlineData("")]
+        [InlineData("not-a-token")]
+        public async Task ResolveLinkAsync_InvalidToken_ReturnsNotFound(string token)
+        {
+            var result = await Service().ResolveLinkAsync(token);
+
+            Assert.Equal(ErrorCodes.NotFound, result.StatusCode);
+            Assert.Null(result.ResultData);
+        }
+
+        [Fact]
+        public async Task GetEventListAsync_EventsOnThePage_EachGetsTheEncryptedLinkToken()
+        {
+            _repository.Page = new PagedResult<PublicEventListResult> { Items = [new PublicEventListResult { Id = 7 }, new PublicEventListResult { Id = 12 }] };
+
+            var result = await Service().GetEventListAsync(new PublicEventQueryDTO());
+
+            var page = Assert.IsType<PagedResult<PublicEventListResult>>(result.ResultData);
+            Assert.Equal(["token7", "token12"], page.Items.Select(item => item.LinkToken));
         }
 
         [Fact]

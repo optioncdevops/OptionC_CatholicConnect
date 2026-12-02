@@ -87,6 +87,17 @@ export default function CongregationRequestReviewPage() {
   if (review.isLoading) return <PageSpinner />
   if (review.error || !request) return <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(review.error)}</Alert>
 
+  const actionBar = (
+    <FormActions variant="footer">
+      <Show when={canReview}>
+        <Button startIcon={<Icon as={Check} />} id="btnApproveAsNew" variant="primary" onClick={() => { setConfirm('new') }}>Approve As New</Button>
+        <Button startIcon={<Icon as={Link} />} id="btnLinkToExisting" variant="primary" disabled={linkId === null} onClick={() => { setConfirm('link') }}>Link To Existing</Button>
+        <Button startIcon={<Icon as={X} />} id="btnReject" variant="danger" onClick={() => { setRejectOpen(true) }}>Reject</Button>
+      </Show>
+      <Button startIcon={<Icon as={ArrowLeft} />} id="btnCancelReview" variant="outline" onClick={back}>Cancel</Button>
+    </FormActions>
+  )
+
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
@@ -126,10 +137,11 @@ export default function CongregationRequestReviewPage() {
         searchable={false}
         emptyTitle="No Similar Congregations"
         emptyDescription="No congregation of this type in the master has a similar name or the same abbreviation."
+        footer={canReview ? undefined : actionBar}
       />
 
       <Show when={canReview}>
-        <PrimaryCard id="cardLinkToExisting" title="Link To Existing">
+        <PrimaryCard id="cardLinkToExisting" title="Link To Existing" footer={actionBar}>
           <Select
             id="ddlLinkCongregation"
             label="Congregation"
@@ -142,15 +154,6 @@ export default function CongregationRequestReviewPage() {
           />
         </PrimaryCard>
       </Show>
-
-      <FormActions>
-        <Show when={canReview}>
-          <Button startIcon={<Icon as={Check} />} id="btnApproveAsNew" variant="primary" onClick={() => { setConfirm('new') }}>Approve As New</Button>
-          <Button startIcon={<Icon as={Link} />} id="btnLinkToExisting" variant="primary" disabled={linkId === null} onClick={() => { setConfirm('link') }}>Link To Existing</Button>
-          <Button startIcon={<Icon as={X} />} id="btnReject" variant="danger" onClick={() => { setRejectOpen(true) }}>Reject</Button>
-        </Show>
-        <Button startIcon={<Icon as={ArrowLeft} />} id="btnCancelReview" variant="outline" onClick={back}>Cancel</Button>
-      </FormActions>
 
       <ConfirmDialog
         id="dlgApproveRequest"

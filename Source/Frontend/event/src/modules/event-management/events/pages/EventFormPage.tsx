@@ -1,12 +1,12 @@
 import { useEffect } from 'react'
 import { Navigate, useParams } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Grid, PageHeader, Stack } from '@app/components/layout'
+import { PageHeader, Stack } from '@app/components/layout'
 import { Alert, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { EventBand, useLastEvent } from '@modules/event-context'
 import { useEvent, useEventOptions } from '../hooks/useEvents'
-import { canEditEvent, eventIdFromParam } from '../utils/eventUtils'
+import { canEditEventDetails, eventIdFromParam } from '../utils/eventUtils'
 import { EventForm } from './partials/EventForm'
 import { EventImagesCard } from './partials/EventImagesCard'
 import { OrganizerLogoCard } from './partials/OrganizerLogoCard'
@@ -52,20 +52,28 @@ export default function EventFormPage() {
   if (!options.data || (isEdit && !existing.data)) return <PageSpinner />
 
   const event = existing.data
-  const locked = event ? !canEditEvent(event) : false
+  const locked = event ? !canEditEventDetails(event) : false
+  const form = (
+    <EventForm
+      key={event?.id ?? 0}
+      event={event}
+      currentStatusId={event?.statusId}
+      options={options.data}
+      locked={locked}
+      pageTitle={pageTitle}
+      coverImages={event && <EventImagesCard eventId={event.id} images={event.images} locked={locked} pageTitle={pageTitle} />}
+      eventLogo={event && <OrganizerLogoCard eventId={event.id} fileName={event.organizerLogoFileName} locked={locked} pageTitle={pageTitle} />}
+    />
+  )
+  // The edit page puts the form inside the tab box of the event (the tabs on top, the form under them, one box); the add page has no tabs.
   return (
     <Stack gap={4}>
       <PageHeader id="txtPageTitle" title={pageTitle} />
-      {event && <EventBand id="txtEventName" eventId={event.id} name={event.name} />}
-      {event && !event.isCompleted && locked && <Alert tone="info" title={pageTitle}>This event has started: only an upcoming event can be edited. Its status is changed from the event's view page.</Alert>}
-      <EventForm key={event?.id ?? 0} event={event} currentStatusId={event?.statusId} options={options.data} locked={locked} pageTitle={pageTitle}>
-        {event && (
-          <Grid cols={2}>
-            <EventImagesCard eventId={event.id} images={event.images} locked={locked} pageTitle={pageTitle} />
-            <OrganizerLogoCard eventId={event.id} fileName={event.organizerLogoFileName} locked={locked} pageTitle={pageTitle} />
-          </Grid>
-        )}
-      </EventForm>
+      {event ? (
+        <EventBand id="txtEventName" eventId={event.id} name={event.name}>
+          {form}
+        </EventBand>
+      ) : form}
     </Stack>
   )
   //#endregion

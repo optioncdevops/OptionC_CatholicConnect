@@ -1,12 +1,16 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Stack, Text } from '@app/components/layout'
-import { TabPanel, Tabs, type TabItem } from '@app/components/ui'
+import { BadgePercent, ClipboardList, CreditCard, Store, type AppIconComponent } from '@app/components/icons/fontAwesome'
+import { ButtonNavbar, Icon, TabPanel, type ButtonNavbarItem } from '@app/components/ui'
 import type { StoreSettingsSubTab } from '../../types/VirtualStore.types'
 import { STORE_SETTINGS_TABS } from '../../utils/virtualStoreUtils'
 import { OrderSettingsTab } from './OrderSettingsTab'
 import { PaymentSettingsTab } from './PaymentSettingsTab'
 import { SalesSettingsTab } from './SalesSettingsTab'
 import { StoreSettingsTab } from './StoreSettingsTab'
+
+/** The icon of each section. */
+const TAB_ICONS: Record<StoreSettingsSubTab, AppIconComponent> = { general: Store, orders: ClipboardList, sales: BadgePercent, payments: CreditCard }
 
 export interface StoreSettingsSectionsTabProps {
   pageTitle: string
@@ -33,8 +37,8 @@ export function StoreSettingsSectionsTab({ pageTitle, canReadStore, canWriteStor
   //#endregion
 
   //#region Functions
-  const tabs = useMemo<TabItem<StoreSettingsSubTab>[]>(
-    () => STORE_SETTINGS_TABS.filter((item) => (item.key === 'payments' ? canReadPayments : canReadStore)).map((item) => ({ key: item.key, id: item.id, label: item.label })),
+  const tabs = useMemo<ButtonNavbarItem<StoreSettingsSubTab>[]>(
+    () => STORE_SETTINGS_TABS.filter((item) => (item.key === 'payments' ? canReadPayments : canReadStore)).map((item) => ({ key: item.key, id: item.id, label: item.label, icon: <Icon as={TAB_ICONS[item.key]} /> })),
     [canReadStore, canReadPayments],
   )
   const activeTab = tabs.some((item) => item.key === tab) ? tab : tabs[0]?.key
@@ -46,7 +50,7 @@ export function StoreSettingsSectionsTab({ pageTitle, canReadStore, canWriteStor
   return (
     <Stack gap={4}>
       <Text id="txtStoreSettingsSubtitle" tone="muted">Every setting of the store is here: the store itself, how members order, how sales are recorded and how members pay online.</Text>
-      <Tabs id="tabsStoreSettings" items={tabs} value={activeTab ?? 'general'} onChange={setTab} />
+      <ButtonNavbar id="navStoreSettings" ariaLabel="Choose Section" items={tabs} value={activeTab ?? 'general'} onChange={setTab} />
       <TabPanel tabsId="tabsStoreSettings" tabKey={activeTab ?? 'general'} tabId={tabs.find((item) => item.key === activeTab)?.id}>
         {activeTab === 'general' ? <StoreSettingsTab pageTitle={pageTitle} canWrite={canWriteStore} /> : null}
         {activeTab === 'orders' ? <OrderSettingsTab pageTitle={pageTitle} canWrite={canWriteStore} /> : null}

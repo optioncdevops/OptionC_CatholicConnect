@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
+import { ClipboardCheck, CreditCard } from '@app/components/icons/fontAwesome'
 import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { FilterBar, PageHeader, Stack, PagePanel } from '@app/components/layout'
-import { Tabs } from '@app/components/ui'
+import { ButtonNavbar, Icon } from '@app/components/ui'
 import { downloadBlob } from '@app/utilities/downloadFile'
 import { todayIsoDate } from '@app/utilities/dateFormat'
 import { ReportActions } from '../components/ReportActions'
@@ -17,9 +18,9 @@ const PAGE_TITLE = 'Failed Donations'
 
 type FailedReportTab = 'online' | 'cheques'
 
-const TABS: { key: FailedReportTab; id: string; label: string }[] = [
-  { key: 'online', id: 'tabOnlineDonations', label: 'Online Donations' },
-  { key: 'cheques', id: 'tabCheckDonations', label: 'Check Donations' },
+const TABS: { key: FailedReportTab; id: string; label: string; icon: ReactNode }[] = [
+  { key: 'online', id: 'tabOnlineDonations', label: 'Online Donations', icon: <Icon as={CreditCard} /> },
+  { key: 'cheques', id: 'tabCheckDonations', label: 'Check Donations', icon: <Icon as={ClipboardCheck} /> },
 ]
 
 /**
@@ -82,7 +83,7 @@ export default function FailedDonationReportPage() {
     <Stack gap={4}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <PagePanel>
-      <Tabs id="tabsFailedDonationReport" items={TABS} value={tab} onChange={handleTab} />
+      <ButtonNavbar id="navFailedDonationReport" ariaLabel="Choose Donation Type" items={TABS} value={tab} onChange={handleTab} />
       <FilterBar actions={<ReportActions compact onRun={handleRun} onExport={handleExport} exporting={exportReport.isPending} />}>
         <ReportDateRange dateFrom={dates.dateFrom} dateTo={dates.dateTo} onChange={(patch) => { setDates((current) => ({ ...current, ...patch })) }} />
       </FilterBar>

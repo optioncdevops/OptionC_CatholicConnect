@@ -88,6 +88,21 @@ namespace CatholicConnect.Event.Application.Contracts.Event
         /// <returns>ResultArgs with the outcome.</returns>
         Task<ResultArgs> AddEventAsync(EventDTO input);
 
+        /// <summary>
+        /// Copies an event with its setup into a new Planned event.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Copy action of the event view page.
+        /// Request Flow: EventController.CopyEvent() -> IEventService.CopyEventAsync() -> IEventRepository.CopyEventAsync().
+        /// Validation Details: The request must carry a user.
+        /// Business Logic: Maps the procedure outcome: Created with the new id and "Copied Successfully.", NotFound, UnprocessableEntity when the parish has no Planned status.
+        /// Repository Interaction: Calls IEventRepository.CopyEventAsync().
+        /// Response Details: ResultArgs with Created, UnAuthorized, NotFound, UnprocessableEntity or InternalServerError.
+        /// </remarks>
+        /// <param name="id">The identifier of the event to copy.</param>
+        /// <returns>ResultArgs with the new identifier.</returns>
+        Task<ResultArgs> CopyEventAsync(int id);
+
         #endregion POST Methods
 
         #region PUT Methods
@@ -139,6 +154,36 @@ namespace CatholicConnect.Event.Application.Contracts.Event
         /// <param name="input">The two greetings.</param>
         /// <returns>ResultArgs with the outcome.</returns>
         Task<ResultArgs> UpdateGreetingsAsync(int id, EventGreetingsDTO input);
+
+        /// <summary>
+        /// Archives an event: it leaves the lists and becomes read only until it is restored.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Archive icon of the Events grid.
+        /// Request Flow: EventController.ArchiveEvent() -> IEventService.ArchiveEventAsync() -> IEventRepository.ArchiveEventAsync().
+        /// Validation Details: The request must carry a user.
+        /// Business Logic: Maps the procedure outcome: Success with "Archived Successfully." or NotFound.
+        /// Repository Interaction: Calls IEventRepository.ArchiveEventAsync().
+        /// Response Details: ResultArgs with Success, UnAuthorized, NotFound or InternalServerError.
+        /// </remarks>
+        /// <param name="id">The event identifier.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        Task<ResultArgs> ArchiveEventAsync(int id);
+
+        /// <summary>
+        /// Restores an archived event.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Restore icon of the Archived tab.
+        /// Request Flow: EventController.RestoreEvent() -> IEventService.RestoreEventAsync() -> IEventRepository.RestoreEventAsync().
+        /// Validation Details: The request must carry a user.
+        /// Business Logic: Maps the procedure outcome: Success with "Restored Successfully." or NotFound.
+        /// Repository Interaction: Calls IEventRepository.RestoreEventAsync().
+        /// Response Details: ResultArgs with Success, UnAuthorized, NotFound or InternalServerError.
+        /// </remarks>
+        /// <param name="id">The event identifier.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        Task<ResultArgs> RestoreEventAsync(int id);
 
         #endregion PUT Methods
 

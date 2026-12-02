@@ -1,7 +1,11 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
+import { useLocation } from 'react-router-dom'
 import { useSession } from '@app/stores/sessionStore'
 import { mergedAnchorOf, toMergedTabPages, type MergedTabKey } from '../utils/eventTabs'
 import { useEventBand, useEventTabSwitches } from './useEventBand'
+
+/** The moments (ms) after a page opens with an anchor at which it scrolls to that section again, while the sections above it finish loading. */
+const SCROLL_RETRY_MS = [0, 150, 400, 800, 1500, 2500] as const
 
 /** One section of a merged page: the page it came from, its title and the id of the section on the page. */
 export interface MergedSectionItem {
@@ -35,5 +39,24 @@ export const useMergedSections = (key: MergedTabKey, eventId: number | undefined
     [key, band.data, switches.data, menu],
   )
   const paths = useMemo(() => items.map((item) => item.path), [items])
-  return { isPending: eventId !== undefined && (band.isPending || switches.isPending), paths, items }
+  const { hash } = useLocation()
+  const pending = eventId !== undefined && (band.isPending || switches.isPending)
+  // A page opened with an anchor (`#sectionDiscounts`, as a form returns to its list) scrolls to that section once the sections are on the page. The sections above it load their own data and
+  // grow after the first scroll, so the scroll is repeated for a moment; it stops at once when the person scrolls or presses a key.
+  useEffect(() => {
+    if (pending || hash.length < 2 || !paths.length) return
+    const scroll = () => { document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' }) }
+    const timers = SCROLL_RETRY_MS.map((delay) => window.setTimeout(scroll, delay))
+    const stop = () => { timers.forEach((timer) => { window.clearTimeout(timer) }) }
+    window.addEventListener('wheel', stop, { passive: true, once: true })
+    window.addEventListener('touchstart', stop, { passive: true, once: true })
+    window.addEventListener('keydown', stop, { once: true })
+    return () => {
+      stop()
+      window.removeEventListener('wheel', stop)
+      window.removeEventListener('touchstart', stop)
+      window.removeEventListener('keydown', stop)
+    }
+  }, [pending, hash, paths])
+  return { isPending: pending, paths, items }
 }

@@ -22,9 +22,6 @@ export function EventDetailsCard({ event }: EventDetailsCardProps) {
           <PublicEventImage id="imgEventBanner" eventId={event.id} kind={PUBLIC_FILE_KIND.image} fileId={banner?.id ?? 0} alt={event.name} aspect="banner" />
         </Show>
         <Row gap={4} wrap>
-          <Show when={event.hasOrganizerLogo}>
-            <PublicEventImage id="imgOrganizerLogo" eventId={event.id} kind={PUBLIC_FILE_KIND.organizerLogo} fileId={0} alt={event.parishName} aspect="square" fit="contain" />
-          </Show>
           <Stack gap={1}>
             <Show when={event.greeting1}>
               <Text id="txtGreeting1" size="lg" weight="semibold">{event.greeting1}</Text>
@@ -35,11 +32,10 @@ export function EventDetailsCard({ event }: EventDetailsCardProps) {
           </Stack>
         </Row>
         <Grid cols={3}>
-          <Fact id="txtEventTimeZone" label="Time Zone" value={event.timeZoneId} />
-          <Fact id="txtEventPlace" label="Location" value={eventPlaceText(event)} />
-          <Fact id="txtEventCurrency" label="Currency" value={event.currencyCode} />
+          <Fact strongLabel id="txtEventPlace" label="Location" value={eventPlaceText(event)} />
+          <Fact strongLabel id="txtEventCurrency" label="Currency" value={event.currencyCode} />
         </Grid>
-        <Fact id="txtEventDescription" label="About This Event" value={event.description} multiline />
+        <Fact strongLabel id="txtEventDescription" label="About This Event" value={event.description} multiline />
       </Stack>
     </PrimaryCard>
   )

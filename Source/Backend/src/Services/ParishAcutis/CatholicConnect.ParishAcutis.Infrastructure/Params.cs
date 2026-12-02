@@ -103,6 +103,9 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
             /// <summary>The establishment date of a diocese or a parish.</summary>
             public const string EstablishedOn = "@EstablishedOn";
 
+            /// <summary>The Customers Type of a diocese or a parish: the value of a save, or the optional filter of the list (NULL for all).</summary>
+            public const string CustomersType = "@CustomersType";
+
             /// <summary>The first address line of a diocese or a parish.</summary>
             public const string AddressLine1 = "@AddressLine1";
 
@@ -169,6 +172,12 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
             /// <summary>The current password of a password change, checked by the procedure.</summary>
             public const string CurrentPassword = "@CurrentPassword";
 
+            /// <summary>The client address of a successful sign-in, kept in the login history.</summary>
+            public const string IpAddress = "@IpAddress";
+
+            /// <summary>The browser (User-Agent) of a successful sign-in, kept in the login history.</summary>
+            public const string Browser = "@Browser";
+
             /// <summary>The SHA-256 hash (lower-case hexadecimal) of a reset token; the token itself is never sent to the database.</summary>
             public const string TokenHash = "@TokenHash";
 
@@ -233,8 +242,11 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
             /// <summary>The motto.</summary>
             public const string Motto = "@Motto";
 
-            /// <summary>The closed flag of a save, or the closed filter of the list (NULL for all).</summary>
+            /// <summary>The closed filter of the list (NULL for all); a save derives the flag from the Customers Type.</summary>
             public const string IsClosed = "@IsClosed";
+
+            /// <summary>The bishop's name.</summary>
+            public const string BishopName = "@BishopName";
         }
 
         /// <summary>
@@ -249,6 +261,9 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
 
             /// <summary>The landline number.</summary>
             public const string Landline = "@Landline";
+
+            /// <summary>The name of the parish priest.</summary>
+            public const string ParishPriest = "@ParishPriest";
 
             /// <summary>The member-registration switch of a save.</summary>
             public const string IsMemberRegistrationEnabled = "@IsMemberRegistrationEnabled";
@@ -267,7 +282,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
         }
 
         /// <summary>
-        /// Parameters of the UserRightController procedures (ParishAcutis.usp_UserRight_Manage) that no other controller uses. The role, the diocese, the audit users
+        /// Parameters of the UserRightController procedures (ParishAcutis.usp_UserRight_Manage) that no other controller uses. The role, the audit users
         /// and the search and paging parameters are in Common.
         /// </summary>
         public static class UserRight
@@ -275,14 +290,11 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
             /// <summary>The portal: 1 Acutis, 2 Diocese, 3 Parish (UserRightPortal).</summary>
             public const string PortalId = "@PortalId";
 
-            /// <summary>The parish of the Parish portal (a main parish).</summary>
-            public const string ParishId = "@ParishId";
+            /// <summary>Apply to all: true for the Diocese and Parish portals (the page is a common place: the rights of a system role are set once and apply to every diocese or parish), false for the Acutis portal (bit; procedure version 5, script 612).</summary>
+            public const string ApplyToAll = "@ApplyToAll";
 
             /// <summary>The rights to save: a table-valued parameter of the table type ParishAcutis.UserRightType (FeatureId, AccessRight).</summary>
             public const string Rights = "@Rights";
-
-            /// <summary>1 for every diocese (Diocese portal) or every parish (Parish portal) instead of one (bit; procedure version 5, script 612).</summary>
-            public const string ApplyToAll = "@ApplyToAll";
         }
 
         /// <summary>

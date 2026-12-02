@@ -101,6 +101,18 @@ namespace CatholicConnect.ParishAcutis.API.Constants
             /// <summary>Description of UpdateUser.</summary>
             public const string UpdateUserDescription = "Updates the editable columns of an Acutis user from a multipart form; the password is not changed.";
 
+            /// <summary>Summary of UpdateUserStatus.</summary>
+            public const string UpdateUserStatusSummary = "Activate or deactivate user";
+
+            /// <summary>Description of UpdateUserStatus.</summary>
+            public const string UpdateUserStatusDescription = "Activates or deactivates an Acutis user, except the signed-in user and the last active Acutis Admin; an Acutis Admin account can be changed only by an Acutis Admin.";
+
+            /// <summary>Summary of ResetUserPassword.</summary>
+            public const string ResetUserPasswordSummary = "Change user password";
+
+            /// <summary>Description of ResetUserPassword.</summary>
+            public const string ResetUserPasswordDescription = "Sets a new password (typed twice) of another Acutis user; the password is encrypted in SQL Server and never returned. The own password is changed on the profile page.";
+
             /// <summary>Summary of DeleteUser.</summary>
             public const string DeleteUserSummary = "Delete user";
 
@@ -118,6 +130,21 @@ namespace CatholicConnect.ParishAcutis.API.Constants
 
             /// <summary>Description of GetPhoto.</summary>
             public const string GetPhotoDescription = "Returns the photo of an Acutis user as an image file.";
+        }
+
+        /// <summary>
+        /// Swagger text of DashboardController.
+        /// </summary>
+        public static class Dashboard
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The dashboard of the Acutis portal: how many dioceses and parishes there are, by Customers Type.";
+
+            /// <summary>Summary of GetDashboardSummary.</summary>
+            public const string GetDashboardSummarySummary = "Get dashboard counts";
+
+            /// <summary>Description of GetDashboardSummary.</summary>
+            public const string GetDashboardSummaryDescription = "Returns the number of dioceses and of parishes, in total and in each Customers Type.";
         }
 
         /// <summary>
@@ -141,6 +168,44 @@ namespace CatholicConnect.ParishAcutis.API.Constants
             public const string GetStatesDescription = "Returns the active states of a country.";
         }
 
+        /// <summary>
+        /// Swagger text of RoleController.
+        /// </summary>
+        public static class Role
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "Role Details of the Acutis portal: the roles that the User Details and User Rights pages use, with add, rename and delete.";
+
+            /// <summary>Summary of GetRoleList.</summary>
+            public const string GetRoleListSummary = "Get roles";
+
+            /// <summary>Description of GetRoleList.</summary>
+            public const string GetRoleListDescription = "Returns one page of the Acutis roles, searched in the name, type and users columns, sorted by name, type or users, with the system flag and the number of users of each role.";
+
+            /// <summary>Summary of GetRoleById.</summary>
+            public const string GetRoleByIdSummary = "Get role";
+
+            /// <summary>Description of GetRoleById.</summary>
+            public const string GetRoleByIdDescription = "Returns one Acutis role for the edit form.";
+
+            /// <summary>Summary of SaveRole.</summary>
+            public const string SaveRoleSummary = "Add role";
+
+            /// <summary>Description of SaveRole.</summary>
+            public const string SaveRoleDescription = "Adds an Acutis role; the name must be new. The menu and access rights of the role are then given on the User Rights page.";
+
+            /// <summary>Summary of UpdateRole.</summary>
+            public const string UpdateRoleSummary = "Update role";
+
+            /// <summary>Description of UpdateRole.</summary>
+            public const string UpdateRoleDescription = "Renames an Acutis role; a system role is refused.";
+
+            /// <summary>Summary of DeleteRole.</summary>
+            public const string DeleteRoleSummary = "Delete role";
+
+            /// <summary>Description of DeleteRole.</summary>
+            public const string DeleteRoleDescription = "Deletes an Acutis role with its menu rights unless it is a system role or users have it.";
+        }
         /// <summary>
         /// Swagger text of SupportDataController.
         /// </summary>
@@ -324,31 +389,19 @@ namespace CatholicConnect.ParishAcutis.API.Constants
             public const string GetRightRolesSummary = "Get roles of a portal";
 
             /// <summary>Description of GetRightRoles.</summary>
-            public const string GetRightRolesDescription = "Returns the roles whose rights the screen can edit: the Acutis roles for the Acutis portal, the global roles plus the roles a diocese added for the Diocese portal, the global roles plus the roles a parish added for the Parish portal; only the global roles when all dioceses or all parishes are asked for (ApplyToAll).";
-
-            /// <summary>Summary of GetRightDioceses.</summary>
-            public const string GetRightDiocesesSummary = "Get dioceses for the rights screen";
-
-            /// <summary>Description of GetRightDioceses.</summary>
-            public const string GetRightDiocesesDescription = "Returns one page of the dioceses that are not deleted, searched by the start of the name and sorted by name, for the diocese selector of the Diocese portal.";
-
-            /// <summary>Summary of GetRightParishes.</summary>
-            public const string GetRightParishesSummary = "Get parishes for the rights screen";
-
-            /// <summary>Description of GetRightParishes.</summary>
-            public const string GetRightParishesDescription = "Returns one page of the main parishes that are not deleted, searched by the start of the name or the code, optionally in one diocese, and sorted by name, for the parish selector of the Parish portal.";
+            public const string GetRightRolesDescription = "Returns the roles whose rights the screen can edit: the Acutis roles for the Acutis portal, and for the Diocese and Parish portals the system roles (roles with no diocese and no parish), which are common to every diocese or parish; the roles a diocese or parish added itself are set in its own portal.";
 
             /// <summary>Summary of GetRights.</summary>
             public const string GetRightsSummary = "Get rights of a role";
 
             /// <summary>Description of GetRights.</summary>
-            public const string GetRightsDescription = "Returns the menu features of a portal with the effective access of one role (a feature with no stored right is Deny); headers and groups are marked as not grantable. With ApplyToAll the access every diocese or every parish shares, or null where they differ.";
+            public const string GetRightsDescription = "Returns the menu features of a portal with the effective access of one role (a feature with no stored right is Deny); headers and groups are marked as not grantable. For the Diocese and Parish portals the access every diocese or every parish shares, or null where they differ.";
 
             /// <summary>Summary of SaveRights.</summary>
             public const string SaveRightsSummary = "Save rights of a role";
 
             /// <summary>Description of SaveRights.</summary>
-            public const string SaveRightsDescription = "Saves the access of one role to the features of a portal in one transaction, with the portal scope always written; refuses a header, a role of another portal and any save that would take away the User Rights access of the signed-in user or of the Acutis Admin role. With ApplyToAll the rights are written for every diocese and the rights a new diocese gets, or as the default of every parish replacing each parish's own value.";
+            public const string SaveRightsDescription = "Saves the access of one role to the features of a portal in one transaction, with the portal scope always written; refuses a header, a role of another portal and any save that would take away the User Rights access of the signed-in user or of the Acutis Admin role. For the Diocese and Parish portals the rights are written for every diocese and the rights a new diocese gets, or as the default of every parish replacing each parish own value.";
         }
 
         /// <summary>

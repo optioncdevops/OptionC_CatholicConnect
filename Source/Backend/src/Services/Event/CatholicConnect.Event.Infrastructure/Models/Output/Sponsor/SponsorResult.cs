@@ -11,9 +11,14 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.Sponsor
         public string Name { get; set; } = string.Empty;
 
         /// <summary>
-        /// Gets or sets the type of sponsorship: 1 Title Sponsor, 2 Associate Sponsor.
+        /// Gets or sets the type of sponsorship: the Id of a row of the Sponsorship Type list (Event.SupportData node 10) of the organisation.
         /// </summary>
         public int SponsorshipType { get; set; }
+
+        /// <summary>
+        /// Gets or sets the name of the type of sponsorship, such as Title Sponsor.
+        /// </summary>
+        public string SponsorshipTypeName { get; set; } = string.Empty;
 
         /// <summary>
         /// Gets or sets the type of donation: 1 Amount, 2 In Kind Gifts.

@@ -7,7 +7,7 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Security
     /// </summary>
     public class UserRightAccessTests
     {
-        private static readonly string[] _readActions = [nameof(UserRightController.GetRightRoles), nameof(UserRightController.GetRightDioceses), nameof(UserRightController.GetRightParishes), nameof(UserRightController.GetRights)];
+        private static readonly string[] _readActions = [nameof(UserRightController.GetRightRoles), nameof(UserRightController.GetRights)];
         private static readonly string[] _writeActions = [nameof(UserRightController.SaveRights)];
 
         /// <summary>Gets every read action of the UserRightController.</summary>

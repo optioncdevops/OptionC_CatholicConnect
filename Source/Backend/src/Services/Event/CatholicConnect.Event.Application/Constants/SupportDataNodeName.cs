@@ -19,7 +19,8 @@ namespace CatholicConnect.Event.Application.Constants
             [(int)SupportDataNode.PaymentType] = "Payment Type",
             [(int)SupportDataNode.TaskCategory] = "Task Category",
             [(int)SupportDataNode.TicketType] = "Ticket Type",
-            [(int)SupportDataNode.BudgetCategory] = "Budget Category"
+            [(int)SupportDataNode.BudgetCategory] = "Budget Category",
+            [(int)SupportDataNode.SponsorshipType] = "Sponsorship Type"
         };
     }
 }

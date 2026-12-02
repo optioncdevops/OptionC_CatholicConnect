@@ -53,7 +53,7 @@ namespace CatholicConnect.Report.Infrastructure
         public const string MatrimonyManage = "Parish.usp_Matrimony_Manage";
 
         /// <summary>
-        /// The Parish certificate template procedure of Report Settings (owned by the Parish service, scripts 612 and 628). The Report API uses ActionId 5
+        /// The Parish certificate template procedure of Report Settings (owned by the Parish service, scripts 612 and 642). The Report API uses ActionId 5
         /// (DefaultNumber.Five, the layout of an active template of the parish by sacrament and code) and ActionId 6 (DefaultNumber.Six, save that layout).
         /// </summary>
         public const string CertificateTemplateManage = "Parish.usp_CertificateTemplate_Manage";

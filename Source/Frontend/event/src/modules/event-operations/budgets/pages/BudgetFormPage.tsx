@@ -40,9 +40,9 @@ export default function BudgetFormPage() {
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <EventBand id="txtBudgetEventName" eventId={eventId} name={data.eventName} />
       <BudgetLockNotice pageTitle={PAGE_TITLE} isCompleted={data.isCompleted} isModuleEnabled={data.isModuleEnabled} />
-      <BudgetForm key={data.budget?.id ?? 0} eventId={eventId} budget={data.budget} categories={data.categories} currencyCode={data.currencyCode} canChange={canChange} pageTitle={PAGE_TITLE} />
+      <BudgetForm key={data.budget?.id ?? 0} eventId={eventId} budget={data.budget} categories={data.categories} canChange={canChange} pageTitle={PAGE_TITLE} />
       <Show when={data.budget}>
-        <ExpensesCard eventId={eventId} budgetId={data.budget?.id ?? 0} balanceAmount={data.budget?.balanceAmount ?? 0} currencyCode={data.currencyCode} canChange={canChange} pageTitle={PAGE_TITLE} />
+        <ExpensesCard eventId={eventId} budgetId={data.budget?.id ?? 0} balanceAmount={data.budget?.balanceAmount ?? 0} canChange={canChange} pageTitle={PAGE_TITLE} />
       </Show>
     </Stack>
   )

@@ -37,7 +37,7 @@ export const DISCOUNT_MESSAGES = Object.freeze({
   ticketRequired: 'Ticket Is Required.',
   codeRequired: 'Discount Code Is Required.',
   codeTooLong: 'Discount Code Must Be At Most 30 Characters.',
-  codeInvalid: 'Discount Code Can Only Contain Letters, Digits, Hyphens And Underscores.',
+  codeInvalid: 'Discount Code Can Only Contain Letters And Digits, With No Spaces Or Symbols.',
   offerTypeInvalid: 'Offer Type Must Be Buy X Get Y Free, Reduction Or Percentage.',
   buyQuantityRequired: 'Quantity To Buy Is Required.',
   getQuantityRequired: 'Quantity To Get Free Is Required.',
@@ -56,12 +56,13 @@ export const DISCOUNT_MESSAGES = Object.freeze({
   validToInvalid: 'Valid To Is Not A Valid Date.',
   validToBeforeFrom: 'Valid To Cannot Be Before Valid From.',
   usageLimitRange: 'Usage Limit Must Be Between 1 And 99,999.',
+  usageLimitRequired: 'Number Of Orders Is Required When The Usage Is Limited.',
   previewTicketRequired: 'Ticket Is Required.',
   previewQuantityRange: 'Quantity Must Be Between 1 And 100.',
 } as const)
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
-const CODE_PATTERN = /^[A-Za-z0-9_-]+$/
+const CODE_PATTERN = /^[A-Za-z0-9]+$/
 const NUMBER_LIST_PATTERN = /^[1-9]\d*(,[1-9]\d*)*$/
 const RANGE_PATTERN = /^[1-9]\d*-[1-9]\d*$/
 
@@ -111,6 +112,7 @@ export const discountSchema = z
     ticketNumbers: z.string().trim(),
     validFrom: z.string().refine((value) => value === '' || DATE_PATTERN.test(value), DISCOUNT_MESSAGES.validFromInvalid),
     validTo: z.string().refine((value) => value === '' || DATE_PATTERN.test(value), DISCOUNT_MESSAGES.validToInvalid),
+    limitType: z.enum(['none', 'limit'] as const),
     usageLimit: z.number().optional(),
   })
   .superRefine((v, ctx) => {
@@ -142,8 +144,13 @@ export const discountSchema = z
     if (DATE_PATTERN.test(v.validFrom) && DATE_PATTERN.test(v.validTo) && v.validTo < v.validFrom) {
       ctx.addIssue({ code: 'custom', path: ['validTo'], message: DISCOUNT_MESSAGES.validToBeforeFrom })
     }
+    if (v.limitType === 'none') return
     const limit = v.usageLimit
-    if (limit !== undefined && (!Number.isInteger(limit) || limit < DISCOUNT_FIELD_LIMITS.usageLimitMin || limit > DISCOUNT_FIELD_LIMITS.usageLimitMax)) {
+    if (limit === undefined) {
+      ctx.addIssue({ code: 'custom', path: ['usageLimit'], message: DISCOUNT_MESSAGES.usageLimitRequired })
+      return
+    }
+    if (!Number.isInteger(limit) || limit < DISCOUNT_FIELD_LIMITS.usageLimitMin || limit > DISCOUNT_FIELD_LIMITS.usageLimitMax) {
       ctx.addIssue({ code: 'custom', path: ['usageLimit'], message: DISCOUNT_MESSAGES.usageLimitRange })
     }
   })

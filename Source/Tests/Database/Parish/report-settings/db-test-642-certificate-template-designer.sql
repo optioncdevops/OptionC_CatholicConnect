@@ -1,10 +1,10 @@
--- Database test of script 628 (Report Settings: the parish's own certificate templates designed in the Report API designer; Parish.usp_CertificateTemplate_Manage
+-- Database test of script 642 (Report Settings: the parish's own certificate templates designed in the Report API designer; Parish.usp_CertificateTemplate_Manage
 -- ActionIds 1 to 8): every rule in ONE transaction that is rolled back at the end, with fictional data (a temporary diocese, two parishes, one user). Nothing is
 -- left behind. Each case prints Seq, CaseName, Expected, Actual, Pass.
 -- Covered: create blank, create as a copy of a built-in layout (BaseCode) and of a parish template (layout copied, independent afterwards), name unique per
 -- parish and sacrament, a source of another sacrament or parish refused, layout read and save, rename, choose a parish template and read it back as the selected
 -- code, delete (soft, the choice removed, the default printed again), and every read and change refused for the other parish.
--- Run after 628: sqlcmd -S <server> -d <database> -U <user> -C -I -b -i db-test-628-certificate-template-designer.sql      (password through SQLCMDPASSWORD)
+-- Run after 642: sqlcmd -S <server> -d <database> -U <user> -C -I -b -i db-test-642-certificate-template-designer.sql      (password through SQLCMDPASSWORD)
 SET NOCOUNT ON;
 SET XACT_ABORT OFF;
 BEGIN TRANSACTION;

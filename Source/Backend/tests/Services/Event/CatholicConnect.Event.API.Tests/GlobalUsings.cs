@@ -77,6 +77,7 @@ global using CatholicConnect.Event.API.Validators.Ticket;
 global using CatholicConnect.Event.Application.Constants;
 global using CatholicConnect.Event.Application.Contracts.Attendee;
 global using CatholicConnect.Event.Application.Contracts.Authentication;
+global using CatholicConnect.Event.Application.Contracts.PasswordReset;
 global using CatholicConnect.Event.Application.Contracts.Badge;
 global using CatholicConnect.Event.Application.Contracts.Booking;
 global using CatholicConnect.Event.Application.Contracts.Budget;

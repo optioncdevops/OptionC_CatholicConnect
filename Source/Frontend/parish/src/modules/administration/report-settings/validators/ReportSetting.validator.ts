@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-/** Column sizes of Parish.CertificateTemplate (scripts 612 and 628); the API validator (`CertificateTemplateLimits`) is authoritative. */
+/** Column sizes of Parish.CertificateTemplate (scripts 612 and 642); the API validator (`CertificateTemplateLimits`) is authoritative. */
 export const CERTIFICATE_TEMPLATE_FIELD_LIMITS = Object.freeze({
   name: 100,
   description: 300,

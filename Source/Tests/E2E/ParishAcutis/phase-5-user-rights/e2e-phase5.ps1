@@ -1,3 +1,4 @@
+# STALE since 2026-12-01 (owner decision, system roles): the endpoints UserRight/GetRightDioceses and UserRight/GetRightParishes were removed and the Diocese and Parish portals of SaveRights / GetRights take no diocese or parish (they apply to every diocese or parish). The cases below that call them or pass a dioceseId / parishId must be rewritten before this script is run again; see .claude/architecture/ParishAcutis/endpoints.md.
 # End-to-end checks of phase 5 (the User Rights screen of the Acutis portal: the UserRight controller of ParishAcutis, and the password-must-differ rule of
 # Authentication/ChangePassword) against a RUNNING ParishAcutis API and a database. Case list: .claude/phases/ParishAcutis/phase-5-user-rights/TEST.md.
 #

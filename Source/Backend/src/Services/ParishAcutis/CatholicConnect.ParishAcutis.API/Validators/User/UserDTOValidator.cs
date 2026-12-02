@@ -84,6 +84,39 @@ namespace CatholicConnect.ParishAcutis.API.Validators.User
     }
 
     /// <summary>
+    /// FluentValidation validator for UserStatusDTO (activate or deactivate): the identifier is required.
+    /// </summary>
+    public class UserStatusDTOValidator: AbstractValidator<UserStatusDTO>
+    {
+        /// <summary>
+        /// Declares the rules of the status change.
+        /// </summary>
+        public UserStatusDTOValidator()
+        {
+            RuleLevelCascadeMode = CascadeMode.Stop;
+            RuleFor(input => input.Id).GreaterThan(0).WithMessage(ParishAcutisMessages.UserIdRequired);
+        }
+    }
+
+    /// <summary>
+    /// FluentValidation validator for UserPasswordDTO (Change Password popup): the identifier and the new password (8 to 40 characters with an upper-case
+    /// letter, a lower-case letter, a digit and a special character, the create rule) typed twice.
+    /// </summary>
+    public class UserPasswordDTOValidator: AbstractValidator<UserPasswordDTO>
+    {
+        /// <summary>
+        /// Declares the rules of the Change Password popup.
+        /// </summary>
+        public UserPasswordDTOValidator()
+        {
+            RuleLevelCascadeMode = CascadeMode.Stop;
+            RuleFor(input => input.Id).GreaterThan(0).WithMessage(ParishAcutisMessages.UserIdRequired);
+            RuleFor(input => input.NewPassword).NotEmpty().WithMessage(ParishAcutisMessages.NewPasswordRequired).MinimumLength(AuthenticationLimits.PasswordMinLength).WithMessage(ParishAcutisMessages.UserPasswordTooShort).MaximumLength(AuthenticationLimits.PasswordMaxLength).WithMessage(ParishAcutisMessages.PasswordTooLong).Matches(AuthenticationLimits.PasswordPattern).WithMessage(ParishAcutisMessages.UserPasswordWeak);
+            RuleFor(input => input.ConfirmPassword).NotEmpty().WithMessage(ParishAcutisMessages.ConfirmPasswordRequired).Equal(input => input.NewPassword).WithMessage(ParishAcutisMessages.UserPasswordsDoNotMatch);
+        }
+    }
+
+    /// <summary>
     /// FluentValidation validator for UserQueryDTO: the shared paging, search and sort rules (PagedQueryDTOValidator).
     /// </summary>
     public class UserQueryDTOValidator: AbstractValidator<UserQueryDTO>

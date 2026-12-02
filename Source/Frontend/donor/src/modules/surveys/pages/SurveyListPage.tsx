@@ -1,8 +1,8 @@
-import { useState } from 'react'
-import { Plus } from '@app/components/icons/fontAwesome'
+import { useState, type ReactNode } from 'react'
+import { ClipboardList, FileText, Plus } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { PageHeader, Show, Stack, PagePanel } from '@app/components/layout'
-import { Button, Icon, Tabs } from '@app/components/ui'
+import { Button, ButtonNavbar, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { SURVEY_PATHS } from '../utils/surveyUtils'
 import { DefaultSurveyTab } from './partials/DefaultSurveyTab'
@@ -12,9 +12,9 @@ const PAGE_TITLE = 'Survey Details'
 
 type SurveyTab = 'survey' | 'default'
 
-const TABS: { key: SurveyTab; id: string; label: string }[] = [
-  { key: 'survey', id: 'tabSurvey', label: 'Survey' },
-  { key: 'default', id: 'tabDefaultSurvey', label: 'Default Survey' },
+const TABS: { key: SurveyTab; id: string; label: string; icon: ReactNode }[] = [
+  { key: 'survey', id: 'tabSurvey', label: 'Survey', icon: <Icon as={ClipboardList} /> },
+  { key: 'default', id: 'tabDefaultSurvey', label: 'Default Survey', icon: <Icon as={FileText} /> },
 ]
 
 /**
@@ -44,7 +44,7 @@ export default function SurveyListPage() {
         actions={access.canWrite ? <Button id="btnCreateSurvey" startIcon={<Icon as={Plus} />} onClick={handleCreate}>Create Survey</Button> : undefined}
       />
       <PagePanel>
-      <Tabs id="tabsSurveys" items={TABS} value={tab} onChange={setTab} />
+      <ButtonNavbar id="navSurveys" ariaLabel="Choose Survey" items={TABS} value={tab} onChange={setTab} />
       <Show when={tab === 'survey'} fallback={<DefaultSurveyTab pageTitle={PAGE_TITLE} canWrite={access.canWrite} />}>
         <EventSurveysTab canWrite={access.canWrite} pageTitle={PAGE_TITLE} />
       </Show>

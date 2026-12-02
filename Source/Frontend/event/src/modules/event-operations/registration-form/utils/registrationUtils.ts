@@ -93,14 +93,12 @@ export const toSettingsFormValues = (settings: RegistrationSettings): Registrati
 })
 
 /**
- * The registration period offered when registration is switched on and no dates were entered: from today until the event starts (until the event ends
- * when it has started already); never later than the end of the event, so the organiser only changes it when needed.
+ * The registration period offered when registration is switched on and no dates were entered: from today until the event starts (registration happens before the event; for an event that
+ * has started already, the day it started), so the organiser only changes it when needed.
  */
-export const defaultRegistrationPeriod = (settings: Pick<RegistrationSettings, 'eventStartDate' | 'eventEndDate'>, today: string = todayIsoDate()): { startDate: string; endDate: string } => {
-  const lastDay = settings.eventEndDate
-  const startDate = today > lastDay ? lastDay : today
-  const endDate = settings.eventStartDate >= startDate ? settings.eventStartDate : lastDay
-  return { startDate, endDate }
+export const defaultRegistrationPeriod = (settings: Pick<RegistrationSettings, 'eventStartDate'>, today: string = todayIsoDate()): { startDate: string; endDate: string } => {
+  const startDate = today > settings.eventStartDate ? settings.eventStartDate : today
+  return { startDate, endDate: settings.eventStartDate }
 }
 
 /** The body of a save of the settings: the dates only when registration is on (the API clears them when it is off). */

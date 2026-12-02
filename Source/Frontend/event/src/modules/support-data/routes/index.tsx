@@ -2,7 +2,7 @@ import type { RouteObject } from 'react-router-dom'
 import { SUPPORT_NODES } from '../utils/supportDataUtils'
 
 /**
- * The support data screens (menu "Locations" to "Budget Categories", "Countries", "States"): the nine editable lists share one lazy page that is given
+ * The support data screens (menu "Locations" to "Sponsorship Types", "Countries", "States"): the ten editable lists share one lazy page that is given
  * its node; the countries and states are two read-only pages. Paths are the menu `RoutePath` values without the leading slash.
  */
 export const supportDataRoutes: RouteObject[] = [

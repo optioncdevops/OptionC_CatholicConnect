@@ -33,6 +33,9 @@ namespace CatholicConnect.Event.API.Tests.Controllers.Event
             Assert.Single(ActionResults.AttributesOf<HttpPutAttribute>(typeof(EventController), nameof(EventController.UpdateEventStatus)));
             Assert.Single(ActionResults.AttributesOf<HttpPutAttribute>(typeof(EventController), nameof(EventController.UpdateGreetings)));
             Assert.Single(ActionResults.AttributesOf<HttpDeleteAttribute>(typeof(EventController), nameof(EventController.DeleteEvent)));
+            Assert.Single(ActionResults.AttributesOf<HttpPostAttribute>(typeof(EventController), nameof(EventController.CopyEvent)));
+            Assert.Single(ActionResults.AttributesOf<HttpPutAttribute>(typeof(EventController), nameof(EventController.ArchiveEvent)));
+            Assert.Single(ActionResults.AttributesOf<HttpPutAttribute>(typeof(EventController), nameof(EventController.RestoreEvent)));
         }
 
         [Fact]
@@ -186,6 +189,49 @@ namespace CatholicConnect.Event.API.Tests.Controllers.Event
             Assert.Equal([nameof(IEventService.UpdateGreetingsAsync)], _service.Calls);
             Assert.Equal(9, _service.LastId);
             Assert.Same(input, _service.LastArgument);
+        }
+
+        [Fact]
+        public async Task ArchiveEvent_ServiceSucceeds_ReturnsOkAndPassesTheId()
+        {
+            var result = await Controller().ArchiveEvent(4);
+
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(IEventService.ArchiveEventAsync)], _service.Calls);
+            Assert.Equal(4, _service.LastId);
+        }
+
+        [Fact]
+        public async Task RestoreEvent_ServiceAnswersNotFound_Returns404()
+        {
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.NotFound, StatusMessage = ErrorMessages.NoRecordFound };
+
+            var result = await Controller().RestoreEvent(4);
+
+            Assert.Equal(StatusCodes.Status404NotFound, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(IEventService.RestoreEventAsync)], _service.Calls);
+        }
+
+        [Fact]
+        public async Task CopyEvent_ServiceCreates_Returns201AndPassesTheId()
+        {
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.Created, StatusMessage = EventMessages.EventCopied, ResultData = 77 };
+
+            var result = await Controller().CopyEvent(4);
+
+            Assert.Equal(StatusCodes.Status201Created, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(IEventService.CopyEventAsync)], _service.Calls);
+            Assert.Equal(4, _service.LastId);
+        }
+
+        [Fact]
+        public async Task CopyEvent_ServiceAnswersNotFound_Returns404()
+        {
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.NotFound, StatusMessage = ErrorMessages.NoRecordFound };
+
+            var result = await Controller().CopyEvent(4);
+
+            Assert.Equal(StatusCodes.Status404NotFound, ActionResults.StatusOf(result));
         }
 
         [Fact]

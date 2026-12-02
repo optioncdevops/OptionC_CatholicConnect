@@ -1,6 +1,6 @@
 import { Navigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { PageHeader, Stack, Text } from '@app/components/layout'
+import { PageHeader, Stack } from '@app/components/layout'
 import { Alert, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { LiveStreamLockNotice } from '../components/LiveStreamLockNotice'
@@ -39,7 +39,6 @@ export default function LiveStreamFormPage() {
     <Stack gap={4}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <EventBand id="txtLiveStreamEventName" eventId={eventId} name={event.eventName} />
-      <Text id="txtLiveStreamTimeZone" tone="muted">{`Times are in the time zone of the event: ${event.timeZoneId}.`}</Text>
       <LiveStreamLockNotice pageTitle={PAGE_TITLE} isCompleted={event.isCompleted} isOnline={event.isOnline} />
       <LiveStreamForm key={existing.data?.id ?? 0} eventId={eventId} event={event} stream={existing.data} canChange={canChange} pageTitle={PAGE_TITLE} />
     </Stack>

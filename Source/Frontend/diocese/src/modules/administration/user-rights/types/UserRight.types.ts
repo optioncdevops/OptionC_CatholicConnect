@@ -8,6 +8,8 @@ export type UserRightFeatureKind = 0 | 1 | 2
 export interface RightRole {
   id: number
   name: string
+  /** True for a system role (added in the Acutis system for every diocese): its rights are read only here. */
+  isSystem: boolean
 }
 
 /** The query of the feature tree: the role (the diocese is the signed-in user's, from the token). */
@@ -32,6 +34,7 @@ export interface RightFeature {
 export interface RightsTree {
   roleId: number
   roleName: string
+  isSystem: boolean
   features: RightFeature[]
 }
 

@@ -27,6 +27,9 @@ namespace CatholicConnect.Event.Infrastructure
         /// <summary>Replaces the password when the current one is right (encrypted in SQL). Parameters: @UserId, @CurrentPassword, @NewPassword, @UpdatedBy. Returns RowsAffected.</summary>
         public const string AuthenticationChangePassword = "Event.usp_Authentication_ChangePassword";
 
+        /// <summary>Forgot / reset password of an organiser account, selected by @ActionId (1 create a token, 2 reset with the token). Parameters: @ActionId, @Email, @TokenHash, @NewPassword, @ExpiryMinutes, @MaxRequests, @WindowMinutes.</summary>
+        public const string PasswordResetManage = "Event.usp_PasswordReset_Manage";
+
         /// <summary>The access of the signed-in user to one feature (0 Deny, 1 Read/Write, 2 Read Only). Parameters: @ParishId, @UserId, @RoleId, @FeatureId.</summary>
         public const string ModuleRightGetAccess = "Event.usp_ModuleRight_GetAccess";
 
@@ -41,6 +44,9 @@ namespace CatholicConnect.Event.Infrastructure
 
         /// <summary>Event operations selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id, 5 list, 6 set status, 7 update greetings, 8 coordinators, 9 form options). Parameters: @ActionId, @ParishId, @UserId, @Id, the event fields, @Tab, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.</summary>
         public const string EventManage = "Event.usp_Event_Manage";
+
+        /// <summary>Copies an event with its setup into a new Planned event (one result row: the new id, 0 not found, -2 no Planned status). Parameters: @ParishId, @UserId, @Id.</summary>
+        public const string EventCopy = "Event.usp_Event_Copy";
 
         /// <summary>Event image and logo operations selected by @ActionId (1 add image, 2 delete image, 3 get image file name, 4 set logo, 5 get logo file name). Parameters: @ActionId, @ParishId, @UserId, @EventId, @ImageId, @FileName.</summary>
         public const string EventImageManage = "Event.usp_EventImage_Manage";
