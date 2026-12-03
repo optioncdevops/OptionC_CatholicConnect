@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { Building2, RefreshCw, Save, Trash2, Undo2, X } from '@app/components/icons/fontAwesome'
+import { Building2, CreditCard, RefreshCw, Save, Trash2, Undo2, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
@@ -22,6 +22,7 @@ import { OrganizationPaymentTab } from './partials/OrganizationPaymentTab'
 /** The icon of each tab button, by key (chosen here, in code). */
 const TAB_ICONS: Record<OrganizationTabKey, ReactNode> = {
   details: <Icon as={Building2} />,
+  payment: <Icon as={CreditCard} />,
   cfrSync: <Icon as={RefreshCw} />,
 }
 
@@ -174,9 +175,7 @@ export default function OrganizationFormPage() {
         </Form>
       </Show>
       {tab === 'payment' && id !== undefined && (
-        <TabPanel tabsId="tabsOrganization" tabKey="payment" tabId="tabPaymentSettings">
-          <OrganizationPaymentTab organizationId={id} canWrite={access.canWrite} pageTitle={pageTitle} onCancel={() => { void navigate(ORGANIZATION_PATHS.list) }} />
-        </TabPanel>
+        <OrganizationPaymentTab organizationId={id} canWrite={access.canWrite} pageTitle={pageTitle} onCancel={() => { void navigate(ORGANIZATION_PATHS.list) }} />
       )}
       {tab === 'cfrSync' && id !== undefined && (
         <OrganizationCfrSyncTab organizationId={id} canWrite={access.canWrite} pageTitle={pageTitle} />

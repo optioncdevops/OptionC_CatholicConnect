@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Save, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
+import { useLocation } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
@@ -17,8 +18,8 @@ import { idToText } from '@app/utilities/valueConvert'
 import { useRightRoles, useRights, useSaveRights } from '../hooks/useUserRights'
 import type { UserRightFormValues, UserRightRow } from '../types/UserRight.types'
 import {
-  USER_RIGHTS_PATH, USER_RIGHT_GRID_PAGE_SIZE, USER_RIGHT_PORTAL_OPTIONS, accessGroupName, accessOptions, accessText, applyAccess, changedRights, commitChanges, discardChanges, emptyUserRights,
-  hasLockedRow, isCommonPortal, commonPortalNoun, textToAccess, toRightsQuery, toRolesQuery, toRows, toSaveInput,
+  USER_RIGHTS_PATH, USER_RIGHT_GRID_PAGE_SIZE, USER_RIGHT_PORTAL_OPTIONS, accessGroupName, accessOptions, accessText, applyAccess, changedRights, commitChanges, discardChanges,
+  hasLockedRow, isCommonPortal, commonPortalNoun, textToAccess, toRightsQuery, toRolesQuery, toRows, toSaveInput, userRightsFromState,
 } from '../utils/userRightUtils'
 import { userRightSchema } from '../validators/UserRight.validator'
 
@@ -29,10 +30,12 @@ const PAGE_TITLE = 'User Rights'
  * Parish portals are common places (owner decision 2026-12-01): a role added in the Acutis system is a system role for every diocese and parish, so no diocese or parish is chosen and a save
  * applies to all of them (a diocese or parish cannot change a system role in its own portal). Choosing a value on a group row sets it on the pages under it (a UI helper only). A save sends the
  * changed pages in one transaction and the grid is read again afterwards. The User Rights row of the signed-in user's own role and of the Acutis Admin role (Acutis portal), and of the Admin
- * role (Parish portal), cannot be lowered (the API refuses it too).
+ * role (Parish portal), cannot be lowered (the API refuses it too). A page that opens this one for a role (the "User Rights" action of Data Acquisition) passes
+ * `{ portalId, roleId }` in `location.state`, and the page starts on that portal and role.
  */
 export default function UserRightPage() {
   //#region Hooks
+  const location = useLocation()
   const access = useFeatureAccess(USER_RIGHTS_PATH)
   const ownRoleId = useSession((state) => state.user?.roleId)
   const save = useSaveRights()
@@ -46,7 +49,7 @@ export default function UserRightPage() {
 
   //#region Form
   const schema = useMemo(() => userRightSchema(), [])
-  const { control, handleSubmit, getValues, setValue } = useForm<UserRightFormValues>({ resolver: zodResolver(schema), defaultValues: emptyUserRights() })
+  const { control, handleSubmit, getValues, setValue } = useForm<UserRightFormValues>({ resolver: zodResolver(schema), defaultValues: userRightsFromState(location.state) })
   const [portalId, roleId, rights] = useWatch({ control, name: ['portalId', 'roleId', 'rights'] })
   //#endregion
 

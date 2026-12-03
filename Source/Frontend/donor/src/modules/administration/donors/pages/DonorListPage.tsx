@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { ArrowDownCircle, ArrowUpCircle, Eye, FileUp, HandCoins, Pencil, Plus, Trash2, User, UserCheck, UserMinus, Users } from '@app/components/icons/fontAwesome'
+import { ArrowDownCircle, ArrowUpCircle, Eye, FileUp, Filter, HandCoins, Pencil, Plus, Trash2, User, UserCheck, UserMinus, Users } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -10,7 +10,7 @@ import { FilterBar, PageHeader, Row, Show, Stack, PagePanel } from '@app/compone
 import { Alert, Badge, Button, ButtonNavbar, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useSession } from '@app/stores/sessionStore'
-import { formatDate } from '@app/utilities/dateFormat'
+import { formatDate, todayIsoDate } from '@app/utilities/dateFormat'
 import { formatPhoneMask } from '@app/utilities/phoneFormat'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import { loadAllDonors, useChangeDonorRole, useChangeDonorStatus, useDeleteDonor, useDonorList } from '../hooks/useDonors'
@@ -27,8 +27,8 @@ type DonorTab = 'individual' | 'group'
 /** Every row action shows as an icon (review 2026-12-01: no "..." menu on this list). */
 const MAX_DIRECT_ACTIONS = 8
 
-/** The Joined Date filter starts empty (review 2026-12-01: every donor is listed until a date is chosen). */
-const NO_DATES: DateRange = Object.freeze({ from: '', to: '' })
+/** The Joined Date filter starts with no From date (every earlier donor is listed) and To = today (owner 2026-12-03); Clear Filters returns to it. */
+const initialJoinedDates = (): DateRange => ({ from: '', to: todayIsoDate() })
 
 const TABS: { key: DonorTab; id: string; label: string; icon: ReactNode }[] = [
   { key: 'individual', id: 'tabIndividualDonors', label: 'Individual Donors', icon: <Icon as={User} /> },
@@ -49,7 +49,7 @@ interface StatusChange {
 
 /**
  * Donor Details (`/donors`, Admin; legacy `donor-list`): the members of the signed-in Admin's organisation, Admins included, paged, sorted and
- * searched on the server (sort keys `name`, `email`, `joined`) with a join-date filter that starts empty (each date can be cleared); the Group
+ * searched on the server (sort keys `name`, `email`, `joined`) with a join-date filter that starts with no From date and To = today (each date can be cleared; Clear Filters returns to that); the Group
  * Donors tab lists the organisation's groups. The Action column comes first and shows every action as an icon. Row actions follow the legacy
  * rules (Delete, Promote and Activate / Deactivate for a donor, Demote for an Admin promoted from donor and not oneself); the API enforces them
  * again. Inactive donors stay listed with their status (they cannot sign in). Import Donors opens the import wizard (review 2026-12-01: no
@@ -68,12 +68,13 @@ export default function DonorListPage() {
   //#region States
   const [tab, setTab] = useState<DonorTab>('individual')
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
-  const [dates, setDates] = useState<DateRange>(NO_DATES)
+  const [dates, setDates] = useState<DateRange>(initialJoinedDates)
   const [viewId, setViewId] = useState<number>()
   const [toDelete, setToDelete] = useState<DonorSummary | null>(null)
   const [roleChange, setRoleChange] = useState<RoleChange | null>(null)
   const [statusChange, setStatusChange] = useState<StatusChange | null>(null)
   const datesValid = isValidDateRange(dates.from, dates.to)
+  const datesChanged = dates.from !== '' || dates.to !== todayIsoDate()
   const query: DonorListQuery = {
     ...toPageQuery(state),
     dateFrom: datesValid ? emptyToUndefined(dates.from) : undefined,
@@ -180,7 +181,7 @@ export default function DonorListPage() {
       <PagePanel>
       <ButtonNavbar id="navDonors" ariaLabel="Choose Donor Type" items={TABS} value={tab} onChange={setTab} />
       <Show when={tab === 'individual'} fallback={<DonorGroupsTable pageTitle={PAGE_TITLE} />}>
-        <FilterBar>
+        <FilterBar actions={<Button id="btnClearDonorFilters" variant="outline" startIcon={<Icon as={Filter} />} disabled={!datesChanged} onClick={() => { handleDates(initialJoinedDates()) }}>Clear Filters</Button>}>
           <DatePicker name="dtpJoinedDateFrom" label="Joined Date From" placeholder="Select joined date from" format="MM/dd/yyyy" outputFormat="yyyy-MM-dd" maxDate={dates.to || undefined} value={dates.from} onChange={(value) => { handleDates({ ...dates, from: value ?? '' }) }} />
           <DatePicker name="dtpJoinedDateTo" label="Joined Date To" placeholder="Select joined date to" format="MM/dd/yyyy" outputFormat="yyyy-MM-dd" minDate={dates.from || undefined} value={dates.to} error={datesValid ? undefined : DONOR_MESSAGES.dateRangeInvalid} onChange={(value) => { handleDates({ ...dates, to: value ?? '' }) }} />
         </FilterBar>

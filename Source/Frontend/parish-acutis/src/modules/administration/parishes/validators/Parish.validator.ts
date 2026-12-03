@@ -38,7 +38,7 @@ export const PARISH_US_ZIP_PATTERN = /^\d{5}(-\d{4})?$/
 
 /** The values the gender radio group can hold (0 male, 1 female). */
 const GENDER_VALUES: readonly string[] = ['0', '1']
-/** The values of the Customers Type (1 Active Customers, 2 Non-Customers, 3 Former Customers, 4 Temporarily Closed). */
+/** The values of the Customers Type (1 Active Parish, 2 Non - Active Parish, 3 Former Parish, 4 Temporarily Closed). */
 const CUSTOMERS_TYPE_VALUES: readonly string[] = ['1', '2', '3', '4']
 /** A US phone number as the form shapes it while it is typed: exactly ten digits as `(999) 999-9999`. */
 const PHONE = /^\(\d{3}\) \d{3}-\d{4}$/

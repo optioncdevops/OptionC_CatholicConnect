@@ -25,7 +25,7 @@ const PAGE_TITLE = 'Parish Details'
  * Add (`/add-parish-details`, with its administrator account) and edit (`/edit-parish-details`, the parish id in `location.state`; no account
  * fields, the API keeps the account) a parish. The diocese is chosen on an add and shown read only on an edit (the API cannot change it); the state is
  * saved on an edit. The Settings section (online registration link) and the Pastor And Clergy section are not shown (owner request 2026-11-30: the link is
- * handled in the Parish portal, the pastor and clergy are kept by the Diocese portal); the parish priest is a name typed here.
+ * handled in the Parish portal, the pastor and clergy are kept by the Diocese portal); the parish priest is a name typed here, or, when the Parish portal has a Parish Priest for the parish, that person's name shown read only (the API saves it).
  */
 export default function ParishFormPage() {
   //#region Hooks
@@ -114,10 +114,15 @@ export default function ParishFormPage() {
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionBasicInformation" title="Basic Information">
           <FormGrid>
-            <FormTextField control={control} id="txtParishCode" name="code" label="Id" required autoFocus placeholder="Enter id" maxLength={PARISH_FIELD_LIMITS.code} />
+            <FormTextField control={control} id="txtParishCode" name="code" label="Parish Code" required autoFocus placeholder="Enter parish code" maxLength={PARISH_FIELD_LIMITS.code} />
             <FormTextField control={control} id="txtParishName" name="name" label="Parish Name" required placeholder="Enter parish name" maxLength={PARISH_FIELD_LIMITS.name} />
             <FormTextField control={control} id="txtPatron" name="patron" label="Patron" required placeholder="Enter patron" maxLength={PARISH_FIELD_LIMITS.patron} />
-            <FormTextField control={control} id="txtParishPriest" name="parishPriest" label="Parish Priest" placeholder="Enter parish priest" maxLength={PARISH_FIELD_LIMITS.parishPriest} />
+            <FormTextField control={control} id="txtParishPriest" name="parishPriest" label="Parish Priest"
+              placeholder="Enter parish priest"
+              maxLength={PARISH_FIELD_LIMITS.parishPriest}
+              disabled={parish?.isParishPriestLinked}
+              hint={parish?.isParishPriestLinked ? 'Taken from the Parish Priest set in the Parish portal.' : undefined}
+            />
             <FormSelect
               control={control}
               id="ddlDiocese"
@@ -132,8 +137,8 @@ export default function ParishFormPage() {
             />
             <FormTextField control={control} id="dtpStartDate" name="startedOn" label="Start Date" type="date" placeholder="Select start date" max={today} />
             <FormTextField control={control} id="dtpEstablishmentDate" name="establishedOn" label="Establishment Date" type="date" placeholder="Select establishment date" max={today} />
+            <FormSelect control={control} id="ddlCategory" name="customersType" label="Category" required clearable={false} searchable={false} placeholder="Select category" options={[...PARISH_CUSTOMERS_TYPE_OPTIONS]} />
           </FormGrid>
-          <FormRadioGroup control={control} id="rdoCategory" name="customersType" legend="Category" required inline options={[...PARISH_CUSTOMERS_TYPE_OPTIONS]} />
           <Stack gap={2}>
             <FormFileDropzone control={control} id="fileParishLogo" name="logo" label="Upload Parish Logo" extensions={PARISH_FILE_LIMITS.extensions} maxSizeMb={PARISH_FILE_LIMITS.maxSizeMb} preview={<Avatar name={name.trim() || 'Parish'} src={shownLogoUrl} size="lg" />} />
             <Show when={isEdit && parish?.hasLogo && logo.length === 0}>
@@ -168,9 +173,7 @@ export default function ParishFormPage() {
             <FormGrid>
               <FormTextField control={control} id="txtAdminFirstName" name="adminFirstName" label="First Name" required placeholder="Enter first name" maxLength={PARISH_FIELD_LIMITS.adminName} />
               <FormTextField control={control} id="txtAdminLastName" name="adminLastName" label="Last Name" required placeholder="Enter last name" maxLength={PARISH_FIELD_LIMITS.adminName} />
-            </FormGrid>
-            <FormRadioGroup control={control} id="rdoAdminGender" name="adminGender" legend="Gender" required inline options={PARISH_GENDER_OPTIONS} />
-            <FormGrid>
+              <FormRadioGroup control={control} id="rdoAdminGender" name="adminGender" legend="Gender" required inline fieldAligned options={PARISH_GENDER_OPTIONS} />
               <FormTextField control={control} id="txtAdminEmail" name="adminEmail" label="Email" type="email" required placeholder="Enter email" maxLength={PARISH_FIELD_LIMITS.email} autoComplete="off" />
               <FormTextField control={control} id="txtPassword" name="password" label="Password" type="password" required placeholder="Enter password" maxLength={PARISH_FIELD_LIMITS.passwordMax} autoComplete="new-password" hint={PARISH_PASSWORD_RULE_HINT} />
               <FormTextField control={control} id="txtConfirmPassword" name="confirmPassword" label="Confirm Password" type="password" required placeholder="Enter confirm password" maxLength={PARISH_FIELD_LIMITS.passwordMax} autoComplete="new-password" />

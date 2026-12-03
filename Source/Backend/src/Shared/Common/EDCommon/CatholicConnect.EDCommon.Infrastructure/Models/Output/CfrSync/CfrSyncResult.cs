@@ -62,6 +62,11 @@ namespace CatholicConnect.EDCommon.Infrastructure.Models.Output.CfrSync
         public string Identifier { get; set; } = string.Empty;
 
         /// <summary>
+        /// Gets or sets the CFR product of the push: 1 Event, 2 Donor (the latest row of each product is returned).
+        /// </summary>
+        public int? ProductId { get; set; }
+
+        /// <summary>
         /// Gets or sets the name shown for the row, or null.
         /// </summary>
         public string? DisplayName { get; set; }
@@ -129,9 +134,19 @@ namespace CatholicConnect.EDCommon.Infrastructure.Models.Output.CfrSync
         public string? Email { get; set; }
 
         /// <summary>
-        /// Gets or sets the status: Success, Failed or Yet To Sync.
+        /// Gets or sets the combined status over both CFR products: Failed when either product failed, Success when both succeeded, else Yet To Sync.
         /// </summary>
         public string Status { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the status in the Event product: Success, Failed or Yet To Sync.
+        /// </summary>
+        public string EventStatus { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the status in the Donor product: Success, Failed or Yet To Sync.
+        /// </summary>
+        public string DonorStatus { get; set; } = string.Empty;
 
         /// <summary>
         /// Gets or sets the outcome CFR.Sync reported (Created or Updated), or null.

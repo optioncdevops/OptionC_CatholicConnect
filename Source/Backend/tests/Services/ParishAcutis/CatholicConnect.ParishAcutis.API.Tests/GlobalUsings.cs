@@ -111,6 +111,7 @@ global using EdCfrOrganizationDTO = CatholicConnect.EDCommon.Infrastructure.Mode
 global using EdCfrSyncListQueryDTO = CatholicConnect.EDCommon.Infrastructure.Models.Input.CfrSync.CfrSyncListQueryDTO;
 global using EdCfrSyncPushDTO = CatholicConnect.EDCommon.Infrastructure.Models.Input.CfrSync.CfrSyncPushDTO;
 global using EdCfrSyncRunDTO = CatholicConnect.EDCommon.Infrastructure.Models.Input.CfrSync.CfrSyncRunDTO;
+global using EdCfrSyncSetting = CatholicConnect.EDCommon.Application.Constants.EDCfrSyncSetting;
 global using EdCfrSyncRunResult = CatholicConnect.EDCommon.Infrastructure.Models.Output.CfrSync.CfrSyncRunResult;
 global using EdCfrSyncStatusFilter = CatholicConnect.EDCommon.Infrastructure.Models.Input.CfrSync.CfrSyncStatusFilter;
 global using EdCommonMessages = CatholicConnect.EDCommon.Application.Constants.EDCommonMessages;

@@ -6,13 +6,13 @@ import { Alert, Button, Icon, PrimaryCard, Skeleton } from '@app/components/ui'
 import { intToText } from '@app/utilities/valueConvert'
 import { useDashboardSummary } from '../hooks/useDashboard'
 import type { DashboardCount } from '../types/Dashboard.types'
-import { DASHBOARD_CUSTOMERS_TYPES } from '../utils/dashboardUtils'
+import { DASHBOARD_CUSTOMERS_TYPES, dashboardTypeLabel } from '../utils/dashboardUtils'
 
 const PAGE_TITLE = 'Dashboard'
 
 /**
- * The landing page of the Parish Acutis app: the number of dioceses and of parishes, each with the split by Customers Type (Active Customers,
- * Non-Customers, Former Customers, Temporarily Closed), read in one call. It links to the profile page (`/profile`), because the account menu of
+ * The landing page of the Parish Acutis app: the number of dioceses and of parishes, each with the split by category (Active, Non - Active and
+ * Former Diocese or Parish, Temporarily Closed), read in one call. It links to the profile page (`/profile`), because the account menu of
  * the layout is shared code that has no Profile entry.
  */
 export default function DashboardPage() {
@@ -26,9 +26,9 @@ export default function DashboardPage() {
   //#endregion
 
   //#region Render
-  const sections: { id: string; title: string; icon: typeof Landmark; count: DashboardCount | undefined }[] = [
-    { id: 'Dioceses', title: 'Dioceses', icon: Landmark, count: data?.dioceses },
-    { id: 'Parishes', title: 'Parishes', icon: Church, count: data?.parishes },
+  const sections: { id: string; title: string; noun: string; icon: typeof Landmark; count: DashboardCount | undefined }[] = [
+    { id: 'Dioceses', title: 'Dioceses', noun: 'Diocese', icon: Landmark, count: data?.dioceses },
+    { id: 'Parishes', title: 'Parishes', noun: 'Parish', icon: Church, count: data?.parishes },
   ]
 
   return (
@@ -49,7 +49,7 @@ export default function DashboardPage() {
               <Grid cols="kpi-5">
                 <StatCard id={`txt${section.id}Total`} label={`Total ${section.title}`} value={intToText(section.count?.total)} icon={<Icon as={section.icon} />} muted={!section.count?.total} />
                 {DASHBOARD_CUSTOMERS_TYPES.map((type) => (
-                  <StatCard key={type.key} id={`txt${section.id}${type.key}`} label={type.label} value={intToText(section.count?.[type.key])} tone={type.tone} muted={!section.count?.[type.key]} />
+                  <StatCard key={type.key} id={`txt${section.id}${type.key}`} label={dashboardTypeLabel(type, section.noun)} value={intToText(section.count?.[type.key])} tone={type.tone} muted={!section.count?.[type.key]} />
                 ))}
               </Grid>
             }>
