@@ -1,6 +1,7 @@
 import { useSyncExternalStore, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { ChevronRight, Eye } from '@app/components/icons/fontAwesome'
+import { cn } from '@app/utilities/cn'
 import { Link, useLocation } from 'react-router-dom'
 import { appConfig } from '@app/config/app.config'
 import { usePageTitle } from '@app/hooks/usePageTitle'
@@ -59,7 +60,7 @@ export function PageHeader({ id, title, breadcrumbs, actions }: PageHeaderProps)
     </nav>
   ) : null
   const band = (
-    <div className={slot ? 'relative flex flex-wrap items-center justify-between gap-x-4 gap-y-2 bg-line-strong/30 px-5 py-1.5 sm:px-6 dark:bg-surface-raised dark:bg-none print:p-0' : 'relative flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-1 print:p-0'}>
+    <div className={slot ? 'relative flex flex-wrap items-center justify-between gap-x-4 gap-y-2 bg-line-strong/30 px-5 py-1.5 sm:px-6 dark:bg-surface-raised dark:bg-none print:p-0' : cn('relative flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-1 print:p-0', moved && 'border-b border-line pb-2')}>
       <div className="relative flex min-w-0 items-center gap-3">
         <div className="min-w-0">
           <h1 id={id} className="font-sans text-lg leading-7 font-semibold tracking-tight text-fg [overflow-wrap:anywhere] sm:text-[1.25rem] print:text-black">{title}</h1>

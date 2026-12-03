@@ -37,7 +37,7 @@ export const DIOCESE_UNITED_STATES_ID = '1'
 /** The zip code of the United States: 5 digits, or ZIP+4. */
 export const DIOCESE_US_ZIP_PATTERN = /^\d{5}(-\d{4})?$/
 
-/** The values of the Customers Type (1 Active Customers, 2 Non-Customers, 3 Former Customers, 4 Temporarily Closed). */
+/** The values of the Customers Type (1 Active Diocese, 2 Non - Active Diocese, 3 Former Diocese, 4 Temporarily Closed). */
 const CUSTOMERS_TYPE_VALUES: readonly string[] = ['1', '2', '3', '4']
 
 /** The values of the administrator's gender (0 male, 1 female). */

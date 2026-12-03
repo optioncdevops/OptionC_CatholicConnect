@@ -7,8 +7,8 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
     public static class EventDonorCfrSync
     {
         /// <summary>
-        /// The configuration section of the Event and Donor CFR identity (BaseUrl, ClientId and, from user secrets or the EventDonorCfrSync__ClientSecret environment
-        /// variable only, ClientSecret), bound to CfrSyncSetting. It is not the "CfrSync" section, which holds this service's own diocese and parish identities.
+        /// The configuration section of the Event and Donor CFR products (BaseUrl, then Event and Donor, each a ClientId and, from user secrets or the environment variables
+        /// EventDonorCfrSync__Event__ClientSecret and EventDonorCfrSync__Donor__ClientSecret only, a ClientSecret), bound to the EDCommon EDCfrSyncSetting (owner 2026-12-03: two CFR products). It is not the "CfrSync" section, which holds this service's own diocese and parish identities.
         /// </summary>
         public const string SectionName = "EventDonorCfrSync";
     }

@@ -17,7 +17,7 @@ namespace CatholicConnect.EDCommon.Application.Services.CfrSync
         /// Purpose: Fill the top of the CFR Sync tab.
         /// Request Flow: CfrSyncController.GetCfrSyncStatus() -> CfrSyncService.GetCfrSyncStatusAsync() -> ICfrSyncRepository.GetCfrSyncStatusAsync().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: The overall status is Failed when the latest push of a row was refused, Success when the organisation and its primary administrator were accepted, else Not Synced.
+        /// Business Logic: The overall status is Failed when the latest push of a row was refused by either CFR product, Success when the organisation and its primary administrator were accepted by BOTH products (Event and Donor, owner 2026-12-03), else Not Synced.
         /// Repository Interaction: Calls ICfrSyncRepository.GetCfrSyncStatusAsync().
         /// Response Details: Success with "Data retrieved successfully." and the overview; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
@@ -44,7 +44,7 @@ namespace CatholicConnect.EDCommon.Application.Services.CfrSync
                     }
                     else
                     {
-                        bool adminSynced = overview.Audit.Any(row => row.EntityType == CfrSyncConstants.UserEntity && row.Success);
+                        bool adminSynced = CfrSyncConstants.Products.All(product => overview.Audit.Any(row => row.EntityType == CfrSyncConstants.UserEntity && row.ProductId == (int)product && row.Success));
                         overview.Status = overview.FailedCount > 0
                             ? CfrSyncConstants.FailedStatus
                             : (overview.HasBeenMigrated && (adminSynced || !overview.HasPrimaryAdmin) ? CfrSyncConstants.SuccessStatus : CfrSyncConstants.NotSyncedStatus);
@@ -236,7 +236,7 @@ namespace CatholicConnect.EDCommon.Application.Services.CfrSync
         /// Purpose: The one push shared by Enable CFR and Sync Users.
         /// Request Flow: CfrSyncService.UpdateCfrEnabledAsync() or RunCfrSyncAsync() -> CfrSyncService.SyncOrganizationAsync() -> ICfrPushService.
         /// Validation Details: CFR.Sync must be configured and the organisation must exist (the callers check both).
-        /// Business Logic: The organisation first (skipped when it already succeeded); the users only when the organisation is synced: the primary administrator when PrimaryOnly is set, the named users when UserIds is given, else the eligible users not synced yet (one batch). A refused row or a failed request is recorded and returned, never thrown.
+        /// Business Logic: The organisation first (sent to both CFR products; skipped when both already accepted it); the users only when the organisation is synced: the primary administrator when PrimaryOnly is set, the named users when UserIds is given, else the eligible users not synced yet (one batch). A refused row or a failed request is recorded and returned, never thrown.
         /// Repository Interaction: Calls ICfrSyncRepository.GetCfrSyncStatusAsync() and GetCfrSyncSourceAsync().
         /// Response Details: The run result.
         /// </remarks>
@@ -300,7 +300,7 @@ namespace CatholicConnect.EDCommon.Application.Services.CfrSync
             }
             else
             {
-                bool primaryAdminSynced = overview.Audit.Any(row => row.EntityType == CfrSyncConstants.UserEntity && row.Success);
+                bool primaryAdminSynced = CfrSyncConstants.Products.All(product => overview.Audit.Any(row => row.EntityType == CfrSyncConstants.UserEntity && row.ProductId == (int)product && row.Success));
                 if (input.PrimaryOnly && primaryAdminSynced)
                 {
                     run.SkippedAlreadySynced++;

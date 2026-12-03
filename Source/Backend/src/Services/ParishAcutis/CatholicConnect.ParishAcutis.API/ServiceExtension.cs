@@ -104,9 +104,10 @@ namespace CatholicConnect.ParishAcutis.API
             services.AddHostedService<CfrSyncUserWorker>();
 
             // CFR sync of the Donor and Event organisations (the CFR Sync tab of Edit Organization, moved from Donor, owner decision 2026-11-26): the EDCommon CFR sync of the
-            // Event and Donor services with their CFR identity (EventDonorCfrSync:BaseUrl, ClientId and, from user secrets or the EventDonorCfrSync__ClientSecret environment
-            // variable only, ClientSecret) against the Donor and Event database: its repository gets IEdDapperHandler, never this service's IDapperHandler
-            services.Configure<CfrSyncSetting>(configuration.GetSection(EventDonorCfrSync.SectionName));
+            // Event and Donor services with their two CFR products (owner 2026-12-03: EventDonorCfrSync:BaseUrl, EventDonorCfrSync:Event and EventDonorCfrSync:Donor, each a ClientId
+            // and, from user secrets or the EventDonorCfrSync__Event__ClientSecret / EventDonorCfrSync__Donor__ClientSecret environment variables only, a ClientSecret; every push
+            // goes to both products) against the Donor and Event database: its repository gets IEdDapperHandler, never this service's IDapperHandler
+            services.Configure<EdCfrSyncSetting>(configuration.GetSection(EventDonorCfrSync.SectionName));
             services.AddHttpClient(EdCfrSyncConstants.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(EdCfrSyncConstants.TimeoutSeconds));
             services.AddSingleton<EdICfrSyncClient, EdCfrSyncClient>();
             services.AddScoped<EdICfrSyncRepository>(provider => new EdCfrSyncRepository(provider.GetRequiredService<IEdDapperHandler>(), provider.GetRequiredService<UserContextData>()));

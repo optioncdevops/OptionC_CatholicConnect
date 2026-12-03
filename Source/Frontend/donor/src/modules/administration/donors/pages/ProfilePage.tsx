@@ -107,7 +107,7 @@ export default function ProfilePage() {
               <Stack gap={2}>
                 <FormFileDropzone id="fileProfilePhoto" control={control} name="photo" label="Photo" extensions={DONOR_FILE_LIMITS.extensions} maxSizeMb={DONOR_FILE_LIMITS.maxSizeMb} preview={<Avatar name={joinFilled([firstName, lastName], ' ') || 'Profile'} src={shownPhotoUrl} size="lg" />} />
               </Stack>
-              <FormGrid cols={1}>
+              <FormGrid>
                 <FormTextField id="txtEmail" control={control} name="email" label="Email" type="email" disabled maxLength={DONOR_FIELD_LIMITS.email} />
               </FormGrid>
             </FormSection>

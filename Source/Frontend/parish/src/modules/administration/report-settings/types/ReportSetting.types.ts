@@ -43,11 +43,6 @@ export interface CertificateTemplateCreated {
   code: string | null
 }
 
-/** The form of one sacrament card: the chosen template id as text (a radio value is a string). */
-export interface CertificateTemplateFormValues {
-  templateId: string
-}
-
 /** The form of the New Template, Copy Template and Edit Template dialog; the sacrament and the template to copy as text (a select value is a string). */
 export interface CertificateTemplateDetailsFormValues {
   sacramentType: string
