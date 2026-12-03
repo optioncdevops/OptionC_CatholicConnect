@@ -37,7 +37,7 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.StorePaymentWebhook
             var service = new FakeStorePaymentWebhookService { Answer = new ResultArgs { StatusCode = statusCode, StatusMessage = "Any Message." } };
             var controller = new StorePaymentWebhookController(service) { ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() } };
 
-            var result = await controller.Webhook("the-key", JsonDocument.Parse("{}").RootElement);
+            var result = await controller.Webhook("the-key", JsonElement.Parse("{}"));
 
             Assert.Equal("the-key", Assert.Single(service.Keys));
             Assert.Equal(statusCode, ActionResults.StatusOf(result));

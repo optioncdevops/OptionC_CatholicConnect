@@ -32,6 +32,29 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.CertificateTemplate
             return [.. rows];
         }
 
+        /// <summary>
+        /// Reads the banner file name of an active template of the signed-in user's parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The banner image of a parish template on the Report Settings page.
+        /// Request Flow: ICertificateTemplateService.GetBannerAsync() -> ICertificateTemplateRepository.GetBannerFileNameAsync() -> SQL Server.
+        /// Validation Details: None.
+        /// Business Logic: Only an active template of the parish (UserContextData) is read; a built-in template or one of another parish answers no row.
+        /// Repository Interaction: Runs StoredProcedure.CertificateTemplateManage with ActionId DefaultNumber.Nine (banner file) through IDapperHandler.QueryFirstOrDefaultAsync.
+        /// Response Details: The stored file name, or null (no such template, or no banner).
+        /// </remarks>
+        /// <param name="id">The parish template.</param>
+        /// <returns>The stored file name, or null.</returns>
+        public async Task<string?> GetBannerFileNameAsync(int id)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Nine, DbType.Int32);
+            parameters.Add(Params.Common.ParishId, userContext.ParishId, DbType.Int32);
+            parameters.Add(Params.CertificateTemplate.TemplateId, id, DbType.Int32);
+            string? fileName = await dapperHandler.QueryFirstOrDefaultAsync<string>(StoredProcedure.CertificateTemplateManage, parameters, CommandType.StoredProcedure);
+            return fileName;
+        }
+
         #endregion GET Methods
 
         #region POST Methods
@@ -62,6 +85,32 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.CertificateTemplate
             parameters.Add(Params.CertificateTemplate.Description, input.Description, DbType.String, size: CertificateTemplateLimits.DescriptionMaxLength);
             parameters.Add(Params.Common.UpdatedBy, userContext.UserId, DbType.Int32);
             var outcome = await dapperHandler.QuerySingleAsync<CertificateTemplateCreateResult>(StoredProcedure.CertificateTemplateManage, parameters, CommandType.StoredProcedure);
+            return outcome;
+        }
+
+        /// <summary>
+        /// Records the stored banner file of a template of the signed-in user's parish, replacing the previous one.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The banner upload of a parish template on the Report Settings page.
+        /// Request Flow: ICertificateTemplateService.UploadBannerAsync() -> ICertificateTemplateRepository.SetBannerAsync() -> SQL Server.
+        /// Validation Details: CertificateTemplateBannerDTOValidator ran before the action; the procedure checks the template is an active template of the parish.
+        /// Business Logic: UpdatedBy is the signed-in user; the procedure returns the file the row named before, which the service removes.
+        /// Repository Interaction: Runs StoredProcedure.CertificateTemplateManage with ActionId DefaultNumber.Ten (set banner) through IDapperHandler.QuerySingleAsync.
+        /// Response Details: Result 1 done with PreviousBannerFileName, 0 no such parish template.
+        /// </remarks>
+        /// <param name="id">The parish template.</param>
+        /// <param name="bannerFileName">The server-chosen file name under the banner folder.</param>
+        /// <returns>The outcome with the previous file.</returns>
+        public async Task<CertificateTemplateBannerResult> SetBannerAsync(int id, string bannerFileName)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Ten, DbType.Int32);
+            parameters.Add(Params.Common.ParishId, userContext.ParishId, DbType.Int32);
+            parameters.Add(Params.CertificateTemplate.TemplateId, id, DbType.Int32);
+            parameters.Add(Params.CertificateTemplate.BannerFileName, bannerFileName, DbType.String, size: CertificateTemplateLimits.BannerFileNameMaxLength);
+            parameters.Add(Params.Common.UpdatedBy, userContext.UserId, DbType.Int32);
+            var outcome = await dapperHandler.QuerySingleAsync<CertificateTemplateBannerResult>(StoredProcedure.CertificateTemplateManage, parameters, CommandType.StoredProcedure);
             return outcome;
         }
 
@@ -135,21 +184,45 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.CertificateTemplate
         /// Purpose: The Delete action of a parish template on the Report Settings page.
         /// Request Flow: ICertificateTemplateService.DeleteTemplateAsync() -> ICertificateTemplateRepository.DeleteTemplateAsync() -> SQL Server.
         /// Validation Details: The procedure checks the template is an active template of the parish (a built-in one is not found).
-        /// Business Logic: In one transaction the template is marked inactive (UpdatedBy the signed-in user) and the parish's choice of it is removed, so the
-        /// parish prints its default layout again.
+        /// Business Logic: In one transaction the template is marked inactive (UpdatedBy the signed-in user), its banner is cleared and the parish's choice of
+        /// it is removed, so the parish prints its default layout again.
         /// Repository Interaction: Runs StoredProcedure.CertificateTemplateManage with ActionId DefaultNumber.Eight (delete) through IDapperHandler.QuerySingleAsync.
-        /// Response Details: Result 1 done, 0 no such parish template.
+        /// Response Details: Result 1 done with PreviousBannerFileName (the file the service removes), 0 no such parish template.
         /// </remarks>
         /// <param name="id">The parish template.</param>
-        /// <returns>The outcome.</returns>
-        public async Task<CertificateTemplateSaveResult> DeleteTemplateAsync(int id)
+        /// <returns>The outcome with the banner file the template held.</returns>
+        public async Task<CertificateTemplateBannerResult> DeleteTemplateAsync(int id)
         {
             var parameters = new DynamicParameters();
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Eight, DbType.Int32);
             parameters.Add(Params.Common.ParishId, userContext.ParishId, DbType.Int32);
             parameters.Add(Params.CertificateTemplate.TemplateId, id, DbType.Int32);
             parameters.Add(Params.Common.UpdatedBy, userContext.UserId, DbType.Int32);
-            var outcome = await dapperHandler.QuerySingleAsync<CertificateTemplateSaveResult>(StoredProcedure.CertificateTemplateManage, parameters, CommandType.StoredProcedure);
+            var outcome = await dapperHandler.QuerySingleAsync<CertificateTemplateBannerResult>(StoredProcedure.CertificateTemplateManage, parameters, CommandType.StoredProcedure);
+            return outcome;
+        }
+
+        /// <summary>
+        /// Clears the banner of a template of the signed-in user's parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Remove Banner action of a parish template on the Report Settings page.
+        /// Request Flow: ICertificateTemplateService.RemoveBannerAsync() -> ICertificateTemplateRepository.RemoveBannerAsync() -> SQL Server.
+        /// Validation Details: The procedure checks the template is an active template of the parish with a banner.
+        /// Business Logic: UpdatedBy is the signed-in user; the procedure returns the file the row named, which the service removes.
+        /// Repository Interaction: Runs StoredProcedure.CertificateTemplateManage with ActionId DefaultNumber.Eleven (remove banner) through IDapperHandler.QuerySingleAsync.
+        /// Response Details: Result 1 done with PreviousBannerFileName, 0 no such parish template or no banner.
+        /// </remarks>
+        /// <param name="id">The parish template.</param>
+        /// <returns>The outcome with the removed file.</returns>
+        public async Task<CertificateTemplateBannerResult> RemoveBannerAsync(int id)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Eleven, DbType.Int32);
+            parameters.Add(Params.Common.ParishId, userContext.ParishId, DbType.Int32);
+            parameters.Add(Params.CertificateTemplate.TemplateId, id, DbType.Int32);
+            parameters.Add(Params.Common.UpdatedBy, userContext.UserId, DbType.Int32);
+            var outcome = await dapperHandler.QuerySingleAsync<CertificateTemplateBannerResult>(StoredProcedure.CertificateTemplateManage, parameters, CommandType.StoredProcedure);
             return outcome;
         }
 

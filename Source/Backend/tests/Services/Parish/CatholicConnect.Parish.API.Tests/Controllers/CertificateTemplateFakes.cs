@@ -70,5 +70,29 @@ namespace CatholicConnect.Parish.API.Tests.Controllers
         {
             return Record(nameof(DeleteTemplateAsync), id);
         }
+
+        /// <summary>Records GetBannerAsync and its identifier.</summary>
+        /// <param name="id">The template.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetBannerAsync(int id)
+        {
+            return Record(nameof(GetBannerAsync), id);
+        }
+
+        /// <summary>Records UploadBannerAsync and its input.</summary>
+        /// <param name="input">The template and the image.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> UploadBannerAsync(CertificateTemplateBannerDTO input)
+        {
+            return Record(nameof(UploadBannerAsync), input);
+        }
+
+        /// <summary>Records RemoveBannerAsync and its identifier.</summary>
+        /// <param name="id">The template.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> RemoveBannerAsync(int id)
+        {
+            return Record(nameof(RemoveBannerAsync), id);
+        }
     }
 }

@@ -12,6 +12,8 @@ export interface CertificateTemplate {
   isSelected: boolean
   /** The template belongs to the parish: it is designed in the certificate designer and may be renamed and deleted. */
   isCustom: boolean
+  /** A parish template has a banner image (its tile shows it; `GetCertificateTemplateBanner` serves it). */
+  hasBanner: boolean
   /** When a parish template was last changed (UTC ISO), or null for a built-in template. */
   modifiedAt: string | null
 }
@@ -75,9 +77,10 @@ export interface DesignerToolboxEvent {
   args: { ControlsFactory: DesignerControlsFactory }
 }
 
-/** A menu action of the designer; only its visibility is changed here. */
+/** A menu action of the designer; only its visibility and its place (`'menu'` or `'toolbar'`) are changed here. */
 export interface DesignerMenuAction {
   visible?: unknown
+  container?: string
 }
 
 /** The payload of the designer's CustomizeMenuActions callback. */

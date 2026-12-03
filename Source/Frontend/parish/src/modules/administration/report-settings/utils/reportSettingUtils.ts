@@ -41,9 +41,11 @@ const CERTIFICATE_REPORT_NAMES: Readonly<Record<CertificateSacrament, string>> =
  */
 export const CERTIFICATE_DESIGNER_CONTROLS: ReadonlySet<string> = new Set(['XRLabel', 'XRCheckBox', 'XRPageInfo', 'XRBarCode', 'XRPictureBox', 'XRLine', 'XRShape', 'XRPanel', 'XRTable', 'XRTableRow', 'XRTableCell'])
 
-/** The templates of one sacrament, in the API's order. */
-export const templatesOf = (templates: readonly CertificateTemplate[], sacramentType: CertificateSacrament): CertificateTemplate[] =>
-  templates.filter((template) => template.sacramentType === sacramentType)
+/** The templates of one sacrament: the one the parish prints first, then the others in the API's order. */
+export const templatesOf = (templates: readonly CertificateTemplate[], sacramentType: CertificateSacrament): CertificateTemplate[] => {
+  const ofSacrament = templates.filter((template) => template.sacramentType === sacramentType)
+  return [...ofSacrament.filter((template) => template.isSelected), ...ofSacrament.filter((template) => !template.isSelected)]
+}
 
 /** The section of a tab key (the first one for a key the page does not know). */
 export const sectionByKey = (key: string): SacramentSection => SACRAMENT_SECTIONS.find((section) => section.key === key) ?? DEFAULT_SECTION
