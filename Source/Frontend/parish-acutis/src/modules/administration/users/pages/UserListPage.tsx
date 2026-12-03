@@ -1,34 +1,43 @@
 import { useMemo, useState } from 'react'
-import { Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
+import { KeyRound, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
-import type { ColumnDef } from '@tanstack/react-table'
+import { flexRender, type ColumnDef } from '@tanstack/react-table'
 import { errorMessage, type PageQuery } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { CommonSwitch } from '@app/components/formControls'
+import { PageHeader, Row, Show, Stack } from '@app/components/layout'
+import { Alert, Button, ConfirmDialog, Icon, Tooltip } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
+import { useSession } from '@app/stores/sessionStore'
+import { formatUtcDateTime } from '@app/utilities/dateFormat'
 import { idToText } from '@app/utilities/valueConvert'
-import { loadAllUsers, useDeleteUser, useUserList } from '../hooks/useUsers'
+import { loadAllUsers, useDeleteUser, useSetUserStatus, useUserList } from '../hooks/useUsers'
 import type { UserSummary } from '../types/User.types'
 import { USER_PATHS, userFullName } from '../utils/userUtils'
+import UserPasswordModal from './partials/UserPasswordModal'
 
 const PAGE_TITLE = 'User Details'
 
 /**
  * The Acutis users (`/user-details`): paged, sorted and searched on the server. The column ids are the sort keys the API
- * whitelists (`name`, `email`, `role`, `status`); the phone is not sortable.
+ * whitelists (`name`, `email`, `role`, `status`, `lastLoginOn`); the phone is not sortable. The Status column is a switch that asks before it activates or
+ * deactivates the user (read-only without the write right, disabled on the signed-in user's own row and while a change is saving).
  */
 export default function UserListPage() {
   //#region Hooks
   const navigate = useNavigate()
   const access = useFeatureAccess(USER_PATHS.list)
   const remove = useDeleteUser()
+  const setStatus = useSetUserStatus()
+  const signedInUserId = useSession((state) => state.user?.id)
   //#endregion
 
   //#region States
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   const [toDelete, setToDelete] = useState<UserSummary | null>(null)
+  const [toToggle, setToToggle] = useState<UserSummary | null>(null)
+  const [passwordUser, setPasswordUser] = useState<UserSummary | undefined>()
   const query: PageQuery = {
     pageNumber: state.pageIndex + 1,
     pageSize: state.pageSize,
@@ -56,27 +65,57 @@ export default function UserListPage() {
       onError: (e) => { notify.failure(PAGE_TITLE, e); setToDelete(null) },
     })
   }
+
+  /** Activates or deactivates the chosen user: the row shows the new status once the list refetches. */
+  const handleConfirmToggle = () => {
+    if (!toToggle) return
+    setStatus.mutate({ id: toToggle.userId, isActive: !toToggle.isActive }, {
+      onSuccess: (result) => { notify.result(PAGE_TITLE, result); setToToggle(null) },
+      onError: (e) => { notify.failure(PAGE_TITLE, e); setToToggle(null) },
+    })
+  }
   //#endregion
 
   //#region Columns
-  const columns = useMemo<ColumnDef<UserSummary>[]>(() => [
+  const columns = useMemo<ColumnDef<UserSummary>[]>(() => {
+    const rowActions: ColumnDef<UserSummary> = actionsColumn<UserSummary>((user) => [
+      { key: 'edit', id: 'menuItemEditUser', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(USER_PATHS.edit, { state: { id: user.userId } }) } },
+      { key: 'password', id: 'menuItemChangeUserPassword', label: 'Change Password', icon: <Icon as={KeyRound} />, onSelect: () => { setPasswordUser(user) } },
+      { key: 'delete', id: 'menuItemDeleteUser', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', onSelect: () => { setToDelete(user) } },
+    ])
+    // The active state is a switch in the Actions column (no column of its own): it asks before it flips and is off for the signed-in user's own row.
+    const actionsWithStatusSwitch: ColumnDef<UserSummary> = {
+      ...rowActions,
+      cell: (context) => {
+        const user = context.row.original
+        const statusText = user.isActive ? 'Active' : 'Inactive'
+        return (
+          <Row gap={2}>
+            <Tooltip content={statusText}>
+              <CommonSwitch
+                name={`switchUserStatus${idToText(user.userId)}`}
+                label={statusText}
+                hideLabel
+                size="sm"
+                checked={user.isActive}
+                disabled={setStatus.isPending || idToText(user.userId) === signedInUserId}
+                onCheckedChange={() => { setToToggle(user) }}
+              />
+            </Tooltip>
+            {flexRender(rowActions.cell, context)}
+          </Row>
+        )
+      },
+    }
+    return [
     { id: 'name', header: 'Name', accessorFn: userFullName },
     { id: 'email', header: 'Email', accessorKey: 'email' },
     { id: 'officePhone', header: 'Phone', accessorFn: (user) => user.officePhone ?? '-', enableSorting: false },
     { id: 'role', header: 'Role', accessorFn: (user) => user.roleName },
-    {
-      id: 'status',
-      header: 'Status',
-      accessorFn: (user) => (user.isActive ? 'Active' : 'Inactive'),
-      cell: ({ row }) => <Badge tone={row.original.isActive ? 'success' : 'neutral'} dot>{row.original.isActive ? 'Active' : 'Inactive'}</Badge>,
-    },
-    ...(access.canWrite
-      ? [actionsColumn<UserSummary>((user) => [
-          { key: 'edit', id: 'menuItemEditUser', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(USER_PATHS.edit, { state: { id: user.userId } }) } },
-          { key: 'delete', id: 'menuItemDeleteUser', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', onSelect: () => { setToDelete(user) } },
-        ])]
-      : []),
-  ], [navigate, access.canWrite])
+    { id: 'lastLoginOn', header: 'Last Login', accessorFn: (user) => formatUtcDateTime(user.lastLoginOn) },
+    ...(access.canWrite ? [actionsWithStatusSwitch] : []),
+    ]
+  }, [navigate, access.canWrite, setStatus.isPending, signedInUserId])
   //#endregion
 
   //#region Render
@@ -103,6 +142,18 @@ export default function UserListPage() {
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
         exportAll={{ load: () => loadAllUsers(query), onError: (e) => { notify.failure(PAGE_TITLE, e) } }}
       />
+      <ConfirmDialog
+        id="dlgToggleUserStatus"
+        open={toToggle !== null}
+        title={toToggle?.isActive ? 'Deactivate User' : 'Activate User'}
+        message={toToggle?.isActive ? 'This User Will Not Be Able To Sign In Until The Account Is Activated Again.' : 'This User Will Be Able To Sign In Again.'}
+        confirmLabel={toToggle?.isActive ? 'Deactivate' : 'Activate'}
+        tone={toToggle?.isActive ? 'danger' : 'primary'}
+        loading={setStatus.isPending}
+        onConfirm={handleConfirmToggle}
+        onCancel={() => { setToToggle(null) }}
+      />
+      <UserPasswordModal user={passwordUser} pageTitle={PAGE_TITLE} onClose={() => { setPasswordUser(undefined) }} />
       <ConfirmDialog
         id="dlgDeleteUser"
         open={toDelete !== null}

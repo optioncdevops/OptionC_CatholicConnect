@@ -14,6 +14,7 @@ export const DIOCESE_FIELD_LIMITS = Object.freeze({
   code: 20,
   name: 250,
   motto: 50,
+  bishopName: 150,
   address: 255,
   city: 50,
   zip: 10,
@@ -36,6 +37,9 @@ export const DIOCESE_UNITED_STATES_ID = '1'
 /** The zip code of the United States: 5 digits, or ZIP+4. */
 export const DIOCESE_US_ZIP_PATTERN = /^\d{5}(-\d{4})?$/
 
+/** The values of the Customers Type (1 Active Diocese, 2 Non - Active Diocese, 3 Former Diocese, 4 Temporarily Closed). */
+const CUSTOMERS_TYPE_VALUES: readonly string[] = ['1', '2', '3', '4']
+
 /** The values of the administrator's gender (0 male, 1 female). */
 const GENDER_VALUES: readonly string[] = ['0', '1']
 /** A US phone number as the form shapes it while it is typed: exactly ten digits as `(999) 999-9999`. */
@@ -53,9 +57,9 @@ export const DIOCESE_MESSAGES = Object.freeze({
   nameRequired: 'Diocese Name Is Required.',
   nameTooLong: 'Diocese Name Is Too Long.',
   mottoTooLong: 'Motto Is Too Long.',
-  startedOnRequired: 'Start Date Is Required.',
+  bishopNameTooLong: 'Bishop Name Is Too Long.',
+  customersTypeRequired: 'Category Is Required.',
   startedOnFuture: 'Start Date Cannot Be In The Future.',
-  establishedOnRequired: 'Establishment Date Is Required.',
   establishedOnFuture: 'Establishment Date Cannot Be In The Future.',
   establishedOnBeforeStart: 'Establishment Date Must Be On Or After The Start Date.',
   addressLine1Required: 'Address Line 1 Is Required.',
@@ -129,8 +133,9 @@ export const dioceseSchema = (isCreate: boolean, statesRequired: (countryId: str
       code: requiredText(DIOCESE_MESSAGES.codeRequired, DIOCESE_FIELD_LIMITS.code, DIOCESE_MESSAGES.codeTooLong),
       name: requiredText(DIOCESE_MESSAGES.nameRequired, DIOCESE_FIELD_LIMITS.name, DIOCESE_MESSAGES.nameTooLong),
       motto: optionalText(DIOCESE_FIELD_LIMITS.motto, DIOCESE_MESSAGES.mottoTooLong),
-      startedOn: z.string().min(1, DIOCESE_MESSAGES.startedOnRequired),
-      establishedOn: z.string().min(1, DIOCESE_MESSAGES.establishedOnRequired),
+      bishopName: optionalText(DIOCESE_FIELD_LIMITS.bishopName, DIOCESE_MESSAGES.bishopNameTooLong),
+      startedOn: z.string(),
+      establishedOn: z.string(),
       addressLine1: requiredText(DIOCESE_MESSAGES.addressLine1Required, DIOCESE_FIELD_LIMITS.address, DIOCESE_MESSAGES.addressLine1TooLong),
       addressLine2: optionalText(DIOCESE_FIELD_LIMITS.address, DIOCESE_MESSAGES.addressLine2TooLong),
       city: requiredText(DIOCESE_MESSAGES.cityRequired, DIOCESE_FIELD_LIMITS.city, DIOCESE_MESSAGES.cityTooLong),
@@ -142,7 +147,7 @@ export const dioceseSchema = (isCreate: boolean, statesRequired: (countryId: str
       phone: z.string().trim().refine((value) => value === '' || PHONE_PATTERN.test(value), DIOCESE_MESSAGES.phoneInvalid),
       fax: z.string().trim().refine((value) => value === '' || (value.length <= DIOCESE_FIELD_LIMITS.fax && FAX_PATTERN.test(value)), DIOCESE_MESSAGES.faxInvalid),
       website: z.string().trim().refine((value) => value === '' || (value.length <= DIOCESE_FIELD_LIMITS.website && isHttpUrl(value)), DIOCESE_MESSAGES.websiteInvalid),
-      isClosed: z.boolean(),
+      customersType: z.string().refine((value) => CUSTOMERS_TYPE_VALUES.includes(value), DIOCESE_MESSAGES.customersTypeRequired),
       adminFirstName: isCreate ? requiredText(DIOCESE_MESSAGES.adminFirstNameRequired, DIOCESE_FIELD_LIMITS.adminName, DIOCESE_MESSAGES.adminFirstNameTooLong) : z.string(),
       adminLastName: isCreate ? requiredText(DIOCESE_MESSAGES.adminLastNameRequired, DIOCESE_FIELD_LIMITS.adminName, DIOCESE_MESSAGES.adminLastNameTooLong) : z.string(),
       adminGender: isCreate ? z.string().refine((value) => GENDER_VALUES.includes(value), DIOCESE_MESSAGES.adminGenderRequired) : z.string(),

@@ -155,7 +155,7 @@ try {
     Check 'T13b' 'Province options list the provinces of a men master and none of a women master on the Men menu' (@($provs.Json.resultData).Count -eq 1 -and @($provsOther.Json.resultData).Count -eq 0) ''
     $add = Call 'POST' 'MenCongregation/SaveCongregation' @{ congregationId = $ids['c:ZM1']; provinceId = $ids['p:ZM1']; arrivedOn = '2001-09-01' } $tokenA
     $pid1 = [int]$add.Json.resultData
-    Check 'T13c' 'Add Congregation from the master answers 201 "Saved Successfully."' ($add.Status -eq 201 -and $add.Json.statusMessage -eq 'Saved Successfully.' -and $pid1 -gt 0) "status=$($add.Status)"
+    Check 'T13c' 'Add Congregation from the master answers 201 "Saved successfully."' ($add.Status -eq 201 -and $add.Json.statusMessage -eq 'Saved successfully.' -and $pid1 -gt 0) "status=$($add.Status)"
     $again = Call 'POST' 'MenCongregation/SaveCongregation' @{ congregationId = $ids['c:ZM1'] } $tokenA
     Check 'T13d' 'Adding it again answers 409 "Already Added"' ($again.Status -eq 409 -and $again.Json.statusMessage -eq 'Congregation Already Added To The Diocese.') "status=$($again.Status)"
     $otherType = Call 'POST' 'MenCongregation/SaveCongregation' @{ congregationId = $ids['c:ZW1'] } $tokenA
@@ -186,7 +186,7 @@ try {
     # --- delete ---
     $del = Call 'DELETE' "MenCongregation/DeleteCongregation?id=$pid1" $null $tokenA
     $gone = Call 'GET' 'MenCongregation/GetCongregations?search=ZM1' $null $tokenA
-    Check 'T13j' 'Delete answers 200 "Deleted Successfully." and the row leaves the list' ($del.Status -eq 200 -and $del.Json.statusMessage -eq 'Deleted Successfully.' -and $gone.Json.resultData.totalCount -eq 0) "status=$($del.Status)"
+    Check 'T13j' 'Delete answers 200 "Deleted successfully." and the row leaves the list' ($del.Status -eq 200 -and $del.Json.statusMessage -eq 'Deleted successfully.' -and $gone.Json.resultData.totalCount -eq 0) "status=$($del.Status)"
 }
 finally {
     Sql $cleanup | Out-Null

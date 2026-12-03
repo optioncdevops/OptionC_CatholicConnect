@@ -1,7 +1,7 @@
 namespace CatholicConnect.Unified.Tests.MailService
 {
     /// <summary>
-    /// Tests for <see cref="MailContents.PasswordResetLink"/> and <see cref="MailContents.PasswordResetSubject"/>: the link and the first name are HTML-encoded, the expiry is stated, and the body says the link works once.
+    /// Tests for <see cref="MailContents.PasswordResetLink(string?, string, int)"/> and <see cref="MailContents.PasswordResetSubject"/>: the link and the first name are HTML-encoded, the expiry is stated, and the body says the link works once.
     /// </summary>
     public class MailContentsPasswordResetLinkTests
     {
@@ -52,6 +52,28 @@ namespace CatholicConnect.Unified.Tests.MailService
 
             Assert.Contains("expires in 30 minutes", html, StringComparison.Ordinal);
             Assert.Contains("can only be used once", html, StringComparison.Ordinal);
+        }
+
+        [Theory]
+        [InlineData(1440, "24 hours")]
+        [InlineData(60, "1 hour")]
+        [InlineData(90, "90 minutes")]
+        [InlineData(1, "1 minute")]
+        public void ExpiryText_WholeHours_AreWrittenAsHours(int minutes, string expected)
+        {
+            Assert.Equal(expected, MailContents.ExpiryText(minutes));
+        }
+
+        [Fact]
+        public void PasswordResetLink_NamedProduct_BrandsTheBodyAndTheSubject()
+        {
+            string html = MailContents.PasswordResetLink("Anna", "https://example.org/r", 1440, "EventGive");
+
+            Assert.Contains("your EventGive account", html, StringComparison.Ordinal);
+            Assert.Contains("expires in 24 hours", html, StringComparison.Ordinal);
+            Assert.DoesNotContain("Catholic Connect", html, StringComparison.Ordinal);
+            Assert.Equal("Reset Your EventGive Password", MailContents.PasswordResetSubjectFor("EventGive"));
+            Assert.Equal(MailContents.PasswordResetSubject, MailContents.PasswordResetSubjectFor(" "));
         }
 
         [Fact]

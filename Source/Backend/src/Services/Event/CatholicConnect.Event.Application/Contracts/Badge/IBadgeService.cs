@@ -133,7 +133,7 @@ namespace CatholicConnect.Event.Application.Contracts.Badge
         /// Purpose: The delete button of a template.
         /// Request Flow: BadgeController.DeleteBadgeTemplate() -> IBadgeService.DeleteBadgeTemplateAsync() -> IBadgeRepository.DeleteBadgeTemplateAsync() and IFileHandlerService.DeleteFile().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: Success with "Deleted Successfully."; NotFound; Conflict for a system template; the background file is removed after the row (a failed removal is logged).
+        /// Business Logic: Success with "Deleted successfully."; NotFound; Conflict for a system template; the background file is removed after the row (a failed removal is logged).
         /// Repository Interaction: Calls IBadgeRepository.DeleteBadgeTemplateAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; InternalServerError (logged).
         /// </remarks>

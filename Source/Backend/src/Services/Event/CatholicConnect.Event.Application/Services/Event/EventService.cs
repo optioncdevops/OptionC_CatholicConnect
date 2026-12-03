@@ -19,7 +19,7 @@ namespace CatholicConnect.Event.Application.Services.Event
         /// Validation Details: EventQueryDTOValidator ran before the action; the request must carry a user.
         /// Business Logic: Passes the values on; the tab comes from the dates on the server clock.
         /// Repository Interaction: Calls IEventRepository.GetEventListAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the page; UnAuthorized; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the page; UnAuthorized; InternalServerError (logged).
         /// </remarks>
         /// <param name="query">The tab, paging, search and sort values.</param>
         /// <returns>ResultArgs containing the page.</returns>
@@ -58,9 +58,9 @@ namespace CatholicConnect.Event.Application.Services.Event
         /// Purpose: Fill the edit form and the view page.
         /// Request Flow: EventController.GetEventById() -> EventService.GetEventByIdAsync() -> IEventRepository.GetEventByIdAsync().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: An event of another parish, or a deleted one, answers NotFound with "No Record Found.".
+        /// Business Logic: An event of another parish, or a deleted one, answers NotFound with "No record found.".
         /// Repository Interaction: Calls IEventRepository.GetEventByIdAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the event; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the event; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="id">The event identifier.</param>
         /// <returns>ResultArgs containing the event.</returns>
@@ -101,7 +101,7 @@ namespace CatholicConnect.Event.Application.Services.Event
         /// Validation Details: CoordinatorQueryDTOValidator ran before the action; the request must carry a user.
         /// Business Logic: Passes the values on.
         /// Repository Interaction: Calls IEventRepository.GetCoordinatorListAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the page; UnAuthorized; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the page; UnAuthorized; InternalServerError (logged).
         /// </remarks>
         /// <param name="query">The paging and search values.</param>
         /// <returns>ResultArgs containing the page.</returns>
@@ -142,7 +142,7 @@ namespace CatholicConnect.Event.Application.Services.Event
         /// Validation Details: The request must carry a user.
         /// Business Logic: Bounded lists returned whole.
         /// Repository Interaction: Calls IEventRepository.GetEventOptionsAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the lists; UnAuthorized; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the lists; UnAuthorized; InternalServerError (logged).
         /// </remarks>
         /// <returns>ResultArgs containing the lists.</returns>
         public async Task<ResultArgs> GetEventOptionsAsync()
@@ -183,7 +183,7 @@ namespace CatholicConnect.Event.Application.Services.Event
         /// Purpose: Save the add form.
         /// Request Flow: EventController.SaveEvent() -> EventService.AddEventAsync() -> IEventRepository.AddEventAsync().
         /// Validation Details: EventDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Created with the new id and "Saved Successfully.", Conflict for a duplicate name, UnprocessableEntity for a lookup,
+        /// Business Logic: Maps the procedure outcome: Created with the new id and "Saved successfully.", Conflict for a duplicate name, UnprocessableEntity for a lookup,
         /// coordinator or date rule and for an event that would be created Completed.
         /// Repository Interaction: Calls IEventRepository.AddEventAsync().
         /// Response Details: Created; UnAuthorized; Conflict; UnprocessableEntity; InternalServerError (logged).
@@ -235,7 +235,7 @@ namespace CatholicConnect.Event.Application.Services.Event
         /// Purpose: The Copy action of the event view page.
         /// Request Flow: EventController.CopyEvent() -> EventService.CopyEventAsync() -> IEventRepository.CopyEventAsync().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Created with the new id and "Copied Successfully.", NotFound when the event is not the parish's,
+        /// Business Logic: Maps the procedure outcome: Created with the new id and "Copied successfully.", NotFound when the event is not the parish's,
         /// UnprocessableEntity when the parish has no Planned status to give the copy.
         /// Repository Interaction: Calls IEventRepository.CopyEventAsync().
         /// Response Details: Created; UnAuthorized; NotFound; UnprocessableEntity; InternalServerError (logged).
@@ -280,7 +280,7 @@ namespace CatholicConnect.Event.Application.Services.Event
         /// Purpose: Save the edit form.
         /// Request Flow: EventController.UpdateEvent() -> EventService.UpdateEventAsync() -> IEventRepository.UpdateEventAsync().
         /// Validation Details: EventDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: An event can be edited until it is Completed, also when it has started (the start date stays as it was once the event has begun). Maps the procedure outcome: Success with "Updated Successfully.", NotFound, Conflict for a duplicate name or a Completed event,
+        /// Business Logic: An event can be edited until it is Completed, also when it has started (the start date stays as it was once the event has begun). Maps the procedure outcome: Success with "Updated successfully.", NotFound, Conflict for a duplicate name or a Completed event,
         /// UnprocessableEntity for a lookup, coordinator, date or completion rule.
         /// Repository Interaction: Calls IEventRepository.UpdateEventAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
@@ -338,7 +338,7 @@ namespace CatholicConnect.Event.Application.Services.Event
         /// Purpose: The Status buttons of the edit page, including the reopen of a Completed event.
         /// Request Flow: EventController.UpdateEventStatus() -> EventService.UpdateEventStatusAsync() -> IEventRepository.UpdateEventStatusAsync().
         /// Validation Details: EventStatusDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Success with "Updated Successfully.", NotFound, UnprocessableEntity for a status of another parish and for Completed before the start.
+        /// Business Logic: Maps the procedure outcome: Success with "Updated successfully.", NotFound, UnprocessableEntity for a status of another parish and for Completed before the start.
         /// Repository Interaction: Calls IEventRepository.UpdateEventStatusAsync().
         /// Response Details: Success; UnAuthorized; NotFound; UnprocessableEntity; InternalServerError (logged).
         /// </remarks>
@@ -389,7 +389,7 @@ namespace CatholicConnect.Event.Application.Services.Event
         /// Purpose: The Greetings card of the edit page.
         /// Request Flow: EventController.UpdateGreetings() -> EventService.UpdateGreetingsAsync() -> IEventRepository.UpdateGreetingsAsync().
         /// Validation Details: EventGreetingsDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Success with "Updated Successfully.", NotFound, Conflict for a Completed event.
+        /// Business Logic: Maps the procedure outcome: Success with "Updated successfully.", NotFound, Conflict for a Completed event.
         /// Repository Interaction: Calls IEventRepository.UpdateGreetingsAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; InternalServerError (logged).
         /// </remarks>
@@ -438,7 +438,7 @@ namespace CatholicConnect.Event.Application.Services.Event
         /// Purpose: The Archives action of the Events grid.
         /// Request Flow: EventController.ArchiveEvent() -> EventService.ArchiveEventAsync() -> IEventRepository.ArchiveEventAsync().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Success with "Archived Successfully." or NotFound.
+        /// Business Logic: Maps the procedure outcome: Success with "Archived successfully." or NotFound.
         /// Repository Interaction: Calls IEventRepository.ArchiveEventAsync().
         /// Response Details: Success; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
@@ -477,7 +477,7 @@ namespace CatholicConnect.Event.Application.Services.Event
         /// Purpose: The Restores action of the Events grid.
         /// Request Flow: EventController.RestoreEvent() -> EventService.RestoreEventAsync() -> IEventRepository.RestoreEventAsync().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Success with "Restored Successfully." or NotFound.
+        /// Business Logic: Maps the procedure outcome: Success with "Restored successfully." or NotFound.
         /// Repository Interaction: Calls IEventRepository.RestoreEventAsync().
         /// Response Details: Success; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
@@ -521,7 +521,7 @@ namespace CatholicConnect.Event.Application.Services.Event
         /// Request Flow: EventController.DeleteEvent() -> EventService.DeleteEventAsync() -> IEventRepository.DeleteEventAsync().
         /// Validation Details: The request must carry a user.
         /// Business Logic: Only an upcoming event can be deleted (the legacy rule): the event is read first and one that has started answers Conflict without calling the procedure.
-        /// Maps the procedure outcome: Success with "Deleted Successfully.", NotFound, Conflict for a Completed event and for an event in use.
+        /// Maps the procedure outcome: Success with "Deleted successfully.", NotFound, Conflict for a Completed event and for an event in use.
         /// Repository Interaction: Calls IEventRepository.GetEventByIdAsync() and IEventRepository.DeleteEventAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; InternalServerError (logged).
         /// </remarks>

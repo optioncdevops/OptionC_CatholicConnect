@@ -89,6 +89,22 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Interfaces.Authentication
         /// <returns>The number of rows changed.</returns>
         Task<int> ChangePasswordAsync(ChangePasswordDTO input);
 
+        /// <summary>
+        /// Records a successful sign-in in the login history and sets the last sign-in of the user.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Keep who signed in, when, from which address and browser, and show the latest sign-in in the user list.
+        /// Request Flow: IAuthenticationService.SignInAsync() -> IAuthenticationRepository.RecordLoginAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only; the values were trimmed and capped before they reach this method.
+        /// Business Logic: The procedure inserts the history row and sets LastLoginOn in one transaction.
+        /// Repository Interaction: Runs StoredProcedure.AuthenticationRecordLogin through IDapperHandler.ExecuteScalarAsync.
+        /// Response Details: 1 when recorded, 0 when the user does not exist.
+        /// </remarks>
+        /// <param name="userId">The user who signed in.</param>
+        /// <param name="client">The client address and browser, or null when unknown.</param>
+        /// <returns>The procedure result.</returns>
+        Task<int> RecordLoginAsync(int userId, SignInClientDTO? client);
+
         #endregion POST Methods
     }
 }

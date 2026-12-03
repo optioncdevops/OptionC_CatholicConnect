@@ -11,9 +11,13 @@ export const ticketKeys = {
   detail: (eventId: number, id: number) => ['tickets', 'detail', eventId, id] as const,
 }
 
-/** Refetches the lists and the open ticket after a change. */
+/** Refetches the lists and the open ticket after a change, and the discounts (their ticket choice and the Add Discount button depend on the paid tickets). */
 const invalidateTickets = async (client: QueryClient): Promise<void> => {
-  await Promise.all([client.invalidateQueries({ queryKey: ticketKeys.lists }), client.invalidateQueries({ queryKey: ticketKeys.details })])
+  await Promise.all([
+    client.invalidateQueries({ queryKey: ticketKeys.lists }),
+    client.invalidateQueries({ queryKey: ticketKeys.details }),
+    client.invalidateQueries({ queryKey: ['discounts'] }),
+  ])
 }
 
 /** One page of the tickets of the event; the previous rows stay on screen while the next page loads. No event (id 0), no call. */
@@ -55,9 +59,6 @@ export function useDeleteTicket() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: ({ eventId, id }: { eventId: number; id: number }): Promise<ApiResult<null>> => ticketService.remove(eventId, id),
-    onSuccess: async () => {
-      await invalidateTickets(client)
-      await client.invalidateQueries({ queryKey: ['discounts'] })
-    },
+    onSuccess: () => invalidateTickets(client),
   })
 }

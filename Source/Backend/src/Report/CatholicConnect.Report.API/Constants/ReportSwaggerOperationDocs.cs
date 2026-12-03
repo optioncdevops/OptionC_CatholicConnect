@@ -14,5 +14,14 @@ namespace CatholicConnect.Report.API.Constants
 
         /// <summary>Text shown for the DevExpress Web Document Viewer controller (hidden from the Swagger and Scalar pages).</summary>
         public const string ReportViewerControllerDescription = "The DevExpress Web Document Viewer endpoint (DXXRDV) that shows, prints and exports the reports.";
+
+        /// <summary>Text shown for the certificate designer controller (hidden from the Swagger and Scalar pages).</summary>
+        public const string CertificateDesignerControllerDescription = "The DevExpress Web Report Designer endpoint (DXXRD) where a parish designs its own certificate templates.";
+
+        /// <summary>Summary of GetDesignerModel.</summary>
+        public const string GetDesignerModelSummary = "Get the certificate designer";
+
+        /// <summary>Description of GetDesignerModel.</summary>
+        public const string GetDesignerModelDescription = "Returns the designer model of one certificate template of the parish, limited to the controls and fields of a certificate.";
     }
 }

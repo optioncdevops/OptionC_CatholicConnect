@@ -191,7 +191,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Song
             Assert.Null(result.ResultData);
         }
 
-        /// <summary>A done update answers Success with "Updated Successfully.".</summary>
+        /// <summary>A done update answers Success with "Updated successfully.".</summary>
         /// <returns>A task.</returns>
         [Fact]
         public async Task UpdateSongAsync_Done_ReturnsUpdatedAndPassesTheForm()
@@ -202,7 +202,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Song
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(ErrorMessages.UpdatedSuccessfully, result.StatusMessage);
-            Assert.Equal("Updated Successfully.", result.StatusMessage);
+            Assert.Equal("Updated successfully.", result.StatusMessage);
             Assert.Same(input, _repository.ReceivedArgument);
             Assert.Equal([nameof(ISongRepository.UpdateAsync)], _repository.Calls);
         }
@@ -224,7 +224,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Song
             Assert.Equal(message, result.StatusMessage);
         }
 
-        /// <summary>A done delete answers Success with "Deleted Successfully." and passes the identifier.</summary>
+        /// <summary>A done delete answers Success with "Deleted successfully." and passes the identifier.</summary>
         /// <returns>A task.</returns>
         [Fact]
         public async Task DeleteSongAsync_Done_ReturnsDeletedAndPassesTheId()
@@ -233,7 +233,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Song
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(ErrorMessages.DeleteSuccess, result.StatusMessage);
-            Assert.Equal("Deleted Successfully.", result.StatusMessage);
+            Assert.Equal("Deleted successfully.", result.StatusMessage);
             Assert.Equal(3, _repository.ReceivedArgument);
             Assert.Equal([nameof(ISongRepository.DeleteAsync)], _repository.Calls);
         }

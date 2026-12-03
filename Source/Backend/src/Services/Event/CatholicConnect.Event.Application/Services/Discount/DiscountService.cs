@@ -17,9 +17,9 @@ namespace CatholicConnect.Event.Application.Services.Discount
         /// Purpose: Fill the Discounts page.
         /// Request Flow: DiscountController.GetDiscounts() -> DiscountService.GetDiscountListAsync() -> IDiscountRepository.GetDiscountListAsync().
         /// Validation Details: EventContentQueryDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: An event of another parish (no header) answers NotFound with "No Record Found.".
+        /// Business Logic: An event of another parish (no header) answers NotFound with "No record found.".
         /// Repository Interaction: Calls IDiscountRepository.GetDiscountListAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the page; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the page; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="query">The event, paging, search and sort values.</param>
         /// <returns>ResultArgs containing the page.</returns>
@@ -59,9 +59,9 @@ namespace CatholicConnect.Event.Application.Services.Discount
         /// Purpose: Fill the edit form.
         /// Request Flow: DiscountController.GetDiscountById() -> DiscountService.GetDiscountByIdAsync() -> IDiscountRepository.GetDiscountByIdAsync().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: A discount of another event or parish, or a deleted one, answers NotFound with "No Record Found.".
+        /// Business Logic: A discount of another event or parish, or a deleted one, answers NotFound with "No record found.".
         /// Repository Interaction: Calls IDiscountRepository.GetDiscountByIdAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the discount; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the discount; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="eventId">The event identifier.</param>
         /// <param name="id">The discount identifier.</param>
@@ -103,7 +103,7 @@ namespace CatholicConnect.Event.Application.Services.Discount
         /// Validation Details: The request must carry a user.
         /// Business Logic: An event of another parish has no ticket: the list is empty (no data of another parish is ever returned).
         /// Repository Interaction: Calls IDiscountRepository.GetTicketOptionsAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the list; UnAuthorized; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the list; UnAuthorized; InternalServerError (logged).
         /// </remarks>
         /// <param name="eventId">The event identifier.</param>
         /// <returns>ResultArgs containing the tickets.</returns>
@@ -145,7 +145,7 @@ namespace CatholicConnect.Event.Application.Services.Discount
         /// Business Logic: The amounts are computed by the procedure; NotFound for a ticket that is not a live ticket of an event of the parish; UnprocessableEntity for
         /// a quantity outside the tickets per order of the ticket.
         /// Repository Interaction: Calls IDiscountRepository.GetPricePreviewAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the preview; UnAuthorized; NotFound; UnprocessableEntity; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the preview; UnAuthorized; NotFound; UnprocessableEntity; InternalServerError (logged).
         /// </remarks>
         /// <param name="query">The event, the ticket and the quantity.</param>
         /// <returns>ResultArgs containing the preview.</returns>
@@ -195,7 +195,7 @@ namespace CatholicConnect.Event.Application.Services.Discount
         /// Purpose: Save the add form.
         /// Request Flow: DiscountController.SaveDiscount() -> DiscountService.AddDiscountAsync() -> IDiscountRepository.AddDiscountAsync().
         /// Validation Details: DiscountDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Created with the new id and "Saved Successfully."; NotFound; Conflict for a code already used (-1), a Completed
+        /// Business Logic: Maps the procedure outcome: Created with the new id and "Saved successfully."; NotFound; Conflict for a code already used (-1), a Completed
         /// event (-6), a switched-off Discounts module (-9) or ticket numbers that already have a discount (-11); UnprocessableEntity for a ticket that is not of the
         /// event (-2), a free ticket or a reduction not below the price (-12) and ticket numbers above the quantity (-13).
         /// Repository Interaction: Calls IDiscountRepository.AddDiscountAsync().
@@ -255,7 +255,7 @@ namespace CatholicConnect.Event.Application.Services.Discount
         /// Purpose: Save the edit form.
         /// Request Flow: DiscountController.UpdateDiscount() -> DiscountService.UpdateDiscountAsync() -> IDiscountRepository.UpdateDiscountAsync().
         /// Validation Details: DiscountDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Maps the procedure outcome as the add does: Success with "Updated Successfully."; NotFound (also a discount that is not of the event);
+        /// Business Logic: Maps the procedure outcome as the add does: Success with "Updated successfully."; NotFound (also a discount that is not of the event);
         /// Conflict (-1, -6, -9, -11); UnprocessableEntity (-2, -12, -13).
         /// Repository Interaction: Calls IDiscountRepository.UpdateDiscountAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
@@ -315,7 +315,7 @@ namespace CatholicConnect.Event.Application.Services.Discount
         /// Purpose: The delete button of a discount row.
         /// Request Flow: DiscountController.DeleteDiscount() -> DiscountService.DeleteDiscountAsync() -> IDiscountRepository.DeleteDiscountAsync().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Success with "Deleted Successfully.", NotFound, Conflict for a Completed event or a switched-off module.
+        /// Business Logic: Maps the procedure outcome: Success with "Deleted successfully.", NotFound, Conflict for a Completed event or a switched-off module.
         /// Repository Interaction: Calls IDiscountRepository.DeleteDiscountAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; InternalServerError (logged).
         /// </remarks>

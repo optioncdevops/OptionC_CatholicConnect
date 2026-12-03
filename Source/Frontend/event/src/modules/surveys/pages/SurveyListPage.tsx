@@ -1,12 +1,12 @@
-import { useCallback, useMemo, useState } from 'react'
-import { ChartColumn, CircleCheck, CirclePause, Eye, Pencil, Plus, Share2, Trash2 } from '@app/components/icons/fontAwesome'
+import { useCallback, useMemo, useState, type ReactNode } from 'react'
+import { ChartColumn, CircleCheck, CirclePause, Eye, Pencil, Plus, Share2, Trash2, User, UserCheck, UserCog, Users } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { FilterBar, PageHeader, Show, Stack, PagePanel } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, Icon, Tabs } from '@app/components/ui'
+import { Alert, Badge, Button, ButtonNavbar, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { SurveyAvatar } from '../components/SurveyImage'
 import { SurveyEventSelect } from '../components/SurveyEventSelect'
@@ -16,10 +16,18 @@ import { SURVEY_LIST_VIEWS, audienceLabel, createdText, eventText, isPublished, 
 import { SURVEY_STATUS_VALUES } from '../validators/Survey.validator'
 import { ShareSurveyModal } from './partials/ShareSurveyModal'
 
+/** The icon at the end of each list button, by view key. */
+const VIEW_ICONS: Record<SurveyListViewKey, ReactNode> = {
+  eventParticipants: <Icon as={Users} />,
+  eventStaff: <Icon as={UserCog} />,
+  defaultParticipants: <Icon as={User} />,
+  defaultStaff: <Icon as={UserCheck} />,
+}
+
 const PAGE_TITLE = 'Surveys'
 
-/** A published survey has five row actions (Edit, Results, Close, Share, Delete); all of them show as icons. */
-const SURVEY_MAX_ROW_ACTIONS = 5
+/** A published survey has up to five row actions: Edit and Results stay as icons, the rest open from the row's "..." menu, so the Actions column stays narrow (QA D22). */
+const SURVEY_MAX_ROW_ACTIONS = 3
 
 /**
  * Surveys: the surveys of the signed-in user's parish in one row of four tabs (Event Participants, Event Staff, Default Participants, Default Staff: who the
@@ -126,11 +134,12 @@ export default function SurveyListPage() {
         }
       />
       <PagePanel>
-      <Tabs
-        id="tabsSurveys"
+      <ButtonNavbar
+        id="navSurveys"
+        ariaLabel="Choose Survey List"
         value={viewKey}
         onChange={chooseView}
-        items={SURVEY_LIST_VIEWS.map((item) => ({ key: item.key, id: item.id, label: item.label }))}
+        items={SURVEY_LIST_VIEWS.map((item) => ({ key: item.key, id: item.id, label: item.label, icon: VIEW_ICONS[item.key] }))}
       />
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
@@ -148,6 +157,7 @@ export default function SurveyListPage() {
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
         exportFileName="surveys"
+        initiallyHidden={['audience', 'questionCount']}
         emptyTitle="No Surveys Found"
         emptyDescription={access.canWrite ? 'Try a different search or filter, or add the first survey.' : 'Try a different search or filter.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
@@ -158,7 +168,7 @@ export default function SurveyListPage() {
         id="dlgSurveyStatus"
         open={pendingStatus !== null}
         title={pendingStatus?.status === SURVEY_STATUS_VALUES.published ? 'Publish Survey' : 'Close Survey'}
-        message={pendingStatus ? (pendingStatus.status === SURVEY_STATUS_VALUES.published ? `${pendingStatus.row.title} Will Be Published. Attendees Can Answer It.` : `${pendingStatus.row.title} Will Be Closed. Nobody Can Answer It Until It Is Published Again.`) : ''}
+        message={pendingStatus ? (pendingStatus.status === SURVEY_STATUS_VALUES.published ? `${pendingStatus.row.title} will be published. Attendees can answer it.` : `${pendingStatus.row.title} will be closed. Nobody can answer it until it is published again.`) : ''}
         confirmLabel={pendingStatus?.status === SURVEY_STATUS_VALUES.published ? 'Publish' : 'Close'}
         loading={setStatus.isPending}
         onConfirm={confirmStatus}
@@ -168,7 +178,7 @@ export default function SurveyListPage() {
         id="dlgDeleteSurvey"
         open={toDelete !== null}
         title="Delete Survey"
-        message={toDelete ? `${toDelete.title} Will Be Deleted. Its Responses Are Kept.` : ''}
+        message={toDelete ? `${toDelete.title} will be deleted. Its responses are kept.` : ''}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

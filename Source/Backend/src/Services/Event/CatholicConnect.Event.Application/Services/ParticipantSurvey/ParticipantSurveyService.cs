@@ -18,9 +18,9 @@ namespace CatholicConnect.Event.Application.Services.ParticipantSurvey
         /// Purpose: The Surveys list of a booking in My Events.
         /// Request Flow: ParticipantSurveyController.GetMySurveys() -> ParticipantSurveyService.GetMySurveyListAsync() -> IEventSurveyRepository.GetMySurveyListAsync().
         /// Validation Details: The request must carry a participant.
-        /// Business Logic: A booking of another participant, or one that is not Confirmed, answers NotFound with "No Record Found.".
+        /// Business Logic: A booking of another participant, or one that is not Confirmed, answers NotFound with "No record found.".
         /// Repository Interaction: Calls IEventSurveyRepository.GetMySurveyListAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and a MySurveyListResult; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and a MySurveyListResult; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="bookingId">The booking identifier.</param>
         /// <returns>ResultArgs containing the surveys.</returns>
@@ -60,9 +60,9 @@ namespace CatholicConnect.Event.Application.Services.ParticipantSurvey
         /// Request Flow: ParticipantSurveyController.GetMySurvey() -> ParticipantSurveyService.GetMySurveyAsync() -> IEventSurveyRepository.GetMySurveyAsync().
         /// Validation Details: The request must carry a participant.
         /// Business Logic: A booking of another participant or one that is not Confirmed, a survey not of the event, or one that is not Published and not yet answered, answers
-        /// NotFound with "No Record Found.".
+        /// NotFound with "No record found.".
         /// Repository Interaction: Calls IEventSurveyRepository.GetMySurveyAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and a SurveyFormResult; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and a SurveyFormResult; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="bookingId">The booking identifier.</param>
         /// <param name="surveyId">The survey identifier.</param>
@@ -105,7 +105,7 @@ namespace CatholicConnect.Event.Application.Services.ParticipantSurvey
         /// Business Logic: The file name is read from the database, the bytes from EventFilePaths.SurveyFolder under the service file root; a missing record or file answers
         /// NotFound (a record whose file is missing is logged).
         /// Repository Interaction: Calls IEventSurveyRepository.GetMySurveyImageFileNameAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and a FileDownloadResult; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and a FileDownloadResult; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="bookingId">The booking identifier.</param>
         /// <param name="surveyId">The survey identifier.</param>
@@ -167,7 +167,7 @@ namespace CatholicConnect.Event.Application.Services.ParticipantSurvey
         /// Purpose: The answer form of a participant survey.
         /// Request Flow: ParticipantSurveyController.SaveMySurvey() -> ParticipantSurveyService.SaveMySurveyAsync() -> IEventSurveyRepository.SaveMySurveyAsync().
         /// Validation Details: SurveyAnswersDTOValidator ran before the action; the request must carry a participant.
-        /// Business Logic: Maps the procedure outcome: Created with "Saved Successfully.", NotFound, Conflict for a second answer or a survey that is not open,
+        /// Business Logic: Maps the procedure outcome: Created with "Saved successfully.", NotFound, Conflict for a second answer or a survey that is not open,
         /// UnprocessableEntity for a required question left unanswered or an answer that is not one of the options.
         /// Repository Interaction: Calls IEventSurveyRepository.SaveMySurveyAsync().
         /// Response Details: Created; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).

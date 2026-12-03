@@ -1,6 +1,6 @@
 import type { TreeViewItem } from '@app/components/ui'
 import { formatMoney } from '@app/utilities/money'
-import type { Option } from '@app/components/form'
+import type { Option } from '@app/components/formControls'
 import { idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type { TreeBranch, TreeEvent, TreeNode } from '../types/Tree.types'
 

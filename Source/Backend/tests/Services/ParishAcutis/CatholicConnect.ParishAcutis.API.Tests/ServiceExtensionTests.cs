@@ -39,7 +39,8 @@ namespace CatholicConnect.ParishAcutis.API.Tests
             {
                 ["ConnectionStrings:" + Constant.DBConnectionName.EdConnString] = SomeConnection,
                 ["EventDonorCfrSync:BaseUrl"] = "https://cfr.example.test",
-                ["EventDonorCfrSync:ClientId"] = "eventdonor-client",
+                ["EventDonorCfrSync:Event:ClientId"] = "event-client",
+                ["EventDonorCfrSync:Donor:ClientId"] = "donor-client",
                 ["CfrSync:BaseUrl"] = "https://other.example.test"
             }).Build();
             var services = new ServiceCollection();
@@ -52,9 +53,9 @@ namespace CatholicConnect.ParishAcutis.API.Tests
 
             Assert.IsType<CatholicConnect.EDCommon.Application.Services.CfrSync.CfrSyncService>(scope.ServiceProvider.GetRequiredService<EdICfrSyncService>());
             Assert.IsType<CatholicConnect.EDCommon.Infrastructure.Repositories.CfrSync.CfrSyncRepository>(scope.ServiceProvider.GetRequiredService<EdICfrSyncRepository>());
-            var setting = provider.GetRequiredService<IOptions<CatholicConnect.Unified.CfrSync.CfrSyncSetting>>().Value;
+            var setting = provider.GetRequiredService<IOptions<EdCfrSyncSetting>>().Value;
             Assert.Equal("https://cfr.example.test", setting.BaseUrl.TrimEnd('/'));
-            Assert.Equal("eventdonor-client", setting.ClientId);
+            Assert.Equal(("event-client", "donor-client"), (setting.Event.ClientId, setting.Donor.ClientId));
         }
 
         [Fact]

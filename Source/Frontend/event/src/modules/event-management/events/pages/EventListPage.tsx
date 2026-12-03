@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { Archive, ArchiveRestore, CalendarDays, Copy, Eye, Globe, Flag, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
+import { useMemo, useState, type ReactNode } from 'react'
+import { Archive, ArchiveRestore, CalendarClock, CalendarDays, CircleCheck, Copy, Eye, Flag, Globe, List, Pencil, Play, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -7,18 +7,21 @@ import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '
 import { notify } from '@app/components/feedback'
 import { promotionService } from '@modules/promotions'
 import { PageHeader, Show, Stack, PagePanel } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, Icon, Tabs } from '@app/components/ui'
+import { Alert, Badge, Button, ButtonNavbar, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
-import { formatDateTimeMedium } from '@app/utilities/dateFormat'
+import { formatDateTime } from '@app/utilities/dateFormat'
 import { EventStatusModal } from '../components/EventStatusModal'
 import { useArchiveEvent, useCopyEvent, useDeleteEvent, useEventList, useEventOptions, useRestoreEvent } from '../hooks/useEvents'
 import type { EventListSummaryRow, EventTabKey } from '../types/Event.types'
-import { EVENT_TABS, canEditEvent, canEditEventDetails, checklistText, eventHasEnded, eventTabFromQuery, statusIdOfName, statusMovesOf, toEventQuery, toLocalDateTime } from '../utils/eventUtils'
+import { EVENT_TABS, canEditEvent, canEditPlannedEvent, checklistText, eventHasEnded, eventTabFromQuery, statusIdOfName, statusMovesOf, toEventQuery, toLocalDateTime } from '../utils/eventUtils'
 
 const PAGE_TITLE = 'Events'
 
-/** An upcoming event shows seven row icons (View, Public Preview, Edit, Copy, Change Status, Archive, Delete); the table default of four would fold the last ones into a menu. */
-const MAX_DIRECT_ACTIONS = 7
+/** The icon at the end of each tab button, by tab key. */
+const TAB_ICONS: Record<EventTabKey, ReactNode> = { all: <Icon as={List} />, ongoing: <Icon as={Play} />, upcoming: <Icon as={CalendarClock} />, past: <Icon as={CircleCheck} />, archived: <Icon as={Archive} /> }
+
+/** An upcoming event has up to seven actions; the three primary ones (View, Public Preview, Edit) stay as icon buttons and Copy, Change Status, Archive and Delete open from the row's "..." menu with text labels (QA D04). */
+const MAX_DIRECT_ACTIONS = 4
 
 /**
  * Events: the events of the signed-in user's parish in five tabs (All, Ongoing, Upcoming, Past; the API derives them from the dates on its own
@@ -84,8 +87,8 @@ export default function EventListPage() {
   //#region Columns
   const columns = useMemo<ColumnDef<EventListSummaryRow>[]>(() => [
     { id: 'name', header: 'Event Name', accessorKey: 'name' },
-    { id: 'startsAt', header: 'Starts', accessorFn: (row) => formatDateTimeMedium(toLocalDateTime(row.startDate, row.startTime)) },
-    { id: 'endsAt', header: 'Ends', accessorFn: (row) => formatDateTimeMedium(toLocalDateTime(row.endDate, row.endTime)) },
+    { id: 'startsAt', header: 'Starts', accessorFn: (row) => formatDateTime(toLocalDateTime(row.startDate, row.startTime)) },
+    { id: 'endsAt', header: 'Ends', accessorFn: (row) => formatDateTime(toLocalDateTime(row.endDate, row.endTime)) },
     { id: 'location', header: 'Location', accessorKey: 'locationName' },
     { id: 'category', header: 'Category', accessorKey: 'categoryName', enableSorting: false },
     { id: 'participants', header: 'Registered', accessorFn: (row) => row.participantCount, enableSorting: false, meta: { align: 'right' } },
@@ -93,7 +96,7 @@ export default function EventListPage() {
     { id: 'status', header: 'Status', accessorKey: 'statusName', cell: ({ row }) => <Badge tone={row.original.isCompleted ? 'success' : 'primary'}>{row.original.statusName}</Badge> },
     actionsColumn<EventListSummaryRow>((row) => {
       const canChange = access.canWrite && canEditEvent(row)
-      const canEdit = access.canWrite && canEditEventDetails(row)
+      const canEdit = access.canWrite && canEditPlannedEvent(row)
       // The status icon shows to a writer when the status has a move to offer (a Completed event can be reopened, a started one completed or cancelled).
       const canMoveStatus = access.canWrite && statuses !== undefined && statusMovesOf(statuses, statusIdOfName(statuses, row.statusName), eventHasEnded(row)).length > 0
       // An archived event can only be viewed and restored (it is read only and not public).
@@ -132,7 +135,7 @@ export default function EventListPage() {
         }
       />
       <PagePanel>
-      <Tabs id="tabsEvents" items={EVENT_TABS.map((item) => ({ key: item.key, id: `tabEvents${item.label}`, label: item.label }))} value={tab} onChange={changeTab} />
+      <ButtonNavbar id="navEvents" ariaLabel="Choose Event View" items={EVENT_TABS.map((item) => ({ key: item.key, id: `tabEvents${item.label}`, label: item.label, icon: TAB_ICONS[item.key] }))} value={tab} onChange={changeTab} />
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
@@ -155,7 +158,7 @@ export default function EventListPage() {
         id="dlgDeleteEvent"
         open={toDelete !== null}
         title="Delete Event"
-        message={toDelete ? `${toDelete.name} Will Be Deleted. This Cannot Be Undone.` : ''}
+        message={toDelete ? `${toDelete.name} will be deleted. This cannot be undone.` : ''}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

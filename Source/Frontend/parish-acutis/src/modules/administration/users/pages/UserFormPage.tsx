@@ -107,8 +107,8 @@ export default function UserFormPage() {
             <FormTextField id="txtFirstName" control={control} name="firstName" label="First Name" required autoFocus placeholder="Enter first name" maxLength={USER_FIELD_LIMITS.firstName} />
             <FormTextField id="txtMiddleName" control={control} name="middleName" label="Middle Name" placeholder="Enter middle name" maxLength={USER_FIELD_LIMITS.middleName} />
             <FormTextField id="txtLastName" control={control} name="lastName" label="Last Name" required placeholder="Enter last name" maxLength={USER_FIELD_LIMITS.lastName} />
+            <FormRadioGroup id="rdoGender" control={control} name="gender" legend="Gender" required inline fieldAligned options={GENDER_OPTIONS} />
           </FormGrid>
-          <FormRadioGroup id="rdoGender" control={control} name="gender" legend="Gender" required inline options={GENDER_OPTIONS} />
         </FormSection>
 
         <FormSection id="sectionContactDetails" title="Contact Details">
@@ -139,8 +139,8 @@ export default function UserFormPage() {
               <FormTextField id="txtPassword" control={control} name="password" label="Password" type="password" required placeholder="Enter password" maxLength={USER_FIELD_LIMITS.passwordMax} autoComplete="new-password" hint={USER_PASSWORD_HINT} />
               <FormTextField id="txtConfirmPassword" control={control} name="confirmPassword" label="Confirm Password" type="password" required placeholder="Enter confirm password" maxLength={USER_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
             </Show>
+            <FormRadioGroup id="rdoStatus" control={control} name="isActive" legend="Status" inline fieldAligned options={STATUS_OPTIONS} />
           </FormGrid>
-          <FormRadioGroup id="rdoStatus" control={control} name="isActive" legend="Status" inline options={STATUS_OPTIONS} />
         </FormSection>
 
         <FormActions>

@@ -14,6 +14,11 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.UserRight
         /// Gets or sets the name of the role.
         /// </summary>
         public string Name { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the role is a system role: added in the Acutis system for every diocese, so its rights are read only here.
+        /// </summary>
+        public bool IsSystem { get; set; }
     }
 
     /// <summary>
@@ -30,6 +35,11 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.UserRight
         /// Gets or sets the name of the role, or null when the outcome is not 1.
         /// </summary>
         public string? RoleName { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the role is a system role (its rights are read only in this portal).
+        /// </summary>
+        public bool IsSystem { get; set; }
     }
 
     /// <summary>
@@ -95,6 +105,11 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.UserRight
         public string RoleName { get; set; } = string.Empty;
 
         /// <summary>
+        /// Gets or sets a value indicating whether the role is a system role: the screen shows its rights read only.
+        /// </summary>
+        public bool IsSystem { get; set; }
+
+        /// <summary>
         /// Gets or sets the features of the menu with the effective access of the role, in menu order.
         /// </summary>
         public List<UserRightFeatureResult> Features { get; set; } = [];
@@ -135,6 +150,9 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.UserRight
 
         /// <summary>The save would lower the Admin role below Read/Write on User Rights.</summary>
         AdminFloor = -6,
+
+        /// <summary>The role is a system role (added in the Acutis system for every diocese): only the Acutis administrator changes its rights.</summary>
+        SystemRole = -7,
 
         /// <summary>The rights were saved (or read).</summary>
         Done = 1

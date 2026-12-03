@@ -259,6 +259,9 @@ namespace CatholicConnect.Event.Application.Tests.Services
         /// <summary>Gets or sets a value indicating whether saving a file throws.</summary>
         public bool SaveThrows { get; set; }
 
+        /// <summary>Gets or sets a value indicating whether saving a file throws the "storage folder not configured" error (an InvalidOperationException).</summary>
+        public bool SaveThrowsNotConfigured { get; set; }
+
         /// <summary>Gets or sets a value indicating whether deleting a file throws.</summary>
         public bool DeleteThrows { get; set; }
 
@@ -304,6 +307,11 @@ namespace CatholicConnect.Event.Application.Tests.Services
         public async Task<string> SaveFileAsAsync(IFormFile file, string directoryPath, string fileName, CancellationToken cancellationToken = default)
         {
             ArgumentNullException.ThrowIfNull(file);
+            if (SaveThrowsNotConfigured)
+            {
+                throw new InvalidOperationException("test");
+            }
+
             if (SaveThrows)
             {
                 throw new IOException("test");

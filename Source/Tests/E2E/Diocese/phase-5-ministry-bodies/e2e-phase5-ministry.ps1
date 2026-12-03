@@ -171,7 +171,7 @@ try
         # add with members
         $add = Invoke-Api 'POST' $c "Save$s" (New-Body $name @((New-Member $pastorId 1), (New-Member $staffId 8 '2006-02-01'))) $token
         $id = [int]$add.Data
-        Add-Case "$code-04" "$label add with two members" '201 Saved Successfully. and an id' "$($add.Status) $($add.Message) id $id" ($add.Status -eq 201 -and $add.Message -eq 'Saved Successfully.' -and $id -gt 0)
+        Add-Case "$code-04" "$label add with two members" '201 Saved successfully. and an id' "$($add.Status) $($add.Message) id $id" ($add.Status -eq 201 -and $add.Message -eq 'Saved successfully.' -and $id -gt 0)
         $row = Invoke-Sql "SELECT CAST(Kind AS varchar(2)) + '|' + CAST(IsActive AS varchar(1)) + '|' + CAST(CreatedBy AS varchar(12)) + '|' + (SELECT CAST(COUNT(*) AS varchar(4)) FROM Diocese.MinistryMember WHERE MinistryId = Diocese.Ministry.Id AND IsDeleted = 0) FROM Diocese.Ministry WHERE Id = $id"
         Add-Case "$code-05" "$label row: kind, active, created by the signed-in user, two members" "$($k.Kind)|1|$adminId|2" "$row" ($row -eq "$($k.Kind)|1|$adminId|2")
 
@@ -209,14 +209,14 @@ try
         Add-Case "$code-13" "$label get: the body and its members with person and role names, directors first" '200; 2 members; Director pastor first; names present' "$($get.Status) $($members.Count) $($members[0].personName) $($members[0].managementRoleName)" (
             $get.Status -eq 200 -and $d.name -eq $name -and $d.kind -eq $k.Kind -and $members.Count -eq 2 -and $members[0].personName -eq 'E2ePastor Minone' -and $members[0].managementRoleName -eq 'Director' -and $members[1].personGroup -eq 'Staff' -and $members[1].managementRoleName -eq 'Member')
         $missing = Invoke-Api 'GET' $c "Get$s" $null $token '?id=999999999'
-        Add-Case "$code-14" "$label get: unknown id" '404 No Record Found.' "$($missing.Status) $($missing.Message)" ($missing.Status -eq 404 -and $missing.Message -eq 'No Record Found.')
+        Add-Case "$code-14" "$label get: unknown id" '404 No record found.' "$($missing.Status) $($missing.Message)" ($missing.Status -eq 404 -and $missing.Message -eq 'No record found.')
 
         # update: keep one member (its id survives), change its role, drop the other, add a new one with an exit
         $keepId = [int]$members[0].id; $dropId = [int]$members[1].id
         $update = New-Body "E2E $label Renamed" @((New-Member $pastorId 2 '2005-01-01' 1 '' $keepId), (New-Member $adminId 5 '2007-03-04' 3 '2008-04-05'))
         $update['id'] = $id
         $up = Invoke-Api 'PUT' $c "Update$s" $update $token
-        Add-Case "$code-15" "$label update: rename, keep one member, drop one, add one that has exited" '200 Updated Successfully.' "$($up.Status) $($up.Message)" ($up.Status -eq 200 -and $up.Message -eq 'Updated Successfully.')
+        Add-Case "$code-15" "$label update: rename, keep one member, drop one, add one that has exited" '200 Updated successfully.' "$($up.Status) $($up.Message)" ($up.Status -eq 200 -and $up.Message -eq 'Updated successfully.')
         $after = Invoke-Api 'GET' $c "Get$s" $null $token "?id=$id"
         $ma = @($after.Data.members)
         $kept = @($ma | Where-Object { $_.id -eq $keepId })
@@ -261,7 +261,7 @@ try
         # delete
         $del = Invoke-Api 'DELETE' $c "Delete$s" $null $token "?id=$id"
         $softRows = Invoke-Sql "SELECT CAST(IsDeleted AS varchar(1)) + '|' + (SELECT CAST(COUNT(*) AS varchar(4)) FROM Diocese.MinistryMember WHERE MinistryId = $id AND IsDeleted = 0) FROM Diocese.Ministry WHERE Id = $id"
-        Add-Case "$code-25" "$label delete: soft delete of the body and its members" '200 Deleted Successfully.; row IsDeleted 1; no live members' "$($del.Status) $($del.Message) row $softRows" ($del.Status -eq 200 -and $del.Message -eq 'Deleted Successfully.' -and $softRows -eq '1|0')
+        Add-Case "$code-25" "$label delete: soft delete of the body and its members" '200 Deleted successfully.; row IsDeleted 1; no live members' "$($del.Status) $($del.Message) row $softRows" ($del.Status -eq 200 -and $del.Message -eq 'Deleted successfully.' -and $softRows -eq '1|0')
         $afterDel = Invoke-Api 'GET' $c "Get$s" $null $token "?id=$id"
         $delAgain = Invoke-Api 'DELETE' $c "Delete$s" $null $token "?id=$id"
         Add-Case "$code-26" "$label after delete: get and delete again" '404, 404' "$($afterDel.Status), $($delAgain.Status)" ($afterDel.Status -eq 404 -and $delAgain.Status -eq 404)

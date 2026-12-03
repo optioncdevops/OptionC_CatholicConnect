@@ -13,7 +13,7 @@ import type {
   RegistrationSettingsFormValues,
   RegistrationSettingsInput,
 } from '../types/Registration.types'
-import { REGISTRATION_INPUT_TYPES, REGISTRATION_OPTION_SEPARATOR, needsOptions } from '../validators/Registration.validator'
+import { REGISTRATION_FIELD_LIMITS, REGISTRATION_INPUT_TYPES, REGISTRATION_OPTION_SEPARATOR, needsOptions } from '../validators/Registration.validator'
 import { eventPickLabel } from '@modules/event-context'
 
 /** The page size of the server search of the event picker. */
@@ -54,7 +54,7 @@ export const emptyQuestion = (): RegistrationQuestionFormValues => ({ questionId
 
 /** Fills the form editor from the API form (the questions in their order). */
 export const toFormValues = (form: RegistrationForm): RegistrationFormValues => ({
-  title: form.title ?? '',
+  title: (form.title ?? '').trim() !== '' ? (form.title ?? '') : form.eventName.slice(0, REGISTRATION_FIELD_LIMITS.title),
   description: form.description ?? '',
   questions: form.questions.map((question) => ({
     questionId: question.id,

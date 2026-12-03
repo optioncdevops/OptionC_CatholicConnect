@@ -3,7 +3,7 @@ import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
 import { toFormData } from '@app/utilities/multipart'
 import type {
-  EventCreated, EventDateRange, EventDetail, EventImageCreated, EventInput, EventListQuery, EventPickerItem, EventSummary, EventUpdateInput,
+  EventDateRange, EventDetail, EventImageCreated, EventListQuery, EventPickerItem, EventSummary, EventUpdateInput,
 } from '../types/Event.types'
 
 const route = (action: string) => apiPath('donor', 'Event', action)
@@ -26,8 +26,6 @@ export const eventService = {
     unwrapEnvelope(await httpClient.get<ApiResponse<EventDetail>>(route('GetById'), { params: { eventId } })),
 
   /** Adds an event with its items; the answer carries the new id. */
-  create: async (input: EventInput): Promise<ApiResult<EventCreated>> =>
-    unwrapEnvelope(await httpClient.post<ApiResponse<EventCreated>>(route('Create'), input)),
 
   /** Saves an event and its whole item list (a row with `itemId` updates, a row without adds, a missing item is removed). */
   update: async (input: EventUpdateInput): Promise<ApiResult<null>> =>

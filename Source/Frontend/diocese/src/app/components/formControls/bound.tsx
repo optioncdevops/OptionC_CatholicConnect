@@ -303,13 +303,13 @@ export function FormCheckboxGroup<T extends FieldValues>({ control, name, id, le
   )
 }
 
-export function FormRadioGroup<T extends FieldValues>({ control, name, id, legend, options, disabled, inline, required }: Bind<T> & { id?: string; legend: string; options: readonly FieldOption[]; disabled?: boolean; /** The options sit in one row. */ inline?: boolean; required?: boolean }) {
+export function FormRadioGroup<T extends FieldValues>({ control, name, id, legend, options, disabled, inline, required, fieldAligned }: Bind<T> & { id?: string; legend: string; options: readonly FieldOption[]; disabled?: boolean; /** The options sit in one row. */ inline?: boolean; required?: boolean; /** Lines the group up with the text fields beside it in a form grid (label on top, the options centred in an input-height row). */ fieldAligned?: boolean }) {
   const readOnly = useFormReadOnly()
   return (
     <>
       <RequiredReporter control={control} name={name} required={required} />
     <Controller control={control} name={name} render={({ field, fieldState }) => (
-      <RadioGroup name={id ?? field.name} label={legend} options={toDropdownOptions(options)} required={required} disabled={disabled || readOnly} direction={inline ? 'horizontal' : 'vertical'} value={(field.value as string | undefined) ?? ''} onValueChange={(value) => { field.onChange(value) }} error={fieldState.error?.message} />
+      <RadioGroup name={id ?? field.name} label={legend} options={toDropdownOptions(options)} required={required} disabled={disabled || readOnly} direction={inline ? 'horizontal' : 'vertical'} value={(field.value as string | undefined) ?? ''} fieldAligned={fieldAligned} onValueChange={(value) => { field.onChange(value) }} error={fieldState.error?.message} />
     )} />
     </>
   )

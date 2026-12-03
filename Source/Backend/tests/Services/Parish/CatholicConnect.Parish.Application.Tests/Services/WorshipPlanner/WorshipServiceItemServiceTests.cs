@@ -131,7 +131,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.WorshipPlanner
             Assert.Empty(_logger.Entries);
         }
 
-        /// <summary>A saved item answers Created with "Saved Successfully." and the new identifier.</summary>
+        /// <summary>A saved item answers Created with "Saved successfully." and the new identifier.</summary>
         /// <returns>A task.</returns>
         [Fact]
         public async Task AddItemAsync_Saved_ReturnsCreatedWithTheId()
@@ -186,7 +186,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.WorshipPlanner
             Assert.All(results, result => Assert.Null(result.ResultData));
         }
 
-        /// <summary>A done update answers Success with "Updated Successfully." and passes the form.</summary>
+        /// <summary>A done update answers Success with "Updated successfully." and passes the form.</summary>
         /// <returns>A task.</returns>
         [Fact]
         public async Task UpdateItemAsync_Done_ReturnsUpdatedAndPassesTheForm()
@@ -219,7 +219,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.WorshipPlanner
             Assert.Equal(message, result.StatusMessage);
         }
 
-        /// <summary>A done delete answers Success with "Deleted Successfully." and passes the identifier.</summary>
+        /// <summary>A done delete answers Success with "Deleted successfully." and passes the identifier.</summary>
         /// <returns>A task.</returns>
         [Fact]
         public async Task DeleteItemAsync_Done_ReturnsDeletedAndPassesTheId()

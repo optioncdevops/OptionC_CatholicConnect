@@ -1,8 +1,9 @@
 namespace CatholicConnect.EDCommon.Application.Tests.Services.CfrSync
 {
     /// <summary>
-    /// Tests for <see cref="CfrPushService"/>: the body of the organisation and user requests (no password, the administrator role), the create-then-update rule of a user, the audit
-    /// row of every push, and that a refusal, an exception or a failed audit write never throws.
+    /// Tests for <see cref="CfrPushService"/>: every push goes to both CFR products (Event, then Donor) with one audit row per product; the body of the organisation and user
+    /// requests (no password, the administrator role), the create-then-update rule of a user, the combined row (Success only when both products accept, the refusing product named
+    /// in the message), and that a refusal, an exception or a failed audit write never throws.
     /// </summary>
     public class CfrPushServiceTests
     {
@@ -34,26 +35,40 @@ namespace CatholicConnect.EDCommon.Application.Tests.Services.CfrSync
             Assert.True(row.Success);
             Assert.Equal("Created", row.Outcome);
             Assert.Null(row.ErrorMessage);
-            var request = Assert.Single(_client.Requests);
-            Assert.Equal((HttpMethod.Post, CfrSyncConstants.UpsertOrganizationPath), (request.Method, request.Path));
+            Assert.Equal([(HttpMethod.Post, CfrSyncConstants.UpsertOrganizationPath, EDApp.Event), (HttpMethod.Post, CfrSyncConstants.UpsertOrganizationPath, EDApp.Donor)], _client.Requests.Select(sent => (sent.Method, sent.Path, sent.Product)));
+            Assert.Equal(_client.Requests[0].Body, _client.Requests[1].Body);
+            var request = _client.Requests[0];
             Assert.Contains("\"productOrgId\":12", request.Body, StringComparison.Ordinal);
             Assert.Contains("\"orgName\":\"Org\"", request.Body, StringComparison.Ordinal);
             Assert.Contains("\"city\":\"Austin\"", request.Body, StringComparison.Ordinal);
             Assert.Contains("\"contactPerson\":\"Ann Lee\"", request.Body, StringComparison.Ordinal);
-            var audit = Assert.Single(_repository.Audit);
-            Assert.Equal((12, runId, CfrSyncConstants.OrganizationEntity, "12", "Org", true, "Created"), (audit.OrganizationId, audit.RunId, audit.EntityType, audit.Identifier, audit.DisplayName, audit.Success, audit.Outcome));
+            Assert.Equal([(int)EDApp.Event, (int)EDApp.Donor], _repository.Audit.Select(audit => audit.ProductId));
+            Assert.All(_repository.Audit, audit => Assert.Equal((12, runId, CfrSyncConstants.OrganizationEntity, "12", "Org", true, "Created"), (audit.OrganizationId, audit.RunId, audit.EntityType, audit.Identifier, audit.DisplayName, audit.Success, audit.Outcome)));
         }
 
         [Fact]
-        public async Task PushOrganizationAsync_Refused_ReturnsTheReasonAndAuditsFailure()
+        public async Task PushOrganizationAsync_RefusedByOneProduct_StillSendsTheOtherAndNamesTheRefusingProduct()
         {
             _client.Answers.Enqueue(new CfrSyncHttpResult { Success = false, StatusCode = 422, ErrorBody = "invalid" });
 
             var row = await Service().PushOrganizationAsync(Organization(), null, Guid.NewGuid());
 
             Assert.False(row.Success);
-            Assert.Equal("CFR Refused The Request. Status 422: invalid", row.ErrorMessage);
-            Assert.Equal(row.ErrorMessage, Assert.Single(_repository.Audit).ErrorMessage);
+            Assert.Equal("Event: CFR refused the request. Status 422: invalid", row.ErrorMessage);
+            Assert.Equal(2, _client.Requests.Count);
+            Assert.Equal([(EDApp.Event, false, "CFR refused the request. Status 422: invalid"), (EDApp.Donor, true, null)], _repository.Audit.Select(audit => ((EDApp)audit.ProductId, audit.Success, audit.ErrorMessage)));
+        }
+
+        [Fact]
+        public async Task PushOrganizationAsync_RefusedByBothProducts_ListsBothMessages()
+        {
+            _client.Answers.Enqueue(new CfrSyncHttpResult { Success = false, StatusCode = 422, ErrorBody = "invalid" });
+            _client.Answers.Enqueue(new CfrSyncHttpResult { Success = false, StatusCode = 500, ErrorBody = "down" });
+
+            var row = await Service().PushOrganizationAsync(Organization(), null, Guid.NewGuid());
+
+            Assert.False(row.Success);
+            Assert.Equal("Event: CFR refused the request. Status 422: invalid | Donor: CFR refused the request. Status 500: down", row.ErrorMessage);
         }
 
         [Fact]
@@ -64,8 +79,9 @@ namespace CatholicConnect.EDCommon.Application.Tests.Services.CfrSync
             var row = await Service().PushOrganizationAsync(Organization(), null, Guid.NewGuid());
 
             Assert.False(row.Success);
-            Assert.Equal(EDCommonMessages.CfrSyncRequestFailed, row.ErrorMessage);
-            Assert.False(Assert.Single(_repository.Audit).Success);
+            Assert.Equal($"Event: {EDCommonMessages.CfrSyncRequestFailed} | Donor: {EDCommonMessages.CfrSyncRequestFailed}", row.ErrorMessage);
+            Assert.Equal(2, _repository.Audit.Count);
+            Assert.All(_repository.Audit, audit => Assert.Equal((false, EDCommonMessages.CfrSyncRequestFailed), (audit.Success, audit.ErrorMessage)));
         }
 
         [Fact]
@@ -85,14 +101,14 @@ namespace CatholicConnect.EDCommon.Application.Tests.Services.CfrSync
 
             Assert.True(row.Success);
             Assert.Equal((CfrSyncConstants.UserEntity, "34", "Ann Lee"), (row.EntityType, row.Identifier, row.DisplayName));
-            var request = Assert.Single(_client.Requests);
-            Assert.Equal((HttpMethod.Post, CfrSyncConstants.CreateUserPath), (request.Method, request.Path));
+            Assert.Equal([(HttpMethod.Post, CfrSyncConstants.CreateUserPath, EDApp.Event), (HttpMethod.Post, CfrSyncConstants.CreateUserPath, EDApp.Donor)], _client.Requests.Select(sent => (sent.Method, sent.Path, sent.Product)));
+            var request = _client.Requests[1];
             Assert.Contains("\"externalUserId\":\"34\"", request.Body, StringComparison.Ordinal);
             Assert.Contains("\"productOrgId\":12", request.Body, StringComparison.Ordinal);
             Assert.Contains("\"email\":\"ann@example.org\"", request.Body, StringComparison.Ordinal);
             Assert.Contains($"\"roleId\":{CfrSyncConstants.AdministratorRoleId}", request.Body, StringComparison.Ordinal);
             Assert.Contains("\"password\":\"Secret#123\"", request.Body, StringComparison.Ordinal);
-            Assert.True(Assert.Single(_repository.Audit).Success);
+            Assert.Equal([((int)EDApp.Event, true), ((int)EDApp.Donor, true)], _repository.Audit.Select(audit => (audit.ProductId, audit.Success)));
         }
 
         [Fact]
@@ -105,7 +121,7 @@ namespace CatholicConnect.EDCommon.Application.Tests.Services.CfrSync
 
             Assert.True(row.Success);
             Assert.Equal("Updated", row.Outcome);
-            Assert.Equal([(HttpMethod.Post, CfrSyncConstants.CreateUserPath), (HttpMethod.Put, CfrSyncConstants.UpdateUserPath + "34")], _client.Requests.Select(request => (request.Method, request.Path)));
+            Assert.Equal([(HttpMethod.Post, CfrSyncConstants.CreateUserPath, EDApp.Event), (HttpMethod.Put, CfrSyncConstants.UpdateUserPath + "34", EDApp.Event), (HttpMethod.Post, CfrSyncConstants.CreateUserPath, EDApp.Donor)], _client.Requests.Select(request => (request.Method, request.Path, request.Product)));
             Assert.Equal(_client.Requests[0].Body, _client.Requests[1].Body);
         }
 
@@ -118,7 +134,7 @@ namespace CatholicConnect.EDCommon.Application.Tests.Services.CfrSync
             var row = await Service().PushUserAsync(User(), Guid.NewGuid());
 
             Assert.False(row.Success);
-            Assert.Equal("CFR Refused The Request. Status 500: down", row.ErrorMessage);
+            Assert.Equal("Event: CFR refused the request. Status 500: down", row.ErrorMessage);
         }
 
         [Theory]
@@ -137,9 +153,8 @@ namespace CatholicConnect.EDCommon.Application.Tests.Services.CfrSync
             Assert.False(row.Success);
             Assert.Equal(EDCommonMessages.CfrSyncUserNameRequired, row.ErrorMessage);
             Assert.Empty(_client.Requests);
-            var audit = Assert.Single(_repository.Audit);
-            Assert.False(audit.Success);
-            Assert.Equal(EDCommonMessages.CfrSyncUserNameRequired, audit.ErrorMessage);
+            Assert.Equal([(int)EDApp.Event, (int)EDApp.Donor], _repository.Audit.Select(audit => audit.ProductId));
+            Assert.All(_repository.Audit, audit => Assert.Equal((false, EDCommonMessages.CfrSyncUserNameRequired), (audit.Success, audit.ErrorMessage)));
         }
 
         [Fact]
@@ -150,7 +165,7 @@ namespace CatholicConnect.EDCommon.Application.Tests.Services.CfrSync
             var row = await Service().PushUserAsync(User(), Guid.NewGuid());
 
             Assert.False(row.Success);
-            Assert.Equal(EDCommonMessages.CfrSyncRequestFailed, row.ErrorMessage);
+            Assert.Equal($"Event: {EDCommonMessages.CfrSyncRequestFailed} | Donor: {EDCommonMessages.CfrSyncRequestFailed}", row.ErrorMessage);
         }
 
         [Fact]

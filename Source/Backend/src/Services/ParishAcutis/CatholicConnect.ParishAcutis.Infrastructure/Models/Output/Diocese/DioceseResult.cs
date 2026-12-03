@@ -19,6 +19,16 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Diocese
         /// Gets or sets the diocese name.
         /// </summary>
         public string Name { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the category of the diocese (Customers Type): 1 Active Customers, 2 Non-Customers, 3 Former Customers, 4 Temporarily Closed.
+        /// </summary>
+        public byte CustomersType { get; set; }
+
+        /// <summary>
+        /// Gets or sets the bishop's name, or null.
+        /// </summary>
+        public string? BishopName { get; set; }
     }
 
     /// <summary>
@@ -160,6 +170,12 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Diocese
         /// Gets or sets a value indicating whether the diocese has a logo (GetLogo then returns it).
         /// </summary>
         public bool HasLogo { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether BishopName comes from an account (the profile's bishop, dbo.Diocese.BishopId, else an active Bishop-role account of the
+        /// diocese; script 643): the form then shows it read only, and an update saves that name.
+        /// </summary>
+        public bool IsBishopLinked { get; set; }
 
         /// <summary>
         /// Gets or sets the e-mail address of the administrator account, or null when the diocese has none.

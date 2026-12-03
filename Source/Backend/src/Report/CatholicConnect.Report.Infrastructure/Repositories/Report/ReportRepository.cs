@@ -205,6 +205,65 @@ namespace CatholicConnect.Report.Infrastructure.Repositories.Report
             return certificate;
         }
 
+        /// <summary>
+        /// Reads the stored state of an active certificate template of the signed-in user's parish: its saved layout, or where an unsaved template starts from.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The layout of a parish certificate template, for the viewer (printing) and the designer.
+        /// Request Flow: IReportService.GetCertificateTemplateLayoutAsync() -> IReportRepository.GetCertificateTemplateLayoutAsync() -> SQL Server.
+        /// Validation Details: None; LayoutFactory built the query from the report URL.
+        /// Business Logic: Passes the parish from UserContextData (never the request), so a template of another parish, a built-in template (no parish) or a
+        /// deleted one is not found.
+        /// Repository Interaction: Runs StoredProcedure.CertificateTemplateManage (Parish.usp_CertificateTemplate_Manage) with ActionId DefaultNumber.Five (layout)
+        /// through IDapperHandler.QueryFirstOrDefaultAsync.
+        /// Response Details: The template, or null.
+        /// </remarks>
+        /// <param name="query">The sacrament and the template code.</param>
+        /// <returns>The template, or null.</returns>
+        public async Task<CertificateTemplateLayoutResult?> GetCertificateTemplateLayoutAsync(CertificateLayoutQueryDTO query)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Five, DbType.Int32);
+            parameters.Add(Params.Report.ParishId, userContext.ParishId, DbType.Int32);
+            parameters.Add(Params.Report.SacramentType, query.SacramentType, DbType.Byte);
+            parameters.Add(Params.Report.Code, query.Code, DbType.AnsiString, size: CertificateLayoutLimits.CodeMaxLength);
+            var template = await dapperHandler.QueryFirstOrDefaultAsync<CertificateTemplateLayoutResult>(StoredProcedure.CertificateTemplateManage, parameters, CommandType.StoredProcedure);
+            return template;
+        }
+
         #endregion GET Methods
+
+        #region PUT Methods
+
+        /// <summary>
+        /// Saves the layout of an active certificate template of the signed-in user's parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Save of the certificate designer.
+        /// Request Flow: IReportService.SaveCertificateTemplateLayoutAsync() -> IReportRepository.SaveCertificateTemplateLayoutAsync() -> SQL Server.
+        /// Validation Details: None here; CertificateLayoutDraftValidator accepted the design in the report storage before the service was called.
+        /// Business Logic: Passes the parish and the updater from UserContextData (never the request); only an active template of the parish is changed.
+        /// Repository Interaction: Runs StoredProcedure.CertificateTemplateManage (Parish.usp_CertificateTemplate_Manage) with ActionId DefaultNumber.Six (save layout)
+        /// through IDapperHandler.QuerySingleAsync.
+        /// Response Details: 1 saved, 0 no such template.
+        /// </remarks>
+        /// <param name="input">The sacrament, the template code and the layout.</param>
+        /// <returns>1 saved, 0 not found.</returns>
+        public async Task<int> SaveCertificateTemplateLayoutAsync(CertificateLayoutDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Six, DbType.Int32);
+            parameters.Add(Params.Report.ParishId, userContext.ParishId, DbType.Int32);
+            parameters.Add(Params.Report.SacramentType, input.SacramentType, DbType.Byte);
+            parameters.Add(Params.Report.Code, input.Code, DbType.AnsiString, size: CertificateLayoutLimits.CodeMaxLength);
+            parameters.Add(Params.Report.Layout, input.Layout, DbType.Binary, size: -1);
+            parameters.Add(Params.Report.UpdatedBy, userContext.UserId, DbType.Int32);
+            int saved = await dapperHandler.QuerySingleAsync<int>(StoredProcedure.CertificateTemplateManage, parameters, CommandType.StoredProcedure);
+            return saved;
+        }
+
+        #endregion PUT Methods
     }
 }

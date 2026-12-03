@@ -1,11 +1,11 @@
-import { useCallback, useState } from 'react'
-import { Filter } from '@app/components/icons/fontAwesome'
+import { useCallback, useState, type ReactNode } from 'react'
+import { ClipboardCheck, CreditCard, Filter, HandCoins } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { NativeSelect, Select, TextField } from '@app/components/form'
+import { DatePicker, Select } from '@app/components/formControls'
 import { FilterBar, PageHeader, Show, Stack, PagePanel } from '@app/components/layout'
-import { Alert, Button, Icon, Tabs } from '@app/components/ui'
+import { Alert, Button, ButtonNavbar, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { todayIsoDate } from '@app/utilities/dateFormat'
 import { useDonationEvents, useInHandFormData } from '../hooks/useDonations'
@@ -22,10 +22,10 @@ const PAGE_TITLE = 'Donation Details'
 
 type DonationTab = 'online' | 'inHand' | 'cheques'
 
-const TABS: { key: DonationTab; id: string; label: string }[] = [
-  { key: 'online', id: 'tabOnlineCash', label: 'Online Cash' },
-  { key: 'inHand', id: 'tabInHandCashGifts', label: 'In-Hand Cash/Gifts' },
-  { key: 'cheques', id: 'tabChecksCleared', label: 'Checks Cleared' },
+const TABS: { key: DonationTab; id: string; label: string; icon: ReactNode }[] = [
+  { key: 'online', id: 'tabOnlineCash', label: 'Online Cash', icon: <Icon as={CreditCard} /> },
+  { key: 'inHand', id: 'tabInHandCashGifts', label: 'In-Hand Cash/Gifts', icon: <Icon as={HandCoins} /> },
+  { key: 'cheques', id: 'tabChecksCleared', label: 'Checks Cleared', icon: <Icon as={ClipboardCheck} /> },
 ]
 
 /**
@@ -81,20 +81,23 @@ export default function DonationListPage() {
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(pickerError)}</Alert>
       </Show>
       <FilterBar actions={<Button id="btnFilterDonations" startIcon={<Icon as={Filter} />} onClick={handleFilter}>Filter</Button>}>
-        <NativeSelect
+        <Select
           id="filterEventStatus"
           label="Event Status"
           placeholder="All"
-          options={[...EVENT_STATUS_OPTIONS]}
+          options={EVENT_STATUS_OPTIONS}
+          searchable={false}
           value={values.eventStatusId}
-          onChange={(e) => { change({ eventStatusId: e.target.value }) }}
+          onChange={(value) => { change({ eventStatusId: value ?? '' }) }}
         />
-        <NativeSelect
+        <Select
           id="filterDonorType"
           label="Donor Type"
-          options={[...DONOR_TYPE_OPTIONS]}
+          options={DONOR_TYPE_OPTIONS}
+          searchable={false}
+          clearable={false}
           value={values.donorTypeId}
-          onChange={(e) => { handleDonorType(e.target.value) }}
+          onChange={(value) => { handleDonorType(value ?? '') }}
         />
         <Show
           when={isGroup}
@@ -110,44 +113,46 @@ export default function DonationListPage() {
             />
           )}
         >
-          <NativeSelect
+          <Select
             id="filterGroupName"
             label="Group Name"
             placeholder="All"
             options={groupOptions(formData.data?.groups ?? [])}
             value={values.groupId}
-            onChange={(e) => { change({ groupId: e.target.value }) }}
+            onChange={(value) => { change({ groupId: value ?? '' }) }}
           />
         </Show>
-        <NativeSelect
+        <Select
           id="filterEventOrganization"
           label="Events/Organization"
           placeholder="All Events/Organization"
           options={eventFilterOptions(events.data ?? [])}
           value={values.eventId}
-          onChange={(e) => { change({ eventId: e.target.value }) }}
+          onChange={(value) => { change({ eventId: value ?? '' }) }}
         />
-        <TextField
-          id="dtpStartDate"
+        <DatePicker
+          name="dtpStartDate"
           label="Start Date"
-          type="date"
           placeholder="Select start date"
-          max={values.dateTo || undefined}
+          format="MM/dd/yyyy"
+          outputFormat="yyyy-MM-dd"
+          maxDate={values.dateTo || undefined}
           value={values.dateFrom}
-          onChange={(e) => { change({ dateFrom: e.target.value }) }}
+          onChange={(value) => { change({ dateFrom: value ?? '' }) }}
         />
-        <TextField
-          id="dtpEndDate"
+        <DatePicker
+          name="dtpEndDate"
           label="End Date"
-          type="date"
           placeholder="Select end date"
-          min={values.dateFrom || undefined}
+          format="MM/dd/yyyy"
+          outputFormat="yyyy-MM-dd"
+          minDate={values.dateFrom || undefined}
           value={values.dateTo}
           error={datesValid ? undefined : DONATION_MESSAGES.endDateBeforeStart}
-          onChange={(e) => { change({ dateTo: e.target.value }) }}
+          onChange={(value) => { change({ dateTo: value ?? '' }) }}
         />
       </FilterBar>
-      <Tabs id="tabsDonations" items={TABS} value={tab} onChange={setTab} />
+      <ButtonNavbar id="navDonations" ariaLabel="Choose Donation Type" items={TABS} value={tab} onChange={setTab} />
       <Show when={tab === 'online'}>
         <OnlineDonationsTable key={tableKey} filter={applied} pageTitle={PAGE_TITLE} canWrite={access.canWrite} onOpenDonor={handleOpenDonor} />
       </Show>

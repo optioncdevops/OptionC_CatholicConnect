@@ -128,10 +128,10 @@ SELECT CAST(@ParishId AS varchar(12)) + '|' + CAST(@DioceseId AS varchar(12)) + 
     Add-Case 'E0-01' 'GetSession without a token' '401' "$($r.Status)" ($r.Status -eq 401)
 
     $r = Invoke-Api 'POST' 'SignIn' @{ email = "$tag.nobody$domain"; password = $passAdmin } ''
-    Add-Case 'E0-02' 'Sign-in, unknown e-mail' '401 Invalid Email Or Password.' "$($r.Status) $($r.Message)" ($r.Status -eq 401 -and $r.Message -eq 'Invalid Email Or Password.')
+    Add-Case 'E0-02' 'Sign-in, unknown e-mail' '401 Invalid email or password.' "$($r.Status) $($r.Message)" ($r.Status -eq 401 -and $r.Message -eq 'Invalid email or password.')
 
     $r = Invoke-Api 'POST' 'SignIn' @{ email = $mail.admin; password = "$passAdmin-x" } ''
-    Add-Case 'E0-03' 'Sign-in, wrong password (same answer as unknown e-mail)' '401 Invalid Email Or Password.' "$($r.Status) $($r.Message)" ($r.Status -eq 401 -and $r.Message -eq 'Invalid Email Or Password.')
+    Add-Case 'E0-03' 'Sign-in, wrong password (same answer as unknown e-mail)' '401 Invalid email or password.' "$($r.Status) $($r.Message)" ($r.Status -eq 401 -and $r.Message -eq 'Invalid email or password.')
 
     $r = Invoke-Api 'POST' 'SignIn' @{ email = 'not-an-email'; password = '' } ''
     Add-Case 'E0-04' 'Sign-in, invalid body' '400 with field errors' "$($r.Status) errors=$(@($r.Body.errors).Count)" ($r.Status -eq 400 -and @($r.Body.errors).Count -ge 2)
@@ -139,7 +139,7 @@ SELECT CAST(@ParishId AS varchar(12)) + '|' + CAST(@DioceseId AS varchar(12)) + 
     $r = Invoke-Api 'POST' 'SignIn' @{ email = $mail.admin; password = $passAdmin } ''
     $adminToken = $r.Data.token
     $routes = @($r.Data.menu | Where-Object { $_.routePath } | ForEach-Object { $_.routePath })
-    Add-Case 'E0-05' 'Sign-in, parish administrator (no portal flag, AdminUserId)' '200, token, parish, role 1, menu with /events and 32 pages' "$($r.Status) $($r.Message) parish=$($r.Data.user.parishId) role=$($r.Data.user.roleId) pages=$($routes.Count)" ($r.Status -eq 200 -and $adminToken -and $r.Data.user.parishId -eq $parishId -and $r.Data.user.roleId -eq 1 -and $routes -contains '/events' -and $routes.Count -eq 32 -and $r.Message -eq 'Signed In Successfully.')
+    Add-Case 'E0-05' 'Sign-in, parish administrator (no portal flag, AdminUserId)' '200, token, parish, role 1, menu with /events and 32 pages' "$($r.Status) $($r.Message) parish=$($r.Data.user.parishId) role=$($r.Data.user.roleId) pages=$($routes.Count)" ($r.Status -eq 200 -and $adminToken -and $r.Data.user.parishId -eq $parishId -and $r.Data.user.roleId -eq 1 -and $routes -contains '/events' -and $routes.Count -eq 32 -and $r.Message -eq 'Signed in successfully.')
     Add-Case 'E0-06' 'Sign-in answer carries no password' 'no "password" in the body' "contains=$($r.Raw -match '(?i)password')" (-not ($r.Raw -match '(?i)password'))
     Add-Case 'E0-07' 'Menu has section headers and no feature of another service' '8 headers, no /families, no /giving' "headers=$(@($r.Data.menu | Where-Object { -not $_.routePath }).Count) families=$($routes -contains '/families') giving=$($routes -contains '/giving')" (@($r.Data.menu | Where-Object { -not $_.routePath }).Count -eq 8 -and -not ($routes -contains '/families') -and -not ($routes -contains '/giving'))
 
@@ -154,13 +154,13 @@ SELECT CAST(@ParishId AS varchar(12)) + '|' + CAST(@DioceseId AS varchar(12)) + 
     Add-Case 'E0-10' 'Sign-in, staff with the portal flag' '200, role 7, two roles' "$($r.Status) role=$($r.Data.user.roleId) roles=$(@($r.Data.roles).Count)" ($r.Status -eq 200 -and $r.Data.user.roleId -eq 7 -and @($r.Data.roles).Count -eq 2)
 
     $r = Invoke-Api 'POST' 'SignIn' @{ email = $mail.noflag; password = $passStaff } ''
-    Add-Case 'E0-11' 'Sign-in, account without the portal flag' '401 Invalid Email Or Password.' "$($r.Status) $($r.Message)" ($r.Status -eq 401 -and $r.Message -eq 'Invalid Email Or Password.')
+    Add-Case 'E0-11' 'Sign-in, account without the portal flag' '401 Invalid email or password.' "$($r.Status) $($r.Message)" ($r.Status -eq 401 -and $r.Message -eq 'Invalid email or password.')
 
     $r = Invoke-Api 'POST' 'SignIn' @{ email = $mail.disabled; password = $passStaff } ''
-    Add-Case 'E0-12' 'Sign-in, disabled account, right password' '403 Your Account Is Disabled. Contact Your Administrator.' "$($r.Status) $($r.Message)" ($r.Status -eq 403 -and $r.Message -eq 'Your Account Is Disabled. Contact Your Administrator.')
+    Add-Case 'E0-12' 'Sign-in, disabled account, right password' '403 Your account is disabled. Contact your administrator.' "$($r.Status) $($r.Message)" ($r.Status -eq 403 -and $r.Message -eq 'Your account is disabled. Contact your administrator.')
 
     $r = Invoke-Api 'POST' 'SignIn' @{ email = $mail.locked; password = $passStaff } ''
-    Add-Case 'E0-13' 'Sign-in, locked account, right password' '403 Your Account Is Locked. Contact Your Administrator.' "$($r.Status) $($r.Message)" ($r.Status -eq 403 -and $r.Message -eq 'Your Account Is Locked. Contact Your Administrator.')
+    Add-Case 'E0-13' 'Sign-in, locked account, right password' '403 Your account is locked. Contact your administrator.' "$($r.Status) $($r.Message)" ($r.Status -eq 403 -and $r.Message -eq 'Your account is locked. Contact your administrator.')
 
     $r = Invoke-Api 'POST' 'SignIn' @{ email = $mail.member; password = $passStaff } ''
     $memberRoutes = @($r.Data.menu | Where-Object { $_.routePath })
@@ -170,7 +170,7 @@ SELECT CAST(@ParishId AS varchar(12)) + '|' + CAST(@DioceseId AS varchar(12)) + 
     if ($dioceseMail)
     {
         $r = Invoke-Api 'POST' 'SignIn' @{ email = $dioceseMail.Trim(); password = $passAdmin } ''
-        Add-Case 'E0-15' 'Sign-in, a diocese account (no parish)' '401 Invalid Email Or Password.' "$($r.Status) $($r.Message)" ($r.Status -eq 401 -and $r.Message -eq 'Invalid Email Or Password.')
+        Add-Case 'E0-15' 'Sign-in, a diocese account (no parish)' '401 Invalid email or password.' "$($r.Status) $($r.Message)" ($r.Status -eq 401 -and $r.Message -eq 'Invalid email or password.')
     }
     #endregion
 
@@ -178,10 +178,10 @@ SELECT CAST(@ParishId AS varchar(12)) + '|' + CAST(@DioceseId AS varchar(12)) + 
     $r = Invoke-Api 'POST' 'SwitchRole' @{ roleId = 12 } $staffToken
     $switchedToken = $r.Data.token
     $events = $r.Data.menu | Where-Object { $_.routePath -eq '/events' }
-    Add-Case 'E0-16' 'Switch to a held role (12)' '200, role 12, new token with RoleId 12, Events Read/Write' "$($r.Status) $($r.Message) role=$($r.Data.user.roleId) claim=$(if ($switchedToken) { (Get-Claims $switchedToken).RoleId }) events=$($events.accessRight)" ($r.Status -eq 200 -and $r.Data.user.roleId -eq 12 -and $switchedToken -and "$((Get-Claims $switchedToken).RoleId)" -eq '12' -and $events.accessRight -eq 1 -and $r.Message -eq 'Role Changed Successfully.')
+    Add-Case 'E0-16' 'Switch to a held role (12)' '200, role 12, new token with RoleId 12, Events Read/Write' "$($r.Status) $($r.Message) role=$($r.Data.user.roleId) claim=$(if ($switchedToken) { (Get-Claims $switchedToken).RoleId }) events=$($events.accessRight)" ($r.Status -eq 200 -and $r.Data.user.roleId -eq 12 -and $switchedToken -and "$((Get-Claims $switchedToken).RoleId)" -eq '12' -and $events.accessRight -eq 1 -and $r.Message -eq 'Role changed successfully.')
 
     $r = Invoke-Api 'POST' 'SwitchRole' @{ roleId = 1 } $staffToken
-    Add-Case 'E0-17' 'Switch to a role not held (1 Admin)' '403 You Do Not Hold This Role.' "$($r.Status) $($r.Message)" ($r.Status -eq 403 -and $r.Message -eq 'You Do Not Hold This Role.')
+    Add-Case 'E0-17' 'Switch to a role not held (1 Admin)' '403 You do not hold this role.' "$($r.Status) $($r.Message)" ($r.Status -eq 403 -and $r.Message -eq 'You do not hold this role.')
 
     $r = Invoke-Api 'POST' 'SwitchRole' @{ roleId = 0 } $staffToken
     Add-Case 'E0-18' 'Switch role, invalid body' '400' "$($r.Status)" ($r.Status -eq 400)
@@ -192,7 +192,7 @@ SELECT CAST(@ParishId AS varchar(12)) + '|' + CAST(@DioceseId AS varchar(12)) + 
 
     #region Password change
     $r = Invoke-Api 'POST' 'ChangePassword' @{ currentPassword = "$passStaff-x"; newPassword = $passNew; confirmPassword = $passNew } $staffToken
-    Add-Case 'E0-20' 'Change password, wrong current password' '422 The Current Password Is Incorrect.' "$($r.Status) $($r.Message)" ($r.Status -eq 422 -and $r.Message -eq 'The Current Password Is Incorrect.')
+    Add-Case 'E0-20' 'Change password, wrong current password' '422 The current password is incorrect.' "$($r.Status) $($r.Message)" ($r.Status -eq 422 -and $r.Message -eq 'The current password is incorrect.')
 
     $r = Invoke-Api 'POST' 'ChangePassword' @{ currentPassword = $passStaff; newPassword = 'weakpass'; confirmPassword = 'weakpass' } $staffToken
     Add-Case 'E0-21' 'Change password, weak new password' '400' "$($r.Status)" ($r.Status -eq 400)
@@ -204,7 +204,7 @@ SELECT CAST(@ParishId AS varchar(12)) + '|' + CAST(@DioceseId AS varchar(12)) + 
     Add-Case 'E0-23' 'Change password without a token' '401' "$($r.Status)" ($r.Status -eq 401)
 
     $r = Invoke-Api 'POST' 'ChangePassword' @{ currentPassword = $passStaff; newPassword = $passNew; confirmPassword = $passNew } $staffToken
-    Add-Case 'E0-24' 'Change password' '200 Password Changed Successfully.' "$($r.Status) $($r.Message)" ($r.Status -eq 200 -and $r.Message -eq 'Password Changed Successfully.')
+    Add-Case 'E0-24' 'Change password' '200 Password changed successfully.' "$($r.Status) $($r.Message)" ($r.Status -eq 200 -and $r.Message -eq 'Password changed successfully.')
 
     $old = Invoke-Api 'POST' 'SignIn' @{ email = $mail.staff; password = $passStaff } ''
     $new = Invoke-Api 'POST' 'SignIn' @{ email = $mail.staff; password = $passNew } ''

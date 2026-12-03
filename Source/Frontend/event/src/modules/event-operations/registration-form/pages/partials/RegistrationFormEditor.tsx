@@ -31,6 +31,8 @@ export interface RegistrationFormEditorProps {
   handleRef: Ref<RegistrationSectionHandle>
   /** The registration settings fields (enable, most registrations, period), drawn at the top of the Registration section, above the form title. */
   leading?: ReactNode
+  /** The last part of the last panel: the Save and Cancel bar of the page (rule F-21). */
+  footer?: ReactNode
 }
 
 /** A saved question waiting for the delete confirmation: its place in the editor and its id. */
@@ -43,9 +45,10 @@ interface PendingDelete {
 /**
  * The registration form of the event: the title, the description and the custom questions (field name, input type, input values of a radio button
  * or a dropdown, required), in their order. Save sends the whole form (a question removed here is removed by the save); the trash icon of a saved
- * question deletes it at once after a confirmation, a new row is only taken out. The ids of the question rows are their place in the form (1 to 30).
+ * question deletes it at once after a confirmation, a new row is only taken out. A saved question keeps its database id (`questionId`, 0 for a new row); the order of the
+ * form is the order of the rows, which the API turns into the sort order.
  */
-export function RegistrationFormEditor({ eventId, form, canChange, pageTitle, active, handleRef, leading }: RegistrationFormEditorProps) {
+export function RegistrationFormEditor({ eventId, form, canChange, pageTitle, active, handleRef, leading, footer }: RegistrationFormEditorProps) {
   //#region Hooks
   const navigate = useNavigate()
   const save = useSaveRegistrationForm()
@@ -154,12 +157,12 @@ export function RegistrationFormEditor({ eventId, form, canChange, pageTitle, ac
       <FormSection id="sectionRegistrationForm" title="Registration">
         {leading}
         <FormGrid cols={2}>
-          <FormTextField control={control} id="txtRegistrationTitle" name="title" label="Form Title" autoFocus placeholder="Enter form title" maxLength={REGISTRATION_FIELD_LIMITS.title} disabled={!canChange} autoComplete="off" />
+          <FormTextField control={control} id="txtRegistrationTitle" name="title" label="Form Title" required autoFocus placeholder="Enter form title" maxLength={REGISTRATION_FIELD_LIMITS.title} disabled={!canChange} autoComplete="off" />
           <FormTextarea control={control} id="txtaRegistrationDescription" name="description" label="Form Description" placeholder="Enter form description" maxLength={REGISTRATION_FIELD_LIMITS.description} showCount rows={2} disabled={!canChange} />
         </FormGrid>
       </FormSection>
 
-      <FormSection id="sectionRegistrationQuestions" title="Questions">
+      <FormSection id="sectionRegistrationQuestions" title="Questions" footer={footer}>
         <SecondaryCard
           actions={
             <Show when={canEditQuestions}>
@@ -181,7 +184,7 @@ export function RegistrationFormEditor({ eventId, form, canChange, pageTitle, ac
               embedded
               exportFileName="registration-questions"
               emptyTitle="No Questions Yet"
-              emptyDescription="First Name, Last Name and Email are asked automatically, so add only the extra questions you need."
+              emptyDescription="First name, last name and email are asked automatically, so add only the extra questions you need."
             />
           </Stack>
         </SecondaryCard>
@@ -203,7 +206,7 @@ export function RegistrationFormEditor({ eventId, form, canChange, pageTitle, ac
         id="dlgDeleteRegistrationQuestion"
         open={toDelete !== null}
         title="Delete Question"
-        message={toDelete ? `The Question "${toDelete.label}" Will Be Deleted Now. This Cannot Be Undone.` : ''}
+        message={toDelete ? `The question "${toDelete.label}" will be deleted now. This cannot be undone.` : ''}
         confirmLabel="Delete"
         tone="danger"
         loading={removeQuestion.isPending}

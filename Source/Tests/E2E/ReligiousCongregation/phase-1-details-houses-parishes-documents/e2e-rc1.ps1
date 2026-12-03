@@ -143,7 +143,7 @@ try {
     # --- T2 edit ---
     $upd = Call 'PUT' 'MenCongregation/UpdateCongregation' @{ id = $m1; provinceId = $ids['v:ZM1']; arrivedOn = '1999-05-01'; status = 1; agreementSignedOn = '2000-01-01'; agreementValidTo = '2030-01-01'; contactName = 'Fr Contact'; contactEmail = 'contact@example.org'; contactPhone = '5550100'; notes = 'E2E notes' } $tokenA
     $row = Sql "SELECT CONCAT(ProvinceId, '|', ContactName, '|', CONVERT(char(10), AgreementValidTo, 23)) FROM dbo.CongregationPresence WHERE Id = $m1;" | Select-Object -First 1
-    Check 'T2a' 'UpdateCongregation answers 200 "Updated Successfully." and stores the fields' ($upd.Status -eq 200 -and $upd.Json.statusMessage -eq 'Updated Successfully.' -and "$row" -eq "$($ids['v:ZM1'])|Fr Contact|2030-01-01") "row=$row"
+    Check 'T2a' 'UpdateCongregation answers 200 "Updated successfully." and stores the fields' ($upd.Status -eq 200 -and $upd.Json.statusMessage -eq 'Updated successfully.' -and "$row" -eq "$($ids['v:ZM1'])|Fr Contact|2030-01-01") "row=$row"
     $noDate = Call 'PUT' 'MenCongregation/UpdateCongregation' @{ id = $m1; status = 2 } $tokenA
     $badAgreement = Call 'PUT' 'MenCongregation/UpdateCongregation' @{ id = $m1; status = 1; agreementSignedOn = '2020-01-02'; agreementValidTo = '2020-01-01' } $tokenA
     Check 'T2b' 'Withdrawn without a date and an agreement ending before signing answer 400 with the validator texts' ($noDate.Status -eq 400 -and $noDate.Raw -match 'Withdrawn On Is Required' -and $badAgreement.Status -eq 400 -and $badAgreement.Raw -match 'Agreement Valid To Cannot Be Before') ''
@@ -158,7 +158,7 @@ try {
     Check 'T3a' 'GetHouseOptions answers the 9 house types and no house yet' ($hopts.Status -eq 200 -and @($hopts.Json.resultData.houseTypes).Count -eq 9 -and @($hopts.Json.resultData.houses).Count -eq 0) ''
     $house = Call 'POST' 'MenCongregationHouse/SaveHouse' @{ presenceId = $m1; name = "$tag House"; houseTypeId = 2; parishId = $ids['pa:A1']; establishedOn = '1990-01-01'; city = 'Testville'; email = 'house@example.org'; isActive = $true } $tokenA
     $hid = [int]$house.Json.resultData
-    Check 'T3b' 'SaveHouse answers 201 "Saved Successfully."' ($house.Status -eq 201 -and $house.Json.statusMessage -eq 'Saved Successfully.' -and $hid -gt 0) "status=$($house.Status) $($house.Raw)"
+    Check 'T3b' 'SaveHouse answers 201 "Saved successfully."' ($house.Status -eq 201 -and $house.Json.statusMessage -eq 'Saved successfully.' -and $hid -gt 0) "status=$($house.Status) $($house.Raw)"
     $dupHouse = Call 'POST' 'MenCongregationHouse/SaveHouse' @{ presenceId = $m1; name = "$tag House"; houseTypeId = 2; isActive = $true } $tokenA
     Check 'T3c' 'A second house with the same name answers 409' ($dupHouse.Status -eq 409 -and $dupHouse.Json.statusMessage -eq 'A House With This Name Already Exists In This Congregation.') "status=$($dupHouse.Status)"
     $otherParish = Call 'POST' 'MenCongregationHouse/SaveHouse' @{ presenceId = $m1; name = "$tag House B"; houseTypeId = 2; parishId = $ids['pa:B1']; isActive = $true } $tokenA
@@ -169,7 +169,7 @@ try {
     Check 'T3f' 'GetHouses lists the house with its type and parish' ($hlist.Status -eq 200 -and $hlist.Json.resultData.totalCount -eq 1 -and $hlist.Json.resultData.items[0].houseTypeName -eq 'Friary' -and $hlist.Json.resultData.items[0].parishName -eq "$tag Parish A1") ''
     $hget = Call 'GET' "MenCongregationHouse/GetHouse?id=$hid" $null $tokenA
     $hupd = Call 'PUT' 'MenCongregationHouse/UpdateHouse' @{ id = $hid; name = "$tag House Renamed"; houseTypeId = 1; isActive = $true } $tokenA
-    Check 'T3g' 'GetHouse answers the house; UpdateHouse answers 200 "Updated Successfully."' ($hget.Status -eq 200 -and $hget.Json.resultData.email -eq 'house@example.org' -and $hupd.Status -eq 200 -and $hupd.Json.statusMessage -eq 'Updated Successfully.') "get=$($hget.Status) update=$($hupd.Status)"
+    Check 'T3g' 'GetHouse answers the house; UpdateHouse answers 200 "Updated successfully."' ($hget.Status -eq 200 -and $hget.Json.resultData.email -eq 'house@example.org' -and $hupd.Status -eq 200 -and $hupd.Json.statusMessage -eq 'Updated successfully.') "get=$($hget.Status) update=$($hupd.Status)"
     $hWomen = Call 'GET' "WomenCongregationHouse/GetHouse?id=$hid" $null $tokenA
     $hB = Call 'GET' "MenCongregationHouse/GetHouse?id=$hid" $null $tokenB
     Check 'T3h' 'The house read through the Women menu, or by diocese B, answers 404' ($hWomen.Status -eq 404 -and $hB.Status -eq 404) "women=$($hWomen.Status) dioceseB=$($hB.Status)"
@@ -203,7 +203,7 @@ try {
     $agreeServe = Call 'POST' 'MenCongregationParish/SaveParish' @{ presenceId = $m2; parishId = $ids['pa:A1']; linkKind = 1; startedOn = '2013-01-01'; agreementValidTo = '2020-01-01' } $tokenA
     Check 'T5h' 'Serves In on the Women menu answers 201; an agreement on a Serves In link answers 400' ($wServe.Status -eq 201 -and $agreeServe.Status -eq 400 -and $agreeServe.Raw -match 'Applies Only To An Entrusted Parish') "women=$($wServe.Status) agreement=$($agreeServe.Status)"
     $lupd = Call 'PUT' 'MenCongregationParish/UpdateParish' @{ id = $lid; linkKind = 1; startedOn = '2009-01-01'; notes = 'Updated' } $tokenA
-    Check 'T5i' 'UpdateParish answers 200 "Updated Successfully."' ($lupd.Status -eq 200 -and $lupd.Json.statusMessage -eq 'Updated Successfully.') "status=$($lupd.Status)"
+    Check 'T5i' 'UpdateParish answers 200 "Updated successfully."' ($lupd.Status -eq 200 -and $lupd.Json.statusMessage -eq 'Updated successfully.') "status=$($lupd.Status)"
     $early = Call 'PUT' 'MenCongregationParish/EndParish' @{ id = $eid; endedOn = '2011-01-01' } $tokenA
     $end = Call 'PUT' 'MenCongregationParish/EndParish' @{ id = $eid; endedOn = '2020-06-30' } $tokenA
     $end2 = Call 'PUT' 'MenCongregationParish/EndParish' @{ id = $eid; endedOn = '2020-07-01' } $tokenA
@@ -221,7 +221,7 @@ try {
     Check 'T6a' 'GetDocumentTypeOptions answers the 5 document types' ($types.Status -eq 200 -and @($types.Json.resultData).Count -eq 5) ''
     $doc = Upload 'MenCongregationDocument/SaveDocument' @{ presenceId = $m1; documentTypeId = 2; houseId = $hid; title = "$tag Consent"; documentDate = '2001-01-01'; validTo = '2031-01-01' } $pdf 'Bishop Consent.pdf' $tokenA
     $docId = [int]$doc.Json.resultData
-    Check 'T6b' 'Upload a PDF answers 201 "Saved Successfully."' ($doc.Status -eq 201 -and $doc.Json.statusMessage -eq 'Saved Successfully.' -and $docId -gt 0) "status=$($doc.Status) $($doc.Raw)"
+    Check 'T6b' 'Upload a PDF answers 201 "Saved successfully."' ($doc.Status -eq 201 -and $doc.Json.statusMessage -eq 'Saved successfully.' -and $docId -gt 0) "status=$($doc.Status) $($doc.Raw)"
     $stored = Sql "SELECT CONCAT(FileName, '|', ContentType, '|', SizeBytes) FROM dbo.CongregationDocument WHERE Id = $docId;" | Select-Object -First 1
     Check 'T6c' 'The row holds a server-chosen name, application/pdf and the size' ("$stored" -match '^[0-9a-f]{32}\.pdf\|application/pdf\|' + $pdf.Length + '$') "row=$stored"
     $fake = Upload 'MenCongregationDocument/SaveDocument' @{ presenceId = $m1; documentTypeId = 2; title = "$tag Fake" } $gif 'fake.pdf' $tokenA
@@ -248,14 +248,14 @@ try {
     # --- T8 deletes and the guard released ---
     $ddel = Call 'DELETE' "MenCongregationDocument/DeleteDocument?id=$docId" $null $tokenA
     $dlAfter = Download "MenCongregationDocument/GetDocumentFile?id=$docId" $tokenA
-    Check 'T8a' 'DeleteDocument answers 200 "Deleted Successfully." and the file is gone (404)' ($ddel.Status -eq 200 -and $ddel.Json.statusMessage -eq 'Deleted Successfully.' -and $dlAfter.Status -eq 404) "delete=$($ddel.Status) after=$($dlAfter.Status)"
+    Check 'T8a' 'DeleteDocument answers 200 "Deleted successfully." and the file is gone (404)' ($ddel.Status -eq 200 -and $ddel.Json.statusMessage -eq 'Deleted successfully.' -and $dlAfter.Status -eq 404) "delete=$($ddel.Status) after=$($dlAfter.Status)"
     $hdel = Call 'DELETE' "MenCongregationHouse/DeleteHouse?id=$hid" $null $tokenA
     $stillLinked = Call 'DELETE' "MenCongregation/DeleteCongregation?id=$m1" $null $tokenA
     Check 'T8b' 'DeleteHouse answers 200; the presence is still refused while parish links remain (409)' ($hdel.Status -eq 200 -and $stillLinked.Status -eq 409) "house=$($hdel.Status) presence=$($stillLinked.Status)"
     $l1 = Call 'DELETE' "MenCongregationParish/DeleteParish?id=$lid" $null $tokenA
     $l2 = Call 'DELETE' "MenCongregationParish/DeleteParish?id=$eid" $null $tokenA
     $pdel2 = Call 'DELETE' "MenCongregation/DeleteCongregation?id=$m1" $null $tokenA
-    Check 'T8c' 'DeleteParish answers 200 twice; with no child left the presence delete answers 200' ($l1.Status -eq 200 -and $l2.Status -eq 200 -and $pdel2.Status -eq 200 -and $pdel2.Json.statusMessage -eq 'Deleted Successfully.') "links=$($l1.Status),$($l2.Status) presence=$($pdel2.Status)"
+    Check 'T8c' 'DeleteParish answers 200 twice; with no child left the presence delete answers 200' ($l1.Status -eq 200 -and $l2.Status -eq 200 -and $pdel2.Status -eq 200 -and $pdel2.Json.statusMessage -eq 'Deleted successfully.') "links=$($l1.Status),$($l2.Status) presence=$($pdel2.Status)"
 }
 finally {
     $files = Sql "SELECT FileName FROM dbo.CongregationDocument x INNER JOIN dbo.CongregationPresence p ON p.Id = x.PresenceId INNER JOIN dbo.Diocese d ON d.Id = p.DioceseId WHERE d.Name LIKE N'$tag%' AND x.IsDeleted = 0;"

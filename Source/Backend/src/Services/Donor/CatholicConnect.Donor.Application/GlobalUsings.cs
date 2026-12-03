@@ -122,6 +122,7 @@ global using CatholicConnect.Donor.Infrastructure.Models.Output.EventShare;
 global using CatholicConnect.Donor.Infrastructure.Models.Output.Giving;
 global using CatholicConnect.Donor.Infrastructure.Models.Output.Group;
 global using CatholicConnect.Donor.Infrastructure.Models.Output.InHand;
+global using CatholicConnect.Donor.Infrastructure.Models.Output.Lookup;
 global using CatholicConnect.Donor.Infrastructure.Models.Output.Payment;
 global using CatholicConnect.Donor.Infrastructure.Models.Output.Subscription;
 global using CatholicConnect.Donor.Infrastructure.Models.Output.Wishlist;

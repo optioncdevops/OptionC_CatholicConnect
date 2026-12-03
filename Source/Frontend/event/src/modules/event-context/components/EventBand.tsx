@@ -1,14 +1,26 @@
 import { useEffect, useMemo, type ReactNode } from 'react'
-import { CalendarDays } from '@app/components/icons/fontAwesome'
+import { CalendarDays, ClipboardCheck, ClipboardList, FileText, Images, Megaphone, Ticket, UserCheck, Users, Wallet } from '@app/components/icons/fontAwesome'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { findActiveNavPath } from '@app/components/layout/navActive'
 import { EventHeaderSlot, Heading, Row, Stack, Text } from '@app/components/layout'
-import { Badge, Icon, PrimaryCard, Tabs, Tooltip, type TabItem } from '@app/components/ui'
+import { Badge, ButtonNavbar, Icon, PrimaryCard, Tooltip, type ButtonNavbarItem } from '@app/components/ui'
 import { useSession } from '@app/stores/sessionStore'
 import { formatDateTime } from '@app/utilities/dateFormat'
 import { useEventBand, useEventTabSwitches } from '../hooks/useEventBand'
 import { useLastEvent } from '../hooks/useLastEvent'
 import { BASIC_INFO_TAB, eventEditLink, eventTabLink, MERGED_TAB_ALIASES, toEventTabGroups } from '../utils/eventTabs'
+
+/** The icon at the end of each event button, by the id of the tab (an id with no icon here gets the file icon). */
+const TAB_ICONS: Record<string, ReactNode> = {
+  tabEventBasicInfo: <Icon as={ClipboardList} />,
+  tabEventChecklist: <Icon as={ClipboardCheck} />,
+  tabEventSpeakersAndSponsors: <Icon as={Users} />,
+  tabEventPhotosAndLiveStreaming: <Icon as={Images} />,
+  tabEventRegistrationSetup: <Icon as={Ticket} />,
+  tabEventRegistrations: <Icon as={UserCheck} />,
+  tabEventPromotions: <Icon as={Megaphone} />,
+  tabEventMoney: <Icon as={Wallet} />,
+}
 
 export interface EventBandProps {
   /** Id of the event name (`txtBudgetEventName`). */
@@ -44,7 +56,13 @@ export function EventBand({ id, eventId, name, children }: EventBandProps) {
   const isEditPage = /^\/events\/[^/]+\/edit$/.test(pathname)
   const active = isEditPage ? BASIC_INFO_TAB : findActiveNavPath(pathname, groups.flatMap((group) => group.pages.map((tab) => tab.key)), MERGED_TAB_ALIASES) ?? ''
   // One row: every page of every group, in the order of the groups (Event Basic Info first).
-  const tabs = groups.flatMap((group) => group.pages).map((tab): TabItem => (tab.parts ? { ...tab, label: <Tooltip text={tab.parts.join(', ')}><Text as="span">{tab.label}</Text></Tooltip> } : tab))
+  const tabs = groups.flatMap((group) => group.pages).map((tab): ButtonNavbarItem => ({
+    key: tab.key,
+    id: tab.id,
+    label: tab.parts ? <Tooltip text={tab.parts.join(', ')}>{tab.label}</Tooltip> : tab.label,
+    icon: TAB_ICONS[tab.id ?? ''] ?? <Icon as={FileText} />,
+    disabled: tab.disabled,
+  }))
   //#endregion
 
   //#region Effects
@@ -81,7 +99,7 @@ export function EventBand({ id, eventId, name, children }: EventBandProps) {
       {(tabs.length > 0 || children) && (
         <PrimaryCard id={`${id}TabCard`}>
           <Stack gap={3}>
-            {tabs.length > 0 && <Tabs id={`${id}Tabs`} items={tabs} value={active} onChange={handleTab} wrap />}
+            {tabs.length > 0 && <ButtonNavbar id={`${id}Tabs`} ariaLabel="Choose Event Page" items={tabs} value={active} onChange={handleTab} />}
             {children ? <EventHeaderSlot /> : null}
             {children}
           </Stack>

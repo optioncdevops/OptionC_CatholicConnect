@@ -104,7 +104,7 @@ export function BudgetsPanel({ eventId, pageTitle }: BudgetsPanelProps) {
           <StatCard label="Total Estimated" value={amountText(data?.totalEstimated ?? 0)} />
           <Show when={data?.targetAmount !== null && data?.targetAmount !== undefined}>
             <StatCard label="Fund Raised" value={amountText(data?.fundRaised ?? 0)} />
-            <StatCard label="Fund Raising Target" value={amountText(data?.targetAmount ?? 0)} />
+            <StatCard label="Fundraising Target" value={amountText(data?.targetAmount ?? 0)} />
           </Show>
           <StatCard label="Total Allotted" value={amountText(data?.totalAllotted ?? 0)} />
           <StatCard label="Total Expenses" value={amountText(data?.totalExpenses ?? 0)} />
@@ -141,7 +141,7 @@ export function BudgetsPanel({ eventId, pageTitle }: BudgetsPanelProps) {
           id="dlgDeleteBudget"
           open={toDelete.length > 0}
           title={toDelete.length > 1 ? 'Delete Budgets' : 'Delete Budget'}
-          message={toDelete.length === 1 ? `The Budget ${toDelete[0]?.name ?? ''} Will Be Deleted With Its Expenses And Attachments. This Cannot Be Undone.` : `${String(toDelete.length)} Budgets Will Be Deleted With Their Expenses And Attachments. This Cannot Be Undone.`}
+          message={toDelete.length === 1 ? `The budget ${toDelete[0]?.name ?? ''} Will be deleted with its expenses and attachments. This cannot be undone.` : `${String(toDelete.length)} budgets will be deleted with their expenses and attachments. This cannot be undone.`}
           confirmLabel="Delete"
           tone="danger"
           loading={remove.isPending}

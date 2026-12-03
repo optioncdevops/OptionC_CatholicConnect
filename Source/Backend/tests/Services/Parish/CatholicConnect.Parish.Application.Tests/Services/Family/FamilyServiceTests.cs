@@ -140,8 +140,8 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Family
         }
 
         [Theory]
-        [InlineData(FamilySaveStatus.Done, ErrorCodes.Success, "Updated Successfully.")]
-        [InlineData(FamilySaveStatus.NotFound, ErrorCodes.NotFound, "No Record Found.")]
+        [InlineData(FamilySaveStatus.Done, ErrorCodes.Success, "Updated successfully.")]
+        [InlineData(FamilySaveStatus.NotFound, ErrorCodes.NotFound, "No record found.")]
         [InlineData(FamilySaveStatus.EmailExists, ErrorCodes.Conflict, ParishMessages.FamilyEmailExists)]
         [InlineData(FamilySaveStatus.MissionParishInvalid, ErrorCodes.UnprocessableEntity, ParishMessages.FamilyMissionParishInvalid)]
         [InlineData(FamilySaveStatus.BaseCommunityInvalid, ErrorCodes.UnprocessableEntity, ParishMessages.BaseCommunityInvalid)]
@@ -189,8 +189,8 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Family
         }
 
         [Theory]
-        [InlineData(FamilySaveStatus.Done, ErrorCodes.Success, "Deleted Successfully.")]
-        [InlineData(FamilySaveStatus.NotFound, ErrorCodes.NotFound, "No Record Found.")]
+        [InlineData(FamilySaveStatus.Done, ErrorCodes.Success, "Deleted successfully.")]
+        [InlineData(FamilySaveStatus.NotFound, ErrorCodes.NotFound, "No record found.")]
         [InlineData(FamilySaveStatus.HasMembers, ErrorCodes.Conflict, ParishMessages.FamilyHasMembers)]
         [InlineData(FamilySaveStatus.BaseCommunityInvalid, ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed)]
         public async Task DeleteFamilyAsync_Outcome_ReturnsTheStatusAndMessage(FamilySaveStatus status, int code, string message)

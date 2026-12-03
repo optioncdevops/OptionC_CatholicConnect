@@ -77,7 +77,6 @@ partial class MatrimonyCertificateReport {
             this.lblTextOn = new DevExpress.XtraReports.UI.XRLabel();
             this.lblTextAt = new DevExpress.XtraReports.UI.XRLabel();
             this.lblTextPresence = new DevExpress.XtraReports.UI.XRLabel();
-            this.lblCaptionMinister = new DevExpress.XtraReports.UI.XRLabel();
             this.lblTextPeriod = new DevExpress.XtraReports.UI.XRLabel();
             this.lblCaptionFirstWitness = new DevExpress.XtraReports.UI.XRLabel();
             this.lblCaptionSecondWitness = new DevExpress.XtraReports.UI.XRLabel();
@@ -163,7 +162,6 @@ partial class MatrimonyCertificateReport {
             this.lblCaptionSecondWitness,
             this.lblCaptionFirstWitness,
             this.lblTextPeriod,
-            this.lblCaptionMinister,
             this.lblTextPresence,
             this.lblTextAt,
             this.lblTextOn,
@@ -682,19 +680,6 @@ partial class MatrimonyCertificateReport {
             this.lblTextPresence.Text = "in the presence of";
             this.lblTextPresence.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopCenter;
             this.lblTextPresence.WordWrap = false;
-            //
-            // lblCaptionMinister: the caption "MINISTER"
-            //
-            this.lblCaptionMinister.CanGrow = false;
-            this.lblCaptionMinister.Font = new DevExpress.Drawing.DXFont("Segoe UI", 9F, DevExpress.Drawing.DXFontStyle.Bold);
-            this.lblCaptionMinister.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(68)))), ((int)(((byte)(66)))), ((int)(((byte)(65)))));
-            this.lblCaptionMinister.LocationFloat = new DevExpress.Utils.PointFloat(447.81F, 707.02F);
-            this.lblCaptionMinister.Name = "lblCaptionMinister";
-            this.lblCaptionMinister.Padding = new DevExpress.XtraPrinting.PaddingInfo(0F, 0F, 0F, 0F, 100F);
-            this.lblCaptionMinister.SizeF = new System.Drawing.SizeF(89.36F, 22.73F);
-            this.lblCaptionMinister.Text = "MINISTER";
-            this.lblCaptionMinister.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopCenter;
-            this.lblCaptionMinister.WordWrap = false;
             //
             // lblTextPeriod: the full stop after the Minister rule
             //
@@ -1314,7 +1299,6 @@ partial class MatrimonyCertificateReport {
     private XRLabel lblTextOn;
     private XRLabel lblTextAt;
     private XRLabel lblTextPresence;
-    private XRLabel lblCaptionMinister;
     private XRLabel lblTextPeriod;
     private XRLabel lblCaptionFirstWitness;
     private XRLabel lblCaptionSecondWitness;

@@ -30,6 +30,12 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services
         /// <summary>Gets the input of the last ChangePasswordAsync call.</summary>
         public ChangePasswordDTO? PasswordChange { get; private set; }
 
+        /// <summary>Gets or sets a value indicating whether RecordLoginAsync throws (the other calls still answer).</summary>
+        public bool RecordLoginThrows { get; set; }
+
+        /// <summary>Gets the sign-ins recorded through RecordLoginAsync: the user and the client information of each call.</summary>
+        public List<(int UserId, SignInClientDTO? Client)> RecordedLogins { get; } = [];
+
         /// <summary>Records the password and returns the configured look-up, with PasswordMatches set as the procedure would set it.</summary>
         /// <param name="email">Ignored.</param>
         /// <param name="password">The typed password.</param>
@@ -97,6 +103,21 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services
             }
 
             return Task.FromResult(matches ? 1 : 0);
+        }
+
+        /// <summary>Records the sign-in, or throws when RecordLoginThrows is set.</summary>
+        /// <param name="userId">The user who signed in.</param>
+        /// <param name="client">The client address and browser.</param>
+        /// <returns>1.</returns>
+        public Task<int> RecordLoginAsync(int userId, SignInClientDTO? client)
+        {
+            if (RecordLoginThrows)
+            {
+                throw new InvalidOperationException("test");
+            }
+
+            RecordedLogins.Add((userId, client));
+            return Task.FromResult(1);
         }
     }
 

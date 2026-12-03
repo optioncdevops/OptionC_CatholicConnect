@@ -133,13 +133,19 @@ export default function PledgeConfirmPage() {
       )}
       {data && (
         <Form id="formConfirmDonation" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
-          <PledgeConfirmTable control={control} fields={fields} receivers={receivers} />
-          <FormActions>
-            <Show when={access.canWrite}>
-              <Button id="btnConfirmDonation" type="submit" variant="primary" startIcon={<Icon as={Check} />} loading={isSubmitting}>Confirm</Button>
-            </Show>
-            <Button id="btnCancelConfirmDonation" variant="outline" startIcon={<Icon as={X} />} onClick={handleCancel}>Cancel</Button>
-          </FormActions>
+          <PledgeConfirmTable
+            control={control}
+            fields={fields}
+            receivers={receivers}
+            footer={(
+              <FormActions variant="footer">
+                <Show when={access.canWrite}>
+                  <Button id="btnConfirmDonation" type="submit" variant="primary" startIcon={<Icon as={Check} />} loading={isSubmitting}>Confirm</Button>
+                </Show>
+                <Button id="btnCancelConfirmDonation" variant="outline" startIcon={<Icon as={X} />} onClick={handleCancel}>Cancel</Button>
+              </FormActions>
+            )}
+          />
         </Form>
       )}
     </Stack>

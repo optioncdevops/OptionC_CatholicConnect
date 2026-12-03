@@ -27,7 +27,7 @@ export function GroupMembersModal({ group, pageTitle, onClose }: GroupMembersMod
   const columns = useMemo<ColumnDef<GroupMember>[]>(() => [
     { id: 'name', header: 'Name', accessorKey: 'name' },
     { id: 'email', header: 'Email', accessorKey: 'email' },
-    { id: 'phone', header: 'Phone Number', accessorFn: (row) => formatPhoneMask(row.phoneNumber) || '-' },
+    { id: 'phone', header: 'Phone Number', accessorFn: (row) => formatPhoneMask(row.phoneNumber) || '-', meta: { nowrap: true } },
     ...(group?.isFamilyGroup ? [{ id: 'relation', header: 'Relation Type', accessorFn: (row: GroupMember) => row.relationTypeName || '-' }] : []),
     { id: 'status', header: 'Status', accessorKey: 'statusName' },
     { id: 'joinedOn', header: 'Joined On', accessorFn: (row) => formatDate(row.joinedOn) },

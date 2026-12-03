@@ -1,7 +1,7 @@
 namespace CatholicConnect.ParishAcutis.Application.Tests.Services.Diocese
 {
     /// <summary>
-    /// Tests of the bare identifier guard of <see cref="DioceseService"/>: an identifier below 1 answers BadRequest with "Invalid Request." before the repository is touched
+    /// Tests of the bare identifier guard of <see cref="DioceseService"/>: an identifier below 1 answers BadRequest with "Invalid request." before the repository is touched
     /// (the repository fake throws, so a call that reached it would answer InternalServerError).
     /// </summary>
     public class DioceseServiceBareIdTests

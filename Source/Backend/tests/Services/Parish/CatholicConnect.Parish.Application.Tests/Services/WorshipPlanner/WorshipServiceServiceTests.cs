@@ -145,7 +145,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.WorshipPlanner
             Assert.Empty(_logger.Entries);
         }
 
-        /// <summary>A saved service answers Created with "Saved Successfully." and the new identifier.</summary>
+        /// <summary>A saved service answers Created with "Saved successfully." and the new identifier.</summary>
         /// <returns>A task.</returns>
         [Fact]
         public async Task AddServiceAsync_Saved_ReturnsCreatedWithTheId()
@@ -157,7 +157,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.WorshipPlanner
 
             Assert.Equal(ErrorCodes.Created, result.StatusCode);
             Assert.Equal(ErrorMessages.SavedSuccessfully, result.StatusMessage);
-            Assert.Equal("Saved Successfully.", result.StatusMessage);
+            Assert.Equal("Saved successfully.", result.StatusMessage);
             Assert.Equal(15, result.ResultData);
             Assert.Same(input, _repository.ReceivedArgument);
             Assert.Equal([nameof(IWorshipServiceRepository.AddAsync)], _repository.Calls);
@@ -182,7 +182,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.WorshipPlanner
             Assert.Empty(_logger.Entries);
         }
 
-        /// <summary>A cloned service answers Created with "Saved Successfully." and the new identifier.</summary>
+        /// <summary>A cloned service answers Created with "Saved successfully." and the new identifier.</summary>
         /// <returns>A task.</returns>
         [Fact]
         public async Task CloneServiceAsync_Cloned_ReturnsCreatedWithTheId()
@@ -240,7 +240,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.WorshipPlanner
             Assert.All(results, result => Assert.Null(result.ResultData));
         }
 
-        /// <summary>A done update answers Success with "Updated Successfully." and passes the form.</summary>
+        /// <summary>A done update answers Success with "Updated successfully." and passes the form.</summary>
         /// <returns>A task.</returns>
         [Fact]
         public async Task UpdateServiceAsync_Done_ReturnsUpdatedAndPassesTheForm()
@@ -251,7 +251,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.WorshipPlanner
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(ErrorMessages.UpdatedSuccessfully, result.StatusMessage);
-            Assert.Equal("Updated Successfully.", result.StatusMessage);
+            Assert.Equal("Updated successfully.", result.StatusMessage);
             Assert.Null(result.ResultData);
             Assert.Same(input, _repository.ReceivedArgument);
             Assert.Equal([nameof(IWorshipServiceRepository.UpdateAsync)], _repository.Calls);
@@ -287,7 +287,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.WorshipPlanner
             Assert.Equal(ErrorMessages.SaveFailed, result.StatusMessage);
         }
 
-        /// <summary>A done delete answers Success with "Deleted Successfully." and passes the identifier.</summary>
+        /// <summary>A done delete answers Success with "Deleted successfully." and passes the identifier.</summary>
         /// <returns>A task.</returns>
         [Fact]
         public async Task DeleteServiceAsync_Done_ReturnsDeletedAndPassesTheId()
@@ -296,7 +296,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.WorshipPlanner
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(ErrorMessages.DeleteSuccess, result.StatusMessage);
-            Assert.Equal("Deleted Successfully.", result.StatusMessage);
+            Assert.Equal("Deleted successfully.", result.StatusMessage);
             Assert.Equal(3, _repository.ReceivedArgument);
             Assert.Equal([nameof(IWorshipServiceRepository.DeleteAsync)], _repository.Calls);
         }
@@ -454,8 +454,8 @@ namespace CatholicConnect.Parish.Application.Tests.Services.WorshipPlanner
             Assert.Equal(1, (int)WorshipPlannerSaveStatus.Done);
             Assert.Equal("Service Title Already Exists.", ParishMessages.WorshipServiceTitleExists);
             Assert.Equal("Another Worship Service Starts At This Date And Time.", ParishMessages.WorshipServiceStartTaken);
-            Assert.Equal("No Record Found.", ErrorMessages.NoRecordFound);
-            Assert.Equal("Failed To Save Record.", ErrorMessages.SaveFailed);
+            Assert.Equal("No record found.", ErrorMessages.NoRecordFound);
+            Assert.Equal("Failed to save record.", ErrorMessages.SaveFailed);
             Assert.Equal("Error while reading the worship planner of parish {ParishId}", ParishLogMessages.GetWorshipPlannerFailed);
             Assert.Equal("Error while saving the worship planner of parish {ParishId} by user {UserId}", ParishLogMessages.SaveWorshipPlannerFailed);
             Assert.Equal("Error while deleting worship planner item {Id} by user {UserId}", ParishLogMessages.DeleteWorshipPlannerFailed);

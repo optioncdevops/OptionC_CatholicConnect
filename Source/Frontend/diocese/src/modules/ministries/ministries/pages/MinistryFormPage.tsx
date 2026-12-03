@@ -1,13 +1,13 @@
 import { useCallback, useMemo, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Save, X } from '@app/components/icons/fontAwesome'
+import { CalendarClock, ListChecks, NotebookPen, Save, Users, X } from '@app/components/icons/fontAwesome'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormCheckbox, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, Icon, PageSpinner, Tabs } from '@app/components/ui'
+import { Alert, Button, ButtonNavbar, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { todayIsoDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -59,9 +59,9 @@ function MinistryForm({ kind }: { kind: MinistryKindConfig }) {
   const changeMembers = useCallback((rows: MinistryMemberRow[]) => { setValue('members', rows, { shouldDirty: true }) }, [setValue])
   const owner = activityOwnerFromKey(kind.key)
   const tabs = [
-    { key: 'members' as const, id: `tab${kind.label}Members`, label: 'Members' },
-    ...(kind.isAssociation && isEdit ? [{ key: 'processes' as const, id: 'tabAssociationProcess', label: 'Process' }] : []),
-    ...(isEdit ? [{ key: 'activities' as const, id: `tab${kind.label}Activities`, label: 'Activities' }, { key: 'meetings' as const, id: `tab${kind.label}Meetings`, label: 'Minutes Of Meeting' }] : []),
+    { key: 'members' as const, id: `tab${kind.label}Members`, label: 'Members', icon: <Icon as={Users} /> },
+    ...(kind.isAssociation && isEdit ? [{ key: 'processes' as const, id: 'tabAssociationProcess', label: 'Process', icon: <Icon as={ListChecks} /> }] : []),
+    ...(isEdit ? [{ key: 'activities' as const, id: `tab${kind.label}Activities`, label: 'Activities', icon: <Icon as={CalendarClock} /> }, { key: 'meetings' as const, id: `tab${kind.label}Meetings`, label: 'Minutes Of Meeting', icon: <Icon as={NotebookPen} /> }] : []),
   ]
   //#endregion
 
@@ -119,7 +119,7 @@ function MinistryForm({ kind }: { kind: MinistryKindConfig }) {
 
         <FormSection id={`section${kind.label}More`} title="More Details">
           <Stack gap={3}>
-            <Tabs id={`tabs${kind.label}`} items={tabs} value={tab} onChange={setTab} />
+            <ButtonNavbar id={`nav${kind.label}`} ariaLabel="Choose Section" items={tabs} value={tab} onChange={setTab} />
             <Show when={tab === 'members'}>
               <MinistryMembersTab kind={kind} rows={members} onChange={changeMembers} roles={options.data?.roles ?? []} establishedOn={establishedOn} canWrite={access.canWrite} bodyIsActive={isActive === '1'} />
             </Show>

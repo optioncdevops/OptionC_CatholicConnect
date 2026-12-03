@@ -1,4 +1,12 @@
-import type { PagedResult } from '@app/api/unwrapEnvelope'
+import type { PageQuery, PagedResult } from '@app/api/unwrapEnvelope'
+
+/** The query of the diocese list: the shared paging fields and the optional Customers Type filter (omitted = every category). */
+export interface DioceseListQuery extends PageQuery {
+  customersType?: number
+}
+
+/** The category of a diocese (Customers Type) as the API stores it: 1 Active Diocese, 2 Non - Active Diocese, 3 Former Diocese, 4 Temporarily Closed. */
+export type DioceseCustomersType = 1 | 2 | 3 | 4
 
 /** The administrator's gender as the API stores it: 0 male, 1 female. */
 export type DioceseAdminGender = 0 | 1
@@ -16,6 +24,8 @@ export interface DioceseSummary {
   city: string
   email: string
   isClosed: boolean
+  customersType: DioceseCustomersType
+  bishopName: string | null
   /** True when the diocese has parishes, vicariates or users other than its administrator: it cannot be deleted (409). */
   inUse: boolean
 }
@@ -46,6 +56,10 @@ export interface Diocese {
   fax: string | null
   website: string | null
   isClosed: boolean
+  customersType: DioceseCustomersType
+  bishopName: string | null
+  /** True when `bishopName` is the name of the bishop's account (the Diocese portal's bishop, else a Bishop-role account of the diocese): the form shows it read only. */
+  isBishopLinked: boolean
   hasLogo: boolean
   adminEmail: string | null
   adminFirstName: string | null
@@ -110,7 +124,8 @@ export interface DioceseInput {
   phone: string | null
   fax: string | null
   website: string | null
-  isClosed: boolean
+  customersType: DioceseCustomersType
+  bishopName: string | null
   /** A new logo (PNG or JPEG, within the file limits of the validator), or null to leave the logo as it is. */
   logo: File | null
 }
@@ -148,7 +163,8 @@ export interface DioceseFormValues {
   phone: string
   fax: string
   website: string
-  isClosed: boolean
+  customersType: string
+  bishopName: string
   adminFirstName: string
   adminLastName: string
   adminGender: string

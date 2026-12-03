@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react'
 import { cn } from '@app/utilities/cn'
-import { Tooltip } from './Tooltip'
+import { Tooltip, type TooltipProps } from './Tooltip'
 
 export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /** Accessible name: an icon-only control must have one. */
@@ -10,6 +10,8 @@ export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>
   tone?: 'neutral' | 'danger' | 'primary' | 'success' | 'warning' | 'info'
   /** A count shown on the corner (an unread count): nothing when it is missing or 0, `99+` above 99. Put the count in `label` too. */
   badge?: number
+  /** Where the tooltip shows; `group-right` puts it beside the whole row of icon buttons (a table row's actions). */
+  tooltipSide?: TooltipProps['side']
   ref?: Ref<HTMLButtonElement>
 }
 
@@ -33,9 +35,9 @@ const SIZE: Record<NonNullable<IconButtonProps['size']>, string> = {
   lg: 'size-10',
 }
 
-export function IconButton({ label, icon, size = 'md', tone = 'neutral', badge, className, type = 'button', ref, ...rest }: IconButtonProps) {
+export function IconButton({ label, icon, size = 'md', tone = 'neutral', badge, tooltipSide, className, type = 'button', ref, ...rest }: IconButtonProps) {
   return (
-    <Tooltip text={label}>
+    <Tooltip text={label} side={tooltipSide}>
       <button
         ref={ref}
         type={type}

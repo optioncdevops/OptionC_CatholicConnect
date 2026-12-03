@@ -3,7 +3,7 @@ namespace CatholicConnect.Event.API.Validators.Budget
     /// <summary>
     /// FluentValidation validator for BudgetDTO (add and update, decision P7-3): the name (1 to 100 characters), the category (a positive identifier; whether it is of
     /// the parish is a business rule of the procedure), the estimated cost and the fund allotted (0 to 99,999,999.99 with at most two decimals) and the notes (at most
-    /// 500). The fund allotted against the expenses is a business rule of the procedure.
+    /// 500) and the fund allotted, which cannot be more than the estimated cost (QA defect D48). The fund allotted against the expenses is a business rule of the procedure.
     /// </summary>
     public class BudgetDTOValidator: AbstractValidator<BudgetDTO>
     {
@@ -17,6 +17,7 @@ namespace CatholicConnect.Event.API.Validators.Budget
             RuleFor(input => input.CategoryId).GreaterThan(0).WithMessage(EventMessages.OperationsCategoryRequired);
             RuleFor(input => input.EstimatedAmount).InclusiveBetween(0, BudgetLimits.AmountMax).WithMessage(EventMessages.BudgetEstimatedInvalid).PrecisionScale(18, BudgetLimits.AmountScale, true).WithMessage(EventMessages.BudgetEstimatedInvalid);
             RuleFor(input => input.FundAllotted).InclusiveBetween(0, BudgetLimits.AmountMax).WithMessage(EventMessages.BudgetAllottedInvalid).PrecisionScale(18, BudgetLimits.AmountScale, true).WithMessage(EventMessages.BudgetAllottedInvalid);
+            RuleFor(input => input.FundAllotted).LessThanOrEqualTo(input => input.EstimatedAmount).WithMessage(EventMessages.BudgetAllottedOverEstimate).When(input => input.EstimatedAmount >= 0 && input.FundAllotted >= 0);
             RuleFor(input => input.Notes).MaximumLength(BudgetLimits.NotesMaxLength).WithMessage(EventMessages.OperationsNotesTooLong);
         }
     }

@@ -19,7 +19,7 @@ namespace CatholicConnect.Event.Application.Contracts.SupportData
         /// Validation Details: SupportDataQueryDTOValidator ran before the action; the request must carry a user.
         /// Business Logic: Passes the node, paging, search and sort on as given (the validator owns the limits).
         /// Repository Interaction: Calls ISupportDataRepository.GetSupportDataListAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the page; UnAuthorized; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the page; UnAuthorized; InternalServerError (logged).
         /// </remarks>
         /// <param name="query">The node, paging, search and sort values.</param>
         /// <returns>ResultArgs containing the page.</returns>
@@ -32,9 +32,9 @@ namespace CatholicConnect.Event.Application.Contracts.SupportData
         /// Purpose: Fill the edit form.
         /// Request Flow: SupportDataController.GetSupportDataById() -> ISupportDataService.GetSupportDataByIdAsync() -> ISupportDataRepository.GetSupportDataByIdAsync().
         /// Validation Details: SupportDataKeyDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: A row of another parish or of another node answers NotFound with "No Record Found.".
+        /// Business Logic: A row of another parish or of another node answers NotFound with "No record found.".
         /// Repository Interaction: Calls ISupportDataRepository.GetSupportDataByIdAsync().
-        /// Response Details: Success with "Data Retrieved Successfully."; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully."; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="key">The node and the row identifier.</param>
         /// <returns>ResultArgs containing the row.</returns>
@@ -49,7 +49,7 @@ namespace CatholicConnect.Event.Application.Contracts.SupportData
         /// Validation Details: CountryQueryDTOValidator ran before the action; the request must carry a user.
         /// Business Logic: Passes paging, search and sort on as given.
         /// Repository Interaction: Calls ISupportDataRepository.GetCountryListAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the page; UnAuthorized; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the page; UnAuthorized; InternalServerError (logged).
         /// </remarks>
         /// <param name="query">The paging, search and sort values.</param>
         /// <returns>ResultArgs containing the page.</returns>
@@ -64,7 +64,7 @@ namespace CatholicConnect.Event.Application.Contracts.SupportData
         /// Validation Details: StateQueryDTOValidator ran before the action; the request must carry a user.
         /// Business Logic: Passes the country filter, paging, search and sort on as given.
         /// Repository Interaction: Calls ISupportDataRepository.GetStateListAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the page; UnAuthorized; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the page; UnAuthorized; InternalServerError (logged).
         /// </remarks>
         /// <param name="query">The country filter, paging, search and sort values.</param>
         /// <returns>ResultArgs containing the page.</returns>
@@ -81,7 +81,7 @@ namespace CatholicConnect.Event.Application.Contracts.SupportData
         /// Purpose: Save the add form.
         /// Request Flow: SupportDataController.SaveSupportData() -> ISupportDataService.AddSupportDataAsync() -> ISupportDataRepository.AddSupportDataAsync().
         /// Validation Details: SupportDataDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Created with the new id and "Saved Successfully.", Conflict for a duplicate name.
+        /// Business Logic: Maps the procedure outcome: Created with the new id and "Saved successfully.", Conflict for a duplicate name.
         /// Repository Interaction: Calls ISupportDataRepository.AddSupportDataAsync().
         /// Response Details: Created; UnAuthorized; Conflict; InternalServerError (logged).
         /// </remarks>
@@ -100,7 +100,7 @@ namespace CatholicConnect.Event.Application.Contracts.SupportData
         /// Purpose: Save the edit form.
         /// Request Flow: SupportDataController.UpdateSupportData() -> ISupportDataService.UpdateSupportDataAsync() -> ISupportDataRepository.UpdateSupportDataAsync().
         /// Validation Details: SupportDataDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Success with "Updated Successfully.", NotFound for a row of another parish or node, Conflict for a duplicate name.
+        /// Business Logic: Maps the procedure outcome: Success with "Updated successfully.", NotFound for a row of another parish or node, Conflict for a duplicate name.
         /// Repository Interaction: Calls ISupportDataRepository.UpdateSupportDataAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; InternalServerError (logged).
         /// </remarks>
@@ -120,7 +120,7 @@ namespace CatholicConnect.Event.Application.Contracts.SupportData
         /// Purpose: The delete action of the grid.
         /// Request Flow: SupportDataController.DeleteSupportData() -> ISupportDataService.DeleteSupportDataAsync() -> ISupportDataRepository.DeleteSupportDataAsync().
         /// Validation Details: SupportDataKeyDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Answers the truth: Success with "Deleted Successfully.", NotFound, Conflict for a row that other records refer to.
+        /// Business Logic: Answers the truth: Success with "Deleted successfully.", NotFound, Conflict for a row that other records refer to.
         /// Repository Interaction: Calls ISupportDataRepository.DeleteSupportDataAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; InternalServerError (logged).
         /// </remarks>

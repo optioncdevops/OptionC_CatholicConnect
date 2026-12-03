@@ -13,7 +13,6 @@ import { failedDonationRoutes, givingRoutes } from '@modules/my-activities/givin
 import { groupRoutes } from '@modules/my-information/groups'
 import { membershipRoutes } from '@modules/my-information/organization'
 import { passwordPublicRoutes, passwordRoutes } from '@modules/password'
-import { paymentSettingsRoutes } from '@modules/payment-settings'
 import { placeholderRoutes } from '@modules/placeholder/routes'
 import { pledgeRoutes } from '@modules/pledges'
 import { failedDonationByRoleRoute, reportRoutes } from '@modules/reports'
@@ -44,7 +43,7 @@ export const router = createBrowserRouter([
       {
         path: '/',
         element: <AppLayout headerActions={<NotificationBell />} />,
-        children: [...dashboardRoutes, ...passwordRoutes, ...donorRoutes, ...groupRoutes, ...membershipRoutes, ...subscriptionRoutes, ...eventRoutes, ...categoryRoutes, ...donationRoutes, ...pledgeRoutes, ...commitmentRoutes, ...givingRoutes, ...wishlistRoutes, ...treeRoutes, ...feedbackRoutes, ...surveyRoutes, ...paymentSettingsRoutes, ...reportRoutes, { ...failedDonationByRoleRoute, children: failedDonationRoutes }, ...placeholderRoutes],
+        children: [...dashboardRoutes, ...passwordRoutes, ...donorRoutes, ...groupRoutes, ...membershipRoutes, ...subscriptionRoutes, ...eventRoutes, ...categoryRoutes, ...donationRoutes, ...pledgeRoutes, ...commitmentRoutes, ...givingRoutes, ...wishlistRoutes, ...treeRoutes, ...feedbackRoutes, ...surveyRoutes, ...reportRoutes, { ...failedDonationByRoleRoute, children: failedDonationRoutes }, ...placeholderRoutes],
       },
     ],
   },

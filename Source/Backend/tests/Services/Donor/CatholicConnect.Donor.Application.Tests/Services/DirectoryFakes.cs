@@ -110,15 +110,6 @@ namespace CatholicConnect.Donor.Application.Tests.Services
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Members);
         }
 
-        /// <summary>Returns an empty page.</summary>
-        /// <param name="query">The query.</param>
-        /// <returns>The page.</returns>
-        public Task<PagedResult<DonorRightResult>> GetRightsAsync(DonorQueryDTO query)
-        {
-            LastInput = query;
-            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(new PagedResult<DonorRightResult>());
-        }
-
         /// <summary>Returns the configured date range.</summary>
         /// <returns>The range.</returns>
         public Task<ListDateRangeResult> GetDateRangeAsync()
@@ -177,14 +168,14 @@ namespace CatholicConnect.Donor.Application.Tests.Services
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(new DonorSaveResult { Outcome = Outcome, UserId = input.DonorId });
         }
 
-        /// <summary>Returns a done outcome.</summary>
-        /// <param name="input">The rows.</param>
+        /// <summary>Records the input and returns the configured outcome.</summary>
+        /// <param name="input">The donor and the status.</param>
         /// <returns>The outcome.</returns>
-        public Task<AccessSaveResult> SaveRightsAsync(DonorAccessDTO input)
+        public Task<DonorSaveResult> ChangeStatusAsync(DonorStatusDTO input)
         {
             ArgumentNullException.ThrowIfNull(input);
             LastInput = input;
-            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(new AccessSaveResult { Outcome = 1, RowsAffected = input.Items.Count });
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(new DonorSaveResult { Outcome = Outcome, UserId = input.DonorId });
         }
 
         /// <summary>Returns the configured outcome.</summary>

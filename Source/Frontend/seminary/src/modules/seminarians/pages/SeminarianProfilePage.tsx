@@ -1,10 +1,10 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
-import { ArrowLeft, Check, Lock, Repeat, UserRound } from '@app/components/icons/fontAwesome'
+import { ArrowLeft, Briefcase, Check, Church, ClipboardCheck, FileText, Flag, GraduationCap, Handshake, History, Lock, Repeat, UserRound } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Grid, IdentityCard, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Avatar, Badge, Button, EmptyState, Icon, PageSpinner, PrimaryCard, SecondaryCard, TabPanel, Tabs } from '@app/components/ui'
+import { Alert, Avatar, Badge, Button, ButtonNavbar, EmptyState, Icon, PageSpinner, PrimaryCard, SecondaryCard } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useSeminarianProfile, useSimulateLeaveApproved } from '../hooks/useSeminarians'
 import type { ProfileTab } from '../types/Seminarians.types'
@@ -12,6 +12,19 @@ import { SEMINARIANS_PATHS, STATUS_TONE, tabsOf } from '../utils/seminariansUtil
 import { ChangeStatusModal } from './partials/ChangeStatusModal'
 import { DocumentsTab } from './partials/DocumentsTab'
 import { AcademicsTab, EvaluationsTab, FormationTab, HistoryTab, InternshipsTab, MilestonesTab, PersonalTab, SponsorTab } from './partials/ProfileTabs'
+
+/** The icon at the end of each profile button. */
+const PROFILE_TAB_ICONS: Record<string, ReactNode> = {
+  personal: <Icon as={UserRound} />,
+  sponsor: <Icon as={Handshake} />,
+  formation: <Icon as={Church} />,
+  evaluations: <Icon as={ClipboardCheck} />,
+  academics: <Icon as={GraduationCap} />,
+  internships: <Icon as={Briefcase} />,
+  milestones: <Icon as={Flag} />,
+  documents: <Icon as={FileText} />,
+  history: <Icon as={History} />,
+}
 
 const PAGE_TITLE = 'Seminarian Profile'
 
@@ -123,18 +136,16 @@ export default function SeminarianProfilePage() {
           </SecondaryCard>
         </Grid>
       </Show>
-      <Tabs id="tabsSeminarianProfile" value={shown} onChange={setTab} wrap items={tabs.map((item) => ({ key: item.key, id: `tab${item.label}`, label: item.label }))} />
-      <TabPanel tabsId="tabsSeminarianProfile" tabKey={shown} tabId={`tab${tabs.find((item) => item.key === shown)?.label ?? ''}`}>
-        <Show when={shown === 'personal'}><PersonalTab profile={profile} /></Show>
-        <Show when={shown === 'sponsor'}><SponsorTab profile={profile} /></Show>
-        <Show when={shown === 'formation'}><FormationTab profile={profile} /></Show>
-        <Show when={shown === 'evaluations'}><EvaluationsTab profile={profile} /></Show>
-        <Show when={shown === 'academics'}><AcademicsTab profile={profile} /></Show>
-        <Show when={shown === 'internships'}><InternshipsTab profile={profile} /></Show>
-        <Show when={shown === 'milestones'}><MilestonesTab profile={profile} /></Show>
-        <Show when={shown === 'documents'}><DocumentsTab profile={profile} /></Show>
-        <Show when={shown === 'history'}><HistoryTab profile={profile} /></Show>
-      </TabPanel>
+      <ButtonNavbar id="navSeminarianProfile" ariaLabel="Choose Section" value={shown} onChange={setTab} items={tabs.map((item) => ({ key: item.key, id: `tab${item.label}`, label: item.label, icon: PROFILE_TAB_ICONS[item.key] }))} />
+      <Show when={shown === 'personal'}><PersonalTab profile={profile} /></Show>
+      <Show when={shown === 'sponsor'}><SponsorTab profile={profile} /></Show>
+      <Show when={shown === 'formation'}><FormationTab profile={profile} /></Show>
+      <Show when={shown === 'evaluations'}><EvaluationsTab profile={profile} /></Show>
+      <Show when={shown === 'academics'}><AcademicsTab profile={profile} /></Show>
+      <Show when={shown === 'internships'}><InternshipsTab profile={profile} /></Show>
+      <Show when={shown === 'milestones'}><MilestonesTab profile={profile} /></Show>
+      <Show when={shown === 'documents'}><DocumentsTab profile={profile} /></Show>
+      <Show when={shown === 'history'}><HistoryTab profile={profile} /></Show>
       <ChangeStatusModal profile={profile} open={changing} onClose={() => { setChanging(false) }} />
     </Stack>
   )

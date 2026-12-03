@@ -20,7 +20,7 @@ namespace CatholicConnect.Event.Application.Services.Evaluation
         /// Validation Details: EvaluationQueryDTOValidator ran before the action; the request must carry a user.
         /// Business Logic: Passes the search, sort and paging as given.
         /// Repository Interaction: Calls ISurveyRepository.GetEvaluationListAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and a PagedResult of EvaluationRowResult; UnAuthorized; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and a PagedResult of EvaluationRowResult; UnAuthorized; InternalServerError (logged).
         /// </remarks>
         /// <param name="query">The paging, search and sort values.</param>
         /// <returns>ResultArgs containing the page.</returns>
@@ -61,7 +61,7 @@ namespace CatholicConnect.Event.Application.Services.Evaluation
         /// Business Logic: The form of the event is found as for the evaluation form; its results and the staff who answered (at most 100, newest first) are read for the event.
         /// No form answers NotFound with "No Evaluation Form Is Published For This Parish.".
         /// Repository Interaction: Calls ISurveyRepository.GetEvaluationFormAsync(), GetSurveyResultsAsync() and GetSurveyRespondentsAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and an EvaluationReportResult; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and an EvaluationReportResult; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="eventId">The event identifier.</param>
         /// <returns>ResultArgs containing the results.</returns>
@@ -121,7 +121,7 @@ namespace CatholicConnect.Event.Application.Services.Evaluation
         /// Business Logic: The form is the newest Published staff survey of the event, else of the parish; no form answers NotFound with
         /// "No Evaluation Form Is Published For This Parish.".
         /// Repository Interaction: Calls ISurveyRepository.GetEvaluationFormAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and an EvaluationFormResult; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and an EvaluationFormResult; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="eventId">The event identifier.</param>
         /// <returns>ResultArgs containing the form.</returns>
@@ -164,7 +164,7 @@ namespace CatholicConnect.Event.Application.Services.Evaluation
         /// Purpose: Save the evaluation form (the first save, or an update of the user's own answers).
         /// Request Flow: EvaluationController.SaveEvaluation() -> EvaluationService.SaveEvaluationAsync() -> ISurveyRepository.SaveEvaluationAsync().
         /// Validation Details: EvaluationAnswersDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Success with "Saved Successfully." (first save) or "Updated Successfully.", NotFound, Conflict for a survey that is not
+        /// Business Logic: Maps the procedure outcome: Success with "Saved successfully." (first save) or "Updated successfully.", NotFound, Conflict for a survey that is not
         /// Published, UnprocessableEntity for a required question left unanswered or an answer that is not one of the options.
         /// Repository Interaction: Calls ISurveyRepository.SaveEvaluationAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).

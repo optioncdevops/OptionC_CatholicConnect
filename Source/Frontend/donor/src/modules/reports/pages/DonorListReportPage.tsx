@@ -3,7 +3,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { NativeSelect } from '@app/components/form'
+import { Select } from '@app/components/formControls'
 import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert } from '@app/components/ui'
 import { formatDate, todayIsoDate } from '@app/utilities/dateFormat'
@@ -79,7 +79,7 @@ export default function DonorListReportPage() {
     { id: 'name', header: 'Donor Name', accessorFn: (row) => donorNameText(row.donorName, row.isOptionCUser) },
     { id: 'gender', header: 'Gender', accessorFn: (row) => orDash(row.genderName), enableSorting: false },
     { id: 'email', header: 'Email', accessorFn: (row) => orDash(row.email), enableSorting: false },
-    { id: 'phone', header: 'Phone Number', accessorFn: (row) => orDash(formatPhoneDisplay(row.phoneNumber)), enableSorting: false },
+    { id: 'phone', header: 'Phone Number', accessorFn: (row) => orDash(formatPhoneDisplay(row.phoneNumber)), enableSorting: false, meta: { nowrap: true } },
     { id: 'address', header: 'Address', accessorFn: (row) => orDash(row.address), enableSorting: false },
     { id: 'city', header: 'City', accessorFn: (row) => orDash(row.city), enableSorting: false },
     { id: 'state', header: 'State', accessorFn: (row) => orDash(row.stateName), enableSorting: false },
@@ -100,51 +100,52 @@ export default function DonorListReportPage() {
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(pickerError)}</Alert>
       </Show>
       <FilterBar actions={<ReportActions compact onRun={handleRun} onExport={handleExport} exporting={exportReport.isPending} />}>
-        <NativeSelect
+        <Select
           id="ddlDonorState"
           label="Donor State"
           placeholder="All"
           options={stateList}
           disabled={states.isLoading}
           value={values.stateId}
-          onChange={(e) => { change({ stateId: e.target.value }) }}
+          onChange={(value) => { change({ stateId: value ?? '' }) }}
         />
-        <NativeSelect
+        <Select
           id="ddlDonorStatus"
           label="Donor Status"
           placeholder="All"
-          options={[...DONOR_STATUS_OPTIONS]}
+          options={DONOR_STATUS_OPTIONS}
+          searchable={false}
           value={values.donorStatus}
-          onChange={(e) => { change({ donorStatus: e.target.value }) }}
+          onChange={(value) => { change({ donorStatus: value ?? '' }) }}
         />
         <ReportDateRange dateFrom={values.dateFrom} dateTo={values.dateTo} onChange={change} />
-        <NativeSelect
+        <Select
           id="ddlDonatedEventsCount"
           label="Donated Events Count"
           placeholder="All"
           options={eventsList}
           disabled={bounds.isLoading}
           value={values.eventsRange}
-          onChange={(e) => { change({ eventsRange: e.target.value }) }}
+          onChange={(value) => { change({ eventsRange: value ?? '' }) }}
         />
-        <NativeSelect
+        <Select
           id="ddlDonorAssociation"
           label="Donor's Association"
-          aria-description="Donor's Association With The Organization"
+          hint="Donor's Association With The Organization"
           placeholder="All"
           options={associationList}
           disabled={bounds.isLoading}
           value={values.associationYears}
-          onChange={(e) => { change({ associationYears: e.target.value }) }}
+          onChange={(value) => { change({ associationYears: value ?? '' }) }}
         />
-        <NativeSelect
+        <Select
           id="ddlFundsDonated"
           label="Funds Donated"
           placeholder="All"
           options={amountList}
           disabled={bounds.isLoading}
           value={values.amountRange}
-          onChange={(e) => { change({ amountRange: e.target.value }) }}
+          onChange={(value) => { change({ amountRange: value ?? '' }) }}
         />
       </FilterBar>
       <Show when={error}>

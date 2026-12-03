@@ -12,7 +12,7 @@ import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useUnsavedChangesGuard } from '@modules/event-context'
 import { useCreateTask, useTaskForm, useUpdateTask } from '../../hooks/useChecklist'
 import type { ChecklistForm, ChecklistFormValues } from '../../types/Checklist.types'
-import { TASK_STATUS_OPTIONS, dueDateValue, emptyTask, toFormValues, toInput, toLookupOptions } from '../../utils/checklistUtils'
+import { TASK_STATUS_OPTIONS, dueDateValue, emptyTask, toFormValues, toInput, toAssigneeOptions, toLookupOptions } from '../../utils/checklistUtils'
 import { CHECKLIST_FIELD_LIMITS, taskSchema } from '../../validators/Checklist.validator'
 
 /** The value of the Completed entry of the status select (not a stored status). */
@@ -51,7 +51,7 @@ function TaskForm({ eventId, form, canChange, pageTitle, onClose }: TaskFormProp
 
   //#region Functions
   const categoryOptions = useMemo(() => toLookupOptions(form.categories), [form.categories])
-  const contactOptions = useMemo(() => toLookupOptions(form.contacts), [form.contacts])
+  const assigneeOptions = useMemo(() => toAssigneeOptions(form.contacts, form.users), [form.contacts, form.users])
   // Completed is one more entry of the status list; it sets the completed flag and leaves the stored status as it was.
   const statusOptions = useMemo(() => [...TASK_STATUS_OPTIONS, { value: COMPLETED_VALUE, label: 'Completed' }], [])
   const changeStatus = (value: string | null) => {
@@ -91,7 +91,7 @@ function TaskForm({ eventId, form, canChange, pageTitle, onClose }: TaskFormProp
         <FormTextField control={control} id="txtTaskTitle" name="title" label="Task Name" required autoFocus placeholder="Enter task name" maxLength={CHECKLIST_FIELD_LIMITS.title} disabled={!canChange} />
         <FormTextField control={control} id="dtpTaskDueDate" name="dueDate" label="Due Date" type="date" placeholder="Select due date" min={isoDatePart(form.eventStartDate) || undefined} max={isoDatePart(form.eventEndDate) || undefined} hint="Between the start and end dates of the event." disabled={!canChange} />
         <FormSelect control={control} id="ddlTaskCategory" name="categoryId" label="Category" placeholder="Select category" options={categoryOptions} disabled={!canChange} />
-        <FormSelect control={control} id="ddlTaskAssignedContact" name="assignedContactId" label="Assigned To" placeholder="Select contact" options={contactOptions} disabled={!canChange} />
+        <FormSelect control={control} id="ddlTaskAssignee" name="assignee" label="Assigned To" placeholder="Select contact or user" options={assigneeOptions} disabled={!canChange} />
         <Select id="ddlTaskStatus" label="Task Status" clearable={false} options={statusOptions} value={isCompleted ? COMPLETED_VALUE : taskStatus} onChange={changeStatus} disabled={!canChange} />
       </FormGrid>
       <FormActions variant="centered">

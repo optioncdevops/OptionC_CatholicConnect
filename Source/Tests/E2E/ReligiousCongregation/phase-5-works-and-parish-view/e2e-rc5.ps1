@@ -131,7 +131,7 @@ try {
     $w1 = Call 'POST' 'MenCongregationWork/SaveWork' @{ presenceId = $pm; name = 'Zzrc5e High School'; workTypeId = 2; parishInstitutionId = $school; startedOn = '2001-09-01'; city = 'One Town'; website = 'https://school.example.org'; isActive = $true } $tokenA
     $workMen = [int]$w1.Json.resultData
     $dup = Call 'POST' 'MenCongregationWork/SaveWork' @{ presenceId = $pm; name = 'Zzrc5e High School'; workTypeId = 1; isActive = $true } $tokenA
-    Check 'T1b' 'Save Work 201 "Saved Successfully."; the same name again 409' ($w1.Status -eq 201 -and $w1.Json.statusMessage -eq 'Saved Successfully.' -and $workMen -gt 0 -and $dup.Status -eq 409 -and $dup.Json.statusMessage -eq 'A Work With This Name Already Exists In This Congregation.') "save=$($w1.Status) dup=$($dup.Status)"
+    Check 'T1b' 'Save Work 201 "Saved successfully."; the same name again 409' ($w1.Status -eq 201 -and $w1.Json.statusMessage -eq 'Saved successfully.' -and $workMen -gt 0 -and $dup.Status -eq 409 -and $dup.Json.statusMessage -eq 'A Work With This Name Already Exists In This Congregation.') "save=$($w1.Status) dup=$($dup.Status)"
     $wOther = Call 'POST' 'MenCongregationWork/SaveWork' @{ presenceId = $pm; name = 'Zzrc5e Elsewhere'; workTypeId = 1; parishId = $parishOther; isActive = $true } $tokenA
     $wNoName = Call 'POST' 'MenCongregationWork/SaveWork' @{ presenceId = $pm; name = ''; workTypeId = 1; isActive = $true } $tokenA
     $wBadSite = Call 'POST' 'MenCongregationWork/SaveWork' @{ presenceId = $pm; name = 'Zzrc5e Bad'; workTypeId = 1; website = 'school.example.org'; isActive = $true } $tokenA
@@ -142,7 +142,7 @@ try {
     Check 'T1d' 'Works list: the school located in Parish One (set from the institution), and the detail' ($list.Status -eq 200 -and $list.Json.resultData.totalCount -eq 1 -and $row.parishName -eq 'Zzrc5e Parish One' -and $row.parishInstitutionName -eq 'Zzrc5e School' -and $row.workTypeName -eq 'High School' -and $one.Json.resultData.website -eq 'https://school.example.org') "total=$($list.Json.resultData.totalCount) parish=$($row.parishName)"
     $up = Call 'PUT' 'MenCongregationWork/UpdateWork' @{ id = $workMen; name = 'Zzrc5e High School'; workTypeId = 2; parishInstitutionId = $school; startedOn = '2001-09-01'; city = 'One Town'; phone = '5550101'; isActive = $true } $tokenA
     $wrongType = Call 'GET' "WomenCongregationWork/GetWork?id=$workMen" $null $tokenA
-    Check 'T1e' 'Update Work 200 "Updated Successfully."; the work from the Women menu 404' ($up.Status -eq 200 -and $up.Json.statusMessage -eq 'Updated Successfully.' -and $wrongType.Status -eq 404) "update=$($up.Status) women=$($wrongType.Status)"
+    Check 'T1e' 'Update Work 200 "Updated successfully."; the work from the Women menu 404' ($up.Status -eq 200 -and $up.Json.statusMessage -eq 'Updated successfully.' -and $wrongType.Status -eq 404) "update=$($up.Status) women=$($wrongType.Status)"
     $w2 = Call 'POST' 'WomenCongregationWork/SaveWork' @{ presenceId = $pw; name = 'Zzrc5e Clinic'; workTypeId = 5; parishId = $parish2; isActive = $true } $tokenA
     $workWomen = [int]$w2.Json.resultData
     $w3 = Call 'POST' 'WomenCongregationWork/SaveWork' @{ presenceId = $px; name = 'Zzrc5e Retreat'; workTypeId = 6; isActive = $true } $tokenA
@@ -172,7 +172,7 @@ try {
     Check 'T3a' 'The profile counts 1 work; a presence with only a work cannot be deleted (409, the works text)' ($prof.Json.resultData.workCount -eq 1 -and $delPresence.Status -eq 409 -and $delPresence.Json.statusMessage -eq 'This Congregation Has Houses, Members, Parishes, Documents Or Works And Cannot Be Deleted.') "works=$($prof.Json.resultData.workCount) delete=$($delPresence.Status)"
     $delWork = Call 'DELETE' "WomenCongregationWork/DeleteWork?id=$workOnly" $null $tokenA
     $delPresence2 = Call 'DELETE' "WomenCongregation/DeleteCongregation?id=$px" $null $tokenA
-    Check 'T3b' 'After the work is deleted (200 "Deleted Successfully.") the presence delete succeeds' ($delWork.Status -eq 200 -and $delWork.Json.statusMessage -eq 'Deleted Successfully.' -and $delPresence2.Status -eq 200) "work=$($delWork.Status) presence=$($delPresence2.Status)"
+    Check 'T3b' 'After the work is deleted (200 "Deleted successfully.") the presence delete succeeds' ($delWork.Status -eq 200 -and $delWork.Json.statusMessage -eq 'Deleted successfully.' -and $delPresence2.Status -eq 200) "work=$($delWork.Status) presence=$($delPresence2.Status)"
 
     # --- T4 Parish view (RC12) ---
     $link = Call 'POST' 'WomenCongregationParish/SaveParish' @{ presenceId = $pw; parishId = $parish1; linkKind = 1; startedOn = $start } $tokenA

@@ -64,9 +64,9 @@ export function UsersTable({ canChange, pageTitle }: UsersTableProps) {
     {
       id: 'organization',
       header: 'Organization',
-      accessorFn: (row) => (row.isHomeOrganization ? 'Home' : 'Member'),
+      accessorFn: (row) => row.organizationName || (row.isHomeOrganization ? 'Home' : 'Member'),
       enableSorting: false,
-      cell: ({ row }) => (row.original.isHomeOrganization ? <Badge tone="success" dot>Home</Badge> : <Badge tone="neutral" dot>Member</Badge>),
+      cell: ({ row }) => (row.original.organizationName || (row.original.isHomeOrganization ? <Badge tone="success" dot>Home</Badge> : <Badge tone="neutral" dot>Member</Badge>)),
     },
     actionsColumn<StaffUser>((row) => {
       const formState: UserFormState = { id: row.userId }
@@ -103,7 +103,7 @@ export function UsersTable({ canChange, pageTitle }: UsersTableProps) {
         id="dlgDeleteUser"
         open={toDelete !== null}
         title="Delete User"
-        message={toDelete ? `The User ${userName(toDelete)} Will Be Deleted And Can No Longer Sign In. This Cannot Be Undone.` : ''}
+        message={toDelete ? `The user ${userName(toDelete)} will be deleted and can no longer sign in. This cannot be undone.` : ''}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

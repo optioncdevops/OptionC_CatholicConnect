@@ -75,7 +75,7 @@ namespace CatholicConnect.Event.Application.Tests.Services.Role
             var result = await Service().GetRoleByIdAsync(0);
 
             Assert.Equal(ErrorCodes.BadRequest, result.StatusCode);
-            Assert.Equal("Role Is Invalid.", result.StatusMessage);
+            Assert.Equal("Role is invalid.", result.StatusMessage);
             Assert.Empty(_repository.CallNames);
         }
 
@@ -142,9 +142,9 @@ namespace CatholicConnect.Event.Application.Tests.Services.Role
         }
 
         [Theory]
-        [InlineData(RoleSaveStatus.NameExists, ErrorCodes.Conflict, "A Role With This Name Already Exists.")]
-        [InlineData(RoleSaveStatus.ValueRejected, ErrorCodes.UnprocessableEntity, "Role Name Is Required And Must Be At Most 50 Characters.")]
-        [InlineData(RoleSaveStatus.NotFound, ErrorCodes.NotFound, "No Record Found.")]
+        [InlineData(RoleSaveStatus.NameExists, ErrorCodes.Conflict, "A role with this name already exists.")]
+        [InlineData(RoleSaveStatus.ValueRejected, ErrorCodes.UnprocessableEntity, "Role name is required and must be at most 50 characters.")]
+        [InlineData(RoleSaveStatus.NotFound, ErrorCodes.NotFound, "No record found.")]
         public async Task AddRoleAsync_Refused_MapsTheOutcome(RoleSaveStatus status, int code, string message)
         {
             _repository.Outcome = new ContentSaveResult { Result = (int)status };
@@ -190,10 +190,10 @@ namespace CatholicConnect.Event.Application.Tests.Services.Role
         }
 
         [Theory]
-        [InlineData(RoleSaveStatus.NotFound, ErrorCodes.NotFound, "No Record Found.")]
-        [InlineData(RoleSaveStatus.BuiltIn, ErrorCodes.Forbidden, "The Event Manager Role Cannot Be Changed Or Deleted.")]
-        [InlineData(RoleSaveStatus.NameExists, ErrorCodes.Conflict, "A Role With This Name Already Exists.")]
-        [InlineData(RoleSaveStatus.ValueRejected, ErrorCodes.UnprocessableEntity, "Role Name Is Required And Must Be At Most 50 Characters.")]
+        [InlineData(RoleSaveStatus.NotFound, ErrorCodes.NotFound, "No record found.")]
+        [InlineData(RoleSaveStatus.BuiltIn, ErrorCodes.Forbidden, "The event manager role cannot be changed or deleted.")]
+        [InlineData(RoleSaveStatus.NameExists, ErrorCodes.Conflict, "A role with this name already exists.")]
+        [InlineData(RoleSaveStatus.ValueRejected, ErrorCodes.UnprocessableEntity, "Role name is required and must be at most 50 characters.")]
         public async Task UpdateRoleAsync_Refused_MapsTheOutcome(RoleSaveStatus status, int code, string message)
         {
             _repository.Outcome = new ContentSaveResult { Result = (int)status };
@@ -210,7 +210,7 @@ namespace CatholicConnect.Event.Application.Tests.Services.Role
             var result = await Service().UpdateRoleAsync(0, new RoleDTO());
 
             Assert.Equal(ErrorCodes.BadRequest, result.StatusCode);
-            Assert.Equal("Role Is Invalid.", result.StatusMessage);
+            Assert.Equal("Role is invalid.", result.StatusMessage);
             Assert.Empty(_repository.CallNames);
         }
 
@@ -244,9 +244,9 @@ namespace CatholicConnect.Event.Application.Tests.Services.Role
         }
 
         [Theory]
-        [InlineData(RoleSaveStatus.NotFound, ErrorCodes.NotFound, "No Record Found.")]
-        [InlineData(RoleSaveStatus.BuiltIn, ErrorCodes.Forbidden, "The Event Manager Role Cannot Be Changed Or Deleted.")]
-        [InlineData(RoleSaveStatus.InUse, ErrorCodes.Conflict, "This Role Is Assigned To Users And Cannot Be Deleted.")]
+        [InlineData(RoleSaveStatus.NotFound, ErrorCodes.NotFound, "No record found.")]
+        [InlineData(RoleSaveStatus.BuiltIn, ErrorCodes.Forbidden, "The event manager role cannot be changed or deleted.")]
+        [InlineData(RoleSaveStatus.InUse, ErrorCodes.Conflict, "This role is assigned to users and cannot be deleted.")]
         public async Task DeleteRoleAsync_Refused_MapsTheOutcome(RoleSaveStatus status, int code, string message)
         {
             _repository.Outcome = new ContentSaveResult { Result = (int)status };

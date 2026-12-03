@@ -18,9 +18,11 @@ namespace CatholicConnect.ParishAcutis.API.Validators.Diocese
             RuleFor(input => input.Code).NotEmpty().WithMessage(ParishAcutisMessages.DioceseCodeRequired).MaximumLength(DioceseLimits.CodeMaxLength).WithMessage(ParishAcutisMessages.DioceseCodeTooLong);
             RuleFor(input => input.Name).NotEmpty().WithMessage(ParishAcutisMessages.DioceseNameRequired).MaximumLength(DioceseLimits.NameMaxLength).WithMessage(ParishAcutisMessages.DioceseNameTooLong);
             RuleFor(input => input.Motto).MaximumLength(DioceseLimits.MottoMaxLength).WithMessage(ParishAcutisMessages.MottoTooLong);
-            RuleFor(input => input.StartedOn).NotNull().WithMessage(ParishAcutisMessages.StartDateRequired).Must(date => date <= DateTime.UtcNow.AddHours(DioceseLimits.LatestUtcOffsetHours).Date).WithMessage(ParishAcutisMessages.StartDateInFuture);
-            RuleFor(input => input.EstablishedOn).NotNull().WithMessage(ParishAcutisMessages.EstablishmentDateRequired).Must(date => date <= DateTime.UtcNow.AddHours(DioceseLimits.LatestUtcOffsetHours).Date).WithMessage(ParishAcutisMessages.EstablishmentDateInFuture);
+            RuleFor(input => input.StartedOn).Must(date => date <= DateTime.UtcNow.AddHours(DioceseLimits.LatestUtcOffsetHours).Date).WithMessage(ParishAcutisMessages.StartDateInFuture).When(input => input.StartedOn.HasValue);
+            RuleFor(input => input.EstablishedOn).Must(date => date <= DateTime.UtcNow.AddHours(DioceseLimits.LatestUtcOffsetHours).Date).WithMessage(ParishAcutisMessages.EstablishmentDateInFuture).When(input => input.EstablishedOn.HasValue);
             RuleFor(input => input.EstablishedOn).GreaterThanOrEqualTo(input => input.StartedOn).WithMessage(ParishAcutisMessages.EstablishmentDateBeforeStart).When(input => input.StartedOn.HasValue && input.EstablishedOn.HasValue);
+            RuleFor(input => input.BishopName).MaximumLength(DioceseLimits.BishopNameMaxLength).WithMessage(ParishAcutisMessages.BishopNameTooLong);
+            RuleFor(input => input.CustomersType).IsInEnum().WithMessage(ParishAcutisMessages.CustomersTypeInvalid);
             RuleFor(input => input.AddressLine1).NotEmpty().WithMessage(ParishAcutisMessages.Address1Required).MaximumLength(DioceseLimits.AddressMaxLength).WithMessage(ParishAcutisMessages.Address1TooLong);
             RuleFor(input => input.AddressLine2).MaximumLength(DioceseLimits.AddressMaxLength).WithMessage(ParishAcutisMessages.Address2TooLong);
             RuleFor(input => input.City).NotEmpty().WithMessage(ParishAcutisMessages.CityRequired).MaximumLength(DioceseLimits.CityMaxLength).WithMessage(ParishAcutisMessages.CityTooLong);
@@ -104,6 +106,7 @@ namespace CatholicConnect.ParishAcutis.API.Validators.Diocese
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
             Include(new PagedQueryDTOValidator());
+            RuleFor(input => input.CustomersType).IsInEnum().WithMessage(ParishAcutisMessages.CustomersTypeInvalid).When(input => input.CustomersType.HasValue);
         }
     }
 

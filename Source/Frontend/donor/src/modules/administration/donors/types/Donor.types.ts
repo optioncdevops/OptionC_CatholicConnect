@@ -3,13 +3,7 @@ import type { PageQuery, PagedResult } from '@app/api/unwrapEnvelope'
 /** The role ids the donor screens use: an Admin of the organisation (2) and a donor (3). */
 export type DonorRoleId = 2 | 3
 
-/** A row of the donor list (`Donor/GetList`): members of the token's organisation with access, Admins included. */
-/** `Donor/GetDateRange`: the earliest and latest joined date (MemberSince) of the listed donors (the default of the Joined Date From / To filter), null when there is none. */
-export interface DonorDateRange {
-  dateFrom: string | null
-  dateTo: string | null
-}
-
+/** A row of the donor list (`Donor/GetList`): members of the token's organisation, Admins and inactive members included. */
 export interface DonorSummary {
   userId: number
   firstName: string
@@ -21,6 +15,8 @@ export interface DonorSummary {
   roleId: number
   isDmsRoleChanged: boolean
   joinedDate: string | null
+  /** False for a member who cannot sign in to the organisation (deactivated). */
+  isActive: boolean
 }
 
 /** The query of the donor list: the paged query plus the join-date range (`yyyy-MM-dd`). */
@@ -102,6 +98,8 @@ export interface DonorProfileInput {
 export interface DonorCreateInput extends DonorProfileInput {
   email: string
   password: string
+  /** The role of the new member: 2 Admin or 3 Donor. */
+  roleId: DonorRoleId
 }
 
 /** The body of `Donor/Update`: no e-mail and no password. */
@@ -119,6 +117,12 @@ export interface DonorCreated {
 export interface DonorPasswordInput {
   donorId: number
   newPassword: string
+}
+
+/** The body of `Donor/ChangeStatus`: activate (true) or deactivate (false) a donor. */
+export interface DonorStatusInput {
+  donorId: number
+  isActive: boolean
 }
 
 /** The body of `Donor/ChangeRole` (2 promote, 3 demote). */
@@ -177,25 +181,6 @@ export interface DonorGroupMember {
   isGroupAdmin: boolean
 }
 
-/** A row of `Donor/GetRights` (role-3 members who have signed in once). */
-export interface DonorRight {
-  userId: number
-  name: string
-  email: string
-  isDmsAccess: boolean
-}
-
-/** One changed row of the Donor Rights page. */
-export interface DonorRightItem {
-  userId: number
-  isDmsAccess: boolean
-}
-
-/** The body of `Donor/SaveRights`. */
-export interface DonorRightsInput {
-  items: DonorRightItem[]
-}
-
 /** An entry of a look-up list (`Lookup/GetStates`, `Lookup/GetCountries`). */
 export interface LookupItem {
   id: number
@@ -238,6 +223,8 @@ export interface DonorFormValues {
   interests: string
   password: string
   confirmPassword: string
+  /** The role chosen on Add Donor ('2' Admin, '3' Donor); not used by the edit and My Profile. */
+  roleId: string
   photo: File[]
 }
 
@@ -247,7 +234,7 @@ export interface DonorPasswordFormValues {
   confirmPassword: string
 }
 
-/** The 19 columns of an import row as text (`DonorImport/Validate` answers them normalised: dates MM/dd/yyyy, gender M / F / O, numbers as digits, state code in upper case). */
+/** The 20 columns of an import row as text (`DonorImport/Validate` answers them normalised: dates MM/dd/yyyy, gender M / F / O, numbers as digits, state code in upper case, country name). */
 export interface DonorImportFields {
   firstName: string
   lastName: string
@@ -261,6 +248,7 @@ export interface DonorImportFields {
   physicalCity: string
   physicalState: string
   physicalZipCode: string
+  physicalCountry: string
   homeNumber: string
   workNumber: string
   educationLevel: string
@@ -270,7 +258,7 @@ export interface DonorImportFields {
   interests: string
 }
 
-/** A row of the import as `DonorImport/Commit` takes it: the worksheet row and the 19 columns. */
+/** A row of the import as `DonorImport/Commit` takes it: the worksheet row and the 20 columns. */
 export interface DonorImportRow extends DonorImportFields {
   rowNumber: number
 }
@@ -307,15 +295,3 @@ export interface DonorImportCommitted {
   skippedCount: number
 }
 
-/** A row of the Revert Last Import list (`DonorImport/GetRevertList`). */
-export interface DonorRevertItem {
-  userId: number
-  name: string
-  email: string
-}
-
-/** The answer of `DonorImport/Revert`. */
-export interface DonorImportReverted {
-  outcome: number
-  revertedCount: number
-}

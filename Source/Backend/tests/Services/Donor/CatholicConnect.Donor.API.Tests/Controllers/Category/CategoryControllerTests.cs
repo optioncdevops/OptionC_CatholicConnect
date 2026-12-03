@@ -24,7 +24,7 @@ namespace CatholicConnect.Donor.API.Tests.Controllers.Category
         [Fact]
         public void Inputs_CarryNoUserOrOrganization()
         {
-            Type[] inputs = [typeof(CategoryCreateDTO), typeof(CategoryUpdateDTO), typeof(CategoryQueryDTO)];
+            Type[] inputs = [typeof(CategoryCreateDTO), typeof(CategoryUpdateDTO), typeof(CategoryQueryDTO), typeof(CategoryStatusDTO)];
 
             Assert.DoesNotContain(inputs.SelectMany(type => type.GetProperties()), property => property.Name is "UserId" or "OrgId" or "OrganizationId" or "IsGlobal");
         }
@@ -35,6 +35,7 @@ namespace CatholicConnect.Donor.API.Tests.Controllers.Category
         [InlineData(nameof(CategoryController.GetPicker), typeof(HttpGetAttribute))]
         [InlineData(nameof(CategoryController.Create), typeof(HttpPostAttribute))]
         [InlineData(nameof(CategoryController.Update), typeof(HttpPutAttribute))]
+        [InlineData(nameof(CategoryController.ChangeStatus), typeof(HttpPutAttribute))]
         [InlineData(nameof(CategoryController.Delete), typeof(HttpDeleteAttribute))]
         public void Actions_HaveTheirVerb(string action, Type verb)
         {
@@ -44,7 +45,7 @@ namespace CatholicConnect.Donor.API.Tests.Controllers.Category
         [Fact]
         public async Task GetList_ServiceSucceeds_ReturnsOkAndPassesTheQuery()
         {
-            var query = new CategoryQueryDTO { IncludeDeleted = true };
+            var query = new CategoryQueryDTO { Search = "Books" };
 
             var result = await Controller().GetList(query);
 
@@ -106,14 +107,30 @@ namespace CatholicConnect.Donor.API.Tests.Controllers.Category
         [Theory]
         [InlineData(ErrorCodes.Success, StatusCodes.Status200OK)]
         [InlineData(ErrorCodes.NotFound, StatusCodes.Status404NotFound)]
-        public async Task Delete_ServiceStatus_BecomesTheHttpStatus(int status, int http)
+        public async Task ChangeStatus_ServiceStatus_BecomesTheHttpStatus(int status, int http)
         {
             _service.Answer = new ResultArgs { StatusCode = status, StatusMessage = ErrorMessages.Success };
+            var input = new CategoryStatusDTO { CategoryId = 17, IsActive = true };
+
+            var result = await Controller().ChangeStatus(input);
+
+            Assert.Equal(http, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(ICategoryService.ChangeStatusAsync)], _service.Calls);
+            Assert.Same(input, _service.LastArguments[0]);
+        }
+
+        [Theory]
+        [InlineData(ErrorCodes.Success, StatusCodes.Status200OK)]
+        [InlineData(ErrorCodes.NotFound, StatusCodes.Status404NotFound)]
+        public async Task Delete_ServiceStatus_BecomesTheHttpStatus(int status, int http)
+        {
+            _service.Answer = new ResultArgs { StatusCode = status, StatusMessage = ErrorMessages.DeleteSuccess };
 
             var result = await Controller().Delete(17);
 
             Assert.Equal(http, ActionResults.StatusOf(result));
-            Assert.Equal([17], _service.LastArguments);
+            Assert.Equal([nameof(ICategoryService.DeleteAsync)], _service.Calls);
+            Assert.Equal(17, _service.LastArguments[0]);
         }
     }
 }

@@ -45,7 +45,7 @@ export function InHandDonationsTable({ filter, pageTitle, onOpenDonor }: InHandD
         : orDash(row.original.donorName)),
     },
     { id: 'email', header: 'Email', accessorFn: (row) => orDash(row.email), enableSorting: false },
-    { id: 'phone', header: 'Phone Number', accessorFn: (row) => orDash(formatPhoneDisplay(row.phoneNumber)), enableSorting: false },
+    { id: 'phone', header: 'Phone Number', accessorFn: (row) => orDash(formatPhoneDisplay(row.phoneNumber)), enableSorting: false, meta: { nowrap: true } },
     { id: 'inKind', header: 'In Kind', accessorFn: (row) => yesNo(row.isInKind), enableSorting: false },
     { id: 'gift', header: 'Gift', accessorFn: (row) => orDash(row.giftName), enableSorting: false },
     { id: 'description', header: 'Description', accessorFn: (row) => orDash(row.description), enableSorting: false },

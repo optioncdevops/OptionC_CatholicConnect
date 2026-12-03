@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
+import { ClipboardCheck, CreditCard } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { Show, Stack } from '@app/components/layout'
-import { Button, ConfirmDialog, Modal, Tabs } from '@app/components/ui'
+import { Button, ButtonNavbar, ConfirmDialog, Icon, Modal } from '@app/components/ui'
 import { useSession } from '@app/stores/sessionStore'
 import { useDashboardFailedDonations, useDashboardWishlistCount } from '../../hooks/useDashboard'
 import { noticeKey, useDashboardNotices } from '../../hooks/useDashboardNotices'
@@ -14,9 +15,9 @@ interface DonorSessionDialogsProps {
 
 type FailedTab = 'online' | 'cheques'
 
-const TABS: { key: FailedTab; id: string; label: string }[] = [
-  { key: 'online', id: 'tabFailedOnlineDonations', label: 'Online Donations' },
-  { key: 'cheques', id: 'tabFailedInhandChecks', label: 'Inhand Checks' },
+const TABS: { key: FailedTab; id: string; label: string; icon: ReactNode }[] = [
+  { key: 'online', id: 'tabFailedOnlineDonations', label: 'Online Donations', icon: <Icon as={CreditCard} /> },
+  { key: 'cheques', id: 'tabFailedInhandChecks', label: 'Inhand Checks', icon: <Icon as={ClipboardCheck} /> },
 ]
 
 /** The check of a list: is there at least one row (the first page of one row tells). */
@@ -80,7 +81,7 @@ export function DonorSessionDialogs({ pageTitle }: DonorSessionDialogsProps) {
         footer={<Button id="btnCloseFailedDonations" variant="outline" onClick={closeFailed}>Close</Button>}
       >
         <Stack gap={4}>
-          <Tabs id="tabsFailedDonations" items={TABS} value={activeTab} onChange={setTab} />
+          <ButtonNavbar id="navFailedDonations" ariaLabel="Choose Donation Type" items={TABS} value={activeTab} onChange={setTab} />
           <Show when={activeTab === 'online'}>
             <FailedDonationsDialogTable listKind={FAILED_LIST_IDS.online} pageTitle={pageTitle} />
           </Show>

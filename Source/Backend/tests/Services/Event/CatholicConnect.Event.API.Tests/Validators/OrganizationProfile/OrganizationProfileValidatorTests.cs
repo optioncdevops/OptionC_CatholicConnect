@@ -252,5 +252,36 @@ namespace CatholicConnect.Event.API.Tests.Validators.OrganizationProfile
         {
             Assert.Equal(valid, new OrganizationProfileOptionsQueryDTOValidator().Validate(new OrganizationProfileOptionsQueryDTO { CountryId = countryId }).IsValid);
         }
+
+        /// <summary>
+        /// A junk address line 1 (too short or without a letter) fails with the address message; a real one passes.
+        /// </summary>
+        [Theory]
+        [InlineData("r", false)]
+        [InlineData("12", false)]
+        [InlineData("1234", false)]
+        [InlineData("12 Main Street", true)]
+        public void Dto_AddressLine1_NeedsMinimumLengthAndALetter(string address, bool valid)
+        {
+            var input = Valid();
+            input.AddressLine1 = address;
+
+            Assert.Equal(valid ? [] : [EventMessages.OrganizationAddressInvalid], Messages(input));
+        }
+
+        /// <summary>
+        /// A junk city (too short or with digits) fails with the city message; a real one passes.
+        /// </summary>
+        [Theory]
+        [InlineData("r", false)]
+        [InlineData("Austin2", false)]
+        [InlineData("St. Mary-Le Bow", true)]
+        public void Dto_City_NeedsMinimumLengthAndLetters(string city, bool valid)
+        {
+            var input = Valid();
+            input.City = city;
+
+            Assert.Equal(valid ? [] : [EventMessages.OrganizationCityInvalid], Messages(input));
+        }
     }
 }

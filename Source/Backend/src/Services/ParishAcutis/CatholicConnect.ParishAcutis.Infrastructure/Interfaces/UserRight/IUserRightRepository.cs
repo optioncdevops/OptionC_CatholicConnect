@@ -25,36 +25,6 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Interfaces.UserRight
         Task<List<UserRightOptionResult>> GetRightRoleListAsync(UserRightPortalDTO query);
 
         /// <summary>
-        /// Reads one page of the dioceses for the diocese selector.
-        /// </summary>
-        /// <remarks>
-        /// Purpose: Fill the searchable Diocese select of the Diocese portal.
-        /// Request Flow: IUserRightService.GetRightDioceseListAsync() -> IUserRightRepository.GetRightDioceseListAsync() -> SQL Server.
-        /// Validation Details: None; the query DTO was validated before the action ran.
-        /// Business Logic: Passes the paging and the search as given; the page and the total count are read in one round trip.
-        /// Repository Interaction: Runs StoredProcedure.UserRightManage with ActionId DefaultNumber.Four (dioceses) through IDapperHandler.QueryMultipleAsync.
-        /// Response Details: A PagedResult of UserRightDioceseResult.
-        /// </remarks>
-        /// <param name="query">The paging and search values.</param>
-        /// <returns>The page and the total count.</returns>
-        Task<PagedResult<UserRightDioceseResult>> GetRightDioceseListAsync(UserRightDioceseQueryDTO query);
-
-        /// <summary>
-        /// Reads one page of the main parishes for the parish selector.
-        /// </summary>
-        /// <remarks>
-        /// Purpose: Fill the searchable Parish select of the Parish portal.
-        /// Request Flow: IUserRightService.GetRightParishListAsync() -> IUserRightRepository.GetRightParishListAsync() -> SQL Server.
-        /// Validation Details: None; the query DTO was validated before the action ran.
-        /// Business Logic: Passes the paging, the search and the diocese filter as given; the page and the total count are read in one round trip.
-        /// Repository Interaction: Runs StoredProcedure.UserRightManage with ActionId DefaultNumber.Five (parishes) through IDapperHandler.QueryMultipleAsync.
-        /// Response Details: A PagedResult of UserRightParishResult.
-        /// </remarks>
-        /// <param name="query">The paging, search and diocese values.</param>
-        /// <returns>The page and the total count.</returns>
-        Task<PagedResult<UserRightParishResult>> GetRightParishListAsync(UserRightParishQueryDTO query);
-
-        /// <summary>
         /// Reads the feature tree of a portal with the effective access of one role.
         /// </summary>
         /// <remarks>

@@ -62,10 +62,10 @@ export default function EventLandingPage() {
   const checkout = (lines: CheckoutLine[]) => {
     if (eventId === undefined) return
     // The required questions are answered before a ticket is bought; the checkout and the API check every answer again.
-    const missing = Object.fromEntries((form.data?.questions ?? []).filter((question) => question.isRequired && (answers[String(question.id)] ?? '').trim() === '').map((question) => [String(question.id), 'This Field Is Required.']))
+    const missing = Object.fromEntries((form.data?.questions ?? []).filter((question) => question.isRequired && (answers[String(question.id)] ?? '').trim() === '').map((question) => [String(question.id), 'This field is required.']))
     if (Object.keys(missing).length > 0) {
       setAnswerErrors(missing)
-      notify.error(PAGE_TITLE, 'Answer The Required Registration Questions Before You Check Out.')
+      notify.error(PAGE_TITLE, 'Answer the required registration questions before you check out.')
       return
     }
     const state = toCheckoutState(eventId, lines, answers)

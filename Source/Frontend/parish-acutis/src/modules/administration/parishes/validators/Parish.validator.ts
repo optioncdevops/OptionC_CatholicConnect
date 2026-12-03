@@ -10,6 +10,7 @@ export const PARISH_FIELD_LIMITS = Object.freeze({
   code: 20,
   name: 250,
   patron: 250,
+  parishPriest: 150,
   address: 255,
   city: 100,
   zip: 10,
@@ -37,6 +38,8 @@ export const PARISH_US_ZIP_PATTERN = /^\d{5}(-\d{4})?$/
 
 /** The values the gender radio group can hold (0 male, 1 female). */
 const GENDER_VALUES: readonly string[] = ['0', '1']
+/** The values of the Customers Type (1 Active Parish, 2 Non - Active Parish, 3 Former Parish, 4 Temporarily Closed). */
+const CUSTOMERS_TYPE_VALUES: readonly string[] = ['1', '2', '3', '4']
 /** A US phone number as the form shapes it while it is typed: exactly ten digits as `(999) 999-9999`. */
 const PHONE = /^\(\d{3}\) \d{3}-\d{4}$/
 const PASSWORD_UPPER = /[A-Z]/
@@ -53,9 +56,9 @@ export const PARISH_MESSAGES = Object.freeze({
   patronRequired: 'Patron Is Required.',
   patronTooLong: 'Patron Is Too Long.',
   dioceseRequired: 'Diocese Is Required.',
-  startedOnRequired: 'Start Date Is Required.',
+  parishPriestTooLong: 'Parish Priest Name Is Too Long.',
+  customersTypeRequired: 'Category Is Required.',
   startedOnFuture: 'Start Date Cannot Be In The Future.',
-  establishedOnRequired: 'Establishment Date Is Required.',
   establishedOnFuture: 'Establishment Date Cannot Be In The Future.',
   establishedOnBeforeStart: 'Establishment Date Must Be On Or After The Start Date.',
   addressLine1Required: 'Address Line 1 Is Required.',
@@ -133,8 +136,9 @@ export const parishSchema = (isCreate: boolean, statesRequired: (countryId: stri
       code: requiredText(PARISH_MESSAGES.codeRequired, PARISH_FIELD_LIMITS.code, PARISH_MESSAGES.codeTooLong),
       name: requiredText(PARISH_MESSAGES.nameRequired, PARISH_FIELD_LIMITS.name, PARISH_MESSAGES.nameTooLong),
       patron: requiredText(PARISH_MESSAGES.patronRequired, PARISH_FIELD_LIMITS.patron, PARISH_MESSAGES.patronTooLong),
-      startedOn: z.string().min(1, PARISH_MESSAGES.startedOnRequired),
-      establishedOn: z.string().min(1, PARISH_MESSAGES.establishedOnRequired),
+      parishPriest: z.string().trim().max(PARISH_FIELD_LIMITS.parishPriest, PARISH_MESSAGES.parishPriestTooLong),
+      startedOn: z.string(),
+      establishedOn: z.string(),
       addressLine1: requiredText(PARISH_MESSAGES.addressLine1Required, PARISH_FIELD_LIMITS.address, PARISH_MESSAGES.addressLine1TooLong),
       addressLine2: optionalText(PARISH_FIELD_LIMITS.address, PARISH_MESSAGES.addressLine2TooLong),
       city: requiredText(PARISH_MESSAGES.cityRequired, PARISH_FIELD_LIMITS.city, PARISH_MESSAGES.cityTooLong),
@@ -146,6 +150,7 @@ export const parishSchema = (isCreate: boolean, statesRequired: (countryId: stri
       email: z.string().trim().min(1, PARISH_MESSAGES.emailRequired).max(PARISH_FIELD_LIMITS.email, PARISH_MESSAGES.emailTooLong).pipe(z.email(PARISH_MESSAGES.emailInvalid)),
       website: z.string().trim().refine((v) => v === '' || (v.length <= PARISH_FIELD_LIMITS.website && isHttpUrl(v)), PARISH_MESSAGES.websiteInvalid),
       isMemberRegistrationEnabled: z.boolean(),
+      customersType: z.string().refine((value) => CUSTOMERS_TYPE_VALUES.includes(value), PARISH_MESSAGES.customersTypeRequired),
       adminFirstName: isCreate ? requiredText(PARISH_MESSAGES.adminFirstNameRequired, PARISH_FIELD_LIMITS.adminName, PARISH_MESSAGES.adminFirstNameTooLong) : z.string(),
       adminLastName: isCreate ? requiredText(PARISH_MESSAGES.adminLastNameRequired, PARISH_FIELD_LIMITS.adminName, PARISH_MESSAGES.adminLastNameTooLong) : z.string(),
       adminGender: isCreate ? z.string().refine((v) => GENDER_VALUES.includes(v), PARISH_MESSAGES.adminGenderRequired) : z.string(),
@@ -161,8 +166,8 @@ export const parishSchema = (isCreate: boolean, statesRequired: (countryId: stri
     })
     .superRefine((v, ctx) => {
       if (isCreate && v.dioceseId === '') ctx.addIssue({ code: 'custom', path: ['dioceseId'], message: PARISH_MESSAGES.dioceseRequired })
-      if (isFutureIsoDate(v.startedOn)) ctx.addIssue({ code: 'custom', path: ['startedOn'], message: PARISH_MESSAGES.startedOnFuture })
-      if (isFutureIsoDate(v.establishedOn)) ctx.addIssue({ code: 'custom', path: ['establishedOn'], message: PARISH_MESSAGES.establishedOnFuture })
+      if (v.startedOn !== '' && isFutureIsoDate(v.startedOn)) ctx.addIssue({ code: 'custom', path: ['startedOn'], message: PARISH_MESSAGES.startedOnFuture })
+      if (v.establishedOn !== '' && isFutureIsoDate(v.establishedOn)) ctx.addIssue({ code: 'custom', path: ['establishedOn'], message: PARISH_MESSAGES.establishedOnFuture })
       else if (v.startedOn !== '' && v.establishedOn !== '' && v.establishedOn < v.startedOn) ctx.addIssue({ code: 'custom', path: ['establishedOn'], message: PARISH_MESSAGES.establishedOnBeforeStart })
       if (v.countryId !== '' && statesRequired(v.countryId) && v.stateId === '') ctx.addIssue({ code: 'custom', path: ['stateId'], message: PARISH_MESSAGES.stateRequired })
       const logoProblem = v.logo[0] ? validateParishLogo(v.logo[0]) : undefined

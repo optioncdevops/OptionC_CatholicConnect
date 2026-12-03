@@ -7,7 +7,7 @@ namespace CatholicConnect.Parish.Application.Services.StorePayment
     ///   queue, detail and report, and the refunds (request, retry, mark done), which also check the right on the returns feature (121) on the server. Maps the typed procedure outcomes to
     ///   catalog messages and explicit status codes (StoreOrderService.MapRefusal) and logs failures without any card data, key or reference; the parish and the user are the token's.
     /// </summary>
-    public class StorePaymentOfficeService(IStorePaymentRepository repository, IReportRepository reportRepository, IAuthenticationService authentication, IStoreRefundService refunds, IPaymentGateway gateway, IOptions<MattMoneyGatewaySetting> mattMoney, UserContextData userContext, ILogger<StorePaymentOfficeService> logger): IStorePaymentOfficeService
+    public class StorePaymentOfficeService(IStorePaymentRepository repository, IReportRepository reportRepository, IAuthenticationService authentication, IStoreRefundService refunds, IPaymentGateway gateway, IStorePaymentGateway storeGateway, IOptions<MattMoneyGatewaySetting> mattMoney, UserContextData userContext, ILogger<StorePaymentOfficeService> logger): IStorePaymentOfficeService
     {
         #region GET Methods
 
@@ -36,6 +36,51 @@ namespace CatholicConnect.Parish.Application.Services.StorePayment
                 else
                 {
                     result.ResultData = await repository.GetSettingsAsync();
+                    result.StatusCode = ErrorCodes.Success;
+                    result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, StorePaymentLogMessages.GetPaymentFailed, userContext.ParishId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Returns the MattMoney settings of the parish (never a key).
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the Payment Settings page (a copy of Donor's).
+        /// Request Flow: StorePaymentOfficeController.GetPaymentAccount() -> StorePaymentOfficeService.GetPaymentAccountAsync() -> IStorePaymentRepository.GetAccountAsync().
+        /// Validation Details: The request must carry a user.
+        /// Business Logic: Only whether each key is saved is answered, never a key.
+        /// Repository Interaction: Calls IStorePaymentRepository.GetAccountAsync().
+        /// Response Details: Success with the settings; UnAuthorized; NotFound; InternalServerError (logged).
+        /// </remarks>
+        /// <returns>ResultArgs containing the settings.</returns>
+        public async Task<ResultArgs> GetPaymentAccountAsync()
+        {
+            var result = new ResultArgs();
+            try
+            {
+                var account = userContext.UserId > 0 ? await repository.GetAccountAsync() : null;
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else if (account is null)
+                {
+                    result.StatusCode = ErrorCodes.NotFound;
+                    result.StatusMessage = ErrorMessages.NoRecordFound;
+                }
+                else
+                {
+                    result.ResultData = account;
                     result.StatusCode = ErrorCodes.Success;
                     result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
                 }
@@ -301,17 +346,19 @@ namespace CatholicConnect.Parish.Application.Services.StorePayment
         }
 
         /// <summary>
-        /// Saves the merchant account.
+        /// Saves the MattMoney settings of the parish.
         /// </summary>
         /// <remarks>
-        /// Purpose: Save the Account sub-tab.
-        /// Request Flow: StorePaymentOfficeController.SavePaymentAccount() -> StorePaymentOfficeService.SavePaymentAccountAsync() -> IStorePaymentRepository.SaveAccountAsync().
-        /// Validation Details: StorePaymentAccountDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: The key is written once and never answered; it is encrypted in SQL Server with the passphrase of the server settings, and a server without that passphrase answers 503 when a key is sent.
+        /// Purpose: Save the Payment Settings (a copy of Donor's).
+        /// Request Flow: StorePaymentOfficeController.SavePaymentAccount() -> StorePaymentOfficeService.SavePaymentAccountAsync() -> IStorePaymentGateway.CheckOrganizationKeyAsync() -> IStorePaymentRepository.SaveAccountAsync().
+        /// Validation Details: StorePaymentAccountDTOValidator ran before the action (MattMoney id above 0, Organization Key at most 200 and Application Key at most 64 characters); the request must carry a user.
+        /// Business Logic: A server without the passphrase of the keys (32 to 128 characters) answers 503 when a key is sent. A new Organization Key that MattMoney's health check does not accept is refused (UnprocessableEntity
+        /// "The Organization Key Was Not Accepted By MattMoney."); an empty key keeps the stored one (also the Application Key). A MattMoney id of another parish is refused (Conflict "The Payment Provider Id Belongs To Another Parish.").
+        /// The keys are written once, encrypted in SQL Server with the passphrase, and never answered or logged.
         /// Repository Interaction: Calls IStorePaymentRepository.SaveAccountAsync().
-        /// Response Details: Success with "Updated Successfully." and whether a key is saved; UnAuthorized; UnprocessableEntity; 503; InternalServerError (logged).
+        /// Response Details: Success with "Updated Successfully." and whether the parish can take payments; UnAuthorized; Conflict; UnprocessableEntity; 503; InternalServerError (logged).
         /// </remarks>
-        /// <param name="input">The account.</param>
+        /// <param name="input">The settings.</param>
         /// <returns>ResultArgs with the outcome.</returns>
         public async Task<ResultArgs> SavePaymentAccountAsync(StorePaymentAccountDTO input)
         {
@@ -320,26 +367,38 @@ namespace CatholicConnect.Parish.Application.Services.StorePayment
             try
             {
                 string passphrase = mattMoney.Value.OrgKeyEncryptionKey;
+                string? orgKey = string.IsNullOrWhiteSpace(input.OrgKey) ? null : input.OrgKey.Trim();
+                string? appKey = string.IsNullOrWhiteSpace(input.AppKey) ? null : input.AppKey.Trim();
                 if (userContext.UserId <= 0)
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
                 }
-                else if (!string.IsNullOrEmpty(input.OrgKey) && (passphrase.Length < PaymentLimits.EncryptionKeyMinLength || passphrase.Length > PaymentLimits.EncryptionKeyMaxLength))
+                else if ((orgKey is not null || appKey is not null) && (passphrase.Length < PaymentLimits.EncryptionKeyMinLength || passphrase.Length > PaymentLimits.EncryptionKeyMaxLength))
                 {
                     (result.StatusCode, result.StatusMessage) = (StatusCodes.Status503ServiceUnavailable, StorePaymentMessages.NotConfigured);
+                }
+                else if (orgKey is not null && !await storeGateway.CheckOrganizationKeyAsync(orgKey))
+                {
+                    (result.StatusCode, result.StatusMessage) = (ErrorCodes.UnprocessableEntity, StorePaymentMessages.OrgKeyNotAccepted);
                 }
                 else
                 {
                     var outcome = await repository.SaveAccountAsync(new StorePaymentAccountSaveDTO
                     {
                         ProviderOrganizationId = input.ProviderOrganizationId,
-                        OrgKey = string.IsNullOrEmpty(input.OrgKey) ? null : input.OrgKey,
-                        IsActive = input.IsActive,
+                        OrgKey = orgKey,
+                        AppKey = appKey,
                         IsCardEnabled = input.IsCardEnabled,
+                        IsAchEnabled = input.IsAchEnabled,
                         EncryptionKey = passphrase
                     });
-                    (result.StatusCode, result.StatusMessage) = outcome.Result > 0 ? (ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully) : StoreOrderService.MapRefusal(outcome.Result);
+                    (result.StatusCode, result.StatusMessage) = outcome.Result switch
+                    {
+                        > 0 => (ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully),
+                        StorePaymentAccountOutcomeResult.ProviderIdTakenResult => (ErrorCodes.Conflict, StorePaymentMessages.ProviderIdTaken),
+                        _ => StoreOrderService.MapRefusal(outcome.Result)
+                    };
                     result.ResultData = outcome.Result > 0 ? outcome : null;
                 }
             }

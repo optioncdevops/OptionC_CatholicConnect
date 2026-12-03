@@ -29,6 +29,16 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Parish
         /// Gets or sets the parish name.
         /// </summary>
         public string Name { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the category of the parish (Customers Type): 1 Active Customers, 2 Non-Customers, 3 Former Customers, 4 Temporarily Closed.
+        /// </summary>
+        public byte CustomersType { get; set; }
+
+        /// <summary>
+        /// Gets or sets the name of the parish priest, or null.
+        /// </summary>
+        public string? ParishPriest { get; set; }
     }
 
     /// <summary>
@@ -165,6 +175,12 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Parish
         /// Gets or sets a value indicating whether the parish has a logo (GetLogo then returns it).
         /// </summary>
         public bool HasLogo { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether ParishPriest comes from the parish priest's account (dbo.Parish.PastorId, set on the Parish portal; script 643): the form
+        /// then shows it read only, and an update saves that name.
+        /// </summary>
+        public bool IsParishPriestLinked { get; set; }
 
         /// <summary>
         /// Gets or sets the name of the parish priest (dbo.Parish.PastorId), or null when the parish has none (the parish priest is changed in the Diocese portal).

@@ -1,22 +1,27 @@
 import { useState } from 'react'
-import { Plus, Upload } from '@app/components/icons/fontAwesome'
+import { CalendarDays, List, Plus, Upload } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { notify } from '@app/components/feedback'
-import { RadioGroup, toDropdownOptions } from '@app/components/formControls'
-import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
-import { Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
+import { Button, ButtonNavbar, ConfirmDialog, Icon, type ButtonNavbarItem } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useDeleteLiturgyReading } from '../hooks/useLiturgyReadings'
 import type { LiturgyView } from '../types/LiturgyReading.types'
-import { LITURGY_PATHS, LITURGY_VIEW_OPTIONS, toLiturgyView } from '../utils/liturgyReadingUtils'
+import { LITURGY_PATHS, toLiturgyView } from '../utils/liturgyReadingUtils'
 import { LiturgyCalendarView } from './partials/LiturgyCalendarView'
 import { LiturgyReadingGrid } from './partials/LiturgyReadingGrid'
 import { LiturgyReadingModal } from './partials/LiturgyReadingModal'
 
 const PAGE_TITLE = 'Liturgy Calendar'
 
+/** The two views as buttons of the `ButtonNavbar` (the keys are the `LiturgyView` names). */
+const VIEW_BUTTONS: ButtonNavbarItem[] = [
+  { key: 'calendar', id: 'btnLiturgyViewCalendar', label: 'Calendar', icon: <Icon as={CalendarDays} /> },
+  { key: 'grid', id: 'btnLiturgyViewGrid', label: 'Grid', icon: <Icon as={List} /> },
+]
+
 /**
- * The liturgy readings (legacy `/liturgy-calendar`): a month calendar or a server-bound grid ("Choose View"), the popup of a reading with
+ * The liturgy readings (legacy `/liturgy-calendar`): a month calendar or a server-bound grid (the Calendar / Grid buttons at the top of the one panel, which also carries the title band), the popup of a reading with
  * Edit and Delete, and the add form. A Read Only role sees the calendar, the popup and the grid with no Add, Edit or Delete.
  */
 export default function LiturgyReadingListPage() {
@@ -67,15 +72,15 @@ export default function LiturgyReadingListPage() {
           </>
         ) : undefined}
       />
-      <FilterBar>
-        <RadioGroup name="chooseView" label="Choose View" direction="horizontal" options={toDropdownOptions(LITURGY_VIEW_OPTIONS)} value={view} onValueChange={handleViewChange} />
-      </FilterBar>
-      <Show when={view === 'calendar'}>
-        <LiturgyCalendarView canWrite={access.canWrite} onOpen={setOpenId} onAddDay={handleAddDay} />
-      </Show>
-      <Show when={view === 'grid'}>
-        <LiturgyReadingGrid canWrite={access.canWrite} onOpen={setOpenId} onEdit={handleEdit} onDelete={handleDelete} />
-      </Show>
+      <PagePanel>
+        <ButtonNavbar id="navLiturgyView" ariaLabel="Choose View" items={VIEW_BUTTONS} value={view} onChange={handleViewChange} />
+        <Show when={view === 'calendar'}>
+          <LiturgyCalendarView canWrite={access.canWrite} onOpen={setOpenId} onAddDay={handleAddDay} />
+        </Show>
+        <Show when={view === 'grid'}>
+          <LiturgyReadingGrid canWrite={access.canWrite} onOpen={setOpenId} onEdit={handleEdit} onDelete={handleDelete} />
+        </Show>
+      </PagePanel>
       <LiturgyReadingModal id={openId} canWrite={access.canWrite} onClose={() => { setOpenId(undefined) }} onEdit={handleEdit} onDelete={handleDelete} />
       <ConfirmDialog
         id="dlgDeleteReading"

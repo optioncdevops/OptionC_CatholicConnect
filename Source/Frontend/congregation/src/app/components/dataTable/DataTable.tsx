@@ -64,6 +64,8 @@ export interface DataTableProps<T> {
   embedded?: boolean
   /** A filter select (or two, with their labels) in a row of their own at the top of the panel, above the toolbar: the list is filtered by a control that belongs to the table, not one floating above its panel. */
   filters?: ReactNode
+  /** The last part of the card, under the pager: the Save and Cancel bar of a page whose form is this table (rule F-21: no action bar outside a card). */
+  footer?: ReactNode
   /** Shown while a row selection exists (bulk actions). */
   bulkActions?: (rows: T[]) => ReactNode
   emptyTitle?: string
@@ -92,16 +94,19 @@ const placeActions = <T,>(columns: ColumnDef<T>[], placement: 'start' | 'end'): 
 
 const ALIGN = { left: 'text-left', right: 'text-right', center: 'text-center' }
 
+/** The least width of a column that holds a control (`meta.minWidth`): sm 8rem, md 10rem, lg 14rem. */
+const MIN_WIDTH = { sm: 'min-w-32', md: 'min-w-40', lg: 'min-w-56' }
+
 /**
  * The one data table (TanStack Table): sort, search, paging, column visibility, row selection and CSV export, over a full list
  * (client mode) or one server page (`server` prop). Cells are defined by column definitions; row actions by `actionsColumn`.
  */
 /** True when a click landed on a control inside a row (a button, link, menu or checkbox): that click belongs to the control, not to the row. */
-const isInteractiveTarget = (target: EventTarget): boolean => target instanceof Element && target.closest('button, a, input, select, textarea, [role="menu"], [role="menuitem"]') !== null
+const isInteractiveTarget = (target: EventTarget): boolean => target instanceof Element && target.closest('button, a, input, select, textarea, label, [role="menu"], [role="menuitem"]') !== null
 
 export function DataTable<T>({
   id, columns, data, getRowId, loading, searchable = true, searchPlaceholder = 'Search...', selectable, onSelectionChange, exportFileName, initiallyHidden, actionsPlacement = 'start', hidePrint, columnMenu = true,
-  onRowClick, toolbarActions, embedded = false, filters, bulkActions, emptyTitle = 'Nothing To Show', emptyDescription, emptyAction, error, onRetry, initialPageSize = appConfig.defaultPageSize, server, exportAll, level = 'primary',
+  onRowClick, toolbarActions, embedded = false, filters, footer, bulkActions, emptyTitle = 'Nothing To Show', emptyDescription, emptyAction, error, onRetry, initialPageSize = appConfig.defaultPageSize, server, exportAll, level = 'primary',
 }: DataTableProps<T>) {
   const [sorting, setSorting] = useState<SortingState>([])
   const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize: initialPageSize })
@@ -309,7 +314,7 @@ export function DataTable<T>({
                     className={cn('bg-surface transition-colors even:bg-line-strong/10 hover:bg-line-strong/20 even:hover:bg-line-strong/20 data-selected:bg-primary-100/70 dark:even:bg-white/5 dark:hover:bg-primary-400/10 dark:even:hover:bg-primary-400/10 dark:data-selected:bg-primary-950/60', onRowClick && 'cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring')}
                   >
                     {row.getVisibleCells().map((cell) => (
-                      <td key={cell.id} className={cn('min-w-20 max-w-xs truncate border border-line-strong border-t-0 first:border-l-0 last:border-r-0 px-3 py-2 align-middle text-fg print:max-w-none print:whitespace-normal', ALIGN[cell.column.columnDef.meta?.align ?? 'left'], printHidden(cell.column.id))}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                      <td key={cell.id} className={cn('min-w-20 max-w-xs truncate border border-line-strong border-t-0 first:border-l-0 last:border-r-0 px-3 py-2 align-middle text-fg print:max-w-none print:whitespace-normal', ALIGN[cell.column.columnDef.meta?.align ?? 'left'], cell.column.columnDef.meta?.minWidth && MIN_WIDTH[cell.column.columnDef.meta.minWidth], printHidden(cell.column.id))}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
                     ))}
                   </tr>
                 ))}
@@ -339,6 +344,7 @@ export function DataTable<T>({
         onRefresh={() => { void queryClient.invalidateQueries() }}
         allowAll={!server}
       />
+      {footer}
     </div>
     </>
   )

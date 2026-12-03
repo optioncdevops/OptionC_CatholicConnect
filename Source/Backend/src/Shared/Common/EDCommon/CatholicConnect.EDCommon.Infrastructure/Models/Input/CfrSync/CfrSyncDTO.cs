@@ -121,5 +121,10 @@ namespace CatholicConnect.EDCommon.Infrastructure.Models.Input.CfrSync
         /// Gets or sets the reason of a refused push, or null.
         /// </summary>
         public string? ErrorMessage { get; set; }
+
+        /// <summary>
+        /// Gets or sets the CFR product the push went to: 1 Event, 2 Donor (the EDApp value; dbo.CfrSyncAudit.ProductId, script Optionccom_ed/079).
+        /// </summary>
+        public int ProductId { get; set; }
     }
 }

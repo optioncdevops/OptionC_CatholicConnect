@@ -40,7 +40,7 @@ const filled = (lines: readonly (string | null | undefined)[]) => lines.filter((
  * 0.125 in between the columns): a toolbar with Print that is not printed, then one sheet per 30 labels. When the browser prints, only the sheets are printed
  * (`.print-area`), each on its own page with no browser margin (`.label-sheet`, the `labels` page of base.css); print at 100 % scale ("Actual Size").
  */
-export function LabelSheet({ id, title, labels, printButtonId, actions, emptyText = 'No Labels To Print.' }: LabelSheetProps) {
+export function LabelSheet({ id, title, labels, printButtonId, actions, emptyText = 'No labels to print.' }: LabelSheetProps) {
   const sheets = toLabelSheets(labels)
   return (
     <div className="flex flex-col gap-4">

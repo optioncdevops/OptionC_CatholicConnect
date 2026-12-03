@@ -4,7 +4,8 @@ namespace CatholicConnect.Donor.Application.Constants
     /// The settings of the MattMoney payment gateway of the Donor service (section MattMoney, phase 9 contract v3: MattMoney's partner token API,
     /// .claude/phases/Donor/phase-9-mattmoney/CONTRACT.md). Enabled picks MattMoneyPaymentGateway at start-up instead of the stub; then BaseUrl,
     /// OrgKeyEncryptionKey and PaymentGateway:WebhookPathKey must be set or the API refuses to start. The OrgKey and the AppKey are per organisation
-    /// (an AppKey belongs to one MattMoney organisation's product) and are entered on Payment Settings. OrgKeyEncryptionKey is a secret: it comes
+    /// (an AppKey belongs to one MattMoney organisation's product) and are entered in the Acutis portal (Edit Organization > Payment Settings, owner
+    /// decision 2026-12-01; dbo.OrganizationPayment), encrypted under the same OrgKeyEncryptionKey the ParishAcutis API holds. OrgKeyEncryptionKey is a secret: it comes
     /// from the user-secrets of the Donor API in Development and from the environment elsewhere; every committed file holds an empty value.
     /// </summary>
     public class MattMoneySetting
@@ -35,9 +36,6 @@ namespace CatholicConnect.Donor.Application.Constants
 
         /// <summary>The call that refunds a settled bank debit (POST api/ACHRefund).</summary>
         public const string BankRefundPath = "api/ACHRefund";
-
-        /// <summary>The call that checks an OrgKey and the processor without moving money (POST api/FuzeHealthCheck).</summary>
-        public const string HealthCheckPath = "api/FuzeHealthCheck";
 
         /// <summary>The shortest OrgKey encryption passphrase accepted.</summary>
         public const int EncryptionKeyMinLength = 32;

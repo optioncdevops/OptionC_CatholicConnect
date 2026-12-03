@@ -4,7 +4,7 @@ import { parseUtcInstant } from '@app/utilities/timeZone'
 import { emptyToUndefined, idToText, intToText, toNumberOrUndefined, toPositiveInt } from '@app/utilities/valueConvert'
 import type { StoreShopOptions } from '../types/StoreOrders.types'
 import type {
-  StorePaymentAccountFormValues, StorePaymentAccountInput, StorePaymentCheckout, StorePaymentFilters, StorePaymentOutcome, StorePaymentQuery, StorePaymentRefundDoneFormValues,
+  StorePaymentAccount, StorePaymentAccountFormValues, StorePaymentAccountInput, StorePaymentCheckout, StorePaymentFilters, StorePaymentOutcome, StorePaymentQuery, StorePaymentRefundDoneFormValues,
   StorePaymentRefundDoneInput, StorePaymentRefundFormValues, StorePaymentRefundRequestInput, StorePaymentReportQuery, StorePaymentReturnInput, StorePaymentSetting, StorePaymentSettingFormValues,
   StorePaymentSettingInput, StorePaymentStartMemo, StorePaymentStatus, StorePaymentsSubTab,
 } from '../types/StorePayment.types'
@@ -261,21 +261,26 @@ export const toPaymentSettingInput = (v: StorePaymentSettingFormValues): StorePa
   paymentHoldMinutes: toPositiveInt(v.paymentHoldMinutes) ?? 0,
 })
 
-/** The Merchant Account form: the key box always starts empty (the saved key is never read back). */
-export const toPaymentAccountFormValues = (setting: StorePaymentSetting | undefined): StorePaymentAccountFormValues => ({
-  providerOrganizationId: idToText(setting?.providerOrganizationId),
+/** The MattMoney form: the key boxes always start empty (a saved key is never read back). */
+export const toPaymentAccountFormValues = (account: StorePaymentAccount | undefined): StorePaymentAccountFormValues => ({
+  providerOrganizationId: idToText(account?.providerOrganizationId),
   orgKey: '',
-  isActive: setting?.isActive ?? true,
-  isCardEnabled: setting?.isCardEnabled ?? true,
+  appKey: '',
+  isCardEnabled: account?.isCardEnabled ?? false,
+  isAchEnabled: account?.isAchEnabled ?? false,
 })
 
-/** The body of `SavePaymentAccount`: a blank key is left out, which keeps the saved key. */
+/** The body of `SavePaymentAccount`: a blank key is `null`, which keeps the saved key. */
 export const toPaymentAccountInput = (v: StorePaymentAccountFormValues): StorePaymentAccountInput => ({
   providerOrganizationId: toPositiveInt(v.providerOrganizationId) ?? 0,
-  orgKey: emptyToUndefined(v.orgKey),
-  isActive: v.isActive,
+  orgKey: emptyToUndefined(v.orgKey) ?? null,
+  appKey: emptyToUndefined(v.appKey) ?? null,
   isCardEnabled: v.isCardEnabled,
+  isAchEnabled: v.isAchEnabled,
 })
+
+/** "Enabled" / "Disabled" beside a switch. */
+export const switchStateText = (enabled: boolean): string => (enabled ? 'Enabled' : 'Disabled')
 
 /** The empty Request Refund form (an empty amount refunds what is left). */
 export const emptyStorePaymentRefundForm = (): StorePaymentRefundFormValues => ({ amount: '', reason: '' })

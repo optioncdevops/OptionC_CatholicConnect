@@ -370,7 +370,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StoreItem
 
         #region Add and update
 
-        /// <summary>An add answers Created with "Saved Successfully." and the new identifier.</summary>
+        /// <summary>An add answers Created with "Saved successfully." and the new identifier.</summary>
         /// <returns>A task.</returns>
         [Fact]
         public async Task AddStoreItemAsync_Done_ReturnsCreatedWithTheId()
@@ -405,7 +405,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StoreItem
             Assert.Null(added.ResultData);
         }
 
-        /// <summary>A done update answers "Updated Successfully.".</summary>
+        /// <summary>A done update answers "Updated successfully.".</summary>
         /// <returns>A task.</returns>
         [Fact]
         public async Task UpdateStoreItemAsync_Done_ReturnsUpdatedSuccessfully()
@@ -480,7 +480,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StoreItem
         /// <param name="message">The message.</param>
         /// <returns>A task.</returns>
         [Theory]
-        [InlineData(StoreSaveStatus.NotFound, ErrorCodes.NotFound, "No Record Found.")]
+        [InlineData(StoreSaveStatus.NotFound, ErrorCodes.NotFound, "No record found.")]
         [InlineData(StoreSaveStatus.StatusInvalid, ErrorCodes.Conflict, "The Item Is Not In A State That Allows This Action.")]
         [InlineData(StoreSaveStatus.CategoryInvalid, ErrorCodes.UnprocessableEntity, "The Selected Category Is Not In Use.")]
         public async Task UpdateStoreItemStatusAsync_OneItemRefused_ReturnsTheMappedAnswer(StoreSaveStatus status, int code, string message)
@@ -493,16 +493,16 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StoreItem
             Assert.Equal(message, result.StatusMessage);
         }
 
-        /// <summary>A quantity change answers "Updated Successfully.", or the mapped refusal (archived 409, out of range 422, not found 404).</summary>
+        /// <summary>A quantity change answers "Updated successfully.", or the mapped refusal (archived 409, out of range 422, not found 404).</summary>
         /// <param name="status">The procedure outcome.</param>
         /// <param name="code">The status code.</param>
         /// <param name="message">The message.</param>
         /// <returns>A task.</returns>
         [Theory]
-        [InlineData(StoreSaveStatus.Done, ErrorCodes.Success, "Updated Successfully.")]
+        [InlineData(StoreSaveStatus.Done, ErrorCodes.Success, "Updated successfully.")]
         [InlineData(StoreSaveStatus.StatusInvalid, ErrorCodes.Conflict, "The Item Is Not In A State That Allows This Action.")]
         [InlineData(StoreSaveStatus.QuantityInvalid, ErrorCodes.UnprocessableEntity, "The Quantity Must Stay Between 0 And 99999.")]
-        [InlineData(StoreSaveStatus.NotFound, ErrorCodes.NotFound, "No Record Found.")]
+        [InlineData(StoreSaveStatus.NotFound, ErrorCodes.NotFound, "No record found.")]
         public async Task UpdateStoreItemQuantityAsync_AnswersTheOutcome(StoreSaveStatus status, int code, string message)
         {
             _repository.Outcome = new StoreOutcomeResult { Result = (int)status };
@@ -538,7 +538,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StoreItem
             Assert.Equal(ParishMessages.StoreQuantityOutOfRange, range.StatusMessage);
         }
 
-        /// <summary>The main photo answers "Updated Successfully.", or not found.</summary>
+        /// <summary>The main photo answers "Updated successfully.", or not found.</summary>
         /// <returns>A task.</returns>
         [Fact]
         public async Task UpdateStoreItemMainImageAsync_DoneAndNotFound()
@@ -555,15 +555,15 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StoreItem
 
         #region Delete
 
-        /// <summary>A delete answers "Deleted Successfully.", the only-a-Draft refusal, or not found.</summary>
+        /// <summary>A delete answers "Deleted successfully.", the only-a-Draft refusal, or not found.</summary>
         /// <param name="status">The procedure outcome.</param>
         /// <param name="code">The status code.</param>
         /// <param name="message">The message.</param>
         /// <returns>A task.</returns>
         [Theory]
-        [InlineData(StoreSaveStatus.Done, ErrorCodes.Success, "Deleted Successfully.")]
+        [InlineData(StoreSaveStatus.Done, ErrorCodes.Success, "Deleted successfully.")]
         [InlineData(StoreSaveStatus.NotDeletable, ErrorCodes.Conflict, "Only A Draft That Was Never Published Can Be Deleted. Archive The Item Instead.")]
-        [InlineData(StoreSaveStatus.NotFound, ErrorCodes.NotFound, "No Record Found.")]
+        [InlineData(StoreSaveStatus.NotFound, ErrorCodes.NotFound, "No record found.")]
         public async Task DeleteStoreItemAsync_AnswersTheOutcome(StoreSaveStatus status, int code, string message)
         {
             _repository.Outcome = new StoreOutcomeResult { Result = (int)status };
@@ -653,7 +653,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StoreItem
         /// <param name="message">The message.</param>
         /// <returns>A task.</returns>
         [Theory]
-        [InlineData(StoreSaveStatus.NotFound, ErrorCodes.NotFound, "No Record Found.")]
+        [InlineData(StoreSaveStatus.NotFound, ErrorCodes.NotFound, "No record found.")]
         [InlineData(StoreSaveStatus.ImagesTooMany, ErrorCodes.Conflict, "An Item Can Have At Most 5 Photos.")]
         public async Task AddStoreItemImageAsync_Refused_RemovesTheFile(StoreSaveStatus status, int code, string message)
         {

@@ -6,7 +6,7 @@ import { Checkbox, NativeSelect } from '@app/components/form'
 import { Badge, Icon, IconButton, type MenuItemDef } from '@app/components/ui'
 import { formatDate, formatUtcDateTime } from '@app/utilities/dateFormat'
 import type { ChecklistFilter, ChecklistTask } from '../../types/Checklist.types'
-import { TASK_STATUS_OPTIONS } from '../../utils/checklistUtils'
+import { EMPTY_CELL, TASK_STATUS_OPTIONS } from '../../utils/checklistUtils'
 
 export interface TaskTableProps {
   /** Id of the table (`tblTasks`). */
@@ -24,6 +24,9 @@ export interface TaskTableProps {
   onMove: (task: ChecklistTask, step: -1 | 1) => void
   onDelete: (task: ChecklistTask) => void
 }
+
+/** The status text of a completed task: Done is the Completed state, so the stored status is not shown for it. */
+const COMPLETED_LABEL = 'Completed'
 
 const STATUS_LABELS = new Map(TASK_STATUS_OPTIONS.map((option) => [option.value, option.label]))
 
@@ -56,9 +59,10 @@ export function TaskTable({ id, tasks, filter, canChange, loading, onOpen, onTog
     const statusColumn: ColumnDef<ChecklistTask> = {
       id: 'taskStatus',
       header: 'Task Status',
-      accessorFn: (row) => STATUS_LABELS.get(String(row.taskStatus)) ?? '',
+      accessorFn: (row) => (row.isCompleted ? COMPLETED_LABEL : STATUS_LABELS.get(String(row.taskStatus)) ?? EMPTY_CELL),
       enableSorting: false,
-      cell: ({ row }) => (canChange
+      meta: { minWidth: 'md' },
+      cell: ({ row }) => (canChange && !row.original.isCompleted
         ? (
           <NativeSelect
             id={`ddlTaskStatus${String(row.original.id)}`}
@@ -68,7 +72,7 @@ export function TaskTable({ id, tasks, filter, canChange, loading, onOpen, onTog
             onChange={(event) => { onStatusChange(row.original, Number(event.target.value)) }}
           />
         )
-        : STATUS_LABELS.get(String(row.original.taskStatus))),
+        : (row.original.isCompleted ? COMPLETED_LABEL : STATUS_LABELS.get(String(row.original.taskStatus)) ?? EMPTY_CELL)),
     }
     const base: ColumnDef<ChecklistTask>[] = [
       ...(canChange ? [doneColumn] : []),
@@ -92,12 +96,12 @@ export function TaskTable({ id, tasks, filter, canChange, loading, onOpen, onTog
           )
           : (row.original.isImportant ? <Badge tone="gold" dot>Important</Badge> : null)),
       },
-      { id: 'categoryName', header: 'Category', accessorFn: (row) => row.categoryName ?? '', enableSorting: false },
-      { id: 'assignedName', header: 'Assigned To', accessorFn: (row) => row.assignedName ?? '', enableSorting: false },
+      { id: 'categoryName', header: 'Category', accessorFn: (row) => row.categoryName ?? EMPTY_CELL, enableSorting: false },
+      { id: 'assignedName', header: 'Assigned To', accessorFn: (row) => row.assignedName ?? EMPTY_CELL, enableSorting: false },
       { id: 'dueDate', header: 'Due Date', accessorFn: (row) => formatDate(row.dueDate), enableSorting: false },
     ]
     if (!isPendingList) base.push({ id: 'completedAt', header: 'Completed On', accessorFn: (row) => formatUtcDateTime(row.completedAt), enableSorting: false })
-    base.push({ id: 'createdByName', header: 'Created By', accessorFn: (row) => row.createdByName ?? '', enableSorting: false })
+    base.push({ id: 'createdByName', header: 'Created By', accessorFn: (row) => row.createdByName ?? EMPTY_CELL, enableSorting: false })
     base.push(actionsColumn<ChecklistTask>((row) => {
       if (!canChange) return [{ key: 'view', id: 'menuItemViewTask', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { onOpen(row) } }]
       const index = tasks.findIndex((task) => task.id === row.id)

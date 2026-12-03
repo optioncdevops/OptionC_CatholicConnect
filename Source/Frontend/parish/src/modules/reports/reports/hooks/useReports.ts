@@ -196,6 +196,9 @@ export function useReportExport() {
   })
 }
 
-/** The parish's template code of each certificate (Report Settings). Read fresh each time a certificate page opens (`staleTime: 0`), so a change saved on Report Settings applies at once; no retry, the page then opens the standard layout. */
-export const useSelectedCertificateTemplates = () =>
-  useQuery({ queryKey: reportKeys.certificateTemplates, queryFn: () => reportService.selectedCertificateTemplates(), select: (result) => result.data, staleTime: 0, retry: false })
+/**
+ * The templates each certificate can be printed with and the parish's default (Report Settings). Read fresh each time a certificate page opens (`staleTime: 0`), so a
+ * template designed or chosen on Report Settings applies at once; no retry, the page then opens the standard layout.
+ */
+export const useCertificateTemplateOptions = () =>
+  useQuery({ queryKey: reportKeys.certificateTemplates, queryFn: () => reportService.certificateTemplateOptions(), select: (result) => result.data, staleTime: 0, retry: false })
