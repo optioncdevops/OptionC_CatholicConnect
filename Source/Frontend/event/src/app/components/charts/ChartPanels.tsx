@@ -38,12 +38,23 @@ function ChartSummary({ title, rows }: { title: string; rows: readonly { name: s
   )
 }
 
-/** A category label that is cut with an ellipsis when it is too long for the axis; the full text is the tooltip of the label. */
+/** Splits a long label into at most two lines of `limit` characters (a break at a space where there is one); only the end of the second line is cut with an ellipsis. */
+function twoLines(full: string, limit: number): string[] {
+  if (full.length <= limit) return [full]
+  const space = full.lastIndexOf(' ', limit)
+  const cut = space > 0 ? space : limit
+  const first = full.slice(0, cut).trimEnd()
+  const rest = full.slice(cut).trimStart()
+  return [first, rest.length > limit ? `${rest.slice(0, limit - 1)}…` : rest]
+}
+
+/** A category label that wraps onto a second line when it is too long for the axis (only a name longer than two lines is cut with an ellipsis); the full text is always the tooltip of the label. */
 function TruncatedTick({ x, y, payload, limit = 22 }: { x?: number; y?: number; payload?: { value: string }; limit?: number }) {
   const full = payload?.value ?? ''
+  const lines = twoLines(full, limit)
   return (
-    <text x={x} y={y} dy={4} textAnchor="end" fill="var(--fg-muted)" fontSize={12}>
-      {full.length > limit ? `${full.slice(0, limit - 1)}…` : full}
+    <text x={x} y={y} dy={lines.length > 1 ? -2 : 4} textAnchor="end" fill="var(--fg-muted)" fontSize={12}>
+      {lines.map((line, index) => <tspan key={`${String(index)}-${line}`} x={x} dy={index === 0 ? undefined : 13}>{line}</tspan>)}
       <title>{full}</title>
     </text>
   )

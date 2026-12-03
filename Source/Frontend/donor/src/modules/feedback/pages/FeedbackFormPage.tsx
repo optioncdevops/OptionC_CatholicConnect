@@ -5,7 +5,8 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormNativeSelect, FormRequiredNote, FormSection, FormSpan, FormTextarea } from '@app/components/form'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSpan } from '@app/components/form'
+import { FormSelect, FormTextarea } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, EmptyState, Icon, PageSpinner, PrimaryCard } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -77,17 +78,18 @@ export default function FeedbackFormPage() {
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionFeedbackDetails" icon={<Icon as={MessageSquare} />} title="Feedback Details">
           <FormGrid cols={3}>
-            <FormNativeSelect
+            <FormSelect
               id="ddlOrganization"
               control={control}
               name="organizationId"
               label="Organization's"
               required
               autoFocus
+              clearable={false}
               placeholder="Select organization"
               options={organizationOptions(organizations.data ?? [])}
             />
-            <FormNativeSelect
+            <FormSelect
               id="ddlEvent"
               control={control}
               name="eventId"
@@ -96,7 +98,7 @@ export default function FeedbackFormPage() {
               disabled={organizationId === undefined || events.isFetching}
               options={eventOptions(events.data ?? [])}
             />
-            <FormNativeSelect id="ddlFeedbackType" control={control} name="feedbackTypeId" label="Feedback Type" required placeholder="Select feedback type" options={[...FEEDBACK_TYPE_OPTIONS]} />
+            <FormSelect id="ddlFeedbackType" control={control} name="feedbackTypeId" label="Feedback Type" required clearable={false} searchable={false} placeholder="Select feedback type" options={FEEDBACK_TYPE_OPTIONS} />
             <FormSpan>
               <FormTextarea
                 id="txtaFeedbackDescription"

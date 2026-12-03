@@ -319,7 +319,7 @@ namespace CatholicConnect.Event.Application.Tests.Services.SupportData
             var result = await Service().DeleteSupportDataAsync(new SupportDataKeyDTO { NodeId = 3, Id = 9 });
 
             Assert.Equal(ErrorCodes.Conflict, result.StatusCode);
-            Assert.Equal("This Record Is In Use And Cannot Be Deleted.", result.StatusMessage);
+            Assert.Equal("This record is in use and cannot be deleted.", result.StatusMessage);
         }
 
         [Fact]

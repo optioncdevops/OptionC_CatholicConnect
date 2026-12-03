@@ -33,8 +33,19 @@ export const quantityText = (quantity: number): string => quantityFormat.format(
 /** The required quantity as the page shows it: `-` when the item has no fixed target (0). */
 export const requiredQuantityText = (item: InKindItem): string => (item.requiredQuantity === 0 ? '-' : quantityText(item.requiredQuantity))
 
-/** The label of the status of an item. */
-export const itemStatusLabel = (item: InKindItem): string => (item.isActive ? 'Active' : 'Inactive')
+/** The label of the status of an item: Inactive, else Fulfilled (received at least the required quantity), Partially Received (some, not all) or Active (nothing received yet or no target). */
+export const itemStatusLabel = (item: InKindItem): string => {
+  if (!item.isActive) return 'Inactive'
+  if (item.requiredQuantity > 0 && item.receivedQuantity >= item.requiredQuantity) return 'Fulfilled'
+  if (item.requiredQuantity > 0 && item.receivedQuantity > 0) return 'Partially Received'
+  return 'Active'
+}
+
+/** The badge tone of the status of an item. */
+export const itemStatusTone = (item: InKindItem): 'success' | 'warning' | 'neutral' => {
+  const label = itemStatusLabel(item)
+  return label === 'Inactive' ? 'neutral' : label === 'Partially Received' ? 'warning' : 'success'
+}
 
 /** A new item form: nothing typed. */
 export const emptyInKindItem = (): InKindItemFormValues => ({ name: '' })

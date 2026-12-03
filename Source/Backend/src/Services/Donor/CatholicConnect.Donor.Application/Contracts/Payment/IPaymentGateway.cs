@@ -12,25 +12,12 @@ namespace CatholicConnect.Donor.Application.Contracts.Payment
         /// </summary>
         /// <remarks>
         /// Purpose: Enable Pay on Make Donation, the event cards, the wishlist rows and the Subscription card.
-        /// Business Logic: Decided by the provider from the organisation's set-up (MattMoney: an id kept by Payment Settings).
+        /// Business Logic: Decided by the provider from the organisation's set-up (MattMoney: an id kept by the Acutis portal's Payment Settings).
         /// Response Details: True when the organisation can take payments.
         /// </remarks>
         /// <param name="setup">The provider set-up of the organisation.</param>
         /// <returns>True when payments can be taken.</returns>
         bool CanPay(PaymentSetupResult setup);
-
-        /// <summary>
-        /// Checks an OrgKey with the provider without moving money.
-        /// </summary>
-        /// <remarks>
-        /// Purpose: Payment Settings refuses an OrgKey MattMoney does not know.
-        /// Business Logic: MattMoney: FuzeHealthCheck answers statusCode 0 for a known key.
-        /// Response Details: True when the key is accepted.
-        /// </remarks>
-        /// <param name="orgKey">The OrgKey entered.</param>
-        /// <param name="cancellationToken">Cancels the call.</param>
-        /// <returns>True when the key is accepted.</returns>
-        Task<bool> CheckOrganizationKeyAsync(string orgKey, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Stores a card or bank account with the provider and answers its tokens.

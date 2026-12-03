@@ -17,22 +17,25 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.StorePayment
     }
 
     /// <summary>
-    /// Input DTO of the merchant account of the parish: the provider's organisation, the merchant key (write-only: it is never returned) and the two switches. Bound from the JSON
-    /// body of StorePaymentOfficeController.SavePaymentAccount.
+    /// Input DTO of the payment settings of the parish at MattMoney (a copy of Donor's Payment Settings): MattMoney's organisation id, the Organization Key and the Application Key (both write-only:
+    /// they are never returned; null keeps the stored one) and the accepted methods. Bound from the JSON body of StorePaymentOfficeController.SavePaymentAccount.
     /// </summary>
     public class StorePaymentAccountDTO
     {
-        /// <summary>Gets or sets the organisation id at the provider.</summary>
+        /// <summary>Gets or sets the organisation id at MattMoney.</summary>
         public int ProviderOrganizationId { get; set; }
 
-        /// <summary>Gets or sets the merchant key, or null to keep the key already saved; it is encrypted in SQL Server and never shown again.</summary>
+        /// <summary>Gets or sets the Organization Key, or null to keep the key already saved; it is encrypted in SQL Server and never shown again.</summary>
         public string? OrgKey { get; set; }
 
-        /// <summary>Gets or sets a value indicating whether the provider has activated the account.</summary>
-        public bool IsActive { get; set; }
+        /// <summary>Gets or sets the Application Key of the parish's store product, or null to keep the key already saved; it is encrypted in SQL Server and never shown again.</summary>
+        public string? AppKey { get; set; }
 
         /// <summary>Gets or sets a value indicating whether the account takes cards.</summary>
         public bool IsCardEnabled { get; set; }
+
+        /// <summary>Gets or sets a value indicating whether the account takes bank accounts (eCheck).</summary>
+        public bool IsAchEnabled { get; set; }
     }
 
     /// <summary>
@@ -303,5 +306,167 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.StorePayment
 
         /// <summary>Gets or sets the failure code, or null.</summary>
         public byte? FailureCode { get; set; }
+    }
+
+    /// <summary>
+    /// The card or bank account a member types on the checkout page (it passes through the API in memory only: nothing stores or logs it).
+    /// </summary>
+    public class StorePayMethodDTO
+    {
+        /// <summary>Gets or sets the method: 1 Card, 2 eCheck.</summary>
+        public int MethodType { get; set; }
+
+        /// <summary>Gets or sets the holder's first name.</summary>
+        public string HolderFirstName { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the holder's last name.</summary>
+        public string HolderLastName { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the card type (1 American Express, 2 Discover, 3 MasterCard, 4 Visa), or null.</summary>
+        public int? CardType { get; set; }
+
+        /// <summary>Gets or sets the card number, or null.</summary>
+        public string? CardNumber { get; set; }
+
+        /// <summary>Gets or sets the expiry month, or null.</summary>
+        public int? ExpirationMonth { get; set; }
+
+        /// <summary>Gets or sets the expiry year, or null.</summary>
+        public int? ExpirationYear { get; set; }
+
+        /// <summary>Gets or sets the card security code, or null.</summary>
+        public string? Cvv { get; set; }
+
+        /// <summary>Gets or sets the bank account holder type (0 Personal, 1 Business), or null.</summary>
+        public int? AchHolderType { get; set; }
+
+        /// <summary>Gets or sets the bank routing number, or null.</summary>
+        public string? RoutingNumber { get; set; }
+
+        /// <summary>Gets or sets the bank account number, or null.</summary>
+        public string? AccountNumber { get; set; }
+    }
+
+    /// <summary>
+    /// The request of Pay Order: the order, the submission key and the card or bank account.
+    /// </summary>
+    public class StorePayOrderDTO: StorePayMethodDTO
+    {
+        /// <summary>Gets or sets the order of the signed-in member.</summary>
+        public long OrderId { get; set; }
+
+        /// <summary>Gets or sets the submission key (the same key answers the same attempt).</summary>
+        public string IdempotencyKey { get; set; } = string.Empty;
+    }
+
+    /// <summary>
+    /// The call that stores the card or bank account with the provider: the typed method plus the keys and the payer's e-mail.
+    /// </summary>
+    public class StorePaymentAccountRequestDTO: StorePayMethodDTO
+    {
+        /// <summary>Gets or sets the Organization Key (decrypted for the call only).</summary>
+        public string OrgKey { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the Application Key (decrypted for the call only).</summary>
+        public string AppKey { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the payer's e-mail, or null.</summary>
+        public string? Email { get; set; }
+    }
+
+    /// <summary>
+    /// The charge of the stored account.
+    /// </summary>
+    public class StorePaymentChargeDTO
+    {
+        /// <summary>Gets or sets the attempt.</summary>
+        public int AttemptId { get; set; }
+
+        /// <summary>Gets or sets the amount (the stored order total).</summary>
+        public decimal Amount { get; set; }
+
+        /// <summary>Gets or sets the method: 1 Card, 2 eCheck.</summary>
+        public int MethodType { get; set; }
+
+        /// <summary>Gets or sets the card type, or null.</summary>
+        public int? CardType { get; set; }
+
+        /// <summary>Gets or sets the Organization Key (decrypted for the call only).</summary>
+        public string OrgKey { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the Application Key (decrypted for the call only).</summary>
+        public string AppKey { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the token of the stored account.</summary>
+        public string Token { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the second token, or null.</summary>
+        public string? TokenSf { get; set; }
+
+        /// <summary>Gets or sets the payer's e-mail, or null.</summary>
+        public string? Email { get; set; }
+    }
+
+    /// <summary>
+    /// The payment method and MattMoney's fuzeID written on a payment attempt (the model of Donor's saved method: the token, the last 4 digits and the display fields; never the full number, the CVV, the routing or the account number).
+    /// </summary>
+    public class StorePaymentMethodRecordDTO
+    {
+        /// <summary>Gets or sets the attempt.</summary>
+        public int AttemptId { get; set; }
+
+        /// <summary>Gets or sets the method: 1 Card, 2 eCheck, or null to leave it.</summary>
+        public byte? MethodType { get; set; }
+
+        /// <summary>Gets or sets the card type, or null.</summary>
+        public byte? CardType { get; set; }
+
+        /// <summary>Gets or sets the last 4 digits of the card or account, or null.</summary>
+        public string? Last4 { get; set; }
+
+        /// <summary>Gets or sets the card expiry month, or null.</summary>
+        public byte? ExpirationMonth { get; set; }
+
+        /// <summary>Gets or sets the card expiry year, or null.</summary>
+        public short? ExpirationYear { get; set; }
+
+        /// <summary>Gets or sets the bank account holder type, or null.</summary>
+        public byte? AchHolderType { get; set; }
+
+        /// <summary>Gets or sets the holder's first name, or null.</summary>
+        public string? HolderFirstName { get; set; }
+
+        /// <summary>Gets or sets the holder's last name, or null.</summary>
+        public string? HolderLastName { get; set; }
+
+        /// <summary>Gets or sets MattMoney's token of the stored account, or null.</summary>
+        public string? Token { get; set; }
+
+        /// <summary>Gets or sets MattMoney's second token, or null.</summary>
+        public string? TokenSf { get; set; }
+
+        /// <summary>Gets or sets MattMoney's fuzeID of the sale, or null.</summary>
+        public long? FuzeId { get; set; }
+    }
+
+    /// <summary>
+    /// The passphrase the keys of a parish are decrypted with for a provider call.
+    /// </summary>
+    public class StorePaymentKeyQueryDTO
+    {
+        /// <summary>Gets or sets the passphrase (a secret of the settings, never a request value).</summary>
+        public string EncryptionKey { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the parish when there is no signed-in user (the webhook), or null for the parish of the signed-in user.</summary>
+        public int? ParishId { get; set; }
+    }
+
+    /// <summary>
+    /// The MattMoney transaction reference a webhook names.
+    /// </summary>
+    public class StorePaymentReferenceDTO
+    {
+        /// <summary>Gets or sets the reference (TransRefID).</summary>
+        public string GatewayReference { get; set; } = string.Empty;
     }
 }

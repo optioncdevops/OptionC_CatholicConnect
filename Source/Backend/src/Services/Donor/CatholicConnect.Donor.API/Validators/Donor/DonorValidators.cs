@@ -2,7 +2,7 @@ namespace CatholicConnect.Donor.API.Validators.Donor
 {
     /// <summary>
     /// FluentValidation validator for DonorCreateDTO (Add Donor): the profile rules of ProfileDTOValidator, the e-mail (required, 50, a valid
-    /// address) and the first password (the strength rule of the Donor app; owner decision 2026-11-16).
+    /// address), the first password (the strength rule of the Donor app; owner decision 2026-11-16) and the role, 2 Admin or 3 Donor (review 2026-12-01).
     /// </summary>
     public class DonorCreateDTOValidator: AbstractValidator<DonorCreateDTO>
     {
@@ -15,6 +15,7 @@ namespace CatholicConnect.Donor.API.Validators.Donor
             Include(new ProfileDTOValidator());
             RuleFor(input => input.Email).NotEmpty().WithMessage(DonorMessages.EmailRequired).MaximumLength(AuthenticationLimits.EmailMaxLength).WithMessage(DonorMessages.EmailTooLong).Matches(AuthenticationLimits.EmailPattern).WithMessage(DonorMessages.EmailInvalid);
             RuleFor(input => input.Password).NotEmpty().WithMessage(DonorMessages.PasswordRequired).MinimumLength(AuthenticationLimits.PasswordMinLength).WithMessage(DonorMessages.NewPasswordTooShort).MaximumLength(AuthenticationLimits.PasswordMaxLength).WithMessage(DonorMessages.PasswordTooLong).Matches(AuthenticationLimits.PasswordPattern).WithMessage(DonorMessages.NewPasswordWeak);
+            RuleFor(input => input.RoleId).Must(role => role is (int)DonorRole.Admin or (int)DonorRole.Donor).WithMessage(DonorMessages.RoleInvalid);
         }
     }
 
@@ -68,6 +69,21 @@ namespace CatholicConnect.Donor.API.Validators.Donor
     }
 
     /// <summary>
+    /// FluentValidation validator for DonorStatusDTO (Activate / Deactivate): a donor id greater than zero.
+    /// </summary>
+    public class DonorStatusDTOValidator: AbstractValidator<DonorStatusDTO>
+    {
+        /// <summary>
+        /// Declares the rules of Activate / Deactivate.
+        /// </summary>
+        public DonorStatusDTOValidator()
+        {
+            RuleLevelCascadeMode = CascadeMode.Stop;
+            RuleFor(input => input.DonorId).GreaterThan(0).WithMessage(DonorMessages.DonorRequired);
+        }
+    }
+
+    /// <summary>
     /// FluentValidation validator for DonorQueryDTO (groups and rights lists): the shared paging, search and sort rules.
     /// </summary>
     public class DonorQueryDTOValidator: AbstractValidator<DonorQueryDTO>
@@ -96,22 +112,6 @@ namespace CatholicConnect.Donor.API.Validators.Donor
             RuleLevelCascadeMode = CascadeMode.Stop;
             Include(new PagedQueryDTOValidator());
             RuleFor(input => input.DateTo).GreaterThanOrEqualTo(input => input.DateFrom).WithMessage(DonorMessages.DateRangeInvalid).When(input => input.DateFrom.HasValue && input.DateTo.HasValue);
-        }
-    }
-
-    /// <summary>
-    /// FluentValidation validator for DonorAccessDTO (Save of Donor Rights): 1 to 100 rows, each with a user id greater than zero, no user twice.
-    /// </summary>
-    public class DonorAccessDTOValidator: AbstractValidator<DonorAccessDTO>
-    {
-        /// <summary>
-        /// Declares the rules of a donor access-rights save.
-        /// </summary>
-        public DonorAccessDTOValidator()
-        {
-            RuleLevelCascadeMode = CascadeMode.Stop;
-            RuleFor(input => input.Items).NotNull().WithMessage(DonorMessages.AccessItemsRequired).Must(items => items.Count >= DirectoryLimits.AccessItemsMin).WithMessage(DonorMessages.AccessItemsRequired).Must(items => items.Count <= DirectoryLimits.AccessItemsMax).WithMessage(DonorMessages.AccessItemsTooMany).Must(items => items.Select(item => item.UserId).Distinct().Count() == items.Count).WithMessage(DonorMessages.AccessItemsDuplicate);
-            RuleForEach(input => input.Items).ChildRules(item => item.RuleFor(row => row.UserId).GreaterThan(0).WithMessage(DonorMessages.DonorRequired));
         }
     }
 

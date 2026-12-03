@@ -234,11 +234,11 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@MA 
     Add-Case 'E3-10' 'Speakers of a new event: empty page with the event header' "200; eventName $prefix A, not completed, module on, total 0" "$($r.Status) $($r.Data.eventName) completed=$($r.Data.isCompleted) module=$($r.Data.isModuleEnabled) total=$($r.Data.totalCount)" ($r.Status -eq 200 -and $r.Data.eventName -eq "$prefix A" -and $r.Data.isCompleted -eq $false -and $r.Data.isModuleEnabled -eq $true -and $r.Data.totalCount -eq 0)
     $r = Invoke-Api 'POST' 'Speaker' 'SaveSpeaker' "eventId=$evA" (Speaker-Body '  Ann ' 'Alpha' "ann.$tag@example.org") $adminToken
     $spAnn = [int]$r.Data
-    Add-Case 'E3-11' 'Add a typed speaker' '201 Saved Successfully., new id' "$($r.Status) $($r.Message) id=$spAnn" ($r.Status -eq 201 -and $r.Message -eq 'Saved Successfully.' -and $spAnn -gt 0)
+    Add-Case 'E3-11' 'Add a typed speaker' '201 Saved successfully., new id' "$($r.Status) $($r.Message) id=$spAnn" ($r.Status -eq 201 -and $r.Message -eq 'Saved successfully.' -and $spAnn -gt 0)
     $row = Get-Scalar "SELECT FirstName + '|' + CAST(CreatedBy AS varchar(12)) + '|' + CAST(EventId AS varchar(12)) + '|' + ISNULL(CAST(UserId AS varchar(12)), 'null') FROM Event.Speaker WHERE Id = $spAnn"
     Add-Case 'E3-12' 'The name is trimmed; CreatedBy is the signed-in user (legacy UserId); no user link' "Ann|$adminId|$evA|null" $row ($row -eq "Ann|$adminId|$evA|null")
     $r = Invoke-Api 'POST' 'Speaker' 'SaveSpeaker' "eventId=$evA" (Speaker-Body 'Dup' 'Dup' "ANN.$tag@EXAMPLE.ORG") $adminToken
-    Add-Case 'E3-13' 'The same e-mail again, in another case (-1)' '409 A Speaker With This Email Or User Already Exists For This Event.' "$($r.Status) $($r.Message)" ($r.Status -eq 409 -and $r.Message -eq 'A Speaker With This Email Or User Already Exists For This Event.')
+    Add-Case 'E3-13' 'The same e-mail again, in another case (-1)' '409 A speaker with this email or user already exists for this event.' "$($r.Status) $($r.Message)" ($r.Status -eq 409 -and $r.Message -eq 'A speaker with this email or user already exists for this event.')
     $r = Invoke-Api 'POST' 'Speaker' 'SaveSpeaker' "eventId=$evB" (Speaker-Body 'Ann' 'Alpha' "ann.$tag@example.org") $adminToken
     $spAnnB = [int]$r.Data
     Add-Case 'E3-14' 'The same e-mail on another event of the organisation is allowed' '201' "$($r.Status)" ($r.Status -eq 201)
@@ -247,9 +247,9 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@MA 
     $row = Get-Scalar "SELECT FirstName + '|' + LastName + '|' + Email + '|' + CAST(UserId AS varchar(12)) FROM Event.Speaker WHERE Id = $spStaff"
     Add-Case 'E3-15' 'Add an existing user (legacy dbo.UserDetails): names and e-mail copied from the user, the typed ones ignored' "201; E2E|Staff|$($mail.staff)|$staffId" "$($r.Status) $row" ($r.Status -eq 201 -and $row -eq "E2E|Staff|$($mail.staff)|$staffId")
     $r = Invoke-Api 'POST' 'Speaker' 'SaveSpeaker' "eventId=$evA" @{ userId = $staffId } $adminToken
-    Add-Case 'E3-16' 'The same user twice (-1)' '409' "$($r.Status) $($r.Message)" ($r.Status -eq 409 -and $r.Message -eq 'A Speaker With This Email Or User Already Exists For This Event.')
+    Add-Case 'E3-16' 'The same user twice (-1)' '409' "$($r.Status) $($r.Message)" ($r.Status -eq 409 -and $r.Message -eq 'A speaker with this email or user already exists for this event.')
     $r = Invoke-Api 'POST' 'Speaker' 'SaveSpeaker' "eventId=$evA" @{ userId = $inactiveId } $adminToken
-    Add-Case 'E3-17' 'A deleted user (IsDeleted = 1) (-3)' '422 The Selected User Is Not Valid.' "$($r.Status) $($r.Message)" ($r.Status -eq 422 -and $r.Message -eq 'The Selected User Is Not Valid.')
+    Add-Case 'E3-17' 'A deleted user (IsDeleted = 1) (-3)' '422 The selected user is not valid.' "$($r.Status) $($r.Message)" ($r.Status -eq 422 -and $r.Message -eq 'The selected user is not valid.')
     $r = Invoke-Api 'POST' 'Speaker' 'SaveSpeaker' "eventId=$evA" @{ userId = $admin2Id } $adminToken
     Add-Case 'E3-18' 'A user of another organisation (-3)' '422' "$($r.Status)" ($r.Status -eq 422)
     $bad = @(
@@ -264,7 +264,7 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@MA 
     $still = Get-Scalar "SELECT CASE WHEN OBJECT_ID(N'Event.Speaker') IS NOT NULL THEN 1 ELSE 0 END"
     Add-Case 'E3-20' 'SQL text in a field is stored as text' '201 and the table exists' "$($r.Status) table=$still" ($r.Status -eq 201 -and $still -eq '1')
     $r = Invoke-Api 'POST' 'Speaker' 'SaveSpeaker' "eventId=$evD" (Speaker-Body 'Cross' 'Parish' "cross.$tag@example.org") $adminToken
-    Add-Case 'E3-21' 'Add a speaker to an event of another organisation' '404 No Record Found.' "$($r.Status) $($r.Message)" ($r.Status -eq 404 -and $r.Message -eq 'No Record Found.')
+    Add-Case 'E3-21' 'Add a speaker to an event of another organisation' '404 No record found.' "$($r.Status) $($r.Message)" ($r.Status -eq 404 -and $r.Message -eq 'No record found.')
     $r = Invoke-Api 'GET' 'Speaker' 'GetSpeakerById' "eventId=$evA&id=$spAnn" $null $adminToken
     $names = @($r.Data.PSObject.Properties | ForEach-Object { $_.Name })
     $want = 'id', 'logoFileName', 'userId', 'isExistingUser', 'firstName', 'lastName', 'email', 'jobTitle', 'organization', 'profile'
@@ -275,7 +275,7 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@MA 
     $upd = Speaker-Body 'Ann' 'Alpha-Smith' "ann.$tag@example.org"; $upd.organization = 'New Org'
     $r = Invoke-Api 'PUT' 'Speaker' 'UpdateSpeaker' "eventId=$evA&id=$spAnn" $upd $adminToken
     $row = Get-Scalar "SELECT LastName + '|' + Organization + '|' + CAST(UpdatedBy AS varchar(12)) FROM Event.Speaker WHERE Id = $spAnn"
-    Add-Case 'E3-24' 'Update a speaker' "200 Updated Successfully.; Alpha-Smith|New Org|$adminId" "$($r.Status) $($r.Message) $row" ($r.Status -eq 200 -and $r.Message -eq 'Updated Successfully.' -and $row -eq "Alpha-Smith|New Org|$adminId")
+    Add-Case 'E3-24' 'Update a speaker' "200 Updated successfully.; Alpha-Smith|New Org|$adminId" "$($r.Status) $($r.Message) $row" ($r.Status -eq 200 -and $r.Message -eq 'Updated successfully.' -and $row -eq "Alpha-Smith|New Org|$adminId")
     $r = Invoke-Api 'PUT' 'Speaker' 'UpdateSpeaker' "eventId=$evA&id=$spAnn" (Speaker-Body 'Ann' 'Alpha' $mail.staff) $adminToken
     Add-Case 'E3-25' 'Update to the e-mail of another speaker of the event (-1)' '409' "$($r.Status)" ($r.Status -eq 409)
     $r = Invoke-Api 'PUT' 'Speaker' 'UpdateSpeaker' "eventId=$evA&id=$spAnn" (Speaker-Body 'Hacked' 'Name' "hack.$tag@example.org") $admin2Token
@@ -302,7 +302,7 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@MA 
     $r = Invoke-Api 'GET' 'Speaker' 'GetSpeakers' "eventId=$evA&pageSize=2&pageNumber=2" $null $adminToken
     Add-Case 'E3-34' 'List: page 2 of size 2' 'one row (Text), total 3, 2 pages' "$(@($r.Data.items).Count) $($r.Data.items[0].lastName) total=$($r.Data.totalCount) pages=$($r.Data.totalPages)" (@($r.Data.items).Count -eq 1 -and $r.Data.items[0].lastName -eq 'Text' -and $r.Data.totalCount -eq 3 -and $r.Data.totalPages -eq 2)
     $r = Invoke-Api 'GET' 'Speaker' 'GetSpeakers' "eventId=$evA" $null $admin2Token
-    Add-Case 'E3-35' 'List of an event of another organisation' '404 No Record Found.' "$($r.Status) $($r.Message)" ($r.Status -eq 404 -and $r.Message -eq 'No Record Found.')
+    Add-Case 'E3-35' 'List of an event of another organisation' '404 No record found.' "$($r.Status) $($r.Message)" ($r.Status -eq 404 -and $r.Message -eq 'No record found.')
     $badStatus = @(@('eventId 0', 'eventId=0'), @('no event', ''), @('page size 0', "eventId=$evA&pageSize=0"), @('page size 101', "eventId=$evA&pageSize=101"), @('sort with symbols', "eventId=$evA&sortBy=name;drop")) | ForEach-Object { "$($_[0])=$((Invoke-Api 'GET' 'Speaker' 'GetSpeakers' $_[1] $null $adminToken).Status)" }
     Add-Case 'E3-36' 'Invalid list queries' 'all 400' ($badStatus -join ' ') (@($badStatus | Where-Object { $_ -notlike '*=400' }).Count -eq 0)
     $r = Invoke-Api 'GET' 'Speaker' 'GetExistingUsers' "eventId=$evA" $null $adminToken
@@ -319,7 +319,7 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@MA 
     Add-Case 'E3-40' 'A speaker without a logo' '404' "$($r.Status)" ($r.Status -eq 404)
     $r = Upload-Logo 'Speaker' 'UploadSpeakerLogo' $evA $spAnn '../../evil.png' $png $adminToken
     $logo1 = Get-Scalar "SELECT LogoFileName FROM Event.Speaker WHERE Id = $spAnn"
-    Add-Case 'E3-41' 'Upload a speaker logo: a server name, the file under Events/Speakers' '200 Saved Successfully.; 32 hex + .png; on disk' "$($r.Status) $($r.Message) $logo1 disk=$(File-Exists 'Events/Speakers' $logo1)" ($r.Status -eq 200 -and $r.Message -eq 'Saved Successfully.' -and $logo1 -match '^[0-9a-f]{32}\.png$' -and (File-Exists 'Events/Speakers' $logo1))
+    Add-Case 'E3-41' 'Upload a speaker logo: a server name, the file under Events/Speakers' '200 Saved successfully.; 32 hex + .png; on disk' "$($r.Status) $($r.Message) $logo1 disk=$(File-Exists 'Events/Speakers' $logo1)" ($r.Status -eq 200 -and $r.Message -eq 'Saved successfully.' -and $logo1 -match '^[0-9a-f]{32}\.png$' -and (File-Exists 'Events/Speakers' $logo1))
     $r = Invoke-Api 'GET' 'Speaker' 'GetSpeakerLogo' "eventId=$evA&id=$spAnn" $null $adminToken
     Add-Case 'E3-42' 'Serve the speaker logo' '200 image/png, the same bytes' "$($r.Status) $($r.ContentType) $($r.Bytes.Length)" ($r.Status -eq 200 -and $r.ContentType -eq 'image/png' -and [Convert]::ToBase64String($r.Bytes) -eq [Convert]::ToBase64String($png))
     $r = Upload-Logo 'Speaker' 'UploadSpeakerLogo' $evA $spAnn 'logo.jpg' $jpg $adminToken
@@ -338,14 +338,14 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@MA 
     $big = New-BigImageBytes 'png' (1024 * 1024 + 1)
     $r = Upload-Logo 'Speaker' 'UploadSpeakerLogo' $evA $spAnn 'big.png' $big $adminToken
     $speakerRowsBig2 = Get-Scalar "SELECT CAST(COUNT(*) AS varchar(8)) + '|' + ISNULL(CAST(CHECKSUM_AGG(CHECKSUM(LogoFileName)) AS varchar(20)), 'null') FROM Event.Speaker WHERE EventId = $evA"
-    Add-Case 'E3-45b' 'Refused logo over 1 MB (1 MB + 1 byte, valid PNG signature, built in memory): refused before anything is stored' '400 Invalid Request. with the error The Logo Must Be At Most 1 MB.; speaker rows and logo names unchanged' "$($r.Status) $($r.Message) / $($r.Raw) rows=$speakerRowsBig2/$speakerRowsBig speakerFiles=$(Files-OnDisk 'Events/Speakers')/$speakersDiskBig" ($r.Status -eq 400 -and $r.Raw -like '*The Logo Must Be At Most 1 MB.*' -and $speakerRowsBig2 -eq $speakerRowsBig)
+    Add-Case 'E3-45b' 'Refused logo over 1 MB (1 MB + 1 byte, valid PNG signature, built in memory): refused before anything is stored' '400 Invalid request. with the error The logo must be at most 1 MB.; speaker rows and logo names unchanged' "$($r.Status) $($r.Message) / $($r.Raw) rows=$speakerRowsBig2/$speakerRowsBig speakerFiles=$(Files-OnDisk 'Events/Speakers')/$speakersDiskBig" ($r.Status -eq 400 -and $r.Raw -like '*The logo must be at most 1 MB.*' -and $speakerRowsBig2 -eq $speakerRowsBig)
     $big = $null
     $r = Upload-Logo 'Speaker' 'UploadSpeakerLogo' $evA $spAnn 'x.png' $png $admin2Token
     $r2 = Invoke-Api 'GET' 'Speaker' 'GetSpeakerLogo' "eventId=$evA&id=$spAnn" $null $admin2Token
     Add-Case 'E3-46' 'Another organisation uploads or reads the logo' '404 and 404' "$($r.Status) $($r2.Status)" ($r.Status -eq 404 -and $r2.Status -eq 404)
     $r = Invoke-Api 'DELETE' 'Speaker' 'DeleteSpeakerLogo' "eventId=$evA&id=$spAnn" $null $adminToken
     $logo3 = Get-Scalar "SELECT ISNULL(LogoFileName, 'null') FROM Event.Speaker WHERE Id = $spAnn"
-    Add-Case 'E3-47' 'Remove the speaker logo: row cleared, file removed' '200 Deleted Successfully.; null; file gone' "$($r.Status) $($r.Message) $logo3 file=$(File-Exists 'Events/Speakers' $logo2)" ($r.Status -eq 200 -and $r.Message -eq 'Deleted Successfully.' -and $logo3 -eq 'null' -and -not (File-Exists 'Events/Speakers' $logo2))
+    Add-Case 'E3-47' 'Remove the speaker logo: row cleared, file removed' '200 Deleted successfully.; null; file gone' "$($r.Status) $($r.Message) $logo3 file=$(File-Exists 'Events/Speakers' $logo2)" ($r.Status -eq 200 -and $r.Message -eq 'Deleted successfully.' -and $logo3 -eq 'null' -and -not (File-Exists 'Events/Speakers' $logo2))
     $r = Upload-Logo 'Speaker' 'UploadSpeakerLogo' $evA $spStaff 'staff.png' $png $adminToken
     Add-Case 'E3-48' 'An existing-user speaker may carry a logo too (removed again in the cleanup, so no file stays)' '200' "$($r.Status)" ($r.Status -eq 200)
     #endregion
@@ -357,7 +357,7 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@MA 
     $flag = Get-Scalar "SELECT CAST(IsDeleted AS varchar(1)) FROM Event.Speaker WHERE Id = $spSql"
     $r2 = Invoke-Api 'GET' 'Speaker' 'GetSpeakerById' "eventId=$evA&id=$spSql" $null $adminToken
     $r3 = Invoke-Api 'DELETE' 'Speaker' 'DeleteSpeaker' "eventId=$evA&id=$spSql" $null $adminToken
-    Add-Case 'E3-50' 'Delete a speaker: soft, gone from reads, a second delete is not found' '200 Deleted Successfully.; IsDeleted 1; 404; 404' "$($r.Status) $($r.Message) flag=$flag get=$($r2.Status) again=$($r3.Status)" ($r.Status -eq 200 -and $r.Message -eq 'Deleted Successfully.' -and $flag -eq '1' -and $r2.Status -eq 404 -and $r3.Status -eq 404)
+    Add-Case 'E3-50' 'Delete a speaker: soft, gone from reads, a second delete is not found' '200 Deleted successfully.; IsDeleted 1; 404; 404' "$($r.Status) $($r.Message) flag=$flag get=$($r2.Status) again=$($r3.Status)" ($r.Status -eq 200 -and $r.Message -eq 'Deleted successfully.' -and $flag -eq '1' -and $r2.Status -eq 404 -and $r3.Status -eq 404)
     $r = Invoke-Api 'POST' 'Speaker' 'SaveSpeaker' "eventId=$evA" (Speaker-Body 'Sql' 'Again' "sql.$tag@example.org") $adminToken
     Add-Case 'E3-51' 'The e-mail of a deleted speaker can be used again' '201' "$($r.Status)" ($r.Status -eq 201)
     #endregion
@@ -366,7 +366,7 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@MA 
     $r = Invoke-Api 'POST' 'Sponsor' 'SaveSponsor' "eventId=$evA" @{ name = ' Acme '; sponsorshipType = 1; donationType = 1; amount = 1500.5; itemName = 'ignored'; itemCount = 9 } $adminToken
     $soAcme = [int]$r.Data
     $row = Get-Scalar "SELECT Name + '|' + CAST(Amount AS varchar(20)) + '|' + ISNULL(ItemName, 'null') + '|' + ISNULL(CAST(ItemCount AS varchar(12)), 'null') + '|' + CAST(CreatedBy AS varchar(12)) FROM Event.Sponsor WHERE Id = $soAcme"
-    Add-Case 'E3-60' 'Add an amount sponsor: the item fields of the other type are not stored' "201 Saved Successfully.; Acme|1500.50|null|null|$adminId" "$($r.Status) $($r.Message) $row" ($r.Status -eq 201 -and $r.Message -eq 'Saved Successfully.' -and $row -eq "Acme|1500.50|null|null|$adminId")
+    Add-Case 'E3-60' 'Add an amount sponsor: the item fields of the other type are not stored' "201 Saved successfully.; Acme|1500.50|null|null|$adminId" "$($r.Status) $($r.Message) $row" ($r.Status -eq 201 -and $r.Message -eq 'Saved successfully.' -and $row -eq "Acme|1500.50|null|null|$adminId")
     $r = Invoke-Api 'POST' 'Sponsor' 'SaveSponsor' "eventId=$evA" (Sponsor-InKind 'Acme' 'Chairs' 40) $adminToken
     $soChairs = [int]$r.Data
     Add-Case 'E3-61' 'Add an in-kind sponsor with the same name (no duplicate rule, as the legacy)' '201' "$($r.Status)" ($r.Status -eq 201)
@@ -385,7 +385,7 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@MA 
     Add-Case 'E3-63' 'View a sponsor: the fields the frontend reads' "200; $($want -join ', ')" "$($r.Status) $($names -join ', ') amount=$($r.Data.amount)" ($r.Status -eq 200 -and @($want | Where-Object { $names -notcontains $_ }).Count -eq 0 -and $r.Data.amount -eq 1500.5 -and $r.Data.sponsorshipType -eq 1)
     $r = Invoke-Api 'PUT' 'Sponsor' 'UpdateSponsor' "eventId=$evA&id=$soAcme" (Sponsor-InKind 'Acme Ltd' 'Tables' 3 1) $adminToken
     $row = Get-Scalar "SELECT Name + '|' + ISNULL(CAST(Amount AS varchar(20)), 'null') + '|' + ItemName + '|' + CAST(ItemCount AS varchar(12)) + '|' + CAST(UpdatedBy AS varchar(12)) FROM Event.Sponsor WHERE Id = $soAcme"
-    Add-Case 'E3-64' 'Update a sponsor from amount to in-kind: the amount is cleared' "200 Updated Successfully.; Acme Ltd|null|Tables|3|$adminId" "$($r.Status) $($r.Message) $row" ($r.Status -eq 200 -and $r.Message -eq 'Updated Successfully.' -and $row -eq "Acme Ltd|null|Tables|3|$adminId")
+    Add-Case 'E3-64' 'Update a sponsor from amount to in-kind: the amount is cleared' "200 Updated successfully.; Acme Ltd|null|Tables|3|$adminId" "$($r.Status) $($r.Message) $row" ($r.Status -eq 200 -and $r.Message -eq 'Updated successfully.' -and $row -eq "Acme Ltd|null|Tables|3|$adminId")
     $r = Invoke-Api 'GET' 'Sponsor' 'GetSponsors' "eventId=$evA" $null $adminToken
     $order = @($r.Data.items | ForEach-Object { $_.name }) -join ','
     Add-Case 'E3-65' 'Sponsor list: header and name order' "200; $prefix A; Acme,Acme Ltd,Zenith; total 3" "$($r.Status) $($r.Data.eventName) $order total=$($r.Data.totalCount)" ($r.Status -eq 200 -and $r.Data.eventName -eq "$prefix A" -and $order -eq 'Acme,Acme Ltd,Zenith' -and $r.Data.totalCount -eq 3)
@@ -415,12 +415,12 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@MA 
     Add-Case 'E3-70' 'Sponsor logo: replace removes the old file; another organisation 404; wrong type 400' '200 old gone; 404; 400' "$($r.Status) old=$(File-Exists 'Events/Sponsors' $slogo) $($r2.Status) $($r3.Status)" ($r.Status -eq 200 -and $slogo2 -like '*.jpeg' -and -not (File-Exists 'Events/Sponsors' $slogo) -and $r2.Status -eq 404 -and $r3.Status -eq 400)
     $r = Invoke-Api 'DELETE' 'Sponsor' 'DeleteSponsorLogo' "eventId=$evA&id=$soZenith" $null $adminToken
     $r2 = Invoke-Api 'GET' 'Sponsor' 'GetSponsorLogo' "eventId=$evA&id=$soZenith" $null $adminToken
-    Add-Case 'E3-71' 'Remove the sponsor logo' '200 Deleted Successfully.; file gone; then 404' "$($r.Status) $($r.Message) file=$(File-Exists 'Events/Sponsors' $slogo2) $($r2.Status)" ($r.Status -eq 200 -and $r.Message -eq 'Deleted Successfully.' -and -not (File-Exists 'Events/Sponsors' $slogo2) -and $r2.Status -eq 404)
+    Add-Case 'E3-71' 'Remove the sponsor logo' '200 Deleted successfully.; file gone; then 404' "$($r.Status) $($r.Message) file=$(File-Exists 'Events/Sponsors' $slogo2) $($r2.Status)" ($r.Status -eq 200 -and $r.Message -eq 'Deleted successfully.' -and -not (File-Exists 'Events/Sponsors' $slogo2) -and $r2.Status -eq 404)
     $r = Invoke-Api 'DELETE' 'Sponsor' 'DeleteSponsor' "eventId=$evA&id=$soChairs" $null $adminToken
     $flag = Get-Scalar "SELECT CAST(IsDeleted AS varchar(1)) FROM Event.Sponsor WHERE Id = $soChairs"
     $r2 = Invoke-Api 'DELETE' 'Sponsor' 'DeleteSponsor' "eventId=$evA&id=$soChairs" $null $adminToken
     $r3 = Invoke-Api 'GET' 'Sponsor' 'GetSponsors' "eventId=$evA" $null $adminToken
-    Add-Case 'E3-72' 'Delete a sponsor: soft, a second delete is not found, gone from the list' '200; IsDeleted 1; 404; total 2' "$($r.Status) flag=$flag $($r2.Status) total=$($r3.Data.totalCount)" ($r.Status -eq 200 -and $r.Message -eq 'Deleted Successfully.' -and $flag -eq '1' -and $r2.Status -eq 404 -and $r3.Data.totalCount -eq 2)
+    Add-Case 'E3-72' 'Delete a sponsor: soft, a second delete is not found, gone from the list' '200; IsDeleted 1; 404; total 2' "$($r.Status) flag=$flag $($r2.Status) total=$($r3.Data.totalCount)" ($r.Status -eq 200 -and $r.Message -eq 'Deleted successfully.' -and $flag -eq '1' -and $r2.Status -eq 404 -and $r3.Data.totalCount -eq 2)
     #endregion
 
     #region Photo gallery
@@ -430,7 +430,7 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@MA 
     $r = Upload-Photos $evA @(@{ Name = '../../evil.PNG'; Bytes = $png }, @{ Name = 'b.jpg'; Bytes = $jpg }) $adminToken
     $photoIds = @($r.Data | ForEach-Object { [int]$_ })
     $stored = @(Invoke-Sql "SELECT FileName FROM Event.EventPhoto WHERE EventId = $evA ORDER BY Id" | ForEach-Object { $_.Trim() } | Where-Object { $_ })
-    Add-Case 'E3-81' 'Upload two photos: ids returned, server names, files under Events/Gallery' '201 Saved Successfully.; 2 ids; 32 hex + .png / .jpg; 2 files' "$($r.Status) $($r.Message) ids=$($photoIds -join ',') $($stored -join ',') disk=$((Files-OnDisk 'Events/Gallery') - $galleryBefore)" ($r.Status -eq 201 -and $r.Message -eq 'Saved Successfully.' -and $photoIds.Count -eq 2 -and @($stored | Where-Object { $_ -notmatch '^[0-9a-f]{32}\.(png|jpg)$' }).Count -eq 0 -and ((Files-OnDisk 'Events/Gallery') - $galleryBefore) -eq 2)
+    Add-Case 'E3-81' 'Upload two photos: ids returned, server names, files under Events/Gallery' '201 Saved successfully.; 2 ids; 32 hex + .png / .jpg; 2 files' "$($r.Status) $($r.Message) ids=$($photoIds -join ',') $($stored -join ',') disk=$((Files-OnDisk 'Events/Gallery') - $galleryBefore)" ($r.Status -eq 201 -and $r.Message -eq 'Saved successfully.' -and $photoIds.Count -eq 2 -and @($stored | Where-Object { $_ -notmatch '^[0-9a-f]{32}\.(png|jpg)$' }).Count -eq 0 -and ((Files-OnDisk 'Events/Gallery') - $galleryBefore) -eq 2)
     $r = Invoke-Api 'GET' 'PhotoGallery' 'GetPhotos' "eventId=$evA" $null $adminToken
     $r2 = Invoke-Api 'GET' 'PhotoGallery' 'GetPhotos' "eventId=$evA&sortBy=createdAt&sortDescending=false" $null $adminToken
     $names = @($r.Data.items[0].PSObject.Properties | ForEach-Object { $_.Name })
@@ -461,7 +461,7 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@MA 
     $rB = Upload-Photos $evA @(@{ Name = 'a.png'; Bytes = $half }, @{ Name = 'b.png'; Bytes = $half }) $adminToken
     $half = $null
     $rowsAfterBig = Get-Scalar "SELECT COUNT(*) FROM Event.EventPhoto WHERE EventId = $evA"; $diskAfterBig = Files-OnDisk 'Events/Gallery'
-    Add-Case 'E3-85b' 'Refused uploads: one photo of 5 MB + 1 byte, and two photos of 4.6 MB (9.2 MB together); built in memory, refused before anything is stored' '400 Invalid Request. with the errors Each Photo Must Be At Most 5 MB. and The Photos Of One Upload Must Be At Most 9 MB Together.; rows and files unchanged' "$($rA.Status) $($rA.Raw) | $($rB.Status) $($rB.Raw) | rows=$rowsAfterBig/$rowsBeforeBig files=$diskAfterBig/$diskBeforeBig" ($rA.Status -eq 400 -and $rA.Raw -like '*Each Photo Must Be At Most 5 MB.*' -and $rB.Status -eq 400 -and $rB.Raw -like '*The Photos Of One Upload Must Be At Most 9 MB Together.*' -and $rowsAfterBig -eq $rowsBeforeBig -and $diskAfterBig -eq $diskBeforeBig)
+    Add-Case 'E3-85b' 'Refused uploads: one photo of 5 MB + 1 byte, and two photos of 4.6 MB (9.2 MB together); built in memory, refused before anything is stored' '400 Invalid request. with the errors Each photo must be at most 5 MB. and The photos of one upload must be at most 9 MB together.; rows and files unchanged' "$($rA.Status) $($rA.Raw) | $($rB.Status) $($rB.Raw) | rows=$rowsAfterBig/$rowsBeforeBig files=$diskAfterBig/$diskBeforeBig" ($rA.Status -eq 400 -and $rA.Raw -like '*Each photo must be at most 5 MB.*' -and $rB.Status -eq 400 -and $rB.Raw -like '*The photos of one upload must be at most 9 MB together.*' -and $rowsAfterBig -eq $rowsBeforeBig -and $diskAfterBig -eq $diskBeforeBig)
     $five = New-BigImageBytes 'png' (5 * 1024 * 1024)
     $r = Upload-Photos $evA @(@{ Name = 'exact.png'; Bytes = $five }) $adminToken
     $five = $null
@@ -470,12 +470,12 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@MA 
     $bigSize = if ($bigName -and (File-Exists 'Events/Gallery' $bigName)) { (Get-Item -LiteralPath (Join-Path (Join-Path $DocBasePath 'Events/Gallery') $bigName)).Length } else { -1 }
     $rDel = if ($bigId -gt 0) { Invoke-Api 'DELETE' 'PhotoGallery' 'DeletePhoto' "eventId=$evA&id=$bigId" $null $adminToken } else { [pscustomobject]@{ Status = 0; Message = '' } }
     $bigLeft = if ($bigId -gt 0) { Get-Scalar "SELECT COUNT(*) FROM Event.EventPhoto WHERE Id = $bigId" } else { '-' }
-    Add-Case 'E3-86' 'A photo of exactly 5 MB is accepted (stored, 5242880 bytes on disk), then deleted through the API in the same case' '201 Saved Successfully.; file of 5242880 bytes; 200 Deleted Successfully.; row and file gone' "$($r.Status) $($r.Message) id=$bigId size=$bigSize | delete $($rDel.Status) $($rDel.Message) rows=$bigLeft file=$(File-Exists 'Events/Gallery' $bigName)" ($r.Status -eq 201 -and $r.Message -eq 'Saved Successfully.' -and $bigId -gt 0 -and $bigSize -eq 5242880 -and $rDel.Status -eq 200 -and $rDel.Message -eq 'Deleted Successfully.' -and $bigLeft -eq '0' -and -not (File-Exists 'Events/Gallery' $bigName))
+    Add-Case 'E3-86' 'A photo of exactly 5 MB is accepted (stored, 5242880 bytes on disk), then deleted through the API in the same case' '201 Saved successfully.; file of 5242880 bytes; 200 Deleted successfully.; row and file gone' "$($r.Status) $($r.Message) id=$bigId size=$bigSize | delete $($rDel.Status) $($rDel.Message) rows=$bigLeft file=$(File-Exists 'Events/Gallery' $bigName)" ($r.Status -eq 201 -and $r.Message -eq 'Saved successfully.' -and $bigId -gt 0 -and $bigSize -eq 5242880 -and $rDel.Status -eq 200 -and $rDel.Message -eq 'Deleted successfully.' -and $bigLeft -eq '0' -and -not (File-Exists 'Events/Gallery' $bigName))
     Invoke-Sql "INSERT INTO Event.EventPhoto (EventId, FileName, CreatedBy) SELECT TOP (198) $evA, N'filler.jpg', $adminId FROM sys.all_objects;" | Out-Null
     $count200 = Get-Scalar "SELECT COUNT(*) FROM Event.EventPhoto WHERE EventId = $evA"
     $r = Upload-Photos $evA @(@{ Name = 'one-too-many.png'; Bytes = $png }) $adminToken
     $countAfter = Get-Scalar "SELECT COUNT(*) FROM Event.EventPhoto WHERE EventId = $evA"
-    Add-Case 'E3-87' 'The 201st photo of an event (-8; 198 filler rows inserted by SQL, no files)' '422 An Event Can Have At Most 200 Photos.; still 200 rows' "$($r.Status) $($r.Message) rows=$count200/$countAfter" ($count200 -eq '200' -and $r.Status -eq 422 -and $r.Message -eq 'An Event Can Have At Most 200 Photos.' -and $countAfter -eq '200')
+    Add-Case 'E3-87' 'The 201st photo of an event (-8; 198 filler rows inserted by SQL, no files)' '422 An event can have at most 200 photos.; still 200 rows' "$($r.Status) $($r.Message) rows=$count200/$countAfter" ($count200 -eq '200' -and $r.Status -eq 422 -and $r.Message -eq 'An event can have at most 200 photos.' -and $countAfter -eq '200')
     Invoke-Sql "DELETE FROM Event.EventPhoto WHERE EventId = $evA AND FileName = N'filler.jpg';" | Out-Null
     $r = Invoke-Api 'DELETE' 'PhotoGallery' 'DeletePhoto' "eventId=$evA&id=$($photoIds[0])" $null $admin2Token
     Add-Case 'E3-88' 'Another organisation deletes a photo' '404' "$($r.Status)" ($r.Status -eq 404)
@@ -484,7 +484,7 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@MA 
     $left = Get-Scalar "SELECT COUNT(*) FROM Event.EventPhoto WHERE Id = $($photoIds[0])"
     $r2 = Invoke-Api 'DELETE' 'PhotoGallery' 'DeletePhoto' "eventId=$evA&id=$($photoIds[0])" $null $adminToken
     $r3 = Invoke-Api 'GET' 'PhotoGallery' 'GetPhoto' "eventId=$evA&id=$($photoIds[0])" $null $adminToken
-    Add-Case 'E3-89' 'Delete a photo: the row and the file go; again 404; reading it 404' '200 Deleted Successfully.; 0 rows; file gone; 404; 404' "$($r.Status) $($r.Message) rows=$left file=$(File-Exists 'Events/Gallery' $file0) $($r2.Status) $($r3.Status)" ($r.Status -eq 200 -and $r.Message -eq 'Deleted Successfully.' -and $left -eq '0' -and -not (File-Exists 'Events/Gallery' $file0) -and $r2.Status -eq 404 -and $r3.Status -eq 404)
+    Add-Case 'E3-89' 'Delete a photo: the row and the file go; again 404; reading it 404' '200 Deleted successfully.; 0 rows; file gone; 404; 404' "$($r.Status) $($r.Message) rows=$left file=$(File-Exists 'Events/Gallery' $file0) $($r2.Status) $($r3.Status)" ($r.Status -eq 200 -and $r.Message -eq 'Deleted successfully.' -and $left -eq '0' -and -not (File-Exists 'Events/Gallery' $file0) -and $r2.Status -eq 404 -and $r3.Status -eq 404)
     #endregion
 
     #region Module switches (Event.EventSetting changed by SQL on the fixture event; the settings API is phase 2): writes refused when a module is off, reads allowed
@@ -498,7 +498,7 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@MA 
         @('photo delete', (Invoke-Api 'DELETE' 'PhotoGallery' 'DeletePhoto' "eventId=$evA&id=$($photoIds[1])" $null $adminToken))
     )
     $msgs = @($writes | ForEach-Object { $_[1].Message } | Select-Object -Unique)
-    Add-Case 'E3-90' 'Modules switched off: every write of the three features is refused (-9)' 'all 409 with the module message' "$((Statuses $writes) -join ' ') | $($msgs -join ' | ')" (@((Statuses $writes) | Where-Object { $_ -notlike '*=409' }).Count -eq 0 -and $msgs -contains 'The Speakers Module Is Switched Off For This Event.' -and $msgs -contains 'The Sponsors Module Is Switched Off For This Event.' -and $msgs -contains 'The Photo Gallery Module Is Switched Off For This Event.')
+    Add-Case 'E3-90' 'Modules switched off: every write of the three features is refused (-9)' 'all 409 with the module message' "$((Statuses $writes) -join ' ') | $($msgs -join ' | ')" (@((Statuses $writes) | Where-Object { $_ -notlike '*=409' }).Count -eq 0 -and $msgs -contains 'The speakers module is switched off for this event.' -and $msgs -contains 'The sponsors module is switched off for this event.' -and $msgs -contains 'The photo gallery module is switched off for this event.')
     $r = Invoke-Api 'GET' 'Speaker' 'GetSpeakers' "eventId=$evA" $null $adminToken
     $r2 = Invoke-Api 'GET' 'Sponsor' 'GetSponsors' "eventId=$evA" $null $adminToken
     $r3 = Invoke-Api 'GET' 'PhotoGallery' 'GetPhotos' "eventId=$evA" $null $adminToken
@@ -527,7 +527,7 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@MA 
         @('photo delete', (Invoke-Api 'DELETE' 'PhotoGallery' 'DeletePhoto' "eventId=$evB&id=$phB" $null $adminToken))
     )
     $msgs = @($writes | ForEach-Object { $_[1].Message } | Select-Object -Unique)
-    Add-Case 'E3-94' 'Completed event: every write of the three features is refused (-6)' 'all 409 This Event Is Completed And Cannot Be Changed.' "$((Statuses $writes) -join ' ') | $($msgs -join ' | ')" (@((Statuses $writes) | Where-Object { $_ -notlike '*=409' }).Count -eq 0 -and $msgs.Count -eq 1 -and $msgs[0] -eq 'This Event Is Completed And Cannot Be Changed.')
+    Add-Case 'E3-94' 'Completed event: every write of the three features is refused (-6)' 'all 409 This event is completed and cannot be changed.' "$((Statuses $writes) -join ' ') | $($msgs -join ' | ')" (@((Statuses $writes) | Where-Object { $_ -notlike '*=409' }).Count -eq 0 -and $msgs.Count -eq 1 -and $msgs[0] -eq 'This event is completed and cannot be changed.')
     $r = Invoke-Api 'GET' 'Speaker' 'GetSpeakers' "eventId=$evB" $null $adminToken
     $r2 = Invoke-Api 'GET' 'PhotoGallery' 'GetPhoto' "eventId=$evB&id=$phB" $null $adminToken
     $r3 = Invoke-Api 'GET' 'Sponsor' 'GetSponsorById' "eventId=$evB&id=$soB" $null $adminToken
@@ -656,7 +656,7 @@ SELECT CAST((SELECT UserId FROM dbo.UserDetails WHERE Email = '$($mail.deny3)') 
     $signIn = Invoke-Api 'POST' 'Authentication' 'SignIn' '' @{ email = $mail.admin; password = $passAdmin } ''
     $rowsAfterExp = Get-Scalar "SELECT CAST((SELECT COUNT(*) FROM Event.Speaker WHERE EventId = $evA AND IsDeleted = 0) AS varchar(8)) + '|' + CAST((SELECT COUNT(*) FROM Event.Sponsor WHERE EventId = $evA AND IsDeleted = 0) AS varchar(8)) + '|' + CAST((SELECT COUNT(*) FROM Event.EventPhoto WHERE EventId = $evA) AS varchar(8))"
     Add-Case 'E3-112' 'Expired licence (organisation A, set by SQL): a token issued before is refused on every read and write, and nothing changed' 'all 403; counts unchanged' "$((Statuses $exp) -join ' ') | $rowsBeforeExp -> $rowsAfterExp" (@((Statuses $exp) | Where-Object { $_ -notlike '*=403' }).Count -eq 0 -and $rowsBeforeExp -eq $rowsAfterExp)
-    Add-Case 'E3-113' 'Expired licence: a new sign-in is refused too' '403 Your Account Is Disabled. Contact Your Administrator.' "$($signIn.Status) $($signIn.Message)" ($signIn.Status -eq 403 -and $signIn.Message -eq 'Your Account Is Disabled. Contact Your Administrator.')
+    Add-Case 'E3-113' 'Expired licence: a new sign-in is refused too' '403 Your account is disabled. Contact your administrator.' "$($signIn.Status) $($signIn.Message)" ($signIn.Status -eq 403 -and $signIn.Message -eq 'Your account is disabled. Contact your administrator.')
     $okB = Invoke-Api 'GET' 'Speaker' 'GetSpeakers' "eventId=$evD" $null $admin2Token
     Invoke-Sql "UPDATE dbo.Organizations SET DMSEndDate = DATEADD(day, 30, CAST(GETDATE() AS date)) WHERE OrganizationId = $orgA;" | Out-Null
     $again = Invoke-Api 'GET' 'Speaker' 'GetSpeakers' "eventId=$evA" $null $adminToken

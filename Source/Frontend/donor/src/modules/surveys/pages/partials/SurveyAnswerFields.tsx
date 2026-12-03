@@ -1,5 +1,5 @@
 import type { Control } from 'react-hook-form'
-import { FormCheckboxGroup, FormRadioGroup, FormTextField } from '@app/components/form'
+import { FormCheckboxGroup, FormRadioGroup, FormTextField } from '@app/components/formControls'
 import { Show, Stack, Text } from '@app/components/layout'
 import { Badge, SecondaryCard } from '@app/components/ui'
 import { idToText } from '@app/utilities/valueConvert'
@@ -47,10 +47,10 @@ export function SurveyAnswerFields({ control, questions, readOnly }: SurveyAnswe
                 />
               </Show>
               <Show when={question.questionType === SURVEY_QUESTION_TYPES.singleChoice}>
-                <FormRadioGroup id={`rdoAnswer${key}`} control={control} name={`answers.${index}.optionId`} options={answerOptions(question, readOnly)} />
+                <FormRadioGroup id={`rdoAnswer${key}`} control={control} name={`answers.${index}.optionId`} legend="Answer" hideLegend options={answerOptions(question, readOnly)} />
               </Show>
               <Show when={question.questionType === SURVEY_QUESTION_TYPES.multipleChoice}>
-                <FormCheckboxGroup id={`chkAnswer${key}`} control={control} name={`answers.${index}.optionIds`} options={answerOptions(question, readOnly)} />
+                <FormCheckboxGroup id={`chkAnswer${key}`} control={control} name={`answers.${index}.optionIds`} legend="Answer" hideLegend options={answerOptions(question, readOnly)} />
               </Show>
             </Stack>
           </SecondaryCard>

@@ -2,8 +2,8 @@ namespace CatholicConnect.Event.API.Validators.Registration
 {
     /// <summary>
     /// FluentValidation validator for RegistrationSettingDTO: when registration is open, the start and end dates are yyyy-MM-dd and the end is not before the start;
-    /// the most registrations is 0 to 99,999. The dates are not checked when registration is off (the procedure clears them). Whether the period ends no later than
-    /// the event is a business rule of the procedure.
+    /// the most registrations is 0 to 99,999 and at least 1 while registration is open. The dates are not checked when registration is off (the procedure clears them). Whether
+    /// the period ends no later than the event, and whether the most registrations is within the number of participants of the event, are business rules of the procedure.
     /// </summary>
     public class RegistrationSettingDTOValidator: AbstractValidator<RegistrationSettingDTO>
     {
@@ -16,6 +16,7 @@ namespace CatholicConnect.Event.API.Validators.Registration
             RuleFor(input => input.EndDate).Must(date => ConversionHelper.ToDateOnlyNull(date, EventLimits.DateFormat) is not null).WithMessage(EventMessages.RegistrationEndDateInvalid).When(input => input.IsRegistrationEnabled);
             RuleFor(input => input).Must(input => ConversionHelper.ToDateOnlyNull(input.EndDate, EventLimits.DateFormat) >= ConversionHelper.ToDateOnlyNull(input.StartDate, EventLimits.DateFormat)).WithMessage(EventMessages.RegistrationEndBeforeStart).OverridePropertyName(nameof(RegistrationSettingDTO.EndDate)).When(input => input.IsRegistrationEnabled && ConversionHelper.ToDateOnlyNull(input.StartDate, EventLimits.DateFormat) is not null && ConversionHelper.ToDateOnlyNull(input.EndDate, EventLimits.DateFormat) is not null);
             RuleFor(input => input.MaxRegistrations).InclusiveBetween(0, RegistrationLimits.MaxRegistrationsMax).WithMessage(EventMessages.RegistrationMaxInvalid);
+            RuleFor(input => input.MaxRegistrations).NotEqual(0).WithMessage(EventMessages.RegistrationMaxRequired).When(input => input.IsRegistrationEnabled);
         }
     }
 

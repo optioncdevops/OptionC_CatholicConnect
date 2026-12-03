@@ -256,7 +256,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.ParishProfile
         }
 
         [Theory]
-        [InlineData(ParishSaveStatus.NotFound, ErrorCodes.NotFound, "No Record Found.")]
+        [InlineData(ParishSaveStatus.NotFound, ErrorCodes.NotFound, "No record found.")]
         [InlineData(ParishSaveStatus.EmailExists, ErrorCodes.Conflict, "A Parish Or Mission Parish With This Email Already Exists.")]
         [InlineData(ParishSaveStatus.VicariateInvalid, ErrorCodes.UnprocessableEntity, "The Selected Vicariate Is Not Valid For This Diocese.")]
         [InlineData(ParishSaveStatus.StateNotInCountry, ErrorCodes.UnprocessableEntity, "The Selected State Does Not Belong To The Country.")]

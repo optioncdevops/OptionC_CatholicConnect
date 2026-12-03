@@ -10,7 +10,7 @@ import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { InKindLockNotice } from '../../components/InKindLockNotice'
 import { useDeleteInKindItem, useInKindItemList, useSetInKindItemActive } from '../../hooks/useInKindGifts'
 import type { InKindItem } from '../../types/InKindGift.types'
-import { itemStatusLabel, quantityText, requiredQuantityText } from '../../utils/inKindGiftUtils'
+import { itemStatusLabel, itemStatusTone, quantityText, requiredQuantityText } from '../../utils/inKindGiftUtils'
 import { InKindGiftsModal } from './InKindGiftsModal'
 import { InKindItemModal } from './InKindItemModal'
 
@@ -75,7 +75,7 @@ export function InKindPanel({ eventId, pageTitle }: InKindPanelProps) {
       id: 'status',
       header: 'Status',
       accessorFn: (row) => itemStatusLabel(row),
-      cell: ({ row }) => <Badge tone={row.original.isActive ? 'success' : 'neutral'} dot>{itemStatusLabel(row.original)}</Badge>,
+      cell: ({ row }) => <Badge tone={itemStatusTone(row.original)} dot>{itemStatusLabel(row.original)}</Badge>,
     },
     actionsColumn<InKindItem>((row) => {
       const items: MenuItemDef[] = [
@@ -159,7 +159,7 @@ export function InKindPanel({ eventId, pageTitle }: InKindPanelProps) {
           id="dlgToggleInKindItem"
           open={toToggle !== null}
           title={toToggle?.isActive ? 'Deactivate Item' : 'Activate Item'}
-          message={toToggle ? (toToggle.isActive ? `The Item ${toToggle.name} Will Take No New Gifts.` : `The Item ${toToggle.name} Will Take New Gifts Again.`) : ''}
+          message={toToggle ? (toToggle.isActive ? `The item ${toToggle.name} will take no new gifts.` : `The item ${toToggle.name} will take new gifts again.`) : ''}
           confirmLabel={toToggle?.isActive ? 'Deactivate' : 'Activate'}
           tone={toToggle?.isActive ? 'danger' : 'primary'}
           loading={toggle.isPending}
@@ -170,7 +170,7 @@ export function InKindPanel({ eventId, pageTitle }: InKindPanelProps) {
           id="dlgDeleteInKindItem"
           open={toDelete !== null}
           title="Delete Item"
-          message={toDelete ? `The Item ${toDelete.name} Will Be Deleted. This Cannot Be Undone. An item that already has gifts cannot be deleted: deactivate it instead.` : ''}
+          message={toDelete ? `The item ${toDelete.name} will be deleted. This cannot be undone. An item that already has gifts cannot be deleted: deactivate it instead.` : ''}
           confirmLabel="Delete"
           tone="danger"
           loading={remove.isPending}

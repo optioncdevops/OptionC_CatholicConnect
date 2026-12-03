@@ -1,10 +1,16 @@
-import { useCallback, useId, useRef, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useId, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from '@app/components/icons/fontAwesome'
 import { useDialogFocus } from '@app/hooks/useDialogFocus'
 import { cn } from '@app/utilities/cn'
 import { inActionOrder } from './actionOrder'
 import { IconButton } from './IconButton'
+
+/** True while a component is rendered inside a modal, for shared form layout adjustments. */
+const ModalLayoutContext = createContext(false)
+
+/** Whether the current component is rendered within a modal dialog. */
+export const useModalLayout = () => useContext(ModalLayoutContext)
 
 export interface ModalProps {
   /** Id of the dialog (`dlgDeleteUser`); the close button gets `{id}Close`. */
@@ -33,7 +39,7 @@ const DRAWER_WIDTH = { sm: 'max-w-md', md: 'max-w-md', lg: 'max-w-2xl', xl: 'max
  * person sees it is waiting for an answer and a half-filled form is never lost by a stray click. `placement="right"` makes it a drawer.
  *
  * The look: a soft blurred backdrop, a large radius and a deep, soft shadow; a header with an optional icon tile, the title, one description line and the Close button; a body with room to
- * breathe; and a footer on a quiet grey band with the buttons at the right, Cancel before the primary action.
+ * breathe; and a footer on a quiet grey band with centered buttons.
  */
 export function Modal({ id, open, onClose, title, description, icon, size = 'md', footer, placement = 'center', children }: ModalProps) {
   const titleId = useId()
@@ -77,18 +83,20 @@ export function Modal({ id, open, onClose, title, description, icon, size = 'md'
           drawer ? cn('h-full animate-slide-in border-l border-line', DRAWER_WIDTH[size]) : cn('animate-pop-in rounded-2xl border border-line', WIDTH[size]),
         )}
       >
-        <header className="flex items-start justify-between gap-4 px-6 pt-5 pb-4">
-          <div className="flex min-w-0 items-start gap-3.5">
-            {icon ? <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-lg text-primary-700 ring-1 ring-primary-100 dark:bg-primary-950 dark:text-primary-300 dark:ring-primary-900" aria-hidden>{icon}</span> : null}
+        <ModalLayoutContext.Provider value>
+        <header className="flex items-start justify-between gap-3 bg-surface-muted/70 px-5 py-2.5 dark:bg-surface">
+          <div className="flex min-w-0 items-start gap-3">
+            {icon ? <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-base text-primary-700 ring-1 ring-primary-100 dark:bg-primary-950 dark:text-primary-300 dark:ring-primary-900" aria-hidden>{icon}</span> : null}
             <div className="min-w-0">
-              <h2 id={titleId} className="font-sans text-xl leading-7 font-semibold tracking-tight text-fg">{title}</h2>
-              {description && <p id={descriptionId} className="mt-0.5 text-sm leading-5 text-fg-muted">{description}</p>}
+              <h2 id={titleId} className="font-sans text-lg leading-6 font-semibold tracking-tight text-fg">{title}</h2>
+              {description && <p id={descriptionId} className="text-sm leading-5 text-fg-muted">{description}</p>}
             </div>
           </div>
-          <IconButton id={id ? `${id}Close` : undefined} label="Close" size="sm" icon={<X className="size-4" />} onClick={onClose} />
+          <IconButton id={id ? `${id}Close` : undefined} label="Close" size="sm" icon={<X className="size-4" />} onClick={onClose} className="border border-line bg-surface hover:border-primary-200 hover:bg-primary-50 dark:hover:border-primary-800 dark:hover:bg-primary-950" />
         </header>
-        <div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto border-t border-line/70 px-6 py-5">{children}</div>
-        {footer && <footer className="flex flex-wrap items-center justify-end gap-2 border-t border-line bg-surface-muted/60 px-6 py-3.5 dark:bg-surface">{typeof footer === 'string' ? footer : inActionOrder(footer)}</footer>}
+        <div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto border-t border-line-strong px-6 py-5">{children}</div>
+        {footer && <footer className="flex flex-wrap items-center justify-center gap-2 border-t border-line-strong bg-surface-muted/60 px-6 py-2 dark:bg-surface [&_[data-variant=outline]]:border-line [&_[data-variant=outline]]:hover:border-primary-200 [&_[data-variant=outline]]:hover:bg-primary-50 dark:[&_[data-variant=outline]]:hover:border-primary-800 dark:[&_[data-variant=outline]]:hover:bg-primary-950">{typeof footer === 'string' ? footer : inActionOrder(footer)}</footer>}
+        </ModalLayoutContext.Provider>
       </div>
     </div>,
     document.body,

@@ -4,6 +4,7 @@ import { appConfig } from '@app/config/app.config'
 import { cn } from '@app/utilities/cn'
 import { Tooltip } from '@app/components/ui/Tooltip'
 import { toPositiveInt } from '@app/utilities/valueConvert'
+import { Select } from '@app/components/formControls'
 
 export interface DataTablePaginationProps {
   /** Id of the table (`tblUsers`): the bar is `{id}Pagination`, the page size select `{id}PageSize` and the buttons `{id}First`, `{id}Previous`, `{id}Next`, `{id}Last` and `{id}Refresh`. */
@@ -32,6 +33,9 @@ function PageButton({ id, label, icon, text, disabled, onClick }: { id?: string;
   )
 }
 
+/** The page sizes of the Rows Per Page select, from the app settings. */
+const PAGE_SIZE_OPTIONS = appConfig.pageSizes.map((n) => ({ value: String(n), label: String(n) }))
+
 export function DataTablePagination({ id, pageIndex, pageSize, total, onPageChange, onPageSizeChange, onRefresh }: DataTablePaginationProps) {
   const autoId = useId()
   const sizeId = id ? `${id}PageSize` : `${autoId}-page-size`
@@ -39,10 +43,10 @@ export function DataTablePagination({ id, pageIndex, pageSize, total, onPageChan
   return (
     <div id={id ? `${id}Pagination` : undefined} className="flex flex-col gap-2 border-t border-line bg-surface px-3 py-2.5 text-xs text-fg-muted sm:flex-row sm:items-center sm:justify-between print:hidden">
       <div className="flex flex-wrap items-center gap-2">
-        <label htmlFor={sizeId}>Rows Per Page</label>
-        <select id={sizeId} value={pageSize} onChange={(e) => { onPageSizeChange(toPositiveInt(e.target.value) ?? pageSize) }} className="h-7 rounded-md border border-field-border bg-surface px-2 text-base text-fg sm:text-xs focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none">
-          {appConfig.pageSizes.map((n) => <option key={n} value={n}>{n}</option>)}
-        </select>
+        <span aria-hidden>Rows Per Page</span>
+        <div className="w-20">
+          <Select id={sizeId} label="Rows Per Page" hideLabel compact clearable={false} searchable={false} options={PAGE_SIZE_OPTIONS} value={String(pageSize)} onChange={(value) => { onPageSizeChange(toPositiveInt(value ?? '') ?? pageSize) }} />
+        </div>
         <span aria-live="polite">Rows: {total} • Page {pageIndex + 1} of {pageCount}</span>
       </div>
       <div className="flex flex-wrap items-center gap-1">

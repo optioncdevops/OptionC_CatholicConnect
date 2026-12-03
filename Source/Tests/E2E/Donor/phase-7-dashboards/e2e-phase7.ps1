@@ -287,7 +287,7 @@ SELECT CONCAT((SELECT COUNT(*) FROM @H), '|', (SELECT DonationId FROM Donor.Dona
 
     $del = Invoke-Api 'DELETE' "Commitment/DeleteMine?commitmentId=$pledgeId" $null $donorToken
     $dAfter = Invoke-Api 'GET' 'Dashboard/GetDonorDashboard' $null $donorToken
-    Add-Case 'E7-16' 'Delete on the dashboard''s commitments (Commitment/DeleteMine of phase 2): the pledge goes, the count falls to 1 and the money pledge stays' '200 Deleted Successfully.; 1 [2]' "$($del.Status) $($del.Message); $($dAfter.Data.totals.commitmentCount) [$((@($dAfter.Data.recentCommitments) | ForEach-Object { $_.kindId }) -join ',')]" ($del.Status -eq 200 -and $del.Message -eq 'Deleted Successfully.' -and [int]$dAfter.Data.totals.commitmentCount -eq 1 -and ((@($dAfter.Data.recentCommitments) | ForEach-Object { $_.kindId }) -join ',') -eq '2')
+    Add-Case 'E7-16' 'Delete on the dashboard''s commitments (Commitment/DeleteMine of phase 2): the pledge goes, the count falls to 1 and the money pledge stays' '200 Deleted successfully.; 1 [2]' "$($del.Status) $($del.Message); $($dAfter.Data.totals.commitmentCount) [$((@($dAfter.Data.recentCommitments) | ForEach-Object { $_.kindId }) -join ',')]" ($del.Status -eq 200 -and $del.Message -eq 'Deleted successfully.' -and [int]$dAfter.Data.totals.commitmentCount -eq 1 -and ((@($dAfter.Data.recentCommitments) | ForEach-Object { $_.kindId }) -join ',') -eq '2')
     #endregion
 }
 finally

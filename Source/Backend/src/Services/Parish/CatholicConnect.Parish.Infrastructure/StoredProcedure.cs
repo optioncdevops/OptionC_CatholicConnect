@@ -580,6 +580,15 @@ namespace CatholicConnect.Parish.Infrastructure
         /// </summary>
         public const string StorePaymentManage = "Parish.usp_StorePayment_Manage";
 
+        /// <summary>MattMoney keys and methods of a parish selected by @ActionId (1 the keys for a provider call, 2 the settings for the Admin, 3 save). Parameters: @ActionId, @ParishId, @UserId, @ProviderOrganizationId, @OrgKey, @AppKey, @EncryptionKey, @IsCardEnabled, @IsAchEnabled.</summary>
+        public const string StorePaymentAccountManage = "Parish.usp_StorePaymentAccount_Manage";
+
+        /// <summary>The payment attempts that carry a MattMoney transaction reference (the lookup of the webhook). Parameter: @GatewayReference.</summary>
+        public const string StorePaymentFindByReference = "Parish.usp_StorePayment_FindByReference";
+
+        /// <summary>Writes the payment method and MattMoney's fuzeID on a payment attempt (script 670 (former 640)). Parameters: @ParishId, @AttemptId, @MethodType, @CardType, @Last4, @ExpirationMonth, @ExpirationYear, @AchHolderType, @HolderFirstName, @HolderLastName, @Token, @TokenSf, @FuzeId.</summary>
+        public const string StorePaymentMethodRecord = "Parish.usp_StorePaymentMethod_Record";
+
         /// <summary>The table type of the items of a status change (Id).</summary>
         public const string StoreIdType = "Parish.StoreIdType";
 

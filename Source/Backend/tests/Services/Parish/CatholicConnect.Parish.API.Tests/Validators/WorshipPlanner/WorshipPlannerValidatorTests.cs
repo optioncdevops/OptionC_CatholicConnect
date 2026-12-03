@@ -252,7 +252,7 @@ namespace CatholicConnect.Parish.API.Tests.Validators.WorshipPlanner
             Assert.Equal("Role Name Is Required.", ParishMessages.WorshipRoleNameRequired);
             Assert.Equal("Role Name Must Be 50 Characters Or Fewer.", ParishMessages.WorshipRoleNameTooLong);
             Assert.Equal("The Selected Role Is Not Valid.", ParishMessages.WorshipRoleInvalid);
-            Assert.Equal("Sort Column Is Not Valid.", ValidationMessages.SortByInvalid);
+            Assert.Equal("Sort column is not valid.", ValidationMessages.SortByInvalid);
         }
 
         /// <summary>The limits are the column sizes, the request bounds and the sort columns.</summary>

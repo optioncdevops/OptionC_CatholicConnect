@@ -16,7 +16,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services.DonationReport
             return new DonationReportService(_repository, new ExcelWorkbookService(), new UserContextData { UserId = 12, OrganizationId = 1030, RoleId = 2 }, NullLogger<DonationReportService>.Instance);
         }
 
-        /// <summary>The reads answer 200 in scope and 404 "No Record Found." out of scope.</summary>
+        /// <summary>The reads answer 200 in scope and 404 "No record found." out of scope.</summary>
         [Fact]
         public async Task Reads_ScopeDecidesTheStatus()
         {

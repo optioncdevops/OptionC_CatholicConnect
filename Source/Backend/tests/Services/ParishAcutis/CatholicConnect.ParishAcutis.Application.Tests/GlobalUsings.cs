@@ -12,6 +12,7 @@ global using CatholicConnect.ParishAcutis.Application.Contracts.Authentication;
 global using CatholicConnect.ParishAcutis.Application.Contracts.CfrSync;
 global using CatholicConnect.ParishAcutis.Application.Contracts.CfrSyncQueue;
 global using CatholicConnect.ParishAcutis.Application.Contracts.LegacySync;
+global using CatholicConnect.ParishAcutis.Application.Contracts.Organization;
 global using CatholicConnect.ParishAcutis.Application.Services.Authentication;
 global using CatholicConnect.ParishAcutis.Application.Services.CfrSync;
 global using CatholicConnect.ParishAcutis.Application.Services.CfrSyncQueue;

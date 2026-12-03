@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { categoryService } from '../services/categoryService'
-import type { CategoryCreateInput, CategoryCreated, CategoryListQuery, CategoryUpdateInput } from '../types/Category.types'
+import type { CategoryCreateInput, CategoryCreated, CategoryListQuery, CategoryStatusInput, CategoryUpdateInput } from '../types/Category.types'
 
 /** Query keys of the category module: one place, so a mutation invalidates exactly what it changed. */
 export const categoryKeys = {
@@ -21,4 +21,5 @@ function useCategoryMutation<TInput, TResult>(mutationFn: (input: TInput) => Pro
 
 export const useCreateCategory = () => useCategoryMutation((input: CategoryCreateInput): Promise<ApiResult<CategoryCreated>> => categoryService.create(input))
 export const useUpdateCategory = () => useCategoryMutation((input: CategoryUpdateInput) => categoryService.update(input))
+export const useChangeCategoryStatus = () => useCategoryMutation((input: CategoryStatusInput) => categoryService.changeStatus(input))
 export const useDeleteCategory = () => useCategoryMutation((categoryId: number) => categoryService.remove(categoryId))

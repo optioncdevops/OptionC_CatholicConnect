@@ -41,7 +41,7 @@ export interface PageQuery {
 
 /** The answer of an action as an `ApiResult` (data + the API's message); a 204 with no body is "no record". */
 export function unwrapEnvelope<T>(body: ApiResponse<T> | undefined): ApiResult<T> {
-  if (!body) throw new ApiError(404, 'No Record Found.')
+  if (!body) throw new ApiError(404, 'No record found.')
   return { data: body.resultData, statusCode: body.statusCode, statusMessage: body.statusMessage }
 }
 
@@ -52,5 +52,5 @@ export function errorMessage(error: unknown): string {
     if (body?.errors?.length) return body.errors.map((e) => e.message).join('\n')
     return body?.statusMessage || error.message
   }
-  return error instanceof Error && error.message ? error.message : 'An Unknown Error Occurred.'
+  return error instanceof Error && error.message ? error.message : 'An unknown error occurred.'
 }

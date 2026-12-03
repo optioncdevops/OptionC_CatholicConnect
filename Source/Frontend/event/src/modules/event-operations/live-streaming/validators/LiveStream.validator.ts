@@ -12,17 +12,17 @@ export const LIVE_STREAM_FIELD_LIMITS = Object.freeze({
 
 /** The texts of the form rules: the same as the API validator (`LiveStreamDTOValidator`) and its result codes. */
 export const LIVE_STREAM_MESSAGES = Object.freeze({
-  titleEmpty: 'Title Is Required.',
-  titleRequired: 'Title Is Required And Must Be At Most 100 Characters.',
-  descriptionTooLong: 'Description Must Be At Most 500 Characters.',
-  joinUrlEmpty: 'Join Link Is Required.',
-  startDateEmpty: 'Start Date Is Required.',
-  startTimeEmpty: 'Start Time Is Required.',
-  endDateEmpty: 'End Date Is Required.',
-  endTimeEmpty: 'End Time Is Required.',
-  joinUrlInvalid: 'Join Link Must Be An Https Address Of At Most 500 Characters.',
-  meetingTooLong: 'Meeting Id And Passcode Must Be At Most 50 Characters.',
-  timesInvalid: 'Start And End Are Required And The End Must Be After The Start.',
+  titleEmpty: 'Title is required.',
+  titleRequired: 'Title is required and must be at most 100 characters.',
+  descriptionTooLong: 'Description must be at most 500 characters.',
+  joinUrlEmpty: 'Join link is required.',
+  startDateEmpty: 'Start date is required.',
+  startTimeEmpty: 'Start time is required.',
+  endDateEmpty: 'End date is required.',
+  endTimeEmpty: 'End time is required.',
+  joinUrlInvalid: 'Join link must be an HTTPS address of at most 500 characters.',
+  meetingTooLong: 'Meeting id and passcode must be at most 50 characters.',
+  timesInvalid: 'Start and end are required and the end must be after the start.',
 } as const)
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/

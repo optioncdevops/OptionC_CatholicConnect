@@ -143,9 +143,6 @@ namespace CatholicConnect.Donor.Infrastructure
             /// <summary>The server-generated file name of a stored photo (dbo.UserDetails.Image varchar(250)).</summary>
             public const string Image = "@Image";
 
-            /// <summary>A table-valued parameter of access rights (Donor.OrganizationAccessRightList or Donor.DonorAccessList).</summary>
-            public const string AccessList = "@AccessList";
-
             /// <summary>An organisation (dbo.Organizations.OrganizationId) named by the request (Organization, Subscription).</summary>
             public const string OrganizationId = "@OrganizationId";
 
@@ -160,9 +157,6 @@ namespace CatholicConnect.Donor.Infrastructure
 
             /// <summary>The last day of a date filter (date): the join date of the donor list (Donor), the start date of the event list (Event).</summary>
             public const string DateTo = "@DateTo";
-
-            /// <summary>1 also lists the deleted rows (Event picker, Category list).</summary>
-            public const string IncludeDeleted = "@IncludeDeleted";
 
             /// <summary>A member of the organisation (dbo.UserDetails.UserId): the member the Admin acts on (Donor), the donor of an in-hand donation (InHand), the donor of a history or single donor view (Donation).</summary>
             public const string DonorId = "@DonorId";
@@ -206,16 +200,10 @@ namespace CatholicConnect.Donor.Infrastructure
             /// <summary>The shown status of the event a list is filtered on (1 to 4; Donation, DonationReport).</summary>
             public const string EventStatusId = "@EventStatusId";
 
-            /// <summary>An active flag (bit): the My Giving recurring tab, 1 active, 0 inactive (Giving).</summary>
+            /// <summary>An active flag (bit): the My Giving recurring tab, 1 active, 0 inactive (Giving); the status a donor is set to (Donor ActionId 14); the status a category is set to (Category ActionId 7).</summary>
             public const string IsActive = "@IsActive";
 
-            /// <summary>The MattMoney id of an organisation (Donor.PaymentOrganization.ProviderOrganizationId; PaymentSettings).</summary>
-            public const string ProviderOrganizationId = "@ProviderOrganizationId";
-
-            /// <summary>The OrgKey MattMoney issued to an organisation (nvarchar(200), stored only encrypted; PaymentSettings).</summary>
-            public const string OrgKey = "@OrgKey";
-
-            /// <summary>The passphrase the OrgKeys are encrypted with (MattMoney:OrgKeyEncryptionKey, nvarchar(128); PaymentSettings and every MattMoney call).</summary>
+            /// <summary>The passphrase the OrgKeys are encrypted with (MattMoney:OrgKeyEncryptionKey, nvarchar(128); every MattMoney call).</summary>
             public const string EncryptionKey = "@EncryptionKey";
 
             /// <summary>A saved payment method (Donor.PaymentMethod.PaymentMethodId; PaymentMethod, Giving and Payment: the method a donation was charged to).</summary>
@@ -309,6 +297,9 @@ namespace CatholicConnect.Donor.Infrastructure
         /// </summary>
         public static class Event
         {
+            /// <summary>1 also lists the deleted rows (Event picker).</summary>
+            public const string IncludeDeleted = "@IncludeDeleted";
+
             /// <summary>The event name (Donor.Event.EventName nvarchar(50)).</summary>
             public const string EventName = "@EventName";
 
@@ -461,21 +452,6 @@ namespace CatholicConnect.Donor.Infrastructure
 
             /// <summary>The Failed Donations tab: 1 online, 2 in-hand cheques (int).</summary>
             public const string ListKind = "@ListKind";
-        }
-
-        /// <summary>
-        /// Parameters of the PaymentSettingsController procedure (Donor.usp_PaymentProvider_Manage ActionId 3) that no other controller uses.
-        /// </summary>
-        public static class PaymentSettings
-        {
-            /// <summary>Whether the organisation takes cards (bit).</summary>
-            public const string IsCardEnabled = "@IsCardEnabled";
-
-            /// <summary>The AppKey of the organisation's product at MattMoney (nvarchar(200), stored only encrypted).</summary>
-            public const string AppKey = "@AppKey";
-
-            /// <summary>Whether the organisation takes bank accounts (eCheck / ACH, bit).</summary>
-            public const string IsAchEnabled = "@IsAchEnabled";
         }
 
         /// <summary>

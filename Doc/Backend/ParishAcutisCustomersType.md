@@ -11,4 +11,4 @@ What changed for the Diocese Details and Parish Details pages of the Acutis port
 - **Dashboard**: cards with the number of dioceses and parishes and their split by category, labelled per section (Active Diocese ..., Active Parish ...) (`Dashboard/GetDashboardSummary`).
 - **Pending**: a data script that sets every diocese and parish to category 2 except 11 active ones waits for the owner's list; it is not written.
 
-Database: script `635_ParishAcutis_DioceseParish_CustomersType.sql`, and `643_ParishAcutis_DioceseParish_LinkedNames.sql` for the names from the account (not yet applied; the owner applies it); notes: `.claude/architecture/ParishAcutis/{backend,database,frontend}.md`.
+Database: script `635_ParishAcutis_DioceseParish_CustomersType.sql`, and `643_ParishAcutis_DioceseParish_LinkedNames.sql` for the names from the account (applied to the development database on 2026-12-03); notes: `.claude/architecture/ParishAcutis/{backend,database,frontend}.md`.

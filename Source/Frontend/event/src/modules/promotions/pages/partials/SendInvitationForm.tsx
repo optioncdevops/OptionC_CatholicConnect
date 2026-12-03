@@ -91,8 +91,8 @@ export function SendInvitationForm({ eventId, pageTitle }: SendInvitationFormPro
           <Show when={recipientCount > 0}>
             <Text id="txtInvitationRecipientCount" size="sm" tone={invalidCount > 0 ? 'danger' : 'muted'}>
               {invalidCount > 0
-                ? `${String(recipientCount)} Recipients, ${String(invalidCount)} Not A Valid Email Address.`
-                : `${String(recipientCount)} Recipients.`}
+                ? `${String(recipientCount)} recipients, ${String(invalidCount)} not a valid email address.`
+                : `${String(recipientCount)} recipients.`}
             </Text>
           </Show>
           </FormSpan>

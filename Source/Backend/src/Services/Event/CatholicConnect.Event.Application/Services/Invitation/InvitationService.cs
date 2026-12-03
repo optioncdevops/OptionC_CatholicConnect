@@ -18,9 +18,9 @@ namespace CatholicConnect.Event.Application.Services.Invitation
         /// Purpose: Fill the invitation history of the Send Invitations page (the legacy "Invitation already sent to" box).
         /// Request Flow: InvitationController.GetInvitations() -> InvitationService.GetInvitationListAsync() -> IInvitationRepository.GetInvitationListAsync().
         /// Validation Details: EventContentQueryDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: An event of another parish (no header) answers NotFound with "No Record Found.".
+        /// Business Logic: An event of another parish (no header) answers NotFound with "No record found.".
         /// Repository Interaction: Calls IInvitationRepository.GetInvitationListAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the page; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the page; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="query">The event, paging, search and sort values.</param>
         /// <returns>ResultArgs containing the page.</returns>
@@ -63,7 +63,7 @@ namespace CatholicConnect.Event.Application.Services.Invitation
         /// Business Logic: An event of another parish answers NotFound; the links are built from EventPortal:PublicBaseUrl (EventMailContents formats, the
         /// registration address and the event name escaped for the share links); an empty setting is a configuration fault: logged, InternalServerError.
         /// Repository Interaction: Calls IInvitationRepository.GetShareHeaderAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and a ShareLinksResult; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and a ShareLinksResult; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="eventId">The event identifier.</param>
         /// <returns>ResultArgs containing the links.</returns>
@@ -136,8 +136,8 @@ namespace CatholicConnect.Event.Application.Services.Invitation
         /// message HTML-encoded, the landing link of the event appended, EventMailContents.InvitationBody) is handed to the shared mail service, which sends nothing and
         /// answers false while mail sending is off; the recipients it sent are marked Sent. A mail that was not sent is logged, never an error.
         /// Repository Interaction: Calls IInvitationRepository.AddInvitationAsync() and, when a mail was sent, MarkInvitationSentAsync().
-        /// Response Details: Created with an InvitationSendResult and "Sent Successfully." (all sent), "The Invitation Is Saved But Some Mails Were Not Sent." or
-        /// "The Invitation Is Saved But The Mails Were Not Sent."; UnAuthorized; NotFound; Conflict; InternalServerError (logged).
+        /// Response Details: Created with an InvitationSendResult and "Sent successfully." (all sent), "The invitation is saved but some mails were not sent." or
+        /// "The invitation is saved but the mails were not sent."; UnAuthorized; NotFound; Conflict; InternalServerError (logged).
         /// </remarks>
         /// <param name="eventId">The event identifier.</param>
         /// <param name="input">The invitation.</param>

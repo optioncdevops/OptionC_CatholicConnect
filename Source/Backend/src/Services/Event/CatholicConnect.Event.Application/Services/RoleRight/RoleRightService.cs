@@ -18,7 +18,7 @@ namespace CatholicConnect.Event.Application.Services.RoleRight
         /// Validation Details: The request must carry a user.
         /// Business Logic: None.
         /// Repository Interaction: Calls IRoleRightRepository.GetRoleRightRolesAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the roles; UnAuthorized; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the roles; UnAuthorized; InternalServerError (logged).
         /// </remarks>
         /// <returns>ResultArgs containing the roles.</returns>
         public async Task<ResultArgs> GetRoleRightRolesAsync()
@@ -55,9 +55,9 @@ namespace CatholicConnect.Event.Application.Services.RoleRight
         /// Purpose: Fill the grid of the Role Rights page.
         /// Request Flow: RoleRightController.GetRoleRights() -> RoleRightService.GetRoleRightsAsync() -> IRoleRightRepository.GetRoleRightsAsync().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: A role that cannot be edited gives no rows and answers NotFound with "No Record Found.".
+        /// Business Logic: A role that cannot be edited gives no rows and answers NotFound with "No record found.".
         /// Repository Interaction: Calls IRoleRightRepository.GetRoleRightsAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the pages; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the pages; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="query">The role.</param>
         /// <returns>ResultArgs containing the pages.</returns>
@@ -101,7 +101,7 @@ namespace CatholicConnect.Event.Application.Services.RoleRight
         /// Purpose: Save the Role Rights page.
         /// Request Flow: RoleRightController.UpdateRoleRights() -> RoleRightService.UpdateRoleRightsAsync() -> IRoleRightRepository.UpdateRoleRightsAsync().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: When the role is the signed-in user's own and the list lowers the Role Rights page below Read/Write the save is refused (Forbidden, RoleRightOwnAccess) before any data is touched. The procedure outcome is then mapped: Done to "Updated Successfully.", RoleNotFound to NotFound, PageNotFound to UnprocessableEntity.
+        /// Business Logic: When the role is the signed-in user's own and the list lowers the Role Rights page below Read/Write the save is refused (Forbidden, RoleRightOwnAccess) before any data is touched. The procedure outcome is then mapped: Done to "Updated successfully.", RoleNotFound to NotFound, PageNotFound to UnprocessableEntity.
         /// Repository Interaction: Calls IRoleRightRepository.UpdateRoleRightsAsync().
         /// Response Details: Success; UnAuthorized; Forbidden; NotFound; UnprocessableEntity; InternalServerError (logged).
         /// </remarks>

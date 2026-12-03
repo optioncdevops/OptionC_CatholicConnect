@@ -87,7 +87,7 @@ namespace CatholicConnect.Event.Application.Contracts.User
         /// Purpose: The Set Password dialog.
         /// Request Flow: UserController.SetUserPassword() -> IUserService.SetUserPasswordAsync() -> IUserRepository.SetUserPasswordAsync().
         /// Validation Details: UserPasswordDTOValidator ran before the action; an id below 1 is a bad request.
-        /// Business Logic: Success with "Password Changed Successfully."; NotFound for a user of another organisation; Forbidden for a member of another organisation.
+        /// Business Logic: Success with "Password changed successfully."; NotFound for a user of another organisation; Forbidden for a member of another organisation.
         /// Repository Interaction: Calls IUserRepository.SetUserPasswordAsync().
         /// Response Details: Success; BadRequest; UnAuthorized; NotFound; Forbidden; UnprocessableEntity; InternalServerError.
         /// </remarks>
@@ -107,7 +107,7 @@ namespace CatholicConnect.Event.Application.Contracts.User
         /// Purpose: The delete button of a user.
         /// Request Flow: UserController.DeleteUser() -> IUserService.DeleteUserAsync() -> IUserRepository.DeleteUserAsync().
         /// Validation Details: An id below 1 is a bad request.
-        /// Business Logic: Success with "Deleted Successfully."; NotFound; Forbidden for a member of another organisation; Conflict for the caller himself or the last Event Manager.
+        /// Business Logic: Success with "Deleted successfully."; NotFound; Forbidden for a member of another organisation; Conflict for the caller himself or the last Event Manager.
         /// Repository Interaction: Calls IUserRepository.DeleteUserAsync().
         /// Response Details: Success; BadRequest; UnAuthorized; NotFound; Forbidden; Conflict; InternalServerError.
         /// </remarks>

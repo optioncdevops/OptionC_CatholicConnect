@@ -1,7 +1,7 @@
 import { Fact, Grid, Heading, Row, Show, Stack, Text } from '@app/components/layout'
 import { Badge, ImagePreview } from '@app/components/ui'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
-import { formatDateTimeMedium } from '@app/utilities/dateFormat'
+import { formatDateTime } from '@app/utilities/dateFormat'
 import { shortenText } from '@app/utilities/valueConvert'
 import { useCalendarCoverImage, useCalendarEventDetail, useCalendarLogoImage } from '../../hooks/useEventsCalendar'
 import type { CalendarEntry } from '../../types/EventsCalendar.types'
@@ -47,8 +47,8 @@ export function CalendarEventDetails({ entry }: CalendarEventDetailsProps) {
         <Text id={`txtCalendarEventDescription${String(entry.id)}`} breakWords>{shortenText(description, HOVER_DESCRIPTION_LENGTH)}</Text>
       </Show>
       <Grid cols={2} gap={3}>
-        <Fact compact id={`txtCalendarEventStarts${String(entry.id)}`} label="Starts" value={formatDateTimeMedium(entry.startsAt)} />
-        <Fact compact id={`txtCalendarEventEnds${String(entry.id)}`} label="Ends" value={formatDateTimeMedium(entry.endsAt)} />
+        <Fact compact id={`txtCalendarEventStarts${String(entry.id)}`} label="Starts" value={formatDateTime(entry.startsAt)} />
+        <Fact compact id={`txtCalendarEventEnds${String(entry.id)}`} label="Ends" value={formatDateTime(entry.endsAt)} />
         <Fact compact id={`txtCalendarEventCategory${String(entry.id)}`} label="Category" value={entry.categoryName} />
         <Fact compact id={`txtCalendarEventType${String(entry.id)}`} label="Event Type" value={entry.eventTypeName ?? '-'} />
         <Show when={detail.data}>

@@ -33,6 +33,63 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The hosted payment page was opened.</summary>
         public const string PaymentStarted = "Payment Started Successfully.";
 
+        /// <summary>The webhook named a status the store does not act on.</summary>
+        public const string WebhookIgnored = "Payment Status Ignored.";
+
+        /// <summary>The webhook named a payment the store does not know (yet): the provider tries again.</summary>
+        public const string WebhookNotKnownYet = "Payment Is Not Known Yet.";
+
+        /// <summary>The payment was taken and the order is paid.</summary>
+        public const string PaymentCompleted = "Payment Completed Successfully.";
+
+        /// <summary>A bank debit was accepted; the order is paid when the bank confirms it.</summary>
+        public const string PaymentProcessing = "Payment Is Being Processed.";
+
+        /// <summary>The parish has no usable keys or does not take the chosen method.</summary>
+        public const string ParishNotReady = "Online Payment Is Not Available For This Parish.";
+
+        /// <summary>The text used when MattMoney gives no reason for a refusal (its own statusMessage is shown when it gives one, contract v3).</summary>
+        public const string DeclinedReason = "Declined By The Payment Provider.";
+
+        /// <summary>The method is not Card or eCheck.</summary>
+        public const string MethodInvalid = "Choose Card Or ECheck.";
+
+        /// <summary>The holder first name is missing.</summary>
+        public const string HolderFirstNameRequired = "First Name Is Required.";
+
+        /// <summary>The holder last name is missing.</summary>
+        public const string HolderLastNameRequired = "Last Name Is Required.";
+
+        /// <summary>The holder name has a character that is not allowed or is too long.</summary>
+        public const string HolderNameInvalid = "Enter A Valid Name Of Up To 32 Letters.";
+
+        /// <summary>The card type is not one of the four.</summary>
+        public const string CardTypeInvalid = "Choose A Valid Card Type.";
+
+        /// <summary>The card number is not valid.</summary>
+        public const string CardNumberInvalid = "Enter A Valid Card Number.";
+
+        /// <summary>The card number does not belong to the card type.</summary>
+        public const string CardNumberTypeMismatch = "The Card Number Does Not Match The Card Type.";
+
+        /// <summary>The card expiry is not valid.</summary>
+        public const string CardExpiryInvalid = "Enter A Valid Expiry Month And Year.";
+
+        /// <summary>The card has expired.</summary>
+        public const string CardExpired = "The Card Has Expired.";
+
+        /// <summary>The security code is not valid.</summary>
+        public const string CvvInvalid = "Enter A Valid Security Code.";
+
+        /// <summary>The holder type of the bank account is not valid.</summary>
+        public const string AchHolderTypeInvalid = "Choose Personal Or Business.";
+
+        /// <summary>The routing number is not valid.</summary>
+        public const string RoutingNumberInvalid = "Enter A Valid 9 Digit Routing Number.";
+
+        /// <summary>The bank account number is not valid.</summary>
+        public const string BankAccountNumberInvalid = "Enter A Valid Bank Account Number.";
+
         /// <summary>The return of the provider was read.</summary>
         public const string ReturnChecked = "Payment Status Retrieved Successfully.";
 
@@ -96,6 +153,15 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The merchant key is too long.</summary>
         public const string OrgKeyTooLong = "The Merchant Key Is Too Long.";
 
+        /// <summary>Validation: the Application Key is too long.</summary>
+        public const string AppKeyTooLong = "Application Key Must Be At Most 64 Characters.";
+
+        /// <summary>MattMoney's health check did not accept the Organization Key.</summary>
+        public const string OrgKeyNotAccepted = "The Organization Key Was Not Accepted By MattMoney.";
+
+        /// <summary>The MattMoney organization id is already used by another parish.</summary>
+        public const string ProviderIdTaken = "The Payment Provider Id Belongs To Another Parish.";
+
         /// <summary>The attempt filter is out of range.</summary>
         public const string StatusInvalid = "The Payment Status Is Not Valid.";
 
@@ -144,6 +210,27 @@ namespace CatholicConnect.Parish.Application.Constants
     /// </summary>
     public static class StorePaymentLogMessages
     {
+        /// <summary>The call to MattMoney failed with an HTTP error (never carries a key, a token or a card or bank number).</summary>
+        public const string MattMoneyCallFailed = "The MattMoney call {Operation} failed with HTTP status {StatusCode}.";
+
+        /// <summary>The parish has no usable keys or does not take the method. {ParishId} is the parish.</summary>
+        public const string MattMoneyKeyMissing = "The parish {ParishId} has no usable MattMoney keys for the payment";
+
+        /// <summary>MattMoney refused a call. {Operation} is the call, {ParishId} the parish, {ResultCode} its code, {ResultDetail} its text (no card or key data).</summary>
+        public const string MattMoneyRefused = "MattMoney refused {Operation} for parish {ParishId} with status code {ResultCode}: {ResultDetail}";
+
+        /// <summary>The webhook named a reference the store does not know. {Reference} is MattMoney's transaction reference.</summary>
+        public const string WebhookUnknown = "A payment webhook named the unknown reference {Reference}";
+
+        /// <summary>MattMoney's fuzeID of an approved sale could not be written; the payment itself was applied. {AttemptId} is the attempt.</summary>
+        public const string FuzeIdNotRecorded = "The Virtual Store could not record the MattMoney fuzeID of attempt {AttemptId}";
+
+        /// <summary>The webhook did not carry the Organization Key of the payment's parish. {Reference} is the reference.</summary>
+        public const string WebhookKeyRefused = "A payment webhook for reference {Reference} was refused: the organization key does not match";
+
+        /// <summary>The webhook failed to apply. {Reference} is the reference.</summary>
+        public const string WebhookFailed = "Error while applying a payment webhook for reference {Reference}";
+
         /// <summary>Log text: a payment read failed.</summary>
         public const string GetPaymentFailed = "Error while reading the Virtual Store payments of parish {ParishId}";
 

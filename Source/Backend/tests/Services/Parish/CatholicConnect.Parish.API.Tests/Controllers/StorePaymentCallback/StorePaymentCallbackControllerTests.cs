@@ -23,11 +23,11 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.StorePaymentCallback
             Assert.NotNull(controller.GetMethod(nameof(StorePaymentCallbackController.Callback))!.GetParameters().Single().GetCustomAttribute<FromBodyAttribute>());
         }
 
-        /// <summary>The callback is the only controller of the Parish API with an anonymous payment path: no other store controller allows anonymous callers.</summary>
+        /// <summary>The callback and the MattMoney webhook are the only controllers of the Parish API with an anonymous payment path: no other store controller allows anonymous callers.</summary>
         [Fact]
         public void NoOtherStoreController_IsAnonymous()
         {
-            var controllers = typeof(StorePaymentCallbackController).Assembly.GetTypes().Where(type => type.IsClass && type.Name.StartsWith("Store", StringComparison.Ordinal) && type.Name.EndsWith("Controller", StringComparison.Ordinal) && type != typeof(StorePaymentCallbackController));
+            var controllers = typeof(StorePaymentCallbackController).Assembly.GetTypes().Where(type => type.IsClass && type.Name.StartsWith("Store", StringComparison.Ordinal) && type.Name.EndsWith("Controller", StringComparison.Ordinal) && type != typeof(StorePaymentCallbackController) && type != typeof(StorePaymentWebhookController));
 
             Assert.All(controllers, controller =>
             {
@@ -67,11 +67,13 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.StorePaymentCallback
 
             Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(shop, nameof(StoreShopController.GetPaymentStatus)));
             Assert.Single(ActionResults.AttributesOf<HttpPostAttribute>(shop, nameof(StoreShopController.StartPayment)));
+            Assert.Single(ActionResults.AttributesOf<HttpPostAttribute>(shop, nameof(StoreShopController.PayOrder)));
+            Assert.NotNull(shop.GetMethod(nameof(StoreShopController.PayOrder))!.GetParameters().Single().GetCustomAttribute<FromBodyAttribute>());
             Assert.Single(ActionResults.AttributesOf<HttpPostAttribute>(shop, nameof(StoreShopController.ConfirmReturn)));
             Assert.NotNull(shop.GetMethod(nameof(StoreShopController.GetPaymentStatus))!.GetParameters().Single().GetCustomAttribute<FromQueryAttribute>());
             Assert.NotNull(shop.GetMethod(nameof(StoreShopController.StartPayment))!.GetParameters().Single().GetCustomAttribute<FromBodyAttribute>());
             Assert.NotNull(shop.GetMethod(nameof(StoreShopController.ConfirmReturn))!.GetParameters().Single().GetCustomAttribute<FromBodyAttribute>());
-            foreach (string action in new[] { nameof(StoreShopController.GetPaymentStatus), nameof(StoreShopController.StartPayment), nameof(StoreShopController.ConfirmReturn) })
+            foreach (string action in new[] { nameof(StoreShopController.GetPaymentStatus), nameof(StoreShopController.StartPayment), nameof(StoreShopController.PayOrder), nameof(StoreShopController.ConfirmReturn) })
             {
                 Assert.Equal(action, Assert.Single(ActionResults.AttributesOf<ActionNameAttribute>(shop, action)).Name);
                 Assert.Empty(ActionResults.AttributesOf<FeatureAccessAttribute>(shop, action));
@@ -91,16 +93,19 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.StorePaymentCallback
             var order = new StoreOrderIdDTO { OrderId = 7 };
             var start = new StorePaymentStartDTO { OrderId = 7, IdempotencyKey = "K" };
             var back = new StorePaymentReturnDTO { OrderId = 7, PaymentId = 41 };
+            var pay = new StorePayOrderDTO { OrderId = 7, IdempotencyKey = "K" };
 
             var status = await controller.GetPaymentStatus(order);
             Assert.Same(order, payments.LastArgument);
             var started = await controller.StartPayment(start);
             Assert.Same(start, payments.LastArgument);
+            var paid = await controller.PayOrder(pay);
+            Assert.Same(pay, payments.LastArgument);
             var confirmed = await controller.ConfirmReturn(back);
             Assert.Same(back, payments.LastArgument);
 
-            Assert.Equal([nameof(FakeStorePaymentService.GetPaymentStatusAsync), nameof(FakeStorePaymentService.StartPaymentAsync), nameof(FakeStorePaymentService.ConfirmReturnAsync)], payments.Calls);
-            Assert.All([status, started, confirmed], result => Assert.Equal(ErrorCodes.Conflict, ActionResults.StatusOf(result)));
+            Assert.Equal([nameof(FakeStorePaymentService.GetPaymentStatusAsync), nameof(FakeStorePaymentService.StartPaymentAsync), nameof(FakeStorePaymentService.PayOrderAsync), nameof(FakeStorePaymentService.ConfirmReturnAsync)], payments.Calls);
+            Assert.All([status, started, paid, confirmed], result => Assert.Equal(ErrorCodes.Conflict, ActionResults.StatusOf(result)));
         }
     }
 }

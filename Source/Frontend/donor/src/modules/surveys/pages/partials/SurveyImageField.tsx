@@ -1,4 +1,4 @@
-import { FileUpload } from '@app/components/form'
+import { FileDropzone } from '@app/components/formControls'
 import { Grid, Show } from '@app/components/layout'
 import { ImagePreview } from '@app/components/ui'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
@@ -38,7 +38,7 @@ export function SurveyImageField({ surveyId, hasImage, files, onChange, error, d
         <ImagePreview id="imgSurveyPreview" src={previewUrl} alt={chosen?.name ?? 'Survey Image'} />
       </Show>
       <Show when={!disabled}>
-        <FileUpload id="fileSurveyImage" label="Survey Image" value={files} onChange={onChange} extensions={SURVEY_FILE_LIMITS.extensions} maxSizeMb={SURVEY_FILE_LIMITS.maxSizeMb} error={error} />
+        <FileDropzone id="fileSurveyImage" label="Survey Image" value={files} onChange={onChange} extensions={SURVEY_FILE_LIMITS.extensions} maxSizeMb={SURVEY_FILE_LIMITS.maxSizeMb} error={error} />
       </Show>
     </Grid>
   )

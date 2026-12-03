@@ -358,7 +358,7 @@ SELECT CONCAT(@ParishId, '|', @Parish2Id, '|', @NoneRoleId);
     $edit = Invoke-Api $BaseUrl 'PUT' 'StoreItem' 'UpdateStoreItem' @{ id = $own; rowVersion = $ownItem.Data.rowVersion; categoryId = $catBooks; name = "Holy Bible Large $tag"; quantity = 999; lowStockLevel = 10 } $admin
     $qtyAdj = Get-MovementCount $own 'AND MovementType = 4'
     $itemActual = "set $($q1.Status); no reason $($q2.Status); change $($q3.Status); grid $($grid.Status) $($grid.Message); grid no reason $gridNoReason; adjustments of the bible $qtyAdj; edit $($edit.Status) quantity stays $(Get-Quantity $own)"
-    $itemExpected = 'set 200; no reason 400; change 200; grid 200 2 Items Updated Successfully.; grid no reason 400; adjustments of the bible 3; edit 200 quantity stays 30'
+    $itemExpected = 'set 200; no reason 400; change 200; grid 200 2 Items Updated successfully.; grid no reason 400; adjustments of the bible 3; edit 200 quantity stays 30'
     Add-Case 'P16-20' 'The item actions are now adjustments: a counted quantity and a change both post an Adjustment movement (reason required, 400 without one), the grid posts one per changed item, and the item edit ignores a quantity (999 sent, 30 stays)' $itemExpected $itemActual ($itemActual -eq $itemExpected)
     #endregion
 

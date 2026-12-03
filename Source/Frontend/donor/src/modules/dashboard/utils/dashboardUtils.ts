@@ -3,6 +3,7 @@ import type { Datum, LineSeries } from '@app/components/charts'
 import type { TableState } from '@app/components/dataTable'
 import { toLoginResult, type LoginResult } from '@app/services/authService'
 import { formatDate, monthName } from '@app/utilities/dateFormat'
+import { formatMoney } from '@app/utilities/money'
 import type {
   DashboardChartPoint, DashboardCommitment, DashboardCommitmentDeleteTarget, DashboardDonation, DashboardEventAmount, SessionAnswer,
 } from '../types/Dashboard.types'
@@ -103,6 +104,13 @@ export const firstRows = <T>(rows: readonly T[]): T[] => rows.slice(0, DASHBOARD
 
 /** True when the API sent a sixth row, so "View More" is shown. */
 export const hasMoreRows = (rows: readonly unknown[]): boolean => rows.length >= DASHBOARD_LIMITS.moreRowsAt
+
+/** The title of the top donors card with the number of donors it shows ("Top 5 Donors"); "Top Donors" when there is none. */
+export const topDonorsTitle = (shown: number): string => (shown > 0 ? `Top ${String(shown)} Donors` : 'Top Donors')
+
+/** The second line of the next-event card: the start date, the goal and the amount raised so far. */
+export const nextEventHint = (event: DashboardEventAmount): string =>
+  `Starts ${formatDate(event.startDate)} · Goal ${formatMoney(event.targetAmount)} · Raised ${formatMoney(event.raisedAmount)}`
 
 /** The scale of a Target Exceeded bar: the larger of the goal and the raised amount, so both bars are drawn to the same scale. */
 export const eventAmountScale = (event: DashboardEventAmount): number => Math.max(event.targetAmount, event.raisedAmount, 1)

@@ -403,6 +403,35 @@ namespace CatholicConnect.Parish.API.Controllers.StoreShop
         }
 
         /// <summary>
+        /// Takes the payment of an order of the signed-in member with the card or bank account typed on the checkout page.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Pay Now button of the checkout.
+        /// Request Flow: Client API POST -> StoreShopController.PayOrder() -> IStorePaymentService.PayOrderAsync() -> Database, payment provider.
+        /// Validation Details: StorePayOrderDTOValidator runs before the action; FeatureAccessFilter checks Read/Write on the feature.
+        /// Business Logic: None at the controller level; the amount is the stored order total, never a request value, and the card or bank account is never stored or logged.
+        /// Service Interaction: Calls IStorePaymentService.PayOrderAsync().
+        /// Response Details: Standard ResultArgs holding the payment status with status 200, or 400, 401, 403, 404, 409, 422, 503, 500.
+        /// </remarks>
+        /// <param name="input">The order, the submission key and the card or bank account.</param>
+        /// <returns>The payment status.</returns>
+        /// <response code="200">The payment was taken or is being processed.</response>
+        /// <response code="400">The form is invalid.</response>
+        /// <response code="403">No Read/Write right on the feature.</response>
+        /// <response code="404">The order is not the member's.</response>
+        /// <response code="409">The order is not waiting for a payment.</response>
+        /// <response code="422">Online payment is not available, or the payment was declined.</response>
+        /// <response code="503">The payment provider is not available.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPost]
+        [ActionName(ApiActionName.Parish.PayOrder)]
+        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.StoreShopPayment.PayOrderSummary, Description = ParishSwaggerOperationDocs.StoreShopPayment.PayOrderDescription)]
+        public async Task<IActionResult> PayOrder([FromBody] StorePayOrderDTO input)
+        {
+            return ApiResultArgs(await payments.PayOrderAsync(input), APIHttpType.HttpPost);
+        }
+
+        /// <summary>
         /// Reads the signed return of the hosted payment page as a hint.
         /// </summary>
         /// <remarks>

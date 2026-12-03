@@ -180,7 +180,7 @@ export default function ChecklistListPage() {
         id="dlgDeleteTask"
         open={toDelete !== null}
         title="Delete Task"
-        message={toDelete ? `The Task ${toDelete.title} Will Be Deleted. This Cannot Be Undone.` : ''}
+        message={toDelete ? `The task ${toDelete.title} will be deleted. This cannot be undone.` : ''}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

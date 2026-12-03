@@ -139,7 +139,7 @@ export function ExpensesCard({ eventId, budgetId, balanceAmount, canChange, page
         id="dlgDeleteExpense"
         open={toDelete !== null}
         title="Delete Expense"
-        message={toDelete ? `The Expense ${toDelete.name} Will Be Deleted With Its Attachment. This Cannot Be Undone.` : ''}
+        message={toDelete ? `The expense ${toDelete.name} will be deleted with its attachment. This cannot be undone.` : ''}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

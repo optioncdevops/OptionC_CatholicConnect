@@ -110,7 +110,7 @@ export function BadgesPanel({ eventId, pageTitle }: BadgesPanelProps) {
           <FilterAction>
             <Button id="btnPreviewBadge" variant="outline" startIcon={<Icon as={Eye} />} loading={preview.isPending} onClick={previewBadge}>Preview Badge In New Tab</Button>
             <Show when={access.canWrite}>
-              <Button id="btnPrintBadges" startIcon={<Icon as={Printer} />} loading={print.isPending} onClick={printBadges}>Print Badges</Button>
+              <Button id="btnPrintBadges" startIcon={<Icon as={Printer} />} loading={print.isPending} disabled={selectedKeys.length === 0} onClick={printBadges}>Print Badges</Button>
             </Show>
           </FilterAction>
         </FilterBar>
@@ -128,7 +128,7 @@ export function BadgesPanel({ eventId, pageTitle }: BadgesPanelProps) {
             <>
               <SegmentedControl id="filterBadgeRole" label="Role" options={BADGE_ROLE_FILTERS} value={roleFilter} onChange={changeRole} />
               <FilterAction>
-                <Text id="txtBadgeSelectedCount" tone="muted">{`${String(selectedKeys.length)} Selected`}</Text>
+                <Text id="txtBadgeSelectedCount" tone="muted">{selectedKeys.length === 0 ? `0 Selected: ${BADGE_MESSAGES.selectionRange}` : `${String(selectedKeys.length)} Selected`}</Text>
               </FilterAction>
             </>
           )}

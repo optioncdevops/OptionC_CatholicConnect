@@ -10,14 +10,14 @@ const PASSWORD_SPECIAL = /[^A-Za-z\d]/
 
 /** The texts of the password forms: the texts of the API. */
 export const PASSWORD_FORM_MESSAGES = Object.freeze({
-  emailRequired: 'Email Is Required.',
-  emailInvalid: 'Enter A Valid Email Address.',
-  emailTooLong: 'Email Is Too Long.',
-  newPasswordRequired: 'Password Is Required.',
-  newPasswordTooShort: `New Password Must Be At Least ${String(PASSWORD_FIELD_LIMITS.passwordMin)} Characters.`,
-  newPasswordTooLong: 'Password Is Too Long.',
-  newPasswordWeak: 'New Password Must Contain An Upper-Case Letter, A Lower-Case Letter, A Digit And A Special Character.',
-  confirmPasswordMismatch: 'New Password And Confirm Password Do Not Match.',
+  emailRequired: 'Email is required.',
+  emailInvalid: 'Enter a valid email address.',
+  emailTooLong: 'Email is too long.',
+  newPasswordRequired: 'Password is required.',
+  newPasswordTooShort: `New password must be at least ${String(PASSWORD_FIELD_LIMITS.passwordMin)} characters.`,
+  newPasswordTooLong: 'Password is too long.',
+  newPasswordWeak: 'New password must contain an upper-case letter, a lower-case letter, a digit and a special character.',
+  confirmPasswordMismatch: 'New password and confirm password do not match.',
 } as const)
 
 /** The hint under the new password field. */

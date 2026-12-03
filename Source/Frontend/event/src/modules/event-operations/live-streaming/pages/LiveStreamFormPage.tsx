@@ -18,7 +18,7 @@ const PAGE_TITLE = 'Live Stream Details'
  */
 export default function LiveStreamFormPage() {
   //#region Hooks
-  const access = useFeatureAccess('/live-streaming')
+  const access = useFeatureAccess('/photo-gallery')
   const formState = toLiveStreamFormState(useRouteIdentity())
   const eventId = formState?.eventId ?? 0
   const header = useLiveStreamList(eventId)

@@ -17,6 +17,8 @@ namespace CatholicConnect.Event.API.Validators.Checklist
             RuleFor(input => input.DueDate).Must(date => ConversionHelper.ToDateOnlyNull(date, EventLimits.DateFormat) is not null).WithMessage(EventMessages.TaskDueDateFormatInvalid).When(input => !string.IsNullOrEmpty(input.DueDate));
             RuleFor(input => input.CategoryId).GreaterThan(0).WithMessage(EventMessages.OperationsCategoryInvalid).When(input => input.CategoryId.HasValue);
             RuleFor(input => input.AssignedContactId).GreaterThan(0).WithMessage(EventMessages.TaskContactInvalid).When(input => input.AssignedContactId.HasValue);
+            RuleFor(input => input.AssignedUserId).GreaterThan(0).WithMessage(EventMessages.TaskAssigneeInvalid).When(input => input.AssignedUserId.HasValue);
+            RuleFor(input => input).Must(input => !(input.AssignedContactId.HasValue && input.AssignedUserId.HasValue)).WithMessage(EventMessages.TaskAssigneeInvalid).OverridePropertyName(nameof(ChecklistTaskDTO.AssignedUserId));
             RuleFor(input => input.TaskStatus).InclusiveBetween(0, ChecklistLimits.TaskStatusMax).WithMessage(EventMessages.TaskStatusInvalid).When(input => input.TaskStatus.HasValue);
         }
     }

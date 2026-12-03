@@ -102,7 +102,7 @@ namespace CatholicConnect.Event.Application.Contracts.Attendee
         /// Purpose: Save the edit form.
         /// Request Flow: AttendeeController.UpdateAttendee() -> IAttendeeService.UpdateAttendeeAsync() -> IAttendeeRepository.UpdateAttendeeAsync().
         /// Validation Details: AttendeeBaseDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Success with "Updated Successfully."; NotFound; Conflict for a Completed event; UnprocessableEntity for an answer that is missing or not valid.
+        /// Business Logic: Success with "Updated successfully."; NotFound; Conflict for a Completed event; UnprocessableEntity for an answer that is missing or not valid.
         /// Repository Interaction: Calls IAttendeeRepository.UpdateAttendeeAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
         /// </remarks>
@@ -123,7 +123,7 @@ namespace CatholicConnect.Event.Application.Contracts.Attendee
         /// Purpose: The delete button of an attendee row.
         /// Request Flow: AttendeeController.DeleteAttendee() -> IAttendeeService.DeleteAttendeeAsync() -> IAttendeeRepository.DeleteAttendeeAsync().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: Success with "Deleted Successfully."; NotFound; Conflict for a Completed event, an attendee of a participant booking or a checked-in attendee.
+        /// Business Logic: Success with "Deleted successfully."; NotFound; Conflict for a Completed event, an attendee of a participant booking or a checked-in attendee.
         /// Repository Interaction: Calls IAttendeeRepository.DeleteAttendeeAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; InternalServerError (logged).
         /// </remarks>

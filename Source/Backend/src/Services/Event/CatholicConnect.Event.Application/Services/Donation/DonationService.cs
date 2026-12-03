@@ -18,9 +18,9 @@ namespace CatholicConnect.Event.Application.Services.Donation
         /// Purpose: Fill the Donations page.
         /// Request Flow: DonationController.GetDonations() -> DonationService.GetDonationListAsync() -> IDonationRepository.GetDonationListAsync().
         /// Validation Details: EventContentQueryDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: An event of another parish (no header) answers NotFound with "No Record Found.".
+        /// Business Logic: An event of another parish (no header) answers NotFound with "No record found.".
         /// Repository Interaction: Calls IDonationRepository.GetDonationListAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the DonationPage; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the DonationPage; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="query">The event, paging, search and sort values.</param>
         /// <returns>ResultArgs containing the page.</returns>
@@ -60,9 +60,9 @@ namespace CatholicConnect.Event.Application.Services.Donation
         /// Purpose: Fill the Pledges tab of the Donations page.
         /// Request Flow: DonationController.GetPledges() -> DonationService.GetPledgeListAsync() -> IDonationRepository.GetPledgeListAsync().
         /// Validation Details: EventContentQueryDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: An event of another parish (no header) answers NotFound with "No Record Found.".
+        /// Business Logic: An event of another parish (no header) answers NotFound with "No record found.".
         /// Repository Interaction: Calls IDonationRepository.GetPledgeListAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the PledgePage; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the PledgePage; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="query">The event, paging, search and sort values.</param>
         /// <returns>ResultArgs containing the page.</returns>
@@ -102,9 +102,9 @@ namespace CatholicConnect.Event.Application.Services.Donation
         /// Purpose: Fill the add and edit forms.
         /// Request Flow: DonationController.GetDonationById() -> DonationService.GetDonationByIdAsync() -> IDonationRepository.GetDonationByIdAsync().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: An event of another parish (no header), or an id above 0 whose donation is not of the event, answers NotFound with "No Record Found.".
+        /// Business Logic: An event of another parish (no header), or an id above 0 whose donation is not of the event, answers NotFound with "No record found.".
         /// Repository Interaction: Calls IDonationRepository.GetDonationByIdAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the DonationFormResult; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the DonationFormResult; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="eventId">The event identifier.</param>
         /// <param name="id">The donation identifier, or 0 for the blank form.</param>
@@ -149,7 +149,7 @@ namespace CatholicConnect.Event.Application.Services.Donation
         /// Purpose: Save the add form.
         /// Request Flow: DonationController.SaveDonation() -> DonationService.AddDonationAsync() -> IDonationRepository.AddDonationAsync().
         /// Validation Details: DonationDTOValidator ran before the action (name, amount, payment type, date format); the request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Created with the new id and "Saved Successfully.", NotFound for an event that is not of the parish, Conflict for a
+        /// Business Logic: Maps the procedure outcome: Created with the new id and "Saved successfully.", NotFound for an event that is not of the parish, Conflict for a
         /// Completed event or a switched-off Donation module, UnprocessableEntity for a payment type that is not of the parish or a date in the future.
         /// Repository Interaction: Calls IDonationRepository.AddDonationAsync().
         /// Response Details: Created; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
@@ -205,7 +205,7 @@ namespace CatholicConnect.Event.Application.Services.Donation
         /// Purpose: Save the edit form.
         /// Request Flow: DonationController.UpdateDonation() -> DonationService.UpdateDonationAsync() -> IDonationRepository.UpdateDonationAsync().
         /// Validation Details: DonationDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Success with "Updated Successfully.", NotFound for an event or donation that is not of the parish, Conflict for a
+        /// Business Logic: Maps the procedure outcome: Success with "Updated successfully.", NotFound for an event or donation that is not of the parish, Conflict for a
         /// Completed event or a switched-off Donation module, UnprocessableEntity for a payment type that is not of the parish or a date in the future.
         /// Repository Interaction: Calls IDonationRepository.UpdateDonationAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
@@ -262,7 +262,7 @@ namespace CatholicConnect.Event.Application.Services.Donation
         /// Purpose: The delete button of a donation.
         /// Request Flow: DonationController.DeleteDonation() -> DonationService.DeleteDonationAsync() -> IDonationRepository.DeleteDonationAsync().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Success with "Deleted Successfully.", NotFound, Conflict for a Completed event or a switched-off Donation module.
+        /// Business Logic: Maps the procedure outcome: Success with "Deleted successfully.", NotFound, Conflict for a Completed event or a switched-off Donation module.
         /// Repository Interaction: Calls IDonationRepository.DeleteDonationAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; InternalServerError (logged).
         /// </remarks>
@@ -312,7 +312,7 @@ namespace CatholicConnect.Event.Application.Services.Donation
         /// Validation Details: The request must carry a user.
         /// Business Logic: Maps the procedure outcome (DonationSaveStatus) to a status code and catalog message; the parish is the signed-in user's, so another parish's pledge answers NotFound.
         /// Repository Interaction: Calls IDonationRepository.DeletePledgeAsync().
-        /// Response Details: Success with "Deleted Successfully."; UnAuthorized; NotFound; Conflict (Completed or module off); InternalServerError (logged).
+        /// Response Details: Success with "Deleted successfully."; UnAuthorized; NotFound; Conflict (Completed or module off); InternalServerError (logged).
         /// </remarks>
         /// <param name="eventId">The event identifier.</param>
         /// <param name="id">The pledge identifier.</param>

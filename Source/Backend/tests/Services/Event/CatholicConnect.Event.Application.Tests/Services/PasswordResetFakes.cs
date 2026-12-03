@@ -60,6 +60,9 @@ namespace CatholicConnect.Event.Application.Tests.Services
         /// <summary>Gets the body of the last mail.</summary>
         public string? Body { get; private set; }
 
+        /// <summary>Gets the subject of the last mail.</summary>
+        public string? Subject { get; private set; }
+
         /// <summary>Gets the recipient of the last mail.</summary>
         public string? To { get; private set; }
 
@@ -86,6 +89,7 @@ namespace CatholicConnect.Event.Application.Tests.Services
         public Task<bool> SendMailAsync(string mailSubject, string mailContent, string toAddress, string cCAddress = "", string attachmentFile = "", string bCCAddress = "", CancellationToken cancellationToken = default)
         {
             Mails++;
+            Subject = mailSubject;
             Body = mailContent;
             To = toAddress;
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Sent);

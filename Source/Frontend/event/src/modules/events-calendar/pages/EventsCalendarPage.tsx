@@ -70,6 +70,7 @@ export default function EventsCalendarPage() {
         onMonthChange={setMonth}
         events={events}
         renderEventHover={(event) => { const entry = (entries.data ?? []).find((item) => String(item.id) === calendarEventId(event)); return entry ? <CalendarEventDetails entry={entry} /> : null }}
+        onEventClick={(event) => { openEvent(calendarEventId(event)) }}
         onDayClick={setDay}
         loading={entries.isLoading || entries.isFetching}
         maxEventsPerDay={2}

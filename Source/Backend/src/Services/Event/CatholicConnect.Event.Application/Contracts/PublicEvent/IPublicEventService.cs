@@ -171,7 +171,7 @@ namespace CatholicConnect.Event.Application.Contracts.PublicEvent
         /// Validation Details: PledgeDTOValidator ran before the action.
         /// Business Logic: Maps the procedure outcome to a status code and a catalog message: not found, Completed, module off, not fund-raising, a repeat and a full hour.
         /// Repository Interaction: Calls IPublicEventRepository.AddPledgeAsync().
-        /// Response Details: Created with "Thank You. Your Pledge Has Been Recorded." and the new id; NotFound; Conflict (Completed, module off, not fund-raising, a repeat or a full hour); InternalServerError (logged without personal data).
+        /// Response Details: Created with "Thank you. Your pledge has been recorded." and the new id; NotFound; Conflict (Completed, module off, not fund-raising, a repeat or a full hour); InternalServerError (logged without personal data).
         /// </remarks>
         /// <param name="input">The pledge.</param>
         /// <returns>ResultArgs with the outcome.</returns>

@@ -35,7 +35,7 @@ export function ImportTemplateStep({ eventId, pageTitle, onNext, onCancel }: Imp
   return (
     <PrimaryCard title="Download Template">
       <Stack gap={4}>
-        <Text>{`Fill in one row for each attendee, then upload the file in the next step. The file can have at most ${String(ATTENDEE_FILE_LIMITS.maxRows)} rows. The Instructions sheet lists the tickets and the allowed answers.`}</Text>
+        <Text>{`Fill in one row for each attendee, then upload the file in the next step. The file can have at most ${String(ATTENDEE_FILE_LIMITS.maxRows)} rows. The instructions sheet lists the tickets and the allowed answers.`}</Text>
         <Button id="btnDownloadAttendeeTemplate" variant="outline" startIcon={<Icon as={Download} />} loading={download.isPending} onClick={downloadTemplate}>Download Template</Button>
         <FormActions variant="inline">
           <Button id="btnNextImportUpload" variant="primary" startIcon={<Icon as={ArrowRight} />} onClick={onNext}>Next</Button>

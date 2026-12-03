@@ -1,17 +1,16 @@
 import { useMemo, useState } from 'react'
-import { Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
+import { Ban, CircleCheck, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
+import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type RowActionItem, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Switch } from '@app/components/form'
 import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { idToText } from '@app/utilities/valueConvert'
-import { useCategoryList, useDeleteCategory } from '../hooks/useCategories'
+import { useCategoryList, useChangeCategoryStatus, useDeleteCategory } from '../hooks/useCategories'
 import type { Category, CategoryListQuery } from '../types/Category.types'
-import { CATEGORY_PATHS, canChangeCategory, categoryDisplayName, toPageQuery } from '../utils/categoryUtils'
+import { CATEGORY_PATHS, canChangeCategory, categoryStatusLabel, categoryStatusTone, toPageQuery, toStatusInput } from '../utils/categoryUtils'
 import { CategoryFormModal } from './partials/CategoryFormModal'
 
 const PAGE_TITLE = 'Charitable Organization Donation'
@@ -22,43 +21,49 @@ interface DialogState {
   category: Category | null
 }
 
+/** The status change waiting for its confirmation: the row and whether it becomes Active. */
+interface StatusChange {
+  category: Category
+  isActive: boolean
+}
+
 /**
  * Charitable Organization Donation (`/charitable-organization-donation`, Admin; legacy category grid): the donation categories of the
- * organisation and the global "General", paged, searched (name) and sorted by name on the server; Include Deleted Category also lists the
- * deleted rows (marked " *"). Add and Edit open a dialog; Delete asks first. The global row and the deleted rows have no Edit or Delete.
+ * organisation and the global "General", paged, searched (name) and sorted by name on the server, each with its Status (Active or Inactive,
+ * owner reviews 2026-12-01 and 2026-12-02). Add and Edit open a dialog; Activate, Deactivate and Delete ask first. Every row of the organisation,
+ * Active or Inactive, has Edit, Activate or Deactivate, and Delete; the global row has no action. A deleted category leaves the list.
  */
 export default function CategoryListPage() {
   //#region Hooks
   const access = useFeatureAccess(CATEGORY_PATHS.list)
-  const remove = useDeleteCategory()
+  const changeStatus = useChangeCategoryStatus()
+  const deleteCategory = useDeleteCategory()
   //#endregion
 
   //#region States
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
-  const [includeDeleted, setIncludeDeleted] = useState(false)
   const [dialog, setDialog] = useState<DialogState>({ open: false, category: null })
+  const [toChange, setToChange] = useState<StatusChange | null>(null)
   const [toDelete, setToDelete] = useState<Category | null>(null)
-  const query: CategoryListQuery = { ...toPageQuery(state), includeDeleted }
+  const query: CategoryListQuery = toPageQuery(state)
   const { data, isLoading, isFetching, error } = useCategoryList(query)
   //#endregion
 
   //#region Handlers
   const handleAdd = () => { setDialog({ open: true, category: null }) }
 
-  const handleIncludeDeleted = (checked: boolean) => {
-    setIncludeDeleted(checked)
-    setState((current) => ({ ...current, pageIndex: 0 }))
+  const confirmStatus = () => {
+    if (!toChange) return
+    changeStatus.mutate(toStatusInput(toChange.category, toChange.isActive), {
+      onSuccess: (result) => { notify.result(PAGE_TITLE, result); setToChange(null) },
+      onError: (e) => { notify.failure(PAGE_TITLE, e); setToChange(null) },
+    })
   }
 
   const confirmDelete = () => {
     if (!toDelete) return
-    const lastOnPage = data?.items.length === 1 && state.pageIndex > 0
-    remove.mutate(toDelete.categoryId, {
-      onSuccess: (result) => {
-        notify.result(PAGE_TITLE, result)
-        setToDelete(null)
-        if (lastOnPage && !includeDeleted) setState((current) => ({ ...current, pageIndex: current.pageIndex - 1 }))
-      },
+    deleteCategory.mutate(toDelete.categoryId, {
+      onSuccess: (result) => { notify.result(PAGE_TITLE, result); setToDelete(null) },
       onError: (e) => { notify.failure(PAGE_TITLE, e); setToDelete(null) },
     })
   }
@@ -66,14 +71,25 @@ export default function CategoryListPage() {
 
   //#region Columns
   const columns = useMemo<ColumnDef<Category>[]>(() => [
-    { id: 'name', header: 'Category Name', accessorFn: (row) => categoryDisplayName(row) },
+    { id: 'name', header: 'Category Name', accessorFn: (row) => row.categoryName },
+    {
+      id: 'status',
+      header: 'Status',
+      enableSorting: false,
+      accessorFn: (row) => categoryStatusLabel(row),
+      cell: ({ row }) => <Badge tone={categoryStatusTone(row.original)}>{categoryStatusLabel(row.original)}</Badge>,
+    },
     ...(access.canWrite
-      ? [actionsColumn<Category>((row) => (canChangeCategory(row)
-          ? [
-              { key: 'edit', id: 'menuItemEditCategory', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { setDialog({ open: true, category: row }) } },
-              { key: 'delete', id: 'menuItemDeleteCategory', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } },
-            ]
-          : []))]
+      ? [actionsColumn<Category>((row) => {
+          const items: RowActionItem[] = []
+          if (!canChangeCategory(row)) return items
+          items.push({ key: 'edit', id: 'menuItemEditCategory', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { setDialog({ open: true, category: row }) } })
+          items.push(row.isActive
+            ? { key: 'deactivate', id: 'menuItemDeactivateCategory', label: 'Deactivate', icon: <Icon as={Ban} />, onSelect: () => { setToChange({ category: row, isActive: false }) } }
+            : { key: 'activate', id: 'menuItemActivateCategory', label: 'Activate', icon: <Icon as={CircleCheck} />, onSelect: () => { setToChange({ category: row, isActive: true }) } })
+          items.push({ key: 'delete', id: 'menuItemDeleteCategory', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', onSelect: () => { setToDelete(row) } })
+          return items
+        })]
       : []),
   ], [access.canWrite])
   //#endregion
@@ -97,10 +113,20 @@ export default function CategoryListPage() {
         loading={isLoading || isFetching}
         emptyTitle="No Categories Found"
         emptyDescription={access.canWrite ? 'Try a different search, or add the first category.' : 'Try a different search.'}
-        toolbarActions={<Switch id="chkIncludeDeletedCategory" label="Include Deleted Category" checked={includeDeleted} onChange={handleIncludeDeleted} />}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />
       <CategoryFormModal open={dialog.open} category={dialog.category} pageTitle={PAGE_TITLE} onClose={() => { setDialog({ open: false, category: null }) }} />
+      <ConfirmDialog
+        id="dlgChangeCategoryStatus"
+        open={toChange !== null}
+        title={toChange?.isActive ? 'Activate Category' : 'Deactivate Category'}
+        message={toChange?.isActive ? 'Are You Sure To Activate This Category?' : 'Are You Sure To Deactivate This Category?'}
+        confirmLabel={toChange?.isActive ? 'Activate' : 'Deactivate'}
+        tone={toChange?.isActive ? 'primary' : 'danger'}
+        loading={changeStatus.isPending}
+        onConfirm={confirmStatus}
+        onCancel={() => { setToChange(null) }}
+      />
       <ConfirmDialog
         id="dlgDeleteCategory"
         open={toDelete !== null}
@@ -108,7 +134,7 @@ export default function CategoryListPage() {
         message="Are You Sure To Delete This Category?"
         confirmLabel="Delete"
         tone="danger"
-        loading={remove.isPending}
+        loading={deleteCategory.isPending}
         onConfirm={confirmDelete}
         onCancel={() => { setToDelete(null) }}
       />

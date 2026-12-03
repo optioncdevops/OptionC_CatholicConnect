@@ -34,7 +34,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Survey
             Assert.Equal(2, Assert.IsType<DefaultSurveyResult>(results[3].ResultData).SurveyId);
         }
 
-        /// <summary>A survey out of scope answers 404 "No Record Found.".</summary>
+        /// <summary>A survey out of scope answers 404 "No record found.".</summary>
         [Fact]
         public async Task GetByIdAsync_OutOfScope_ReturnsNotFound()
         {

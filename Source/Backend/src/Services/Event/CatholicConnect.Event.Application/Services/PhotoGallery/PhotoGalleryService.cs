@@ -17,9 +17,9 @@ namespace CatholicConnect.Event.Application.Services.PhotoGallery
         /// Purpose: Fill the Photo Gallery page.
         /// Request Flow: PhotoGalleryController.GetPhotos() -> PhotoGalleryService.GetPhotoListAsync() -> IPhotoGalleryRepository.GetPhotoListAsync().
         /// Validation Details: EventContentQueryDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: An event of another parish (no header) answers NotFound with "No Record Found."; newest first unless createdAt ascending is asked.
+        /// Business Logic: An event of another parish (no header) answers NotFound with "No record found."; newest first unless createdAt ascending is asked.
         /// Repository Interaction: Calls IPhotoGalleryRepository.GetPhotoListAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the page; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the page; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="query">The event, paging and sort values.</param>
         /// <returns>ResultArgs containing the page.</returns>
@@ -127,7 +127,7 @@ namespace CatholicConnect.Event.Application.Services.PhotoGallery
         /// the row; the limit of 200 photos, a missing event, the Completed lock and a switched-off module stop the upload with their own message (the photos saved
         /// before the stop stay, and their ids are returned).
         /// Repository Interaction: Calls IPhotoGalleryRepository.AddPhotoAsync() and, after a failed save, DeletePhotoAsync().
-        /// Response Details: Created with "Saved Successfully." and the new photo ids; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
+        /// Response Details: Created with "Saved successfully." and the new photo ids; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
         /// </remarks>
         /// <param name="eventId">The event identifier.</param>
         /// <param name="input">The files.</param>
@@ -170,10 +170,22 @@ namespace CatholicConnect.Event.Application.Services.PhotoGallery
                         {
                             await fileHandler.SaveFileAsAsync(file, EventFilePaths.GalleryFolder, fileName);
                         }
-                        catch (Exception)
+                        catch (Exception storeException)
                         {
-                            await repository.DeletePhotoAsync(eventId, added.Result);
-                            throw;
+                            AppLogger.LogError(logger, storeException, EventLogMessages.UploadPhotosFailed, eventId, userContext.UserId);
+                            try
+                            {
+                                _ = await repository.DeletePhotoAsync(eventId, added.Result);
+                            }
+                            catch (Exception cleanupException)
+                            {
+                                AppLogger.LogError(logger, cleanupException, EventLogMessages.UploadPhotosFailed, eventId, userContext.UserId);
+                            }
+
+                            // No storage folder configured (ApplicationFilePath:Doc_BasePath empty) is a deployment fault: say so instead of a generic failure.
+                            (result.StatusCode, result.StatusMessage) = (ErrorCodes.InternalServerError, storeException is InvalidOperationException ? EventMessages.PhotoStorageNotConfigured : EventMessages.PhotoSaveFailed);
+                            stopped = true;
+                            break;
                         }
 
                         ids.Add(added.Result);
@@ -211,7 +223,7 @@ namespace CatholicConnect.Event.Application.Services.PhotoGallery
         /// Validation Details: The request must carry a user.
         /// Business Logic: The row is deleted first and the file second (decision P3-8; the legacy left the file on disk); a failed file delete is logged, not shown.
         /// Repository Interaction: Calls IPhotoGalleryRepository.DeletePhotoAsync().
-        /// Response Details: Success with "Deleted Successfully."; UnAuthorized; NotFound; Conflict for a Completed event or a switched-off module; InternalServerError (logged).
+        /// Response Details: Success with "Deleted successfully."; UnAuthorized; NotFound; Conflict for a Completed event or a switched-off module; InternalServerError (logged).
         /// </remarks>
         /// <param name="eventId">The event identifier.</param>
         /// <param name="id">The photo identifier.</param>

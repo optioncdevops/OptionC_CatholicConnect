@@ -12,6 +12,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StorePayment
         private readonly FakeAccessService _access = new();
         private readonly FakeStoreRefundService _refunds = new();
         private readonly ScriptedPaymentGateway _gateway = new();
+        private readonly FakeStorePaymentGateway _storeGateway = new();
         private readonly MessageLogger<StorePaymentOfficeService> _logger = new();
 
         /// <summary>Gets every refused outcome of the payment procedures with the status code and message the mapping gives it.</summary>
@@ -34,7 +35,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StorePayment
         /// <returns>The service.</returns>
         private StorePaymentOfficeService Service(UserContextData? user = null, string passphrase = "")
         {
-            return new StorePaymentOfficeService(_repository, _reports, _access, _refunds, _gateway, Options.Create(new MattMoneyGatewaySetting { OrgKeyEncryptionKey = passphrase }), user ?? TestUsers.SignedIn(), _logger);
+            return new StorePaymentOfficeService(_repository, _reports, _access, _refunds, _gateway, _storeGateway, Options.Create(new MattMoneyGatewaySetting { OrgKeyEncryptionKey = passphrase }), user ?? TestUsers.SignedIn(), _logger);
         }
 
         /// <summary>Each read answers Success with the repository data; a missing payment is 404 with the payment message.</summary>
@@ -118,7 +119,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StorePayment
             Assert.Equal(ErrorMessages.NoRecordFound, result.StatusMessage);
         }
 
-        /// <summary>The settings save answers "Updated Successfully."; a refusal (no ready account, -47) is mapped.</summary>
+        /// <summary>The settings save answers "Updated successfully."; a refusal (no ready account, -47) is mapped.</summary>
         /// <returns>A task.</returns>
         [Fact]
         public async Task SavePaymentSettings_SavesOrRefuses()
@@ -133,22 +134,67 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StorePayment
             Assert.Equal(StorePaymentMessages.NotEnabled, refused.StatusMessage);
         }
 
-        /// <summary>The account save passes the passphrase of the server, never one of the request, and answers only a boolean about the key.</summary>
+        /// <summary>The account save checks a new Organization Key with MattMoney, passes the passphrase of the server (never one of the request), trims the keys and answers only booleans about them.</summary>
         /// <returns>A task.</returns>
         [Fact]
-        public async Task SavePaymentAccount_UsesTheServerPassphraseAndAnswersNoKey()
+        public async Task SavePaymentAccount_ChecksTheKeyUsesTheServerPassphraseAndAnswersNoKey()
         {
             string passphrase = new('p', 32);
 
-            var result = await Service(passphrase: passphrase).SavePaymentAccountAsync(new StorePaymentAccountDTO { ProviderOrganizationId = 5, OrgKey = "the-merchant-key", IsActive = true, IsCardEnabled = true });
+            var result = await Service(passphrase: passphrase).SavePaymentAccountAsync(new StorePaymentAccountDTO { ProviderOrganizationId = 5, OrgKey = "  the-merchant-key  ", AppKey = " the-app-key ", IsCardEnabled = true, IsAchEnabled = true });
 
             var saved = Assert.IsType<StorePaymentAccountSaveDTO>(_repository.ReceivedArgument);
-            Assert.Equal(passphrase, saved.EncryptionKey);
-            Assert.Equal("the-merchant-key", saved.OrgKey);
-            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal((passphrase, "the-merchant-key", "the-app-key", true, true), (saved.EncryptionKey, saved.OrgKey, saved.AppKey, saved.IsCardEnabled, saved.IsAchEnabled));
+            Assert.Equal("the-merchant-key", _storeGateway.KeyChecked);
+            Assert.Equal((ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully), (result.StatusCode, result.StatusMessage));
             var outcome = Assert.IsType<StorePaymentAccountOutcomeResult>(result.ResultData);
-            Assert.True(outcome.HasKey);
-            Assert.DoesNotContain("the-merchant-key", System.Text.Json.JsonSerializer.Serialize(result), StringComparison.Ordinal);
+            Assert.True(outcome.HasOrgKey && outcome.HasAppKey && outcome.CanPay);
+            string json = System.Text.Json.JsonSerializer.Serialize(result);
+            Assert.DoesNotContain("the-merchant-key", json, StringComparison.Ordinal);
+            Assert.DoesNotContain("the-app-key", json, StringComparison.Ordinal);
+        }
+
+        /// <summary>A key MattMoney refuses answers 422 and saves nothing.</summary>
+        /// <returns>A task.</returns>
+        [Fact]
+        public async Task SavePaymentAccount_KeyMattMoneyRefuses_Answers422AndSavesNothing()
+        {
+            _storeGateway.KeyAccepted = false;
+
+            var result = await Service(passphrase: new string('p', 32)).SavePaymentAccountAsync(new StorePaymentAccountDTO { ProviderOrganizationId = 5, OrgKey = "bad", IsCardEnabled = true });
+
+            Assert.Equal((ErrorCodes.UnprocessableEntity, StorePaymentMessages.OrgKeyNotAccepted), (result.StatusCode, result.StatusMessage));
+            Assert.Empty(_repository.Calls);
+        }
+
+        /// <summary>A MattMoney id of another parish answers 409; an empty Organization Key keeps the stored one and asks MattMoney nothing.</summary>
+        /// <returns>A task.</returns>
+        [Fact]
+        public async Task SavePaymentAccount_IdOfAnotherParishIsAConflict_EmptyKeysKeepTheStoredOnes()
+        {
+            _repository.AccountOutcome = new StorePaymentAccountOutcomeResult { Result = StorePaymentAccountOutcomeResult.ProviderIdTakenResult };
+
+            var taken = await Service(passphrase: new string('p', 32)).SavePaymentAccountAsync(new StorePaymentAccountDTO { ProviderOrganizationId = 5, OrgKey = null, AppKey = "   " });
+
+            Assert.Equal((ErrorCodes.Conflict, StorePaymentMessages.ProviderIdTaken), (taken.StatusCode, taken.StatusMessage));
+            Assert.Null(taken.ResultData);
+            Assert.Null(_storeGateway.KeyChecked);
+            var saved = Assert.IsType<StorePaymentAccountSaveDTO>(_repository.ReceivedArgument);
+            Assert.Equal((null, null), (saved.OrgKey, saved.AppKey));
+        }
+
+        /// <summary>The MattMoney settings are read without a key; an unknown parish is 404.</summary>
+        /// <returns>A task.</returns>
+        [Fact]
+        public async Task GetPaymentAccount_ReturnsTheSettingsWithoutAKeyOrNotFound()
+        {
+            var found = await Service().GetPaymentAccountAsync();
+            _repository.Account = null;
+            var missing = await Service().GetPaymentAccountAsync();
+
+            Assert.Equal((ErrorCodes.Success, ErrorMessages.DataRetrievedSuccessfully), (found.StatusCode, found.StatusMessage));
+            Assert.IsType<StorePaymentAccountResult>(found.ResultData);
+            Assert.Equal((ErrorCodes.NotFound, ErrorMessages.NoRecordFound), (missing.StatusCode, missing.StatusMessage));
         }
 
         /// <summary>A key sent to a server without a usable passphrase answers 503 and saves nothing; no key at all keeps the saved one without a passphrase.</summary>
@@ -161,7 +207,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StorePayment
             Assert.Equal(StorePaymentMessages.NotConfigured, withKey.StatusMessage);
             Assert.Empty(_repository.Calls);
 
-            var noKey = await Service().SavePaymentAccountAsync(new StorePaymentAccountDTO { ProviderOrganizationId = 5, OrgKey = null, IsActive = true });
+            var noKey = await Service().SavePaymentAccountAsync(new StorePaymentAccountDTO { ProviderOrganizationId = 5, OrgKey = null, IsCardEnabled = true });
             Assert.Equal(ErrorCodes.Success, noKey.StatusCode);
             Assert.Null(((StorePaymentAccountSaveDTO)_repository.ReceivedArgument!).OrgKey);
         }
@@ -305,7 +351,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StorePayment
 
             ResultArgs[] results =
             [
-                await service.GetPaymentSettingsAsync(), await service.GetPaymentsAsync(new StorePaymentQueryDTO()), await service.GetPaymentAsync(new StorePaymentIdDTO()), await service.GetPaymentReportAsync(new StorePaymentReportQueryDTO()), await service.ExportPaymentsAsync(new StorePaymentQueryDTO()),
+                await service.GetPaymentSettingsAsync(), await service.GetPaymentAccountAsync(), await service.GetPaymentsAsync(new StorePaymentQueryDTO()), await service.GetPaymentAsync(new StorePaymentIdDTO()), await service.GetPaymentReportAsync(new StorePaymentReportQueryDTO()), await service.ExportPaymentsAsync(new StorePaymentQueryDTO()),
                 await service.SavePaymentSettingsAsync(new StorePaymentSettingDTO()), await service.SavePaymentAccountAsync(new StorePaymentAccountDTO()), await service.RequestRefundAsync(new StorePaymentRefundRequestDTO()),
                 await service.RetryRefundAsync(new StorePaymentRefundIdDTO()), await service.MarkRefundDoneAsync(new StorePaymentRefundDoneDTO())
             ];

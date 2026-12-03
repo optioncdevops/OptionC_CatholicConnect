@@ -9,9 +9,9 @@ export const CHECKLIST_FIELD_LIMITS = Object.freeze({
 
 /** The texts of the form rules: the same as the API validator (`ChecklistTaskDTOValidator`) and its result codes. */
 export const CHECKLIST_MESSAGES = Object.freeze({
-  titleRequired: 'Task Name Is Required And Must Be At Most 200 Characters.',
-  dueDateFormat: 'Due Date Must Be A Valid Date.',
-  dueDateRange: 'The Due Date Must Be Between The Start And End Dates Of The Event.',
+  titleRequired: 'Task name is required and must be at most 200 characters.',
+  dueDateFormat: 'Due date must be a valid date.',
+  dueDateRange: 'The due date must be between the start and end dates of the event.',
 } as const)
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
@@ -27,7 +27,7 @@ export const taskSchema = (eventStartDate: string, eventEndDate: string, origina
       title: z.string().trim().min(1, CHECKLIST_MESSAGES.titleRequired).max(CHECKLIST_FIELD_LIMITS.title, CHECKLIST_MESSAGES.titleRequired),
       dueDate: z.string().refine((value) => value === '' || DATE_PATTERN.test(value), CHECKLIST_MESSAGES.dueDateFormat),
       categoryId: z.string().nullable(),
-      assignedContactId: z.string().nullable(),
+      assignee: z.string().nullable(),
       taskStatus: z.string(),
       isCompleted: z.boolean(),
     })

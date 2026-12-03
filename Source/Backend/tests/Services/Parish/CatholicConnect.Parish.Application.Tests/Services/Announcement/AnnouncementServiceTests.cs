@@ -143,7 +143,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Announcement
 
         #region Add
 
-        /// <summary>A saved announcement answers Created with "Saved Successfully." and the new identifier, and passes the form.</summary>
+        /// <summary>A saved announcement answers Created with "Saved successfully." and the new identifier, and passes the form.</summary>
         /// <param name="newId">The new identifier the procedure answers.</param>
         /// <returns>A task.</returns>
         [Theory]
@@ -158,7 +158,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Announcement
 
             Assert.Equal(ErrorCodes.Created, result.StatusCode);
             Assert.Equal(ErrorMessages.SavedSuccessfully, result.StatusMessage);
-            Assert.Equal("Saved Successfully.", result.StatusMessage);
+            Assert.Equal("Saved successfully.", result.StatusMessage);
             Assert.Equal(newId, result.ResultData);
             Assert.Same(input, _repository.ReceivedArgument);
             Assert.Equal([nameof(IAnnouncementRepository.AddAsync)], _repository.Calls);
@@ -201,7 +201,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Announcement
 
         #region Update and delete
 
-        /// <summary>A done update answers Success with "Updated Successfully." and passes the form.</summary>
+        /// <summary>A done update answers Success with "Updated successfully." and passes the form.</summary>
         /// <returns>A task.</returns>
         [Fact]
         public async Task UpdateAnnouncementAsync_Done_ReturnsUpdatedAndPassesTheForm()
@@ -212,7 +212,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Announcement
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(ErrorMessages.UpdatedSuccessfully, result.StatusMessage);
-            Assert.Equal("Updated Successfully.", result.StatusMessage);
+            Assert.Equal("Updated successfully.", result.StatusMessage);
             Assert.Null(result.ResultData);
             Assert.Same(input, _repository.ReceivedArgument);
             Assert.Equal([nameof(IAnnouncementRepository.UpdateAsync)], _repository.Calls);
@@ -237,7 +237,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Announcement
             Assert.Empty(_logger.Entries);
         }
 
-        /// <summary>A done delete answers Success with "Deleted Successfully." and passes the identifier.</summary>
+        /// <summary>A done delete answers Success with "Deleted successfully." and passes the identifier.</summary>
         /// <returns>A task.</returns>
         [Fact]
         public async Task DeleteAnnouncementAsync_Done_ReturnsDeletedAndPassesTheId()
@@ -246,7 +246,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Announcement
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(ErrorMessages.DeleteSuccess, result.StatusMessage);
-            Assert.Equal("Deleted Successfully.", result.StatusMessage);
+            Assert.Equal("Deleted successfully.", result.StatusMessage);
             Assert.Null(result.ResultData);
             Assert.Equal(3, _repository.ReceivedArgument);
             Assert.Equal([nameof(IAnnouncementRepository.DeleteAsync)], _repository.Calls);

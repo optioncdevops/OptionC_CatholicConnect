@@ -5,6 +5,8 @@ export interface KpiCardProps {
   /** Id of the card (`crdDashboardParishes`). */
   id?: string
   label: string
+  /** What the figure counts, as the hover text of the label; omit when the label is self-explanatory. */
+  description?: string
   /** The figure as text (thousands separators already applied). */
   value: string
   /** The figure is zero: it is drawn quiet, without any extra emphasis. */
@@ -20,7 +22,7 @@ export interface KpiCardProps {
  * bottom behind a hairline. No colour belongs to a category. The card lifts its shadow and darkens its border on hover and shows a ring when a control inside it has
  * keyboard focus; nothing moves.
  */
-export function KpiCard({ id, label, value, zero, icon, actions }: KpiCardProps) {
+export function KpiCard({ id, label, description, value, zero, icon, actions }: KpiCardProps) {
   return (
     <article
       id={id}
@@ -31,7 +33,7 @@ export function KpiCard({ id, label, value, zero, icon, actions }: KpiCardProps)
     >
       <div className="flex flex-1 items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-sm leading-5 font-medium text-fg-muted">{label}</p>
+          <p className="text-sm leading-5 font-medium text-fg-muted" title={description}>{label}</p>
           <p className={cn('mt-0.5 font-sans text-[2rem] leading-[1.15] font-semibold tracking-tight tabular-nums', zero ? 'text-fg-subtle' : 'text-fg')}>{value}</p>
         </div>
         <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-surface-muted text-xl text-fg-muted" aria-hidden>{icon}</span>

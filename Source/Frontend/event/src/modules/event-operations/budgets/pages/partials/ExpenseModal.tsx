@@ -167,7 +167,7 @@ export function ExpenseModal({ eventId, budgetId, balanceAmount, expense, canCha
         id="dlgRemoveExpenseAttachment"
         open={askRemove}
         title="Remove Attachment"
-        message={`The Attachment ${expense?.attachmentName ?? ''} Will Be Removed. This Cannot Be Undone.`}
+        message={`The attachment ${expense?.attachmentName ?? ''} Will be removed. This cannot be undone.`}
         confirmLabel="Remove"
         tone="danger"
         loading={removeAttachment.isPending}

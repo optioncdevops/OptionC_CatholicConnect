@@ -170,6 +170,12 @@ namespace CatholicConnect.Donor.API.Constants
             /// <summary>Description of ChangeRole.</summary>
             public const string ChangeRoleDescription = "Promotes a donor to Admin, or demotes an Admin promoted from donor back to Donor.";
 
+            /// <summary>Summary of ChangeStatus.</summary>
+            public const string ChangeStatusSummary = "Activate or deactivate";
+
+            /// <summary>Description of ChangeStatus.</summary>
+            public const string ChangeStatusDescription = "Activates or deactivates a donor (role Donor only): an inactive donor stays in the list but cannot sign in to the organisation.";
+
             /// <summary>Summary of UploadPhoto.</summary>
             public const string UploadPhotoSummary = "Upload photo";
 
@@ -194,23 +200,11 @@ namespace CatholicConnect.Donor.API.Constants
             /// <summary>Description of GetGroupMembers.</summary>
             public const string GetGroupMembersDescription = "Returns the members of a group of the organisation with their status.";
 
-            /// <summary>Summary of GetRights.</summary>
-            public const string GetRightsSummary = "Get donor rights";
-
-            /// <summary>Description of GetRights.</summary>
-            public const string GetRightsDescription = "Returns one page of the donors who have signed in, with their Donor access switch.";
-
             /// <summary>Summary of GetDateRange.</summary>
             public const string GetDateRangeSummary = "Get donor list date range";
 
             /// <summary>Description of GetDateRange.</summary>
             public const string GetDateRangeDescription = "Returns the earliest and latest join date of the listed members (null when none), the default date filter of the donor list.";
-
-            /// <summary>Summary of SaveRights.</summary>
-            public const string SaveRightsSummary = "Save donor rights";
-
-            /// <summary>Description of SaveRights.</summary>
-            public const string SaveRightsDescription = "Switches the Donor access of the donors of one page on or off.";
         }
 
         /// <summary>
@@ -519,13 +513,13 @@ namespace CatholicConnect.Donor.API.Constants
         public static class Category
         {
             /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
-            public const string ControllerDescription = "Charitable organisation donation categories of the Admin's organisation: list with the global category, add, rename, delete and the picker.";
+            public const string ControllerDescription = "Charitable organisation donation categories of the Admin's organisation: list with the global category and the status, add, rename, activate or deactivate, delete, and the picker.";
 
             /// <summary>Summary of GetList.</summary>
             public const string GetListSummary = "Get categories";
 
             /// <summary>Description of GetList.</summary>
-            public const string GetListDescription = "Returns one page of the organisation's charitable donation categories and the global one, deleted ones only when asked for.";
+            public const string GetListDescription = "Returns one page of the organisation's not-deleted charitable donation categories and the global one, Active and Inactive, with their status.";
 
             /// <summary>Summary of GetById.</summary>
             public const string GetByIdSummary = "Get category";
@@ -543,19 +537,25 @@ namespace CatholicConnect.Donor.API.Constants
             public const string UpdateSummary = "Update category";
 
             /// <summary>Description of Update.</summary>
-            public const string UpdateDescription = "Renames a category of the organisation; the global category and other organisations' categories cannot be changed.";
+            public const string UpdateDescription = "Renames a category of the organisation, Active or Inactive; the global category and other organisations' categories cannot be changed.";
+
+            /// <summary>Summary of ChangeStatus.</summary>
+            public const string ChangeStatusSummary = "Activate or deactivate category";
+
+            /// <summary>Description of ChangeStatus.</summary>
+            public const string ChangeStatusDescription = "Sets a category of the organisation Active or Inactive; an Inactive category stays on the list and can be edited, leaves the pickers, and donations keep it.";
 
             /// <summary>Summary of Delete.</summary>
             public const string DeleteSummary = "Delete category";
 
             /// <summary>Description of Delete.</summary>
-            public const string DeleteDescription = "Marks a category of the organisation deleted; donations keep it.";
+            public const string DeleteDescription = "Marks a category of the organisation deleted; it leaves the list and the pickers, and donations keep it.";
 
             /// <summary>Summary of GetPicker.</summary>
             public const string GetPickerSummary = "Get category picker";
 
             /// <summary>Description of GetPicker.</summary>
-            public const string GetPickerDescription = "Returns the organisation's and the global categories that are not deleted, by name.";
+            public const string GetPickerDescription = "Returns the organisation's and the global categories that are Active and not deleted, by name.";
         }
 
         /// <summary>
@@ -802,27 +802,6 @@ namespace CatholicConnect.Donor.API.Constants
 
             /// <summary>Description of Webhook.</summary>
             public const string WebhookDescription = "Receives a status update from MattMoney with the secret key in the query string; applied only when it carries the organisation's key, once per reference and status.";
-        }
-
-        /// <summary>
-        /// Swagger text of PaymentSettingsController.
-        /// </summary>
-        public static class PaymentSettings
-        {
-            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
-            public const string ControllerDescription = "The organisation's online payment set-up: its MattMoney id and key and the payment methods it accepts.";
-
-            /// <summary>Summary of Get.</summary>
-            public const string GetSummary = "Payment settings";
-
-            /// <summary>Description of Get.</summary>
-            public const string GetDescription = "Returns the Admin's organisation payment settings; the key itself is never returned, only whether one is stored.";
-
-            /// <summary>Summary of Save.</summary>
-            public const string SaveSummary = "Save payment settings";
-
-            /// <summary>Description of Save.</summary>
-            public const string SaveDescription = "Saves the MattMoney id, a new key checked with MattMoney (empty keeps the stored one) and the accepted methods.";
         }
 
         /// <summary>

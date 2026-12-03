@@ -62,6 +62,8 @@ export interface EventDetail extends EventListRow {
   /** 0 Offline, 1 Online. */
   modeOfEvent: number
   numberOfParticipants: number
+  /** The http or https meeting link of an online event, or null. */
+  meetingLink: string | null
   isFundRaising: boolean
   targetAmount: number | null
   currencyCode: string | null
@@ -95,7 +97,10 @@ export interface EventInput extends EventSchedule {
   isFundRaising: boolean
   targetAmount: number | null
   isGlobalShare: boolean
-  locationId: number
+  /** The location; null for an online event (the API then uses the Online location of the organization). */
+  locationId: number | null
+  /** The meeting link of an online event; null otherwise. */
+  meetingLink: string | null
   categoryId: number
   eventTypeId: number | null
   statusId: number
@@ -199,6 +204,8 @@ export interface EventFormValues extends EventSchedule, EventGreetingsFormValues
   targetAmount?: number | undefined
   isGlobalShare: boolean
   locationId: string
+  /** The meeting link text (online events); empty otherwise. */
+  meetingLink: string
   categoryId: string
   eventTypeId: string | null
   statusId: string

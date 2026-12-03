@@ -36,7 +36,12 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.Checklist
         public int? AssignedContactId { get; set; }
 
         /// <summary>
-        /// Gets or sets the name of the assigned contact (else of the user a task was assigned to before), or null.
+        /// Gets or sets the assigned user (event staff) identifier, or null.
+        /// </summary>
+        public int? AssignedUserId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the name of the assigned contact, else of the assigned user, or null.
         /// </summary>
         public string? AssignedName { get; set; }
 
@@ -137,5 +142,10 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.Checklist
         /// Gets or sets the contacts of the event the task can be assigned to (at most 500).
         /// </summary>
         public List<EventLookupResult> Contacts { get; set; } = [];
+
+        /// <summary>
+        /// Gets or sets the users of the organization (event staff, and the user a task already holds) the task can be assigned to (at most 500).
+        /// </summary>
+        public List<EventLookupResult> Users { get; set; } = [];
     }
 }
