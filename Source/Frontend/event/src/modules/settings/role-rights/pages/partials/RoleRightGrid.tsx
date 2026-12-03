@@ -93,11 +93,13 @@ export function RoleRightGrid({ roleId, canWrite, pageTitle }: RoleRightGridProp
           initialPageSize={50}
           columnMenu={false}
           hidePrint
+          footer={(
+            <FormActions variant="footer">
+              {canWrite && <Button startIcon={<Icon as={Save} />} id="btnSaveRoleRight" type="submit" variant="primary" loading={update.isPending}>Save</Button>}
+              <Button startIcon={<Icon as={X} />} id="btnCancelRoleRight" variant="outline" onClick={() => { setChanges({}); setFormError(undefined) }} disabled={update.isPending}>Cancel</Button>
+            </FormActions>
+          )}
         />
-        <FormActions variant="centered">
-          {canWrite && <Button startIcon={<Icon as={Save} />} id="btnSaveRoleRight" type="submit" variant="primary" size="sm" loading={update.isPending}>Save</Button>}
-          <Button startIcon={<Icon as={X} />} id="btnCancelRoleRight" variant="outline" size="sm" onClick={() => { setChanges({}); setFormError(undefined) }} disabled={update.isPending}>Cancel</Button>
-        </FormActions>
       </Stack>
     </Form>
   )

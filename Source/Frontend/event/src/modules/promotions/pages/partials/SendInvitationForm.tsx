@@ -98,7 +98,7 @@ export function SendInvitationForm({ eventId, pageTitle }: SendInvitationFormPro
           </FormSpan>
         </FormGrid>
       </FormSection>
-      <FormActions variant="inline">
+      <FormActions>
         <Button startIcon={<Icon as={Send} />} id="btnSendInvitation" type="submit" variant="primary" loading={isSubmitting}>Send</Button>
         <Button startIcon={<Icon as={X} />} id="btnCancelInvitation" variant="outline" onClick={guard.requestLeave} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
