@@ -17,13 +17,13 @@ export const PARISH_GENDER_OPTIONS = [{ value: '0', label: 'Male' }, { value: '1
 
 /** The categories of a parish (Customers Type); the values are what the API stores (1 to 4). */
 export const PARISH_CUSTOMERS_TYPE_OPTIONS = Object.freeze([
-  { value: '1', label: 'Active Customers' },
-  { value: '2', label: 'Non-Customers' },
-  { value: '3', label: 'Former Customers' },
+  { value: '1', label: 'Active Parish' },
+  { value: '2', label: 'Non - Active Parish' },
+  { value: '3', label: 'Former Parish' },
   { value: '4', label: 'Temporarily Closed' },
 ] as const)
 
-/** The Customers Type the add form starts with: Active Customers. */
+/** The Customers Type the add form starts with: Active Parish. */
 export const PARISH_DEFAULT_CUSTOMERS_TYPE = '1'
 
 /** The text of a Customers Type for a grid cell. */
@@ -63,7 +63,7 @@ export const parishIdFromState = (state: unknown): number | undefined => {
   return typeof state.id === 'number' ? toPositiveInt(String(state.id)) : undefined
 }
 
-/** A new form: the United States chosen as the country (the legacy default); the dates stay empty (they are optional); the category is Active Customers. */
+/** A new form: the United States chosen as the country (the legacy default); the dates stay empty (they are optional); the category is Active Parish. */
 export const emptyParish = (): ParishFormValues => ({
   dioceseId: '', code: '', name: '', patron: '', startedOn: '', establishedOn: '', addressLine1: '', addressLine2: '', city: '', countryId: PARISH_UNITED_STATES_COUNTRY_ID, stateId: '', zipCode: '',
   mobile: '', landline: '', email: '', website: '', isMemberRegistrationEnabled: false, customersType: PARISH_DEFAULT_CUSTOMERS_TYPE, parishPriest: '', adminFirstName: '', adminLastName: '', adminGender: '', adminEmail: '',

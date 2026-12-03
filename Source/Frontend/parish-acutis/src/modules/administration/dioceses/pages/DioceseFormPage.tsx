@@ -110,14 +110,19 @@ export default function DioceseFormPage() {
             </Show>
           </Stack>
           <FormGrid>
-            <FormTextField id="txtCode" control={control} name="code" label="Id" required autoFocus placeholder="Enter id" maxLength={DIOCESE_FIELD_LIMITS.code} />
+            <FormTextField id="txtCode" control={control} name="code" label="Diocese Code" required autoFocus placeholder="Enter diocese code" maxLength={DIOCESE_FIELD_LIMITS.code} />
             <FormTextField id="txtName" control={control} name="name" label="Diocese Name" required placeholder="Enter diocese name" maxLength={DIOCESE_FIELD_LIMITS.name} />
             <FormTextField id="txtMotto" control={control} name="motto" label="Motto" placeholder="Enter motto" maxLength={DIOCESE_FIELD_LIMITS.motto} />
-            <FormTextField id="txtBishopName" control={control} name="bishopName" label="Bishop Name" placeholder="Enter bishop name" maxLength={DIOCESE_FIELD_LIMITS.bishopName} />
+            <FormTextField id="txtBishopName" control={control} name="bishopName" label="Bishop Name"
+              placeholder="Enter bishop name"
+              maxLength={DIOCESE_FIELD_LIMITS.bishopName}
+              disabled={existing.data?.isBishopLinked}
+              hint={existing.data?.isBishopLinked ? 'Taken from the bishop\'s account in this diocese.' : undefined}
+            />
             <FormTextField id="dtpStartDate" control={control} name="startedOn" label="Start Date" type="date" placeholder="Select start date" max={today} />
             <FormTextField id="dtpEstablishmentDate" control={control} name="establishedOn" label="Establishment Date" type="date" placeholder="Select establishment date" max={today} />
+            <FormSelect id="ddlCategory" control={control} name="customersType" label="Category" required clearable={false} searchable={false} placeholder="Select category" options={[...DIOCESE_CUSTOMERS_TYPE_OPTIONS]} />
           </FormGrid>
-          <FormRadioGroup id="rdoCategory" control={control} name="customersType" legend="Category" required inline options={[...DIOCESE_CUSTOMERS_TYPE_OPTIONS]} />
         </FormSection>
 
         <FormSection id="sectionContactDetails" title="Contact Details">
@@ -147,9 +152,7 @@ export default function DioceseFormPage() {
             <FormGrid>
               <FormTextField id="txtAdminFirstName" control={control} name="adminFirstName" label="First Name" required placeholder="Enter first name" maxLength={DIOCESE_FIELD_LIMITS.adminName} />
               <FormTextField id="txtAdminLastName" control={control} name="adminLastName" label="Last Name" required placeholder="Enter last name" maxLength={DIOCESE_FIELD_LIMITS.adminName} />
-            </FormGrid>
-            <FormRadioGroup id="rdoAdminGender" control={control} name="adminGender" legend="Gender" required inline options={[...DIOCESE_GENDER_OPTIONS]} />
-            <FormGrid>
+              <FormRadioGroup id="rdoAdminGender" control={control} name="adminGender" legend="Gender" required inline fieldAligned options={[...DIOCESE_GENDER_OPTIONS]} />
               <FormTextField id="txtAdminEmail" control={control} name="adminEmail" label="Email" type="email" required placeholder="Enter email" maxLength={DIOCESE_FIELD_LIMITS.email} autoComplete="off" />
               <FormTextField id="txtPassword" control={control} name="password" label="Password" type="password" required placeholder="Enter password" maxLength={DIOCESE_FIELD_LIMITS.passwordMax} autoComplete="new-password" hint="8 to 40 characters with an upper-case letter, a lower-case letter, a digit and a special character." />
               <FormTextField id="txtConfirmPassword" control={control} name="confirmPassword" label="Confirm Password" type="password" required placeholder="Re-enter password" maxLength={DIOCESE_FIELD_LIMITS.passwordMax} autoComplete="new-password" />

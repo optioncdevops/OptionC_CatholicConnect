@@ -1,6 +1,6 @@
 import type { PageQuery, PagedResult } from '@app/api/unwrapEnvelope'
 
-/** The category of a parish (Customers Type) as the API stores it: 1 Active Customers, 2 Non-Customers, 3 Former Customers, 4 Temporarily Closed. */
+/** The category of a parish (Customers Type) as the API stores it: 1 Active Parish, 2 Non - Active Parish, 3 Former Parish, 4 Temporarily Closed. */
 export type ParishCustomersType = 1 | 2 | 3 | 4
 
 /** Gender of the parish administrator as the API stores it: 0 male, 1 female. */
@@ -64,6 +64,8 @@ export interface Parish {
   isMemberRegistrationEnabled: boolean
   customersType: ParishCustomersType
   parishPriest: string | null
+  /** True when `parishPriest` is the name of the person flagged Parish Priest on the Parish portal (`dbo.Parish.PastorId`): the form shows it read only. */
+  isParishPriestLinked: boolean
   hasLogo: boolean
   /** The parish priest (`dbo.Parish.PastorId`), or null. */
   pastorName: string | null

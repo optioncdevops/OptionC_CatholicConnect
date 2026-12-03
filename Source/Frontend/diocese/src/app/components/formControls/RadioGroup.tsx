@@ -31,6 +31,8 @@ interface BaseRadioGroupProps extends FormFieldInfoTooltipProp {
   optional?: boolean;
   disabled?: boolean;
   direction?: "horizontal" | "vertical";
+  /** Lines the group up with the text fields beside it in a form grid: the options sit centred in a row of the input height (h-10). */
+  fieldAligned?: boolean;
   className?: string;
   /** Controlled value (when not using react-hook-form) */
   value?: string;
@@ -63,6 +65,7 @@ const RadioGroupInner = <TFieldValues extends FieldValues = FieldValues>({
   infoTooltip,
   disabled = false,
   direction = "horizontal",
+  fieldAligned = false,
   className,
   value,
   defaultValue,
@@ -97,10 +100,12 @@ const RadioGroupInner = <TFieldValues extends FieldValues = FieldValues>({
     const currentSelected = fieldValue ?? selected;
     const mergedError = fieldError ?? error;
 
-    const groupClasses =
+    const groupClasses = cn(
       direction === "horizontal"
         ? "flex flex-wrap gap-3"
-        : "flex flex-col gap-2";
+        : "flex flex-col gap-2",
+      fieldAligned && "min-h-10 items-center",
+    );
 
     return (
       <div className={cn(themeFieldWrapperClass, className)}>
