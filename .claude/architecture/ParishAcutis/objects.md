@@ -65,3 +65,5 @@ Role Details (2026-11-30): `636_ParishAcutis_Role_Manage.sql` seeds menu feature
 Customers Type (2026-11-30, script 635): `dbo.Diocese.CustomersType` / `BishopName`, `dbo.Parish.CustomersType` / `ParishPriest` (and nullable Parish dates), `ParishAcutis.usp_Diocese_Manage` v8, `usp_Parish_Manage` v6, new `ParishAcutis.usp_Dashboard_Manage` (ActionId 1); detail in `database.md`, "Script 635".
 
 Bishop Name and Parish Priest from the account (2026-12-02, script 643, applied to the development database 2026-12-03): `ParishAcutis.usp_Diocese_Manage` v9 and `usp_Parish_Manage` v7 (ActionId 4 adds the bit columns `IsBishopLinked` / `IsParishPriestLinked`; ActionIds 2 and 5 use the account's name); no new object; detail in `database.md`, "Script 643".
+
+Category from SMS (2026-12-03, script 644, data only, applied to the development database 2026-12-03): `dbo.Diocese.CustomersType` / `dbo.Parish.CustomersType` set to 2 except the 11 active SMS dioceses and their parishes; marker extended property `SmsCategoryApplied` on `dbo.Diocese`; no new object; detail in `database.md`, "Script 644".
