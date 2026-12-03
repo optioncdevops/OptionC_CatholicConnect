@@ -5,7 +5,7 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormRequiredNote, FormSection } from '@app/components/form'
+import { Form, FormActions, FormGrid, FormRequiredNote } from '@app/components/form'
 import { FormFileDropzone, FormRadioGroup, FormTextField } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Avatar, Button, Icon, PageSpinner } from '@app/components/ui'
@@ -127,8 +127,9 @@ export default function DonorFormPage() {
           stateOptions={stateOptions}
           countryOptions={countryOptions}
           today={today}
-          account={(
-            <FormSection id="sectionAccount" icon={<Icon as={UserCog} />} title="Account">
+          singlePanel
+          accountContent={(
+            <>
               <Stack gap={2}>
                 <FormFileDropzone id="fileDonorPhoto" control={control} name="photo" label="Photo" extensions={DONOR_FILE_LIMITS.extensions} maxSizeMb={DONOR_FILE_LIMITS.maxSizeMb} preview={<Avatar name={joinFilled([firstName, lastName], ' ') || 'Donor'} src={shownPhotoUrl} size="lg" />} />
               </Stack>
@@ -140,7 +141,7 @@ export default function DonorFormPage() {
                   <FormTextField id="txtConfirmPassword" control={control} name="confirmPassword" label="Confirm Password" type="password" required placeholder="Enter confirm password" maxLength={DONOR_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
                 </Show>
               </FormGrid>
-            </FormSection>
+            </>
           )}
           footer={(
             <FormActions variant="footer">

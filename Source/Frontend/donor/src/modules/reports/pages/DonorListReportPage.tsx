@@ -4,7 +4,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/formControls'
-import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
+import { FilterBar, PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
 import { Alert } from '@app/components/ui'
 import { formatDate, todayIsoDate } from '@app/utilities/dateFormat'
 import { downloadBlob } from '@app/utilities/downloadFile'
@@ -96,6 +96,7 @@ export default function DonorListReportPage() {
   return (
     <Stack gap={4}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      <PagePanel>
       <Show when={pickerError}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(pickerError)}</Alert>
       </Show>
@@ -163,6 +164,7 @@ export default function DonorListReportPage() {
         server={{ total: data?.totalCount ?? 0, state: table, onStateChange: setTable }}
       />
       <ReportTotal id="txtTotalFundsDonated" label="Total Funds Donated" amount={data?.totalAmount} />
+      </PagePanel>
     </Stack>
   )
   //#endregion

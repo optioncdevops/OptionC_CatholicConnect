@@ -4,7 +4,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/formControls'
-import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
+import { FilterBar, PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
 import { Alert, Badge } from '@app/components/ui'
 import { downloadBlob } from '@app/utilities/downloadFile'
 import { toPositiveInt } from '@app/utilities/valueConvert'
@@ -68,6 +68,7 @@ export default function DonorGroupReportPage() {
   return (
     <Stack gap={4}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      <PagePanel>
       <Show when={picker.error ?? error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(picker.error ?? error)}</Alert>
       </Show>
@@ -91,6 +92,7 @@ export default function DonorGroupReportPage() {
         emptyTitle="No Groups Found"
         server={{ total: data?.totalCount ?? 0, state: table, onStateChange: setTable }}
       />
+      </PagePanel>
     </Stack>
   )
   //#endregion
