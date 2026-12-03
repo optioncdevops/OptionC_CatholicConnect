@@ -3,7 +3,7 @@ import type { TableState } from '@app/components/dataTable'
 import type { BadgeTone } from '@app/components/ui'
 import type { Category, CategoryCreateInput, CategoryFormValues, CategoryStatusInput, CategoryUpdateInput } from '../types/Category.types'
 
-/** The path of the category page (the menu path of "Charitable Organization Donation"). */
+/** The path of the category page (the menu path of "Charitable Donation"). */
 export const CATEGORY_PATHS = Object.freeze({ list: '/charitable-organization-donation' } as const)
 
 /** The paged query of a server-bound table (rule F-14); the API sorts by name only, so the sort column is sent as it is. */

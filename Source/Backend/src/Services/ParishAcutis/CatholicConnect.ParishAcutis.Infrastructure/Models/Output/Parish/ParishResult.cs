@@ -177,6 +177,12 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Parish
         public bool HasLogo { get; set; }
 
         /// <summary>
+        /// Gets or sets a value indicating whether ParishPriest comes from the parish priest's account (dbo.Parish.PastorId, set on the Parish portal; script 643): the form
+        /// then shows it read only, and an update saves that name.
+        /// </summary>
+        public bool IsParishPriestLinked { get; set; }
+
+        /// <summary>
         /// Gets or sets the name of the parish priest (dbo.Parish.PastorId), or null when the parish has none (the parish priest is changed in the Diocese portal).
         /// </summary>
         public string? PastorName { get; set; }

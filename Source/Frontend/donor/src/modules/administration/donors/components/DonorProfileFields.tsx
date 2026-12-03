@@ -5,7 +5,7 @@ import { Icon } from '@app/components/ui'
 import { useWatch } from 'react-hook-form'
 import { FormGrid, FormSection } from '@app/components/form'
 import { FormCheckbox, FormPhoneField, FormRadioGroup, FormSelect, FormTextField, FormTextarea, type Option } from '@app/components/formControls'
-import { Grid, Show } from '@app/components/layout'
+import { Show } from '@app/components/layout'
 import type { DonorFormValues } from '../types/Donor.types'
 import { GENDER_OPTIONS } from '../utils/donorUtils'
 import { DONOR_FIELD_LIMITS, latestDateOfBirth } from '../validators/Donor.validator'
@@ -16,7 +16,7 @@ interface DonorProfileFieldsProps {
   countryOptions: Option[]
   /** Today (`yyyy-MM-dd`): the Date Of Birth picker stops the day before. */
   today: string
-  /** The page's Account panel (photo, e-mail, password), drawn beside Personal Details (owner, 2026-11-25: panels side by side to save space). */
+  /** The page's Account panel (photo, e-mail, password), drawn below Personal Details (owner, 2026-12-03: the panels are stacked vertically, one per row). */
   account?: ReactNode
   /** The last part of the last panel: the Save and Cancel bar of the page (rule F-21). */
   footer?: ReactNode
@@ -24,7 +24,7 @@ interface DonorProfileFieldsProps {
 
 /**
  * The profile sections of Add Donor, Edit Donor and My Profile (legacy `donor-add` / `donor-profile`): personal details, physical and mailing
- * address (Address 1 and Address 2 each one line, then City, State, Zip Code and Country two by two; review 2026-12-01; the mailing fields hide
+ * address (Address 1 and Address 2 on one row, then City, State, Zip Code and Country on the next; every panel on its own row, owner 2026-12-03; the mailing fields hide
  * with Same As Physical Address and the server copies the physical address) and the background fields. The
  * e-mail, password and photo are placed by the page, because they differ between the screens.
  */
@@ -32,49 +32,45 @@ export function DonorProfileFields({ control, stateOptions, countryOptions, toda
   const sameAsPhysical = useWatch({ control, name: 'sameAsPhysicalAddress' })
   return (
     <>
-      <Grid cols={account ? '2-1' : 1}>
-        <FormSection id="sectionPersonalDetails" icon={<Icon as={UserRound} />} title="Personal Details">
-          <FormGrid>
-            <FormTextField id="txtFirstName" control={control} name="firstName" label="First Name" required autoFocus placeholder="Enter first name" maxLength={DONOR_FIELD_LIMITS.firstName} />
-            <FormTextField id="txtLastName" control={control} name="lastName" label="Last Name" required placeholder="Enter last name" maxLength={DONOR_FIELD_LIMITS.lastName} />
-            <FormRadioGroup id="rdoGender" control={control} name="gender" legend="Gender" inline options={[...GENDER_OPTIONS]} />
-            <FormTextField id="dtpDateOfBirth" control={control} name="dateOfBirth" label="Date Of Birth" type="date" placeholder="Select date of birth" max={latestDateOfBirth(today)} />
-            <FormPhoneField id="txtPhoneNumber" control={control} name="phoneNumber" label="Phone Number" required placeholder="(###) ###-####" />
-            <FormPhoneField id="txtHomeNumber" control={control} name="homeNumber" label="Home Number" placeholder="(###) ###-####" />
-            <FormPhoneField id="txtWorkNumber" control={control} name="workNumber" label="Work Number" placeholder="(###) ###-####" />
-          </FormGrid>
-        </FormSection>
-        {account}
-      </Grid>
+      <FormSection id="sectionPersonalDetails" icon={<Icon as={UserRound} />} title="Personal Details">
+        <FormGrid>
+          <FormTextField id="txtFirstName" control={control} name="firstName" label="First Name" required autoFocus placeholder="Enter first name" maxLength={DONOR_FIELD_LIMITS.firstName} />
+          <FormTextField id="txtLastName" control={control} name="lastName" label="Last Name" required placeholder="Enter last name" maxLength={DONOR_FIELD_LIMITS.lastName} />
+          <FormRadioGroup id="rdoGender" control={control} name="gender" legend="Gender" inline options={[...GENDER_OPTIONS]} />
+          <FormTextField id="dtpDateOfBirth" control={control} name="dateOfBirth" label="Date Of Birth" type="date" placeholder="Select date of birth" max={latestDateOfBirth(today)} />
+          <FormPhoneField id="txtPhoneNumber" control={control} name="phoneNumber" label="Phone Number" required placeholder="(###) ###-####" />
+          <FormPhoneField id="txtHomeNumber" control={control} name="homeNumber" label="Home Number" placeholder="(###) ###-####" />
+          <FormPhoneField id="txtWorkNumber" control={control} name="workNumber" label="Work Number" placeholder="(###) ###-####" />
+        </FormGrid>
+      </FormSection>
+      {account}
 
-      <Grid cols={2}>
-        <FormSection id="sectionPhysicalAddress" icon={<Icon as={MapPin} />} title="Physical Address">
-          <FormGrid cols={1}>
-            <FormTextField id="txtPhysicalAddress1" control={control} name="physicalAddress1" label="Address 1" placeholder="Enter address line 1" maxLength={DONOR_FIELD_LIMITS.address} />
-            <FormTextField id="txtPhysicalAddress2" control={control} name="physicalAddress2" label="Address 2" placeholder="Enter address line 2" maxLength={DONOR_FIELD_LIMITS.address} />
-          </FormGrid>
+      <FormSection id="sectionPhysicalAddress" icon={<Icon as={MapPin} />} title="Physical Address">
+        <FormGrid cols={2}>
+          <FormTextField id="txtPhysicalAddress1" control={control} name="physicalAddress1" label="Address 1" placeholder="Enter address line 1" maxLength={DONOR_FIELD_LIMITS.address} />
+          <FormTextField id="txtPhysicalAddress2" control={control} name="physicalAddress2" label="Address 2" placeholder="Enter address line 2" maxLength={DONOR_FIELD_LIMITS.address} />
+        </FormGrid>
+        <FormGrid cols={4}>
+          <FormTextField id="txtPhysicalCity" control={control} name="physicalCity" label="City" placeholder="Enter city" maxLength={DONOR_FIELD_LIMITS.city} />
+          <FormSelect id="ddlPhysicalState" control={control} name="physicalState" label="State" placeholder="Select state" options={stateOptions} />
+          <FormTextField id="txtPhysicalZipCode" control={control} name="physicalZipCode" label="Zip Code" placeholder="Enter zip code" inputFormat="zip" />
+          <FormSelect id="ddlPhysicalCountry" control={control} name="physicalCountry" label="Country" placeholder="Select country" options={countryOptions} />
+        </FormGrid>
+      </FormSection>
+      <FormSection id="sectionMailingAddress" icon={<Icon as={Mail} />} title="Mailing Address" actions={<FormCheckbox id="chkSameAsPhysicalAddress" control={control} name="sameAsPhysicalAddress" label="Same As Physical Address" />}>
+        <Show when={!sameAsPhysical}>
           <FormGrid cols={2}>
-            <FormTextField id="txtPhysicalCity" control={control} name="physicalCity" label="City" placeholder="Enter city" maxLength={DONOR_FIELD_LIMITS.city} />
-            <FormSelect id="ddlPhysicalState" control={control} name="physicalState" label="State" placeholder="Select state" options={stateOptions} />
-            <FormTextField id="txtPhysicalZipCode" control={control} name="physicalZipCode" label="Zip Code" placeholder="Enter zip code" inputFormat="zip" />
-            <FormSelect id="ddlPhysicalCountry" control={control} name="physicalCountry" label="Country" placeholder="Select country" options={countryOptions} />
+            <FormTextField id="txtMailingAddress1" control={control} name="mailingAddress1" label="Address 1" placeholder="Enter address line 1" maxLength={DONOR_FIELD_LIMITS.address} />
+            <FormTextField id="txtMailingAddress2" control={control} name="mailingAddress2" label="Address 2" placeholder="Enter address line 2" maxLength={DONOR_FIELD_LIMITS.address} />
           </FormGrid>
-        </FormSection>
-        <FormSection id="sectionMailingAddress" icon={<Icon as={Mail} />} title="Mailing Address" actions={<FormCheckbox id="chkSameAsPhysicalAddress" control={control} name="sameAsPhysicalAddress" label="Same As Physical Address" />}>
-          <Show when={!sameAsPhysical}>
-            <FormGrid cols={1}>
-              <FormTextField id="txtMailingAddress1" control={control} name="mailingAddress1" label="Address 1" placeholder="Enter address line 1" maxLength={DONOR_FIELD_LIMITS.address} />
-              <FormTextField id="txtMailingAddress2" control={control} name="mailingAddress2" label="Address 2" placeholder="Enter address line 2" maxLength={DONOR_FIELD_LIMITS.address} />
-            </FormGrid>
-            <FormGrid cols={2}>
-              <FormTextField id="txtMailingCity" control={control} name="mailingCity" label="City" placeholder="Enter city" maxLength={DONOR_FIELD_LIMITS.city} />
-              <FormSelect id="ddlMailingState" control={control} name="mailingState" label="State" placeholder="Select state" options={stateOptions} />
-              <FormTextField id="txtMailingZipCode" control={control} name="mailingZipCode" label="Zip Code" placeholder="Enter zip code" inputFormat="zip" />
-              <FormSelect id="ddlMailingCountry" control={control} name="mailingCountry" label="Country" placeholder="Select country" options={countryOptions} />
-            </FormGrid>
-          </Show>
-        </FormSection>
-      </Grid>
+          <FormGrid cols={4}>
+            <FormTextField id="txtMailingCity" control={control} name="mailingCity" label="City" placeholder="Enter city" maxLength={DONOR_FIELD_LIMITS.city} />
+            <FormSelect id="ddlMailingState" control={control} name="mailingState" label="State" placeholder="Select state" options={stateOptions} />
+            <FormTextField id="txtMailingZipCode" control={control} name="mailingZipCode" label="Zip Code" placeholder="Enter zip code" inputFormat="zip" />
+            <FormSelect id="ddlMailingCountry" control={control} name="mailingCountry" label="Country" placeholder="Select country" options={countryOptions} />
+          </FormGrid>
+        </Show>
+      </FormSection>
 
       <FormSection id="sectionBackground" icon={<Icon as={BookUser} />} title="Background" footer={footer}>
         <FormGrid cols={4}>

@@ -140,6 +140,7 @@ Virtual Store V5 gaps (2026-11-27, parish only, no shared file changed, F-15 unt
 
 - 2026-11-30: phone, zip, fax and email fields follow the shared contact-field rule (`inputFormat`, matching validator, defaults through `@app/utilities/inputFormat`); here institutions, mission-parishes and parish-profile use the unconditional zip; people, public registration and profile keep the country-conditional zip. Details: `../Platform/frontend.md`, "Contact fields".
 - 2026-11-30: shared `InputField` password toggle fixed and `fieldAligned` checkboxes on the account flags; see `../Platform/frontend.md`, "Password toggle and field-aligned checkboxes".
+- 2026-12-02: shared `RadioGroup` / `FormRadioGroup` `fieldAligned` prop (reference copy); no page of this app uses it yet. See `../Platform/frontend.md`, "Field-aligned radio groups".
 
 ## Virtual Store tables on the shared DataTable (2026-12-01, module `virtual-store`, parish only)
 

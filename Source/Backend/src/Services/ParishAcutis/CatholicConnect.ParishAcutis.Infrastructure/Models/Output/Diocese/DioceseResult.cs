@@ -172,6 +172,12 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Diocese
         public bool HasLogo { get; set; }
 
         /// <summary>
+        /// Gets or sets a value indicating whether BishopName comes from an account (the profile's bishop, dbo.Diocese.BishopId, else an active Bishop-role account of the
+        /// diocese; script 643): the form then shows it read only, and an update saves that name.
+        /// </summary>
+        public bool IsBishopLinked { get; set; }
+
+        /// <summary>
         /// Gets or sets the e-mail address of the administrator account, or null when the diocese has none.
         /// </summary>
         public string? AdminEmail { get; set; }
