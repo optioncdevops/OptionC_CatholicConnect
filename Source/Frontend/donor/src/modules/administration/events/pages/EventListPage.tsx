@@ -6,7 +6,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { DatePicker, Select, type DateRange } from '@app/components/formControls'
-import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
+import { FilterBar, PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, ConfirmDialog, Icon, LinkButton } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate, isoDatePart } from '@app/utilities/dateFormat'
@@ -124,6 +124,7 @@ export default function EventListPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      <PagePanel>
       <FilterBar>
         <Select
           id="filterEventStatus"
@@ -170,6 +171,7 @@ export default function EventListPage() {
         emptyDescription={access.canWrite ? 'Try a different search, status or dates, or add the first event.' : 'Try a different search, status or dates.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />
+      </PagePanel>
       <ConfirmDialog
         id="dlgDeleteEvent"
         open={toDelete !== null}

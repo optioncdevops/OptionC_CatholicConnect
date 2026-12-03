@@ -75,12 +75,13 @@ export function AdminDashboardView({ pageTitle }: AdminDashboardViewProps) {
       </Show>
       <CardGrid>
         <Show when={funds && counts} fallback={<><CardCell span="4"><Skeleton height="lg" /></CardCell><CardCell span="4"><Skeleton height="lg" /></CardCell><CardCell span="4"><Skeleton height="lg" /></CardCell></>}>
-          <DashboardKpi id="cardFundsRaised" label="Funds Raised" value={formatMoney(funds?.yearToDateAmount)} hint="Year To Date" fact={{ label: 'Overall', value: formatMoney(funds?.overallAmount) }} icon={<Icon as={DollarSign} size="lg" />} />
-          <DashboardKpi id="cardGiftsReceived" label="Gifts Received" value={formatCount(funds?.giftQuantity)} hint="Gifts Count" fact={{ label: 'Estimated Amount', value: formatMoney(funds?.giftAmount) }} icon={<Icon as={Gift} size="lg" />} />
-          <DashboardKpi id="lnkDonors" label="Donors" value={formatCount(counts?.donorsYearToDate)} hint="Year To Date" fact={{ label: 'Overall', value: formatCount(counts?.donorsOverall) }} to={DASHBOARD_PATHS.donors} icon={<Icon as={Users} size="lg" />} />
-          <DashboardKpi id="cardDonorRetention" label="Donor Retention" value={formatPercent(counts?.retentionYearToDate)} hint="Year To Date" fact={{ label: 'Overall', value: formatPercent(counts?.retentionOverall) }} icon={<Icon as={Percent} size="lg" />} />
-          <DashboardKpi id="lnkEvents" label="Events" value={formatCount(counts?.eventsYearToDate)} hint="Year To Date" fact={{ label: 'Overall', value: formatCount(counts?.eventsOverall) }} to={DASHBOARD_PATHS.events} icon={<Icon as={CalendarDays} size="lg" />} />
+          <DashboardKpi tone="success" id="cardFundsRaised" label="Funds Raised" value={formatMoney(funds?.yearToDateAmount)} hint="Year To Date" fact={{ label: 'Overall', value: formatMoney(funds?.overallAmount) }} icon={<Icon as={DollarSign} size="lg" />} />
+          <DashboardKpi tone="secondary" id="cardGiftsReceived" label="Gifts Received" value={formatCount(funds?.giftQuantity)} hint="Gifts Count" fact={{ label: 'Estimated Amount', value: formatMoney(funds?.giftAmount) }} icon={<Icon as={Gift} size="lg" />} />
+          <DashboardKpi tone="primary" id="lnkDonors" label="Donors" value={formatCount(counts?.donorsYearToDate)} hint="Year To Date" fact={{ label: 'Overall', value: formatCount(counts?.donorsOverall) }} to={DASHBOARD_PATHS.donors} icon={<Icon as={Users} size="lg" />} />
+          <DashboardKpi tone="info" id="cardDonorRetention" label="Donor Retention" value={formatPercent(counts?.retentionYearToDate)} hint="Year To Date" fact={{ label: 'Overall', value: formatPercent(counts?.retentionOverall) }} icon={<Icon as={Percent} size="lg" />} />
+          <DashboardKpi tone="primary" id="lnkEvents" label="Events" value={formatCount(counts?.eventsYearToDate)} hint="Year To Date" fact={{ label: 'Overall', value: formatCount(counts?.eventsOverall) }} to={DASHBOARD_PATHS.events} icon={<Icon as={CalendarDays} size="lg" />} />
           <DashboardKpi
+            tone="warning"
             id="cardUpcomingEvent"
             label="Next Upcoming Event"
             value={next ? next.eventName : 'No Upcoming Events'}

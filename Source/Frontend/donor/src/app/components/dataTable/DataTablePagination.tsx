@@ -41,7 +41,7 @@ export function DataTablePagination({ id, pageIndex, pageSize, total, onPageChan
   const sizeId = id ? `${id}PageSize` : `${autoId}-page-size`
   const pageCount = Math.max(1, Math.ceil(total / pageSize))
   return (
-    <div id={id ? `${id}Pagination` : undefined} className="flex flex-col gap-2 border-t border-line bg-surface px-3 py-2.5 text-xs text-fg-muted sm:flex-row sm:items-center sm:justify-between print:hidden">
+    <div id={id ? `${id}Pagination` : undefined} className="flex flex-col gap-2 border-t border-line bg-surface px-3 py-2 text-xs sm:px-4 text-fg-muted sm:flex-row sm:items-center sm:justify-between print:hidden">
       <div className="flex flex-wrap items-center gap-2">
         <span aria-hidden>Rows Per Page</span>
         <div className="w-20">

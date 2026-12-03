@@ -48,14 +48,14 @@ export function actionsColumn<T>(items: (row: T) => RowActionItem[], maxDirect: 
             const reason = item.disabled ? item.disabledReason : undefined
             // Only the action's own name (View, Edit, Delete): owner rule 2026-11-25, as the menu items.
             const name = [item.label, reason].filter(Boolean).join(', ')
-            const button = <IconButton key={item.key} id={item.id ? `${item.id}${suffix}` : undefined} label={name} tone={toneOf(item)} size="sm" icon={item.icon} disabled={item.disabled} onClick={item.onSelect} />
+            const button = <IconButton key={item.key} id={item.id ? `${item.id}${suffix}` : undefined} label={name} tone={toneOf(item)} size="xs" icon={item.icon} disabled={item.disabled} onClick={item.onSelect} />
             return reason ? <Tooltip key={item.key} text={reason}>{button}</Tooltip> : button
           })}
           {overflow.length > 0 && (
             <MenuDropdown
               id={rowId ? `${rowId}Menu` : undefined}
               items={overflow}
-              render={(props) => <IconButton id={rowId ? `${rowId}Actions` : undefined} label="More Actions" size="sm" icon={<MoreHorizontal className="size-4" />} {...props} />}
+              render={(props) => <IconButton id={rowId ? `${rowId}Actions` : undefined} label="More Actions" size="xs" icon={<MoreHorizontal className="size-4" />} {...props} />}
             />
           )}
         </div>

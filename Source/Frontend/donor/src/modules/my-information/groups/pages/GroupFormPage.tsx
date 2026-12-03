@@ -98,7 +98,7 @@ export default function GroupFormPage() {
             </FormSpan>
           </FormGrid>
         </FormSection>
-        <FormActions variant={isEdit ? 'inline' : 'bar'}>
+        <FormActions>
           <Button id="btnSaveGroup" type="submit" variant="primary" startIcon={<Icon as={Save} />} loading={isSubmitting} disabled={isEdit && !canManage}>Save</Button>
           <Button id="btnCancelGroup" variant="outline" startIcon={<Icon as={X} />} onClick={handleCancel}>Cancel</Button>
         </FormActions>

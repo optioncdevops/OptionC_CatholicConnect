@@ -47,7 +47,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StorePayment
 
             Assert.True(accepted);
             Assert.Equal(StorePaymentLimits.HealthCheckPath, Assert.Single(handler.Paths));
-            Assert.Equal("ORG-KEY", JsonDocument.Parse(Assert.Single(handler.Bodies)).RootElement.GetProperty("OrgKey").GetString());
+            Assert.Equal("ORG-KEY", JsonElement.Parse(Assert.Single(handler.Bodies)).GetProperty("OrgKey").GetString());
         }
 
         [Theory]
@@ -92,7 +92,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StorePayment
             Assert.Equal("tok-1", answer.Token);
             Assert.Equal("sf-1", answer.TokenSf);
             Assert.Equal(StorePaymentLimits.CreateCardAccountPath, Assert.Single(handler.Paths));
-            var body = JsonDocument.Parse(Assert.Single(handler.Bodies)).RootElement;
+            var body = JsonElement.Parse(Assert.Single(handler.Bodies));
             Assert.Equal("Mary", body.GetProperty("FirstName").GetString());
             Assert.Equal("123", body.GetProperty("CVV").GetString());
             Assert.Equal("APP", body.GetProperty("AppKey").GetString());
@@ -112,7 +112,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StorePayment
             Assert.True(answer.IsCreated);
             Assert.Null(answer.TokenSf);
             Assert.Equal(StorePaymentLimits.CreateBankAccountPath, Assert.Single(handler.Paths));
-            Assert.Equal("021000021", JsonDocument.Parse(Assert.Single(handler.Bodies)).RootElement.GetProperty("RoutingNo").GetString());
+            Assert.Equal("021000021", JsonElement.Parse(Assert.Single(handler.Bodies)).GetProperty("RoutingNo").GetString());
         }
 
         [Theory]
@@ -146,7 +146,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StorePayment
             Assert.Equal(processing, answer.IsProcessing);
             Assert.Equal("9001", answer.ProviderReference);
             Assert.Equal(path, Assert.Single(handler.Paths));
-            var body = JsonDocument.Parse(Assert.Single(handler.Bodies)).RootElement;
+            var body = JsonElement.Parse(Assert.Single(handler.Bodies));
             Assert.Equal(25.50m, body.GetProperty("Amount").GetDecimal());
             Assert.Equal("STO-41", body.GetProperty("Custom1").GetString());
             Assert.Equal(method == StorePaymentLimits.MethodCard, body.TryGetProperty("CardType", out _));

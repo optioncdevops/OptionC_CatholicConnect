@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from 'react'
+import { useMemo } from 'react'
 import { useFormState, type Control, type FieldArrayWithId } from 'react-hook-form'
 import type { ColumnDef } from '@tanstack/react-table'
 import { DataTable } from '@app/components/dataTable'
@@ -17,15 +17,13 @@ interface PledgeConfirmTableProps {
   fields: LineField[]
   /** The Admins of the organisation (Received By). */
   receivers: Option[]
-  /** The last part of the card: the Confirm and Cancel bar of the page (rule F-21). */
-  footer?: ReactNode
 }
 
 /**
  * The pledges of Confirm Donation (legacy confirm grid): one row per open pledge with its Required and Committed quantities and date, the
  * Received Quantity (1 to 9,999), the Estimate Amount and the Admin who received it. Only the rows given a quantity are sent.
  */
-export function PledgeConfirmTable({ control, fields, receivers, footer }: PledgeConfirmTableProps) {
+export function PledgeConfirmTable({ control, fields, receivers }: PledgeConfirmTableProps) {
   //#region Hooks
   const { errors } = useFormState({ control, name: 'lines' })
   //#endregion
@@ -97,7 +95,6 @@ export function PledgeConfirmTable({ control, fields, receivers, footer }: Pledg
         columnMenu={false}
         initialPageSize={PLEDGE_FIELD_LIMITS.linesMax}
         emptyTitle="No Open Pledges"
-        footer={footer}
       />
       <Show when={linesError}>
         <Text id="txtConfirmPledgesError" tone="danger" size="xs">{linesError}</Text>

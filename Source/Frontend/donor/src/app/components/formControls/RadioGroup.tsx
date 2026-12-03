@@ -99,7 +99,7 @@ const RadioGroupInner = <TFieldValues extends FieldValues = FieldValues>({
 
     const groupClasses =
       direction === "horizontal"
-        ? "flex flex-wrap gap-3"
+        ? "flex min-h-10 flex-wrap items-center gap-3"
         : "flex flex-col gap-2";
 
     return (

@@ -3,6 +3,7 @@ import { apiPath, apiServiceRoot } from '@app/config/apiRoutes'
 import { env } from '@app/config/env'
 import { httpClient } from '@app/config/httpClient'
 import { useSession } from '@app/stores/sessionStore'
+import { toFormData } from '@app/utilities/multipart'
 import { withoutTrailingSlash } from '@app/utilities/valueConvert'
 import type { CertificateTemplate, CertificateTemplateCreated, CertificateTemplateCreateInput, CertificateTemplateInput, CertificateTemplateUpdateInput } from '../types/ReportSetting.types'
 
@@ -28,6 +29,16 @@ export const reportSettingService = {
 
   deleteTemplate: async (id: number): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.delete<ApiResponse<null>>(route('DeleteCertificateTemplate'), { params: { id } })),
+
+  /** The banner of a parish template as an image (it needs the bearer token, so an `<img src>` cannot fetch it); a template without one is a 404. */
+  banner: async (id: number): Promise<Blob> => await httpClient.get<Blob>(route('GetCertificateTemplateBanner'), { params: { id }, responseType: 'blob' }),
+
+  /** Uploads the banner of a parish template (PNG or JPEG, at most 1 MB); the previous one is replaced. */
+  uploadBanner: async (id: number, banner: File): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.post<ApiResponse<null>>(route('UploadCertificateTemplateBanner'), toFormData({ id, banner }))),
+
+  removeBanner: async (id: number): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.delete<ApiResponse<null>>(route('RemoveCertificateTemplateBanner'), { params: { id } })),
 }
 
 /**

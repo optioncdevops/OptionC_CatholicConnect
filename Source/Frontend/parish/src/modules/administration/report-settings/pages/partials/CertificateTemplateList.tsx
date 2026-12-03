@@ -4,6 +4,7 @@ import { Grid, Show, Text } from '@app/components/layout'
 import { ConfirmDialog, PrimaryCard } from '@app/components/ui'
 import { useDeleteCertificateTemplate, useSaveCertificateTemplate } from '../../hooks/useReportSettings'
 import type { CertificateTemplate, CertificateTemplateDialogMode, SacramentSection } from '../../types/ReportSetting.types'
+import { CertificateTemplateBannerModal } from './CertificateTemplateBannerModal'
 import { CertificateTemplateTile } from './CertificateTemplateTile'
 
 /** The props of one sacrament tab: the page title for the toast, the sacrament, its templates, whether the role may change them, and the page's actions. */
@@ -19,9 +20,9 @@ export interface CertificateTemplateListProps {
 }
 
 /**
- * One sacrament tab of Report Settings: every template the parish may print it with (the built-in layouts and its own designs) as small tiles. A writer makes a
- * template the one the parish prints with Use (saved at once), copies any template, designs, renames or deletes (after a confirmation) a parish template;
- * a Read Only role sees the tiles only.
+ * One sacrament tab of Report Settings: every template the parish may print it with (the built-in layouts and its own designs) as small tiles, six in a row on a
+ * wide screen, the one the parish prints first and highlighted. A writer makes a template the one the parish prints with Use (saved at once), copies any
+ * template, designs, renames, gives a banner to or deletes (after a confirmation) a parish template; a Read Only role sees the tiles only.
  */
 export function CertificateTemplateList({ pageTitle, section, templates, canWrite, onOpenDialog, onDesign }: CertificateTemplateListProps) {
   //#region Hooks
@@ -31,6 +32,7 @@ export function CertificateTemplateList({ pageTitle, section, templates, canWrit
 
   //#region States
   const [toDelete, setToDelete] = useState<CertificateTemplate | null>(null)
+  const [bannerFor, setBannerFor] = useState<CertificateTemplate | null>(null)
   //#endregion
 
   //#region Handlers
@@ -57,11 +59,14 @@ export function CertificateTemplateList({ pageTitle, section, templates, canWrit
         <Text id={`txtNo${section.key}Templates`} tone="muted">No Templates Yet.</Text>
       </Show>
       <Show when={templates.length > 0}>
-        <Grid cols={4}>
+        <Grid cols={6}>
           {templates.map((template) => (
-            <CertificateTemplateTile key={template.id} template={template} canWrite={canWrite} saving={save.isPending} onUse={handleUse} onOpenDialog={onOpenDialog} onDesign={onDesign} onDelete={setToDelete} />
+            <CertificateTemplateTile key={template.id} template={template} canWrite={canWrite} saving={save.isPending} onUse={handleUse} onOpenDialog={onOpenDialog} onDesign={onDesign} onDelete={setToDelete} onBanner={setBannerFor} />
           ))}
         </Grid>
+      </Show>
+      <Show when={bannerFor !== null}>
+        {bannerFor && <CertificateTemplateBannerModal template={bannerFor} pageTitle={pageTitle} onClose={() => { setBannerFor(null) }} />}
       </Show>
       <ConfirmDialog
         id="dlgDeleteTemplate"

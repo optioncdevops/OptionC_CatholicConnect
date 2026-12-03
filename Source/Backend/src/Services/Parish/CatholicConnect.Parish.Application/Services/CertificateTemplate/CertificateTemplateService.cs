@@ -5,11 +5,13 @@ namespace CatholicConnect.Parish.Application.Services.CertificateTemplate
     /// the parish prints, and the parish templates created, renamed and deleted there (their layouts are designed and saved through the Report API designer).
     /// Service Responsibility:
     /// - Checks the signed-in user, calls ICertificateTemplateRepository, answers every outcome with a catalog StatusCode and StatusMessage and logs failures.
+    /// - Keeps the banner images of the parish templates under the service file root (ParishFilePaths.CertificateBannerFolder) through IFileHandlerService.
     /// </summary>
     /// <param name="repository">The certificate template repository.</param>
+    /// <param name="fileHandler">The file service of the Parish file root.</param>
     /// <param name="userContext">The signed-in user.</param>
     /// <param name="logger">The logger.</param>
-    public class CertificateTemplateService(ICertificateTemplateRepository repository, UserContextData userContext, ILogger<CertificateTemplateService> logger): ICertificateTemplateService
+    public class CertificateTemplateService(ICertificateTemplateRepository repository, IFileHandlerService fileHandler, UserContextData userContext, ILogger<CertificateTemplateService> logger): ICertificateTemplateService
     {
         #region GET Methods
 
@@ -91,6 +93,66 @@ namespace CatholicConnect.Parish.Application.Services.CertificateTemplate
             return result;
         }
 
+        /// <summary>
+        /// Returns the banner image of a parish template as an image file.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The picture of a parish template's tile on the Report Settings page; the browser never receives a file path.
+        /// Request Flow: CertificateTemplateController.GetCertificateTemplateBanner() -> CertificateTemplateService.GetBannerAsync() -> ICertificateTemplateRepository.GetBannerFileNameAsync() and IFileHandlerService.GetFileAsync().
+        /// Validation Details: The request must carry a user; FeatureAccessFilter checked the right on Report Settings.
+        /// Business Logic: Only a template of the signed-in user's parish is read; the file is read under the service file root only. A template without a
+        /// banner, one of another parish or a missing file answers NotFound (a missing file is logged).
+        /// Repository Interaction: Calls ICertificateTemplateRepository.GetBannerFileNameAsync().
+        /// Response Details: Success with a FileDownloadResult (image/png or image/jpeg); UnAuthorized; NotFound "No Record Found."; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="id">The parish template.</param>
+        /// <returns>The result with the file.</returns>
+        public async Task<ResultArgs> GetBannerAsync(int id)
+        {
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else
+                {
+                    string? fileName = await repository.GetBannerFileNameAsync(id);
+                    byte[]? content = fileName is null ? null : await fileHandler.GetFileAsync(ParishFilePaths.CertificateBannerFolder, fileName);
+                    if (fileName is not null && content is null)
+                    {
+                        AppLogger.LogWarning(logger, null, ParishLogMessages.CertificateBannerFileMissing, id);
+                    }
+
+                    if (fileName is null || content is null)
+                    {
+                        result.StatusCode = ErrorCodes.NotFound;
+                        result.StatusMessage = ErrorMessages.NoRecordFound;
+                    }
+                    else
+                    {
+                        result.StatusCode = ErrorCodes.Success;
+                        result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+                        result.ResultData = new FileDownloadResult
+                        {
+                            Content = content,
+                            ContentType = string.Equals(Path.GetExtension(fileName), ParishSettingLimits.PngExtension, StringComparison.OrdinalIgnoreCase) ? ParishFilePaths.PngContentType : ParishFilePaths.JpegContentType
+                        };
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, ParishLogMessages.GetCertificateBannerFailed, id, userContext.ParishId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
         #endregion GET Methods
 
         #region POST Methods
@@ -143,6 +205,71 @@ namespace CatholicConnect.Parish.Application.Services.CertificateTemplate
                 AppLogger.LogError(logger, ex, ParishLogMessages.CreateCertificateTemplateFailed, input.SacramentType, userContext.ParishId, userContext.UserId);
                 result.StatusCode = ErrorCodes.InternalServerError;
                 result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Stores the banner image of a parish template, replacing the previous one.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The banner upload of a parish template on the Report Settings page (the picture its tile shows).
+        /// Request Flow: CertificateTemplateController.UploadCertificateTemplateBanner() -> CertificateTemplateService.UploadBannerAsync() -> IFileHandlerService.SaveFileAsAsync() and ICertificateTemplateRepository.SetBannerAsync().
+        /// Validation Details: CertificateTemplateBannerDTOValidator ran before the action (a positive template, PNG or JPEG by signature and extension, at most
+        /// 1 MB); the request must carry a user; FeatureAccessFilter checked Read/Write on Report Settings.
+        /// Business Logic: Stores the file under a server-chosen name in the banner folder, records it on the template, then removes the previous file. A template
+        /// that is built-in, of another parish or deleted answers NotFound, and the file just stored is removed again (as on any failure).
+        /// Repository Interaction: Calls ICertificateTemplateRepository.SetBannerAsync().
+        /// Response Details: Success "Updated Successfully."; BadRequest ParishMessages.CertificateBannerRequired; NotFound "No Record Found."; UnAuthorized; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="input">The parish template and the image.</param>
+        /// <returns>The result with the API's message.</returns>
+        public async Task<ResultArgs> UploadBannerAsync(CertificateTemplateBannerDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var result = new ResultArgs();
+            string? storedName = null;
+            string? staleFile = null;
+            try
+            {
+                if (userContext.UserId <= 0 || input.Banner is not { Length: > 0 })
+                {
+                    result.StatusCode = userContext.UserId <= 0 ? ErrorCodes.UnAuthorized : ErrorCodes.BadRequest;
+                    result.StatusMessage = userContext.UserId <= 0 ? ErrorMessages.UnAuthorized : ParishMessages.CertificateBannerRequired;
+                }
+                else
+                {
+                    storedName = await fileHandler.SaveFileAsAsync(input.Banner, ParishFilePaths.CertificateBannerFolder, $"{Guid.NewGuid():N}{Path.GetExtension(input.Banner.FileName).ToLowerInvariant()}");
+                    var saved = await repository.SetBannerAsync(input.Id, storedName);
+                    (result.StatusCode, result.StatusMessage) = (CertificateTemplateSaveStatus)saved.Result switch
+                    {
+                        CertificateTemplateSaveStatus.Done => (ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully),
+                        CertificateTemplateSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
+                        CertificateTemplateSaveStatus.InvalidTemplate or CertificateTemplateSaveStatus.NameExists => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
+                    };
+                    staleFile = (CertificateTemplateSaveStatus)saved.Result == CertificateTemplateSaveStatus.Done ? saved.PreviousBannerFileName : storedName;
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, ParishLogMessages.UploadCertificateBannerFailed, input.Id, userContext.ParishId, userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+                staleFile = storedName;
+            }
+
+            if (staleFile is not null)
+            {
+                try
+                {
+                    fileHandler.DeleteFile(Path.Combine(ParishFilePaths.CertificateBannerFolder, staleFile));
+                }
+                catch (Exception ex)
+                {
+                    AppLogger.LogWarning(logger, ex, ParishLogMessages.CertificateBannerCleanupFailed, staleFile);
+                }
             }
 
             return result;
@@ -259,7 +386,8 @@ namespace CatholicConnect.Parish.Application.Services.CertificateTemplate
         /// Request Flow: CertificateTemplateController.DeleteCertificateTemplate() -> CertificateTemplateService.DeleteTemplateAsync() -> ICertificateTemplateRepository.DeleteTemplateAsync().
         /// Validation Details: The request must carry a user; FeatureAccessFilter checked Read/Write on Report Settings.
         /// Business Logic: Only an active template of the signed-in user's parish can be deleted (a built-in template or one of another parish answers NotFound);
-        /// the procedure also removes the parish's choice of it in the same transaction.
+        /// the procedure also removes the parish's choice of it and clears its banner in the same transaction, then the banner file is removed (a file that
+        /// cannot be removed is logged and does not fail the delete).
         /// Repository Interaction: Calls ICertificateTemplateRepository.DeleteTemplateAsync().
         /// Response Details: Success "Deleted Successfully."; NotFound "No Record Found."; UnAuthorized; InternalServerError (logged).
         /// </remarks>
@@ -268,6 +396,7 @@ namespace CatholicConnect.Parish.Application.Services.CertificateTemplate
         public async Task<ResultArgs> DeleteTemplateAsync(int id)
         {
             var result = new ResultArgs();
+            string? staleFile = null;
             try
             {
                 if (userContext.UserId <= 0)
@@ -286,6 +415,7 @@ namespace CatholicConnect.Parish.Application.Services.CertificateTemplate
                         CertificateTemplateSaveStatus.NameExists => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed)
                     };
+                    staleFile = (CertificateTemplateSaveStatus)deleted.Result == CertificateTemplateSaveStatus.Done ? deleted.PreviousBannerFileName : null;
                 }
             }
             catch (Exception ex)
@@ -293,6 +423,78 @@ namespace CatholicConnect.Parish.Application.Services.CertificateTemplate
                 AppLogger.LogError(logger, ex, ParishLogMessages.DeleteCertificateTemplateFailed, id, userContext.ParishId, userContext.UserId);
                 result.StatusCode = ErrorCodes.InternalServerError;
                 result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            if (staleFile is not null)
+            {
+                try
+                {
+                    fileHandler.DeleteFile(Path.Combine(ParishFilePaths.CertificateBannerFolder, staleFile));
+                }
+                catch (Exception ex)
+                {
+                    AppLogger.LogWarning(logger, ex, ParishLogMessages.CertificateBannerCleanupFailed, staleFile);
+                }
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Removes the banner image of a parish template and its file.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Remove Banner action of a parish template on the Report Settings page (after the page asked for confirmation).
+        /// Request Flow: CertificateTemplateController.RemoveCertificateTemplateBanner() -> CertificateTemplateService.RemoveBannerAsync() -> ICertificateTemplateRepository.RemoveBannerAsync() and IFileHandlerService.DeleteFile().
+        /// Validation Details: The request must carry a user; FeatureAccessFilter checked Read/Write on Report Settings.
+        /// Business Logic: Clears the row first, then the file it named; a template that is built-in, of another parish, deleted or without a banner answers
+        /// NotFound; a file that cannot be removed is logged and does not fail the action.
+        /// Repository Interaction: Calls ICertificateTemplateRepository.RemoveBannerAsync().
+        /// Response Details: Success "Deleted Successfully."; NotFound "No Record Found."; UnAuthorized; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="id">The parish template.</param>
+        /// <returns>The result with the API's message.</returns>
+        public async Task<ResultArgs> RemoveBannerAsync(int id)
+        {
+            var result = new ResultArgs();
+            string? staleFile = null;
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else
+                {
+                    var removed = await repository.RemoveBannerAsync(id);
+                    (result.StatusCode, result.StatusMessage) = (CertificateTemplateSaveStatus)removed.Result switch
+                    {
+                        CertificateTemplateSaveStatus.Done => (ErrorCodes.Success, ErrorMessages.DeleteSuccess),
+                        CertificateTemplateSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
+                        CertificateTemplateSaveStatus.InvalidTemplate or CertificateTemplateSaveStatus.NameExists => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
+                        _ => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed)
+                    };
+                    staleFile = (CertificateTemplateSaveStatus)removed.Result == CertificateTemplateSaveStatus.Done ? removed.PreviousBannerFileName : null;
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, ParishLogMessages.RemoveCertificateBannerFailed, id, userContext.ParishId, userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            if (staleFile is not null)
+            {
+                try
+                {
+                    fileHandler.DeleteFile(Path.Combine(ParishFilePaths.CertificateBannerFolder, staleFile));
+                }
+                catch (Exception ex)
+                {
+                    AppLogger.LogWarning(logger, ex, ParishLogMessages.CertificateBannerCleanupFailed, staleFile);
+                }
             }
 
             return result;

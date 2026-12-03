@@ -29,12 +29,14 @@ const customizeToolbox = ({ args }: DesignerToolboxEvent) => {
   })
 }
 
-/** Hides the menu actions of HIDDEN_MENU_ACTIONS. */
+/** Hides the menu actions of HIDDEN_MENU_ACTIONS and moves Save from the hamburger menu to the toolbar, where it shows as a save icon. */
 const customizeMenuActions = ({ args }: DesignerMenuEvent) => {
   HIDDEN_MENU_ACTIONS.forEach((actionId) => {
     const action = args.GetById(actionId)
     if (action) action.visible = false
   })
+  const save = args.GetById(ActionId.Save)
+  if (save) save.container = 'toolbar'
 }
 
 /** The props of the designer: the report URL of the parish template (`BaptismCertificate?template=Custom100001`), its height and what follows a save. */

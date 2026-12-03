@@ -35,17 +35,30 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.CertificateTemplat
         /// <summary>Gets or sets a value indicating whether the template belongs to the parish (designed in the Report API designer; it may be renamed, designed and deleted).</summary>
         public bool IsCustom { get; set; }
 
+        /// <summary>Gets or sets a value indicating whether a parish template has a banner image (its tile shows it; GetCertificateTemplateBanner serves it).</summary>
+        public bool HasBanner { get; set; }
+
         /// <summary>Gets or sets when a parish template was last changed (UTC), or null for a built-in template.</summary>
         public DateTime? ModifiedAt { get; set; }
     }
 
     /// <summary>
-    /// The outcome of a save, rename or delete (Parish.usp_CertificateTemplate_Manage ActionId 2, 7, 8), read as CertificateTemplateSaveStatus.
+    /// The outcome of a save or rename (Parish.usp_CertificateTemplate_Manage ActionId 2, 7), read as CertificateTemplateSaveStatus.
     /// </summary>
     public class CertificateTemplateSaveResult
     {
         /// <summary>Gets or sets the outcome: 1 done, 0 not found (the parish or the parish template), -1 the template is not available, -2 the name is used.</summary>
         public int Result { get; set; }
+    }
+
+    /// <summary>
+    /// The outcome of a delete or a banner change (Parish.usp_CertificateTemplate_Manage ActionId 8, 10, 11): the banner file the template held before, which the
+    /// service removes from the file folder once the row no longer names it.
+    /// </summary>
+    public class CertificateTemplateBannerResult: CertificateTemplateSaveResult
+    {
+        /// <summary>Gets or sets the banner file name the template held before the change, or null when it had none.</summary>
+        public string? PreviousBannerFileName { get; set; }
     }
 
     /// <summary>
@@ -61,7 +74,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.CertificateTemplat
     }
 
     /// <summary>
-    /// The outcomes of Parish.usp_CertificateTemplate_Manage ActionId 2, 4, 7 and 8.
+    /// The outcomes of Parish.usp_CertificateTemplate_Manage ActionId 2, 4, 7, 8, 10 and 11.
     /// </summary>
     public enum CertificateTemplateSaveStatus
     {
@@ -71,7 +84,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.CertificateTemplat
         /// <summary>The template (to choose or to copy) is not an active template of the sacrament that the parish sees.</summary>
         InvalidTemplate = -1,
 
-        /// <summary>The parish (save, create) or the active parish template (rename, delete) does not exist.</summary>
+        /// <summary>The parish (save, create) or the active parish template (rename, delete, banner change; a removal also when it has no banner) does not exist.</summary>
         NotFound = 0,
 
         /// <summary>The change is saved.</summary>

@@ -39,6 +39,15 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>Another active template of the parish for the sacrament already has the name (Report Settings, 409).</summary>
         public const string CertificateTemplateNameExists = "A Template With This Name Already Exists For The Sacrament.";
 
+        /// <summary>A banner upload carries no image (Report Settings).</summary>
+        public const string CertificateBannerRequired = "A Banner Image Is Required.";
+
+        /// <summary>A banner image is larger than CertificateTemplateLimits.BannerMaxBytes (Report Settings).</summary>
+        public const string CertificateBannerTooLarge = "Banner Image Must Be 1 MB Or Smaller.";
+
+        /// <summary>A banner image is not a PNG or JPEG file by its signature and extension (Report Settings).</summary>
+        public const string CertificateBannerInvalidType = "Banner Image Must Be A PNG Or JPEG Image.";
+
         /// <summary>Sign-in refused: the same text for an unknown e-mail and a wrong password, so an e-mail cannot be probed.</summary>
         public const string SignInFailed = "Invalid Email Or Password.";
 
@@ -2693,6 +2702,21 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>Deleting a parish certificate template failed with an exception.</summary>
         public const string DeleteCertificateTemplateFailed = "Error while deleting certificate template {TemplateId} of parish {ParishId} by user {UserId}";
+
+        /// <summary>Reading the banner of a certificate template failed.</summary>
+        public const string GetCertificateBannerFailed = "Error while reading the banner of certificate template {TemplateId} of parish {ParishId}";
+
+        /// <summary>Uploading the banner of a certificate template failed.</summary>
+        public const string UploadCertificateBannerFailed = "Error while uploading the banner of certificate template {TemplateId} of parish {ParishId} by user {UserId}";
+
+        /// <summary>Removing the banner of a certificate template failed.</summary>
+        public const string RemoveCertificateBannerFailed = "Error while removing the banner of certificate template {TemplateId} of parish {ParishId} by user {UserId}";
+
+        /// <summary>A certificate template names a banner file that is not in the file folder.</summary>
+        public const string CertificateBannerFileMissing = "The banner file of certificate template {TemplateId} is missing from the file folder";
+
+        /// <summary>An old or orphaned certificate template banner file could not be removed (the change itself was already answered).</summary>
+        public const string CertificateBannerCleanupFailed = "The certificate template banner file {FileName} could not be removed";
 
         /// <summary>Reading a banner image failed with an exception.</summary>
         public const string GetBannerFailed = "Error while reading banner {BannerId} of parish {ParishId}";
