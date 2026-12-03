@@ -20,7 +20,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StorePayment
 
         private static JsonElement Body(string json)
         {
-            return JsonDocument.Parse(json).RootElement.Clone();
+            return JsonElement.Parse(json);
         }
 
         /// <summary>A callback service that records what it was asked to apply.</summary>

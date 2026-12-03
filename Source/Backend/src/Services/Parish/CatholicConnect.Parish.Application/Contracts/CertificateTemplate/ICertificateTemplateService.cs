@@ -20,6 +20,13 @@ namespace CatholicConnect.Parish.Application.Contracts.CertificateTemplate
         /// <returns>The result with a List of CertificateTemplateResult.</returns>
         Task<ResultArgs> GetTemplateOptionsAsync();
 
+        /// <summary>
+        /// Returns the banner image of a parish template as a file (Report Settings, the template's tile).
+        /// </summary>
+        /// <param name="id">The parish template.</param>
+        /// <returns>The result with a FileDownloadResult, or NotFound when the template has no banner.</returns>
+        Task<ResultArgs> GetBannerAsync(int id);
+
         #endregion GET Methods
 
         #region POST Methods
@@ -30,6 +37,13 @@ namespace CatholicConnect.Parish.Application.Contracts.CertificateTemplate
         /// <param name="input">The sacrament, the name, the description and the template to copy (or none).</param>
         /// <returns>The result with the API's message and the new template's identifier and code.</returns>
         Task<ResultArgs> CreateTemplateAsync(CertificateTemplateCreateDTO input);
+
+        /// <summary>
+        /// Stores the banner image of a parish template, replacing the previous one.
+        /// </summary>
+        /// <param name="input">The parish template and the image.</param>
+        /// <returns>The result with the API's message.</returns>
+        Task<ResultArgs> UploadBannerAsync(CertificateTemplateBannerDTO input);
 
         #endregion POST Methods
 
@@ -59,6 +73,13 @@ namespace CatholicConnect.Parish.Application.Contracts.CertificateTemplate
         /// <param name="id">The parish template.</param>
         /// <returns>The result with the API's message.</returns>
         Task<ResultArgs> DeleteTemplateAsync(int id);
+
+        /// <summary>
+        /// Removes the banner image of a parish template and its file.
+        /// </summary>
+        /// <param name="id">The parish template.</param>
+        /// <returns>The result with the API's message.</returns>
+        Task<ResultArgs> RemoveBannerAsync(int id);
 
         #endregion DELETE Methods
     }

@@ -6,6 +6,9 @@ export const CERTIFICATE_TEMPLATE_FIELD_LIMITS = Object.freeze({
   description: 300,
 } as const)
 
+/** The banner rules of the API (`CertificateTemplateBannerDTOValidator`, `CertificateTemplateLimits.BannerMaxBytes`): PNG or JPEG, at most 1 MB. */
+export const CERTIFICATE_BANNER_FILE_LIMITS = Object.freeze({ maxSizeMb: 1, extensions: ['png', 'jpg', 'jpeg'] } as const)
+
 /** The texts of the form rules (the same as the API validators, `CertificateTemplateDTOValidator`, `CertificateTemplateCreateDTOValidator`, `CertificateTemplateUpdateDTOValidator`). */
 export const REPORT_SETTING_MESSAGES = Object.freeze({
   sacramentRequired: 'Sacrament Must Be Baptism, First Holy Communion, Confirmation Or Matrimony.',
