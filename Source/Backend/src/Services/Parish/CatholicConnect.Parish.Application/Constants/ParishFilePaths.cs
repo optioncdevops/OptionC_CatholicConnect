@@ -30,6 +30,9 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The folder of the blog post images (JPEG or PNG) under the service file root.</summary>
         public const string PostFolder = "Posts";
 
+        /// <summary>The folder of the certificate template banner images (Report Settings, JPEG or PNG) under the service file root.</summary>
+        public const string CertificateBannerFolder = "CertificateTemplates/Banners";
+
         /// <summary>The media type a PDF file is served with.</summary>
         public const string PdfContentType = "application/pdf";
 

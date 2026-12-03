@@ -7,7 +7,7 @@ import type { PagePreviewResolver } from '@app/components/layout/PageHeader'
 const authApi: ApiService | null = 'parish'
 
 /** The route of the signed-in user's own profile page, or null when the app has none (the account menu then has no Profile entry). */
-const profilePath: string | null = null
+const profilePath: string | null = '/profile'
 
 /** Where the API serves the signed-in user's own photo (the header avatar), or null when the app serves none (the avatar shows the initials). */
 const accountPhoto: AccountPhotoSource | null = null

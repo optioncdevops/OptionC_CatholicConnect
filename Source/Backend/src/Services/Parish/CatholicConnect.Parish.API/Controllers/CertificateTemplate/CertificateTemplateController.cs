@@ -63,6 +63,32 @@ namespace CatholicConnect.Parish.API.Controllers.CertificateTemplate
             return ApiResultArgs(await service.GetTemplateOptionsAsync(), APIHttpType.HttpGet);
         }
 
+        /// <summary>
+        /// Returns the banner image of one of the parish's own templates as an image file.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The picture of a parish template's tile on the Report Settings page; the browser never receives a file path.
+        /// Request Flow: Client API GET -> CertificateTemplateController.GetCertificateTemplateBanner() -> ICertificateTemplateService.GetBannerAsync() -> Database and file folder.
+        /// Validation Details: FeatureAccessFilter checks the right on Report Settings (Read Only may read).
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls ICertificateTemplateService.GetBannerAsync().
+        /// Response Details: The image file (image/png or image/jpeg) with status 200, or the ResultArgs envelope with 401, 403, 404, 500.
+        /// </remarks>
+        /// <param name="id">The parish template.</param>
+        /// <returns>The image.</returns>
+        /// <response code="200">The image.</response>
+        /// <response code="403">No right on the feature.</response>
+        /// <response code="404">No such template of the parish, or no banner.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpGet]
+        [ActionName(ApiActionName.Parish.GetCertificateTemplateBanner)]
+        [FeatureAccess(ParishFeature.ReportSettings)]
+        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.CertificateTemplate.GetCertificateTemplateBannerSummary, Description = ParishSwaggerOperationDocs.CertificateTemplate.GetCertificateTemplateBannerDescription)]
+        public async Task<IActionResult> GetCertificateTemplateBanner([FromQuery] int id)
+        {
+            return ApiFileResultArgs(await service.GetBannerAsync(id), APIHttpType.HttpGet);
+        }
+
         #endregion GET Methods
 
         #region POST Methods
@@ -94,6 +120,33 @@ namespace CatholicConnect.Parish.API.Controllers.CertificateTemplate
         public async Task<IActionResult> CreateCertificateTemplate([FromBody] CertificateTemplateCreateDTO input)
         {
             return ApiResultArgs(await service.CreateTemplateAsync(input), APIHttpType.HttpPost);
+        }
+
+        /// <summary>
+        /// Uploads the banner image of one of the parish's own templates, replacing the previous one.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Upload Banner action of a parish template on the Report Settings page.
+        /// Request Flow: Client API POST (multipart) -> CertificateTemplateController.UploadCertificateTemplateBanner() -> ICertificateTemplateService.UploadBannerAsync() -> File folder and Database.
+        /// Validation Details: CertificateTemplateBannerDTOValidator (400 before the action); FeatureAccessFilter checks Read/Write on Report Settings (a POST needs write).
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls ICertificateTemplateService.UploadBannerAsync().
+        /// Response Details: Standard ResultArgs with status 200, or 400, 401, 403, 404, 500.
+        /// </remarks>
+        /// <param name="input">The parish template and the image.</param>
+        /// <returns>The API's message.</returns>
+        /// <response code="200">Updated Successfully.</response>
+        /// <response code="400">No image, too large, or not a PNG or JPEG.</response>
+        /// <response code="403">No Read/Write right on the feature.</response>
+        /// <response code="404">No such template of the parish (a built-in template has no banner).</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPost]
+        [ActionName(ApiActionName.Parish.UploadCertificateTemplateBanner)]
+        [FeatureAccess(ParishFeature.ReportSettings)]
+        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.CertificateTemplate.UploadCertificateTemplateBannerSummary, Description = ParishSwaggerOperationDocs.CertificateTemplate.UploadCertificateTemplateBannerDescription)]
+        public async Task<IActionResult> UploadCertificateTemplateBanner([FromForm] CertificateTemplateBannerDTO input)
+        {
+            return ApiResultArgs(await service.UploadBannerAsync(input), APIHttpType.HttpPost);
         }
 
         #endregion POST Methods
@@ -184,6 +237,32 @@ namespace CatholicConnect.Parish.API.Controllers.CertificateTemplate
         public async Task<IActionResult> DeleteCertificateTemplate([FromQuery] int id)
         {
             return ApiResultArgs(await service.DeleteTemplateAsync(id), APIHttpType.HttpDelete);
+        }
+
+        /// <summary>
+        /// Removes the banner image of one of the parish's own templates.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Remove Banner action of a parish template on the Report Settings page.
+        /// Request Flow: Client API DELETE -> CertificateTemplateController.RemoveCertificateTemplateBanner() -> ICertificateTemplateService.RemoveBannerAsync() -> Database and file folder.
+        /// Validation Details: FeatureAccessFilter checks Read/Write on Report Settings (a DELETE needs write).
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls ICertificateTemplateService.RemoveBannerAsync().
+        /// Response Details: Standard ResultArgs with status 200, or 401, 403, 404, 500.
+        /// </remarks>
+        /// <param name="id">The parish template.</param>
+        /// <returns>The API's message.</returns>
+        /// <response code="200">Deleted Successfully.</response>
+        /// <response code="403">No Read/Write right on the feature.</response>
+        /// <response code="404">No such template of the parish, or no banner.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpDelete]
+        [ActionName(ApiActionName.Parish.RemoveCertificateTemplateBanner)]
+        [FeatureAccess(ParishFeature.ReportSettings)]
+        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.CertificateTemplate.RemoveCertificateTemplateBannerSummary, Description = ParishSwaggerOperationDocs.CertificateTemplate.RemoveCertificateTemplateBannerDescription)]
+        public async Task<IActionResult> RemoveCertificateTemplateBanner([FromQuery] int id)
+        {
+            return ApiResultArgs(await service.RemoveBannerAsync(id), APIHttpType.HttpDelete);
         }
 
         #endregion DELETE Methods
