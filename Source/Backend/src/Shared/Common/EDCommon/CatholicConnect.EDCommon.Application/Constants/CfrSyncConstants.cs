@@ -67,5 +67,14 @@ namespace CatholicConnect.EDCommon.Application.Constants
 
         /// <summary>The seconds the CFR.Sync calls may take.</summary>
         public const int TimeoutSeconds = 60;
+
+        /// <summary>
+        /// The CFR products every organisation and user push goes to, in this order (owner 2026-12-03: Event and Donor are two products in CFR that share one database and one
+        /// sync). The value of each is the ProductId of its dbo.CfrSyncAudit rows.
+        /// </summary>
+        public static readonly IReadOnlyList<EDApp> Products = [EDApp.Event, EDApp.Donor];
+
+        /// <summary>Separates the products' messages in the ErrorMessage of a combined push row (the same text dbo.fn_CfrSyncRow uses).</summary>
+        public const string ProductErrorSeparator = " | ";
     }
 }

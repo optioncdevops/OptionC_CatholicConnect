@@ -108,19 +108,20 @@ namespace CatholicConnect.EDCommon.Application.Tests
         public Queue<CfrSyncHttpResult> Answers { get; } = new();
 
         /// <summary>Gets the requests sent: method, path and the JSON text of the body.</summary>
-        public List<(HttpMethod Method, string Path, string Body)> Requests { get; } = [];
+        public List<(HttpMethod Method, string Path, string Body, EDApp Product)> Requests { get; } = [];
 
         /// <summary>Gets a value indicating whether CFR.Sync counts as configured.</summary>
         public bool IsConfigured => Configured;
 
         /// <summary>Records the request and returns the next answer.</summary>
+        /// <param name="product">The CFR product the request goes to.</param>
         /// <param name="method">The HTTP method.</param>
         /// <param name="pathAndQuery">The path.</param>
         /// <param name="payload">The body.</param>
         /// <returns>The next answer, or a 200 with the outcome Created.</returns>
-        public Task<CfrSyncHttpResult> SendAsync(HttpMethod method, string pathAndQuery, object payload)
+        public Task<CfrSyncHttpResult> SendAsync(EDApp product, HttpMethod method, string pathAndQuery, object payload)
         {
-            Requests.Add((method, pathAndQuery, System.Text.Json.JsonSerializer.Serialize(payload)));
+            Requests.Add((method, pathAndQuery, System.Text.Json.JsonSerializer.Serialize(payload), product));
             return Throws ? throw new HttpRequestException("test") : Task.FromResult(Answers.Count > 0 ? Answers.Dequeue() : new CfrSyncHttpResult { Success = true, StatusCode = 200, Outcome = "Created" });
         }
     }

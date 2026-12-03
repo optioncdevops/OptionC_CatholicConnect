@@ -248,7 +248,7 @@ namespace CatholicConnect.Donor.Application.Services.Authentication
             try
             {
                 bool fromTransfer = !string.IsNullOrWhiteSpace(input.Transfer);
-                var exchange = fromTransfer ? await launchRouter.RedeemTransferAsync(input.Transfer.Trim()) : await launchClient.ExchangeCodeAsync(input.Code.Trim());
+                var exchange = fromTransfer ? await launchRouter.RedeemTransferAsync(input.Transfer.Trim()) : await launchClient.ExchangeCodeAsync(EDApp.Donor, input.Code.Trim());
                 if (exchange is null)
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;

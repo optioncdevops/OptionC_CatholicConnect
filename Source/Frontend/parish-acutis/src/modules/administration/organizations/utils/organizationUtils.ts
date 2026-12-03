@@ -4,7 +4,7 @@ import { isoDatePart } from '@app/utilities/dateFormat'
 import { digitsOnly, formatUsPhone } from '@app/utilities/inputFormat'
 import { idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
-  CfrRunInput, CfrStatusTabKey, CfrSyncOverview, CfrSyncRow, CfrSyncStatusParam, Organization, OrganizationAccessItem, OrganizationAccessSwitches, OrganizationBaseInput,
+  CfrProductStatus, CfrRunInput, CfrStatusTabKey, CfrSyncOverview, CfrSyncRow, CfrSyncStatusParam, Organization, OrganizationAccessItem, OrganizationAccessSwitches, OrganizationBaseInput,
   OrganizationCreateInput, OrganizationFormValues, OrganizationLookupItem, OrganizationPayment, OrganizationPaymentFormValues, OrganizationPaymentInput, OrganizationTabKey,
   OrganizationUpdateInput,
 } from '../types/Organization.types'
@@ -116,6 +116,16 @@ export const switchStateText = (enabled: boolean): string => (enabled ? 'Enabled
 
 /** The badge tone of the CFR sync status text the API sends (Success, Failed, Not Synced). */
 export const cfrStatusTone = (status: string): 'success' | 'danger' | 'neutral' => (status === 'Success' ? 'success' : status === 'Failed' ? 'danger' : 'neutral')
+
+/**
+ * The status badges of a CFR row: one combined badge when the Event and Donor products have the same status, otherwise one badge per product (owner 2026-12-03).
+ * @param row The row of the CFR table.
+ * @returns The badges to show, in product order.
+ */
+export const cfrProductStatuses = (row: CfrSyncRow): CfrProductStatus[] =>
+  row.eventStatus === row.donorStatus
+    ? [{ product: null, status: row.status }]
+    : [{ product: 'Event', status: row.eventStatus }, { product: 'Donor', status: row.donorStatus }]
 
 /** The kind of a CFR row the API sends for a user (the other kind is the organisation). */
 const CFR_USER_ENTITY = 'User'

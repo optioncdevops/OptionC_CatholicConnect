@@ -5,12 +5,12 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { CommonSwitch } from '@app/components/formControls'
-import { Show, Stack } from '@app/components/layout'
+import { Row, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, BlockingLoader, Button, ConfirmDialog, ButtonNavbar, Icon, PrimaryCard, Skeleton } from '@app/components/ui'
 import { formatUtcDateTime } from '@app/utilities/dateFormat'
 import { useCfrSyncList, useCfrSyncStatus, useRunCfrSync, useSetCfrEnabled } from '../../hooks/useOrganizations'
 import type { CfrStatusTabKey, CfrSyncListQuery, CfrSyncRow } from '../../types/Organization.types'
-import { CFR_FAILED_STATUS, CFR_YET_TO_SYNC_STATUS, cfrEntityLabel, cfrStatusOfTab, cfrStatusTabItems, cfrStatusTone, toCfrRetryInput } from '../../utils/organizationUtils'
+import { CFR_FAILED_STATUS, CFR_YET_TO_SYNC_STATUS, cfrEntityLabel, cfrProductStatuses, cfrStatusOfTab, cfrStatusTabItems, cfrStatusTone, toCfrRetryInput } from '../../utils/organizationUtils'
 
 /** The icon of each status button, by key (chosen here, in code). */
 const STATUS_ICONS: Record<CfrStatusTabKey, ReactNode> = {
@@ -92,7 +92,13 @@ export function OrganizationCfrSyncTab({ organizationId, canWrite, pageTitle }: 
       id: 'status',
       header: 'Status',
       accessorFn: (row) => row.status,
-      cell: ({ row }) => <Badge tone={cfrStatusTone(row.original.status)} dot>{row.original.status}</Badge>,
+      cell: ({ row }) => (
+        <Row gap={2} wrap>
+          {cfrProductStatuses(row.original).map((badge) => (
+            <Badge key={badge.product ?? 'all'} tone={cfrStatusTone(badge.status)} dot>{badge.product ? `${badge.product}: ${badge.status}` : badge.status}</Badge>
+          ))}
+        </Row>
+      ),
     },
     { id: 'processedDate', header: 'Last Synced', accessorFn: (row) => formatUtcDateTime(row.processedDate) },
     { id: 'error', header: 'Error', accessorFn: (row) => row.errorMessage ?? '-', enableSorting: false },

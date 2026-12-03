@@ -88,6 +88,9 @@ namespace CatholicConnect.EDCommon.Infrastructure
 
             /// <summary>The status tab of the list (ActionId 5): 1 Success, 2 Failed, 3 Yet To Sync, NULL for every row.</summary>
             public const string StatusFilter = "@StatusFilter";
+
+            /// <summary>The CFR product of an audit row (ActionId 4): 1 Event, 2 Donor (script Optionccom_ed/079).</summary>
+            public const string ProductId = "@ProductId";
         }
 
         /// <summary>
