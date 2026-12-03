@@ -5,8 +5,8 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTablePagination } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { InputField, Select } from '@app/components/formControls'
-import { FilterBar, Grid, PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, EmptyState, Icon, PrimaryCard, Skeleton } from '@app/components/ui'
+import { FilterBar, Grid, PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
+import { Alert, EmptyState, Icon, SecondaryCard, Skeleton } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
 import { useDebounce } from '@app/hooks/useDebounce'
 import { idToText } from '@app/utilities/valueConvert'
@@ -86,6 +86,7 @@ export default function DonorEventsPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      <PagePanel>
       <FilterBar>
         <Select id="filterEventStatus" label="Status" placeholder="Planning And Active" options={DONOR_STATUS_OPTIONS} searchable={false} value={status} onChange={(value) => { handleStatus(value ?? '') }} />
         <InputField id="txtSearchEvents" name="txtSearchEvents" label="Search" placeholder="Search..." startIcon={<Icon as={Search} />} value={search} onChange={(e) => { handleSearch(e.target.value) }} />
@@ -104,7 +105,7 @@ export default function DonorEventsPage() {
         <EmptyState icon={<Icon as={CalendarDays} size="lg" />} title="No Events Found" description="No organization you belong to has an event to show, or try a different search or status." />
       </Show>
       {groups.map((group) => (
-        <PrimaryCard key={group.organizationId} id={`cardOrganization${idToText(group.organizationId)}`} title={group.organizationName || '-'}>
+        <SecondaryCard key={group.organizationId} id={`cardOrganization${idToText(group.organizationId)}`} title={group.organizationName || '-'}>
           <Grid cols={3}>
             {group.events.map((event) => (
               <DonorEventCardTile
@@ -119,7 +120,7 @@ export default function DonorEventsPage() {
               />
             ))}
           </Grid>
-        </PrimaryCard>
+        </SecondaryCard>
       ))}
       <Show when={(data?.totalCount ?? 0) > 0}>
         <DataTablePagination id="tblDonorEvents" pageIndex={pageIndex} pageSize={pageSize} total={data?.totalCount ?? 0} onPageChange={setPageIndex} onPageSizeChange={handlePageSize} />
@@ -127,6 +128,7 @@ export default function DonorEventsPage() {
       <Show when={isFetching && !isLoading}>
         <Skeleton height="sm" />
       </Show>
+      </PagePanel>
       <ShareEventModal event={toShare} pageTitle={PAGE_TITLE} onClose={() => { setToShare(null) }} />
     </Stack>
   )

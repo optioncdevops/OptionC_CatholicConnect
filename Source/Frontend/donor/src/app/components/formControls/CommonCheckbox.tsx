@@ -103,7 +103,7 @@ const CheckboxInner = <TFieldValues extends FieldValues = FieldValues>({
         <label
           htmlFor={inputId}
           className={cn(
-            "inline-flex items-start gap-2",
+            "inline-flex items-center gap-2",
             hideLabel && "items-center",
             fieldAligned && "h-10 items-center",
             disabled ? themeChoiceLabelDisabledClass : "cursor-pointer",
@@ -115,7 +115,6 @@ const CheckboxInner = <TFieldValues extends FieldValues = FieldValues>({
             className={cn(
               themeChoiceInputCheckboxClass,
               disabled && themeChoiceInputDisabledClass,
-              !hideLabel && !fieldAligned && "mt-0.5",
               mergedError && themeChoiceInputErrorClass,
             )}
             checked={currentChecked}

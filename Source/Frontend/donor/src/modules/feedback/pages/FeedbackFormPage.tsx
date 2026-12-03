@@ -113,7 +113,7 @@ export default function FeedbackFormPage() {
             </FormSpan>
           </FormGrid>
         </FormSection>
-        <FormActions variant="inline">
+        <FormActions>
           <Button id="btnSaveFeedback" type="submit" variant="primary" startIcon={<Icon as={Save} />} loading={isSubmitting}>Save</Button>
           <Button id="btnCancelFeedback" variant="outline" startIcon={<Icon as={X} />} onClick={handleCancel}>Cancel</Button>
         </FormActions>

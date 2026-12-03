@@ -123,7 +123,7 @@ export default function DonorListPage() {
 
   //#region Columns
   const columns = useMemo<ColumnDef<DonorSummary>[]>(() => [
-    { id: 'name', header: 'Name', accessorFn: (row) => donorName(row) },
+    { id: 'name', header: 'Name', accessorFn: (row) => donorName(row), meta: { minWidth: 'lg', nowrap: true } },
     { id: 'email', header: 'Email', accessorKey: 'email' },
     { id: 'phone', header: 'Phone Number', accessorFn: (row) => formatPhoneMask(row.phoneNumber) || '-', enableSorting: false, meta: { nowrap: true } },
     { id: 'gender', header: 'Gender', accessorFn: (row) => genderLabel(row.gender) ?? '-', enableSorting: false },

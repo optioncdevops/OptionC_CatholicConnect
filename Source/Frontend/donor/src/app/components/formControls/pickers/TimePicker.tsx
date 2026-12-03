@@ -449,7 +449,7 @@ const TimePickerInner: React.FC<TimePickerInnerProps> = ({
         >
           <span
             className={
-              hasValue ? "" : error ? "text-danger-500" : "text-secondary-400"
+              hasValue ? "" : error ? "text-danger-500" : "text-fg-subtle"
             }
           >
             {displayText}
@@ -507,9 +507,9 @@ const TimePickerInner: React.FC<TimePickerInnerProps> = ({
               }}
               onMouseDown={(e) => { e.stopPropagation(); }}
             >
-              <div className="mb-2 flex items-center justify-between px-1 text-[13px] font-medium text-secondary-900 dark:text-secondary-50">
+              <div className="mb-2 flex items-center justify-between px-1 text-[13px] font-medium text-fg">
                 <span>Pick time</span>
-                <span className="text-xs text-secondary-400">
+                <span className="text-xs text-fg-subtle">
                   {hour12 !== null && minute !== null && period
                     ? displayText
                     : "HH:MM"}
@@ -517,17 +517,17 @@ const TimePickerInner: React.FC<TimePickerInnerProps> = ({
               </div>
               <div className="flex gap-3">
                 <div
-                  className={`flex-1 rounded-xl p-2 text-xs text-secondary-500 dark:text-secondary-400 ${
+                  className={`flex-1 rounded-xl p-2 text-xs text-fg-muted ${
                     activePart === "hour"
-                      ? "bg-primary-50 border border-primary-100 dark:bg-secondary-900/80 dark:border-primary-900/40"
-                      : "bg-secondary-50 dark:bg-secondary-900/60"
+                      ? "bg-primary-50 border border-primary-100 dark:bg-primary-950 dark:border-primary-900/40"
+                      : "bg-surface-muted dark:bg-surface"
                   }`}
                 >
                   <div
                     className={`mb-1 px-1 text-[11px] font-semibold uppercase tracking-wide ${
                       activePart === "hour"
                         ? "text-primary-600 dark:text-primary-400"
-                        : "text-secondary-400"
+                        : "text-fg-subtle"
                     }`}
                   >
                     Hour
@@ -542,7 +542,7 @@ const TimePickerInner: React.FC<TimePickerInnerProps> = ({
                           className={`flex w-full items-center justify-between rounded-lg px-2 py-1 text-left text-[13px] transition-colors ${
                             isSelected
                               ? "bg-primary-600 text-white"
-                              : "text-secondary-700 hover:bg-secondary-100 dark:text-secondary-100 dark:hover:bg-secondary-800"
+                              : "text-fg hover:bg-primary-50 dark:text-fg dark:hover:bg-primary-950"
                           }`}
                           onClick={() => { handleSelectHour(h); }}
                         >
@@ -553,17 +553,17 @@ const TimePickerInner: React.FC<TimePickerInnerProps> = ({
                   </div>
                 </div>
                 <div
-                  className={`flex-1 rounded-xl p-2 text-xs text-secondary-500 dark:text-secondary-400 ${
+                  className={`flex-1 rounded-xl p-2 text-xs text-fg-muted ${
                     activePart === "minute"
-                      ? "bg-primary-50 border border-primary-100 dark:bg-secondary-900/80 dark:border-primary-900/40"
-                      : "bg-secondary-50 dark:bg-secondary-900/60"
+                      ? "bg-primary-50 border border-primary-100 dark:bg-primary-950 dark:border-primary-900/40"
+                      : "bg-surface-muted dark:bg-surface"
                   }`}
                 >
                   <div
                     className={`mb-1 px-1 text-[11px] font-semibold uppercase tracking-wide ${
                       activePart === "minute"
                         ? "text-primary-600 dark:text-primary-400"
-                        : "text-secondary-400"
+                        : "text-fg-subtle"
                     }`}
                   >
                     Minutes
@@ -578,7 +578,7 @@ const TimePickerInner: React.FC<TimePickerInnerProps> = ({
                           className={`flex w-full items-center justify-between rounded-lg px-2 py-1 text-left text-[13px] transition-colors ${
                             isSelected
                               ? "bg-primary-600 text-white"
-                              : "text-secondary-700 hover:bg-secondary-100 dark:text-secondary-100 dark:hover:bg-secondary-800"
+                              : "text-fg hover:bg-primary-50 dark:text-fg dark:hover:bg-primary-950"
                           }`}
                           onClick={() => { handleSelectMinute(m); }}
                         >
@@ -589,17 +589,17 @@ const TimePickerInner: React.FC<TimePickerInnerProps> = ({
                   </div>
                 </div>
                 <div
-                  className={`w-16 rounded-xl p-2 text-xs text-secondary-500 dark:text-secondary-400 ${
+                  className={`w-16 rounded-xl p-2 text-xs text-fg-muted ${
                     activePart === "period"
-                      ? "bg-primary-50 border border-primary-100 dark:bg-secondary-900/80 dark:border-primary-900/40"
-                      : "bg-secondary-50 dark:bg-secondary-900/60"
+                      ? "bg-primary-50 border border-primary-100 dark:bg-primary-950 dark:border-primary-900/40"
+                      : "bg-surface-muted dark:bg-surface"
                   }`}
                 >
                   <div
                     className={`mb-1 px-1 text-[11px] font-semibold uppercase tracking-wide ${
                       activePart === "period"
                         ? "text-primary-600 dark:text-primary-400"
-                        : "text-secondary-400"
+                        : "text-fg-subtle"
                     }`}
                   >
                     Period
@@ -614,7 +614,7 @@ const TimePickerInner: React.FC<TimePickerInnerProps> = ({
                           className={`flex w-full items-center justify-between rounded-lg px-2 py-1 text-left text-[13px] transition-colors ${
                             isSelected
                               ? "bg-primary-600 text-white"
-                              : "text-secondary-700 hover:bg-secondary-100 dark:text-secondary-100 dark:hover:bg-secondary-800"
+                              : "text-fg hover:bg-primary-50 dark:text-fg dark:hover:bg-primary-950"
                           }`}
                           onClick={() => { handleSelectPeriod(p); }}
                         >
@@ -631,7 +631,7 @@ const TimePickerInner: React.FC<TimePickerInnerProps> = ({
                   {showClearButton && (
                     <button
                       type="button"
-                      className="rounded-lg px-2 py-1 text-secondary-500 hover:bg-secondary-100 hover:text-secondary-900 dark:text-secondary-400 dark:hover:bg-secondary-800"
+                      className="rounded-lg px-2 py-1 text-fg-muted hover:bg-primary-50 hover:text-fg dark:text-fg-muted dark:hover:bg-primary-950"
                       onClick={handleClear}
                     >
                       Clear
@@ -655,7 +655,7 @@ const TimePickerInner: React.FC<TimePickerInnerProps> = ({
       {helperText && !error && (
         <p
           id={`${name}-helper`}
-          className="mt-1 text-xs text-secondary-500 dark:text-secondary-400"
+          className="mt-1 text-xs text-fg-muted"
         >
           {helperText}
         </p>

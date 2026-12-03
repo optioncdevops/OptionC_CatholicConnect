@@ -4,6 +4,7 @@ import { Show } from '@app/components/layout/primitives'
 import { inActionOrder } from '@app/components/ui/actionOrder'
 import { Alert } from '@app/components/ui/Alert'
 import { CARD_SPACING, CARD_SURFACE, PrimaryCard, SecondaryCard, type CardLevel } from '@app/components/ui/Card'
+import { MODAL_ACTION_BAND, useModalLayout } from '@app/components/ui/Modal'
 import { useUnsavedChangesGuard } from '@app/hooks/useUnsavedChangesGuard'
 import { cn } from '@app/utilities/cn'
 import { FormPanel, FormPanelSection } from './FormPanel'
@@ -166,7 +167,9 @@ export function FormSpan({ children }: { children: ReactNode }) {
  * the bottom of the window while the fields scroll. `inline` is the plain row at the right for a dialog, a sign-in style page or a card inside a page.
  */
 export function FormActions({ children, variant = 'bar' }: { children: ReactNode; variant?: 'bar' | 'footer' | 'inline' }) {
-  if (variant === 'inline') return <div className="flex flex-wrap items-center justify-end gap-2">{inActionOrder(children)}</div>
+  const inModal = useModalLayout()
+  // Inside a dialog's body the row becomes the dialog's footer band, centred (rule F-21; the look of the Event app); elsewhere it is the plain row at the right.
+  if (variant === 'inline') return <div className={cn('flex flex-wrap items-center gap-2', inModal ? MODAL_ACTION_BAND : 'justify-end')}>{inActionOrder(children)}</div>
   // `footer` is the bar as the last part of the form's card (`Form` sets it): the same centred buttons, sticky to the bottom of the window while the card is on screen, with no negative margins.
   if (variant === 'footer') return <div className="sticky bottom-0 z-20 flex flex-wrap items-center justify-center gap-2 bg-surface/95 px-3 py-2 backdrop-blur-md sm:px-4 dark:bg-surface-raised/95">{inActionOrder(children)}</div>
   return (
