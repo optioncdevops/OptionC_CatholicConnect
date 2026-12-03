@@ -41,8 +41,7 @@ Created by the logger at startup when `AuditLogDB` is reachable (Development: `a
 ## 5. Open items
 
 - Script `672_JobPortal_Schema.sql` is written and not applied: apply it to the development database before the first JobPortal object is created.
-- The domain objects of this service (what it carries, who owns it) are to be supplied by the owner before any table is designed.
-- Which objects are common to all services (and so go in `dbo`) is still to be decided.
+- The planned tables (2026-12-03, none created yet) are in `Doc/Migration/JobPortal/README.md` section 4: `Account`, `PosterRole`, `EmploymentType`, `Job`, `JobAudience` (the visibility rule, `fn_VisibleJob`), `Application`, `ApplicationHistory`, `ApplicationMessage`, `ApplicationFile`, all in schema `JobPortal`; phases `.claude/phases/JobPortal/PHASES.md`, scripts from `674`. Nothing is planned in `dbo`; `optionccom_ed` is read only (organizations and their users).
 
 ## 6. Keep this note current
 

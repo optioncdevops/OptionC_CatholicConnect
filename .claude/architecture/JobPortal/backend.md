@@ -69,8 +69,8 @@ dotnet run --project src/Gateway/CatholicConnect.Gateway --launch-profile http  
 
 ## 8. Open items
 
-- The purpose, features and endpoints of this service are to be supplied by the owner; nothing is invented here.
-- Token issuing: the service only validates tokens (shared key, audience `CatholicConnect.Clients`) and fills `UserContextData` from their claims. Which service issues the tokens of the Job Portal users is open (`.claude/architecture/Platform/backend.md` section 7 item 1); until then the `job-portal` app has no sign-in (`frontend.md`). `[Authorize]` is added with the first endpoint.
+- Purpose and design settled 2026-12-03: `Doc/Migration/JobPortal/README.md` (decisions JP-D1 to JP-D11, questions JP-Q1 to JP-Q5); phase plan `.claude/phases/JobPortal/PHASES.md` (JP0 to JP7, none started). This note changes only as a phase builds something.
+- Token issuing (planned in JP0): Job Portal issues its own token after a CFR launch (`Authentication/AuthenticateLaunch`, the Diocese / Donor pattern) with its own audience `CatholicConnect.JobPortal` (JP-D8). Today the service only validates tokens (shared key, audience `CatholicConnect.Clients`) and fills `UserContextData` from their claims; the `job-portal` app has no sign-in (`frontend.md`). `[Authorize]` is added with the first endpoint.
 
 ## 9. Keep this note current
 
