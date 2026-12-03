@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Select } from '@app/components/form'
-import { Show } from '@app/components/layout'
+import { FilterBar, Show } from '@app/components/layout'
 import { Alert, Button, PrimaryCard } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
 import { useDebounce } from '@app/hooks/useDebounce'
@@ -35,17 +35,19 @@ export function DonationEventPicker({ pageTitle, onPick }: DonationEventPickerPr
       <Show when={picks.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(picks.error)}</Alert>
       </Show>
-      <Select
-        id="ddlDonationEvent"
-        label="Event"
-        placeholder="Select event"
-        value={selectedValue}
-        clearable={false}
-        options={options}
-        loading={picks.isFetching}
-        onSearch={setText}
-        onChange={(value) => { chooseEvent(value, options, onPick) }}
-      />
+      <FilterBar>
+        <Select
+          id="ddlDonationEvent"
+          label="Event"
+          placeholder="Select event"
+          value={selectedValue}
+          clearable={false}
+          options={options}
+          loading={picks.isFetching}
+          onSearch={setText}
+          onChange={(value) => { chooseEvent(value, options, onPick) }}
+        />
+      </FilterBar>
       <Show when={lastEvent}>
         <LastEventNote />
         <Button id="btnOpenLastEvent" variant="primary" onClick={() => { if (lastEvent) onPick(lastEvent.id) }}>Continue</Button>
