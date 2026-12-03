@@ -79,7 +79,7 @@ export function EventSettingForm({ eventId, detail, canWrite, pageTitle }: Event
           ))}
         </Stack>
       </PrimaryCard>
-      <FormActions variant="inline">
+      <FormActions>
         <Show when={canWrite && !detail.isCompleted}>
           <Button startIcon={<Icon as={Save} />} id="btnSaveEventSetting" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         </Show>

@@ -87,7 +87,7 @@ namespace CatholicConnect.Donor.API.Tests.Controllers.Payment
         public async Task Webhook_ForwardsAndMapsTheStatus(int status, int http)
         {
             _service.Answer = new ResultArgs { StatusCode = status, StatusMessage = ErrorMessages.Success };
-            var body = JsonDocument.Parse("{\"TransRefID\":1}").RootElement;
+            var body = JsonElement.Parse("{\"TransRefID\":1}");
 
             var result = await Controller().Webhook("path-key", body);
 

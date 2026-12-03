@@ -53,7 +53,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Payment
             Assert.Equal(((int)PaymentStatus.Funded, "313991068495010", 57L), (result.PaymentStatusId, result.ProviderReference, result.ProviderFuzeId!.Value));
             var request = Assert.Single(_handler.Requests);
             Assert.Equal(MattMoneySetting.CardSalePath, request.Path);
-            var body = JsonDocument.Parse(request.Body).RootElement;
+            var body = JsonElement.Parse(request.Body);
             Assert.Equal(("ORG-KEY", "APP-KEY", "TOKEN-1", 4, 49.99m, "DON-501", 501), (body.GetProperty("OrgKey").GetString(), body.GetProperty("AppKey").GetString(), body.GetProperty("Token").GetString(), body.GetProperty("CardType").GetInt32(), body.GetProperty("Amount").GetDecimal(), body.GetProperty("Custom1").GetString(), body.GetProperty("ReferenceNumber").GetInt32()));
             Assert.Equal(JsonValueKind.Null, body.GetProperty("Token_SF").ValueKind);
         }
@@ -69,7 +69,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Payment
             Assert.Equal(((int)PaymentStatus.Processing, "5388"), (result.PaymentStatusId, result.ProviderReference));
             var request = Assert.Single(_handler.Requests);
             Assert.Equal(MattMoneySetting.BankSalePath, request.Path);
-            Assert.False(JsonDocument.Parse(request.Body).RootElement.TryGetProperty("CardType", out _));
+            Assert.False(JsonElement.Parse(request.Body).TryGetProperty("CardType", out _));
         }
 
         /// <summary>A decline is Rejected with MattMoney's message.</summary>
@@ -128,7 +128,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Payment
             Assert.Null(result.TokenSf);
             var request = Assert.Single(_handler.Requests);
             Assert.Equal(MattMoneySetting.CreateCardAccountPath, request.Path);
-            var body = JsonDocument.Parse(request.Body).RootElement;
+            var body = JsonElement.Parse(request.Body);
             Assert.Equal(("4111111111111111", "123", 12, 2030), (body.GetProperty("CardNumber").GetString(), body.GetProperty("CVV").GetString(), body.GetProperty("ExpirationMonth").GetInt32(), body.GetProperty("ExpirationYear").GetInt32()));
         }
 
@@ -141,7 +141,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Payment
             var result = await Gateway().CreateAccountAsync(new PaymentAccountRequestDTO { OrganizationId = 1040, MethodType = PaymentLimits.MethodECheck, HolderFirstName = "Jane", HolderLastName = "Doe", AchHolderType = 1, RoutingNumber = "011000015", AccountNumber = "000123456789" });
 
             Assert.Equal((false, "Invalid account details!"), (result.IsCreated, result.FailedReason));
-            var body = JsonDocument.Parse(Assert.Single(_handler.Requests).Body).RootElement;
+            var body = JsonElement.Parse(Assert.Single(_handler.Requests).Body);
             Assert.Equal(("011000015", "000123456789", 0, 1), (body.GetProperty("RoutingNo").GetString(), body.GetProperty("AccountNo").GetString(), body.GetProperty("ACHType").GetInt32(), body.GetProperty("ACHAccountHolderType").GetInt32()));
         }
 
@@ -158,7 +158,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Payment
 
             Assert.Equal((0, "313991068494888", 44L), (refund.StatusCode, refund.ProviderReference, refund.ProviderFuzeId!.Value));
             Assert.Equal([MattMoneySetting.CardRefundPath, MattMoneySetting.BankVoidPath], _handler.Requests.Select(request => request.Path));
-            var body = JsonDocument.Parse(_handler.Requests[0].Body).RootElement;
+            var body = JsonElement.Parse(_handler.Requests[0].Body);
             Assert.Equal((313991068494501L, 42L, 25m), (body.GetProperty("TransRefID").GetInt64(), body.GetProperty("FuzeID").GetInt64(), body.GetProperty("Amount").GetDecimal()));
         }
     }
