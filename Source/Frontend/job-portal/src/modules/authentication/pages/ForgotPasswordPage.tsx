@@ -1,0 +1,14 @@
+import { AuthShell, Stack, Text } from '@app/components/layout'
+import { TextLink } from '@app/components/ui'
+
+/** Placeholder until the API offers a password reset: it tells the user whom to ask. Replace with the reset form when the endpoint exists. */
+export default function ForgotPasswordPage() {
+  return (
+    <AuthShell title="Forgot Password" subtitle="Reset your password with help from your administrator">
+      <Stack gap={5}>
+        <Text tone="muted" size="md">Online password reset is not available yet. Ask your administrator to reset your password.</Text>
+        <TextLink id="lnkBackToSignIn" to="/login">Back To Sign In</TextLink>
+      </Stack>
+    </AuthShell>
+  )
+}

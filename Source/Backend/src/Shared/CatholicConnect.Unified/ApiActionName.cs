@@ -284,6 +284,13 @@ namespace CatholicConnect.Unified
         }
 
         /// <summary>
+        /// Action names of the JobPortal service.
+        /// </summary>
+        public static class JobPortal
+        {
+        }
+
+        /// <summary>
         /// Action names of the Diocese service.
         /// </summary>
         public static class Diocese

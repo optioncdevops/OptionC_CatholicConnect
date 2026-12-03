@@ -109,6 +109,7 @@ namespace CatholicConnect.Unified
             public const string Donor = "Donor";
             public const string Congregation = "Congregation";
             public const string Report = "Report";
+            public const string JobPortal = "JobPortal";
         }
 
         /// <summary>
@@ -125,6 +126,7 @@ namespace CatholicConnect.Unified
             public const string Donor = "Donor";
             public const string Congregation = "Congregation";
             public const string Report = "Report";
+            public const string JobPortal = "JobPortal";
         }
 
         /// <summary>

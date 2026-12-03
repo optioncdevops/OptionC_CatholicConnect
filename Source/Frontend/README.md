@@ -11,6 +11,7 @@ One web app per backend API. Every app is the same code base (React 19, TypeScri
 | `event/` | Event | `/event` | 5185 |
 | `donor/` | Donor | `/donor` | 5186 |
 | `congregation/` | Congregation (the Congregation portal for Provincials and Local Superiors; in rule F-15 since RC10, 2026-11-23) | `/congregation` | 5187 |
+| `job-portal/` | JobPortal (placeholder pages until the API has endpoints; in rule F-15) | `/job-portal` | 5190 |
 
 ```powershell
 cd Source/Frontend/{app folder}
@@ -21,4 +22,4 @@ npm run check    # typecheck + lint + tests + build, must be clean
 
 Open `/components` for the component library. `parish/` also has `/parishes` with the list, form and detail pages; the other apps show a "Coming Soon" page for their module until their backend service has endpoints.
 
-The shared code (`src/app`, `src/designSystem`, tests, tooling) is copied into every app: a change to it is made in all the apps and the shared files stay byte-identical (rule F-15); `event-acutis/` (the participant portal) has its own copy and is not part of that set. A new API gets its app created from `diocese`.
+The shared code (`src/app`, `src/designSystem`, tests, tooling) is copied into every app: a change to it is made in all the apps and the shared files stay byte-identical (rule F-15); `event-acutis/` (the participant portal) has its own copy and is not part of that set. A new API gets its app created from the shared code of `parish` with its modules stripped (`microservice-scaffold` step 6b).

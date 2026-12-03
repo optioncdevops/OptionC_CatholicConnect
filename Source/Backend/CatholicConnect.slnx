@@ -39,6 +39,11 @@
     <Project Path="src/Services/Congregation/CatholicConnect.Congregation.Application/CatholicConnect.Congregation.Application.csproj" />
     <Project Path="src/Services/Congregation/CatholicConnect.Congregation.Infrastructure/CatholicConnect.Congregation.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/src/Services/JobPortal/">
+    <Project Path="src/Services/JobPortal/CatholicConnect.JobPortal.API/CatholicConnect.JobPortal.API.csproj" />
+    <Project Path="src/Services/JobPortal/CatholicConnect.JobPortal.Application/CatholicConnect.JobPortal.Application.csproj" />
+    <Project Path="src/Services/JobPortal/CatholicConnect.JobPortal.Infrastructure/CatholicConnect.JobPortal.Infrastructure.csproj" />
+  </Folder>
   <Folder Name="/src/Shared/">
     <Project Path="src/Shared/CatholicConnect.Core/CatholicConnect.Core.csproj" />
     <Project Path="src/Shared/CatholicConnect.Payments/CatholicConnect.Payments.csproj" />
@@ -86,6 +91,10 @@
   <Folder Name="/tests/Services/Congregation/">
     <Project Path="tests/Services/Congregation/CatholicConnect.Congregation.API.Tests/CatholicConnect.Congregation.API.Tests.csproj" />
     <Project Path="tests/Services/Congregation/CatholicConnect.Congregation.Application.Tests/CatholicConnect.Congregation.Application.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tests/Services/JobPortal/">
+    <Project Path="tests/Services/JobPortal/CatholicConnect.JobPortal.API.Tests/CatholicConnect.JobPortal.API.Tests.csproj" />
+    <Project Path="tests/Services/JobPortal/CatholicConnect.JobPortal.Application.Tests/CatholicConnect.JobPortal.Application.Tests.csproj" />
   </Folder>
   <Folder Name="/tests/Shared/">
     <Project Path="tests/Shared/CatholicConnect.Core.Tests/CatholicConnect.Core.Tests.csproj" />

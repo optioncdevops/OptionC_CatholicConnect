@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>CatholicConnect.JobPortal.Application</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CatholicConnect.JobPortal.Infrastructure\CatholicConnect.JobPortal.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\Shared\CatholicConnect.Unified\CatholicConnect.Unified.csproj" />
+  </ItemGroup>
+
+</Project>
