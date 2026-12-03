@@ -129,28 +129,30 @@ export default function SurveyEditorPage() {
       <Form id="formSurvey" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionSurveyDetails" icon={<Icon as={ClipboardList} />} title="Survey Details">
-          <SurveyImageField surveyId={surveyId ?? 0} hasImage={survey?.hasImage === true} files={files} onChange={handleFiles} error={fileError} disabled={!access.canWrite} />
-          <FormGrid cols={3}>
-            <FormTextField
-              id="txtSurveyTitle"
-              control={control}
-              name="surveyTitle"
-              label="Survey Title"
-              required
-              autoFocus
-              disabled={!access.canWrite}
-              placeholder="Enter survey title"
-              maxLength={SURVEY_FIELD_LIMITS.surveyTitle}
-            />
-            <Show when={!isDefault}>
-              <Show
-                when={isEdit}
-                fallback={<FormSelect id="ddlEvent" control={control} name="eventId" label="Events" required clearable={false} disabled={picker.isLoading} placeholder="Select events" options={eventOptions(picker.data ?? [])} />}
-              >
-                <InputField id="txtEventName" name="txtEventName" label="Events" placeholder="Select events" value={survey?.eventName ?? ''} disabled readOnly />
+          <Stack gap={5}>
+            <FormGrid cols={isDefault ? 1 : 2}>
+              <FormTextField
+                id="txtSurveyTitle"
+                control={control}
+                name="surveyTitle"
+                label="Survey Title"
+                required
+                autoFocus
+                disabled={!access.canWrite}
+                placeholder="Enter survey title"
+                maxLength={SURVEY_FIELD_LIMITS.surveyTitle}
+              />
+              <Show when={!isDefault}>
+                <Show
+                  when={isEdit}
+                  fallback={<FormSelect id="ddlEvent" control={control} name="eventId" label="Events" required clearable={false} disabled={picker.isLoading} placeholder="Select events" options={eventOptions(picker.data ?? [])} />}
+                >
+                  <InputField id="txtEventName" name="txtEventName" label="Events" placeholder="Select events" value={survey?.eventName ?? ''} disabled readOnly />
+                </Show>
               </Show>
-            </Show>
-          </FormGrid>
+            </FormGrid>
+            <SurveyImageField surveyId={surveyId ?? 0} hasImage={survey?.hasImage === true} files={files} onChange={handleFiles} error={fileError} disabled={!access.canWrite} />
+          </Stack>
         </FormSection>
         <FormSection id="sectionSurveyQuestions" icon={<Icon as={CircleHelp} />} title="Questions">
           <Stack gap={4}>

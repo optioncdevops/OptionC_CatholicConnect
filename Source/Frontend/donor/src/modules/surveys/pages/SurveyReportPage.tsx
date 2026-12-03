@@ -3,8 +3,8 @@ import { ClipboardList, FileSpreadsheet, Printer } from '@app/components/icons/f
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/formControls'
-import { Fact, FilterBar, Grid, PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, EmptyState, Icon, PageSpinner, PrimaryCard, Skeleton, Tooltip } from '@app/components/ui'
+import { Fact, FilterBar, Grid, PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
+import { Alert, Button, EmptyState, Icon, PageSpinner, SecondaryCard, Skeleton, Tooltip } from '@app/components/ui'
 import { downloadBlob } from '@app/utilities/downloadFile'
 import { idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import { useExportSurveyReport, useReportSurveys, useSurveyReportSummary } from '../hooks/useSurveys'
@@ -70,6 +70,7 @@ export default function SurveyReportPage() {
   return (
     <Stack gap={4}>
       <PageHeader id="txtPageTitle" title={pageTitle} />
+      <PagePanel>
       <Show when={loadError}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(loadError)}</Alert>
       </Show>
@@ -121,7 +122,7 @@ export default function SurveyReportPage() {
         <Skeleton height="lg" />
       </Show>
       {view.data && respondentFilter && (
-        <PrimaryCard id="cardSurveyReport" title={view.data.surveyTitle}>
+        <SecondaryCard id="cardSurveyReport" title={view.data.surveyTitle}>
           <Stack gap={4}>
             <Grid cols={3}>
               <Fact id="txtReportSurveyTitle" label="Survey Title" value={view.data.surveyTitle} />
@@ -138,8 +139,9 @@ export default function SurveyReportPage() {
               />
             ))}
           </Stack>
-        </PrimaryCard>
+        </SecondaryCard>
       )}
+      </PagePanel>
     </Stack>
   )
   //#endregion

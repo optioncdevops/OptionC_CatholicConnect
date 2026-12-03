@@ -702,7 +702,7 @@ const DatePickerInner: React.FC<DatePickerInnerProps> = ({
                   tabIndex={CALENDAR_POPUP_TAB_INDEX}
                   disabled={!canGoPrev}
                   className={cn(
-                    "flex h-7 w-7 items-center justify-center rounded-full text-secondary-500 hover:bg-secondary-100 hover:text-secondary-900 dark:hover:bg-secondary-800",
+                    "flex h-7 w-7 items-center justify-center rounded-full text-fg-muted hover:bg-primary-50 hover:text-fg dark:hover:bg-primary-950",
                     !canGoPrev && "pointer-events-none opacity-40",
                   )}
                   onClick={goPrev}
@@ -714,13 +714,13 @@ const DatePickerInner: React.FC<DatePickerInnerProps> = ({
                     decorative
                   />
                 </button>
-                <div className="flex items-center gap-1 text-[13px] font-medium text-secondary-900 dark:text-secondary-50">
+                <div className="flex items-center gap-1 text-[13px] font-medium text-fg">
                   <button
                     type="button"
                     tabIndex={CALENDAR_POPUP_TAB_INDEX}
-                    className={`rounded-lg px-2 py-1 transition-colors hover:bg-secondary-100 dark:hover:bg-secondary-800 ${
+                    className={`rounded-lg px-2 py-1 transition-colors hover:bg-primary-50 dark:hover:bg-primary-950 ${
                       viewMode === "month"
-                        ? "bg-secondary-100 text-secondary-900 dark:bg-secondary-800"
+                        ? "bg-primary-50 text-fg dark:bg-primary-950"
                         : ""
                     }`}
                     onClick={() =>
@@ -734,9 +734,9 @@ const DatePickerInner: React.FC<DatePickerInnerProps> = ({
                   <button
                     type="button"
                     tabIndex={CALENDAR_POPUP_TAB_INDEX}
-                    className={`rounded-lg px-2 py-1 transition-colors hover:bg-secondary-100 dark:hover:bg-secondary-800 ${
+                    className={`rounded-lg px-2 py-1 transition-colors hover:bg-primary-50 dark:hover:bg-primary-950 ${
                       viewMode === "year"
-                        ? "bg-secondary-100 text-secondary-900 dark:bg-secondary-800"
+                        ? "bg-primary-50 text-fg dark:bg-primary-950"
                         : ""
                     }`}
                     onClick={() => {
@@ -762,7 +762,7 @@ const DatePickerInner: React.FC<DatePickerInnerProps> = ({
                   tabIndex={CALENDAR_POPUP_TAB_INDEX}
                   disabled={!canGoNext}
                   className={cn(
-                    "flex h-7 w-7 items-center justify-center rounded-full text-secondary-500 hover:bg-secondary-100 hover:text-secondary-900 dark:hover:bg-secondary-800",
+                    "flex h-7 w-7 items-center justify-center rounded-full text-fg-muted hover:bg-primary-50 hover:text-fg dark:hover:bg-primary-950",
                     !canGoNext && "pointer-events-none opacity-40",
                   )}
                   onClick={goNext}
@@ -778,7 +778,7 @@ const DatePickerInner: React.FC<DatePickerInnerProps> = ({
 
               {viewMode === "day" && (
                 <>
-                  <div className="mb-1 grid grid-cols-7 gap-1 text-center text-[11px] font-medium uppercase tracking-wide text-secondary-400">
+                  <div className="mb-1 grid grid-cols-7 gap-1 text-center text-[11px] font-medium uppercase tracking-wide text-fg-subtle">
                     {weekdayLabels.map((d) => (
                       <div key={d}>{d}</div>
                     ))}
@@ -791,7 +791,7 @@ const DatePickerInner: React.FC<DatePickerInnerProps> = ({
                         "flex h-8 w-8 items-center justify-center rounded-full transition-colors";
 
                       let colorClasses =
-                        "text-secondary-700 hover:bg-secondary-100 dark:text-secondary-100 dark:hover:bg-secondary-800";
+                        "text-fg hover:bg-primary-50 dark:text-fg dark:hover:bg-primary-950";
 
                       const isBeforeMin =
                         !!minDateValue && day.date < minDateValue;
@@ -804,14 +804,14 @@ const DatePickerInner: React.FC<DatePickerInnerProps> = ({
 
                       if (!day.inCurrentMonth) {
                         colorClasses =
-                          "text-secondary-300 hover:bg-secondary-50 dark:text-secondary-600 dark:hover:bg-secondary-800/60";
+                          "text-fg-subtle hover:bg-primary-50 dark:text-fg-subtle dark:hover:bg-primary-950/60";
                       }
 
                       if (day.isSelected) {
                         colorClasses =
                           "bg-primary-600 text-white hover:bg-primary-700 dark:bg-primary-500 dark:hover:bg-primary-600";
                       } else if (day.isToday) {
-                        colorClasses += " border border-primary-500/60";
+                        colorClasses += " font-semibold text-primary-700 ring-1 ring-primary-500 ring-inset dark:text-primary-300";
                       }
 
                       if (isDisabled) {
@@ -865,7 +865,7 @@ const DatePickerInner: React.FC<DatePickerInnerProps> = ({
                             ? themePickerDayDisabledClass
                             : isSelected
                               ? "bg-primary-600 text-white"
-                              : "text-secondary-700 hover:bg-secondary-100 dark:text-secondary-100 dark:hover:bg-secondary-800",
+                              : "text-fg hover:bg-primary-50 dark:text-fg dark:hover:bg-primary-950",
                         )}
                         onClick={() => {
                           if (isMonthDisabled) {return;}
@@ -895,7 +895,7 @@ const DatePickerInner: React.FC<DatePickerInnerProps> = ({
                     );
 
                     let classes =
-                      "rounded-xl px-2 py-1.5 text-center transition-colors text-secondary-700 hover:bg-secondary-100 dark:text-secondary-100 dark:hover:bg-secondary-800";
+                      "rounded-xl px-2 py-1.5 text-center transition-colors text-fg hover:bg-primary-50 dark:text-fg dark:hover:bg-primary-950";
 
                     if (isYearDisabled) {
                       classes = cn(
@@ -906,7 +906,7 @@ const DatePickerInner: React.FC<DatePickerInnerProps> = ({
                       classes =
                         "rounded-xl px-2 py-1.5 text-center transition-colors bg-primary-600 text-white";
                     } else if (isCurrentYear) {
-                      classes += " border border-primary-500/60";
+                      classes += " font-semibold text-primary-700 ring-1 ring-primary-500 ring-inset dark:text-primary-300";
                     }
 
                     return (
@@ -935,7 +935,7 @@ const DatePickerInner: React.FC<DatePickerInnerProps> = ({
                     <button
                       type="button"
                       tabIndex={CALENDAR_POPUP_TAB_INDEX}
-                      className="rounded-md border border-secondary-300 px-3 py-1 font-medium text-secondary-700 transition-colors hover:bg-secondary-100 hover:text-secondary-900 dark:border-secondary-600 dark:text-secondary-300 dark:hover:bg-secondary-800"
+                      className="rounded-md border border-line-strong px-3 py-1 font-medium text-fg transition-colors hover:bg-primary-50 hover:text-fg dark:border-line-strong dark:text-fg-subtle dark:hover:bg-primary-950"
                       onClick={handleClear}
                     >
                       Clear

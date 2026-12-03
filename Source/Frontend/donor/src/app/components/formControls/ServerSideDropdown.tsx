@@ -708,7 +708,7 @@ const ServerSideDropdownInner = <
           <div className="flex flex-col">
             <span>{opt.label}</span>
             {opt.description && (
-              <span className="text-xs text-secondary-500 dark:text-secondary-400">
+              <span className="text-xs text-fg-muted">
                 {opt.description}
               </span>
             )}
@@ -880,7 +880,7 @@ const ServerSideDropdownInner = <
                     )}
                   </div>
                   {minSearchChars > 0 && (
-                    <p className="mt-1 text-[11px] text-secondary-400 dark:text-secondary-500">
+                    <p className="mt-1 text-[11px] text-fg-subtle dark:text-fg-muted">
                       {`Server search after ${minSearchChars} character${
                         minSearchChars > 1 ? "s" : ""
                       }.`}
@@ -898,7 +898,7 @@ const ServerSideDropdownInner = <
                       {[...Array(4)].map((_, idx) => (
                         <div
                           key={idx}
-                          className="h-8 animate-pulse rounded-md bg-secondary-100 dark:bg-secondary-700"
+                          className="h-8 animate-pulse rounded-md bg-primary-50 dark:bg-surface-raised"
                         />
                       ))}
                     </div>
@@ -910,7 +910,7 @@ const ServerSideDropdownInner = <
                     !meetsSearchThreshold && (
                       <div
                         className={cn(
-                          "px-3 py-3 text-center text-secondary-500",
+                          "px-3 py-3 text-center text-fg-muted",
                           themeFormControlTextClass,
                         )}
                       >
@@ -998,7 +998,7 @@ const ServerSideDropdownInner = <
                   {showEmptyState && (
                     <div
                       className={cn(
-                        "px-3 py-3 text-center text-secondary-500",
+                        "px-3 py-3 text-center text-fg-muted",
                         themeFormControlTextClass,
                       )}
                     >
@@ -1011,7 +1011,7 @@ const ServerSideDropdownInner = <
                     className="px-3 py-2 text-center text-xs"
                   >
                     {isLoadingMore && !isLoadingInitial && (
-                      <div className="inline-flex items-center gap-2 text-secondary-500 dark:text-secondary-400">
+                      <div className="inline-flex items-center gap-2 text-fg-muted">
                         <AppIcon
                           name="loader2"
                           size="controlField"
@@ -1021,17 +1021,17 @@ const ServerSideDropdownInner = <
                       </div>
                     )}
                     {!isLoadingMore && hasMore && !isLoadingInitial && (
-                      <span className="text-secondary-400 dark:text-secondary-500">
+                      <span className="text-fg-subtle dark:text-fg-muted">
                         Keep scrolling to load more
                       </span>
                     )}
                     {!hasMore && !isLoadingInitial && optionCount > 0 && (
-                      <span className="text-secondary-400 dark:text-secondary-500">
+                      <span className="text-fg-subtle dark:text-fg-muted">
                         End of list
                       </span>
                     )}
                     {!isLoadingInitial && (
-                      <div className="mt-1 text-[11px] text-secondary-400 dark:text-secondary-500">
+                      <div className="mt-1 text-[11px] text-fg-subtle dark:text-fg-muted">
                         {totalCount
                           ? `Showing ${startIndex}-${endIndex} of ${totalCount}`
                           : `Showing ${startIndex}-${endIndex}`}
@@ -1047,7 +1047,7 @@ const ServerSideDropdownInner = <
         {helperText && !mergedError && (
           <p
             id={helperId}
-            className="text-xs text-secondary-500 dark:text-secondary-400"
+            className="text-xs text-fg-muted"
           >
             {helperText}
           </p>
