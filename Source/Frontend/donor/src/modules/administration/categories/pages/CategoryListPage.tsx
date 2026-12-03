@@ -13,7 +13,7 @@ import type { Category, CategoryListQuery } from '../types/Category.types'
 import { CATEGORY_PATHS, canChangeCategory, categoryStatusLabel, categoryStatusTone, toPageQuery, toStatusInput } from '../utils/categoryUtils'
 import { CategoryFormModal } from './partials/CategoryFormModal'
 
-const PAGE_TITLE = 'Charitable Organization Donation'
+const PAGE_TITLE = 'Charitable Donation'
 
 /** The category dialog: closed, or open for an add (`category` null) or an edit. */
 interface DialogState {
@@ -28,7 +28,7 @@ interface StatusChange {
 }
 
 /**
- * Charitable Organization Donation (`/charitable-organization-donation`, Admin; legacy category grid): the donation categories of the
+ * Charitable Donation (`/charitable-organization-donation`, Admin; legacy category grid): the donation categories of the
  * organisation and the global "General", paged, searched (name) and sorted by name on the server, each with its Status (Active or Inactive,
  * owner reviews 2026-12-01 and 2026-12-02). Add and Edit open a dialog; Activate, Deactivate and Delete ask first. Every row of the organisation,
  * Active or Inactive, has Edit, Activate or Deactivate, and Delete; the global row has no action. A deleted category leaves the list.
