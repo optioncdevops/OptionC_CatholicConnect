@@ -11,4 +11,6 @@ export const eventRoutes: RouteObject[] = [
   { path: 'events/new', lazy: formPage },
   { path: 'events/:id', lazy: async () => ({ Component: (await import('../pages/EventViewPage')).default }) },
   { path: 'events/:id/edit', lazy: formPage },
+  // A bookmarkable tab address (`/events/:id/checklist`) is sent to the tab page with `?eventId=:id`.
+  { path: 'events/:id/:tab', lazy: async () => ({ Component: (await import('../pages/EventTabRedirectPage')).default }) },
 ]

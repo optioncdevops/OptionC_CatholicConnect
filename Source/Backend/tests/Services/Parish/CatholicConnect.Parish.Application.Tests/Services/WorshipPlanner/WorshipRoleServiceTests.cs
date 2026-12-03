@@ -44,7 +44,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.WorshipPlanner
             Assert.Equal([nameof(IWorshipRoleRepository.GetListAsync)], _repository.Calls);
         }
 
-        /// <summary>A new role (id 0) answers Created with "Saved Successfully." and the new identifier, the first id of the table included.</summary>
+        /// <summary>A new role (id 0) answers Created with "Saved successfully." and the new identifier, the first id of the table included.</summary>
         /// <param name="newId">The new identifier.</param>
         /// <returns>A task.</returns>
         [Theory]
@@ -64,7 +64,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.WorshipPlanner
             Assert.Equal([nameof(IWorshipRoleRepository.SaveAsync)], _repository.Calls);
         }
 
-        /// <summary>A renamed role (positive id, Done) answers Success with "Updated Successfully." and no identifier.</summary>
+        /// <summary>A renamed role (positive id, Done) answers Success with "Updated successfully." and no identifier.</summary>
         /// <returns>A task.</returns>
         [Fact]
         public async Task SaveRoleAsync_Renamed_ReturnsUpdated()
@@ -75,7 +75,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.WorshipPlanner
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(ErrorMessages.UpdatedSuccessfully, result.StatusMessage);
-            Assert.Equal("Updated Successfully.", result.StatusMessage);
+            Assert.Equal("Updated successfully.", result.StatusMessage);
             Assert.Null(result.ResultData);
             Assert.Same(input, _repository.ReceivedArgument);
         }
@@ -134,7 +134,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.WorshipPlanner
             Assert.All(results, result => Assert.Null(result.ResultData));
         }
 
-        /// <summary>A done delete answers Success with "Deleted Successfully." and passes the identifier.</summary>
+        /// <summary>A done delete answers Success with "Deleted successfully." and passes the identifier.</summary>
         /// <returns>A task.</returns>
         [Fact]
         public async Task DeleteRoleAsync_Done_ReturnsDeletedAndPassesTheId()

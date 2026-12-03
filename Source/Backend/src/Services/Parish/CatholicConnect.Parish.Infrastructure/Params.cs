@@ -1989,6 +1989,45 @@ namespace CatholicConnect.Parish.Infrastructure
             /// <summary>Whether the provider activated the account (bit).</summary>
             public const string IsCardEnabled = "@IsCardEnabled";
 
+            /// <summary>The Application Key of the parish's store product at MattMoney (write-only).</summary>
+            public const string AppKey = "@AppKey";
+
+            /// <summary>Whether the account takes bank accounts (eCheck).</summary>
+            public const string IsAchEnabled = "@IsAchEnabled";
+
+            /// <summary>The payment method of an attempt: 1 Card, 2 eCheck (tinyint).</summary>
+            public const string MethodType = "@MethodType";
+
+            /// <summary>The card type: 1 American Express, 2 Discover, 3 MasterCard, 4 Visa (tinyint).</summary>
+            public const string CardType = "@CardType";
+
+            /// <summary>The last 4 digits of the card or account (char(4)); the full number is never stored.</summary>
+            public const string Last4 = "@Last4";
+
+            /// <summary>The card expiry month (tinyint).</summary>
+            public const string ExpirationMonth = "@ExpirationMonth";
+
+            /// <summary>The card expiry year (smallint).</summary>
+            public const string ExpirationYear = "@ExpirationYear";
+
+            /// <summary>The bank account holder type: 0 Personal, 1 Business (tinyint).</summary>
+            public const string AchHolderType = "@AchHolderType";
+
+            /// <summary>The holder's first name (nvarchar(32)).</summary>
+            public const string HolderFirstName = "@HolderFirstName";
+
+            /// <summary>The holder's last name (nvarchar(32)).</summary>
+            public const string HolderLastName = "@HolderLastName";
+
+            /// <summary>MattMoney's token of the stored account (varchar(25)).</summary>
+            public const string Token = "@Token";
+
+            /// <summary>MattMoney's second token (varchar(25)).</summary>
+            public const string TokenSf = "@TokenSf";
+
+            /// <summary>MattMoney's fuzeID of the sale (bigint).</summary>
+            public const string FuzeId = "@FuzeId";
+
             /// <summary>Whether the call comes from the provider's settings push (bit).</summary>
             public const string FromProvider = "@FromProvider";
 

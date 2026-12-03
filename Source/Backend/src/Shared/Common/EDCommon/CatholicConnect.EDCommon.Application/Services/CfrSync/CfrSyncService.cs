@@ -19,7 +19,7 @@ namespace CatholicConnect.EDCommon.Application.Services.CfrSync
         /// Validation Details: The request must carry a user.
         /// Business Logic: The overall status is Failed when the latest push of a row was refused, Success when the organisation and its primary administrator were accepted, else Not Synced.
         /// Repository Interaction: Calls ICfrSyncRepository.GetCfrSyncStatusAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the overview; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the overview; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="query">The organisation.</param>
         /// <returns>ResultArgs containing the overview.</returns>
@@ -73,7 +73,7 @@ namespace CatholicConnect.EDCommon.Application.Services.CfrSync
         /// Validation Details: CfrSyncListQueryDTOValidator ran before the action; the request must carry a user.
         /// Business Logic: Paging, search and sort happen in SQL.
         /// Repository Interaction: Calls ICfrSyncRepository.GetCfrSyncListAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and a PagedResult; UnAuthorized; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and a PagedResult; UnAuthorized; InternalServerError (logged).
         /// </remarks>
         /// <param name="query">The organisation, paging, search and sort.</param>
         /// <returns>ResultArgs containing the page.</returns>
@@ -118,7 +118,7 @@ namespace CatholicConnect.EDCommon.Application.Services.CfrSync
         /// Validation Details: CfrSyncRunDTOValidator ran before the action; the request must carry a user; Enable CFR must be on (422); CFR.Sync must be configured (412).
         /// Business Logic: The organisation is sent first when it is not synced; then the chosen users, or the eligible users that are not synced yet (one batch of 50 per run). A user that already succeeded is skipped in a bulk run.
         /// Repository Interaction: Calls ICfrSyncRepository.GetCfrSyncStatusAsync().
-        /// Response Details: Success with "Synced With CFR Successfully." or "Already Synced With CFR."; UnAuthorized; NotFound; PreconditionFailed; UnprocessableEntity with the run result; InternalServerError (logged).
+        /// Response Details: Success with "Synced with CFR successfully." or "Already synced with CFR."; UnAuthorized; NotFound; PreconditionFailed; UnprocessableEntity with the run result; InternalServerError (logged).
         /// </remarks>
         /// <param name="input">The organisation and the optional users.</param>
         /// <returns>ResultArgs containing the run result.</returns>
@@ -335,9 +335,9 @@ namespace CatholicConnect.EDCommon.Application.Services.CfrSync
         /// Purpose: The Enable CFR switch of the CFR Sync tab.
         /// Request Flow: CfrSyncController.UpdateCfrEnabled() -> CfrSyncService.UpdateCfrEnabledAsync() -> ICfrSyncRepository.UpdateCfrEnabledAsync() and CfrSyncService.SyncOrganizationAsync().
         /// Validation Details: CfrEnableDTOValidator ran before the action; the request must carry a user; turning it on needs a primary administrator (422) and a configured CFR.Sync (412); nothing is saved when either is missing.
-        /// Business Logic: The save is kept when the push fails: the answer is 422 "Saved, But The CFR Sync Did Not Complete. Use Retry." Turning it off is ignored once the organisation is migrated.
+        /// Business Logic: The save is kept when the push fails: the answer is 422 "Saved, but the CFR sync did not complete. Use retry." Turning it off is ignored once the organisation is migrated.
         /// Repository Interaction: Calls ICfrSyncRepository.GetCfrSyncStatusAsync() and UpdateCfrEnabledAsync().
-        /// Response Details: Success with "Updated Successfully." (off) or "Synced With CFR Successfully." (on); UnAuthorized; NotFound; PreconditionFailed; UnprocessableEntity; InternalServerError (logged).
+        /// Response Details: Success with "Updated successfully." (off) or "Synced with CFR successfully." (on); UnAuthorized; NotFound; PreconditionFailed; UnprocessableEntity; InternalServerError (logged).
         /// </remarks>
         /// <param name="input">The organisation and the switch.</param>
         /// <returns>ResultArgs containing the run result.</returns>

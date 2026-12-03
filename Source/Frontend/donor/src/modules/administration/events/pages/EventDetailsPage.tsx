@@ -5,7 +5,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { FormActions } from '@app/components/form'
 import { Fact, Grid, PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, Icon, PageSpinner, ProgressBar } from '@app/components/ui'
+import { Alert, Button, Icon, PageSpinner, ProgressBar } from '@app/components/ui'
 import { Section, SectionPanel } from '@app/components/workspace'
 import { formatDate, toInputTime } from '@app/utilities/dateFormat'
 import { formatMoney } from '@app/utilities/money'
@@ -13,7 +13,7 @@ import { useSession } from '@app/stores/sessionStore'
 import { DonorEventImageTile } from '../components/DonorEventImageTile'
 import { useAddToWishlist, useDonorEventDetails, useRemoveFromWishlist } from '../hooks/useDonorEvents'
 import { DONOR_EVENT_PATHS, EVENT_ROLES, currentWishlistId, detailsStateOf, percentLabel, raisedPercent } from '../utils/donorEventUtils'
-import { EVENT_PATHS, eventStatusLabel, eventStatusTone } from '../utils/eventUtils'
+import { EVENT_PATHS, eventStatusLabel } from '../utils/eventUtils'
 
 const PAGE_TITLE = 'Event Details'
 
@@ -79,7 +79,7 @@ export default function EventDetailsPage() {
       {event && (
         <>
           <SectionPanel>
-            <Section id="secEventInfo" title={event.eventName} description="What the event is and how it is going" icon={<Icon as={CalendarDays} size="lg" />} actions={<Badge tone={eventStatusTone(event.statusId)}>{eventStatusLabel(event.statusId)}</Badge>}>
+            <Section id="secEventInfo" title={event.eventName} description="What the event is and how it is going" icon={<Icon as={CalendarDays} size="lg" />}>
               <Stack gap={4}>
                 <Grid cols={3}>
                   <Fact id="txtPostedBy" label="Posted By" value={event.organizationName} />

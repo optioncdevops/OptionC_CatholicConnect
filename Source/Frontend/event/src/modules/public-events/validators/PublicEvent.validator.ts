@@ -8,10 +8,10 @@ export const PUBLIC_EVENT_LIMITS = Object.freeze({
 
 /** The texts of the quantity rules (a preview of the API: the server prices and validates every line). */
 export const PUBLIC_EVENT_MESSAGES = Object.freeze({
-  eventRequired: 'Event Is Required.',
-  ticketRequired: 'Choose At Least One Ticket.',
-  quantityInvalid: 'Quantity Must Be A Whole Number Of Tickets, Zero Or More.',
-  quantityRemaining: 'Quantity Is More Than The Tickets Left.',
+  eventRequired: 'Event is required.',
+  ticketRequired: 'Choose at least one ticket.',
+  quantityInvalid: 'Quantity must be a whole number of tickets, zero or more.',
+  quantityRemaining: 'Quantity is more than the tickets left.',
 } as const)
 
 /** The text of a quantity outside the tickets per order of a ticket. */

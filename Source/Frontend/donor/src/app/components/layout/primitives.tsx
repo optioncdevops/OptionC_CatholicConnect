@@ -98,23 +98,25 @@ export function Show({ when, fallback = null, children }: { when: unknown; fallb
 
 /**
  * The filter row above a list or a form (Unified Directory look): the controls side by side, four to a row on a wide screen (three on a
- * large one, two on a medium one, one on a phone), each filling its column and lined up on the bottom edge of its field. No card around it.
+ * large one, two on a medium one, one on a phone), each filling its column and lined up on the top edge of its label (the buttons on the bottom edge of the input boxes). No card around it.
  */
 export function FilterBar({ actions, children }: { actions?: ReactNode; children?: ReactNode }) {
   // Donor (2026-11-25): four filters per row from a wide screen (xl) up, three on a large one, two on a tablet, on every page.
   // `actions` (Donor, 2026-11-25): the buttons of the filters, in the cell right after the last filter (the first cell of the next row when
-  // that row is full), at its start and lined up with the input boxes; on a phone a row of their own.
+  // that row is full), at its start and lined up with the input boxes; on a phone a row of their own. A filter field reserves no message line
+  // (2026-12-02, the diocese form controls), so the cell is as high as the input box (40 px), sits at the bottom of its row and is not lifted: its bottom edge is the box's. The fields
+  // line up at the top, so their labels share one line even beside a shorter control (a radio group).
   return (
-    <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {children}
-      {actions && <div className="flex min-h-9 flex-wrap items-center gap-2 md:mb-6.5">{actions}</div>}
+      {actions && <div className="flex min-h-10 flex-wrap items-center gap-2 self-end">{actions}</div>}
     </div>
   )
 }
 
-/** A button or a short note in a `FilterBar` cell, as high as a field (36 px) and lifted by the line every field reserves for its message (26 px), so it lines up with the input boxes beside it. */
+/** A button or a short note in a `FilterBar` cell, as high as an input box (40 px), so it lines up with the input boxes beside it (a filter field reserves no message line). */
 export function FilterAction({ children }: { children?: ReactNode }) {
-  return <div className="mb-6.5 flex h-9 items-center gap-2">{children}</div>
+  return <div className="flex h-10 items-center gap-2">{children}</div>
 }
 
 Show.displayName = 'Show'

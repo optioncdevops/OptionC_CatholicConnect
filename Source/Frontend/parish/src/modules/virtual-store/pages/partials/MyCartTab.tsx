@@ -12,18 +12,26 @@ import { useDebounce } from '@app/hooks/useDebounce'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useDeliveryFee } from '../../hooks/useStoreDelivery'
 import { useCart, useClearCart, usePlaceOrder, useShopOptions } from '../../hooks/useStoreOrders'
-import { useStartPayment } from '../../hooks/useStorePayment'
 import type { StoreCartFormValues } from '../../types/StoreOrders.types'
 import { newSubmissionKey } from '../../utils/storeInventoryUtils'
 import { STORE_FULFILMENT_OPTIONS } from '../../utils/storeDeliveryUtils'
 import { emptyStoreCartForm, toPlaceOrderInput } from '../../utils/storeOrdersUtils'
-import { effectivePaymentMode, goToHostedPage, isOnlineMode, paymentChoices, toStartPaymentInput } from '../../utils/storePaymentUtils'
+import { effectivePaymentMode, isOnlineMode, paymentChoices } from '../../utils/storePaymentUtils'
 import { moneyText } from '../../utils/storeSalesUtils'
 import { isValidDeliveryZip, storeCartSchema } from '../../validators/StoreDelivery.validator'
 import { STORE_FULFILMENT, STORE_ORDER_FIELD_LIMITS } from '../../validators/StoreOrders.validator'
 import { CartDeliverySection } from './CartDeliverySection'
 import { CartPaymentSection } from './CartPaymentSection'
-import { CartLineCard } from './CartLineCard'
+import { CartLinesTable } from './CartLinesTable'
+import { StorePayModal } from './StorePayModal'
+
+interface MyCartFormProps {
+  pageTitle: string
+  /** Called after an order was placed, so My Orders can open. */
+  onPlaced: () => void
+  /** Called with the new order when it is paid online: the payment dialog opens for it. */
+  onPayOrder: (orderId: number) => void
+}
 
 export interface MyCartTabProps {
   pageTitle: string
@@ -35,14 +43,13 @@ export interface MyCartTabProps {
  * My Cart: the items the member keeps for an order (the cart reserves nothing), with the quantity of each, the totals and a note for the parish office. Place Order reserves the stock for
  * the hold time and the member collects and pays at the parish office (or, when the parish takes online payment, chooses Pay Online Now: the order is placed Awaiting Payment, Start Payment answers the hosted page address and the browser goes there to pay by card), or, when the parish delivers, chooses Delivery, gives an address and pays when the order arrives (the fee for the ZIP code is shown before placing). A retry of the same order carries the same key, so it cannot be placed twice.
  */
-export function MyCartTab({ pageTitle, onPlaced }: MyCartTabProps) {
+function MyCartForm({ pageTitle, onPlaced, onPayOrder }: MyCartFormProps) {
   //#region Hooks
   const options = useShopOptions()
   const ready = options.data?.orderingEnabled === true
   const cart = useCart(ready)
   const placeOrder = usePlaceOrder()
   const clearCart = useClearCart()
-  const startPayment = useStartPayment()
   //#endregion
 
   //#region States
@@ -71,16 +78,6 @@ export function MyCartTab({ pageTitle, onPlaced }: MyCartTabProps) {
   //#endregion
 
   //#region Handlers
-  const payOnline = async (orderId: number) => {
-    try {
-      const checkout = await startPayment.mutateAsync(toStartPaymentInput(orderId, newSubmissionKey()))
-      if (goToHostedPage(checkout.data)) return
-    } catch (e) {
-      notify.failure(pageTitle, e)
-    }
-    onPlaced()
-  }
-
   const onValid = async (values: StoreCartFormValues) => {
     setFormError(undefined)
     try {
@@ -89,7 +86,7 @@ export function MyCartTab({ pageTitle, onPlaced }: MyCartTabProps) {
       setSubmissionKey(newSubmissionKey())
       reset(emptyStoreCartForm())
       if (isOnlineMode(paymentMode) && placed.data.orderId !== null) {
-        await payOnline(placed.data.orderId)
+        onPayOrder(placed.data.orderId)
         return
       }
       onPlaced()
@@ -126,9 +123,7 @@ export function MyCartTab({ pageTitle, onPlaced }: MyCartTabProps) {
   return (
     <Stack gap={6}>
       <PrimaryCard id="cardCartLines" title="Items In Your Cart" description={`You pay online by card. An order that waits for its payment is held for ${String(options.data.paymentHoldMinutes)} minutes.`}>
-        <Stack gap={4}>
-          {cart.data.lines.map((line) => <CartLineCard key={line.itemId} line={line} currency={currency} pageTitle={pageTitle} />)}
-        </Stack>
+        <CartLinesTable lines={cart.data.lines} currency={currency} pageTitle={pageTitle} />
       </PrimaryCard>
       <Form id="formMyCart" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
         <Show when={!onlineReady}>
@@ -161,11 +156,36 @@ export function MyCartTab({ pageTitle, onPlaced }: MyCartTabProps) {
         <FormTextarea control={control} id="txtaCartNotes" name="notes" label="Note For The Parish Office" placeholder="Enter a note" rows={2} maxLength={STORE_ORDER_FIELD_LIMITS.orderNotes} />
         </FormSection>
         <FormActions>
-          <Button startIcon={<Icon as={Save} />} id="btnPlaceOrder" type="submit" variant="primary" loading={isSubmitting || startPayment.isPending} disabled={!onlineReady || totals.problemCount > 0 || (delivery && !feeData)}>Place Order And Pay</Button>
+          <Button startIcon={<Icon as={Save} />} id="btnPlaceOrder" type="submit" variant="primary" loading={isSubmitting} disabled={!onlineReady || totals.problemCount > 0 || (delivery && !feeData)}>Place Order And Pay</Button>
           <Button startIcon={<Icon as={Trash2} />} id="btnClearCart" variant="outline" onClick={() => { void clear() }} disabled={isSubmitting} loading={clearCart.isPending}>Clear Cart</Button>
         </FormActions>
       </Form>
     </Stack>
+  )
+  //#endregion
+}
+
+/**
+ * My Cart with its payment dialog: Place Order And Pay places the order Awaiting Payment and opens the dialog for it (the card or bank account is typed there and goes to the API
+ * only); closing the dialog, paid or not, opens My Orders, where an unpaid order still has Pay Now.
+ */
+export function MyCartTab({ pageTitle, onPlaced }: MyCartTabProps) {
+  //#region States
+  const [payOrderId, setPayOrderId] = useState<number>()
+  //#endregion
+
+  //#region Render
+  return (
+    <>
+      <MyCartForm pageTitle={pageTitle} onPlaced={onPlaced} onPayOrder={setPayOrderId} />
+      <StorePayModal
+        open={payOrderId !== undefined}
+        orderId={payOrderId ?? 0}
+        pageTitle={pageTitle}
+        onClose={() => { setPayOrderId(undefined); onPlaced() }}
+        onPaid={(result) => { setPayOrderId(undefined); notify.result(pageTitle, result); onPlaced() }}
+      />
+    </>
   )
   //#endregion
 }

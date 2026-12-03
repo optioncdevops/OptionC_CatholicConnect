@@ -163,13 +163,13 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12));
 
     #region List of a fresh organisation
     $l0 = Users '' $adminToken
-    Add-Case 'E12-10' 'The list of organisation A holds the Event Manager only, with the paged envelope and no password field' '200 Data Retrieved Successfully.; 1 row; totalCount 1; no password key' "$($l0.Status) $($l0.Message); $(@($l0.Data.items).Count) rows; total $($l0.Data.totalCount); $($l0.Raw.ToLower().Contains('password'))" ($l0.Status -eq 200 -and $l0.Message -ceq 'Data Retrieved Successfully.' -and @($l0.Data.items).Count -eq 1 -and $l0.Data.totalCount -eq 1 -and $l0.Data.items[0].isCurrentUser -eq $true -and $l0.Data.items[0].isHomeOrganization -eq $true -and -not $l0.Raw.ToLower().Contains('password'))
+    Add-Case 'E12-10' 'The list of organisation A holds the Event Manager only, with the paged envelope and no password field' '200 Data retrieved successfully.; 1 row; totalCount 1; no password key' "$($l0.Status) $($l0.Message); $(@($l0.Data.items).Count) rows; total $($l0.Data.totalCount); $($l0.Raw.ToLower().Contains('password'))" ($l0.Status -eq 200 -and $l0.Message -ceq 'Data retrieved successfully.' -and @($l0.Data.items).Count -eq 1 -and $l0.Data.totalCount -eq 1 -and $l0.Data.items[0].isCurrentUser -eq $true -and $l0.Data.items[0].isHomeOrganization -eq $true -and -not $l0.Raw.ToLower().Contains('password'))
     #endregion
 
     #region Create
     $c1 = Invoke-Api 'POST' 'User' 'SaveUser' '' @{ firstName = 'Ann-Marie'; lastName = "O'Brien Jr."; phone = '+91 (98765) 432-10'; email = $mail.ann; password = $passNew } $adminToken
     $annId = [int]$c1.Data
-    Add-Case 'E12-20' 'Add a user: 201, "Saved Successfully.", the new id; the password is not in the answer' '201; Saved Successfully.; id > 0' "$($c1.Status) $($c1.Message); $annId" ($c1.Status -eq 201 -and $c1.Message -ceq 'Saved Successfully.' -and $annId -gt 0 -and -not (Has $c1.Raw $passNew))
+    Add-Case 'E12-20' 'Add a user: 201, "Saved successfully.", the new id; the password is not in the answer' '201; Saved successfully.; id > 0' "$($c1.Status) $($c1.Message); $annId" ($c1.Status -eq 201 -and $c1.Message -ceq 'Saved successfully.' -and $annId -gt 0 -and -not (Has $c1.Raw $passNew))
     $ra = Row $mail.ann
     Add-Case 'E12-21' 'The row: OrgId of the caller (not a value of the request), IsEMSAccess 1, EMSRoleId 2, IsDMSAccess 0, DMSRoleId 0, not deleted, CreatedBy the caller, the names and the phone as sent' "$orgA|1|2|0|0|0|$adminId|Ann-Marie|O'Brien Jr.|+91 (98765) 432-10" $ra ($ra -ceq "$orgA|1|2|0|0|0|$adminId|Ann-Marie|O'Brien Jr.|+91 (98765) 432-10")
     $stored = Get-Scalar "SELECT CAST(CASE WHEN PasswordEncrypted IS NOT NULL AND dbo.fn_PasswordMatches(PasswordEncrypted, N'$passNew') = 1 AND Password IS NULL THEN 1 ELSE 0 END AS varchar(2)) FROM dbo.UserDetails WHERE Email = '$($mail.ann)'"
@@ -177,11 +177,11 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12));
     Add-Case 'E12-22' 'The password is stored encrypted (dbo.fn_PasswordMatches) and the new user signs in to the Event portal with it' 'stored 1; sign-in 200 with a token' "stored $stored; $($si.Status) token=$([bool]$si.Data.token)" ($stored -eq '1' -and $si.Status -eq 200 -and [bool]$si.Data.token)
     $dup1 = Invoke-Api 'POST' 'User' 'SaveUser' '' @{ firstName = 'Ann'; email = $mail.ann; password = $passNew } $adminToken
     $dup2 = Invoke-Api 'POST' 'User' 'SaveUser' '' @{ firstName = 'Ann'; email = $mail.ann.ToUpper(); password = $passNew } $adminToken
-    Add-Case 'E12-23' 'The same e-mail again, in the same and in another letter case: 409 with the message, no second row' '409 x2 "An Account With This Email Already Exists."; 1 row' "$($dup1.Status) $($dup1.Message) | $($dup2.Status) $($dup2.Message); rows $(Cnt "SELECT COUNT(*) FROM dbo.UserDetails WHERE Email = '$($mail.ann)'")" ($dup1.Status -eq 409 -and $dup2.Status -eq 409 -and $dup1.Message -ceq 'An Account With This Email Already Exists.' -and $dup2.Message -ceq $dup1.Message -and (Cnt "SELECT COUNT(*) FROM dbo.UserDetails WHERE Email = '$($mail.ann)'") -eq 1)
+    Add-Case 'E12-23' 'The same e-mail again, in the same and in another letter case: 409 with the message, no second row' '409 x2 "An account with this email already exists."; 1 row' "$($dup1.Status) $($dup1.Message) | $($dup2.Status) $($dup2.Message); rows $(Cnt "SELECT COUNT(*) FROM dbo.UserDetails WHERE Email = '$($mail.ann)'")" ($dup1.Status -eq 409 -and $dup2.Status -eq 409 -and $dup1.Message -ceq 'An account with this email already exists.' -and $dup2.Message -ceq $dup1.Message -and (Cnt "SELECT COUNT(*) FROM dbo.UserDetails WHERE Email = '$($mail.ann)'") -eq 1)
     $dup3 = Invoke-Api 'POST' 'User' 'SaveUser' '' @{ firstName = 'Hijack'; lastName = 'Try'; email = $mail.adminB; password = $passNew } $adminToken
     $rowB1 = Row $mail.adminB
     $sib = SignIn $mail.adminB $passAdmin
-    Add-Case 'E12-24' 'The e-mail of an account of ANOTHER organisation: 409, the account is not taken over (same organisation, name, flags and password as before)' '409 "An Account With This Email Already Exists."; row unchanged; its owner still signs in' "$($dup3.Status) $($dup3.Message); same=$($rowB1 -ceq $rowB0); owner sign-in $($sib.Status)" ($dup3.Status -eq 409 -and $dup3.Message -ceq 'An Account With This Email Already Exists.' -and $rowB1 -ceq $rowB0 -and $sib.Status -eq 200)
+    Add-Case 'E12-24' 'The e-mail of an account of ANOTHER organisation: 409, the account is not taken over (same organisation, name, flags and password as before)' '409 "An account with this email already exists."; row unchanged; its owner still signs in' "$($dup3.Status) $($dup3.Message); same=$($rowB1 -ceq $rowB0); owner sign-in $($sib.Status)" ($dup3.Status -eq 409 -and $dup3.Message -ceq 'An account with this email already exists.' -and $rowB1 -ceq $rowB0 -and $sib.Status -eq 200)
     $mailBody = @{ firstName = 'Bob'; lastName = 'Stone'; phone = ''; email = $mail.bob; password = $passNew }
     $c2 = Invoke-Api 'POST' 'User' 'SaveUser' '' $mailBody $adminToken
     $bobId = [int]$c2.Data
@@ -202,37 +202,37 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12));
     function Good() { return @{ firstName = 'Val'; lastName = 'Idator'; phone = '9876543210'; email = "$tag.val$domain"; password = $passNew } }
     function With([string]$key, $value) { $b = Good; $b[$key] = $value; return $b }
     $bad = @(
-        (Bad 'first name empty' (With 'firstName' '') 'First Name Is Required And Must Be At Most 50 Characters.'),
-        (Bad 'first name 51' (With 'firstName' ('a' * 51)) 'First Name Is Required And Must Be At Most 50 Characters.'),
-        (Bad 'first name digits' (With 'firstName' 'Ann2') 'Names Can Contain Letters, Spaces, Apostrophes, Hyphens And Dots Only.'),
-        (Bad 'last name empty' (With 'lastName' '') 'Last Name Is Required And Must Be At Most 50 Characters.'),
-        (Bad 'last name 51' (With 'lastName' ('b' * 51)) 'Last Name Is Required And Must Be At Most 50 Characters.'),
-        (Bad 'last name symbol' (With 'lastName' 'Lee@') 'Names Can Contain Letters, Spaces, Apostrophes, Hyphens And Dots Only.'),
-        (Bad 'email empty' (With 'email' '') 'Email Must Be A Valid Email Address Of At Most 50 Characters.'),
-        (Bad 'email no at' (With 'email' 'not-an-email') 'Email Must Be A Valid Email Address Of At Most 50 Characters.'),
-        (Bad 'email 51' (With 'email' (('c' * 39) + '@example.com')) 'Email Must Be A Valid Email Address Of At Most 50 Characters.'),
-        (Bad 'phone 9 digits' (With 'phone' '987654321') 'Phone Number Must Have 10 To 15 Digits.'),
-        (Bad 'phone 16 digits' (With 'phone' '9876543210123456') 'Phone Number Must Have 10 To 15 Digits.'),
-        (Bad 'phone letters' (With 'phone' '98765x43210') 'Phone Number Must Have 10 To 15 Digits.'),
-        (Bad 'password empty' (With 'password' '') 'Password Is Required.'),
-        (Bad 'password 7' (With 'password' 'Abc1!ef') 'Password Must Be At Least 8 Characters.'),
-        (Bad 'password 41' (With 'password' ('Abc1!' + ('x' * 36))) 'Password Must Be At Most 40 Characters.'),
-        (Bad 'password no upper' (With 'password' 'abcdef1!x') 'Password Must Contain An Upper-Case Letter, A Lower-Case Letter, A Digit And A Special Character.'),
-        (Bad 'password no lower' (With 'password' 'ABCDEF1!X') 'Password Must Contain An Upper-Case Letter, A Lower-Case Letter, A Digit And A Special Character.'),
-        (Bad 'password no digit' (With 'password' 'Abcdefg!x') 'Password Must Contain An Upper-Case Letter, A Lower-Case Letter, A Digit And A Special Character.'),
-        (Bad 'password no special' (With 'password' 'Abcdefg1x') 'Password Must Contain An Upper-Case Letter, A Lower-Case Letter, A Digit And A Special Character.'))
+        (Bad 'first name empty' (With 'firstName' '') 'First name is required and must be at most 50 characters.'),
+        (Bad 'first name 51' (With 'firstName' ('a' * 51)) 'First name is required and must be at most 50 characters.'),
+        (Bad 'first name digits' (With 'firstName' 'Ann2') 'Names can contain letters, spaces, apostrophes, hyphens and dots only.'),
+        (Bad 'last name empty' (With 'lastName' '') 'Last name is required and must be at most 50 characters.'),
+        (Bad 'last name 51' (With 'lastName' ('b' * 51)) 'Last name is required and must be at most 50 characters.'),
+        (Bad 'last name symbol' (With 'lastName' 'Lee@') 'Names can contain letters, spaces, apostrophes, hyphens and dots only.'),
+        (Bad 'email empty' (With 'email' '') 'Email must be a valid email address of at most 50 characters.'),
+        (Bad 'email no at' (With 'email' 'not-an-email') 'Email must be a valid email address of at most 50 characters.'),
+        (Bad 'email 51' (With 'email' (('c' * 39) + '@example.com')) 'Email must be a valid email address of at most 50 characters.'),
+        (Bad 'phone 9 digits' (With 'phone' '987654321') 'Phone number must have 10 to 15 digits.'),
+        (Bad 'phone 16 digits' (With 'phone' '9876543210123456') 'Phone number must have 10 to 15 digits.'),
+        (Bad 'phone letters' (With 'phone' '98765x43210') 'Phone number must have 10 to 15 digits.'),
+        (Bad 'password empty' (With 'password' '') 'Password is required.'),
+        (Bad 'password 7' (With 'password' 'Abc1!ef') 'Password must be at least 8 characters.'),
+        (Bad 'password 41' (With 'password' ('Abc1!' + ('x' * 36))) 'Password must be at most 40 characters.'),
+        (Bad 'password no upper' (With 'password' 'abcdef1!x') 'Password must contain an upper-case letter, a lower-case letter, a digit and a special character.'),
+        (Bad 'password no lower' (With 'password' 'ABCDEF1!X') 'Password must contain an upper-case letter, a lower-case letter, a digit and a special character.'),
+        (Bad 'password no digit' (With 'password' 'Abcdefg!x') 'Password must contain an upper-case letter, a lower-case letter, a digit and a special character.'),
+        (Bad 'password no special' (With 'password' 'Abcdefg1x') 'Password must contain an upper-case letter, a lower-case letter, a digit and a special character.'))
     $badFailed = @($bad | Where-Object { -not $_.Pass })
     $rowsAfter = Cnt "SELECT COUNT(*) FROM dbo.UserDetails WHERE Email LIKE N'$tag.%$domain'"
     Add-Case 'E12-30' 'Add: 19 invalid bodies (first name, last name, e-mail, phone, password rules) each answer 400 with the exact message of the rule; no row is written' '19 x 400 with the message; rows unchanged' "failed: $(($badFailed | ForEach-Object { "$($_.Name) -> $($_.Actual)" }) -join '; '); rows $rowsBefore -> $rowsAfter" ($badFailed.Count -eq 0 -and $rowsBefore -eq $rowsAfter)
     $upd400 = Invoke-Api 'PUT' 'User' 'UpdateUser' "id=$annId" @{ firstName = ''; phone = '12' } $adminToken
     $pw400 = Invoke-Api 'PUT' 'User' 'SetUserPassword' "id=$annId" @{ password = 'weakpass' } $adminToken
     $pw400b = Invoke-Api 'PUT' 'User' 'SetUserPassword' "id=$annId" @{ password = '' } $adminToken
-    Add-Case 'E12-31' 'Update with an empty first name and a short phone, and Set Password with a weak and an empty password: 400 with the rule messages' '400 x3' "$($upd400.Status) [$($upd400.Message)] $(VS $pw400) $(VS $pw400b)" ($upd400.Status -eq 400 -and (V $pw400 'Password Must Contain An Upper-Case Letter, A Lower-Case Letter, A Digit And A Special Character.') -and (V $pw400b 'Password Is Required.'))
+    Add-Case 'E12-31' 'Update with an empty first name and a short phone, and Set Password with a weak and an empty password: 400 with the rule messages' '400 x3' "$($upd400.Status) [$($upd400.Message)] $(VS $pw400) $(VS $pw400b)" ($upd400.Status -eq 400 -and (V $pw400 'Password must contain an upper-case letter, a lower-case letter, a digit and a special character.') -and (V $pw400b 'Password is required.'))
     $paging = @((Users 'pageNumber=0' $adminToken), (Users 'pageSize=0' $adminToken), (Users 'pageSize=101' $adminToken), (Users 'sortBy=a;drop' $adminToken))
     Add-Case 'E12-32' 'List: page 0, page size 0, page size 101 and a sort column with a semicolon answer 400' '400 x4' (($paging | ForEach-Object { $_.Status }) -join ' ') (@($paging | Where-Object { $_.Status -ne 400 }).Count -eq 0)
     $ids = @((Invoke-Api 'GET' 'User' 'GetUserById' 'id=0' $null $adminToken), (Invoke-Api 'GET' 'User' 'GetUserById' 'id=-5' $null $adminToken),
         (Invoke-Api 'PUT' 'User' 'UpdateUser' 'id=0' @{ firstName = 'Ok'; lastName = 'Ok' } $adminToken), (Invoke-Api 'PUT' 'User' 'SetUserPassword' 'id=-1' @{ password = $passReset } $adminToken), (Invoke-Api 'DELETE' 'User' 'DeleteUser' 'id=0' $null $adminToken))
-    Add-Case 'E12-33' 'An id below 1 (0 or negative) on GetUserById, UpdateUser, SetUserPassword and DeleteUser answers 400 "User Is Invalid."' '400 x5 with the message' (($ids | ForEach-Object { "$($_.Status) $($_.Message)" }) -join ' | ') (@($ids | Where-Object { $_.Status -ne 400 -or $_.Message -cne 'User Is Invalid.' }).Count -eq 0)
+    Add-Case 'E12-33' 'An id below 1 (0 or negative) on GetUserById, UpdateUser, SetUserPassword and DeleteUser answers 400 "User is invalid."' '400 x5 with the message' (($ids | ForEach-Object { "$($_.Status) $($_.Message)" }) -join ' | ') (@($ids | Where-Object { $_.Status -ne 400 -or $_.Message -cne 'User is invalid.' }).Count -eq 0)
     #endregion
 
     #region Read, update, set password
@@ -241,10 +241,10 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12));
     Add-Case 'E12-40' 'GetUserById of a user of the organisation: the fields of the form, no password' '200; userId,firstName,lastName,email,phone,isHomeOrganization,isCurrentUser,createdDate' "$($g.Status) $($g.Message); $gKeys" ($g.Status -eq 200 -and $gKeys -ceq 'userId,firstName,lastName,email,phone,isHomeOrganization,isCurrentUser,createdDate' -and $g.Data.email -ceq $mail.ann -and $g.Data.isCurrentUser -eq $false -and -not $g.Raw.ToLower().Contains('password'))
     $gb = Invoke-Api 'GET' 'User' 'GetUserById' "id=$adminBId" $null $adminToken
     $gn = Invoke-Api 'GET' 'User' 'GetUserById' 'id=2147483647' $null $adminToken
-    Add-Case 'E12-41' 'GetUserById of a user of another organisation, and of an id that does not exist: 404 "No Record Found." (never the data)' '404 x2' "$($gb.Status) $($gb.Message) | $($gn.Status) $($gn.Message)" ($gb.Status -eq 404 -and $gn.Status -eq 404 -and $gb.Message -ceq 'No Record Found.' -and $null -eq $gb.Data)
+    Add-Case 'E12-41' 'GetUserById of a user of another organisation, and of an id that does not exist: 404 "No record found." (never the data)' '404 x2' "$($gb.Status) $($gb.Message) | $($gn.Status) $($gn.Message)" ($gb.Status -eq 404 -and $gn.Status -eq 404 -and $gb.Message -ceq 'No record found.' -and $null -eq $gb.Data)
     $u1 = Invoke-Api 'PUT' 'User' 'UpdateUser' "id=$annId" @{ firstName = 'Anne'; lastName = 'Lee-Smith'; phone = '9876500000' } $adminToken
     $g2 = Invoke-Api 'GET' 'User' 'GetUserById' "id=$annId" $null $adminToken
-    Add-Case 'E12-42' 'Update the name and the phone: 200 "Updated Successfully."; read back; the e-mail and the organisation are unchanged' '200; Anne|Lee-Smith|9876500000; same e-mail' "$($u1.Status) $($u1.Message); $($g2.Data.firstName)|$($g2.Data.lastName)|$($g2.Data.phone) $($g2.Data.email)" ($u1.Status -eq 200 -and $u1.Message -ceq 'Updated Successfully.' -and $g2.Data.firstName -ceq 'Anne' -and $g2.Data.lastName -ceq 'Lee-Smith' -and $g2.Data.phone -ceq '9876500000' -and $g2.Data.email -ceq $mail.ann -and (Row $mail.ann).StartsWith("$orgA|1|2|0|0|0|"))
+    Add-Case 'E12-42' 'Update the name and the phone: 200 "Updated successfully."; read back; the e-mail and the organisation are unchanged' '200; Anne|Lee-Smith|9876500000; same e-mail' "$($u1.Status) $($u1.Message); $($g2.Data.firstName)|$($g2.Data.lastName)|$($g2.Data.phone) $($g2.Data.email)" ($u1.Status -eq 200 -and $u1.Message -ceq 'Updated successfully.' -and $g2.Data.firstName -ceq 'Anne' -and $g2.Data.lastName -ceq 'Lee-Smith' -and $g2.Data.phone -ceq '9876500000' -and $g2.Data.email -ceq $mail.ann -and (Row $mail.ann).StartsWith("$orgA|1|2|0|0|0|"))
     $u2 = Invoke-Api 'PUT' 'User' 'UpdateUser' "id=$annId" '{"firstName":"Anne","lastName":"Lee-Smith","phone":"9876500000","email":"changed@e2e.catholicconnect.local","orgId":999999}' $adminToken
     Add-Case 'E12-43' 'An e-mail or organisation in an update body is ignored (the e-mail never changes)' '200; e-mail unchanged' "$($u2.Status); $((Row $mail.ann)) / $(Get-Scalar "SELECT Email FROM dbo.UserDetails WHERE UserId = $annId")" ($u2.Status -eq 200 -and (Get-Scalar "SELECT Email FROM dbo.UserDetails WHERE UserId = $annId") -ceq $mail.ann)
     $ub = Invoke-Api 'PUT' 'User' 'UpdateUser' "id=$adminBId" @{ firstName = 'Hacked'; lastName = 'Hacked' } $adminToken
@@ -252,7 +252,7 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12));
     $p1 = Invoke-Api 'PUT' 'User' 'SetUserPassword' "id=$annId" @{ password = $passReset } $adminToken
     $oldIn = SignIn $mail.ann $passNew
     $newIn = SignIn $mail.ann $passReset
-    Add-Case 'E12-45' 'Set Password: 200 "Password Changed Successfully."; the old password no longer signs in, the new one does; the password is not in the answer' '200; old 401; new 200' "$($p1.Status) $($p1.Message); old $($oldIn.Status); new $($newIn.Status)" ($p1.Status -eq 200 -and $p1.Message -ceq 'Password Changed Successfully.' -and $oldIn.Status -eq 401 -and $newIn.Status -eq 200 -and -not (Has $p1.Raw $passReset))
+    Add-Case 'E12-45' 'Set Password: 200 "Password changed successfully."; the old password no longer signs in, the new one does; the password is not in the answer' '200; old 401; new 200' "$($p1.Status) $($p1.Message); old $($oldIn.Status); new $($newIn.Status)" ($p1.Status -eq 200 -and $p1.Message -ceq 'Password changed successfully.' -and $oldIn.Status -eq 401 -and $newIn.Status -eq 200 -and -not (Has $p1.Raw $passReset))
     $pb = Invoke-Api 'PUT' 'User' 'SetUserPassword' "id=$adminBId" @{ password = $passReset } $adminToken
     $stillB = SignIn $mail.adminB $passAdmin
     $hijack = SignIn $mail.adminB $passReset
@@ -279,7 +279,7 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12));
     $mp = Invoke-Api 'PUT' 'User' 'SetUserPassword' "id=$adminBId" @{ password = $passReset } $adminToken
     $md = Invoke-Api 'DELETE' 'User' 'DeleteUser' "id=$adminBId" $null $adminToken
     $mg = Invoke-Api 'GET' 'User' 'GetUserById' "id=$adminBId" $null $adminToken
-    Add-Case 'E12-55' 'A user who belongs to organisation A through a Ref_EventManagerDetails row (the sign-in of script 104 honours it) is listed with isHomeOrganization false; update, set password and delete answer 403 and change nothing; the form can read it' 'listed; 403 x3 "This User Belongs To Another Organization And Cannot Be Changed Here."; 200 read; row unchanged; its owner still signs in' "member=$([bool]$member) home=$($member.isHomeOrganization); $($mu.Status) $($mp.Status) $($md.Status); get $($mg.Status); same=$((Row $mail.adminB) -ceq $rowB0); owner $((SignIn $mail.adminB $passAdmin).Status)" ($member -and $member.isHomeOrganization -eq $false -and $mu.Status -eq 403 -and $mp.Status -eq 403 -and $md.Status -eq 403 -and $mu.Message -ceq 'This User Belongs To Another Organization And Cannot Be Changed Here.' -and $mg.Status -eq 200 -and $mg.Data.isHomeOrganization -eq $false -and (Row $mail.adminB) -ceq $rowB0 -and (SignIn $mail.adminB $passAdmin).Status -eq 200)
+    Add-Case 'E12-55' 'A user who belongs to organisation A through a Ref_EventManagerDetails row (the sign-in of script 104 honours it) is listed with isHomeOrganization false; update, set password and delete answer 403 and change nothing; the form can read it' 'listed; 403 x3 "This user belongs to another organization and cannot be changed here."; 200 read; row unchanged; its owner still signs in' "member=$([bool]$member) home=$($member.isHomeOrganization); $($mu.Status) $($mp.Status) $($md.Status); get $($mg.Status); same=$((Row $mail.adminB) -ceq $rowB0); owner $((SignIn $mail.adminB $passAdmin).Status)" ($member -and $member.isHomeOrganization -eq $false -and $mu.Status -eq 403 -and $mp.Status -eq 403 -and $md.Status -eq 403 -and $mu.Message -ceq 'This user belongs to another organization and cannot be changed here.' -and $mg.Status -eq 200 -and $mg.Data.isHomeOrganization -eq $false -and (Row $mail.adminB) -ceq $rowB0 -and (SignIn $mail.adminB $passAdmin).Status -eq 200)
     Invoke-Sql "DELETE FROM dbo.Ref_EventManagerDetails WHERE UserId = $adminBId AND OrgId = $orgA" | Out-Null
     $gone = Users 'pageSize=100' $adminToken
     Add-Case 'E12-56' 'Without the membership row the user of the other organisation is no longer listed in A and GetUserById answers 404' 'not listed; 404' "listed=$(@(Mails $gone) -contains $mail.adminB); $((Invoke-Api 'GET' 'User' 'GetUserById' "id=$adminBId" $null $adminToken).Status)" (@(Mails $gone) -notcontains $mail.adminB -and (Invoke-Api 'GET' 'User' 'GetUserById' "id=$adminBId" $null $adminToken).Status -eq 404)
@@ -287,7 +287,7 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12));
 
     #region Delete
     $self = Invoke-Api 'DELETE' 'User' 'DeleteUser' "id=$adminId" $null $adminToken
-    Add-Case 'E12-60' 'The caller cannot delete himself: 409 "You Cannot Delete Your Own Account."; he is not deleted and still signs in' '409; row not deleted; sign-in 200' "$($self.Status) $($self.Message); $((Row $mail.admin).Split('|')[5]); $((SignIn $mail.admin $passAdmin).Status)" ($self.Status -eq 409 -and $self.Message -ceq 'You Cannot Delete Your Own Account.' -and (Row $mail.admin).Split('|')[5] -eq '0' -and (SignIn $mail.admin $passAdmin).Status -eq 200)
+    Add-Case 'E12-60' 'The caller cannot delete himself: 409 "You cannot delete your own account."; he is not deleted and still signs in' '409; row not deleted; sign-in 200' "$($self.Status) $($self.Message); $((Row $mail.admin).Split('|')[5]); $((SignIn $mail.admin $passAdmin).Status)" ($self.Status -eq 409 -and $self.Message -ceq 'You cannot delete your own account.' -and (Row $mail.admin).Split('|')[5] -eq '0' -and (SignIn $mail.admin $passAdmin).Status -eq 200)
     $db = Invoke-Api 'DELETE' 'User' 'DeleteUser' "id=$adminBId" $null $adminToken
     Add-Case 'E12-61' 'Delete of a user of another organisation: 404, nothing deleted' '404; row unchanged' "$($db.Status) $($db.Message); same=$((Row $mail.adminB) -ceq $rowB0)" ($db.Status -eq 404 -and (Row $mail.adminB) -ceq $rowB0)
     $d1 = Invoke-Api 'DELETE' 'User' 'DeleteUser' "id=$bobId" $null $adminToken
@@ -295,11 +295,11 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12));
     $d1in = SignIn $mail.bob $passNew
     $d1list = Users 'pageSize=100' $adminToken
     $d1get = Invoke-Api 'GET' 'User' 'GetUserById' "id=$bobId" $null $adminToken
-    Add-Case 'E12-62' 'Delete a user: 200 "Deleted Successfully."; soft delete (IsDeleted 1, the row stays); he no longer signs in, is no longer listed and GetUserById answers 404' '200; IsDeleted 1; sign-in 401; not listed; 404' "$($d1.Status) $($d1.Message); deleted=$($d1row.Split('|')[5]); sign-in $($d1in.Status); listed=$(@(Mails $d1list) -contains $mail.bob); get $($d1get.Status)" ($d1.Status -eq 200 -and $d1.Message -ceq 'Deleted Successfully.' -and $d1row.Split('|')[5] -eq '1' -and $d1in.Status -eq 401 -and @(Mails $d1list) -notcontains $mail.bob -and $d1get.Status -eq 404)
+    Add-Case 'E12-62' 'Delete a user: 200 "Deleted successfully."; soft delete (IsDeleted 1, the row stays); he no longer signs in, is no longer listed and GetUserById answers 404' '200; IsDeleted 1; sign-in 401; not listed; 404' "$($d1.Status) $($d1.Message); deleted=$($d1row.Split('|')[5]); sign-in $($d1in.Status); listed=$(@(Mails $d1list) -contains $mail.bob); get $($d1get.Status)" ($d1.Status -eq 200 -and $d1.Message -ceq 'Deleted successfully.' -and $d1row.Split('|')[5] -eq '1' -and $d1in.Status -eq 401 -and @(Mails $d1list) -notcontains $mail.bob -and $d1get.Status -eq 404)
     $d2 = Invoke-Api 'DELETE' 'User' 'DeleteUser' "id=$bobId" $null $adminToken
-    Add-Case 'E12-63' 'Delete of an already deleted user: 404 "No Record Found."' '404' "$($d2.Status) $($d2.Message)" ($d2.Status -eq 404 -and $d2.Message -ceq 'No Record Found.')
+    Add-Case 'E12-63' 'Delete of an already deleted user: 404 "No record found."' '404' "$($d2.Status) $($d2.Message)" ($d2.Status -eq 404 -and $d2.Message -ceq 'No record found.')
     $dd = Invoke-Api 'POST' 'User' 'SaveUser' '' $mailBody $adminToken
-    Add-Case 'E12-64' 'Add with the e-mail of a deleted account: 409 "A Removed Account Uses This Email. Contact Support To Restore It."; no new row' '409; 1 row for the e-mail' "$($dd.Status) $($dd.Message); rows $(Cnt "SELECT COUNT(*) FROM dbo.UserDetails WHERE Email = '$($mail.bob)'")" ($dd.Status -eq 409 -and $dd.Message -ceq 'A Removed Account Uses This Email. Contact Support To Restore It.' -and (Cnt "SELECT COUNT(*) FROM dbo.UserDetails WHERE Email = '$($mail.bob)'") -eq 1)
+    Add-Case 'E12-64' 'Add with the e-mail of a deleted account: 409 "A removed account uses this email. Contact support to restore it."; no new row' '409; 1 row for the e-mail' "$($dd.Status) $($dd.Message); rows $(Cnt "SELECT COUNT(*) FROM dbo.UserDetails WHERE Email = '$($mail.bob)'")" ($dd.Status -eq 409 -and $dd.Message -ceq 'A removed account uses this email. Contact support to restore it.' -and (Cnt "SELECT COUNT(*) FROM dbo.UserDetails WHERE Email = '$($mail.bob)'") -eq 1)
     $pd = Invoke-Api 'PUT' 'User' 'SetUserPassword' "id=$bobId" @{ password = $passReset } $adminToken
     Add-Case 'E12-65' 'Set Password of a deleted user: 404' '404' "$($pd.Status)" ($pd.Status -eq 404)
     #endregion

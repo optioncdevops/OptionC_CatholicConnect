@@ -173,6 +173,73 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.StorePayment
             return [.. refunds];
         }
 
+        /// <summary>
+        /// Reads the MattMoney settings of the signed-in Admin's parish (never a key).
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the Payment Settings page.
+        /// Request Flow: IStorePaymentOfficeService.GetPaymentAccountAsync() -> StorePaymentRepository.GetAccountAsync() -> SQL Server.
+        /// Validation Details: None; the parish is UserContextData.ParishId.
+        /// Business Logic: The procedure answers flags only (HasOrgKey, HasAppKey), never a key.
+        /// Repository Interaction: Runs StoredProcedure.StorePaymentAccountManage with ActionId DefaultNumber.Two through IDapperHandler.QueryFirstOrDefaultAsync.
+        /// Response Details: The settings, or null for an unknown parish.
+        /// </remarks>
+        /// <returns>The settings, or null.</returns>
+        public async Task<StorePaymentAccountResult?> GetAccountAsync()
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Two, DbType.Int32);
+            parameters.Add(Params.Common.ParishId, userContext.ParishId, DbType.Int32);
+            var account = await dapperHandler.QueryFirstOrDefaultAsync<StorePaymentAccountResult>(StoredProcedure.StorePaymentAccountManage, parameters, CommandType.StoredProcedure);
+            return account;
+        }
+
+        /// <summary>
+        /// Reads the keys of the signed-in member's parish for a provider call.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Give the gateway the Organization Key and the Application Key of the parish before a charge.
+        /// Request Flow: IStorePaymentService.PayOrderAsync() -> StorePaymentRepository.GetProviderKeysAsync() -> SQL Server.
+        /// Validation Details: None; the parish is UserContextData.ParishId.
+        /// Business Logic: The keys are decrypted by the procedure with the passphrase of the settings; they never leave the server.
+        /// Repository Interaction: Runs StoredProcedure.StorePaymentAccountManage with ActionId DefaultNumber.One through IDapperHandler.QueryFirstOrDefaultAsync.
+        /// Response Details: The keys and the flags, or null when no Organization Key is saved.
+        /// </remarks>
+        /// <param name="input">The passphrase.</param>
+        /// <returns>The keys, or null.</returns>
+        public async Task<StorePaymentProviderKeyResult?> GetProviderKeysAsync(StorePaymentKeyQueryDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.One, DbType.Int32);
+            parameters.Add(Params.Common.ParishId, input.ParishId ?? userContext.ParishId, DbType.Int32);
+            parameters.Add(Params.StorePayment.EncryptionKey, input.EncryptionKey, DbType.String, size: StorePaymentLimits.OrgKeyMaxLength);
+            var keys = await dapperHandler.QueryFirstOrDefaultAsync<StorePaymentProviderKeyResult>(StoredProcedure.StorePaymentAccountManage, parameters, CommandType.StoredProcedure);
+            return keys;
+        }
+
+        /// <summary>
+        /// Finds the payment attempts that carry a MattMoney transaction reference.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The webhook names only MattMoney's reference; the store finds its attempt by it.
+        /// Request Flow: IStorePaymentWebhookService.ApplyWebhookAsync() -> StorePaymentRepository.FindByReferenceAsync() -> SQL Server.
+        /// Validation Details: None; the service checked the length.
+        /// Business Logic: The procedure reads one index; no parish scope (no user is signed in).
+        /// Repository Interaction: Runs StoredProcedure.StorePaymentFindByReference through IDapperHandler.QueryAsync.
+        /// Response Details: The attempts, empty when the reference is unknown.
+        /// </remarks>
+        /// <param name="input">The reference.</param>
+        /// <returns>The attempts.</returns>
+        public async Task<List<StorePaymentReferenceResult>> FindByReferenceAsync(StorePaymentReferenceDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.StorePayment.GatewayReference, input.GatewayReference, DbType.String, size: StorePaymentLimits.GatewayReferenceMaxLength);
+            var found = await dapperHandler.QueryAsync<StorePaymentReferenceResult>(StoredProcedure.StorePaymentFindByReference, parameters, CommandType.StoredProcedure);
+            return [.. found];
+        }
+
         #endregion GET Methods
 
         #region POST Methods
@@ -202,14 +269,14 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.StorePayment
         }
 
         /// <summary>
-        /// Saves the merchant account of the parish.
+        /// Saves the MattMoney settings of the parish.
         /// </summary>
         /// <remarks>
-        /// Purpose: Save the Account sub-tab.
-        /// Request Flow: IStorePaymentOfficeService.SavePaymentAccountAsync() -> IStorePaymentRepository.SaveAccountAsync() -> SQL Server.
+        /// Purpose: Save the Payment Settings (a copy of Donor's).
+        /// Request Flow: IStorePaymentOfficeService.SavePaymentAccountAsync() -> StorePaymentRepository.SaveAccountAsync() -> SQL Server.
         /// Validation Details: Parameter mapping only.
-        /// Business Logic: The key is encrypted in SQL Server with the passphrase of the settings; a null key keeps the saved key; only a boolean about the key is answered.
-        /// Repository Interaction: Runs StoredProcedure.StorePaymentManage with ActionId DefaultNumber.Three through IDapperHandler.QuerySingleAsync.
+        /// Business Logic: The keys are encrypted in SQL Server with the passphrase of the settings; a null key keeps the saved key; only booleans about the keys are answered; a MattMoney id of another parish is refused (-61).
+        /// Repository Interaction: Runs StoredProcedure.StorePaymentAccountManage with ActionId DefaultNumber.Three through IDapperHandler.QuerySingleAsync.
         /// Response Details: The outcome row.
         /// </remarks>
         /// <param name="input">The account and the passphrase.</param>
@@ -220,11 +287,11 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.StorePayment
             var parameters = Scope(DefaultNumber.Three);
             parameters.Add(Params.StorePayment.ProviderOrganizationId, input.ProviderOrganizationId, DbType.Int32);
             parameters.Add(Params.StorePayment.OrgKey, input.OrgKey, DbType.String, size: StorePaymentLimits.OrgKeyMaxLength);
+            parameters.Add(Params.StorePayment.AppKey, input.AppKey, DbType.String, size: StorePaymentLimits.OrgKeyMaxLength);
             parameters.Add(Params.StorePayment.EncryptionKey, input.EncryptionKey, DbType.String, size: StorePaymentLimits.OrgKeyMaxLength);
-            parameters.Add(Params.Common.IsActive, input.IsActive, DbType.Boolean);
             parameters.Add(Params.StorePayment.IsCardEnabled, input.IsCardEnabled, DbType.Boolean);
-            parameters.Add(Params.StorePayment.FromProvider, false, DbType.Boolean);
-            var outcome = await dapperHandler.QuerySingleAsync<StorePaymentAccountOutcomeResult>(StoredProcedure.StorePaymentManage, parameters, CommandType.StoredProcedure);
+            parameters.Add(Params.StorePayment.IsAchEnabled, input.IsAchEnabled, DbType.Boolean);
+            var outcome = await dapperHandler.QuerySingleAsync<StorePaymentAccountOutcomeResult>(StoredProcedure.StorePaymentAccountManage, parameters, CommandType.StoredProcedure);
             return outcome;
         }
 
@@ -273,6 +340,40 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.StorePayment
             parameters.Add(Params.StorePayment.PageExpiresAt, input.PageExpiresAt, DbType.DateTime2);
             parameters.Add(Params.StorePayment.FailureCode, input.FailureCode, DbType.Byte);
             var outcome = await dapperHandler.QuerySingleAsync<StorePaymentRecordResult>(StoredProcedure.StorePaymentManage, parameters, CommandType.StoredProcedure);
+            return outcome;
+        }
+
+        /// <summary>
+        /// Writes the payment method and MattMoney's fuzeID on a payment attempt of the signed-in member's parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Keep what a void or a refund through MattMoney needs (TransRefID, FuzeID, Token, the amount), as Donor does.
+        /// Request Flow: IStorePaymentService.PayOrderAsync() -> StorePaymentRepository.RecordMethodAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only; the procedure checks the ranges.
+        /// Business Logic: A NULL value keeps the stored one; only the attempt of the signed-in parish is written.
+        /// Repository Interaction: Runs StoredProcedure.StorePaymentMethodRecord through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The outcome row: 1 written, 0 unknown attempt, -11 a value out of range.
+        /// </remarks>
+        /// <param name="input">The attempt, the method and the fuzeID.</param>
+        /// <returns>The outcome.</returns>
+        public async Task<StoreOutcomeResult> RecordMethodAsync(StorePaymentMethodRecordDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ParishId, userContext.ParishId, DbType.Int32);
+            parameters.Add(Params.StorePayment.AttemptId, input.AttemptId, DbType.Int32);
+            parameters.Add(Params.StorePayment.MethodType, input.MethodType, DbType.Byte);
+            parameters.Add(Params.StorePayment.CardType, input.CardType, DbType.Byte);
+            parameters.Add(Params.StorePayment.Last4, input.Last4, DbType.AnsiStringFixedLength, size: StorePaymentLimits.Last4Length);
+            parameters.Add(Params.StorePayment.ExpirationMonth, input.ExpirationMonth, DbType.Byte);
+            parameters.Add(Params.StorePayment.ExpirationYear, input.ExpirationYear, DbType.Int16);
+            parameters.Add(Params.StorePayment.AchHolderType, input.AchHolderType, DbType.Byte);
+            parameters.Add(Params.StorePayment.HolderFirstName, input.HolderFirstName, DbType.String, size: StorePaymentLimits.HolderNameMaxLength);
+            parameters.Add(Params.StorePayment.HolderLastName, input.HolderLastName, DbType.String, size: StorePaymentLimits.HolderNameMaxLength);
+            parameters.Add(Params.StorePayment.Token, input.Token, DbType.AnsiString, size: StorePaymentLimits.TokenMaxLength);
+            parameters.Add(Params.StorePayment.TokenSf, input.TokenSf, DbType.AnsiString, size: StorePaymentLimits.TokenMaxLength);
+            parameters.Add(Params.StorePayment.FuzeId, input.FuzeId, DbType.Int64);
+            var outcome = await dapperHandler.QuerySingleAsync<StoreOutcomeResult>(StoredProcedure.StorePaymentMethodRecord, parameters, CommandType.StoredProcedure);
             return outcome;
         }
 

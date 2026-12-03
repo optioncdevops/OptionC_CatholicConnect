@@ -93,7 +93,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Post
 
         #region Comments
 
-        /// <summary>A saved comment answers Created with "Saved Successfully." and the new identifier, and passes the kind and the comment.</summary>
+        /// <summary>A saved comment answers Created with "Saved successfully." and the new identifier, and passes the kind and the comment.</summary>
         /// <param name="kind">The post kind.</param>
         /// <returns>A task.</returns>
         [Theory]
@@ -107,7 +107,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Post
 
             Assert.Equal(ErrorCodes.Created, result.StatusCode);
             Assert.Equal(ErrorMessages.SavedSuccessfully, result.StatusMessage);
-            Assert.Equal("Saved Successfully.", result.StatusMessage);
+            Assert.Equal("Saved successfully.", result.StatusMessage);
             Assert.Equal(12, result.ResultData);
             Assert.Same(input, _repository.ReceivedArgument);
             Assert.Equal([kind], _repository.Kinds);
@@ -133,7 +133,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Post
             Assert.Empty(_logger.Entries);
         }
 
-        /// <summary>A done comment edit answers Success with "Updated Successfully." and passes the kind and the edit.</summary>
+        /// <summary>A done comment edit answers Success with "Updated successfully." and passes the kind and the edit.</summary>
         /// <param name="kind">The post kind.</param>
         /// <returns>A task.</returns>
         [Theory]
@@ -146,7 +146,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Post
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(ErrorMessages.UpdatedSuccessfully, result.StatusMessage);
-            Assert.Equal("Updated Successfully.", result.StatusMessage);
+            Assert.Equal("Updated successfully.", result.StatusMessage);
             Assert.Null(result.ResultData);
             Assert.Same(input, _repository.ReceivedArgument);
             Assert.Equal([kind], _repository.Kinds);
@@ -168,7 +168,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Post
             Assert.Equal(ErrorMessages.NoRecordFound, missing.StatusMessage);
         }
 
-        /// <summary>A done comment delete answers Success with "Deleted Successfully." and passes the kind and the identifier.</summary>
+        /// <summary>A done comment delete answers Success with "Deleted successfully." and passes the kind and the identifier.</summary>
         /// <param name="kind">The post kind.</param>
         /// <returns>A task.</returns>
         [Theory]
@@ -179,7 +179,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Post
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(ErrorMessages.DeleteSuccess, result.StatusMessage);
-            Assert.Equal("Deleted Successfully.", result.StatusMessage);
+            Assert.Equal("Deleted successfully.", result.StatusMessage);
             Assert.Equal(3, _repository.ReceivedArgument);
             Assert.Equal([kind], _repository.Kinds);
         }
@@ -204,7 +204,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Post
 
         #region Reactions
 
-        /// <summary>A like or a dislike answers Success with "Saved Successfully." and passes the kind and the reaction.</summary>
+        /// <summary>A like or a dislike answers Success with "Saved successfully." and passes the kind and the reaction.</summary>
         /// <param name="kind">The post kind.</param>
         /// <returns>A task.</returns>
         [Theory]
@@ -240,7 +240,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Post
             Assert.Equal(ErrorMessages.NoRecordFound, result.StatusMessage);
         }
 
-        /// <summary>A removed reaction answers Success with "Deleted Successfully." and passes the kind and the post.</summary>
+        /// <summary>A removed reaction answers Success with "Deleted successfully." and passes the kind and the post.</summary>
         /// <param name="kind">The post kind.</param>
         /// <returns>A task.</returns>
         [Theory]

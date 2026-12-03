@@ -217,14 +217,14 @@ namespace CatholicConnect.Core.Tests
         [InlineData("Live", "/scalar")]
         [InlineData("Pilot", "/")]
         [InlineData("Pilot", "/scalar")]
-        public async Task MapApiHomeSetup_OutsideDevelopmentAndStaging_MapsNothing(string environmentName, string path)
+        public async Task MapApiHomeSetup_InLiveAndPilot_StillServesTheStartPageAndScalar(string environmentName, string path)
         {
             await using var app = await StartHomeHostAsync(environmentName, "Grant", "Grant");
             using var client = new HttpClient();
 
             using var response = await client.GetAsync(new Uri(AddressOf(app) + path));
 
-            Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         }
     }
 }

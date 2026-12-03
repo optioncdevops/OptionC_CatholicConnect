@@ -143,7 +143,7 @@ namespace CatholicConnect.Event.Application.Services.EventFile
         /// Business Logic: For each file the row is written first and the file saved second under a server-chosen name; a failed save removes the row; the limit of 10 images, the missing
         /// event and the Completed lock come from the procedure and stop the upload with their own message.
         /// Repository Interaction: Calls IEventFileRepository.AddImageAsync() and, after a failed save, DeleteImageAsync().
-        /// Response Details: Created with "Saved Successfully." and the new image ids; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
+        /// Response Details: Created with "Saved successfully." and the new image ids; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
         /// </remarks>
         /// <param name="eventId">The event identifier.</param>
         /// <param name="input">The files.</param>
@@ -222,7 +222,7 @@ namespace CatholicConnect.Event.Application.Services.EventFile
         /// Validation Details: EventLogoDTOValidator ran before the action (type, signature, size); the request must carry a user.
         /// Business Logic: The row is written first and the file saved second under a server-chosen name; a failed save restores the previous logo; the previous file is removed after a success.
         /// Repository Interaction: Calls IEventFileRepository.SetLogoAsync().
-        /// Response Details: Success with "Saved Successfully."; UnAuthorized; NotFound; Conflict for a Completed event; InternalServerError (logged).
+        /// Response Details: Success with "Saved successfully."; UnAuthorized; NotFound; Conflict for a Completed event; InternalServerError (logged).
         /// </remarks>
         /// <param name="eventId">The event identifier.</param>
         /// <param name="input">The file.</param>
@@ -307,7 +307,7 @@ namespace CatholicConnect.Event.Application.Services.EventFile
         /// Validation Details: The request must carry a user.
         /// Business Logic: The row is deleted first and the file second; a failed file delete is logged, not shown.
         /// Repository Interaction: Calls IEventFileRepository.DeleteImageAsync().
-        /// Response Details: Success with "Deleted Successfully."; UnAuthorized; NotFound; Conflict for a Completed event; InternalServerError (logged).
+        /// Response Details: Success with "Deleted successfully."; UnAuthorized; NotFound; Conflict for a Completed event; InternalServerError (logged).
         /// </remarks>
         /// <param name="eventId">The event identifier.</param>
         /// <param name="imageId">The image identifier.</param>

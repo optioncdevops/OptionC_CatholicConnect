@@ -2,7 +2,8 @@ import { Check, X, BookUser, MapPin, UserRound } from '@app/components/icons/fon
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormPhoneField, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormTextField, type Option, FormAddressLines } from '@app/components/form'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormSection } from '@app/components/form'
+import { FormPhoneField, FormRadioGroup, FormSelect, FormTextField, type Option } from '@app/components/formControls'
 import { Button, Icon, Modal } from '@app/components/ui'
 import { todayIsoDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -16,16 +17,19 @@ interface ImportRowModalProps {
   /** The e-mails of the other rows of the file. */
   otherEmails: readonly string[]
   stateOptions: Option[]
+  /** The Country choices (the value is the country name the template holds). */
+  countryOptions: Option[]
   pageTitle: string
   onSave: (values: DonorImportFields) => void
   onClose: () => void
 }
 
 /** The fields of the dialog; mounted only while a row is open, so every opening starts from that row. */
-function ImportRowForm({ row, otherEmails, stateOptions, pageTitle, onSave, onClose }: Omit<ImportRowModalProps, 'row'> & { row: DonorImportPreviewRow }) {
+function ImportRowForm({ row, otherEmails, stateOptions, countryOptions, pageTitle, onSave, onClose }: Omit<ImportRowModalProps, 'row'> & { row: DonorImportPreviewRow }) {
   //#region Form
   const stateCodes = stateOptions.map((option) => option.value)
-  const { control, handleSubmit } = useForm<DonorImportFields>({ resolver: zodResolver(donorImportRowSchema(stateCodes, otherEmails, todayIsoDate())), defaultValues: toImportFormValues(row) })
+  const countryNames = countryOptions.map((option) => option.value)
+  const { control, handleSubmit } = useForm<DonorImportFields>({ resolver: zodResolver(donorImportRowSchema(stateCodes, countryNames, otherEmails, todayIsoDate())), defaultValues: toImportFormValues(row) })
   //#endregion
 
   //#region Handlers
@@ -51,11 +55,15 @@ function ImportRowForm({ row, otherEmails, stateOptions, pageTitle, onSave, onCl
         </FormGrid>
       </FormSection>
       <FormSection id="sectionImportAddress" icon={<Icon as={MapPin} />} title="Physical Address">
-        <FormGrid cols={3}>
-          <FormAddressLines control={control} id="txtaImportAddress" name1="physicalAddress1" name2="physicalAddress2" label="Address" maxLength={DONOR_FIELD_LIMITS.address} />
+        <FormGrid cols={2}>
+          <FormTextField id="txtImportAddress1" control={control} name="physicalAddress1" label="Address 1" placeholder="Enter address line 1" maxLength={DONOR_FIELD_LIMITS.address} />
+          <FormTextField id="txtImportAddress2" control={control} name="physicalAddress2" label="Address 2" placeholder="Enter address line 2" maxLength={DONOR_FIELD_LIMITS.address} />
+        </FormGrid>
+        <FormGrid cols={4}>
           <FormTextField id="txtImportCity" control={control} name="physicalCity" label="City" placeholder="Enter city" maxLength={DONOR_FIELD_LIMITS.city} />
           <FormSelect id="ddlImportState" control={control} name="physicalState" label="State" placeholder="Select state" options={stateOptions} />
           <FormTextField id="txtImportZipCode" control={control} name="physicalZipCode" label="Zip Code" placeholder="Enter zip code" inputFormat="zip" />
+          <FormSelect id="ddlImportCountry" control={control} name="physicalCountry" label="Country" placeholder="Select country" options={countryOptions} />
         </FormGrid>
       </FormSection>
       <FormSection id="sectionImportOther" icon={<Icon as={BookUser} />} title="Education, Occupation And Interests">

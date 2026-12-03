@@ -220,8 +220,8 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.Announcement
         }
 
         [Theory]
-        [InlineData(AnnouncementSaveStatus.Done, ErrorCodes.Success, "Updated Successfully.")]
-        [InlineData(AnnouncementSaveStatus.NotFound, ErrorCodes.NotFound, "No Record Found.")]
+        [InlineData(AnnouncementSaveStatus.Done, ErrorCodes.Success, "Updated successfully.")]
+        [InlineData(AnnouncementSaveStatus.NotFound, ErrorCodes.NotFound, "No record found.")]
         [InlineData(AnnouncementSaveStatus.NotAuthor, ErrorCodes.Forbidden, "Only The Author Can Edit Or Delete This Announcement.")]
         [InlineData(AnnouncementSaveStatus.AudienceInvalid, ErrorCodes.UnprocessableEntity, "One Or More Selected Audiences Are Not Valid.")]
         [InlineData(AnnouncementSaveStatus.TitleExists, ErrorCodes.Conflict, "An Announcement With This Title Already Exists.")]
@@ -255,8 +255,8 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.Announcement
         }
 
         [Theory]
-        [InlineData(AnnouncementSaveStatus.Done, ErrorCodes.Success, "Deleted Successfully.")]
-        [InlineData(AnnouncementSaveStatus.NotFound, ErrorCodes.NotFound, "No Record Found.")]
+        [InlineData(AnnouncementSaveStatus.Done, ErrorCodes.Success, "Deleted successfully.")]
+        [InlineData(AnnouncementSaveStatus.NotFound, ErrorCodes.NotFound, "No record found.")]
         [InlineData(AnnouncementSaveStatus.NotAuthor, ErrorCodes.Forbidden, "Only The Author Can Edit Or Delete This Announcement.")]
         public async Task DeleteAnnouncementAsync_EveryOutcome_MapsItsStatusAndMessage(AnnouncementSaveStatus status, int code, string message)
         {

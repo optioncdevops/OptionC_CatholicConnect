@@ -66,9 +66,11 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Checklist
                 var task = grid.IsConsumed ? null : await grid.ReadFirstOrDefaultAsync<ChecklistTaskResult>();
                 var categories = grid.IsConsumed ? [] : await grid.ReadAsync<EventLookupResult>();
                 var contacts = grid.IsConsumed ? [] : await grid.ReadAsync<EventLookupResult>();
+                var users = grid.IsConsumed ? [] : await grid.ReadAsync<EventLookupResult>();
                 header?.Task = task;
                 header?.Categories = [.. categories];
                 header?.Contacts = [.. contacts];
+                header?.Users = [.. users];
                 return header;
             }, CommandType.StoredProcedure);
             return form;
@@ -105,6 +107,7 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Checklist
             parameters.Add(Params.Checklist.DueDate, ConversionHelper.ToDateOnlyNull(input.DueDate, EventLimits.DateFormat)?.ToDateTime(TimeOnly.MinValue), DbType.Date);
             parameters.Add(Params.Common.CategoryId, input.CategoryId, DbType.Int32);
             parameters.Add(Params.Checklist.AssignedContactId, input.AssignedContactId, DbType.Int32);
+            parameters.Add(Params.Checklist.AssignedUserId, input.AssignedUserId, DbType.Int32);
             parameters.Add(Params.Checklist.IsCompleted, input.IsCompleted, DbType.Boolean);
             parameters.Add(Params.Checklist.TaskStatus, input.TaskStatus, DbType.Byte);
             var outcome = await dapperHandler.QuerySingleAsync<ContentSaveResult>(StoredProcedure.ChecklistManage, parameters, CommandType.StoredProcedure);
@@ -143,6 +146,7 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Checklist
             parameters.Add(Params.Checklist.DueDate, ConversionHelper.ToDateOnlyNull(input.DueDate, EventLimits.DateFormat)?.ToDateTime(TimeOnly.MinValue), DbType.Date);
             parameters.Add(Params.Common.CategoryId, input.CategoryId, DbType.Int32);
             parameters.Add(Params.Checklist.AssignedContactId, input.AssignedContactId, DbType.Int32);
+            parameters.Add(Params.Checklist.AssignedUserId, input.AssignedUserId, DbType.Int32);
             parameters.Add(Params.Checklist.IsCompleted, input.IsCompleted, DbType.Boolean);
             parameters.Add(Params.Checklist.TaskStatus, input.TaskStatus, DbType.Byte);
             var outcome = await dapperHandler.QuerySingleAsync<ContentSaveResult>(StoredProcedure.ChecklistManage, parameters, CommandType.StoredProcedure);

@@ -213,7 +213,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Survey
             Assert.All(results, result => Assert.Null(result.ResultData));
         }
 
-        /// <summary>A done update answers Success with "Updated Successfully." and a done delete "Deleted Successfully.".</summary>
+        /// <summary>A done update answers Success with "Updated successfully." and a done delete "Deleted successfully.".</summary>
         /// <returns>A task.</returns>
         [Fact]
         public async Task UpdatesAndDeletes_Done_ReturnTheirMessages()
@@ -227,9 +227,9 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Survey
             ResultArgs[] deletes = [await service.DeleteSurveyAsync(4), await service.DeleteQuestionAsync(9)];
 
             Assert.All(updates, result => Assert.Equal(ErrorCodes.Success, result.StatusCode));
-            Assert.All(updates, result => Assert.Equal("Updated Successfully.", result.StatusMessage));
+            Assert.All(updates, result => Assert.Equal("Updated successfully.", result.StatusMessage));
             Assert.All(deletes, result => Assert.Equal(ErrorCodes.Success, result.StatusCode));
-            Assert.All(deletes, result => Assert.Equal("Deleted Successfully.", result.StatusMessage));
+            Assert.All(deletes, result => Assert.Equal("Deleted successfully.", result.StatusMessage));
             Assert.Equal(9, _repository.ReceivedArgument);
             Assert.Equal(
                 [

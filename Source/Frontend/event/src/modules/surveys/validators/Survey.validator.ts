@@ -44,22 +44,22 @@ export const SURVEY_FILE_LIMITS = Object.freeze({
 
 /** The texts of the form rules: the same as the API validators where the API has one. */
 export const SURVEY_MESSAGES = Object.freeze({
-  titleInvalid: 'Survey Title Is Required And Must Be At Most 100 Characters.',
-  audienceInvalid: 'Audience Must Be Participants Or Staff Evaluation.',
-  statusInvalid: 'Status Must Be Draft, Published Or Closed.',
-  questionsInvalid: 'Add Between 1 And 50 Questions.',
-  questionTextInvalid: 'Question Text Is Required And Must Be At Most 200 Characters.',
-  questionTypeInvalid: 'Question Type Must Be Text, Single Choice Or Multiple Choice.',
+  titleInvalid: 'Survey title is required and must be at most 100 characters.',
+  audienceInvalid: 'Audience must be participants or staff evaluation.',
+  statusInvalid: 'Status must be draft, published or closed.',
+  questionsInvalid: 'Add between 1 and 50 questions.',
+  questionTextInvalid: 'Question text is required and must be at most 200 characters.',
+  questionTypeInvalid: 'Question type must be text, single choice or multiple choice.',
   optionsInvalid: 'A Choice Question Needs Between 2 And 20 Options.',
-  optionTextInvalid: 'Option Text Is Required And Must Be At Most 100 Characters.',
-  optionExists: 'This Option Already Exists.',
-  shareEventRequired: 'Select The Event Of The Attendees.',
-  shareAttendeesInvalid: 'Select Between 1 And 200 Attendees, Each Once.',
-  subjectInvalid: 'Subject Is Required And Must Be At Most 150 Characters.',
-  messageInvalid: 'Message Is Required And Must Be At Most 2000 Characters.',
-  imageType: 'Only PNG Or JPEG Images Are Allowed.',
-  imageSize: 'The Survey Image Must Be At Most 1 MB.',
-  fileNameTooLong: 'The File Name Must Be At Most 100 Characters.',
+  optionTextInvalid: 'Option text is required and must be at most 100 characters.',
+  optionExists: 'This option already exists.',
+  shareEventRequired: 'Select the event of the attendees.',
+  shareAttendeesInvalid: 'Select between 1 and 200 attendees, each once.',
+  subjectInvalid: 'Subject is required and must be at most 150 characters.',
+  messageInvalid: 'Message is required and must be at most 2000 characters.',
+  imageType: 'Only PNG or JPEG images are allowed.',
+  imageSize: 'The survey image must be at most 1 MB.',
+  fileNameTooLong: 'The file name must be at most 100 characters.',
 } as const)
 
 /** True for a code of the list: the audience (Participants or Staff Evaluation). */

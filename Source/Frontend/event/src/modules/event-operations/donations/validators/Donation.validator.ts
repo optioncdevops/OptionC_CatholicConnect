@@ -11,11 +11,11 @@ export const DONATION_FIELD_LIMITS = Object.freeze({
 
 /** The texts of the form rules: the same as the API validator (`DonationDTOValidator`). */
 export const DONATION_MESSAGES = Object.freeze({
-  nameRequired: 'Donor Name Is Required And Must Be At Most 100 Characters.',
-  paymentTypeRequired: 'Payment Type Is Required.',
-  amountRequired: 'Amount Is Required.',
+  nameRequired: 'Donor name is required and must be at most 100 characters.',
+  paymentTypeRequired: 'Payment type is required.',
+  amountRequired: 'Amount is required.',
   amountInvalid: 'Amount Must Be Between 0.01 And 99,999,999.99.',
-  dateInvalid: 'Donation Date Is Required And Cannot Be In The Future.',
+  dateInvalid: 'Donation date is required and cannot be in the future.',
 } as const)
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/

@@ -14,8 +14,10 @@ export interface RegistrationSettings extends RegistrationEventHeader {
   isRegistrationEnabled: boolean
   startDate: string | null
   endDate: string | null
-  /** 0 is no limit. */
+  /** At least 1 while registration is open (0 only while it is off). */
   maxRegistrations: number
+  /** The number of participants of the event: the most registrations may not exceed it (0 when none is set). */
+  eventCapacity: number
 }
 
 /** The body of `Registration/SaveRegistrationSettings`; the dates are `null` when registration is off. */

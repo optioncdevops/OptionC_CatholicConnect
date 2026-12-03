@@ -1,5 +1,5 @@
 import type { FieldErrors } from 'react-hook-form'
-import type { Option } from '@app/components/form'
+import type { Option } from '@app/components/formControls'
 import type { TableState } from '@app/components/dataTable'
 import { formatAmount } from '@app/utilities/format'
 import { idToText, intToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'

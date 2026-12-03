@@ -9,7 +9,10 @@ namespace CatholicConnect.Event.Infrastructure.Constants
         /// <summary>The longest item name (Event.InKindItem.Name).</summary>
         public const int ItemNameMaxLength = 50;
 
-        /// <summary>The largest required quantity of an item (the legacy limit of 5 digits); 0 means no fixed target.</summary>
+        /// <summary>The smallest required quantity of an item (QA defect D39: an item needs a target of at least 1).</summary>
+        public const int RequiredQuantityMin = 1;
+
+        /// <summary>The largest required quantity of an item (the legacy limit of 5 digits).</summary>
         public const int RequiredQuantityMax = 99999;
 
         /// <summary>The longest donor name of a gift (Event.InKindGift.DonorName).</summary>

@@ -117,7 +117,7 @@ export function SponsorsPanel({ eventId, pageTitle }: SponsorsPanelProps) {
           id="dlgDeleteSponsor"
           open={toDelete !== null}
           title="Delete Sponsor"
-          message={toDelete ? `${toDelete.name} Will Be Deleted. This Cannot Be Undone.` : ''}
+          message={toDelete ? `${toDelete.name} will be deleted. This cannot be undone.` : ''}
           confirmLabel="Delete"
           tone="danger"
           loading={remove.isPending}

@@ -8,6 +8,7 @@ export interface ChecklistTask {
   categoryId: number | null
   categoryName: string | null
   assignedContactId: number | null
+  assignedUserId: number | null
   assignedName: string | null
   isCompleted: boolean
   completedAt: string | null
@@ -51,6 +52,7 @@ export interface ChecklistForm extends ChecklistHeader {
   task: ChecklistTask | null
   categories: ChecklistLookup[]
   contacts: ChecklistLookup[]
+  users: ChecklistLookup[]
 }
 
 /** The body of `Checklist/SaveTask` and `Checklist/UpdateTask`; the event and the task ids travel in the query string. */
@@ -59,6 +61,7 @@ export interface ChecklistTaskInput {
   dueDate: string | null
   categoryId: number | null
   assignedContactId: number | null
+  assignedUserId: number | null
   isCompleted: boolean
   /** 0 Not Started, 1 In Progress, 2 On Hold. */
   taskStatus: number
@@ -79,7 +82,8 @@ export interface ChecklistFormValues {
   title: string
   dueDate: string
   categoryId: string | null
-  assignedContactId: string | null
+  /** The assignee as the text of one select: `c:` plus the contact id, `u:` plus the user id, `null` while none is chosen. */
+  assignee: string | null
   /** The status as the text of a select: `0`, `1` or `2`. */
   taskStatus: string
   isCompleted: boolean

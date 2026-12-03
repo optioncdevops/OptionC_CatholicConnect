@@ -59,6 +59,9 @@ namespace CatholicConnect.Donor.Infrastructure.Models.Input.DonorImport
         /// <summary>Gets or sets the physical zip code (5 digits or zip+4, or empty).</summary>
         public string? PhysicalZipCode { get; set; }
 
+        /// <summary>Gets or sets the physical country: a name (or code) of the Countries sheet of the template, or empty.</summary>
+        public string? PhysicalCountry { get; set; }
+
         /// <summary>Gets or sets the home number (10 digits once reduced to digits, or empty).</summary>
         public string? HomeNumber { get; set; }
 
@@ -140,6 +143,9 @@ namespace CatholicConnect.Donor.Infrastructure.Models.Input.DonorImport
 
         /// <summary>Gets or sets the physical zip code, or null.</summary>
         public string? PhysicalZipCode { get; set; }
+
+        /// <summary>Gets or sets the id of the physical country (dbo.Countries), or null.</summary>
+        public int? CountryId { get; set; }
 
         /// <summary>Gets or sets the home number (10 digits), or null.</summary>
         public string? HomeNumber { get; set; }

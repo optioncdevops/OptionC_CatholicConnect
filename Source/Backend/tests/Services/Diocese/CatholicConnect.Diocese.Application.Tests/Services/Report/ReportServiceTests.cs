@@ -1,7 +1,7 @@
 namespace CatholicConnect.Diocese.Application.Tests.Services.Report
 {
     /// <summary>
-    /// Tests for <see cref="ReportService"/>: each report list calls its repository method once with the query as given and answers the page with "Data Retrieved Successfully.", the parish filter
+    /// Tests for <see cref="ReportService"/>: each report list calls its repository method once with the query as given and answers the page with "Data retrieved successfully.", the parish filter
     /// is returned whole, a request without a user is UnAuthorized without reading data, and a failure is an InternalServerError.
     /// </summary>
     public class ReportServiceTests

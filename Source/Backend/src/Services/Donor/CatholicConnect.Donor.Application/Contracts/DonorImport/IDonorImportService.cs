@@ -10,14 +10,15 @@ namespace CatholicConnect.Donor.Application.Contracts.DonorImport
         /// </summary>
         /// <remarks>
         /// Purpose: The Download Template step.
-        /// Request Flow: DonorImportController.GetTemplate() -> IDonorImportService.GetTemplate().
+        /// Request Flow: DonorImportController.GetTemplate() -> IDonorImportService.GetTemplateAsync().
         /// Validation Details: None.
-        /// Business Logic: One worksheet with the 19 headers (PHASE.md 2.4), the two date columns formatted mm/dd/yyyy; built in memory.
-        /// Repository Interaction: None.
+        /// Business Logic: The Donors worksheet with the 20 headers (PHASE.md 2.4, Physical Country added 2026-12-01), the two date columns
+        /// formatted mm/dd/yyyy, and a Countries worksheet listing the accepted country names; built in memory.
+        /// Repository Interaction: Reads the countries (ILookupRepository.GetCountriesAsync).
         /// Response Details: ResultArgs with a FileDownloadResult (DonorImport.xlsx), or InternalServerError.
         /// </remarks>
         /// <returns>ResultArgs with the file.</returns>
-        ResultArgs GetTemplate();
+        Task<ResultArgs> GetTemplateAsync();
 
         /// <summary>
         /// Reads an uploaded workbook and checks every row; nothing is saved.

@@ -187,7 +187,7 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.Announcement
             var envelope = Assert.IsType<ResultArgs>(Assert.IsAssignableFrom<ObjectResult>(result).Value);
             Assert.Same(_service.Answer, envelope);
             Assert.Equal(4, envelope.ResultData);
-            Assert.Equal("Saved Successfully.", envelope.StatusMessage);
+            Assert.Equal("Saved successfully.", envelope.StatusMessage);
         }
 
         /// <summary>Every action maps the service status to the HTTP answer and returns the envelope unchanged.</summary>

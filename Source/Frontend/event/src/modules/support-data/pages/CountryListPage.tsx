@@ -10,7 +10,7 @@ import { READ_ONLY_LIST_NOTICE, toPageQuery } from '../utils/supportDataUtils'
 
 const PAGE_TITLE = 'Countries'
 
-/** The global countries, read only for every role (they are maintained in the Parish Acutis app). Bound on the server (rule F-14): the only sort key is `name`. */
+/** The global countries, read only for every role (they are shared reference data). Bound on the server (rule F-14): the only sort key is `name`. */
 export default function CountryListPage() {
   //#region States
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
@@ -44,6 +44,7 @@ export default function CountryListPage() {
       </Show>
       <DataTable
         id="tblCountries"
+        exportFileName="countries"
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}

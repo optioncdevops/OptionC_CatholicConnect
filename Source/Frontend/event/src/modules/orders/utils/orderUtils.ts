@@ -49,6 +49,6 @@ export const statusTone = (status: number): BadgeTone => {
 export const statusLabel = (status: number): string => {
   if (status === ORDER_STATUS.pendingPayment) return 'Pending Payment'
   if (status === ORDER_STATUS.confirmed) return 'Confirmed'
-  if (status === ORDER_STATUS.cancelled) return 'Cancelled'
+  if (status === ORDER_STATUS.cancelled) return 'Canceled'
   return ''
 }

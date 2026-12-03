@@ -50,3 +50,11 @@ Signed in with the development accounts (`Source/Tests/E2E/Donor/dev-accounts.ps
 | UI-8 | all | Menu Home (`/dashboard`) shows the dashboard | **Fail, fixed, Pass**: it showed Coming Soon (the dashboard was only at `/`); `modules/dashboard/routes.tsx` now also serves `/dashboard` |
 
 Not exercised in the browser (covered through the API by the e2e cases above): saving forms, uploads, import commit and revert, group invitations and responses, subscribe / unsubscribe. Items stay `Tested`; `Verified` is the owner's.
+
+## Owner review 2026-12-01: Donor Rights removed (script `073`)
+
+| Case | What | Expected | Actual | Status |
+|---|---|---|---|---|
+| R-RIGHTS-E2E | `e2e-phase1.ps1` D1-D18 rewritten (the former D1-D18 and D1-D19 tested the page): `Donor/GetRights` and `Donor/SaveRights` answer 404 and change no access flag | 404; 404; flag 1 | not run in this change | Not Run |
+| R-RIGHTS-DB | Admin menu 223 `/donor-rights` hidden (last case of `db-test-072-category-status.sql`) | Pass | Pass (2026-12-01) | Pass |
+| R-RIGHTS-UI | The Admin menu has no Donor Rights entry; `/donor-rights` shows Not Found | as described | route removed, `npx tsc -b` and ESLint pass; not clicked in the browser | Not Run |

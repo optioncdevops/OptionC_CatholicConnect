@@ -1,12 +1,14 @@
-import { useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { Save, X } from '@app/components/icons/fontAwesome'
+import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
+import { ALL_ROWS_PAGE_SIZE, DataTable } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { InputField } from '@app/components/formControls'
 import { Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, Icon } from '@app/components/ui'
 import { useUpdateStoreItemQuantities } from '../../hooks/useVirtualStore'
-import type { StoreItemRow, StoreQuantityGridFormValues } from '../../types/VirtualStore.types'
+import type { StoreItemRow, StoreQuantityGridFormValues, StoreQuantityGridRow } from '../../types/VirtualStore.types'
 import { quantityGridValues, toStoreItemQuantitiesInput } from '../../utils/virtualStoreUtils'
 import { STORE_FIELD_LIMITS, storeQuantityGridSchema } from '../../validators/VirtualStore.validator'
 
@@ -31,9 +33,9 @@ export function StoreQuantityGridForm({ rows, pageTitle, onClose }: StoreQuantit
   //#endregion
 
   //#region Handlers
-  const changeQuantity = (index: number, quantity: string) => {
-    setValues((current) => ({ ...current, rows: current.rows.map((row, position) => (position === index ? { ...row, quantity } : row)) }))
-  }
+  const changeQuantity = useCallback((itemId: number, quantity: string) => {
+    setValues((current) => ({ ...current, rows: current.rows.map((row) => (row.itemId === itemId ? { ...row, quantity } : row)) }))
+  }, [])
 
   const save = async () => {
     setFormError(undefined)
@@ -61,15 +63,39 @@ export function StoreQuantityGridForm({ rows, pageTitle, onClose }: StoreQuantit
   }
   //#endregion
 
+  //#region Columns
+  const gridRows = useMemo<StoreQuantityGridRow[]>(() => values.rows.map((row, index) => ({ ...row, error: errors[index] })), [values.rows, errors])
+
+  const columns = useMemo<ColumnDef<StoreQuantityGridRow>[]>(() => [
+    { id: 'name', header: 'Item Name', accessorKey: 'name', enableSorting: false },
+    {
+      id: 'quantity',
+      header: 'Quantity Available',
+      enableSorting: false,
+      cell: ({ row }) => (
+        <InputField
+          id={`txtStoreGridQuantity${String(row.original.itemId)}`}
+          label={`${row.original.name} Quantity Available`}
+          hideLabel
+          placeholder="Enter quantity available"
+          value={row.original.quantity}
+          error={row.original.error}
+          inputMode="numeric"
+          autoComplete="off"
+          onChange={(e) => { changeQuantity(row.original.itemId, e.target.value) }}
+        />
+      ),
+    },
+  ], [changeQuantity])
+  //#endregion
+
   //#region Render
   return (
     <Stack gap={4}>
       <Show when={formError}>
         <Alert tone="danger" title={pageTitle}>{formError}</Alert>
       </Show>
-      {values.rows.map((row, index) => (
-        <InputField key={row.itemId} id={`txtStoreGridQuantity${String(row.itemId)}`} label={row.name} placeholder="Enter quantity available" value={row.quantity} error={errors[index]} inputMode="numeric" autoComplete="off" onChange={(e) => { changeQuantity(index, e.target.value) }} />
-      ))}
+      <DataTable id="tblStoreQuantityGrid" level="secondary" columns={columns} data={gridRows} getRowId={(row) => String(row.itemId)} searchable={false} columnMenu={false} hidePrint initialPageSize={ALL_ROWS_PAGE_SIZE} emptyTitle="No Items" emptyDescription="Select items in the Items list first." />
       <InputField id="txtStoreGridReason" label="Reason" placeholder="Enter reason, for example Stock Count" value={values.reason} error={reasonError} maxLength={STORE_FIELD_LIMITS.reason} autoComplete="off" onChange={(e) => { setValues((current) => ({ ...current, reason: e.target.value })) }} />
       <Text size="xs" tone="muted">Every quantity is saved together, with the same reason.</Text>
       <Row gap={3} justify="center">

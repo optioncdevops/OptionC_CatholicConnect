@@ -206,9 +206,9 @@ SELECT CONCAT(@D, '|', @A, '|', @B, '|', (SELECT Id FROM dbo.NewsletterPublicati
     $g2 = Invoke-Api $DioceseUrl 'GET' 'GetIssueFile' $null $tokens.dadmin "?newsletterId=$($ids.Summer)"
     $d1 = Invoke-Api $DioceseUrl 'DELETE' 'DeleteIssueFile' $null $tokens.dadmin "?newsletterId=$($ids.Summer)"
     Add-Case 'N-05' 'File newsletter: saved as Draft (the link sent is cleared), PDF uploaded, published, served with its name; a PNG replaces it (1 file row, the PDF deleted, served inline); the file of a Published File newsletter cannot be removed' `
-        '201 NULL; 201 File Uploaded Successfully.; 200 Updated Successfully.; 200 application/pdf Summer.pdf; 201; 1 row, old file gone; 200 image/png; 422 The File Of A Published Newsletter Can Be Replaced But Not Removed.' `
+        '201 NULL; 201 File Uploaded Successfully.; 200 Updated successfully.; 200 application/pdf Summer.pdf; 201; 1 row, old file gone; 200 image/png; 422 The File Of A Published Newsletter Can Be Replaced But Not Removed.' `
         "$($s1.Status) $url; $($f1.Status) $($f1.Message); $($u1.Status) $($u1.Message); $($g1.Status) $($g1.Type) $($g1.FileName); $($f2.Status); $rows row, old file $(if (Test-Path $file1Path) { 'kept' } else { 'gone' }); $($g2.Status) $($g2.Type); $($d1.Status) $($d1.Message)" `
-        ($s1.Status -eq 201 -and $url -eq 'NULL' -and $f1.Status -eq 201 -and $f1.Message -eq 'File Uploaded Successfully.' -and $u1.Status -eq 200 -and $u1.Message -eq 'Updated Successfully.' -and $g1.Status -eq 200 -and $g1.Type -eq 'application/pdf' -and $g1.FileName -like '*Summer.pdf*' -and $f2.Status -eq 201 -and $rows -eq '1' -and -not (Test-Path $file1Path) -and $g2.Status -eq 200 -and $g2.Type -eq 'image/png' -and $d1.Status -eq 422 -and $d1.Message -eq 'The File Of A Published Newsletter Can Be Replaced But Not Removed.')
+        ($s1.Status -eq 201 -and $url -eq 'NULL' -and $f1.Status -eq 201 -and $f1.Message -eq 'File Uploaded Successfully.' -and $u1.Status -eq 200 -and $u1.Message -eq 'Updated successfully.' -and $g1.Status -eq 200 -and $g1.Type -eq 'application/pdf' -and $g1.FileName -like '*Summer.pdf*' -and $f2.Status -eq 201 -and $rows -eq '1' -and -not (Test-Path $file1Path) -and $g2.Status -eq 200 -and $g2.Type -eq 'image/png' -and $d1.Status -eq 422 -and $d1.Message -eq 'The File Of A Published Newsletter Can Be Replaced But Not Removed.')
     #endregion
 
     #region N-06 the read-only diocese item in the parish and the role targeting
@@ -241,7 +241,7 @@ SELECT CONCAT(@D, '|', @A, '|', @B, '|', (SELECT Id FROM dbo.NewsletterPublicati
     $flags = Get-Scalar "SELECT CONCAT((SELECT CAST(IsCurrent AS int) FROM dbo.Newsletter WHERE Id = $($ids.Summer)), '/', (SELECT CAST(IsCurrent AS int) FROM dbo.Newsletter WHERE Id = $($ids.Fall)))"
     $sr = Invoke-Api $DioceseUrl 'PUT' 'SetCurrentNewsletter' @{ id = $ids.Summer; isCurrent = $false } $tokens.dreader
     $sp = Invoke-Api $ParishUrl 'PUT' 'SetCurrentNewsletter' @{ id = $ids.Fall; isCurrent = $true } $tokens.aadmin
-    Add-Case 'N-08' 'SetCurrentNewsletter: Summer becomes current and Fall is cleared; a Read Only user 403; the Parish portal on a diocese item 404' '200 Updated Successfully. 1/0; 403; 404' "$($sc.Status) $($sc.Message) $flags; $($sr.Status); $($sp.Status)" ($sc.Status -eq 200 -and $sc.Message -eq 'Updated Successfully.' -and $flags -eq '1/0' -and $sr.Status -eq 403 -and $sp.Status -eq 404)
+    Add-Case 'N-08' 'SetCurrentNewsletter: Summer becomes current and Fall is cleared; a Read Only user 403; the Parish portal on a diocese item 404' '200 Updated successfully. 1/0; 403; 404' "$($sc.Status) $($sc.Message) $flags; $($sr.Status); $($sp.Status)" ($sc.Status -eq 200 -and $sc.Message -eq 'Updated successfully.' -and $flags -eq '1/0' -and $sr.Status -eq 403 -and $sp.Status -eq 404)
     #endregion
 
     #region N-09 cover
@@ -314,7 +314,7 @@ SELECT CONCAT(@D, '|', @A, '|', @B, '|', (SELECT Id FROM dbo.NewsletterPublicati
     $e1 = Invoke-Api $ParishUrl 'DELETE' 'DeleteNewsletter' $null $tokens.aadmin "?id=$($ids.Fall)"
     $e2 = Invoke-Api $DioceseUrl 'DELETE' 'DeleteNewsletter' $null $tokens.dadmin "?id=$($ids.Fall)"
     $e3 = Invoke-Api $ParishUrl 'GET' 'GetNewsletterById' $null $tokens.bstaff "?id=$($ids.Fall)"
-    Add-Case 'N-14' 'Delete: the Parish portal cannot delete a diocese newsletter (404); the Diocese portal 200; it leaves the parish' '404; 200 Deleted Successfully.; 404' "$($e1.Status); $($e2.Status) $($e2.Message); $($e3.Status)" ($e1.Status -eq 404 -and $e2.Status -eq 200 -and $e2.Message -eq 'Deleted Successfully.' -and $e3.Status -eq 404)
+    Add-Case 'N-14' 'Delete: the Parish portal cannot delete a diocese newsletter (404); the Diocese portal 200; it leaves the parish' '404; 200 Deleted successfully.; 404' "$($e1.Status); $($e2.Status) $($e2.Message); $($e3.Status)" ($e1.Status -eq 404 -and $e2.Status -eq 200 -and $e2.Message -eq 'Deleted successfully.' -and $e3.Status -eq 404)
     #endregion
 }
 finally

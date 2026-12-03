@@ -184,6 +184,8 @@ namespace CatholicConnect.Parish.API
             services.AddScoped<IStorePaymentService, StorePaymentService>();
             services.AddScoped<IStorePaymentOfficeService, StorePaymentOfficeService>();
             services.AddScoped<IStorePaymentCallbackService, StorePaymentCallbackService>();
+            services.AddScoped<IStorePaymentWebhookService, StorePaymentWebhookService>();
+            services.Configure<StorePaymentWebhookSetting>(configuration.GetSection(StorePaymentWebhookSetting.SectionName));
             services.AddScoped<IStoreRefundService, StoreRefundService>();
             services.AddScoped<IStorePaymentJobService, StorePaymentJobService>();
             services.AddScoped<StorePaymentCallbackContext>();
@@ -199,6 +201,22 @@ namespace CatholicConnect.Parish.API
             // Online card payment (Phase D): the gateway is the Fake (tests, e2e, Development) or MattMoney by StorePayment:Provider; the callback secret, the MattMoney keys and the
             // merchant key passphrase come from the user secrets (Development) or the environment, never a committed file; the signature of the provider's callbacks is checked before their body is bound
             services.AddPaymentGateway(configuration, StorePaymentLimits.PaymentSettingsSection);
+
+            // Payment Settings of the store (a copy of Donor's): the key check of MattMoney's partner token API, MattMoney or the Fake by StorePayment:Provider (the steps that charge a card follow)
+            var storeGateway = configuration.GetSection(StorePaymentLimits.PaymentSettingsSection).Get<PaymentGatewaySetting>() ?? new PaymentGatewaySetting();
+            var storeMattMoney = configuration.GetSection(MattMoneyGatewaySetting.SectionName).Get<MattMoneyGatewaySetting>() ?? new MattMoneyGatewaySetting();
+            if (string.Equals(storeGateway.Provider, PaymentGatewaySetting.MattMoneyProvider, StringComparison.OrdinalIgnoreCase))
+            {
+                services.AddHttpClient<IStorePaymentGateway, StoreMattMoneyGateway>(client =>
+                {
+                    client.BaseAddress = new Uri(storeMattMoney.BaseUrl.EndsWith('/') ? storeMattMoney.BaseUrl : storeMattMoney.BaseUrl + "/", UriKind.Absolute);
+                    client.Timeout = TimeSpan.FromSeconds(storeMattMoney.TimeoutSeconds);
+                });
+            }
+            else
+            {
+                services.AddSingleton<IStorePaymentGateway, StoreFakeGateway>();
+            }
             services.AddScoped<StorePaymentSignatureFilter>();
             services.Configure<MvcOptions>(options => options.Filters.AddService<StorePaymentSignatureFilter>());
 

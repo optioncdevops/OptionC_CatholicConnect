@@ -5,6 +5,7 @@ import type {
   StorePaymentAccountInput, StorePaymentCheckout, StorePaymentQuery, StorePaymentRefundDoneInput, StorePaymentRefundOutcome, StorePaymentRefundRecord, StorePaymentRefundRequestInput,
   StorePaymentRefundRetryInput, StorePaymentReportQuery, StorePaymentReturnInput, StorePaymentSaveOutcome, StorePaymentSettingInput, StorePaymentStartInput, StorePaymentStatus,
 } from '../types/StorePayment.types'
+import type { StorePayOrderInput } from '../types/StorePayMethod.types'
 import { STORE_PAYMENT_POLL, isFinalPaymentOutcome, paymentOutcomeOf } from '../utils/storePaymentUtils'
 import { virtualStoreKeys } from './useVirtualStore'
 
@@ -12,6 +13,7 @@ import { virtualStoreKeys } from './useVirtualStore'
 export const storePaymentKeys = {
   status: (orderId: number) => ['virtual-store', 'payment-status', orderId] as const,
   settings: ['virtual-store', 'payment-settings'] as const,
+  account: ['virtual-store', 'payment-account'] as const,
   payments: (query: StorePaymentQuery) => ['virtual-store', 'payments', query] as const,
   payment: (attemptId: number) => ['virtual-store', 'payment', attemptId] as const,
   report: (query: StorePaymentReportQuery) => ['virtual-store', 'payment-report', query] as const,
@@ -23,6 +25,12 @@ export const storePaymentKeys = {
 export function useStartPayment() {
   const client = useQueryClient()
   return useMutation({ mutationFn: (input: StorePaymentStartInput): Promise<ApiResult<StorePaymentCheckout>> => storePaymentService.startPayment(input), onSettled: () => client.invalidateQueries({ queryKey: virtualStoreKeys.all }) })
+}
+
+/** Takes the payment of an order with the card or bank account typed on the checkout (the API charges the stored order total); every list of the module refetches whatever the answer. */
+export function usePayOrder() {
+  const client = useQueryClient()
+  return useMutation({ mutationFn: (input: StorePayOrderInput): Promise<ApiResult<StorePaymentStatus>> => storePaymentService.payOrder(input), onSettled: () => client.invalidateQueries({ queryKey: virtualStoreKeys.all }) })
 }
 
 /** Tells the server the member came back from the hosted page (a hint: it stores nothing and never marks an order paid). */
@@ -60,7 +68,11 @@ export function useSavePaymentSettings() {
   return useMutation({ mutationFn: (input: StorePaymentSettingInput): Promise<ApiResult<StorePaymentSaveOutcome>> => storePaymentService.saveSettings(input), onSuccess: () => client.invalidateQueries({ queryKey: virtualStoreKeys.all }) })
 }
 
-/** Saves the merchant account; the key in the input is write-only and is not kept by the hook. */
+/** The MattMoney settings of the parish (flags only, never a key), read from the API every time the tab opens. */
+export const usePaymentAccount = (enabled: boolean) =>
+  useQuery({ queryKey: storePaymentKeys.account, queryFn: () => storePaymentService.account(), select: (result) => result.data, enabled, gcTime: 0 })
+
+/** Saves the MattMoney settings; the keys in the input are write-only and are not kept by the hook. */
 export function useSavePaymentAccount() {
   const client = useQueryClient()
   return useMutation({ mutationFn: (input: StorePaymentAccountInput): Promise<ApiResult<StorePaymentSaveOutcome>> => storePaymentService.saveAccount(input), onSuccess: () => client.invalidateQueries({ queryKey: virtualStoreKeys.all }) })

@@ -20,10 +20,10 @@ namespace CatholicConnect.Donor.API.Controllers.DonorImport
         /// </summary>
         /// <remarks>
         /// Purpose: The Download Template step.
-        /// Request Flow: Client API GET -> DonorImportController.GetTemplate() -> IDonorImportService.GetTemplate().
+        /// Request Flow: Client API GET -> DonorImportController.GetTemplate() -> IDonorImportService.GetTemplateAsync() -> Database (countries).
         /// Validation Details: None.
         /// Business Logic: None at the controller level; delegates to the service layer.
-        /// Service Interaction: Calls IDonorImportService.GetTemplate().
+        /// Service Interaction: Calls IDonorImportService.GetTemplateAsync().
         /// Response Details: DonorImport.xlsx with status 200, or the ResultArgs envelope with 401, 403, 500.
         /// </remarks>
         /// <returns>The workbook.</returns>
@@ -34,9 +34,9 @@ namespace CatholicConnect.Donor.API.Controllers.DonorImport
         [HttpGet]
         [ActionName(ApiActionName.Donor.GetTemplate)]
         [SwaggerOperation(Summary = DonorSwaggerOperationDocs.DonorImport.GetTemplateSummary, Description = DonorSwaggerOperationDocs.DonorImport.GetTemplateDescription)]
-        public IActionResult GetTemplate()
+        public async Task<IActionResult> GetTemplate()
         {
-            return ApiFileResultArgs(service.GetTemplate(), APIHttpType.HttpGet);
+            return ApiFileResultArgs(await service.GetTemplateAsync(), APIHttpType.HttpGet);
         }
 
         /// <summary>

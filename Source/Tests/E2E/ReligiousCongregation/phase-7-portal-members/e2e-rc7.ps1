@@ -159,7 +159,7 @@ try {
     Check 'P1' 'Provincial: GetHouses lists House East with its diocese and resident count' ($r.Status -eq 200 -and $r.Json.resultData.totalCount -eq 1 -and $r.Json.resultData.items[0].dioceseName -eq "$tag A" -and $r.Json.resultData.items[0].residentCount -eq 1) "total=$($r.Json.resultData.totalCount)"
     $h = P 'POST' 'House/SaveHouse' @{ presenceId = $presenceB; name = 'Zz House New'; houseTypeId = 2; city = 'New Town'; isActive = $true } $pt
     $newHouse = [int]$h.Json.resultData
-    Check 'P2' 'Provincial: SaveHouse in diocese B answers 201 "Saved Successfully."' ($h.Status -eq 201 -and $h.Json.statusMessage -eq 'Saved Successfully.' -and $newHouse -gt 0) "status=$($h.Status)"
+    Check 'P2' 'Provincial: SaveHouse in diocese B answers 201 "Saved successfully."' ($h.Status -eq 201 -and $h.Json.statusMessage -eq 'Saved successfully.' -and $newHouse -gt 0) "status=$($h.Status)"
     $r = P 'PUT' 'House/UpdateHouse' @{ id = $newHouse; name = 'Zz House New B'; houseTypeId = 2; city = 'New Town'; isActive = $true } $pt
     $g = P 'GET' "House/GetHouse?id=$newHouse" $null $pt
     Check 'P3' 'Provincial: UpdateHouse 200, GetHouse shows the new name' ($r.Status -eq 200 -and $g.Status -eq 200 -and $g.Json.resultData.name -eq 'Zz House New B') "update=$($r.Status) get=$($g.Status)"
@@ -199,13 +199,13 @@ try {
     Check 'P12' 'Provincial: GetTargetOptions kind 3 offers the parish institution of diocese A' ($o.Status -eq 200 -and @($o.Json.resultData.targets | Where-Object { $_.id -eq $institution }).Count -eq 1) "status=$($o.Status)"
     $roleId = [int]$o.Json.resultData.roles[0].id
     $a3 = P 'POST' 'Assignment/SaveAssignment' @{ memberId = $newMember; assignmentKind = 3; parishInstitutionId = $institution; roleId = $roleId; isTemporary = $false; startDate = '2021-09-01' } $pt
-    Check 'P13' 'Provincial: an assignment to a parish institution answers 201 "Saved Successfully. The Diocese Will Review It."' ($a3.Status -eq 201 -and $a3.Json.statusMessage -eq 'Saved Successfully. The Diocese Will Review It.') "status=$($a3.Status) $($a3.Json.statusMessage)"
+    Check 'P13' 'Provincial: an assignment to a parish institution answers 201 "Saved successfully. The Diocese Will Review It."' ($a3.Status -eq 201 -and $a3.Json.statusMessage -eq 'Saved successfully. The Diocese Will Review It.') "status=$($a3.Status) $($a3.Json.statusMessage)"
     $pending = P 'GET' 'Assignment/GetAssignments?pageNumber=1&pageSize=10&approvalStatus=1' $null $pt
     Check 'P14' 'Provincial: GetAssignments approvalStatus=1 lists it as Pending' ($pending.Status -eq 200 -and $pending.Json.resultData.totalCount -eq 1 -and $pending.Json.resultData.items[0].approvalStatus -eq 1 -and $pending.Json.resultData.items[0].dioceseName -eq "$tag A") "total=$($pending.Json.resultData.totalCount)"
     $col = Sql "SELECT ApprovalStatus FROM dbo.CongregationAssignment WHERE MemberId = $newMember AND AssignmentKind = 3;" | Select-Object -First 1
     Check 'P14b' 'The row carries ApprovalStatus 1 in dbo.CongregationAssignment' ("$col".Trim() -eq '1') "col=$col"
     $a1 = P 'POST' 'Assignment/SaveAssignment' @{ memberId = $newMember; assignmentKind = 1; houseId = $houseEast; roleId = 7; isTemporary = $false; startDate = '2021-09-01' } $pt
-    Check 'P15' 'Provincial: a residence answers 201 "Saved Successfully." (no approval)' ($a1.Status -eq 201 -and $a1.Json.statusMessage -eq 'Saved Successfully.') "status=$($a1.Status) $($a1.Json.statusMessage)"
+    Check 'P15' 'Provincial: a residence answers 201 "Saved successfully." (no approval)' ($a1.Status -eq 201 -and $a1.Json.statusMessage -eq 'Saved successfully.') "status=$($a1.Status) $($a1.Json.statusMessage)"
 
     # ----- parish proposal (RC19)
     $pp = P 'POST' 'Parish/ProposeParish' @{ presenceId = $presenceA; parishId = $parish; linkKind = 1; startedOn = '2022-01-01'; notes = 'Zz proposal' } $pt

@@ -12,6 +12,8 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StorePayment
 
         private readonly FakeStorePaymentRepository _repository = new();
         private readonly ScriptedPaymentGateway _gateway = new();
+        private readonly FakeStorePaymentGateway _store = new();
+        private readonly FakeStoreOrderRepository _orders = new();
         private readonly MessageLogger<StorePaymentService> _logger = new();
 
         /// <summary>Gets every refused outcome of the payment procedure with the status code and message the mapping gives it.</summary>
@@ -31,7 +33,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StorePayment
         {
             var gatewaySetting = Options.Create(new PaymentGatewaySetting { CallbackSecret = Secret });
             var mattMoney = Options.Create(new MattMoneyGatewaySetting { ReturnUrl = "https://app.example/payment-return", OrgKeyEncryptionKey = passphrase });
-            return new StorePaymentService(_repository, _gateway, new PaymentSignatureVerifier(gatewaySetting, new StoppedClock(_now)), mattMoney, user ?? TestUsers.SignedIn(), _logger);
+            return new StorePaymentService(_repository, _gateway, _store, _orders, new PaymentSignatureVerifier(gatewaySetting, new StoppedClock(_now)), mattMoney, user ?? TestUsers.SignedIn(), _logger);
         }
 
         /// <summary>Builds a signed return for the payment 41 of the member 7.</summary>

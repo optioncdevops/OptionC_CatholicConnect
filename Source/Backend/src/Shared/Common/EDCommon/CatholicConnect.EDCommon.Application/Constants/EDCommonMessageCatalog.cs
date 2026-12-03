@@ -13,49 +13,49 @@ namespace CatholicConnect.EDCommon.Application.Constants
     public static class EDCommonMessages
     {
         /// <summary>Validation: the CFR sync organisation is missing or not a positive id.</summary>
-        public const string CfrSyncOrganizationInvalid = "Select A Valid Organization.";
+        public const string CfrSyncOrganizationInvalid = "Select a valid organization.";
 
         /// <summary>Validation: the status tab of the CFR sync list is not Success, Failed or Yet To Sync.</summary>
-        public const string CfrSyncStatusInvalid = "Select A Valid Status.";
+        public const string CfrSyncStatusInvalid = "Select a valid status.";
 
         /// <summary>Validation: a user of the Sync Users request is not a positive id, or there are too many.</summary>
-        public const string CfrSyncUsersInvalid = "Select Between 1 And 50 Valid Users.";
+        public const string CfrSyncUsersInvalid = "Select between 1 and 50 valid users.";
 
         /// <summary>CFR.Sync is not configured (base URL, client id or client secret missing).</summary>
-        public const string CfrSyncNotConfigured = "CFR Sync Is Not Configured.";
+        public const string CfrSyncNotConfigured = "CFR sync is not configured.";
 
         /// <summary>The organisation has no staff account with an e-mail address, so it cannot be pushed to CFR.</summary>
-        public const string CfrSyncAdminRequired = "An Admin Account With An Email Address Is Required Before CFR Sync Can Be Enabled.";
+        public const string CfrSyncAdminRequired = "An admin account with an email address is required before CFR sync can be enabled.";
 
         /// <summary>A sync run was asked for while Enable CFR is off.</summary>
-        public const string CfrSyncNotEnabled = "Enable CFR Before Running The Sync.";
+        public const string CfrSyncNotEnabled = "Enable CFR before running the sync.";
 
         /// <summary>The sync ran without a refused row.</summary>
-        public const string CfrSyncCompleted = "Synced With CFR Successfully.";
+        public const string CfrSyncCompleted = "Synced with CFR successfully.";
 
         /// <summary>The enable switch was saved but a push was refused or could not be made.</summary>
-        public const string CfrSyncSavedIncomplete = "Saved, But The CFR Sync Did Not Complete. Use Retry.";
+        public const string CfrSyncSavedIncomplete = "Saved, but the CFR sync did not complete. Use retry.";
 
         /// <summary>A sync run was refused or could not be made.</summary>
-        public const string CfrSyncIncomplete = "The CFR Sync Did Not Complete. Check The Status And Try Again.";
+        public const string CfrSyncIncomplete = "The CFR sync did not complete. Check the status and try again.";
 
         /// <summary>Nothing had to be pushed: every row is already synced.</summary>
-        public const string CfrSyncAlreadySynced = "Already Synced With CFR.";
+        public const string CfrSyncAlreadySynced = "Already synced with CFR.";
 
         /// <summary>The users were asked for before the organisation itself was synced.</summary>
-        public const string CfrSyncOrganizationNotSynced = "Sync The Organization With CFR Before Syncing Its Users.";
+        public const string CfrSyncOrganizationNotSynced = "Sync the organization with CFR before syncing its users.";
 
         /// <summary>Warning of a run: some chosen users cannot be sent (not staff of the organisation, deleted or without an e-mail). Placeholder: how many.</summary>
-        public static readonly System.Text.CompositeFormat CfrSyncUsersNotEligible = System.Text.CompositeFormat.Parse("{0} Of The Selected Users Cannot Be Sent To CFR.");
+        public static readonly System.Text.CompositeFormat CfrSyncUsersNotEligible = System.Text.CompositeFormat.Parse("{0} of the selected users cannot be sent to CFR.");
 
         /// <summary>Audit text: CFR.Sync refused a request. Placeholders: status code, start of the body.</summary>
-        public static readonly System.Text.CompositeFormat CfrSyncHttpFailed = System.Text.CompositeFormat.Parse("CFR Refused The Request. Status {0}: {1}");
+        public static readonly System.Text.CompositeFormat CfrSyncHttpFailed = System.Text.CompositeFormat.Parse("CFR refused the request. Status {0}: {1}");
 
         /// <summary>Audit text: a user has no first or last name, which CFR.Sync requires, so nothing was sent.</summary>
-        public const string CfrSyncUserNameRequired = "A First Name And A Last Name Are Required To Send A User To CFR. Update The User, Then Use Retry.";
+        public const string CfrSyncUserNameRequired = "A first name and a last name are required to send a user to CFR. Update the user, then use retry.";
 
         /// <summary>Audit text: the request to CFR.Sync could not be made.</summary>
-        public const string CfrSyncRequestFailed = "The Request To CFR Failed. Try Again Later.";
+        public const string CfrSyncRequestFailed = "The request to CFR failed. Try again later.";
     }
 
     /// <summary>

@@ -73,9 +73,9 @@ export default function LoginPage() {
         <Row gap={2} align="start">
           <Icon as={ShieldCheck} size="md" />
           <Stack gap={0}>
-            <Text tone="default" size="sm" weight="medium">Authorized access only</Text>
-            <Text tone="muted" size="sm">Need access? Contact your administrator.</Text>
-            <Text id="txtMemberLoginHint" tone="muted" size="sm">An event member? Sign in here too, or <TextLink id="lnkCreateMemberAccount" to="/sign-up" state={location.state}>create an account</TextLink>.</Text>
+            <Text tone="default" size="sm" weight="medium">Who can sign in</Text>
+            <Text tone="muted" size="sm">Organizers: accounts are created by your administrator. Contact your administrator for access.</Text>
+            <Text id="txtMemberLoginHint" tone="muted" size="sm">Event participants: sign in here, or <TextLink id="lnkCreateMemberAccount" to="/sign-up" state={location.state}>create an account</TextLink>.</Text>
           </Stack>
         </Row>
       </Stack>

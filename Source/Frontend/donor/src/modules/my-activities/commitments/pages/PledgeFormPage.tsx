@@ -5,7 +5,8 @@ import { useFieldArray, useForm, useWatch, type FieldErrors } from 'react-hook-f
 import { useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormNativeSelect, FormRadioGroup, FormRequiredNote, FormSection, NativeSelect } from '@app/components/form'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormSection } from '@app/components/form'
+import { FormRadioGroup, FormSelect, Select } from '@app/components/formControls'
 import { Fact, Grid, PageHeader, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner, PrimaryCard } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -92,7 +93,7 @@ export default function PledgeFormPage() {
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(events.error)}</Alert>
       </Show>
       <Grid cols={4}>
-        <NativeSelect
+        <Select
           id="ddlEvent"
           label="Event"
           required
@@ -100,7 +101,7 @@ export default function PledgeFormPage() {
           placeholder="Select event"
           options={eventPickerOptions(events.data ?? [])}
           value={eventId}
-          onChange={(e) => { handleEvent(e.target.value) }}
+          onChange={(value) => { handleEvent(value ?? '') }}
         />
       </Grid>
       <Show when={pledgeForm.error}>
@@ -129,7 +130,7 @@ export default function PledgeFormPage() {
                 <Show when={isGroup}>
                   <Show when={groups.length > 0} fallback={<Text id="txtNoGroups" tone="muted">{COMMITMENT_MESSAGES.noGroups}</Text>}>
                     <FormGrid cols={2}>
-                      <FormNativeSelect id="ddlGroup" control={control} name="groupId" label="Group" required placeholder="Select group" options={groupOptions(groups)} />
+                      <FormSelect id="ddlGroup" control={control} name="groupId" label="Group" required placeholder="Select group" options={groupOptions(groups)} clearable={false} />
                     </FormGrid>
                   </Show>
                 </Show>

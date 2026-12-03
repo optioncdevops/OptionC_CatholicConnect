@@ -2,10 +2,11 @@ import type { Option } from '@app/components/formControls'
 import type { TabItem } from '@app/components/ui'
 import { isoDatePart } from '@app/utilities/dateFormat'
 import { digitsOnly, formatUsPhone } from '@app/utilities/inputFormat'
-import { toPositiveInt } from '@app/utilities/valueConvert'
+import { idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   CfrRunInput, CfrStatusTabKey, CfrSyncOverview, CfrSyncRow, CfrSyncStatusParam, Organization, OrganizationAccessItem, OrganizationAccessSwitches, OrganizationBaseInput,
-  OrganizationCreateInput, OrganizationFormValues, OrganizationLookupItem, OrganizationTabKey, OrganizationUpdateInput,
+  OrganizationCreateInput, OrganizationFormValues, OrganizationLookupItem, OrganizationPayment, OrganizationPaymentFormValues, OrganizationPaymentInput, OrganizationTabKey,
+  OrganizationUpdateInput,
 } from '../types/Organization.types'
 
 /** The routes of the organisation screens (rule F-22): the list, the add and edit form (the id in `location.state`) and the access rights. */
@@ -90,8 +91,28 @@ export const toAccessItems = (changes: Readonly<Record<number, OrganizationAcces
 /** The tabs of the edit page: the form first, then the CFR sync (ids per rule F-20). */
 export const ORGANIZATION_TABS: TabItem<OrganizationTabKey>[] = [
   { key: 'details', id: 'tabOrganizationDetails', label: 'Organization Details' },
+  { key: 'payment', id: 'tabPaymentSettings', label: 'Payment Settings' },
   { key: 'cfrSync', id: 'tabCfrSync', label: 'CFR Sync' },
 ]
+
+/** The Payment Settings form of the stored settings: the key fields always start empty (a key is never read back). */
+export const toPaymentForm = (settings: OrganizationPayment | undefined): OrganizationPaymentFormValues => ({
+  providerOrganizationId: idToText(settings?.providerOrganizationId),
+  orgKey: '',
+  appKey: '',
+  isCardEnabled: settings?.isCardEnabled ?? false,
+  isAchEnabled: settings?.isAchEnabled ?? false,
+})
+
+/** The body of the Payment Settings save: an empty key is `null` (the stored key is kept). */
+export const toPaymentInput = (organizationId: number, values: OrganizationPaymentFormValues): OrganizationPaymentInput => {
+  const orgKey = values.orgKey.trim()
+  const appKey = values.appKey.trim()
+  return { organizationId, providerOrganizationId: toPositiveInt(values.providerOrganizationId) ?? 0, orgKey: orgKey === '' ? null : orgKey, appKey: appKey === '' ? null : appKey, isCardEnabled: values.isCardEnabled, isAchEnabled: values.isAchEnabled }
+}
+
+/** "Enabled" / "Disabled" beside a payment method switch. */
+export const switchStateText = (enabled: boolean): string => (enabled ? 'Enabled' : 'Disabled')
 
 /** The badge tone of the CFR sync status text the API sends (Success, Failed, Not Synced). */
 export const cfrStatusTone = (status: string): 'success' | 'danger' | 'neutral' => (status === 'Success' ? 'success' : status === 'Failed' ? 'danger' : 'neutral')

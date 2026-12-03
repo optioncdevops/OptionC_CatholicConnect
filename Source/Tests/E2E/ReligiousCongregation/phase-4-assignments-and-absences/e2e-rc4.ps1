@@ -122,7 +122,7 @@ try {
     # --- T2 add ---
     $start = & $iso $today.AddDays(-100)
     $a1 = Call 'POST' 'MenCongregationAssignment/SaveAssignment' @{ memberId = $mBrother; assignmentKind = 1; houseId = $h1; roleId = 1; startDate = $start; isTemporary = $false } $tokenA
-    Check 'T2a' 'Residence of the brother in House One as Local Superior: 201 "Saved Successfully."' ($a1.Status -eq 201 -and $a1.Json.statusMessage -eq 'Saved Successfully.' -and [int]$a1.Json.resultData -gt 0) "status=$($a1.Status)"
+    Check 'T2a' 'Residence of the brother in House One as Local Superior: 201 "Saved successfully."' ($a1.Status -eq 201 -and $a1.Json.statusMessage -eq 'Saved successfully.' -and [int]$a1.Json.resultData -gt 0) "status=$($a1.Status)"
     $aId = [int]$a1.Json.resultData
     $a1b = Call 'POST' 'MenCongregationAssignment/SaveAssignment' @{ memberId = $mBrother; assignmentKind = 1; houseId = $h2; roleId = 7; startDate = $start; isTemporary = $false } $tokenA
     Check 'T2b' 'A second current residence answers 409 "This Member Already Has A Current Residence."' ($a1b.Status -eq 409 -and $a1b.Json.statusMessage -eq 'This Member Already Has A Current Residence.') "status=$($a1b.Status)"
@@ -151,7 +151,7 @@ try {
 
     # --- T4 update and end ---
     $u = Call 'PUT' 'MenCongregationAssignment/UpdateAssignment' @{ id = $aId; assignmentKind = 1; houseId = $h2; roleId = 2; startDate = $start; isTemporary = $false } $tokenA
-    Check 'T4a' 'UpdateAssignment moves the brother to House Two as Assistant Superior: 200 "Updated Successfully."' ($u.Status -eq 200 -and $u.Json.statusMessage -eq 'Updated Successfully.') "status=$($u.Status)"
+    Check 'T4a' 'UpdateAssignment moves the brother to House Two as Assistant Superior: 200 "Updated successfully."' ($u.Status -eq 200 -and $u.Json.statusMessage -eq 'Updated successfully.') "status=$($u.Status)"
     $eFuture = Call 'PUT' 'MenCongregationAssignment/EndAssignment' @{ id = $aSemId; endDate = (& $iso $today.AddDays(5)) } $tokenA
     $e = Call 'PUT' 'MenCongregationAssignment/EndAssignment' @{ id = $aSemId; endDate = (& $iso $today) } $tokenA
     $eAgain = Call 'PUT' 'MenCongregationAssignment/EndAssignment' @{ id = $aSemId; endDate = (& $iso $today) } $tokenA
@@ -201,7 +201,7 @@ try {
     # --- T7 delete assignment, unlink ends open assignments ---
     $ad = Call 'DELETE' "MenCongregationAssignment/DeleteAssignment?id=$aSemId" $null $tokenA
     $adAgain = Call 'DELETE' "MenCongregationAssignment/DeleteAssignment?id=$aSemId" $null $tokenA
-    Check 'T7a' 'DeleteAssignment 200 "Deleted Successfully.", again 404' ($ad.Status -eq 200 -and $ad.Json.statusMessage -eq 'Deleted Successfully.' -and $adAgain.Status -eq 404) "delete=$($ad.Status) again=$($adAgain.Status)"
+    Check 'T7a' 'DeleteAssignment 200 "Deleted successfully.", again 404' ($ad.Status -eq 200 -and $ad.Json.statusMessage -eq 'Deleted successfully.' -and $adAgain.Status -eq 404) "delete=$($ad.Status) again=$($adAgain.Status)"
     $un = Call 'DELETE' "MenCongregationMember/DeleteMember?id=$mBrother" $null $tokenA
     $ended = Sql "SELECT COUNT(1) FROM dbo.CongregationAssignment WHERE MemberId = $mBrother AND EndDate = CAST(GETDATE() AS date) AND IsDeleted = 0;" | Select-Object -First 1
     $kept = Sql "SELECT COUNT(1) FROM dbo.CongregationAbsence WHERE MemberId = $mBrother AND IsDeleted = 0;" | Select-Object -First 1

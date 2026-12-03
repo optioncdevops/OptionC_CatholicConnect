@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { NativeSelect } from '@app/components/form'
+import { Select } from '@app/components/formControls'
 import { FilterBar, PageHeader, Show, Stack, PagePanel } from '@app/components/layout'
 import { Alert } from '@app/components/ui'
 import { downloadBlob } from '@app/utilities/downloadFile'
@@ -89,21 +89,23 @@ export default function OrganizationDonationReportPage() {
       </Show>
       <ReportKindNavbar id="navOrganizationDonation" value={tab} onChange={handleTab} />
       <FilterBar actions={<ReportActions compact onRun={handleRun} onExport={handleExport} exporting={exportReport.isPending} />}>
-        <NativeSelect
+        <Select
           id="ddlCategory"
           label="Category"
           placeholder="All"
           options={options}
           disabled={categories.isLoading}
           value={values.categoryId}
-          onChange={(e) => { change({ categoryId: e.target.value }) }}
+          onChange={(value) => { change({ categoryId: value ?? '' }) }}
         />
-        <NativeSelect
+        <Select
           id="ddlDonorType"
           label="Donor Type"
-          options={[...DONOR_TYPE_OPTIONS]}
+          options={DONOR_TYPE_OPTIONS}
+          clearable={false}
+          searchable={false}
           value={values.donorTypeId}
-          onChange={(e) => { change({ donorTypeId: e.target.value }) }}
+          onChange={(value) => { change({ donorTypeId: value ?? '' }) }}
         />
         <ReportDateRange dateFrom={values.dateFrom} dateTo={values.dateTo} onChange={change} />
       </FilterBar>

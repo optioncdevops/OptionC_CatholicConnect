@@ -2,7 +2,7 @@ namespace CatholicConnect.Donor.API.Controllers.Category
 {
     /// <summary>
     /// API controller for the charitable organisation donation categories of the Admin's organisation (legacy GetOrgdonationpurpose,
-    /// D-A.25): list with the global category, add, rename, delete and the picker of the donation screens. Admin only; the organisation is always
+    /// D-A.25): list with the global category and the status, add, rename (Active or Inactive), activate or deactivate, delete and the picker of the donation screens. Admin only; the organisation is always
     /// the one of the token and the role is re-checked on the server by DonorRoleAccessFilter. The global category and another organisation's
     /// categories answer 404 on a change.
     /// Service Responsibility:
@@ -27,7 +27,7 @@ namespace CatholicConnect.Donor.API.Controllers.Category
         /// Service Interaction: Calls ICategoryService.GetListAsync().
         /// Response Details: Standard ResultArgs holding a PagedResult of CategoryResult with status 200, 400, 401, 403 or 500.
         /// </remarks>
-        /// <param name="query">pageNumber, pageSize, search (name prefix), sortDescending, includeDeleted.</param>
+        /// <param name="query">pageNumber, pageSize, search (anywhere in the name), sortDescending.</param>
         /// <returns>The page.</returns>
         /// <response code="200">The page.</response>
         /// <response code="400">The query is invalid.</response>
@@ -155,6 +155,33 @@ namespace CatholicConnect.Donor.API.Controllers.Category
             return ApiResultArgs(await service.UpdateAsync(input), APIHttpType.HttpPut);
         }
 
+        /// <summary>
+        /// Activates or deactivates a category of the organisation.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Activate / Deactivate in the action column of Charitable Organization Donation.
+        /// Request Flow: Client API PUT -> CategoryController.ChangeStatus() -> ICategoryService.ChangeStatusAsync() -> Database.
+        /// Validation Details: CategoryStatusDTOValidator runs before the action.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls ICategoryService.ChangeStatusAsync().
+        /// Response Details: Standard ResultArgs with status 200, or 400, 401, 403, 404, 500.
+        /// </remarks>
+        /// <param name="input">The category and its new status.</param>
+        /// <returns>The outcome.</returns>
+        /// <response code="200">Activated or Deactivated.</response>
+        /// <response code="400">The body is invalid.</response>
+        /// <response code="401">No valid token.</response>
+        /// <response code="403">The caller is not an Admin.</response>
+        /// <response code="404">The category is the global one, another organisation's, unknown or deleted.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPut]
+        [ActionName(ApiActionName.Donor.ChangeStatus)]
+        [SwaggerOperation(Summary = DonorSwaggerOperationDocs.Category.ChangeStatusSummary, Description = DonorSwaggerOperationDocs.Category.ChangeStatusDescription)]
+        public async Task<IActionResult> ChangeStatus([FromBody] CategoryStatusDTO input)
+        {
+            return ApiResultArgs(await service.ChangeStatusAsync(input), APIHttpType.HttpPut);
+        }
+
         #endregion PUT Methods
 
         #region DELETE Methods
@@ -163,7 +190,7 @@ namespace CatholicConnect.Donor.API.Controllers.Category
         /// Deletes a category of the organisation (soft).
         /// </summary>
         /// <remarks>
-        /// Purpose: Delete Category.
+        /// Purpose: Delete Category (separate from Activate / Deactivate; a deleted category leaves the page).
         /// Request Flow: Client API DELETE -> CategoryController.Delete() -> ICategoryService.DeleteAsync() -> Database.
         /// Validation Details: None.
         /// Business Logic: None at the controller level; delegates to the service layer.

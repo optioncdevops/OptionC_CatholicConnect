@@ -153,7 +153,7 @@ export function CheckInPanel({ eventId, pageTitle }: CheckInPanelProps) {
           id="dlgUndoCheckIn"
           open={toUndo !== null}
           title="Undo Check-In"
-          message={toUndo ? `${attendeeNameText(toUndo)} Will Be Marked As Not Checked In.` : ''}
+          message={toUndo ? `${attendeeNameText(toUndo)} will be marked as not checked in.` : ''}
           confirmLabel="Undo Check-In"
           tone="danger"
           confirmIcon={<Icon as={Undo2} />}

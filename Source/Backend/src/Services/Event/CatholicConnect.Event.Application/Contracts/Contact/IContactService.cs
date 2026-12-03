@@ -98,7 +98,7 @@ namespace CatholicConnect.Event.Application.Contracts.Contact
         /// Validation Details: EventContactsDTOValidator ran before the action; the request must carry a user.
         /// Business Logic: Maps the procedure outcome to Success, NotFound (event) or UnprocessableEntity (a contact, too many contacts).
         /// Repository Interaction: Calls IContactRepository.SaveEventContactsAsync().
-        /// Response Details: Success with "Saved Successfully."; UnAuthorized; NotFound; UnprocessableEntity; InternalServerError.
+        /// Response Details: Success with "Saved successfully."; UnAuthorized; NotFound; UnprocessableEntity; InternalServerError.
         /// </remarks>
         /// <param name="input">The event and the picked contacts.</param>
         /// <returns>ResultArgs with the outcome.</returns>

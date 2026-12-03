@@ -53,7 +53,7 @@ export function MyFeedbackSection({ organization, pageTitle }: MyFeedbackSection
         />
       )}
     >
-      <Show when={open}>
+      {open ? (
         <Stack gap={3}>
           <Show when={error}>
             <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
@@ -72,7 +72,7 @@ export function MyFeedbackSection({ organization, pageTitle }: MyFeedbackSection
             <Skeleton height="sm" />
           </Show>
         </Stack>
-      </Show>
+      ) : null}
     </SecondaryCard>
   )
   //#endregion

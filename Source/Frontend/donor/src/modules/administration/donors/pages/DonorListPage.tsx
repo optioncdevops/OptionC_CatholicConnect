@@ -1,32 +1,34 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { ArrowDownCircle, ArrowUpCircle, Eye, FileUp, HandCoins, Pencil, Plus, Trash2, Undo2, User, Users } from '@app/components/icons/fontAwesome'
+import { ArrowDownCircle, ArrowUpCircle, Eye, FileUp, HandCoins, Pencil, Plus, Trash2, User, UserCheck, UserMinus, Users } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { TextField, type DateRange } from '@app/components/form'
+import { DatePicker, type DateRange } from '@app/components/formControls'
 import { FilterBar, PageHeader, Row, Show, Stack, PagePanel } from '@app/components/layout'
 import { Alert, Badge, Button, ButtonNavbar, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useSession } from '@app/stores/sessionStore'
-import { formatDate, isoDatePart } from '@app/utilities/dateFormat'
+import { formatDate } from '@app/utilities/dateFormat'
 import { formatPhoneMask } from '@app/utilities/phoneFormat'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
-import { loadAllDonors, useChangeDonorRole, useDeleteDonor, useDonorDateRange, useDonorList, useDonorRevertList } from '../hooks/useDonors'
+import { loadAllDonors, useChangeDonorRole, useChangeDonorStatus, useDeleteDonor, useDonorList } from '../hooks/useDonors'
 import type { DonorListQuery, DonorRoleId, DonorSummary } from '../types/Donor.types'
-import { DONOR_PATHS, DONOR_ROLE, canDeleteDonor, canDemoteDonor, canPromoteDonor, donorName, genderLabel, roleLabel, toPageQuery } from '../utils/donorUtils'
+import { DONOR_PATHS, DONOR_ROLE, canChangeDonorStatus, canDeleteDonor, canDemoteDonor, canPromoteDonor, donorName, genderLabel, roleLabel, statusLabel, toPageQuery } from '../utils/donorUtils'
 import { DONOR_MESSAGES, isValidDateRange } from '../validators/Donor.validator'
 import { DonorDetailsModal } from './partials/DonorDetailsModal'
 import { DonorGroupsTable } from './partials/DonorGroupsTable'
-import { RevertImportModal } from './partials/RevertImportModal'
 
 const PAGE_TITLE = 'Donor Details'
 
 type DonorTab = 'individual' | 'group'
 
-/** The one-row page that tells whether the last import has anything to revert (the legacy page hid Revert otherwise). */
-const REVERT_PROBE = Object.freeze({ pageNumber: 1, pageSize: 1 })
+/** Every row action shows as an icon (review 2026-12-01: no "..." menu on this list). */
+const MAX_DIRECT_ACTIONS = 8
+
+/** The Joined Date filter starts empty (review 2026-12-01: every donor is listed until a date is chosen). */
+const NO_DATES: DateRange = Object.freeze({ from: '', to: '' })
 
 const TABS: { key: DonorTab; id: string; label: string; icon: ReactNode }[] = [
   { key: 'individual', id: 'tabIndividualDonors', label: 'Individual Donors', icon: <Icon as={User} /> },
@@ -39,12 +41,19 @@ interface RoleChange {
   roleId: DonorRoleId
 }
 
+/** An activate / deactivate waiting for its confirmation. */
+interface StatusChange {
+  donor: DonorSummary
+  isActive: boolean
+}
+
 /**
  * Donor Details (`/donors`, Admin; legacy `donor-list`): the members of the signed-in Admin's organisation, Admins included, paged, sorted and
- * searched on the server (sort keys `name`, `email`, `joined`) with a join-date filter; the Group Donors tab lists the organisation's groups.
- * Row actions follow the legacy rules (Delete and Promote for a donor, Demote for an Admin promoted from donor and not oneself); the API enforces
- * them again. Import Donors opens the import wizard; Revert Last Import (shown while the last import has donors to revert, legacy) opens the
- * revert list in a dialog.
+ * searched on the server (sort keys `name`, `email`, `joined`) with a join-date filter that starts empty (each date can be cleared); the Group
+ * Donors tab lists the organisation's groups. The Action column comes first and shows every action as an icon. Row actions follow the legacy
+ * rules (Delete, Promote and Activate / Deactivate for a donor, Demote for an Admin promoted from donor and not oneself); the API enforces them
+ * again. Inactive donors stay listed with their status (they cannot sign in). Import Donors opens the import wizard (review 2026-12-01: no
+ * Revert Last Import button).
  */
 export default function DonorListPage() {
   //#region Hooks
@@ -53,27 +62,24 @@ export default function DonorListPage() {
   const currentUserId = useSession((session) => toPositiveInt(session.user?.id))
   const remove = useDeleteDonor()
   const changeRole = useChangeDonorRole()
-  const { data: revertProbe } = useDonorRevertList(REVERT_PROBE, access.canWrite)
+  const changeStatus = useChangeDonorStatus()
   //#endregion
 
   //#region States
   const [tab, setTab] = useState<DonorTab>('individual')
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
-  const [chosenDates, setDates] = useState<DateRange | null>(null)
+  const [dates, setDates] = useState<DateRange>(NO_DATES)
   const [viewId, setViewId] = useState<number>()
   const [toDelete, setToDelete] = useState<DonorSummary | null>(null)
   const [roleChange, setRoleChange] = useState<RoleChange | null>(null)
-  const [revertOpen, setRevertOpen] = useState(false)
-  const dateRange = useDonorDateRange()
-  // Until the user changes a date, the filter shows the default range the API reads from the donors' joined dates.
-  const dates: DateRange = chosenDates ?? { from: isoDatePart(dateRange.data?.dateFrom), to: isoDatePart(dateRange.data?.dateTo) }
+  const [statusChange, setStatusChange] = useState<StatusChange | null>(null)
   const datesValid = isValidDateRange(dates.from, dates.to)
   const query: DonorListQuery = {
     ...toPageQuery(state),
     dateFrom: datesValid ? emptyToUndefined(dates.from) : undefined,
     dateTo: datesValid ? emptyToUndefined(dates.to) : undefined,
   }
-  const { data, isLoading, isFetching, error } = useDonorList(query, tab === 'individual' && !dateRange.isPending)
+  const { data, isLoading, isFetching, error } = useDonorList(query, tab === 'individual')
   //#endregion
 
   //#region Handlers
@@ -98,6 +104,14 @@ export default function DonorListPage() {
     })
   }
 
+  const confirmStatusChange = () => {
+    if (!statusChange) return
+    changeStatus.mutate({ donorId: statusChange.donor.userId, isActive: statusChange.isActive }, {
+      onSuccess: (result) => { notify.result(PAGE_TITLE, result); setStatusChange(null) },
+      onError: (e) => { notify.failure(PAGE_TITLE, e); setStatusChange(null) },
+    })
+  }
+
   const confirmRoleChange = () => {
     if (!roleChange) return
     changeRole.mutate({ donorId: roleChange.donor.userId, roleId: roleChange.roleId }, {
@@ -111,7 +125,7 @@ export default function DonorListPage() {
   const columns = useMemo<ColumnDef<DonorSummary>[]>(() => [
     { id: 'name', header: 'Name', accessorFn: (row) => donorName(row) },
     { id: 'email', header: 'Email', accessorKey: 'email' },
-    { id: 'phone', header: 'Phone Number', accessorFn: (row) => formatPhoneMask(row.phoneNumber) || '-', enableSorting: false },
+    { id: 'phone', header: 'Phone Number', accessorFn: (row) => formatPhoneMask(row.phoneNumber) || '-', enableSorting: false, meta: { nowrap: true } },
     { id: 'gender', header: 'Gender', accessorFn: (row) => genderLabel(row.gender) ?? '-', enableSorting: false },
     {
       id: 'role',
@@ -121,6 +135,13 @@ export default function DonorListPage() {
       cell: ({ row }) => <Badge tone={row.original.roleId === DONOR_ROLE.admin ? 'info' : 'neutral'}>{roleLabel(row.original.roleId)}</Badge>,
     },
     { id: 'joined', header: 'Joined Date', accessorFn: (row) => formatDate(row.joinedDate) },
+    {
+      id: 'status',
+      header: 'Status',
+      enableSorting: false,
+      accessorFn: (row) => statusLabel(row.isActive),
+      cell: ({ row }) => <Badge tone={row.original.isActive ? 'success' : 'neutral'}>{statusLabel(row.original.isActive)}</Badge>,
+    },
     actionsColumn<DonorSummary>((row) => [
       { key: 'view', id: 'menuItemViewDonor', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { setViewId(row.userId) } },
       { key: 'donations', id: 'menuItemDonorDonations', label: 'Donations', icon: <Icon as={HandCoins} />, onSelect: () => { void navigate(DONOR_PATHS.donations, { state: { donorId: row.userId } }) } },
@@ -129,10 +150,15 @@ export default function DonorListPage() {
             { key: 'edit', id: 'menuItemEditDonor', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(DONOR_PATHS.edit, { state: { id: row.userId } }) } },
             ...(canPromoteDonor(row) ? [{ key: 'promote', id: 'menuItemPromoteDonor', label: 'Promote To Admin', icon: <Icon as={ArrowUpCircle} />, onSelect: () => { setRoleChange({ donor: row, roleId: DONOR_ROLE.admin }) } }] : []),
             ...(canDemoteDonor(row, currentUserId) ? [{ key: 'demote', id: 'menuItemDemoteDonor', label: 'Demote To Donor', icon: <Icon as={ArrowDownCircle} />, onSelect: () => { setRoleChange({ donor: row, roleId: DONOR_ROLE.donor }) } }] : []),
+            ...(canChangeDonorStatus(row)
+              ? [row.isActive
+                  ? { key: 'deactivate', id: 'menuItemDeactivateDonor', label: 'Deactivate', icon: <Icon as={UserMinus} />, tone: 'danger' as const, onSelect: () => { setStatusChange({ donor: row, isActive: false }) } }
+                  : { key: 'activate', id: 'menuItemActivateDonor', label: 'Activate', icon: <Icon as={UserCheck} />, onSelect: () => { setStatusChange({ donor: row, isActive: true }) } }]
+              : []),
             ...(canDeleteDonor(row) ? [{ key: 'delete', id: 'menuItemDeleteDonor', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } }] : []),
           ]
         : []),
-    ]),
+    ], MAX_DIRECT_ACTIONS, 'Action'),
   ], [navigate, access.canWrite, currentUserId])
   //#endregion
 
@@ -145,9 +171,6 @@ export default function DonorListPage() {
         actions={access.canWrite
           ? (
               <Row wrap>
-                <Show when={(revertProbe?.totalCount ?? 0) > 0}>
-                  <Button id="btnRevertLastImport" variant="outline" startIcon={<Icon as={Undo2} />} onClick={() => { setRevertOpen(true) }}>Revert Last Import</Button>
-                </Show>
                 <Button id="btnImportDonors" variant="outline" startIcon={<Icon as={FileUp} />} onClick={handleImport}>Import Donors</Button>
                 <Button id="btnAddDonor" startIcon={<Icon as={Plus} />} onClick={handleAdd}>Add Donor</Button>
               </Row>
@@ -158,8 +181,8 @@ export default function DonorListPage() {
       <ButtonNavbar id="navDonors" ariaLabel="Choose Donor Type" items={TABS} value={tab} onChange={setTab} />
       <Show when={tab === 'individual'} fallback={<DonorGroupsTable pageTitle={PAGE_TITLE} />}>
         <FilterBar>
-          <TextField id="dtpJoinedDateFrom" label="Joined Date From" type="date" max={dates.to || undefined} value={dates.from} onChange={(e) => { handleDates({ ...dates, from: e.target.value }) }} />
-          <TextField id="dtpJoinedDateTo" label="Joined Date To" type="date" min={dates.from || undefined} value={dates.to} error={datesValid ? undefined : DONOR_MESSAGES.dateRangeInvalid} onChange={(e) => { handleDates({ ...dates, to: e.target.value }) }} />
+          <DatePicker name="dtpJoinedDateFrom" label="Joined Date From" placeholder="Select joined date from" format="MM/dd/yyyy" outputFormat="yyyy-MM-dd" maxDate={dates.to || undefined} value={dates.from} onChange={(value) => { handleDates({ ...dates, from: value ?? '' }) }} />
+          <DatePicker name="dtpJoinedDateTo" label="Joined Date To" placeholder="Select joined date to" format="MM/dd/yyyy" outputFormat="yyyy-MM-dd" minDate={dates.from || undefined} value={dates.to} error={datesValid ? undefined : DONOR_MESSAGES.dateRangeInvalid} onChange={(value) => { handleDates({ ...dates, to: value ?? '' }) }} />
         </FilterBar>
         <Show when={error}>
           <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
@@ -179,7 +202,6 @@ export default function DonorListPage() {
         />
       </Show>
       <DonorDetailsModal donorId={viewId} pageTitle={PAGE_TITLE} onClose={() => { setViewId(undefined) }} />
-      <RevertImportModal open={revertOpen} pageTitle={PAGE_TITLE} onClose={() => { setRevertOpen(false) }} />
       <ConfirmDialog
         id="dlgDeleteDonor"
         open={toDelete !== null}
@@ -190,6 +212,17 @@ export default function DonorListPage() {
         loading={remove.isPending}
         onConfirm={confirmDelete}
         onCancel={() => { setToDelete(null) }}
+      />
+      <ConfirmDialog
+        id="dlgChangeDonorStatus"
+        open={statusChange !== null}
+        title={statusChange?.isActive ? 'Activate Donor' : 'Deactivate Donor'}
+        message={statusChange?.isActive ? 'This Donor Will Be Able To Sign In To The Organization Again.' : 'This Donor Will Not Be Able To Sign In To The Organization.'}
+        confirmLabel={statusChange?.isActive ? 'Activate' : 'Deactivate'}
+        tone={statusChange?.isActive ? undefined : 'danger'}
+        loading={changeStatus.isPending}
+        onConfirm={confirmStatusChange}
+        onCancel={() => { setStatusChange(null) }}
       />
       <ConfirmDialog
         id="dlgChangeDonorRole"

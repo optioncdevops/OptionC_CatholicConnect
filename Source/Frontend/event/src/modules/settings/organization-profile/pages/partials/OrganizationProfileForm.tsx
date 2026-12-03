@@ -122,7 +122,7 @@ export function OrganizationProfileForm({ profile, canWrite, pageTitle }: Organi
 
       <FormSection id="sectionOrganizationSocial" title="Social Media">
         <FormGrid cols={2}>
-          <FormTextField control={control} id="txtTwitter" name="twitter" label="X / Twitter" placeholder="Enter X link or handle" maxLength={ORGANIZATION_PROFILE_FIELD_LIMITS.link} disabled={!canWrite} />
+          <FormTextField control={control} id="txtTwitter" name="twitter" label="X" placeholder="Enter X link or handle" maxLength={ORGANIZATION_PROFILE_FIELD_LIMITS.link} disabled={!canWrite} />
           <FormTextField control={control} id="txtFacebook" name="facebook" label="Facebook" placeholder="Enter Facebook link or handle" maxLength={ORGANIZATION_PROFILE_FIELD_LIMITS.link} disabled={!canWrite} />
         </FormGrid>
       </FormSection>

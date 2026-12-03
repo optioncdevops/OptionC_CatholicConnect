@@ -3,8 +3,8 @@ export const CHECK_IN_FIELD_LIMITS = Object.freeze({ attendeeCode: 12 } as const
 
 /** The texts of the scan box rules: the same as the API validator (`CheckInDTOValidator`). */
 export const CHECK_IN_MESSAGES = Object.freeze({
-  codeRequired: 'Attendee Code Is Required.',
-  codeInvalid: 'Attendee Code Must Be 1 To 12 Letters Or Digits.',
+  codeRequired: 'Attendee code is required.',
+  codeInvalid: 'Attendee code must be 1 to 12 letters or digits.',
 } as const)
 
 /** The Check-In Status filter: the values of the select (text), in the order shown. */

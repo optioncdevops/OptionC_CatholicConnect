@@ -36,6 +36,11 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.User
         public bool IsHomeOrganization { get; set; }
 
         /// <summary>
+        /// Gets or sets the name of the organisation the account belongs to (empty when not found, and in the single-user read, which does not return it).
+        /// </summary>
+        public string OrganizationName { get; set; } = string.Empty;
+
+        /// <summary>
         /// Gets or sets a value indicating whether this is the signed-in user (who cannot delete himself).
         /// </summary>
         public bool IsCurrentUser { get; set; }

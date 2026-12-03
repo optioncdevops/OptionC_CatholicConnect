@@ -2,7 +2,7 @@ import { Send, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { notify } from '@app/components/feedback'
-import { FormCheckboxGroup, FormRadioGroup, FormTextField } from '@app/components/form'
+import { FormCheckboxGroup, FormRadioGroup, FormTextField } from '@app/components/formControls'
 import { Show, Stack, Text } from '@app/components/layout'
 import { Button, Icon, Modal, SecondaryCard } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -91,10 +91,10 @@ export function DonationSurveyModal({ survey, onClose }: DonationSurveyModalProp
                   />
                 </Show>
                 <Show when={question.questionType === DONATION_SURVEY_TYPES.singleChoice}>
-                  <FormRadioGroup id={`rdoDonationSurveyAnswer${key}`} control={control} name={`answers.${index}.optionId`} options={surveyQuestionOptions(question)} />
+                  <FormRadioGroup id={`rdoDonationSurveyAnswer${key}`} control={control} name={`answers.${index}.optionId`} legend="Answer" hideLegend options={surveyQuestionOptions(question)} />
                 </Show>
                 <Show when={question.questionType === DONATION_SURVEY_TYPES.multipleChoice}>
-                  <FormCheckboxGroup id={`chkDonationSurveyAnswer${key}`} control={control} name={`answers.${index}.optionIds`} options={surveyQuestionOptions(question)} />
+                  <FormCheckboxGroup id={`chkDonationSurveyAnswer${key}`} control={control} name={`answers.${index}.optionIds`} legend="Answer" hideLegend options={surveyQuestionOptions(question)} />
                 </Show>
               </Stack>
             </SecondaryCard>

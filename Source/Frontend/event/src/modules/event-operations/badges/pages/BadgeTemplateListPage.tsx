@@ -115,7 +115,7 @@ export default function BadgeTemplateListPage() {
         id="dlgDeleteBadgeTemplate"
         open={toDelete !== null}
         title="Delete Badge Template"
-        message={toDelete ? `${toDelete.title} Will Be Deleted. This Cannot Be Undone.` : ''}
+        message={toDelete ? `${toDelete.title} will be deleted. This cannot be undone.` : ''}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

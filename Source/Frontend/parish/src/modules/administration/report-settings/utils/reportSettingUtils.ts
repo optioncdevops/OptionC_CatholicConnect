@@ -1,4 +1,4 @@
-import type { FieldOption, ImageChoiceOption } from '@app/components/formControls'
+import type { FieldOption } from '@app/components/formControls'
 import { intToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   CertificateSacrament,
@@ -10,9 +10,12 @@ import type {
   SacramentSection,
 } from '../types/ReportSetting.types'
 
-/** The four cards of the page, in the order of the sacramental register. */
+/** The first tab of the page (Baptism): the one the page opens on. */
+export const DEFAULT_SECTION: SacramentSection = Object.freeze({ sacramentType: 1, title: 'Baptism Certificate', key: 'Baptism' })
+
+/** The four tabs of the page, in the order of the sacramental register. */
 export const SACRAMENT_SECTIONS: readonly SacramentSection[] = Object.freeze([
-  { sacramentType: 1, title: 'Baptism Certificate', key: 'Baptism' },
+  DEFAULT_SECTION,
   { sacramentType: 2, title: 'First Holy Communion Certificate', key: 'HolyCommunion' },
   { sacramentType: 3, title: 'Confirmation Certificate', key: 'Confirmation' },
   { sacramentType: 4, title: 'Holy Matrimony Certificate', key: 'Matrimony' },
@@ -42,8 +45,8 @@ export const CERTIFICATE_DESIGNER_CONTROLS: ReadonlySet<string> = new Set(['XRLa
 export const templatesOf = (templates: readonly CertificateTemplate[], sacramentType: CertificateSacrament): CertificateTemplate[] =>
   templates.filter((template) => template.sacramentType === sacramentType)
 
-/** The parish's own templates, by sacrament and in the API's order. */
-export const parishTemplatesOf = (templates: readonly CertificateTemplate[]): CertificateTemplate[] => templates.filter((template) => template.isCustom)
+/** The section of a tab key (the first one for a key the page does not know). */
+export const sectionByKey = (key: string): SacramentSection => SACRAMENT_SECTIONS.find((section) => section.key === key) ?? DEFAULT_SECTION
 
 /** The title of a sacrament's certificate ("Baptism Certificate"), or '' for an unknown sacrament. */
 export const sacramentTitle = (sacramentType: number): string => SACRAMENT_SECTIONS.find((section) => section.sacramentType === sacramentType)?.title ?? ''
@@ -54,23 +57,9 @@ export const sacramentTitle = (sacramentType: number): string => SACRAMENT_SECTI
  */
 const TEMPLATE_PREVIEWS: Readonly<Record<string, string>> = import.meta.glob<string>('../assets/*.jpg', { eager: true, import: 'default' })
 
-/** The preview picture of a template, or undefined when none ships with the app (a parish template shows the placeholder). */
-const templatePreview = (section: SacramentSection, template: CertificateTemplate): string | undefined => TEMPLATE_PREVIEWS[`../assets/${section.key}-${template.code}.jpg`]
-
-/** The picture cards of a sacrament: the template name (the default one says so), its description and its preview picture. */
-export const toTemplateOptions = (section: SacramentSection, templates: readonly CertificateTemplate[]): ImageChoiceOption[] =>
-  templates.map((template) => ({
-    value: intToText(template.id),
-    label: template.isDefault ? `${template.name} (Default)` : template.name,
-    description: template.description ?? undefined,
-    image: templatePreview(section, template),
-  }))
-
-/** The id of the template the parish prints, as the chosen card's value; empty when the API marked none. */
-export const selectedTemplateId = (templates: readonly CertificateTemplate[]): string => {
-  const selected = templates.find((template) => template.isSelected)
-  return selected ? intToText(selected.id) : ''
-}
+/** The preview picture of a template tile, or undefined when none ships with the app (a parish template shows the placeholder). */
+export const templatePreview = (template: CertificateTemplate): string | undefined =>
+  TEMPLATE_PREVIEWS[`../assets/${SACRAMENT_SECTIONS.find((section) => section.sacramentType === template.sacramentType)?.key ?? ''}-${template.code}.jpg`]
 
 /** The sacrament choices of the template dialog. */
 export const SACRAMENT_OPTIONS: readonly FieldOption[] = Object.freeze(SACRAMENT_SECTIONS.map((section) => ({ value: intToText(section.sacramentType), label: section.title })))
