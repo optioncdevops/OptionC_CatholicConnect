@@ -24,7 +24,7 @@ export interface ModalProps {
   description?: string
   /** An outline icon on a soft tile before the title (what the dialog is about). */
   icon?: ReactNode
-  size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl'
+  size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'full'
   /** Buttons at the bottom, centred (rule F-21): the secondary action (Cancel) first, the primary action last. A page writes the primary first; `inActionOrder` puts them in the display order. */
   footer?: ReactNode
   /** Where the panel sits: a centred dialog or a side drawer. */
@@ -32,9 +32,9 @@ export interface ModalProps {
   children?: ReactNode
 }
 
-const WIDTH = { sm: 'max-w-sm', md: 'max-w-lg', lg: 'max-w-2xl', xl: 'max-w-4xl', '2xl': 'max-w-6xl' }
+const WIDTH = { sm: 'max-w-sm', md: 'max-w-lg', lg: 'max-w-2xl', xl: 'max-w-4xl', '2xl': 'max-w-6xl', full: 'max-w-[calc(100vw-2rem)]' }
 /** The width of a drawer: a slim one by default, wide ones (about half of a desktop screen) for a comparison. */
-const DRAWER_WIDTH = { sm: 'max-w-md', md: 'max-w-md', lg: 'max-w-2xl', xl: 'max-w-4xl', '2xl': 'max-w-6xl' }
+const DRAWER_WIDTH = { sm: 'max-w-md', md: 'max-w-md', lg: 'max-w-2xl', xl: 'max-w-4xl', '2xl': 'max-w-6xl', full: 'max-w-[calc(100vw-2rem)]' }
 
 /**
  * Accessible modal: portal, scroll lock, focus move, focus trap and focus return. It closes only through its Close button or the Cancel button of its footer (owner instruction 2026-11-16):

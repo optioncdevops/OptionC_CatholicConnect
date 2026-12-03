@@ -25,8 +25,8 @@ export interface FileDropzoneProps {
   onReject?: (message: string) => void
   /** Shown at the start of the drop area (the current photo or logo as an `Avatar`), so the picture and its upload take one row. */
   preview?: ReactNode
-  /** Additional classes for the dashed drop target, when a page needs a taller drop area. */
-  dropzoneClassName?: string
+  /** A taller drop area (144 px), for a page where the drop area stands beside a large preview. */
+  tall?: boolean
 }
 
 /** A small picture of a chosen image file; any other file gets the document icon. */
@@ -47,7 +47,7 @@ function DropBadge({ file }: { file?: File }) {
 const extensionOf =(name: string) => name.split('.').pop()?.toLowerCase() ?? ''
 
 /** Drag-and-drop or click-to-browse upload with type and size checks and a removable file list. It only collects files; the service sends them. */
-export function FileDropzone({ id: givenId, label, hint, error, required, value, onChange, multiple, extensions = appConfig.allowedFileExtensions, maxSizeMb = appConfig.maxFileSizeMb, onReject, preview, dropzoneClassName }: FileDropzoneProps) {
+export function FileDropzone({ id: givenId, label, hint, error, required, value, onChange, multiple, extensions = appConfig.allowedFileExtensions, maxSizeMb = appConfig.maxFileSizeMb, onReject, preview, tall }: FileDropzoneProps) {
   const autoId = useId()
   const id = givenId ?? autoId
   const input = useRef<HTMLInputElement>(null)
@@ -73,7 +73,7 @@ export function FileDropzone({ id: givenId, label, hint, error, required, value,
         onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
         onDragLeave={() => { setDragging(false) }}
         onDrop={(e) => { e.preventDefault(); setDragging(false); accept(e.dataTransfer.files) }}
-        className={cn('flex items-center gap-3 rounded-lg border-2 border-dashed px-3 py-2 transition-colors', dragging ? 'border-primary-500 bg-primary-50 dark:bg-primary-950' : 'border-field-border bg-field hover:border-primary-500', (error ?? problem) && 'border-danger-500', dropzoneClassName)}
+        className={cn('flex items-center gap-3 rounded-lg border-2 border-dashed px-3 py-2 transition-colors', dragging ? 'border-primary-500 bg-primary-50 dark:bg-primary-950' : 'border-field-border bg-field hover:border-primary-500', (error ?? problem) && 'border-danger-500', tall && 'min-h-36')}
       >
         {preview ? (
           <div className="shrink-0">{preview}</div>

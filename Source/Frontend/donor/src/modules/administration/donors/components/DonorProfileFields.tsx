@@ -17,13 +17,19 @@ interface DonorProfileFieldsProps {
   countryOptions: Option[]
   /** Today (`yyyy-MM-dd`): the Date Of Birth picker stops the day before. */
   today: string
-  /** The page's Account panel (photo, e-mail, password), drawn below Personal Details (owner, 2026-12-03: the panels are stacked vertically, one per row). */
+  /** The separate Account section for screens using the standard standalone sections. */
   account?: ReactNode
   /** The account fields as content, used when Add/Edit Donor places every section in one page panel. */
   accountContent?: ReactNode
   singlePanel?: boolean
   /** The last part of the last panel: the Save and Cancel bar of the page (rule F-21). */
   footer?: ReactNode
+}
+
+function DonorProfileSection({ singlePanel, id, title, icon, actions, children }: { singlePanel: boolean; id: string; title: string; icon: ReactNode; actions?: ReactNode; children: ReactNode }) {
+  return singlePanel
+    ? <FormPanelSection id={id} title={title} icon={icon} actions={actions}>{children}</FormPanelSection>
+    : <FormSection id={id} title={title} icon={icon} actions={actions}>{children}</FormSection>
 }
 
 /**
@@ -34,12 +40,9 @@ interface DonorProfileFieldsProps {
  */
 export function DonorProfileFields({ control, stateOptions, countryOptions, today, account, accountContent, singlePanel = false, footer }: DonorProfileFieldsProps) {
   const sameAsPhysical = useWatch({ control, name: 'sameAsPhysicalAddress' })
-  const Section = ({ id, title, icon, actions, children }: { id: string; title: string; icon: ReactNode; actions?: ReactNode; children: ReactNode }) => singlePanel
-    ? <FormPanelSection id={id} title={title} icon={icon} actions={actions}>{children}</FormPanelSection>
-    : <FormSection id={id} title={title} icon={icon} actions={actions}>{children}</FormSection>
   const sections = (
     <>
-      <Section id="sectionPersonalDetails" icon={<Icon as={UserRound} />} title="Personal Details">
+      <DonorProfileSection singlePanel={singlePanel} id="sectionPersonalDetails" icon={<Icon as={UserRound} />} title="Personal Details">
         <FormGrid>
           <FormTextField id="txtFirstName" control={control} name="firstName" label="First Name" required autoFocus placeholder="Enter first name" maxLength={DONOR_FIELD_LIMITS.firstName} />
           <FormTextField id="txtLastName" control={control} name="lastName" label="Last Name" required placeholder="Enter last name" maxLength={DONOR_FIELD_LIMITS.lastName} />
@@ -49,12 +52,12 @@ export function DonorProfileFields({ control, stateOptions, countryOptions, toda
           <FormPhoneField id="txtHomeNumber" control={control} name="homeNumber" label="Home Number" placeholder="(###) ###-####" />
           <FormPhoneField id="txtWorkNumber" control={control} name="workNumber" label="Work Number" placeholder="(###) ###-####" />
         </FormGrid>
-      </Section>
+      </DonorProfileSection>
       {singlePanel && accountContent
         ? <FormPanelSection id="sectionAccount" icon={<Icon as={UserCog} />} title="Account">{accountContent}</FormPanelSection>
         : account}
 
-      <Section id="sectionPhysicalAddress" icon={<Icon as={MapPin} />} title="Physical Address">
+      <DonorProfileSection singlePanel={singlePanel} id="sectionPhysicalAddress" icon={<Icon as={MapPin} />} title="Physical Address">
         <FormGrid cols={2}>
           <FormTextField id="txtPhysicalAddress1" control={control} name="physicalAddress1" label="Address 1" placeholder="Enter address line 1" maxLength={DONOR_FIELD_LIMITS.address} />
           <FormTextField id="txtPhysicalAddress2" control={control} name="physicalAddress2" label="Address 2" placeholder="Enter address line 2" maxLength={DONOR_FIELD_LIMITS.address} />
@@ -65,8 +68,8 @@ export function DonorProfileFields({ control, stateOptions, countryOptions, toda
           <FormTextField id="txtPhysicalZipCode" control={control} name="physicalZipCode" label="Zip Code" placeholder="Enter zip code" inputFormat="zip" />
           <FormSelect id="ddlPhysicalCountry" control={control} name="physicalCountry" label="Country" placeholder="Select country" options={countryOptions} />
         </FormGrid>
-      </Section>
-      <Section id="sectionMailingAddress" icon={<Icon as={Mail} />} title="Mailing Address" actions={<FormCheckbox id="chkSameAsPhysicalAddress" control={control} name="sameAsPhysicalAddress" label="Same As Physical Address" />}>
+      </DonorProfileSection>
+      <DonorProfileSection singlePanel={singlePanel} id="sectionMailingAddress" icon={<Icon as={Mail} />} title="Mailing Address" actions={<FormCheckbox id="chkSameAsPhysicalAddress" control={control} name="sameAsPhysicalAddress" label="Same As Physical Address" />}>
         <Show when={!sameAsPhysical}>
           <FormGrid cols={2}>
             <FormTextField id="txtMailingAddress1" control={control} name="mailingAddress1" label="Address 1" placeholder="Enter address line 1" maxLength={DONOR_FIELD_LIMITS.address} />
@@ -79,9 +82,9 @@ export function DonorProfileFields({ control, stateOptions, countryOptions, toda
             <FormSelect id="ddlMailingCountry" control={control} name="mailingCountry" label="Country" placeholder="Select country" options={countryOptions} />
           </FormGrid>
         </Show>
-      </Section>
+      </DonorProfileSection>
 
-      <Section id="sectionBackground" icon={<Icon as={BookUser} />} title="Background">
+      <DonorProfileSection singlePanel={singlePanel} id="sectionBackground" icon={<Icon as={BookUser} />} title="Background">
         <FormGrid cols={4}>
           <FormTextField id="txtEducationLevel" control={control} name="educationLevel" label="Education Level" placeholder="Enter education level" maxLength={DONOR_FIELD_LIMITS.educationLevel} />
           <FormTextField id="txtCollegeAttended" control={control} name="collegeAttended" label="College Attended" placeholder="Enter college attended" maxLength={DONOR_FIELD_LIMITS.collegeAttended} />
@@ -89,7 +92,7 @@ export function DonorProfileFields({ control, stateOptions, countryOptions, toda
           <FormTextField id="txtOccupation" control={control} name="occupation" label="Occupation" placeholder="Enter occupation" maxLength={DONOR_FIELD_LIMITS.occupation} />
         </FormGrid>
         <FormTextarea id="txtInterests" control={control} name="interests" label="Interests" placeholder="Enter interests" maxLength={DONOR_FIELD_LIMITS.interests} />
-      </Section>
+      </DonorProfileSection>
     </>
   )
   return singlePanel ? <FormPanel footer={footer}>{sections}</FormPanel> : sections
