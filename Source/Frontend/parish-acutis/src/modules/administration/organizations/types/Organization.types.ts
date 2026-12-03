@@ -198,17 +198,29 @@ export interface CfrSyncOverview {
   audit: CfrSyncAuditRow[]
 }
 
-/** One row of the CFR rows table (`OrganizationCfrSync/GetCfrSyncList`): the organisation or one eligible user with the status of its latest push. `status` is the API's text: Success, Failed or Yet To Sync. */
+/**
+ * One row of the CFR rows table (`OrganizationCfrSync/GetCfrSyncList`): the organisation or one eligible user with the status of its latest push. Every push goes to both CFR
+ * products (Event and Donor, owner 2026-12-03): `status` is the combined text (Success only when both accepted, Failed when either refused, else Yet To Sync), `eventStatus`
+ * and `donorStatus` the text of each product.
+ */
 export interface CfrSyncRow {
   entityType: string
   identifier: string
   displayName: string | null
   email: string | null
   status: string
+  eventStatus: string
+  donorStatus: string
   outcome: string | null
   errorMessage: string | null
   /** When the latest push was recorded (UTC ISO text), or null when the row was never sent. */
   processedDate: string | null
+}
+
+/** One status badge of a CFR row: the product it belongs to (null when both products have the same status) and the API's status text. */
+export interface CfrProductStatus {
+  product: string | null
+  status: string
 }
 
 /** The body of Sync Users and of the Retry of one row (`OrganizationCfrSync/RunCfrSync`): the organisation and, for a retry, the one user. */

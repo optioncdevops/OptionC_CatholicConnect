@@ -132,7 +132,7 @@ export default function DonorFormPage() {
               <Stack gap={2}>
                 <FormFileDropzone id="fileDonorPhoto" control={control} name="photo" label="Photo" extensions={DONOR_FILE_LIMITS.extensions} maxSizeMb={DONOR_FILE_LIMITS.maxSizeMb} preview={<Avatar name={joinFilled([firstName, lastName], ' ') || 'Donor'} src={shownPhotoUrl} size="lg" />} />
               </Stack>
-              <FormGrid cols={1}>
+              <FormGrid>
                 <FormTextField id="txtEmail" control={control} name="email" label="Email" type="email" required={!isEdit} disabled={isEdit} placeholder="Enter email" maxLength={DONOR_FIELD_LIMITS.email} autoComplete="off" />
                 <Show when={!isEdit}>
                   <FormRadioGroup id="rdoRole" control={control} name="roleId" legend="Role" required inline options={[...ROLE_OPTIONS]} />

@@ -14,12 +14,13 @@ namespace CatholicConnect.EDCommon.Application.Contracts.CfrSync
         /// Purpose: Prove who opened the app from the CFR app hub, so the sign-in never trusts an e-mail sent by the browser.
         /// Request Flow: IAuthenticationService.AuthenticateLaunchAsync() -> ICfrLaunchClient.ExchangeCodeAsync() -> CFR.
         /// Validation Details: Throws InvalidOperationException when CFR is not configured or its sign-in fails.
-        /// Business Logic: Signs in with this product's client credentials and posts the code; an unknown, used or expired code is refused by CFR.
+        /// Business Logic: Signs in with the client of the app's own CFR product (Event or Donor) and posts the code; an unknown, used or expired code is refused by CFR.
         /// Service Interaction: None.
         /// Response Details: The exchange answer, or null when CFR refused the code or sent no usable answer.
         /// </remarks>
+        /// <param name="app">The app that received the launch; its product's client exchanges the code.</param>
         /// <param name="code">The one-time code CFR put in the launch URL.</param>
         /// <returns>The exchange answer, or null.</returns>
-        Task<CfrLaunchExchangeResult?> ExchangeCodeAsync(string code);
+        Task<CfrLaunchExchangeResult?> ExchangeCodeAsync(EDApp app, string code);
     }
 }

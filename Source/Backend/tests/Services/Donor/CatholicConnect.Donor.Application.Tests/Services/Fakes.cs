@@ -289,11 +289,16 @@ namespace CatholicConnect.Donor.Application.Tests.Services
         /// <summary>Gets the launch codes received, in order.</summary>
         public List<string> Codes { get; } = [];
 
-        /// <summary>Records the code and returns the configured answer.</summary>
+        /// <summary>Gets the apps (CFR products) whose client exchanged each code, in order.</summary>
+        public List<EDApp> Apps { get; } = [];
+
+        /// <summary>Records the app and the code and returns the configured answer.</summary>
+        /// <param name="app">The app whose product client exchanges the code.</param>
         /// <param name="code">The one-time launch code.</param>
         /// <returns>The configured answer.</returns>
-        public Task<CfrLaunchExchangeResult?> ExchangeCodeAsync(string code)
+        public Task<CfrLaunchExchangeResult?> ExchangeCodeAsync(EDApp app, string code)
         {
+            Apps.Add(app);
             Codes.Add(code);
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Answer);
         }

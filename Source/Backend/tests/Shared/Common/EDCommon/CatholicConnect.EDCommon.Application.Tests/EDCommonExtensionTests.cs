@@ -39,12 +39,13 @@ namespace CatholicConnect.EDCommon.Application.Tests
         [Fact]
         public void AddCfrSyncSetup_Configuration_BindsTheCfrSyncSection()
         {
-            var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["CfrSync:BaseUrl"] = "https://cfr.example.org/", ["CfrSync:ClientId"] = "client", ["CfrSync:ClientSecret"] = "secret" }).Build();
+            var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["CfrSync:BaseUrl"] = "https://cfr.example.org/", ["CfrSync:Event:ClientId"] = "event-client", ["CfrSync:Event:ClientSecret"] = "event-secret", ["CfrSync:Donor:ClientId"] = "donor-client", ["CfrSync:Donor:ClientSecret"] = "donor-secret" }).Build();
             using var provider = new ServiceCollection().AddCfrSyncSetup(configuration).BuildServiceProvider();
 
-            var setting = provider.GetRequiredService<Microsoft.Extensions.Options.IOptions<CfrSyncSetting>>().Value;
+            var setting = provider.GetRequiredService<Microsoft.Extensions.Options.IOptions<EDCfrSyncSetting>>().Value;
 
             Assert.Equal("https://cfr.example.org", setting.BaseUrl);
+            Assert.Equal(("event-client", "donor-client"), (setting.Event.ClientId, setting.Donor.ClientId));
             Assert.True(setting.IsConfigured);
         }
 
