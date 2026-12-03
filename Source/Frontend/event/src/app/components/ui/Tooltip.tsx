@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { cn } from '@app/utilities/cn'
 
@@ -47,6 +47,10 @@ export function Tooltip({ text, side = 'top', children, className }: TooltipProp
     setResolved(side === 'group-right' ? 'right' : side)
     setStyle(place(r, side))
   }, [side])
+  // Focus moved by a script or left by a mouse click (a dialog focusing its Close button) is not a reason to show the tip; keyboard focus is.
+  const showOnKeyboardFocus = useCallback((e: FocusEvent<HTMLSpanElement>) => {
+    if (e.target.matches(':focus-visible')) show()
+  }, [show])
   const hide = useCallback(() => {
     window.clearTimeout(timer.current)
     setStyle(null)
@@ -92,7 +96,7 @@ export function Tooltip({ text, side = 'top', children, className }: TooltipProp
   }, [shown, rect, resolved])
 
   return (
-    <span ref={anchorRef} className={cn('relative inline-flex', className)} aria-describedby={shown ? tipId : undefined} onMouseEnter={show} onMouseLeave={hideSoon} onFocus={show} onBlur={hide}>
+    <span ref={anchorRef} className={cn('relative inline-flex', className)} aria-describedby={shown ? tipId : undefined} onMouseEnter={show} onMouseLeave={hideSoon} onFocus={showOnKeyboardFocus} onBlur={hide}>
       {children}
       {shown && createPortal(
         <span ref={tipRef} id={tipId} role="tooltip" style={style} onMouseEnter={show} onMouseLeave={hideSoon} className={cn('fixed z-[70] rounded-lg bg-primary-700 px-3 py-1.5 text-sm font-semibold whitespace-nowrap text-white shadow-pop dark:bg-primary-600')}>

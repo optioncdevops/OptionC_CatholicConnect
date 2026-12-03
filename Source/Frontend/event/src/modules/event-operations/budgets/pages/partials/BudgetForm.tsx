@@ -130,7 +130,7 @@ export function BudgetForm({ eventId, budget, categories, canChange, pageTitle }
         </FormSection>
       </Show>
 
-      <FormActions variant={budget ? 'inline' : 'bar'}>
+      <FormActions>
         <Show when={canChange}>
           <Button startIcon={<Icon as={Save} />} id="btnSaveBudget" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         </Show>
