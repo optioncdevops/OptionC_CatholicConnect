@@ -5,7 +5,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { RadioGroup } from '@app/components/formControls'
+import { Select } from '@app/components/formControls'
 import { FilterBar, PageHeader, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -14,7 +14,7 @@ import { toPositiveInt } from '@app/utilities/valueConvert'
 import { openInNewTab } from '@app/utilities/openInNewTab'
 import { loadAllDioceses, useCreateDioceseLoginTransfer, useDeleteDiocese, useDioceseList } from '../hooks/useDioceses'
 import type { DioceseListQuery, DioceseSummary } from '../types/Diocese.types'
-import { DIOCESE_CUSTOMERS_TYPE_FILTER_OPTIONS, DIOCESE_PATHS, dioceseAddress, dioceseCustomersTypeLabel, dioceseStatusLabel, toAutoLoginUrl } from '../utils/dioceseUtils'
+import { DIOCESE_CUSTOMERS_TYPE_OPTIONS, DIOCESE_PATHS, dioceseAddress, dioceseCustomersTypeLabel, dioceseStatusLabel, toAutoLoginUrl } from '../utils/dioceseUtils'
 
 const PAGE_TITLE = 'Diocese Details'
 
@@ -58,9 +58,9 @@ export default function DioceseListPage() {
     })
   }, [createTransfer])
 
-  /** The Customers Type radios: 'All' clears the filter; every change returns to the first page. */
-  const handleCustomersTypeChange = (value: string) => {
-    setCustomersType(value === 'all' ? null : value)
+  /** The Category select: a cleared select shows every category; every change returns to the first page. */
+  const handleCustomersTypeChange = (value: string | null) => {
+    setCustomersType(value)
     setState((current) => ({ ...current, pageIndex: 0 }))
   }
 
@@ -125,8 +125,16 @@ export default function DioceseListPage() {
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
-      <FilterBar fit>
-        <RadioGroup name="filterCustomersType" label="Category" direction="horizontal" options={[...DIOCESE_CUSTOMERS_TYPE_FILTER_OPTIONS]} value={customersType ?? 'all'} onValueChange={handleCustomersTypeChange} />
+      <FilterBar>
+        <Select
+          id="filterCustomersType"
+          label="Category"
+          placeholder="All Categories"
+          searchable={false}
+          value={customersType}
+          options={[...DIOCESE_CUSTOMERS_TYPE_OPTIONS]}
+          onChange={handleCustomersTypeChange}
+        />
       </FilterBar>
       <DataTable
         id="tblDioceses"

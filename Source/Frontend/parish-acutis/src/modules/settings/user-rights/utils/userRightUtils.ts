@@ -40,6 +40,18 @@ const ACCESS_CHOICES = [
 /** A new form: the Acutis portal chosen, nothing else. */
 export const emptyUserRights = (): UserRightFormValues => ({ portalId: idToText(USER_RIGHT_PORTAL.acutis), roleId: '', rights: [] })
 
+/**
+ * The starting form when another page opened this one for a role (`navigate(path, { state: { portalId, roleId } })`, the "User Rights" action of Data
+ * Acquisition): that portal and role are chosen. A missing or unknown portal, or a role that is not a positive id, falls back to the new form.
+ */
+export const userRightsFromState = (state: unknown): UserRightFormValues => {
+  if (typeof state !== 'object' || state === null || !('portalId' in state) || !('roleId' in state)) return emptyUserRights()
+  const { portalId, roleId } = state
+  const portalKnown = USER_RIGHT_PORTAL_OPTIONS.some((option) => option.value === portalId)
+  const role = typeof roleId === 'string' ? toPositiveInt(roleId) : undefined
+  return portalKnown && typeof portalId === 'string' && role !== undefined ? { portalId, roleId: idToText(role), rights: [] } : emptyUserRights()
+}
+
 /** The portal a select holds as the API's id (an unknown text falls back to the Acutis portal; the schema has already refused it). */
 const toPortalId = (text: string): UserRightPortalId => {
   if (text === idToText(USER_RIGHT_PORTAL.diocese)) return USER_RIGHT_PORTAL.diocese

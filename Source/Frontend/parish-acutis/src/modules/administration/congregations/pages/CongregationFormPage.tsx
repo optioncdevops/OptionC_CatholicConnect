@@ -138,20 +138,20 @@ export default function CongregationFormPage() {
                 <Button startIcon={<Icon as={removeLogo ? Undo2 : Trash2} />} id="btnRemoveLogo" variant="outline" onClick={() => { setValue('removeLogo', !removeLogo, { shouldDirty: true }) }}>{removeLogo ? 'Keep Logo' : 'Remove Logo'}</Button>
               </Show>
             </Stack>
-            <FormRadioGroup id="rdoCongregationType" control={control} name="congregationType" legend="Type" required inline options={[...CONGREGATION_TYPE_OPTIONS]} />
             <FormGrid>
               <FormTextField id="txtName" control={control} name="name" label="Congregation Name" required autoFocus placeholder="Enter congregation name" maxLength={CONGREGATION_FIELD_LIMITS.name} />
               <FormTextField id="txtAbbreviation" control={control} name="abbreviation" label="Abbreviation" placeholder="Enter abbreviation" maxLength={CONGREGATION_FIELD_LIMITS.abbreviation} />
+              <FormRadioGroup id="rdoCongregationType" control={control} name="congregationType" legend="Type" required inline fieldAligned options={[...CONGREGATION_TYPE_OPTIONS]} />
+              <Show when={congregationType === CONGREGATION_MEN}>
+                <FormRadioGroup id="rdoClerical" control={control} name="isClerical" legend="Clerical Or Lay" required inline fieldAligned options={[...CONGREGATION_CLERICAL_OPTIONS]} />
+              </Show>
               <FormSelect id="ddlInstituteForm" control={control} name="instituteForm" label="Form" required placeholder="Select form" searchable={false} options={[...CONGREGATION_FORM_OPTIONS]} />
               <FormSelect id="ddlCanonicalRight" control={control} name="canonicalRight" label="Canonical Right" required placeholder="Select canonical right" searchable={false} options={[...CONGREGATION_RIGHT_OPTIONS]} />
               <Show when={canonicalRight === CONGREGATION_DIOCESAN}>
                 <FormSelect id="ddlHomeDiocese" control={control} name="homeDioceseId" label="Home Diocese" required placeholder="Select home diocese" options={dioceseOptions} />
               </Show>
+              <FormSwitch fieldAligned id="chkActive" control={control} name="isActive" label="Active" />
             </FormGrid>
-            <Show when={congregationType === CONGREGATION_MEN}>
-              <FormRadioGroup id="rdoClerical" control={control} name="isClerical" legend="Clerical Or Lay" required inline options={[...CONGREGATION_CLERICAL_OPTIONS]} />
-            </Show>
-            <FormSwitch fieldAligned id="chkActive" control={control} name="isActive" label="Active" />
           </FormSection>
 
           <FormSection id="sectionFoundation" title="Foundation">
