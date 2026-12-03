@@ -17,7 +17,7 @@ This skill is a router and a checklist. The rules themselves live in one place e
 ## Checklist (in this order)
 
 1. **Find the next number.** List `Source/Database/2.Script` and take the highest number plus one. Numbers 067 to 108 are used twice (two parallel streams); never renumber an applied script, and check the other branches before you pick (`git branch -r`, then list their `2.Script`).
-2. **Name the file** `{NNN}_{Schema}_{Topic}.sql`. `{Schema}` is `dbo` only for an object common to all services, otherwise the owning service (`ParishAcutis`, `EventAcutis`, `Diocese`, `Parish`, `Event`, `Donor`, `Congregation`).
+2. **Name the file** `{NNN}_{Schema}_{Topic}.sql`. `{Schema}` is `dbo` only for an object common to all services, otherwise the owning service (`ParishAcutis`, `EventAcutis`, `Diocese`, `Parish`, `Event`, `Donor`, `Congregation`, `Seminary`).
 3. **Write it re-runnable:** `IF NOT EXISTS`, `CREATE OR ALTER` for procedures, views and functions, guarded `ALTER TABLE`, `MERGE` for seed rows. A change to an applied object is a **new, higher-numbered** script, never an edit.
 4. **Procedures:** `{Schema}.usp_{Feature}_Manage` selected by `@ActionId` (first parameter), or `{Schema}.usp_{Feature}_{Purpose}`. `@ActionId` runs 1, 2, 3 ... with no gap and no reuse; in C# always `(int)DefaultNumber.X`. The script header lists every ActionId; an unknown value ends in `THROW`. Never the `sp_` prefix.
 5. **Lists:** server-side paging (`OFFSET / FETCH`, total count as a second result set), a `CASE` sort whitelist with a unique tie-breaker, SARGable predicates, explicit columns, typed parameters. The table script creates its indexes.

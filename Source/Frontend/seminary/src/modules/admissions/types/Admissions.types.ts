@@ -1,10 +1,173 @@
-export type {
-  AcceptInput, ActivityEntry, AdmissionLookups, ApplicationDetail, ApplicationInput, ApplicationRow, ApplicationStatus, ChecklistChange, ChecklistItem, ChecklistStatus, DuplicateMatch,
-  FormationPath, FormationStage,
-} from '@prototype'
+import type { PageQuery } from '@app/api/unwrapEnvelope'
+
+/** The list query of `GetApplications`: the page, the sort (ReceivedOn, Applicant, Status), the search and the status filter. */
+export interface ApplicationQuery extends PageQuery {
+  status?: number
+}
+
+/** The columns shared by a list row and the application (`ApplicationBaseResult`). Source: 1 Sent From Sponsor, 2 Paper; Status: 1 New ... 5 Returned. */
+interface ApplicationBase {
+  id: number
+  applicationNumber: string
+  source: number
+  sponsorType: number
+  sponsorName: string | null
+  path: number
+  startYear: string
+  status: number
+}
+
+/** One row of the list (`ApplicationListResult`). */
+export interface ApplicationRow extends ApplicationBase {
+  applicant: string
+  receivedOn: string
+  missingCount: number
+}
+
+/** One school of the education history. */
+export interface EducationRow {
+  school: string
+  program: string | null
+  years: string | null
+}
+
+/** One application (`ApplicationResult`). */
+export interface Application extends ApplicationBase {
+  sentByName: string | null
+  sentOn: string | null
+  firstName: string
+  middleName: string | null
+  lastName: string
+  dateOfBirth: string
+  email: string | null
+  mobile: string | null
+  addressLine: string | null
+  city: string | null
+  stateName: string | null
+  homeParish: string | null
+  sponsorId: number
+  sponsorContact: string | null
+  intendedStageId: number | null
+  startStageReason: string | null
+  priorFormation: string | null
+  education: EducationRow[]
+  guardianName: string | null
+  guardianEmail: string | null
+  guardianPhone: string | null
+  applicationDate: string
+  returnReason: string | null
+  seminarianId: number | null
+  age: number
+  canDecide: boolean
+  canSeeRestricted: boolean
+}
+
+/** One checklist row (`ApplicationItemResult`). Status: 1 Missing, 2 Received, 3 Waived. */
+export interface ChecklistItem {
+  id: number
+  checklistItemId: number
+  label: string
+  code: string | null
+  isRequired: boolean
+  isConfidential: boolean
+  hasExpiry: boolean
+  status: number
+  receivedOn: string | null
+  expiresOn: string | null
+  documentId: number | null
+  fileName: string | null
+  note: string | null
+}
+
+/** One activity row (an audit row of the application). */
+export interface ActivityEntry {
+  at: string
+  by: string | null
+  text: string | null
+}
+
+/** The answer of `GetApplication`. */
+export interface ApplicationDetail {
+  application: Application
+  items: ChecklistItem[]
+  activity: ActivityEntry[]
+}
+
+/** One option of a lookup. */
+export interface LookupOption {
+  id: number
+  name: string
+}
+
+/** The answer of `GetApplicationLookups`. */
+export interface AdmissionLookups {
+  sponsors: (LookupOption & { sponsorType: number })[]
+  formators: LookupOption[]
+  yearLevels: (LookupOption & { stageId: number })[]
+  currentAcademicYear: string | null
+}
+
+/** A possible existing record (`DuplicateResult`). Kind: 1 Seminarian, 2 Application. */
+export interface DuplicateMatch extends LookupOption {
+  kind: number
+  dateOfBirth: string
+  email: string | null
+  detail: string | null
+}
+
+/** The identity sent to `GetApplicationDuplicates`. */
+export interface DuplicateQuery {
+  firstName: string
+  lastName: string
+  dateOfBirth: string
+  email?: string
+}
+
+/** The body of `SaveApplication` (`ApplicationDTO`). */
+export interface ApplicationInput extends DuplicateQuery {
+  mobile?: string
+  addressLine?: string
+  city?: string
+  stateName?: string
+  homeParish?: string
+  sponsorType: number
+  sponsorId: number
+  sponsorContact?: string
+  path: number
+  startYear: string
+  stageId?: number
+  startStageReason?: string
+  priorFormation?: string
+  education: EducationRow[]
+  guardianName?: string
+  guardianEmail?: string
+  guardianPhone?: string
+}
+
+/** The body of `UpdateChecklistItem`. */
+export interface ChecklistItemInput {
+  itemId: number
+  status: number
+  note?: string
+}
+
+/** The body of `AcceptApplication`. */
+export interface AcceptInput {
+  id: number
+  startDate: string
+  stageId: number
+  yearLevelId?: number
+  formatorStaffId?: number
+}
+
+/** The body of `ReturnApplication`. */
+export interface ReturnInput {
+  id: number
+  reason: string
+}
 
 /** The tab of the Admissions list: every application, or one status. */
-export type AdmissionsTab = 'All' | 'New' | 'Missing Items' | 'Ready' | 'Accepted' | 'Returned'
+export type AdmissionsTab = 'all' | '1' | '2' | '3' | '4' | '5'
 
 export interface EducationValues {
   school: string
@@ -33,6 +196,7 @@ export interface ApplicationFormValues {
   education: EducationValues[]
   priorFormation: string
   startingStageOther: boolean
+  startingStage: string
   startingStageReason: string
 }
 
@@ -48,5 +212,5 @@ export interface ReasonValues {
 }
 
 export interface FileValues {
-  fileName: string
+  files: File[]
 }

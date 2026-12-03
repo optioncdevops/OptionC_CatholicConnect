@@ -151,7 +151,7 @@ namespace CatholicConnect.Congregation.API.Tests.Security
         {
             var controllers = typeof(AuthenticationController).Assembly.GetTypes().Where(type => type.IsClass && !type.IsAbstract && typeof(ControllerBase).IsAssignableFrom(type)).ToList();
 
-            Assert.Equal(12, controllers.Count);
+            Assert.Equal(13, controllers.Count);
             foreach (var controller in controllers)
             {
                 Assert.Null(controller.GetCustomAttributes<AuthorizeAttribute>(true).Select(attribute => attribute.AuthenticationSchemes).FirstOrDefault(value => value is not null));

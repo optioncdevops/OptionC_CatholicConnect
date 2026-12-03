@@ -15,7 +15,7 @@ The notes of **this one service**. How the whole backend works (gateway, shared 
 | Gateway prefix | `/congregation` -> `http://localhost:5080/congregation/api/v1/{Controller}/{Action}` (the prefix is stripped before forwarding; in all four gateway settings files: Development upstream `https://localhost:5087` like the other Development entries, Pilot / Staging / Live `http://localhost:5087`) |
 | Swagger document / `SwaggerModuleDoc` | `Congregation` (`GET http://localhost:5087/swagger/docs.json` returns `["Congregation"]`; through the gateway `http://localhost:5080/congregation/swagger/docs.json`) |
 | Log name / `LogName` | `Congregation` -> `serilogs/Congregation_.log` and the audit tables in `AuditLogDB` (see `database.md`) |
-| Action names | `ApiActionName.Congregation` in `CatholicConnect.Unified/ApiActionName.cs` (58 names); RC10 removed the 13 portal-only names from `ApiActionName.Diocese` (GetPresences, GetPresence, GetUsers, GetUser, SaveUser, UpdateUser, DeactivateUser, ResetUserPassword, TransferMember, GetTransferHistory, SaveMemberFormation, DeleteMemberFormation, ProposeParish) |
+| Action names | `ApiActionName.Congregation` in `CatholicConnect.Unified/ApiActionName.cs` (64 names: the 58 of RC10 and the 6 Seminary names of 2026-11-30); RC10 removed the 13 portal-only names from `ApiActionName.Diocese` (GetPresences, GetPresence, GetUsers, GetUser, SaveUser, UpdateUser, DeactivateUser, ResetUserPassword, TransferMember, GetTransferHistory, SaveMemberFormation, DeleteMemberFormation, ProposeParish) |
 | SQL schema | `Congregation` (script 440), in the database `optionccom_parish` (see `database.md`) |
 | Own file folder | `ApplicationFilePath:Doc_BasePath` = `D:\CatholicConnectData\Congregation\` in Development; empty in Pilot, Staging and Live. No portal feature stores files yet |
 | JWT | `JWTSetting:Audience` = `CatholicConnect.Clients.Congregation` (same issuer `CatholicConnect` and same Development key as the other services); see section 3 |
@@ -46,7 +46,7 @@ Twelve features, each in its own folder in every layer: Authentication, Dashboar
 
 **Renamed in RC10** (from the Diocese portal code): `CongregationAuthentication*` -> `Authentication*`, `Portal{X}*` -> `{X}*` (for example `PortalMemberService` -> `MemberService`, `PortalMemberDTO` -> `MemberDTO`), `ICongregationTokenGenerator` -> `IJwtTokenGenerator`, `CongregationAccountResult` -> `AccountResult`, `CongregationSignInResult` -> `SignInResult`, `CongregationPortalMessages` -> `CongregationMessages`, `PortalSummaryQueryDTO` -> `ReportSummaryQueryDTO` (and the Away / AssignmentEnding queries), `PortalMemberOutcome` -> `MemberOutcome`. The old `ICongregationPortalRepository` (dashboard, presences and house options of one procedure) is split into `IDashboardRepository`, `IPresenceRepository` and `IHouseRepository.GetHouseOptionsAsync`.
 
-`AddDIServicesSetup` registers: `IDapperHandler`; 11 repositories (Authentication, Dashboard, Presence, House, Member, Formation, Assignment, Absence, Work, Parish, User) and 12 services (the same plus Report), scoped; `AddDPCommonSetup()`; `IJwtTokenGenerator` -> `JwtTokenGenerator`; `FeatureAccessFilter` (scoped, global, order -1000, so it runs before the FluentValidation filter); the FluentValidation validators of the assembly; mail (`SMTPMailConfig`, sending off); `PasswordResetSetting` (section `PasswordReset`); the file handler (`ApplicationFilePath`).
+`AddDIServicesSetup` registers: `IDapperHandler`; 11 repositories (Authentication, Dashboard, Presence, House, Member, Formation, Assignment, Absence, Work, Parish, User) and 12 services (the same plus Report), scoped; from DPCommon only what this API uses, registered one by one (it does not call `AddDPCommonSetup()`; the note said it did): `ICongregationReportRepository`, `IOwnerSeminaryRepository` / `IOwnerSeminaryService` (the Seminaries page, 2026-11-30) and the DPCommon validators (`AddValidatorsFromAssembly`); `IJwtTokenGenerator` -> `JwtTokenGenerator`; `FeatureAccessFilter` (scoped, global, order -1000, so it runs before the FluentValidation filter); the FluentValidation validators of the assembly; mail (`SMTPMailConfig`, sending off); `PasswordResetSetting` (section `PasswordReset`); the file handler (`ApplicationFilePath`).
 
 **Token and access check.** There is one JWT scheme, the default one of `AddAuthenticationSetup`, which validates the audience `CatholicConnect.Clients.Congregation`: a staff token is refused (401) here and a congregation token is refused by every other service (the audience rule, `../Platform/backend.md` section 2.5). This service issues the congregation tokens (`Authentication/SignIn`): claims `UserId`, `UserName`, `Email`, `FirstName`, `LastName`, `CongregationId`, `ProvinceId` (0 none), `HouseId` (0 none), `PortalRole` (1 Provincial, 2 Local Superior); no `RoleId`, `DioceseId` or `ParishId` (`UserContextData` unchanged). Every controller is `[Authorize]` (only `SignIn`, `ForgotPassword`, `ResetPassword` anonymous) and carries `[FeatureAccess(CongregationFeature.X)]` (an action-level attribute wins), with `ProvincialOnly` where the RC15 role rule applies. `FeatureAccessFilter` -> `AuthenticationService.CheckFeatureAccessAsync(FeatureAccessRequest)`: re-reads the account (`Congregation.usp_Authentication_Manage` action 1): missing, inactive or locked 401; role, congregation, province or house changed since the token 401 "Your Access Has Changed. Please Sign In Again."; `ProvincialOnly` and a Local Superior 403 "Only A Provincial May Perform This Action."; then the role's right (`Congregation.usp_ModuleRight_Manage` action 1): GET / HEAD need Read Only or Read/Write, other verbs Read/Write, else 403 "You Do Not Have Permission To Perform This Action." (`ErrorMessages.Forbidden`). It replaces the Diocese `CongregationAccessAttribute` / `CongregationAccessFilter` / `CheckPortalAccessAsync` of RC6 to RC9.
 
@@ -54,7 +54,7 @@ Twelve features, each in its own folder in every layer: Authentication, Dashboar
 
 ## 4. Endpoints
 
-**The endpoint table of this service is in `endpoints.md` next to this file (58 routes, with the old Diocese route of each). Open it when you add, change or look for an endpoint; every endpoint change is made there.**
+**The endpoint table of this service is in `endpoints.md` next to this file (64 routes: 58 of RC10 with the old Diocese route of each, and Seminary 6 of 2026-11-30). Open it when you add, change or look for an endpoint; every endpoint change is made there.**
 
 ## 5. Settings
 
@@ -62,7 +62,7 @@ Twelve features, each in its own folder in every layer: Authentication, Dashboar
 
 ## 6. Tests
 
-**In `tests.md` next to this file: the test inventory (108 API and 109 Application tests after RC10), the layout and the database and e2e scripts.**
+**In `tests.md` next to this file: the test inventory (121 API and 109 Application tests on 2026-11-30; 108 API after RC10), the layout and the database and e2e scripts.**
 
 ## 7. Run
 

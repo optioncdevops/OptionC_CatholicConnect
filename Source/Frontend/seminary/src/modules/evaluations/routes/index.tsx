@@ -1,6 +1,6 @@
 import type { RouteObject } from 'react-router-dom'
 
-/** Evaluations: the list, one evaluation (the id in `location.state`) and its print preview (Print PDF). */
+/** Evaluations: the list, one evaluation (the id in `location.state`) and the on-screen report of a released evaluation (View Report). */
 export const evaluationsRoutes: RouteObject[] = [
   { path: 'evaluations', lazy: async () => ({ Component: (await import('../pages/EvaluationsListPage')).default }) },
   { path: 'evaluation-details', lazy: async () => ({ Component: (await import('../pages/EvaluationDetailPage')).default }) },

@@ -8,14 +8,14 @@ import { Row, Show, Stack, Text } from '@app/components/layout'
 import { Button, ConfirmDialog, EmptyState, Icon, IconButton, Modal, SecondaryCard } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { toPositiveInt } from '@app/utilities/valueConvert'
-import { useCourse, useEnroll, useUnenroll } from '../../hooks/useAcademics'
+import { useCourse, useEnroll, useRemoveEnrollment } from '../../hooks/useAcademics'
 import type { AcademicsLookups, CourseRow, EnrollValues, GradeRow } from '../../types/Academics.types'
-import { ENROLL_MODE_OPTIONS } from '../../utils/academicsUtils'
+import { ENROLL_MODE_OPTIONS, gradeText } from '../../utils/academicsUtils'
 import { enrollSchema } from '../../validators/Academics.validator'
 
 const TITLE = 'Enroll Seminarians'
 
-const EMPTY: EnrollValues = { mode: 'yearLevel', yearLevel: '', seminarianIds: [] }
+const EMPTY: EnrollValues = { mode: 'yearLevel', yearLevelId: '', seminarianIds: [] }
 
 export interface EnrollModalProps {
   course: CourseRow | null
@@ -28,7 +28,7 @@ export function EnrollModal({ course, lookups, onClose }: EnrollModalProps) {
   //#region Hooks
   const { data: detail } = useCourse(course?.id)
   const enroll = useEnroll()
-  const unenroll = useUnenroll()
+  const unenroll = useRemoveEnrollment()
   //#endregion
 
   //#region States
@@ -38,19 +38,24 @@ export function EnrollModal({ course, lookups, onClose }: EnrollModalProps) {
   //#region Form
   const { control, handleSubmit, reset } = useForm<EnrollValues>({ resolver: zodResolver(enrollSchema), mode: 'onBlur', defaultValues: EMPTY })
   const mode = useWatch({ control, name: 'mode' })
-  const enrolledIds = new Set((detail?.rows ?? []).map((row) => String(row.seminarianId)))
-  const candidates = (lookups?.seminarians ?? []).filter((person) => !enrolledIds.has(person.value)).map(({ value, label, yearLevel }) => ({ value, label, description: yearLevel }))
+  const enrolled = detail?.enrollments ?? []
+  const enrolledIds = new Set(enrolled.map((row) => row.seminarianId))
+  const yearLevels = lookups?.yearLevels ?? []
+  const yearLevelOptions = yearLevels.map((level) => ({ value: String(level.id), label: level.name }))
+  const candidates = (lookups?.seminarians ?? []).filter((person) => !enrolledIds.has(person.id))
+    .map((person) => ({ value: String(person.id), label: person.name, description: yearLevels.find((level) => level.id === person.yearLevelId)?.name }))
   //#endregion
 
   //#region Effects
-  useEffect(() => { if (course) reset({ ...EMPTY, yearLevel: course.yearLevels[0] ?? '' }) }, [course, reset])
+  useEffect(() => { if (course) reset(EMPTY) }, [course, reset])
   //#endregion
 
   //#region Handlers
   const submit = handleSubmit((values) => {
     if (!course) return
-    const seminarianIds = values.seminarianIds.map(toPositiveInt).filter((id): id is number => id !== undefined)
-    enroll.mutate({ courseId: course.id, yearLevel: values.mode === 'yearLevel' ? values.yearLevel : null, seminarianIds }, {
+    const byYearLevel = values.mode === 'yearLevel'
+    const seminarianIds = byYearLevel ? [] : values.seminarianIds.map(toPositiveInt).filter((id): id is number => id !== undefined)
+    enroll.mutate({ courseId: course.id, yearLevelId: byYearLevel ? toPositiveInt(values.yearLevelId) ?? null : null, seminarianIds }, {
       onSuccess: (result) => { notify.result(TITLE, result); reset({ ...values, seminarianIds: [] }) },
       onError: (e) => { notify.failure(TITLE, e) },
     })
@@ -71,7 +76,7 @@ export function EnrollModal({ course, lookups, onClose }: EnrollModalProps) {
       id="dlgEnroll"
       open={course !== null}
       onClose={onClose}
-      title={`${TITLE} · ${course?.code ?? ''}`}
+      title={`${TITLE} · ${course?.courseCode ?? ''}`}
       description={course?.title}
       placement="right"
       size="lg"
@@ -87,7 +92,7 @@ export function EnrollModal({ course, lookups, onClose }: EnrollModalProps) {
           <FormGrid cols={1}>
             <FormRadioGroup control={control} id="rdoEnrollMode" name="mode" legend="Enroll" options={ENROLL_MODE_OPTIONS} inline />
             <Show when={mode === 'yearLevel'}>
-              <FormSelect control={control} id="ddlEnrollYearLevel" name="yearLevel" label="Year Level" placeholder="Select year level" options={lookups?.yearLevels ?? []} searchable={false} required />
+              <FormSelect control={control} id="ddlEnrollYearLevel" name="yearLevelId" label="Year Level" placeholder="Select year level" options={yearLevelOptions} searchable={false} required />
             </Show>
             <Show when={mode === 'pick'}>
               <FormSpan>
@@ -96,14 +101,14 @@ export function EnrollModal({ course, lookups, onClose }: EnrollModalProps) {
             </Show>
           </FormGrid>
         </Form>
-        <SecondaryCard id="cardEnrolled" title={`Enrolled (${String(detail?.rows.length ?? 0)})`}>
-          <Show when={(detail?.rows.length ?? 0) > 0} fallback={<EmptyState compact title="Nobody Enrolled Yet" />}>
+        <SecondaryCard id="cardEnrolled" title={`Enrolled (${String(enrolled.length)})`}>
+          <Show when={enrolled.length > 0} fallback={<EmptyState compact title="Nobody Enrolled Yet" />}>
             <Stack gap={2}>
-              {(detail?.rows ?? []).map((row) => (
+              {enrolled.map((row) => (
                 <Row key={row.seminarianId} justify="between" gap={3}>
                   <Stack gap={0}>
                     <Text weight="semibold">{row.name}</Text>
-                    <Text size="xs" tone="muted">{row.yearLevel}{row.grade ? ` · Grade ${row.grade}` : ''}</Text>
+                    <Text size="xs" tone="muted">{row.yearLevel ?? ''}{gradeText(row) ? ` · Grade ${gradeText(row)}` : ''}</Text>
                   </Stack>
                   <IconButton id={`ibtnRemoveEnrollment${String(row.seminarianId)}`} label={`Remove ${row.name}`} tone="danger" size="sm" icon={<Icon as={UserMinus} />} onClick={() => { setToRemove(row) }} />
                 </Row>
@@ -116,7 +121,7 @@ export function EnrollModal({ course, lookups, onClose }: EnrollModalProps) {
         id="dlgRemoveEnrollment"
         open={toRemove !== null}
         title="Remove From Course"
-        message={`Remove ${toRemove?.name ?? 'this seminarian'} from ${course?.code ?? 'the course'}? His grade in this course is removed too.`}
+        message={`Remove ${toRemove?.name ?? 'this seminarian'} from ${course?.courseCode ?? 'the course'}? His grade in this course is removed too.`}
         confirmLabel="Remove"
         tone="danger"
         loading={unenroll.isPending}

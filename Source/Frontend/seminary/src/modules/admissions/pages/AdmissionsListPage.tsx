@@ -3,33 +3,35 @@ import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { Eye, FileText, Plus, Send } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { DataTable, actionsColumn } from '@app/components/dataTable'
+import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, Icon, Tabs, Tooltip } from '@app/components/ui'
+import { Alert, Badge, Button, Icon, Tabs } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { intToText } from '@app/utilities/valueConvert'
 import { useApplications } from '../hooks/useAdmissions'
 import type { AdmissionsTab, ApplicationRow } from '../types/Admissions.types'
-import { ADMISSIONS_PATHS, ADMISSIONS_TABS, STATUS_TONE, countOfTab, rowsOfTab } from '../utils/admissionsUtils'
+import { ADMISSIONS_PATHS, ADMISSIONS_TABS, isSentFromSponsor, pathLabel, sourceLabel, sponsorTypeLabel, sponsorTypeTone, statusLabel, statusTone, toApplicationQuery } from '../utils/admissionsUtils'
 
 const PAGE_TITLE = 'Admissions'
 
 /**
- * Admissions: every application of the seminary, by status (New, Missing Items, Ready, Accepted, Returned). Applications sent by a sponsor through Send
- * To Seminary arrive with their papers; a paper application is added here. The review page accepts or returns it.
+ * Admissions: the applications of the seminary, paged, sorted and searched on the server, by status (New, Missing Items, Ready, Accepted, Returned).
+ * Applications sent by a sponsor through Send To Seminary arrive with their papers; a paper application is added here. The review page accepts or returns it.
  */
 export default function AdmissionsListPage() {
   //#region Hooks
   const navigate = useNavigate()
-  const { data = [], isLoading, isFetching, error, refetch } = useApplications()
   //#endregion
 
   //#region States
-  const [tab, setTab] = useState<AdmissionsTab>('All')
+  const [tab, setTab] = useState<AdmissionsTab>('all')
+  const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   //#endregion
 
   //#region Functions
-  const rows = useMemo(() => rowsOfTab(data, tab), [data, tab])
+  const { data, isLoading, isFetching, error, refetch } = useApplications(toApplicationQuery(state, tab))
+  const handleTab = (next: AdmissionsTab) => { setTab(next); setState((current) => ({ ...current, pageIndex: 0 })) }
+  const tabLabel = ADMISSIONS_TABS.find((item) => item.key === tab)?.label ?? ''
   //#endregion
 
   //#region Columns
@@ -41,33 +43,31 @@ export default function AdmissionsListPage() {
       cell: ({ row }) => (
         <Stack gap={0}>
           <Text weight="semibold">{row.original.applicant}</Text>
-          <Text size="xs" tone="muted">{row.original.code}</Text>
+          <Text size="xs" tone="muted">{row.original.applicationNumber}</Text>
         </Stack>
       ),
     },
-    { id: 'sponsor', header: 'Sponsor', accessorKey: 'sponsor' },
-    { id: 'sponsorType', header: 'Sponsor Type', accessorKey: 'sponsorType', cell: ({ row }) => <Badge tone={row.original.sponsorType === 'Religious' ? 'gold' : 'primary'}>{row.original.sponsorType}</Badge> },
-    { id: 'path', header: 'Path', accessorKey: 'path' },
-    { id: 'startYear', header: 'Start Year', accessorKey: 'startYear' },
+    { id: 'sponsor', header: 'Sponsor', accessorFn: (row) => row.sponsorName ?? '', enableSorting: false },
+    { id: 'sponsorType', header: 'Sponsor Type', accessorFn: (row) => sponsorTypeLabel(row.sponsorType), enableSorting: false, cell: ({ row }) => <Badge tone={sponsorTypeTone(row.original.sponsorType)}>{sponsorTypeLabel(row.original.sponsorType)}</Badge> },
+    { id: 'path', header: 'Path', accessorFn: (row) => pathLabel(row.path), enableSorting: false },
+    { id: 'startYear', header: 'Start Year', accessorKey: 'startYear', enableSorting: false },
     {
       id: 'source',
       header: 'Source',
-      accessorKey: 'sourceLabel',
-      cell: ({ row }) => (row.original.source === 'Sent From Sponsor' ? (
-        <Tooltip content="Arrived from the sponsor portal, papers included.">
-          <Button id={`btnSource${String(row.original.id)}`} variant="ghost" size="xs" startIcon={<Icon as={Send} />}>{row.original.sourceLabel}</Button>
-        </Tooltip>
-      ) : <Row gap={1}><Icon as={FileText} /><Text>{row.original.sourceLabel}</Text></Row>),
+      accessorFn: (row) => sourceLabel(row.source),
+      enableSorting: false,
+      cell: ({ row }) => <Row gap={1}><Icon as={isSentFromSponsor(row.original.source) ? Send : FileText} /><Text>{sourceLabel(row.original.source)}</Text></Row>,
     },
     { id: 'receivedOn', header: 'Received Date', accessorKey: 'receivedOn', cell: ({ row }) => formatDate(row.original.receivedOn) },
     {
       id: 'missingCount',
       header: 'Missing Items',
       accessorKey: 'missingCount',
+      enableSorting: false,
       meta: { align: 'center' },
       cell: ({ row }) => (row.original.missingCount > 0 ? <Badge tone="warning">{intToText(row.original.missingCount)}</Badge> : <Text tone="muted">0</Text>),
     },
-    { id: 'status', header: 'Status', accessorKey: 'status', cell: ({ row }) => <Badge tone={STATUS_TONE[row.original.status]} dot>{row.original.status}</Badge> },
+    { id: 'status', header: 'Status', accessorFn: (row) => statusLabel(row.status), cell: ({ row }) => <Badge tone={statusTone(row.original.status)} dot>{statusLabel(row.original.status)}</Badge> },
     actionsColumn<ApplicationRow>((application) => [
       { key: 'review', id: 'menuItemReviewApplication', label: 'Review', icon: <Icon as={Eye} />, onSelect: () => { void navigate(ADMISSIONS_PATHS.review, { state: { id: application.id } }) } },
     ], (application) => application.applicant),
@@ -82,28 +82,23 @@ export default function AdmissionsListPage() {
         title={PAGE_TITLE}
         actions={<Button id="btnAddApplication" startIcon={<Icon as={Plus} />} onClick={() => { void navigate(ADMISSIONS_PATHS.add) }}>Add Application</Button>}
       />
-      <Tabs
-        id="tabsAdmissions"
-        value={tab}
-        onChange={setTab}
-        wrap
-        items={ADMISSIONS_TABS.map((item) => ({ key: item, id: `tab${item.replace(' ', '')}`, label: item, badge: <Badge tone={item === 'All' ? 'neutral' : STATUS_TONE[item]}>{intToText(countOfTab(data, item))}</Badge> }))}
-      />
+      <Tabs id="tabsAdmissions" value={tab} onChange={handleTab} wrap items={ADMISSIONS_TABS.map((item) => ({ key: item.key, id: `tab${item.label.replace(' ', '')}`, label: item.label }))} />
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
       <DataTable
         id="tblApplications"
         columns={columns}
-        data={rows}
+        data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
         error={error ? errorMessage(error) : undefined}
         onRetry={() => { void refetch() }}
         exportFileName="applications"
         onRowClick={(row) => { void navigate(ADMISSIONS_PATHS.review, { state: { id: row.id } }) }}
-        emptyTitle={`No ${tab === 'All' ? '' : `${tab} `}Applications`}
+        emptyTitle={`No ${tab === 'all' ? '' : `${tabLabel} `}Applications`}
         emptyDescription="Applications sent by a sponsor arrive here; a paper application is added with Add Application."
+        server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />
     </Stack>
   )

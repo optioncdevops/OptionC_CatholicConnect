@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { Save, X } from '@app/components/icons/fontAwesome'
@@ -6,25 +6,36 @@ import { notify } from '@app/components/feedback'
 import { Form, FormGrid, FormRequiredNote, FormSelect, FormTextField } from '@app/components/formControls'
 import { Button, Icon, Modal } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
-import { useSetUpSemester } from '../../hooks/useAcademics'
-import type { SemesterValues } from '../../types/Academics.types'
+import { useAddSemester } from '../../hooks/useAcademics'
+import type { AcademicsLookups, SemesterValues } from '../../types/Academics.types'
 import { EMPTY_SEMESTER_VALUES, TERM_OPTIONS, toSemesterInput } from '../../utils/academicsUtils'
-import { ACADEMICS_FIELD_LIMITS, semesterSchema } from '../../validators/Academics.validator'
+import { semesterSchema } from '../../validators/Academics.validator'
 
 const TITLE = 'Set Up Semester'
 
-/** Set Up Semester (Administration group): the academic year, the term and its dates; the new semester opens for courses and enrollments. */
-export function SemesterModal({ open, onClose, onCreated }: { open: boolean; onClose: () => void; onCreated: (semesterId: number) => void }) {
+export interface SemesterModalProps {
+  open: boolean
+  lookups: AcademicsLookups | undefined
+  onClose: () => void
+  onCreated: (semesterId: number) => void
+}
+
+/** Set Up Semester (Administration group): the academic year (Settings), the term and its dates; the new semester opens for courses and enrollments. */
+export function SemesterModal({ open, lookups, onClose, onCreated }: SemesterModalProps) {
   //#region Hooks
-  const setUp = useSetUpSemester()
+  const setUp = useAddSemester()
   //#endregion
 
   //#region Form
   const { control, handleSubmit, reset } = useForm<SemesterValues>({ resolver: zodResolver(semesterSchema), mode: 'onBlur', defaultValues: EMPTY_SEMESTER_VALUES })
+  const years = useMemo(() => lookups?.academicYears ?? [], [lookups])
+  const yearOptions = years.map((year) => ({ value: String(year.id), label: year.name }))
   //#endregion
 
   //#region Effects
-  useEffect(() => { if (open) reset(EMPTY_SEMESTER_VALUES) }, [open, reset])
+  useEffect(() => {
+    if (open) reset({ ...EMPTY_SEMESTER_VALUES, academicYearId: String(years.find((year) => year.isCurrent)?.id ?? '') })
+  }, [open, reset, years])
   //#endregion
 
   //#region Handlers
@@ -53,10 +64,10 @@ export function SemesterModal({ open, onClose, onCreated }: { open: boolean; onC
       <Form id="formSemester" onSubmit={(e) => { void submit(e) }}>
         <FormRequiredNote placement="inline" />
         <FormGrid cols={2}>
-          <FormTextField control={control} id="txtSemesterYear" name="year" label="Academic Year" placeholder="Enter academic year" maxLength={ACADEMICS_FIELD_LIMITS.year} autoFocus required />
+          <FormSelect control={control} id="ddlSemesterYear" name="academicYearId" label="Academic Year" placeholder="Select academic year" options={yearOptions} searchable={false} required />
           <FormSelect control={control} id="ddlSemesterTerm" name="term" label="Term" placeholder="Select term" options={TERM_OPTIONS} searchable={false} required />
-          <FormTextField control={control} id="dtpSemesterStart" name="start" label="Start Date" type="date" placeholder="Select start date" required />
-          <FormTextField control={control} id="dtpSemesterEnd" name="end" label="End Date" type="date" placeholder="Select end date" required />
+          <FormTextField control={control} id="dtpSemesterStart" name="start" label="Start Date" type="date" placeholder="Select start date" />
+          <FormTextField control={control} id="dtpSemesterEnd" name="end" label="End Date" type="date" placeholder="Select end date" />
         </FormGrid>
       </Form>
     </Modal>

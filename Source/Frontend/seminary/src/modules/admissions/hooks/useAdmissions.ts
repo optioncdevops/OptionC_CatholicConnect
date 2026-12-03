@@ -1,21 +1,21 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { useSession } from '@app/stores/sessionStore'
 import { admissionsService } from '../services/admissionsService'
-import type { AcceptInput, ApplicationInput, ChecklistChange, DuplicateMatch } from '../types/Admissions.types'
+import type { AcceptInput, ApplicationInput, ApplicationQuery, ChecklistItemInput, DuplicateQuery, ReturnInput } from '../types/Admissions.types'
 
 export const admissionsKeys = {
   all: ['admissions'] as const,
-  list: (seminaryId: number) => ['admissions', 'list', seminaryId] as const,
+  list: (seminaryId: number, query: ApplicationQuery) => ['admissions', 'list', seminaryId, query] as const,
   detail: (seminaryId: number, id: number) => ['admissions', 'detail', seminaryId, id] as const,
   lookups: (seminaryId: number) => ['admissions', 'lookups', seminaryId] as const,
 }
 
 const useSeminaryId = () => useSession((state) => state.user?.dioceseId) ?? 0
 
-export function useApplications() {
+export function useApplications(query: ApplicationQuery) {
   const seminaryId = useSeminaryId()
-  return useQuery({ queryKey: admissionsKeys.list(seminaryId), queryFn: () => admissionsService.list(), select: (result) => result.data })
+  return useQuery({ queryKey: admissionsKeys.list(seminaryId, query), queryFn: () => admissionsService.list(query), select: (result) => result.data, placeholderData: keepPreviousData })
 }
 
 export function useApplication(id: number | undefined) {
@@ -34,9 +34,12 @@ function useAdmissionsChange<TInput, TData>(call: (input: TInput) => Promise<Api
   return useMutation({ mutationFn: call, onSuccess: async () => { await client.invalidateQueries({ queryKey: admissionsKeys.all }) } })
 }
 
-export const useFindDuplicates = () => useMutation({ mutationFn: (input: ApplicationInput) => admissionsService.findDuplicates(input) })
-export const useCreateApplication = () => useAdmissionsChange(({ input, linkedTo }: { input: ApplicationInput; linkedTo: DuplicateMatch | null }) => admissionsService.create(input, linkedTo))
-export const useUpdateChecklist = () => useAdmissionsChange(({ id, key, change }: { id: number; key: string; change: ChecklistChange }) => admissionsService.updateChecklist(id, key, change))
-export const useOpenDocument = () => useAdmissionsChange(({ id, key }: { id: number; key: string }) => admissionsService.openDocument(id, key))
-export const useAcceptApplication = () => useAdmissionsChange(({ id, input }: { id: number; input: AcceptInput }) => admissionsService.accept(id, input))
-export const useReturnApplication = () => useAdmissionsChange(({ id, reason }: { id: number; reason: string }) => admissionsService.returnToSponsor(id, reason))
+export const useFindDuplicates = () => useMutation({ mutationFn: (query: DuplicateQuery) => admissionsService.findDuplicates(query) })
+export const useCreateApplication = () => useAdmissionsChange((input: ApplicationInput) => admissionsService.create(input))
+export const useUpdateChecklist = () => useAdmissionsChange((input: ChecklistItemInput) => admissionsService.updateChecklist(input))
+export const useUploadDocument = () => useAdmissionsChange(({ itemId, file }: { itemId: number; file: File }) => admissionsService.uploadDocument(itemId, file))
+export const useAcceptApplication = () => useAdmissionsChange((input: AcceptInput) => admissionsService.accept(input))
+export const useReturnApplication = () => useAdmissionsChange((input: ReturnInput) => admissionsService.returnToSponsor(input))
+
+/** Downloads one paper of the application; the page saves it with `downloadBlob`. */
+export const useApplicationDocument = () => useMutation({ mutationFn: (documentId: number) => admissionsService.document(documentId) })

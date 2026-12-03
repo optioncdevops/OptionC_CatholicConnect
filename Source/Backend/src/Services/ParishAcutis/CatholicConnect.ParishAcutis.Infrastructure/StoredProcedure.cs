@@ -133,6 +133,13 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
         /// </summary>
         public const string CongregationUserManage = "dbo.usp_CongregationUser_Manage";
 
+        /// <summary>
+        /// Acutis &gt; Seminaries (Seminary schema, script 636) selected by @ActionId: 1 get list (page + total count; filters @OwnerType and @IsActive), 2 get by id (the seminary,
+        /// its stage ids, its ownership transfers), 3 add with the first Administrator (owner from the form; the new id, or -1, -2, -3, -6), 4 update (1, -1, -3, -4), 5 set status
+        /// (1, -4), 6 transfer ownership (1, -4, -5, -6), 7 form options (dioceses, congregations, provinces, states, countries). @UserId is written to CreatedBy / UpdatedBy only.
+        /// </summary>
+        public const string AcutisSeminaryManage = "Seminary.usp_AcutisSeminary_Manage";
+
         /// <summary>The table type of the @Rows parameter of <see cref="LiturgyReadingImport"/>: one row per reading of the import file (RowNumber, LiturgyDate and the eight reading columns). A table type is named here because only a procedure call uses it.</summary>
         public const string LiturgyReadingImportType = "ParishAcutis.LiturgyReadingImportType";
 

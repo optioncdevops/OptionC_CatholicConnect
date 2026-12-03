@@ -97,6 +97,9 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>The Religious Women Congregations page (menu "Religious Congregations" > "Religious Women Congregations", script 146).</summary>
         ReligiousWomenCongregations = 72,
 
+        /// <summary>The diocese's seminaries (menu "Seminaries", script 626): Add Seminary, Edit, Activate / Deactivate, and the seminaries standing in the diocese (read only).</summary>
+        Seminaries = 74,
+
         /// <summary>The U.S. Diocese Directory of the legacy school system (menu "Diocese" > "Diocese Directory").</summary>
         DioceseDirectory = 45,
 

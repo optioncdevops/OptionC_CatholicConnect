@@ -4,20 +4,18 @@ import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, PageSpinner, TabPanel, Tabs } from '@app/components/ui'
 import { useSettings } from '../hooks/useSettings'
 import type { SettingsTab } from '../types/Settings.types'
-import { SETTINGS_TABS } from '../utils/settingsUtils'
+import { MASTER_TYPE, SETTINGS_TABS } from '../utils/settingsUtils'
 import { CourseAreasTab } from './partials/CourseAreasTab'
 import { GradeScaleTab } from './partials/GradeScaleTab'
 import { ReasonsTab } from './partials/ReasonsTab'
 import { PrerequisitesTab, RetentionTab } from './partials/RulesTabs'
-import { SitesTab } from './partials/SitesTab'
-import { TemplateTab } from './partials/TemplateTab'
 import { YearLevelsTab } from './partials/YearLevelsTab'
 
 const PAGE_TITLE = 'Settings'
 
 /**
- * Administration > Settings: the seminary's own lists and rules, one tab each (year levels, grade scale, course areas, theology prerequisites, the
- * evaluation form template, internship sites, reason categories, data retention). Every change is written to the Audit Log.
+ * Administration > Settings: the seminary's own lists and rules, one tab each (year levels, grade scale, course areas, theology prerequisites, reason categories,
+ * data retention). Every change is written to the Audit Log. Seminary API: `Settings/GetSettings` (each tab calls its own save, delete or move).
  */
 export default function SettingsPage() {
   //#region Hooks
@@ -43,12 +41,10 @@ export default function SettingsPage() {
         <TabPanel tabsId="tabsSettings" tabKey={tab}>
           <Show when={tab === 'yearLevels'}><YearLevelsTab rows={data?.yearLevels ?? []} /></Show>
           <Show when={tab === 'gradeScale'}><GradeScaleTab rows={data?.gradeScale ?? []} /></Show>
-          <Show when={tab === 'courseAreas'}><CourseAreasTab rows={data?.courseAreas ?? []} /></Show>
-          <Show when={tab === 'prerequisites' && data}>{data ? <PrerequisitesTab value={data.prerequisites} /> : null}</Show>
-          <Show when={tab === 'template' && data}>{data ? <TemplateTab template={data.template} /> : null}</Show>
-          <Show when={tab === 'sites'}><SitesTab rows={data?.sites ?? []} /></Show>
-          <Show when={tab === 'reasons'}><ReasonsTab rows={data?.reasons ?? []} /></Show>
-          <Show when={tab === 'retention' && data}>{data ? <RetentionTab years={data.retentionYears} /> : null}</Show>
+          <Show when={tab === 'courseAreas'}><CourseAreasTab rows={(data?.masterValues ?? []).filter((row) => row.masterType === MASTER_TYPE.courseArea)} /></Show>
+          <Show when={tab === 'prerequisites' && data}>{data ? <PrerequisitesTab values={data.values} /> : null}</Show>
+          <Show when={tab === 'reasons'}><ReasonsTab rows={(data?.masterValues ?? []).filter((row) => row.masterType === MASTER_TYPE.statusChangeReason)} /></Show>
+          <Show when={tab === 'retention' && data}>{data ? <RetentionTab values={data.values} /> : null}</Show>
         </TabPanel>
       </Show>
     </Stack>

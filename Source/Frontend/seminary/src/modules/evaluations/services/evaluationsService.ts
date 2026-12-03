@@ -1,22 +1,24 @@
-import type { FacultyVote } from '@prototype'
-import { evaluationsApi, type DraftInput, type OpenCycleInput } from '@prototype/api/evaluationsApi'
+import { unwrapEnvelope, type ApiResponse, type ApiResult, type PagedResult } from '@app/api/unwrapEnvelope'
+import { apiPath } from '@app/config/apiRoutes'
+import { httpClient } from '@app/config/httpClient'
+import type { DraftInput, EvaluationDetail, EvaluationLookups, EvaluationQuery, EvaluationRow, OpenCycleInput, SignInput, VoteInput } from '../types/Evaluations.types'
 
-/** Evaluations: cycles, drafts, faculty review, signatures and release. Answers from the prototype layer until the Seminary API exists. */
+const route = (action: string) => apiPath('seminary', 'Evaluation', action)
+
+/** Evaluations (`EvaluationController`): the list, one evaluation, the lookups, opening a cycle and every step of an evaluation. The seminary comes from the token. */
 export const evaluationsService = {
-  list: () => evaluationsApi.list(),
-  get: (id: number) => evaluationsApi.get(id),
-  attemptLocked: (id: number) => evaluationsApi.attemptLocked(id),
-  openCycleLookups: () => evaluationsApi.openCycleLookups(),
-  openCycle: (input: OpenCycleInput) => evaluationsApi.openCycle(input),
-  saveDraft: (id: number, input: DraftInput) => evaluationsApi.saveDraft(id, input),
-  submit: (id: number, input: DraftInput) => evaluationsApi.submit(id, input),
-  waiveSelf: (id: number, reason: string) => evaluationsApi.waiveSelf(id, reason),
-  comment: (id: number, text: string) => evaluationsApi.comment(id, text),
-  vote: (id: number, vote: FacultyVote, comment: string) => evaluationsApi.vote(id, vote, comment),
-  closeReview: (id: number) => evaluationsApi.closeReview(id),
-  sendBack: (id: number, comments: string) => evaluationsApi.sendBack(id, comments),
-  sign: (id: number, recommendation: string) => evaluationsApi.sign(id, recommendation),
-  simulateRead: (id: number, refused: boolean, response: string) => evaluationsApi.simulateRead(id, refused, response),
-  release: (id: number) => evaluationsApi.release(id),
-  createCorrection: (id: number) => evaluationsApi.createCorrection(id),
+  list: async (query: EvaluationQuery): Promise<ApiResult<PagedResult<EvaluationRow>>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<EvaluationRow>>>(route('GetEvaluations'), { params: query })),
+  get: async (id: number): Promise<ApiResult<EvaluationDetail>> => unwrapEnvelope(await httpClient.get<ApiResponse<EvaluationDetail>>(route('GetEvaluation'), { params: { id } })),
+  lookups: async (): Promise<ApiResult<EvaluationLookups>> => unwrapEnvelope(await httpClient.get<ApiResponse<EvaluationLookups>>(route('GetEvaluationLookups'))),
+  openCycle: async (input: OpenCycleInput): Promise<ApiResult<number | null>> => unwrapEnvelope(await httpClient.post<ApiResponse<number | null>>(route('OpenEvaluationCycle'), input)),
+  createCorrection: async (id: number): Promise<ApiResult<number | null>> => unwrapEnvelope(await httpClient.post<ApiResponse<number | null>>(route('CreateEvaluationCorrection'), { id })),
+  saveDraft: async (input: DraftInput): Promise<ApiResult<null>> => unwrapEnvelope(await httpClient.put<ApiResponse<null>>(route('SaveEvaluationDraft'), input)),
+  submit: async (input: DraftInput): Promise<ApiResult<null>> => unwrapEnvelope(await httpClient.put<ApiResponse<null>>(route('SubmitEvaluation'), input)),
+  waiveSelf: async (id: number, reason: string): Promise<ApiResult<null>> => unwrapEnvelope(await httpClient.put<ApiResponse<null>>(route('WaiveSelfEvaluation'), { id, reason })),
+  vote: async (input: VoteInput): Promise<ApiResult<null>> => unwrapEnvelope(await httpClient.put<ApiResponse<null>>(route('VoteOnEvaluation'), input)),
+  closeReview: async (id: number): Promise<ApiResult<null>> => unwrapEnvelope(await httpClient.put<ApiResponse<null>>(route('CloseEvaluationReview'), { id })),
+  sendBack: async (id: number, note: string): Promise<ApiResult<null>> => unwrapEnvelope(await httpClient.put<ApiResponse<null>>(route('SendEvaluationBack'), { id, note })),
+  sign: async (input: SignInput): Promise<ApiResult<null>> => unwrapEnvelope(await httpClient.put<ApiResponse<null>>(route('SignEvaluation'), input)),
+  release: async (id: number): Promise<ApiResult<null>> => unwrapEnvelope(await httpClient.put<ApiResponse<null>>(route('ReleaseEvaluation'), { id })),
 }

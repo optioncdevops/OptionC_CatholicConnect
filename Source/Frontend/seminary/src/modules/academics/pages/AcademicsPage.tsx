@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, PageSpinner, TabPanel, Tabs } from '@app/components/ui'
-import { useAcademicsLookups, useSemesters } from '../hooks/useAcademics'
+import { useAcademicsLookups } from '../hooks/useAcademics'
 import type { AcademicsTab } from '../types/Academics.types'
 import { CoursesTab } from './partials/CoursesTab'
 import { TranscriptsTab } from './partials/TranscriptsTab'
@@ -15,8 +15,7 @@ const PAGE_TITLE = 'Academics'
  */
 export default function AcademicsPage() {
   //#region Hooks
-  const { data: semesters = [], isLoading, error } = useSemesters()
-  const { data: lookups } = useAcademicsLookups()
+  const { data: lookups, isLoading, error } = useAcademicsLookups()
   //#endregion
 
   //#region States
@@ -24,7 +23,7 @@ export default function AcademicsPage() {
   //#endregion
 
   //#region Render
-  const showTranscripts = lookups?.canRelease ?? false
+  const showTranscripts = lookups?.caller.isAdmin ?? false
   return (
     <Stack gap={5}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
@@ -39,7 +38,7 @@ export default function AcademicsPage() {
       </Show>
       <Show when={!isLoading && (tab === 'courses' || !showTranscripts)}>
         <TabPanel tabsId="tabsAcademics" tabKey="courses" tabId="tabCoursesAndGrades">
-          <CoursesTab semesters={semesters} lookups={lookups} />
+          <CoursesTab lookups={lookups} />
         </TabPanel>
       </Show>
       <Show when={showTranscripts && tab === 'transcripts'}>

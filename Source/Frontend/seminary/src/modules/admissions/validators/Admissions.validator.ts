@@ -1,10 +1,31 @@
 import { z } from 'zod'
 import { shiftIsoDate } from '@app/utilities/dateFormat'
 
-/** Field sizes of an application (the platform's person and address columns); the API validator is authoritative. */
+/** Field sizes of an application (`AdmissionLimits`, `AuthenticationLimits.EmailMaxLength`); the API validator is authoritative. */
 export const ADMISSIONS_FIELD_LIMITS = Object.freeze({
-  name: 100, email: 255, address: 200, city: 100, state: 100, parish: 150, school: 150, program: 100, years: 20, priorFormation: 1000, reason: 500, note: 500, fileName: 150,
+  name: 100, email: 255, address: 200, city: 100, state: 100, parish: 200, contact: 150, school: 150, program: 150, years: 150, priorFormation: 1000, reason: 500, returnReason: 1000,
+  note: 500, educationRows: 10,
 } as const)
+
+/** An uploaded paper (`FileSignature.DetectDocument`, `AdmissionLimits.FileMaxBytes`): PDF, PNG or JPEG up to 10 MB. */
+export const ADMISSIONS_FILE_LIMITS = Object.freeze({ extensions: ['pdf', 'png', 'jpg', 'jpeg'], maxSizeMb: 10 } as const)
+
+/** Formation stages (`Seminary.Stage`, `SetupLimits.Stage*`): 1 to 4 the PPF stages, 5 the Minor Seminary pathway. */
+export const STAGES = Object.freeze([
+  { id: 1, name: 'Propaedeutic' }, { id: 2, name: 'Discipleship' }, { id: 3, name: 'Configuration' }, { id: 4, name: 'Vocational Synthesis' }, { id: 5, name: 'Minor Seminary Pathway' },
+] as const)
+export const STAGE_PROPAEDEUTIC = 1
+export const STAGE_MINOR_PATHWAY = 5
+
+/** Path of an application (`AdmissionLimits.Path*`): 1 Minor Seminary, 2 College, 3 Pre-Theology. */
+export const PATHS = Object.freeze([{ id: 1, name: 'Minor Seminary' }, { id: 2, name: 'College' }, { id: 3, name: 'Pre-Theology' }] as const)
+export const PATH_MINOR = 1
+
+/** Application status: 1 New, 2 Missing Items, 3 Ready, 4 Accepted, 5 Returned. */
+export const APPLICATION_STATUS = Object.freeze({ new: 1, missingItems: 2, ready: 3, accepted: 4, returned: 5 } as const)
+
+/** Checklist row status (`AdmissionLimits.Item*`): 1 Missing, 2 Received, 3 Waived. */
+export const ITEM_STATUS = Object.freeze({ missing: 1, received: 2, waived: 3 } as const)
 
 /** Age at which a person no longer needs a parent or guardian on the file. */
 const ADULT_AGE_MONTHS = 18 * 12
@@ -27,21 +48,22 @@ export const ADMISSIONS_MESSAGES = Object.freeze({
   guardianEmailRequired: 'Parent Or Guardian Email Is Required For An Applicant Under 18.',
   guardianPhoneRequired: 'Parent Or Guardian Phone Is Required For An Applicant Under 18.',
   sponsorRequired: 'Sponsor Is Required.',
-  sponsorContactRequired: 'Sponsor Contact Is Required.',
   pathRequired: 'Path Is Required.',
   startYearRequired: 'Start Year Is Required.',
   educationRequired: 'Add At Least One School.',
+  educationTooMany: `Add At Most ${String(ADMISSIONS_FIELD_LIMITS.educationRows)} Schools.`,
   schoolRequired: 'School Is Required.',
   programRequired: 'Program Is Required.',
   yearsRequired: 'Years Are Required.',
   yearsInvalid: 'Enter The Years As 2020 Or 2020-2024.',
+  startingStageRequired: 'Starting Stage Is Required.',
   startingReasonRequired: 'A Reason Is Required To Start In Another Stage.',
   startDateRequired: 'Start Date Is Required.',
   stageRequired: 'Starting Stage Is Required.',
   yearLevelRequired: 'Year Level Is Required.',
   reasonRequired: 'Reason Is Required.',
   noteRequired: 'Note Is Required.',
-  fileNameRequired: 'File Name Is Required.',
+  fileRequired: 'File Is Required.',
 } as const)
 
 /** True when a person born on `dateOfBirth` is under 18 on `today` (both `yyyy-MM-dd`). */
@@ -53,7 +75,7 @@ const optionalPhone = z.string().trim().refine((value) => value === '' || PHONE_
 const educationSchema = z.object({
   school: required(ADMISSIONS_FIELD_LIMITS.school, ADMISSIONS_MESSAGES.schoolRequired),
   program: required(ADMISSIONS_FIELD_LIMITS.program, ADMISSIONS_MESSAGES.programRequired),
-  years: z.string().trim().min(1, ADMISSIONS_MESSAGES.yearsRequired).refine((value) => value === '' || YEARS_PATTERN.test(value), ADMISSIONS_MESSAGES.yearsInvalid),
+  years: z.string().trim().min(1, ADMISSIONS_MESSAGES.yearsRequired).max(ADMISSIONS_FIELD_LIMITS.years).refine((value) => value === '' || YEARS_PATTERN.test(value), ADMISSIONS_MESSAGES.yearsInvalid),
 })
 
 /** Add Application; `today` decides whether the applicant is under 18 (the parent or guardian is then required). */
@@ -67,16 +89,17 @@ export const applicationSchema = (today: string) => z.object({
   city: required(ADMISSIONS_FIELD_LIMITS.city, ADMISSIONS_MESSAGES.cityRequired),
   state: required(ADMISSIONS_FIELD_LIMITS.state, ADMISSIONS_MESSAGES.stateRequired),
   parish: z.string().trim().max(ADMISSIONS_FIELD_LIMITS.parish),
-  guardianName: z.string().trim().max(ADMISSIONS_FIELD_LIMITS.name),
+  guardianName: z.string().trim().max(ADMISSIONS_FIELD_LIMITS.contact),
   guardianEmail: z.string().trim().max(ADMISSIONS_FIELD_LIMITS.email).refine((value) => value === '' || z.email().safeParse(value).success, ADMISSIONS_MESSAGES.emailInvalid),
   guardianPhone: optionalPhone,
   sponsorId: z.string().min(1, ADMISSIONS_MESSAGES.sponsorRequired),
-  sponsorContact: required(ADMISSIONS_FIELD_LIMITS.name, ADMISSIONS_MESSAGES.sponsorContactRequired),
+  sponsorContact: z.string().trim().max(ADMISSIONS_FIELD_LIMITS.contact),
   path: z.string().min(1, ADMISSIONS_MESSAGES.pathRequired),
   startYear: z.string().min(1, ADMISSIONS_MESSAGES.startYearRequired),
-  education: z.array(educationSchema).min(1, ADMISSIONS_MESSAGES.educationRequired),
+  education: z.array(educationSchema).min(1, ADMISSIONS_MESSAGES.educationRequired).max(ADMISSIONS_FIELD_LIMITS.educationRows, ADMISSIONS_MESSAGES.educationTooMany),
   priorFormation: z.string().trim().max(ADMISSIONS_FIELD_LIMITS.priorFormation),
   startingStageOther: z.boolean(),
+  startingStage: z.string(),
   startingStageReason: z.string().trim().max(ADMISSIONS_FIELD_LIMITS.reason),
 }).superRefine((values, context) => {
   if (isUnder18(values.dateOfBirth, today)) {
@@ -84,7 +107,10 @@ export const applicationSchema = (today: string) => z.object({
     if (values.guardianEmail === '') context.addIssue({ code: 'custom', path: ['guardianEmail'], message: ADMISSIONS_MESSAGES.guardianEmailRequired })
     if (values.guardianPhone === '') context.addIssue({ code: 'custom', path: ['guardianPhone'], message: ADMISSIONS_MESSAGES.guardianPhoneRequired })
   }
-  if (values.startingStageOther && values.startingStageReason === '') context.addIssue({ code: 'custom', path: ['startingStageReason'], message: ADMISSIONS_MESSAGES.startingReasonRequired })
+  if (values.startingStageOther && values.path !== String(PATH_MINOR)) {
+    if (values.startingStage === '') context.addIssue({ code: 'custom', path: ['startingStage'], message: ADMISSIONS_MESSAGES.startingStageRequired })
+    if (values.startingStageReason === '') context.addIssue({ code: 'custom', path: ['startingStageReason'], message: ADMISSIONS_MESSAGES.startingReasonRequired })
+  }
 })
 
 export const acceptSchema = z.object({
@@ -94,8 +120,8 @@ export const acceptSchema = z.object({
   formatorId: z.string(),
 })
 
-export const returnSchema = z.object({ reason: required(ADMISSIONS_FIELD_LIMITS.reason, ADMISSIONS_MESSAGES.reasonRequired) })
+export const returnSchema = z.object({ reason: required(ADMISSIONS_FIELD_LIMITS.returnReason, ADMISSIONS_MESSAGES.reasonRequired) })
 
 export const noteSchema = z.object({ reason: required(ADMISSIONS_FIELD_LIMITS.note, ADMISSIONS_MESSAGES.noteRequired) })
 
-export const fileSchema = z.object({ fileName: required(ADMISSIONS_FIELD_LIMITS.fileName, ADMISSIONS_MESSAGES.fileNameRequired) })
+export const fileSchema = z.object({ files: z.array(z.instanceof(File)).min(1, ADMISSIONS_MESSAGES.fileRequired) })

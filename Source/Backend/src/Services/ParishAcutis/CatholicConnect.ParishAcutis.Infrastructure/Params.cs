@@ -156,6 +156,12 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
 
             /// <summary>The new password of a password change, a reset or a portal account reset, encrypted by the procedure (dbo.usp_Password_Encrypt).</summary>
             public const string NewPassword = "@NewPassword";
+
+            /// <summary>The abbreviation, or NULL: of a congregation (dbo.usp_Congregation_Manage, nvarchar(20)) or of a seminary (Seminary.usp_AcutisSeminary_Manage, nvarchar(30)).</summary>
+            public const string Abbreviation = "@Abbreviation";
+
+            /// <summary>A short reason: the one stored with a failed CFR sync queue row, or the reason of a seminary ownership transfer (Seminary.usp_AcutisSeminary_Manage, nvarchar(500)).</summary>
+            public const string Reason = "@Reason";
         }
 
         /// <summary>
@@ -333,9 +339,6 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
         /// </summary>
         public static class Congregation
         {
-            /// <summary>The abbreviation (nvarchar(20)), or NULL.</summary>
-            public const string Abbreviation = "@Abbreviation";
-
             /// <summary>The canonical right: 1 Pontifical, 2 Diocesan.</summary>
             public const string CanonicalRight = "@CanonicalRight";
 
@@ -500,9 +503,6 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
             /// <summary>The seconds a claim holds its rows.</summary>
             public const string LockSeconds = "@LockSeconds";
 
-            /// <summary>The short reason stored with a failed row.</summary>
-            public const string Reason = "@Reason";
-
             /// <summary>The minutes until a failed row is tried again.</summary>
             public const string DelayMinutes = "@DelayMinutes";
 
@@ -533,6 +533,46 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
 
             /// <summary>The diocese or parish a queue row is about.</summary>
             public const string EntityId = "@EntityId";
+        }
+
+        /// <summary>
+        /// Parameters of the SeminaryController procedure (Seminary.usp_AcutisSeminary_Manage, script 636) that no other controller uses (@ActionId, @UserId, @Id, the
+        /// paging parameters and the shared address, contact, Administrator, abbreviation and reason parameters are in <see cref="Common"/>).
+        /// </summary>
+        public static class Seminary
+        {
+            /// <summary>The owner type: 1 Diocese, 2 Congregation (tinyint; also the list filter).</summary>
+            public const string OwnerType = "@OwnerType";
+
+            /// <summary>The owning diocese when the owner type is 1, or NULL.</summary>
+            public const string OwnerDioceseId = "@OwnerDioceseId";
+
+            /// <summary>The owning congregation when the owner type is 2, or NULL.</summary>
+            public const string OwnerCongregationId = "@OwnerCongregationId";
+
+            /// <summary>The province of the owning congregation, or NULL.</summary>
+            public const string OwnerProvinceId = "@OwnerProvinceId";
+
+            /// <summary>The seminary type: 1 Minor, 2 Major, 3 Religious (tinyint).</summary>
+            public const string SeminaryType = "@SeminaryType";
+
+            /// <summary>The stages offered, as a comma list ("1,2,3,4"; nvarchar(50)).</summary>
+            public const string StageIds = "@StageIds";
+
+            /// <summary>The diocese where the seminary stands.</summary>
+            public const string LocatedInDioceseId = "@LocatedInDioceseId";
+
+            /// <summary>The county, or NULL.</summary>
+            public const string County = "@County";
+
+            /// <summary>The mobile number of the first Administrator, or NULL.</summary>
+            public const string AdminMobile = "@AdminMobile";
+
+            /// <summary>The first password of the Administrator, encrypted by the procedure (nvarchar(40)).</summary>
+            public const string AdminPassword = "@AdminPassword";
+
+            /// <summary>The date an ownership transfer takes effect (date).</summary>
+            public const string EffectiveDate = "@EffectiveDate";
         }
 
         /// <summary>

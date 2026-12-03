@@ -41,7 +41,10 @@ namespace CatholicConnect.Congregation.Application.Constants
         MyProfile = 11,
 
         /// <summary>The portal reports (menu "Reports", inactive until the app has its page; its right is still checked).</summary>
-        Reports = 14
+        Reports = 14,
+
+        /// <summary>The congregation's seminaries (menu "Seminaries", script 627): Add Seminary, Edit, Activate / Deactivate; the Provincial only.</summary>
+        Seminaries = 15
     }
 
     /// <summary>

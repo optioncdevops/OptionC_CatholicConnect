@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useFieldArray, useForm, useWatch } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
@@ -8,19 +8,19 @@ import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormCheckbox, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/formControls'
 import { PageHeader, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, IconButton } from '@app/components/ui'
+import { todayIsoDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
-import { toPositiveInt } from '@app/utilities/valueConvert'
 import { useAdmissionLookups, useCreateApplication, useFindDuplicates } from '../hooks/useAdmissions'
 import type { ApplicationFormValues, ApplicationInput, DuplicateMatch } from '../types/Admissions.types'
-import { ADMISSIONS_PATHS, ADMISSIONS_TODAY, EMPTY_APPLICATION_VALUES, PATH_OPTIONS, START_YEAR_OPTIONS, toApplicationInput } from '../utils/admissionsUtils'
-import { ADMISSIONS_FIELD_LIMITS, applicationSchema, isUnder18 } from '../validators/Admissions.validator'
+import { ADMISSIONS_PATHS, EMPTY_APPLICATION_VALUES, OTHER_STAGE_OPTIONS, PATH_OPTIONS, sponsorOptions, startYearOptions, toApplicationInput } from '../utils/admissionsUtils'
+import { ADMISSIONS_FIELD_LIMITS, PATH_MINOR, applicationSchema, isUnder18 } from '../validators/Admissions.validator'
 import { DuplicateModal } from './partials/DuplicateModal'
 
 const PAGE_TITLE = 'Add Application'
 
 /**
  * Add Application (a paper application): the man, his sponsor, the path and start year, his schools and any prior formation. An applicant under 18 needs
- * a parent or guardian (Safe Environment). Before saving, a person with the same name and date of birth or e-mail is offered as a possible existing record.
+ * a parent or guardian (Safe Environment). Before saving, a person with the same name and date of birth or e-mail is shown as a possible existing record.
  */
 export default function ApplicationFormPage() {
   //#region Hooks
@@ -36,28 +36,23 @@ export default function ApplicationFormPage() {
   //#endregion
 
   //#region Form
-  const schema = useMemo(() => applicationSchema(ADMISSIONS_TODAY), [])
-  const { control, handleSubmit, setValue, formState: { isDirty } } = useForm<ApplicationFormValues>({ resolver: zodResolver(schema), mode: 'onBlur', defaultValues: EMPTY_APPLICATION_VALUES })
+  const today = todayIsoDate()
+  const schema = useMemo(() => applicationSchema(today), [today])
+  const { control, handleSubmit, formState: { isDirty } } = useForm<ApplicationFormValues>({ resolver: zodResolver(schema), mode: 'onBlur', defaultValues: EMPTY_APPLICATION_VALUES })
   const education = useFieldArray({ control, name: 'education' })
   const dateOfBirth = useWatch({ control, name: 'dateOfBirth' })
-  const sponsorId = useWatch({ control, name: 'sponsorId' })
+  const path = useWatch({ control, name: 'path' })
   const priorFormation = useWatch({ control, name: 'priorFormation' })
   const startingStageOther = useWatch({ control, name: 'startingStageOther' })
-  const minor = isUnder18(dateOfBirth, ADMISSIONS_TODAY)
-  const sponsorOptions = useMemo(() => (lookups?.sponsors ?? []).map(({ value, label, type }) => ({ value, label, description: type })), [lookups])
-  //#endregion
-
-  //#region Effects
-  // Choosing the sponsor fills in its Vocation Director as the contact (it can be changed).
-  useEffect(() => {
-    const sponsor = lookups?.sponsors.find((item) => item.value === sponsorId)
-    if (sponsor) setValue('sponsorContact', sponsor.contact, { shouldValidate: true })
-  }, [sponsorId, lookups, setValue])
+  const minor = isUnder18(dateOfBirth, today)
+  const sponsors = useMemo(() => sponsorOptions(lookups), [lookups])
+  const startYears = useMemo(() => startYearOptions(lookups?.currentAcademicYear), [lookups])
+  const canAskOtherStage = priorFormation.trim() !== '' && path !== String(PATH_MINOR)
   //#endregion
 
   //#region Handlers
-  const save = (input: ApplicationInput, linkedTo: DuplicateMatch | null) => {
-    create.mutate({ input, linkedTo }, {
+  const save = (input: ApplicationInput) => {
+    create.mutate(input, {
       onSuccess: (result) => {
         notify.result(PAGE_TITLE, result)
         setPending(null)
@@ -69,9 +64,9 @@ export default function ApplicationFormPage() {
 
   const submit = handleSubmit((values) => {
     setSaveError(undefined)
-    const input = toApplicationInput(values, minor, toPositiveInt)
-    findDuplicates.mutate(input, {
-      onSuccess: (result) => { if (result.data.length > 0) setPending({ input, matches: result.data }); else save(input, null) },
+    const input = toApplicationInput(values, minor)
+    findDuplicates.mutate({ firstName: input.firstName, lastName: input.lastName, dateOfBirth: input.dateOfBirth, email: input.email }, {
+      onSuccess: (result) => { if (result.data.length > 0) setPending({ input, matches: result.data }); else save(input) },
       onError: (e) => { setSaveError(errorMessage(e)) },
     })
   }, (errors) => { notify.error(PAGE_TITLE, collectFieldErrorMessages(errors)) })
@@ -87,7 +82,7 @@ export default function ApplicationFormPage() {
           <FormGrid cols={3}>
             <FormTextField control={control} id="txtFirstName" name="firstName" label="First Name" placeholder="Enter first name" maxLength={ADMISSIONS_FIELD_LIMITS.name} autoFocus required />
             <FormTextField control={control} id="txtLastName" name="lastName" label="Last Name" placeholder="Enter last name" maxLength={ADMISSIONS_FIELD_LIMITS.name} required />
-            <FormTextField control={control} id="dtpDateOfBirth" name="dateOfBirth" label="Date Of Birth" type="date" placeholder="Select date of birth" max={ADMISSIONS_TODAY} required />
+            <FormTextField control={control} id="dtpDateOfBirth" name="dateOfBirth" label="Date Of Birth" type="date" placeholder="Select date of birth" max={today} required />
             <FormTextField control={control} id="txtEmail" name="email" label="Email" type="email" placeholder="Enter email" maxLength={ADMISSIONS_FIELD_LIMITS.email} required />
             <FormTextField control={control} id="txtPhone" name="phone" label="Phone" type="tel" inputFormat="phone" placeholder="Enter phone" />
             <FormTextField control={control} id="txtParish" name="parish" label="Home Parish" placeholder="Enter home parish" maxLength={ADMISSIONS_FIELD_LIMITS.parish} />
@@ -102,7 +97,7 @@ export default function ApplicationFormPage() {
               <FormSpan>
                 <Alert tone="warning" title="Safe Environment">A minor's file needs a parent or guardian. They are informed of the application, and every contact with the applicant follows the Safe Environment policy.</Alert>
               </FormSpan>
-              <FormTextField control={control} id="txtGuardianName" name="guardianName" label="Parent Or Guardian Name" placeholder="Enter parent or guardian name" maxLength={ADMISSIONS_FIELD_LIMITS.name} required />
+              <FormTextField control={control} id="txtGuardianName" name="guardianName" label="Parent Or Guardian Name" placeholder="Enter parent or guardian name" maxLength={ADMISSIONS_FIELD_LIMITS.contact} required />
               <FormTextField control={control} id="txtGuardianEmail" name="guardianEmail" label="Parent Or Guardian Email" type="email" placeholder="Enter parent or guardian email" maxLength={ADMISSIONS_FIELD_LIMITS.email} required />
               <FormTextField control={control} id="txtGuardianPhone" name="guardianPhone" label="Parent Or Guardian Phone" type="tel" inputFormat="phone" placeholder="Enter parent or guardian phone" required />
             </FormGrid>
@@ -110,14 +105,14 @@ export default function ApplicationFormPage() {
         </Show>
         <FormSection id="sectionSponsor" title="Sponsor" icon={<Icon as={Church} />} description="The diocese or congregation that sends him; one sponsor per seminarian.">
           <FormGrid cols={3}>
-            <FormSelect control={control} id="ddlSponsor" name="sponsorId" label="Sponsor" placeholder="Select sponsor" options={sponsorOptions} required />
-            <FormTextField control={control} id="txtSponsorContact" name="sponsorContact" label="Sponsor Contact" placeholder="Enter sponsor contact" maxLength={ADMISSIONS_FIELD_LIMITS.name} hint="The Vocation Director of the sponsor, filled in from the sponsor." required />
+            <FormSelect control={control} id="ddlSponsor" name="sponsorId" label="Sponsor" placeholder="Select sponsor" options={sponsors} required />
+            <FormTextField control={control} id="txtSponsorContact" name="sponsorContact" label="Sponsor Contact" placeholder="Enter sponsor contact" maxLength={ADMISSIONS_FIELD_LIMITS.contact} hint="The Vocation Director of the sponsor." />
           </FormGrid>
         </FormSection>
         <FormSection id="sectionPath" title="Path And Start Year" icon={<Icon as={BookOpen} />}>
           <FormGrid cols={3}>
             <FormSelect control={control} id="ddlPath" name="path" label="Path" placeholder="Select path" options={PATH_OPTIONS} searchable={false} required />
-            <FormSelect control={control} id="ddlStartYear" name="startYear" label="Start Year" placeholder="Select start year" options={START_YEAR_OPTIONS} searchable={false} required />
+            <FormSelect control={control} id="ddlStartYear" name="startYear" label="Start Year" placeholder="Select start year" options={startYears} searchable={false} required />
           </FormGrid>
         </FormSection>
         <FormSection id="sectionEducation" title="Education History" icon={<Icon as={GraduationCap} />}>
@@ -131,7 +126,7 @@ export default function ApplicationFormPage() {
               </Row>
             ))}
             <Row>
-              <Button id="btnAddSchool" variant="outline" size="sm" startIcon={<Icon as={Plus} />} onClick={() => { education.append({ school: '', program: '', years: '' }) }}>Add School</Button>
+              <Button id="btnAddSchool" variant="outline" size="sm" startIcon={<Icon as={Plus} />} disabled={education.fields.length >= ADMISSIONS_FIELD_LIMITS.educationRows} onClick={() => { education.append({ school: '', program: '', years: '' }) }}>Add School</Button>
             </Row>
           </Stack>
         </FormSection>
@@ -140,12 +135,13 @@ export default function ApplicationFormPage() {
             <FormSpan>
               <FormTextarea control={control} id="txtaPriorFormation" name="priorFormation" label="Prior Formation" placeholder="Enter prior formation" rows={3} maxLength={ADMISSIONS_FIELD_LIMITS.priorFormation} />
             </FormSpan>
-            <Show when={priorFormation.trim() !== ''}>
+            <Show when={canAskOtherStage}>
               <FormSpan>
                 <FormCheckbox control={control} id="chkStartingStageOther" name="startingStageOther" label="Starting Stage Other Than Propaedeutic" hint="Allowed only with a written reason." />
               </FormSpan>
             </Show>
-            <Show when={priorFormation.trim() !== '' && startingStageOther}>
+            <Show when={canAskOtherStage && startingStageOther}>
+              <FormSelect control={control} id="ddlStartingStage" name="startingStage" label="Starting Stage" placeholder="Select starting stage" options={OTHER_STAGE_OPTIONS} searchable={false} required />
               <FormSpan>
                 <FormTextarea control={control} id="txtaStartingStageReason" name="startingStageReason" label="Reason" placeholder="Enter reason" rows={2} maxLength={ADMISSIONS_FIELD_LIMITS.reason} required />
               </FormSpan>
@@ -157,7 +153,7 @@ export default function ApplicationFormPage() {
           <Button id="btnCancelApplication" variant="outline" startIcon={<Icon as={X} />} onClick={() => { void navigate(ADMISSIONS_PATHS.list) }}>Cancel</Button>
         </FormActions>
       </Form>
-      <DuplicateModal matches={pending?.matches ?? []} saving={create.isPending} onChoose={(match) => { if (pending) save(pending.input, match) }} onCancel={() => { setPending(null) }} />
+      <DuplicateModal matches={pending?.matches ?? []} saving={create.isPending} onCreate={() => { if (pending) save(pending.input) }} onCancel={() => { setPending(null) }} />
     </Stack>
   )
   //#endregion

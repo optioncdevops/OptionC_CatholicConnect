@@ -221,5 +221,11 @@ namespace CatholicConnect.DPCommon.Infrastructure
 
         /// <summary>Legacy sync queue: records a failed attempt (@Id, @Version, @Reason, @DelayMinutes, @GiveUp); RowsAffected.</summary>
         public const string LegacySyncQueueFail = "dbo.usp_LegacySyncQueue_Fail";
+
+        /// <summary>
+        /// The Seminaries page of the Diocese and Congregation portals (script 625, Seminary schema), selected by @ActionId: 1 add (with the first Administrator), 2 update,
+        /// 3 set status, 4 get, 5 list (paged, total count in a second result set).
+        /// </summary>
+        public const string OwnerSeminaryManage = "Seminary.usp_OwnerSeminary_Manage";
     }
 }

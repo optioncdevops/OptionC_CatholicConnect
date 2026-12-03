@@ -1,15 +1,15 @@
-import { authApi, notificationApi } from '@prototype'
+import { unwrapEnvelope, type ApiResponse, type ApiResult } from '@app/api/unwrapEnvelope'
+import { apiPath } from '@app/config/apiRoutes'
+import { httpClient } from '@app/config/httpClient'
+import type { SeminaryChoice, SignInAnswer } from '../types/PortalShell.types'
 
-/**
- * The frame of the portal: the person's seminaries, the notifications of the bell, and the prototype's "View As" switch. Until the Seminary API exists the
- * calls answer from the prototype layer; each returns an `ApiResult` (data and the API's message), as a real service does (rule F-2).
- */
+const route = (action: string) => apiPath('seminary', 'Authentication', action)
+
+/** The frame of the portal (Seminary API, `AuthenticationController`): the person's seminaries and the seminary switch. Each returns an `ApiResult` (rule F-2). */
 export const portalShellService = {
-  mySeminaries: () => authApi.mySeminaries(),
-  chooseSeminary: (seminaryId: number) => authApi.chooseSeminary(seminaryId),
-  prototypeAccounts: () => authApi.prototypeAccounts(),
-  viewAs: (key: string) => authApi.viewAs(key),
-  notifications: () => notificationApi.list(),
-  markRead: (id: number) => notificationApi.markRead(id),
-  markAllRead: () => notificationApi.markAllRead(),
+  mySeminaries: async (): Promise<ApiResult<SeminaryChoice[]>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<SeminaryChoice[]>>(route('GetMySeminaries'))),
+
+  chooseSeminary: async (seminaryId: number): Promise<ApiResult<SignInAnswer>> =>
+    unwrapEnvelope(await httpClient.post<ApiResponse<SignInAnswer>>(route('ChooseSeminary'), { seminaryId })),
 }

@@ -3,61 +3,61 @@ import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { Eye, Plus } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { DataTable, actionsColumn } from '@app/components/dataTable'
+import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { PageHeader, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, Icon, ProgressBar, Tabs } from '@app/components/ui'
-import { intToText } from '@app/utilities/valueConvert'
+import { Alert, Badge, Button, Icon, Tabs } from '@app/components/ui'
+import { formatDate } from '@app/utilities/dateFormat'
 import { usePlacementLookups, usePlacements } from '../hooks/useInternships'
 import type { InternshipsTab, PlacementRow } from '../types/Internships.types'
-import { INTERNSHIPS_PATHS, INTERNSHIPS_TABS, PLACEMENT_TONE, countOfTab, rowsOfTab } from '../utils/internshipsUtils'
+import { INTERNSHIPS_PATHS, INTERNSHIPS_TABS, hoursText, methodLabel, placementStatusLabel, placementTone, termLabel, toPlacementQuery } from '../utils/internshipsUtils'
 import { PlacementFormModal } from './partials/PlacementFormModal'
 
 const PAGE_TITLE = 'Internships'
 
 /**
- * Internships: the pastoral placements of the seminary, by status (Proposed, Sponsor Approved, Running, Final Submitted, Reviewed). The Admin proposes a
- * placement, the sponsor approves the site, the supervisor confirms the weekly logs and evaluates (simulated here). A Formator reads his own seminarians' placements.
+ * Internships: the pastoral placements of the seminary, by status (Proposed, Sponsor Approved, Running, Final Submitted, Reviewed), paged on the server. The Admin
+ * proposes a placement, records the sponsor's site approval, starts it, confirms weeks and records supervisor evaluations. A Formator reads his own seminarians' placements.
  */
 export default function InternshipsListPage() {
   //#region Hooks
   const navigate = useNavigate()
-  const { data = [], isLoading, isFetching, error, refetch } = usePlacements()
   const { data: lookups } = usePlacementLookups()
   //#endregion
 
   //#region States
-  const [tab, setTab] = useState<InternshipsTab>('All')
+  const [tab, setTab] = useState<InternshipsTab>('0')
+  const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   const [formOpen, setFormOpen] = useState(false)
   //#endregion
 
   //#region Functions
-  const rows = useMemo(() => rowsOfTab(data, tab), [data, tab])
-  const canAdd = lookups?.canManage ?? false
+  const { data, isLoading, isFetching, error, refetch } = usePlacements(toPlacementQuery(state, tab))
+  const canAdd = lookups?.caller.canManage ?? false
+  const changeTab = (next: InternshipsTab) => { setTab(next); setState((current) => ({ ...current, pageIndex: 0 })) }
+  const tabLabel = INTERNSHIPS_TABS.find((item) => item.key === tab)?.label ?? ''
   //#endregion
 
   //#region Columns
   const columns = useMemo<ColumnDef<PlacementRow>[]>(() => [
-    { id: 'seminarian', header: 'Seminarian', accessorKey: 'seminarian', cell: ({ row }) => <Text weight="semibold">{row.original.seminarian}</Text> },
-    { id: 'site', header: 'Site', accessorKey: 'siteName' },
-    { id: 'siteType', header: 'Site Type', accessorKey: 'siteType', cell: ({ row }) => <Badge tone="primary">{row.original.siteType}</Badge> },
-    { id: 'supervisor', header: 'Supervisor', accessorKey: 'supervisorName' },
-    { id: 'channel', header: 'Supervisor Channel', accessorKey: 'channel' },
-    { id: 'term', header: 'Term', accessorKey: 'term' },
+    { id: 'Seminarian', header: 'Seminarian', accessorKey: 'seminarianName', cell: ({ row }) => <Text weight="semibold">{row.original.seminarianName}</Text> },
+    { id: 'Site', header: 'Site', accessorKey: 'siteName' },
+    { id: 'siteType', header: 'Site Type', accessorKey: 'typeName', enableSorting: false, cell: ({ row }) => <Badge tone="primary">{row.original.typeName}</Badge> },
+    { id: 'supervisor', header: 'Supervisor', accessorFn: (row) => row.supervisorName ?? '', enableSorting: false },
+    { id: 'method', header: 'Evaluation Method', accessorFn: (row) => methodLabel(row.evaluationMethod), enableSorting: false },
+    { id: 'term', header: 'Term', accessorFn: (row) => termLabel(row.term), enableSorting: false },
+    { id: 'StartDate', header: 'Dates', accessorFn: (row) => row.startDate, cell: ({ row }) => `${formatDate(row.original.startDate)} - ${formatDate(row.original.endDate)}` },
     {
       id: 'hours',
-      header: 'Hours Logged / Target',
-      accessorKey: 'hoursLogged',
-      cell: ({ row }) => (
-        <Stack gap={1}>
-          <Text size="xs">{intToText(row.original.hoursLogged)} / {intToText(row.original.totalTarget)}</Text>
-          <ProgressBar value={row.original.hoursLogged} max={row.original.totalTarget} label={`Hours Logged By ${row.original.seminarian}`} tone={row.original.hoursLogged >= row.original.totalTarget ? 'success' : 'primary'} />
-        </Stack>
-      ),
+      header: 'Hours Logged / Confirmed',
+      accessorFn: (row) => row.hoursLogged,
+      enableSorting: false,
+      meta: { align: 'center' },
+      cell: ({ row }) => `${hoursText(row.original.hoursLogged)} / ${hoursText(row.original.hoursConfirmed)}`,
     },
-    { id: 'status', header: 'Status', accessorKey: 'status', cell: ({ row }) => <Badge tone={PLACEMENT_TONE[row.original.status]} dot>{row.original.status}</Badge> },
+    { id: 'Status', header: 'Status', accessorFn: (row) => placementStatusLabel(row.status), cell: ({ row }) => <Badge tone={placementTone(row.original.status)} dot>{placementStatusLabel(row.original.status)}</Badge> },
     actionsColumn<PlacementRow>((placement) => [
       { key: 'open', id: 'menuItemOpenPlacement', label: 'Open', icon: <Icon as={Eye} />, onSelect: () => { void navigate(INTERNSHIPS_PATHS.details, { state: { id: placement.id } }) } },
-    ], (placement) => placement.seminarian),
+    ], (placement) => placement.seminarianName),
   ], [navigate])
   //#endregion
 
@@ -72,9 +72,9 @@ export default function InternshipsListPage() {
       <Tabs
         id="tabsInternships"
         value={tab}
-        onChange={setTab}
+        onChange={changeTab}
         wrap
-        items={INTERNSHIPS_TABS.map((item) => ({ key: item, id: `tab${item.replace(' ', '')}`, label: item, badge: <Badge tone={item === 'All' ? 'neutral' : PLACEMENT_TONE[item]}>{intToText(countOfTab(data, item))}</Badge> }))}
+        items={INTERNSHIPS_TABS.map((item) => ({ key: item.key, id: `tab${item.label.replace(' ', '')}`, label: item.label }))}
       />
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
@@ -82,15 +82,16 @@ export default function InternshipsListPage() {
       <DataTable
         id="tblPlacements"
         columns={columns}
-        data={rows}
+        data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
         error={error ? errorMessage(error) : undefined}
         onRetry={() => { void refetch() }}
         exportFileName="internships"
+        server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
         onRowClick={(row) => { void navigate(INTERNSHIPS_PATHS.details, { state: { id: row.id } }) }}
-        emptyTitle={`No ${tab === 'All' ? '' : `${tab} `}Placements`}
-        emptyDescription="A placement starts as Proposed and is sent to the sponsor for site approval."
+        emptyTitle={`No ${tab === '0' ? '' : `${tabLabel} `}Placements`}
+        emptyDescription="A placement starts as Proposed; the Admin records the sponsor's approval of the site."
       />
       <PlacementFormModal open={formOpen} placement={null} onClose={() => { setFormOpen(false) }} onSaved={(id) => { void navigate(INTERNSHIPS_PATHS.details, { state: { id } }) }} />
     </Stack>

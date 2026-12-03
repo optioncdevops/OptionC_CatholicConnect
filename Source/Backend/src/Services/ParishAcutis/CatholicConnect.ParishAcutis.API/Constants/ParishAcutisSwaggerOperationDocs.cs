@@ -478,6 +478,57 @@ namespace CatholicConnect.ParishAcutis.API.Constants
         }
 
         /// <summary>
+        /// Swagger texts of SeminaryController.
+        /// </summary>
+        public static class Seminary
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The seminaries of every diocese and congregation, overseen by the Acutis portal: list, add with the first Administrator, edit, activate or deactivate and transfer ownership.";
+
+            /// <summary>Summary of GetSeminaries.</summary>
+            public const string GetSeminariesSummary = "Get seminaries";
+
+            /// <summary>Description of GetSeminaries.</summary>
+            public const string GetSeminariesDescription = "Returns one page of the seminaries of every owner, searched by name, city or owner, filtered by owner type and status, and sorted by name, type, owner type, owner, city, diocese, seminarians or status.";
+
+            /// <summary>Summary of GetSeminary.</summary>
+            public const string GetSeminarySummary = "Get seminary";
+
+            /// <summary>Description of GetSeminary.</summary>
+            public const string GetSeminaryDescription = "Returns one seminary with every field of the form, its owner, its Administrator, its stages and its ownership transfers, newest first.";
+
+            /// <summary>Summary of GetSeminaryOptions.</summary>
+            public const string GetSeminaryOptionsSummary = "Get seminary form options";
+
+            /// <summary>Description of GetSeminaryOptions.</summary>
+            public const string GetSeminaryOptionsDescription = "Returns the dioceses, congregations, provinces, states and countries of the Add, Edit and Transfer Ownership forms.";
+
+            /// <summary>Summary of SaveSeminary.</summary>
+            public const string SaveSeminarySummary = "Add a seminary";
+
+            /// <summary>Description of SaveSeminary.</summary>
+            public const string SaveSeminaryDescription = "Adds a seminary for the diocese or congregation chosen on the form, with its first Administrator; refuses a name or Administrator e-mail already in use and an owner that is not valid.";
+
+            /// <summary>Summary of UpdateSeminary.</summary>
+            public const string UpdateSeminarySummary = "Update a seminary";
+
+            /// <summary>Description of UpdateSeminary.</summary>
+            public const string UpdateSeminaryDescription = "Changes the details and stages of a seminary; the owner, the Administrator and the status are not changed.";
+
+            /// <summary>Summary of SetSeminaryStatus.</summary>
+            public const string SetSeminaryStatusSummary = "Activate or deactivate a seminary";
+
+            /// <summary>Description of SetSeminaryStatus.</summary>
+            public const string SetSeminaryStatusDescription = "Activates or deactivates a seminary; a seminary is never deleted.";
+
+            /// <summary>Summary of TransferSeminaryOwnership.</summary>
+            public const string TransferSeminaryOwnershipSummary = "Transfer seminary ownership";
+
+            /// <summary>Description of TransferSeminaryOwnership.</summary>
+            public const string TransferSeminaryOwnershipDescription = "Moves a seminary to another diocese or congregation and records the reason and the effective date in its ownership history.";
+        }
+
+        /// <summary>
         /// Swagger texts of CongregationProvinceController.
         /// </summary>
         public static class CongregationProvince
