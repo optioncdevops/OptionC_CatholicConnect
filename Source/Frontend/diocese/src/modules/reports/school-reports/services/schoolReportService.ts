@@ -67,8 +67,11 @@ export const schoolReportService = {
   schoolDays: (): Promise<ApiResult<LegacySchoolDaysPage | null>> => read<LegacySchoolDaysPage>('GetSchoolDaysReportPage'),
 
   /** Approves or rejects the school days of a school's current year (legacy `POST UpdateSchoolDaysApprovalStatus`: the values in the query, no body). */
-  updateSchoolDaysApproval: async (input: SchoolDaysApprovalInput): Promise<ApiResult<unknown>> =>
-    unwrapEnvelope(await httpClient.post<ApiResponse<unknown>>(route('UpdateSchoolDaysApprovalStatus'), undefined, { params: { schoolId: input.schoolId, statusId: input.statusId, reason: input.reason } })),
+  updateSchoolDaysApproval: async (input: SchoolDaysApprovalInput): Promise<ApiResult<unknown>> => {
+    const answer = unwrapEnvelope(await httpClient.post<ApiResponse<unknown>>(route('UpdateSchoolDaysApprovalStatus'), undefined, { params: { schoolId: input.schoolId, statusId: input.statusId, reason: input.reason } }))
+    // The legacy API's own text is not the standard one: a pass-through call has no Diocese message, so the standard text is set here.
+    return { ...answer, statusMessage: 'Updated Successfully.' }
+  },
 
   /** An ad hoc report's definition and the option lists of its type (legacy `GetAdHocPage`; `reportId` 0 for a new report, `typeId` 1 to 4). */
   adHocPage: (reportId: number, typeId: number): Promise<ApiResult<LegacyAdHocPage | null>> => read<LegacyAdHocPage>('GetAdHocPage', { reportId, type: typeId }),
