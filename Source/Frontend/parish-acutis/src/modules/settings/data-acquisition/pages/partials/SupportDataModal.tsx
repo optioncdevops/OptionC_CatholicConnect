@@ -10,7 +10,7 @@ import { Alert, Button, Modal, PageSpinner, Icon } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useCountryOptions, useCreateSupportData, useSupportDataRow, useUpdateSupportData } from '../../hooks/useSupportData'
 import type { SupportDataFormValues, SupportDataNode, SupportDataRow } from '../../types/DataAcquisition.types'
-import { STATE_NODE_ID, emptySupportData, toFormValues, toInput, toUpdateInput } from '../../utils/dataAcquisitionUtils'
+import { STATE_NODE_ID, emptySupportData, toFormValues } from '../../utils/dataAcquisitionUtils'
 import { supportDataNameLimit, supportDataSchema } from '../../validators/DataAcquisition.validator'
 
 interface SupportDataFormProps {
@@ -46,7 +46,7 @@ function SupportDataForm({ node, row, pageTitle, onClose }: SupportDataFormProps
   const onValid = async (values: SupportDataFormValues) => {
     setFormError(undefined)
     try {
-      notify.result(pageTitle, row ? await update.mutateAsync(toUpdateInput(node.id, row.id, values)) : await create.mutateAsync(toInput(node.id, values)))
+      notify.result(pageTitle, row ? await update.mutateAsync({ nodeId: node.id, id: row.id, values }) : await create.mutateAsync({ nodeId: node.id, values }))
       onClose()
     } catch (e) {
       setFormError(errorMessage(e))

@@ -268,8 +268,8 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
         /// <summary>Validation: the parish priest name is longer than the column.</summary>
         public const string ParishPriestTooLong = "Parish Priest Name Is Too Long.";
 
-        /// <summary>Validation: the Customers Type is not one of the four categories.</summary>
-        public const string CustomersTypeInvalid = "Category Must Be One Of The Listed Customers Types.";
+        /// <summary>Validation: the category (Customers Type) is not one of the four categories.</summary>
+        public const string CustomersTypeInvalid = "Category Must Be One Of The Listed Categories.";
 
         /// <summary>Validation: the start date is in the future.</summary>
         public const string StartDateInFuture = "Start Date Cannot Be In The Future.";

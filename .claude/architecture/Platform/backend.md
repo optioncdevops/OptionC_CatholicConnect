@@ -358,6 +358,8 @@ Open items: the Core test `MapApiHomeSetup_OutsideDevelopmentAndStaging_MapsNoth
 
 Customers Type (2026-11-30, ParishAcutis, script 635): enum `CustomersType`, `DashboardController.GetDashboardSummary` (one new endpoint, so the ParishAcutis count in `service-index.md` is one higher), the Diocese and Parish forms take `customersType`, `bishopName` / `parishPriest` and optional dates; no shared project changed. See `ParishAcutis/backend.md`.
 
+Bishop Name and Parish Priest from the account (2026-12-02, ParishAcutis, script 643): `DioceseResult.IsBishopLinked`, `ParishResult.IsParishPriestLinked`; no endpoint and no shared project changed. See `ParishAcutis/backend.md`.
+
 System roles in the Acutis User Rights page (2026-12-01, owner decision): a role added in the Acutis system (`dbo.Role` with no diocese and no parish) is a SYSTEM ROLE for every diocese and every parish. The Acutis page `/user-rights` therefore has NO Diocese and NO Parish select: Portal (Acutis, Diocese, Parish) and Role only; for the Diocese and Parish portals it lists the system roles only and a save applies to ALL dioceses or ALL parishes. The Diocese and Parish services refuse to change a system role (-7, 403): see `../ParishAcutis/backend.md`, `../Diocese/backend.md`, `../Parish/backend.md`.
 
 Event forgot password: `Authentication/ForgotPassword` and `ResetPassword` (anonymous, `PublicRateLimit.CredentialsPolicy`), new setting `PasswordReset:ResetUrl` in the Event appsettings (Development `http://localhost:5185/reset-password`, other environments `<set-at-deployment>`); the Donor flow is unchanged. Details: `Event/backend.md`, `Event/endpoints.md`.
