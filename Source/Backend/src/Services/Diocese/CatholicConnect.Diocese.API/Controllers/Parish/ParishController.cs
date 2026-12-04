@@ -86,6 +86,30 @@ namespace CatholicConnect.Diocese.API.Controllers.Parish
             return ApiResultArgs(await service.GetParishOptionsAsync(), APIHttpType.HttpGet);
         }
 
+        /// <summary>
+        /// Returns the logo of a parish of the diocese as an image file.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Show the logo on the Edit Parish form; the browser never receives a file path.
+        /// Request Flow: Client API GET -> ParishController.GetParishLogo() -> IParishService.GetParishLogoAsync() -> Database and file folder.
+        /// Validation Details: None; FeatureAccessFilter checks the right on the feature.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IParishService.GetParishLogoAsync().
+        /// Response Details: The image file (image/png or image/jpeg) with status 200, or the ResultArgs envelope with 400, 401, 404, 500.
+        /// </remarks>
+        /// <param name="id">The parish identifier.</param>
+        /// <returns>The image.</returns>
+        /// <response code="200">The image.</response>
+        /// <response code="404">No such parish in the diocese, or no logo.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpGet]
+        [ActionName(ApiActionName.Diocese.GetParishLogo)]
+        [SwaggerOperation(Summary = DioceseSwaggerOperationDocs.Parish.GetParishLogoSummary, Description = DioceseSwaggerOperationDocs.Parish.GetParishLogoDescription)]
+        public async Task<IActionResult> GetParishLogo([FromQuery] int id)
+        {
+            return ApiFileResultArgs(await service.GetParishLogoAsync(id), APIHttpType.HttpGet);
+        }
+
         #endregion GET Methods
 
         #region POST Methods
@@ -149,6 +173,31 @@ namespace CatholicConnect.Diocese.API.Controllers.Parish
             return ApiResultArgs(await service.UpdateParishAsync(input), APIHttpType.HttpPut);
         }
 
+        /// <summary>
+        /// Uploads the logo of a parish of the diocese.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The logo upload of the Add and Edit Parish form (sent after the parish is saved).
+        /// Request Flow: Client API PUT (multipart) -> ParishController.SaveParishLogo() -> IParishService.SaveParishLogoAsync() -> File folder and Database.
+        /// Validation Details: ParishLogoDTOValidator runs before the action (PNG or JPEG by signature and extension, at most 1 MB); FeatureAccessFilter checks Read/Write on the feature.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IParishService.SaveParishLogoAsync().
+        /// Response Details: Standard ResultArgs with status 200, or 400, 401, 404, 500.
+        /// </remarks>
+        /// <param name="input">The parish and the logo image.</param>
+        /// <returns>The outcome.</returns>
+        /// <response code="200">Uploaded.</response>
+        /// <response code="400">No image, too large, or not a PNG or JPEG.</response>
+        /// <response code="404">No such parish in the diocese.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPut]
+        [ActionName(ApiActionName.Diocese.SaveParishLogo)]
+        [SwaggerOperation(Summary = DioceseSwaggerOperationDocs.Parish.SaveParishLogoSummary, Description = DioceseSwaggerOperationDocs.Parish.SaveParishLogoDescription)]
+        public async Task<IActionResult> SaveParishLogo([FromForm] ParishLogoDTO input)
+        {
+            return ApiResultArgs(await service.SaveParishLogoAsync(input), APIHttpType.HttpPut);
+        }
+
         #endregion PUT Methods
 
         #region DELETE Methods
@@ -177,6 +226,30 @@ namespace CatholicConnect.Diocese.API.Controllers.Parish
         public async Task<IActionResult> DeleteParish([FromQuery] int id)
         {
             return ApiResultArgs(await service.DeleteParishAsync(id), APIHttpType.HttpDelete);
+        }
+
+        /// <summary>
+        /// Removes the logo of a parish of the diocese.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The remove logo action of the Edit Parish form.
+        /// Request Flow: Client API DELETE -> ParishController.DeleteParishLogo() -> IParishService.DeleteParishLogoAsync() -> Database and file folder.
+        /// Validation Details: None; FeatureAccessFilter checks Read/Write on the feature.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IParishService.DeleteParishLogoAsync().
+        /// Response Details: Standard ResultArgs with status 200, or 400, 401, 404, 500.
+        /// </remarks>
+        /// <param name="id">The parish identifier.</param>
+        /// <returns>The outcome.</returns>
+        /// <response code="200">Removed.</response>
+        /// <response code="404">No such parish in the diocese, or no logo.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpDelete]
+        [ActionName(ApiActionName.Diocese.DeleteParishLogo)]
+        [SwaggerOperation(Summary = DioceseSwaggerOperationDocs.Parish.DeleteParishLogoSummary, Description = DioceseSwaggerOperationDocs.Parish.DeleteParishLogoDescription)]
+        public async Task<IActionResult> DeleteParishLogo([FromQuery] int id)
+        {
+            return ApiResultArgs(await service.DeleteParishLogoAsync(id), APIHttpType.HttpDelete);
         }
 
         #endregion DELETE Methods

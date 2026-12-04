@@ -10,6 +10,7 @@ export const staffKeys = {
   detail: (id: number) => ['staff', 'detail', id] as const,
   options: ['staff', 'options'] as const,
   photo: (id: number) => ['staff', 'photo', id] as const,
+  signature: (id: number) => ['staff', 'signature', id] as const,
 }
 
 const FIVE_MINUTES_MS = 5 * 60_000
@@ -29,6 +30,28 @@ export const useStaffOptions = () =>
 /** The photo file (only when the staff member has one); the page turns it into an object URL. */
 export const useStaffPhoto = (id: number | undefined, hasPhoto: boolean | undefined) =>
   useQuery({ queryKey: staffKeys.photo(id ?? 0), queryFn: () => staffService.photo(id ?? 0), enabled: id !== undefined && hasPhoto === true, retry: false })
+
+/** The signature file, or `null` when the staff member has none (the API answers 404); the field turns it into an object URL. */
+export const useStaffSignature = (id: number | undefined) =>
+  useQuery({ queryKey: staffKeys.signature(id ?? 0), queryFn: () => staffService.signature(id ?? 0), enabled: id !== undefined, retry: false, gcTime: 0 })
+
+/** Uploads the signature of a staff member; the signature refetches. */
+export function useUploadStaffSignature() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, image }: { id: number; image: File }): Promise<ApiResult<null>> => staffService.uploadSignature(id, image),
+    onSuccess: (_result, { id }) => client.invalidateQueries({ queryKey: staffKeys.signature(id) }),
+  })
+}
+
+/** Removes the signature of a staff member; the form then shows none. */
+export function useRemoveStaffSignature() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (id: number): Promise<ApiResult<null>> => staffService.removeSignature(id),
+    onSuccess: (_result, id) => { client.setQueryData(staffKeys.signature(id), null) },
+  })
+}
 
 /** An add answers with the `ApiResult` (and the new id) for the page's toast; the lists refetch. */
 export function useCreateStaff() {

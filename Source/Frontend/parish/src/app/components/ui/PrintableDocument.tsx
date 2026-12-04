@@ -34,6 +34,10 @@ export interface PrintableSignature {
   label: string
   /** The name printed above the role, if known. */
   name?: string
+  /** The signature image drawn just above the line (a `data:` URL built with `toImageDataUrl`), or nothing: the line is then left blank for a hand signature. */
+  imageSrc?: string
+  /** Accessible name of the signature image. */
+  imageAlt?: string
 }
 
 export interface PrintableDocumentProps {
@@ -135,9 +139,12 @@ export function PrintableDocument({ id, title, letterhead, logoSrc, logoAlt, int
           {signatures && signatures.length > 0 && (
             <div className="flex flex-wrap justify-between gap-8">
               {signatures.map((signature) => (
-                <div key={signature.label} id={signature.id} className="flex min-w-48 flex-col items-center gap-1 border-t border-fg pt-1 text-center print:border-black">
-                  {signature.name && <span className="text-sm font-medium">{signature.name}</span>}
-                  <span className="text-xs text-fg-muted print:text-black">{signature.label}</span>
+                <div key={signature.label} id={signature.id} className="flex min-w-48 flex-col items-center text-center">
+                  {signature.imageSrc && <img src={signature.imageSrc} alt={signature.imageAlt ?? ''} className="mb-1 h-16 w-auto max-w-56 object-contain print:grayscale" />}
+                  <div className="flex w-full flex-col items-center gap-1 border-t border-fg pt-1 print:border-black">
+                    {signature.name && <span className="text-sm font-medium">{signature.name}</span>}
+                    <span className="text-xs text-fg-muted print:text-black">{signature.label}</span>
+                  </div>
                 </div>
               ))}
             </div>

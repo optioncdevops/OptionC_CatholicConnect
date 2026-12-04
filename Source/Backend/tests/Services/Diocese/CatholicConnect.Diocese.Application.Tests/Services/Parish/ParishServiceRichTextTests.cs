@@ -10,10 +10,11 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.Parish
 
         private readonly FakeParishRepository _repository = new();
         private readonly FakeLegacySyncQueueService _sync = new();
+        private readonly FakeFileHandlerService _files = new();
 
         private ParishService Service()
         {
-            return new ParishService(_repository, TestUsers.SignedIn(), _sync, NullLogger<ParishService>.Instance);
+            return new ParishService(_repository, _files, TestUsers.SignedIn(), _sync, NullLogger<ParishService>.Instance);
         }
 
         private static void AssertSafe(string? saved)

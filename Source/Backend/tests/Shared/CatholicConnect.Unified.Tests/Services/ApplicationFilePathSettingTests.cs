@@ -15,6 +15,7 @@ namespace CatholicConnect.Unified.Tests.Services
         public void New_NoValues_HasNoDefaultFolder()
         {
             Assert.Equal(string.Empty, new ApplicationFilePathSetting().DocBasePath);
+            Assert.Equal(string.Empty, new ApplicationFilePathSetting().PortalFolder);
         }
 
         [Fact]
