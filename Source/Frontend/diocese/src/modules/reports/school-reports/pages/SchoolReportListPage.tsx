@@ -5,7 +5,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
 import { Select } from '@app/components/formControls'
-import { FilterBar, PageHeader, Row, Show, Stack } from '@app/components/layout'
+import { FilterBar, PageHeader, PagePanel, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon } from '@app/components/ui'
 import { toNumberOrUndefined } from '@app/utilities/valueConvert'
 import { useReportCatalogue } from '../hooks/useSchoolReports'
@@ -48,7 +48,7 @@ export default function SchoolReportListPage() {
 
   //#region Columns
   const columns = useMemo<ColumnDef<CatalogueReport>[]>(() => [
-    { id: 'id', header: 'Report Number', accessorKey: 'id', meta: { align: 'right' } },
+    { id: 'id', header: 'Report Number', accessorKey: 'id' },
     { id: 'name', header: 'Name', accessorKey: 'name' },
     { id: 'category', header: 'Category', accessorKey: 'category' },
     { id: 'type', header: 'Type', accessorKey: 'type' },
@@ -66,23 +66,26 @@ export default function SchoolReportListPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={SCHOOL_REPORTS_TITLE} actions={actions} />
-      <Show when={catalogue.error}>
-        <Alert tone="danger" title={SCHOOL_REPORTS_TITLE}>{errorMessage(catalogue.error)}</Alert>
-      </Show>
-      <FilterBar>
-        <Select id="filterCategory" label="Category" placeholder="Select category" clearable={false} options={categoryOptions} value={category} onChange={(value) => { setCategory(value ?? ALL_VALUE) }} />
-      </FilterBar>
-      <DataTable
-        id="tblSchoolReports"
-        columns={columns}
-        data={catalogue.data?.reports ?? []}
-        getRowId={(row) => row.key}
-        loading={catalogue.isLoading || catalogue.isFetching}
-        exportFileName="school-reports"
-        onRowClick={handleOpen}
-        emptyTitle="No Reports Found"
-        emptyDescription="The school system lists no report of this category."
-      />
+      <PagePanel>
+        <Show when={catalogue.error}>
+          <Alert tone="danger" title={SCHOOL_REPORTS_TITLE}>{errorMessage(catalogue.error)}</Alert>
+        </Show>
+        <FilterBar>
+          <Select id="filterCategory" label="Category" placeholder="Select category" clearable={false} options={categoryOptions} value={category} onChange={(value) => { setCategory(value ?? ALL_VALUE) }} />
+        </FilterBar>
+        <DataTable
+          id="tblSchoolReports"
+          level="secondary"
+          columns={columns}
+          data={catalogue.data?.reports ?? []}
+          getRowId={(row) => row.key}
+          loading={catalogue.isLoading || catalogue.isFetching}
+          exportFileName="school-reports"
+          onRowClick={handleOpen}
+          emptyTitle="No Reports Found"
+          emptyDescription="The school system lists no report of this category."
+        />
+      </PagePanel>
     </Stack>
   )
   //#endregion

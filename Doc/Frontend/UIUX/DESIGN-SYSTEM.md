@@ -107,3 +107,51 @@ Tailwind defaults: sm 640, md 768, lg 1024, xl 1280, 2xl 1536. Sidebar fixed fro
 
 ## Icons
 Font Awesome Free icons through `Icon` (`event-acutis` still lucide-react) (`xs` 14, `sm` 16, `md` 20, `lg` 24, `xl` 32). Navigation 20 px, inline 16 px. Icons are hidden from screen readers unless they carry meaning alone. One icon per concept across the app (**Proposed:** fix the dashboard repeats).
+
+## Dropdown with inline create
+
+**Preview:** in `Source/Frontend/diocese`, `npm run dev` and open `/preview/` shows the standard, no-permission, quick-create, dialog and link approaches on browser-local data (development-only, outside `src`, not in the build).
+
+**Status: available in the shared `Dropdown` / `FormSelect` (diocese, parish, parish-acutis, congregation, seminary); enabled in no page or module. Each dropdown adopts it later, on an explicit business decision.
+
+Off by default: without `allowCreate` the menu is exactly the standard one. When enabled, an "Add New {createLabel}" action (Plus icon) sits under a divider below the scrollable options, so the search box and the action stay visible while the list scrolls. With text typed and no exact match it reads `Add "text"`; with no match it also shows "No matching records found."; an exact match (ignoring case and extra spaces) hides the contextual action unless `createOnExactMatch` is set. While `loading` or after a `loadError` the menu shows that state and no action. Nothing is ever created by typing, Tab or leaving the field.
+
+| Prop | Default | Purpose |
+|---|---|---|
+| `allowCreate` | `false` | Turns the feature on |
+| `canCreate` | `false` | The caller's permission result |
+| `createLabel` | none | Names the record: "Add New {createLabel}" |
+| `onCreate(searchText)` | none | The consumer's creation workflow |
+| `createOnExactMatch` | `false` | Keep `Add "text"` when an option matches exactly |
+| `searchPlaceholder` | `Search...` | Placeholder of the search box |
+| `loading`, `loadError` | none | Show "Loading..." or the error text instead of the empty state |
+
+The action appears only when `allowCreate`, `canCreate` and `onCreate` are all set and the field is enabled and editable.
+
+```tsx
+// Standard usage (today)
+<FormSelect name="vicarGeneralId" options={options} placeholder="Select vicar general" />
+
+// Creation-enabled usage (documentation example, not used in any page)
+<FormSelect
+  name="masterId"
+  options={options}
+  placeholder="Select record"
+  allowCreate
+  canCreate={hasCreatePermission}
+  createLabel="Record"
+  onCreate={handleCreateRecord}
+/>
+```
+
+**Contract of `onCreate(searchText)`:** called once when the user activates the action (click, or Enter on it); the menu has closed and focus is back on the field; `searchText` is the typed text, trimmed with spaces collapsed ("" for the generic action). The component does nothing after the call.
+
+**The consumer is responsible for:**
+- **Permission:** compute `canCreate` (for example from `useFeatureAccess`); the API must enforce it too.
+- **Quick create:** validate the text, call the module's service, show the API message with `notify.result`, refetch the option list, then set the field value to the new id.
+- **Dialog create:** open the module's own dialog (prefilled from `searchText`), save through its service, close it, refetch the option list, then select the new id; Cancel leaves the field and the form unchanged. Render the dialog outside the page `<Form>` so its submit cannot reach the page form.
+- **Duplicates, validation, persistence, audit:** the API and the module's validator own them; keep what was typed when a save is refused.
+
+**Accessibility:** the action is a `role="option"` in the listbox, reached with the arrow keys (it is the last stop) and activated with Enter; `aria-activedescendant` follows it; the empty and loading states are `role="status"`, the load error `role="alert"`; the focus ring and light and dark colours come from the existing menu styles.
+
+**To enable it in a module:** add the four props to its `FormSelect`, write the creation workflow in that module (service, hook, dialog), follow the contract above, and note it in that service's `frontend.md`.

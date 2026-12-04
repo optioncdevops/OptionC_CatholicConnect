@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
-import { PageHeader, Show, Stack } from '@app/components/layout'
+import { PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useSchoolDays } from '../hooks/useSchoolReports'
@@ -54,20 +54,23 @@ export default function SchoolDaysPage() {
         title={SCHOOL_DAYS_TITLE}
         actions={<Button id="btnBackToSchoolReports" variant="outline" startIcon={<Icon as={ArrowLeft} />} onClick={() => { void navigate(SCHOOL_REPORT_PATHS.list) }}>Back</Button>}
       />
-      <Show when={error}>
-        <Alert tone="danger" title={SCHOOL_DAYS_TITLE}>{errorMessage(error)}</Alert>
-      </Show>
-      <DataTable
-        id="tblSchoolDays"
-        columns={columns}
-        data={data?.schools ?? []}
-        getRowId={(row) => String(row.id)}
-        loading={isLoading || isFetching}
-        exportFileName="school-days"
-        onRowClick={access.canWrite ? (row) => { setEditing(row) } : undefined}
-        emptyTitle="No Schools Found"
-        emptyDescription="The school system lists no school of the diocese for the current school year."
-      />
+      <PagePanel>
+        <Show when={error}>
+          <Alert tone="danger" title={SCHOOL_DAYS_TITLE}>{errorMessage(error)}</Alert>
+        </Show>
+        <DataTable
+          id="tblSchoolDays"
+          level="secondary"
+          columns={columns}
+          data={data?.schools ?? []}
+          getRowId={(row) => String(row.id)}
+          loading={isLoading || isFetching}
+          exportFileName="school-days"
+          onRowClick={access.canWrite ? (row) => { setEditing(row) } : undefined}
+          emptyTitle="No Schools Found"
+          emptyDescription="The school system lists no school of the diocese for the current school year."
+        />
+      </PagePanel>
       <SchoolDaysApprovalModal school={editing} statuses={data?.statuses ?? []} pageTitle={SCHOOL_DAYS_TITLE} onClose={() => { setEditing(null) }} />
     </Stack>
   )
