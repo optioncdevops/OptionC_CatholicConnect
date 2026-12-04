@@ -23,6 +23,42 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.StoreInventory
     }
 
     /// <summary>
+    /// One row of the Stock In grid: an item and the quantity received.
+    /// </summary>
+    public class StoreStockInRowDTO
+    {
+        /// <summary>The item that received stock.</summary>
+        public int ItemId { get; set; }
+
+        /// <summary>The quantity received (1 to 99,999).</summary>
+        public int Quantity { get; set; }
+    }
+
+    /// <summary>
+    /// Input DTO of the Stock In grid: many items received together from one source on one day. Bound from the JSON body of StoreInventoryController.SaveBulkStockIn.
+    /// </summary>
+    public class StoreBulkStockInDTO
+    {
+        /// <summary>The items and their quantities (1 to 200 different items).</summary>
+        public List<StoreStockInRowDTO> Rows { get; set; } = [];
+
+        /// <summary>Where the stock came from: 1 Purchase, 2 Donation.</summary>
+        public byte SourceType { get; set; }
+
+        /// <summary>The parish-local day the stock came, or null for today.</summary>
+        public DateTime? MovementDate { get; set; }
+
+        /// <summary>A reference of the delivery, for example a purchase order.</summary>
+        public string? Reference { get; set; }
+
+        /// <summary>Notes about the delivery.</summary>
+        public string? Notes { get; set; }
+
+        /// <summary>The key of this submission; a repeated key posts nothing twice.</summary>
+        public string? IdempotencyKey { get; set; }
+    }
+
+    /// <summary>
     /// Input DTO of a Stock In: the quantity received and where it came from. Bound from the JSON body of StoreInventoryController.SaveStockIn.
     /// </summary>
     public class StoreStockInDTO: StoreStockBaseDTO

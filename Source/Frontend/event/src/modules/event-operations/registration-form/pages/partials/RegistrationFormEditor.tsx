@@ -35,17 +35,23 @@ export interface RegistrationFormEditorProps {
   footer?: ReactNode
 }
 
-/** A saved question waiting for the delete confirmation: its place in the editor and its id. */
+/** A question waiting for the delete confirmation: its place in the editor, its id (0 for a row not saved yet) and its text. */
 interface PendingDelete {
   index: number
   questionId: number
   label: string
 }
 
+/** The text of the delete confirmation: a saved question is deleted at once, a new row (not saved yet) is only taken out of the form; a row without a text is named as the new question. */
+const deleteMessage = (pending: PendingDelete): string => {
+  const name = pending.label === '' ? 'The new question' : `The question "${pending.label}"`
+  return pending.questionId > 0 ? `${name} will be deleted now. This cannot be undone.` : `${name} has not been saved yet and will be removed from the form. This cannot be undone.`
+}
+
 /**
  * The registration form of the event: the title, the description and the custom questions (field name, input type, input values of a radio button
  * or a dropdown, required), in their order. Save sends the whole form (a question removed here is removed by the save); the trash icon of a saved
- * question deletes it at once after a confirmation, a new row is only taken out. A saved question keeps its database id (`questionId`, 0 for a new row); the order of the
+ * question deletes it at once after a confirmation, a new row (not saved yet) is only taken out of the form, also after a confirmation. A saved question keeps its database id (`questionId`, 0 for a new row); the order of the
  * form is the order of the rows, which the API turns into the sort order.
  */
 export function RegistrationFormEditor({ eventId, form, canChange, pageTitle, active, handleRef, leading, footer }: RegistrationFormEditorProps) {
@@ -106,12 +112,17 @@ export function RegistrationFormEditor({ eventId, form, canChange, pageTitle, ac
   const askRemove = (index: number) => {
     const question = questions[index]
     if (!question) return
-    if (question.questionId > 0) setToDelete({ index, questionId: question.questionId, label: question.label })
-    else remove(index)
+    setToDelete({ index, questionId: question.questionId, label: question.label.trim() })
   }
 
   const confirmDelete = () => {
     if (!toDelete) return
+    // A row that was never saved is only taken out of the editor: there is nothing to delete on the server.
+    if (toDelete.questionId <= 0) {
+      remove(toDelete.index)
+      setToDelete(null)
+      return
+    }
     removeQuestion.mutate({ eventId, id: toDelete.questionId }, {
       onSuccess: (result) => {
         notify.result(pageTitle, result)
@@ -206,7 +217,7 @@ export function RegistrationFormEditor({ eventId, form, canChange, pageTitle, ac
         id="dlgDeleteRegistrationQuestion"
         open={toDelete !== null}
         title="Delete Question"
-        message={toDelete ? `The question "${toDelete.label}" will be deleted now. This cannot be undone.` : ''}
+        message={toDelete ? deleteMessage(toDelete) : ''}
         confirmLabel="Delete"
         tone="danger"
         loading={removeQuestion.isPending}

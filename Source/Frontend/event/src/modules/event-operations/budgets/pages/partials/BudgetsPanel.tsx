@@ -13,6 +13,7 @@ import { useBudgetList, useDeleteBudgets } from '../../hooks/useBudgets'
 import type { Budget, BudgetFormState } from '../../types/Budget.types'
 import { amountText, budgetStatusLabel, toBudgetIds, toBudgetQuery } from '../../utils/budgetUtils'
 import { BUDGET_CODES } from '../../validators/Budget.validator'
+import { useEventCurrency } from '@modules/event-context'
 
 export interface BudgetsPanelProps {
   /** The event whose budgets are shown. */
@@ -28,6 +29,7 @@ export interface BudgetsPanelProps {
  */
 export function BudgetsPanel({ eventId, pageTitle }: BudgetsPanelProps) {
   //#region Hooks
+  const currency = useEventCurrency(eventId)
   const navigate = useNavigate()
   const access = useFeatureAccess('/budgets')
   const remove = useDeleteBudgets()
@@ -67,12 +69,12 @@ export function BudgetsPanel({ eventId, pageTitle }: BudgetsPanelProps) {
   const columns = useMemo<ColumnDef<Budget>[]>(() => [
     { id: 'name', header: 'Budget Name', accessorKey: 'name' },
     { id: 'categoryName', header: 'Category', accessorKey: 'categoryName', enableSorting: false },
-    { id: 'estimated', header: 'Estimated Cost', accessorFn: (row) => amountText(row.estimatedAmount), meta: { align: 'right' } },
-    { id: 'allotted', header: 'Fund Allotted', accessorFn: (row) => amountText(row.fundAllotted), meta: { align: 'right' } },
-    { id: 'expenseTotal', header: 'Expenses', accessorFn: (row) => amountText(row.expenseTotal), enableSorting: false, meta: { align: 'right' } },
-    { id: 'paidTotal', header: 'Paid', accessorFn: (row) => amountText(row.paidTotal), enableSorting: false, meta: { align: 'right' } },
+    { id: 'estimated', header: 'Estimated Cost', accessorFn: (row) => amountText(row.estimatedAmount, currency), meta: { align: 'right' } },
+    { id: 'allotted', header: 'Fund Allotted', accessorFn: (row) => amountText(row.fundAllotted, currency), meta: { align: 'right' } },
+    { id: 'expenseTotal', header: 'Expenses', accessorFn: (row) => amountText(row.expenseTotal, currency), enableSorting: false, meta: { align: 'right' } },
+    { id: 'paidTotal', header: 'Paid', accessorFn: (row) => amountText(row.paidTotal, currency), enableSorting: false, meta: { align: 'right' } },
     { id: 'expenseCount', header: 'No Of Payments', accessorFn: (row) => row.expenseCount, enableSorting: false, meta: { align: 'right' } },
-    { id: 'balance', header: 'Balance', accessorFn: (row) => amountText(row.balanceAmount), meta: { align: 'right' } },
+    { id: 'balance', header: 'Balance', accessorFn: (row) => amountText(row.balanceAmount, currency), meta: { align: 'right' } },
     {
       id: 'status',
       header: 'Status',
@@ -89,7 +91,7 @@ export function BudgetsPanel({ eventId, pageTitle }: BudgetsPanelProps) {
           ]
         : [{ key: 'view', id: 'menuItemViewBudget', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { void navigate('/edit-budget', { state: formState }) } }]
     }),
-  ], [eventId, canChange, navigate])
+  ], [eventId, canChange, navigate, currency])
   //#endregion
 
   //#region Render
@@ -101,14 +103,14 @@ export function BudgetsPanel({ eventId, pageTitle }: BudgetsPanelProps) {
       <Show when={data}>
         <BudgetLockNotice pageTitle={pageTitle} isCompleted={data?.isCompleted ?? false} isModuleEnabled={data?.isModuleEnabled ?? true} />
         <Grid cols={data?.targetAmount === null || data?.targetAmount === undefined ? 4 : 3} gap={3}>
-          <StatCard label="Total Estimated" value={amountText(data?.totalEstimated ?? 0)} />
+          <StatCard label="Total Estimated" value={amountText(data?.totalEstimated ?? 0, currency)} />
           <Show when={data?.targetAmount !== null && data?.targetAmount !== undefined}>
-            <StatCard label="Fund Raised" value={amountText(data?.fundRaised ?? 0)} />
-            <StatCard label="Fundraising Target" value={amountText(data?.targetAmount ?? 0)} />
+            <StatCard label="Fund Raised" value={amountText(data?.fundRaised ?? 0, currency)} />
+            <StatCard label="Fundraising Target" value={amountText(data?.targetAmount ?? 0, currency)} />
           </Show>
-          <StatCard label="Total Allotted" value={amountText(data?.totalAllotted ?? 0)} />
-          <StatCard label="Total Expenses" value={amountText(data?.totalExpenses ?? 0)} />
-          <StatCard label="Total Paid" value={amountText(data?.totalPaid ?? 0)} />
+          <StatCard label="Total Allotted" value={amountText(data?.totalAllotted ?? 0, currency)} />
+          <StatCard label="Total Expenses" value={amountText(data?.totalExpenses ?? 0, currency)} />
+          <StatCard label="Total Paid" value={amountText(data?.totalPaid ?? 0, currency)} />
         </Grid>
       </Show>
       <PrimaryCard

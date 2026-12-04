@@ -1,7 +1,7 @@
 import { PrimaryCard } from '@app/components/ui'
 import { Fact, Grid, Row, Show, Stack, Text } from '@app/components/layout'
 import { PUBLIC_FILE_KIND, type PublicEventDetail } from '../../types/PublicEvent.types'
-import { eventPlaceText } from '../../utils/publicEventUtils'
+import { aboutText, eventPlaceText, stripGreetingLabel } from '../../utils/publicEventUtils'
 import { PublicEventImage } from './PublicEventImage'
 
 export interface EventDetailsCardProps {
@@ -12,6 +12,9 @@ export interface EventDetailsCardProps {
 export function EventDetailsCard({ event }: EventDetailsCardProps) {
   //#region Functions
   const banner = event.images[0]
+  const headline = stripGreetingLabel(event.greeting1)
+  const message = stripGreetingLabel(event.greeting2)
+  const about = aboutText(event.description, [headline, message])
   //#endregion
 
   //#region Render
@@ -23,11 +26,11 @@ export function EventDetailsCard({ event }: EventDetailsCardProps) {
         </Show>
         <Row gap={4} wrap>
           <Stack gap={1}>
-            <Show when={event.greeting1}>
-              <Text id="txtGreeting1" size="lg" weight="semibold">{event.greeting1}</Text>
+            <Show when={headline}>
+              <Text id="txtGreeting1" size="lg" weight="semibold">{headline}</Text>
             </Show>
-            <Show when={event.greeting2}>
-              <Text id="txtGreeting2" tone="muted">{event.greeting2}</Text>
+            <Show when={message}>
+              <Text id="txtGreeting2" tone="muted">{message}</Text>
             </Show>
           </Stack>
         </Row>
@@ -35,7 +38,9 @@ export function EventDetailsCard({ event }: EventDetailsCardProps) {
           <Fact strongLabel id="txtEventPlace" label="Location" value={eventPlaceText(event)} />
           <Fact strongLabel id="txtEventCurrency" label="Currency" value={event.currencyCode} />
         </Grid>
-        <Fact strongLabel id="txtEventDescription" label="About This Event" value={event.description} multiline />
+        <Show when={about}>
+          <Fact strongLabel id="txtEventDescription" label="About This Event" value={about} multiline />
+        </Show>
       </Stack>
     </PrimaryCard>
   )

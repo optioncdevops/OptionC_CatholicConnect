@@ -204,7 +204,7 @@ export function SurveyForm({ survey, events, canChange, pageTitle }: SurveyFormP
         id="dlgRemoveSurveyImage"
         open={confirmRemoveImage}
         title="Remove Image"
-        message="The Cover Image Of This Survey Will Be Removed. This Cannot Be Undone."
+        message="The cover image of this survey will be removed. This cannot be undone."
         confirmLabel="Remove"
         tone="danger"
         loading={removeImage.isPending}

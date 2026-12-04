@@ -1,7 +1,7 @@
 namespace CatholicConnect.Event.API.Tests.Controllers.Dashboard
 {
     /// <summary>
-    /// Tests for <see cref="DashboardController"/>: the class needs a token and no feature right (the dashboard is the home page of every role), the action is a GET, calls the
+    /// Tests for <see cref="DashboardController"/>: the class needs a token, the dashboard action needs the Home right and the calendar action the Events Calendar right (D59), the action is a GET, calls the
     /// service once and maps the status of the ResultArgs to the HTTP answer.
     /// </summary>
     public class DashboardControllerTests
@@ -63,11 +63,29 @@ namespace CatholicConnect.Event.API.Tests.Controllers.Dashboard
         }
 
         [Fact]
-        public void Class_RequiresATokenAndHasNoFeatureRight()
+        public void Class_RequiresATokenAndHasNoClassWideFeatureRight()
         {
             Assert.NotNull(typeof(DashboardController).GetCustomAttribute<AuthorizeAttribute>());
             Assert.Null(typeof(DashboardController).GetCustomAttribute<AllowAnonymousAttribute>());
             Assert.Null(typeof(DashboardController).GetCustomAttribute<FeatureAccessAttribute>());
+        }
+
+        [Fact]
+        public void GetDashboard_NeedsTheHomeRight()
+        {
+            var attribute = typeof(DashboardController).GetMethod(nameof(DashboardController.GetDashboard))!.GetCustomAttribute<FeatureAccessAttribute>();
+
+            Assert.NotNull(attribute);
+            Assert.Equal(EventFeature.Home, attribute.Feature);
+        }
+
+        [Fact]
+        public void GetCalendar_NeedsTheEventsCalendarRight()
+        {
+            var attribute = typeof(DashboardController).GetMethod(nameof(DashboardController.GetCalendar))!.GetCustomAttribute<FeatureAccessAttribute>();
+
+            Assert.NotNull(attribute);
+            Assert.Equal(EventFeature.EventsCalendar, attribute.Feature);
         }
 
         [Fact]

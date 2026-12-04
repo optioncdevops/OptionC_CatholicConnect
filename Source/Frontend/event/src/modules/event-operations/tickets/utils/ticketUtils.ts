@@ -1,6 +1,6 @@
 import type { TableState } from '@app/components/dataTable'
 import { todayIsoDate } from '@app/utilities/dateFormat'
-import { formatAmount } from '@app/utilities/format'
+import { formatMoney } from '@app/utilities/format'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type { Ticket, TicketChoice, TicketFormState, TicketFormValues, TicketInput, TicketPage, TicketQuery } from '../types/Ticket.types'
 import { TICKET_FIELD_LIMITS, TICKET_PRICING } from '../validators/Ticket.validator'
@@ -38,7 +38,7 @@ export const toTicketQuery = (eventId: number | undefined, state: TableState): T
 
 
 /** The price of a ticket as the grid shows it: `Free` for a free ticket, else the amount. */
-export const priceText = (ticket: Ticket): string => (ticket.isPaid ? formatAmount(ticket.price) : 'Free')
+export const priceText = (ticket: Ticket, currencyCode?: string): string => (ticket.isPaid ? formatMoney(ticket.price, currencyCode) : 'Free')
 
 /** The available quantity as the grid shows it: `Unlimited` for 0. */
 export const quantityText = (ticket: Ticket): string => (ticket.quantity === 0 ? 'Unlimited' : String(ticket.quantity))

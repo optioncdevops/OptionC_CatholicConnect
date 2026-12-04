@@ -85,5 +85,10 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.Dashboard
         /// Gets or sets the event cards: at most five ongoing events, then at most five upcoming events (by Phase), each with its sponsors and speakers.
         /// </summary>
         public List<DashboardCardResult> Cards { get; set; } = [];
+
+        /// <summary>
+        /// Gets or sets the parts of the dashboard the signed-in role may see (the rest is emptied by the service). Not read from SQL.
+        /// </summary>
+        public DashboardAccessResult Access { get; set; } = new();
     }
 }

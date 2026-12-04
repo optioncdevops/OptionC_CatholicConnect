@@ -3,8 +3,8 @@ import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { virtualStoreService } from '../services/virtualStoreService'
 import type {
   StoreCatalogQuery, StoreCategoryInput, StoreCategoryQuery, StoreItemAnnouncement, StoreItemInput, StoreItemMainImageInput, StoreItemQuantitiesInput, StoreItemQuantityInput, StoreItemQuery,
-  StoreItemStatusInput, StoreSettingInput, StoreAdjustmentInput, StoreBulkAdjustmentInput, StoreLowStockQuery, StoreMovementReportQuery, StoreReversalInput, StoreStockBalanceQuery,
-  StoreStockInInput, StoreStockItemOptionsQuery, StoreStockMovementQuery, StoreStockOutInput, StoreStockPost,
+  StoreItemStatusInput, StoreSettingInput, StoreBulkAdjustmentInput, StoreLowStockQuery, StoreMovementReportQuery, StoreReversalInput, StoreStockBalanceQuery,
+  StoreBulkStockInInput, StoreStockItemOptionsQuery, StoreStockMovementQuery, StoreStockPost,
 } from '../types/VirtualStore.types'
 
 /** Query keys of the Virtual Store module; a list key holds the whole query. */
@@ -237,22 +237,10 @@ export function useStockMovementsExport() {
   return useMutation({ mutationFn: (query: StoreStockMovementQuery): Promise<Blob> => virtualStoreService.exportStockMovements(query) })
 }
 
-/** A Stock In; every list of the module refetches. */
-export function useStockIn() {
+/** A Stock In grid; every list of the module refetches. */
+export function useStockInBulk() {
   const client = useQueryClient()
-  return useMutation({ mutationFn: (input: StoreStockInInput): Promise<ApiResult<StoreStockPost>> => virtualStoreService.stockIn(input), onSuccess: () => client.invalidateQueries({ queryKey: virtualStoreKeys.all }) })
-}
-
-/** A Stock Out; every list of the module refetches. */
-export function useStockOut() {
-  const client = useQueryClient()
-  return useMutation({ mutationFn: (input: StoreStockOutInput): Promise<ApiResult<StoreStockPost>> => virtualStoreService.stockOut(input), onSuccess: () => client.invalidateQueries({ queryKey: virtualStoreKeys.all }) })
-}
-
-/** An Adjustment to a counted quantity; every list of the module refetches. */
-export function useAdjustStock() {
-  const client = useQueryClient()
-  return useMutation({ mutationFn: (input: StoreAdjustmentInput): Promise<ApiResult<StoreStockPost>> => virtualStoreService.adjust(input), onSuccess: () => client.invalidateQueries({ queryKey: virtualStoreKeys.all }) })
+  return useMutation({ mutationFn: (input: StoreBulkStockInInput): Promise<ApiResult<StoreStockPost>> => virtualStoreService.stockInBulk(input), onSuccess: () => client.invalidateQueries({ queryKey: virtualStoreKeys.all }) })
 }
 
 /** The adjustments of many items at once; every list of the module refetches. */

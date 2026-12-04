@@ -65,6 +65,29 @@ namespace CatholicConnect.Event.API.Tests.Controllers.ParticipantAccount
         }
 
         [Fact]
+        public async Task GetCaptcha_IsAnAnonymousRateLimitedGet_AndReturnsOk()
+        {
+            Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(typeof(ParticipantAccountController), nameof(ParticipantAccountController.GetCaptcha)));
+            Assert.Single(ActionResults.AttributesOf<AllowAnonymousAttribute>(typeof(ParticipantAccountController), nameof(ParticipantAccountController.GetCaptcha)));
+            Assert.Single(ActionResults.AttributesOf<Microsoft.AspNetCore.RateLimiting.EnableRateLimitingAttribute>(typeof(ParticipantAccountController), nameof(ParticipantAccountController.GetCaptcha)));
+
+            var result = await Controller().GetCaptcha();
+
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(IParticipantAccountService.GetCaptchaAsync)], _service.Calls);
+        }
+
+        [Fact]
+        public async Task SignUp_CaptchaFails_Returns422()
+        {
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.UnprocessableEntity, StatusMessage = EventMessages.CaptchaFailed };
+
+            var result = await Controller().SignUp(new ParticipantSignUpDTO());
+
+            Assert.Equal(StatusCodes.Status422UnprocessableEntity, ActionResults.StatusOf(result));
+        }
+
+        [Fact]
         public async Task GetProfile_ServiceSucceeds_ReturnsOk()
         {
             var result = await Controller().GetProfile();

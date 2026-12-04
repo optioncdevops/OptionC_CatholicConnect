@@ -56,9 +56,9 @@ export function ContactsTable({ canChange, pageTitle }: ContactsTableProps) {
     {
       id: 'isFavourite',
       header: 'Favorite',
-      accessorFn: (row) => (row.isFavourite ? 'Favourite' : ''),
+      accessorFn: (row) => (row.isFavourite ? 'Favorite' : ''),
       enableSorting: false,
-      cell: ({ row }) => (row.original.isFavourite ? <Badge tone="gold" dot>Favourite</Badge> : null),
+      cell: ({ row }) => (row.original.isFavourite ? <Badge tone="gold" dot>Favorite</Badge> : null),
     },
     { id: 'categoryName', header: 'Category', accessorKey: 'categoryName', enableSorting: false },
     { id: 'company', header: 'Company', accessorKey: 'company' },

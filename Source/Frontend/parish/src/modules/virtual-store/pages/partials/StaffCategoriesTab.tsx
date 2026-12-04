@@ -5,10 +5,11 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Show, Stack } from '@app/components/layout'
-import { Alert, Badge, ConfirmDialog, Icon } from '@app/components/ui'
+import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { emptyToUndefined } from '@app/utilities/valueConvert'
 import { useDeleteStoreCategory, useStoreCategories } from '../../hooks/useVirtualStore'
 import type { StoreCategory } from '../../types/VirtualStore.types'
+import { StoreCategoryItemsModal } from './StoreCategoryItemsModal'
 import { StoreCategoryModal } from './StoreCategoryModal'
 
 export interface StaffCategoriesTabProps {
@@ -19,8 +20,7 @@ export interface StaffCategoriesTabProps {
 }
 
 /**
- * The Categories tab of the staff page: the categories of the parish (server-bound, sorted by name or display order) with the published and the total item
- * counts; Add and Edit open a dialog; a category that holds items, an archived one too, cannot be deleted (the API says so): set In Use to No instead.
+ * The Categories tab of the staff page: the categories of the parish (server-bound, sorted by name or display order) with the Item Count (the total items; a click lists them); Add and Edit open a dialog; a category that holds items, an archived one too, cannot be deleted (the API says so): set In Use to No instead.
  */
 export function StaffCategoriesTab({ pageTitle, canWrite, addRequest }: StaffCategoriesTabProps) {
   //#region States
@@ -28,6 +28,7 @@ export function StaffCategoriesTab({ pageTitle, canWrite, addRequest }: StaffCat
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editing, setEditing] = useState<StoreCategory>()
   const [toDelete, setToDelete] = useState<StoreCategory | null>(null)
+  const [itemsOf, setItemsOf] = useState<StoreCategory | null>(null)
   const [handledAdd, setHandledAdd] = useState(addRequest)
   const { data, isLoading, isFetching, error } = useStoreCategories({
     pageNumber: state.pageIndex + 1,
@@ -67,7 +68,7 @@ export function StaffCategoriesTab({ pageTitle, canWrite, addRequest }: StaffCat
     { id: 'description', header: 'Description', accessorFn: (row) => row.description ?? '-', enableSorting: false },
     { id: 'order', header: 'Display Order', accessorFn: (row) => (row.displayOrder === null ? '-' : String(row.displayOrder)) },
     { id: 'inUse', header: 'In Use', accessorFn: (row) => (row.isInUse ? 'Yes' : 'No'), cell: ({ row }) => <Badge tone={row.original.isInUse ? 'success' : 'neutral'}>{row.original.isInUse ? 'Yes' : 'No'}</Badge>, enableSorting: false },
-    { id: 'items', header: 'Items', accessorFn: (row) => `${String(row.publishedItems)} / ${String(row.totalItems)}`, enableSorting: false, meta: { title: 'Items (Published / Total)' } },
+    { id: 'items', header: 'Item Count', accessorFn: (row) => row.totalItems, cell: ({ row }) => <Button id={`btnStoreCategoryItems${String(row.original.id)}`} variant="ghost" size="sm" disabled={row.original.totalItems === 0} onClick={() => { setItemsOf(row.original) }}>{String(row.original.totalItems)}</Button>, enableSorting: false },
     actionsColumn<StoreCategory>((row) => (canWrite
       ? [
           { key: 'edit', id: 'menuItemEditStoreCategory', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { setEditing(row); setDialogOpen(true) } },
@@ -94,6 +95,7 @@ export function StaffCategoriesTab({ pageTitle, canWrite, addRequest }: StaffCat
         emptyDescription="Try a different search, or add the first category."
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />
+      <StoreCategoryItemsModal category={itemsOf} pageTitle={pageTitle} onClose={() => { setItemsOf(null) }} />
       <StoreCategoryModal open={dialogOpen} category={editing} pageTitle={pageTitle} onClose={close} />
       <ConfirmDialog
         id="dlgDeleteStoreCategory"

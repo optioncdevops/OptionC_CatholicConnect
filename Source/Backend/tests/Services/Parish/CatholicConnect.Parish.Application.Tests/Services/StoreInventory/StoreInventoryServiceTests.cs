@@ -95,7 +95,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StoreInventory
                 await service.ExportStockBalanceAsync(new StoreStockBalanceQueryDTO()), await service.PrintStockMovementsAsync(new StoreStockMovementQueryDTO()),
                 await service.ExportStockMovementsAsync(new StoreStockMovementQueryDTO()), await service.PrintLowStockAsync(new StoreLowStockQueryDTO()),
                 await service.ExportLowStockAsync(new StoreLowStockQueryDTO()), await service.SaveStockInAsync(new StoreStockInDTO()), await service.SaveStockOutAsync(new StoreStockOutDTO()),
-                await service.SaveAdjustmentAsync(new StoreAdjustmentDTO()), await service.SaveBulkAdjustmentAsync(new StoreBulkAdjustmentDTO()), await service.ReverseMovementAsync(new StoreReversalDTO())
+                await service.SaveAdjustmentAsync(new StoreAdjustmentDTO()), await service.SaveBulkStockInAsync(new StoreBulkStockInDTO()), await service.SaveBulkAdjustmentAsync(new StoreBulkAdjustmentDTO()), await service.ReverseMovementAsync(new StoreReversalDTO())
             ];
 
             Assert.All(results, result =>
@@ -370,6 +370,38 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StoreInventory
                 Assert.Equal(message, result.StatusMessage);
                 Assert.Null(result.ResultData);
             });
+        }
+
+        /// <summary>A Stock In grid that stocked items in answers Created with the count in the message.</summary>
+        /// <returns>A task.</returns>
+        [Fact]
+        public async Task SaveBulkStockInAsync_Posted_AnswersTheCount()
+        {
+            _repository.Outcome = new StoreStockPostResult { Result = 3 };
+
+            var result = await Service().SaveBulkStockInAsync(new StoreBulkStockInDTO { SourceType = StoreLimits.SourcePurchase, Rows = [new StoreStockInRowDTO { ItemId = 5, Quantity = 2 }] });
+
+            Assert.Equal(ErrorCodes.Created, result.StatusCode);
+            Assert.Equal("3 Items Stocked In Successfully.", result.StatusMessage);
+            Assert.Contains(nameof(FakeStoreInventoryRepository.StockInBulkAsync), _repository.Calls);
+        }
+
+        /// <summary>A Stock In grid that the procedure refuses maps the refusal (an archived item is a conflict, a quantity out of range is 422).</summary>
+        /// <param name="status">The procedure outcome.</param>
+        /// <param name="statusCode">The status code expected.</param>
+        /// <returns>A task.</returns>
+        [Theory]
+        [InlineData(StoreSaveStatus.StatusInvalid, ErrorCodes.Conflict)]
+        [InlineData(StoreSaveStatus.QuantityInvalid, ErrorCodes.UnprocessableEntity)]
+        [InlineData(StoreSaveStatus.DateInvalid, ErrorCodes.UnprocessableEntity)]
+        public async Task SaveBulkStockInAsync_Refused_MapsTheRefusal(StoreSaveStatus status, int statusCode)
+        {
+            _repository.Outcome = new StoreStockPostResult { Result = (int)status };
+
+            var result = await Service().SaveBulkStockInAsync(new StoreBulkStockInDTO());
+
+            Assert.Equal(statusCode, result.StatusCode);
+            Assert.Null(result.ResultData);
         }
 
         /// <summary>A bulk adjustment that changed items answers Success with the count in the message.</summary>

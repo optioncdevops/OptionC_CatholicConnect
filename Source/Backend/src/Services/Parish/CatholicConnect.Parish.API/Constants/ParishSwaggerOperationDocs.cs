@@ -4015,6 +4015,12 @@ namespace CatholicConnect.Parish.API.Constants
             /// <summary>Description of SaveAdjustment.</summary>
             public const string SaveAdjustmentDescription = "Posts an Adjustment to the counted quantity of one item with a required reason; the difference is recorded.";
 
+            /// <summary>Summary of SaveBulkStockIn.</summary>
+            public const string SaveBulkStockInSummary = "Post bulk stock in";
+
+            /// <summary>Description of SaveBulkStockIn.</summary>
+            public const string SaveBulkStockInDescription = "Posts a Stock In (a purchase or a donation) of many items at once, all or none; a repeated submission key posts nothing twice.";
+
             /// <summary>Summary of SaveBulkAdjustment.</summary>
             public const string SaveBulkAdjustmentSummary = "Post bulk adjustment";
 

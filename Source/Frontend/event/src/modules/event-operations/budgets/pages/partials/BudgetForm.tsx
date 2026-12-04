@@ -9,7 +9,7 @@ import { Form, FormActions, FormGrid, FormNativeSelect, FormRequiredNote, FormSe
 import { Fact, Grid, Show } from '@app/components/layout'
 import { Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
-import { useUnsavedChangesGuard } from '@modules/event-context'
+import { useEventCurrency, useUnsavedChangesGuard } from '@modules/event-context'
 import { useCreateBudget, useUpdateBudget } from '../../hooks/useBudgets'
 import type { BudgetDetail, BudgetFormState, BudgetFormValues, BudgetLookup } from '../../types/Budget.types'
 import { amountText, budgetListPath, budgetStatusLabel, emptyBudget, toCategoryOptions, toFormValues, toInput } from '../../utils/budgetUtils'
@@ -34,6 +34,7 @@ export interface BudgetFormProps {
  */
 export function BudgetForm({ eventId, budget, categories, canChange, pageTitle }: BudgetFormProps) {
   //#region Hooks
+  const currency = useEventCurrency(eventId)
   const navigate = useNavigate()
   const create = useCreateBudget()
   const update = useUpdateBudget()
@@ -122,9 +123,9 @@ export function BudgetForm({ eventId, budget, categories, canChange, pageTitle }
       <Show when={budget}>
         <FormSection id="sectionBudgetTotals" title="Totals">
           <Grid cols={4}>
-            <Fact id="txtBudgetExpenseTotal" label="Expenses" value={amountText(budget?.expenseTotal ?? 0)} />
-            <Fact id="txtBudgetPaidTotal" label="Paid" value={amountText(budget?.paidTotal ?? 0)} />
-            <Fact id="txtBudgetBalance" label="Balance" value={amountText(budget?.balanceAmount ?? 0)} />
+            <Fact id="txtBudgetExpenseTotal" label="Expenses" value={amountText(budget?.expenseTotal ?? 0, currency)} />
+            <Fact id="txtBudgetPaidTotal" label="Paid" value={amountText(budget?.paidTotal ?? 0, currency)} />
+            <Fact id="txtBudgetBalance" label="Balance" value={amountText(budget?.balanceAmount ?? 0, currency)} />
             <Fact id="txtBudgetStatus" label="Status" value={budget ? budgetStatusLabel(budget) : undefined} />
           </Grid>
         </FormSection>

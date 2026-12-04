@@ -1,4 +1,3 @@
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Configuration;
 
@@ -63,6 +62,27 @@ namespace CatholicConnect.Event.API.Tests.Security
         }
 
         [Fact]
+        public void SignUpLimit_IsFiveAMinuteByDefaultAndReadsItsOwnSetting()
+        {
+            Assert.Equal(5, PublicRateLimit.DefaultSignUpPermitLimit);
+            Assert.Equal(5, PublicRateLimit.PermitLimit(Settings(), PublicRateLimit.SignUpSettingName, PublicRateLimit.DefaultSignUpPermitLimit));
+            Assert.Equal(9, PublicRateLimit.PermitLimit(Settings((PublicRateLimit.SignUpSettingName, "9")), PublicRateLimit.SignUpSettingName, PublicRateLimit.DefaultSignUpPermitLimit));
+        }
+
+        [Fact]
+        public void SignUpWindow_RefusesTheSixthSignUpOfOneAddressInAMinute()
+        {
+            using var limiter = PublicRateLimit.Window("client", PublicRateLimit.DefaultSignUpPermitLimit).Factory("client");
+
+            for (int call = 0; call < PublicRateLimit.DefaultSignUpPermitLimit; call++)
+            {
+                Assert.True(limiter.AttemptAcquire().IsAcquired);
+            }
+
+            Assert.False(limiter.AttemptAcquire().IsAcquired);
+        }
+
+        [Fact]
         public void AddPublicRateLimit_RegistersTheLimiterOptions()
         {
             var services = new ServiceCollection();
@@ -90,7 +110,7 @@ namespace CatholicConnect.Event.API.Tests.Security
         [InlineData(typeof(AuthenticationController), nameof(AuthenticationController.SignIn), PublicRateLimit.CredentialsPolicy)]
         [InlineData(typeof(AuthenticationController), nameof(AuthenticationController.ForgotPassword), PublicRateLimit.CredentialsPolicy)]
         [InlineData(typeof(AuthenticationController), nameof(AuthenticationController.ResetPassword), PublicRateLimit.CredentialsPolicy)]
-        [InlineData(typeof(ParticipantAccountController), nameof(ParticipantAccountController.SignUp), PublicRateLimit.CredentialsPolicy)]
+        [InlineData(typeof(ParticipantAccountController), nameof(ParticipantAccountController.SignUp), PublicRateLimit.SignUpPolicy)]
         [InlineData(typeof(ParticipantAccountController), nameof(ParticipantAccountController.SignIn), PublicRateLimit.CredentialsPolicy)]
         [InlineData(typeof(ParticipantAccountController), nameof(ParticipantAccountController.SendVerificationCode), PublicRateLimit.CredentialsPolicy)]
         public void TheAnonymousAndCredentialEndpoints_CarryTheirPolicy(Type controller, string? action, string policy)

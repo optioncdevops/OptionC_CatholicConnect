@@ -22,6 +22,20 @@ namespace CatholicConnect.Event.Application.Contracts.Participant
         /// <returns>ResultArgs containing the profile.</returns>
         Task<ResultArgs> GetProfileAsync();
 
+        /// <summary>
+        /// Makes a new image captcha for the sign-up form.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The sign-up form of the portal.
+        /// Request Flow: ParticipantAccountController.GetCaptcha() -> IParticipantAccountService.GetCaptchaAsync() -> ICaptchaService.Create().
+        /// Validation Details: None; the call is anonymous and rate limited.
+        /// Business Logic: A random code is drawn; only its salted hash is kept for a few minutes and the image holds no readable text.
+        /// Repository Interaction: None.
+        /// Response Details: Success with a CaptchaChallengeResult (identifier and image); InternalServerError (logged).
+        /// </remarks>
+        /// <returns>ResultArgs containing the captcha.</returns>
+        Task<ResultArgs> GetCaptchaAsync();
+
         #endregion GET Methods
 
         #region POST Methods
@@ -33,9 +47,9 @@ namespace CatholicConnect.Event.Application.Contracts.Participant
         /// Purpose: The sign-up form.
         /// Request Flow: ParticipantAccountController.SignUp() -> IParticipantAccountService.SignUpAsync() -> IParticipantRepository.AddParticipantAsync().
         /// Validation Details: ParticipantSignUpDTOValidator ran before the action.
-        /// Business Logic: A new account and a used e-mail answer the same Created text with no data and no token; the participant signs in next.
+        /// Business Logic: When the captcha is on, a missing or invalid captcha token is refused first (UnprocessableEntity) and nothing is saved. A new account and a used e-mail answer the same Created text with no data and no token; the participant signs in next.
         /// Repository Interaction: Calls IParticipantRepository.AddParticipantAsync().
-        /// Response Details: Created with the neutral text and no data; InternalServerError (logged).
+        /// Response Details: Created with the neutral text and no data; UnprocessableEntity when the captcha fails; InternalServerError (logged).
         /// </remarks>
         /// <param name="input">The sign-up form.</param>
         /// <returns>ResultArgs with the neutral outcome and no data.</returns>

@@ -10,10 +10,11 @@ namespace CatholicConnect.Event.Application.Tests.Services.Participant
         private readonly FakeParticipantRepository _repository = new();
         private readonly FakeParticipantTokenGenerator _tokens = new();
         private readonly FakeMailService _mail = new();
+        private readonly FakeCaptchaService _captcha = new();
 
         private ParticipantAccountService Service(UserContextData? user = null)
         {
-            return new ParticipantAccountService(_repository, _tokens, _mail, user ?? TestUsers.SignedIn(), NullLogger<ParticipantAccountService>.Instance);
+            return new ParticipantAccountService(_repository, _tokens, _mail, _captcha, user ?? TestUsers.SignedIn(), NullLogger<ParticipantAccountService>.Instance);
         }
 
         private static ParticipantSignUpDTO SignUp()
@@ -55,6 +56,65 @@ namespace CatholicConnect.Event.Application.Tests.Services.Participant
         }
 
         [Fact]
+        public async Task SignUpAsync_CaptchaRight_ChecksTheCaptchaAndSavesTheAccount()
+        {
+            var input = SignUp();
+            input.CaptchaId = "id-1";
+            input.CaptchaAnswer = "AB234";
+
+            var result = await Service(TestUsers.Anonymous()).SignUpAsync(input);
+
+            Assert.Equal(ErrorCodes.Created, result.StatusCode);
+            Assert.Equal(EventMessages.ParticipantSignUpReceived, result.StatusMessage);
+            Assert.Equal([("id-1", "AB234")], _captcha.Verified);
+            Assert.NotEmpty(_repository.CallNames);
+        }
+
+        [Theory]
+        [InlineData(null, null)]
+        [InlineData("id-1", "wrong")]
+        public async Task SignUpAsync_CaptchaMissingWrongExpiredOrUsed_AnswersUnprocessableAndSavesNothing(string? id, string? answer)
+        {
+            _captcha.Accepts = false;
+            var input = SignUp();
+            input.CaptchaId = id;
+            input.CaptchaAnswer = answer;
+
+            var result = await Service(TestUsers.Anonymous()).SignUpAsync(input);
+
+            Assert.Equal(ErrorCodes.UnprocessableEntity, result.StatusCode);
+            Assert.Equal(EventMessages.CaptchaFailed, result.StatusMessage);
+            Assert.Null(result.ResultData);
+            Assert.Empty(_repository.CallNames);
+            Assert.Empty(_mail.Asked);
+        }
+
+        [Fact]
+        public async Task GetCaptchaAsync_Anonymous_ReturnsAFreshCaptcha()
+        {
+            var result = await Service(TestUsers.Anonymous()).GetCaptchaAsync();
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
+            var captcha = Assert.IsType<CaptchaChallengeResult>(result.ResultData);
+            Assert.Equal("id-1", captcha.CaptchaId);
+            Assert.StartsWith("data:image/svg+xml;base64,", captcha.Image, StringComparison.Ordinal);
+            Assert.Equal(1, _captcha.Created);
+        }
+
+        [Fact]
+        public async Task GetCaptchaAsync_CaptchaThrows_ReturnsInternalServerError()
+        {
+            _captcha.Throws = true;
+
+            var result = await Service(TestUsers.Anonymous()).GetCaptchaAsync();
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+            Assert.Null(result.ResultData);
+        }
+
+        [Fact]
         public async Task SignUpAsync_NewEmail_AnswersTheNeutralTextWithNoTokenAndSendsNoMail()
         {
             var result = await Service(TestUsers.Anonymous()).SignUpAsync(SignUp());
@@ -67,30 +127,17 @@ namespace CatholicConnect.Event.Application.Tests.Services.Participant
         }
 
         [Fact]
-        public async Task SignUpAsync_ExistingEmail_AnswersExactlyLikeANewOneAndMailsTheOwner()
-        {
-            var fresh = await Service(TestUsers.Anonymous()).SignUpAsync(SignUp());
-            _repository.Outcome = new TicketingSaveResult { Result = -1 };
-            _mail.Accepts.Add("ann@x.org");
-
-            var existing = await Service(TestUsers.Anonymous()).SignUpAsync(SignUp());
-
-            Assert.Equal((fresh.StatusCode, fresh.StatusMessage, fresh.ResultData), (existing.StatusCode, existing.StatusMessage, existing.ResultData));
-            Assert.Null(_tokens.Signed);
-            Assert.Equal(["ann@x.org"], _mail.Asked);
-            Assert.Contains("already exists", _mail.LastBody, StringComparison.Ordinal);
-        }
-
-        [Fact]
-        public async Task SignUpAsync_ExistingEmailAndMailOff_StillAnswersTheNeutralText()
+        public async Task SignUpAsync_ExistingEmail_AnswersConflictAndSignsNobodyIn()
         {
             _repository.Outcome = new TicketingSaveResult { Result = -1 };
 
             var result = await Service(TestUsers.Anonymous()).SignUpAsync(SignUp());
 
-            Assert.Equal(ErrorCodes.Created, result.StatusCode);
-            Assert.Equal(EventMessages.ParticipantSignUpReceived, result.StatusMessage);
-            Assert.Equal(["ann@x.org"], _mail.Asked);
+            Assert.Equal(ErrorCodes.Conflict, result.StatusCode);
+            Assert.Equal(EventMessages.ParticipantEmailExists, result.StatusMessage);
+            Assert.Null(result.ResultData);
+            Assert.Null(_tokens.Signed);
+            Assert.Empty(_mail.Asked);
         }
 
         [Fact]

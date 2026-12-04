@@ -422,9 +422,9 @@ namespace CatholicConnect.Event.Application.Services.Contact
         /// Purpose: The delete button of a contact.
         /// Request Flow: ContactController.DeleteContact() -> ContactService.DeleteContactAsync() -> IContactRepository.DeleteContactAsync().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: Success with "Deleted successfully."; a contact that is not of the parish answers NotFound with "No record found.".
+        /// Business Logic: Success with "Deleted successfully."; a contact that is not of the parish answers NotFound with "No record found."; a contact that a checklist task is assigned to answers Conflict with "This contact is assigned to a checklist task and cannot be deleted. Assign the task to someone else first." (test report D70).
         /// Repository Interaction: Calls IContactRepository.DeleteContactAsync().
-        /// Response Details: Success; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success; UnAuthorized; NotFound; Conflict; InternalServerError (logged).
         /// </remarks>
         /// <param name="id">The contact identifier.</param>
         /// <returns>ResultArgs with the outcome.</returns>
@@ -441,9 +441,14 @@ namespace CatholicConnect.Event.Application.Services.Contact
                 else
                 {
                     var deleted = await repository.DeleteContactAsync(id);
-                    bool done = (OperationsSaveStatus)deleted.Result == OperationsSaveStatus.Done;
-                    result.StatusCode = done ? ErrorCodes.Success : ErrorCodes.NotFound;
-                    result.StatusMessage = done ? ErrorMessages.DeleteSuccess : ErrorMessages.NoRecordFound;
+                    var status = (ContactDeleteStatus)deleted.Result;
+                    (result.StatusCode, result.StatusMessage) = status switch
+                    {
+                        ContactDeleteStatus.Done => (ErrorCodes.Success, ErrorMessages.DeleteSuccess),
+                        ContactDeleteStatus.InUse => (ErrorCodes.Conflict, EventMessages.ContactInUse),
+                        ContactDeleteStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
+                        _ => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound)
+                    };
                 }
             }
             catch (Exception ex)

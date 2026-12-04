@@ -117,7 +117,10 @@ namespace CatholicConnect.Event.Application.Constants
         RoleRights = 43,
 
         /// <summary>The roles of the organisation: list, add, rename and delete (menu "Roles", script 161).</summary>
-        Roles = 44
+        Roles = 44,
+
+        /// <summary>The participants: the self-registered accounts that booked an event of the organisation, read only (menu "Participants", script 682).</summary>
+        Participants = 47
     }
 
     /// <summary>
