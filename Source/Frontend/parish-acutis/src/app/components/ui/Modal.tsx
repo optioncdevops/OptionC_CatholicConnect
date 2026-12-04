@@ -1,10 +1,10 @@
-import { useCallback, useId, useRef, type ReactNode } from 'react'
+import { useCallback, useId, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from '@app/components/icons/fontAwesome'
 import { useDialogFocus } from '@app/hooks/useDialogFocus'
 import { cn } from '@app/utilities/cn'
 import { IconButton } from './IconButton'
-import { ModalLayoutContext } from './modalLayout'
+import { ModalLayoutContext, ModalNoteSlotContext } from './modalLayout'
 
 export interface ModalProps {
   /** Id of the dialog (`dlgDeleteUser`); the close button gets `{id}Close`. */
@@ -57,6 +57,8 @@ export function Modal({ id, open, onClose, title, description, icon, size = 'md'
 
   /** Focus goes to the first field of the body (never the Close button first), stays inside the panel, and returns to the trigger on close; only the top-most modal traps. */
   useDialogFocus(open, panelRef, { initialRef: bodyRef, onEscape: highlight })
+  /** The slot at the top right of the body, under the header, for the required-field note of a form in the body (empty and hidden when there is none). */
+  const [noteSlot, setNoteSlot] = useState<HTMLDivElement | null>(null)
 
   if (!open) return null
   const drawer = placement === 'right'
@@ -88,7 +90,7 @@ export function Modal({ id, open, onClose, title, description, icon, size = 'md'
           <IconButton id={id ? `${id}Close` : undefined} label="Close" size="sm" icon={<X className="size-4" />} onClick={onClose} className="border border-line bg-surface hover:border-primary-200 hover:bg-primary-50 dark:hover:border-primary-800 dark:hover:bg-primary-950" />
         </header>
         {/* Only the body is "inside a modal" for the form layout: a `FormActions` passed as `footer` is already on the footer band and stays plain. */}
-        <div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto border-t border-line-strong px-6 py-5"><ModalLayoutContext.Provider value>{children}</ModalLayoutContext.Provider></div>
+        <div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto border-t border-line-strong px-6 py-5"><div ref={setNoteSlot} className="-mt-2 mb-2 flex justify-end empty:hidden" /><ModalLayoutContext.Provider value><ModalNoteSlotContext.Provider value={noteSlot}>{children}</ModalNoteSlotContext.Provider></ModalLayoutContext.Provider></div>
         {footer && <footer className="flex flex-wrap items-center justify-center gap-2 border-t border-line-strong bg-surface-muted/60 px-6 py-2 dark:bg-surface [&_[data-variant=outline]]:border-line [&_[data-variant=outline]]:hover:border-primary-200 [&_[data-variant=outline]]:hover:bg-primary-50 dark:[&_[data-variant=outline]]:hover:border-primary-800 dark:[&_[data-variant=outline]]:hover:bg-primary-950">{footer}</footer>}
       </div>
     </div>,

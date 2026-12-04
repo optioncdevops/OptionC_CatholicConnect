@@ -241,12 +241,12 @@ Owner decision 2026-12-04: bring the newer presentation of the Event (EventGive)
 
 | Change | Files (`Source/Frontend/parish-acutis/src/...`) |
 |---|---|
-| Header: the app mark beside the menu button on a phone, the organisation name in a bordered chip with a church tile, the left padding beside the sidebar reduced; tooltips of the menu and collapse buttons open to the right, of the theme toggle to the left (`IconButton` `tooltipSide`) | `app/components/layout/AppLayout.tsx`, `app/components/ui/IconButton.tsx` |
+| Header: the app mark beside the menu button on a phone, followed by the organisation name as plain text cut short with an ellipsis (owner request 2026-12-04; from a tablet up the name is a bordered chip with a church tile), the left padding beside the sidebar reduced; tooltips of the menu and collapse buttons open to the right, of the theme toggle to the left (`IconButton` `tooltipSide`) | `app/components/layout/AppLayout.tsx`, `app/components/ui/IconButton.tsx` |
 | Sidebar 18 rem wide (was 16), sub-items with their icon, 13 px and truncated | `app/components/layout/AppLayout.tsx` |
 | Tooltip: bold white text on the brand colour (`primary-700`, dark `primary-600`), fade-in; same `content` API and flip logic | `app/components/ui/Tooltip.tsx` |
 | Page title: no icon tile or accent bar in front of the title; with no table or panel to hold it, no card band around the title row | `app/components/layout/PageHeader.tsx` |
 | Dashboard figures in the interface font, quiet neutral icon tiles for the info, warning and danger tones | `app/components/layout/StatCard.tsx` |
-| Tables: compact header (6 px) and rows (4 px), a tooltip with the full title on every column header, 24 px row-action buttons | `app/components/dataTable/DataTable.tsx`, `RowActions.tsx` |
+| Tables: compact header (6 px) and rows (4 px), a tooltip with the full title on every column header, 24 px row-action buttons. An `embedded` table (User Rights, the Liturgy Calendar view and grid) uses the full width of the card it sits in: no side padding on its grid, toolbar or pager (`DataTablePagination` `flush`), so it lines up with the fields above it (owner request 2026-12-04) | `app/components/dataTable/DataTable.tsx`, `DataTablePagination.tsx`, `RowActions.tsx` |
 | Tabs compact (`px-3 py-1`, 14 px) | `app/components/ui/Tabs.tsx` |
 | Alert slim: a 4 px accent bar, 16 px icon, title and text on one line | `app/components/ui/Alert.tsx` |
 | Dialogs: tinted header band with an optional `icon` tile, bordered Close button, a body with 24 px side padding, a quiet grey footer band with the buttons centred; a form's inline Save and Cancel row inside a dialog takes the same band (`modalLayout.ts`: `ModalLayoutContext`, `useModalLayout`, `MODAL_ACTION_BAND`) | `app/components/ui/Modal.tsx`, new `app/components/ui/modalLayout.ts`, `app/components/formControls/Form.tsx` (`FormActions` `inline`) |
@@ -255,6 +255,14 @@ Owner decision 2026-12-04: bring the newer presentation of the Event (EventGive)
 | `Grid` `cols="pair-lg"` / `"pair-xl"` and an `align` prop (no page uses them yet) | `app/components/layout/primitives.tsx` |
 | Dropdown option rows 14 px with a brand tint on hover and selection | `designSystem/theme/styles/componentStyle.ts` |
 | File upload: a round badge (the chosen image, or the upload icon) when no preview is given, an outline Browse button, field background, a `tall` option, thumbnails in a multi-file list | `app/components/formControls/FileDropzone.tsx` |
-| Required note: "Indicates a required field" (sentence case), the asterisk in the danger colour also in the inline note | `app/components/formControls/FormRequiredNote.tsx` |
+| Required note: "Indicates a required field" (sentence case), the asterisk in the danger colour also in the inline note. In a dialog it sits at the top right of the body, just under the header, wherever the form writes it (owner request 2026-12-04; `Modal` draws an empty slot there, `ModalNoteSlotContext` / `useModalNoteSlot` in `modalLayout.ts`) | `app/components/formControls/FormRequiredNote.tsx`, `app/components/ui/Modal.tsx`, `app/components/ui/modalLayout.ts` |
 
 Not taken: Donor's disabled `CommonSwitch` track (with this app's disabled class it would leave the track without a colour; the switch is already 36 x 20 by default), Donor's `PagePanel` card-level context (needs a `Card` change), `ImageUploadPanel` (no page here shows a large image beside its upload), Donor's `FilterBar` and `actionsColumn` signature, the Event / Donor colours. `npm run check` passes in `parish-acutis`.
+
+### Page panels (owner requests 2026-12-04, `parish-acutis`)
+
+- **Congregation Requests review** (`/congregation-request`, `CongregationRequestReviewPage`): title "Congregation Requests" (as the list and its menu entry); one `PagePanel` holding the request details (`SecondaryCard`), the similar congregations table (`level="secondary"`), Link To Existing and the action bar as the panel footer.
+- **CFR Sync** (`/cfr-sync`, `CfrSyncPage`): the "CFR Sync" page title band and one `PagePanel` holding the Diocese / Parish buttons, the Task radio group and the chosen task (as Liturgy Calendar); the card titled with the task name is gone, the selected radio option names the task.
+- **Profile** (`/profile`, `ProfilePage`): one `PagePanel` under the title holding Account Information, Personal Details and Change Password as `SecondaryCard`s (`ChangePasswordCard` is a secondary card now).
+- **Import Readings** (`LiturgyReadingImportPage`): one `PagePanel` under the title holding the stepper and the step content (no separate card); Back, Next or Save, and Cancel are the panel's footer bar (`FormActions variant="footer"`).
+- Checked: every other routed page already has its title band in a panel (a table card, a form panel or a `PagePanel`); the dashboard keeps its title and figure tiles.

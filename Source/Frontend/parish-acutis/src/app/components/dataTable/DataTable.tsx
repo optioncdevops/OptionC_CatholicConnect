@@ -61,7 +61,7 @@ export interface DataTableProps<T> {
   onRowClick?: (row: T) => void
   /** Buttons at the right of the toolbar. */
   toolbarActions?: ReactNode
-  /** The table sits inside a card the page already draws (its own frame, shadow and the title and filter slots are left out), so the card is the only frame. */
+  /** The table sits inside a card the page already draws (its own frame, shadow and the title and filter slots are left out), so the card is the only frame; the grid, the toolbar and the pager then use the card's full width, with no side padding of their own (2026-12-04). */
   embedded?: boolean
   /** A filter select (or two, with their labels) in a row of their own at the top of the panel, above the toolbar: the list is filtered by a control that belongs to the table, not one floating above its panel. */
   filters?: ReactNode
@@ -234,7 +234,7 @@ export function DataTable<T>({
       {!fullscreen && !embedded && level === 'primary' && <div ref={claimFilterSlot} className="border-b border-line bg-surface px-3 py-2.5 sm:px-4 empty:hidden print:hidden" />}
       {filters && <div className="flex flex-wrap items-end gap-4 border-b border-line bg-surface px-3 py-2.5 sm:px-4 print:hidden [&>*:not([data-auto-width])]:w-full sm:[&>*:not([data-auto-width])]:w-72">{filters}</div>}
       {(searchable || columnMenu || exportFileName || toolbarActions) && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface px-3 py-2 sm:px-4 print:hidden">
+        <div className={cn('flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface py-2 print:hidden', !embedded && 'px-3 sm:px-4')}>
           <div className="flex flex-wrap items-center gap-2">
             {exportFileName && (
               <div className="inline-flex h-8 items-center gap-0.5" role="group" aria-label="Export">
@@ -270,7 +270,7 @@ export function DataTable<T>({
       )}
 
       {/* The box scrolls in both directions up to 70% of the screen, so the sticky header row stays in view while a long page scrolls inside it. */}
-      <div className={cn('px-3 py-2.5 sm:px-4 print:p-0', fullscreen && 'flex min-h-0 flex-1 flex-col')}>
+      <div className={cn('py-2.5 print:p-0', !embedded && 'px-3 sm:px-4', fullscreen && 'flex min-h-0 flex-1 flex-col')}>
       <div className={cn('overflow-hidden rounded-xl border border-line-strong print:overflow-visible print:rounded-none print:border-0', fullscreen && 'flex min-h-0 flex-1 flex-col')}>
       <div className={cn('max-h-[70dvh] overflow-auto print:max-h-none print:overflow-visible', fullscreen && 'max-h-none min-h-0 flex-1')}>
         <table id={id} className="w-full border-collapse text-sm">
@@ -346,6 +346,7 @@ export function DataTable<T>({
         onPageSizeChange={(pageSize) => { table.setPagination({ pageIndex: 0, pageSize }) }}
         onRefresh={() => { void queryClient.invalidateQueries() }}
         allowAll={!server}
+        flush={embedded}
       />
       {footer}
     </div>
