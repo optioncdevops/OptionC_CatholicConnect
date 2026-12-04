@@ -3,6 +3,7 @@ import { PagePanel } from '@app/components/layout/PagePanel'
 import { Show } from '@app/components/layout/primitives'
 import { Alert } from '@app/components/ui/Alert'
 import { inActionOrder } from '@app/components/ui/actionOrder'
+import { MODAL_ACTION_BAND, useModalLayout } from '@app/components/ui/modalLayout'
 
 /** How far the required fields of a section are filled: shown at the end of its header. */
 export interface SectionProgress {
@@ -183,7 +184,9 @@ export function FormSpan({ children }: { children: ReactNode }) {
  */
 export function FormActions({ children, status, variant = 'bar' }: { children: ReactNode; /** Where the person stands (unsaved changes, saved): at the start of the bar, with the buttons at the end. Left out, a form that passes `dirty` to `Form` gets the shared `FormStatus`. */ status?: ReactNode; variant?: 'bar' | 'footer' | 'inline' }) {
   const { tracked } = useContext(FormStateContext)
-  if (variant === 'inline') return <div className="flex flex-wrap items-center justify-end gap-2">{inActionOrder(children)}</div>
+  const inModal = useModalLayout()
+  // In a dialog's body the inline row takes the dialog's footer band (the EventGive / Donor look, 2026-12-04); elsewhere it stays at the end of its card.
+  if (variant === 'inline') return <div className={cn('flex flex-wrap items-center gap-2', inModal ? MODAL_ACTION_BAND : 'justify-end')}>{inActionOrder(children)}</div>
   // The buttons of a page bar are the standard size (36 px) unless the page chose one.
   const large = (node: ReactNode): ReactNode => {
     if (!isValidElement<{ size?: string; children?: ReactNode }>(node)) return node

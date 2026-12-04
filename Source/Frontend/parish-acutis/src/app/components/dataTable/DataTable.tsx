@@ -20,6 +20,7 @@ import { appConfig } from '@app/config/app.config'
 import { useClickOutside } from '@app/hooks/useClickOutside'
 import { useDebounce } from '@app/hooks/useDebounce'
 import { CARD_SURFACE, type CardLevel } from '@app/components/ui/Card'
+import { Tooltip } from '@app/components/ui/Tooltip'
 import { cn } from '@app/utilities/cn'
 import { toPascalCase } from '@app/utilities/valueConvert'
 import { Button } from '@app/components/ui/Button'
@@ -281,13 +282,13 @@ export function DataTable<T>({
                   const canSort = header.column.getCanSort()
                   const align = header.column.columnDef.meta?.align ?? 'left'
                   return (
-                    <th key={header.id} scope="col" aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined} className={cn('group/th border-b-2 border-r border-line-strong last:border-r-0 px-3 py-2.5 font-semibold whitespace-nowrap print:whitespace-normal', ALIGN[align], printHidden(header.column.id))}>
-                      {header.isPlaceholder ? null : canSort ? (
+                    <th key={header.id} scope="col" aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined} className={cn('group/th border-b-2 border-r border-line-strong last:border-r-0 px-3 py-1.5 font-semibold whitespace-nowrap print:whitespace-normal', ALIGN[align], printHidden(header.column.id))}>
+                      {header.isPlaceholder ? null : <Tooltip content={headerTip(header.column)} triggerClassName="flex w-full">{canSort ? (
                         <button id={id ? `${id}Sort${toPascalCase(header.column.id)}` : undefined} type="button" onClick={header.column.getToggleSortingHandler()} className="flex w-full items-center justify-between gap-1.5 font-semibold hover:text-primary-700 dark:hover:text-primary-300">
                           {flexRender(header.column.columnDef.header, header.getContext())}
                           {sorted === 'asc' ? <ArrowUp className="size-3.5 text-primary-700 dark:text-primary-300" aria-hidden /> : sorted === 'desc' ? <ArrowDown className="size-3.5 text-primary-700 dark:text-primary-300" aria-hidden /> : <ArrowUpDown className="size-3.5 text-fg-subtle transition-colors group-hover/th:text-primary-700 group-focus-within/th:text-primary-700 dark:group-hover/th:text-primary-300 dark:group-focus-within/th:text-primary-300" aria-hidden />}
                         </button>
-                      ) : flexRender(header.column.columnDef.header, header.getContext())}
+                      ) : <span className="truncate">{flexRender(header.column.columnDef.header, header.getContext())}</span>}</Tooltip>}
                     </th>
                   )
                 })}
@@ -297,7 +298,7 @@ export function DataTable<T>({
           <tbody className="[&>tr:last-child>td]:border-b-0">
             {failed ? null : loading
               ? Array.from({ length: Math.min(effPagination.pageSize, 6) }, (_, i) => (
-                  <tr key={i}>{Array.from({ length: visibleColumnCount }, (_, c) => <td key={c} className="border border-line-strong border-t-0 first:border-l-0 last:border-r-0 px-3 py-3"><Skeleton className="h-4 w-full max-w-40" /></td>)}</tr>
+                  <tr key={i}>{Array.from({ length: visibleColumnCount }, (_, c) => <td key={c} className="border border-line-strong border-t-0 first:border-l-0 last:border-r-0 px-3 py-1.5"><Skeleton className="h-4 w-full max-w-40" /></td>)}</tr>
                 ))
               : rows.map((row) => (
                   <tr
@@ -316,7 +317,7 @@ export function DataTable<T>({
                     className={cn('bg-surface transition-colors even:bg-line-strong/10 hover:bg-line-strong/20 even:hover:bg-line-strong/20 data-selected:bg-primary-100/70 dark:even:bg-white/5 dark:hover:bg-primary-400/10 dark:even:hover:bg-primary-400/10 dark:data-selected:bg-primary-950/60', onRowClick && 'cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring')}
                   >
                     {row.getVisibleCells().map((cell) => (
-                      <td key={cell.id} className={cn('min-w-20 max-w-xs truncate border border-line-strong border-t-0 first:border-l-0 last:border-r-0 px-3 py-2 align-middle text-fg print:max-w-none print:whitespace-normal', ALIGN[cell.column.columnDef.meta?.align ?? 'left'], cell.column.columnDef.meta?.minWidth && MIN_WIDTH[cell.column.columnDef.meta.minWidth], printHidden(cell.column.id))}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                      <td key={cell.id} className={cn('min-w-20 max-w-xs truncate border border-line-strong border-t-0 first:border-l-0 last:border-r-0 px-3 py-1 align-middle text-fg print:max-w-none print:whitespace-normal', ALIGN[cell.column.columnDef.meta?.align ?? 'left'], cell.column.columnDef.meta?.minWidth && MIN_WIDTH[cell.column.columnDef.meta.minWidth], printHidden(cell.column.id))}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
                     ))}
                   </tr>
                 ))}
@@ -350,6 +351,13 @@ export function DataTable<T>({
     </div>
     </>
   )
+}
+
+/** The tooltip text of a column header (the EventGive / Donor look, 2026-12-04): its title, so a caption cut short shows in full; the selection and actions columns are named. */
+const headerTip = <T,>(column: Column<T, unknown>): string => {
+  if (column.id === 'select') return 'Select All Rows'
+  if (column.id === 'actions') return 'Actions'
+  return columnTitle(column)
 }
 
 function ColumnMenu<T>({ id, columns }: { id?: string; columns: Column<T, unknown>[] }) {

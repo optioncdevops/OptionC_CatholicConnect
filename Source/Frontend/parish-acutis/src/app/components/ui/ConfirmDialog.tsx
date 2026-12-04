@@ -22,9 +22,9 @@ export interface ConfirmDialogProps {
 }
 
 const CHIP = {
-  primary: 'bg-primary-600/10 text-primary-700 dark:text-primary-300',
-  warning: 'bg-warning-600/15 text-warning-700 dark:text-warning-400',
-  danger: 'bg-danger-600/10 text-danger-700 dark:text-danger-400',
+  primary: 'bg-primary-600/10 text-primary-700 ring-primary-600/15 dark:text-primary-300',
+  warning: 'bg-warning-600/15 text-warning-700 ring-warning-600/20 dark:text-warning-400',
+  danger: 'bg-danger-600/10 text-danger-700 ring-danger-600/15 dark:text-danger-400',
 } as const
 
 /** A yes / no question before an action that cannot be undone: a tinted icon chip of the tone beside the message, the safe answer (Cancel) first and the confirm button last. */
@@ -45,7 +45,7 @@ export function ConfirmDialog({ id, open, title, message, confirmLabel = 'Confir
       }
     >
       <div className="flex items-start gap-4">
-        <span className={cn('flex size-11 shrink-0 items-center justify-center rounded-full', CHIP[tone])} aria-hidden><GlyphIcon className="size-5" /></span>
+        <span className={cn('flex size-11 shrink-0 items-center justify-center rounded-full ring-4', CHIP[tone])} aria-hidden><GlyphIcon className="size-5" /></span>
         <div className="min-w-0 pt-0.5 text-base leading-6 text-fg-muted">{message}</div>
       </div>
     </Modal>

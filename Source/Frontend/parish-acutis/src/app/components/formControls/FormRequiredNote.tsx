@@ -25,7 +25,7 @@ export function FormRequiredNote({ id, placement = 'header' }: FormRequiredNoteP
   const readOnly = useFormReadOnly()
   if (readOnly) return null
   if (placement === 'header' && slot) {
-    return createPortal(<span id={id} className="text-sm whitespace-nowrap text-fg-muted"><span className="text-danger-700 dark:text-danger-400">*</span> Indicates A Required Field</span>, slot)
+    return createPortal(<span id={id} className="text-sm whitespace-nowrap text-fg-muted"><span className="text-danger-700 dark:text-danger-400">*</span> Indicates a required field</span>, slot)
   }
-  return <Text id={id} size="xs" tone="subtle">* Indicates A Required Field</Text>
+  return <Text id={id} size="xs" tone="subtle"><span className="text-danger-700 dark:text-danger-400">*</span> Indicates a required field</Text>
 }

@@ -234,3 +234,27 @@ The Donor app takes the look of the latest EventGive (`event`) app; `event` is t
 | Pickers and dropdowns | Neutral day / month / year / time text, brand-tint hover, ringed today, muted outside days (they were teal: the copied diocese controls used the teal `secondary` scale as grey, and several of its shades do not exist in this theme); dropdown option rows 14 px with brand-tint hover and a firmer selected tint |
 
 Kept: "* Indicates A Required Field" and "Discard Changes?" in Title Case (rules F-12 and F-21; `event` writes them in sentence case). Verified with `npm run check`; the signed-in pages were not viewed in a browser.
+
+## 2026-12-04: EventGive / Donor look (`parish-acutis` only)
+
+Owner decision 2026-12-04: bring the newer presentation of the Event (EventGive) and Donor apps into Parish Acutis **in that app only**. The changed shared files now differ from `parish`, `diocese` and `congregation` (accepted deviation from F-15, like Donor's). Presentation only: no route, permission, API, data or dependency change. Parish Acutis keeps its own brand tokens (it has no `secondary` token, so Donor's gray-`secondary` problem cannot occur), its Save-first button order (F-21), the row name in row-action labels (`rowLabel`) and its `FilterBar` (`fit` / `tight` / `wide`).
+
+| Change | Files (`Source/Frontend/parish-acutis/src/...`) |
+|---|---|
+| Header: the app mark beside the menu button on a phone, the organisation name in a bordered chip with a church tile, the left padding beside the sidebar reduced; tooltips of the menu and collapse buttons open to the right, of the theme toggle to the left (`IconButton` `tooltipSide`) | `app/components/layout/AppLayout.tsx`, `app/components/ui/IconButton.tsx` |
+| Sidebar 18 rem wide (was 16), sub-items with their icon, 13 px and truncated | `app/components/layout/AppLayout.tsx` |
+| Tooltip: bold white text on the brand colour (`primary-700`, dark `primary-600`), fade-in; same `content` API and flip logic | `app/components/ui/Tooltip.tsx` |
+| Page title: no icon tile or accent bar in front of the title; with no table or panel to hold it, no card band around the title row | `app/components/layout/PageHeader.tsx` |
+| Dashboard figures in the interface font, quiet neutral icon tiles for the info, warning and danger tones | `app/components/layout/StatCard.tsx` |
+| Tables: compact header (6 px) and rows (4 px), a tooltip with the full title on every column header, 24 px row-action buttons | `app/components/dataTable/DataTable.tsx`, `RowActions.tsx` |
+| Tabs compact (`px-3 py-1`, 14 px) | `app/components/ui/Tabs.tsx` |
+| Alert slim: a 4 px accent bar, 16 px icon, title and text on one line | `app/components/ui/Alert.tsx` |
+| Dialogs: tinted header band with an optional `icon` tile, bordered Close button, a body with 24 px side padding, a quiet grey footer band with the buttons centred; a form's inline Save and Cancel row inside a dialog takes the same band (`modalLayout.ts`: `ModalLayoutContext`, `useModalLayout`, `MODAL_ACTION_BAND`) | `app/components/ui/Modal.tsx`, new `app/components/ui/modalLayout.ts`, `app/components/formControls/Form.tsx` (`FormActions` `inline`) |
+| Confirm dialog: a soft ring around the tone icon | `app/components/ui/ConfirmDialog.tsx` |
+| Details: `Fact` label bold, same size as the value (14 px) | `app/components/layout/Fact.tsx` |
+| `Grid` `cols="pair-lg"` / `"pair-xl"` and an `align` prop (no page uses them yet) | `app/components/layout/primitives.tsx` |
+| Dropdown option rows 14 px with a brand tint on hover and selection | `designSystem/theme/styles/componentStyle.ts` |
+| File upload: a round badge (the chosen image, or the upload icon) when no preview is given, an outline Browse button, field background, a `tall` option, thumbnails in a multi-file list | `app/components/formControls/FileDropzone.tsx` |
+| Required note: "Indicates a required field" (sentence case), the asterisk in the danger colour also in the inline note | `app/components/formControls/FormRequiredNote.tsx` |
+
+Not taken: Donor's disabled `CommonSwitch` track (with this app's disabled class it would leave the track without a colour; the switch is already 36 x 20 by default), Donor's `PagePanel` card-level context (needs a `Card` change), `ImageUploadPanel` (no page here shows a large image beside its upload), Donor's `FilterBar` and `actionsColumn` signature, the Event / Donor colours. `npm run check` passes in `parish-acutis`.
