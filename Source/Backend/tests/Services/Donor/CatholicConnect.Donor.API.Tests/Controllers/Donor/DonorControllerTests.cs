@@ -27,14 +27,13 @@ namespace CatholicConnect.Donor.API.Tests.Controllers.Donor
         [InlineData(nameof(DonorController.GetPhoto), typeof(HttpGetAttribute))]
         [InlineData(nameof(DonorController.GetGroups), typeof(HttpGetAttribute))]
         [InlineData(nameof(DonorController.GetGroupMembers), typeof(HttpGetAttribute))]
-        [InlineData(nameof(DonorController.GetRights), typeof(HttpGetAttribute))]
         [InlineData(nameof(DonorController.GetDateRange), typeof(HttpGetAttribute))]
         [InlineData(nameof(DonorController.Create), typeof(HttpPostAttribute))]
         [InlineData(nameof(DonorController.UploadPhoto), typeof(HttpPostAttribute))]
         [InlineData(nameof(DonorController.Update), typeof(HttpPutAttribute))]
         [InlineData(nameof(DonorController.SetPassword), typeof(HttpPutAttribute))]
         [InlineData(nameof(DonorController.ChangeRole), typeof(HttpPutAttribute))]
-        [InlineData(nameof(DonorController.SaveRights), typeof(HttpPutAttribute))]
+        [InlineData(nameof(DonorController.ChangeStatus), typeof(HttpPutAttribute))]
         [InlineData(nameof(DonorController.Delete), typeof(HttpDeleteAttribute))]
         public void Actions_HaveTheirVerb(string action, Type verb)
         {
@@ -95,15 +94,6 @@ namespace CatholicConnect.Donor.API.Tests.Controllers.Donor
 
             Assert.Equal(StatusCodes.Status404NotFound, ActionResults.StatusOf(result));
             Assert.Equal(3, _service.LastArgument);
-        }
-
-        [Fact]
-        public async Task GetRights_ServiceSucceeds_ReturnsOk()
-        {
-            var result = await Controller().GetRights(new DonorQueryDTO());
-
-            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
-            Assert.Equal([nameof(IDonorService.GetRightsAsync)], _service.Calls);
         }
 
         [Theory]
@@ -179,15 +169,20 @@ namespace CatholicConnect.Donor.API.Tests.Controllers.Donor
             Assert.Same(input, _service.LastArgument);
         }
 
-        [Fact]
-        public async Task SaveRights_ServiceSucceeds_ReturnsOk()
+        [Theory]
+        [InlineData(ErrorCodes.Success, StatusCodes.Status200OK)]
+        [InlineData(ErrorCodes.NotFound, StatusCodes.Status404NotFound)]
+        [InlineData(ErrorCodes.UnprocessableEntity, StatusCodes.Status422UnprocessableEntity)]
+        public async Task ChangeStatus_ServiceStatus_BecomesTheHttpStatus(int status, int http)
         {
-            var input = new DonorAccessDTO { Items = [new DonorAccessItemDTO { UserId = 5 }] };
+            _service.Answer = new ResultArgs { StatusCode = status, StatusMessage = ErrorMessages.Success };
+            var input = new DonorStatusDTO { DonorId = 5, IsActive = false };
 
-            var result = await Controller().SaveRights(input);
+            var result = await Controller().ChangeStatus(input);
 
-            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal(http, ActionResults.StatusOf(result));
             Assert.Same(input, _service.LastArgument);
+            Assert.Equal([nameof(IDonorService.ChangeStatusAsync)], _service.Calls);
         }
 
         [Fact]

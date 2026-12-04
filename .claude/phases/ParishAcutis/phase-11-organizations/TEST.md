@@ -189,3 +189,25 @@ Playwright 1.49.1, visible Chrome, against `parish-acutis` (5181) and `donor` (5
 | B2-10 | Choose a PNG of exactly 1,048,576 bytes, Save | "Saved Successfully."; `SaveOrganizationLogo` 200; stored file 1,048,576 bytes | Pass |
 | B2-11 | API directly (form bypassed): `SaveOrganizationLogo` with 1,048,577 bytes and with 3 MB | 400, field Image "Logo Must Be 1 MB Or Smaller."; the stored logo unchanged | Pass |
 | B2-12 | API directly with exactly 1,048,576 bytes | 200 "Updated Successfully."; the new name stored, the replaced file deleted | Pass |
+
+## 8. Payment Settings (owner decision 2026-12-01)
+
+The MattMoney payment settings of an organisation moved from Donor's Admin Payment Settings page to the Payment Settings tab of Edit Organization. Script `Source/Tests/E2E/ParishAcutis/phase-11-organizations/e2e-phase11-payment.ps1` (this API on :5092; the API's own `MattMoney:BaseUrl` and `MattMoney:OrgKeyEncryptionKey`; `E2E_MM_ORGKEY` and `E2E_MM_PASSPHRASE` from the environment, never printed; one fictional organisation removed afterwards). Run 2026-12-01: **13 / 13 pass**. Unit tests: ParishAcutis `API.Tests` 1494, `Application.Tests` 920, all pass.
+
+| Id | Case | Status |
+|---|---|---|
+| SETUP | The three temporary accounts (Read/Write, Read Only, no right on feature 14) sign in | Pass |
+| PAY-1 | Without a token the read and the save answer 401 | Pass |
+| PAY-2 | A new organisation: 200 "Data Retrieved Successfully." with no MattMoney id, no keys and both methods off | Pass |
+| PAY-3 | Save without keys: 201 "Saved Successfully.", CanPay false; the row holds the id, no key, not active, saved by the Acutis user; not payable in `dbo.MattMoneyDetails` | Pass |
+| PAY-4 | A key MattMoney does not accept: 422 "The Organization Key Was Not Accepted By MattMoney.", nothing stored | Pass |
+| PAY-5 | A key MattMoney accepts: 201, CanPay true; both keys decrypt with the shared passphrase to what was sent; `dbo.MattMoneyDetails` has the MattMoney id and eCheck | Pass |
+| PAY-6 | The read says both keys are stored and never sends a key | Pass |
+| PAY-7 | A save with empty keys keeps the stored keys and changes the methods | Pass |
+| PAY-8 | A MattMoney id of another organisation: 409 "The Payment Provider Id Belongs To Another Organization." | Pass |
+| PAY-9 | Validation answers 400 with the field text: id 0, a key of 201 characters, no organisation | Pass |
+| PAY-10 | Unknown organisation: 404 "No Record Found." on read and save; id 0 on read: 400 | Pass |
+| PAY-11 | Read Only on feature 14 reads (200) but cannot save (403) | Pass |
+| PAY-12 | A role without the right gets 403 on both | Pass |
+
+Not covered here: 503 when MattMoney cannot be reached and 500 "The MattMoney Settings Are Incomplete." (service tests only); the tab in a browser.

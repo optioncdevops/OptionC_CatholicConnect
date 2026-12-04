@@ -50,3 +50,21 @@ Same checks as phase 1 `TEST.md`. The phase 0 / 1 screens were re-checked, 29 OK
 | UI-7 | Donor | My Commitments; Pledge form | Pass |
 
 Not exercised in the browser (covered through the API by the 77 e2e cases): saving events, items and images, categories, in-hand donations, cheque approve and reject, pledges and confirmations. Items stay `Tested`; `Verified` is the owner's.
+
+## Owner review 2026-12-01: category Status (script `072`)
+
+| Case | What | Expected | Actual | Status |
+|---|---|---|---|---|
+| R-CAT-DB | `Source/Tests/Database/Donor/phase-2-donations-core/db-test-072-category-status.sql` (rolled back): deactivate, again, other organisation, list with the Inactive row (Unicode search), picker without it, activate with the name taken, activate, activate an Active row, the global row, unknown ActionId, menu 223 hidden | every case Pass; list 1 row `IsDeleted` 1, TotalCount 1 | every case Pass; list 1 row `IsDeleted` 1, TotalCount 1 (2026-12-01) | Pass |
+| R-CAT-UNIT | `CategoryControllerTests` (ChangeStatus verb and statuses), `CategoryValidatorTests` (`CategoryStatusDTOValidator`), `CategoryServiceTests` (`ChangeStatusAsync` outcomes: Activated, Deactivated, 404, 409, 500) | pass | Donor API 1121 / 1121 pass; Application 662 / 663 (the one failure is `DonorImportServiceTests.Validate_LongTextIsNotTruncatedButRefused`, the import work of the same review, not the categories) | Pass |
+| R-CAT-E2E | `e2e-phase2.ps1` D2-C06 to D2-C09 rewritten for `Category/ChangeStatus` (global and other organisation refused, Deactivate, again 404, Inactive not renamed, Activate 409 while the name is taken, 200 once free, 400 without a category) | pass | not run in this change | Not Run |
+| R-CAT-UI | `/charitable-organization-donation`: Status column, Activate / Deactivate with confirmation and toast, no "Include Deleted Category" switch, no Edit on an Inactive row, nothing on the General row | as described | `npx tsc -b` and ESLint pass; not clicked in the browser | Not Run |
+
+## Owner review 2026-12-02: category Status and Delete separate (script `076`)
+
+| Case | What | Expected | Actual | Status |
+|---|---|---|---|---|
+| R2-CAT-DB | `Source/Tests/Database/Donor/phase-2-donations-core/db-test-076-category-active.sql` (rolled back): create Active, deactivate, other organisation and General refused, picker hides Inactive, get Inactive, edit Inactive, duplicate of an Inactive name, activate, delete, again, status / edit / get of a deleted row, General delete refused, deleted name free, list hides deleted, In-Hand and Giving check `IsActive`, unknown ActionId | every case Pass | 20 Pass; the list printed 2 rows, TotalCount 2 | Pass |
+| R2-CAT-UNIT | `CategoryControllerTests` (Delete verb and 200 / 404, ChangeStatus 200 / 404), `CategoryServiceTests` (ChangeStatus both ways, DeleteAsync outcomes, throw) | all pass | Donor API 1123, Application 667 pass | Pass |
+| R2-CAT-E2E | `e2e-phase2.ps1` D2-C06 to D2-C10 and D2-H06 against the new build (`http://localhost:5196`) | all pass | 77 / 77 Pass | Pass |
+| R2-CAT-UI | `/charitable-organization-donation`: Edit on Inactive rows, Activate / Deactivate, Delete with "Delete Category" confirmation, toasts with the API message, General without actions | as described | `npm run check` passes; not checked in the browser | Not Run |

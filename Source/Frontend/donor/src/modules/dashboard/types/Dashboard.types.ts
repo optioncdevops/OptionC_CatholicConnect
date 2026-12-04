@@ -84,12 +84,14 @@ export interface DashboardEventInvitation {
   sharedOn: string | null
 }
 
-/** `Dashboard/GetDonorDashboard`. */
+/** `Dashboard/GetDonorDashboard`. The event figures and lists (Active Events, invitations, upcoming events) are the token organisation's only. */
 export interface DonorDashboard {
   totals: DonorDashboardTotals
   recentDonations: DashboardDonation[]
   recentCommitments: DashboardCommitment[]
   eventInvitations: DashboardEventInvitation[]
+  /** The next fund-raising events of the organisation (at most 6: 5 shown, a sixth switches on View More). */
+  upcomingEvents: DashboardEventAmount[]
 }
 
 /** The commitment to delete: exactly one of the two ids (`Commitment/DeleteMine`). */

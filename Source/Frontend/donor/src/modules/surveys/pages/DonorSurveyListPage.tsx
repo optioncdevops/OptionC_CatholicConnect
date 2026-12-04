@@ -3,9 +3,9 @@ import { ClipboardList, Eye, Home, Search } from '@app/components/icons/fontAwes
 import { useNavigate } from 'react-router-dom'
 import { errorMessage, type PageQuery } from '@app/api/unwrapEnvelope'
 import { DataTablePagination } from '@app/components/dataTable'
-import { TextField } from '@app/components/form'
-import { FilterBar, Grid, PageHeader, Row, Show, Stack } from '@app/components/layout'
-import { Alert, Button, EmptyState, Icon, PrimaryCard, Skeleton } from '@app/components/ui'
+import { InputField } from '@app/components/formControls'
+import { FilterBar, Grid, PageHeader, PagePanel, Row, Show, Stack } from '@app/components/layout'
+import { Alert, Button, EmptyState, Icon, SecondaryCard, Skeleton } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
 import { useDebounce } from '@app/hooks/useDebounce'
 import { idToText } from '@app/utilities/valueConvert'
@@ -57,13 +57,14 @@ export default function DonorSurveyListPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      <PagePanel>
       <FilterBar>
-        <TextField id="txtSearchMySurveys" label="Search" placeholder="Search..." startIcon={<Icon as={Search} />} value={search} onChange={(e) => { handleSearch(e.target.value) }} />
+        <InputField id="txtSearchMySurveys" name="txtSearchMySurveys" label="Search" placeholder="Search..." startIcon={<Icon as={Search} />} value={search} onChange={(e) => { handleSearch(e.target.value) }} />
       </FilterBar>
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
-      <PrimaryCard id="cardMySurveys" title="Answered Surveys">
+      <SecondaryCard id="cardMySurveys" title="Answered Surveys">
         <Stack gap={4}>
           <Show when={isLoading}>
             <Grid cols={3}>
@@ -107,7 +108,8 @@ export default function DonorSurveyListPage() {
             <Skeleton height="sm" />
           </Show>
         </Stack>
-      </PrimaryCard>
+      </SecondaryCard>
+      </PagePanel>
     </Stack>
   )
   //#endregion

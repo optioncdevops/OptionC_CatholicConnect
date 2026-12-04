@@ -1,8 +1,9 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { Building2, Church, Globe, Map, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
+import { Building2, Church, Globe, KeyRound, Map, Pencil, Plus, ShieldCheck, Trash2 } from '@app/components/icons/fontAwesome'
+import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
+import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type RowActionItem, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/formControls'
 import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
@@ -10,15 +11,14 @@ import { Alert, Badge, Button, ConfirmDialog, ButtonNavbar, Icon } from '@app/co
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { toPascalCase } from '@app/utilities/valueConvert'
 import { useCountryOptions, useDeleteSupportData, useSupportDataList } from '../hooks/useSupportData'
-import type { SupportDataNodeId, SupportDataRow } from '../types/DataAcquisition.types'
-import { DEFAULT_NODE, STATE_NODE_ID, SUPPORT_NODES, nodeOf, nodeOfKey, toSupportDataQuery } from '../utils/dataAcquisitionUtils'
+import type { DataAcquisitionNodeId, SupportDataRow } from '../types/DataAcquisition.types'
+import { ACUTIS_ROLE_NODE_ID, DATA_ACQUISITION_PATH, ROLE_DETAILS_PATH, STATE_NODE_ID, SUPPORT_NODES, USER_RIGHTS_PATH, firstNodeId, nodeOf, nodeOfKey, toListQuery, toUserRightsTransfer } from '../utils/dataAcquisitionUtils'
 import { SupportDataModal } from './partials/SupportDataModal'
 
 const PAGE_TITLE = 'Data Acquisition'
 
-/** The node picker items: the key is the node id as text (the button keys are strings), the id is `tab` plus the label (`tabDioceseRole`). */
-const NODE_ICONS: Record<number, ReactNode> = { 1: <Icon as={Church} />, 2: <Icon as={Building2} />, 3: <Icon as={Globe} />, 4: <Icon as={Map} /> }
-const TABS = SUPPORT_NODES.map((node) => ({ key: String(node.id), id: `tab${toPascalCase(node.label)}`, label: node.label, icon: NODE_ICONS[node.id] }))
+/** The icon of each tab, by node id. */
+const NODE_ICONS: Record<number, ReactNode> = { 1: <Icon as={Church} />, 2: <Icon as={Building2} />, 3: <Icon as={Globe} />, 4: <Icon as={Map} />, [ACUTIS_ROLE_NODE_ID]: <Icon as={ShieldCheck} /> }
 
 /** The form the dialog is open for: an add (no id) or an edit of one row. */
 interface ModalTarget {
@@ -26,19 +26,23 @@ interface ModalTarget {
 }
 
 /**
- * Data Acquisition (legacy `/data-acquisition`): four fixed lists (Diocese Role, Parish Role, Country, State) shared by the portals. One list is
- * shown at a time, bound on the server (rule F-14): the sort keys the API whitelists are `name` and, for the State list, `country`. A system role
- * cannot be edited or deleted, and a row in use cannot be deleted; the page disables the actions from the flags the API sends, and the API
- * enforces both again.
+ * Data Acquisition (legacy `/data-acquisition`): five lists shared by the portals: Acutis Role (the roles of this portal, Role API), Diocese Role, Parish Role,
+ * Country and State (SupportData API). One list is shown at a time, bound on the server (rule F-14): the sort keys the APIs whitelist are `name` and, for the
+ * State list, `country`. The Acutis Role tab follows the rights of Role Details (the Role API checks them), so it is shown only to a role that may read roles. A
+ * system role cannot be edited or deleted, and a row in use (a role that accounts have) cannot be deleted; the page disables the actions from the flags the API
+ * sends, and the API enforces both again. The "User Rights" action of an Acutis or a Diocese role opens User Rights on that portal and role.
  */
 export default function DataAcquisitionListPage() {
   //#region Hooks
-  const access = useFeatureAccess('/data-acquisition')
+  const navigate = useNavigate()
+  const access = useFeatureAccess(DATA_ACQUISITION_PATH)
+  const roleAccess = useFeatureAccess(ROLE_DETAILS_PATH)
+  const rightsAccess = useFeatureAccess(USER_RIGHTS_PATH)
   const remove = useDeleteSupportData()
   //#endregion
 
   //#region States
-  const [nodeId, setNodeId] = useState<SupportDataNodeId>(DEFAULT_NODE.id)
+  const [nodeId, setNodeId] = useState<DataAcquisitionNodeId>(() => firstNodeId(roleAccess.canRead))
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   const [countryFilter, setCountryFilter] = useState<string | null>(null)
   const [modal, setModal] = useState<ModalTarget | null>(null)
@@ -48,8 +52,16 @@ export default function DataAcquisitionListPage() {
   //#region Functions
   const node = nodeOf(nodeId)
   const isState = nodeId === STATE_NODE_ID
+  const isAcutisRole = nodeId === ACUTIS_ROLE_NODE_ID
+  const canWrite = isAcutisRole ? roleAccess.canWrite : access.canWrite
+  const canOpenRights = node.rightsPortalId !== undefined && rightsAccess.canRead
+  const tabs = useMemo(
+    () => SUPPORT_NODES.filter((item) => item.id !== ACUTIS_ROLE_NODE_ID || roleAccess.canRead)
+      .map((item) => ({ key: String(item.id), id: `tab${toPascalCase(item.label)}`, label: item.label, icon: NODE_ICONS[item.id] })),
+    [roleAccess.canRead],
+  )
   const countries = useCountryOptions(isState)
-  const { data, isLoading, isFetching, error } = useSupportDataList(toSupportDataQuery(nodeId, state, countryFilter))
+  const { data, isLoading, isFetching, error } = useSupportDataList(toListQuery(nodeId, state, countryFilter), !isAcutisRole || roleAccess.canRead)
   //#endregion
 
   //#region Handlers
@@ -67,7 +79,7 @@ export default function DataAcquisitionListPage() {
   const confirmDelete = () => {
     if (!toDelete) return
     const lastOnPage = data?.items.length === 1 && state.pageIndex > 0
-    remove.mutate({ supportDataId: nodeId, id: toDelete.id }, {
+    remove.mutate({ nodeId, id: toDelete.id }, {
       onSuccess: (result) => {
         notify.result(PAGE_TITLE, result)
         setToDelete(null)
@@ -79,30 +91,38 @@ export default function DataAcquisitionListPage() {
   //#endregion
 
   //#region Columns
-  const columns = useMemo<ColumnDef<SupportDataRow>[]>(() => [
-    { id: 'name', header: node.label, accessorKey: 'name' },
-    ...(isState ? [{ id: 'country', header: 'Country', accessorFn: (row: SupportDataRow) => row.countryName ?? '-' }] : []),
-    {
-      id: 'system',
-      header: 'System',
-      enableSorting: false,
-      accessorFn: (row) => (row.isSystem ? 'Yes' : 'No'),
-      cell: ({ row }) => (row.original.isSystem ? <Badge tone="info">System</Badge> : '-'),
-    },
-    {
-      id: 'inUse',
-      header: 'In Use',
-      enableSorting: false,
-      accessorFn: (row) => (row.inUse ? 'Yes' : 'No'),
-      cell: ({ row }) => (row.original.inUse ? <Badge tone="warning">In Use</Badge> : '-'),
-    },
-    ...(access.canWrite
-      ? [actionsColumn<SupportDataRow>((row) => [
-          { key: 'edit', id: 'menuItemEditSupportData', label: 'Edit', icon: <Icon as={Pencil} />, disabled: row.isSystem, onSelect: () => { setModal({ editId: row.id }) } },
-          { key: 'delete', id: 'menuItemDeleteSupportData', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', disabled: row.isSystem || row.inUse, onSelect: () => { setToDelete(row) } },
-        ])]
-      : []),
-  ], [node.label, isState, access.canWrite])
+  const columns = useMemo<ColumnDef<SupportDataRow>[]>(() => {
+    const rowActions = (row: SupportDataRow): RowActionItem[] => [
+      ...(canWrite
+        ? [
+            { key: 'edit', id: 'menuItemEditSupportData', label: 'Edit', icon: <Icon as={Pencil} />, disabled: row.isSystem, onSelect: () => { setModal({ editId: row.id }) } },
+            { key: 'delete', id: 'menuItemDeleteSupportData', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, disabled: row.isSystem || row.inUse, onSelect: () => { setToDelete(row) } },
+          ]
+        : []),
+      ...(canOpenRights
+        ? [{ key: 'rights', id: 'menuItemUserRights', label: 'User Rights', icon: <Icon as={KeyRound} />, onSelect: () => { void navigate(USER_RIGHTS_PATH, { state: toUserRightsTransfer(node, row) }) } }]
+        : []),
+    ]
+    return [
+      { id: 'name', header: node.label, accessorKey: 'name' },
+      ...(isState ? [{ id: 'country', header: 'Country', accessorFn: (row: SupportDataRow) => row.countryName ?? '-' }] : []),
+      {
+        id: 'system',
+        header: 'System',
+        enableSorting: false,
+        accessorFn: (row) => (row.isSystem ? 'Yes' : 'No'),
+        cell: ({ row }) => (row.original.isSystem ? <Badge tone="info">System</Badge> : '-'),
+      },
+      {
+        id: 'inUse',
+        header: 'In Use',
+        enableSorting: false,
+        accessorFn: (row) => (row.inUse ? 'Yes' : 'No'),
+        cell: ({ row }) => (row.original.inUse ? <Badge tone="warning">In Use</Badge> : '-'),
+      },
+      ...(canWrite || canOpenRights ? [actionsColumn<SupportDataRow>(rowActions)] : []),
+    ]
+  }, [node, isState, canWrite, canOpenRights, navigate])
   //#endregion
 
   //#region Render
@@ -112,12 +132,12 @@ export default function DataAcquisitionListPage() {
         id="txtPageTitle"
         title={PAGE_TITLE}
         actions={
-          <Show when={access.canWrite}>
+          <Show when={canWrite}>
             <Button id="btnAddSupportData" startIcon={<Icon as={Plus} />} onClick={() => { setModal({}) }}>{`Add ${node.label}`}</Button>
           </Show>
         }
       />
-      <ButtonNavbar id="navDataAcquisition" ariaLabel="Choose List" items={TABS} value={String(nodeId)} onChange={selectNode} />
+      <ButtonNavbar id="navDataAcquisition" ariaLabel="Choose List" items={tabs} value={String(nodeId)} onChange={selectNode} />
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
@@ -142,7 +162,7 @@ export default function DataAcquisitionListPage() {
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
         emptyTitle={`No ${node.label} Found`}
-        emptyDescription={access.canWrite ? 'Try a different search, or add the first one.' : 'Try a different search.'}
+        emptyDescription={canWrite ? 'Try a different search, or add the first one.' : 'Try a different search.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />
       <SupportDataModal node={node} open={modal !== null} editId={modal?.editId} pageTitle={PAGE_TITLE} onClose={() => { setModal(null) }} />
@@ -150,7 +170,7 @@ export default function DataAcquisitionListPage() {
         id="dlgDeleteSupportData"
         open={toDelete !== null}
         title={`Delete ${node.label}`}
-        message={`This ${node.label} Will Be Deleted. This Cannot Be Undone.`}
+        message={isAcutisRole ? 'This Role And Its Menu Rights Will Be Deleted. This Cannot Be Undone.' : `This ${node.label} Will Be Deleted. This Cannot Be Undone.`}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

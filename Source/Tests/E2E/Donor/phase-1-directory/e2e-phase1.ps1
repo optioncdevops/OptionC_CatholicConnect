@@ -292,14 +292,9 @@ SELECT CONCAT(@A, '|', @B, '|', @DonorA, '|', @DonorB, '|', (SELECT UserId FROM 
     Add-Case 'D1-D17' 'Groups of the organisation and the members of one; a group of another organisation' '200 group A only, 1 joined member; 404' "$($r.Status) A=$($groups -contains $groupA) B=$($groups -contains $groupB); $($m.Status) $(@($m.Data)[0].statusName) $(@($m.Data)[0].name); $($o.Status)" ($r.Status -eq 200 -and $groups -contains $groupA -and -not ($groups -contains $groupB) -and $m.Status -eq 200 -and @($m.Data).Count -eq 1 -and @($m.Data)[0].statusName -eq 'Joined' -and @($m.Data)[0].name -eq 'Donor, Test' -and $o.Status -eq 404)
 
     $r = Invoke-Api 'GET' "Donor/GetRights?search=$tag&pageSize=50" $null $adminToken
-    $rights = @($r.Data.items | ForEach-Object { $_.userId })
-    Add-Case 'D1-D18' 'Donor rights: role-3 members who signed in once (not the Admins, not the never-signed-in new donor)' '200 donor A listed, Admin not' "$($r.Status) donorA=$($rights -contains $donorA) admin=$($rights -contains $adminA)" ($r.Status -eq 200 -and $rights -contains $donorA -and -not ($rights -contains $adminA))
-
-    $r = Invoke-Api 'PUT' 'Donor/SaveRights' @{ items = @(@{ userId = $donorA; isDmsAccess = $false }, @{ userId = $donorB; isDmsAccess = $false }, @{ userId = $admin2; isDmsAccess = $false }) } $adminToken
-    $flags = Get-SqlValue "SELECT CONCAT((SELECT CAST(IsDMSAccess AS int) FROM dbo.UserDetails WHERE UserId = $donorA), '|', (SELECT CAST(IsDMSAccess AS int) FROM dbo.UserDetails WHERE UserId = $donorB), '|', (SELECT CAST(IsDMSAccess AS int) FROM dbo.UserDetails WHERE UserId = $admin2))"
-    $l = Invoke-Api 'GET' "Donor/GetList?search=$tag&pageSize=50" $null $adminToken
-    $back = Invoke-Api 'PUT' 'Donor/SaveRights' @{ items = @(@{ userId = $donorA; isDmsAccess = $true }) } $adminToken
-    Add-Case 'D1-D19' 'Save rights: only the role-3 member of the organisation is switched off (not another organisation''s donor, not an Admin); it leaves the donor list' '200 0|1|1, not listed, 200' "$($r.Status) $flags listed=$(@($l.Data.items | ForEach-Object { $_.userId }) -contains $donorA) $($back.Status)" ($r.Status -eq 200 -and $flags -eq '0|1|1' -and -not (@($l.Data.items | ForEach-Object { $_.userId }) -contains $donorA) -and $back.Status -eq 200)
+    $w = Invoke-Api 'PUT' 'Donor/SaveRights' @{ items = @(@{ userId = $donorA; isDmsAccess = $false }) } $adminToken
+    $flag = Get-SqlValue "SELECT CAST(IsDMSAccess AS int) FROM dbo.UserDetails WHERE UserId = $donorA"
+    Add-Case 'D1-D18' 'Donor Rights removed (owner review 2026-12-01; Activate / Deactivate of Donor Details instead): the list and the save no longer exist and change nothing' '404; 404; access unchanged 1' "$($r.Status); $($w.Status); $flag" ($r.Status -eq 404 -and $w.Status -eq 404 -and $flag -eq '1')
 
     $a = Invoke-Api 'DELETE' "Donor/Delete?donorId=$admin2" $null $adminToken
     $o = Invoke-Api 'DELETE' "Donor/Delete?donorId=$donorB" $null $adminToken

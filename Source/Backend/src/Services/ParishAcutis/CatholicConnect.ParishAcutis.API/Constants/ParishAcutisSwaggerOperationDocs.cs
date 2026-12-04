@@ -789,6 +789,27 @@ namespace CatholicConnect.ParishAcutis.API.Constants
         }
 
         /// <summary>
+        /// Swagger texts of OrganizationPaymentController.
+        /// </summary>
+        public static class OrganizationPayment
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The MattMoney payment settings of a Donor and Event organisation (the Payment Settings tab of Edit Organization): MattMoney's organisation id, the Organization and Application Keys, stored only encrypted and never returned, and the payment methods it accepts.";
+
+            /// <summary>Summary of GetOrganizationPayment.</summary>
+            public const string GetOrganizationPaymentSummary = "Get the payment settings of an organization";
+
+            /// <summary>Description of GetOrganizationPayment.</summary>
+            public const string GetOrganizationPaymentDescription = "Returns MattMoney's organisation id, whether an Organization Key and an Application Key are stored (never the keys) and the payment methods the organisation accepts.";
+
+            /// <summary>Summary of SaveOrganizationPayment.</summary>
+            public const string SaveOrganizationPaymentSummary = "Save the payment settings of an organization";
+
+            /// <summary>Description of SaveOrganizationPayment.</summary>
+            public const string SaveOrganizationPaymentDescription = "Saves MattMoney's organisation id, the keys (a new Organization Key is checked with MattMoney first; an empty key keeps the stored one) and the accepted payment methods.";
+        }
+
+        /// <summary>
         /// Swagger texts of OrganizationCfrSyncController.
         /// </summary>
         public static class OrganizationCfrSync

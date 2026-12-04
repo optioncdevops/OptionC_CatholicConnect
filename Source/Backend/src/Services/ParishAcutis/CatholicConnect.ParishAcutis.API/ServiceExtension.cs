@@ -104,14 +104,24 @@ namespace CatholicConnect.ParishAcutis.API
             services.AddHostedService<CfrSyncUserWorker>();
 
             // CFR sync of the Donor and Event organisations (the CFR Sync tab of Edit Organization, moved from Donor, owner decision 2026-11-26): the EDCommon CFR sync of the
-            // Event and Donor services with their CFR identity (EventDonorCfrSync:BaseUrl, ClientId and, from user secrets or the EventDonorCfrSync__ClientSecret environment
-            // variable only, ClientSecret) against the Donor and Event database: its repository gets IEdDapperHandler, never this service's IDapperHandler
-            services.Configure<CfrSyncSetting>(configuration.GetSection(EventDonorCfrSync.SectionName));
+            // Event and Donor services with their two CFR products (owner 2026-12-03: EventDonorCfrSync:BaseUrl, EventDonorCfrSync:Event and EventDonorCfrSync:Donor, each a ClientId
+            // and, from user secrets or the EventDonorCfrSync__Event__ClientSecret / EventDonorCfrSync__Donor__ClientSecret environment variables only, a ClientSecret; every push
+            // goes to both products) against the Donor and Event database: its repository gets IEdDapperHandler, never this service's IDapperHandler
+            services.Configure<EdCfrSyncSetting>(configuration.GetSection(EventDonorCfrSync.SectionName));
             services.AddHttpClient(EdCfrSyncConstants.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(EdCfrSyncConstants.TimeoutSeconds));
             services.AddSingleton<EdICfrSyncClient, EdCfrSyncClient>();
             services.AddScoped<EdICfrSyncRepository>(provider => new EdCfrSyncRepository(provider.GetRequiredService<IEdDapperHandler>(), provider.GetRequiredService<UserContextData>()));
             services.AddScoped<EdICfrPushService, EdCfrPushService>();
             services.AddScoped<EdICfrSyncService, EdCfrSyncService>();
+
+            // Payment Settings tab of Edit Organization (owner decision 2026-12-01, moved from Donor): MattMoney:BaseUrl (a new Organization Key is checked there) and
+            // MattMoney:OrgKeyEncryptionKey (the Donor API's passphrase; user secrets or the MattMoney__OrgKeyEncryptionKey environment variable only); a missing value refuses
+            // only the save, never the start-up. The repository gets IEdDapperHandler (dbo.usp_OrganizationPayment_Manage of optionccom_ed)
+            services.Configure<MattMoneySetting>(configuration.GetSection(MattMoneySetting.SectionName));
+            services.AddHttpClient(MattMoneySetting.HttpClientName, (provider, client) => client.Timeout = TimeSpan.FromSeconds(provider.GetRequiredService<IOptions<MattMoneySetting>>().Value.TimeoutSeconds));
+            services.AddScoped<IMattMoneyKeyClient, MattMoneyKeyClient>();
+            services.AddScoped<IOrganizationPaymentRepository, OrganizationPaymentRepository>();
+            services.AddScoped<IOrganizationPaymentService, OrganizationPaymentService>();
 
             // Uploaded files (ApplicationFilePath:Doc_BasePath)
             services.AddFileHandlerSetup(configuration);

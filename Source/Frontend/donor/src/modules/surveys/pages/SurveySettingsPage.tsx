@@ -5,7 +5,8 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormSection, FormSwitch } from '@app/components/form'
+import { Form, FormActions, FormGrid, FormSection } from '@app/components/form'
+import { FormSwitch } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -71,8 +72,8 @@ export default function SurveySettingsPage() {
       <Form id="formSurveySettings" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
         <FormSection id="sectionSurveySettings" icon={<Icon as={Settings} />} title="Survey">
           <FormGrid cols={3}>
-            <FormSwitch id="chkDefaultSurvey" field control={control} name="isDefaultEnabled" label="Default Survey" description={switchStateText(isDefaultEnabled)} disabled={!access.canWrite} />
-            <FormSwitch id="chkEventSurvey" field control={control} name="isEventEnabled" label="Event Survey" description={switchStateText(isEventEnabled)} disabled={!access.canWrite} />
+            <FormSwitch id="chkDefaultSurvey" fieldAligned control={control} name="isDefaultEnabled" label="Default Survey" description={switchStateText(isDefaultEnabled)} disabled={!access.canWrite} />
+            <FormSwitch id="chkEventSurvey" fieldAligned control={control} name="isEventEnabled" label="Event Survey" description={switchStateText(isEventEnabled)} disabled={!access.canWrite} />
           </FormGrid>
         </FormSection>
         <FormActions>

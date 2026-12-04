@@ -59,6 +59,9 @@ namespace CatholicConnect.EDCommon.Application.Tests.Services.CfrSync
             /// <summary>Gets the sign-in URL of the last call.</summary>
             public string? LastTokenUrl { get; private set; }
 
+            /// <summary>Gets the client id the last call signed in with.</summary>
+            public string? LastClientId { get; private set; }
+
             /// <summary>Returns the fixed token.</summary>
             /// <param name="client">The client.</param>
             /// <param name="request">The sign-in request.</param>
@@ -68,6 +71,7 @@ namespace CatholicConnect.EDCommon.Application.Tests.Services.CfrSync
             {
                 ArgumentNullException.ThrowIfNull(request);
                 LastTokenUrl = request.TokenUrl;
+                LastClientId = request.Credentials["clientId"];
                 if (request.ForceRefresh)
                 {
                     Refreshes++;
@@ -79,7 +83,7 @@ namespace CatholicConnect.EDCommon.Application.Tests.Services.CfrSync
 
         private static CfrLaunchClient Client(QueueHandler handler, FixedTokenCache cache, string baseUrl = BaseUrl)
         {
-            var setting = new CfrSyncSetting { BaseUrl = baseUrl, ClientId = "client", ClientSecret = "secret" };
+            var setting = new EDCfrSyncSetting { BaseUrl = baseUrl, Event = new EDCfrClientSetting { ClientId = "event-client", ClientSecret = "event-secret" }, Donor = new EDCfrClientSetting { ClientId = "donor-client", ClientSecret = "donor-secret" } };
             return new CfrLaunchClient(new HandlerFactory(handler), cache, Microsoft.Extensions.Options.Options.Create(setting));
         }
 
@@ -88,7 +92,7 @@ namespace CatholicConnect.EDCommon.Application.Tests.Services.CfrSync
         {
             var handler = new QueueHandler((HttpStatusCode.OK, OkBody));
 
-            var exception = await Assert.ThrowsAsync<InvalidOperationException>(() => Client(handler, new FixedTokenCache(), string.Empty).ExchangeCodeAsync("code"));
+            var exception = await Assert.ThrowsAsync<InvalidOperationException>(() => Client(handler, new FixedTokenCache(), string.Empty).ExchangeCodeAsync(EDApp.Donor, "code"));
 
             Assert.Equal(EDCommonMessages.CfrSyncNotConfigured, exception.Message);
             Assert.Empty(handler.Requests);
@@ -99,7 +103,7 @@ namespace CatholicConnect.EDCommon.Application.Tests.Services.CfrSync
         [InlineData("   ")]
         public async Task ExchangeCodeAsync_BlankCode_ThrowsArgumentException(string code)
         {
-            await Assert.ThrowsAsync<ArgumentException>(() => Client(new QueueHandler((HttpStatusCode.OK, OkBody)), new FixedTokenCache()).ExchangeCodeAsync(code));
+            await Assert.ThrowsAsync<ArgumentException>(() => Client(new QueueHandler((HttpStatusCode.OK, OkBody)), new FixedTokenCache()).ExchangeCodeAsync(EDApp.Donor, code));
         }
 
         [Fact]
@@ -108,7 +112,7 @@ namespace CatholicConnect.EDCommon.Application.Tests.Services.CfrSync
             var handler = new QueueHandler((HttpStatusCode.OK, OkBody));
             var cache = new FixedTokenCache();
 
-            var result = await Client(handler, cache).ExchangeCodeAsync("one-time");
+            var result = await Client(handler, cache).ExchangeCodeAsync(EDApp.Donor, "one-time");
 
             var request = Assert.Single(handler.Requests);
             Assert.Equal(HttpMethod.Post, request.Method);
@@ -117,6 +121,7 @@ namespace CatholicConnect.EDCommon.Application.Tests.Services.CfrSync
             Assert.Equal("access-token", request.Headers.Authorization.Parameter);
             Assert.Equal("{\"code\":\"one-time\"}", Assert.Single(handler.Bodies));
             Assert.Equal(BaseUrl + CfrSyncConstants.LoginPath, cache.LastTokenUrl);
+            Assert.Equal("donor-client", cache.LastClientId);
             Assert.NotNull(result);
             Assert.Equal(Guid.Parse("11111111-1111-1111-1111-111111111111"), result.CfrUserId);
             Assert.Equal("user@example.org", result.Email);
@@ -130,7 +135,7 @@ namespace CatholicConnect.EDCommon.Application.Tests.Services.CfrSync
             var handler = new QueueHandler((HttpStatusCode.Unauthorized, string.Empty), (HttpStatusCode.OK, OkBody));
             var cache = new FixedTokenCache();
 
-            var result = await Client(handler, cache).ExchangeCodeAsync("code");
+            var result = await Client(handler, cache).ExchangeCodeAsync(EDApp.Donor, "code");
 
             Assert.NotNull(result);
             Assert.Equal(2, handler.Requests.Count);
@@ -142,7 +147,7 @@ namespace CatholicConnect.EDCommon.Application.Tests.Services.CfrSync
         {
             var handler = new QueueHandler((HttpStatusCode.Unauthorized, string.Empty));
 
-            var result = await Client(handler, new FixedTokenCache()).ExchangeCodeAsync("code");
+            var result = await Client(handler, new FixedTokenCache()).ExchangeCodeAsync(EDApp.Donor, "code");
 
             Assert.Null(result);
             Assert.Equal(2, handler.Requests.Count);
@@ -158,9 +163,34 @@ namespace CatholicConnect.EDCommon.Application.Tests.Services.CfrSync
         [InlineData(HttpStatusCode.OK, "{\"resultData\":{\"cfrUserId\":\"not-a-guid\",\"email\":\"user@example.org\"}}")]
         public async Task ExchangeCodeAsync_UnusableAnswer_ReturnsNull(HttpStatusCode status, string body)
         {
-            var result = await Client(new QueueHandler((status, body)), new FixedTokenCache()).ExchangeCodeAsync("code");
+            var result = await Client(new QueueHandler((status, body)), new FixedTokenCache()).ExchangeCodeAsync(EDApp.Donor, "code");
 
             Assert.Null(result);
+        }
+
+        [Theory]
+        [InlineData(EDApp.Event, "event-client")]
+        [InlineData(EDApp.Donor, "donor-client")]
+        public async Task ExchangeCodeAsync_SignsInWithTheClientOfTheAppsOwnProduct(EDApp app, string clientId)
+        {
+            var cache = new FixedTokenCache();
+
+            await Client(new QueueHandler((HttpStatusCode.OK, OkBody)), cache).ExchangeCodeAsync(app, "code");
+
+            Assert.Equal(clientId, cache.LastClientId);
+        }
+
+        [Fact]
+        public async Task ExchangeCodeAsync_OnlyTheOtherProductConfigured_ThrowsBeforeAnyCall()
+        {
+            var handler = new QueueHandler((HttpStatusCode.OK, OkBody));
+            var setting = new EDCfrSyncSetting { BaseUrl = BaseUrl, Event = new EDCfrClientSetting { ClientId = "event-client", ClientSecret = "event-secret" } };
+            var client = new CfrLaunchClient(new HandlerFactory(handler), new FixedTokenCache(), Microsoft.Extensions.Options.Options.Create(setting));
+
+            var exception = await Assert.ThrowsAsync<InvalidOperationException>(() => client.ExchangeCodeAsync(EDApp.Donor, "code"));
+
+            Assert.Equal(EDCommonMessages.CfrSyncNotConfigured, exception.Message);
+            Assert.Empty(handler.Requests);
         }
     }
 }

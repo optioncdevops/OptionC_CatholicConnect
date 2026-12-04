@@ -15,6 +15,12 @@ export const idToText = (value: number | null | undefined): string => (typeof va
 /** The text of any whole number for a select whose values may be negative codes (`-1` becomes `'-1'`, `7` becomes `'7'`); `''` when there is none (`null`, `undefined` or not a whole number). */
 export const intToText = (value: number | null | undefined): string => (typeof value === 'number' && Number.isSafeInteger(value) ? String(value) : '')
 
+/** The characters a file name cannot hold on Windows, macOS or Linux. */
+const FILE_NAME_FORBIDDEN = /[\\/:*?"<>|]+/g
+
+/** A text made safe as part of a file name: the forbidden characters removed, runs of spaces made one, trimmed (`'St. Mary: Parish'` becomes `'St. Mary Parish'`); `''` for `null`, `undefined` or blank. */
+export const toFileNamePart = (text: string | null | undefined): string => (text ?? '').replace(FILE_NAME_FORBIDDEN, '').replace(/\s+/g, ' ').trim()
+
 /** The text without the spaces around it, or `undefined` when nothing is left (`null`, `undefined`, `''`, `'   '`). */
 export const emptyToUndefined = (text: string | null | undefined): string | undefined => {
   const trimmed = text?.trim() ?? ''

@@ -5,7 +5,7 @@ export interface DioceseListQuery extends PageQuery {
   customersType?: number
 }
 
-/** The category of a diocese (Customers Type) as the API stores it: 1 Active Customers, 2 Non-Customers, 3 Former Customers, 4 Temporarily Closed. */
+/** The category of a diocese (Customers Type) as the API stores it: 1 Active Diocese, 2 Non - Active Diocese, 3 Former Diocese, 4 Temporarily Closed. */
 export type DioceseCustomersType = 1 | 2 | 3 | 4
 
 /** The administrator's gender as the API stores it: 0 male, 1 female. */
@@ -58,6 +58,8 @@ export interface Diocese {
   isClosed: boolean
   customersType: DioceseCustomersType
   bishopName: string | null
+  /** True when `bishopName` is the name of the bishop's account (the Diocese portal's bishop, else a Bishop-role account of the diocese): the form shows it read only. */
+  isBishopLinked: boolean
   hasLogo: boolean
   adminEmail: string | null
   adminFirstName: string | null

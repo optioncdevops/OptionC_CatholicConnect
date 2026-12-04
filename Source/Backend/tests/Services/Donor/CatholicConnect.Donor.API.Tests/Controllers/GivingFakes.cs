@@ -104,27 +104,6 @@ namespace CatholicConnect.Donor.API.Tests.Controllers
     }
 
     /// <summary>
-    /// Records the calls of PaymentSettingsController and answers the configured ResultArgs.
-    /// </summary>
-    public sealed class FakePaymentSettingsService: RecordingFake, IPaymentSettingsService
-    {
-        /// <summary>Records GetSettingsAsync.</summary>
-        /// <returns>The configured answer.</returns>
-        public Task<ResultArgs> GetSettingsAsync()
-        {
-            return Record(nameof(GetSettingsAsync));
-        }
-
-        /// <summary>Records SaveSettingsAsync.</summary>
-        /// <param name="input">The argument.</param>
-        /// <returns>The configured answer.</returns>
-        public Task<ResultArgs> SaveSettingsAsync(PaymentSettingsDTO input)
-        {
-            return Record(nameof(SaveSettingsAsync), input);
-        }
-    }
-
-    /// <summary>
     /// Records the calls of PaymentMethodController and answers the configured ResultArgs.
     /// </summary>
     public sealed class FakePaymentMethodService: RecordingFake, IPaymentMethodService

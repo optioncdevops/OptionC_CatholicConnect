@@ -14,12 +14,12 @@ namespace CatholicConnect.Donor.API.Tests.Controllers
         /// <summary>Gets the last argument received.</summary>
         public object? LastArgument { get; private set; }
 
-        /// <summary>Records GetTemplate.</summary>
+        /// <summary>Records GetTemplateAsync.</summary>
         /// <returns>The configured answer.</returns>
-        public ResultArgs GetTemplate()
+        public Task<ResultArgs> GetTemplateAsync()
         {
-            Calls.Add(nameof(GetTemplate));
-            return Answer;
+            Calls.Add(nameof(GetTemplateAsync));
+            return Task.FromResult(Answer);
         }
 
         /// <summary>Records ValidateAsync.</summary>

@@ -1,12 +1,12 @@
 namespace CatholicConnect.EDCommon.Application.Services.CfrSync
 {
     /// <summary>
-    /// Calls the CFR launch exchange with this product's client credentials (the "CfrSync" configuration section). Registered as a singleton; the access
+    /// Calls the CFR launch exchange with the client of the app's own CFR product (EDCfrSyncSetting: CfrSync:Event for Event, CfrSync:Donor for Donor). Registered as a singleton; the access
     /// token is shared with CfrSyncClient through IHttpBearerTokenCache.
     /// Service Responsibility:
     /// - Signs in to CFR, posts the one-time launch code and reads the e-mail, the CFR user, the user token and the product from the answer.
     /// </summary>
-    public sealed class CfrLaunchClient(IHttpClientFactory httpClientFactory, IHttpBearerTokenCache tokenCache, IOptions<CfrSyncSetting> options): ICfrLaunchClient
+    public sealed class CfrLaunchClient(IHttpClientFactory httpClientFactory, IHttpBearerTokenCache tokenCache, IOptions<EDCfrSyncSetting> options): ICfrLaunchClient
     {
         /// <summary>
         /// Exchanges the one-time launch code with CFR.
@@ -14,18 +14,19 @@ namespace CatholicConnect.EDCommon.Application.Services.CfrSync
         /// <remarks>
         /// Purpose: Prove who opened the app from the CFR app hub.
         /// Request Flow: AuthenticationService.AuthenticateLaunchAsync() -> CfrLaunchClient.ExchangeCodeAsync() -> CFR.
-        /// Validation Details: The code must not be blank; throws InvalidOperationException when CFR is not configured or its sign-in fails.
+        /// Validation Details: The code must not be blank; throws InvalidOperationException when the app's product is not configured or its sign-in fails.
         /// Business Logic: Signs in when there is no usable token; on 401 the token is dropped and the request is sent once more.
         /// Service Interaction: Calls IHttpBearerTokenCache.GetTokenAsync().
         /// Response Details: The exchange answer; null for a refused code, an unreadable body or an answer without an e-mail address.
         /// </remarks>
+        /// <param name="app">The app that received the launch; its product's client exchanges the code.</param>
         /// <param name="code">The one-time code CFR put in the launch URL.</param>
         /// <returns>The exchange answer, or null.</returns>
-        public async Task<CfrLaunchExchangeResult?> ExchangeCodeAsync(string code)
+        public async Task<CfrLaunchExchangeResult?> ExchangeCodeAsync(EDApp app, string code)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(code);
             var settings = options.Value;
-            if (!settings.IsConfigured)
+            if (!settings.IsConfiguredFor(app))
             {
                 throw new InvalidOperationException(EDCommonMessages.CfrSyncNotConfigured);
             }
@@ -34,7 +35,7 @@ namespace CatholicConnect.EDCommon.Application.Services.CfrSync
             var signIn = new BearerTokenRequest
             {
                 TokenUrl = settings.BaseUrl + CfrSyncConstants.LoginPath,
-                Credentials = new Dictionary<string, string> { ["clientId"] = settings.ClientId, ["clientSecret"] = settings.ClientSecret },
+                Credentials = new Dictionary<string, string> { ["clientId"] = settings.ClientOf(app).ClientId, ["clientSecret"] = settings.ClientOf(app).ClientSecret },
                 ThrowOnFailure = true
             };
             string body = JsonSerializer.Serialize(new { code });

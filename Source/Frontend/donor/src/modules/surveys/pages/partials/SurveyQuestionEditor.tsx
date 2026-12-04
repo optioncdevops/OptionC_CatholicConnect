@@ -1,6 +1,7 @@
 import { Plus, Trash2, X } from '@app/components/icons/fontAwesome'
 import { useFieldArray, useWatch, type Control } from 'react-hook-form'
-import { FormGrid, FormNativeSelect, FormTextField } from '@app/components/form'
+import { FormGrid } from '@app/components/form'
+import { FormSelect, FormTextField } from '@app/components/formControls'
 import { Row, Show, Stack, Text } from '@app/components/layout'
 import { Button, Icon, IconButton, SecondaryCard } from '@app/components/ui'
 import { toPositiveInt } from '@app/utilities/valueConvert'
@@ -67,7 +68,7 @@ export function SurveyQuestionEditor({ control, index, rowKey, hasAnswers, canWr
             maxLength={SURVEY_FIELD_LIMITS.question}
             hint={hasAnswers ? ANSWERED_HINT : undefined}
           />
-          <FormNativeSelect
+          <FormSelect
             id={`ddlQuestionType${rowKey}`}
             control={control}
             name={`questions.${index}.questionType`}
@@ -75,7 +76,9 @@ export function SurveyQuestionEditor({ control, index, rowKey, hasAnswers, canWr
             required
             disabled={!canWrite}
             placeholder="Select question type"
-            options={[...QUESTION_TYPE_OPTIONS]}
+            searchable={false}
+            clearable={false}
+            options={QUESTION_TYPE_OPTIONS}
           />
         </FormGrid>
         <Show when={isChoice}>
@@ -91,7 +94,7 @@ export function SurveyQuestionEditor({ control, index, rowKey, hasAnswers, canWr
                 disabled={!canWrite}
                 placeholder="Enter option"
                 maxLength={SURVEY_FIELD_LIMITS.option}
-                endAdornment={canWrite && canRemoveOption(optionIndex)
+                action={canWrite && canRemoveOption(optionIndex)
                   ? <IconButton id={`ibtnRemoveOption${rowKey}${String(optionIndex + 1)}`} label="Remove Option" size="xs" icon={<Icon as={X} />} onClick={() => { remove(optionIndex) }} />
                   : undefined}
               />

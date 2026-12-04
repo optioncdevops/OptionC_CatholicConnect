@@ -12,6 +12,8 @@ export interface CertificateTemplate {
   isSelected: boolean
   /** The template belongs to the parish: it is designed in the certificate designer and may be renamed and deleted. */
   isCustom: boolean
+  /** A parish template has a banner image (its tile shows it; `GetCertificateTemplateBanner` serves it). */
+  hasBanner: boolean
   /** When a parish template was last changed (UTC ISO), or null for a built-in template. */
   modifiedAt: string | null
 }
@@ -41,11 +43,6 @@ export interface CertificateTemplateUpdateInput {
 export interface CertificateTemplateCreated {
   id: number | null
   code: string | null
-}
-
-/** The form of one sacrament card: the chosen template id as text (a radio value is a string). */
-export interface CertificateTemplateFormValues {
-  templateId: string
 }
 
 /** The form of the New Template, Copy Template and Edit Template dialog; the sacrament and the template to copy as text (a select value is a string). */
@@ -80,9 +77,10 @@ export interface DesignerToolboxEvent {
   args: { ControlsFactory: DesignerControlsFactory }
 }
 
-/** A menu action of the designer; only its visibility is changed here. */
+/** A menu action of the designer; only its visibility and its place (`'menu'` or `'toolbar'`) are changed here. */
 export interface DesignerMenuAction {
   visible?: unknown
+  container?: string
 }
 
 /** The payload of the designer's CustomizeMenuActions callback. */

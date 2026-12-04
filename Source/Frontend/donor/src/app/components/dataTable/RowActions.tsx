@@ -26,11 +26,12 @@ const toneOf = (item: MenuItemDef): NonNullable<IconButtonProps['tone']> => (ite
  * Each button is named by its action only ("View", "Edit", "Delete"), in its label and tooltip (Donor owner rule, 2026-11-25: no row name added).
  * A disabled item with a `disabledReason` adds the reason to its name and shows it in a tooltip.
  * `maxDirect` raises the number of icon buttons shown before the "..." menu (default 4) for a page whose rows must show every action.
+ * `header` shows a visible column title ("Action"); left out, the title is read by a screen reader only.
  */
-export function actionsColumn<T>(items: (row: T) => RowActionItem[], maxDirect: number = DEFAULT_MAX_DIRECT_ACTIONS): ColumnDef<T> {
+export function actionsColumn<T>(items: (row: T) => RowActionItem[], maxDirect: number = DEFAULT_MAX_DIRECT_ACTIONS, header?: string): ColumnDef<T> {
   return {
     id: 'actions',
-    header: () => <span className="sr-only">Actions</span>,
+    header: () => (header ? <span>{header}</span> : <span className="sr-only">Actions</span>),
     enableSorting: false,
     enableHiding: false,
     meta: { align: 'left', system: true, fit: true },
@@ -47,14 +48,14 @@ export function actionsColumn<T>(items: (row: T) => RowActionItem[], maxDirect: 
             const reason = item.disabled ? item.disabledReason : undefined
             // Only the action's own name (View, Edit, Delete): owner rule 2026-11-25, as the menu items.
             const name = [item.label, reason].filter(Boolean).join(', ')
-            const button = <IconButton key={item.key} id={item.id ? `${item.id}${suffix}` : undefined} label={name} tone={toneOf(item)} size="sm" icon={item.icon} disabled={item.disabled} onClick={item.onSelect} />
+            const button = <IconButton key={item.key} id={item.id ? `${item.id}${suffix}` : undefined} label={name} tone={toneOf(item)} size="xs" icon={item.icon} disabled={item.disabled} onClick={item.onSelect} />
             return reason ? <Tooltip key={item.key} text={reason}>{button}</Tooltip> : button
           })}
           {overflow.length > 0 && (
             <MenuDropdown
               id={rowId ? `${rowId}Menu` : undefined}
               items={overflow}
-              render={(props) => <IconButton id={rowId ? `${rowId}Actions` : undefined} label="More Actions" size="sm" icon={<MoreHorizontal className="size-4" />} {...props} />}
+              render={(props) => <IconButton id={rowId ? `${rowId}Actions` : undefined} label="More Actions" size="xs" icon={<MoreHorizontal className="size-4" />} {...props} />}
             />
           )}
         </div>

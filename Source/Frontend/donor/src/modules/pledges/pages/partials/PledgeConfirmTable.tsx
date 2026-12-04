@@ -1,8 +1,8 @@
-import { useMemo, type ReactNode } from 'react'
+import { useMemo } from 'react'
 import { useFormState, type Control, type FieldArrayWithId } from 'react-hook-form'
 import type { ColumnDef } from '@tanstack/react-table'
 import { DataTable } from '@app/components/dataTable'
-import { FormNativeSelect, FormTextField, type Option } from '@app/components/form'
+import { FormSelect, FormTextField, type Option } from '@app/components/formControls'
 import { Show, Stack, Text } from '@app/components/layout'
 import { formatDate } from '@app/utilities/dateFormat'
 import type { PledgeConfirmFormValues } from '../../types/Pledge.types'
@@ -17,15 +17,13 @@ interface PledgeConfirmTableProps {
   fields: LineField[]
   /** The Admins of the organisation (Received By). */
   receivers: Option[]
-  /** The last part of the card: the Confirm and Cancel bar of the page (rule F-21). */
-  footer?: ReactNode
 }
 
 /**
  * The pledges of Confirm Donation (legacy confirm grid): one row per open pledge with its Required and Committed quantities and date, the
  * Received Quantity (1 to 9,999), the Estimate Amount and the Admin who received it. Only the rows given a quantity are sent.
  */
-export function PledgeConfirmTable({ control, fields, receivers, footer }: PledgeConfirmTableProps) {
+export function PledgeConfirmTable({ control, fields, receivers }: PledgeConfirmTableProps) {
   //#region Hooks
   const { errors } = useFormState({ control, name: 'lines' })
   //#endregion
@@ -79,14 +77,7 @@ export function PledgeConfirmTable({ control, fields, receivers, footer }: Pledg
       header: 'Received By',
       enableSorting: false,
       cell: ({ row }) => (
-        <FormNativeSelect
-          id={`ddlReceivedBy${row.id}`}
-          control={control}
-          name={`lines.${row.index}.receivedBy`}
-          aria-label="Received By"
-          placeholder="Select received by"
-          options={receivers}
-        />
+        <FormSelect id={`ddlReceivedBy${row.id}`} control={control} name={`lines.${row.index}.receivedBy`} label="Received By" hideLabel compact placeholder="Select received by" options={receivers} />
       ),
     },
   ], [control, receivers])
@@ -104,7 +95,6 @@ export function PledgeConfirmTable({ control, fields, receivers, footer }: Pledg
         columnMenu={false}
         initialPageSize={PLEDGE_FIELD_LIMITS.linesMax}
         emptyTitle="No Open Pledges"
-        footer={footer}
       />
       <Show when={linesError}>
         <Text id="txtConfirmPledgesError" tone="danger" size="xs">{linesError}</Text>

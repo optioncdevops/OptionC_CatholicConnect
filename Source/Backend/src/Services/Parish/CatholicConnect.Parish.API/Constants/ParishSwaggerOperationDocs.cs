@@ -172,6 +172,24 @@ namespace CatholicConnect.Parish.API.Constants
 
             /// <summary>Description of DeleteCertificateTemplate.</summary>
             public const string DeleteCertificateTemplateDescription = "Deletes one of the parish's own certificate templates; where the parish had chosen it, it prints its default layout again.";
+
+            /// <summary>Summary of GetCertificateTemplateBanner.</summary>
+            public const string GetCertificateTemplateBannerSummary = "Get a template banner";
+
+            /// <summary>Description of GetCertificateTemplateBanner.</summary>
+            public const string GetCertificateTemplateBannerDescription = "Returns the banner image of one of the parish's own certificate templates, the picture its tile shows on the Report Settings page.";
+
+            /// <summary>Summary of UploadCertificateTemplateBanner.</summary>
+            public const string UploadCertificateTemplateBannerSummary = "Upload a template banner";
+
+            /// <summary>Description of UploadCertificateTemplateBanner.</summary>
+            public const string UploadCertificateTemplateBannerDescription = "Stores a PNG or JPEG image of at most 1 MB as the banner of one of the parish's own certificate templates, replacing the previous one.";
+
+            /// <summary>Summary of RemoveCertificateTemplateBanner.</summary>
+            public const string RemoveCertificateTemplateBannerSummary = "Remove a template banner";
+
+            /// <summary>Description of RemoveCertificateTemplateBanner.</summary>
+            public const string RemoveCertificateTemplateBannerDescription = "Removes the banner image of one of the parish's own certificate templates; its tile shows the placeholder again.";
         }
 
         /// <summary>

@@ -216,3 +216,21 @@ Owner decision: at most three filters above a list table; the other filters are 
 | Events (List tab) | When, Category, Status / Source, When, Category | Featured / Status, Featured |
 
 The Month tab of Events and the Convert To News action are unchanged. The Featured option lists of the four modules (both apps) and, in `parish`, the Year option helpers of Newsletters and Circulars went with their filters; the parish Circulars list no longer loads the lookup options. `npm run check` passes in `diocese`, `parish` and `parish-acutis`; not viewed in a browser.
+
+## 2026-12-03: EventGive parity pass (`donor` only)
+
+The Donor app takes the look of the latest EventGive (`event`) app; `event` is the reference and was not changed. Presentation only: no page, route, service, validator, API call or business rule changed, and no component prop was removed.
+
+| Area | Change |
+|---|---|
+| Header | Tooltips placed: Open Menu and Collapse Sidebar on the right, theme toggle on the left; tips flip to the other side when they would leave the window; the brand mark beside the menu button on a phone |
+| Tooltip | Primary-coloured bubble, bold white text, pointer towards the control; field-hint tooltips use the same colours |
+| Page header | No icon tile before the title; the actions shrink and wrap on a narrow screen |
+| Dashboard | Compact KPI cards with a soft semantic tone each (money success, gifts secondary, people and events primary, retention info, time-bound warning); View All drawn as a small outline button |
+| Tables | Compact 13 px tinted header with tooltips for cut captions, sort arrow on hover, compact zebra rows, grid in a rounded frame, 24 px row action buttons |
+| Alert, Tabs, Cards | Slim alert with a left accent bar; compact tabs and card padding |
+| Dialogs | Slim tinted header, bordered Close, slim footer with centred buttons; a form's own Save / Cancel row in a dialog becomes the footer band |
+| Uploads | Round upload badge, outline Browse button, the chosen image in the badge |
+| Pickers and dropdowns | Neutral day / month / year / time text, brand-tint hover, ringed today, muted outside days (they were teal: the copied diocese controls used the teal `secondary` scale as grey, and several of its shades do not exist in this theme); dropdown option rows 14 px with brand-tint hover and a firmer selected tint |
+
+Kept: "* Indicates A Required Field" and "Discard Changes?" in Title Case (rules F-12 and F-21; `event` writes them in sentence case). Verified with `npm run check`; the signed-in pages were not viewed in a browser.

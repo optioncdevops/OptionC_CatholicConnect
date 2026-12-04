@@ -86,21 +86,6 @@ namespace CatholicConnect.Donor.Infrastructure.Interfaces.Donor
         Task<List<GroupMemberResult>?> GetGroupMembersAsync(int groupId);
 
         /// <summary>
-        /// Returns one page of the donor access rights.
-        /// </summary>
-        /// <remarks>
-        /// Purpose: The Donor Rights page.
-        /// Request Flow: DonorService.GetRightsAsync() -> IDonorRepository.GetRightsAsync() -> SQL Server.
-        /// Validation Details: None; the query was validated before the action ran.
-        /// Business Logic: Role-3 members of the token organisation who signed in once.
-        /// Repository Interaction: Donor.usp_Donor_Manage ActionId DefaultNumber.Seven, two result sets.
-        /// Response Details: The page and the total count.
-        /// </remarks>
-        /// <param name="query">Paging, search and sort.</param>
-        /// <returns>The page.</returns>
-        Task<PagedResult<DonorRightResult>> GetRightsAsync(DonorQueryDTO query);
-
-        /// <summary>
         /// Returns the default date range of the donor list: the earliest and latest join date of the listed members.
         /// </summary>
         /// <remarks>
@@ -199,19 +184,19 @@ namespace CatholicConnect.Donor.Infrastructure.Interfaces.Donor
         Task<DonorSaveResult> ChangeRoleAsync(DonorRoleDTO input);
 
         /// <summary>
-        /// Saves the donor access rights of one page.
+        /// Activates or deactivates a donor.
         /// </summary>
         /// <remarks>
-        /// Purpose: The Save button of Donor Rights.
-        /// Request Flow: DonorService.SaveRightsAsync() -> IDonorRepository.SaveRightsAsync() -> SQL Server.
+        /// Purpose: Activate / Deactivate of the donor list.
+        /// Request Flow: DonorService.ChangeStatusAsync() -> IDonorRepository.ChangeStatusAsync() -> SQL Server.
         /// Validation Details: None; the DTO was validated before the action ran.
-        /// Business Logic: Only role-3 members of the token organisation are changed; the rows travel as Donor.DonorAccessList.
-        /// Repository Interaction: Donor.usp_Donor_Manage ActionId DefaultNumber.Eight.
-        /// Response Details: The outcome and the rows changed.
+        /// Business Logic: Only a donor (role 3) of the token organisation; the sign-in access of his membership is set.
+        /// Repository Interaction: Donor.usp_Donor_Manage ActionId DefaultNumber.Fourteen.
+        /// Response Details: The outcome.
         /// </remarks>
-        /// <param name="input">The rows.</param>
+        /// <param name="input">The donor and the status.</param>
         /// <returns>The outcome.</returns>
-        Task<AccessSaveResult> SaveRightsAsync(DonorAccessDTO input);
+        Task<DonorSaveResult> ChangeStatusAsync(DonorStatusDTO input);
 
         #endregion PUT Methods
 

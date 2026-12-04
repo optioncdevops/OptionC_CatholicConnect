@@ -56,6 +56,9 @@ namespace CatholicConnect.EDCommon.Application.Constants
 
         /// <summary>Audit text: the request to CFR.Sync could not be made.</summary>
         public const string CfrSyncRequestFailed = "The request to CFR failed. Try again later.";
+
+        /// <summary>Result text of a push that one CFR product refused: the product, then its own message. Placeholders: product name (Event or Donor), message.</summary>
+        public static readonly System.Text.CompositeFormat CfrSyncProductFailed = System.Text.CompositeFormat.Parse("{0}: {1}");
     }
 
     /// <summary>

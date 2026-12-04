@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { idToText } from '@app/utilities/valueConvert'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Select } from '@app/components/form'
-import { Show, Text } from '@app/components/layout'
+import { FilterBar, Show, Text } from '@app/components/layout'
 import { Alert, Button, PrimaryCard } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
 import { useDebounce } from '@app/hooks/useDebounce'
@@ -41,17 +41,19 @@ export function BadgeEventPicker({ pageTitle, onPick }: BadgeEventPickerProps) {
       <Show when={picks.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(picks.error)}</Alert>
       </Show>
-      <Select
-        id="ddlBadgeEvent"
-        label="Event"
-        placeholder="Select event"
-        value={ongoing ? idToText(ongoing.id) : selectedValue}
-        clearable={false}
-        options={options}
-        loading={picks.isFetching}
-        onSearch={setText}
-        onChange={(value) => { chooseEvent(value, options, onPick) }}
-      />
+      <FilterBar>
+        <Select
+          id="ddlBadgeEvent"
+          label="Event"
+          placeholder="Select event"
+          value={ongoing ? idToText(ongoing.id) : selectedValue}
+          clearable={false}
+          options={options}
+          loading={picks.isFetching}
+          onSearch={setText}
+          onChange={(value) => { chooseEvent(value, options, onPick) }}
+        />
+      </FilterBar>
       <Show when={reason}>
         <Text id="txtPickerEventReason" size="xs" tone="muted">{reason}</Text>
       </Show>

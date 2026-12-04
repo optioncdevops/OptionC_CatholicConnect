@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react'
-import { Mail, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
+import { Mail, Pencil, Trash2 } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { NativeSelect, TextField, type DateRange } from '@app/components/form'
-import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, Icon, LinkButton } from '@app/components/ui'
+import { DatePicker, Select, type DateRange } from '@app/components/formControls'
+import { FilterBar, PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
+import { Alert, Badge, ConfirmDialog, Icon, LinkButton } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate, isoDatePart } from '@app/utilities/dateFormat'
 import { formatMoney } from '@app/utilities/money'
@@ -53,8 +53,6 @@ export default function EventListPage() {
   //#endregion
 
   //#region Handlers
-  const handleAdd = () => { void navigate(EVENT_PATHS.add) }
-
   const handleEdit = (event: EventSummary) => { void navigate(EVENT_PATHS.edit, { state: { id: event.eventId } }) }
 
   const handleStatus = (value: string) => {
@@ -125,22 +123,39 @@ export default function EventListPage() {
   //#region Render
   return (
     <Stack gap={6}>
-      <PageHeader
-        id="txtPageTitle"
-        title={PAGE_TITLE}
-        actions={access.canWrite ? <Button id="btnAddEvent" startIcon={<Icon as={Plus} />} onClick={handleAdd}>Add Event</Button> : undefined}
-      />
+      <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      <PagePanel>
       <FilterBar>
-        <NativeSelect
+        <Select
           id="filterEventStatus"
           label="Status"
           placeholder="All statuses"
-          options={[...EVENT_STATUS_OPTIONS]}
+          options={EVENT_STATUS_OPTIONS}
+          searchable={false}
           value={status}
-          onChange={(e) => { handleStatus(e.target.value) }}
+          onChange={(value) => { handleStatus(value ?? '') }}
         />
-        <TextField id="dtpEventStartDateFrom" label="Start Date From" type="date" max={dates.to || undefined} value={dates.from} onChange={(e) => { handleDates({ ...dates, from: e.target.value }) }} />
-        <TextField id="dtpEventStartDateTo" label="Start Date To" type="date" min={dates.from || undefined} value={dates.to} error={datesValid ? undefined : EVENT_MESSAGES.endDateBeforeStart} onChange={(e) => { handleDates({ ...dates, to: e.target.value }) }} />
+        <DatePicker
+          name="dtpEventStartDateFrom"
+          label="Start Date From"
+          placeholder="Select start date"
+          format="MM/dd/yyyy"
+          outputFormat="yyyy-MM-dd"
+          maxDate={dates.to || undefined}
+          value={dates.from}
+          onChange={(value) => { handleDates({ ...dates, from: value ?? '' }) }}
+        />
+        <DatePicker
+          name="dtpEventStartDateTo"
+          label="Start Date To"
+          placeholder="Select end date"
+          format="MM/dd/yyyy"
+          outputFormat="yyyy-MM-dd"
+          minDate={dates.from || undefined}
+          value={dates.to}
+          error={datesValid ? undefined : EVENT_MESSAGES.endDateBeforeStart}
+          onChange={(value) => { handleDates({ ...dates, to: value ?? '' }) }}
+        />
       </FilterBar>
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
@@ -156,6 +171,7 @@ export default function EventListPage() {
         emptyDescription={access.canWrite ? 'Try a different search, status or dates, or add the first event.' : 'Try a different search, status or dates.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />
+      </PagePanel>
       <ConfirmDialog
         id="dlgDeleteEvent"
         open={toDelete !== null}

@@ -29,17 +29,6 @@ namespace CatholicConnect.Donor.API.Tests.Validators.Payment
             return [.. new PaymentMethodAddDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage)];
         }
 
-        /// <summary>Payment Settings: MattMoney's id above 0, a key at most 200 characters (empty allowed).</summary>
-        [Fact]
-        public void Settings_Rules()
-        {
-            var validator = new PaymentSettingsDTOValidator();
-
-            Assert.True(validator.Validate(new PaymentSettingsDTO { ProviderOrganizationId = 10283 }).IsValid);
-            Assert.Equal(DonorMessages.ProviderOrganizationRequired, Assert.Single(validator.Validate(new PaymentSettingsDTO()).Errors).ErrorMessage);
-            Assert.Equal(DonorMessages.OrgKeyTooLong, Assert.Single(validator.Validate(new PaymentSettingsDTO { ProviderOrganizationId = 1, OrgKey = new string('k', PaymentLimits.OrgKeyMaxLength + 1) }).Errors).ErrorMessage);
-        }
-
         /// <summary>A valid card and a valid bank account pass; the test cards of the four brands pass.</summary>
         /// <param name="cardType">The card type.</param>
         /// <param name="number">The number.</param>

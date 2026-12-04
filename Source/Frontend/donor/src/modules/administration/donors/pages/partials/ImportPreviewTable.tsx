@@ -29,8 +29,9 @@ export function ImportPreviewTable({ rows, onEdit, onRemove }: ImportPreviewTabl
     { id: 'email', header: 'Email', accessorKey: 'email' },
     { id: 'gender', header: 'Gender', accessorKey: 'gender' },
     { id: 'dateOfBirth', header: 'Date Of Birth', accessorKey: 'dateOfBirth' },
-    { id: 'phone', header: 'Phone Number', accessorFn: (row) => formatPhoneMask(row.phoneNumber) || row.phoneNumber },
+    { id: 'phone', header: 'Phone Number', accessorFn: (row) => formatPhoneMask(row.phoneNumber) || row.phoneNumber, meta: { nowrap: true } },
     { id: 'state', header: 'State', accessorKey: 'physicalState' },
+    { id: 'country', header: 'Country', accessorKey: 'physicalCountry' },
     {
       id: 'status',
       header: 'Email Status',

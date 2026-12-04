@@ -3,8 +3,8 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { NativeSelect } from '@app/components/form'
-import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
+import { Select } from '@app/components/formControls'
+import { FilterBar, PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
 import { Alert, Badge } from '@app/components/ui'
 import { downloadBlob } from '@app/utilities/downloadFile'
 import { toPositiveInt } from '@app/utilities/valueConvert'
@@ -68,18 +68,19 @@ export default function DonorGroupReportPage() {
   return (
     <Stack gap={4}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      <PagePanel>
       <Show when={picker.error ?? error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(picker.error ?? error)}</Alert>
       </Show>
       <FilterBar actions={<ReportActions compact onExport={handleExport} exporting={exportReport.isPending} />}>
-        <NativeSelect
+        <Select
           id="ddlGroup"
           label="Group"
           placeholder="All"
           options={options}
           disabled={picker.isLoading}
           value={groupText}
-          onChange={(e) => { handleGroup(e.target.value) }}
+          onChange={(value) => { handleGroup(value ?? '') }}
         />
       </FilterBar>
       <DataTable
@@ -91,6 +92,7 @@ export default function DonorGroupReportPage() {
         emptyTitle="No Groups Found"
         server={{ total: data?.totalCount ?? 0, state: table, onStateChange: setTable }}
       />
+      </PagePanel>
     </Stack>
   )
   //#endregion

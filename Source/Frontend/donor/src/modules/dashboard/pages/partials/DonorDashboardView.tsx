@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { CalendarDays, ClipboardList, DollarSign, Gift, Pencil, Trash2 } from '@app/components/icons/fontAwesome'
+import { CalendarDays, ClipboardList, DollarSign, Eye, Gift, Pencil, Trash2 } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -14,9 +14,10 @@ import { formatDate } from '@app/utilities/dateFormat'
 import { formatCount } from '@app/utilities/format'
 import { formatMoney } from '@app/utilities/money'
 import { useDeleteDashboardCommitment, useDonorDashboard } from '../../hooks/useDashboard'
-import type { DashboardCommitment, DashboardDonation, DashboardEventInvitation } from '../../types/Dashboard.types'
+import type { DashboardCommitment, DashboardDonation, DashboardEventAmount, DashboardEventInvitation } from '../../types/Dashboard.types'
 import {
-  DASHBOARD_MESSAGES, DASHBOARD_PATHS, commitmentRowKey, donationRowKey, donationTarget, isItemPledge, orDash, toDeleteTarget, toDonationSlices,
+  DASHBOARD_MESSAGES, DASHBOARD_PATHS, commitmentRowKey, donationRowKey, donationTarget, firstRows, hasMoreRows, isItemPledge, orDash, toDeleteTarget,
+  toDonationSlices,
 } from '../../utils/dashboardUtils'
 import { DashboardKpi } from './DashboardKpi'
 import { DonorSessionDialogs } from './DonorSessionDialogs'
@@ -27,8 +28,9 @@ interface DonorDashboardViewProps {
 
 /**
  * The Donor dashboard (role 3; legacy `donor-dashboard`): the cards Amount Donated, Gifts Donated, Active Events and Commitments; the donut and
- * the table of the 10 recent donations (an organisation donation marked); the events shared in the donor's groups; the 10 recent commitments
- * with Edit and Delete as on My Commitments; and, once per sign-in session, the failed donations and wishlist dialogs.
+ * the table of the 10 recent donations (an organisation donation marked); the upcoming events of the organisation (5 rows, "View More" to Events
+ * when a sixth came back); the events shared in the donor's groups; the 10 recent commitments with Edit and Delete as on My Commitments; and, once
+ * per sign-in session, the failed donations and wishlist dialogs. Active Events, the upcoming events and the invitations are the token organisation's.
  */
 export function DonorDashboardView({ pageTitle }: DonorDashboardViewProps) {
   //#region Hooks
@@ -43,6 +45,7 @@ export function DonorDashboardView({ pageTitle }: DonorDashboardViewProps) {
   const donations = useMemo(() => data?.recentDonations ?? [], [data])
   const slices = useMemo(() => toDonationSlices(donations), [donations])
   const hasOrgDonation = donations.some((row) => row.isOrgDonation)
+  const upcoming = useMemo(() => data?.upcomingEvents ?? [], [data])
   const totals = data?.totals
   //#endregion
 
@@ -76,6 +79,16 @@ export function DonorDashboardView({ pageTitle }: DonorDashboardViewProps) {
     { id: 'date', header: 'Donation Date', accessorFn: (row) => formatDate(row.donatedOn) },
     { id: 'amount', header: 'Amount', accessorFn: (row) => formatMoney(row.amount), meta: { align: 'right' } },
   ], [])
+
+  const upcomingColumns = useMemo<ColumnDef<DashboardEventAmount>[]>(() => [
+    actionsColumn<DashboardEventAmount>((row) => [
+      { key: 'view', id: 'menuItemViewUpcomingEvent', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { void navigate(DASHBOARD_PATHS.eventDetails, { state: { eventId: row.eventId } }) } },
+    ]),
+    { id: 'event', header: 'Event Name', accessorKey: 'eventName' },
+    { id: 'date', header: 'Event Date', accessorFn: (row) => formatDate(row.startDate) },
+    { id: 'goal', header: 'Goal', accessorFn: (row) => formatMoney(row.targetAmount), meta: { align: 'right' } },
+    { id: 'raised', header: 'Funds Raised', accessorFn: (row) => formatMoney(row.raisedAmount), meta: { align: 'right' } },
+  ], [navigate])
 
   const invitationColumns = useMemo<ColumnDef<DashboardEventInvitation>[]>(() => [
     {
@@ -126,10 +139,10 @@ export function DonorDashboardView({ pageTitle }: DonorDashboardViewProps) {
       </Show>
       <CardGrid>
         <Show when={totals} fallback={<><CardCell span="3"><Skeleton height="lg" /></CardCell><CardCell span="3"><Skeleton height="lg" /></CardCell><CardCell span="3"><Skeleton height="lg" /></CardCell><CardCell span="3"><Skeleton height="lg" /></CardCell></>}>
-          <DashboardKpi span="3" id="cardAmountDonated" label="Amount Donated" value={formatMoney(totals?.yearToDateAmount)} hint="Year To Date" fact={{ label: 'Overall', value: formatMoney(totals?.overallAmount) }} icon={<Icon as={DollarSign} size="lg" />} />
-          <DashboardKpi span="3" id="cardGiftsDonated" label="Gifts Donated" value={formatCount(totals?.giftQuantity)} hint="Gifts Count" fact={{ label: 'Estimated Amount', value: formatMoney(totals?.giftAmount) }} icon={<Icon as={Gift} size="lg" />} />
-          <DashboardKpi span="3" id="lnkActiveEvents" label="Active Events" value={formatCount(totals?.activeEventCount)} hint="Overall" to={DASHBOARD_PATHS.events} icon={<Icon as={CalendarDays} size="lg" />} />
-          <DashboardKpi span="3" id="lnkCommitments" label="Commitments" value={formatCount(totals?.commitmentCount)} hint="Overall" to={DASHBOARD_PATHS.myCommitments} icon={<Icon as={ClipboardList} size="lg" />} />
+          <DashboardKpi span="3" tone="success" id="cardAmountDonated" label="Amount Donated" value={formatMoney(totals?.yearToDateAmount)} hint="Year To Date" fact={{ label: 'Overall', value: formatMoney(totals?.overallAmount) }} icon={<Icon as={DollarSign} size="lg" />} />
+          <DashboardKpi span="3" tone="secondary" id="cardGiftsDonated" label="Gifts Donated" value={formatCount(totals?.giftQuantity)} hint="Gifts Count" fact={{ label: 'Estimated Amount', value: formatMoney(totals?.giftAmount) }} icon={<Icon as={Gift} size="lg" />} />
+          <DashboardKpi span="3" tone="primary" id="lnkActiveEvents" label="Active Events" value={formatCount(totals?.activeEventCount)} hint="Overall" to={DASHBOARD_PATHS.events} icon={<Icon as={CalendarDays} size="lg" />} />
+          <DashboardKpi span="3" tone="warning" id="lnkCommitments" label="Commitments" value={formatCount(totals?.commitmentCount)} hint="Overall" to={DASHBOARD_PATHS.myCommitments} icon={<Icon as={ClipboardList} size="lg" />} />
         </Show>
         <CardCell span="7">
           <Card
@@ -159,6 +172,25 @@ export function DonorDashboardView({ pageTitle }: DonorDashboardViewProps) {
           <Show when={!isLoading} fallback={<Skeleton height="lg" />}>
             <DonutChartCard title="Recent 10 Donations" data={slices} totalLabel="Total" formatValue={formatMoney} emptyTitle="No Donations Yet" />
           </Show>
+        </CardCell>
+        <CardCell span="12">
+          <Card
+            id="cardUpcomingEvents"
+            title="Upcoming Events"
+            actions={hasMoreRows(upcoming) ? <Button id="btnViewMoreUpcomingEvents" size="sm" variant="outline" onClick={() => { void navigate(DASHBOARD_PATHS.events) }}>View More</Button> : undefined}
+          >
+            <DataTable
+              id="tblUpcomingEvents"
+              level="secondary"
+              columns={upcomingColumns}
+              data={firstRows(upcoming)}
+              getRowId={(row) => String(row.eventId)}
+              loading={isLoading || isFetching}
+              searchable={false}
+              columnMenu={false}
+              emptyTitle="No Upcoming Events"
+            />
+          </Card>
         </CardCell>
         <CardCell span="12">
           <Card id="cardEventInvitations" title="Invitation For Events">

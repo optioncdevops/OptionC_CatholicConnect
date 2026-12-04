@@ -21,6 +21,10 @@ declare module '@tanstack/react-table' {
     fit?: boolean
     /** The least width of a column that holds a control (an amount box, a picker), so the control stays readable: sm 8rem, md 10rem, lg 14rem. */
     minWidth?: 'sm' | 'md' | 'lg'
+    /** The header text may wrap onto two lines (a long header over a narrow control), instead of widening the column. */
+    wrapHeader?: boolean
+    /** The cell text stays on one line (a phone number, which would otherwise break at its hyphen). */
+    nowrap?: boolean
   }
 }
 

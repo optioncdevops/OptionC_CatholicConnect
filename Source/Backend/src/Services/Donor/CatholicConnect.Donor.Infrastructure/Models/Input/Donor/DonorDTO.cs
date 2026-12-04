@@ -15,6 +15,11 @@ namespace CatholicConnect.Donor.Infrastructure.Models.Input.Donor
         /// Gets or sets the first password of a new account (the strength rule); an existing account keeps its own password.
         /// </summary>
         public string Password { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the role of the new member in the organisation: 2 Admin or 3 Donor (required; an existing member keeps his role).
+        /// </summary>
+        public int RoleId { get; set; }
     }
 
     /// <summary>
@@ -56,6 +61,22 @@ namespace CatholicConnect.Donor.Infrastructure.Models.Input.Donor
     }
 
     /// <summary>
+    /// Input DTO of Activate / Deactivate of the donor list: a donor of the token's organisation and the status to set.
+    /// </summary>
+    public class DonorStatusDTO
+    {
+        /// <summary>
+        /// Gets or sets the donor whose status changes.
+        /// </summary>
+        public int DonorId { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the donor is active (true: he can sign in to the organisation; false: he cannot).
+        /// </summary>
+        public bool IsActive { get; set; }
+    }
+
+    /// <summary>
     /// Query DTO of the Admin's paged lists without filters (groups: search name, sortBy name or created; rights: search name or e-mail,
     /// sortBy name or email).
     /// </summary>
@@ -78,33 +99,6 @@ namespace CatholicConnect.Donor.Infrastructure.Models.Input.Donor
         /// Gets or sets the last join date listed, or null (not before DateFrom).
         /// </summary>
         public DateTime? DateTo { get; set; }
-    }
-
-    /// <summary>
-    /// One row of a donor access-rights save.
-    /// </summary>
-    public class DonorAccessItemDTO
-    {
-        /// <summary>
-        /// Gets or sets the donor.
-        /// </summary>
-        public int UserId { get; set; }
-
-        /// <summary>
-        /// Gets or sets a value indicating whether the donor may use the Donor app in the organisation.
-        /// </summary>
-        public bool IsDmsAccess { get; set; }
-    }
-
-    /// <summary>
-    /// Input DTO of a donor access-rights save: the rows of one page (1 to 100).
-    /// </summary>
-    public class DonorAccessDTO
-    {
-        /// <summary>
-        /// Gets or sets the rows to save.
-        /// </summary>
-        public List<DonorAccessItemDTO> Items { get; set; } = [];
     }
 
     /// <summary>

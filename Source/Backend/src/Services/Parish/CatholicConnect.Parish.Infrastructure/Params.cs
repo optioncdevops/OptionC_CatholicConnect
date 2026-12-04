@@ -214,6 +214,9 @@ namespace CatholicConnect.Parish.Infrastructure
 
             /// <summary>The description of a parish template (nvarchar(300), CertificateTemplateLimits.DescriptionMaxLength), or NULL.</summary>
             public const string Description = "@Description";
+
+            /// <summary>The server-chosen banner file name of a parish template (nvarchar(255), CertificateTemplateLimits.BannerFileNameMaxLength).</summary>
+            public const string BannerFileName = "@BannerFileName";
         }
 
         /// <summary>

@@ -89,6 +89,15 @@
 }
 
 @theme {
+  /* Aliases the form controls copied from the diocese app use (Donor-only, 2026-12-02); each points at a token of this theme. */
+  --color-background: var(--field);
+  --color-border: var(--line-strong);
+  --color-input: var(--field-border);
+  --color-foreground: var(--fg);
+  --color-foreground-muted: var(--fg-muted);
+  --color-foreground-subtle: var(--fg-subtle);
+  --color-muted: var(--surface-muted);
+  --color-muted-foreground: var(--fg-muted);
   /* Font roles; change a family here only. sans: interface and data. heading: headings and the brand name. display: selective editorial titles. */
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-heading: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;

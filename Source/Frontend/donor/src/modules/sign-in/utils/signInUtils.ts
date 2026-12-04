@@ -1,4 +1,4 @@
-import type { Option } from '@app/components/form'
+import type { Option } from '@app/components/formControls'
 import { NAV_ACTIVE_FOR } from '@app/components/layout/nav'
 import { findActiveNavPath } from '@app/components/layout/navActive'
 import type { MenuEntry } from '@app/types/session'
