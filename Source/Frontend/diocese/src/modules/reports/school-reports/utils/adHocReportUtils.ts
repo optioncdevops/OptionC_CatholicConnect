@@ -17,6 +17,7 @@ import type {
 } from '../types/AdHocReport.types'
 import type { CatalogueReport, ReportRow } from '../types/SchoolReport.types'
 import { AD_HOC_TYPES, isAdHocType } from '../validators/AdHocReport.validator'
+import { toReportHeader } from './reportHeader'
 import { toOptions } from './schoolReportUtils'
 
 /** The title of the ad hoc list page. */
@@ -251,7 +252,7 @@ const adHocCellText = (value: unknown): string => (typeof value === 'string' && 
 export const toAdHocResultTable = (data: LegacyAdHocResults | null | undefined): AdHocResultTable => {
   const columns = (data?.columns ?? [])
     .filter((column) => (column.databaseName ?? '').trim() !== '')
-    .map((column) => ({ key: (column.databaseName ?? '').trim(), header: (column.name ?? '').trim() || (column.databaseName ?? '').trim() }))
+    .map((column) => ({ key: (column.databaseName ?? '').trim(), header: (column.name ?? '').trim() || toReportHeader((column.databaseName ?? '').trim()) }))
   const seen = new Map<string, number>()
   const rows = (data?.rows ?? []).map((record): ReportRow => {
     const cells: Record<string, string> = {}

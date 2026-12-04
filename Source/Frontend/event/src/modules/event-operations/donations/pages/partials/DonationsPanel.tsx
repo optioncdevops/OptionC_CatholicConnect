@@ -14,6 +14,7 @@ import type { Donation } from '../../types/Donation.types'
 import { amountText, remainingToRaise, toDonationQuery } from '../../utils/donationUtils'
 import { DonationModal } from './DonationModal'
 import { PledgesTable } from './PledgesTable'
+import { useEventCurrency } from '@modules/event-context'
 
 /** The tabs of the section: the donations received and the pledges visitors made on the public event page. */
 type DonationTab = 'donations' | 'pledges'
@@ -40,6 +41,7 @@ export interface DonationsPanelProps {
  */
 export function DonationsPanel({ eventId, pageTitle }: DonationsPanelProps) {
   //#region Hooks
+  const currency = useEventCurrency(eventId)
   const access = useFeatureAccess('/donations')
   const remove = useDeleteDonation()
   //#endregion
@@ -76,14 +78,14 @@ export function DonationsPanel({ eventId, pageTitle }: DonationsPanelProps) {
     { id: 'name', header: 'Donor Name', accessorKey: 'name' },
     { id: 'date', header: 'Donation Date', accessorFn: (row) => formatDate(row.donationDate) },
     { id: 'paymentTypeName', header: 'Payment Type', accessorKey: 'paymentTypeName', enableSorting: false },
-    { id: 'amount', header: 'Amount', accessorFn: (row) => amountText(row.amount), meta: { align: 'right' } },
+    { id: 'amount', header: 'Amount', accessorFn: (row) => amountText(row.amount, currency), meta: { align: 'right' } },
     actionsColumn<Donation>((row) => (canChange
       ? [
           { key: 'edit', id: 'menuItemEditDonation', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { setEditing({ kind: 'row', donation: row }) } },
           { key: 'delete', id: 'menuItemDeleteDonation', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } },
         ]
       : [{ key: 'view', id: 'menuItemViewDonation', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { setEditing({ kind: 'row', donation: row }) } }])),
-  ], [canChange])
+  ], [canChange, currency])
   //#endregion
 
   //#region Render
@@ -99,11 +101,11 @@ export function DonationsPanel({ eventId, pageTitle }: DonationsPanelProps) {
       <Show when={tab === 'donations'}>
         <Show when={data}>
           <Grid cols={4} gap={3}>
-            <StatCard label="Total Donations" value={amountText(data?.totalAmount ?? 0)} />
-            <StatCard label="Cash Sponsorships" value={amountText(data?.sponsorshipAmount ?? 0)} />
-            <StatCard label="Funds Raised" value={amountText(data?.fundsRaised ?? 0)} />
+            <StatCard label="Total Donations" value={amountText(data?.totalAmount ?? 0, currency)} />
+            <StatCard label="Cash Sponsorships" value={amountText(data?.sponsorshipAmount ?? 0, currency)} />
+            <StatCard label="Funds Raised" value={amountText(data?.fundsRaised ?? 0, currency)} />
             <Show when={data?.targetAmount !== null && data?.targetAmount !== undefined}>
-              <StatCard label="Still To Raise" value={amountText(remainingToRaise(data?.targetAmount ?? 0, data?.fundsRaised ?? 0))} />
+              <StatCard label="Still To Raise" value={amountText(remainingToRaise(data?.targetAmount ?? 0, data?.fundsRaised ?? 0), currency)} />
             </Show>
           </Grid>
         </Show>

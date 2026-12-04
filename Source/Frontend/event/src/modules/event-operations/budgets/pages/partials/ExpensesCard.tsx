@@ -13,6 +13,7 @@ import type { Expense } from '../../types/Budget.types'
 import { EXPENSE_PAGE_SIZE, amountText, expenseStatusLabel, isPaid, toExpenseQuery } from '../../utils/budgetUtils'
 import { hasBalance } from '../../validators/Budget.validator'
 import { ExpenseModal } from './ExpenseModal'
+import { useEventCurrency } from '@modules/event-context'
 
 export interface ExpensesCardProps {
   eventId: number
@@ -34,6 +35,7 @@ type Editing = { kind: 'none' } | { kind: 'add' } | { kind: 'row'; expense: Expe
  */
 export function ExpensesCard({ eventId, budgetId, balanceAmount, canChange, pageTitle }: ExpensesCardProps) {
   //#region Hooks
+  const currency = useEventCurrency(eventId)
   const remove = useDeleteExpense()
   const { mutate: fetchAttachment, isPending: isDownloading } = useDownloadExpenseAttachment()
   //#endregion
@@ -67,7 +69,7 @@ export function ExpensesCard({ eventId, budgetId, balanceAmount, canChange, page
   //#region Columns
   const columns = useMemo<ColumnDef<Expense>[]>(() => [
     { id: 'name', header: 'Payment For', accessorKey: 'name' },
-    { id: 'amount', header: 'Amount', accessorFn: (row) => amountText(row.amount), meta: { align: 'right' } },
+    { id: 'amount', header: 'Amount', accessorFn: (row) => amountText(row.amount, currency), meta: { align: 'right' } },
     { id: 'status', header: 'Payment Status', accessorFn: (row) => expenseStatusLabel(row), enableSorting: false, cell: ({ row }) => <Badge tone={isPaid(row.original) ? 'success' : 'warning'} dot>{expenseStatusLabel(row.original)}</Badge> },
     { id: 'date', header: 'Payment Date', accessorFn: (row) => formatDate(row.paymentDate) },
     { id: 'attachmentName', header: 'Attachment', accessorFn: (row) => row.attachmentName ?? '-', enableSorting: false },
@@ -94,7 +96,7 @@ export function ExpensesCard({ eventId, budgetId, balanceAmount, canChange, page
       if (canChange) items.push({ key: 'delete', id: 'menuItemDeleteExpense', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', onSelect: () => { setToDelete(row) } })
       return items
     }),
-  ], [canChange, eventId, pageTitle, fetchAttachment])
+  ], [canChange, eventId, pageTitle, fetchAttachment, currency])
   //#endregion
 
   //#region Render

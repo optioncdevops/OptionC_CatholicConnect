@@ -94,7 +94,7 @@ export default function VirtualStorePage() {
   const activeTab = tabs.some((item) => item.key === tab) ? tab : 'overview'
   const tabLabel = tabs.find((item) => item.key === activeTab)?.label
   // Each tab names itself in the header of its card (Categories, Receipts, Orders ...); the Dashboard, the landing tab, keeps the name of the page, and a settings section keeps its own name.
-  const headerTitle = activeTab === 'settings' && settingsSection ? settingsSection : activeTab === 'overview' ? PAGE_TITLE : (typeof tabLabel === 'string' ? tabLabel : PAGE_TITLE)
+  const headerTitle = activeTab === 'settings' && settingsSection ? settingsSection : (typeof tabLabel === 'string' ? tabLabel : PAGE_TITLE)
   //#endregion
 
   //#region Render
@@ -130,13 +130,12 @@ export default function VirtualStorePage() {
           </>
         )}
       />
-      <Text id="txtStoreSubtitle" tone="muted">Manage parish store items, categories, stock and publishing.</Text>
       <ButtonNavbar id="navVirtualStore" ariaLabel="Choose Section" items={tabs} value={activeTab} onChange={changeTab} />
       <TabPanel tabsId="tabsVirtualStore" tabKey={activeTab} tabId={tabs.find((item) => item.key === activeTab)?.id}>
         {activeTab === 'overview' ? <StoreOverviewTab pageTitle={PAGE_TITLE} canOpenSettings={settingsAccess.canRead} canOpenInventory={inventoryAccess.canRead} onSelectTab={changeTab} /> : null}
         {activeTab === 'items' ? <StaffItemsTab pageTitle={PAGE_TITLE} canWrite /> : null}
         {activeTab === 'categories' ? <StaffCategoriesTab pageTitle={PAGE_TITLE} canWrite addRequest={addRequest} /> : null}
-        {activeTab === 'inventory' ? <StoreInventoryTab pageTitle={PAGE_TITLE} canWrite={inventoryAccess.canWrite} initialTab={inventoryOpen.inventoryTab} initialItemId={inventoryOpen.itemId} stockInRequest={stockInRequest} onSubTabChange={setInventorySubTab} /> : null}
+        {activeTab === 'inventory' ? <StoreInventoryTab pageTitle={PAGE_TITLE} canWrite={inventoryAccess.canWrite} initialTab={inventoryOpen.inventoryTab} stockInRequest={stockInRequest} onSubTabChange={setInventorySubTab} /> : null}
         {activeTab === 'sales' ? <StoreSalesTab pageTitle={PAGE_TITLE} /> : null}
         {activeTab === 'orders' ? <StoreOrdersTab pageTitle={PAGE_TITLE} canWrite={ordersAccess.canWrite} /> : null}
         {activeTab === 'delivery' ? <StoreDeliveryTab pageTitle={PAGE_TITLE} canWrite={deliveryAccess.canWrite} addRequest={addRequest} onSubTabChange={setDeliverySubTab} /> : null}

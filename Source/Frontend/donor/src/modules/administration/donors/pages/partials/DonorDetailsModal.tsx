@@ -1,6 +1,6 @@
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Fact, Grid, Heading, Row, Show, Stack } from '@app/components/layout'
-import { Alert, Avatar, Modal, PageSpinner } from '@app/components/ui'
+import { Alert, Avatar, Modal, PageSpinner, SecondaryCard } from '@app/components/ui'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { formatDate } from '@app/utilities/dateFormat'
 import { formatPhoneMask } from '@app/utilities/phoneFormat'
@@ -24,7 +24,7 @@ export function DonorDetailsModal({ donorId, pageTitle, onClose }: DonorDetailsM
   const data = donor.data
 
   return (
-    <Modal id="dlgDonorDetails" open={donorId !== undefined} onClose={onClose} title="Donor Details" size="xl">
+    <Modal id="dlgDonorDetails" open={donorId !== undefined} onClose={onClose} title="Donor Details" size="full">
       <Show when={donor.isLoading}>
         <PageSpinner />
       </Show>
@@ -32,47 +32,49 @@ export function DonorDetailsModal({ donorId, pageTitle, onClose }: DonorDetailsM
         <Alert tone="danger" title={pageTitle}>{errorMessage(donor.error)}</Alert>
       </Show>
       {data && (
-        <Stack gap={6}>
-          <Row gap={4}>
+        <Stack gap={3}>
+          <Row gap={3}>
             <Avatar name={donorName(data)} src={photoUrl} size="lg" />
             <Heading level={3}>{donorName(data)}</Heading>
           </Row>
-          <Grid cols={3}>
-            <Fact id="txtDetailEmail" label="Email" value={data.email} />
-            <Fact id="txtDetailPhoneNumber" label="Phone Number" value={formatPhoneMask(data.phoneNumber)} />
-            <Fact id="txtDetailHomeNumber" label="Home Number" value={formatPhoneMask(data.homeNumber)} />
-            <Fact id="txtDetailWorkNumber" label="Work Number" value={formatPhoneMask(data.workNumber)} />
-            <Fact id="txtDetailGender" label="Gender" value={genderLabel(data.gender)} />
-            <Fact id="txtDetailDateOfBirth" label="Date Of Birth" value={data.dateOfBirth ? formatDate(data.dateOfBirth) : undefined} />
-          </Grid>
-          <Stack gap={3}>
-            <Heading level={4}>Physical Address</Heading>
-            <Fact id="txtDetailPhysicalAddress" label="Address" value={joinFilled([data.physicalAddress1, data.physicalAddress2, data.physicalCity, data.physicalStateName, data.physicalZipCode, data.physicalCountryName])} />
-          </Stack>
-          <Stack gap={3}>
-            <Heading level={4}>Mailing Address</Heading>
-            <Fact
-              id="txtDetailMailingAddress"
-              label="Address"
-              value={data.sameAsPhysicalAddress
-                ? 'Same As Physical Address'
-                : joinFilled([data.mailingAddress1, data.mailingAddress2, data.mailingCity, data.mailingStateName, data.mailingZipCode, data.mailingCountryName])}
-            />
-          </Stack>
-          <Stack gap={3}>
-            <Heading level={4}>Background</Heading>
-            <Grid cols={3}>
-              <Fact id="txtDetailEducationLevel" label="Education Level" value={data.educationLevel} />
-              <Fact id="txtDetailCollegeAttended" label="College Attended" value={data.collegeAttended} />
-              <Fact id="txtDetailHighSchoolAttended" label="High School Attended" value={data.highSchoolAttended} />
-              <Fact id="txtDetailOccupation" label="Occupation" value={data.occupation} />
-              <Fact id="txtDetailInterests" label="Interests" value={data.interests} multiline />
+          <SecondaryCard id="cardDonorPersonalDetails" title="Personal Details">
+            <Grid cols={4} gap={3}>
+              <Fact id="txtDetailEmail" label="Email" value={data.email} />
+              <Fact id="txtDetailPhoneNumber" label="Phone Number" value={formatPhoneMask(data.phoneNumber)} />
+              <Fact id="txtDetailHomeNumber" label="Home Number" value={formatPhoneMask(data.homeNumber)} />
+              <Fact id="txtDetailWorkNumber" label="Work Number" value={formatPhoneMask(data.workNumber)} />
+              <Fact id="txtDetailGender" label="Gender" value={genderLabel(data.gender)} />
+              <Fact id="txtDetailDateOfBirth" label="Date Of Birth" value={data.dateOfBirth ? formatDate(data.dateOfBirth) : undefined} />
             </Grid>
-          </Stack>
-          <Stack gap={3}>
-            <Heading level={4}>My History</Heading>
-            <DonorHistory donor={data} />
-          </Stack>
+          </SecondaryCard>
+          <Grid cols="pair-lg" gap={3}>
+            <SecondaryCard id="cardDonorPhysicalAddress" title="Physical Address">
+              <Fact id="txtDetailPhysicalAddress" label="Address" value={joinFilled([data.physicalAddress1, data.physicalAddress2, data.physicalCity, data.physicalStateName, data.physicalZipCode, data.physicalCountryName])} />
+            </SecondaryCard>
+            <SecondaryCard id="cardDonorMailingAddress" title="Mailing Address">
+              <Fact
+                id="txtDetailMailingAddress"
+                label="Address"
+                value={data.sameAsPhysicalAddress
+                  ? 'Same As Physical Address'
+                  : joinFilled([data.mailingAddress1, data.mailingAddress2, data.mailingCity, data.mailingStateName, data.mailingZipCode, data.mailingCountryName])}
+              />
+            </SecondaryCard>
+          </Grid>
+          <Grid cols="pair-xl" gap={3}>
+            <SecondaryCard id="cardDonorBackground" title="Background">
+              <Grid cols={4} gap={3}>
+                <Fact id="txtDetailEducationLevel" label="Education Level" value={data.educationLevel} />
+                <Fact id="txtDetailCollegeAttended" label="College Attended" value={data.collegeAttended} />
+                <Fact id="txtDetailHighSchoolAttended" label="High School Attended" value={data.highSchoolAttended} />
+                <Fact id="txtDetailOccupation" label="Occupation" value={data.occupation} />
+                <Fact id="txtDetailInterests" label="Interests" value={data.interests} multiline />
+              </Grid>
+            </SecondaryCard>
+            <SecondaryCard id="cardDonorHistory" title="My History">
+              <DonorHistory donor={data} />
+            </SecondaryCard>
+          </Grid>
         </Stack>
       )}
     </Modal>

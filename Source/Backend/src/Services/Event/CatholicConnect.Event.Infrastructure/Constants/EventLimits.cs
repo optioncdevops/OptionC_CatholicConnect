@@ -423,6 +423,24 @@ namespace CatholicConnect.Event.Infrastructure.Constants
         /// <summary>The digits of an e-mail verification code (legacy 6).</summary>
         public const int CodeLength = 6;
 
+        /// <summary>The number of characters of the image captcha of the sign-up.</summary>
+        public const int CaptchaLength = 5;
+
+        /// <summary>The characters the image captcha uses: no 0, 1, 5, B, D, G, I, O, Q, S, Z, which look like another character.</summary>
+        public const string CaptchaCharacters = "2346789ACEFHJKLMNPRTUXY";
+
+        /// <summary>The minutes an image captcha can be answered before it expires.</summary>
+        public const int CaptchaLifetimeMinutes = 5;
+
+        /// <summary>The captchas that can wait for an answer at the same time; past this the oldest is dropped, so the memory is bounded.</summary>
+        public const int CaptchaMaxPending = 5000;
+
+        /// <summary>The length of a captcha identifier (32 hexadecimal characters).</summary>
+        public const int CaptchaIdLength = 32;
+
+        /// <summary>The longest answer a sign-up form may send for the captcha.</summary>
+        public const int CaptchaAnswerMaxLength = 10;
+
         /// <summary>The form of a verification code: six digits.</summary>
         public const string CodePattern = @"^\d{6}$";
 

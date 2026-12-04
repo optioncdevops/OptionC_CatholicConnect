@@ -102,3 +102,6 @@ global using CatholicConnect.Event.Infrastructure.Models.Output.RoleRight;
 global using CatholicConnect.Event.Infrastructure.Interfaces.Role;
 global using CatholicConnect.Event.Infrastructure.Models.Input.Role;
 global using CatholicConnect.Event.Infrastructure.Models.Output.Role;
+global using CatholicConnect.Event.Infrastructure.Interfaces.ParticipantDirectory;
+global using CatholicConnect.Event.Infrastructure.Models.Input.ParticipantDirectory;
+global using CatholicConnect.Event.Infrastructure.Models.Output.ParticipantDirectory;

@@ -58,6 +58,10 @@ export interface SignUpInput {
   stateId: number | null
   zipCode: string | null
   countryId: number | null
+  /** The identifier of the captcha image the form was given (`ParticipantAccount/GetCaptcha`). */
+  captchaId: string | null
+  /** The characters the visitor typed for that image; the API checks them once. */
+  captchaAnswer: string | null
 }
 
 /** The values of the sign-up form; the selects and the optional texts hold `''` when empty. */
@@ -77,6 +81,14 @@ export interface SignUpFormValues {
   countryId: string
   stateId: string
   zipCode: string
+  /** The characters the visitor typed for the captcha image; empty until typed. */
+  captchaAnswer: string
+}
+
+/** A new image captcha (`ParticipantAccount/GetCaptcha`): the identifier to send back with the answer and the image as a data address. */
+export interface CaptchaChallenge {
+  captchaId: string
+  image: string
 }
 
 /** The body of `ParticipantAccount/ChangePassword` and the values of its form. */

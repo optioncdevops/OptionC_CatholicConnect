@@ -12,7 +12,7 @@ namespace CatholicConnect.Event.API.Validators.Authentication
         public SignInDTOValidator()
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
-            RuleFor(input => input.Email).NotEmpty().WithMessage(EventMessages.EmailRequired).MaximumLength(AuthenticationLimits.EmailMaxLength).WithMessage(EventMessages.EmailTooLong).EmailAddress().WithMessage(EventMessages.EmailInvalid);
+            RuleFor(input => input.Email).NotEmpty().WithMessage(EventMessages.EmailRequired).MaximumLength(AuthenticationLimits.EmailAddressMaxLength).WithMessage(EventMessages.EmailTooLong).EmailAddress().WithMessage(EventMessages.EmailInvalid);
             RuleFor(input => input.Password).NotEmpty().WithMessage(EventMessages.PasswordRequired).MaximumLength(AuthenticationLimits.PasswordMaxLength).WithMessage(EventMessages.PasswordTooLong);
         }
     }

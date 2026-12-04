@@ -162,6 +162,26 @@ namespace CatholicConnect.Parish.API.Tests.Validators.StoreInventory
             Assert.Contains(ParishMessages.StoreCountedQuantityInvalid, Messages(validator.Validate(new StoreBulkAdjustmentDTO { Reason = "x", Rows = [new StoreAdjustmentRowDTO { ItemId = 5, CountedQuantity = 100000 }] })));
         }
 
+        /// <summary>The Stock In grid takes one to 200 different items with a quantity of 1 to 99,999, a source of 1 or 2 and a valid key.</summary>
+        [Fact]
+        public void BulkStockIn_Rules()
+        {
+            var validator = new StoreBulkStockInDTOValidator();
+            var rows = Enumerable.Range(1, StoreLimits.AdjustmentRowsMax).Select(id => new StoreStockInRowDTO { ItemId = id, Quantity = 1 }).ToList();
+
+            Assert.True(validator.Validate(new StoreBulkStockInDTO { Rows = rows, SourceType = StoreLimits.SourcePurchase }).IsValid);
+            Assert.True(validator.Validate(new StoreBulkStockInDTO { Rows = rows, SourceType = StoreLimits.SourceDonation, IdempotencyKey = new string('k', StoreLimits.BulkIdempotencyKeyMaxLength) }).IsValid);
+            Assert.Equal([ParishMessages.StoreAdjustmentRowsInvalid], Messages(validator.Validate(new StoreBulkStockInDTO { SourceType = StoreLimits.SourcePurchase })));
+            Assert.Equal(
+                [ParishMessages.StoreAdjustmentRowsInvalid],
+                Messages(validator.Validate(new StoreBulkStockInDTO { SourceType = StoreLimits.SourcePurchase, Rows = [new StoreStockInRowDTO { ItemId = 5, Quantity = 1 }, new StoreStockInRowDTO { ItemId = 5, Quantity = 2 }] })));
+            Assert.Contains(ParishMessages.StoreStockQuantityInvalid, Messages(validator.Validate(new StoreBulkStockInDTO { SourceType = StoreLimits.SourcePurchase, Rows = [new StoreStockInRowDTO { ItemId = 5, Quantity = 0 }] })));
+            Assert.Contains(ParishMessages.StoreStockQuantityInvalid, Messages(validator.Validate(new StoreBulkStockInDTO { SourceType = StoreLimits.SourcePurchase, Rows = [new StoreStockInRowDTO { ItemId = 5, Quantity = 100000 }] })));
+            Assert.Contains(ParishMessages.StoreItemInvalid, Messages(validator.Validate(new StoreBulkStockInDTO { SourceType = StoreLimits.SourcePurchase, Rows = [new StoreStockInRowDTO { ItemId = 0, Quantity = 1 }] })));
+            Assert.Contains(ParishMessages.StoreSourceInvalid, Messages(validator.Validate(new StoreBulkStockInDTO { SourceType = 3, Rows = [new StoreStockInRowDTO { ItemId = 5, Quantity = 1 }] })));
+            Assert.Contains(ParishMessages.StoreIdempotencyKeyInvalid, Messages(validator.Validate(new StoreBulkStockInDTO { SourceType = StoreLimits.SourcePurchase, IdempotencyKey = "bad key", Rows = [new StoreStockInRowDTO { ItemId = 5, Quantity = 1 }] })));
+        }
+
         /// <summary>Every row needs a reason of its own or the reason of the batch.</summary>
         [Fact]
         public void Bulk_EveryRowNeedsAReason()

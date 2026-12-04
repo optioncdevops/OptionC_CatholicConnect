@@ -14,6 +14,31 @@ namespace CatholicConnect.Event.API.Controllers.ParticipantAccount
         #region GET Methods
 
         /// <summary>
+        /// Makes a new image captcha (identifier and image) for the sign-up form. Anonymous on purpose: the sign-up form is shown before a participant has a token.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The sign-up form of the portal.
+        /// Request Flow: Client API GET -> ParticipantAccountController.GetCaptcha() -> IParticipantAccountService.GetCaptchaAsync().
+        /// Validation Details: None.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IParticipantAccountService.GetCaptchaAsync().
+        /// Response Details: Standard ResultArgs holding a CaptchaChallengeResult with status 200, or 429, 500.
+        /// </remarks>
+        /// <returns>The captcha.</returns>
+        /// <response code="200">The captcha identifier and image.</response>
+        /// <response code="429">Too many requests from this address.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [AllowAnonymous]
+        [EnableRateLimiting(PublicRateLimit.CredentialsPolicy)]
+        [HttpGet]
+        [ActionName(ApiActionName.Event.GetCaptcha)]
+        [SwaggerOperation(Summary = EventSwaggerOperationDocs.ParticipantAccount.GetCaptchaSummary, Description = EventSwaggerOperationDocs.ParticipantAccount.GetCaptchaDescription)]
+        public async Task<IActionResult> GetCaptcha()
+        {
+            return ApiResultArgs(await service.GetCaptchaAsync(), APIHttpType.HttpGet);
+        }
+
+        /// <summary>
         /// Returns the profile of the signed-in participant.
         /// </summary>
         /// <remarks>
@@ -53,11 +78,14 @@ namespace CatholicConnect.Event.API.Controllers.ParticipantAccount
         /// </remarks>
         /// <param name="input">The sign-up form.</param>
         /// <returns>The neutral outcome.</returns>
-        /// <response code="201">Registration received (also when the e-mail address already has an account); sign in next.</response>
+        /// <response code="201">Registration received; sign in next.</response>
         /// <response code="400">The body is invalid.</response>
+        /// <response code="409">The e-mail address already has an account.</response>
+        /// <response code="422">The captcha check failed.</response>
+        /// <response code="429">Too many sign-ups from this address in the last minute (RateLimit:SignUpPermitLimit, 5 by default).</response>
         /// <response code="500">Internal server error occurred.</response>
         [AllowAnonymous]
-        [EnableRateLimiting(PublicRateLimit.CredentialsPolicy)]
+        [EnableRateLimiting(PublicRateLimit.SignUpPolicy)]
         [HttpPost]
         [ActionName(ApiActionName.Event.SignUp)]
         [SwaggerOperation(Summary = EventSwaggerOperationDocs.ParticipantAccount.SignUpSummary, Description = EventSwaggerOperationDocs.ParticipantAccount.SignUpDescription)]

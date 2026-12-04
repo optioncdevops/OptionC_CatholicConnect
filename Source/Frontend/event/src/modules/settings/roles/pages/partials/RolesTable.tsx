@@ -15,7 +15,7 @@ import { toRoleQuery } from '../../utils/roleUtils'
 const ROLE_REASONS = Object.freeze({
   eventManager: 'The event manager role cannot be changed.',
   readOnly: 'Your role has read-only access.',
-  inUse: 'A Role That Staff Still Hold Cannot Be Deleted.',
+  inUse: 'A role that staff still hold cannot be deleted.',
 })
 
 export interface RolesTableProps {

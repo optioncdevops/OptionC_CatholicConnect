@@ -11,6 +11,7 @@ import { shortenText } from '@app/utilities/valueConvert'
 import { useDeletePledge, usePledgeList } from '../../hooks/useDonations'
 import type { Pledge } from '../../types/Donation.types'
 import { amountText, pledgeName, toDonationQuery } from '../../utils/donationUtils'
+import { useEventCurrency } from '@modules/event-context'
 
 interface PledgesTableProps {
   /** The event whose pledges are shown. */
@@ -31,6 +32,7 @@ const MESSAGE_PREVIEW_LENGTH = 60
  */
 export function PledgesTable({ eventId, pageTitle, canWrite }: PledgesTableProps) {
   //#region Hooks
+  const currency = useEventCurrency(eventId)
   const remove = useDeletePledge()
   //#endregion
 
@@ -63,7 +65,7 @@ export function PledgesTable({ eventId, pageTitle, canWrite }: PledgesTableProps
   const columns = useMemo<ColumnDef<Pledge>[]>(() => [
     { id: 'name', header: 'Name', accessorFn: (row) => pledgeName(row) },
     { id: 'email', header: 'Email', accessorKey: 'email', enableSorting: false },
-    { id: 'amount', header: 'Pledged Amount', accessorFn: (row) => amountText(row.amount), meta: { align: 'right' } },
+    { id: 'amount', header: 'Pledged Amount', accessorFn: (row) => amountText(row.amount, currency), meta: { align: 'right' } },
     { id: 'message', header: 'Message', accessorFn: (row) => shortenText(row.message, MESSAGE_PREVIEW_LENGTH) || '-', enableSorting: false },
     { id: 'date', header: 'Pledged On', accessorFn: (row) => formatUtcDateTime(row.createdAt) },
     ...(canChange
@@ -71,7 +73,7 @@ export function PledgesTable({ eventId, pageTitle, canWrite }: PledgesTableProps
           { key: 'delete', id: 'menuItemDeletePledge', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } },
         ])]
       : []),
-  ], [canChange])
+  ], [canChange, currency])
   //#endregion
 
   //#region Render
@@ -83,7 +85,7 @@ export function PledgesTable({ eventId, pageTitle, canWrite }: PledgesTableProps
       </Show>
       <Show when={data}>
         <Grid cols={4} gap={3}>
-          <StatCard label="Total Pledged" value={amountText(data?.totalAmount ?? 0)} />
+          <StatCard label="Total Pledged" value={amountText(data?.totalAmount ?? 0, currency)} />
         </Grid>
       </Show>
       <PrimaryCard id="sectionPledges" title="Pledges" flush>

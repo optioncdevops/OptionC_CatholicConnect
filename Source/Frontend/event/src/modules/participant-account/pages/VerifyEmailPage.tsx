@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormRequiredNote, FormSection, FormTextField } from '@app/components/form'
@@ -11,6 +11,7 @@ import { useParticipantSession } from '@modules/participant-session'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useSendCode, useVerifyEmail } from '../hooks/useAccount'
 import type { VerifyEmailFormValues } from '../types/Account.types'
+import { toReturnState } from '../utils/accountUtils'
 import { ACCOUNT_FIELD_LIMITS, verifyEmailSchema } from '../validators/Account.validator'
 
 const PAGE_TITLE = 'Verify Email'
@@ -19,6 +20,7 @@ const PAGE_TITLE = 'Verify Email'
 export default function VerifyEmailPage() {
   //#region Hooks
   const navigate = useNavigate()
+  const location = useLocation()
   const user = useParticipantSession((s) => s.user)
   const sendCode = useSendCode()
   const verify = useVerifyEmail()
@@ -44,7 +46,8 @@ export default function VerifyEmailPage() {
     setFormError(undefined)
     try {
       notify.result(PAGE_TITLE, await verify.mutateAsync(values))
-      void navigate('/my-events')
+      const back = toReturnState(location.state)
+      void navigate(back.from ?? '/my-events', { state: back.fromState })
     } catch (e) {
       setFormError(errorMessage(e))
     }

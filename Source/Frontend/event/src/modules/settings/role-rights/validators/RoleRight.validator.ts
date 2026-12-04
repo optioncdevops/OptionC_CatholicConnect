@@ -9,7 +9,7 @@ export const ROLE_RIGHT_MESSAGES = Object.freeze({
   rightsRequired: 'At least one page right is required.',
   featureInvalid: 'Page is not valid.',
   accessInvalid: 'Access Must Be None, Read Only Or Read/Write.',
-  duplicate: 'A Page Appears More Than Once.',
+  duplicate: 'A page appears more than once.',
 } as const)
 
 /** The body of the save: a role, at least one page right, each access 0 to 2 and no page twice (`RoleRightDTOValidator` on the server). */

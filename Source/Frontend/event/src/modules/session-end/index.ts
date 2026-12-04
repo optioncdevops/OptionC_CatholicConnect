@@ -1,0 +1,1 @@
+export { revokeTokenOnSignOut } from './revokeOnSignOut'

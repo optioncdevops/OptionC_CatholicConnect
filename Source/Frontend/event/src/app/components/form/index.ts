@@ -1,4 +1,5 @@
 export * from './AddressLinesField'
+export * from './CaptchaField'
 export * from './bound'
 export * from './Choice'
 export * from './DateRangeField'
