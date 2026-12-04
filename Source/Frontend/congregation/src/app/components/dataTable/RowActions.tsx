@@ -47,14 +47,14 @@ export function actionsColumn<T>(items: (row: T) => RowActionItem[], rowLabel?: 
           {direct.map((item) => {
             const reason = item.disabled ? item.disabledReason : undefined
             const name = [who ? `${item.label} ${who}` : item.label, reason].filter(Boolean).join(', ')
-            const button = <IconButton key={item.key} id={item.id ? `${item.id}${suffix}` : undefined} label={name} tone={toneOf(item)} size="sm" icon={item.icon} disabled={item.disabled} onClick={item.onSelect} />
+            const button = <IconButton key={item.key} id={item.id ? `${item.id}${suffix}` : undefined} label={name} tone={toneOf(item)} size="xs" icon={item.icon} disabled={item.disabled} onClick={item.onSelect} />
             return reason ? <Tooltip key={item.key} content={reason}>{button}</Tooltip> : button
           })}
           {overflow.length > 0 && (
             <MenuDropdown
               id={rowId ? `${rowId}Menu` : undefined}
               items={overflow}
-              render={(props) => <IconButton id={rowId ? `${rowId}Actions` : undefined} label={who ? `More Actions For ${who}` : 'More Actions'} size="sm" icon={<MoreHorizontal className="size-4" />} {...props} />}
+              render={(props) => <IconButton id={rowId ? `${rowId}Actions` : undefined} label={who ? `More Actions For ${who}` : 'More Actions'} size="xs" icon={<MoreHorizontal className="size-4" />} {...props} />}
             />
           )}
         </div>

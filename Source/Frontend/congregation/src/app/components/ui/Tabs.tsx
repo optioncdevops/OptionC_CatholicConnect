@@ -90,7 +90,7 @@ export function Tabs<K extends string>({ id, items, value, onChange, wrap, class
             disabled={item.disabled}
             onClick={() => { onChange(item.key) }}
             className={cn(
-              '-mb-px inline-flex items-center gap-2 rounded-t-lg border px-4 py-2.5 text-[0.9375rem] font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-40 motion-reduce:transition-none',
+              '-mb-px inline-flex items-center gap-1.5 rounded-t-md border px-3 py-1 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-40 motion-reduce:transition-none',
               active
                 ? 'border-line-strong border-b-surface bg-surface text-primary-700 shadow-[inset_0_3px_0_0_var(--color-primary-600)] dark:text-primary-300 dark:shadow-[inset_0_3px_0_0_var(--color-primary-400)]'
                 : 'border-line bg-surface-muted text-fg-muted hover:border-line-strong hover:bg-surface hover:text-fg',

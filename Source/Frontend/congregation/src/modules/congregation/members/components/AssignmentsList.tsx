@@ -133,7 +133,8 @@ export function AssignmentsList({ pageTitle, member, canManage }: AssignmentsLis
         <Select id={`filter${idPart}AssignmentKind`} label="Kind" placeholder="All" clearable searchable={false} options={[...ASSIGNMENT_KIND_OPTIONS]} value={assignmentKind} onChange={(value) => { setAssignmentKind(value); resetPage() }} />
         <Select id={`filter${idPart}AssignmentStatus`} label="Status" placeholder="All" clearable searchable={false} options={[...ASSIGNMENT_STATUS_FILTER_OPTIONS]} value={status} onChange={(value) => { setStatus(value); resetPage() }} />
         <Select id={`filter${idPart}AssignmentApproval`} label="Approval" placeholder="All" clearable searchable={false} options={[...APPROVAL_STATUS_OPTIONS]} value={approval} onChange={(value) => { setApproval(value); resetPage() }} />
-        <Show when={canManage}>
+        {/* On Assignments, Add Assignment sits on the right of the page title (PageHeader actions); a member's tab keeps it beside its filter. */}
+        <Show when={canManage && !showMember}>
           <FilterAction>
             <Button id={`btnAdd${idPart}Assignment`} startIcon={<Icon as={Plus} />} onClick={() => { void navigate(MEMBER_PATHS.addAssignment, { state: member ? { memberId: member.id, tab: 'assignments' } : {} }) }}>Add Assignment</Button>
           </FilterAction>
@@ -143,6 +144,7 @@ export function AssignmentsList({ pageTitle, member, canManage }: AssignmentsLis
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
       <DataTable
+        level={showMember ? 'primary' : 'secondary'}
         id={`tbl${idPart}Assignments`}
         columns={columns}
         data={data?.items ?? []}
