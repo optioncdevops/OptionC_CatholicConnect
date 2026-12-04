@@ -103,9 +103,14 @@ export default function DashboardPage() {
       <Text id="txtDashboardPeriod" tone="muted" size="sm">{filterHint ? `Figures cover: ${periodText} · ${filterHint}` : `Figures cover: ${periodText}`}</Text>
       <CardGrid>
         <DashboardKpiRow data={data} finance={finance} />
-        <CardCell span="7"><DashboardSchedule cards={scheduleCards(data.cards)} /></CardCell>
+        <Show when={data.access.events}>
+          <CardCell span="7"><DashboardSchedule cards={scheduleCards(data.cards)} /></CardCell>
+        </Show>
         <CardCell span="5"><DashboardActionCenter data={data} completingId={completeTask.isPending ? completeTask.variables.id : undefined} onComplete={setTaskToComplete} /></CardCell>
-        <CardCell span="5"><DonutPanel id="crdDashboardStatus" title="Event Status" description={`Events by status · ${periodText}`} data={statusSlices(data)} centerLabel="Events" /></CardCell>
+        <Show when={data.access.events}>
+          <CardCell span="5"><DonutPanel id="crdDashboardStatus" title="Event Status" description={`Events by status · ${periodText}`} data={statusSlices(data)} centerLabel="Events" /></CardCell>
+        </Show>
+        <Show when={data.access.finance}>
         {finance.length === 0
           ? <CardCell span="7"><BarsPanel id="crdDashboardFinance0" title="Financial Collection" description={`Bookings, donations and sponsorships · ${periodText}`} rows={[]} empty={{ title: 'No Income Yet', description: 'Confirmed bookings, donations and cash sponsorships appear here by currency.' }} /></CardCell>
           : finance.map((row) => (
@@ -119,8 +124,11 @@ export default function DashboardPage() {
                 />
               </CardCell>
             ))}
-        <CardCell span="6"><ProgressPanel id="crdDashboardReadiness" title="Event Readiness" description="Checklist completion of the ongoing and upcoming events" rows={readinessRows(data.cards, data.tasks)} empty={{ title: 'No Events To Show', description: 'Checklist progress appears here for ongoing and upcoming events.' }} /></CardCell>
-        <Show when={campaigns.length > 0}>
+        </Show>
+        <Show when={data.access.events}>
+          <CardCell span="6"><ProgressPanel id="crdDashboardReadiness" title="Event Readiness" description="Checklist completion of the ongoing and upcoming events" rows={readinessRows(data.cards, data.tasks)} empty={{ title: 'No Events To Show', description: 'Checklist progress appears here for ongoing and upcoming events.' }} /></CardCell>
+        </Show>
+        <Show when={data.access.events && campaigns.length > 0}>
           <CardCell span="6"><ProgressPanel id="crdDashboardCampaigns" title="Fundraising Progress" description="Amount raised against each target; above 100% the target is exceeded" rows={campaigns} labelWidth={280} empty={{ title: 'No Fundraising Events' }} /></CardCell>
         </Show>
       </CardGrid>

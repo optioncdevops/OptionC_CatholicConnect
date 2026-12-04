@@ -30,6 +30,8 @@ namespace CatholicConnect.Event.API.Validators.Participant
             RuleFor(input => input.ZipCode).Must(zip => zip!.Trim().Length <= ParticipantLimits.ZipCodeMaxLength).WithMessage(EventMessages.ParticipantZipCodeTooLong).When(input => !string.IsNullOrWhiteSpace(input.ZipCode));
             RuleFor(input => input.StateId).GreaterThan(0).WithMessage(EventMessages.ParticipantPlaceInvalid).When(input => input.StateId is not null);
             RuleFor(input => input.CountryId).GreaterThan(0).WithMessage(EventMessages.ParticipantPlaceInvalid).When(input => input.CountryId is not null);
+            RuleFor(input => input.CaptchaId).NotEmpty().WithMessage(EventMessages.CaptchaFailed).MaximumLength(ParticipantLimits.CaptchaIdLength).WithMessage(EventMessages.CaptchaFailed);
+            RuleFor(input => input.CaptchaAnswer).NotEmpty().WithMessage(EventMessages.CaptchaFailed).MaximumLength(ParticipantLimits.CaptchaAnswerMaxLength).WithMessage(EventMessages.CaptchaFailed);
         }
     }
 

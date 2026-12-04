@@ -75,10 +75,11 @@ namespace CatholicConnect.Event.Application.Tests.Services.Dashboard
         }
 
         private readonly FakeDashboardRepository _repository = new();
+        private readonly FakeAuthenticationRepository _access = new() { AccessRight = (int)AccessRight.ReadWrite };
 
         private DashboardService Service(UserContextData? user = null)
         {
-            return new DashboardService(_repository, user ?? TestUsers.SignedIn(), NullLogger<DashboardService>.Instance);
+            return new DashboardService(_repository, _access, user ?? TestUsers.SignedIn(), NullLogger<DashboardService>.Instance);
         }
 
         [Fact]
@@ -179,6 +180,118 @@ namespace CatholicConnect.Event.Application.Tests.Services.Dashboard
             Assert.DoesNotContain("database", result.StatusMessage, StringComparison.OrdinalIgnoreCase);
         }
 
+        [Fact]
+        public async Task GetDashboardAsync_RoleWithAllRights_KeepsEveryPartAndFlagsThemOn()
+        {
+            _repository.Dashboard = FullDashboard();
+
+            var result = await Service().GetDashboardAsync(new DashboardQueryDTO());
+
+            var dashboard = Assert.IsType<DashboardResult>(result.ResultData);
+            Assert.True(dashboard.Access.Events && dashboard.Access.Orders && dashboard.Access.Attendees && dashboard.Access.Finance && dashboard.Access.Tasks && dashboard.Access.Speakers && dashboard.Access.Sponsors);
+            Assert.Equal(12, dashboard.TotalEvents);
+            Assert.Single(dashboard.Revenue);
+            Assert.Single(dashboard.Cards);
+        }
+
+        [Fact]
+        public async Task GetDashboardAsync_RoleWithoutEventsOrMoneyRights_GetsNoEventCountsNoFinanceAndNoSchedule()
+        {
+            _access.AccessRight = (int)AccessRight.Deny;
+            _repository.Dashboard = FullDashboard();
+
+            var result = await Service().GetDashboardAsync(new DashboardQueryDTO());
+
+            var dashboard = Assert.IsType<DashboardResult>(result.ResultData);
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.False(dashboard.Access.Events || dashboard.Access.Orders || dashboard.Access.Attendees || dashboard.Access.Finance || dashboard.Access.Tasks || dashboard.Access.Speakers || dashboard.Access.Sponsors);
+            Assert.Equal(0, dashboard.TotalEvents);
+            Assert.Equal(0, dashboard.UpcomingEvents);
+            Assert.Equal(0, dashboard.ConfirmedBookings);
+            Assert.Equal(0, dashboard.PendingBookings);
+            Assert.Equal(0, dashboard.TotalAttendees);
+            Assert.Equal(0, dashboard.OverdueTasks);
+            Assert.Equal(0, dashboard.TotalSpeakers);
+            Assert.Equal(0, dashboard.TotalSponsors);
+            Assert.Empty(dashboard.Revenue);
+            Assert.Empty(dashboard.Income);
+            Assert.Empty(dashboard.NextEvents);
+            Assert.Empty(dashboard.Tasks);
+            Assert.Empty(dashboard.Cards);
+        }
+
+        [Fact]
+        public async Task GetDashboardAsync_EventsRightOnly_KeepsTheEventsAndEmptiesFinanceAndCardAmounts()
+        {
+            _access.AccessRight = (int)AccessRight.Deny;
+            _access.RightsByFeature[(int)EventFeature.Events] = (int)AccessRight.ReadOnly;
+            _repository.Dashboard = FullDashboard();
+
+            var result = await Service().GetDashboardAsync(new DashboardQueryDTO());
+
+            var dashboard = Assert.IsType<DashboardResult>(result.ResultData);
+            Assert.True(dashboard.Access.Events);
+            Assert.False(dashboard.Access.Finance);
+            Assert.Equal(12, dashboard.TotalEvents);
+            Assert.Single(dashboard.NextEvents);
+            Assert.Empty(dashboard.Revenue);
+            Assert.Empty(dashboard.Income);
+            var card = Assert.Single(dashboard.Cards);
+            Assert.Equal(0m, card.CollectedAmount);
+            Assert.Null(card.TargetAmount);
+            Assert.Empty(card.Speakers);
+            Assert.Empty(card.Sponsors);
+        }
+
+        [Theory]
+        [InlineData((int)EventFeature.Budgets)]
+        [InlineData((int)EventFeature.Donations)]
+        [InlineData((int)EventFeature.InKindGifts)]
+        public async Task GetDashboardAsync_AnyMoneyRight_OpensTheFinanceFigures(int feature)
+        {
+            _access.AccessRight = (int)AccessRight.Deny;
+            _access.RightsByFeature[feature] = (int)AccessRight.ReadOnly;
+            _repository.Dashboard = FullDashboard();
+
+            var result = await Service().GetDashboardAsync(new DashboardQueryDTO());
+
+            var dashboard = Assert.IsType<DashboardResult>(result.ResultData);
+            Assert.True(dashboard.Access.Finance);
+            Assert.Single(dashboard.Revenue);
+            Assert.Single(dashboard.Income);
+            Assert.Equal(0, dashboard.TotalEvents);
+        }
+
+        private static DashboardResult FullDashboard()
+        {
+            return new DashboardResult
+            {
+                TotalEvents = 12,
+                OngoingEvents = 1,
+                UpcomingEvents = 3,
+                PastEvents = 8,
+                ConfirmedBookings = 1,
+                PendingBookings = 2,
+                TotalAttendees = 1,
+                OverdueTasks = 4,
+                PendingTasks = 5,
+                TotalSpeakers = 3,
+                TotalSponsors = 2,
+                Revenue = [new DashboardRevenueResult { CurrencyCode = "USD", Amount = 12184m }],
+                Income = [new DashboardIncomeResult { CurrencyCode = "USD", DonationAmount = 50m, SponsorAmount = 25m }],
+                NextEvents = [new DashboardEventResult { Id = 7, Name = "Retreat" }],
+                Tasks = [new DashboardTaskResult { Id = 9, EventId = 7, EventName = "Retreat", Title = "Book The Hall", IsOverdue = true }],
+                Cards =
+                [
+                    new DashboardCardResult
+                    {
+                        Id = 7, Name = "Retreat", Phase = "Ongoing", IsFundRaising = true, TargetAmount = 5000m, CollectedAmount = 1250m, CurrencyCode = "USD",
+                        Sponsors = [new DashboardCardSponsorResult { EventId = 7, Id = 1, Name = "Parish Council" }],
+                        Speakers = [new DashboardCardSpeakerResult { EventId = 7, Id = 2, Name = "Maria Santos" }]
+                    }
+                ]
+            };
+        }
         [Fact]
         public async Task GetCalendarAsync_SignedInUser_ReturnsTheEntries()
         {

@@ -136,6 +136,38 @@ namespace CatholicConnect.Event.API.Tests.Controllers
         {
             return Task.FromResult(0);
         }
+
+        /// <summary>Not used by the access tests.</summary>
+        /// <param name="validFromUtc">Ignored.</param>
+        /// <returns>Zero.</returns>
+        public Task<int> SetTokenCutoffAsync(DateTime validFromUtc)
+        {
+            return Task.FromResult(0);
+        }
+
+        /// <summary>Not used by the access tests.</summary>
+        /// <param name="email">Ignored.</param>
+        /// <returns>Zero (not locked).</returns>
+        public Task<int> GetSignInLockSecondsAsync(string email)
+        {
+            return Task.FromResult(0);
+        }
+
+        /// <summary>Not used by the access tests.</summary>
+        /// <param name="email">Ignored.</param>
+        /// <returns>Zero (not locked).</returns>
+        public Task<int> RecordSignInFailureAsync(string email)
+        {
+            return Task.FromResult(0);
+        }
+
+        /// <summary>Not used by the access tests.</summary>
+        /// <param name="email">Ignored.</param>
+        /// <returns>A completed task.</returns>
+        public Task ClearSignInFailuresAsync(string email)
+        {
+            return Task.CompletedTask;
+        }
     }
 
     /// <summary>

@@ -29,6 +29,55 @@ namespace CatholicConnect.Event.Application.Tests.Services.Authentication
         }
 
         [Fact]
+        public async Task SignInAsync_FiveWrongPasswords_LocksTheAddressEvenForTheRightPassword()
+        {
+            _repository.Lookup = Account();
+            var service = Service(TestUsers.Anonymous());
+            for (int attempt = 1; attempt < AuthenticationLimits.SignInMaxFailures; attempt++)
+            {
+                var failed = await service.SignInAsync(new SignInDTO { Email = "user@example.org", Password = "Wrong!Passw0rd" });
+                Assert.Equal(ErrorCodes.UnAuthorized, failed.StatusCode);
+                Assert.Equal(EventMessages.SignInFailed, failed.StatusMessage);
+            }
+
+            var locking = await service.SignInAsync(new SignInDTO { Email = "user@example.org", Password = "Wrong!Passw0rd" });
+            var afterLock = await service.SignInAsync(new SignInDTO { Email = "user@example.org", Password = Password });
+
+            string expected = string.Format(System.Globalization.CultureInfo.InvariantCulture, EventMessages.SignInLockedOut, "15 minutes");
+            Assert.Equal(ErrorCodes.Forbidden, locking.StatusCode);
+            Assert.Equal(expected, locking.StatusMessage);
+            Assert.Equal(ErrorCodes.Forbidden, afterLock.StatusCode);
+            Assert.Equal(expected, afterLock.StatusMessage);
+            Assert.Null(afterLock.ResultData);
+        }
+
+        [Fact]
+        public async Task SignInAsync_LockedUnknownEmail_AnswersLikeALockedAccountWithoutLookingTheAccountUp()
+        {
+            _repository.LockSeconds = 61;
+
+            var result = await Service(TestUsers.Anonymous()).SignInAsync(new SignInDTO { Email = "nobody@example.org", Password = Password });
+
+            Assert.Equal(ErrorCodes.Forbidden, result.StatusCode);
+            Assert.Equal(string.Format(System.Globalization.CultureInfo.InvariantCulture, EventMessages.SignInLockedOut, "2 minutes"), result.StatusMessage);
+            Assert.Null(_repository.SignInPassword);
+        }
+
+        [Fact]
+        public async Task SignInAsync_RightPasswordAfterSomeFailures_ClearsTheCount()
+        {
+            _repository.Lookup = Account();
+            var service = Service(TestUsers.Anonymous());
+            await service.SignInAsync(new SignInDTO { Email = "user@example.org", Password = "Wrong!Passw0rd" });
+
+            var result = await service.SignInAsync(new SignInDTO { Email = "user@example.org", Password = Password });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.True(_repository.FailuresCleared);
+            Assert.Equal(0, _repository.FailureCount);
+        }
+
+        [Fact]
         public async Task SignInAsync_UnknownEmail_ReturnsUnAuthorizedWithSignInFailed()
         {
             var result = await Service().SignInAsync(new SignInDTO { Email = "nobody@example.org", Password = Password });
@@ -260,6 +309,31 @@ namespace CatholicConnect.Event.Application.Tests.Services.Authentication
             Assert.Equal(EventMessages.PasswordChanged, result.StatusMessage);
             Assert.Same(input, _repository.PasswordChange);
             Assert.Equal("N3w!Password", _repository.AccountPassword);
+        }
+
+        [Fact]
+        public async Task ChangePasswordAsync_Changed_EndsOlderTokensAndReturnsAFreshToken()
+        {
+            _repository.Lookup = Account();
+            var before = DateTime.UtcNow.AddSeconds(-1);
+
+            var result = await Service().ChangePasswordAsync(new ChangePasswordDTO { CurrentPassword = Password, NewPassword = "N3w!Password", ConfirmPassword = "N3w!Password" });
+
+            Assert.NotNull(_repository.TokenCutoff);
+            Assert.True(_repository.TokenCutoff >= before);
+            Assert.Equal(0, _repository.TokenCutoff.Value.Ticks % TimeSpan.TicksPerSecond);
+            var session = Assert.IsType<SignInResult>(result.ResultData);
+            Assert.False(string.IsNullOrEmpty(session.Token));
+        }
+
+        [Fact]
+        public async Task ChangePasswordAsync_WrongCurrentPassword_LeavesTheTokensAlone()
+        {
+            _repository.Lookup = Account();
+
+            await Service().ChangePasswordAsync(new ChangePasswordDTO { CurrentPassword = "Wrong!Passw0rd", NewPassword = "N3w!Password", ConfirmPassword = "N3w!Password" });
+
+            Assert.Null(_repository.TokenCutoff);
         }
 
         [Theory]

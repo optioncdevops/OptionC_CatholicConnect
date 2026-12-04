@@ -131,3 +131,12 @@ export const QUESTION_TYPE = Object.freeze({ text: 1, radio: 2, dropdown: 3, dat
 
 /** The values of a radio button or dropdown question: the comma separated options, trimmed, without blanks. */
 export const questionOptionValues = (options: string | null): string[] => (options ?? '').split(',').map((value) => value.trim()).filter((value) => value !== '')
+
+/** Legacy greetings were stored with a field label in front ("Headline : ..."); the public page shows only the text the organiser wrote (QA D63). */
+export const stripGreetingLabel = (text: string | null | undefined): string => (text ?? '').replace(/^\s*(?:headline|message)\s*:\s*/i, '').trim()
+
+/** The description to show under About This Event: empty when it only repeats the headline or the message already shown above it (QA D63). */
+export const aboutText = (description: string | null | undefined, shown: string[]): string => {
+  const text = (description ?? '').trim()
+  return shown.some((part) => part !== '' && part.toLowerCase() === text.toLowerCase()) ? '' : text
+}

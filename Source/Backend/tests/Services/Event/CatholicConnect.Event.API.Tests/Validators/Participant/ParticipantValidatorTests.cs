@@ -18,7 +18,9 @@ namespace CatholicConnect.Event.API.Tests.Validators.Participant
                 Phone = "5551234567",
                 AddressLine1 = "12 Main Street",
                 City = "Springfield",
-                ZipCode = "62704"
+                ZipCode = "62704",
+                CaptchaId = "0123456789abcdef0123456789abcdef",
+                CaptchaAnswer = "AB234"
             };
         }
 
@@ -30,6 +32,41 @@ namespace CatholicConnect.Event.API.Tests.Validators.Participant
         private static string[] VerifyMessages(string code)
         {
             return [.. new VerifyEmailDTOValidator().Validate(new VerifyEmailDTO { Code = code }).Errors.Select(error => error.ErrorMessage)];
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData("   ")]
+        [InlineData("0123456789abcdef0123456789abcdef0")]
+        public void SignUp_CaptchaId_IsRequiredAndAtMost32Characters(string? id)
+        {
+            var input = Valid();
+            input.CaptchaId = id;
+
+            Assert.Equal([EventMessages.CaptchaFailed], SignUpMessages(input));
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData("   ")]
+        [InlineData("ABCDEFGHIJK")]
+        public void SignUp_CaptchaAnswer_IsRequiredAndAtMostTenCharacters(string? answer)
+        {
+            var input = Valid();
+            input.CaptchaAnswer = answer;
+
+            Assert.Equal([EventMessages.CaptchaFailed], SignUpMessages(input));
+        }
+
+        [Fact]
+        public void SignUp_CaptchaAnswerOfTheMaximumLength_IsAccepted()
+        {
+            var input = Valid();
+            input.CaptchaAnswer = new string('A', ParticipantLimits.CaptchaAnswerMaxLength);
+
+            Assert.Empty(SignUpMessages(input));
         }
 
         [Fact]

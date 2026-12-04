@@ -98,3 +98,7 @@ Script `612_Parish_CertificateTemplate.sql` (612, not 602: `origin/dev_instituti
 - Data layer: `StoredProcedure.CertificateTemplateManage`, `Params.CertificateTemplate` (`SacramentType`, `TemplateId`, `SourceTemplateId`, `Description`; the parish, `Name` and the updater from `Params.Common`). The Report API has its own copy of the procedure name and its parameters (`../Report/database.md` section 3).
 
 Next free script number: **643** (642 is the certificate designer, 2026-12-01, numbered 628 until the merge of `dev` on 2026-12-02, when `dev`'s Event scripts took 628 to 634 and its ParishAcutis scripts 635 to 641; 602 to 606 are `dev`'s CFR Sync scripts; 613 to 616 are the parish pastors scripts; 617 to 626 are `dev`'s Congregation and Institutions scripts; 627 the Classic and Modern rows, renumbered from 617 on 2026-12-01 when `dev` was merged).
+
+## Virtual Store: bulk Stock In (2026-12-03, script 690, not yet applied)
+
+Table type `Parish.StoreStockInType` (ItemId, Quantity); procedure `Parish.usp_StoreInventory_StockInBulk` (called by `StockInBulkAsync`). Script 690 is numbered above the "next free" figure given earlier in this note (643); check the real next number before adding a script.

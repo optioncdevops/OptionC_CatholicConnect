@@ -18,6 +18,7 @@ export const PROFILE_MESSAGES = Object.freeze({
   newPasswordWeak: 'New password must contain an upper-case letter, a lower-case letter, a digit and a special character.',
   confirmPasswordRequired: 'Confirm password is required.',
   confirmPasswordMismatch: 'New password and confirm password do not match.',
+  newPasswordSameAsCurrent: 'New password must be different from the current password.',
 } as const)
 
 /** The hint of the change password card. */
@@ -52,5 +53,6 @@ export const changePasswordSchema = z
     confirmPassword: z.string().trim().min(1, PROFILE_MESSAGES.confirmPasswordRequired),
   })
   .superRefine((values, ctx) => {
+    if (values.newPassword !== '' && values.newPassword === values.currentPassword) ctx.addIssue({ code: 'custom', path: ['newPassword'], message: PROFILE_MESSAGES.newPasswordSameAsCurrent })
     if (values.confirmPassword !== '' && values.confirmPassword !== values.newPassword) ctx.addIssue({ code: 'custom', path: ['confirmPassword'], message: PROFILE_MESSAGES.confirmPasswordMismatch })
   })

@@ -12,8 +12,11 @@ namespace CatholicConnect.Event.Application.Tests.Services
         /// <summary>Gets or sets the password of the account as the database would decrypt it; null when the account has none.</summary>
         public string? AccountPassword { get; set; }
 
-        /// <summary>Gets or sets the access right answered by GetAccessRightAsync.</summary>
+        /// <summary>Gets or sets the access right answered by GetAccessRightAsync for a page without an entry in RightsByFeature.</summary>
         public int AccessRight { get; set; }
+
+        /// <summary>Gets the access right of single pages (feature id to right); a page without an entry gets AccessRight.</summary>
+        public Dictionary<int, int> RightsByFeature { get; } = [];
 
         /// <summary>Gets or sets a value indicating whether every call throws.</summary>
         public bool Throws { get; set; }
@@ -26,6 +29,47 @@ namespace CatholicConnect.Event.Application.Tests.Services
 
         /// <summary>Gets the input of the last ChangePasswordAsync call.</summary>
         public ChangePasswordDTO? PasswordChange { get; private set; }
+
+        /// <summary>Gets or sets the seconds the e-mail address is locked; 0 when it is not.</summary>
+        public int LockSeconds { get; set; }
+
+        /// <summary>Gets the wrong passwords counted so far, as Event.SignInThrottle would hold them.</summary>
+        public int FailureCount { get; private set; }
+
+        /// <summary>Gets a value indicating whether ClearSignInFailuresAsync was called.</summary>
+        public bool FailuresCleared { get; private set; }
+
+        /// <summary>Returns the configured lock.</summary>
+        /// <param name="email">Ignored.</param>
+        /// <returns>The seconds still locked.</returns>
+        public Task<int> GetSignInLockSecondsAsync(string email)
+        {
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(LockSeconds);
+        }
+
+        /// <summary>Counts one wrong password and locks the address when the limit of AuthenticationLimits is reached, as the procedure does.</summary>
+        /// <param name="email">Ignored.</param>
+        /// <returns>The seconds the address is locked after this failure.</returns>
+        public Task<int> RecordSignInFailureAsync(string email)
+        {
+            FailureCount++;
+            if (FailureCount >= AuthenticationLimits.SignInMaxFailures)
+            {
+                LockSeconds = (int)TimeSpan.FromMinutes(AuthenticationLimits.SignInLockMinutes).TotalSeconds;
+            }
+
+            return Task.FromResult(LockSeconds);
+        }
+
+        /// <summary>Forgets the wrong passwords.</summary>
+        /// <param name="email">Ignored.</param>
+        /// <returns>A completed task.</returns>
+        public Task ClearSignInFailuresAsync(string email)
+        {
+            FailureCount = 0;
+            FailuresCleared = true;
+            return Task.CompletedTask;
+        }
 
         /// <summary>Records the password and returns the configured look-up, with PasswordMatches set as the procedure would set it.</summary>
         /// <param name="email">Ignored.</param>
@@ -55,12 +99,12 @@ namespace CatholicConnect.Event.Application.Tests.Services
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Lookup);
         }
 
-        /// <summary>Returns the configured access right.</summary>
-        /// <param name="featureId">Ignored.</param>
+        /// <summary>Returns the access right configured for the page, or the general one.</summary>
+        /// <param name="featureId">The page asked for.</param>
         /// <returns>The configured access right.</returns>
         public Task<int> GetAccessRightAsync(int featureId)
         {
-            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(AccessRight);
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(RightsByFeature.GetValueOrDefault(featureId, AccessRight));
         }
 
         /// <summary>Records the input and changes the password only when the current one is right, as the procedure does.</summary>
@@ -82,6 +126,18 @@ namespace CatholicConnect.Event.Application.Tests.Services
             }
 
             return Task.FromResult(matches ? 1 : 0);
+        }
+
+        /// <summary>Gets the cut-off passed to SetTokenCutoffAsync; null when it was not called.</summary>
+        public DateTime? TokenCutoff { get; private set; }
+
+        /// <summary>Records the cut-off.</summary>
+        /// <param name="validFromUtc">The cut-off.</param>
+        /// <returns>One.</returns>
+        public Task<int> SetTokenCutoffAsync(DateTime validFromUtc)
+        {
+            TokenCutoff = validFromUtc;
+            return Task.FromResult(1);
         }
 
         /// <summary>Gets the user id of the last GetAccountByIdAsync call.</summary>

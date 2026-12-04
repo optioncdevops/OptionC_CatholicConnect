@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type InputHTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactNode, type Ref } from 'react'
 import { CalendarDays, Clock, Eye, EyeOff, Hash, Link, Lock, Mail, Phone, Search } from '@app/components/icons/fontAwesome'
 import { cn } from '@app/utilities/cn'
+import { formatDate } from '@app/utilities/dateFormat'
 import { applyInputFormat, type InputFormat } from '@app/utilities/inputFormat'
 import { DatePickerPopup } from './DatePickerPopup'
 import { TimePickerPopup } from './TimePickerPopup'
@@ -52,7 +53,7 @@ const PICKER_TYPES: ReadonlySet<string> = new Set(['date', 'datetime-local', 'ti
  * Single-line input: text, email, tel, url, search, number, date, time, datetime-local and password (with a show / hide toggle).
  * It forwards `register()` props, so it works with react-hook-form directly; `FormTextField` in `bound.tsx` is the Controller version.
  */
-export function TextField({ label, hint, error, hideLabel, startIcon: startIconProp, endAdornment, startSymbol, endSymbol, inputFormat, type = 'text', id, required, ref, size = 'md', action, onChange, onClick, onKeyDown, onKeyUp, onBlur, maxLength, inputMode, ...rest }: TextFieldProps) {
+export function TextField({ label, hint, error, hideLabel, startIcon: startIconProp, endAdornment, startSymbol, endSymbol, inputFormat, type = 'text', id, required, ref, size = 'md', action, onChange, onClick, onKeyDown, onKeyUp, onBlur, maxLength, inputMode, value, ...rest }: TextFieldProps) {
   const autoId = useId()
   const fieldId = id ?? autoId
   const [shown, setShown] = useState(false)
@@ -63,6 +64,10 @@ export function TextField({ label, hint, error, hideLabel, startIcon: startIconP
   const isPicker = PICKER_TYPES.has(type)
   const isDate = type === 'date'
   const isTime = type === 'time'
+  const locked = Boolean(rest.readOnly) || Boolean(rest.disabled)
+  /** A date field shows the one app-wide form (`1 Dec 2026`, never the browser's `12/01/2026`); the value it holds stays `yyyy-MM-dd`. */
+  const isoValue = typeof value === 'string' ? value : ''
+  const shownValue = isDate ? (isoValue === '' ? '' : formatDate(isoValue)) : value
   const [times, setTimes] = useState<{ value: string; min?: string; max?: string; step?: number; up: boolean } | null>(null)
   const wrapRef = useRef<HTMLDivElement>(null)
   const inputEl = useRef<HTMLInputElement | null>(null)
@@ -79,7 +84,7 @@ export function TextField({ label, hint, error, hideLabel, startIcon: startIconP
     if (calendar) { setCalendar(null); return }
     const rect = input.getBoundingClientRect()
     const below = window.innerHeight - rect.bottom
-    setCalendar({ value: input.value, min: input.min || undefined, max: input.max || undefined, up: below < 340 && rect.top > below })
+    setCalendar({ value: isoValue, min: input.min || undefined, max: input.max || undefined, up: below < 340 && rect.top > below })
   }
   /** A time field opens the app's own hour and minute list; its parts take effect at once and the list closes from Done, outside or Escape. */
   const toggleTimes = (input: HTMLInputElement) => {
@@ -103,7 +108,7 @@ export function TextField({ label, hint, error, hideLabel, startIcon: startIconP
   // The browser opens its calendar only from its small button; a click anywhere in the field opens it here.
   const openPicker = (e: MouseEvent<HTMLInputElement>) => {
     onClick?.(e)
-    if (!isPicker || e.currentTarget.readOnly || e.currentTarget.disabled) return
+    if (!isPicker || locked) return
     if (isDate) toggleCalendar(e.currentTarget)
     else if (isTime) toggleTimes(e.currentTarget)
     else e.currentTarget.showPicker()
@@ -116,7 +121,9 @@ export function TextField({ label, hint, error, hideLabel, startIcon: startIconP
         <input
           ref={ref}
           id={fieldId}
-          type={isPassword && shown ? 'text' : type}
+          type={isPassword && shown ? 'text' : isDate ? 'text' : type}
+          readOnly={isDate || rest.readOnly}
+          value={shownValue}
           required={required}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy(fieldId, error, shownHint)}
@@ -125,7 +132,7 @@ export function TextField({ label, hint, error, hideLabel, startIcon: startIconP
           inputMode={inputFormat && inputFormat !== 'alphanumeric' ? 'numeric' : inputMode}
           onChange={(e) => { if (inputFormat) e.target.value = applyInputFormat(inputFormat, e.target.value); onChange?.(e) }}
           onClick={openPicker}
-          onKeyDown={(e) => { trackCaps(e); onKeyDown?.(e); if ((isDate || isTime) && e.altKey && e.key === 'ArrowDown' && !e.currentTarget.readOnly && !e.currentTarget.disabled) { e.preventDefault(); if (isDate) toggleCalendar(e.currentTarget); else toggleTimes(e.currentTarget) } }}
+          onKeyDown={(e) => { trackCaps(e); onKeyDown?.(e); if (isDate && !locked && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggleCalendar(e.currentTarget) } else if ((isDate || isTime) && e.altKey && e.key === 'ArrowDown' && !locked) { e.preventDefault(); if (isDate) toggleCalendar(e.currentTarget); else toggleTimes(e.currentTarget) } }}
           onKeyUp={(e) => { trackCaps(e); onKeyUp?.(e) }}
           onBlur={(e) => { setCapsLock(false); onBlur?.(e) }}
           {...rest}

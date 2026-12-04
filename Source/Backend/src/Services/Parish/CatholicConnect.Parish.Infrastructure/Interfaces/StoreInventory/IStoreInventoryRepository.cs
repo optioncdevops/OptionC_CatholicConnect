@@ -118,6 +118,21 @@ namespace CatholicConnect.Parish.Infrastructure.Interfaces.StoreInventory
         Task<StoreStockPostResult> StockInAsync(StoreStockInDTO input);
 
         /// <summary>
+        /// Posts the Stock In of many items in one transaction.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Save the Stock In grid.
+        /// Request Flow: IStoreInventoryService.SaveBulkStockInAsync() -> IStoreInventoryRepository.StockInBulkAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only.
+        /// Business Logic: Passes the parish, UserContextData.UserId and the rows as Parish.StoreStockInType; the procedure posts one Stock In for each item or none.
+        /// Repository Interaction: Runs StoredProcedure.StoreInventoryStockInBulk through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The outcome row: the number of items stocked in, or a StoreSaveStatus.
+        /// </remarks>
+        /// <param name="input">The rows, source, day, reference, notes and key.</param>
+        /// <returns>The outcome.</returns>
+        Task<StoreStockPostResult> StockInBulkAsync(StoreBulkStockInDTO input);
+
+        /// <summary>
         /// Posts a Stock Out.
         /// </summary>
         /// <remarks>

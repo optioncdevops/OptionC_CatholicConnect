@@ -12,6 +12,13 @@ namespace CatholicConnect.Event.API.Tests.Controllers
             return Record(nameof(GetProfileAsync), 0, 0);
         }
 
+        /// <summary>Records GetCaptchaAsync.</summary>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetCaptchaAsync()
+        {
+            return Record(nameof(GetCaptchaAsync), 0, 0);
+        }
+
         /// <summary>Records SignUpAsync.</summary>
         /// <param name="input">The sign-up form.</param>
         /// <returns>The configured answer.</returns>

@@ -160,7 +160,7 @@ INSERT INTO dbo.Organizations (OrganizationName, IsEMSAccess, IsDMSAccess, DMSSt
 DECLARE @E int = CAST(SCOPE_IDENTITY() AS int);
 INSERT INTO dbo.UserDetails (OrgId, MasterUserId, FirstName, LastName, Email, PasswordEncrypted, CreatedDate, CreatedBy, IsEMSAccess, EMSRoleId, IsDeleted) VALUES
  (@A, 0, 'E2E', 'Admin',    '$($mail.admin)',  @pm, GETDATE(), 0, 1, 2, 0),
- (@A, 0, 'E2E', 'Staff',    '$($mail.staff)',  @po, GETDATE(), 0, 0, 0, 0),
+ (@A, 0, 'E2E', 'Staff',    '$($mail.staff)',  @po, GETDATE(), 0, 1, 2, 0),
  (@A, 0, 'E2E', 'Inactive', '$($mail.off)',    @po, GETDATE(), 0, 0, 0, 1),
  (@B, 0, 'E2E', 'AdminB',   '$($mail.admin2)', @pm, GETDATE(), 0, 1, 2, 0),
  (@D, 0, 'E2E', 'MgrD',     '$($mail.mgrD)',   @pm, GETDATE(), 0, 1, 2, 0),
@@ -762,9 +762,9 @@ SELECT 'ok';
     $r2 = Invoke-Api 'GET' 'Event' 'GetEventOptions' '' $null $mgrDToken
     $r3 = Invoke-Api 'POST' 'Authentication' 'SignIn' '' @{ email = $mail.mgrD; password = $passMgr } ''
     Add-Case 'ED-E3' 'A token issued while the licence was valid is refused after the licence ends (list and options); a new sign-in is refused too' 'before 200; after 403 and 403; sign-in 403' "before=$($r0.Status) after=$($r1.Status)/$($r2.Status) signin=$($r3.Status)" ($r0.Status -eq 200 -and $r1.Status -eq 403 -and $r2.Status -eq 403 -and $r3.Status -eq 403)
-    # ED-E4: a legacy account with IsEMSAccess 0 can be a coordinator of the organisation (the coordinator is any live user of the organisation)
-    $coordStaff = [int](Get-Scalar "SELECT CoordinatorUserId FROM dbo.Event WHERE Id = $evJ")
-    Add-Case 'ED-E4' 'A live legacy account without EMS access is a valid coordinator of the organisation' "event Json has coordinator $staffId (E2E Staff, IsEMSAccess 0)" "coordinator $coordStaff" ($coordStaff -eq $staffId)
+    # ED-E4 (replaced 2026-12-03, defect D41, script 675): only the staff of the organisation can be a coordinator; a live account without EMS access is refused
+    $r = Invoke-Api 'POST' 'Event' 'SaveEvent' '' (Event-Body "$prefix Coord NoEms" $locId $catId $plannedId $noemsId $d3 $d3) $adminToken
+    Add-Case 'ED-E4' 'A live legacy account without EMS access is not a valid coordinator (staff only)' '422 The selected coordinator is not valid.' "$($r.Status) $($r.Message)" ($r.Status -eq 422 -and $r.Message -eq 'The selected coordinator is not valid.')
     #endregion
 
     #region Final sweep: delete every remaining image of this run through the API (reopened event first is already done) and check the files

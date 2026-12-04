@@ -117,7 +117,7 @@ export function PhotoGalleryPanel({ eventId, pageTitle }: PhotoGalleryPanelProps
         id="dlgDeletePhoto"
         open={toDelete !== null}
         title="Delete Photo"
-        message="This Photo Will Be Removed From The Gallery Of This Event. This Cannot Be Undone."
+        message="This photo will be removed from the gallery of this event. This cannot be undone."
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}
