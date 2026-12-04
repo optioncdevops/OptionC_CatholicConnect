@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { ExternalLink } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
-import { Icon, PrimaryCard } from '@app/components/ui'
+import { Icon, PrimaryCard, SecondaryCard } from '@app/components/ui'
 import { toPascalCase } from '@app/utilities/valueConvert'
 import type { ReportColumn, ReportLink, ReportRow } from '../types/SchoolReport.types'
 
@@ -17,6 +17,8 @@ export interface ReportTableCardProps {
   /** The report a row opens, with the row action's label. */
   link?: ReportLink
   onOpenLink?: (row: ReportRow) => void
+  /** True inside a `PagePanel` (the table takes the next card level down, F-28); false for a table that stands on the page. */
+  nested?: boolean
 }
 
 /**
@@ -24,7 +26,7 @@ export interface ReportTableCardProps {
  * search, so the table holds the whole answer and pages, sorts, searches and exports it in the browser (client mode). The columns come
  * from the answer, so they are built here from the column list.
  */
-export function ReportTableCard({ id, title, columns, rows, loading, exportFileName, link, onOpenLink }: ReportTableCardProps) {
+export function ReportTableCard({ id, title, columns, rows, loading, exportFileName, link, onOpenLink, nested = false }: ReportTableCardProps) {
   //#region Columns
   const tableColumns = useMemo<ColumnDef<ReportRow>[]>(() => [
     ...columns.map((column): ColumnDef<ReportRow> => ({ id: column.key, header: column.header, accessorFn: (row) => row.cells[column.key] ?? '' })),
@@ -38,7 +40,7 @@ export function ReportTableCard({ id, title, columns, rows, loading, exportFileN
   const table = (
     <DataTable
       id={`tbl${toPascalCase(id)}`}
-      level={title ? 'secondary' : 'primary'}
+      level={nested ? (title ? 'tertiary' : 'secondary') : (title ? 'secondary' : 'primary')}
       columns={tableColumns}
       data={rows}
       getRowId={(row) => row.key}
@@ -48,6 +50,8 @@ export function ReportTableCard({ id, title, columns, rows, loading, exportFileN
       emptyDescription="The school system returned no rows for these filters."
     />
   )
-  return title ? <PrimaryCard id={`section${toPascalCase(id)}`} title={title} flush>{table}</PrimaryCard> : table
+  if (!title) return table
+  const sectionId = `section${toPascalCase(id)}`
+  return nested ? <SecondaryCard id={sectionId} title={title} flush>{table}</SecondaryCard> : <PrimaryCard id={sectionId} title={title} flush>{table}</PrimaryCard>
   //#endregion
 }
