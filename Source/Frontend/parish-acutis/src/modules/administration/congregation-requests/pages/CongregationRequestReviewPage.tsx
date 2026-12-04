@@ -6,8 +6,8 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { FormActions, Select, type Option } from '@app/components/formControls'
-import { Fact, Grid, PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, Icon, PageSpinner, PrimaryCard } from '@app/components/ui'
+import { Fact, Grid, PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
+import { Alert, Badge, Button, ConfirmDialog, Icon, PageSpinner, SecondaryCard } from '@app/components/ui'
 import { useDebounce } from '@app/hooks/useDebounce'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { appConfig } from '@app/config/app.config'
@@ -18,11 +18,12 @@ import type { SimilarCongregation } from '../types/CongregationRequest.types'
 import { CONGREGATION_REQUEST_PATHS, CONGREGATION_REQUEST_STATUS_TONE, DIOCESAN_RIGHT, MEN_TYPE, PENDING_STATUS, clericalLabel, requestIdFromState, requestStatusLabel, requestTypeLabel, rightLabel, statedFormLabel, statedRightLabel } from '../utils/congregationRequestUtils'
 import RejectRequestModal from './partials/RejectRequestModal'
 
-const PAGE_TITLE = 'Congregation Request'
+/** The same title as the list and its menu entry (as Diocese Details and Parish Details), so the page keeps its name when a request is opened. */
+const PAGE_TITLE = 'Congregation Requests'
 
 /**
- * The review of one request (`/congregation-request`, the id in `location.state`): the request, the similar congregations already in the
- * master, then Approve As New, Link To Existing (a congregation of the same type, picked from the master) or Reject (with a note).
+ * The review of one request (`/congregation-request`, the id in `location.state`), all in one page panel under the title: the request, the similar congregations already in the
+ * master, then Approve As New, Link To Existing (a congregation of the same type, picked from the master) or Reject (with a note), in the panel's footer bar.
  */
 export default function CongregationRequestReviewPage() {
   //#region Hooks
@@ -101,59 +102,63 @@ export default function CongregationRequestReviewPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <PrimaryCard id="cardRequest" title={request.name} actions={<Badge tone={CONGREGATION_REQUEST_STATUS_TONE[request.status]} dot>{requestStatusLabel(request.status)}</Badge>}>
-        <Grid cols={3}>
-          <Fact id="txtDiocese" label="Diocese" value={request.dioceseName} />
-          <Fact id="txtType" label="Type" value={requestTypeLabel(request.congregationType)} />
-          <Fact id="txtCanonicalRight" label="Canonical Right" value={statedRightLabel(request.canonicalRight)} />
-          <Show when={request.canonicalRight === DIOCESAN_RIGHT}>
-            <Fact id="txtHomeDiocese" label="Home Diocese" value={request.dioceseName} />
-          </Show>
-          <Fact id="txtInstituteForm" label="Form" value={statedFormLabel(request.instituteForm)} />
-          <Show when={request.congregationType === MEN_TYPE}>
-            <Fact id="txtClerical" label="Clerical Or Lay" value={clericalLabel(request.isClerical)} />
-          </Show>
-          <Fact id="txtAbbreviation" label="Abbreviation" value={request.abbreviation} />
-          <Fact id="txtProvinceName" label="Province" value={request.provinceName} />
-          <Fact id="txtWebsite" label="Website" value={request.website} />
-          <Fact id="txtRequestedBy" label="Requested By" value={request.requestedByName} />
-          <Fact id="txtRequestedOn" label="Requested On" value={formatDate(request.requestedAt)} />
-          <Fact id="txtReviewedOn" label="Reviewed On" value={formatDate(request.reviewedAt)} />
-          <Fact id="txtCongregation" label="Congregation" value={request.congregationName} />
-        </Grid>
-        <Stack gap={4}>
-          <Fact id="txtNotes" label="Notes" value={request.notes} multiline />
-          <Show when={request.reviewNote}>
-            <Fact id="txtReviewNote" label="Review Note" value={request.reviewNote} multiline />
-          </Show>
-        </Stack>
-      </PrimaryCard>
+      <PagePanel footer={actionBar}>
+        <SecondaryCard id="cardRequest" title={request.name} actions={<Badge tone={CONGREGATION_REQUEST_STATUS_TONE[request.status]} dot>{requestStatusLabel(request.status)}</Badge>}>
+          <Stack gap={4}>
+            <Grid cols={3}>
+              <Fact id="txtDiocese" label="Diocese" value={request.dioceseName} />
+              <Fact id="txtType" label="Type" value={requestTypeLabel(request.congregationType)} />
+              <Fact id="txtCanonicalRight" label="Canonical Right" value={statedRightLabel(request.canonicalRight)} />
+              <Show when={request.canonicalRight === DIOCESAN_RIGHT}>
+                <Fact id="txtHomeDiocese" label="Home Diocese" value={request.dioceseName} />
+              </Show>
+              <Fact id="txtInstituteForm" label="Form" value={statedFormLabel(request.instituteForm)} />
+              <Show when={request.congregationType === MEN_TYPE}>
+                <Fact id="txtClerical" label="Clerical Or Lay" value={clericalLabel(request.isClerical)} />
+              </Show>
+              <Fact id="txtAbbreviation" label="Abbreviation" value={request.abbreviation} />
+              <Fact id="txtProvinceName" label="Province" value={request.provinceName} />
+              <Fact id="txtWebsite" label="Website" value={request.website} />
+              <Fact id="txtRequestedBy" label="Requested By" value={request.requestedByName} />
+              <Fact id="txtRequestedOn" label="Requested On" value={formatDate(request.requestedAt)} />
+              <Fact id="txtReviewedOn" label="Reviewed On" value={formatDate(request.reviewedAt)} />
+              <Fact id="txtCongregation" label="Congregation" value={request.congregationName} />
+            </Grid>
+            <Stack gap={4}>
+              <Fact id="txtNotes" label="Notes" value={request.notes} multiline />
+              <Show when={request.reviewNote}>
+                <Fact id="txtReviewNote" label="Review Note" value={request.reviewNote} multiline />
+              </Show>
+            </Stack>
+          </Stack>
+        </SecondaryCard>
 
-      <DataTable
-        id="tblSimilarCongregations"
-        columns={columns}
-        data={similar ?? []}
-        getRowId={(row) => String(row.id)}
-        searchable={false}
-        emptyTitle="No Similar Congregations"
-        emptyDescription="No congregation of this type in the master has a similar name or the same abbreviation."
-        footer={canReview ? undefined : actionBar}
-      />
+        <DataTable
+          id="tblSimilarCongregations"
+          columns={columns}
+          data={similar ?? []}
+          getRowId={(row) => String(row.id)}
+          searchable={false}
+          emptyTitle="No Similar Congregations"
+          emptyDescription="No congregation of this type in the master has a similar name or the same abbreviation."
+          level="secondary"
+        />
 
-      <Show when={canReview}>
-        <PrimaryCard id="cardLinkToExisting" title="Link To Existing" footer={actionBar}>
-          <Select
-            id="ddlLinkCongregation"
-            label="Congregation"
-            placeholder="Select congregation"
-            value={linkId}
-            loading={linkOptions.isFetching}
-            options={pickerOptions}
-            onSearch={setLinkSearch}
-            onChange={selectLink}
-          />
-        </PrimaryCard>
-      </Show>
+        <Show when={canReview}>
+          <SecondaryCard id="cardLinkToExisting" title="Link To Existing">
+            <Select
+              id="ddlLinkCongregation"
+              label="Congregation"
+              placeholder="Select congregation"
+              value={linkId}
+              loading={linkOptions.isFetching}
+              options={pickerOptions}
+              onSearch={setLinkSearch}
+              onChange={selectLink}
+            />
+          </SecondaryCard>
+        </Show>
+      </PagePanel>
 
       <ConfirmDialog
         id="dlgApproveRequest"
