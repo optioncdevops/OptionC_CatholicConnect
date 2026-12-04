@@ -98,7 +98,8 @@ export function EventImagesCard({ eventId, images, locked, pageTitle }: EventIma
         id="dlgDeleteEventImage"
         open={toDelete !== null}
         title="Delete Cover Image"
-        message={toDelete ? `${toDelete.fileName} will be deleted. This cannot be undone.` : ''}
+        message="Are you sure to delete this Cover Image? This cannot be undone."
+        recordName={toDelete?.fileName}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

@@ -108,6 +108,7 @@ export default function CommitmentListPage() {
         open={toDelete !== null}
         title="Delete Commitment"
         message={COMMITMENT_MESSAGES.deleteQuestion}
+        recordName={toDelete?.eventName}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

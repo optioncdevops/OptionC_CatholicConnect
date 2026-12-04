@@ -36,6 +36,7 @@ export function useUnsavedChangesGuard({ dirty, submitting = false }: UnsavedCha
       message="You have changes that are not saved. If you leave now, they will be lost."
       confirmLabel="Leave"
       cancelLabel="Stay On Page"
+      answers="labels"
       onConfirm={() => { blocker.proceed() }}
       onCancel={() => { blocker.reset() }}
     />

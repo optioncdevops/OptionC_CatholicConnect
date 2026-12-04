@@ -1,8 +1,12 @@
+import { Plus } from '@app/components/icons/fontAwesome'
+import { useNavigate } from 'react-router-dom'
 import { PageHeader, Stack } from '@app/components/layout'
 import { PORTAL_PATHS } from '@app/components/layout/nav'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { usePortalRole } from '@app/hooks/usePortalRole'
+import { Button, Icon } from '@app/components/ui'
 import { AssignmentsList } from '../components/AssignmentsList'
+import { MEMBER_PATHS } from '../utils/memberUtils'
 
 const PAGE_TITLE = 'Assignments'
 
@@ -12,15 +16,21 @@ const PAGE_TITLE = 'Assignments'
  */
 export default function AssignmentListPage() {
   //#region Hooks
+  const navigate = useNavigate()
   const access = useFeatureAccess(PORTAL_PATHS.assignments)
   const role = usePortalRole()
+  const canManage = access.canWrite && role.isProvincial
   //#endregion
 
   //#region Render
   return (
     <Stack gap={6}>
-      <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <AssignmentsList pageTitle={PAGE_TITLE} canManage={access.canWrite && role.isProvincial} />
+      <PageHeader
+        id="txtPageTitle"
+        title={PAGE_TITLE}
+        actions={canManage ? <Button id="btnAddAssignment" startIcon={<Icon as={Plus} />} onClick={() => { void navigate(MEMBER_PATHS.addAssignment, { state: {} }) }}>Add Assignment</Button> : undefined}
+      />
+      <AssignmentsList pageTitle={PAGE_TITLE} canManage={canManage} />
     </Stack>
   )
   //#endregion

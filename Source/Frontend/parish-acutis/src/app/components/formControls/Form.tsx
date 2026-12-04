@@ -197,11 +197,11 @@ function cancelFirst(children: ReactNode): ReactNode[] {
  * `bar` (the default, for a form page) is the Unified Directory action bar (a bar that follows the sections of a form is drawn by `Form` as the footer of the card, `footer`, inside the panel): the buttons centred (the status stays at the left edge, above the buttons on a phone), running to the edges of the page's
  * main card (it undoes the card's padding, so use it only as the last child of a form on a page), and sticky to the bottom of the window while the fields scroll. `inline` is the plain centred row for a dialog, a sign-in style page or a card inside a page.
  */
-export function FormActions({ children, status, variant = 'bar' }: { children: ReactNode; /** Where the person stands (unsaved changes, saved): at the start of the bar, with the buttons at the end. Left out, a form that passes `dirty` to `Form` gets the shared `FormStatus`. */ status?: ReactNode; variant?: 'bar' | 'footer' | 'inline' }) {
+export function FormActions({ children, status, variant = 'bar', align = 'end' }: { children: ReactNode; /** Where the person stands (unsaved changes, saved): at the start of the bar, with the buttons at the end. Left out, a form that passes `dirty` to `Form` gets the shared `FormStatus`. */ status?: ReactNode; variant?: 'bar' | 'footer' | 'inline'; /** Where an `inline` row outside a dialog puts its buttons: `end` (the default) or `center` (a card that stands in a page panel, as the page bars; the Profile Change Password card, 2026-12-04). */ align?: 'end' | 'center' }) {
   const { tracked } = useContext(FormStateContext)
   const inModal = useModalLayout()
   // In a dialog's body the inline row takes the dialog's footer band (the EventGive / Donor look, 2026-12-04); elsewhere it stays at the end of its card.
-  if (variant === 'inline') return <div className={cn('flex flex-wrap items-center gap-2', inModal ? MODAL_ACTION_BAND : 'justify-end')}>{inModal ? inActionOrder(children) : cancelFirst(children)}</div>
+  if (variant === 'inline') return <div className={cn('flex flex-wrap items-center gap-2', inModal ? MODAL_ACTION_BAND : align === 'center' ? 'justify-center' : 'justify-end')}>{inModal ? inActionOrder(children) : cancelFirst(children)}</div>
   // The buttons of a page bar are the standard size (36 px) unless the page chose one.
   const large = (node: ReactNode): ReactNode => {
     if (!isValidElement<{ size?: string; children?: ReactNode }>(node)) return node

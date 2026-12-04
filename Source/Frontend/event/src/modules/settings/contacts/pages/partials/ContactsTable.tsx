@@ -107,7 +107,7 @@ export function ContactsTable({ canChange, pageTitle }: ContactsTableProps) {
         id="dlgDeleteContact"
         open={toDelete !== null}
         title="Delete Contact"
-        message={toDelete ? `The contact ${contactName(toDelete)} will be deleted. This cannot be undone.` : ''}
+        message="Are you sure to delete this Contact? This cannot be undone."
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

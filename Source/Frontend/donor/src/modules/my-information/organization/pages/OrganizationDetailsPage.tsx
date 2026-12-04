@@ -111,9 +111,10 @@ export default function OrganizationDetailsPage() {
         id="dlgAnswerOrganization"
         open={answer !== null}
         title={answer?.accept ? 'Join Organization' : 'Reject Organization'}
-        message={answer?.accept ? 'Do You Want To Join This Organization?' : 'Do You Want To Reject This Organization?'}
+        message={answer?.accept ? 'Are you sure to join this Organization?' : 'Are you sure to reject this Organization?'}
+        recordName={answer?.membership.organizationName}
         confirmLabel={answer?.accept ? 'Join' : 'Reject'}
-        tone={answer?.accept ? 'primary' : 'danger'}
+        tone={answer?.accept ? 'primary' : 'warning'}
         loading={respond.isPending}
         onConfirm={confirmAnswer}
         onCancel={() => { setAnswer(null) }}

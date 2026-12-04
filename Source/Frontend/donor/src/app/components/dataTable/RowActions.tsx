@@ -14,8 +14,8 @@ export interface RowActionItem extends MenuItemDef {
   disabledReason?: string
 }
 
-/** The icon button tone of a menu item: a destructive item is red, every other one takes the brand colour. */
-const toneOf = (item: MenuItemDef): NonNullable<IconButtonProps['tone']> => (item.tone === 'danger' ? 'danger' : 'primary')
+/** The icon button tone of a row action: every icon, a destructive one included, takes the theme primary colour (owner request 2026-12-04); the "..." menu keeps the red item text. */
+const ROW_ACTION_TONE: NonNullable<IconButtonProps['tone']> = 'primary'
 
 /**
  * The actions column (`DataTable` always places it first) whose icon buttons are built per row (view, edit, delete ...). An item without an icon, or the items beyond
@@ -26,9 +26,9 @@ const toneOf = (item: MenuItemDef): NonNullable<IconButtonProps['tone']> => (ite
  * Each button is named by its action only ("View", "Edit", "Delete"), in its label and tooltip (Donor owner rule, 2026-11-25: no row name added).
  * A disabled item with a `disabledReason` adds the reason to its name and shows it in a tooltip.
  * `maxDirect` raises the number of icon buttons shown before the "..." menu (default 4) for a page whose rows must show every action.
- * `header` shows a visible column title ("Action"); left out, the title is read by a screen reader only.
+ * `header` is the visible column title, "Actions" by default (owner request 2026-12-04, as in Event, Parish Acutis and Congregation); an empty text leaves a title read by a screen reader only.
  */
-export function actionsColumn<T>(items: (row: T) => RowActionItem[], maxDirect: number = DEFAULT_MAX_DIRECT_ACTIONS, header?: string): ColumnDef<T> {
+export function actionsColumn<T>(items: (row: T) => RowActionItem[], maxDirect: number = DEFAULT_MAX_DIRECT_ACTIONS, header: string = 'Actions'): ColumnDef<T> {
   return {
     id: 'actions',
     header: () => (header ? <span>{header}</span> : <span className="sr-only">Actions</span>),
@@ -48,14 +48,14 @@ export function actionsColumn<T>(items: (row: T) => RowActionItem[], maxDirect: 
             const reason = item.disabled ? item.disabledReason : undefined
             // Only the action's own name (View, Edit, Delete): owner rule 2026-11-25, as the menu items.
             const name = [item.label, reason].filter(Boolean).join(', ')
-            const button = <IconButton key={item.key} id={item.id ? `${item.id}${suffix}` : undefined} label={name} tone={toneOf(item)} size="xs" icon={item.icon} disabled={item.disabled} onClick={item.onSelect} />
+            const button = <IconButton key={item.key} id={item.id ? `${item.id}${suffix}` : undefined} label={name} tone={ROW_ACTION_TONE} size="xs" icon={item.icon} disabled={item.disabled} onClick={item.onSelect} />
             return reason ? <Tooltip key={item.key} text={reason}>{button}</Tooltip> : button
           })}
           {overflow.length > 0 && (
             <MenuDropdown
               id={rowId ? `${rowId}Menu` : undefined}
               items={overflow}
-              render={(props) => <IconButton id={rowId ? `${rowId}Actions` : undefined} label="More Actions" size="xs" icon={<MoreHorizontal className="size-4" />} {...props} />}
+              render={(props) => <IconButton id={rowId ? `${rowId}Actions` : undefined} label="More Actions" tone={ROW_ACTION_TONE} size="xs" icon={<MoreHorizontal className="size-4" />} {...props} />}
             />
           )}
         </div>

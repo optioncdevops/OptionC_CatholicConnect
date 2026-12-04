@@ -129,7 +129,7 @@ export function InKindGiftsModal({ eventId, item, canChange, pageTitle, onClose 
         id="dlgDeleteInKindGift"
         open={toDelete !== null}
         title="Delete Gift"
-        message={toDelete ? `The gift of ${toDelete.donorName} will be deleted. This cannot be undone.` : ''}
+        message="Are you sure to delete this Gift? This cannot be undone."
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

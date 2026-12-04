@@ -124,7 +124,8 @@ export function DiscountsPanel({ eventId, pageTitle }: DiscountsPanelProps) {
           id="dlgDeleteDiscount"
           open={toDelete !== null}
           title="Delete Discount"
-          message={toDelete ? `The discount ${toDelete.code} will be deleted. This cannot be undone.` : ''}
+          message="Are you sure to delete this Discount? This cannot be undone."
+          recordName={toDelete?.code}
           confirmLabel="Delete"
           tone="danger"
           loading={remove.isPending}

@@ -159,7 +159,7 @@ export default function DonorListPage() {
             ...(canDeleteDonor(row) ? [{ key: 'delete', id: 'menuItemDeleteDonor', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } }] : []),
           ]
         : []),
-    ], MAX_DIRECT_ACTIONS, 'Action'),
+    ], MAX_DIRECT_ACTIONS),
   ], [navigate, access.canWrite, currentUserId])
   //#endregion
 
@@ -207,7 +207,7 @@ export default function DonorListPage() {
         id="dlgDeleteDonor"
         open={toDelete !== null}
         title="Delete Donor"
-        message="This Donor Will Be Removed From The Organization."
+        message="Are you sure to delete this Donor from the organization?"
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}
@@ -218,9 +218,9 @@ export default function DonorListPage() {
         id="dlgChangeDonorStatus"
         open={statusChange !== null}
         title={statusChange?.isActive ? 'Activate Donor' : 'Deactivate Donor'}
-        message={statusChange?.isActive ? 'This Donor Will Be Able To Sign In To The Organization Again.' : 'This Donor Will Not Be Able To Sign In To The Organization.'}
+        message={statusChange?.isActive ? 'Are you sure to activate this Donor? The donor can sign in to the organization again.' : 'Are you sure to deactivate this Donor? The donor can no longer sign in to the organization.'}
         confirmLabel={statusChange?.isActive ? 'Activate' : 'Deactivate'}
-        tone={statusChange?.isActive ? undefined : 'danger'}
+        tone={statusChange?.isActive ? 'success' : 'warning'}
         loading={changeStatus.isPending}
         onConfirm={confirmStatusChange}
         onCancel={() => { setStatusChange(null) }}
@@ -229,7 +229,8 @@ export default function DonorListPage() {
         id="dlgChangeDonorRole"
         open={roleChange !== null}
         title={roleChange?.roleId === DONOR_ROLE.admin ? 'Promote To Admin' : 'Demote To Donor'}
-        message={roleChange?.roleId === DONOR_ROLE.admin ? 'This Donor Will Become An Admin Of The Organization.' : 'This Admin Will Become A Donor Of The Organization.'}
+        message={roleChange?.roleId === DONOR_ROLE.admin ? 'Are you sure to promote this Donor? The donor becomes an admin of the organization.' : 'Are you sure to demote this Admin? The admin becomes a donor of the organization.'}
+        tone={roleChange?.roleId === DONOR_ROLE.admin ? 'primary' : 'warning'}
         confirmLabel={roleChange?.roleId === DONOR_ROLE.admin ? 'Promote' : 'Demote'}
         loading={changeRole.isPending}
         onConfirm={confirmRoleChange}

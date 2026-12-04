@@ -100,7 +100,8 @@ export default function SupportDataListPage({ node }: SupportDataListPageProps) 
         id="dlgDeleteSupportData"
         open={toDelete !== null}
         title={`Delete ${node.label}`}
-        message={`This ${node.label} will be deleted. This cannot be undone.`}
+        message={`Are you sure to delete this ${node.label}? This cannot be undone.`}
+        recordName={toDelete?.name}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

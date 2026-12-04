@@ -207,7 +207,7 @@ export function SpeakerForm({ eventId, speaker, canChange, pageTitle }: SpeakerF
         id="dlgRemoveSpeakerLogo"
         open={confirmRemoveLogo}
         title="Remove Photo"
-        message="The photo of this speaker will be removed. This cannot be undone."
+        message="Are you sure to remove the Photo of this speaker? This cannot be undone."
         confirmLabel="Remove"
         tone="danger"
         loading={removeLogo.isPending}
