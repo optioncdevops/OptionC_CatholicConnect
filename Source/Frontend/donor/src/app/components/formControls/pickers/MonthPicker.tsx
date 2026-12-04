@@ -209,7 +209,7 @@ export const MonthPicker: React.FC<MonthPickerProps> = ({
           } ${className || ""}`}
           onClick={() => !disabled && setIsOpen((o) => !o)}
         >
-          <span className={parsed ? "" : "text-secondary-400"}>
+          <span className={parsed ? "" : "text-fg-subtle"}>
             {displayText}
           </span>
           <div className="ml-2 flex items-center gap-1">
@@ -218,7 +218,7 @@ export const MonthPicker: React.FC<MonthPickerProps> = ({
                 role="button"
                 aria-label="Clear selection"
                 tabIndex={-1}
-                className="inline-flex h-5 w-5 items-center justify-center rounded-full text-secondary-400 transition-colors hover:bg-secondary-100 hover:text-secondary-600 dark:text-secondary-500 dark:hover:bg-secondary-700 dark:hover:text-secondary-300"
+                className="inline-flex h-5 w-5 items-center justify-center rounded-full text-fg-subtle transition-colors hover:bg-primary-50 hover:text-fg dark:text-fg-muted dark:hover:bg-primary-950 dark:hover:text-fg-subtle"
                 onClick={(e) => {
                   e.stopPropagation();
                   handleClear();
@@ -264,7 +264,7 @@ export const MonthPicker: React.FC<MonthPickerProps> = ({
               <div className="mb-2 flex items-center justify-between px-1">
                 <button
                   type="button"
-                  className="flex h-7 w-7 items-center justify-center rounded-full text-secondary-500 hover:bg-secondary-100 hover:text-secondary-900 dark:hover:bg-secondary-800"
+                  className="flex h-7 w-7 items-center justify-center rounded-full text-fg-muted hover:bg-primary-50 hover:text-fg dark:hover:bg-primary-950"
                   onClick={() => { setViewYear((y) => y - 1); }}
                 >
                   <AppIcon
@@ -274,12 +274,12 @@ export const MonthPicker: React.FC<MonthPickerProps> = ({
                     decorative
                   />
                 </button>
-                <div className="text-[13px] font-medium text-secondary-900 dark:text-secondary-50">
+                <div className="text-[13px] font-medium text-fg">
                   {viewYear}
                 </div>
                 <button
                   type="button"
-                  className="flex h-7 w-7 items-center justify-center rounded-full text-secondary-500 hover:bg-secondary-100 hover:text-secondary-900 dark:hover:bg-secondary-800"
+                  className="flex h-7 w-7 items-center justify-center rounded-full text-fg-muted hover:bg-primary-50 hover:text-fg dark:hover:bg-primary-950"
                   onClick={() => { setViewYear((y) => y + 1); }}
                 >
                   <AppIcon
@@ -301,7 +301,7 @@ export const MonthPicker: React.FC<MonthPickerProps> = ({
                     today.getMonth() === index;
 
                   let classes =
-                    "rounded-xl px-2 py-1.5 text-center transition-colors text-secondary-700 hover:bg-secondary-100 dark:text-secondary-100 dark:hover:bg-secondary-800";
+                    "rounded-xl px-2 py-1.5 text-center transition-colors text-fg hover:bg-primary-50 dark:text-fg dark:hover:bg-primary-950";
 
                   if (isSelected) {
                     classes =

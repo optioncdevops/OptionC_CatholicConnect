@@ -223,7 +223,7 @@ namespace CatholicConnect.Diocese.Application.Services.Priest
                 {
                     var names = await repository.GetFileNamesAsync(id);
                     string? name = names?.SignatureFileName;
-                    byte[]? content = name is null ? null : await fileHandler.GetFileAsync(DioceseFilePaths.PriestSignatureFolder, name);
+                    byte[]? content = name is null ? null : await fileHandler.GetFileAsync(DPCommonFilePaths.UserSignatureFolder, name);
                     if (name is not null && content is null)
                     {
                         AppLogger.LogWarning(logger, null, DioceseLogMessages.PriestFileMissing, name, id);
@@ -432,7 +432,7 @@ namespace CatholicConnect.Diocese.Application.Services.Priest
                 }
                 else
                 {
-                    storedName = await fileHandler.SaveFileAsAsync(input.Image, DioceseFilePaths.PriestSignatureFolder, $"{Guid.NewGuid():N}{Path.GetExtension(input.Image.FileName).ToLowerInvariant()}");
+                    storedName = await fileHandler.SaveFileAsAsync(input.Image, DPCommonFilePaths.UserSignatureFolder, $"{Guid.NewGuid():N}{Path.GetExtension(input.Image.FileName).ToLowerInvariant()}");
                     var saved = await repository.SaveSignatureNameAsync(input.Id, storedName);
                     (result.StatusCode, result.StatusMessage) = saved.Result == (int)PriestSaveStatus.Done ? (ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully) : (ErrorCodes.NotFound, ErrorMessages.NoRecordFound);
                     staleFile = saved.Result == (int)PriestSaveStatus.Done ? saved.PreviousFileName : storedName;
@@ -450,7 +450,7 @@ namespace CatholicConnect.Diocese.Application.Services.Priest
             {
                 try
                 {
-                    fileHandler.DeleteFile(Path.Combine(DioceseFilePaths.PriestSignatureFolder, staleFile));
+                    fileHandler.DeleteFile(Path.Combine(DPCommonFilePaths.UserSignatureFolder, staleFile));
                 }
                 catch (Exception ex)
                 {
@@ -601,7 +601,7 @@ namespace CatholicConnect.Diocese.Application.Services.Priest
             {
                 try
                 {
-                    fileHandler.DeleteFile(Path.Combine(DioceseFilePaths.PriestSignatureFolder, staleFile));
+                    fileHandler.DeleteFile(Path.Combine(DPCommonFilePaths.UserSignatureFolder, staleFile));
                 }
                 catch (Exception ex)
                 {

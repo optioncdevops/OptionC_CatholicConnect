@@ -314,4 +314,25 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.Parish
         /// <summary>The record was updated or deleted.</summary>
         Done = 1
     }
+
+    /// <summary>
+    /// The stored logo file name of a parish of the diocese (ActionId 1 of Diocese.usp_ParishLogo_Manage); read by the service only, never sent to the browser.
+    /// </summary>
+    public class ParishLogoFileResult
+    {
+        /// <summary>Gets or sets the stored file name under Parishes/Logos, or null when the parish has no logo.</summary>
+        public string? LogoFileName { get; set; }
+    }
+
+    /// <summary>
+    /// The outcome of a set or clear of a parish logo (ActionIds 2 and 3 of Diocese.usp_ParishLogo_Manage).
+    /// </summary>
+    public class ParishLogoOutcomeResult
+    {
+        /// <summary>Gets or sets the result: 1 done, 0 the parish is not found in the diocese.</summary>
+        public int Result { get; set; }
+
+        /// <summary>Gets or sets the file the service removes after the change (the replaced or cleared logo), or null.</summary>
+        public string? PreviousFileName { get; set; }
+    }
 }

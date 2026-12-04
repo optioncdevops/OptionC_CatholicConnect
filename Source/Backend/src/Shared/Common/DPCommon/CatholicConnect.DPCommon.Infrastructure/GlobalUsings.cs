@@ -19,6 +19,7 @@ global using CatholicConnect.DPCommon.Infrastructure.Interfaces.CongregationPari
 global using CatholicConnect.DPCommon.Infrastructure.Interfaces.CongregationPresence;
 global using CatholicConnect.DPCommon.Infrastructure.Interfaces.CongregationRequest;
 global using CatholicConnect.DPCommon.Infrastructure.Interfaces.ReligiousPerson;
+global using CatholicConnect.DPCommon.Infrastructure.Interfaces.UserSignature;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationDocument;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationFormation;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationApproval;
@@ -62,6 +63,7 @@ global using CatholicConnect.DPCommon.Infrastructure.Models.Output.LegacySync;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Output.News;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Output.Newsletter;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Output.ReligiousPerson;
+global using CatholicConnect.DPCommon.Infrastructure.Models.Output.UserSignature;
 global using CatholicConnect.DPCommon.Infrastructure.Interfaces.CongregationReport;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationReport;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Output.CongregationReport;

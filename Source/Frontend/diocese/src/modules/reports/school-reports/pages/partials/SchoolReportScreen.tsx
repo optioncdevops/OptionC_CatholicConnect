@@ -3,7 +3,7 @@ import { ArrowLeft, Download, Play } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { PageHeader, Show, Stack } from '@app/components/layout'
+import { PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
 import { Alert, Button, EmptyState, Icon } from '@app/components/ui'
 import { saveFile } from '@app/utilities/fileDownload'
 import { toPositiveInt } from '@app/utilities/valueConvert'
@@ -32,7 +32,8 @@ export interface SchoolReportScreenProps {
 }
 
 /**
- * The screen of one report: the filter row, "Run Report" for a report shown on screen and "Download Excel" for a report with a file. The
+ * The screen of one report: the filter row, "Run Report" for a report with filters shown on screen (a report without filters runs on opening
+ * and has no Run Report button) and "Download Excel" for a file-only report (a report with tables exports from its table). The
  * filters are checked here before a call (the legacy API answers 500 to a bad date or list). The legacy API cannot page: a run answers
  * the whole list, and the tables page, sort and search in the browser.
  */
@@ -116,39 +117,43 @@ export function SchoolReportScreen({ definition, preset }: SchoolReportScreenPro
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={definition.title} actions={back} />
-      <Show when={error}>
-        <Alert tone="danger" title={definition.title}>{errorMessage(error)}</Alert>
-      </Show>
-      <ReportFilterBar
-        filters={definition.filters}
-        values={effective}
-        errors={errors}
-        lists={lists}
-        loadingOptions={options.isLoading}
-        loadingSchoolOptions={schoolFilters.isLoading}
-        onChange={handleChange}
-        onSchoolChange={handleSchoolChange}
-        actions={(
-          <>
-            <Show when={hasTables}>
-              <Button id="btnRunReport" startIcon={<Icon as={Play} />} loading={result.isFetching} onClick={handleRun}>Run Report</Button>
-            </Show>
-            <Show when={definition.file !== undefined}>
-              <Button id="btnDownloadReport" variant={hasTables ? 'outline' : 'primary'} startIcon={<Icon as={Download} />} loading={download.isPending} onClick={handleDownload}>Download Excel</Button>
-            </Show>
-          </>
+      <PagePanel>
+        <Show when={error}>
+          <Alert tone="danger" title={definition.title}>{errorMessage(error)}</Alert>
+        </Show>
+        <Show when={hasFilters || definition.file !== undefined}>
+          <ReportFilterBar
+            filters={definition.filters}
+            values={effective}
+            errors={errors}
+            lists={lists}
+            loadingOptions={options.isLoading}
+            loadingSchoolOptions={schoolFilters.isLoading}
+            onChange={handleChange}
+            onSchoolChange={handleSchoolChange}
+            actions={(
+              <>
+                <Show when={hasTables && hasFilters}>
+                  <Button id="btnRunReport" startIcon={<Icon as={Play} />} loading={result.isFetching} onClick={handleRun}>Run Report</Button>
+                </Show>
+                <Show when={definition.file !== undefined && !hasTables}>
+                  <Button id="btnDownloadReport" variant="primary" startIcon={<Icon as={Download} />} loading={download.isPending} onClick={handleDownload}>Download Excel</Button>
+                </Show>
+              </>
+            )}
+          />
+        </Show>
+        <Show when={result.error}>
+          <Alert tone="danger" title={definition.title}>{errorMessage(result.error)}</Alert>
+        </Show>
+        {hasTables ? (
+          submitted === undefined
+            ? <EmptyState title="Run The Report" description="Choose the filters, then select Run Report." />
+            : <ReportResultView result={result.data} loading={result.isLoading || result.isFetching} emptyTables={emptyTables} exportFileName={definition.key} onOpenLink={handleOpenLink} />
+        ) : (
+          <EmptyState title="Download The Report" description="Choose the filters, then select Download Excel. The school system builds the whole file, which can take a while." />
         )}
-      />
-      <Show when={result.error}>
-        <Alert tone="danger" title={definition.title}>{errorMessage(result.error)}</Alert>
-      </Show>
-      {hasTables ? (
-        submitted === undefined
-          ? <EmptyState title="Run The Report" description="Choose the filters, then select Run Report." />
-          : <ReportResultView result={result.data} loading={result.isLoading || result.isFetching} emptyTables={emptyTables} exportFileName={definition.key} onOpenLink={handleOpenLink} />
-      ) : (
-        <EmptyState title="Download The Report" description="Choose the filters, then select Download Excel. The school system builds the whole file, which can take a while." />
-      )}
+      </PagePanel>
     </Stack>
   )
   //#endregion

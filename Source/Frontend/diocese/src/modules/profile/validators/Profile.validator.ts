@@ -7,6 +7,9 @@ export const PROFILE_FIELD_LIMITS = Object.freeze({ phone: 20, address: 255, cit
 /** The photo rules of the API (`ProfilePhotoDTOValidator`): PNG or JPEG, at most 1 MB. */
 export const PROFILE_FILE_LIMITS = Object.freeze({ maxSizeMb: 1, extensions: ['png', 'jpg', 'jpeg'] } as const)
 
+/** The signature rules of the API (the same image rules as the pastor signature, `DioceseImageDTOValidator`): PNG or JPEG, at most 1 MB. */
+export const PROFILE_SIGNATURE_LIMITS = Object.freeze({ maxSizeMb: 1, extensions: ['png', 'jpg', 'jpeg'] } as const)
+
 /** The texts of the form rules (the same as the API validators, `DioceseMessageCatalog`). */
 export const PROFILE_MESSAGES = Object.freeze({
   mobileRequired: 'Mobile Number Is Required.',
@@ -26,6 +29,8 @@ export const PROFILE_MESSAGES = Object.freeze({
   mailingZipRequired: 'Mailing Zip Code Is Required.',
   photoType: 'An Image Must Be A PNG Or JPEG Image.',
   photoSize: 'A Photo Must Be 1 MB Or Smaller.',
+  signatureType: 'Signature Must Be A PNG Or JPEG Image.',
+  signatureSize: 'Signature Must Be 1 MB Or Smaller.',
   currentPasswordRequired: 'Current Password Is Required.',
   currentPasswordTooLong: 'Current Password Is Too Long.',
   newPasswordRequired: 'New Password Is Required.',
@@ -56,6 +61,14 @@ export const validatePhoto = (file: File): string | undefined => {
   const allowed: readonly string[] = PROFILE_FILE_LIMITS.extensions
   if (!allowed.includes(extensionOf(file.name))) return PROFILE_MESSAGES.photoType
   if (file.size > megabytesToBytes(PROFILE_FILE_LIMITS.maxSizeMb)) return PROFILE_MESSAGES.photoSize
+  return undefined
+}
+
+/** The problem with a signature file (wrong type, or larger than the limit), or `undefined` when it is acceptable. The API checks the content too. */
+export const validateSignature = (file: File): string | undefined => {
+  const allowed: readonly string[] = PROFILE_SIGNATURE_LIMITS.extensions
+  if (!allowed.includes(extensionOf(file.name))) return PROFILE_MESSAGES.signatureType
+  if (file.size > megabytesToBytes(PROFILE_SIGNATURE_LIMITS.maxSizeMb)) return PROFILE_MESSAGES.signatureSize
   return undefined
 }
 

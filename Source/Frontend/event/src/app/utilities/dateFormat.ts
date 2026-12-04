@@ -33,6 +33,13 @@ export const formatUtcDateTime = (value: string | null | undefined): string => {
   return text === '' ? '-' : formatDateTime(HAS_OFFSET.test(text) ? text : `${text}Z`)
 }
 
+/** The US `MM/dd/yyyy hh:mm AM` text of a UTC audit timestamp (the API sends it without `Z`; it is read as UTC and shown in the browser's time zone); `-` when empty. */
+export const formatUsDateTime = (value: string | null | undefined): string => {
+  const text = value?.trim() ?? ''
+  const date = toDate(text === '' ? null : HAS_OFFSET.test(text) ? text : `${text}Z`)
+  return date ? format(date, 'MM/dd/yyyy hh:mm a') : '-'
+}
+
 /** The short date `18 Nov 2026`, or `-` when the value is empty or not a date (same date-only rule as `formatDate`). */
 export const formatDateMedium = (value: string | Date | null | undefined): string => {
   const date = toDate(value)

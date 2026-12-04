@@ -248,7 +248,7 @@ export const YearRangePicker: React.FC<YearRangePickerProps> = ({
         >
           <span
             className={
-              startYear !== null || endYear !== null ? "" : "text-secondary-400"
+              startYear !== null || endYear !== null ? "" : "text-fg-subtle"
             }
           >
             {displayText}
@@ -259,7 +259,7 @@ export const YearRangePicker: React.FC<YearRangePickerProps> = ({
                 role="button"
                 aria-label="Clear selection"
                 tabIndex={-1}
-                className="inline-flex h-5 w-5 items-center justify-center rounded-full text-secondary-400 transition-colors hover:bg-secondary-100 hover:text-secondary-600 dark:text-secondary-500 dark:hover:bg-secondary-700 dark:hover:text-secondary-300"
+                className="inline-flex h-5 w-5 items-center justify-center rounded-full text-fg-subtle transition-colors hover:bg-primary-50 hover:text-fg dark:text-fg-muted dark:hover:bg-primary-950 dark:hover:text-fg-subtle"
                 onClick={(e) => {
                   e.stopPropagation();
                   handleClear();
@@ -304,7 +304,7 @@ export const YearRangePicker: React.FC<YearRangePickerProps> = ({
               <div className="mb-2 flex items-center justify-between px-1">
                 <button
                   type="button"
-                  className="flex h-7 w-7 items-center justify-center rounded-full text-secondary-500 hover:bg-secondary-100 hover:text-secondary-900 dark:hover:bg-secondary-800"
+                  className="flex h-7 w-7 items-center justify-center rounded-full text-fg-muted hover:bg-primary-50 hover:text-fg dark:hover:bg-primary-950"
                   onClick={goPrev}
                 >
                   <AppIcon
@@ -314,12 +314,12 @@ export const YearRangePicker: React.FC<YearRangePickerProps> = ({
                     decorative
                   />
                 </button>
-                <div className="text-[13px] font-medium text-secondary-900 dark:text-secondary-50">
+                <div className="text-[13px] font-medium text-fg">
                   Year range
                 </div>
                 <button
                   type="button"
-                  className="flex h-7 w-7 items-center justify-center rounded-full text-secondary-500 hover:bg-secondary-100 hover:text-secondary-900 dark:hover:bg-secondary-800"
+                  className="flex h-7 w-7 items-center justify-center rounded-full text-fg-muted hover:bg-primary-50 hover:text-fg dark:hover:bg-primary-950"
                   onClick={goNext}
                 >
                   <AppIcon
@@ -341,18 +341,18 @@ export const YearRangePicker: React.FC<YearRangePickerProps> = ({
                   const isCurrentYear = year === currentYear;
 
                   let classes =
-                    "rounded-xl px-2 py-1.5 text-center transition-colors text-secondary-700 hover:bg-secondary-100 dark:text-secondary-100 dark:hover:bg-secondary-800";
+                    "rounded-xl px-2 py-1.5 text-center transition-colors text-fg hover:bg-primary-50 dark:text-fg dark:hover:bg-primary-950";
 
                   if (inRange) {
                     classes =
-                      "rounded-xl px-2 py-1.5 text-center transition-colors bg-primary-600/10 text-secondary-900 dark:text-secondary-100 hover:bg-primary-600/20";
+                      "rounded-xl px-2 py-1.5 text-center transition-colors bg-primary-600/10 text-fg hover:bg-primary-600/20";
                   }
 
                   if (start || end) {
                     classes =
                       "rounded-xl px-2 py-1.5 text-center transition-colors bg-primary-600 text-white hover:bg-primary-700";
                   } else if (isCurrentYear && !inRange) {
-                    classes += " border border-primary-500/60";
+                    classes += " font-semibold text-primary-700 ring-1 ring-primary-500 ring-inset dark:text-primary-300";
                   }
 
                   return (

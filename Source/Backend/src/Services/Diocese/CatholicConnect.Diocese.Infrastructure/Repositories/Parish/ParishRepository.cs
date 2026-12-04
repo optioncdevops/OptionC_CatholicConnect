@@ -104,6 +104,28 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.Parish
             return options;
         }
 
+        /// <summary>
+        /// Reads the stored logo file name of a parish of the signed-in user's diocese.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Find the file of the parish logo image answer.
+        /// Request Flow: IParishService.GetParishLogoAsync() -> IParishRepository.GetLogoFileNameAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only.
+        /// Business Logic: Passes UserContextData.DioceseId (never a request value); the procedure reads a live parish (not a mission parish) of that diocese.
+        /// Repository Interaction: Runs StoredProcedure.ParishLogoManage with ActionId DefaultNumber.One (get file name) through IDapperHandler.QueryFirstOrDefaultAsync.
+        /// Response Details: The file name row, or null when the parish is not found.
+        /// </remarks>
+        /// <param name="id">The parish identifier.</param>
+        /// <returns>The file name row, or null.</returns>
+        public async Task<ParishLogoFileResult?> GetLogoFileNameAsync(int id)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.One, DbType.Int32);
+            parameters.Add(Params.Common.DioceseId, userContext.DioceseId, DbType.Int32);
+            parameters.Add(Params.Common.Id, id, DbType.Int32);
+            return await dapperHandler.QueryFirstOrDefaultAsync<ParishLogoFileResult>(StoredProcedure.ParishLogoManage, parameters, CommandType.StoredProcedure);
+        }
+
         #endregion GET Methods
 
         #region POST Methods
@@ -209,6 +231,31 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.Parish
             return (ParishSaveStatus)status;
         }
 
+        /// <summary>
+        /// Sets the stored logo file name of a parish of the signed-in user's diocese.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Save an uploaded parish logo.
+        /// Request Flow: IParishService.SaveParishLogoAsync() -> IParishRepository.SetLogoFileNameAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only.
+        /// Business Logic: Passes UserContextData.DioceseId, the stored file name and UserContextData.UserId as UpdatedBy; the procedure returns the replaced file.
+        /// Repository Interaction: Runs StoredProcedure.ParishLogoManage with ActionId DefaultNumber.Two (set) through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The outcome row with the previous file name.
+        /// </remarks>
+        /// <param name="id">The parish identifier.</param>
+        /// <param name="fileName">The stored file name.</param>
+        /// <returns>The outcome with the replaced file to remove.</returns>
+        public async Task<ParishLogoOutcomeResult> SetLogoFileNameAsync(int id, string fileName)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Two, DbType.Int32);
+            parameters.Add(Params.Common.DioceseId, userContext.DioceseId, DbType.Int32);
+            parameters.Add(Params.Common.Id, id, DbType.Int32);
+            parameters.Add(Params.Common.FileName, fileName, DbType.String, size: ParishLimits.LogoFileNameMaxLength);
+            parameters.Add(Params.Common.UpdatedBy, userContext.UserId, DbType.Int32);
+            return await dapperHandler.QuerySingleAsync<ParishLogoOutcomeResult>(StoredProcedure.ParishLogoManage, parameters, CommandType.StoredProcedure);
+        }
+
         #endregion PUT Methods
 
         #region DELETE Methods
@@ -235,6 +282,29 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.Parish
             parameters.Add(Params.Common.UpdatedBy, userContext.UserId, DbType.Int32);
             int status = await dapperHandler.ExecuteScalarAsync<int>(StoredProcedure.ParishManage, parameters, CommandType.StoredProcedure);
             return (ParishSaveStatus)status;
+        }
+
+        /// <summary>
+        /// Clears the stored logo file name of a parish of the signed-in user's diocese.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Remove a parish logo.
+        /// Request Flow: IParishService.DeleteParishLogoAsync() -> IParishRepository.ClearLogoFileNameAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only.
+        /// Business Logic: Passes UserContextData.DioceseId and UserContextData.UserId as UpdatedBy; the procedure returns the cleared file.
+        /// Repository Interaction: Runs StoredProcedure.ParishLogoManage with ActionId DefaultNumber.Three (clear) through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The outcome row with the cleared file name.
+        /// </remarks>
+        /// <param name="id">The parish identifier.</param>
+        /// <returns>The outcome with the cleared file to remove.</returns>
+        public async Task<ParishLogoOutcomeResult> ClearLogoFileNameAsync(int id)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Three, DbType.Int32);
+            parameters.Add(Params.Common.DioceseId, userContext.DioceseId, DbType.Int32);
+            parameters.Add(Params.Common.Id, id, DbType.Int32);
+            parameters.Add(Params.Common.UpdatedBy, userContext.UserId, DbType.Int32);
+            return await dapperHandler.QuerySingleAsync<ParishLogoOutcomeResult>(StoredProcedure.ParishLogoManage, parameters, CommandType.StoredProcedure);
         }
 
         #endregion DELETE Methods

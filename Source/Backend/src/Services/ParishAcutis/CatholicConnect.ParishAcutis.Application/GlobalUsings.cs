@@ -92,5 +92,6 @@ global using CatholicConnect.Unified.Models;
 global using CatholicConnect.Unified.PasswordReset;
 global using CatholicConnect.Unified.Services;
 
+global using Microsoft.Extensions.DependencyInjection;
 global using Microsoft.Extensions.Logging;
 global using Microsoft.Extensions.Options;

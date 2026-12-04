@@ -200,7 +200,7 @@ export const DateTimePickerPopover: React.FC<DateTimePickerPopoverProps> = ({
               type="button"
               disabled={!canGoPrev}
               className={cn(
-                "flex h-7 w-7 items-center justify-center rounded-full text-secondary-500 hover:bg-secondary-100 hover:text-secondary-900 dark:hover:bg-secondary-800",
+                "flex h-7 w-7 items-center justify-center rounded-full text-fg-muted hover:bg-primary-50 hover:text-fg dark:hover:bg-primary-950",
                 !canGoPrev && "pointer-events-none opacity-40",
               )}
               onClick={goPrev}
@@ -212,13 +212,13 @@ export const DateTimePickerPopover: React.FC<DateTimePickerPopoverProps> = ({
                 decorative
               />
             </button>
-            <div className="flex items-center gap-1 text-[13px] font-medium text-secondary-900 dark:text-secondary-50">
+            <div className="flex items-center gap-1 text-[13px] font-medium text-fg">
               <button
                 type="button"
                 className={cn(
-                  "rounded-lg px-2 py-1 transition-colors hover:bg-secondary-100 dark:hover:bg-secondary-800",
+                  "rounded-lg px-2 py-1 transition-colors hover:bg-primary-50 dark:hover:bg-primary-950",
                   viewMode === "month" &&
-                    "bg-secondary-100 text-secondary-900 dark:bg-secondary-800",
+                    "bg-primary-50 text-fg dark:bg-primary-950",
                 )}
                 onClick={() =>
                   { setViewMode((prev) => (prev === "month" ? "day" : "month")); }
@@ -229,9 +229,9 @@ export const DateTimePickerPopover: React.FC<DateTimePickerPopoverProps> = ({
               <button
                 type="button"
                 className={cn(
-                  "rounded-lg px-2 py-1 transition-colors hover:bg-secondary-100 dark:hover:bg-secondary-800",
+                  "rounded-lg px-2 py-1 transition-colors hover:bg-primary-50 dark:hover:bg-primary-950",
                   viewMode === "year" &&
-                    "bg-secondary-100 text-secondary-900 dark:bg-secondary-800",
+                    "bg-primary-50 text-fg dark:bg-primary-950",
                 )}
                 onClick={() =>
                   { setViewMode((prev) => (prev === "year" ? "day" : "year")); }
@@ -244,7 +244,7 @@ export const DateTimePickerPopover: React.FC<DateTimePickerPopoverProps> = ({
               type="button"
               disabled={!canGoNext}
               className={cn(
-                "flex h-7 w-7 items-center justify-center rounded-full text-secondary-500 hover:bg-secondary-100 hover:text-secondary-900 dark:hover:bg-secondary-800",
+                "flex h-7 w-7 items-center justify-center rounded-full text-fg-muted hover:bg-primary-50 hover:text-fg dark:hover:bg-primary-950",
                 !canGoNext && "pointer-events-none opacity-40",
               )}
               onClick={goNext}
@@ -260,7 +260,7 @@ export const DateTimePickerPopover: React.FC<DateTimePickerPopoverProps> = ({
 
           {viewMode === "day" && (
             <>
-              <div className="mb-1 grid grid-cols-7 gap-1 text-center text-[11px] font-medium uppercase tracking-wide text-secondary-400">
+              <div className="mb-1 grid grid-cols-7 gap-1 text-center text-[11px] font-medium uppercase tracking-wide text-fg-subtle">
                 {weekdayLabels.map((d) => (
                   <div key={d}>{d}</div>
                 ))}
@@ -273,17 +273,17 @@ export const DateTimePickerPopover: React.FC<DateTimePickerPopoverProps> = ({
                   const isDisabled = isBeforeMin || isAfterMax;
 
                   let colorClasses =
-                    "text-secondary-700 hover:bg-secondary-100 dark:text-secondary-100 dark:hover:bg-secondary-800";
+                    "text-fg hover:bg-primary-50 dark:text-fg dark:hover:bg-primary-950";
 
                   if (!day.inCurrentMonth) {
                     colorClasses =
-                      "text-secondary-300 hover:bg-secondary-50 dark:text-secondary-600";
+                      "text-fg-subtle hover:bg-primary-50 dark:text-fg-subtle";
                   }
                   if (day.isSelected) {
                     colorClasses =
                       "bg-primary-600 text-white hover:bg-primary-700";
                   } else if (day.isToday) {
-                    colorClasses += " border border-primary-500/60";
+                    colorClasses += " font-semibold text-primary-700 ring-1 ring-primary-500 ring-inset dark:text-primary-300";
                   }
                   if (isDisabled) {
                     colorClasses = themePickerDayDisabledClass;
@@ -336,7 +336,7 @@ export const DateTimePickerPopover: React.FC<DateTimePickerPopoverProps> = ({
                         ? themePickerDayDisabledClass
                         : isSelected
                           ? "bg-primary-600 text-white"
-                          : "text-secondary-700 hover:bg-secondary-100 dark:hover:bg-secondary-800",
+                          : "text-fg hover:bg-primary-50 dark:hover:bg-primary-950",
                     )}
                     onClick={() => {
                       if (isMonthDisabled) {return;}
@@ -373,7 +373,7 @@ export const DateTimePickerPopover: React.FC<DateTimePickerPopoverProps> = ({
                         ? themePickerDayDisabledClass
                         : isSelected
                           ? "bg-primary-600 text-white"
-                          : "text-secondary-700 hover:bg-secondary-100 dark:hover:bg-secondary-800",
+                          : "text-fg hover:bg-primary-50 dark:hover:bg-primary-950",
                     )}
                     onClick={() => {
                       if (isYearDisabled) {return;}
@@ -392,7 +392,7 @@ export const DateTimePickerPopover: React.FC<DateTimePickerPopoverProps> = ({
         <div className="hidden w-px shrink-0 bg-border sm:block" />
 
         <div className="min-w-0 flex-1">
-          <p className="mb-2 px-1 text-[11px] font-semibold uppercase tracking-wide text-secondary-400">
+          <p className="mb-2 px-1 text-[11px] font-semibold uppercase tracking-wide text-fg-subtle">
             Time
           </p>
           <div className="flex gap-2">
@@ -460,7 +460,7 @@ export const DateTimePickerPopover: React.FC<DateTimePickerPopoverProps> = ({
           {showClearButton ? (
             <button
               type="button"
-              className="rounded-lg px-2 py-1 text-secondary-500 hover:bg-secondary-100 dark:hover:bg-secondary-800"
+              className="rounded-lg px-2 py-1 text-fg-muted hover:bg-primary-50 dark:hover:bg-primary-950"
               onClick={onClear}
             >
               Clear
@@ -503,14 +503,14 @@ function TimeColumn({
         narrow && "max-w-[4rem]",
         active
           ? "border border-primary-100 bg-primary-50 dark:border-primary-900/40 dark:bg-primary-950/40"
-          : "bg-secondary-50 dark:bg-secondary-900/60",
+          : "bg-surface-muted dark:bg-surface",
       )}
       onMouseEnter={onFocus}
     >
       <div
         className={cn(
           "mb-1 px-1 text-[11px] font-semibold uppercase tracking-wide",
-          active ? "text-primary-600" : "text-secondary-400",
+          active ? "text-primary-600" : "text-fg-subtle",
         )}
       >
         {title}
@@ -538,7 +538,7 @@ function TimeOption({
         "flex w-full rounded-lg px-2 py-1 text-left text-[13px] transition-colors",
         selected
           ? "bg-primary-600 text-white"
-          : "text-secondary-700 hover:bg-secondary-100 dark:hover:bg-secondary-800",
+          : "text-fg hover:bg-primary-50 dark:hover:bg-primary-950",
       )}
       onClick={onClick}
     >

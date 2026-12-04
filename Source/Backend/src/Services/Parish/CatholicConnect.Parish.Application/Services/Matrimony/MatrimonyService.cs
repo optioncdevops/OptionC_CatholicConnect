@@ -172,6 +172,11 @@ namespace CatholicConnect.Parish.Application.Services.Matrimony
                             AppLogger.LogWarning(logger, null, ParishLogMessages.LogoFileMissing, userContext.ParishId);
                         }
 
+                        if (!await fileHandler.AttachPastorSignatureAsync(certificate.Parish))
+                        {
+                            AppLogger.LogWarning(logger, null, ParishLogMessages.PastorSignatureFileMissing, userContext.ParishId);
+                        }
+
                         certificate.IssuedOn = DateTime.UtcNow.Date;
                         result.ResultData = certificate;
                         result.StatusCode = ErrorCodes.Success;

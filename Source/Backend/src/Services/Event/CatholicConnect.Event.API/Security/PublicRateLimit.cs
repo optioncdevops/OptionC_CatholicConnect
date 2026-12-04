@@ -11,6 +11,15 @@ namespace CatholicConnect.Event.API.Security
         /// <summary>The policy of the credential endpoints (EnableRateLimiting).</summary>
         public const string CredentialsPolicy = "EventCredentials";
 
+        /// <summary>The policy of the participant sign-up (EnableRateLimiting; QA D73): stricter than the credential policy, because every call can create an account and send mail.</summary>
+        public const string SignUpPolicy = "EventSignUp";
+
+        /// <summary>The sign-ups one client address may make per window when the setting is absent.</summary>
+        public const int DefaultSignUpPermitLimit = 5;
+
+        /// <summary>The setting that holds the sign-up permit limit.</summary>
+        public const string SignUpSettingName = "RateLimit:SignUpPermitLimit";
+
         /// <summary>The policy of the anonymous public reads (EnableRateLimiting).</summary>
         public const string PublicPolicy = "EventPublic";
 
@@ -47,12 +56,14 @@ namespace CatholicConnect.Event.API.Security
             ArgumentNullException.ThrowIfNull(configuration);
             int credentialLimit = PermitLimit(configuration, CredentialSettingName, DefaultCredentialPermitLimit);
             int publicLimit = PermitLimit(configuration, PublicSettingName, DefaultPublicPermitLimit);
+            int signUpLimit = PermitLimit(configuration, SignUpSettingName, DefaultSignUpPermitLimit);
             services.AddRateLimiter(options =>
             {
                 options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
                 options.OnRejected = (context, token) => new ValueTask(context.HttpContext.Response.WriteAsJsonAsync(
                     new ResultArgs { StatusCode = StatusCodes.Status429TooManyRequests, StatusMessage = EventMessages.TooManyRequests }, token));
                 options.AddPolicy(CredentialsPolicy, context => Window(ClientKey(context), credentialLimit));
+                options.AddPolicy(SignUpPolicy, context => Window(ClientKey(context), signUpLimit));
                 options.AddPolicy(PublicPolicy, context => Window(ClientKey(context), publicLimit));
             });
             return services;

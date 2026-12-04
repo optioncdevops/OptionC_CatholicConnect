@@ -7,7 +7,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormCheckbox, FormGrid, FormMultiSelect, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormSwitch, FormTextField, FormTextarea } from '@app/components/form'
 import { FilterAction, FilterBar, Grid, Show } from '@app/components/layout'
-import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { Alert, Button, ConfirmDialog, Icon, SecondaryCard } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
 import { useDebounce } from '@app/hooks/useDebounce'
 import { formatDate, todayIsoDate } from '@app/utilities/dateFormat'
@@ -70,6 +70,9 @@ export function EventForm({ event, currentStatusId, options, locked, pageTitle, 
   })
   const [isFundRaising, startDate, startTime, endDate, endTime, modeOfEvent] = useWatch({ control, name: ['isFundRaising', 'startDate', 'startTime', 'endDate', 'endTime', 'modeOfEvent'] })
   const duration = describeEventDuration({ startDate, startTime, endDate, endTime })
+  const currencyCode = useWatch({ control, name: 'currencyCode' })
+  // An edit that moves the event to another currency does not convert its tickets, donations, pledges or budgets: say so before the save.
+  const currencyChanged = event?.currencyCode != null && event.currencyCode !== '' && currencyCode !== '' && currencyCode !== event.currencyCode
   const [budgetEnabled, donationEnabled, inKindGiftsEnabled] = useWatch({ control, name: ['budgetEnabled', 'donationEnabled', 'inKindGiftsEnabled'] })
   const moneyEnabled = budgetEnabled || donationEnabled || inKindGiftsEnabled
   //#endregion
@@ -175,8 +178,8 @@ export function EventForm({ event, currentStatusId, options, locked, pageTitle, 
               </FormGrid>
             </FormGrid>
           </FormSpan>
-          <FormSelect control={control} id="ddlEventCategory" name="categoryId" label="Event Category" hint="The Broad Group Used For Reports And Budgets, e.g. Fundraiser." required clearable={false} placeholder="Select category" options={toLookupOptions(options.categories)} disabled={locked} />
-          <FormSelect control={control} id="ddlEventType" name="eventTypeId" label="Event Type" hint="The Format Of The Gathering, e.g. Retreat Or Conference." placeholder="Select type" options={toLookupOptions(options.eventTypes)} disabled={locked} />
+          <FormSelect control={control} id="ddlEventCategory" name="categoryId" label="Event Category" hint="The broad group used for reports and budgets, e.g. Fundraiser." required clearable={false} placeholder="Select category" options={toLookupOptions(options.categories)} disabled={locked} />
+          <FormSelect control={control} id="ddlEventType" name="eventTypeId" label="Event Type" hint="The format of the gathering, e.g. Retreat or Conference." placeholder="Select type" options={toLookupOptions(options.eventTypes)} disabled={locked} />
           <FormSelect
             control={control}
             id="ddlEventCoordinator"
@@ -241,7 +244,7 @@ export function EventForm({ event, currentStatusId, options, locked, pageTitle, 
       <FormSection id="sectionEventSettings" title="Event Settings">
         <Grid cols={3} gap={3}>
           {EVENT_MODULE_SWITCH_GROUPS.flatMap((group) => EVENT_MODULE_SWITCHES.filter((item) => group.names.includes(item.name))).map((item) => (
-            <FormSwitch key={item.name} control={control} id={item.id} name={item.name} label={item.label} disabled={locked || (item.name === 'donationEnabled' && isFundRaising)} />
+            <SecondaryCard key={item.name} id={`card${item.id.slice(3)}Setting`}><FormSwitch control={control} id={item.id} name={item.name} label={item.label} disabled={locked || (item.name === 'donationEnabled' && isFundRaising)} /></SecondaryCard>
           ))}
         </Grid>
       </FormSection>
@@ -261,6 +264,9 @@ export function EventForm({ event, currentStatusId, options, locked, pageTitle, 
               <FormCheckbox control={control} id="chkIsGlobalShare" name="isGlobalShare" label="Share Globally" description="When On, This Event Is Shared Outside Your Own Parish. Leave Off To Keep It Within Your Parish." disabled={locked} />
             </FilterAction>
           </FilterBar>
+          <Show when={currencyChanged}>
+            <Alert tone="warning" title={pageTitle}>{`The currency changes from ${event?.currencyCode ?? ''} to ${currencyCode}. Existing amounts (tickets, donations, pledges, budgets) are not converted; they keep their numbers and show in ${currencyCode}.`}</Alert>
+          </Show>
         </FormSection>
       </Show>
 

@@ -517,6 +517,15 @@ namespace CatholicConnect.Parish.Infrastructure
         /// </summary>
         public const string StoreInventoryManage = "Parish.usp_StoreInventory_Manage";
 
+        /// <summary>
+        /// The Stock In grid of the Virtual Store: many items received together in one transaction. Parameters: @ParishId, @UserId, @SourceType, @Reference, @Notes, @MovementDate,
+        /// @IdempotencyKey, @Rows (<see cref="StoreStockInType"/>). Answers one outcome row: the number of items stocked in, or a StoreSaveStatus.
+        /// </summary>
+        public const string StoreInventoryStockInBulk = "Parish.usp_StoreInventory_StockInBulk";
+
+        /// <summary>The table type of the Stock In grid (ItemId, Quantity).</summary>
+        public const string StoreStockInType = "Parish.StoreStockInType";
+
         /// <summary>The table type of a bulk adjustment (ItemId, CountedQuantity, Reason).</summary>
         public const string StoreAdjustmentType = "Parish.StoreAdjustmentType";
 

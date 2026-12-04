@@ -17,7 +17,7 @@ The notes of **this one service**. How the whole backend works (gateway, shared 
 | Log name / `LogName` | `Congregation` -> `serilogs/Congregation_.log` and the audit tables in `AuditLogDB` (see `database.md`) |
 | Action names | `ApiActionName.Congregation` in `CatholicConnect.Unified/ApiActionName.cs` (58 names); RC10 removed the 13 portal-only names from `ApiActionName.Diocese` (GetPresences, GetPresence, GetUsers, GetUser, SaveUser, UpdateUser, DeactivateUser, ResetUserPassword, TransferMember, GetTransferHistory, SaveMemberFormation, DeleteMemberFormation, ProposeParish) |
 | SQL schema | `Congregation` (script 440), in the database `optionccom_parish` (see `database.md`) |
-| Own file folder | `ApplicationFilePath:Doc_BasePath` = `D:\CatholicConnectData\Congregation\` in Development; empty in Pilot, Staging and Live. No portal feature stores files yet |
+| File folder | `ApplicationFilePath:Doc_BasePath` = the common document folder of every app (Development `D:\CatholicConnectData\`, the same in every service; empty in Pilot, Staging and Live until the deployment provides it); this service's files live in its portal folder `{Doc_BasePath}\Congregation`, set in code (`AddFileHandlerSetup(configuration, FilePortalFolder.Congregation)`, `../Platform/backend.md` section 2.9). No portal feature stores files yet |
 | JWT | `JWTSetting:Audience` = `CatholicConnect.Clients.Congregation` (same issuer `CatholicConnect` and same Development key as the other services); see section 3 |
 
 ## 2. Projects and namespaces

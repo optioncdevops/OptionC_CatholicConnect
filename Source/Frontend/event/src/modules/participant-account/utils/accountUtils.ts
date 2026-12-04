@@ -31,11 +31,11 @@ export const toReturnState = (state: unknown): ReturnState => {
 /** A new sign-up form. */
 export const emptySignUp = (): SignUpFormValues => ({
   email: '', password: '', confirmPassword: '', firstName: '', middleName: '', lastName: '', dateOfBirth: '', gender: '',
-  phone: '', addressLine1: '', addressLine2: '', city: '', countryId: '', stateId: '', zipCode: '',
+  phone: '', addressLine1: '', addressLine2: '', city: '', countryId: '', stateId: '', zipCode: '', captchaAnswer: '',
 })
 
-/** The body of the sign-up: blanks become `null`, the selects become numbers. */
-export const toSignUpInput = (values: SignUpFormValues): SignUpInput => ({
+/** The body of the sign-up: blanks become `null`, the selects become numbers; the captcha identifier is the one of the image on screen. */
+export const toSignUpInput = (values: SignUpFormValues, captchaId: string): SignUpInput => ({
   email: values.email.trim(),
   password: values.password,
   confirmPassword: values.confirmPassword,
@@ -51,6 +51,8 @@ export const toSignUpInput = (values: SignUpFormValues): SignUpInput => ({
   stateId: toPositiveInt(values.stateId) ?? null,
   zipCode: emptyToUndefined(values.zipCode) ?? null,
   countryId: toPositiveInt(values.countryId) ?? null,
+  captchaId: emptyToUndefined(captchaId) ?? null,
+  captchaAnswer: emptyToUndefined(values.captchaAnswer) ?? null,
 })
 
 /** The query of the Country select: the typed text, the first page, by name. */
