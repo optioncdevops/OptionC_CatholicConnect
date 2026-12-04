@@ -53,7 +53,7 @@ JP0, JP1, JP2, JP3 (JP3 may run beside JP1 and JP2: it needs only JP0), JP4, JP5
 3. Done in JP0 (2026-12-03): the `job-portal` app signs in only through the CFR launch (`authApi = 'jobPortal'`, `/sso/authorization`, Choose Your Account, No Access); the password form is removed.
 4. `EmploymentType` of the JP0 row moved to JP1, where the job form first uses it.
 5. JP0 security review points for the owner: a family e-mail signs in as the head member (JP-Q4); CFR must verify the e-mail before it issues a launch code (JP-Q5); `EdConnString` outside Development should be a read-only login. Found outside Job Portal: the committed Diocese `appsettings.Pilot.json` JWT key looks like the Development key (reported, not changed: Diocese is not part of this work).
-6. JobPortal uses the DPCommon CFR launch client although section 19 names DPCommon for Diocese, Parish and Congregation: Platform backend open item 22, owner decision.
+6. JobPortal uses the DPCommon CFR launch client although section 19 names DPCommon for Diocese, Parish and Congregation: Platform backend open item 23, owner decision.
 7. Menu by portal role: the shared `NavItem` / `AppLayout` have no role filter; JP1 decides between a menu sent with the session and a shared change (F-15).
 
 ## Plan changes
