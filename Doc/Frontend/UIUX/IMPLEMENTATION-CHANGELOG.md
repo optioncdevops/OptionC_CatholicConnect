@@ -266,3 +266,11 @@ Not taken: Donor's disabled `CommonSwitch` track (with this app's disabled class
 - **Profile** (`/profile`, `ProfilePage`): one `PagePanel` under the title holding Account Information, Personal Details and Change Password as `SecondaryCard`s (`ChangePasswordCard` is a secondary card now).
 - **Import Readings** (`LiturgyReadingImportPage`): one `PagePanel` under the title holding the stepper and the step content (no separate card); Back, Next or Save, and Cancel are the panel's footer bar (`FormActions variant="footer"`).
 - Checked: every other routed page already has its title band in a panel (a table card, a form panel or a `PagePanel`); the dashboard keeps its title and figure tiles.
+
+### Button order on pages: Cancel first (owner decision 2026-12-04, `parish-acutis`)
+
+Every page action row of the app shows Cancel first, then the other buttons in the order the page writes them (Cancel, Save; Cancel, Approve As New, Link To Existing, Reject; Cancel, Back, Next or Save). One change in `FormActions` (`app/components/formControls/Form.tsx`, `cancelFirst`, as in the Donor app) covers the 13 page bars and footers and the in-page rows of Forgot Password, Reset Password and Change Password; the Cancel button is found by its `btnCancel{Feature}` id. Dialog rows keep their order (the form dialogs Save first; `ConfirmDialog` was already Cancel first). The DOM order is the visual order, so Tab reaches Cancel first; Enter still submits the form (Cancel is never a submit button). This replaces the Save-first order of rule F-21 in this app only.
+
+### Title band rule (owner request 2026-12-04, `parish-acutis`)
+
+The page title band ends with the same 1 px `line-strong` rule on every page: a form page already had it (the `FormPanel` divider); a table card's title band had a lighter `line` rule and now uses `line-strong` (`DataTable.tsx`); a `PagePanel` page had none and now has it (`PagePanel.tsx`: Congregation Requests view, CFR Sync, Profile, Liturgy Calendar, Import Readings). The rule is hidden with the band when a panel holds no title. Classes only; no layout or behaviour change.
