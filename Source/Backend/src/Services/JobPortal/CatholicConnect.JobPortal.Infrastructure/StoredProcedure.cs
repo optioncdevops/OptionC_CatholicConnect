@@ -21,5 +21,10 @@ namespace CatholicConnect.JobPortal.Infrastructure
     /// </example>
     public static class StoredProcedure
     {
+        /// <summary>
+        /// Job Portal accounts (script 674), selected by @ActionId: 1 sign-in sync of every account of an e-mail, 2 get one active account,
+        /// 3 the active accounts sharing the e-mail of an account, 4 record the sign-in.
+        /// </summary>
+        public const string AccountManage = "JobPortal.usp_Account_Manage";
     }
 }

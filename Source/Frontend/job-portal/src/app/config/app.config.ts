@@ -3,8 +3,11 @@ import type { AccountPhotoSource } from '@app/hooks/useAccountPhoto'
 import type { ApiService } from './apiRoutes'
 import type { PagePreviewResolver } from '@app/components/layout/PageHeader'
 
-/** The API that issues the sign-in token of this app: none yet (the Job Portal API has no sign-in endpoint; which service issues its tokens is open). */
-const authApi: ApiService | null = null
+/**
+ * The API that issues the sign-in token of this app: the Job Portal API, through the CFR launch only (`Authentication/AuthenticateLaunch`, module `sign-in`).
+ * It has no password sign-in and no role switch, so the shared `authService` is not used (a person with several accounts switches with `ChooseAccount`).
+ */
+const authApi: ApiService | null = 'jobPortal'
 
 /** The route of the signed-in user's own profile page, or null when the app has none (the account menu then has no Profile entry). */
 const profilePath: string | null = null

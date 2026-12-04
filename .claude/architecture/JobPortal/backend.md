@@ -29,11 +29,21 @@ Source/Backend/tests/Services/JobPortal/
   CatholicConnect.JobPortal.Application.Tests/    namespace CatholicConnect.JobPortal.Application.Tests
 ```
 
-References: API -> Application, `CatholicConnect.Core`; Application -> Infrastructure, `CatholicConnect.Unified`; Infrastructure -> `CatholicConnect.Persistence`. Never a reference to another service's project.
+References: API -> Application, `CatholicConnect.Core`; Application -> Infrastructure, `CatholicConnect.Unified`, **`CatholicConnect.DPCommon.Application`** (since JP0, 2026-12-03, only for the CFR launch client `ICfrLaunchClient` registered by `AddDPCfrLaunchSetup`; `AddDPCommonSetup` is not called); Infrastructure -> `CatholicConnect.Persistence`. Never a reference to another service's project. The group-library rule of `backend-api-standards` section 19 names Diocese, Parish and Congregation as DPCommon users; this reference is the same exception ParishAcutis makes for EDCommon (open item, section 8).
 
-## 3. What exists (skeleton, no business code)
+## 3. What exists
 
-One feature named after the service, in every layer, all empty classes with no constructor parameters (the skeleton of `EventAcutis`, names swapped):
+**Phase JP0, sign-in (2026-12-03):** the `Authentication` feature.
+
+| Layer | Files |
+|---|---|
+| API | `Controllers/Authentication/AuthenticationController.cs` (`[Authorize]`; AuthenticateLaunch is `[AllowAnonymous]`), `Validators/Authentication/CfrLaunchDTOValidator.cs`, `ChooseAccountDTOValidator.cs`, `Security/JwtTokenGenerator.cs` (claims: UserId = Job Portal account id, UserName, Email, names, PortalRole only: the source role and the places are not in the token and are re-read by account id, JP0 security review; the token expires `AccessTokenMinutes` after the session start `SessionStartedAt`, never later, and none is issued once the session has ended), `Security/PublicRateLimit.cs` (`CredentialsPolicy` on AuthenticateLaunch: a fixed 60-second window per client address, `RateLimit:CredentialPermitLimit`, default 20; Donor's pattern; 429 with `JobPortalMessages.TooManyRequests`), `Constants/JobPortalSwaggerOperationDocs.cs` (nested `Authentication`) |
+| Application | `Contracts/Authentication/IAuthenticationService.cs`, `IJwtTokenGenerator.cs`, `Services/Authentication/AuthenticationService.cs`, `Constants/JobPortalMessageCatalog.cs` (sign-in messages in sentence case, log templates) |
+| Infrastructure | `Interfaces/Authentication/IAuthenticationRepository.cs`, `Repositories/Authentication/AuthenticationRepository.cs` (`IDapperHandler` for `JobPortal.usp_Account_Manage`, `IEdDapperHandler` for one read-only query on `optionccom_ed`), `Models/Input/Authentication/CfrLaunchDTO.cs`, `ChooseAccountDTO.cs`, `Models/Output/Authentication/AccountResult.cs`, `OrganizationUserResult.cs`, `SignInResult.cs` (`TokenResult` -> `SignInResult` -> `LaunchSignInResult`), `Enums/JobPortalEnums.cs` (`JobPortalRole`, `AccountSource`), `Constants/AuthenticationLimits.cs`, `StoredProcedure.AccountManage`, `QueryText.OrganizationUsersByEmail`, `Params.Authentication` |
+
+How the sign-in works: CFR code -> `ICfrLaunchClient.ExchangeCodeAsync` (e-mail; longer than 255 characters or not ASCII: 403 before any lookup) -> the organization users of the e-mail read from `optionccom_ed` -> `JobPortal.usp_Account_Manage` ActionId 1 inserts or refreshes every account of the e-mail (parish database users, parishioners without a sign-in row, organization users) with its portal role from `JobPortal.PosterRole` -> no account: 403 (JP-D2) -> otherwise a token for the first account (Poster roles first; ActionId 1 stamps the session start on it) and `RequiresChoice` when there are several. The account is re-read by id (`GetSession`, ActionId 2) instead of being trusted from the token, through `JobPortal.fn_AccountCurrent()` (script `675`): an account whose source user is locked, deleted, deactivated, or changed role, parish or e-mail stops at once without a new launch (an organization user of `optionccom_ed` is checked at each launch only, so at most one session late). ChooseAccount reaches only the accounts of the same e-mail (ActionId 3) and its token keeps the end of the launch's session: switching never extends a session (no endless refresh); an ended session answers 401 "Your Job Portal session has ended...".
+
+**The skeleton** (2026-12-02) is kept: one feature named after the service, in every layer, all empty classes with no constructor parameters (the skeleton of `EventAcutis`, names swapped):
 
 | Layer | Files |
 |---|---|
@@ -41,23 +51,26 @@ One feature named after the service, in every layer, all empty classes with no c
 | Application | `Contracts/JobPortal/IJobPortalService.cs`, `Services/JobPortal/JobPortalService.cs`, `Constants/JobPortalMessageCatalog.cs` (`JobPortalErrorCodes`, `JobPortalMessages`, `JobPortalLogMessages`, empty) |
 | Infrastructure | `Interfaces/JobPortal/IJobPortalRepository.cs`, `Repositories/JobPortal/JobPortalRepository.cs`, `Models/Input/JobPortal/JobPortalDTO.cs`, `Models/Output/JobPortal/JobPortalResult.cs`, `QueryText.cs`, `StoredProcedure.cs`, `Params.cs` (`Params.Common` and `Params.JobPortal`) |
 
-`AddDIServicesSetup` registers: `IDapperHandler`, `IJobPortalRepository`, `IJobPortalService`, the FluentValidation validators of the assembly, the mail service (`SMTPMailConfig`, sending off) and the file handler (`ApplicationFilePath`).
+`AddDIServicesSetup` registers: `IDapperHandler`, `IEdDapperHandler` (`EdConnString`, read only), `IJobPortalRepository`, `IAuthenticationRepository`, `IJobPortalService`, `IAuthenticationService`, `IJwtTokenGenerator`, the CFR launch client (`AddDPCfrLaunchSetup`, section `CfrSync`), the FluentValidation validators of the assembly, the mail service (`SMTPMailConfig`, sending off) and the file handler (`ApplicationFilePath`).
 
 ## 4. Endpoints
 
-None yet. Add a row per action when it is built (controller, action constant, route, verb, request DTO, result, stored procedure, `ActionId`, validator, tests):
+Routes are `api/v1/{Controller}/{Action}`, through the gateway `/job-portal/api/v1/...`.
 
-| Controller | Action | Route | Verb | Request | Response | Procedure / ActionId | Tests |
+| Controller | Action | Verb | Auth | Request | Response | Procedure / ActionId | Tests |
 |---|---|---|---|---|---|---|---|
-| - | - | - | - | - | - | - | - |
+| Authentication | AuthenticateLaunch | POST | anonymous | `CfrLaunchDTO` | `LaunchSignInResult`; 401 CFR refused, 403 no account or a non-ASCII e-mail, 429 rate limit | QueryText.OrganizationUsersByEmail (optionccom_ed), `usp_Account_Manage` 1 | controller, validator, service |
+| Authentication | GetSession | GET | token | - | `AccountResult`; 401 account inactive | `usp_Account_Manage` 2 | controller, service |
+| Authentication | GetAccounts | GET | token | - | `AccountResult[]`; 401 | `usp_Account_Manage` 3 | controller, service |
+| Authentication | ChooseAccount | POST | token | `ChooseAccountDTO` | `SignInResult` (expires with the session); 401 session ended; 404 not an account of the same e-mail | `usp_Account_Manage` 3 | controller, validator, service |
 
 ## 5. Settings
 
-`appsettings.json` (`Environment`, `Logging`, `AllowedHosts`; never published) and `appsettings.{Development,Pilot,Staging,Live}.json` (`ConnectionStrings` `ConnString` and `AuditLogDB`, `JWTSetting`, `SMTPMailConfig`, `ApplicationFilePath`). Development: `ConnString` on `optionccom_parish`, `AuditLogDB` on `audits` (server, user and password `<set-locally>`). The JWT section is the same in every service (issuer `CatholicConnect`, audience `CatholicConnect.Clients`, the shared Development key): copy it from another service, never invent a key. Pilot, Staging and Live hold `<set-from-environment>` for the key and `<set-locally>` for the database login until the values are supplied from the environment or user secrets. No `Cors` section (any origin, no credentials). Details: `.claude/architecture/Platform/backend.md` section 2.
+`appsettings.json` (`Environment`, `Logging`, `AllowedHosts`; never published) and `appsettings.{Development,Pilot,Staging,Live}.json` (`ConnectionStrings` `ConnString`, `EdConnString` (since JP0: `optionccom_ed`, read only) and `AuditLogDB`, `JWTSetting`, `CfrSync` (since JP0: `BaseUrl`, and `ClientId` / `ClientSecret` of the Job Portal product in CFR, `<set-from-environment>` everywhere until the CFR team supplies them, question JP-Q5), `SMTPMailConfig`, `ApplicationFilePath`, and in Development `RateLimit:CredentialPermitLimit` 1000 so local tests are not throttled; elsewhere the default 20 per minute applies). Development: `ConnString` on `optionccom_parish`, `AuditLogDB` on `audits` (server, user and password `<set-locally>`; to run locally give them as environment variables `ConnectionStrings__ConnString`, `ConnectionStrings__EdConnString`, `ConnectionStrings__AuditLogDB`). The JWT section has the shared issuer `CatholicConnect` and the shared Development key, and **its own audience `CatholicConnect.JobPortal`** (JP-D8, 2026-12-03): never invent a key. Pilot, Staging and Live hold `<set-from-environment>` for the key and `<set-locally>` for the database login until the values are supplied from the environment or user secrets. No `Cors` section (any origin, no credentials). Details: `.claude/architecture/Platform/backend.md` section 2.
 
 ## 6. Tests
 
-`API.Tests` holds `Controllers/JobPortal/JobPortalControllerSwaggerDocsTests.cs` (fails when a controller or action has no Swagger text). `Application.Tests` is empty until the first service member exists. The gateway test `GatewaySettingsFilesTests.EveryEnvironment_RoutesJobPortalToPort5090` (`tests/Gateway`) checks the route in the four gateway settings files. A new controller, action, service or validator gets its tests in the same change (`API.Tests/Controllers/{Feature}`, `API.Tests/Validators/{Feature}`, `Application.Tests/Services/{Feature}`).
+`API.Tests` (32 tests, 2026-12-03) holds `Controllers/JobPortal/JobPortalControllerSwaggerDocsTests.cs` (fails when a controller or action has no Swagger text), `Controllers/Authentication/AuthenticationControllerTests.cs`, `Validators/Authentication/{CfrLaunch,ChooseAccount}DTOValidatorTests.cs` and `Security/JwtTokenGeneratorTests.cs` (audience, claims, session end). `Application.Tests` (19) holds `Services/Authentication/AuthenticationServiceTests.cs` (every outcome, the refusals included). End to end: `Source/Tests/E2E/JobPortal/phase-0-foundation/e2e-phase0.ps1` (13 cases, run directly on the http profile and through the gateway with the API on its https profile); database: `Source/Tests/Database/JobPortal/phase-0-foundation/db-test-675-account-source.sql` (16 cases, rolled back; it replaces `db-test-674-account.sql`, which matches the procedure of `674` only). The gateway test `GatewaySettingsFilesTests.EveryEnvironment_RoutesJobPortalToPort5090` (`tests/Gateway`) checks the route in the four gateway settings files. A new controller, action, service or validator gets its tests in the same change (`API.Tests/Controllers/{Feature}`, `API.Tests/Validators/{Feature}`, `Application.Tests/Services/{Feature}`).
 
 ## 7. Run
 
@@ -69,8 +82,11 @@ dotnet run --project src/Gateway/CatholicConnect.Gateway --launch-profile http  
 
 ## 8. Open items
 
-- Purpose and design settled 2026-12-03: `Doc/Migration/JobPortal/README.md` (decisions JP-D1 to JP-D11, questions JP-Q1 to JP-Q5); phase plan `.claude/phases/JobPortal/PHASES.md` (JP0 to JP7, none started). This note changes only as a phase builds something.
-- Token issuing (planned in JP0): Job Portal issues its own token after a CFR launch (`Authentication/AuthenticateLaunch`, the Diocese / Donor pattern) with its own audience `CatholicConnect.JobPortal` (JP-D8). Today the service only validates tokens (shared key, audience `CatholicConnect.Clients`) and fills `UserContextData` from their claims; the `job-portal` app has no sign-in (`frontend.md`). `[Authorize]` is added with the first endpoint.
+- Purpose and design: `Doc/Migration/JobPortal/README.md` (decisions JP-D1 to JP-D21, questions JP-Q1 to JP-Q6); phase plan and status `.claude/phases/JobPortal/PHASES.md`.
+- The real CFR launch needs the Job Portal product in CFR and its client id and secret (JP-Q5); until then AuthenticateLaunch with a real code answers 500 ("CFR launch not configured", logged).
+- The posting roles are the JP-Q1 proposal (seed rows of `JobPortal.PosterRole`), on hold for the owner.
+- The DPCommon reference for the CFR launch client (section 2): the client exists twice (DPCommon and EDCommon); moving one copy to `CatholicConnect.Unified` would let JobPortal drop the reference.
+- No rate limit on the anonymous AuthenticateLaunch (as Diocese and Parish): the code is one-time and checked by CFR.
 
 ## 9. Keep this note current
 

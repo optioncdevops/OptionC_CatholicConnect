@@ -288,6 +288,17 @@ namespace CatholicConnect.Unified
         /// </summary>
         public static class JobPortal
         {
+            /// <summary>Signs a person in to Job Portal from the CFR app hub with a one-time launch code; anonymous (AuthenticationController).</summary>
+            public const string AuthenticateLaunch = nameof(AuthenticateLaunch);
+
+            /// <summary>Returns the signed-in account, re-read from the database (AuthenticationController).</summary>
+            public const string GetSession = nameof(GetSession);
+
+            /// <summary>Returns the accounts of the signed-in person's e-mail, for Choose Your Account (AuthenticationController).</summary>
+            public const string GetAccounts = nameof(GetAccounts);
+
+            /// <summary>Issues a token for another account of the signed-in person's e-mail (AuthenticationController).</summary>
+            public const string ChooseAccount = nameof(ChooseAccount);
         }
 
         /// <summary>

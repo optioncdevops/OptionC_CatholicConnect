@@ -310,6 +310,28 @@ namespace CatholicConnect.Unified.Tests
         }
 
         [Fact]
+        public void ToUtc_UnspecifiedDatabaseValue_KeepsTheTimeAndMarksItUtc()
+        {
+            var value = new DateTime(2026, 12, 3, 10, 15, 30, DateTimeKind.Unspecified);
+
+            var result = ConversionHelper.ToUtc(value);
+
+            Assert.Equal(DateTimeKind.Utc, result.Kind);
+            Assert.Equal(value.Ticks, result.Ticks);
+        }
+
+        [Fact]
+        public void ToUtc_LocalValue_ConvertsToUtc()
+        {
+            var value = new DateTime(2026, 12, 3, 10, 15, 30, DateTimeKind.Local);
+
+            var result = ConversionHelper.ToUtc(value);
+
+            Assert.Equal(DateTimeKind.Utc, result.Kind);
+            Assert.Equal(value.ToUniversalTime(), result);
+        }
+
+        [Fact]
         public void FormatDate_Null_ReturnsEmpty()
         {
             Assert.Equal(string.Empty, ConversionHelper.FormatDate((DateTime?)null));

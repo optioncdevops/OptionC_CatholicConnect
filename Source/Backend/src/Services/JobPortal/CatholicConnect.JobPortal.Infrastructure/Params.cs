@@ -56,5 +56,20 @@ namespace CatholicConnect.JobPortal.Infrastructure
         public static class JobPortal
         {
         }
+
+        /// <summary>
+        /// Parameters of the AuthenticationController procedures and queries (JobPortal.usp_Account_Manage, QueryText.OrganizationUsersByEmail).
+        /// </summary>
+        public static class Authentication
+        {
+            /// <summary>The Job Portal account id (JobPortal.Account.Id).</summary>
+            public const string Id = "@Id";
+
+            /// <summary>The e-mail CFR proved.</summary>
+            public const string Email = "@Email";
+
+            /// <summary>The organization users of the e-mail read from optionccom_ed, as a JSON array (ActionId 1).</summary>
+            public const string OrganizationUsers = "@OrganizationUsers";
+        }
     }
 }

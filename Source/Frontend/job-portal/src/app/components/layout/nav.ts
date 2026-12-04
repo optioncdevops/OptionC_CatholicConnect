@@ -1,6 +1,6 @@
 import type { AppIconComponent } from '@app/components/icons/fontAwesome'
 import type { NavActiveFor } from './navActive'
-import { Briefcase, LayoutDashboard } from '@app/components/icons/fontAwesome'
+import { LayoutDashboard } from '@app/components/icons/fontAwesome'
 
 export interface NavItem {
   label: string
@@ -11,12 +11,11 @@ export interface NavItem {
 }
 
 /**
- * The sidebar of the Job Portal app. When the Job Portal API serves a menu per role it replaces this list (`buildNav`).
- * A module adds its entry here when it gets a route.
+ * The sidebar of the Job Portal app, the same for every portal role while the app has only the dashboard (JP0). The Job Portal API sends no menu with
+ * the session, so the layout shows this list. A module adds its entry here when it gets a route (the job pages come with JP1).
  */
 export const NAV_ITEMS: NavItem[] = [
   { label: 'Dashboard', to: '/', icon: LayoutDashboard, section: 'Overview' },
-  { label: 'Jobs', to: '/jobs', icon: Briefcase, section: 'Job Portal' },
 ]
 
 /**

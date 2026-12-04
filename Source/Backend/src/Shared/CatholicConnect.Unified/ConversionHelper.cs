@@ -184,6 +184,16 @@ namespace CatholicConnect.Unified
         }
 
         /// <summary>
+        /// Gives a UTC value read from the database the Utc kind (Dapper reads datetime2 with the Unspecified kind); a Local value is converted to UTC.
+        /// </summary>
+        /// <param name="dateTime">The date and time, stored in UTC.</param>
+        /// <returns>The same instant with the Utc kind.</returns>
+        public static DateTime ToUtc(DateTime dateTime)
+        {
+            return dateTime.Kind == DateTimeKind.Local ? dateTime.ToUniversalTime() : DateTime.SpecifyKind(dateTime, DateTimeKind.Utc);
+        }
+
+        /// <summary>
         /// Formats a date as dd/MM/yyyy.
         /// </summary>
         /// <param name="value">The date and time (UTC when a time zone is given).</param>
