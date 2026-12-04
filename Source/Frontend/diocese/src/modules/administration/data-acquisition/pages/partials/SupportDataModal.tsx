@@ -36,7 +36,7 @@ function SupportDataForm({ node, row, pageTitle, readOnly = false, onClose }: Su
 
   //#region Form
   const { control, handleSubmit, formState: { isSubmitting } } = useForm<SupportDataFormValues>({
-    resolver: zodResolver(supportDataSchema(node.id)),
+    resolver: zodResolver(supportDataSchema(node.id, node.label)),
     defaultValues: row ? toFormValues(row) : emptySupportData(),
   })
   //#endregion
@@ -60,6 +60,9 @@ function SupportDataForm({ node, row, pageTitle, readOnly = false, onClose }: Su
   //#region Render
   return (
     <Form id="formSupportData" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle} readOnly={readOnly}>
+      <Show when={!readOnly}>
+        <FormRequiredNote id="txtSupportDataRequiredNote" placement="inline" />
+      </Show>
       <FormTextField
         id="txtSupportDataName"
         control={control}
@@ -71,9 +74,6 @@ function SupportDataForm({ node, row, pageTitle, readOnly = false, onClose }: Su
         autoFocus
         autoComplete="off"
       />
-      <Show when={!readOnly}>
-        <FormRequiredNote id="txtSupportDataRequiredNote" placement="inline" />
-      </Show>
       <FormActions variant="inline">
         <Show when={!readOnly}>
           <Button startIcon={<Icon as={Save} />} id="btnSaveSupportData" type="submit" variant="primary" loading={isSubmitting}>Save</Button>

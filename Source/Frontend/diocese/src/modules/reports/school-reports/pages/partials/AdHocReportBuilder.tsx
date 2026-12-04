@@ -7,7 +7,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormTextField, FormTextarea } from '@app/components/formControls'
 import { Row, Show, Stack } from '@app/components/layout'
-import { Alert, Button, ConfirmDialog, EmptyState, Icon } from '@app/components/ui'
+import { Alert, Button, ConfirmDialog, EmptyState, Icon, PrimaryCard } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { ReportTableCard } from '../../components/ReportTableCard'
 import { useAdHocResults, useDeleteAdHocReport, useSaveAdHocReport } from '../../hooks/useAdHocReports'
@@ -106,16 +106,18 @@ export function AdHocReportBuilder({ type, id, definition, canWrite, pageTitle }
           name="columns"
           render={({ field, fieldState }) => <AdHocColumnPicker groups={definition.columnGroups} selected={field.value} onChange={field.onChange} error={fieldState.error?.message} />}
         />
-      </FormSection>
-      <Stack gap={4}>
         <Row justify="end">
           <Button id="btnRunAdHocReport" startIcon={<Icon as={Play} />} loading={results.isFetching} onClick={handleRun}>Run Report</Button>
         </Row>
+      </FormSection>
+      <Stack gap={6}>
         <Show when={results.error}>
           <Alert tone="danger" title={pageTitle}>{errorMessage(results.error)}</Alert>
         </Show>
         {submitted === undefined ? (
-          <EmptyState title="Run The Report" description="Choose the filters and the columns, then select Run Report." />
+          <PrimaryCard id="sectionAdHocResults" title="Report Data">
+            <EmptyState title="Run The Report" description="Choose the filters and the columns, then select Run Report." />
+          </PrimaryCard>
         ) : (
           <ReportTableCard
             id="adHocResults"

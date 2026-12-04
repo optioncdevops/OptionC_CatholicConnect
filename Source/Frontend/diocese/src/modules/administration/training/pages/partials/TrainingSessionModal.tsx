@@ -46,14 +46,14 @@ export function TrainingSessionModal({ open, row, registrationStart, pageTitle, 
   return (
     <Modal id="dlgTrainingSession" open={open} onClose={onClose} title={row ? 'Edit Session' : 'Add Session'} size="lg">
       <Form id="formTrainingSession" onSubmit={(e) => { e.stopPropagation(); void handleSubmit(onValid, onInvalid)(e) }}>
+        <FormRequiredNote id="txtSessionRequiredNote" placement="inline" />
         <FormGrid cols={2}>
           <FormTextField control={control} id="dtpSessionStartTime" name="startDateTime" label="Start Time" type="datetime-local" required autoFocus placeholder="Select start time" />
           <FormTextField control={control} id="dtpSessionEndTime" name="endDateTime" label="End Time" type="datetime-local" required placeholder="Select end time" min={startDateTime || undefined} />
-          <FormTextField control={control} id="txtSessionCreditHours" name="creditHours" label="Credit Hours" required inputMode="decimal" placeholder="Enter credit hours" maxLength={TRAINING_FIELD_LIMITS.creditHours} />
+          <FormTextField control={control} id="txtSessionCreditHours" name="creditHours" label="Credit Hours" required inputMode="decimal" validationRule="decimalOnly" decimalPlaces={2} placeholder="Enter credit hours" maxLength={TRAINING_FIELD_LIMITS.creditHours} />
           <FormTextField control={control} id="txtSessionInstructor" name="instructor" label="Instructor" required placeholder="Enter instructor" maxLength={TRAINING_FIELD_LIMITS.instructor} />
           <FormTextField control={control} id="txtSessionLocation" name="location" label="Location" required placeholder="Enter location" maxLength={TRAINING_FIELD_LIMITS.location} />
         </FormGrid>
-        <FormRequiredNote id="txtSessionRequiredNote" placement="inline" />
         <FormActions variant="inline">
           <Button startIcon={<Icon as={Check} />} id="btnSaveSession" type="submit" variant="primary">Save</Button>
           <Button startIcon={<Icon as={X} />} id="btnCancelSession" variant="outline" onClick={onClose}>Cancel</Button>

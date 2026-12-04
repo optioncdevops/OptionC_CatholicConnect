@@ -49,7 +49,8 @@ export function FileDropzone({ id: givenId, label, hint, error, required, value,
   }
 
   return (
-    <FieldShell id={id} label={label} required={required} error={error ?? problem}>
+    // No reserved message line: like the text, select and date fields, the drop zone takes the grid's row gap only and grows when a message shows.
+    <FieldShell id={id} label={label} required={required} error={error ?? problem} reserveMessage={false}>
       <div
         onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
         onDragLeave={() => { setDragging(false) }}

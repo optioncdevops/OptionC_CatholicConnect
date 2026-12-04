@@ -169,15 +169,34 @@ export const toUsDioceses = (data: LegacyDioceseDirectory | null | undefined): U
 /** How many diocese cards the Diocese Directory shows at first and adds with each Show More. */
 export const DIOCESE_CARD_PAGE_SIZE = 24
 
-/** The dioceses whose name contains the search text, ignoring case and accents; every diocese when the text is empty. */
+/** Lowercase text without accents, for a search that ignores case and accents. */
+const searchText = (value: string): string => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+
+/** The digits of a value (a phone number, a fax number or a zip code written with spaces, dashes or brackets). */
+const digitsOf = (value: string): string => value.replace(/\D/g, '')
+
+/**
+ * The dioceses that match the search text, ignoring case and accents; every diocese when the text is empty. The text is looked for in the name and
+ * the address (street, city, state and zip code); text that is only digits and phone punctuation (e.g. '(305) 555', '555-12', '33132') is also looked
+ * for in the digits of the phone and fax numbers, so a number matches however it is written.
+ */
 export function filterDioceses(dioceses: UsDiocese[], text: string): UsDiocese[] {
-  const words = text.trim()
+  const words = searchText(text.trim())
   if (words === '') return dioceses
-  const collator = new Intl.Collator(undefined, { sensitivity: 'base', usage: 'search' })
+  const digits = /^[\d\s()+.-]+$/.test(words) ? digitsOf(words) : ''
   return dioceses.filter((diocese) => {
-    for (let start = 0; start + words.length <= diocese.name.length; start++) {
-      if (collator.compare(diocese.name.slice(start, start + words.length), words) === 0) return true
-    }
-    return false
+    if (searchText(diocese.name).includes(words) || searchText(diocese.address).includes(words)) return true
+    if (digits === '') return false
+    return digitsOf(diocese.phone).includes(digits) || digitsOf(diocese.fax).includes(digits) || digitsOf(diocese.address).includes(digits)
   })
 }
+
+/** The `tel:` address that dials a diocese phone number (the digits, with the leading plus kept), or an empty text when it has none. */
+export const dioceseTelUrl = (phone: string): string => {
+  const digits = digitsOf(phone)
+  return digits === '' ? '' : `tel:${phone.trim().startsWith('+') ? '+' : ''}${digits}`
+}
+
+/** The map search address of a diocese address, or an empty text when it has none. */
+export const dioceseMapUrl = (address: string): string =>
+  address.trim() === '' ? '' : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`

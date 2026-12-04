@@ -34,7 +34,8 @@ const AD_HOC_RESULTS_ACTION: Record<AdHocType, string> = {
 
 /** A legacy GET; an XML answer with nothing in it comes as HTTP 204 with no body, which is turned into `null` data. */
 const read = async <T>(action: string, params?: Record<string, string | number>, timeout?: number): Promise<ApiResult<T | null>> => {
-  const body = await httpClient.get<ApiResponse<T | null> | undefined>(route(action), { params, timeout })
+  // A call with its own long timeout is a report build or an export: a second try would only double the wait, so it is not retried.
+  const body = await httpClient.get<ApiResponse<T | null> | undefined>(route(action), { params, timeout, skipRetry: timeout !== undefined })
   return body ? unwrapEnvelope(body) : { data: null, statusCode: 204, statusMessage: '' }
 }
 

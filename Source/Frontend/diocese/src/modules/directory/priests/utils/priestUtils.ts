@@ -76,7 +76,7 @@ export const emptySacrament = (): PriestSacramentValues => ({
 export const emptyPriest = (): PriestFormValues => ({
   roleId: '', parishId: '', isParishPriest: true, prefixId: '', firstName: '', middleName: '', lastName: '', birthDate: '', bloodGroupId: '', designationId: '', consecrators: '', missionParishId: '',
   mobile: '', contactEmail: '', addressLine1: '', addressLine2: '', city: '', countryId: '', stateId: '', zipCode: '', mailingSameAsAddress: true, mailingAddressLine1: '',
-  mailingAddressLine2: '', mailingCity: '', mailingCountryId: '', mailingStateId: '', mailingZipCode: '', hasPortalAccess: true, loginEmail: '', password: '', confirmPassword: '',
+  mailingAddressLine2: '', mailingCity: '', mailingCountryId: '', mailingStateId: '', mailingZipCode: '', hasPortalAccess: false, loginEmail: '', password: '', confirmPassword: '',
   isLocked: false, isActive: true, notes: '', sacrament: emptySacrament(), education: [], formation: [],
 })
 
@@ -178,7 +178,7 @@ export const toInput = (v: PriestFormValues, isNew: boolean): PriestInput => ({
   designationId: toPositiveInt(v.designationId) ?? null,
   contactEmail: v.contactEmail.trim(),
   mobile: v.mobile.trim(),
-  consecrators: emptyToUndefined(v.consecrators) ?? null,
+  consecrators: v.roleId === String(PRIEST_ROLE.bishop) ? emptyToUndefined(v.consecrators) ?? null : null,
   missionParishId: toPositiveInt(v.missionParishId) ?? null,
   addressLine1: v.addressLine1.trim(),
   addressLine2: emptyToUndefined(v.addressLine2) ?? null,

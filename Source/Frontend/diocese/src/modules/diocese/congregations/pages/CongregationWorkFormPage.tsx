@@ -143,7 +143,7 @@ function WorkForm({ kind, target, existing }: WorkFormProps) {
             <FormTextField id="txtWorkZipCode" control={control} name="zipCode" label="Zip Code" placeholder="Enter zip code" inputFormat="zip" />
             <FormTextField id="txtWorkPhone" control={control} name="phone" label="Phone" type="tel" placeholder="Enter phone" inputFormat="phone" />
             <FormTextField id="txtWorkEmail" control={control} name="email" label="Email" type="email" placeholder="Enter email" maxLength={CONGREGATION_WORK_LIMITS.email} />
-            <FormTextField id="txtWorkWebsite" control={control} name="website" label="Website" placeholder="Enter website" maxLength={CONGREGATION_WORK_LIMITS.website} />
+            <FormTextField id="txtWorkWebsite" control={control} name="website" label="Website" type="url" placeholder="Enter website" maxLength={CONGREGATION_WORK_LIMITS.website} />
           </FormGrid>
           <FormTextarea id="txtaWorkNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" maxLength={CONGREGATION_WORK_LIMITS.notes} />
         </FormSection>

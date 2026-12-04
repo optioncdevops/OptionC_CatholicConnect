@@ -31,6 +31,7 @@ import { Tooltip } from '@app/components/ui/Tooltip'
 import { DataTablePagination } from './DataTablePagination'
 import { columnTitle } from './exportCsv'
 import { downloadDocx, downloadXlsx, toExportTable, toExportTableFromItems, type ExportTable } from './exportOffice'
+import { printTable } from './exportPrint'
 import type { ExportAllConfig, ServerSideConfig } from './types'
 import { SEARCH_PLACEHOLDER, searchAllColumns } from './searchAllColumns'
 
@@ -240,7 +241,7 @@ export function DataTable<T>({
             {exportFileName && (
               <div className="inline-flex h-8 items-center gap-0.5" role="group" aria-label="Export">
                 <span className="mr-1 text-sm font-medium text-fg-muted" aria-hidden>Export:</span>
-                {!hidePrint && <IconButton id={id ? `${id}Print` : undefined} label="Print" size="sm" tone="primary" icon={<Printer className="size-4" />} disabled={rows.length === 0} onClick={() => { window.print() }} />}
+                {!hidePrint && <IconButton id={id ? `${id}Print` : undefined} label="Print" size="sm" tone="primary" icon={<Printer className="size-4" />} disabled={rows.length === 0} onClick={() => { void exportAs(printTable) }} />}
                 <IconButton id={id ? `${id}ExportExcel` : undefined} label="Export To Excel" size="sm" tone="primary" icon={exporting ? <Loader2 className="size-4 animate-spin" /> : <FileSpreadsheet className="size-4" />} disabled={rows.length === 0 || exporting} onClick={() => { void exportAs(downloadXlsx) }} />
                 <IconButton id={id ? `${id}ExportWord` : undefined} label="Export To Word" size="sm" tone="primary" icon={<FileText className="size-4" />} disabled={rows.length === 0 || exporting} onClick={() => { void exportAs(downloadDocx) }} />
               </div>
