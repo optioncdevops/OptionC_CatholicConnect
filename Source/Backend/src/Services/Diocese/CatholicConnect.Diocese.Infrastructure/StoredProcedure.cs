@@ -88,7 +88,7 @@ namespace CatholicConnect.Diocese.Infrastructure
         public const string ParishManage = "Diocese.usp_Parish_Manage";
 
         /// <summary>
-        /// The logo of a parish of the diocese (dbo.Parish.LogoFileName, script 646), selected by @ActionId: 1 get the file name, 2 set, 3 clear; limited to a live
+        /// The logo of a parish of the diocese (dbo.Parish.LogoFileName, script 677), selected by @ActionId: 1 get the file name, 2 set, 3 clear; limited to a live
         /// parish (not a mission parish) of @DioceseId. Parameters: @ActionId, @DioceseId, @Id, @FileName, @UpdatedBy.
         /// </summary>
         public const string ParishLogoManage = "Diocese.usp_ParishLogo_Manage";

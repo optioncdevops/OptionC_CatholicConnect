@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
-import { Checkbox } from '@app/components/form'
+import { CommonCheckbox } from '@app/components/formControls'
 import { Show, Stack } from '@app/components/layout'
 import { Alert } from '@app/components/ui'
 import { idToText } from '@app/utilities/valueConvert'
@@ -32,11 +32,11 @@ export function ShareDonorPicker({ surveyId, pageTitle, selected, onChange }: Sh
       enableSorting: false,
       accessorKey: 'donorName',
       cell: ({ row }) => (
-        <Checkbox
-          id={`chkShareDonor${idToText(row.original.donorId)}`}
+        <CommonCheckbox
+          name={`chkShareDonor${idToText(row.original.donorId)}`}
           label={row.original.donorName}
           checked={selected.includes(row.original.donorId)}
-          onChange={(e) => { onChange(toggleId(selected, row.original.donorId, e.target.checked)) }}
+          onCheckedChange={(checked) => { onChange(toggleId(selected, row.original.donorId, checked)) }}
         />
       ),
     },

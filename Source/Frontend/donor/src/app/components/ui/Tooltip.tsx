@@ -20,6 +20,14 @@ const ARROW: Record<NonNullable<TooltipProps['side']>, string> = {
   right: 'top-1/2 -left-1 -translate-y-1/2',
 }
 
+/** The room a tooltip needs above its control (its height and the gap); with less, a `top` tooltip opens below instead, so one on a header button is not cut off by the top of the window. */
+const ROOM_ABOVE = 40
+
+/** The side the tooltip really opens on: `top` turns to `bottom` when the control is too close to the top of the window. */
+function fitSide(rect: DOMRect, side: NonNullable<TooltipProps['side']>): NonNullable<TooltipProps['side']> {
+  return side === 'top' && rect.top < ROOM_ABOVE ? 'bottom' : side
+}
+
 /** Fixed position of the tooltip from the trigger rectangle, so no scrolling or clipping parent can cut it off. */
 function place(rect: DOMRect, side: NonNullable<TooltipProps['side']>): CSSProperties {
   if (side === 'right') return { left: rect.right + GAP, top: rect.top + rect.height / 2, transform: 'translateY(-50%)' }
@@ -36,10 +44,16 @@ export function Tooltip({ text, side = 'top', children }: TooltipProps) {
   const anchorRef = useRef<HTMLSpanElement>(null)
   const timer = useRef<number | undefined>(undefined)
   const [style, setStyle] = useState<CSSProperties | null>(null)
+  const [openSide, setOpenSide] = useState<NonNullable<TooltipProps['side']>>(side)
 
   const show = useCallback(() => {
     window.clearTimeout(timer.current)
-    if (anchorRef.current) setStyle(place(anchorRef.current.getBoundingClientRect(), side))
+    if (anchorRef.current) {
+      const rect = anchorRef.current.getBoundingClientRect()
+      const fitted = fitSide(rect, side)
+      setOpenSide(fitted)
+      setStyle(place(rect, fitted))
+    }
   }, [side])
   const hide = useCallback(() => {
     window.clearTimeout(timer.current)
@@ -80,7 +94,7 @@ export function Tooltip({ text, side = 'top', children }: TooltipProps) {
       {shown && createPortal(
         <span id={tipId} role="tooltip" style={style} onMouseEnter={show} onMouseLeave={hideSoon} className="fixed z-[70] animate-fade-in rounded-lg bg-fg px-2.5 py-1.5 text-xs leading-none font-medium whitespace-nowrap text-surface shadow-pop">
           {text}
-          <span className={cn('absolute size-2 rotate-45 bg-fg', ARROW[side])} aria-hidden />
+          <span className={cn('absolute size-2 rotate-45 bg-fg', ARROW[openSide])} aria-hidden />
         </span>,
         document.body,
       )}

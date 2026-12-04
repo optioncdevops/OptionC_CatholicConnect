@@ -158,6 +158,14 @@ namespace CatholicConnect.Donor.API.Tests.Controllers
             return Record(nameof(UpdateAsync), input);
         }
 
+        /// <summary>Records ChangeStatusAsync.</summary>
+        /// <param name="input">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> ChangeStatusAsync(CategoryStatusDTO input)
+        {
+            return Record(nameof(ChangeStatusAsync), input);
+        }
+
         /// <summary>Records DeleteAsync.</summary>
         /// <param name="categoryId">The argument.</param>
         /// <returns>The configured answer.</returns>

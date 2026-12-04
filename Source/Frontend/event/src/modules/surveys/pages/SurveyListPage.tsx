@@ -26,8 +26,8 @@ const VIEW_ICONS: Record<SurveyListViewKey, ReactNode> = {
 
 const PAGE_TITLE = 'Surveys'
 
-/** A published survey has five row actions (Edit, Results, Close, Share, Delete); all of them show as icons. */
-const SURVEY_MAX_ROW_ACTIONS = 5
+/** A published survey has up to five row actions: Edit and Results stay as icons, the rest open from the row's "..." menu, so the Actions column stays narrow (QA D22). */
+const SURVEY_MAX_ROW_ACTIONS = 3
 
 /**
  * Surveys: the surveys of the signed-in user's parish in one row of four tabs (Event Participants, Event Staff, Default Participants, Default Staff: who the
@@ -157,6 +157,7 @@ export default function SurveyListPage() {
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
         exportFileName="surveys"
+        initiallyHidden={['audience', 'questionCount']}
         emptyTitle="No Surveys Found"
         emptyDescription={access.canWrite ? 'Try a different search or filter, or add the first survey.' : 'Try a different search or filter.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
@@ -167,7 +168,7 @@ export default function SurveyListPage() {
         id="dlgSurveyStatus"
         open={pendingStatus !== null}
         title={pendingStatus?.status === SURVEY_STATUS_VALUES.published ? 'Publish Survey' : 'Close Survey'}
-        message={pendingStatus ? (pendingStatus.status === SURVEY_STATUS_VALUES.published ? `${pendingStatus.row.title} Will Be Published. Attendees Can Answer It.` : `${pendingStatus.row.title} Will Be Closed. Nobody Can Answer It Until It Is Published Again.`) : ''}
+        message={pendingStatus ? (pendingStatus.status === SURVEY_STATUS_VALUES.published ? `${pendingStatus.row.title} will be published. Attendees can answer it.` : `${pendingStatus.row.title} will be closed. Nobody can answer it until it is published again.`) : ''}
         confirmLabel={pendingStatus?.status === SURVEY_STATUS_VALUES.published ? 'Publish' : 'Close'}
         loading={setStatus.isPending}
         onConfirm={confirmStatus}
@@ -177,7 +178,7 @@ export default function SurveyListPage() {
         id="dlgDeleteSurvey"
         open={toDelete !== null}
         title="Delete Survey"
-        message={toDelete ? `${toDelete.title} Will Be Deleted. Its Responses Are Kept.` : ''}
+        message={toDelete ? `${toDelete.title} will be deleted. Its responses are kept.` : ''}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

@@ -5,7 +5,8 @@ import { useFieldArray, useForm, type FieldErrors } from 'react-hook-form'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormNativeSelect, FormRequiredNote, FormSection, FormTextField, TextField } from '@app/components/form'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormSection } from '@app/components/form'
+import { FormSelect, FormTextField, InputField } from '@app/components/formControls'
 import { PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -144,9 +145,9 @@ export default function SurveyEditorPage() {
             <Show when={!isDefault}>
               <Show
                 when={isEdit}
-                fallback={<FormNativeSelect id="ddlEvent" control={control} name="eventId" label="Events" required disabled={picker.isLoading} placeholder="Select events" options={eventOptions(picker.data ?? [])} />}
+                fallback={<FormSelect id="ddlEvent" control={control} name="eventId" label="Events" required clearable={false} disabled={picker.isLoading} placeholder="Select events" options={eventOptions(picker.data ?? [])} />}
               >
-                <TextField id="txtEventName" label="Events" placeholder="Select events" value={survey?.eventName ?? ''} disabled readOnly />
+                <InputField id="txtEventName" name="txtEventName" label="Events" placeholder="Select events" value={survey?.eventName ?? ''} disabled readOnly />
               </Show>
             </Show>
           </FormGrid>

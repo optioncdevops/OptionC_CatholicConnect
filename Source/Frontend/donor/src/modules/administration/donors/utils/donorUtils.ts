@@ -1,25 +1,24 @@
 import type { PageQuery } from '@app/api/unwrapEnvelope'
 import type { TableState } from '@app/components/dataTable'
-import type { Option } from '@app/components/form'
+import type { Option } from '@app/components/formControls'
 import type { BadgeTone } from '@app/components/ui'
 import { ApiError } from '@app/config/httpClient'
 import { isoDatePart } from '@app/utilities/dateFormat'
 import { formatUsZip } from '@app/utilities/inputFormat'
 import { toPhoneDigits } from '@app/utilities/phoneFormat'
-import { emptyToUndefined, idToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
+import { emptyToUndefined, idToText, joinFilled, toFileNamePart, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   GroupDonation,
-  DonorCreateInput, DonorFormValues, DonorImportFields, DonorImportPreview, DonorImportPreviewRow, DonorImportRow, DonorProfile, DonorProfileInput, DonorRightItem,
-  DonorRouteState, DonorSummary, DonorUpdateInput, LookupItem,
+  DonorCreateInput, DonorFormValues, DonorImportFields, DonorImportPreview, DonorImportPreviewRow, DonorImportRow, DonorProfile, DonorProfileInput,
+  DonorRoleId, DonorRouteState, DonorSummary, DonorUpdateInput, LookupItem,
 } from '../types/Donor.types'
 
-/** The paths of the donor screens (rule F-22): the list, the add and edit forms (the id travels in `location.state`), Import Donors, the rights and My Profile. */
+/** The paths of the donor screens (rule F-22): the list, the add and edit forms (the id travels in `location.state`), Import Donors and My Profile. */
 export const DONOR_PATHS = Object.freeze({
   list: '/donors',
   add: '/donors/add',
   edit: '/donors/edit',
   import: '/donors/import',
-  rights: '/donor-rights',
   profile: '/profile',
   /** The single donor view of the donation screens (the donor id in `location.state` as `{ donorId }`). */
   donations: '/donations/donor',
@@ -44,6 +43,18 @@ export const genderLabel = (gender: number | null | undefined): string | undefin
 /** The label of a row's role. */
 export const roleLabel = (roleId: number): string => (roleId === DONOR_ROLE.admin ? 'Admin' : 'Donor')
 
+/** The Role choices of Add Donor (the value is the role id the API stores; legacy roles 2 Admin and 3 Donor). */
+export const ROLE_OPTIONS: readonly Option[] = Object.freeze([
+  { value: idToText(DONOR_ROLE.donor), label: 'Donor' },
+  { value: idToText(DONOR_ROLE.admin), label: 'Admin' },
+])
+
+/** The role id of the Role choice; Donor for anything else (the validator refuses it first). */
+const toRoleId = (text: string): DonorRoleId => (toPositiveInt(text) === DONOR_ROLE.admin ? DONOR_ROLE.admin : DONOR_ROLE.donor)
+
+/** The label of a row's status (Active, or Inactive for a member who cannot sign in). */
+export const statusLabel = (isActive: boolean): string => (isActive ? 'Active' : 'Inactive')
+
 /** "Last, First" as the legacy lists show a person. */
 /** The gift-type id of a donation (`donationTypeId` 2). */
 const GIFT_DONATION_TYPE = 2
@@ -60,9 +71,10 @@ export const groupDonationGiftType = (row: GroupDonation): string =>
 
 export const donorName = (donor: Pick<DonorSummary, 'firstName' | 'lastName'>): string => joinFilled([donor.lastName, donor.firstName])
 
-/** The legacy row rules of the donor list (the server enforces them again): only a donor can be deleted or promoted. */
+/** The legacy row rules of the donor list (the server enforces them again): only a donor can be deleted, promoted, activated or deactivated. */
 export const canDeleteDonor = (row: DonorSummary): boolean => row.roleId === DONOR_ROLE.donor
 export const canPromoteDonor = (row: DonorSummary): boolean => row.roleId === DONOR_ROLE.donor
+export const canChangeDonorStatus = (row: DonorSummary): boolean => row.roleId === DONOR_ROLE.donor
 
 /** Only an Admin promoted from donor can be demoted, and never the signed-in user. */
 export const canDemoteDonor = (row: DonorSummary, currentUserId: number | undefined): boolean =>
@@ -87,14 +99,14 @@ export const toPageQuery = (state: TableState): PageQuery => ({
 /** The State and Country selects: the profile stores the id, so the value is the id as text. */
 export const lookupOptions = (items: readonly LookupItem[]): Option[] => items.map((item) => ({ value: idToText(item.id), label: item.name }))
 
-/** A new form: the United States as both countries, everything else empty. */
+/** A new form: the United States as both countries, the role Donor, everything else empty. */
 export const emptyDonor = (): DonorFormValues => ({
   firstName: '', lastName: '', email: '', gender: '', phoneNumber: '', homeNumber: '', workNumber: '', dateOfBirth: '',
   physicalAddress1: '', physicalAddress2: '', physicalCity: '', physicalState: '', physicalZipCode: '', physicalCountry: idToText(DEFAULT_COUNTRY_ID),
   sameAsPhysicalAddress: false,
   mailingAddress1: '', mailingAddress2: '', mailingCity: '', mailingState: '', mailingZipCode: '', mailingCountry: idToText(DEFAULT_COUNTRY_ID),
   educationLevel: '', collegeAttended: '', highSchoolAttended: '', occupation: '', interests: '',
-  password: '', confirmPassword: '', photo: [],
+  password: '', confirmPassword: '', roleId: idToText(DONOR_ROLE.donor), photo: [],
 })
 
 /** Fills the form from the API record (dates as `yyyy-MM-dd`, phones as digits, ids as text). */
@@ -127,6 +139,7 @@ export const toFormValues = (donor: DonorProfile): DonorFormValues => ({
   interests: donor.interests ?? '',
   password: '',
   confirmPassword: '',
+  roleId: '',
   photo: [],
 })
 
@@ -162,21 +175,18 @@ export const toProfileInput = (values: DonorFormValues): DonorProfileInput => ({
   interests: textOrNull(values.interests),
 })
 
-/** The body of an add: the profile, the e-mail and the first password. */
-export const toCreateInput = (values: DonorFormValues): DonorCreateInput => ({ ...toProfileInput(values), email: values.email.trim(), password: values.password })
+/** The body of an add: the profile, the e-mail, the first password and the role. */
+export const toCreateInput = (values: DonorFormValues): DonorCreateInput => ({ ...toProfileInput(values), email: values.email.trim(), password: values.password, roleId: toRoleId(values.roleId) })
 
 /** The body of an update: no e-mail and no password. */
 export const toUpdateInput = (donorId: number, values: DonorFormValues): DonorUpdateInput => ({ ...toProfileInput(values), donorId })
 
-/** The changed rows of the Donor Rights page as the body items (one per donor). */
-export const toRightItems = (changes: Readonly<Record<number, boolean>>): DonorRightItem[] =>
-  Object.entries(changes).map(([userId, isDmsAccess]) => ({ userId: toPositiveInt(userId) ?? 0, isDmsAccess }))
-
 /** The steps of the Import Donors wizard (PHASE.md 2.3). */
 export const DONOR_IMPORT_STEPS = Object.freeze(['Download Template', 'Upload', 'Preview', 'Save'] as const)
 
-/** The name the downloaded import template is saved under (the API's own name). */
-export const DONOR_IMPORT_TEMPLATE_FILE_NAME = 'DonorImport.xlsx'
+/** The name the downloaded import template is saved under: the organisation's name and id and the time of the download (`St Mary_1040_20261201_143005.xlsx`, review 2026-12-01). */
+export const importTemplateFileName = (organizationName: string | undefined, organizationId: number | undefined, stamp: string): string =>
+  `${[toFileNamePart(organizationName), idToText(organizationId), stamp].filter((part) => part !== '').join('_') || 'DonorImport'}.xlsx`
 
 /** The Gender choices of an import row (the letters the template asks for). */
 export const IMPORT_GENDER_OPTIONS: readonly Option[] = Object.freeze([
@@ -196,6 +206,10 @@ export const importStatusTone = (status: string): BadgeTone => {
   }
 }
 
+/** The Country choices of an import row: the value is the country name the template holds (the Countries sheet). */
+export const toCountryNameOptions = (countries: readonly LookupItem[] | undefined): Option[] =>
+  (countries ?? []).map((country) => ({ value: country.name, label: country.name }))
+
 /** The State choices of an import row: the value is the state code the template holds. */
 export const toStateCodeOptions = (states: readonly LookupItem[] | undefined): Option[] =>
   (states ?? []).map((state) => ({ value: state.code, label: `${state.name} (${state.code})` }))
@@ -204,7 +218,7 @@ export const toStateCodeOptions = (states: readonly LookupItem[] | undefined): O
 export const toImportFormValues = (row: DonorImportPreviewRow): DonorImportFields => ({
   firstName: row.firstName, lastName: row.lastName, gender: row.gender, email: row.email, dateOfBirth: row.dateOfBirth, phoneNumber: toPhoneDigits(row.phoneNumber),
   joinDate: row.joinDate, physicalAddress1: row.physicalAddress1, physicalAddress2: row.physicalAddress2, physicalCity: row.physicalCity, physicalState: row.physicalState,
-  physicalZipCode: formatUsZip(row.physicalZipCode), homeNumber: toPhoneDigits(row.homeNumber), workNumber: toPhoneDigits(row.workNumber), educationLevel: row.educationLevel, collegeAttended: row.collegeAttended,
+  physicalZipCode: formatUsZip(row.physicalZipCode), physicalCountry: row.physicalCountry, homeNumber: toPhoneDigits(row.homeNumber), workNumber: toPhoneDigits(row.workNumber), educationLevel: row.educationLevel, collegeAttended: row.collegeAttended,
   highSchoolAttended: row.highSchoolAttended, occupation: row.occupation, interests: row.interests,
 })
 

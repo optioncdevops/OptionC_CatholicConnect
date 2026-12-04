@@ -26,7 +26,7 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>
         /// Reads the parish priest's signature named by the parish header into the header (the bytes and the media type), so the certificate prints it on his
-        /// signature line. The file is the account signature in Users/Signatures under the shared Diocese/Parish file root (script 643).
+        /// signature line. The file is the account signature in Users/Signatures under the shared Diocese/Parish file root (script 674).
         /// </summary>
         /// <param name="fileHandler">The file handler of the service file root.</param>
         /// <param name="parish">The parish header of the certificate; its PastorSignatureFileName names the stored file, or is null when the parish priest has none.</param>

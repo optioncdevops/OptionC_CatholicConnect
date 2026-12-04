@@ -2,7 +2,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.CongregationReport
 {
     /// <summary>
     /// Tests for <see cref="CongregationReportService"/> (Religious Congregations RC9): each report calls its Diocese repository method once with the query as given (never a Portal
-    /// method) and answers the page with "Data Retrieved Successfully.", a request without a user is UnAuthorized without reading data, and a failure is an InternalServerError.
+    /// method) and answers the page with "Data retrieved successfully.", a request without a user is UnAuthorized without reading data, and a failure is an InternalServerError.
     /// </summary>
     public class CongregationReportServiceTests
     {

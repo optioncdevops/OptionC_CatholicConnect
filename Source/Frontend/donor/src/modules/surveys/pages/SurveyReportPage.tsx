@@ -2,9 +2,9 @@ import { useMemo, useState } from 'react'
 import { ClipboardList, FileSpreadsheet, Printer } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { NativeSelect } from '@app/components/form'
+import { Select } from '@app/components/formControls'
 import { Fact, FilterBar, Grid, PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, EmptyState, Icon, PageSpinner, PrimaryCard, Skeleton } from '@app/components/ui'
+import { Alert, Button, EmptyState, Icon, PageSpinner, PrimaryCard, Skeleton, Tooltip } from '@app/components/ui'
 import { downloadBlob } from '@app/utilities/downloadFile'
 import { idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import { useExportSurveyReport, useReportSurveys, useSurveyReportSummary } from '../hooks/useSurveys'
@@ -80,33 +80,40 @@ export default function SurveyReportPage() {
         <FilterBar
           actions={(
             <>
-              <Button id="btnExportSurveyReport" variant="outline" startIcon={<Icon as={FileSpreadsheet} />} loading={exportReport.isPending} onClick={handleExport}>Export To Excel</Button>
-              <Button id="btnPrintSurveyReport" variant="outline" startIcon={<Icon as={Printer} />} onClick={handlePrint}>Print</Button>
+              <Tooltip text="Export To Excel">
+                <Button id="btnExportSurveyReport" variant="outline" aria-label="Export To Excel" startIcon={<Icon as={FileSpreadsheet} />} loading={exportReport.isPending} onClick={handleExport} />
+              </Tooltip>
+              <Tooltip text="Print">
+                <Button id="btnPrintSurveyReport" variant="outline" aria-label="Print" startIcon={<Icon as={Printer} />} onClick={handlePrint} />
+              </Tooltip>
             </>
           )}
         >
-          <NativeSelect
+          <Select
             id="ddlReportSurvey"
             label="Survey Name"
             options={surveyOptions}
+            clearable={false}
             value={idToText(surveyId)}
-            onChange={(e) => { handleSurvey(e.target.value) }}
+            onChange={(value) => { handleSurvey(value ?? '') }}
           />
-          <NativeSelect
+          <Select
             id="ddlReportQuestion"
             label="Question Name"
+            placeholder="All"
             options={questionOptions}
             value={questionText}
             disabled={base.isLoading}
-            onChange={(e) => { setQuestionText(e.target.value) }}
+            onChange={(value) => { setQuestionText(value ?? '') }}
           />
-          <NativeSelect
+          <Select
             id="ddlReportEvent"
             label="Event"
+            placeholder="All"
             options={eventOptions}
             value={eventText}
             disabled={base.isLoading}
-            onChange={(e) => { setEventText(e.target.value) }}
+            onChange={(value) => { setEventText(value ?? '') }}
           />
         </FilterBar>
       </Show>

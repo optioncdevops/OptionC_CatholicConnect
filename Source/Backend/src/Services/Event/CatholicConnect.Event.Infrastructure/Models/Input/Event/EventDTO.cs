@@ -109,9 +109,15 @@ namespace CatholicConnect.Event.Infrastructure.Models.Input.Event
         public string? CurrencyCode { get; set; }
 
         /// <summary>
-        /// Gets or sets the location (a row of node 1 of the parish's support data).
+        /// Gets or sets the location (a row of node 1 of the parish's support data). Required for an offline event; optional for an online one (the
+        /// procedure then uses the organization's "Online" location).
         /// </summary>
-        public int LocationId { get; set; }
+        public int? LocationId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the meeting link of an online event (an http or https address of at most 500 characters; required when the mode is Online), or null.
+        /// </summary>
+        public string? MeetingLink { get; set; }
 
         /// <summary>
         /// Gets or sets the category (a row of node 2).

@@ -18,6 +18,9 @@ export function DashboardKpiRow({ data, finance }: DashboardKpiRowProps) {
   //#region Hooks
   const navigate = useNavigate()
   const events = useFeatureAccess('/events')
+  const orders = useFeatureAccess('/orders')
+  const attendees = useFeatureAccess('/attendees')
+  const checklist = useFeatureAccess('/checklist')
   //#endregion
 
   //#region Render
@@ -27,32 +30,33 @@ export function DashboardKpiRow({ data, finance }: DashboardKpiRowProps) {
       <CardCell span="4" stretch>
         <KpiCard
           id="crdDashboardTotalEvents"
-          label="Total Events"
+          tone="primary"
+          label="Total Events" description="Events that start within the selected period (archived events are left out)."
           value={intToText(data.totalEvents)}
           zero={data.totalEvents === 0}
           icon={<Icon as={CalendarDays} size="lg" />}
-          actions={(
+          actions={events.canRead || events.canWrite ? (
             <>
-              <DashboardCardLink id="lnkDashboardTotalEvents" feature="/events" to="/events?tab=all" description="View all events">View All</DashboardCardLink>
-              {events.canWrite ? <Button id="btnDashboardAddEvent" variant="outline" startIcon={<Icon as={Plus} size="sm" />} aria-label="Add event" onClick={() => { void navigate('/events/new') }}>Add</Button> : null}
+              <DashboardCardLink id="lnkDashboardTotalEvents" feature="/events" to="/events?tab=all" description="View all events" outline>View All</DashboardCardLink>
+              {events.canWrite ? <Button id="btnDashboardAddEvent" variant="outline" size="xs" startIcon={<Icon as={Plus} size="sm" />} aria-label="Add event" onClick={() => { void navigate('/events/new') }}>Add</Button> : null}
             </>
-          )}
+          ) : undefined}
         />
       </CardCell>
       <CardCell span="4" stretch>
-        <KpiCard id="crdDashboardBookings" label="Confirmed Bookings" value={intToText(data.confirmedBookings)} zero={data.confirmedBookings === 0} icon={<Icon as={Ticket} size="lg" />} actions={<DashboardCardLink id="lnkDashboardConfirmedBookings" feature="/orders" to="/orders" description="View all orders">View All</DashboardCardLink>} />
+        <KpiCard tone="info" id="crdDashboardBookings" label="Confirmed Bookings" description="Orders with status Confirmed (paid or free) for events in the period. Free orders add no revenue." value={intToText(data.confirmedBookings)} zero={data.confirmedBookings === 0} icon={<Icon as={Ticket} size="lg" />} actions={orders.canRead ? <DashboardCardLink id="lnkDashboardConfirmedBookings" feature="/orders" to="/orders" description="View all orders" outline>View All</DashboardCardLink> : undefined} />
       </CardCell>
       <CardCell span="4" stretch>
-        <KpiCard id="crdDashboardAttendees" label="Total Attendees" value={intToText(data.totalAttendees)} zero={data.totalAttendees === 0} icon={<Icon as={UsersRound} size="lg" />} actions={<DashboardCardLink id="lnkDashboardAttendees" feature="/attendees" to="/attendees" description="View all attendees">View All</DashboardCardLink>} />
+        <KpiCard tone="secondary" id="crdDashboardAttendees" label="Total Attendees" description="Attendees (one per seat) of the orders that are not cancelled; the same count as Registered on the Events list." value={intToText(data.totalAttendees)} zero={data.totalAttendees === 0} icon={<Icon as={UsersRound} size="lg" />} actions={attendees.canRead ? <DashboardCardLink id="lnkDashboardAttendees" feature="/attendees" to="/attendees" description="View all attendees" outline>View All</DashboardCardLink> : undefined} />
       </CardCell>
       <CardCell span="4" stretch>
-        <KpiCard id="crdDashboardFinance" label="Total Finance" value={money.value} zero={finance.length === 0} icon={<Icon as={Wallet} size="lg" />} />
+        <KpiCard tone="success" id="crdDashboardFinance" label="Total Finance" description="Revenue of confirmed orders plus donations and cash sponsorships received, for events in the period." value={money.value} zero={finance.length === 0} icon={<Icon as={Wallet} size="lg" />} />
       </CardCell>
       <CardCell span="4" stretch>
-        <KpiCard id="crdDashboardAwaitingPayment" label="Awaiting Payment" value={intToText(data.pendingBookings)} zero={data.pendingBookings === 0} icon={<Icon as={Clock} size="lg" />} actions={<DashboardCardLink id="lnkDashboardPendingBookings" feature="/orders" to="/orders" description="View bookings awaiting payment">View All</DashboardCardLink>} />
+        <KpiCard tone="warning" id="crdDashboardAwaitingPayment" label="Awaiting Payment" description="Orders with status pending, waiting for payment." value={intToText(data.pendingBookings)} zero={data.pendingBookings === 0} icon={<Icon as={Clock} size="lg" />} actions={orders.canRead ? <DashboardCardLink id="lnkDashboardPendingBookings" feature="/orders" to="/orders" description="View bookings awaiting payment" outline>View All</DashboardCardLink> : undefined} />
       </CardCell>
       <CardCell span="4" stretch>
-        <KpiCard id="crdDashboardOverdueTasks" label="Overdue Tasks" value={intToText(data.overdueTasks)} zero={data.overdueTasks === 0} icon={<Icon as={CircleAlert} size="lg" />} actions={<DashboardCardLink id="lnkDashboardOverdueTasks" feature="/checklist" to="/checklist" description="View the checklist">View All</DashboardCardLink>} />
+        <KpiCard tone="danger" id="crdDashboardOverdueTasks" label="Overdue Tasks" description="Open checklist tasks past their due date, for events that have not ended." value={intToText(data.overdueTasks)} zero={data.overdueTasks === 0} icon={<Icon as={CircleAlert} size="lg" />} actions={checklist.canRead ? <DashboardCardLink id="lnkDashboardOverdueTasks" feature="/checklist" to="/checklist" description="View the checklist" outline>View All</DashboardCardLink> : undefined} />
       </CardCell>
     </>
   )

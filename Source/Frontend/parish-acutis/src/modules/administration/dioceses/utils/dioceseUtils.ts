@@ -13,17 +13,14 @@ export const DIOCESE_PATHS = Object.freeze({
 
 /** The categories of a diocese (Customers Type); the values are what the API stores (1 to 4). */
 export const DIOCESE_CUSTOMERS_TYPE_OPTIONS = Object.freeze([
-  { value: '1', label: 'Active Customers' },
-  { value: '2', label: 'Non-Customers' },
-  { value: '3', label: 'Former Customers' },
+  { value: '1', label: 'Active Diocese' },
+  { value: '2', label: 'Non - Active Diocese' },
+  { value: '3', label: 'Former Diocese' },
   { value: '4', label: 'Temporarily Closed' },
 ] as const)
 
-/** The Customers Type the add form starts with: Active Customers. */
+/** The Customers Type the add form starts with: Active Diocese. */
 export const DIOCESE_DEFAULT_CUSTOMERS_TYPE = '1'
-
-/** The choices of the Customers Type radio filter above the grid: 'All' first (id 'all' = no filter), then the four categories (ids are the API values). */
-export const DIOCESE_CUSTOMERS_TYPE_FILTER_OPTIONS = Object.freeze([{ id: 'all', value: 'All' }, ...DIOCESE_CUSTOMERS_TYPE_OPTIONS.map((option) => ({ id: option.value, value: option.label }))])
 
 /** The text of a Customers Type for a grid cell. */
 export const dioceseCustomersTypeLabel = (customersType: DioceseCustomersType): string => DIOCESE_CUSTOMERS_TYPE_OPTIONS.find((option) => option.value === String(customersType))?.label ?? ''
@@ -63,7 +60,7 @@ export const toAutoLoginUrl = (transfer: LoginTransfer): string => {
 /** The address of a list row on one line: line 1, line 2 and city, without the empty parts. */
 export const dioceseAddress = (diocese: DioceseSummary): string => [diocese.addressLine1, diocese.addressLine2, diocese.city].filter((part) => part).join(', ')
 
-/** A new form: the country chosen by the page (the legacy default was the United States) and nothing else; the category is Active Customers. */
+/** A new form: the country chosen by the page (the legacy default was the United States) and nothing else; the category is Active Diocese. */
 export const emptyDiocese = (countryId = ''): DioceseFormValues => ({
   code: '', name: '', motto: '', startedOn: '', establishedOn: '', addressLine1: '', addressLine2: '', city: '', countryId, stateId: '', zipCode: '',
   email: '', mobile: '', phone: '', fax: '', website: '', customersType: DIOCESE_DEFAULT_CUSTOMERS_TYPE, bishopName: '', adminFirstName: '', adminLastName: '', adminGender: '', adminEmail: '',

@@ -1,3 +1,5 @@
+global using System.Globalization;
+global using System.Text.Json;
 global using System.Security.Claims;
 global using System.Security.Cryptography;
 global using System.Text;
@@ -380,6 +382,7 @@ global using CatholicConnect.Parish.Infrastructure.Repositories.UserRight;
 global using CatholicConnect.Parish.Infrastructure.Repositories.WorshipPlanner;
 global using CatholicConnect.Payments.Constants;
 global using CatholicConnect.Payments;
+global using CatholicConnect.Payments.Settings;
 global using CatholicConnect.Persistence.Handlers;
 global using CatholicConnect.Unified.Enums;
 global using CatholicConnect.Unified.Excel;

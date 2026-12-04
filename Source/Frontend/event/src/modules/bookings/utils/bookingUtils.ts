@@ -32,7 +32,7 @@ export const BOOKING_STATUS = Object.freeze({ pendingPayment: 1, confirmed: 2, c
 /** The status of a booking as the page shows it. */
 export const bookingStatusLabel = (status: number): string => {
   if (status === BOOKING_STATUS.confirmed) return 'Confirmed'
-  if (status === BOOKING_STATUS.cancelled) return 'Cancelled'
+  if (status === BOOKING_STATUS.cancelled) return 'Canceled'
   if (status === BOOKING_STATUS.pendingPayment) return 'Pending Payment'
   return '-'
 }

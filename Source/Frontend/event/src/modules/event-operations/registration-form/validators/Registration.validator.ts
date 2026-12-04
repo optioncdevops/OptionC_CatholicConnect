@@ -11,6 +11,7 @@ export const REGISTRATION_FIELD_LIMITS = Object.freeze({
   optionCountMax: 20,
   optionValue: 50,
   maxRegistrationsMin: 0,
+  maxRegistrationsOpenMin: 1,
   maxRegistrationsMax: 99999,
   maxRegistrationsStep: 1,
 } as const)
@@ -34,27 +35,30 @@ export const REGISTRATION_OPTION_SEPARATOR = ','
 
 /** The texts of the form rules: the same as the API validators (`RegistrationSettingDTOValidator`, `RegistrationFormDTOValidator`, `RegistrationQuestionDTOValidator`). */
 export const REGISTRATION_MESSAGES = Object.freeze({
-  startDateRequired: 'Registration Start Date Is Required.',
-  endDateRequired: 'Registration End Date Is Required.',
-  startDateInvalid: 'Registration Start Date Is Not A Valid Date.',
-  endDateInvalid: 'Registration End Date Is Not A Valid Date.',
-  endBeforeStart: 'Registration End Date Cannot Be Before The Start Date.',
-  endAfterEvent: 'The Registration Period Must End No Later Than The Start Date Of The Event.',
-  startAfterEvent: 'The Registration Period Must Start No Later Than The Start Date Of The Event.',
-  maxRegistrationsRequired: 'Max Registration Count Is Required.',
-  maxRegistrationsRange: 'Max Registration Count Must Be Between 0 And 99,999.',
-  titleTooLong: 'Form Title Must Be At Most 100 Characters.',
-  descriptionTooLong: 'Form Description Must Be At Most 150 Characters.',
+  startDateRequired: 'Registration start date is required.',
+  endDateRequired: 'Registration end date is required.',
+  startDateInvalid: 'Registration start date is not a valid date.',
+  endDateInvalid: 'Registration end date is not a valid date.',
+  endBeforeStart: 'Registration end date cannot be before the start date.',
+  endAfterEvent: 'The registration period must end no later than the start date of the event.',
+  startAfterEvent: 'The registration period must start no later than the start date of the event.',
+  maxRegistrationsRequired: 'Max registration count is required.',
+  maxRegistrationsRange: 'Max registration count must be between 0 and 99,999.',
+  maxRegistrationsMinOpen: 'Max registration count must be at least 1 when registration is open.',
+  maxRegistrationsAboveCapacity: 'Max registration count cannot exceed the number of participants of the event.',
+  titleRequired: 'Form title is required.',
+  titleTooLong: 'Form title must be at most 100 characters.',
+  descriptionTooLong: 'Form description must be at most 150 characters.',
   questionsTooMany: 'A Registration Form Can Have At Most 30 Questions.',
-  labelDuplicate: 'Each Field Name Can Be Used Only Once In The Form.',
-  labelRequired: 'Field Name Is Required.',
-  labelTooLong: 'Field Name Must Be At Most 100 Characters.',
-  inputTypeRequired: 'Input Type Is Required.',
-  inputTypeInvalid: 'Input Type Must Be Text, Radio Button, Dropdown, Date, Email, Phone Or Number.',
+  labelDuplicate: 'Each field name can be used only once in the form.',
+  labelRequired: 'Field name is required.',
+  labelTooLong: 'Field name must be at most 100 characters.',
+  inputTypeRequired: 'Input type is required.',
+  inputTypeInvalid: 'Input type must be text, radio button, dropdown, date, email, phone or number.',
   labelBuiltIn: 'First Name, Last Name And Email Are Asked Automatically. Add Only Extra Questions.',
-  optionsRequired: 'Input Values Are Required For A Radio Button Or Dropdown.',
-  optionsInvalid: 'Input Values Must Be 2 To 20 Comma Separated Values Of At Most 50 Characters Each.',
-  optionsDuplicate: 'Each Input Value Can Be Used Only Once In A Question.',
+  optionsRequired: 'Input values are required for a radio button or dropdown.',
+  optionsInvalid: 'Input values must be 2 to 20 comma separated values of at most 50 characters each.',
+  optionsDuplicate: 'Each input value can be used only once in a question.',
 } as const)
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
@@ -99,7 +103,7 @@ export const questionSchema = z
  */
 export const registrationFormSchema = z
   .object({
-    title: z.string().trim().max(REGISTRATION_FIELD_LIMITS.title, REGISTRATION_MESSAGES.titleTooLong),
+    title: z.string().trim().min(1, REGISTRATION_MESSAGES.titleRequired).max(REGISTRATION_FIELD_LIMITS.title, REGISTRATION_MESSAGES.titleTooLong),
     description: z.string().trim().max(REGISTRATION_FIELD_LIMITS.description, REGISTRATION_MESSAGES.descriptionTooLong),
     questions: z.array(questionSchema).max(REGISTRATION_FIELD_LIMITS.questions, REGISTRATION_MESSAGES.questionsTooMany),
   })
@@ -118,7 +122,7 @@ export const registrationFormSchema = z
  * the end not before the start and neither after the start date of the event (`eventStartDate`, `yyyy-MM-dd`: registration happens before the event); when it is off the dates are not checked
  * (the API clears them). The max registration count is 0 (no limit) to 99,999.
  */
-export const registrationSettingsSchema = (eventStartDate: string) =>
+export const registrationSettingsSchema = (eventStartDate: string, eventCapacity = 0) =>
   z
     .object({
       isRegistrationEnabled: z.boolean(),
@@ -132,6 +136,10 @@ export const registrationSettingsSchema = (eventStartDate: string) =>
         ctx.addIssue({ code: 'custom', path: ['maxRegistrations'], message: REGISTRATION_MESSAGES.maxRegistrationsRequired })
       } else if (!Number.isInteger(max) || max < REGISTRATION_FIELD_LIMITS.maxRegistrationsMin || max > REGISTRATION_FIELD_LIMITS.maxRegistrationsMax) {
         ctx.addIssue({ code: 'custom', path: ['maxRegistrations'], message: REGISTRATION_MESSAGES.maxRegistrationsRange })
+      } else if (v.isRegistrationEnabled && max === 0) {
+        ctx.addIssue({ code: 'custom', path: ['maxRegistrations'], message: REGISTRATION_MESSAGES.maxRegistrationsMinOpen })
+      } else if (v.isRegistrationEnabled && eventCapacity > 0 && max > eventCapacity) {
+        ctx.addIssue({ code: 'custom', path: ['maxRegistrations'], message: REGISTRATION_MESSAGES.maxRegistrationsAboveCapacity })
       }
       if (!v.isRegistrationEnabled) return
       const startOk = DATE_PATTERN.test(v.startDate)

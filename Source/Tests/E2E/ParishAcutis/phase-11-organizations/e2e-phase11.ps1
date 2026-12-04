@@ -109,7 +109,7 @@ try {
 
     $l1 = Call 'GET' 'Organization/GetOrganizations?pageNumber=1&pageSize=10' $null $tokAdmin
     $items = @($l1.Json.resultData.items)
-    Check 'API-2' 'Read/Write: 200 "Data Retrieved Successfully.", one page of 10, TotalCount = every row of dbo.Organizations in optionccom_ed' ($l1.Status -eq 200 -and $l1.Json.statusMessage -eq 'Data Retrieved Successfully.' -and $items.Count -eq [Math]::Min(10, $total) -and [int]$l1.Json.resultData.totalCount -eq $total) "status=$($l1.Status) items=$($items.Count) total=$($l1.Json.resultData.totalCount)/$total"
+    Check 'API-2' 'Read/Write: 200 "Data retrieved successfully.", one page of 10, TotalCount = every row of dbo.Organizations in optionccom_ed' ($l1.Status -eq 200 -and $l1.Json.statusMessage -eq 'Data retrieved successfully.' -and $items.Count -eq [Math]::Min(10, $total) -and [int]$l1.Json.resultData.totalCount -eq $total) "status=$($l1.Status) items=$($items.Count) total=$($l1.Json.resultData.totalCount)/$total"
 
     $l2 = Call 'GET' 'Organization/GetOrganizations?pageNumber=1&pageSize=3&sortBy=id&sortDescending=true' $null $tokAdmin
     Check 'API-3' 'Sort by Org ID descending: the first row is the highest id' ($l2.Status -eq 200 -and [int]@($l2.Json.resultData.items)[0].organizationId -eq $maxId) "first=$(@($l2.Json.resultData.items)[0].organizationId) expected=$maxId"
@@ -126,7 +126,7 @@ try {
 
     $g2 = Call 'GET' "Organization/GetOrganization?organizationId=$unknownId" $null $tokAdmin
     $g3 = Call 'GET' 'Organization/GetOrganization?organizationId=0' $null $tokAdmin
-    Check 'API-7' 'Unknown id: 404 "No Record Found."; id 0: 400' ($g2.Status -eq 404 -and $g2.Json.statusMessage -eq 'No Record Found.' -and $g3.Status -eq 400) "unknown=$($g2.Status) zero=$($g3.Status)"
+    Check 'API-7' 'Unknown id: 404 "No record found."; id 0: 400' ($g2.Status -eq 404 -and $g2.Json.statusMessage -eq 'No record found.' -and $g3.Status -eq 400) "unknown=$($g2.Status) zero=$($g3.Status)"
 
     $r1 = Call 'GET' 'Organization/GetOrganizations' $null $tokRO
     $r2 = Call 'GET' "Organization/GetOrganization?organizationId=$anyId" $null $tokRO
@@ -150,7 +150,7 @@ try {
     $newId = [int]$c1.Json.resultData.organizationId
     $row = EdValue "SELECT CONCAT(OrganizationName, '|', OrgState, '|', OrgCountry, '|', CAST(IsDMSAccess AS int), '|', CAST(ISNULL(IsEMSAccess, 0) AS int)) FROM dbo.Organizations WHERE OrganizationId = $newId AND SchoolEMail = '$orgEmail'"
     $account = EdValue "SELECT CONCAT(COUNT(*), '|', MAX(DMSRoleId), '|', MAX(CreatedBy), '|', MAX(CAST(dbo.fn_PasswordMatches(PasswordEncrypted, N'$adminPassword') AS int))) FROM dbo.UserDetails WHERE Email = '$orgEmail' AND OrgId = $newId"
-    Check 'W-2' 'Add: 201 "Saved Successfully." with the new id; the organisation is in optionccom_ed as sent' ($c1.Status -eq 201 -and $c1.Json.statusMessage -eq 'Saved Successfully.' -and $newId -gt 0 -and $row -eq 'E2E11 Organization|AL|United States|1|0') "status=$($c1.Status) id=$newId row=$row"
+    Check 'W-2' 'Add: 201 "Saved successfully." with the new id; the organisation is in optionccom_ed as sent' ($c1.Status -eq 201 -and $c1.Json.statusMessage -eq 'Saved successfully.' -and $newId -gt 0 -and $row -eq 'E2E11 Organization|AL|United States|1|0') "status=$($c1.Status) id=$newId row=$row"
     Check 'W-3' 'The first Admin: one account of the organisation, Donor role 2, CreatedBy -1 (the legacy EDV Super Admin, script 064), and the typed password matches as Donor sign-in checks it' ($account -eq '1|2|-1|1') "account=$account"
 
     $c2 = Call 'POST' 'Organization/SaveOrganization' $form $tokAdmin
@@ -169,18 +169,18 @@ try {
     $u1 = Call 'PUT' 'Organization/UpdateOrganization' $edit $tokAdmin
     $renamed = EdValue "SELECT CONCAT(OrganizationName, '|', OrgCity, '|', SchoolEMail) FROM dbo.Organizations WHERE OrganizationId = $newId"
     $g4 = Call 'GET' "Organization/GetOrganization?organizationId=$newId" $null $tokAdmin
-    Check 'W-7' 'Edit: 200 "Updated Successfully."; the name and city change, the e-mail stays; GetOrganization reads them back' ($u1.Status -eq 200 -and $u1.Json.statusMessage -eq 'Updated Successfully.' -and $renamed -eq "E2E11 Renamed|Newtown|$orgEmail" -and $g4.Json.resultData.organizationName -eq 'E2E11 Renamed') "status=$($u1.Status) row=$renamed"
+    Check 'W-7' 'Edit: 200 "Updated successfully."; the name and city change, the e-mail stays; GetOrganization reads them back' ($u1.Status -eq 200 -and $u1.Json.statusMessage -eq 'Updated successfully.' -and $renamed -eq "E2E11 Renamed|Newtown|$orgEmail" -and $g4.Json.resultData.organizationName -eq 'E2E11 Renamed') "status=$($u1.Status) row=$renamed"
 
     $edit2 = $edit.Clone(); $edit2.organizationId = $unknownId
     $u2 = Call 'PUT' 'Organization/UpdateOrganization' $edit2 $tokAdmin
-    Check 'W-8' 'Edit of an unknown organisation: 404 "No Record Found."' ($u2.Status -eq 404 -and $u2.Json.statusMessage -eq 'No Record Found.') "status=$($u2.Status)"
+    Check 'W-8' 'Edit of an unknown organisation: 404 "No record found."' ($u2.Status -eq 404 -and $u2.Json.statusMessage -eq 'No record found.') "status=$($u2.Status)"
 
     $a2 = Call 'GET' 'OrganizationAccessRight/GetOrganizationAccessRights?pageNumber=1&pageSize=5&search=E2E11%20Renamed' $null $tokAdmin
     Check 'W-9' 'Access-rights list: 200, the new organisation (licence not ended) is found by its name' ($a2.Status -eq 200 -and [int]$a2.Json.resultData.totalCount -eq 1 -and [int]@($a2.Json.resultData.items)[0].organizationId -eq $newId) "status=$($a2.Status) total=$($a2.Json.resultData.totalCount)"
 
     $s1 = Call 'PUT' 'OrganizationAccessRight/SaveOrganizationAccessRights' @{ items = @(@{ organizationId = $newId; isDmsAccess = $false; isEventAccess = $true }) } $tokAdmin
     $flags = EdValue "SELECT CONCAT(CAST(IsDMSAccess AS int), '|', CAST(IsEMSAccess AS int)) FROM dbo.Organizations WHERE OrganizationId = $newId"
-    Check 'W-10' 'Access-rights save: 200 "Updated Successfully." with RowsAffected 1; both flags are stored' ($s1.Status -eq 200 -and $s1.Json.statusMessage -eq 'Updated Successfully.' -and [int]$s1.Json.resultData.rowsAffected -eq 1 -and $flags -eq '0|1') "status=$($s1.Status) flags=$flags"
+    Check 'W-10' 'Access-rights save: 200 "Updated successfully." with RowsAffected 1; both flags are stored' ($s1.Status -eq 200 -and $s1.Json.statusMessage -eq 'Updated successfully.' -and [int]$s1.Json.resultData.rowsAffected -eq 1 -and $flags -eq '0|1') "status=$($s1.Status) flags=$flags"
 
     $s2 = Call 'PUT' 'OrganizationAccessRight/SaveOrganizationAccessRights' @{ items = @() } $tokAdmin
     Check 'W-11' 'Access-rights save without a row: 400 before the action' ($s2.Status -eq 400) "status=$($s2.Status)"

@@ -110,7 +110,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Giving
             Assert.Empty(_gateway.Charges);
         }
 
-        /// <summary>A schedule update answers 200 "Updated Successfully." and charges nothing.</summary>
+        /// <summary>A schedule update answers 200 "Updated successfully." and charges nothing.</summary>
         [Fact]
         public async Task UpdateScheduleAsync_Schedule_ReturnsUpdatedWithoutACharge()
         {

@@ -251,7 +251,7 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.ConnectCard
             Assert.All(results, result => Assert.Equal(StatusCodes.Status201Created, ActionResults.StatusOf(result)));
             Assert.All(results, result => Assert.Same(_service.Answer, Assert.IsType<ResultArgs>(Assert.IsAssignableFrom<ObjectResult>(result).Value)));
             Assert.Equal(4, _service.Answer.ResultData);
-            Assert.Equal("Saved Successfully.", _service.Answer.StatusMessage);
+            Assert.Equal("Saved successfully.", _service.Answer.StatusMessage);
         }
 
         /// <summary>Every action that answers the envelope maps the service status to the HTTP answer and returns the envelope unchanged.</summary>

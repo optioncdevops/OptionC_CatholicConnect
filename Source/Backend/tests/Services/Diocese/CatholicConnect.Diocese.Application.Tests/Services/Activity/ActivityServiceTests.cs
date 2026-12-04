@@ -221,7 +221,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.Activity
         }
 
         [Theory]
-        [InlineData(ActivitySaveStatus.NotFound, ErrorCodes.NotFound, "No Record Found.")]
+        [InlineData(ActivitySaveStatus.NotFound, ErrorCodes.NotFound, "No record found.")]
         [InlineData(ActivitySaveStatus.TitleExists, ErrorCodes.Conflict, "Activity Title Already Exists On That Day.")]
         [InlineData(ActivitySaveStatus.OwnerInactive, ErrorCodes.UnprocessableEntity, "The Activities Of An Inactive Body Cannot Be Changed.")]
         [InlineData(ActivitySaveStatus.StartedBeforeEstablished, ErrorCodes.UnprocessableEntity, "Activity Cannot Start Before The Establishment Date.")]

@@ -55,7 +55,7 @@ export default function TopDonorListPage() {
       },
     ]),
     { id: 'name', header: 'Donor Name', accessorFn: (row) => row.donorName },
-    { id: 'phone', header: 'Phone Number', accessorFn: (row) => orDash(formatPhoneDisplay(row.phoneNumber)), enableSorting: false },
+    { id: 'phone', header: 'Phone Number', accessorFn: (row) => orDash(formatPhoneDisplay(row.phoneNumber)), enableSorting: false, meta: { nowrap: true } },
     { id: 'email', header: 'Email', accessorFn: (row) => orDash(row.email), enableSorting: false },
     { id: 'gifts', header: 'Estimated Gifts Value', accessorFn: (row) => formatMoney(row.estimatedGiftsValue), meta: { align: 'right' } },
     { id: 'funds', header: 'Funds Raised', accessorFn: (row) => formatMoney(row.fundsRaised), meta: { align: 'right' } },

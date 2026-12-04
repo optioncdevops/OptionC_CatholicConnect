@@ -231,7 +231,7 @@ SELECT CONCAT(@Council, '|', @AnnaRow, '|', @BenRow);
     $x2 = Invoke-Api $BaseUrl 'DELETE' 'CouncilMeeting' 'DeleteMeetingAttachment' $null $tokens.admin "?meetingId=$meeting&id=$attachment"
     $x3 = Invoke-Download $BaseUrl 'CouncilMeeting' $meeting $attachment $tokens.admin
     $x4 = Invoke-Api $BaseUrl 'DELETE' 'CouncilMeeting' 'DeleteMeetingAttachment' $null $tokens.admin "?meetingId=$meeting&id=$attachment"
-    Add-Case 'E7D-06' 'Remove an attachment: by parish two; by the admin; download it after; remove it again' '404; 200 Deleted Successfully.; 404; 404' "$($x1.Status); $($x2.Status) $($x2.Message); $($x3.Status); $($x4.Status)" ($x1.Status -eq 404 -and $x2.Status -eq 200 -and $x2.Message -eq 'Deleted Successfully.' -and $x3.Status -eq 404 -and $x4.Status -eq 404)
+    Add-Case 'E7D-06' 'Remove an attachment: by parish two; by the admin; download it after; remove it again' '404; 200 Deleted successfully.; 404; 404' "$($x1.Status); $($x2.Status) $($x2.Message); $($x3.Status); $($x4.Status)" ($x1.Status -eq 404 -and $x2.Status -eq 200 -and $x2.Message -eq 'Deleted successfully.' -and $x3.Status -eq 404 -and $x4.Status -eq 404)
     #endregion
 
     #region E7D-07 an inactive council
@@ -251,7 +251,7 @@ SELECT CONCAT(@Council, '|', @AnnaRow, '|', @BenRow);
     $d2 = Invoke-Api $BaseUrl 'DELETE' 'CommunityMeeting' 'DeleteMeeting' $null $tokens.admin "?id=$meeting"
     $d3 = Invoke-Api $BaseUrl 'DELETE' 'CouncilMeeting' 'DeleteMeeting' $null $tokens.admin "?id=$meeting"
     $d4 = Invoke-Api $BaseUrl 'GET' 'CouncilMeeting' 'GetMeeting' $null $tokens.admin "?id=$meeting"
-    Add-Case 'E7D-08' 'DeleteMeeting: by parish two; through the community controller; by the admin; GetMeeting after' '404; 404; 200 Deleted Successfully.; 404' "$($d1.Status); $($d2.Status); $($d3.Status) $($d3.Message); $($d4.Status)" ($d1.Status -eq 404 -and $d2.Status -eq 404 -and $d3.Status -eq 200 -and $d3.Message -eq 'Deleted Successfully.' -and $d4.Status -eq 404)
+    Add-Case 'E7D-08' 'DeleteMeeting: by parish two; through the community controller; by the admin; GetMeeting after' '404; 404; 200 Deleted successfully.; 404' "$($d1.Status); $($d2.Status); $($d3.Status) $($d3.Message); $($d4.Status)" ($d1.Status -eq 404 -and $d2.Status -eq 404 -and $d3.Status -eq 200 -and $d3.Message -eq 'Deleted successfully.' -and $d4.Status -eq 404)
     #endregion
 }
 finally

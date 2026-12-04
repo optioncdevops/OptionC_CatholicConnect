@@ -25,7 +25,7 @@ The report's `ObjectDataSource` (`objectDataSource1`) is of type `BaptismCertifi
 |---|---|
 | `Id`, `Code`, `Place`, `MinisterName`, `BookNumber`, `BookPage`, `EntryNumber`, `Notations` (base class `CertificateBaseResult`); `FirstName`, `MiddleName`, `LastName`, `FatherName`, `MotherName` (base class `CertificatePersonResult`); `BaptismName`, `DateOfBirth`, `PlaceOfBirth`, `BaptismDate`, `GodfatherName`, `GodmotherName` (`BaptismCertificateReportResult`) | result set 1, `Parish.Baptism` (the book reference and the notations are not printed on this certificate) |
 | `ParishName`, `AddressLine1`, `AddressLine2`, `City`, `ZipCode`, `DioceseName`, `PastorName` (base class `CertificateBaseResult`; this certificate prints `ParishName`, `City` and `PastorName`) | result set 2, `dbo.Parish` + `dbo.Diocese` + pastor's `dbo.UserDetails`, read as a `CertificateBaseResult` and copied onto the entry |
-| `LogoFileName`, `PastorSignatureFileName` (base class `CertificateBaseResult`, hidden from the designer's field list) | result set 2 (the signature since Parish script 647, 2026-12-02), copied onto the entry |
+| `LogoFileName`, `PastorSignatureFileName` (base class `CertificateBaseResult`, hidden from the designer's field list) | result set 2 (the signature since Parish script 678, 2026-12-02), copied onto the entry |
 | `ParishLogo`, `PastorSignature` (base class `CertificateBaseResult`, `byte[]`) | read by the service from the Diocese/Parish portal folder (`{ApplicationFilePath:Doc_BasePath}\DPCommon`, `Parishes/Logos` and `Users/Signatures`); null when there is none or its file is missing (logged): `Doc/Backend/SacramentCertificates.md` section 2 |
 
 The property names did not change when the bases were introduced, so the designer layout is unchanged.

@@ -1,8 +1,10 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Save, Search, X } from '@app/components/icons/fontAwesome'
+import type { ColumnDef } from '@tanstack/react-table'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useFieldArray, useForm, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
+import { ALL_ROWS_PAGE_SIZE, DataTable } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormCheckbox, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/formControls'
 import { Row, Show, Stack, Text } from '@app/components/layout'
@@ -67,29 +69,20 @@ function ReturnLinesForm({ sale, pageTitle, onReturned, onCancel }: ReturnLinesF
   const onInvalid = (errors: FieldErrors<StoreReturnFormValues>) => { notify.error(pageTitle, collectFieldErrorMessages(errors)) }
   //#endregion
 
+  //#region Columns
+  const columns = useMemo<ColumnDef<StoreReturnFormValues['lines'][number]>[]>(() => [
+    { id: 'name', header: 'Item Name', accessorKey: 'name', enableSorting: false },
+    { id: 'returnable', header: 'Can Return Up To', accessorKey: 'returnable', enableSorting: false },
+    { id: 'quantity', header: 'Quantity To Return', enableSorting: false, cell: ({ row }) => <FormTextField control={control} id={`txtReturnLineQuantity${String(row.original.saleLineId)}`} name={`lines.${row.index}.quantity`} label={`${row.original.name} Quantity To Return`} hideLabel placeholder="Enter quantity to return" inputFormat="digits" maxLength={STORE_SALES_FIELD_LIMITS.quantityDigits} autoComplete="off" /> },
+    { id: 'restock', header: 'Put Back In Stock', enableSorting: false, cell: ({ row }) => <FormCheckbox control={control} id={`chkReturnLineRestock${String(row.original.saleLineId)}`} name={`lines.${row.index}.restock`} label="Put Back In Stock" hint="Leave this off for a damaged item: it is refunded but does not go back into stock." /> },
+  ], [control])
+  //#endregion
+
   //#region Render
   return (
     <Form id="formNewReturn" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
       <FormSection id="sectionReturnItems" title="Items To Return" description="Enter the quantity to take back. Leave a quantity empty to keep the item with the customer.">
-        <Stack gap={4}>
-          <Show when={lines.fields.length === 0}>
-            <Text id="txtReturnNothing" tone="muted">Every item of this sale has already been returned.</Text>
-          </Show>
-          {lines.fields.map((field, index) => (
-            <SecondaryCard key={field.id}>
-              <Row gap={4} wrap justify="between">
-                <Stack gap={1}>
-                  <Text id={`txtReturnLineName${String(field.saleLineId)}`} weight="semibold">{field.name}</Text>
-                  <Text id={`txtReturnLineReturnable${String(field.saleLineId)}`} tone="muted">{`Can Return Up To ${String(field.returnable)}`}</Text>
-                </Stack>
-                <Row gap={4} wrap align="start">
-                  <FormTextField control={control} id={`txtReturnLineQuantity${String(field.saleLineId)}`} name={`lines.${index}.quantity`} label="Quantity To Return" placeholder="Enter quantity to return" inputFormat="digits" maxLength={STORE_SALES_FIELD_LIMITS.quantityDigits} autoComplete="off" />
-                  <FormCheckbox control={control} id={`chkReturnLineRestock${String(field.saleLineId)}`} name={`lines.${index}.restock`} label="Put Back In Stock" hint="Leave this off for a damaged item: it is refunded but does not go back into stock." />
-                </Row>
-              </Row>
-            </SecondaryCard>
-          ))}
-        </Stack>
+        <DataTable id="tblReturnItems" level="secondary" columns={columns} data={lines.fields} getRowId={(row) => String(row.saleLineId)} searchable={false} columnMenu={false} hidePrint initialPageSize={ALL_ROWS_PAGE_SIZE} emptyTitle="Nothing To Return" emptyDescription="Every item of this sale has already been returned." />
       </FormSection>
       <FormSection id="sectionReturnRefund" title="Refund">
         <FormGrid cols={2}>

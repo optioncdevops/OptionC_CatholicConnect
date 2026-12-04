@@ -91,14 +91,14 @@ export function SendInvitationForm({ eventId, pageTitle }: SendInvitationFormPro
           <Show when={recipientCount > 0}>
             <Text id="txtInvitationRecipientCount" size="sm" tone={invalidCount > 0 ? 'danger' : 'muted'}>
               {invalidCount > 0
-                ? `${String(recipientCount)} Recipients, ${String(invalidCount)} Not A Valid Email Address.`
-                : `${String(recipientCount)} Recipients.`}
+                ? `${String(recipientCount)} recipients, ${String(invalidCount)} not a valid email address.`
+                : `${String(recipientCount)} recipients.`}
             </Text>
           </Show>
           </FormSpan>
         </FormGrid>
       </FormSection>
-      <FormActions variant="inline">
+      <FormActions>
         <Button startIcon={<Icon as={Send} />} id="btnSendInvitation" type="submit" variant="primary" loading={isSubmitting}>Send</Button>
         <Button startIcon={<Icon as={X} />} id="btnCancelInvitation" variant="outline" onClick={guard.requestLeave} disabled={isSubmitting}>Cancel</Button>
       </FormActions>

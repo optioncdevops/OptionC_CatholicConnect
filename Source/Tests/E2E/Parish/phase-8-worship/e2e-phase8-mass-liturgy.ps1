@@ -142,7 +142,7 @@ SELECT CONCAT(@ParishId, '|', @Mission, '|', @Parish2Id, '|', @OtherPlace);
     $p4 = Invoke-Api $BaseUrl 'POST' 'MassSchedule' 'SaveMassPlace' @{ id = $chapel; name = "Side Chapel $tag" } $tokens.admin
     $p5 = Invoke-Api $BaseUrl 'POST' 'MassSchedule' 'SaveMassPlace' @{ id = $otherPlace; name = "Taken $tag" } $tokens.admin
     $p6 = Invoke-Api $BaseUrl 'GET' 'MassSchedule' 'GetMassPlaces' $null $tokens.reader
-    Add-Case 'E8B-03' 'Places: add; the same name; a second; rename it; rename a place of parish two; the list read by the reader' "201; 409 Place Name Already Exists.; 201; 200 Updated Successfully.; 404; 2 places, Side Chapel $tag" "$($p1.Status); $($p2.Status) $($p2.Message); $($p3.Status); $($p4.Status) $($p4.Message); $($p5.Status); $(@($p6.Data).Count) places, $(@($p6.Data | Where-Object { $_.id -eq $chapel })[0].name)" ($p1.Status -eq 201 -and $p2.Status -eq 409 -and $p2.Message -eq 'Place Name Already Exists.' -and $p3.Status -eq 201 -and $p4.Status -eq 200 -and $p4.Message -eq 'Updated Successfully.' -and $p5.Status -eq 404 -and @($p6.Data).Count -eq 2 -and @($p6.Data | Where-Object { $_.id -eq $chapel })[0].name -eq "Side Chapel $tag")
+    Add-Case 'E8B-03' 'Places: add; the same name; a second; rename it; rename a place of parish two; the list read by the reader' "201; 409 Place Name Already Exists.; 201; 200 Updated successfully.; 404; 2 places, Side Chapel $tag" "$($p1.Status); $($p2.Status) $($p2.Message); $($p3.Status); $($p4.Status) $($p4.Message); $($p5.Status); $(@($p6.Data).Count) places, $(@($p6.Data | Where-Object { $_.id -eq $chapel })[0].name)" ($p1.Status -eq 201 -and $p2.Status -eq 409 -and $p2.Message -eq 'Place Name Already Exists.' -and $p3.Status -eq 201 -and $p4.Status -eq 200 -and $p4.Message -eq 'Updated successfully.' -and $p5.Status -eq 404 -and @($p6.Data).Count -eq 2 -and @($p6.Data | Where-Object { $_.id -eq $chapel })[0].name -eq "Side Chapel $tag")
     #endregion
 
     #region E8B-04 schedules
@@ -180,7 +180,7 @@ SELECT CONCAT(@ParishId, '|', @Mission, '|', @Parish2Id, '|', @OtherPlace);
     $d3 = Invoke-Api $BaseUrl 'DELETE' 'MassSchedule' 'DeleteMassSchedule' $null $tokens.admin "?id=$daily"
     $p7 = Invoke-Api $BaseUrl 'POST' 'MassSchedule' 'SaveMassPlace' @{ id = 0; name = "Hall $tag" } $tokens.admin
     $d4 = Invoke-Api $BaseUrl 'DELETE' 'MassSchedule' 'DeleteMassPlace' $null $tokens.admin "?id=$([int]$p7.Data)"
-    Add-Case 'E8B-06' 'Deletes: a place in use; the daily schedule by parish two; by the admin; an unused place' '409 This Place Is Used By A Mass Schedule And Cannot Be Deleted.; 404; 200 Deleted Successfully.; 200' "$($d1.Status) $($d1.Message); $($d2.Status); $($d3.Status) $($d3.Message); $($d4.Status)" ($d1.Status -eq 409 -and $d1.Message -eq 'This Place Is Used By A Mass Schedule And Cannot Be Deleted.' -and $d2.Status -eq 404 -and $d3.Status -eq 200 -and $d3.Message -eq 'Deleted Successfully.' -and $d4.Status -eq 200)
+    Add-Case 'E8B-06' 'Deletes: a place in use; the daily schedule by parish two; by the admin; an unused place' '409 This Place Is Used By A Mass Schedule And Cannot Be Deleted.; 404; 200 Deleted successfully.; 200' "$($d1.Status) $($d1.Message); $($d2.Status); $($d3.Status) $($d3.Message); $($d4.Status)" ($d1.Status -eq 409 -and $d1.Message -eq 'This Place Is Used By A Mass Schedule And Cannot Be Deleted.' -and $d2.Status -eq 404 -and $d3.Status -eq 200 -and $d3.Message -eq 'Deleted successfully.' -and $d4.Status -eq 200)
     #endregion
 
     #region E8C-07 liturgy calendar

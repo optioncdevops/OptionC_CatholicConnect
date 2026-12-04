@@ -146,32 +146,6 @@ namespace CatholicConnect.Donor.API.Controllers.Donor
         }
 
         /// <summary>
-        /// Returns one page of the donor access rights.
-        /// </summary>
-        /// <remarks>
-        /// Purpose: The Donor Rights page.
-        /// Request Flow: Client API GET -> DonorController.GetRights() -> IDonorService.GetRightsAsync() -> Database.
-        /// Validation Details: DonorQueryDTOValidator runs before the action.
-        /// Business Logic: None at the controller level; delegates to the service layer.
-        /// Service Interaction: Calls IDonorService.GetRightsAsync().
-        /// Response Details: Standard ResultArgs holding a PagedResult of DonorRightResult with status 200, 400, 401, 403 or 500.
-        /// </remarks>
-        /// <param name="query">pageNumber, pageSize, search (name or e-mail prefix), sortBy (name, email), sortDescending.</param>
-        /// <returns>The page.</returns>
-        /// <response code="200">The page.</response>
-        /// <response code="400">The query is invalid.</response>
-        /// <response code="401">No valid token.</response>
-        /// <response code="403">The caller is not an Admin of the organisation.</response>
-        /// <response code="500">Internal server error occurred.</response>
-        [HttpGet]
-        [ActionName(ApiActionName.Donor.GetRights)]
-        [SwaggerOperation(Summary = DonorSwaggerOperationDocs.Donor.GetRightsSummary, Description = DonorSwaggerOperationDocs.Donor.GetRightsDescription)]
-        public async Task<IActionResult> GetRights([FromQuery] DonorQueryDTO query)
-        {
-            return ApiResultArgs(await service.GetRightsAsync(query), APIHttpType.HttpGet);
-        }
-
-        /// <summary>
         /// Returns the default date range of the donor list.
         /// </summary>
         /// <remarks>
@@ -344,29 +318,31 @@ namespace CatholicConnect.Donor.API.Controllers.Donor
         }
 
         /// <summary>
-        /// Saves the donor access rights of one page.
+        /// Activates or deactivates a donor.
         /// </summary>
         /// <remarks>
-        /// Purpose: The Save button of Donor Rights.
-        /// Request Flow: Client API PUT -> DonorController.SaveRights() -> IDonorService.SaveRightsAsync() -> Database.
-        /// Validation Details: DonorAccessDTOValidator runs before the action (1 to 100 distinct rows).
+        /// Purpose: Activate / Deactivate of the donor list (review 2026-12-01).
+        /// Request Flow: Client API PUT -> DonorController.ChangeStatus() -> IDonorService.ChangeStatusAsync() -> Database.
+        /// Validation Details: DonorStatusDTOValidator runs before the action (a donor id).
         /// Business Logic: None at the controller level; delegates to the service layer.
-        /// Service Interaction: Calls IDonorService.SaveRightsAsync().
-        /// Response Details: Standard ResultArgs with status 200, or 400, 401, 403, 500.
+        /// Service Interaction: Calls IDonorService.ChangeStatusAsync().
+        /// Response Details: Standard ResultArgs with status 200, or 400, 401, 403, 404, 422, 500.
         /// </remarks>
-        /// <param name="input">{ items: [{ userId, isDmsAccess }] }.</param>
+        /// <param name="input">{ donorId, isActive }.</param>
         /// <returns>The outcome.</returns>
-        /// <response code="200">Updated.</response>
+        /// <response code="200">The status was changed.</response>
         /// <response code="400">The body is invalid.</response>
         /// <response code="401">No valid token.</response>
         /// <response code="403">The caller is not an Admin of the organisation.</response>
+        /// <response code="404">Not a member of the organisation.</response>
+        /// <response code="422">The member is not a donor.</response>
         /// <response code="500">Internal server error occurred.</response>
         [HttpPut]
-        [ActionName(ApiActionName.Donor.SaveRights)]
-        [SwaggerOperation(Summary = DonorSwaggerOperationDocs.Donor.SaveRightsSummary, Description = DonorSwaggerOperationDocs.Donor.SaveRightsDescription)]
-        public async Task<IActionResult> SaveRights([FromBody] DonorAccessDTO input)
+        [ActionName(ApiActionName.Donor.ChangeStatus)]
+        [SwaggerOperation(Summary = DonorSwaggerOperationDocs.Donor.ChangeStatusSummary, Description = DonorSwaggerOperationDocs.Donor.ChangeStatusDescription)]
+        public async Task<IActionResult> ChangeStatus([FromBody] DonorStatusDTO input)
         {
-            return ApiResultArgs(await service.SaveRightsAsync(input), APIHttpType.HttpPut);
+            return ApiResultArgs(await service.ChangeStatusAsync(input), APIHttpType.HttpPut);
         }
 
         #endregion PUT Methods

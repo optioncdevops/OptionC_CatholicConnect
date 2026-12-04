@@ -105,5 +105,26 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
 
         /// <summary>The state or the country is not in the lists (outcome 12).</summary>
         public const string LookupInvalid = "Select A Valid State And Country.";
+
+        /// <summary>The MattMoney organisation id of the Payment Settings tab is not above 0.</summary>
+        public const string ProviderOrganizationRequired = "MattMoney Organization Id Is Required.";
+
+        /// <summary>The Organization Key is longer than the procedure parameter.</summary>
+        public const string OrgKeyTooLong = "Organization Key Must Be At Most 200 Characters.";
+
+        /// <summary>The Application Key is longer than MattMoney accepts.</summary>
+        public const string AppKeyTooLong = "Application Key Must Be At Most 64 Characters.";
+
+        /// <summary>MattMoney's health check refused the Organization Key entered on the Payment Settings tab.</summary>
+        public const string OrgKeyNotAccepted = "The Organization Key Was Not Accepted By MattMoney.";
+
+        /// <summary>The MattMoney organisation id already belongs to another organisation (outcome 3).</summary>
+        public const string PaymentIdTaken = "The Payment Provider Id Belongs To Another Organization.";
+
+        /// <summary>MattMoney:BaseUrl or MattMoney:OrgKeyEncryptionKey of this API is missing (a configuration fault).</summary>
+        public const string PaymentSettingsIncomplete = "The MattMoney Settings Are Incomplete.";
+
+        /// <summary>MattMoney could not be reached to check the Organization Key.</summary>
+        public const string PaymentProviderUnavailable = "The Payment Provider Is Not Available. Please Try Again Later.";
     }
 }

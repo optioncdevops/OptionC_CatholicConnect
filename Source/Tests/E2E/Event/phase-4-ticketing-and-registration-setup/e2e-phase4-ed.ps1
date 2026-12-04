@@ -228,7 +228,7 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@MA 
     $tGa = [int]$r.Data
     $row = Get-Scalar "SELECT CAST(Price AS varchar(20)) + '|' + Barcode + '|' + CAST(CreatedBy AS varchar(12)) + '|' + CONVERT(char(16), SalesEndUtc, 120) FROM Event.Ticket WHERE Id = $tGa"
     $barcodeGa = $row.Split('|')[1]
-    Add-Case 'E4-12' 'Add a paid ticket: a server code TK + 10 characters, CreatedBy the signed-in user (legacy UserId), the sales end stored UTC' "201 Saved Successfully.; 25.00|TK..........|$adminId|$d2 09:00" "$($r.Status) $($r.Message) $row" ($r.Status -eq 201 -and $r.Message -eq 'Saved Successfully.' -and $row -match "^25\.00\|TK[0-9A-HJKMNP-TV-Z]{10}\|$adminId\|$d2 09:00$")
+    Add-Case 'E4-12' 'Add a paid ticket: a server code TK + 10 characters, CreatedBy the signed-in user (legacy UserId), the sales end stored UTC' "201 Saved successfully.; 25.00|TK..........|$adminId|$d2 09:00" "$($r.Status) $($r.Message) $row" ($r.Status -eq 201 -and $r.Message -eq 'Saved successfully.' -and $row -match "^25\.00\|TK[0-9A-HJKMNP-TV-Z]{10}\|$adminId\|$d2 09:00$")
     $r = Invoke-Api 'POST' 'Ticket' 'SaveTicket' "eventId=$evA" (Ticket-Body $typeVip $false 99 10 1 4) $adminToken
     $tVip = [int]$r.Data
     $row = Get-Scalar "SELECT CAST(Price AS varchar(20)) + '|' + CAST(IsPaid AS varchar(1)) FROM Event.Ticket WHERE Id = $tVip"
@@ -236,16 +236,16 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@MA 
     $r = Invoke-Api 'POST' 'Ticket' 'SaveTicket' "eventId=$evA" (Ticket-Body $typeGa $true 5 1 1 1) $adminToken
     Add-Case 'E4-14' 'A second ticket of the same type (-1)' '409 This Event Already Has A Ticket Of This Ticket Type.' "$($r.Status) $($r.Message)" ($r.Status -eq 409 -and $r.Message -eq 'This Event Already Has A Ticket Of This Ticket Type.')
     $r = Invoke-Api 'POST' 'Ticket' 'SaveTicket' "eventId=$evA" (Ticket-Body $typeEb $true 10 6) $adminToken
-    Add-Case 'E4-15' 'Quantities above the 25 participants: 10 + 10 + 6 (-10)' '422 The Ticket Quantities Cannot Exceed The Number Of Participants Of The Event.' "$($r.Status) $($r.Message)" ($r.Status -eq 422 -and $r.Message -eq 'The Ticket Quantities Cannot Exceed The Number Of Participants Of The Event.')
+    Add-Case 'E4-15' 'Quantities above the 25 participants: 10 + 10 + 6 (-10)' '422 The ticket quantities cannot exceed the number of participants of the event.' "$($r.Status) $($r.Message)" ($r.Status -eq 422 -and $r.Message -eq 'The ticket quantities cannot exceed the number of participants of the event.')
     $r = Invoke-Api 'POST' 'Ticket' 'SaveTicket' "eventId=$evA" (Ticket-Body $typeEb $true 10 0 2 20) $adminToken
     $tEb = [int]$r.Data
     Add-Case 'E4-16' 'An unlimited ticket (quantity 0) is not counted in the capacity' '201' "$($r.Status)" ($r.Status -eq 201)
     $r = Invoke-Api 'POST' 'Ticket' 'SaveTicket' "eventId=$evA" (Ticket-Body $type2 $false $null 1 1 1) $adminToken
-    Add-Case 'E4-17' 'A ticket type of another organisation (-2)' '422 The Selected Ticket Type Is Not Valid.' "$($r.Status) $($r.Message)" ($r.Status -eq 422 -and $r.Message -eq 'The Selected Ticket Type Is Not Valid.')
+    Add-Case 'E4-17' 'A ticket type of another organisation (-2)' '422 The selected ticket type is not valid.' "$($r.Status) $($r.Message)" ($r.Status -eq 422 -and $r.Message -eq 'The selected ticket type is not valid.')
     $late = Invoke-Api 'POST' 'Ticket' 'SaveTicket' "eventId=$evA" (Ticket-Body $typeStu $true 20 5 1 5 $d3 '12:01') $adminToken
     $pastBody = Ticket-Body $typeStu $true 20 5; $pastBody.salesStartDate = $lastWeek; $pastBody.salesEndDate = $yesterday
     $past = Invoke-Api 'POST' 'Ticket' 'SaveTicket' "eventId=$evA" $pastBody $adminToken
-    Add-Case 'E4-18' 'Sales ending after the event, or in the past (-5)' '422 and 422 The Sales Period Must End In The Future And No Later Than The End Of The Event.' "$($late.Status) $($past.Status) $($late.Message)" ($late.Status -eq 422 -and $past.Status -eq 422 -and $late.Message -eq 'The Sales Period Must End In The Future And No Later Than The End Of The Event.')
+    Add-Case 'E4-18' 'Sales ending after the event, or in the past (-5)' '422 and 422 The sales period must end in the future and no later than the end of the event.' "$($late.Status) $($past.Status) $($late.Message)" ($late.Status -eq 422 -and $past.Status -eq 422 -and $late.Message -eq 'The sales period must end in the future and no later than the end of the event.')
     $badEnd = Ticket-Body $typeStu $true 20 5; $badEnd.salesEndDate = $d1; $badEnd.salesEndTime = '08:00'
     $badDate = Ticket-Body $typeStu $true 20 5; $badDate.salesStartDate = '01/02/2030'
     $badDesc = Ticket-Body $typeStu $false $null 1 1 1; $badDesc.description = ('d' * 501)
@@ -255,7 +255,7 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@MA 
     $badStatus = @($bad | ForEach-Object { "$($_[0])=$((Invoke-Api 'POST' 'Ticket' 'SaveTicket' "eventId=$evA" $_[1] $adminToken).Status)" })
     Add-Case 'E4-19' 'Invalid ticket forms (no type, paid without price, quantity 100000 and -1, end before start, min above max, max above quantity, bad date, per order 101, price 1000000, description 501)' 'all 400' ($badStatus -join ' ') (@($badStatus | Where-Object { $_ -notlike '*=400' }).Count -eq 0 -and $badStatus.Count -eq 11)
     $r = Invoke-Api 'POST' 'Ticket' 'SaveTicket' "eventId=$evD" (Ticket-Body $typeGa $false $null 1 1 1) $adminToken
-    Add-Case 'E4-20' 'Add a ticket to an event of another organisation' '404 No Record Found.' "$($r.Status) $($r.Message)" ($r.Status -eq 404 -and $r.Message -eq 'No Record Found.')
+    Add-Case 'E4-20' 'Add a ticket to an event of another organisation' '404 No record found.' "$($r.Status) $($r.Message)" ($r.Status -eq 404 -and $r.Message -eq 'No record found.')
     $r = Invoke-Api 'GET' 'Ticket' 'GetTicketById' "eventId=$evA&id=$tGa" $null $adminToken
     $names = @($r.Data.PSObject.Properties | ForEach-Object { $_.Name })
     $want = 'id', 'name', 'isPaid', 'price', 'quantity', 'ticketTypeId', 'description', 'salesStartDate', 'salesStartTime', 'salesEndDate', 'salesEndTime', 'minPerOrder', 'maxPerOrder', 'barcode'
@@ -263,7 +263,7 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@MA 
     Add-Case 'E4-21' 'View a ticket: the fields the frontend reads; another organisation 404' "200 $($want -join ', '); 404" "$($r.Status) $($names -join ', ') $($r.Data.salesEndDate) $($r.Data.salesEndTime); $($r2.Status)" ($r.Status -eq 200 -and @($want | Where-Object { $names -notcontains $_ }).Count -eq 0 -and $r.Data.name -eq 'General Admission' -and $r.Data.salesEndDate -eq $d2 -and $r.Data.salesEndTime -eq '09:00' -and $r2.Status -eq 404)
     $r = Invoke-Api 'PUT' 'Ticket' 'UpdateTicket' "eventId=$evA&id=$tGa" (Ticket-Body $typeGa $true 30 10 1 10) $adminToken
     $row = Get-Scalar "SELECT CAST(Price AS varchar(20)) + '|' + Barcode + '|' + CAST(UpdatedBy AS varchar(12)) FROM Event.Ticket WHERE Id = $tGa"
-    Add-Case 'E4-22' 'Update a ticket: the code does not change' "200 Updated Successfully.; 30.00|$barcodeGa|$adminId" "$($r.Status) $($r.Message) $row" ($r.Status -eq 200 -and $r.Message -eq 'Updated Successfully.' -and $row -eq "30.00|$barcodeGa|$adminId")
+    Add-Case 'E4-22' 'Update a ticket: the code does not change' "200 Updated successfully.; 30.00|$barcodeGa|$adminId" "$($r.Status) $($r.Message) $row" ($r.Status -eq 200 -and $r.Message -eq 'Updated successfully.' -and $row -eq "30.00|$barcodeGa|$adminId")
     $u1 = Invoke-Api 'PUT' 'Ticket' 'UpdateTicket' "eventId=$evA&id=$tGa" (Ticket-Body $typeVip $true 30 10 1 10) $adminToken
     $u2 = Invoke-Api 'PUT' 'Ticket' 'UpdateTicket' "eventId=$evA&id=999999999" (Ticket-Body $typeGa $true 30 10 1 10) $adminToken
     $u3 = Invoke-Api 'PUT' 'Ticket' 'UpdateTicket' "eventId=$evA&id=$tGa" (Ticket-Body $typeGa $true 1 10 1 10) $admin2Token
@@ -298,7 +298,7 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@MA 
     $liveE = Get-Scalar "SELECT COUNT(*) FROM Event.Ticket WHERE EventId = $evE AND IsDeleted = 0"
     $r = Invoke-Api 'POST' 'Ticket' 'SaveTicket' "eventId=$evE" (Ticket-Body $extraTypes[48] $false $null 0 1 5) $adminToken
     $liveE2 = Get-Scalar "SELECT COUNT(*) FROM Event.Ticket WHERE EventId = $evE AND IsDeleted = 0"
-    Add-Case 'E4-27' 'An event holds at most 50 tickets (-8): 50 are saved (the big one, a paid one and 48 free ones), the 51st is refused' "48 x 201, 50 live; 51st 422 An Event Can Have At Most 50 Tickets., still 50 live" "fill=$(@($fill | Select-Object -Unique) -join ',') x$($fill.Count) live=$liveE; $($r.Status) $($r.Message) live=$liveE2" (@($fill | Where-Object { $_ -ne 201 }).Count -eq 0 -and $fill.Count -eq 48 -and $liveE -eq '50' -and $r.Status -eq 422 -and $r.Message -eq 'An Event Can Have At Most 50 Tickets.' -and $liveE2 -eq '50' -and $tPaidE -gt 0)
+    Add-Case 'E4-27' 'An event holds at most 50 tickets (-8): 50 are saved (the big one, a paid one and 48 free ones), the 51st is refused' "48 x 201, 50 live; 51st 422 An event can have at most 50 tickets., still 50 live" "fill=$(@($fill | Select-Object -Unique) -join ',') x$($fill.Count) live=$liveE; $($r.Status) $($r.Message) live=$liveE2" (@($fill | Where-Object { $_ -ne 201 }).Count -eq 0 -and $fill.Count -eq 48 -and $liveE -eq '50' -and $r.Status -eq 422 -and $r.Message -eq 'An event can have at most 50 tickets.' -and $liveE2 -eq '50' -and $tPaidE -gt 0)
     $l = Invoke-Api 'GET' 'Ticket' 'GetTickets' "eventId=$evE&pageSize=100" $null $adminToken
     $lp = Invoke-Api 'GET' 'Ticket' 'GetTickets' "eventId=$evE&pageSize=20&pageNumber=3" $null $adminToken
     Add-Case 'E4-28' 'A list of 50 tickets: page size 100 returns all 50; page 3 of size 20 returns 10 (server paging)' '200 total 50, 50 rows; 200 10 rows, 3 pages' "$($l.Status) total=$($l.Data.totalCount) rows=$(@($l.Data.items).Count); $($lp.Status) rows=$(@($lp.Data.items).Count) pages=$($lp.Data.totalPages)" ($l.Status -eq 200 -and $l.Data.totalCount -eq 50 -and @($l.Data.items).Count -eq 50 -and $lp.Status -eq 200 -and @($lp.Data.items).Count -eq 10 -and $lp.Data.totalPages -eq 3)
@@ -313,18 +313,18 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@MA 
     $r = Invoke-Api 'POST' 'Discount' 'SaveDiscount' "eventId=$evA" (Percent-Body $tGa 'EARLY' 10) $adminToken
     $dEarly = [int]$r.Data
     $row = Get-Scalar "SELECT d.Code + '|' + (SELECT STRING_AGG(CAST(x.FromNumber AS varchar(12)) + '-' + CAST(x.ToNumber AS varchar(12)), ',') FROM Event.DiscountRange AS x WHERE x.DiscountId = d.Id) + '|' + CAST(d.CreatedBy AS varchar(12)) FROM Event.Discount AS d WHERE d.Id = $dEarly"
-    Add-Case 'E4-32' 'Add a percentage discount for all the tickets of a ticket' "201 Saved Successfully.; EARLY|1-2147483647|$adminId" "$($r.Status) $($r.Message) $row" ($r.Status -eq 201 -and $r.Message -eq 'Saved Successfully.' -and $row -eq "EARLY|1-2147483647|$adminId")
+    Add-Case 'E4-32' 'Add a percentage discount for all the tickets of a ticket' "201 Saved successfully.; EARLY|1-2147483647|$adminId" "$($r.Status) $($r.Message) $row" ($r.Status -eq 201 -and $r.Message -eq 'Saved successfully.' -and $row -eq "EARLY|1-2147483647|$adminId")
     $r = Invoke-Api 'POST' 'Discount' 'SaveDiscount' "eventId=$evA" (Percent-Body $tEb 'early' 10) $adminToken
-    Add-Case 'E4-33' 'The same code in another case (-1)' '409 A Discount With This Code Already Exists For This Event.' "$($r.Status) $($r.Message)" ($r.Status -eq 409 -and $r.Message -eq 'A Discount With This Code Already Exists For This Event.')
+    Add-Case 'E4-33' 'The same code in another case (-1)' '409 A discount with this code already exists for this event.' "$($r.Status) $($r.Message)" ($r.Status -eq 409 -and $r.Message -eq 'A discount with this code already exists for this event.')
     $r = Invoke-Api 'POST' 'Discount' 'SaveDiscount' "eventId=$evA" (Amount-Body $tGa 'TWO' 5 2 '1,2') $adminToken
-    Add-Case 'E4-34' 'Ticket numbers that already have a discount (-11)' '409 Some Of These Tickets Already Have Another Discount.' "$($r.Status) $($r.Message)" ($r.Status -eq 409 -and $r.Message -eq 'Some Of These Tickets Already Have Another Discount.')
+    Add-Case 'E4-34' 'Ticket numbers that already have a discount (-11)' '409 Some of these tickets already have another discount.' "$($r.Status) $($r.Message)" ($r.Status -eq 409 -and $r.Message -eq 'Some of these tickets already have another discount.')
     $f1 = Invoke-Api 'POST' 'Discount' 'SaveDiscount' "eventId=$evA" (Percent-Body $tVip 'FREE' 10) $adminToken
     $f2 = Invoke-Api 'POST' 'Discount' 'SaveDiscount' "eventId=$evA" (Amount-Body $tStu 'BIG' 20) $adminToken
-    Add-Case 'E4-35' 'A discount on a free ticket, or a reduction not below the price (-12)' '422 and 422 The Discount Must Be Less Than The Ticket Price.' "$($f1.Status) $($f2.Status) $($f2.Message)" ($f1.Status -eq 422 -and $f2.Status -eq 422 -and $f2.Message -eq 'The Discount Must Be Less Than The Ticket Price.')
+    Add-Case 'E4-35' 'A discount on a free ticket, or a reduction not below the price (-12)' '422 and 422 The discount must be less than the ticket price.' "$($f1.Status) $($f2.Status) $($f2.Message)" ($f1.Status -eq 422 -and $f2.Status -eq 422 -and $f2.Message -eq 'The discount must be less than the ticket price.')
     $r = Invoke-Api 'POST' 'Discount' 'SaveDiscount' "eventId=$evA" (Amount-Body $tStu 'RANGE' 5 3 '4-6') $adminToken
-    Add-Case 'E4-36' 'Ticket numbers above the ticket quantity of 5 (-13)' '422 The Ticket Numbers Cannot Exceed The Ticket Quantity.' "$($r.Status) $($r.Message)" ($r.Status -eq 422 -and $r.Message -eq 'The Ticket Numbers Cannot Exceed The Ticket Quantity.')
+    Add-Case 'E4-36' 'Ticket numbers above the ticket quantity of 5 (-13)' '422 The ticket numbers cannot exceed the ticket quantity.' "$($r.Status) $($r.Message)" ($r.Status -eq 422 -and $r.Message -eq 'The ticket numbers cannot exceed the ticket quantity.')
     $r = Invoke-Api 'POST' 'Discount' 'SaveDiscount' "eventId=$evA" (Percent-Body 999999999 'NONE' 10) $adminToken
-    Add-Case 'E4-37' 'A ticket that is not of the event (-2)' '422 The Selected Ticket Is Not Valid.' "$($r.Status) $($r.Message)" ($r.Status -eq 422 -and $r.Message -eq 'The Selected Ticket Is Not Valid.')
+    Add-Case 'E4-37' 'A ticket that is not of the event (-2)' '422 The selected ticket is not valid.' "$($r.Status) $($r.Message)" ($r.Status -eq 422 -and $r.Message -eq 'The selected ticket is not valid.')
     $r = Invoke-Api 'POST' 'Discount' 'SaveDiscount' "eventId=$evA" (Amount-Body $tStu 'STU' 5 3 '1-2') $adminToken
     $dStu = [int]$r.Data
     $r2 = Invoke-Api 'POST' 'Discount' 'SaveDiscount' "eventId=$evA" @{ ticketId = $tEb; code = 'B2G1'; offerType = 1; buyQuantity = 2; getQuantity = 1; value = 99; appliesTo = 1; ticketNumbers = '1' } $adminToken
@@ -347,7 +347,7 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@MA 
     $r = Invoke-Api 'PUT' 'Discount' 'UpdateDiscount' "eventId=$evA&id=$dEarly" (Percent-Body $tGa 'EARLY' 50) $adminToken
     $r2 = Invoke-Api 'PUT' 'Discount' 'UpdateDiscount' "eventId=$evA&id=$dEarly" (Percent-Body $tGa 'HACK' 1) $admin2Token
     $row = Get-Scalar "SELECT Code + '|' + CAST(Value AS varchar(20)) + '|' + CAST(UpdatedBy AS varchar(12)) FROM Event.Discount WHERE Id = $dEarly"
-    Add-Case 'E4-41' 'Update a discount; another organisation 404 and nothing changed' "200 Updated Successfully.; 404; EARLY|50.00|$adminId" "$($r.Status) $($r.Message); $($r2.Status); $row" ($r.Status -eq 200 -and $r.Message -eq 'Updated Successfully.' -and $r2.Status -eq 404 -and $row -eq "EARLY|50.00|$adminId")
+    Add-Case 'E4-41' 'Update a discount; another organisation 404 and nothing changed' "200 Updated successfully.; 404; EARLY|50.00|$adminId" "$($r.Status) $($r.Message); $($r2.Status); $row" ($r.Status -eq 200 -and $r.Message -eq 'Updated successfully.' -and $r2.Status -eq 404 -and $row -eq "EARLY|50.00|$adminId")
     $l1 = Invoke-Api 'GET' 'Discount' 'GetDiscounts' "eventId=$evA" $null $adminToken
     $l2 = Invoke-Api 'GET' 'Discount' 'GetDiscounts' "eventId=$evA&sortDescending=true" $null $adminToken
     $l3 = Invoke-Api 'GET' 'Discount' 'GetDiscounts' "eventId=$evA&search=ST" $null $adminToken
@@ -362,7 +362,7 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@MA 
     $q1 = Invoke-Api 'GET' 'Discount' 'GetPricePreview' "eventId=$evA&ticketId=$tGa&quantity=11" $null $adminToken
     $q2 = Invoke-Api 'GET' 'Discount' 'GetPricePreview' "eventId=$evA&ticketId=$tGa&quantity=2" $null $admin2Token
     $q3 = Invoke-Api 'GET' 'Discount' 'GetPricePreview' "eventId=$evA&ticketId=$tGa&quantity=101" $null $adminToken
-    Add-Case 'E4-44' 'Preview above the tickets per order (-14), from another organisation, quantity 101' '422 The Quantity Must Be Between The Minimum And Maximum Tickets Per Order Of The Ticket.; 404; 400' "$($q1.Status) $($q1.Message); $($q2.Status); $($q3.Status)" ($q1.Status -eq 422 -and $q1.Message -eq 'The Quantity Must Be Between The Minimum And Maximum Tickets Per Order Of The Ticket.' -and $q2.Status -eq 404 -and $q3.Status -eq 400)
+    Add-Case 'E4-44' 'Preview above the tickets per order (-14), from another organisation, quantity 101' '422 The quantity must be between the minimum and maximum tickets per order of the ticket.; 404; 400' "$($q1.Status) $($q1.Message); $($q2.Status); $($q3.Status)" ($q1.Status -eq 422 -and $q1.Message -eq 'The quantity must be between the minimum and maximum tickets per order of the ticket.' -and $q2.Status -eq 404 -and $q3.Status -eq 400)
     $stuBody = Amount-Body $tStu 'STU' 5 3 '1-2'; $stuBody.validFrom = $lastWeek; $stuBody.validTo = $yesterday
     $r = Invoke-Api 'PUT' 'Discount' 'UpdateDiscount' "eventId=$evA&id=$dStu" $stuBody $adminToken
     $p3 = Invoke-Api 'GET' 'Discount' 'GetPricePreview' "eventId=$evA&ticketId=$tStu&quantity=3" $null $adminToken
@@ -370,11 +370,11 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@MA 
     $r = Invoke-Api 'DELETE' 'Discount' 'DeleteDiscount' "eventId=$evA&id=$dB2g1" $null $adminToken
     $flag = Get-Scalar "SELECT CAST(IsDeleted AS varchar(1)) FROM Event.Discount WHERE Id = $dB2g1"
     $r2 = Invoke-Api 'DELETE' 'Discount' 'DeleteDiscount' "eventId=$evA&id=$dB2g1" $null $adminToken
-    Add-Case 'E4-46' 'Delete a discount (soft), a second delete is not found' '200 Deleted Successfully.; 1; 404' "$($r.Status) $($r.Message); $flag; $($r2.Status)" ($r.Status -eq 200 -and $r.Message -eq 'Deleted Successfully.' -and $flag -eq '1' -and $r2.Status -eq 404)
+    Add-Case 'E4-46' 'Delete a discount (soft), a second delete is not found' '200 Deleted successfully.; 1; 404' "$($r.Status) $($r.Message); $flag; $($r2.Status)" ($r.Status -eq 200 -and $r.Message -eq 'Deleted successfully.' -and $flag -eq '1' -and $r2.Status -eq 404)
     $r = Invoke-Api 'DELETE' 'Ticket' 'DeleteTicket' "eventId=$evA&id=$tStu" $null $adminToken
     $flags = Get-Scalar "SELECT CAST(t.IsDeleted AS varchar(1)) + '|' + CAST(d.IsDeleted AS varchar(1)) FROM Event.Ticket AS t INNER JOIN Event.Discount AS d ON d.TicketId = t.Id WHERE t.Id = $tStu"
     $r2 = Invoke-Api 'GET' 'Discount' 'GetDiscounts' "eventId=$evA" $null $adminToken
-    Add-Case 'E4-47' 'Delete a ticket: its discounts go with it' '200 Deleted Successfully.; 1|1; the list has EARLY only' "$($r.Status) $($r.Message); $flags; $(@($r2.Data.items | ForEach-Object { $_.code }) -join ',')" ($r.Status -eq 200 -and $flags -eq '1|1' -and (@($r2.Data.items | ForEach-Object { $_.code }) -join ',') -eq 'EARLY')
+    Add-Case 'E4-47' 'Delete a ticket: its discounts go with it' '200 Deleted successfully.; 1|1; the list has EARLY only' "$($r.Status) $($r.Message); $flags; $(@($r2.Data.items | ForEach-Object { $_.code }) -join ',')" ($r.Status -eq 200 -and $flags -eq '1|1' -and (@($r2.Data.items | ForEach-Object { $_.code }) -join ',') -eq 'EARLY')
     # Boundaries on event E: a 30-character code, 30 characters of ticket numbers, the largest reduction, 100 percent, usage 99999
     $nums30 = '1,2,3,4,5,6,7,8,9,10,11,12,100'
     $amtMax = Amount-Body $tBig 'REDUCTION' 999999.98 2 $nums30
@@ -398,9 +398,9 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@MA 
     Add-Case 'E4-50' 'Registration settings of a new event: off, no period, no limit, the event dates' "200; false null null 0; $d3 $d3" "$($r.Status); $($r.Data.isRegistrationEnabled) $($r.Data.startDate) $($r.Data.endDate) $($r.Data.maxRegistrations); $($r.Data.eventStartDate) $($r.Data.eventEndDate)" ($r.Status -eq 200 -and $r.Data.isRegistrationEnabled -eq $false -and $null -eq $r.Data.startDate -and $r.Data.maxRegistrations -eq 0 -and $r.Data.eventEndDate -eq $d3 -and $r.Data.eventName -eq "$prefix A")
     $r = Invoke-Api 'PUT' 'Registration' 'SaveRegistrationSettings' "eventId=$evA" @{ isRegistrationEnabled = $true; startDate = $d0; endDate = $d3; maxRegistrations = 20 } $adminToken
     $r2 = Invoke-Api 'GET' 'Registration' 'GetRegistrationSettings' "eventId=$evA" $null $adminToken
-    Add-Case 'E4-51' 'Open registration from today to the event day, at most 20' "200 Saved Successfully.; true $d0 $d3 20" "$($r.Status) $($r.Message); $($r2.Data.isRegistrationEnabled) $($r2.Data.startDate) $($r2.Data.endDate) $($r2.Data.maxRegistrations)" ($r.Status -eq 200 -and $r.Message -eq 'Saved Successfully.' -and $r2.Data.isRegistrationEnabled -eq $true -and $r2.Data.startDate -eq $d0 -and $r2.Data.endDate -eq $d3 -and $r2.Data.maxRegistrations -eq 20)
+    Add-Case 'E4-51' 'Open registration from today to the event day, at most 20' "200 Saved successfully.; true $d0 $d3 20" "$($r.Status) $($r.Message); $($r2.Data.isRegistrationEnabled) $($r2.Data.startDate) $($r2.Data.endDate) $($r2.Data.maxRegistrations)" ($r.Status -eq 200 -and $r.Message -eq 'Saved successfully.' -and $r2.Data.isRegistrationEnabled -eq $true -and $r2.Data.startDate -eq $d0 -and $r2.Data.endDate -eq $d3 -and $r2.Data.maxRegistrations -eq 20)
     $r = Invoke-Api 'PUT' 'Registration' 'SaveRegistrationSettings' "eventId=$evA" @{ isRegistrationEnabled = $true; startDate = $d0; endDate = $d4; maxRegistrations = 20 } $adminToken
-    Add-Case 'E4-52' 'A registration period ending after the event (-5)' '422 The Registration Period Must End No Later Than The End Date Of The Event.' "$($r.Status) $($r.Message)" ($r.Status -eq 422 -and $r.Message -eq 'The Registration Period Must End No Later Than The End Date Of The Event.')
+    Add-Case 'E4-52' 'A registration period ending after the event (-5)' '422 The registration period must end no later than the end date of the event.' "$($r.Status) $($r.Message)" ($r.Status -eq 422 -and $r.Message -eq 'The registration period must end no later than the end date of the event.')
     $r = Invoke-Api 'PUT' 'Registration' 'SaveRegistrationSettings' "eventId=$evA" @{ isRegistrationEnabled = $false; startDate = $d0; endDate = $d4; maxRegistrations = 0 } $adminToken
     $row = Get-Scalar "SELECT CAST(IsRegistrationEnabled AS varchar(1)) + '|' + ISNULL(CONVERT(varchar(10), StartDate, 23), 'null') + '|' + ISNULL(CONVERT(varchar(10), EndDate, 23), 'null') + '|' + CAST(UpdatedBy AS varchar(12)) FROM Event.RegistrationSetting WHERE EventId = $evA"
     Add-Case 'E4-53' 'Closing registration clears the period' "200; 0|null|null|$adminId" "$($r.Status); $row" ($r.Status -eq 200 -and $row -eq "0|null|null|$adminId")
@@ -422,7 +422,7 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@MA 
     $r = Invoke-Api 'PUT' 'Registration' 'SaveRegistrationForm' "eventId=$evA" $form $adminToken
     $r2 = Invoke-Api 'GET' 'Registration' 'GetRegistrationForm' "eventId=$evA" $null $adminToken
     $qs = @($r2.Data.questions)
-    Add-Case 'E4-61' 'Save a form of three questions: title trimmed, order kept, the values of a text field not stored' '200 Saved Successfully.; Sign Up; Shirt Size(3,S,M,L),Notes(1,),Birthday(4,)' "$($r.Status) $($r.Message); $($r2.Data.title); $(@($qs | ForEach-Object { "$($_.label)($($_.inputType),$($_.options))" }) -join ',')" ($r.Status -eq 200 -and $r.Message -eq 'Saved Successfully.' -and $r2.Data.title -eq 'Sign Up' -and (@($qs | ForEach-Object { "$($_.label)($($_.inputType),$($_.options))" }) -join ',') -eq 'Shirt Size(3,S,M,L),Notes(1,),Birthday(4,)')
+    Add-Case 'E4-61' 'Save a form of three questions: title trimmed, order kept, the values of a text field not stored' '200 Saved successfully.; Sign Up; Shirt Size(3,S,M,L),Notes(1,),Birthday(4,)' "$($r.Status) $($r.Message); $($r2.Data.title); $(@($qs | ForEach-Object { "$($_.label)($($_.inputType),$($_.options))" }) -join ',')" ($r.Status -eq 200 -and $r.Message -eq 'Saved successfully.' -and $r2.Data.title -eq 'Sign Up' -and (@($qs | ForEach-Object { "$($_.label)($($_.inputType),$($_.options))" }) -join ',') -eq 'Shirt Size(3,S,M,L),Notes(1,),Birthday(4,)')
     $qShirt = [int]$qs[0].id; $qNotes = [int]$qs[1].id; $qBirth = [int]$qs[2].id
     $form2 = @{ title = 'Sign Up'; description = $null; questions = @(@{ id = $qBirth; label = 'Birth Date'; inputType = 4; isRequired = $true }, @{ id = $qShirt; label = 'Shirt Size'; inputType = 2; options = 'S,M'; isRequired = $true }, @{ id = 0; label = 'Diet'; inputType = 1; isRequired = $false }) }
     $r = Invoke-Api 'PUT' 'Registration' 'SaveRegistrationForm' "eventId=$evA" $form2 $adminToken
@@ -431,7 +431,7 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@MA 
     Add-Case 'E4-62' 'Save again: reordered, renamed, one removed, one added; the kept questions keep their ids' "200; Birth Date($qBirth),Shirt Size($qShirt),Diet(new); Notes gone" "$($r.Status); $(@($qs | ForEach-Object { "$($_.label)($($_.id))" }) -join ','); notes rows=$notes" ($r.Status -eq 200 -and $qs[0].id -eq $qBirth -and $qs[0].label -eq 'Birth Date' -and $qs[1].id -eq $qShirt -and $qs[1].options -eq 'S,M' -and $qs[2].label -eq 'Diet' -and $notes -eq '0')
     $qDiet = [int]$qs[2].id
     $r = Invoke-Api 'PUT' 'Registration' 'SaveRegistrationForm' "eventId=$evA" @{ questions = @(@{ id = 999999999; label = 'X'; inputType = 1; isRequired = $false }) } $adminToken
-    Add-Case 'E4-63' 'A question id that is not of the event (-2)' '422 A Question Of The Form Does Not Belong To This Event.' "$($r.Status) $($r.Message)" ($r.Status -eq 422 -and $r.Message -eq 'A Question Of The Form Does Not Belong To This Event.')
+    Add-Case 'E4-63' 'A question id that is not of the event (-2)' '422 A question of the form does not belong to this event.' "$($r.Status) $($r.Message)" ($r.Status -eq 422 -and $r.Message -eq 'A question of the form does not belong to this event.')
     $bad = @(@('same label twice', @{ questions = @(@{ label = 'A'; inputType = 1 }, @{ label = 'a'; inputType = 1 }) }), @('31 questions', @{ questions = @(1..31 | ForEach-Object { @{ label = "Q$_"; inputType = 1 } }) }),
              @('dropdown one value', @{ questions = @(@{ label = 'A'; inputType = 3; options = 'Only' }) }), @('input type 5', @{ questions = @(@{ label = 'A'; inputType = 5 }) }), @('title 101', @{ title = ('t' * 101); questions = @() }),
              @('description 151', @{ description = ('d' * 151); questions = @() }), @('label 101', @{ questions = @(@{ label = ('l' * 101); inputType = 1 }) }),
@@ -442,7 +442,7 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@MA 
     $r0 = Invoke-Api 'DELETE' 'Registration' 'DeleteRegistrationQuestion' "eventId=$evA&id=$qDiet" $null $admin2Token
     $r = Invoke-Api 'DELETE' 'Registration' 'DeleteRegistrationQuestion' "eventId=$evA&id=$qDiet" $null $adminToken
     $r2 = Invoke-Api 'DELETE' 'Registration' 'DeleteRegistrationQuestion' "eventId=$evA&id=$qDiet" $null $adminToken
-    Add-Case 'E4-65' 'Delete a question: another organisation 404, then 200, then 404' '404; 200 Deleted Successfully.; 404' "$($r0.Status); $($r.Status) $($r.Message); $($r2.Status)" ($r0.Status -eq 404 -and $r.Status -eq 200 -and $r.Message -eq 'Deleted Successfully.' -and $r2.Status -eq 404)
+    Add-Case 'E4-65' 'Delete a question: another organisation 404, then 200, then 404' '404; 200 Deleted successfully.; 404' "$($r0.Status); $($r.Status) $($r.Message); $($r2.Status)" ($r0.Status -eq 404 -and $r.Status -eq 200 -and $r.Message -eq 'Deleted successfully.' -and $r2.Status -eq 404)
     # Boundary: the largest form (30 questions, a 100-character field name, 20 values of 50 characters, title 100, description 150)
     $bigQs = @(@{ id = 0; label = ('L' * 100); inputType = 3; options = ((1..20 | ForEach-Object { if ($_ -eq 1) { ('v' * 48) + '01' } else { ('v' * 47) + ('{0:00}' -f $_) } }) -join ','); isRequired = $true }) + @(2..30 | ForEach-Object { @{ id = 0; label = "Question $_"; inputType = 1; isRequired = $false } })
     $r = Invoke-Api 'PUT' 'Registration' 'SaveRegistrationForm' "eventId=$evE" @{ title = ('T' * 100); description = ('D' * 150); questions = $bigQs } $adminToken
@@ -463,10 +463,10 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@MA 
     Add-Case 'E4-70' 'Share links built from EventPortal:PublicBaseUrl' "200; $reg; sharing; facebook and twitter of the escaped link" "$($r.Status); $($r.Data.registrationUrl); $($r.Data.invitationUrl); $($r.Data.facebookUrl)" ($r.Status -eq 200 -and $r.Data.registrationUrl -eq $reg -and $r.Data.invitationUrl -eq "$portal/sharing?eventId=$evA" -and $r.Data.facebookUrl -eq "https://www.facebook.com/sharer/sharer.php?u=$([Uri]::EscapeDataString($reg))" -and $r.Data.twitterUrl -like "https://twitter.com/intent/tweet?url=$([Uri]::EscapeDataString($reg))&text=*" -and $r.Data.eventName -eq "$prefix A")
     $r = Invoke-Api 'POST' 'Invitation' 'SendInvitation' "eventId=$evA" @{ subject = ' Parish Feast '; message = "Hello <b>all</b>`nSee you."; recipients = @("one.$tag@example.org", "two.$tag@example.org") } $adminToken
     $rows = Get-Scalar "SELECT CAST(COUNT(*) AS varchar(5)) + '|' + CAST(SUM(CASE WHEN r.Status = 1 AND r.SentAt IS NULL THEN 1 ELSE 0 END) AS varchar(5)) + '|' + MAX(i.Subject) + '|' + CAST(MAX(i.CreatedBy) AS varchar(12)) FROM Event.InvitationRecipient AS r INNER JOIN Event.Invitation AS i ON i.Id = r.InvitationId WHERE r.EventId = $evA"
-    Add-Case 'E4-71' 'Send an invitation with mail off: saved, both recipients Not Sent (would send, not sent)' "201 The Invitation Is Saved But The Mails Were Not Sent.; 2 recipients, 0 sent; 2|2|Parish Feast|$adminId" "$($r.Status) $($r.Message); $($r.Data.recipientCount) $($r.Data.sentCount); $rows" ($r.Status -eq 201 -and $r.Message -eq 'The Invitation Is Saved But The Mails Were Not Sent.' -and $r.Data.recipientCount -eq 2 -and $r.Data.sentCount -eq 0 -and $r.Data.invitationId -gt 0 -and $rows -eq "2|2|Parish Feast|$adminId")
+    Add-Case 'E4-71' 'Send an invitation with mail off: saved, both recipients Not Sent (would send, not sent)' "201 The invitation is saved but the mails were not sent.; 2 recipients, 0 sent; 2|2|Parish Feast|$adminId" "$($r.Status) $($r.Message); $($r.Data.recipientCount) $($r.Data.sentCount); $rows" ($r.Status -eq 201 -and $r.Message -eq 'The invitation is saved but the mails were not sent.' -and $r.Data.recipientCount -eq 2 -and $r.Data.sentCount -eq 0 -and $r.Data.invitationId -gt 0 -and $rows -eq "2|2|Parish Feast|$adminId")
     $r = Invoke-Api 'POST' 'Invitation' 'SendInvitation' "eventId=$evA" @{ subject = 'Again'; recipients = @("three.$tag@example.org", "ONE.$tag@EXAMPLE.ORG") } $adminToken
     $count = Get-Scalar "SELECT COUNT(*) FROM Event.InvitationRecipient WHERE EventId = $evA"
-    Add-Case 'E4-72' 'A recipient already invited, in another case (-1): nothing saved' '409 Some Recipients Have Already Been Invited To This Event.; 2 rows' "$($r.Status) $($r.Message); $count rows" ($r.Status -eq 409 -and $r.Message -eq 'Some Recipients Have Already Been Invited To This Event.' -and $count -eq '2')
+    Add-Case 'E4-72' 'A recipient already invited, in another case (-1): nothing saved' '409 Some recipients have already been invited to this event.; 2 rows' "$($r.Status) $($r.Message); $count rows" ($r.Status -eq 409 -and $r.Message -eq 'Some recipients have already been invited to this event.' -and $count -eq '2')
     $bad = @(@('no subject', @{ subject = ''; recipients = @('a@example.org') }), @('no recipient', @{ subject = 'S'; recipients = @() }), @('bad address', @{ subject = 'S'; recipients = @('a,b@example.org') }),
              @('duplicate', @{ subject = 'S'; recipients = @('a@example.org', 'A@example.org') }), @('51 recipients', @{ subject = 'S'; recipients = @(1..51 | ForEach-Object { "r$_@example.org" }) }), @('message 2001', @{ subject = 'S'; message = ('m' * 2001); recipients = @('a@example.org') }),
              @('subject 151', @{ subject = ('s' * 151); recipients = @('a@example.org') }), @('address 256 characters', @{ subject = 'S'; recipients = @(('a' * 64) + '@' + ('d' * 63) + '.' + ('d' * 63) + '.' + ('d' * 63)) }))
@@ -487,7 +487,7 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@MA 
     $addr255 = ('a' * 64) + '@' + ('d' * 63) + '.' + ('d' * 63) + '.' + ('d' * 62)
     $r255 = Invoke-Api 'POST' 'Invitation' 'SendInvitation' "eventId=$evE" @{ subject = 'Long address'; recipients = @($addr255) } $adminToken
     $rowsE = Get-Scalar "SELECT CAST(COUNT(*) AS varchar(5)) + '|' + CAST(SUM(CASE WHEN Status = 1 AND SentAt IS NULL THEN 1 ELSE 0 END) AS varchar(5)) + '|' + CAST(MAX(LEN(Email)) AS varchar(5)) FROM Event.InvitationRecipient WHERE EventId = $evE"
-    Add-Case 'E4-76' 'Boundaries: 50 recipients with a subject of 150 and a message of 2000 (201, 50 Not Sent); one address of 255 characters (201)' '201 recipientCount 50 sentCount 0; 201; rows 51|51|255' "$($r50.Status) $($r50.Message) $($r50.Data.recipientCount)/$($r50.Data.sentCount); $($r255.Status) $($r255.Message); $rowsE" ($r50.Status -eq 201 -and $r50.Message -eq 'The Invitation Is Saved But The Mails Were Not Sent.' -and $r50.Data.recipientCount -eq 50 -and $r50.Data.sentCount -eq 0 -and $r255.Status -eq 201 -and $r255.Data.sentCount -eq 0 -and $rowsE -eq '51|51|255')
+    Add-Case 'E4-76' 'Boundaries: 50 recipients with a subject of 150 and a message of 2000 (201, 50 Not Sent); one address of 255 characters (201)' '201 recipientCount 50 sentCount 0; 201; rows 51|51|255' "$($r50.Status) $($r50.Message) $($r50.Data.recipientCount)/$($r50.Data.sentCount); $($r255.Status) $($r255.Message); $rowsE" ($r50.Status -eq 201 -and $r50.Message -eq 'The invitation is saved but the mails were not sent.' -and $r50.Data.recipientCount -eq 50 -and $r50.Data.sentCount -eq 0 -and $r255.Status -eq 201 -and $r255.Data.sentCount -eq 0 -and $rowsE -eq '51|51|255')
     $before = Get-Scalar "SELECT COUNT(*) FROM Event.Invitation WHERE EventId = $evE"
     $hugeBody = '{"subject":"Huge","message":"' + ('m' * 12000000) + '","recipients":["huge@example.org"]}'
     $r = Invoke-Api 'POST' 'Invitation' 'SendInvitation' "eventId=$evE" $hugeBody $adminToken
@@ -508,7 +508,7 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@MA 
         @('discount delete', (Invoke-Api 'DELETE' 'Discount' 'DeleteDiscount' "eventId=$evA&id=$dEarly" $null $adminToken))
     )
     $msgs = @($writes | ForEach-Object { $_[1].Message } | Select-Object -Unique)
-    Add-Case 'E4-80' 'Registration Form and Discounts switched off: their writes are refused (-9)' 'settings 200; all 409 with the two module messages' "settings=$($s.Status) $((Statuses $writes) -join ' ') | $($msgs -join ' | ')" ($s.Status -eq 200 -and (All-Are $writes '409') -and $msgs.Count -eq 2 -and $msgs -contains 'The Registration Form Module Is Switched Off For This Event.' -and $msgs -contains 'The Discounts Module Is Switched Off For This Event.')
+    Add-Case 'E4-80' 'Registration Form and Discounts switched off: their writes are refused (-9)' 'settings 200; all 409 with the two module messages' "settings=$($s.Status) $((Statuses $writes) -join ' ') | $($msgs -join ' | ')" ($s.Status -eq 200 -and (All-Are $writes '409') -and $msgs.Count -eq 2 -and $msgs -contains 'The registration form module is switched off for this event.' -and $msgs -contains 'The discounts module is switched off for this event.')
     $l1 = Invoke-Api 'GET' 'Ticket' 'GetTickets' "eventId=$evA" $null $adminToken
     $l2 = Invoke-Api 'GET' 'Discount' 'GetDiscounts' "eventId=$evA" $null $adminToken
     $l3 = Invoke-Api 'GET' 'Registration' 'GetRegistrationForm' "eventId=$evA" $null $adminToken
@@ -541,7 +541,7 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@MA 
         @('invitation send', (Invoke-Api 'POST' 'Invitation' 'SendInvitation' "eventId=$evB" @{ subject = 'Late'; recipients = @("late.$tag@example.org") } $adminToken))
     )
     $msgs = @($writes | ForEach-Object { $_[1].Message } | Select-Object -Unique)
-    Add-Case 'E4-91' 'Completed event: every write of phase 4 is refused (-6)' 'all 409 This Event Is Completed And Cannot Be Changed.' "$((Statuses $writes) -join ' ') | $($msgs -join ' | ')" ((All-Are $writes '409') -and $msgs.Count -eq 1 -and $msgs[0] -eq 'This Event Is Completed And Cannot Be Changed.')
+    Add-Case 'E4-91' 'Completed event: every write of phase 4 is refused (-6)' 'all 409 This event is completed and cannot be changed.' "$((Statuses $writes) -join ' ') | $($msgs -join ' | ')" ((All-Are $writes '409') -and $msgs.Count -eq 1 -and $msgs[0] -eq 'This event is completed and cannot be changed.')
     $reads = @(@('tickets', (Invoke-Api 'GET' 'Ticket' 'GetTickets' "eventId=$evB" $null $adminToken)), @('discounts', (Invoke-Api 'GET' 'Discount' 'GetDiscounts' "eventId=$evB" $null $adminToken)),
                @('settings', (Invoke-Api 'GET' 'Registration' 'GetRegistrationSettings' "eventId=$evB" $null $adminToken)), @('form', (Invoke-Api 'GET' 'Registration' 'GetRegistrationForm' "eventId=$evB" $null $adminToken)),
                @('share', (Invoke-Api 'GET' 'Invitation' 'GetShareLinks' "eventId=$evB" $null $adminToken)))
@@ -684,7 +684,7 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@MA 
     $signIn = Invoke-Api 'POST' 'Authentication' 'SignIn' '' @{ email = $mail.admin; password = $passAdmin } ''
     $snapExpAfter = Get-Scalar $snapSql
     Add-Case 'E4-126' 'Expired licence (organisation A, set by SQL): a token issued before is refused on every read and write of the four controllers, and nothing changed' 'all 14 calls 403; unchanged' "$((Statuses $exp) -join ' ') | $(if ($snapExpBefore -eq $snapExpAfter) { 'unchanged' } else { 'CHANGED' })" ((All-Are $exp '403') -and $exp.Count -eq 14 -and $snapExpBefore -eq $snapExpAfter)
-    Add-Case 'E4-127' 'Expired licence: a new sign-in is refused too' '403 Your Account Is Disabled. Contact Your Administrator.' "$($signIn.Status) $($signIn.Message)" ($signIn.Status -eq 403 -and $signIn.Message -eq 'Your Account Is Disabled. Contact Your Administrator.')
+    Add-Case 'E4-127' 'Expired licence: a new sign-in is refused too' '403 Your account is disabled. Contact your administrator.' "$($signIn.Status) $($signIn.Message)" ($signIn.Status -eq 403 -and $signIn.Message -eq 'Your account is disabled. Contact your administrator.')
     $okB = Invoke-Api 'GET' 'Ticket' 'GetTickets' "eventId=$evD" $null $admin2Token
     Invoke-Sql "UPDATE dbo.Organizations SET DMSEndDate = DATEADD(day, 30, CAST(GETDATE() AS date)) WHERE OrganizationId = $orgA;" | Out-Null
     $again = Invoke-Api 'GET' 'Ticket' 'GetTickets' "eventId=$evA" $null $adminToken

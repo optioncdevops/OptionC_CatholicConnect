@@ -12,7 +12,7 @@ namespace CatholicConnect.Event.Application.Tests.Services.PasswordReset
         private PasswordResetService Service(string resetUrl = "http://localhost:5185/reset-password", string environment = "Production")
         {
             var host = new HostingEnvironment { EnvironmentName = environment };
-            return new PasswordResetService(_repository, _mail, Options.Create(new PasswordResetSetting { ResetUrl = resetUrl }), host, NullLogger<PasswordResetService>.Instance);
+            return new PasswordResetService(_repository, _mail, Options.Create(new SmtpMailConfig { DisplayName = "EventGive" }), Options.Create(new PasswordResetSetting { ResetUrl = resetUrl }), host, NullLogger<PasswordResetService>.Instance);
         }
 
         [Fact]
@@ -39,6 +39,10 @@ namespace CatholicConnect.Event.Application.Tests.Services.PasswordReset
             Assert.Equal(EventMessages.ForgotPasswordNeutral, result.StatusMessage);
             Assert.Equal("user@example.org", _mail.To);
             string body = Assert.IsType<string>(_mail.Body);
+            Assert.Equal("Reset Your EventGive Password", _mail.Subject);
+            Assert.Contains("your EventGive account", body, StringComparison.Ordinal);
+            Assert.Contains("expires in 24 hours", body, StringComparison.Ordinal);
+            Assert.DoesNotContain("Catholic Connect", body, StringComparison.Ordinal);
             int start = body.IndexOf("token=", StringComparison.Ordinal) + "token=".Length;
             string token = body.Substring(start, PasswordResetLimits.TokenByteLength * 2);
             Assert.Equal(HashEncryption.Sha256Hex(token), _repository.TokenHash);
@@ -67,6 +71,25 @@ namespace CatholicConnect.Event.Application.Tests.Services.PasswordReset
             _repository.User = new PasswordResetUserResult { UserId = 7, FirstName = "First", Email = "user@example.org" };
 
             var result = await Service(resetUrl: string.Empty).ForgotPasswordAsync(new ForgotPasswordDTO { Email = "user@example.org" });
+
+            Assert.Equal(EventMessages.ForgotPasswordNeutral, result.StatusMessage);
+            Assert.Equal(0, _mail.Mails);
+        }
+
+        /// <summary>
+        /// A placeholder or relative reset address (not an absolute http or https address) builds no link and sends no mail.
+        /// </summary>
+        /// <param name="resetUrl">The configured reset address.</param>
+        /// <returns>A task that completes when the test has run.</returns>
+        [Theory]
+        [InlineData("<set-at-deployment>")]
+        [InlineData("/reset-password")]
+        [InlineData("ftp://event.example.org/reset-password")]
+        public async Task ForgotPasswordAsync_UnusableResetUrl_SendsNothingAndAnswersTheNeutralMessage(string resetUrl)
+        {
+            _repository.User = new PasswordResetUserResult { UserId = 7, FirstName = "First", Email = "user@example.org" };
+
+            var result = await Service(resetUrl: resetUrl).ForgotPasswordAsync(new ForgotPasswordDTO { Email = "user@example.org" });
 
             Assert.Equal(EventMessages.ForgotPasswordNeutral, result.StatusMessage);
             Assert.Equal(0, _mail.Mails);

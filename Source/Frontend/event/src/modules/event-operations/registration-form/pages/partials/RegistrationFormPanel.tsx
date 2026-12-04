@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { Save, X } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { FormActions } from '@app/components/form'
@@ -16,14 +16,16 @@ export interface RegistrationFormPanelProps {
   eventId: number
   /** The title of the page the panel sits on: the title of every toast and alert (rule F-11). */
   pageTitle: string
+  /** The sections that follow the form on the page (tickets, discounts): drawn between the form and the one Save and Cancel, so the buttons end the page. */
+  children?: ReactNode
 }
 
 /**
  * The Registration Form section of the Registration Setup page (feature 5): the registration form (custom questions) and the registration settings of one event, as two boxes one
- * under the other. Save and the question controls show only with Write, for an event that is not Completed; the form also needs the Registration Form module of the event on.
+ * under the other, then the sections that follow it (children), then one Save and one Cancel at the end of the page. Save and the question controls show only with Write, for an event that is not Completed; the form also needs the Registration Form module of the event on.
  * Both boxes are loaded and mounted together; one Save and one Cancel under both save the form and then the settings, and only the first box draws the required-field note.
  */
-export function RegistrationFormPanel({ eventId, pageTitle }: RegistrationFormPanelProps) {
+export function RegistrationFormPanel({ eventId, pageTitle, children }: RegistrationFormPanelProps) {
   //#region Hooks
   const access = useFeatureAccess('/registration-form')
   const formRef = useRef<RegistrationSectionHandle>(null)
@@ -72,18 +74,18 @@ export function RegistrationFormPanel({ eventId, pageTitle }: RegistrationFormPa
       {form.data && (
         <Stack gap={4}>
           <RegistrationLockNotice pageTitle={pageTitle} isCompleted={form.data.isCompleted} isModuleEnabled={form.data.isModuleEnabled} hasRegistrations={form.data.hasRegistrations} />
-          <RegistrationFormEditor key={`${String(eventId)}-${String(form.dataUpdatedAt)}`} eventId={eventId} form={form.data} canChange={canChangeForm} handleRef={formRef} pageTitle={pageTitle} active
-            footer={settings.data ? (
-              <FormActions variant="footer">
-                <Show when={canChangeForm || canChangeSettings}>
-                  <Button startIcon={<Icon as={Save} />} id="btnSaveRegistration" variant="primary" loading={isSaving} onClick={() => { void saveAll() }}>Save</Button>
-                </Show>
-                <Button startIcon={<Icon as={X} />} id="btnCancelRegistration" variant="outline" onClick={cancel} disabled={isSaving}>Cancel</Button>
-              </FormActions>
-            ) : undefined}
-            leading={settings.data && <RegistrationSettingsForm key={`${String(eventId)}-${String(settings.dataUpdatedAt)}`} eventId={eventId} settings={settings.data} canChange={canChangeSettings} handleRef={settingsRef} pageTitle={pageTitle} active={false} embedded />} />
+          <RegistrationFormEditor key={`${String(eventId)}-${String(form.dataUpdatedAt)}`} eventId={eventId} form={form.data} canChange={canChangeForm} handleRef={formRef} pageTitle={pageTitle} active leading={settings.data && <RegistrationSettingsForm key={`${String(eventId)}-${String(settings.dataUpdatedAt)}`} eventId={eventId} settings={settings.data} canChange={canChangeSettings} handleRef={settingsRef} pageTitle={pageTitle} active={false} embedded />} />
         </Stack>
       )}
+      {form.data && settings.data && children}
+      <Show when={form.data && settings.data}>
+        <FormActions>
+          <Show when={canChangeForm || canChangeSettings}>
+            <Button startIcon={<Icon as={Save} />} id="btnSaveRegistration" variant="primary" loading={isSaving} onClick={() => { void saveAll() }}>Save</Button>
+          </Show>
+          <Button startIcon={<Icon as={X} />} id="btnCancelRegistration" variant="outline" onClick={cancel} disabled={isSaving}>Cancel</Button>
+        </FormActions>
+      </Show>
     </Stack>
   )
   //#endregion

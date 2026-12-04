@@ -59,7 +59,7 @@ export function EventBand({ id, eventId, name, children }: EventBandProps) {
   const tabs = groups.flatMap((group) => group.pages).map((tab): ButtonNavbarItem => ({
     key: tab.key,
     id: tab.id,
-    label: tab.parts ? <Tooltip text={tab.parts.join(', ')}><Text as="span">{tab.label}</Text></Tooltip> : tab.label,
+    label: tab.parts ? <Tooltip text={tab.parts.join(', ')}>{tab.label}</Tooltip> : tab.label,
     icon: TAB_ICONS[tab.id ?? ''] ?? <Icon as={FileText} />,
     disabled: tab.disabled,
   }))

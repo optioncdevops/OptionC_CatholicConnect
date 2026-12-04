@@ -1,7 +1,7 @@
 namespace CatholicConnect.Parish.Application.Tests.Services.StoreSaleSetting
 {
     /// <summary>
-    /// Tests for <see cref="StoreSaleSettingService"/>: the read answers the settings, the save answers "Updated Successfully." and maps every refused outcome, a request without a
+    /// Tests for <see cref="StoreSaleSettingService"/>: the read answers the settings, the save answers "Updated successfully." and maps every refused outcome, a request without a
     /// user is refused without a database call, and a failing call answers 500 and is logged without the exception text.
     /// </summary>
     public class StoreSaleSettingServiceTests
@@ -17,7 +17,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StoreSaleSetting
             return new StoreSaleSettingService(_repository, user ?? TestUsers.SignedIn(), _logger);
         }
 
-        /// <summary>The read answers Success with "Data Retrieved Successfully." and the settings.</summary>
+        /// <summary>The read answers Success with "Data retrieved successfully." and the settings.</summary>
         /// <returns>A task.</returns>
         [Fact]
         public async Task GetSalesSettingsAsync_ReturnsTheSettings()
@@ -29,7 +29,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StoreSaleSetting
             Assert.Same(_repository.Settings, result.ResultData);
         }
 
-        /// <summary>The save passes the form on and answers Success with "Updated Successfully.".</summary>
+        /// <summary>The save passes the form on and answers Success with "Updated successfully.".</summary>
         /// <returns>A task.</returns>
         [Fact]
         public async Task SaveSalesSettingsAsync_Done_ReturnsUpdated()
@@ -39,7 +39,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StoreSaleSetting
             var result = await Service().SaveSalesSettingsAsync(form);
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
-            Assert.Equal("Updated Successfully.", result.StatusMessage);
+            Assert.Equal("Updated successfully.", result.StatusMessage);
             Assert.Same(form, _repository.ReceivedArgument);
         }
 

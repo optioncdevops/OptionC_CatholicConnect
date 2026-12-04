@@ -260,20 +260,11 @@ namespace CatholicConnect.Donor.Application.Tests.Services
         /// <summary>Gets or sets the key answered, or null.</summary>
         public PaymentOrganizationKeyResult? Key { get; set; } = new() { OrganizationId = 1040, ProviderOrganizationId = 900, OrgKey = "ORG-KEY", AppKey = "APP-KEY", IsActive = true, IsCardEnabled = true, IsAchEnabled = true };
 
-        /// <summary>Gets or sets the settings answered, or null.</summary>
-        public PaymentSettingsResult? Settings { get; set; } = new() { OrganizationId = 1040, ProviderOrganizationId = 900, HasOrgKey = true, IsCardEnabled = true };
-
-        /// <summary>Gets or sets the outcome of a save.</summary>
-        public int Outcome { get; set; } = (int)GivingOutcome.Done;
-
         /// <summary>Gets or sets a value indicating whether every call throws.</summary>
         public bool Throws { get; set; }
 
         /// <summary>Gets the key queries, in order.</summary>
         public List<PaymentOrganizationKeyQueryDTO> KeyQueries { get; } = [];
-
-        /// <summary>Gets the saved settings, in order.</summary>
-        public List<PaymentSettingsSaveDTO> Saves { get; } = [];
 
         /// <summary>Records the query and answers Key.</summary>
         /// <param name="query">The query.</param>
@@ -283,23 +274,6 @@ namespace CatholicConnect.Donor.Application.Tests.Services
             ArgumentNullException.ThrowIfNull(query);
             KeyQueries.Add(query);
             return Throws ? throw new InvalidOperationException(nameof(GetOrganizationKeyAsync)) : Task.FromResult(Key);
-        }
-
-        /// <summary>Answers Settings.</summary>
-        /// <returns>The settings.</returns>
-        public Task<PaymentSettingsResult?> GetSettingsAsync()
-        {
-            return Throws ? throw new InvalidOperationException(nameof(GetSettingsAsync)) : Task.FromResult(Settings);
-        }
-
-        /// <summary>Records the save and answers Outcome.</summary>
-        /// <param name="input">The settings.</param>
-        /// <returns>The outcome.</returns>
-        public Task<PaymentOrganizationSettingsResult> SaveSettingsAsync(PaymentSettingsSaveDTO input)
-        {
-            ArgumentNullException.ThrowIfNull(input);
-            Saves.Add(input);
-            return Throws ? throw new InvalidOperationException(nameof(SaveSettingsAsync)) : Task.FromResult(new PaymentOrganizationSettingsResult { Outcome = Outcome, OrganizationId = input.OrganizationId, CanPay = input.IsCardEnabled || input.IsAchEnabled });
         }
     }
 
@@ -493,9 +467,6 @@ namespace CatholicConnect.Donor.Application.Tests.Services
         /// <summary>Gets or sets the answer of CreateAccountAsync.</summary>
         public PaymentAccountGatewayResult Account { get; set; } = new() { IsCreated = true, Token = "TOKEN-NEW" };
 
-        /// <summary>Gets or sets the answer of CheckOrganizationKeyAsync.</summary>
-        public bool KeyAccepted { get; set; } = true;
-
         /// <summary>Gets the reversals received.</summary>
         public List<PaymentReversalRequestDTO> Reversals { get; } = [];
 
@@ -511,16 +482,6 @@ namespace CatholicConnect.Donor.Application.Tests.Services
             LastSetup = setup;
             Setups.Add(setup);
             return Ready && !UnreadyOrganizations.Contains(setup.OrganizationId);
-        }
-
-        /// <summary>Answers KeyAccepted.</summary>
-        /// <param name="orgKey">Ignored.</param>
-        /// <param name="cancellationToken">Ignored.</param>
-        /// <returns>The configured answer.</returns>
-        public Task<bool> CheckOrganizationKeyAsync(string orgKey, CancellationToken cancellationToken = default)
-        {
-            Methods.Add(nameof(CheckOrganizationKeyAsync));
-            return Task.FromResult(KeyAccepted);
         }
 
         /// <summary>Records the account and answers Account, or throws.</summary>

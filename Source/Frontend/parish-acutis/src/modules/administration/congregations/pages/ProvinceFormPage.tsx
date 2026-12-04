@@ -97,8 +97,8 @@ export default function ProvinceFormPage() {
           <FormGrid>
             <FormTextField id="txtProvinceName" control={control} name="name" label="Province Name" required autoFocus placeholder="Enter province name" maxLength={PROVINCE_FIELD_LIMITS.name} />
             <FormTextField id="txtProvincialSuperior" control={control} name="provincialSuperior" label="Provincial Superior" placeholder="Enter provincial superior" maxLength={PROVINCE_FIELD_LIMITS.provincialSuperior} />
+            <FormSwitch fieldAligned id="chkActive" control={control} name="isActive" label="Active" />
           </FormGrid>
-          <FormSwitch fieldAligned id="chkActive" control={control} name="isActive" label="Active" />
         </FormSection>
 
         <FormSection id="sectionAddressDetails" title="Address Details">

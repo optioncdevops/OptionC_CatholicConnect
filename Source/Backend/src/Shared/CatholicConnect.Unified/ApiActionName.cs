@@ -270,6 +270,10 @@ namespace CatholicConnect.Unified
             public const string DeleteOrganizationLogo = nameof(DeleteOrganizationLogo);
             /// <summary>Gets an organisation's logo without a sign-in, for Donor's server (OrganizationLogoController).</summary>
             public const string GetOrganizationLogoImage = nameof(GetOrganizationLogoImage);
+            /// <summary>Gets the MattMoney payment settings of an organisation, never a key (OrganizationPaymentController).</summary>
+            public const string GetOrganizationPayment = nameof(GetOrganizationPayment);
+            /// <summary>Saves the MattMoney payment settings of an organisation (OrganizationPaymentController).</summary>
+            public const string SaveOrganizationPayment = nameof(SaveOrganizationPayment);
         }
 
         /// <summary>
@@ -1336,6 +1340,15 @@ namespace CatholicConnect.Unified
 
             /// <summary>Deletes a parish certificate template (CertificateTemplateController, Report Settings).</summary>
             public const string DeleteCertificateTemplate = nameof(DeleteCertificateTemplate);
+
+            /// <summary>Returns the banner image of a parish certificate template (CertificateTemplateController, Report Settings).</summary>
+            public const string GetCertificateTemplateBanner = nameof(GetCertificateTemplateBanner);
+
+            /// <summary>Uploads the banner image of a parish certificate template (CertificateTemplateController, Report Settings).</summary>
+            public const string UploadCertificateTemplateBanner = nameof(UploadCertificateTemplateBanner);
+
+            /// <summary>Removes the banner image of a parish certificate template (CertificateTemplateController, Report Settings).</summary>
+            public const string RemoveCertificateTemplateBanner = nameof(RemoveCertificateTemplateBanner);
 
             /// <summary>Returns one banner image of the parish (ParishSettingController), or the banner of a news item (NewsController) or an event (ChurchEventController).</summary>
             public const string GetBanner = nameof(GetBanner);
@@ -2648,6 +2661,9 @@ namespace CatholicConnect.Unified
             /// <summary>Saves the merchant account of the Virtual Store; the key is write-only (StorePaymentOfficeController).</summary>
             public const string SavePaymentAccount = nameof(SavePaymentAccount);
 
+            /// <summary>Reads the MattMoney settings of the parish; never a key (StorePaymentOfficeController).</summary>
+            public const string GetPaymentAccount = nameof(GetPaymentAccount);
+
             /// <summary>Reads one page of the online payments queue with its cards (StorePaymentOfficeController).</summary>
             public const string GetPayments = nameof(GetPayments);
 
@@ -2672,6 +2688,9 @@ namespace CatholicConnect.Unified
             /// <summary>Starts the online payment of an order and answers the hosted page address (StoreShopController).</summary>
             public const string StartPayment = nameof(StartPayment);
 
+            /// <summary>Takes the payment of an order with the card or bank account typed on the checkout page (StoreShopController).</summary>
+            public const string PayOrder = nameof(PayOrder);
+
             /// <summary>Reads the payment status of an order of the signed-in member (StoreShopController).</summary>
             public const string GetPaymentStatus = nameof(GetPaymentStatus);
 
@@ -2680,6 +2699,9 @@ namespace CatholicConnect.Unified
 
             /// <summary>Receives the signed callback of the payment provider (StorePaymentCallbackController, anonymous).</summary>
             public const string Callback = nameof(Callback);
+
+            /// <summary>Receives the unsigned MattMoney webhook of a store payment (StorePaymentWebhookController, anonymous, a secret path key).</summary>
+            public const string Webhook = nameof(Webhook);
             /// <summary>Reads the banner of the Virtual Store as the members see it (StoreCatalogController).</summary>
             public const string GetCatalogBanner = nameof(GetCatalogBanner);
 
@@ -3823,6 +3845,9 @@ namespace CatholicConnect.Unified
             /// <summary>Promotes a donor to Admin or demotes an Admin to donor (DonorController).</summary>
             public const string ChangeRole = nameof(ChangeRole);
 
+            /// <summary>Activates or deactivates a donor of the organisation (DonorController) or a donation category (CategoryController).</summary>
+            public const string ChangeStatus = nameof(ChangeStatus);
+
             /// <summary>Stores a photo (DonorController, ProfileController).</summary>
             public const string UploadPhoto = nameof(UploadPhoto);
 
@@ -3834,12 +3859,6 @@ namespace CatholicConnect.Unified
 
             /// <summary>Returns the members of a group of the organisation (DonorController, InHandController).</summary>
             public const string GetGroupMembers = nameof(GetGroupMembers);
-
-            /// <summary>Returns one page of the donor access rights (DonorController).</summary>
-            public const string GetRights = nameof(GetRights);
-
-            /// <summary>Saves the donor access rights (DonorController).</summary>
-            public const string SaveRights = nameof(SaveRights);
 
             /// <summary>Returns the signed-in user's own profile (ProfileController).</summary>
             public const string Get = nameof(Get);

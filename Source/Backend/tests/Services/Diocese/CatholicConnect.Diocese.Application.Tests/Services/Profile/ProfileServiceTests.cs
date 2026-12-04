@@ -304,7 +304,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.Profile
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(ErrorMessages.UpdatedSuccessfully, result.StatusMessage);
-            Assert.Equal("Updated Successfully.", result.StatusMessage);
+            Assert.Equal("Updated successfully.", result.StatusMessage);
             Assert.Same(contact, _repository.ReceivedContact);
         }
 
@@ -400,7 +400,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.Profile
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(ErrorMessages.DeleteSuccess, result.StatusMessage);
-            Assert.Equal("Deleted Successfully.", result.StatusMessage);
+            Assert.Equal("Deleted successfully.", result.StatusMessage);
             Assert.Equal([$"{DioceseFilePaths.StaffPhotoFolder}/old.png"], _files.Deleted);
         }
 

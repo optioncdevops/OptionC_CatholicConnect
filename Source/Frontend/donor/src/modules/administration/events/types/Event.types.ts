@@ -77,7 +77,7 @@ export interface EventItemInput {
   isActive: boolean
 }
 
-/** The body of `Event/Create` (the organisation and the creator come from the token); dates `yyyy-MM-dd`, times `HH:mm:ss`. */
+/** The event fields of the body of `Event/Update` (the organisation and the updater come from the token); dates `yyyy-MM-dd`, times `HH:mm:ss`. */
 export interface EventInput {
   eventName: string
   description: string
@@ -95,12 +95,6 @@ export interface EventInput {
 
 /** The body of `Event/Update`: `items` is the whole list (a missing item is removed). */
 export interface EventUpdateInput extends EventInput {
-  eventId: number
-}
-
-/** The answer of `Event/Create`. */
-export interface EventCreated {
-  outcome: number
   eventId: number
 }
 

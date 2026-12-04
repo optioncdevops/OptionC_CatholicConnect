@@ -322,7 +322,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.ConnectCard
 
             Assert.Equal(ErrorCodes.Created, result.StatusCode);
             Assert.Equal(ErrorMessages.SavedSuccessfully, result.StatusMessage);
-            Assert.Equal("Saved Successfully.", result.StatusMessage);
+            Assert.Equal("Saved successfully.", result.StatusMessage);
             Assert.Equal(21, result.ResultData);
             Assert.Same(input, _repository.ReceivedArgument);
             var background = Assert.IsType<ConnectCardFileDTO>(_repository.ReceivedBackground);
@@ -650,7 +650,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.ConnectCard
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(ErrorMessages.UpdatedSuccessfully, result.StatusMessage);
-            Assert.Equal("Updated Successfully.", result.StatusMessage);
+            Assert.Equal("Updated successfully.", result.StatusMessage);
             Assert.Null(result.ResultData);
             Assert.Same(input, _repository.ReceivedArgument);
             Assert.Null(_repository.ReceivedBackground);
@@ -789,7 +789,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.ConnectCard
 
         #region Delete
 
-        /// <summary>A done delete answers Success with "Deleted Successfully." and keeps the background and the gallery images.</summary>
+        /// <summary>A done delete answers Success with "Deleted successfully." and keeps the background and the gallery images.</summary>
         /// <returns>A task.</returns>
         [Fact]
         public async Task DeleteConnectCardAsync_Done_ReturnsDeletedAndKeepsTheFiles()
@@ -800,7 +800,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.ConnectCard
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(ErrorMessages.DeleteSuccess, result.StatusMessage);
-            Assert.Equal("Deleted Successfully.", result.StatusMessage);
+            Assert.Equal("Deleted successfully.", result.StatusMessage);
             Assert.Equal(5, _repository.ReceivedArgument);
             Assert.Equal([nameof(IConnectCardRepository.DeleteAsync)], _repository.Calls);
             Assert.Empty(_files.Deleted);

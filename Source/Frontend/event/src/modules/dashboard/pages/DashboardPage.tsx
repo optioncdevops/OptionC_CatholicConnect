@@ -44,7 +44,7 @@ export default function DashboardPage() {
 
   //#region Functions
   const periodText = dashboardPeriodText(period)
-  const filterHint = period.period === PERIOD.custom && (period.year === '') !== (period.month === '') ? 'Select Both A Month And A Year.' : undefined
+  const filterHint = period.period === PERIOD.custom && (period.year === '') !== (period.month === '') ? 'Select both a month and a year.' : undefined
   const changePeriod = (next: { period?: string; year?: string; month?: string }) => {
     const merged = { period: period.period, year: period.year, month: period.month, ...next }
     setSearchParams(merged.period === PERIOD.allTime ? {} : merged.period === PERIOD.custom ? { period: merged.period, year: merged.year, month: merged.month } : { period: merged.period }, { replace: true })
@@ -71,8 +71,8 @@ export default function DashboardPage() {
         <>
           <Select id="ddlDashboardPeriod" label="Period" hideLabel placeholder="Select period" options={PERIOD_OPTIONS} value={period.period} onChange={(value) => { changePeriod({ period: value ?? PERIOD.allTime }) }} />
           <Show when={period.period === PERIOD.custom}>
-            <Select id="ddlDashboardMonth" label="Month" hideLabel placeholder="Select month" options={MONTH_OPTIONS} value={period.month} onChange={(value) => { changePeriod({ month: value ?? '' }) }} hint={filterHint} />
-            <Select id="ddlDashboardYear" label="Year" hideLabel placeholder="Select year" options={yearOptions()} value={period.year} onChange={(value) => { changePeriod({ year: value ?? '' }) }} hint={filterHint} />
+            <Select id="ddlDashboardMonth" label="Month" hideLabel placeholder="Select month" options={MONTH_OPTIONS} value={period.month} onChange={(value) => { changePeriod({ month: value ?? '' }) }} />
+            <Select id="ddlDashboardYear" label="Year" hideLabel placeholder="Select year" options={yearOptions()} value={period.year} onChange={(value) => { changePeriod({ year: value ?? '' }) }} />
           </Show>
           <Show when={events.canWrite}>
             <Button id="btnDashboardNewEvent" startIcon={<Icon as={Plus} />} onClick={() => { void navigate('/events/new') }}>New Event</Button>
@@ -100,7 +100,7 @@ export default function DashboardPage() {
   return (
     <Stack gap={5}>
       {toolbar}
-      <Text id="txtDashboardPeriod" tone="muted" size="sm">{`Figures cover: ${periodText}`}</Text>
+      <Text id="txtDashboardPeriod" tone="muted" size="sm">{filterHint ? `Figures cover: ${periodText} · ${filterHint}` : `Figures cover: ${periodText}`}</Text>
       <CardGrid>
         <DashboardKpiRow data={data} finance={finance} />
         <CardCell span="7"><DashboardSchedule cards={scheduleCards(data.cards)} /></CardCell>
@@ -128,7 +128,7 @@ export default function DashboardPage() {
         id="dlgCompleteTask"
         open={taskToComplete !== null}
         title="Complete Task"
-        message={taskToComplete ? `${taskToComplete.title} Will Be Marked As Completed.` : ''}
+        message={taskToComplete ? `${taskToComplete.title} will be marked as completed.` : ''}
         confirmLabel="Complete"
         loading={completeTask.isPending}
         onConfirm={confirmComplete}

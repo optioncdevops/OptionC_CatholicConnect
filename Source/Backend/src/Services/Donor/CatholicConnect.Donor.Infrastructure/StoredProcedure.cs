@@ -39,7 +39,7 @@ namespace CatholicConnect.Donor.Infrastructure
         /// <summary>Look-up lists selected by @ActionId: 1 states, 2 countries, 3 relation types (script 009).</summary>
         public const string LookupGet = "Donor.usp_Lookup_Get";
 
-        /// <summary>Donors of the Admin's organisation selected by @ActionId: 1 create, 2 update, 3 delete, 4 get, 5 list, 6 change role, 7 rights list, 8 save rights, 9 group list, 10 group members, 11 set photo, 12 set password (script 010).</summary>
+        /// <summary>Donors of the Admin's organisation selected by @ActionId: 1 create, 2 update, 3 delete, 4 get, 5 list, 6 change role, 7 rights list, 8 save rights, 9 group list, 10 group members, 11 set photo, 12 set password (script 010), 13 list date range (047), 14 activate / deactivate (074).</summary>
         public const string DonorManage = "Donor.usp_Donor_Manage";
 
         /// <summary>The signed-in user's own profile selected by @ActionId: 2 update, 4 get, 6 set photo (1, 3 and 5 reserved; script 010).</summary>
@@ -75,8 +75,8 @@ namespace CatholicConnect.Donor.Infrastructure
         /// <summary>Payment statuses of online donations selected by @ActionId: 1 apply a gateway result to a donation, 2 apply a webhook update (idempotent per reference and status), 3 claim the due automatic instalments, 4 find a payment by MattMoney reference; forward transitions and the later moves of contract v3 only (scripts 019, 065).</summary>
         public const string PaymentManage = "Donor.usp_Payment_Manage";
 
-        /// <summary>The MattMoney set-up of organisations selected by @ActionId: 1 the decrypted key of an organisation, 2 the settings shown to its Admin (no key), 3 save the settings (key encrypted, dbo.MattMoneyDetails mirrored) (script 065).</summary>
-        public const string PaymentProviderManage = "Donor.usp_PaymentProvider_Manage";
+        /// <summary>The MattMoney set-up of organisations, a common object kept by the Acutis portal (Edit Organization > Payment Settings, owner decision 2026-12-01): Donor runs only @ActionId 1, the decrypted keys of an organisation (script 071; 2 and 3 are the Acutis portal's read and save).</summary>
+        public const string OrganizationPaymentManage = "dbo.usp_OrganizationPayment_Manage";
 
         /// <summary>The saved payment methods of donors selected by @ActionId: 1 add or revive, 2 make Primary, 3 delete (soft, not the Primary), 4 one method with its token, 5 the list (no token), 6 the Primary with its token (script 065).</summary>
         public const string PaymentMethodManage = "Donor.usp_PaymentMethod_Manage";
@@ -156,7 +156,7 @@ namespace CatholicConnect.Donor.Infrastructure
         /// <summary>The table type of the lines of a pledge confirmation (CommitmentId int, Quantity int, EstimatedAmount decimal(18,2), ReceivedBy int; script 017).</summary>
         public const string ReceiptLineListType = "Donor.ReceiptLineList";
 
-        /// <summary>The table type of the rows of an import (the 19 typed columns of the template; script 008).</summary>
+        /// <summary>The table type of the rows of an import (the 19 typed columns of the template, script 008, and CountryId, script 074).</summary>
         public const string DonorImportRowType = "Donor.DonorImportRow";
 
         /// <summary>The table type of the e-mails of an import check (Email varchar(50); script 011).</summary>
@@ -167,9 +167,6 @@ namespace CatholicConnect.Donor.Infrastructure
 
         /// <summary>The table type of a members save of a group (MemberId int, IsGroupAdmin bit, RelationType int NULL; script 012).</summary>
         public const string GroupMemberUpdateListType = "Donor.GroupMemberUpdateList";
-
-        /// <summary>The table type of the donor access rights (UserId int, IsDMSAccess bit; script 008).</summary>
-        public const string DonorAccessListType = "Donor.DonorAccessList";
 
         /// <summary>The table type of an Event Settings save (EventId int PRIMARY KEY, IsShowRaised bit, IsEventSurvey bit; script 024).</summary>
         public const string EventSettingListType = "Donor.EventSettingList";

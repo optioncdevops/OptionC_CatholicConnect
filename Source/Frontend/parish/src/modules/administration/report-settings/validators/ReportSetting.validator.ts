@@ -6,19 +6,16 @@ export const CERTIFICATE_TEMPLATE_FIELD_LIMITS = Object.freeze({
   description: 300,
 } as const)
 
+/** The banner rules of the API (`CertificateTemplateBannerDTOValidator`, `CertificateTemplateLimits.BannerMaxBytes`): PNG or JPEG, at most 1 MB. */
+export const CERTIFICATE_BANNER_FILE_LIMITS = Object.freeze({ maxSizeMb: 1, extensions: ['png', 'jpg', 'jpeg'] } as const)
+
 /** The texts of the form rules (the same as the API validators, `CertificateTemplateDTOValidator`, `CertificateTemplateCreateDTOValidator`, `CertificateTemplateUpdateDTOValidator`). */
 export const REPORT_SETTING_MESSAGES = Object.freeze({
-  templateRequired: 'Template Is Required.',
   sacramentRequired: 'Sacrament Must Be Baptism, First Holy Communion, Confirmation Or Matrimony.',
   nameRequired: 'Template Name Is Required.',
   nameTooLong: `Template Name Must Be At Most ${CERTIFICATE_TEMPLATE_FIELD_LIMITS.name} Characters.`,
   descriptionTooLong: `Description Must Be At Most ${CERTIFICATE_TEMPLATE_FIELD_LIMITS.description} Characters.`,
 } as const)
-
-/** A sacrament card: one template must be chosen. Whether it fits the sacrament is the API's rule (422). */
-export const certificateTemplateSchema = z.object({
-  templateId: z.string().min(1, REPORT_SETTING_MESSAGES.templateRequired),
-})
 
 /**
  * The template dialog: a sacrament, a name of at most 100 characters and a description of at most 300. The template to copy is optional (blank certificate);

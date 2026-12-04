@@ -2,10 +2,12 @@ import { unwrapEnvelope, type ApiResponse, type ApiResult } from '@app/api/unwra
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
 import type {
-  StorePaymentAccountInput, StorePaymentCheckout, StorePaymentDetail, StorePaymentQuery, StorePaymentQueue, StorePaymentRefundDoneInput, StorePaymentRefundOutcome,
+  StorePaymentAccount, StorePaymentAccountInput, StorePaymentCheckout, StorePaymentDetail, StorePaymentQuery, StorePaymentQueue, StorePaymentRefundDoneInput, StorePaymentRefundOutcome,
   StorePaymentRefundRecord, StorePaymentRefundRequestInput, StorePaymentRefundRetryInput, StorePaymentReport, StorePaymentReportQuery, StorePaymentReturnInput, StorePaymentSaveOutcome,
   StorePaymentSetting, StorePaymentSettingInput, StorePaymentStartInput, StorePaymentStatus, StorePaymentStatusQuery,
 } from '../types/StorePayment.types'
+
+import type { StorePayOrderInput } from '../types/StorePayMethod.types'
 
 const shopRoute = (action: string) => apiPath('parish', 'StoreShop', action)
 const officeRoute = (action: string) => apiPath('parish', 'StorePaymentOffice', action)
@@ -20,6 +22,9 @@ export const storePaymentService = {
   startPayment: async (input: StorePaymentStartInput): Promise<ApiResult<StorePaymentCheckout>> =>
     unwrapEnvelope(await httpClient.post<ApiResponse<StorePaymentCheckout>>(shopRoute('StartPayment'), input)),
 
+  payOrder: async (input: StorePayOrderInput): Promise<ApiResult<StorePaymentStatus>> =>
+    unwrapEnvelope(await httpClient.post<ApiResponse<StorePaymentStatus>>(shopRoute('PayOrder'), input)),
+
   paymentStatus: async (query: StorePaymentStatusQuery): Promise<ApiResult<StorePaymentStatus>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<StorePaymentStatus>>(shopRoute('GetPaymentStatus'), { params: query })),
 
@@ -33,6 +38,9 @@ export const storePaymentService = {
 
   saveSettings: async (input: StorePaymentSettingInput): Promise<ApiResult<StorePaymentSaveOutcome>> =>
     unwrapEnvelope(await httpClient.post<ApiResponse<StorePaymentSaveOutcome>>(officeRoute('SavePaymentSettings'), input)),
+
+  account: async (): Promise<ApiResult<StorePaymentAccount>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<StorePaymentAccount>>(officeRoute('GetPaymentAccount'))),
 
   saveAccount: async (input: StorePaymentAccountInput): Promise<ApiResult<StorePaymentSaveOutcome>> =>
     unwrapEnvelope(await httpClient.post<ApiResponse<StorePaymentSaveOutcome>>(officeRoute('SavePaymentAccount'), input)),

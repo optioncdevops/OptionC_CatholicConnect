@@ -12,12 +12,12 @@ export const INVITATION_FIELD_LIMITS = Object.freeze({
 
 /** The texts of the form rules: the same as the API validator (`InvitationDTOValidator`). */
 export const INVITATION_MESSAGES = Object.freeze({
-  subjectRequired: 'Subject Is Required.',
-  subjectTooLong: 'Subject Must Be At Most 150 Characters.',
-  messageTooLong: 'Message Must Be At Most 2000 Characters.',
-  recipientsRequired: 'At Least One Recipient Is Required.',
-  recipientsTooMany: 'At Most 50 Recipients Can Be Invited At Once.',
-  recipientInvalid: 'Every Recipient Must Be A Valid Email Address Of At Most 255 Characters.',
+  subjectRequired: 'Subject is required.',
+  subjectTooLong: 'Subject must be at most 150 characters.',
+  messageTooLong: 'Message must be at most 2000 characters.',
+  recipientsRequired: 'At least one recipient is required.',
+  recipientsTooMany: 'At most 50 recipients can be invited at once.',
+  recipientInvalid: 'Every recipient must be a valid email address of at most 255 characters.',
   recipientDuplicate: 'A Recipient Is Listed More Than Once.',
 } as const)
 

@@ -2,7 +2,7 @@ namespace CatholicConnect.Event.Application.Constants
 {
     /// <summary>
     /// The pages of the Event portal a right is granted on: the page ids of Event.ModuleFeature (seeded by
-    /// Source/Database/2.Script/078_Event_ModuleFeature.sql, ids 28 to 30 by 096_Event_Attendee_Staff.sql, id 39 by 101_Event_LiveStream.sql, id 40 by 103_Event_Survey.sql; ids 31 to 38 are section headers and have no right). The values are stored
+    /// Source/Database/2.Script/078_Event_ModuleFeature.sql, ids 28 to 30 by 096_Event_Attendee_Staff.sql, id 39 (Live Streaming) by 101_Event_LiveStream.sql, hidden as a right by 656 because the live streams follow PhotoGallery, id 40 by 103_Event_Survey.sql; ids 31 to 38 are section headers and have no right). The values are stored
     /// in Event.ModuleRight and never change. A controller names its feature with the FeatureAccess attribute; a member is used by a
     /// controller when its phase is built.
     /// </summary>
@@ -98,9 +98,6 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>The badge templates and badge printing (menu "Badges", script 096).</summary>
         Badges = 30,
 
-        /// <summary>The live streams of an online event, link-only (menu "Live Streaming", script 101).</summary>
-        LiveStreaming = 39,
-
         /// <summary>The surveys: event and default surveys, their results and the share (menu "Surveys", script 103).</summary>
         Surveys = 40,
 
@@ -112,6 +109,9 @@ namespace CatholicConnect.Event.Application.Constants
 
         /// <summary>The sponsorship types lookup (menu "Sponsorship Types", script 632).</summary>
         SponsorshipTypes = 45,
+
+        /// <summary>The contact categories lookup (menu "Contact Categories", script 650).</summary>
+        ContactCategories = 46,
 
         /// <summary>The role rights: the page access of each role (menu "User Rights", script 160).</summary>
         RoleRights = 43,

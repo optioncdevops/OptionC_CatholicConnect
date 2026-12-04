@@ -17,7 +17,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Category
         /// Purpose: The Charitable Organization Donation list.
         /// Request Flow: CategoryService.GetListAsync() -> CategoryRepository.GetListAsync() -> Donor.usp_Category_Manage.
         /// Validation Details: None; CategoryQueryDTOValidator ran before the action.
-        /// Business Logic: Passes the scope of the token, paging, search, sort direction and the include-deleted switch.
+        /// Business Logic: Passes the scope of the token, paging, search and sort direction; every not-deleted category is listed, Active and Inactive.
         /// Repository Interaction: Donor.usp_Category_Manage ActionId 5 (DefaultNumber.Five) through IDapperHandler.QueryMultipleAsync.
         /// Response Details: A PagedResult of CategoryResult.
         /// </remarks>
@@ -28,7 +28,6 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Category
             ArgumentNullException.ThrowIfNull(query);
             var parameters = Scoped(DefaultNumber.Five);
             RepositoryPaging.AddPaging(parameters, query);
-            parameters.Add(Params.Common.IncludeDeleted, query.IncludeDeleted, DbType.Boolean);
             var page = await dapperHandler.QueryMultipleAsync(StoredProcedure.CategoryManage, parameters, async grid => new PagedResult<CategoryResult> { Items = [.. await grid.ReadAsync<CategoryResult>()], TotalCount = await grid.ReadSingleAsync<int>(), PageNumber = query.PageNumber, PageSize = query.PageSize }, CommandType.StoredProcedure);
             return page;
         }
@@ -57,7 +56,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Category
         }
 
         /// <summary>
-        /// Returns the organisation's and the global categories that are not deleted.
+        /// Returns the organisation's and the global categories that are Active and not deleted.
         /// </summary>
         /// <remarks>
         /// Purpose: The category selects of the donation screens.
@@ -111,7 +110,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Category
         /// Purpose: Edit Category.
         /// Request Flow: CategoryService.UpdateAsync() -> CategoryRepository.UpdateAsync() -> Donor.usp_Category_Manage.
         /// Validation Details: None; CategoryUpdateDTOValidator ran before the action.
-        /// Business Logic: Passes the scope of the token, the category and the trimmed name.
+        /// Business Logic: Passes the scope of the token, the category (Active or Inactive) and the trimmed name.
         /// Repository Interaction: Donor.usp_Category_Manage ActionId 2 (DefaultNumber.Two).
         /// Response Details: The outcome row (Outcome, CategoryId).
         /// </remarks>
@@ -127,6 +126,29 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Category
             return outcome;
         }
 
+        /// <summary>
+        /// Activates or deactivates a category of the organisation.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Activate / Deactivate in the action column of Charitable Organization Donation.
+        /// Request Flow: CategoryService.ChangeStatusAsync() -> CategoryRepository.ChangeStatusAsync() -> Donor.usp_Category_Manage.
+        /// Validation Details: None; CategoryStatusDTOValidator ran before the action.
+        /// Business Logic: Passes the scope of the token, the category and its new status (@IsActive); both directions are ActionId 7.
+        /// Repository Interaction: Donor.usp_Category_Manage ActionId 7 (DefaultNumber.Seven).
+        /// Response Details: The outcome row (Outcome, CategoryId).
+        /// </remarks>
+        /// <param name="input">The category and its new status.</param>
+        /// <returns>The outcome.</returns>
+        public async Task<CategorySaveResult> ChangeStatusAsync(CategoryStatusDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var parameters = Scoped(DefaultNumber.Seven);
+            parameters.Add(Params.Common.CategoryId, input.CategoryId, DbType.Int32);
+            parameters.Add(Params.Common.IsActive, input.IsActive, DbType.Boolean);
+            var outcome = await dapperHandler.QuerySingleAsync<CategorySaveResult>(StoredProcedure.CategoryManage, parameters, CommandType.StoredProcedure);
+            return outcome;
+        }
+
         #endregion PUT Methods
 
         #region DELETE Methods
@@ -135,7 +157,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Category
         /// Deletes a category of the organisation (soft).
         /// </summary>
         /// <remarks>
-        /// Purpose: Delete Category.
+        /// Purpose: Delete Category (a deleted category leaves the page; the status is separate, ActionId 7).
         /// Request Flow: CategoryService.DeleteAsync() -> CategoryRepository.DeleteAsync() -> Donor.usp_Category_Manage.
         /// Validation Details: None.
         /// Business Logic: Passes the scope of the token and the category.

@@ -35,6 +35,11 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.Registration
         /// Gets or sets the most registrations (0 = no limit).
         /// </summary>
         public int MaxRegistrations { get; set; }
+
+        /// <summary>
+        /// Gets or sets the number of participants of the event (the capacity the most registrations may not exceed; 0 when the event has none set).
+        /// </summary>
+        public int EventCapacity { get; set; }
     }
 
     /// <summary>

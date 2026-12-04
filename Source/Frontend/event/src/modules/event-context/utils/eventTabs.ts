@@ -36,13 +36,13 @@ export const MERGED_TABS: Readonly<Record<MergedTabKey, { id: string; label: str
       { path: '/sponsors', anchor: 'sectionSponsors', related: ['/add-sponsor', '/edit-sponsor'], shown: (_event, switches) => switches.sponsorsEnabled },
     ],
   },
-  // Live Streaming has no switch: it is for an online event that is not completed (the legacy rule).
+  // Live Streaming has no switch and no right of its own (script 671 (former 656)): it is for an online event that is not completed (the legacy rule) and the Photo Gallery right governs it.
   photosStreams: {
     id: 'tabEventPhotosAndLiveStreaming',
     label: 'Photos & Live Streaming',
     pages: [
       { path: '/photo-gallery', anchor: 'sectionPhotoGallery', shown: (_event, switches) => switches.photoGalleryEnabled },
-      { path: '/live-streaming', anchor: 'sectionLiveStreams', related: ['/add-live-stream', '/edit-live-stream'], shown: (event) => event.modeOfEvent === ONLINE_EVENT && !event.isCompleted },
+      { path: '/live-streaming', anchor: 'sectionLiveStreams', feature: '/photo-gallery', label: 'Live Streaming', related: ['/add-live-stream', '/edit-live-stream'], shown: (event) => event.modeOfEvent === ONLINE_EVENT && !event.isCompleted },
     ],
   },
   // Tickets follow the Registration Form switch (the API checks that one for the tickets).

@@ -64,4 +64,36 @@ namespace CatholicConnect.Parish.API.Validators.CertificateTemplate
             RuleFor(input => input.Id).GreaterThan(0).WithMessage(ParishMessages.CertificateTemplateRequired);
         }
     }
+
+    /// <summary>
+    /// FluentValidation validator for CertificateTemplateBannerDTO (Report Settings, the banner of a parish template): a template identifier and one image, at
+    /// most 1 MB, a PNG or JPEG by its signature and its extension. Whether the template is one of the parish's own is checked by the procedure.
+    /// </summary>
+    public class CertificateTemplateBannerDTOValidator: AbstractValidator<CertificateTemplateBannerDTO>
+    {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="CertificateTemplateBannerDTOValidator"/> class with the rules of the upload.
+        /// </summary>
+        public CertificateTemplateBannerDTOValidator()
+        {
+            RuleLevelCascadeMode = CascadeMode.Stop;
+            RuleFor(input => input.Id).GreaterThan(0).WithMessage(ParishMessages.CertificateTemplateRequired);
+            RuleFor(input => input.Banner).NotNull().WithMessage(ParishMessages.CertificateBannerRequired).Must(banner => banner is { Length: > 0 }).WithMessage(ParishMessages.CertificateBannerRequired).Must(banner => banner is not null && banner.Length <= CertificateTemplateLimits.BannerMaxBytes).WithMessage(ParishMessages.CertificateBannerTooLarge).Must(banner =>
+            {
+                if (banner is null)
+                {
+                    return false;
+                }
+
+                string extension = Path.GetExtension(banner.FileName);
+                Span<byte> header = stackalloc byte[ParishSettingLimits.ImageSignatureLength];
+                using var stream = banner.OpenReadStream();
+                int read = stream.ReadAtLeast(header, header.Length, throwOnEndOfStream: false);
+                ReadOnlySpan<byte> bytes = header[..read];
+                bool isPng = bytes.StartsWith(ParishSettingLimits.PngSignature) && string.Equals(extension, ParishSettingLimits.PngExtension, StringComparison.OrdinalIgnoreCase);
+                bool isJpeg = bytes.StartsWith(ParishSettingLimits.JpegSignature) && (string.Equals(extension, ParishSettingLimits.JpgExtension, StringComparison.OrdinalIgnoreCase) || string.Equals(extension, ParishSettingLimits.JpegExtension, StringComparison.OrdinalIgnoreCase));
+                return isPng || isJpeg;
+            }).WithMessage(ParishMessages.CertificateBannerInvalidType);
+        }
+    }
 }

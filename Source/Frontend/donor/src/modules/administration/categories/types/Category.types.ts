@@ -1,19 +1,26 @@
 import type { PageQuery } from '@app/api/unwrapEnvelope'
 
-/** A category of the organisation or the global one (`Category/GetList`, `Category/GetById`); the global row ("General") is read-only. */
+/**
+ * A not-deleted category of the organisation or the global one (`Category/GetList`, `Category/GetById`); the global row ("General") is read-only.
+ * `isActive` is the status: false = Inactive (still listed and editable, left out of the pickers), true = Active.
+ */
 export interface Category {
   categoryId: number
   categoryName: string
-  isDeleted: boolean
+  isActive: boolean
   isGlobal: boolean
 }
 
-/** The query of the category list: the paged query plus whether the deleted rows are listed. */
-export interface CategoryListQuery extends PageQuery {
-  includeDeleted: boolean
+/** The query of the category list: the paged query (every category is listed with its status). */
+export type CategoryListQuery = PageQuery
+
+/** The body of `Category/ChangeStatus` (Activate / Deactivate). */
+export interface CategoryStatusInput {
+  categoryId: number
+  isActive: boolean
 }
 
-/** An entry of `Category/GetPicker`: the organisation's and the global rows, not deleted. */
+/** An entry of `Category/GetPicker`: the organisation's and the global rows, Active and not deleted. */
 export interface CategoryPickerItem {
   categoryId: number
   categoryName: string

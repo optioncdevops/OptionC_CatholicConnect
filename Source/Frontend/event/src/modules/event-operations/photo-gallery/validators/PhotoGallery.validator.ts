@@ -15,12 +15,12 @@ export const PHOTO_GALLERY_FILE_LIMITS = Object.freeze({
 
 /** The texts of the file rules: the same as the API validator. */
 export const PHOTO_GALLERY_MESSAGES = Object.freeze({
-  photoRequired: 'At Least One Photo Is Required.',
-  tooManyFiles: 'At Most 10 Photos Can Be Uploaded At Once.',
-  photoSize: 'Each Photo Must Be At Most 5 MB.',
-  photoType: 'Only PNG, JPEG Or GIF Images Are Allowed.',
-  fileNameTooLong: 'The File Name Must Be At Most 100 Characters.',
-  eventFull: 'An Event Can Have At Most 200 Photos.',
+  photoRequired: 'At least one photo is required.',
+  tooManyFiles: 'At most 10 photos can be uploaded at once.',
+  photoSize: 'Each photo must be at most 5 MB.',
+  photoType: 'Only PNG, JPEG or GIF images are allowed.',
+  fileNameTooLong: 'The file name must be at most 100 characters.',
+  eventFull: 'An event can have at most 200 photos.',
 } as const)
 
 /** The extension of a file name in lower case, without the dot (`''` when there is none). */

@@ -93,10 +93,10 @@ export default function CongregationUserFormPage() {
             <Show when={isProvincial}>
               <FormSelect id="ddlUserProvince" control={control} name="provinceId" label="Province" placeholder="Whole Congregation" loading={provinces.isLoading} options={provinceOptions} hint="Required when the congregation has provinces." />
             </Show>
+            <Show when={isEdit}>
+              <FormSwitch fieldAligned id="chkUserActive" control={control} name="isActive" label="Active" />
+            </Show>
           </FormGrid>
-          <Show when={isEdit}>
-            <FormSwitch fieldAligned id="chkUserActive" control={control} name="isActive" label="Active" />
-          </Show>
         </FormSection>
 
         <Show when={!isEdit}>

@@ -57,6 +57,21 @@ namespace CatholicConnect.Parish.Application.Contracts.StorePayment
         /// <returns>ResultArgs containing the status.</returns>
         Task<ResultArgs> ConfirmReturnAsync(StorePaymentReturnDTO input);
 
+        /// <summary>
+        /// Takes the payment of an order on the checkout page: stores the typed card or bank account with the provider, charges the stored order total and applies the result.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Pay Now button of the checkout (MattMoney partner token API, server to server).
+        /// Request Flow: StoreShopController.PayOrder() -> IStorePaymentService.PayOrderAsync() -> IStorePaymentRepository.StartAttemptAsync(), GetProviderKeysAsync(), IStorePaymentGateway.CreateAccountAsync(), ChargeAsync(), IStorePaymentRepository.ApplyEventAsync().
+        /// Validation Details: StorePayOrderDTOValidator ran before the action; the request must carry a user.
+        /// Business Logic: The amount is the stored order total, never a request value; the same key answers the same attempt; a card or bank number is held in memory for the two provider calls only and is never stored or logged; a refusal closes the attempt as declined and answers a fixed message; an approved card marks the order paid, an approved bank debit leaves it processing until the webhook settles it.
+        /// Repository Interaction: Calls IStorePaymentRepository.StartAttemptAsync(), GetProviderKeysAsync(), ApplyEventAsync() and GetPaymentStatusAsync(), and IStorePaymentGateway.CreateAccountAsync() and ChargeAsync().
+        /// Response Details: Success with the payment status and "Payment Completed Successfully." or "Payment Is Being Processed."; UnAuthorized; NotFound; Conflict (not awaiting payment); UnprocessableEntity (parish not ready, or declined); 503 (provider or no passphrase); InternalServerError (logged).
+        /// </remarks>
+        /// <param name="input">The order, the key and the card or bank account.</param>
+        /// <returns>ResultArgs containing the payment status.</returns>
+        Task<ResultArgs> PayOrderAsync(StorePayOrderDTO input);
+
         #endregion POST Methods
     }
 }

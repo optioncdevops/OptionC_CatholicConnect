@@ -20,21 +20,21 @@ export const SPEAKER_FILE_LIMITS = Object.freeze({
 
 /** The texts of the form rules: the same as the API validator. */
 export const SPEAKER_MESSAGES = Object.freeze({
-  userRequired: 'Existing User Is Invalid.',
-  firstNameRequired: 'First Name Is Required.',
-  firstNameTooLong: 'First Name Must Be At Most 100 Characters.',
-  lastNameRequired: 'Last Name Is Required.',
-  lastNameTooLong: 'Last Name Must Be At Most 100 Characters.',
-  nameInvalid: 'First Name And Last Name Can Only Contain Letters, Spaces, Apostrophes, Hyphens And Periods.',
-  emailRequired: 'Email Is Required.',
-  emailInvalid: 'Enter A Valid Email Address.',
-  emailTooLong: 'Email Must Be At Most 255 Characters.',
-  jobTitleTooLong: 'Job Title Must Be At Most 250 Characters.',
-  organizationTooLong: 'Organization Must Be At Most 100 Characters.',
-  profileTooLong: 'Profile Must Be At Most 500 Characters.',
-  logoType: 'Only PNG, JPEG Or GIF Images Are Allowed.',
-  logoSize: 'The Photo Must Be At Most 1 MB.',
-  fileNameTooLong: 'The File Name Must Be At Most 100 Characters.',
+  userRequired: 'Existing user is invalid.',
+  firstNameRequired: 'First name is required.',
+  firstNameTooLong: 'First name must be at most 100 characters.',
+  lastNameRequired: 'Last name is required.',
+  lastNameTooLong: 'Last name must be at most 100 characters.',
+  nameInvalid: 'First name and last name can only contain letters, spaces, apostrophes, hyphens and periods.',
+  emailRequired: 'Email is required.',
+  emailInvalid: 'Enter a valid email address.',
+  emailTooLong: 'Email must be at most 255 characters.',
+  jobTitleTooLong: 'Job title must be at most 250 characters.',
+  organizationTooLong: 'Organization must be at most 100 characters.',
+  profileTooLong: 'Profile must be at most 500 characters.',
+  logoType: 'Only PNG, JPEG or GIF images are allowed.',
+  logoSize: 'The photo must be at most 1 MB.',
+  fileNameTooLong: 'The file name must be at most 100 characters.',
 } as const)
 
 /** Letters (any language), spaces, apostrophes, hyphens and periods: the name rule of the API. */

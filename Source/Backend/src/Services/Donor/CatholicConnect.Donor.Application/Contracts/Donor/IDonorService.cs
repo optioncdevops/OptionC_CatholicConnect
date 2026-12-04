@@ -84,21 +84,6 @@ namespace CatholicConnect.Donor.Application.Contracts.Donor
         Task<ResultArgs> GetGroupMembersAsync(int groupId);
 
         /// <summary>
-        /// Returns one page of the donor access rights.
-        /// </summary>
-        /// <remarks>
-        /// Purpose: The Donor Rights page.
-        /// Request Flow: DonorController.GetRights() -> IDonorService.GetRightsAsync() -> IDonorRepository.GetRightsAsync().
-        /// Validation Details: DonorQueryDTOValidator ran before the action.
-        /// Business Logic: Role-3 members who signed in once.
-        /// Repository Interaction: Calls IDonorRepository.GetRightsAsync().
-        /// Response Details: ResultArgs with a PagedResult, or InternalServerError.
-        /// </remarks>
-        /// <param name="query">Paging, search and sort.</param>
-        /// <returns>ResultArgs with the page.</returns>
-        Task<ResultArgs> GetRightsAsync(DonorQueryDTO query);
-
-        /// <summary>
         /// Returns the default date range of the donor list.
         /// </summary>
         /// <remarks>
@@ -196,19 +181,19 @@ namespace CatholicConnect.Donor.Application.Contracts.Donor
         Task<ResultArgs> ChangeRoleAsync(DonorRoleDTO input);
 
         /// <summary>
-        /// Saves the donor access rights of one page.
+        /// Activates or deactivates a donor.
         /// </summary>
         /// <remarks>
-        /// Purpose: The Save button of Donor Rights.
-        /// Request Flow: DonorController.SaveRights() -> IDonorService.SaveRightsAsync() -> IDonorRepository.SaveRightsAsync().
-        /// Validation Details: DonorAccessDTOValidator ran before the action.
-        /// Business Logic: Only role-3 members of the token organisation are changed.
-        /// Repository Interaction: Calls IDonorRepository.SaveRightsAsync().
-        /// Response Details: ResultArgs with Success or InternalServerError.
+        /// Purpose: Activate / Deactivate of the donor list (the per-donor replacement of Donor Rights, review 2026-12-01).
+        /// Request Flow: DonorController.ChangeStatus() -> IDonorService.ChangeStatusAsync() -> IDonorRepository.ChangeStatusAsync().
+        /// Validation Details: DonorStatusDTOValidator ran before the action.
+        /// Business Logic: The outcome of the procedure decides the answer.
+        /// Repository Interaction: Calls IDonorRepository.ChangeStatusAsync().
+        /// Response Details: ResultArgs with Success, NotFound, UnprocessableEntity or InternalServerError.
         /// </remarks>
-        /// <param name="input">The rows.</param>
+        /// <param name="input">The donor and the status.</param>
         /// <returns>ResultArgs with the outcome.</returns>
-        Task<ResultArgs> SaveRightsAsync(DonorAccessDTO input);
+        Task<ResultArgs> ChangeStatusAsync(DonorStatusDTO input);
 
         #endregion PUT Methods
 

@@ -16,7 +16,7 @@ Source/Frontend/     one React app per API ({parish-acutis,event-acutis,diocese,
 Source/Backend/      CatholicConnect.slnx   src/{Gateway,Services/{S},Shared/{Core,Persistence,Unified,Common/{DPCommon,EDCommon}}}, tests
 Source/Database/     1.GoLiveScript/ (one-time, destructive)   2.Script/ (numbered {NNN}_{Schema}_{Topic}.sql, T-SQL, optionccom_parish)   Optionccom_ed/ (Donor only, own numbering, optionccom_ed)
 Source/Tests/        E2E/{S}/{phase}/*.ps1, Database/{S}/{phase}/*.sql, Performance/ (test assets that are not xUnit; the xUnit tests are in Source/Backend/tests)
-scripts/             setup-graphify.ps1 (installs Graphify and builds the local code graph graphify-out/, ignored by Git; what it indexes: .graphifyignore); migrate-logo-signature-files.ps1 (one-time file move per environment after database scripts 643-647: -CommonRoot <common Doc_BasePath>: signatures and logos into the DPCommon portal folder)
+scripts/             setup-graphify.ps1 (installs Graphify and builds the local code graph graphify-out/, ignored by Git; what it indexes: .graphifyignore); migrate-logo-signature-files.ps1 (one-time file move per environment after database scripts 674-678: -CommonRoot <common Doc_BasePath>: signatures and logos into the DPCommon portal folder)
 ```
 
 ## Mandatory standards (read before writing code)
@@ -87,7 +87,7 @@ The graph holds no tests, documents, configuration or `Program.cs` wiring, shows
 - **XML comments on every member, never `/// <inheritdoc />`** (anywhere: API, Application, Infrastructure, shared, tests). An implementing member writes its own full comment (backend-api-standards 0.8).
 - **ActionIds are in order:** 1, 2, 3, ... with no gap and no reuse, always `(int)DefaultNumber.X` (0.25).
 - **DTOs and Results use inheritance:** shared columns once in a base class; a derived class inherits the narrowest base that has the columns it needs (0.26).
-- **Message wording is Title Case** ("Saved Successfully.", "Deleted Successfully.", 0.27 item 7).
+- **Message wording is sentence case** ("Saved successfully.", "This field is required.", 0.27 item 7): only the first word of a sentence and proper names or acronyms start with a capital letter. Headings, labels and titles stay Title Case. Done for the shared catalogs and the Event service; the other services still carry Title Case in their own catalogs and move over when they are next worked on.
 - **The API writes every user-visible message** (explicit `StatusCode` + `StatusMessage` from the catalog on every outcome, standard texts "Saved Successfully." / "Updated Successfully." / "Deleted Successfully."); the frontend shows it unchanged in a toast titled with the page name (0.27, frontend F-11).
 - Business rules are authoritative on the server; any frontend copy is only a preview.
 

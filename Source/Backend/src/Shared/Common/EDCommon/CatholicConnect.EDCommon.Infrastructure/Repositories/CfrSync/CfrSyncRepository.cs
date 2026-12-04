@@ -122,6 +122,7 @@ namespace CatholicConnect.EDCommon.Infrastructure.Repositories.CfrSync
             parameters.Add(Params.CfrSync.Success, input.Success, DbType.Boolean);
             parameters.Add(Params.CfrSync.Outcome, input.Outcome, DbType.AnsiString, size: CfrSyncLimits.OutcomeMaxLength);
             parameters.Add(Params.CfrSync.ErrorMessage, input.ErrorMessage, DbType.String, size: CfrSyncLimits.ErrorMessageMaxLength);
+            parameters.Add(Params.CfrSync.ProductId, input.ProductId, DbType.Byte);
             var outcome = await dapperHandler.QuerySingleAsync<CfrSyncSaveResult>(StoredProcedure.CfrSyncManage, parameters, CommandType.StoredProcedure);
             return outcome;
         }

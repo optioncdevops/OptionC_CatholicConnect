@@ -117,7 +117,7 @@ try
     #region Add
     $add = Add-Institute $token 'E2E-01' 'Etoe Institute Alpha' 1 $true
     $alphaId = [int]$add.Data
-    Add-Case 'IN-4' 'Add an institute' '201 Saved Successfully. and the new id' "$($add.Status) $($add.Message) id $alphaId" ($add.Status -eq 201 -and $add.Message -eq 'Saved Successfully.' -and $alphaId -gt 0)
+    Add-Case 'IN-4' 'Add an institute' '201 Saved successfully. and the new id' "$($add.Status) $($add.Message) id $alphaId" ($add.Status -eq 201 -and $add.Message -eq 'Saved successfully.' -and $alphaId -gt 0)
 
     $dupCode = Add-Institute $token 'E2E-01' 'Etoe Institute Other'
     Add-Case 'IN-5' 'A second institute with the same id' '409 Institute Id Already Exists.' "$($dupCode.Status) $($dupCode.Message)" ($dupCode.Status -eq 409 -and $dupCode.Message -eq 'Institute Id Already Exists.')
@@ -138,7 +138,7 @@ try
     $betaId = [int]$beta.Data
     $update = Invoke-Api 'PUT' 'Institute' 'UpdateInstitute' @{ id = $alphaId; code = 'E2E-01'; name = 'Etoe Institute Alpha Renamed'; manageBy = 2; isActive = $false } $token
     $afterUpdate = Invoke-Api 'GET' 'Institute' 'GetInstitute' $null $token "?id=$alphaId"
-    Add-Case 'IN-10' 'Update an institute' '200 Updated Successfully. and the new values' "$($update.Status) $($update.Message) $($afterUpdate.Data.name) $($afterUpdate.Data.manageBy) $($afterUpdate.Data.isActive)" ($update.Status -eq 200 -and $update.Message -eq 'Updated Successfully.' -and $afterUpdate.Data.name -eq 'Etoe Institute Alpha Renamed' -and $afterUpdate.Data.manageBy -eq 2 -and $afterUpdate.Data.isActive -eq $false)
+    Add-Case 'IN-10' 'Update an institute' '200 Updated successfully. and the new values' "$($update.Status) $($update.Message) $($afterUpdate.Data.name) $($afterUpdate.Data.manageBy) $($afterUpdate.Data.isActive)" ($update.Status -eq 200 -and $update.Message -eq 'Updated successfully.' -and $afterUpdate.Data.name -eq 'Etoe Institute Alpha Renamed' -and $afterUpdate.Data.manageBy -eq 2 -and $afterUpdate.Data.isActive -eq $false)
     $stamp = Invoke-Sql "SELECT CAST(UpdatedBy AS varchar(12)) + '|' + CAST(CASE WHEN UpdatedAt IS NULL THEN 0 ELSE 1 END AS varchar(1)) FROM Diocese.Institute WHERE Id = $alphaId"
     Add-Case 'IN-11' 'The update stamps UpdatedBy and UpdatedAt' "$adminId|1" "$stamp" ($stamp -eq "$adminId|1")
 
@@ -150,7 +150,7 @@ try
     Add-Case 'IN-13' 'Saving an institute with its own id and name is not a clash' '200' "$($sameValues.Status)" ($sameValues.Status -eq 200)
 
     $missingUpdate = Invoke-Api 'PUT' 'Institute' 'UpdateInstitute' @{ id = 2147483000; code = 'E2E-99'; name = 'Etoe Institute Nobody'; manageBy = 1; isActive = $true } $token
-    Add-Case 'IN-14' 'Update an institute that does not exist' '404 No Record Found.' "$($missingUpdate.Status) $($missingUpdate.Message)" ($missingUpdate.Status -eq 404 -and $missingUpdate.Message -eq 'No Record Found.')
+    Add-Case 'IN-14' 'Update an institute that does not exist' '404 No record found.' "$($missingUpdate.Status) $($missingUpdate.Message)" ($missingUpdate.Status -eq 404 -and $missingUpdate.Message -eq 'No record found.')
     $missingGet = Invoke-Api 'GET' 'Institute' 'GetInstitute' $null $token '?id=2147483000'
     Add-Case 'IN-15' 'Get an institute that does not exist' '404' "$($missingGet.Status)" ($missingGet.Status -eq 404)
     #endregion
@@ -202,11 +202,11 @@ try
 
     #region Delete
     $delete = Invoke-Api 'DELETE' 'Institute' 'DeleteInstitute' $null $token "?id=$betaId"
-    Add-Case 'IN-29' 'Delete an institute' '200 Deleted Successfully.' "$($delete.Status) $($delete.Message)" ($delete.Status -eq 200 -and $delete.Message -eq 'Deleted Successfully.')
+    Add-Case 'IN-29' 'Delete an institute' '200 Deleted successfully.' "$($delete.Status) $($delete.Message)" ($delete.Status -eq 200 -and $delete.Message -eq 'Deleted successfully.')
     $soft = Invoke-Sql "SELECT CAST(IsDeleted AS varchar(1)) + '|' + CAST(UpdatedBy AS varchar(12)) FROM Diocese.Institute WHERE Id = $betaId"
     Add-Case 'IN-30' 'The row is soft deleted and stamped' "1|$adminId" "$soft" ($soft -eq "1|$adminId")
     $again = Invoke-Api 'DELETE' 'Institute' 'DeleteInstitute' $null $token "?id=$betaId"
-    Add-Case 'IN-31' 'Delete it again' '404 No Record Found.' "$($again.Status) $($again.Message)" ($again.Status -eq 404 -and $again.Message -eq 'No Record Found.')
+    Add-Case 'IN-31' 'Delete it again' '404 No record found.' "$($again.Status) $($again.Message)" ($again.Status -eq 404 -and $again.Message -eq 'No record found.')
     $goneGet = Invoke-Api 'GET' 'Institute' 'GetInstitute' $null $token "?id=$betaId"
     $listAfter = Invoke-Api 'GET' 'Institute' 'GetInstitutes' $null $token '?pageNumber=1&pageSize=10&search=E2E'
     Add-Case 'IN-32' 'A deleted institute is neither served nor listed' 'get 404, total 3' "get $($goneGet.Status), total $($listAfter.Data.totalCount)" ($goneGet.Status -eq 404 -and $listAfter.Data.totalCount -eq 3)

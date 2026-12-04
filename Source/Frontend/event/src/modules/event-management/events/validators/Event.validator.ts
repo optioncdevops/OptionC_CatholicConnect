@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { megabytesToBytes } from '@app/utilities/fileSize'
+import { EVENT_MODES } from '../utils/eventUtils'
 
 /** The column sizes and ranges of dbo.Event and Event.EventDetail and the rules of the API validators; the API is authoritative. */
 export const EVENT_FIELD_LIMITS = Object.freeze({
@@ -9,6 +10,7 @@ export const EVENT_FIELD_LIMITS = Object.freeze({
   participantsMin: 1,
   participantsMax: 99999,
   contactsMax: 50,
+  meetingLink: 500,
 } as const)
 
 /** The image rules of the API (`EventFile`): PNG, JPEG or GIF, a cover image at most 2 MB, a logo at most 1 MB, at most 10 images per event, a declared name at most 100 characters. */
@@ -22,35 +24,38 @@ export const EVENT_FILE_LIMITS = Object.freeze({
 
 /** The texts of the form rules (the same as the API validators where the API has one). */
 export const EVENT_MESSAGES = Object.freeze({
-  nameRequired: 'Event Name Is Required.',
-  contactsTooMany: 'Choose At Most 50 Contacts.',
-  nameTooLong: 'Event Name Must Be 50 Characters Or Fewer.',
+  nameRequired: 'Event name is required.',
+  contactsTooMany: 'Choose at most 50 contacts.',
+  nameTooLong: 'Event name must be 50 characters or fewer.',
   nameInvalid: 'Event Name Cannot Contain The Characters < Or >.',
-  descriptionRequired: 'Description Is Required.',
-  descriptionTooLong: 'Description Must Be 500 Characters Or Fewer.',
-  participantsRequired: 'Number Of Participants Is Required.',
-  participantsRange: 'Number Of Participants Must Be A Whole Number From 1 To 99999.',
-  startDateRequired: 'Start Date Is Required.',
-  startTimeRequired: 'Start Time Is Required.',
-  endDateRequired: 'End Date Is Required.',
-  endTimeRequired: 'End Time Is Required.',
-  dateInvalid: 'Enter A Valid Date.',
-  timeInvalid: 'Enter A Valid Time.',
-  endBeforeStart: 'End Date Cannot Be Before The Start Date.',
-  endTimeBeforeStart: 'End Time Must Be After The Start Time.',
-  timeZoneRequired: 'Time Zone Is Required.',
-  currencyRequired: 'Currency Is Required.',
-  locationRequired: 'Location Is Required.',
-  categoryRequired: 'Category Is Required.',
-  coordinatorRequired: 'Coordinator Is Required.',
-  targetAmountEmpty: 'Target Amount Is Required.',
-  targetAmountRequired: 'Target Amount Must Be Greater Than 0 For A Fund Raising Event.',
+  descriptionRequired: 'Description is required.',
+  descriptionTooLong: 'Description must be 500 characters or fewer.',
+  participantsRequired: 'Number of participants is required.',
+  participantsRange: 'Number of participants must be a whole number from 1 to 99999.',
+  startDateRequired: 'Start date is required.',
+  startTimeRequired: 'Start time is required.',
+  endDateRequired: 'End date is required.',
+  endTimeRequired: 'End time is required.',
+  dateInvalid: 'Enter a valid date.',
+  timeInvalid: 'Enter a valid time.',
+  endBeforeStart: 'End date cannot be before the start date.',
+  endTimeBeforeStart: 'End time must be after the start time.',
+  timeZoneRequired: 'Time zone is required.',
+  currencyRequired: 'Currency is required.',
+  locationRequired: 'Location is required.',
+  meetingLinkRequired: 'Meeting link is required for an online event.',
+  meetingLinkInvalid: 'Meeting link must be a valid HTTP or HTTPS address.',
+  meetingLinkTooLong: 'Meeting link must be at most 500 characters.',
+  categoryRequired: 'Category is required.',
+  coordinatorRequired: 'Coordinator is required.',
+  targetAmountEmpty: 'Target amount is required.',
+  targetAmountRequired: 'Target amount must be greater than 0 for a fundraising event.',
   greetingTooLong: 'A Greeting Must Be 200 Characters Or Fewer.',
-  imageType: 'An Event Image Must Be A PNG, JPEG Or GIF Image.',
-  imageSize: 'An Event Image Must Be 2 MB Or Smaller.',
-  logoSize: 'The Event Logo Must Be 1 MB Or Smaller.',
+  imageType: 'An event image must be a PNG, JPEG or GIF image.',
+  imageSize: 'An event image must be 2 MB or smaller.',
+  logoSize: 'The event logo must be 1 MB or smaller.',
   fileNameTooLong: 'A File Name Must Be 100 Characters Or Fewer.',
-  imageCount: 'An Event Can Have At Most 10 Images.',
+  imageCount: 'An event can have at most 10 images.',
 } as const)
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
@@ -67,6 +72,16 @@ const wholeNumber = (min: number, max: number, requiredMessage: string, rangeMes
 /** A required date or time field: filled, then in the right format. */
 const dateField = (requiredMessage: string) => z.string().min(1, requiredMessage).regex(DATE_PATTERN, EVENT_MESSAGES.dateInvalid)
 const timeField = (requiredMessage: string) => z.string().min(1, requiredMessage).regex(TIME_PATTERN, EVENT_MESSAGES.timeInvalid)
+
+/** True when the text is an absolute http or https address with a host (the API rule of the meeting link). */
+const isHttpAddress = (text: string): boolean => {
+  try {
+    const url = new URL(text)
+    return (url.protocol === 'http:' || url.protocol === 'https:') && url.hostname !== ''
+  } catch {
+    return false
+  }
+}
 
 /**
  * Form rules of the event form: a preview of the API validator that shows the same texts. The server stays authoritative: it also refuses a
@@ -92,7 +107,8 @@ export const eventSchema = z
     isFundRaising: z.boolean(),
     targetAmount: z.number().optional(),
     isGlobalShare: z.boolean(),
-    locationId: z.string().min(1, EVENT_MESSAGES.locationRequired),
+    locationId: z.string(),
+    meetingLink: z.string().trim().max(EVENT_FIELD_LIMITS.meetingLink, EVENT_MESSAGES.meetingLinkTooLong),
     categoryId: z.string().min(1, EVENT_MESSAGES.categoryRequired),
     eventTypeId: z.string().nullable(),
     statusId: z.string(),
@@ -111,6 +127,13 @@ export const eventSchema = z
     greeting2: z.string().trim().max(EVENT_FIELD_LIMITS.greeting, EVENT_MESSAGES.greetingTooLong),
   })
   .superRefine((v, ctx) => {
+    if (v.modeOfEvent === EVENT_MODES.online) {
+      if (v.meetingLink === '') ctx.addIssue({ code: 'custom', path: ['meetingLink'], message: EVENT_MESSAGES.meetingLinkRequired })
+      else if (!isHttpAddress(v.meetingLink)) ctx.addIssue({ code: 'custom', path: ['meetingLink'], message: EVENT_MESSAGES.meetingLinkInvalid })
+    } else {
+      if (v.locationId === '') ctx.addIssue({ code: 'custom', path: ['locationId'], message: EVENT_MESSAGES.locationRequired })
+      if (v.meetingLink !== '' && !isHttpAddress(v.meetingLink)) ctx.addIssue({ code: 'custom', path: ['meetingLink'], message: EVENT_MESSAGES.meetingLinkInvalid })
+    }
     if (DATE_PATTERN.test(v.startDate) && DATE_PATTERN.test(v.endDate)) {
       if (v.endDate < v.startDate) ctx.addIssue({ code: 'custom', path: ['endDate'], message: EVENT_MESSAGES.endBeforeStart })
       else if (v.endDate === v.startDate && TIME_PATTERN.test(v.startTime) && TIME_PATTERN.test(v.endTime) && v.endTime.slice(0, TIME_LENGTH) <= v.startTime.slice(0, TIME_LENGTH)) {

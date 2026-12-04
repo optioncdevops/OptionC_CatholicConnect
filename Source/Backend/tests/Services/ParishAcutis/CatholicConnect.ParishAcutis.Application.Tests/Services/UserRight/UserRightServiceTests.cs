@@ -178,7 +178,7 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.UserRight
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(ErrorMessages.UpdatedSuccessfully, result.StatusMessage);
-            Assert.Equal("Updated Successfully.", result.StatusMessage);
+            Assert.Equal("Updated successfully.", result.StatusMessage);
             Assert.Equal(2, result.ResultData);
             Assert.Same(input, _repository.ReceivedArgument);
         }

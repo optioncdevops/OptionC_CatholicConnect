@@ -26,6 +26,11 @@ namespace CatholicConnect.Event.Infrastructure.Models.Input.Checklist
         public int? AssignedContactId { get; set; }
 
         /// <summary>
+        /// Gets or sets the user of the organization (event staff) the task is assigned to, or null. At most one of the contact and the user is set.
+        /// </summary>
+        public int? AssignedUserId { get; set; }
+
+        /// <summary>
         /// Gets or sets a value indicating whether the task is completed.
         /// </summary>
         public bool IsCompleted { get; set; }

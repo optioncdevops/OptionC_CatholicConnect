@@ -48,6 +48,36 @@ namespace CatholicConnect.Parish.API.Tests.Controllers
         {
             return Record(nameof(ConfirmReturnAsync), input);
         }
+
+        /// <summary>Records PayOrderAsync.</summary>
+        /// <param name="input">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> PayOrderAsync(StorePayOrderDTO input)
+        {
+            return Record(nameof(PayOrderAsync), input);
+        }
+    }
+
+    /// <summary>
+    /// Hand-written fake of IStorePaymentWebhookService: answers the configured ResultArgs and records the key and the body.
+    /// </summary>
+    public sealed class FakeStorePaymentWebhookService: IStorePaymentWebhookService
+    {
+        /// <summary>Gets or sets the answer of ApplyWebhookAsync.</summary>
+        public ResultArgs Answer { get; set; } = new() { StatusCode = ErrorCodes.Success, StatusMessage = ErrorMessages.Success };
+
+        /// <summary>Gets the keys received.</summary>
+        public List<string?> Keys { get; } = [];
+
+        /// <summary>Records the key and answers the configured result.</summary>
+        /// <param name="pathKey">The key of the URL.</param>
+        /// <param name="body">The body.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> ApplyWebhookAsync(string? pathKey, JsonElement body)
+        {
+            Keys.Add(pathKey);
+            return Task.FromResult(Answer);
+        }
     }
 
     /// <summary>
@@ -120,6 +150,13 @@ namespace CatholicConnect.Parish.API.Tests.Controllers
         public Task<ResultArgs> SavePaymentSettingsAsync(StorePaymentSettingDTO input)
         {
             return Record(nameof(SavePaymentSettingsAsync), input);
+        }
+
+        /// <summary>Records GetPaymentAccountAsync.</summary>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetPaymentAccountAsync()
+        {
+            return Record(nameof(GetPaymentAccountAsync), null);
         }
 
         /// <summary>Records SavePaymentAccountAsync.</summary>

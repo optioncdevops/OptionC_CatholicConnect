@@ -25,7 +25,7 @@ export interface InKindItemModalProps {
 }
 
 /**
- * The item dialog, one for an add and an edit: Item Name and Required Quantity (0 = no fixed target). A new item is active. The API checks every
+ * The item dialog, one for an add and an edit: Item Name and Required Quantity (at least 1). A new item is active. The API checks every
  * rule again (a name already used in the event, the 200-item limit).
  */
 export function InKindItemModal({ eventId, item, canChange, pageTitle, onClose }: InKindItemModalProps) {

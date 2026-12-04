@@ -37,7 +37,7 @@ export const startsAtText = (row: Pick<EvaluationRow, 'startsAt'>): string => fo
 
 /** The empty-list help: how many events are happening now and how many are still to come (page copy; nothing the API says). */
 export const emptyEvaluationText = (counts: EvaluationEventCounts | undefined): string =>
-  counts === undefined ? "An event can be evaluated once it is completed." : `You have ${counts.ongoing} ongoing and ${counts.upcoming} upcoming events. An event can be evaluated once it is completed.`
+  counts === undefined ? 'Only completed events are listed here: an event is completed once its end date has passed (the same Completed shown on the Events page); a cancelled event is not listed.' : `You have ${counts.ongoing} ongoing and ${counts.upcoming} upcoming events. Only completed events are listed here: an event is completed once its end date has passed (the same completed shown on the events page); a cancelled event is not listed.`
 
 /** When the signed-in user evaluated the event, or that they have not yet. */
 export const myEvaluationText = (row: Pick<EvaluationRow, 'myEvaluationAt'>): string => (row.myEvaluationAt === null ? 'Not Yet' : formatUtcDateTime(row.myEvaluationAt))

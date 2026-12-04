@@ -65,6 +65,7 @@ export function RoleRightGrid({ roleId, canWrite, pageTitle }: RoleRightGridProp
       cell: ({ row }) => (
         <RadioGroup
           inline
+          dense
           name={`rdoRoleRightAccess${String(row.original.featureId)}`}
           options={accessOptions(row.original.featureId).map((option) => ({ ...option, disabled: !canWrite }))}
           value={accessOf(row.original, changes)}
@@ -77,7 +78,7 @@ export function RoleRightGrid({ roleId, canWrite, pageTitle }: RoleRightGridProp
 
   //#region Render
   return (
-    <Form id="formRoleRight" onSubmit={(e) => { e.preventDefault(); void save() }} error={formError} errorTitle={pageTitle}>
+    <Form id="formRoleRight" onSubmit={(e) => { e.preventDefault(); void save() }} dirty={Object.keys(changes).length > 0} submitting={update.isPending} error={formError} errorTitle={pageTitle}>
       <Stack gap={3}>
         <DataTable
           id="tblRoleRights"
@@ -92,11 +93,13 @@ export function RoleRightGrid({ roleId, canWrite, pageTitle }: RoleRightGridProp
           initialPageSize={50}
           columnMenu={false}
           hidePrint
+          footer={(
+            <FormActions variant="footer">
+              {canWrite && <Button startIcon={<Icon as={Save} />} id="btnSaveRoleRight" type="submit" variant="primary" loading={update.isPending}>Save</Button>}
+              <Button startIcon={<Icon as={X} />} id="btnCancelRoleRight" variant="outline" onClick={() => { setChanges({}); setFormError(undefined) }} disabled={update.isPending}>Cancel</Button>
+            </FormActions>
+          )}
         />
-        <FormActions variant="inline">
-          {canWrite && <Button startIcon={<Icon as={Save} />} id="btnSaveRoleRight" type="submit" variant="primary" size="sm" loading={update.isPending}>Save</Button>}
-          <Button startIcon={<Icon as={X} />} id="btnCancelRoleRight" variant="outline" size="sm" onClick={() => { setChanges({}); setFormError(undefined) }} disabled={update.isPending}>Cancel</Button>
-        </FormActions>
       </Stack>
     </Form>
   )
