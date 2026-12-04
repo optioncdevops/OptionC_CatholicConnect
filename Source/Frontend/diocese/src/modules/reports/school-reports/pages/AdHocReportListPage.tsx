@@ -5,7 +5,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { PageHeader, Row, Show, Stack } from '@app/components/layout'
+import { PageHeader, PagePanel, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useAdHocReportList, useDeleteAdHocReport } from '../hooks/useAdHocReports'
@@ -69,20 +69,23 @@ export default function AdHocReportListPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={AD_HOC_LIST_TITLE} actions={actions} />
-      <Show when={error}>
-        <Alert tone="danger" title={AD_HOC_LIST_TITLE}>{errorMessage(error)}</Alert>
-      </Show>
-      <DataTable
-        id="tblAdHocReports"
-        columns={columns}
-        data={data ?? []}
-        getRowId={(row) => String(row.id)}
-        loading={isLoading || isFetching}
-        exportFileName="ad-hoc-reports"
-        onRowClick={handleOpen}
-        emptyTitle="No Ad Hoc Reports Found"
-        emptyDescription={access.canWrite ? 'Add the first ad hoc report.' : 'No ad hoc report is shared with you.'}
-      />
+      <PagePanel>
+        <Show when={error}>
+          <Alert tone="danger" title={AD_HOC_LIST_TITLE}>{errorMessage(error)}</Alert>
+        </Show>
+        <DataTable
+          id="tblAdHocReports"
+          level="secondary"
+          columns={columns}
+          data={data ?? []}
+          getRowId={(row) => String(row.id)}
+          loading={isLoading || isFetching}
+          exportFileName="ad-hoc-reports"
+          onRowClick={handleOpen}
+          emptyTitle="No Ad Hoc Reports Found"
+          emptyDescription={access.canWrite ? 'Add the first ad hoc report.' : 'No ad hoc report is shared with you.'}
+        />
+      </PagePanel>
       <ConfirmDialog
         id="dlgDeleteAdHocReport"
         open={toDelete !== null}

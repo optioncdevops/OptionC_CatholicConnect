@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormRequiredNote, FormSelect, FormTextField } from '@app/components/formControls'
+import { Form, FormActions, FormSelect, FormTextField } from '@app/components/formControls'
 import { Button, Icon, Modal } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useUpdateSchoolDaysApproval } from '../../hooks/useSchoolReports'
@@ -56,9 +56,8 @@ function SchoolDaysApprovalForm({ school, statuses, pageTitle, onClose }: School
   //#region Render
   return (
     <Form id="formSchoolDaysApproval" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
-      <FormSelect id="ddlApprovalStatus" control={control} name="statusId" label="Approval Status" placeholder="Select approval status" required clearable={false} options={statuses} />
+      <FormSelect id="ddlApprovalStatus" control={control} name="statusId" label="Approval Status" placeholder="Select approval status" clearable={false} options={statuses} />
       <FormTextField id="txtApprovalReason" control={control} name="reason" label="Reason" placeholder="Enter reason" maxLength={SCHOOL_DAYS_FIELD_LIMITS.reason} autoComplete="off" />
-      <FormRequiredNote id="txtSchoolDaysRequiredNote" placement="inline" />
       <FormActions variant="inline">
         <Button startIcon={<Icon as={Save} />} id="btnSaveSchoolDaysApproval" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         <Button startIcon={<Icon as={X} />} id="btnCancelSchoolDaysApproval" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>

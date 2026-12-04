@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { DatePicker, InputField, MultiSelect, Select, toDropdownOptions } from '@app/components/formControls'
 import { FilterAction, FilterBar } from '@app/components/layout'
 import type { EffectiveReportFilters, ReportFilterErrors, ReportFilterKind, ReportFilterValues, ReportOptionLists } from '../../types/SchoolReport.types'
+import { toStaffSelection } from '../../utils/schoolReportUtils'
 import { DISABLED_TYPE_OPTIONS, MEAL_TYPE_OPTIONS, PROFILE_TYPE_OPTIONS, REPORT_FILTER_LIMITS, STUDENT_TYPE_OPTIONS, TRANSPORTATION_TYPE_OPTIONS } from '../../validators/SchoolReport.validator'
 
 export interface ReportFilterBarProps {
@@ -19,7 +20,7 @@ export interface ReportFilterBarProps {
   actions: ReactNode
 }
 
-/** The filter row of a report screen (no card around it, diocese app rule F-28): the controls of the report's filters, then its buttons. */
+/** The filter row of a report screen (inside the page panel, no card of its own; `tight`, so the buttons line up with the bottom edge of the controls): the controls of the report's filters, then its buttons. */
 export function ReportFilterBar({ filters, values, errors, lists, loadingOptions, loadingSchoolOptions, onChange, onSchoolChange, actions }: ReportFilterBarProps) {
   //#region Functions
   const has = (kind: ReportFilterKind) => filters.includes(kind)
@@ -27,7 +28,7 @@ export function ReportFilterBar({ filters, values, errors, lists, loadingOptions
 
   //#region Render
   return (
-    <FilterBar>
+    <FilterBar tight wide>
       {has('school') ? (
         <Select id="ddlSchool" label="School" placeholder="Select school" required clearable={false} options={lists.schools} value={values.schoolId} onChange={(value) => { onSchoolChange(value ?? '') }} loading={loadingOptions} error={errors.schoolId} />
       ) : null}
@@ -81,7 +82,7 @@ export function ReportFilterBar({ filters, values, errors, lists, loadingOptions
         </>
       ) : null}
       {has('staff') ? (
-        <MultiSelect name="ddlStaffMembers" label="Staff Members" placeholder="Select staff members" required options={toDropdownOptions(lists.staff)} value={values.staffIds} onValueChange={(value) => { onChange({ staffIds: value }) }} disabled={values.schoolId === ''} error={errors.staffIds} />
+        <MultiSelect name="ddlStaffMembers" label="Staff Members" placeholder="Select staff members" required options={toDropdownOptions(lists.staff)} value={lists.staff.length === 0 ? [] : values.staffIds} onValueChange={(value) => { onChange({ staffIds: toStaffSelection(values.staffIds, value) }) }} disabled={values.schoolId === ''} error={errors.staffIds} />
       ) : null}
       <FilterAction>{actions}</FilterAction>
     </FilterBar>

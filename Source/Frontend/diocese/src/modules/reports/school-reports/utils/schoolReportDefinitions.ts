@@ -1,4 +1,5 @@
-import type { ReportColumn, ReportParams, ReportSource, ReportTableSpec, ResolvedReportFilters, SchoolReportDefinition, SchoolReportKey } from '../types/SchoolReport.types'
+import { toReportHeader } from './reportHeader'
+import type { ReportColumn,ReportParams, ReportSource, ReportTableSpec, ResolvedReportFilters, SchoolReportDefinition, SchoolReportKey } from '../types/SchoolReport.types'
 
 /**
  * The general school reports of the portal, one row per report: its key, title, legacy catalogue paths, filters, the legacy calls that
@@ -10,7 +11,7 @@ import type { ReportColumn, ReportParams, ReportSource, ReportTableSpec, Resolve
  */
 
 /** A column whose header is its legacy alias, or a column with its own Title Case header. */
-const col = (key: string, header: string = key): ReportColumn => ({ key, header })
+const col = (key: string, header: string = toReportHeader(key)): ReportColumn => ({ key, header })
 
 /** One table spec. */
 const table = (id: string, columns: ReportColumn[], extra: Omit<ReportTableSpec, 'id' | 'columns'> = {}): ReportTableSpec => ({ id, columns, ...extra })
@@ -46,7 +47,7 @@ export const SCHOOL_REPORTS: readonly SchoolReportDefinition[] = Object.freeze([
         table('abusePrevention', [
           col('OrganizationName', 'School'), col('FullName', 'Staff Member'), col('VirtusCertified', 'SV Cert'), col('VirtusCodeConductSigned', 'SV COC'),
           col('VirtusBackgroundCheckDate', 'SV BG Check'), col('VirtusTraining', 'SV Training'), col('AbusePreventionCertification', 'AP Cert'),
-          col('ChildAbuseCertificationDate', 'Child Abuse Cert Date'), col('Fingerprinting', 'Fingerprinted'), col('StateBackgroundCheckDate', 'State BG Date'),
+          col('ChildAbuseCertificationDate', 'Child Abuse Cert Date'), col('Fingerprinting', 'Finger Printed'), col('StateBackgroundCheckDate', 'State BG Date'),
         ], { title: 'Abuse Prevention Report' }),
         table('abusePreventionSchools', [
           col('OrganizationName', 'School'), col('TotalPeople', 'Staff Count'), col('VirtusCertified', 'SV Cert'), col('VirtusCertifiedPercentage', 'SV Cert %'),
@@ -113,7 +114,7 @@ export const SCHOOL_REPORTS: readonly SchoolReportDefinition[] = Object.freeze([
     urls: ['/top-5-zips'],
     filters: [],
     sources: [tabular('GetTop5ZipCodesReportData', noParams, table('topZipCodes', [
-      col('ID'), col('Name'), col('SID'), col('Zip1', 'Zip 1'), col('Zip 1 Count'), col('Zip2', 'Zip 2'), col('Zip 2 Count'), col('Zip3', 'Zip 3'), col('Zip 3 Count'),
+      col('ID'), col('Name'), col('Zip1', 'Zip 1'), col('Zip 1 Count'), col('Zip2', 'Zip 2'), col('Zip 2 Count'), col('Zip3', 'Zip 3'), col('Zip 3 Count'),
       col('Zip4', 'Zip 4'), col('Zip 4 Count'), col('Zip5', 'Zip 5'), col('Zip 5 Count'),
     ]))],
   },

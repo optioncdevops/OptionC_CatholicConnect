@@ -40,6 +40,7 @@ export function ReportResultView({ result, loading, emptyTables, exportFileName,
           rows={table.rows}
           loading={loading}
           exportFileName={tables.length > 1 ? `${exportFileName}-${table.id}` : exportFileName}
+          nested
           link={table.link}
           onOpenLink={table.link ? (row) => { onOpenLink(table, row) } : undefined}
         />
