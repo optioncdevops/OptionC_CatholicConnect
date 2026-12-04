@@ -274,3 +274,5 @@ Every page action row of the app shows Cancel first, then the other buttons in t
 ### Title band rule (owner request 2026-12-04, `parish-acutis`)
 
 The page title band ends with the same 1 px `line-strong` rule on every page: a form page already had it (the `FormPanel` divider); a table card's title band had a lighter `line` rule and now uses `line-strong` (`DataTable.tsx`); a `PagePanel` page had none and now has it (`PagePanel.tsx`: Congregation Requests view, CFR Sync, Profile, Liturgy Calendar, Import Readings). The rule is hidden with the band when a panel holds no title. Classes only; no layout or behaviour change.
+
+- **Change Password card centred (owner request 2026-12-04):** `FormActions` takes `align` (`end` by default, `center`) for an `inline` row outside a dialog; the Profile Change Password card uses `align="center"` (Cancel, Change Password), like the page bars. Forgot Password and Reset Password keep their right-aligned row; dialogs are unchanged.

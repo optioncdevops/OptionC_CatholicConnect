@@ -63,7 +63,7 @@ export function ChangePasswordCard({ pageTitle }: ChangePasswordCardProps) {
           <FormTextField id="txtNewPassword" control={control} name="newPassword" label="New Password" type="password" required placeholder="Enter new password" maxLength={PROFILE_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
           <FormTextField id="txtConfirmPassword" control={control} name="confirmPassword" label="Confirm Password" type="password" required placeholder="Enter confirm password" maxLength={PROFILE_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
         </FormGrid>
-        <FormActions variant="inline">
+        <FormActions variant="inline" align="center">
           <Button startIcon={<Icon as={KeyRound} />} id="btnChangePassword" type="submit" variant="primary" loading={isSubmitting}>Change Password</Button>
           <Button startIcon={<Icon as={X} />} id="btnCancelPassword" variant="outline" onClick={handleCancel}>Cancel</Button>
         </FormActions>
