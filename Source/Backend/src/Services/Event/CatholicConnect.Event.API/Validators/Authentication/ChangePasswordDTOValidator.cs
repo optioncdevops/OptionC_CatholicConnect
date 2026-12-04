@@ -13,7 +13,7 @@ namespace CatholicConnect.Event.API.Validators.Authentication
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
             RuleFor(input => input.CurrentPassword).NotEmpty().WithMessage(EventMessages.CurrentPasswordRequired).MaximumLength(AuthenticationLimits.PasswordMaxLength).WithMessage(EventMessages.PasswordTooLong);
-            RuleFor(input => input.NewPassword).NotEmpty().WithMessage(EventMessages.PasswordRequired).MinimumLength(AuthenticationLimits.PasswordMinLength).WithMessage(EventMessages.NewPasswordTooShort).MaximumLength(AuthenticationLimits.PasswordMaxLength).WithMessage(EventMessages.PasswordTooLong).Matches(AuthenticationLimits.PasswordPattern).WithMessage(EventMessages.NewPasswordWeak);
+            RuleFor(input => input.NewPassword).NotEmpty().WithMessage(EventMessages.PasswordRequired).MinimumLength(AuthenticationLimits.PasswordMinLength).WithMessage(EventMessages.NewPasswordTooShort).MaximumLength(AuthenticationLimits.PasswordMaxLength).WithMessage(EventMessages.PasswordTooLong).Matches(AuthenticationLimits.PasswordPattern).WithMessage(EventMessages.NewPasswordWeak).NotEqual(input => input.CurrentPassword, StringComparer.Ordinal).WithMessage(EventMessages.NewPasswordSameAsCurrent);
             RuleFor(input => input.ConfirmPassword).Equal(input => input.NewPassword).WithMessage(EventMessages.PasswordsDoNotMatch);
         }
     }

@@ -357,6 +357,15 @@ namespace CatholicConnect.Unified
             /// <summary>Deletes a parish (ParishController); deletes a congregation parish link (MenCongregationParish and WomenCongregationParish controllers).</summary>
             public const string DeleteParish = nameof(DeleteParish);
 
+            /// <summary>Gets the logo image of a parish of the diocese (ParishController).</summary>
+            public const string GetParishLogo = nameof(GetParishLogo);
+
+            /// <summary>Uploads the logo image of a parish of the diocese (ParishController).</summary>
+            public const string SaveParishLogo = nameof(SaveParishLogo);
+
+            /// <summary>Removes the logo image of a parish of the diocese (ParishController).</summary>
+            public const string DeleteParishLogo = nameof(DeleteParishLogo);
+
             /// <summary>Returns a page of mission parishes (MissionParishController).</summary>
             public const string GetMissionParishes = nameof(GetMissionParishes);
 
@@ -521,6 +530,15 @@ namespace CatholicConnect.Unified
 
             /// <summary>Removes the photo of a staff member (StaffController).</summary>
             public const string DeleteStaffPhoto = nameof(DeleteStaffPhoto);
+
+            /// <summary>Gets the signature image of a staff member (StaffController).</summary>
+            public const string GetStaffSignature = nameof(GetStaffSignature);
+
+            /// <summary>Uploads the signature image of a staff member (StaffController).</summary>
+            public const string SaveStaffSignature = nameof(SaveStaffSignature);
+
+            /// <summary>Removes the signature image of a staff member (StaffController).</summary>
+            public const string DeleteStaffSignature = nameof(DeleteStaffSignature);
 
             /// <summary>Returns one page of the council bodies of the diocese (CouncilController).</summary>
             public const string GetCouncils = nameof(GetCouncils);
@@ -734,6 +752,15 @@ namespace CatholicConnect.Unified
 
             /// <summary>Removes the photo of the signed-in user (ProfileController) or of a religious person (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
             public const string RemovePhoto = nameof(RemovePhoto);
+
+            /// <summary>Gets the signature image of the signed-in user (ProfileController).</summary>
+            public const string GetMySignature = nameof(GetMySignature);
+
+            /// <summary>Uploads the signature image of the signed-in user (ProfileController).</summary>
+            public const string UploadMySignature = nameof(UploadMySignature);
+
+            /// <summary>Removes the signature image of the signed-in user (ProfileController).</summary>
+            public const string RemoveMySignature = nameof(RemoveMySignature);
 
             /// <summary>Returns a page of the announcements the user may see (AnnouncementController).</summary>
             public const string GetAnnouncements = nameof(GetAnnouncements);
@@ -1350,6 +1377,15 @@ namespace CatholicConnect.Unified
             /// <summary>Removes the photo of the signed-in user or of a religious person (ProfileController; ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
             public const string RemovePhoto = nameof(RemovePhoto);
 
+            /// <summary>Gets the signature image of the signed-in user (ProfileController).</summary>
+            public const string GetMySignature = nameof(GetMySignature);
+
+            /// <summary>Uploads the signature image of the signed-in user (ProfileController).</summary>
+            public const string UploadMySignature = nameof(UploadMySignature);
+
+            /// <summary>Removes the signature image of the signed-in user (ProfileController).</summary>
+            public const string RemoveMySignature = nameof(RemoveMySignature);
+
             /// <summary>Returns the diocese of the parish (ChurchProfileController).</summary>
             public const string GetDiocese = nameof(GetDiocese);
 
@@ -1493,6 +1529,15 @@ namespace CatholicConnect.Unified
 
             /// <summary>Deletes a staff member (StaffController).</summary>
             public const string DeleteStaff = nameof(DeleteStaff);
+
+            /// <summary>Gets the signature image of a staff member (StaffController).</summary>
+            public const string GetStaffSignature = nameof(GetStaffSignature);
+
+            /// <summary>Uploads the signature image of a staff member (StaffController).</summary>
+            public const string SaveStaffSignature = nameof(SaveStaffSignature);
+
+            /// <summary>Removes the signature image of a staff member (StaffController).</summary>
+            public const string DeleteStaffSignature = nameof(DeleteStaffSignature);
 
             /// <summary>Returns one page of the religious men, religious women or seminarians (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
             public const string GetPeople = nameof(GetPeople);
@@ -2430,6 +2475,9 @@ namespace CatholicConnect.Unified
             /// <summary>Posts an Adjustment (a counted quantity) of the Virtual Store (StoreInventoryController).</summary>
             public const string SaveAdjustment = nameof(SaveAdjustment);
 
+            /// <summary>Posts a Stock In of many items of the Virtual Store at once (StoreInventoryController).</summary>
+            public const string SaveBulkStockIn = nameof(SaveBulkStockIn);
+
             /// <summary>Posts the adjustments of many items of the Virtual Store at once (StoreInventoryController).</summary>
             public const string SaveBulkAdjustment = nameof(SaveBulkAdjustment);
 
@@ -3080,6 +3128,9 @@ namespace CatholicConnect.Unified
         /// </summary>
         public static class Event
         {
+            /// <summary>Ends the session of the current token by putting it on the deny list (SessionController); for Event portal users and participants.</summary>
+            public const string SignOut = nameof(SignOut);
+
             /// <summary>Signs an Event portal user in and issues the access token (AuthenticationController).</summary>
             public const string SignIn = nameof(SignIn);
 
@@ -3275,6 +3326,9 @@ namespace CatholicConnect.Unified
             /// <summary>Returns one photo of an event as a file (PhotoGalleryController).</summary>
             public const string GetPhoto = nameof(GetPhoto);
 
+            /// <summary>Returns one page of the participant accounts that booked an event of the organization (ParticipantDirectoryController).</summary>
+            public const string GetParticipants = nameof(GetParticipants);
+
             /// <summary>Uploads photos to the gallery of an event (PhotoGalleryController).</summary>
             public const string UploadPhotos = nameof(UploadPhotos);
 
@@ -3355,6 +3409,9 @@ namespace CatholicConnect.Unified
 
             /// <summary>Creates a participant account and signs it in (ParticipantAccountController).</summary>
             public const string SignUp = nameof(SignUp);
+
+            /// <summary>Makes a new image captcha for the sign-up form (ParticipantAccountController).</summary>
+            public const string GetCaptcha = nameof(GetCaptcha);
 
             /// <summary>Returns the profile of the signed-in participant (ParticipantAccountController).</summary>
             public const string GetProfile = nameof(GetProfile);

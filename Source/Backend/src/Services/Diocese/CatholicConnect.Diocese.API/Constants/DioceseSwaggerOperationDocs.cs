@@ -434,6 +434,24 @@ namespace CatholicConnect.Diocese.API.Constants
 
             /// <summary>Description of DeleteParish.</summary>
             public const string DeleteParishDescription = "Deletes a parish of the diocese and its administrator account; refused while it has mission parishes.";
+
+            /// <summary>Summary of GetParishLogo.</summary>
+            public const string GetParishLogoSummary = "Get parish logo";
+
+            /// <summary>Description of GetParishLogo.</summary>
+            public const string GetParishLogoDescription = "Returns the logo of a parish of the diocese as an image (PNG or JPEG).";
+
+            /// <summary>Summary of SaveParishLogo.</summary>
+            public const string SaveParishLogoSummary = "Upload parish logo";
+
+            /// <summary>Description of SaveParishLogo.</summary>
+            public const string SaveParishLogoDescription = "Stores one PNG or JPEG logo (at most 1 MB) of a parish of the diocese under a server-chosen name and removes the logo it replaces; the same logo the parish shows on its profile and certificates.";
+
+            /// <summary>Summary of DeleteParishLogo.</summary>
+            public const string DeleteParishLogoSummary = "Delete parish logo";
+
+            /// <summary>Description of DeleteParishLogo.</summary>
+            public const string DeleteParishLogoDescription = "Removes the logo of a parish of the diocese and its file.";
         }
 
         /// <summary>
@@ -804,6 +822,24 @@ namespace CatholicConnect.Diocese.API.Constants
 
             /// <summary>Description of DeleteStaffPhoto.</summary>
             public const string DeleteStaffPhotoDescription = "Removes the photo of a staff member.";
+
+            /// <summary>Summary of GetStaffSignature.</summary>
+            public const string GetStaffSignatureSummary = "Get staff signature";
+
+            /// <summary>Description of GetStaffSignature.</summary>
+            public const string GetStaffSignatureDescription = "Returns the signature of a staff member of the diocese as an image (PNG or JPEG).";
+
+            /// <summary>Summary of SaveStaffSignature.</summary>
+            public const string SaveStaffSignatureSummary = "Upload staff signature";
+
+            /// <summary>Description of SaveStaffSignature.</summary>
+            public const string SaveStaffSignatureDescription = "Stores one PNG or JPEG signature (at most 1 MB) of a staff member of the diocese under a server-chosen name and removes the signature it replaces; it is printed where the user signs a certificate.";
+
+            /// <summary>Summary of DeleteStaffSignature.</summary>
+            public const string DeleteStaffSignatureSummary = "Delete staff signature";
+
+            /// <summary>Description of DeleteStaffSignature.</summary>
+            public const string DeleteStaffSignatureDescription = "Removes the signature of a staff member of the diocese and its file.";
         }
 
         /// <summary>
@@ -1136,6 +1172,24 @@ namespace CatholicConnect.Diocese.API.Constants
 
             /// <summary>Description of RemovePhoto.</summary>
             public const string RemovePhotoDescription = "Removes the signed-in user's photo.";
+
+            /// <summary>Summary of GetMySignature.</summary>
+            public const string GetMySignatureSummary = "Get my signature";
+
+            /// <summary>Description of GetMySignature.</summary>
+            public const string GetMySignatureDescription = "Returns the signature of the signed-in user as an image (PNG or JPEG); a Member has none.";
+
+            /// <summary>Summary of UploadMySignature.</summary>
+            public const string UploadMySignatureSummary = "Upload my signature";
+
+            /// <summary>Description of UploadMySignature.</summary>
+            public const string UploadMySignatureDescription = "Stores one PNG or JPEG signature (at most 1 MB) of the signed-in user under a server-chosen name and removes the signature it replaces; it is printed where the user signs a certificate. A Member cannot have one.";
+
+            /// <summary>Summary of RemoveMySignature.</summary>
+            public const string RemoveMySignatureSummary = "Remove my signature";
+
+            /// <summary>Description of RemoveMySignature.</summary>
+            public const string RemoveMySignatureDescription = "Removes the signature of the signed-in user and its file.";
         }
 
         /// <summary>

@@ -29,6 +29,51 @@ namespace CatholicConnect.Event.Infrastructure.Interfaces.Authentication
         Task<AccountLookupResult> GetAccountByEmailAsync(string email, string password);
 
         /// <summary>
+        /// Reads how long an e-mail address is still locked after too many wrong passwords.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The check run before a password is compared, so a locked address is refused even with the right password.
+        /// Request Flow: IAuthenticationService.SignInAsync() -> IAuthenticationRepository.GetSignInLockSecondsAsync() -> SQL Server.
+        /// Validation Details: None.
+        /// Business Logic: The procedure looks the typed e-mail address up in Event.SignInThrottle (also an unknown address, so nothing tells whether an account exists).
+        /// Repository Interaction: Runs StoredProcedure.SignInThrottleManage with ActionId 1.
+        /// Response Details: The seconds still locked, 0 when the address is not locked.
+        /// </remarks>
+        /// <param name="email">The e-mail address typed on the sign-in form.</param>
+        /// <returns>The seconds still locked.</returns>
+        Task<int> GetSignInLockSecondsAsync(string email);
+
+        /// <summary>
+        /// Counts one wrong password of an e-mail address and locks it when the limit is reached.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The brute-force protection of the sign-in form.
+        /// Request Flow: IAuthenticationService.SignInAsync() -> IAuthenticationRepository.RecordSignInFailureAsync() -> SQL Server.
+        /// Validation Details: None.
+        /// Business Logic: AuthenticationLimits.SignInMaxFailures wrong passwords within SignInWindowMinutes lock the address for SignInLockMinutes.
+        /// Repository Interaction: Runs StoredProcedure.SignInThrottleManage with ActionId 2 and the three limits.
+        /// Response Details: The seconds the address is now locked, 0 when it is not locked.
+        /// </remarks>
+        /// <param name="email">The e-mail address typed on the sign-in form.</param>
+        /// <returns>The seconds the address is locked after this failure.</returns>
+        Task<int> RecordSignInFailureAsync(string email);
+
+        /// <summary>
+        /// Forgets the wrong passwords of an e-mail address after a good sign-in.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: A user who signs in correctly starts again with an empty count.
+        /// Request Flow: IAuthenticationService.SignInAsync() -> IAuthenticationRepository.ClearSignInFailuresAsync() -> SQL Server.
+        /// Validation Details: None.
+        /// Business Logic: Deletes the row of the address in Event.SignInThrottle.
+        /// Repository Interaction: Runs StoredProcedure.SignInThrottleManage with ActionId 3.
+        /// Response Details: None.
+        /// </remarks>
+        /// <param name="email">The e-mail address typed on the sign-in form.</param>
+        /// <returns>A task that completes when the count is cleared.</returns>
+        Task ClearSignInFailuresAsync(string email);
+
+        /// <summary>
         /// Reads an account by its identifier, with its held roles and the menu of the given role.
         /// </summary>
         /// <remarks>
@@ -78,6 +123,21 @@ namespace CatholicConnect.Event.Infrastructure.Interfaces.Authentication
         /// <param name="input">The current and the new password.</param>
         /// <returns>The number of rows changed.</returns>
         Task<int> ChangePasswordAsync(ChangePasswordDTO input);
+
+        /// <summary>
+        /// Ends every session of the signed-in user that was issued before the given time (QA D71).
+        /// </summary>
+        /// <remarks>
+        /// Purpose: After a password change the other sessions of the user must stop working.
+        /// Request Flow: IAuthenticationService.ChangePasswordAsync() -> IAuthenticationRepository.SetTokenCutoffAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only.
+        /// Business Logic: The user is the signed-in user (UserContextData.UserId); the cut-off only moves forward.
+        /// Repository Interaction: Runs StoredProcedure.TokenCutoffManage with ActionId 1.
+        /// Response Details: 1 when the cut-off is stored.
+        /// </remarks>
+        /// <param name="validFromUtc">Tokens issued before this time (UTC) are refused from now on.</param>
+        /// <returns>The procedure's result.</returns>
+        Task<int> SetTokenCutoffAsync(DateTime validFromUtc);
 
         #endregion POST Methods
     }

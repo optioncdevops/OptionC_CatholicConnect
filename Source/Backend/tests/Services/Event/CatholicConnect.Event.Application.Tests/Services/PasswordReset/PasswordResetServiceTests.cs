@@ -7,7 +7,7 @@ namespace CatholicConnect.Event.Application.Tests.Services.PasswordReset
     public class PasswordResetServiceTests
     {
         private readonly FakePasswordResetRepository _repository = new();
-        private readonly FakeSmtpMailService _mail = new();
+        private readonly FakeBackgroundMailOutbox _mail = new();
 
         private PasswordResetService Service(string resetUrl = "http://localhost:5185/reset-password", string environment = "Production")
         {
@@ -31,15 +31,14 @@ namespace CatholicConnect.Event.Application.Tests.Services.PasswordReset
         public async Task ForgotPasswordAsync_KnownEmail_MailsALinkWhoseTokenHashesToTheStoredHash()
         {
             _repository.User = new PasswordResetUserResult { UserId = 7, FirstName = "First", Email = "user@example.org" };
-            _mail.Sent = true;
 
             var result = await Service().ForgotPasswordAsync(new ForgotPasswordDTO { Email = "user@example.org" });
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(EventMessages.ForgotPasswordNeutral, result.StatusMessage);
-            Assert.Equal("user@example.org", _mail.To);
-            string body = Assert.IsType<string>(_mail.Body);
-            Assert.Equal("Reset Your EventGive Password", _mail.Subject);
+            Assert.Equal("user@example.org", _mail.Last?.To);
+            string body = Assert.IsType<string>(_mail.Last?.Body);
+            Assert.Equal("Reset Your EventGive Password", _mail.Last?.Subject);
             Assert.Contains("your EventGive account", body, StringComparison.Ordinal);
             Assert.Contains("expires in 24 hours", body, StringComparison.Ordinal);
             Assert.DoesNotContain("Catholic Connect", body, StringComparison.Ordinal);
@@ -49,14 +48,10 @@ namespace CatholicConnect.Event.Application.Tests.Services.PasswordReset
             Assert.NotEqual(token, _repository.TokenHash);
         }
 
-        [Theory]
-        [InlineData(false, false)]
-        [InlineData(true, true)]
-        public async Task ForgotPasswordAsync_MailOffOrFailing_StillAnswersTheNeutralMessage(bool sent, bool throws)
+        [Fact]
+        public async Task ForgotPasswordAsync_KnownEmail_OnlyQueuesTheMailSoTheAnswerNeverWaitsForTheMailServer()
         {
             _repository.User = new PasswordResetUserResult { UserId = 7, FirstName = "First", Email = "user@example.org" };
-            _mail.Sent = sent;
-            _mail.Throws = throws;
 
             var result = await Service(environment: "Development").ForgotPasswordAsync(new ForgotPasswordDTO { Email = "user@example.org" });
 

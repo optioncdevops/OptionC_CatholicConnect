@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 /** The limits of the Event API validators (`AuthenticationLimits`): the e-mail size and the password rule (8 to 40 characters). The API is authoritative. */
-export const PASSWORD_FIELD_LIMITS = Object.freeze({ email: 255, passwordMin: 8, passwordMax: 40 } as const)
+export const PASSWORD_FIELD_LIMITS = Object.freeze({ email: 254, passwordMin: 8, passwordMax: 40 } as const)
 
 const PASSWORD_UPPER = /[A-Z]/
 const PASSWORD_LOWER = /[a-z]/

@@ -30,6 +30,9 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>The launch code is longer than the limit.</summary>
         public const string LaunchCodeTooLong = "Launch code is too long.";
 
+        /// <summary>The e-mail address typed too many wrong passwords and is locked for a while; {0} is the time left (for example "15 minutes"). The same answer for a known and an unknown address.</summary>
+        public static readonly System.Text.CompositeFormat SignInLockedOut = System.Text.CompositeFormat.Parse("Too many failed sign-in attempts. Try again in {0}.");
+
         /// <summary>The account is locked.</summary>
         public const string AccountLocked = "Your account is locked. Contact your administrator.";
 
@@ -86,6 +89,9 @@ namespace CatholicConnect.Event.Application.Constants
 
         /// <summary>Validation: new password does not follow the pattern.</summary>
         public const string NewPasswordWeak = "New password must contain an upper-case letter, a lower-case letter, a digit and a special character.";
+
+        /// <summary>Validation: the new password is the same as the current one.</summary>
+        public const string NewPasswordSameAsCurrent = "New password must be different from the current password.";
 
         /// <summary>Validation: confirmation differs from the new password.</summary>
         public const string PasswordsDoNotMatch = "New password and confirm password do not match.";
@@ -675,8 +681,20 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>Start-up fault: JWTSetting:Audience is empty, so participant tokens could not be told apart from staff tokens (decision P5-1).</summary>
         public const string JwtAudienceMissing = "The JWTSetting:audience setting is required by the event API.";
 
-        /// <summary>A sign-up was received: the same answer for a new e-mail address and for one that already has an account (security review M3), so the form cannot be used to find out who has an account; the participant signs in next.</summary>
+        /// <summary>A sign-up was received and the account was created; the participant signs in next.</summary>
         public const string ParticipantSignUpReceived = "Registration received. Please sign in to continue.";
+
+        /// <summary>Sign Out ended the session: the token of the request is on the deny list (QA D68).</summary>
+        public const string SignedOut = "Signed out successfully.";
+
+        /// <summary>The token was signed out (it is on the deny list) and is refused.</summary>
+        public const string TokenRevoked = "The token was signed out.";
+
+        /// <summary>The sign-up e-mail already has an account (QA D66): nothing is created and nobody is signed in.</summary>
+        public const string ParticipantEmailExists = "An account with this email already exists. Sign in or reset your password.";
+
+        /// <summary>The image captcha of the sign-up was missing, wrong, expired or already used.</summary>
+        public const string CaptchaFailed = "The captcha answer is wrong or has expired. Type the characters of the new image.";
 
         /// <summary>The participant account is disabled.</summary>
         public const string ParticipantDisabled = "Your account is disabled.";
@@ -1113,6 +1131,9 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>Another contact of the parish has this e-mail (-1).</summary>
         public const string ContactEmailExists = "A contact with this email already exists.";
 
+        /// <summary>A contact assigned to a checklist task cannot be deleted (-4).</summary>
+        public const string ContactInUse = "This contact is assigned to a checklist task and cannot be deleted. Assign the task to someone else first.";
+
         /// <summary>A contact sent for an event is not a contact of the organisation (-4), or an id is not valid.</summary>
         public const string ContactPickInvalid = "One or more selected contacts are not valid.";
 
@@ -1446,6 +1467,9 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>Sign-in failed with an exception.</summary>
         public const string SignInFailed = "Error while signing in";
 
+        /// <summary>Sign Out failed with an exception while putting the token on the deny list.</summary>
+        public const string SignOutFailed = "Error while signing out";
+
         /// <summary>A sign-in from the CFR app hub failed with an exception.</summary>
         public const string LaunchSignInFailed = "Error while signing in from a CFR launch";
 
@@ -1464,14 +1488,14 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>The reset URL setting is empty, so no link can be built.</summary>
         public const string PasswordResetUrlMissing = "PasswordReset:ResetUrl is not configured; no reset link was built.";
 
-        /// <summary>The reset mail was not sent (mail is off or not configured): the flow logs that it would send.</summary>
-        public const string PasswordResetMailNotSent = "A password reset mail for user {UserId} would be sent, but mail is off.";
+        /// <summary>A queued mail was not sent (mail is off or not configured).</summary>
+        public const string QueuedMailNotSent = "A queued mail was not sent: mail is off or the send was refused.";
 
         /// <summary>Development only: the reset link, so the flow can be tried without mail.</summary>
         public const string PasswordResetLinkDevelopment = "Development only: password reset link for user {UserId}: {ResetLink}";
 
-        /// <summary>The reset mail failed with an exception.</summary>
-        public const string PasswordResetMailFailed = "Sending the password reset mail to user {UserId} failed.";
+        /// <summary>A queued mail failed with an exception.</summary>
+        public const string QueuedMailFailed = "Sending a queued mail failed.";
 
         /// <summary>A reset was refused (unknown, used or expired token).</summary>
         public const string ResetTokenRefused = "An Event password reset was refused: the token is unknown, used or expired.";
@@ -1752,6 +1776,9 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>A participant sign-up failed with an exception.</summary>
         public const string ParticipantSignUpFailed = "Error while signing a participant up";
 
+        /// <summary>Making an image captcha failed with an exception.</summary>
+        public const string CaptchaCreateFailed = "Error while creating a captcha";
+
         /// <summary>A participant sign-in failed with an exception.</summary>
         public const string ParticipantSignInFailed = "Error while signing a participant in";
 
@@ -1916,6 +1943,9 @@ namespace CatholicConnect.Event.Application.Constants
 
         /// <summary>Deleting a contact failed with an exception.</summary>
         public const string DeleteContactFailed = "Error while deleting contact {Id} for user {UserId}";
+
+        /// <summary>The participant list failed with an exception.</summary>
+        public const string GetParticipantListFailed = "Error while reading the participants of the organization for user {UserId}";
 
         /// <summary>The user list failed with an exception.</summary>
         public const string GetUsersFailed = "Error while reading the users of the organization for user {UserId}";

@@ -10,6 +10,7 @@ export const staffKeys = {
   detail: (id: number) => ['staff', 'detail', id] as const,
   options: ['staff', 'options'] as const,
   photo: (id: number) => ['staff', 'photo', id] as const,
+  signature: (id: number) => ['staff', 'signature', id] as const,
 }
 
 export const useStaffList = (query: StaffQuery) =>
@@ -23,6 +24,10 @@ export const useStaffOptions = () => useQuery({ queryKey: staffKeys.options, que
 /** The photo file, fetched only when the staff member has one. */
 export const useStaffPhoto = (id: number | undefined, hasPhoto: boolean) =>
   useQuery({ queryKey: staffKeys.photo(id ?? 0), queryFn: () => staffService.photo(id ?? 0), enabled: Boolean(id) && hasPhoto, staleTime: Infinity, retry: false })
+
+/** The signature file, or `null` when the staff member has none (the API answers 404). */
+export const useStaffSignature = (id: number | undefined) =>
+  useQuery({ queryKey: staffKeys.signature(id ?? 0), queryFn: () => staffService.signature(id ?? 0), enabled: Boolean(id), staleTime: Infinity, retry: false })
 
 /** An add or update answers with the `ApiResult` (and, for an add, the new id) for the page's toast. */
 export function useSaveStaff(id?: number) {
@@ -64,6 +69,28 @@ export function useRemoveStaffPhoto() {
     onSuccess: async (_result, id) => {
       client.removeQueries({ queryKey: staffKeys.photo(id) })
       await client.invalidateQueries({ queryKey: staffKeys.detail(id) })
+    },
+  })
+}
+
+/** Uploads the signature of a staff member; the signature refetches. */
+export function useUploadStaffSignature() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, image }: { id: number; image: File }): Promise<ApiResult<null>> => staffService.uploadSignature(id, image),
+    onSuccess: async (_result, { id }) => {
+      await client.invalidateQueries({ queryKey: staffKeys.signature(id) })
+    },
+  })
+}
+
+/** Removes the signature of a staff member; the form then shows none. */
+export function useRemoveStaffSignature() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (id: number) => staffService.removeSignature(id),
+    onSuccess: (_result, id) => {
+      client.setQueryData(staffKeys.signature(id), null)
     },
   })
 }

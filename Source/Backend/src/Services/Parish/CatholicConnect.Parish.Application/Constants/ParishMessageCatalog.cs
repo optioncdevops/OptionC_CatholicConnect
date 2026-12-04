@@ -2145,6 +2145,9 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>A movement was reversed.</summary>
         public const string StoreMovementReversed = "Movement Reversed Successfully.";
 
+        /// <summary>The count of the items a Stock In grid stocked in: {0} the number.</summary>
+        public static readonly System.Text.CompositeFormat StoreStockBulkStockedIn = System.Text.CompositeFormat.Parse("{0} Items Stocked In Successfully.");
+
         /// <summary>The count of the items a bulk adjustment changed: {0} the number.</summary>
         public static readonly System.Text.CompositeFormat StoreStockBulkAdjusted = System.Text.CompositeFormat.Parse("{0} Items Adjusted Successfully.");
 
@@ -2774,6 +2777,9 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>The parish names a logo file that is not in the logo folder.</summary>
         public const string LogoFileMissing = "The logo file of parish {ParishId} is missing from the file folder";
+
+        /// <summary>The stored signature file of the parish priest is missing from the file folder (the certificate is printed without it).</summary>
+        public const string PastorSignatureFileMissing = "The signature file of the parish priest of parish {ParishId} is missing from the file folder";
 
         /// <summary>Reading the pastors failed with an exception.</summary>
         public const string GetPastorsFailed = "Error while reading the pastors of parish {ParishId}";

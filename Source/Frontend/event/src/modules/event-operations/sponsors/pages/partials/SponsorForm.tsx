@@ -273,7 +273,7 @@ export function SponsorForm({ eventId, sponsor, canChange, pageTitle }: SponsorF
         id="dlgRemoveSponsorLogo"
         open={confirmRemoveLogo}
         title="Remove Logo"
-        message="The Logo Of This Sponsor Will Be Removed. This Cannot Be Undone."
+        message="The logo of this sponsor will be removed. This cannot be undone."
         confirmLabel="Remove"
         tone="danger"
         loading={removeLogo.isPending}

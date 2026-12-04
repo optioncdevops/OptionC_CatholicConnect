@@ -169,7 +169,7 @@ namespace CatholicConnect.Donor.API
             services.Configure<PasswordResetSetting>(configuration.GetSection(PasswordResetSetting.SectionName));
 
             // Uploaded files (ApplicationFilePath:Doc_BasePath): donor photos (DonorProfile/) and organisation logos (OrganizationLogo/, also served to donors by Subscription/GetLogo) and event images (EventImage/)
-            services.AddFileHandlerSetup(configuration);
+            services.AddFileHandlerSetup(configuration, FilePortalFolder.Donor);
 
             // Import Donors workbooks (BSoft.XlsxForge through IExcelWorkbookService): the template is built and the upload read in memory, never stored
             services.AddExcelWorkbookSetup();

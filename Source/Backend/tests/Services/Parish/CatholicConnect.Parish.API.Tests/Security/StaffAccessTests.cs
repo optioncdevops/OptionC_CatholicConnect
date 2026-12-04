@@ -14,6 +14,7 @@ namespace CatholicConnect.Parish.API.Tests.Security
             (typeof(StaffController), nameof(StaffController.GetStaff)),
             (typeof(StaffController), nameof(StaffController.GetStaffOptions)),
             (typeof(StaffController), nameof(StaffController.GetStaffPhoto)),
+            (typeof(StaffController), nameof(StaffController.GetStaffSignature)),
             (typeof(StaffController), nameof(StaffController.GetArchivedStaff)),
             (typeof(StaffNoteController), nameof(StaffNoteController.GetNotes)),
             (typeof(StaffNoteController), nameof(StaffNoteController.GetNote))
@@ -26,6 +27,8 @@ namespace CatholicConnect.Parish.API.Tests.Security
             (typeof(StaffController), nameof(StaffController.ArchiveStaff)),
             (typeof(StaffController), nameof(StaffController.RestoreStaff)),
             (typeof(StaffController), nameof(StaffController.DeleteStaff)),
+            (typeof(StaffController), nameof(StaffController.SaveStaffSignature)),
+            (typeof(StaffController), nameof(StaffController.DeleteStaffSignature)),
             (typeof(StaffNoteController), nameof(StaffNoteController.SaveNote)),
             (typeof(StaffNoteController), nameof(StaffNoteController.UpdateNote)),
             (typeof(StaffNoteController), nameof(StaffNoteController.DeleteNote))

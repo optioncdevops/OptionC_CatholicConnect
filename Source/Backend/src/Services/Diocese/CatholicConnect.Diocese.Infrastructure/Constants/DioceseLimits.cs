@@ -115,6 +115,12 @@ namespace CatholicConnect.Diocese.Infrastructure.Constants
     /// </summary>
     public static class ParishLimits
     {
+        /// <summary>The largest parish logo accepted, in bytes (1 MB; the Diocese portal's Parish form).</summary>
+        public const int LogoMaxBytes = 1_048_576;
+
+        /// <summary>The longest stored logo file name (dbo.Parish.LogoFileName nvarchar(255)).</summary>
+        public const int LogoFileNameMaxLength = 255;
+
         /// <summary>Maximum length of the code (Id on the form).</summary>
         public const int CodeMaxLength = 20;
 

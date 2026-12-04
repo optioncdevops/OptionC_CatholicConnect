@@ -70,7 +70,7 @@ Track Quantity and Coming Soon, scheduled publish, subcategories and category im
 4. Client decisions still open: whether prices are used at all (Show Prices defaults to No), whether Associate and Assistant Pastors may see office notes (today: no), exact quantity or status only (setting, default exact).
 
 ## Phase A built (2026-11-26)
-The inventory ledger and the new navigation are built and verified: scripts 578 and 579, `StoreInventoryController` (17 actions), the Inventory tab, tests and e2e phases 15 and 16. See `.claude/architecture/Parish/endpoints.md`.
+The inventory ledger and the new navigation are built and verified: scripts 578 and 579, `StoreInventoryController` (17 actions; 18 since 2026-12-03 with `SaveBulkStockIn`, script 690), the Inventory tab, tests and e2e phases 15 and 16. See `.claude/architecture/Parish/endpoints.md`.
 
 
 ## Phase B built (2026-11-26)

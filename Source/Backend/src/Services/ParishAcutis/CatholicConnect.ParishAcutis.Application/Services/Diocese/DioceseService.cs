@@ -6,7 +6,7 @@ namespace CatholicConnect.ParishAcutis.Application.Services.Diocese
     /// - Owns the ResultArgs responses of the Acutis diocese screens, hashes the administrator password, stores and removes the logo files under the
     ///   service file root, maps the procedure outcomes to messages and logs failures.
     /// </summary>
-    public class DioceseService(IDioceseRepository repository, IFileHandlerService fileHandler, UserContextData userContext, ILegacySyncService legacySync, ILogger<DioceseService> logger): IDioceseService
+    public class DioceseService(IDioceseRepository repository, [FromKeyedServices(FilePortalFolder.DPCommonFileHandlerKey)] IFileHandlerService fileHandler, UserContextData userContext, ILegacySyncService legacySync, ILogger<DioceseService> logger): IDioceseService
     {
         #region GET Methods
 

@@ -6,21 +6,22 @@ import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components
 import { notify } from '@app/components/feedback'
 import { InputField, Select } from '@app/components/formControls'
 import { FilterBar, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, Icon, PrimaryCard } from '@app/components/ui'
+import { Alert, Badge, Button, Icon } from '@app/components/ui'
 import { useAdjustStockBulk, useStockBalance, useStoreItemOptions } from '../../hooks/useVirtualStore'
 import type { StoreBulkAdjustmentGridRow } from '../../types/VirtualStore.types'
-import { STORE_ADJUSTMENT_PAGE_SIZE, adjustmentGridValues, newSubmissionKey, toBulkAdjustmentInput, toStockBalanceQuery } from '../../utils/storeInventoryUtils'
+import { STORE_ADJUSTMENT_PAGE_SIZE, adjustmentDifference, adjustmentDifferenceText, adjustmentGridValues, newSubmissionKey, toBulkAdjustmentInput, toStockBalanceQuery } from '../../utils/storeInventoryUtils'
 import { lookupOptions } from '../../utils/virtualStoreUtils'
-import { STORE_FIELD_LIMITS, storeBulkAdjustmentSchema } from '../../validators/VirtualStore.validator'
+import { STORE_FIELD_LIMITS, STORE_MESSAGES, storeBulkAdjustmentSchema } from '../../validators/VirtualStore.validator'
 
 export interface StockBulkAdjustmentGridProps {
   pageTitle: string
 }
 
 /**
- * The bulk adjustment of the Adjustments tab: the items that are not archived in the shared table, 50 to a page (search by name or code, filter by category, sort, all bound on the
- * server), each with a field for the counted quantity, saved together with one reason. Only the rows that were filled in and differ from the quantity on record are posted, one adjustment
- * each. A change of page, search, sort or filter drops the counts not yet saved; Cancel starts again.
+ * The Stock Adjustment grid: the items that are not archived in the shared table, 50 to a page (search by name or code, filter by category, sort, all bound on the server). Each row
+ * shows the Current Stock, a field for the Adjusted Stock, the Difference (worked out as it is typed: +5, -2, 0) and a field for its own Reason. Only the rows whose adjusted stock differs
+ * from the current stock are posted (each needs a reason), together in one operation with one submission key, so a double press cannot post them twice; the API keeps every adjustment
+ * with its reason, date and user in the stock history. A change of page, search, sort or filter drops the entries not yet saved; Cancel starts again.
  */
 export function StockBulkAdjustmentGrid({ pageTitle }: StockBulkAdjustmentGridProps) {
   //#region Hooks
@@ -32,9 +33,9 @@ export function StockBulkAdjustmentGrid({ pageTitle }: StockBulkAdjustmentGridPr
   const [state, setState] = useState<TableState>({ ...INITIAL_TABLE_STATE, pageSize: STORE_ADJUSTMENT_PAGE_SIZE })
   const [categoryId, setCategoryId] = useState('')
   const [counts, setCounts] = useState<Record<number, string>>({})
-  const [reason, setReason] = useState('')
+  const [reasons, setReasons] = useState<Record<number, string>>({})
   const [errors, setErrors] = useState<Record<number, string>>({})
-  const [reasonError, setReasonError] = useState<string>()
+  const [reasonErrors, setReasonErrors] = useState<Record<number, string>>({})
   const [formError, setFormError] = useState<string>()
   const [submissionKey, setSubmissionKey] = useState(newSubmissionKey)
   const { data, isLoading, isFetching, error } = useStockBalance(toStockBalanceQuery({ categoryId, availabilityId: '' }, state))
@@ -44,8 +45,9 @@ export function StockBulkAdjustmentGrid({ pageTitle }: StockBulkAdjustmentGridPr
   //#region Handlers
   const dropEntries = () => {
     setCounts({})
+    setReasons({})
     setErrors({})
-    setReasonError(undefined)
+    setReasonErrors({})
     setFormError(undefined)
   }
 
@@ -64,35 +66,42 @@ export function StockBulkAdjustmentGrid({ pageTitle }: StockBulkAdjustmentGridPr
     setCounts((current) => ({ ...current, [itemId]: counted }))
   }, [])
 
-  const cancel = () => {
-    dropEntries()
-    setReason('')
-  }
+  const changeReason = useCallback((itemId: number, text: string) => {
+    setReasons((current) => ({ ...current, [itemId]: text }))
+  }, [])
+
+  const cancel = () => { dropEntries() }
 
   const save = async () => {
+    if (adjustBulk.isPending) return
     setFormError(undefined)
     const base = adjustmentGridValues(items)
-    const values = { rows: base.rows.map((row) => ({ ...row, counted: counts[row.itemId] ?? '' })), reason }
+    const values = { rows: base.rows.map((row) => ({ ...row, counted: counts[row.itemId] ?? '', reason: reasons[row.itemId] ?? '' })) }
     const parsed = storeBulkAdjustmentSchema.safeParse(values)
     if (!parsed.success) {
       const rowErrors: Record<number, string> = {}
-      let reasonIssue: string | undefined
+      const rowReasonErrors: Record<number, string> = {}
       for (const issue of parsed.error.issues) {
-        const [section, position] = issue.path
-        if (section === 'rows' && typeof position === 'number') rowErrors[position] ??= issue.message
-        else if (section === 'reason') reasonIssue ??= issue.message
+        const [section, position, field] = issue.path
+        if (section !== 'rows' || typeof position !== 'number') continue
+        if (field === 'reason') rowReasonErrors[position] ??= issue.message
+        else rowErrors[position] ??= issue.message
       }
       setErrors(rowErrors)
-      setReasonError(reasonIssue)
+      setReasonErrors(rowReasonErrors)
       return
     }
     setErrors({})
-    setReasonError(undefined)
+    setReasonErrors({})
+    const input = toBulkAdjustmentInput(values, submissionKey)
+    if (input.rows.length === 0) {
+      setFormError(STORE_MESSAGES.adjustmentNothingChanged)
+      return
+    }
     try {
-      notify.result(pageTitle, await adjustBulk.mutateAsync(toBulkAdjustmentInput(values, submissionKey)))
+      notify.result(pageTitle, await adjustBulk.mutateAsync(input))
       setSubmissionKey(newSubmissionKey())
       dropEntries()
-      setReason('')
     } catch (e) {
       setFormError(errorMessage(e))
     }
@@ -100,23 +109,21 @@ export function StockBulkAdjustmentGrid({ pageTitle }: StockBulkAdjustmentGridPr
   //#endregion
 
   //#region Columns
-  const gridRows = useMemo<StoreBulkAdjustmentGridRow[]>(() => items.map((row, index) => ({ itemId: row.id, code: row.code, name: row.name, categoryName: row.categoryName, current: row.quantity, counted: counts[row.id] ?? '', error: errors[index] })), [items, counts, errors])
+  const gridRows = useMemo<StoreBulkAdjustmentGridRow[]>(() => items.map((row, index) => ({ itemId: row.id, code: row.code, name: row.name, categoryName: row.categoryName, current: row.quantity, counted: counts[row.id] ?? '', reason: reasons[row.id] ?? '', error: errors[index], reasonError: reasonErrors[index] })), [items, counts, reasons, errors, reasonErrors])
 
   const columns = useMemo<ColumnDef<StoreBulkAdjustmentGridRow>[]>(() => [
-    { id: 'code', header: 'Item Code', accessorFn: (row) => row.code ?? '-' },
     { id: 'name', header: 'Item Name', accessorKey: 'name' },
-    { id: 'category', header: 'Category', accessorKey: 'categoryName' },
-    { id: 'quantity', header: 'On Record', accessorKey: 'current' },
+    { id: 'quantity', header: 'Current Stock', accessorKey: 'current' },
     {
       id: 'counted',
-      header: 'Counted Quantity',
+      header: 'Adjusted Stock',
       enableSorting: false,
       cell: ({ row }) => (
         <InputField
           id={`txtBulkCounted${String(row.original.itemId)}`}
-          label={`${row.original.name} Counted Quantity`}
+          label={`${row.original.name} Adjusted Stock`}
           hideLabel
-          placeholder="Enter counted quantity"
+          placeholder="Enter adjusted stock"
           value={row.original.counted}
           error={row.original.error}
           inputMode="numeric"
@@ -125,7 +132,36 @@ export function StockBulkAdjustmentGrid({ pageTitle }: StockBulkAdjustmentGridPr
         />
       ),
     },
-  ], [changeCount])
+    {
+      id: 'difference',
+      header: 'Difference',
+      enableSorting: false,
+      accessorFn: (row) => adjustmentDifferenceText(row.counted, row.current),
+      cell: ({ row }) => {
+        const difference = adjustmentDifference(row.original.counted, row.original.current)
+        const tone = difference === undefined || difference === 0 ? 'neutral' : difference > 0 ? 'success' : 'danger'
+        return <Badge tone={tone}>{adjustmentDifferenceText(row.original.counted, row.original.current)}</Badge>
+      },
+    },
+    {
+      id: 'reason',
+      header: 'Reason',
+      enableSorting: false,
+      cell: ({ row }) => (
+        <InputField
+          id={`txtBulkReason${String(row.original.itemId)}`}
+          label={`${row.original.name} Reason`}
+          hideLabel
+          placeholder="Enter reason"
+          value={row.original.reason}
+          error={row.original.reasonError}
+          maxLength={STORE_FIELD_LIMITS.stockReason}
+          autoComplete="off"
+          onChange={(e) => { changeReason(row.original.itemId, e.target.value) }}
+        />
+      ),
+    },
+  ], [changeCount, changeReason])
   //#endregion
 
   //#region Render
@@ -140,7 +176,7 @@ export function StockBulkAdjustmentGrid({ pageTitle }: StockBulkAdjustmentGridPr
       <FilterBar>
         <Select id="filterBulkAdjustmentCategory" label="Category" placeholder="All" value={categoryId} onChange={changeCategory} options={lookupOptions(options.data?.categories ?? [])} />
       </FilterBar>
-      <Text id="txtBulkAdjustmentHint" tone="muted">{`${String(data?.totalCount ?? 0)} Items. Enter the counted quantity of the items you counted and save them together.`}</Text>
+      <Text id="txtBulkAdjustmentHint" tone="muted">{`${String(data?.totalCount ?? 0)} Items. Enter the adjusted stock and the reason of each item you are correcting, then save them together.`}</Text>
       <DataTable
         id="tblBulkAdjustment"
         columns={columns}
@@ -151,17 +187,13 @@ export function StockBulkAdjustmentGrid({ pageTitle }: StockBulkAdjustmentGridPr
         emptyTitle="No Items Found"
         emptyDescription="Try a different search or filter, or add the first item."
         server={{ total: data?.totalCount ?? 0, state, onStateChange: changeTable }}
-      />
-      <PrimaryCard id="cardBulkAdjustmentSave" title="Save The Counts" description="One reason is saved with every adjustment of the batch.">
-        <Stack gap={4}>
-          <InputField id="txtBulkReason" label="Reason" required placeholder="Enter reason, for example Quarterly Count" value={reason} error={reasonError} maxLength={STORE_FIELD_LIMITS.stockReason} autoComplete="off" onChange={(e) => { setReason(e.target.value) }} />
-          <Text size="xs" tone="muted">Leave a count empty to skip the item. Each item that changes gets its own adjustment, with the same reason.</Text>
+        footer={(
           <Row gap={3} justify="center">
             <Button startIcon={<Icon as={Save} />} id="btnSaveBulkAdjustment" variant="primary" loading={adjustBulk.isPending} disabled={items.length === 0} onClick={() => { void save() }}>Save</Button>
             <Button startIcon={<Icon as={X} />} id="btnCancelBulkAdjustment" variant="outline" onClick={cancel} disabled={adjustBulk.isPending}>Cancel</Button>
           </Row>
-        </Stack>
-      </PrimaryCard>
+        )}
+      />
     </Stack>
   )
   //#endregion

@@ -1,3 +1,6 @@
+global using System.Collections.Concurrent;
+global using System.Security.Cryptography;
+global using System.Text;
 global using System.Globalization;
 global using System.Net;
 
@@ -8,6 +11,7 @@ global using Microsoft.Extensions.Options;
 global using CatholicConnect.Event.Application.Constants;
 global using CatholicConnect.Event.Application.Contracts.Attendee;
 global using CatholicConnect.Event.Application.Contracts.Authentication;
+global using CatholicConnect.Event.Application.Contracts.Mail;
 global using CatholicConnect.Event.Application.Contracts.PasswordReset;
 global using CatholicConnect.Event.Application.Contracts.PublicLink;
 global using CatholicConnect.Event.Application.Contracts.Badge;
@@ -133,3 +137,6 @@ global using CatholicConnect.Event.Application.Contracts.Role;
 global using CatholicConnect.Event.Infrastructure.Interfaces.Role;
 global using CatholicConnect.Event.Infrastructure.Models.Input.Role;
 global using CatholicConnect.Event.Infrastructure.Models.Output.Role;
+global using CatholicConnect.Event.Application.Contracts.ParticipantDirectory;
+global using CatholicConnect.Event.Infrastructure.Interfaces.ParticipantDirectory;
+global using CatholicConnect.Event.Infrastructure.Models.Input.ParticipantDirectory;

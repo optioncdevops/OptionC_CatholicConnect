@@ -30,6 +30,15 @@ namespace CatholicConnect.Event.Infrastructure
         /// <summary>Forgot / reset password of an organiser account, selected by @ActionId (1 create a token, 2 reset with the token). Parameters: @ActionId, @Email, @TokenHash, @NewPassword, @ExpiryMinutes, @MaxRequests, @WindowMinutes.</summary>
         public const string PasswordResetManage = "Event.usp_PasswordReset_Manage";
 
+        /// <summary>The failed sign-in counter of an e-mail address, selected by @ActionId (1 check the lock, 2 count a wrong password, 3 clear after a good sign-in). Parameters: @ActionId, @Email, @MaxFailures, @WindowMinutes, @LockMinutes. Returns LockSeconds.</summary>
+        public const string SignInThrottleManage = "Event.usp_SignInThrottle_Manage";
+
+        /// <summary>The deny list of signed-out access tokens, selected by @ActionId (1 revoke a token id, 2 check a token id). Parameters: @ActionId, @Jti, @ExpiresAtUtc. Returns Result (1) or IsRevoked.</summary>
+        public const string RevokedTokenManage = "Event.usp_RevokedToken_Manage";
+
+        /// <summary>The per-user token cut-off set by a password change, selected by @ActionId (1 set, 2 get). Parameters: @ActionId, @UserId, @ValidFromUtc. Returns Result (1) or ValidFromUtc.</summary>
+        public const string TokenCutoffManage = "Event.usp_TokenCutoff_Manage";
+
         /// <summary>The access of the signed-in user to one feature (0 Deny, 1 Read/Write, 2 Read Only). Parameters: @ParishId, @UserId, @RoleId, @FeatureId.</summary>
         public const string ModuleRightGetAccess = "Event.usp_ModuleRight_GetAccess";
 
@@ -122,6 +131,9 @@ namespace CatholicConnect.Event.Infrastructure
 
         /// <summary>Event staff user operations selected by @ActionId (1 insert, 2 update, 3 delete, 4 by id, 5 list, 6 set password). Parameters: @ActionId, @ParishId, @UserId, @Id, @FirstName, @LastName, @Email, @Phone, @Password, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.</summary>
         public const string UserManage = "Event.usp_User_Manage";
+
+        /// <summary>Participants list of an organisation (the participant accounts that booked one of its events) selected by @ActionId (1 list). Parameters: @ActionId, @ParishId, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.</summary>
+        public const string ParticipantDirectoryManage = "Event.usp_ParticipantDirectory_Manage";
 
         /// <summary>Live stream operations selected by @ActionId (1 insert, 2 update, 3 delete, 4 by id, 5 list, 6 streams of a participant's booking). Parameters: @ActionId, @ParishId, @UserId, @EventId, @Id, @Title, @Description, @JoinUrl, @MeetingId, @Passcode, @StartsAt, @EndsAt.</summary>
         public const string LiveStreamManage = "Event.usp_LiveStream_Manage";

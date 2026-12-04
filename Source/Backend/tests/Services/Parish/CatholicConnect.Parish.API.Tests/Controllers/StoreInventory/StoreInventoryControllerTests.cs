@@ -19,7 +19,7 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.StoreInventory
         private static readonly string[] _posts =
         [
             nameof(StoreInventoryController.SaveStockIn), nameof(StoreInventoryController.SaveStockOut), nameof(StoreInventoryController.SaveAdjustment),
-            nameof(StoreInventoryController.SaveBulkAdjustment), nameof(StoreInventoryController.ReverseMovement)
+            nameof(StoreInventoryController.SaveBulkStockIn), nameof(StoreInventoryController.SaveBulkAdjustment), nameof(StoreInventoryController.ReverseMovement)
         ];
 
         private readonly FakeStoreInventoryService _service = new();
@@ -59,14 +59,14 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.StoreInventory
             Assert.Equal(action, Assert.Single(ActionResults.AttributesOf<ActionNameAttribute>(typeof(StoreInventoryController), action)).Name);
         }
 
-        /// <summary>The controller declares exactly the seventeen actions.</summary>
+        /// <summary>The controller declares exactly the eighteen actions.</summary>
         [Fact]
-        public void Class_DeclaresOnlyTheSeventeenActions()
+        public void Class_DeclaresOnlyTheEighteenActions()
         {
             string[] actions = [.. typeof(StoreInventoryController).GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly).Select(method => method.Name)];
 
             Assert.Equal(_gets.Concat(_posts).Order(), actions.Order());
-            Assert.Equal(17, actions.Length);
+            Assert.Equal(18, actions.Length);
         }
 
         /// <summary>The reads carry the GET verb and the postings the POST verb: a posting is never a GET, so the right is decided by the verb.</summary>
@@ -109,7 +109,7 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.StoreInventory
         {
             Type[] requests =
             [
-                typeof(StoreStockBaseDTO), typeof(StoreStockInDTO), typeof(StoreStockOutDTO), typeof(StoreAdjustmentDTO), typeof(StoreAdjustmentRowDTO), typeof(StoreBulkAdjustmentDTO),
+                typeof(StoreStockBaseDTO), typeof(StoreStockInDTO), typeof(StoreStockOutDTO), typeof(StoreAdjustmentDTO), typeof(StoreAdjustmentRowDTO), typeof(StoreBulkAdjustmentDTO), typeof(StoreStockInRowDTO), typeof(StoreBulkStockInDTO),
                 typeof(StoreReversalDTO), typeof(StoreStockBalanceQueryDTO), typeof(StoreLowStockQueryDTO), typeof(StoreStockMovementQueryDTO), typeof(StoreMovementReportQueryDTO),
                 typeof(StoreStockItemOptionsQueryDTO)
             ];
@@ -159,6 +159,7 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.StoreInventory
             var stockIn = new StoreStockInDTO { ItemId = 5, Quantity = 10, SourceType = StoreLimits.SourcePurchase, IdempotencyKey = "k1" };
             var stockOut = new StoreStockOutDTO { ItemId = 5, Quantity = 2, ReasonCode = StoreLimits.ReasonDamage };
             var adjustment = new StoreAdjustmentDTO { ItemId = 5, CountedQuantity = 20, Reason = "Annual count" };
+            var bulkIn = new StoreBulkStockInDTO { Rows = [new StoreStockInRowDTO { ItemId = 5, Quantity = 4 }], SourceType = StoreLimits.SourcePurchase, IdempotencyKey = "k2" };
             var bulk = new StoreBulkAdjustmentDTO { Rows = [new StoreAdjustmentRowDTO { ItemId = 5, CountedQuantity = 2 }], Reason = "Count" };
             var reversal = new StoreReversalDTO { MovementId = 9, Reason = "Mistake" };
 
@@ -186,6 +187,8 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.StoreInventory
             Assert.Same(stockOut, _service.LastArgument);
             await controller.SaveAdjustment(adjustment);
             Assert.Same(adjustment, _service.LastArgument);
+            await controller.SaveBulkStockIn(bulkIn);
+            Assert.Same(bulkIn, _service.LastArgument);
             await controller.SaveBulkAdjustment(bulk);
             Assert.Same(bulk, _service.LastArgument);
             await controller.ReverseMovement(reversal);
@@ -198,7 +201,7 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.StoreInventory
                     nameof(FakeStoreInventoryService.PrintStockBalanceAsync), nameof(FakeStoreInventoryService.ExportStockBalanceAsync), nameof(FakeStoreInventoryService.PrintStockMovementsAsync),
                     nameof(FakeStoreInventoryService.ExportStockMovementsAsync), nameof(FakeStoreInventoryService.PrintLowStockAsync), nameof(FakeStoreInventoryService.ExportLowStockAsync),
                     nameof(FakeStoreInventoryService.SaveStockInAsync), nameof(FakeStoreInventoryService.SaveStockOutAsync), nameof(FakeStoreInventoryService.SaveAdjustmentAsync),
-                    nameof(FakeStoreInventoryService.SaveBulkAdjustmentAsync), nameof(FakeStoreInventoryService.ReverseMovementAsync)
+                    nameof(FakeStoreInventoryService.SaveBulkStockInAsync), nameof(FakeStoreInventoryService.SaveBulkAdjustmentAsync), nameof(FakeStoreInventoryService.ReverseMovementAsync)
                 ],
                 _service.Calls);
         }

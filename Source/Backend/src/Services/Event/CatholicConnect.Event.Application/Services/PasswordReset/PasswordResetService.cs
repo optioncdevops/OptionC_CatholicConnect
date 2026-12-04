@@ -4,9 +4,9 @@ namespace CatholicConnect.Event.Application.Services.PasswordReset
     /// Business-logic implementation of IPasswordResetService for the Event microservice.
     /// Service Responsibility:
     /// - Makes the one-time token (HashEncryption.CreateToken) and its SHA-256 hash, passes only the hash to the repository, sends the link
-    ///   by mail (ISmtpMailService; mail is off until SMTP is supplied, then the service logs that it would send) and owns every ResultArgs.
+    ///   by mail (put in IBackgroundMailOutbox and sent by the MailQueueWorker, so the answer never waits for the mail server) and owns every ResultArgs.
     /// </summary>
-    public class PasswordResetService(IPasswordResetRepository repository, ISmtpMailService mailService, IOptions<SmtpMailConfig> mailOptions, IOptions<PasswordResetSetting> options, IHostEnvironment environment, ILogger<PasswordResetService> logger): IPasswordResetService
+    public class PasswordResetService(IPasswordResetRepository repository, IBackgroundMailOutbox mailOutbox, IOptions<SmtpMailConfig> mailOptions, IOptions<PasswordResetSetting> options, IHostEnvironment environment, ILogger<PasswordResetService> logger): IPasswordResetService
     {
         #region POST Methods
 
@@ -20,8 +20,8 @@ namespace CatholicConnect.Event.Application.Services.PasswordReset
         /// Business Logic: A random token is made and only its hash is stored (24-hour expiry, earlier tokens invalidated, 3 requests per 15
         /// minutes). When the procedure returns the account, the link PasswordReset:ResetUrl + "token=..." is mailed (ResetUrl must be an absolute
         /// http or https address of the Event app's reset page; an empty value or a placeholder such as "&lt;set-at-deployment&gt;" builds no link,
-        /// because a link that leads to another product's reset page can never accept an Event token); when mail is off the
-        /// service logs that it would send, and in Development only it also writes the link to the log so the flow can be tried. The answer is
+        /// because a link that leads to another product's reset page can never accept an Event token); the mail is only queued, so an
+        /// existing and an unknown address take the same time (test report D65); in Development only the link is also written to the log so the flow can be tried. The answer is
         /// the same neutral message whatever happened, so an e-mail cannot be probed; the token never appears in the answer.
         /// Repository Interaction: Calls IPasswordResetRepository.CreateTokenAsync().
         /// Response Details: Success with the neutral message; InternalServerError (logged).
@@ -52,18 +52,7 @@ namespace CatholicConnect.Event.Application.Services.PasswordReset
                             AppLogger.LogInformation(logger, null, EventLogMessages.PasswordResetLinkDevelopment, user.UserId, link);
                         }
 
-                        try
-                        {
-                            bool sent = await mailService.SendMailAsync(MailContents.PasswordResetSubjectFor(mailOptions.Value.DisplayName), MailContents.PasswordResetLink(user.FirstName, link, PasswordResetLimits.ExpiryMinutes, mailOptions.Value.DisplayName), user.Email);
-                            if (!sent)
-                            {
-                                AppLogger.LogInformation(logger, null, EventLogMessages.PasswordResetMailNotSent, user.UserId);
-                            }
-                        }
-                        catch (Exception mailException)
-                        {
-                            AppLogger.LogError(logger, mailException, EventLogMessages.PasswordResetMailFailed, user.UserId);
-                        }
+                        mailOutbox.Enqueue(new QueuedMail(MailContents.PasswordResetSubjectFor(mailOptions.Value.DisplayName), MailContents.PasswordResetLink(user.FirstName, link, PasswordResetLimits.ExpiryMinutes, mailOptions.Value.DisplayName), user.Email));
                     }
                 }
 

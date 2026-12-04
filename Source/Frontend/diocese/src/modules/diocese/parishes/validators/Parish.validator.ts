@@ -149,3 +149,24 @@ export const validateParishImportFile = (file: File | undefined): string | undef
   if (file.size > megabytesToBytes(PARISH_IMPORT_LIMITS.maxSizeMb)) return PARISH_IMPORT_MESSAGES.fileSize
   return undefined
 }
+
+/** The logo rules of the API (the same image rules as the pastor photo, `DioceseImageDTOValidator`): a PNG or JPEG of at most 1 MB. */
+export const PARISH_LOGO_LIMITS = Object.freeze({ maxSizeMb: 1, extensions: ['png', 'jpg', 'jpeg'] } as const)
+
+/** The texts of the logo check: Title Case sentences that name the field. */
+export const PARISH_LOGO_MESSAGES = Object.freeze({
+  logoRequired: 'Logo Is Required.',
+  logoEmpty: 'Logo Is Empty.',
+  logoType: 'Logo Must Be A PNG Or JPEG Image.',
+  logoSize: 'Logo Must Be 1 MB Or Smaller.',
+} as const)
+
+/** The problem with a chosen logo (none chosen, empty, not a PNG or JPEG, larger than 1 MB), or `undefined` when it is acceptable. The API checks the content too. */
+export const validateParishLogo = (file: File | undefined): string | undefined => {
+  const allowed: readonly string[] = PARISH_LOGO_LIMITS.extensions
+  if (!file) return PARISH_LOGO_MESSAGES.logoRequired
+  if (!allowed.includes(extensionOf(file.name))) return PARISH_LOGO_MESSAGES.logoType
+  if (file.size === 0) return PARISH_LOGO_MESSAGES.logoEmpty
+  if (file.size > megabytesToBytes(PARISH_LOGO_LIMITS.maxSizeMb)) return PARISH_LOGO_MESSAGES.logoSize
+  return undefined
+}

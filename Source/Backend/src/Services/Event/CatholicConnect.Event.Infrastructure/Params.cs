@@ -189,6 +189,15 @@ namespace CatholicConnect.Event.Infrastructure
             /// <summary>The feature whose access is checked (Event.ModuleFeature.Id).</summary>
             public const string FeatureId = "@FeatureId";
 
+            /// <summary>The jti claim of an access token (Event.usp_RevokedToken_Manage).</summary>
+            public const string Jti = "@Jti";
+
+            /// <summary>When an access token expires, UTC (Event.usp_RevokedToken_Manage).</summary>
+            public const string ExpiresAtUtc = "@ExpiresAtUtc";
+
+            /// <summary>The time from which the tokens of a user are valid, UTC (Event.usp_TokenCutoff_Manage).</summary>
+            public const string ValidFromUtc = "@ValidFromUtc";
+
             /// <summary>The new password of a password reset.</summary>
             public const string NewPassword = "@NewPassword";
 
@@ -201,7 +210,13 @@ namespace CatholicConnect.Event.Infrastructure
             /// <summary>The most reset requests in the window (PasswordResetLimits.MaxRequests).</summary>
             public const string MaxRequests = "@MaxRequests";
 
-            /// <summary>The window of the reset rate limit in minutes (PasswordResetLimits.WindowMinutes).</summary>
+            /// <summary>The most wrong passwords an e-mail address may type in the window before it is locked (AuthenticationLimits.SignInMaxFailures).</summary>
+            public const string MaxFailures = "@MaxFailures";
+
+            /// <summary>The minutes an e-mail address stays locked after too many wrong passwords (AuthenticationLimits.SignInLockMinutes).</summary>
+            public const string LockMinutes = "@LockMinutes";
+
+            /// <summary>The window of the reset rate limit and of the failed sign-in count in minutes (PasswordResetLimits.WindowMinutes, AuthenticationLimits.SignInWindowMinutes).</summary>
             public const string WindowMinutes = "@WindowMinutes";
         }
 

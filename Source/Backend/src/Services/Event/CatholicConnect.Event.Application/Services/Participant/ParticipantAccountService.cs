@@ -7,7 +7,7 @@ namespace CatholicConnect.Event.Application.Services.Participant
     ///   decision P5-1); passwords are checked in SQL Server (EV10); the e-mail verification code is random, stored hashed and only mailed (P5-3); the participant of
     ///   a signed-in call is UserContextData.UserId of the participant token.
     /// </summary>
-    public class ParticipantAccountService(IParticipantRepository repository, IParticipantTokenGenerator tokenGenerator, ISmtpMailService mailService, UserContextData userContext, ILogger<ParticipantAccountService> logger): IParticipantAccountService
+    public class ParticipantAccountService(IParticipantRepository repository, IParticipantTokenGenerator tokenGenerator, ISmtpMailService mailService, ICaptchaService captcha, UserContextData userContext, ILogger<ParticipantAccountService> logger): IParticipantAccountService
     {
         #region GET Methods
 
@@ -43,40 +43,75 @@ namespace CatholicConnect.Event.Application.Services.Participant
             return result;
         }
 
+        /// <summary>
+        /// Makes a new image captcha for the sign-up form.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The sign-up form of the portal asks for one when it opens and again after a failed or refreshed try.
+        /// Request Flow: ParticipantAccountController.GetCaptcha() -> ParticipantAccountService.GetCaptchaAsync() -> ICaptchaService.Create().
+        /// Validation Details: None; the call is anonymous and rate limited.
+        /// Business Logic: A random code is drawn; only its salted hash is kept for a few minutes and the image holds no readable text.
+        /// Repository Interaction: None.
+        /// Response Details: Success with a CaptchaChallengeResult (identifier and image); InternalServerError (logged).
+        /// </remarks>
+        /// <returns>ResultArgs containing the captcha.</returns>
+        public Task<ResultArgs> GetCaptchaAsync()
+        {
+            var result = new ResultArgs();
+            try
+            {
+                result.StatusCode = ErrorCodes.Success;
+                result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+                result.ResultData = captcha.Create();
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, EventLogMessages.CaptchaCreateFailed);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return Task.FromResult(result);
+        }
+
         #endregion GET Methods
 
         #region POST Methods
 
         /// <summary>
-        /// Creates a participant account (security review M3: the answer never tells whether the e-mail address already had one).
+        /// Creates a participant account; an e-mail address that already has an account is refused (QA D66) and nobody is signed in to it.
         /// </summary>
         /// <remarks>
         /// Purpose: The sign-up form.
         /// Request Flow: ParticipantAccountController.SignUp() -> ParticipantAccountService.SignUpAsync() -> IParticipantRepository.AddParticipantAsync(), ISmtpMailService.
         /// Validation Details: ParticipantSignUpDTOValidator ran before the action.
-        /// Business Logic: A new account (not verified) and an e-mail already used (-1) answer the same Created text with no data and no token; the participant signs in
-        /// next. An address that already has an account gets the "You Already Have An Account" mail (off while SMTPMailConfig:SendMailFlag is 0: logged, nothing about
-        /// the address).
+        /// Business Logic: The image captcha is checked first (once per captcha): a missing, wrong, expired or used answer answers UnprocessableEntity and nothing is saved. A new account (not verified) answers Created with no data and no token; the participant signs in next. An e-mail already used (-1) answers Conflict with the message to sign in or reset the password and creates nothing.
         /// Repository Interaction: Calls IParticipantRepository.AddParticipantAsync().
-        /// Response Details: Created with "Registration received. Please sign in to continue." and no data; InternalServerError (logged).
+        /// Response Details: Created with "Registration received. Please sign in to continue." and no data; Conflict when the e-mail has an account; UnprocessableEntity when the captcha fails; InternalServerError (logged).
         /// </remarks>
         /// <param name="input">The sign-up form.</param>
-        /// <returns>ResultArgs with the neutral outcome and no data.</returns>
+        /// <returns>ResultArgs with the outcome and no data.</returns>
         public async Task<ResultArgs> SignUpAsync(ParticipantSignUpDTO input)
         {
             ArgumentNullException.ThrowIfNull(input);
             var result = new ResultArgs();
             try
             {
-                var saved = await repository.AddParticipantAsync(input);
-                bool exists = saved.Result == (int)ParticipantSaveStatus.Exists;
-                if (saved.Result > 0 || exists)
+                if (!captcha.Verify(input.CaptchaId, input.CaptchaAnswer))
                 {
-                    if (exists && !await mailService.SendMailAsync(EventMailContents.AccountExistsSubject, EventMailContents.AccountExistsBody, input.Email.Trim()))
-                    {
-                        AppLogger.LogWarning(logger, null, EventLogMessages.AccountExistsMailNotSent);
-                    }
+                    result.StatusCode = ErrorCodes.UnprocessableEntity;
+                    result.StatusMessage = EventMessages.CaptchaFailed;
+                    return result;
+                }
 
+                var saved = await repository.AddParticipantAsync(input);
+                if (saved.Result == (int)ParticipantSaveStatus.Exists)
+                {
+                    result.StatusCode = ErrorCodes.Conflict;
+                    result.StatusMessage = EventMessages.ParticipantEmailExists;
+                }
+                else if (saved.Result > 0)
+                {
                     result.StatusCode = ErrorCodes.Created;
                     result.StatusMessage = EventMessages.ParticipantSignUpReceived;
                 }

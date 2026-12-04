@@ -2,6 +2,7 @@ namespace CatholicConnect.Report.API.Tests.Reports
 {
     /// <summary>
     /// Tests for <see cref="LayoutFactory"/>: each certificate in each template (Standard, Classic, Modern) chosen by the "template" parameter of the report URL,
+    /// the parish logo and the parish priest's signature bound in every layout (drawn under every value),
     /// the Standard layout for a missing or unknown template code, no report for an unknown report name, and a null URL refused; the sacrament and code a URL names,
     /// which codes are a parish's own template, the data type of each certificate and the blank page a blank template starts from.
     /// </summary>
@@ -28,6 +29,50 @@ namespace CatholicConnect.Report.API.Tests.Reports
 
             Assert.NotNull(report);
             Assert.Equal(expectedReport, report.GetType().Name);
+        }
+
+        [Theory]
+        [InlineData("BaptismCertificate?template=Standard")]
+        [InlineData("BaptismCertificate?template=Classic")]
+        [InlineData("BaptismCertificate?template=Modern")]
+        [InlineData("HolyCommunionCertificate?template=Standard")]
+        [InlineData("HolyCommunionCertificate?template=Classic")]
+        [InlineData("HolyCommunionCertificate?template=Modern")]
+        [InlineData("ConfirmationCertificate?template=Standard")]
+        [InlineData("ConfirmationCertificate?template=Classic")]
+        [InlineData("ConfirmationCertificate?template=Modern")]
+        [InlineData("MatrimonyCertificate?template=Standard")]
+        [InlineData("MatrimonyCertificate?template=Classic")]
+        [InlineData("MatrimonyCertificate?template=Modern")]
+        public void GetReport_EveryLayout_PrintsTheParishLogoAndThePastorSignatureUnderEveryValue(string url)
+        {
+            using var report = LayoutFactory.GetReport(url);
+
+            Assert.NotNull(report);
+            var controls = report.Bands.GetBandByType(typeof(DetailBand)).Controls.Cast<XRControl>().ToList();
+            var signature = Assert.IsType<XRPictureBox>(controls.Single(control => control.Name == "picPastorSignature"));
+            var logo = Assert.IsType<XRPictureBox>(controls.Single(control => control.Name == "picParishLogo"));
+            Assert.Equal("[PastorSignature]", Assert.Single(signature.ExpressionBindings, binding => binding.PropertyName == nameof(XRPictureBox.ImageSource)).Expression);
+            Assert.Equal("[ParishLogo]", Assert.Single(logo.ExpressionBindings, binding => binding.PropertyName == nameof(XRPictureBox.ImageSource)).Expression);
+            Assert.Equal(DevExpress.XtraPrinting.ImageSizeMode.ZoomImage, signature.Sizing);
+            Assert.Equal(DevExpress.XtraPrinting.ImageSizeMode.ZoomImage, logo.Sizing);
+            Assert.Equal<XRControl>([signature, logo], controls.TakeLast(2));
+        }
+
+        [Theory]
+        [InlineData("BaptismCertificate?template=Classic")]
+        [InlineData("HolyCommunionCertificate?template=Classic")]
+        [InlineData("MatrimonyCertificate?template=Classic")]
+        public void GetReport_ClassicLayout_HasThePastorSignatureLineAndCaption(string url)
+        {
+            using var report = LayoutFactory.GetReport(url);
+
+            Assert.NotNull(report);
+            var controls = report.Bands.GetBandByType(typeof(DetailBand)).Controls.Cast<XRControl>().ToList();
+            Assert.Equal("SIGNATURE OF PASTOR", Assert.IsType<XRLabel>(controls.Single(control => control.Name == "lblCaptionSignature")).Text);
+            var line = Assert.IsType<XRLine>(controls.Single(control => control.Name == "linSignature"));
+            var signature = controls.Single(control => control.Name == "picPastorSignature");
+            Assert.InRange(line.TopF + (line.HeightF / 2), signature.TopF, signature.BottomF + 6F);
         }
 
         [Theory]

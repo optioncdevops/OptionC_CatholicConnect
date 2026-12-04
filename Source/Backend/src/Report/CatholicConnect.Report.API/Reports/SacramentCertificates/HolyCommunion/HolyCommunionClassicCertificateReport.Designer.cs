@@ -30,6 +30,10 @@ partial class HolyCommunionClassicCertificateReport {
             DevExpress.XtraPrinting.Shape.ShapeStar shapeStar2 = new DevExpress.XtraPrinting.Shape.ShapeStar();
             this.topMarginBand1 = new DevExpress.XtraReports.UI.TopMarginBand();
             this.detailBand1 = new DevExpress.XtraReports.UI.DetailBand();
+            this.picPastorSignature = new DevExpress.XtraReports.UI.XRPictureBox();
+            this.picParishLogo = new DevExpress.XtraReports.UI.XRPictureBox();
+            this.lblCaptionSignature = new DevExpress.XtraReports.UI.XRLabel();
+            this.linSignature = new DevExpress.XtraReports.UI.XRLine();
             this.picTopFleuron = new DevExpress.XtraReports.UI.XRPictureBox();
             this.picTitleArt = new DevExpress.XtraReports.UI.XRPictureBox();
             this.picTitleFleuron = new DevExpress.XtraReports.UI.XRPictureBox();
@@ -156,10 +160,56 @@ partial class HolyCommunionClassicCertificateReport {
             this.picOfficiatedFleuron,
             this.picTitleFleuron,
             this.picTitleArt,
-            this.picTopFleuron});
+            this.picTopFleuron,
+            this.lblCaptionSignature,
+            this.linSignature,
+            this.picPastorSignature,
+            this.picParishLogo});
             this.detailBand1.HeightF = 1169F;
             this.detailBand1.Name = "detailBand1";
             this.detailBand1.PageBreak = DevExpress.XtraReports.UI.PageBreak.AfterBandExceptLastEntry;
+            //
+            // lblCaptionSignature: the caption "SIGNATURE OF PASTOR" under the signature line, under the Date Of Issue (owner decision 2026-12-02)
+            //
+            this.lblCaptionSignature.CanGrow = false;
+            this.lblCaptionSignature.Font = new DevExpress.Drawing.DXFont("Constantia", 7.5F, DevExpress.Drawing.DXFontStyle.Bold);
+            this.lblCaptionSignature.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
+            this.lblCaptionSignature.LocationFloat = new DevExpress.Utils.PointFloat(545F, 1088F);
+            this.lblCaptionSignature.Name = "lblCaptionSignature";
+            this.lblCaptionSignature.Padding = new DevExpress.XtraPrinting.PaddingInfo(0F, 0F, 0F, 0F, 100F);
+            this.lblCaptionSignature.SizeF = new System.Drawing.SizeF(150F, 15F);
+            this.lblCaptionSignature.Text = "SIGNATURE OF PASTOR";
+            this.lblCaptionSignature.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopCenter;
+            this.lblCaptionSignature.TextFitMode = DevExpress.XtraReports.UI.TextFitMode.ShrinkOnly;
+            this.lblCaptionSignature.WordWrap = false;
+            //
+            // linSignature: the signature line, under the Date Of Issue; the parish priest's signature (picPastorSignature) sits on it (owner decision 2026-12-02)
+            //
+            this.linSignature.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(45)))), ((int)(((byte)(45)))));
+            this.linSignature.LineWidth = 1.25F;
+            this.linSignature.LocationFloat = new DevExpress.Utils.PointFloat(550F, 1081F);
+            this.linSignature.Name = "linSignature";
+            this.linSignature.SizeF = new System.Drawing.SizeF(140F, 6.27F);
+            //
+            // picPastorSignature: the parish priest's signature, on the signature line under the Date Of Issue (bound to PastorSignature; nothing is drawn when there is none)
+            //
+            this.picPastorSignature.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ImageSource", "[PastorSignature]")});
+            this.picPastorSignature.ImageAlignment = DevExpress.XtraPrinting.ImageAlignment.BottomCenter;
+            this.picPastorSignature.LocationFloat = new DevExpress.Utils.PointFloat(550F, 1054F);
+            this.picPastorSignature.Name = "picPastorSignature";
+            this.picPastorSignature.SizeF = new System.Drawing.SizeF(140F, 31F);
+            this.picPastorSignature.Sizing = DevExpress.XtraPrinting.ImageSizeMode.ZoomImage;
+            //
+            // picParishLogo: the parish logo, top left, between the corner ornament and the wheat (bound to ParishLogo; nothing is drawn when there is none)
+            //
+            this.picParishLogo.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ImageSource", "[ParishLogo]")});
+            this.picParishLogo.ImageAlignment = DevExpress.XtraPrinting.ImageAlignment.MiddleCenter;
+            this.picParishLogo.LocationFloat = new DevExpress.Utils.PointFloat(70F, 180F);
+            this.picParishLogo.Name = "picParishLogo";
+            this.picParishLogo.SizeF = new System.Drawing.SizeF(85F, 85F);
+            this.picParishLogo.Sizing = DevExpress.XtraPrinting.ImageSizeMode.ZoomImage;
             //
             // picTopFleuron: the cross with its scrolls above the title (a picture: an engraved ornament)
             //
@@ -816,6 +866,10 @@ partial class HolyCommunionClassicCertificateReport {
 
     private TopMarginBand topMarginBand1;
     private DetailBand detailBand1;
+    private XRPictureBox picParishLogo;
+    private XRPictureBox picPastorSignature;
+    private XRLabel lblCaptionSignature;
+    private XRLine linSignature;
     private BottomMarginBand bottomMarginBand1;
     private DevExpress.DataAccess.ObjectBinding.ObjectDataSource objectDataSource1;
     private XRLabel lblFullName;

@@ -9,12 +9,13 @@ namespace CatholicConnect.Diocese.API.Tests.Security
     {
         private static readonly string[] _readActions =
         [
-            nameof(StaffController.GetStaffMembers), nameof(StaffController.GetStaff), nameof(StaffController.GetStaffOptions), nameof(StaffController.GetStaffPhoto)
+            nameof(StaffController.GetStaffMembers), nameof(StaffController.GetStaff), nameof(StaffController.GetStaffOptions), nameof(StaffController.GetStaffPhoto), nameof(StaffController.GetStaffSignature)
         ];
 
         private static readonly string[] _writeActions =
         [
-            nameof(StaffController.SaveStaff), nameof(StaffController.UpdateStaff), nameof(StaffController.SaveStaffPhoto), nameof(StaffController.DeleteStaff), nameof(StaffController.DeleteStaffPhoto)
+            nameof(StaffController.SaveStaff), nameof(StaffController.UpdateStaff), nameof(StaffController.SaveStaffPhoto), nameof(StaffController.DeleteStaff), nameof(StaffController.DeleteStaffPhoto),
+            nameof(StaffController.SaveStaffSignature), nameof(StaffController.DeleteStaffSignature)
         ];
 
         private readonly FakeServices _service = new();

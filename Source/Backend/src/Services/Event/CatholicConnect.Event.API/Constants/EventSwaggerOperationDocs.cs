@@ -13,6 +13,21 @@ namespace CatholicConnect.Event.API.Constants
         public const string EventControllerDescription = "Endpoints for Event operations.";
 
         /// <summary>
+        /// Swagger text of SessionController.
+        /// </summary>
+        public static class Session
+        {
+            /// <summary>Description of SessionController.</summary>
+            public const string ControllerDescription = "Ends the session of an Event portal user or a participant.";
+
+            /// <summary>Summary of SignOut.</summary>
+            public const string SignOutSummary = "Sign out";
+
+            /// <summary>Description of SignOut.</summary>
+            public const string SignOutDescription = "Puts the token of the request on the deny list, so a copy of it is refused with 401 from now on.";
+        }
+
+        /// <summary>
         /// Swagger text of AuthenticationController.
         /// </summary>
         public static class Authentication
@@ -696,6 +711,12 @@ namespace CatholicConnect.Event.API.Constants
             /// <summary>Description of SignIn.</summary>
             public const string SignInDescription = "Checks the e-mail and password of a participant and returns a participant token.";
 
+            /// <summary>Summary of GetCaptcha.</summary>
+            public const string GetCaptchaSummary = "Get a captcha";
+
+            /// <summary>Description of GetCaptcha.</summary>
+            public const string GetCaptchaDescription = "Makes a new image captcha for the sign-up form and returns its identifier and the image (a data address); the sign-up sends the identifier and the typed characters back, and a captcha can be tried once and expires after a few minutes.";
+
             /// <summary>Summary of GetProfile.</summary>
             public const string GetProfileSummary = "Get my profile";
 
@@ -1124,6 +1145,21 @@ namespace CatholicConnect.Event.API.Constants
 
             /// <summary>Description of SaveTaskOrder.</summary>
             public const string SaveTaskOrderDescription = "Saves the order of the pending tasks; the list must hold every pending task of the event once.";
+        }
+
+        /// <summary>
+        /// Swagger text of ParticipantDirectoryController.
+        /// </summary>
+        public static class ParticipantDirectory
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The participants of the organization: the self-registered accounts that booked one of its events (read only).";
+
+            /// <summary>Summary of GetParticipants.</summary>
+            public const string GetParticipantsSummary = "Get the participants";
+
+            /// <summary>Description of GetParticipants.</summary>
+            public const string GetParticipantsDescription = "Returns one page of the participant accounts that booked an event of the organization, with search and sort; a password is never returned.";
         }
 
         /// <summary>

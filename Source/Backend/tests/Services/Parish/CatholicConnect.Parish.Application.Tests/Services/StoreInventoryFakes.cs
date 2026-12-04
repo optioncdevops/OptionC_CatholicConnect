@@ -160,6 +160,15 @@ namespace CatholicConnect.Parish.Application.Tests.Services
             return Task.FromResult(Outcome);
         }
 
+        /// <summary>Records StockInBulkAsync.</summary>
+        /// <param name="input">The argument.</param>
+        /// <returns>The configured outcome.</returns>
+        public Task<StoreStockPostResult> StockInBulkAsync(StoreBulkStockInDTO input)
+        {
+            Record(nameof(StockInBulkAsync), input);
+            return Task.FromResult(Outcome);
+        }
+
         /// <summary>Records AdjustBulkAsync.</summary>
         /// <param name="input">The argument.</param>
         /// <returns>The configured outcome.</returns>
