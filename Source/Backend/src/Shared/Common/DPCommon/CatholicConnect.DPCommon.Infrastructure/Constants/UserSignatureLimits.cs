@@ -17,7 +17,7 @@ namespace CatholicConnect.DPCommon.Infrastructure.Constants
     }
 
     /// <summary>
-    /// Limits of the signature upload of a sign-in account (dbo.UserDetails.SignatureFileName, script 674), shared by the validators and the repository.
+    /// Limits of the signature upload of a sign-in account (dbo.UserDetails.SignatureFileName, script 691), shared by the validators and the repository.
     /// </summary>
     public static class UserSignatureLimits
     {

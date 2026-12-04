@@ -1,9 +1,8 @@
 import type { TableState } from '@app/components/dataTable'
 import { emptyToUndefined, toNumberOrUndefined, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
-  StoreAdjustmentFormValues, StoreAdjustmentInput, StoreBulkAdjustmentFormValues, StoreBulkAdjustmentInput, StoreInventoryPrintState, StoreInventoryTab, StoreLowStockQuery, StoreMovementReportQuery,
-  StoreReversalFormValues, StoreReversalInput, StoreStaffTab, StoreStockBalanceQuery, StoreStockBalanceRow, StoreStockInFormValues, StoreStockInInput, StoreStockItemOption, StoreStockMovementQuery,
-  StoreStockOutFormValues, StoreStockOutInput,
+  StoreBulkAdjustmentFormValues, StoreBulkAdjustmentInput, StoreInventoryPrintState, StoreInventoryTab, StoreLowStockQuery, StoreMovementReportQuery,
+  StoreReversalFormValues, StoreReversalInput, StoreStaffTab, StoreStockBalanceQuery, StoreStockBalanceRow, StoreBulkStockInFormValues, StoreBulkStockInInput, StoreStockItemOption, StoreStockMovementQuery,
 } from '../types/VirtualStore.types'
 import { STORE_MOVEMENT_TYPE, STORE_SOURCE, STORE_STOCK_OUT_REASON } from '../validators/VirtualStore.validator'
 
@@ -13,8 +12,7 @@ import { STORE_MOVEMENT_TYPE, STORE_SOURCE, STORE_STOCK_OUT_REASON } from '../va
 export const STORE_INVENTORY_TABS: readonly { key: StoreInventoryTab; id: string; label: string }[] = Object.freeze([
   { key: 'balance', id: 'tabStoreInventoryBalance', label: 'Stock Balance' },
   { key: 'stockIn', id: 'tabStoreInventoryStockIn', label: 'Stock In' },
-  { key: 'stockOut', id: 'tabStoreInventoryStockOut', label: 'Stock Out' },
-  { key: 'adjustments', id: 'tabStoreInventoryAdjustments', label: 'Adjustments' },
+  { key: 'adjustments', id: 'tabStoreInventoryAdjustments', label: 'Stock Adjustment' },
   { key: 'history', id: 'tabStoreInventoryHistory', label: 'Stock History' },
   { key: 'report', id: 'tabStoreInventoryReport', label: 'Movement Report' },
   { key: 'lowStock', id: 'tabStoreInventoryLowStock', label: 'Low Stock' },
@@ -188,42 +186,15 @@ export const toMovementReportQuery = (filters: StoreReportFilters, state: TableS
 /** The words of an item option of the item select. */
 export const stockItemOptionLabel = (option: StoreStockItemOption): string => `${option.code ? `${option.code} - ` : ''}${option.name} (${String(option.quantity)}${option.unitName ? ` ${option.unitName}` : ''})`
 
-/** An empty Stock In form, for an item when one is known. */
-export const emptyStockIn = (itemId?: number): StoreStockInFormValues => ({ itemId: itemId === undefined ? '' : String(itemId), quantity: '', sourceType: '', movementDate: '', reference: '', notes: '' })
+/** An empty Stock In grid. */
+export const emptyBulkStockIn = (): StoreBulkStockInFormValues => ({ received: {}, sourceType: '', movementDate: '', reference: '', notes: '' })
 
-/** An empty Stock Out form. */
-export const emptyStockOut = (itemId?: number): StoreStockOutFormValues => ({ itemId: itemId === undefined ? '' : String(itemId), quantity: '', reasonCode: '', movementDate: '', reference: '', notes: '' })
-
-/** An empty Adjustment form. */
-export const emptyAdjustment = (itemId?: number): StoreAdjustmentFormValues => ({ itemId: itemId === undefined ? '' : String(itemId), countedQuantity: '', reason: '', movementDate: '', reference: '', notes: '' })
-
-/** The body of a Stock In. */
-export const toStockInInput = (v: StoreStockInFormValues, idempotencyKey: string): StoreStockInInput => ({
-  itemId: toPositiveInt(v.itemId) ?? 0,
-  quantity: toNumberOrUndefined(v.quantity) ?? 0,
+/** The body of a Stock In grid: the items that were filled in, in the order of their ids. */
+export const toBulkStockInInput = (v: StoreBulkStockInFormValues, idempotencyKey: string): StoreBulkStockInInput => ({
+  rows: Object.entries(v.received)
+    .filter(([, quantity]) => quantity.trim() !== '')
+    .map(([itemId, quantity]) => ({ itemId: toPositiveInt(itemId) ?? 0, quantity: toNumberOrUndefined(quantity) ?? 0 })),
   sourceType: toPositiveInt(v.sourceType) ?? 0,
-  movementDate: emptyToUndefined(v.movementDate),
-  reference: emptyToUndefined(v.reference.trim()),
-  notes: emptyToUndefined(v.notes.trim()),
-  idempotencyKey,
-})
-
-/** The body of a Stock Out. */
-export const toStockOutInput = (v: StoreStockOutFormValues, idempotencyKey: string): StoreStockOutInput => ({
-  itemId: toPositiveInt(v.itemId) ?? 0,
-  quantity: toNumberOrUndefined(v.quantity) ?? 0,
-  reasonCode: toPositiveInt(v.reasonCode) ?? 0,
-  movementDate: emptyToUndefined(v.movementDate),
-  reference: emptyToUndefined(v.reference.trim()),
-  notes: emptyToUndefined(v.notes.trim()),
-  idempotencyKey,
-})
-
-/** The body of an Adjustment. */
-export const toAdjustmentInput = (v: StoreAdjustmentFormValues, idempotencyKey: string): StoreAdjustmentInput => ({
-  itemId: toPositiveInt(v.itemId) ?? 0,
-  countedQuantity: toNumberOrUndefined(v.countedQuantity) ?? 0,
-  reason: v.reason.trim(),
   movementDate: emptyToUndefined(v.movementDate),
   reference: emptyToUndefined(v.reference.trim()),
   notes: emptyToUndefined(v.notes.trim()),
@@ -232,18 +203,29 @@ export const toAdjustmentInput = (v: StoreAdjustmentFormValues, idempotencyKey: 
 
 /** The grid of the bulk adjustment: one empty count for each listed item. */
 export const adjustmentGridValues = (rows: StoreStockBalanceRow[]): StoreBulkAdjustmentFormValues => ({
-  rows: rows.map((row) => ({ itemId: row.id, name: row.name, current: row.quantity, counted: '' })),
-  reason: '',
+  rows: rows.map((row) => ({ itemId: row.id, name: row.name, current: row.quantity, counted: '', reason: '' })),
 })
 
-/** The body of a bulk adjustment: the rows that were filled in and differ from the current quantity. */
+/** The body of a bulk adjustment: the rows that were filled in and differ from the current quantity, each with its own reason. */
 export const toBulkAdjustmentInput = (v: StoreBulkAdjustmentFormValues, idempotencyKey: string): StoreBulkAdjustmentInput => ({
   rows: v.rows
     .filter((row) => row.counted !== '' && toNumberOrUndefined(row.counted) !== row.current)
-    .map((row) => ({ itemId: row.itemId, countedQuantity: toNumberOrUndefined(row.counted) ?? 0 })),
-  reason: v.reason.trim(),
+    .map((row) => ({ itemId: row.itemId, countedQuantity: toNumberOrUndefined(row.counted) ?? 0, reason: row.reason.trim() })),
   idempotencyKey,
 })
+
+/** The difference an adjustment makes (adjusted stock minus current stock), or `undefined` while the adjusted stock is empty or not a number. */
+export const adjustmentDifference = (adjusted: string, current: number): number | undefined => {
+  const counted = toNumberOrUndefined(adjusted)
+  return counted === undefined ? undefined : counted - current
+}
+
+/** The difference as the grid shows it: `+5`, `-2`, `0`, or `-` while nothing is entered. */
+export const adjustmentDifferenceText = (adjusted: string, current: number): string => {
+  const difference = adjustmentDifference(adjusted, current)
+  if (difference === undefined) return '-'
+  return difference > 0 ? `+${String(difference)}` : String(difference)
+}
 
 /** The body of a Reversal. */
 export const toReversalInput = (movementId: number, v: StoreReversalFormValues, idempotencyKey: string): StoreReversalInput => ({ movementId, reason: v.reason.trim(), idempotencyKey })

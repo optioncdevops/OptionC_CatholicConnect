@@ -4,8 +4,8 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTablePagination } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { DatePicker, Select } from '@app/components/formControls'
-import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, EmptyState, Icon, PrimaryCard, Skeleton } from '@app/components/ui'
+import { FilterBar, PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
+import { Alert, Button, EmptyState, Icon, SecondaryCard, Skeleton } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { todayIsoDate } from '@app/utilities/dateFormat'
@@ -65,6 +65,7 @@ export default function FeedbackListPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      <PagePanel>
       <Show when={pickerError}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(pickerError)}</Alert>
       </Show>
@@ -121,7 +122,7 @@ export default function FeedbackListPage() {
       <Show when={summary.error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(summary.error)}</Alert>
       </Show>
-      <PrimaryCard id="cardDonorFeedback" title="Donor Feedback">
+      <SecondaryCard id="cardDonorFeedback" title="Donor Feedback">
         <Stack gap={3}>
           <Show when={summary.isLoading}>
             <Skeleton height="lg" />
@@ -140,7 +141,8 @@ export default function FeedbackListPage() {
             <Skeleton height="sm" />
           </Show>
         </Stack>
-      </PrimaryCard>
+      </SecondaryCard>
+      </PagePanel>
     </Stack>
   )
   //#endregion

@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react'
-import { ArrowLeft } from '@app/components/icons/fontAwesome'
+import { ArrowLeft, HandCoins, UserRound } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
+import { FormPanel, FormPanelSection } from '@app/components/form/FormPanel'
 import { Fact, Grid, Heading, PageHeader, Row, Show, Stack } from '@app/components/layout'
-import { Alert, Avatar, Button, Icon, PageSpinner, PrimaryCard } from '@app/components/ui'
+import { Alert, Avatar, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { formatDate } from '@app/utilities/dateFormat'
 import { formatMoney } from '@app/utilities/money'
@@ -74,41 +75,45 @@ export default function DonorDonationsPage() {
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
-      {donor && (
-        <PrimaryCard title="Donor Info">
-          <Stack gap={4}>
-            <Row gap={4}>
-              <Avatar name={name} src={photoUrl} size="lg" />
-              <Heading id="txtDonorName" level={3}>{name}</Heading>
-            </Row>
-            <Grid cols={3}>
-              <Fact id="txtDonorEmail" label="Email" value={donor.email} />
-              <Fact id="txtDonorPhoneNumber" label="Phone Number" value={formatPhoneDisplay(donor.phoneNumber)} />
-              <Fact id="txtDonorAddress1" label="Address 1" value={donor.physicalAddress1} />
-              <Fact id="txtDonorAddress2" label="Address 2" value={donor.physicalAddress2} />
-              <Fact id="txtDonorCity" label="City" value={donor.physicalCity} />
-              <Fact id="txtDonorState" label="State" value={donor.physicalStateName} />
-              <Fact id="txtDonorZipCode" label="Zip Code" value={donor.physicalZipCode} />
-              <Fact id="txtDonorCountry" label="Country" value={donor.physicalCountryName} />
-            </Grid>
+      <FormPanel>
+        {donor && (
+          <FormPanelSection id="sectionDonorInfo" title="Donor Info" icon={<Icon as={UserRound} />}>
+            <Stack gap={4}>
+              <Row gap={4}>
+                <Avatar name={name} src={photoUrl} size="lg" />
+                <Heading id="txtDonorName" level={3}>{name}</Heading>
+              </Row>
+              <Grid cols={3}>
+                <Fact id="txtDonorEmail" label="Email" value={donor.email} />
+                <Fact id="txtDonorPhoneNumber" label="Phone Number" value={formatPhoneDisplay(donor.phoneNumber)} />
+                <Fact id="txtDonorAddress1" label="Address 1" value={donor.physicalAddress1} />
+                <Fact id="txtDonorAddress2" label="Address 2" value={donor.physicalAddress2} />
+                <Fact id="txtDonorCity" label="City" value={donor.physicalCity} />
+                <Fact id="txtDonorState" label="State" value={donor.physicalStateName} />
+                <Fact id="txtDonorZipCode" label="Zip Code" value={donor.physicalZipCode} />
+                <Fact id="txtDonorCountry" label="Country" value={donor.physicalCountryName} />
+              </Grid>
+            </Stack>
+          </FormPanelSection>
+        )}
+        <FormPanelSection id="sectionDonationDetails" title="Donation Details" icon={<Icon as={HandCoins} />}>
+          <Stack gap={3}>
+            <DataTable
+              id="tblDonorDonations"
+              level="tertiary"
+              columns={columns}
+              data={data?.donations.items ?? []}
+              getRowId={donationRowKey}
+              loading={isLoading || isFetching}
+              searchable={false}
+              exportFileName="donor-donations"
+              emptyTitle="No Donations Found"
+              server={{ total: data?.donations.totalCount ?? 0, state, onStateChange: setState }}
+            />
+            <DonationTotal id="txtTotalDonorDonations" label="Total" amount={data?.donations.totalAmount} />
           </Stack>
-        </PrimaryCard>
-      )}
-      <Stack gap={4}>
-        <Heading level={3}>Donation Details</Heading>
-        <DataTable
-          id="tblDonorDonations"
-          columns={columns}
-          data={data?.donations.items ?? []}
-          getRowId={donationRowKey}
-          loading={isLoading || isFetching}
-          searchable={false}
-          exportFileName="donor-donations"
-          emptyTitle="No Donations Found"
-          server={{ total: data?.donations.totalCount ?? 0, state, onStateChange: setState }}
-        />
-        <DonationTotal id="txtTotalDonorDonations" label="Total" amount={data?.donations.totalAmount} />
-      </Stack>
+        </FormPanelSection>
+      </FormPanel>
     </Stack>
   )
   //#endregion

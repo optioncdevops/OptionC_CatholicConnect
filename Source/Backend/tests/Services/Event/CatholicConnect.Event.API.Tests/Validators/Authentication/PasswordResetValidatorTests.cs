@@ -32,6 +32,42 @@ namespace CatholicConnect.Event.API.Tests.Validators.Authentication
             Assert.Contains(result.Errors, error => error.ErrorMessage == EventMessages.EmailTooLong);
         }
 
+        /// <summary>Builds a well-formed address of exactly the given length: a 64-character local part and domain labels of at most 63 characters (D64).</summary>
+        private static string EmailOfLength(int length)
+        {
+            string local = new('a', 64);
+            int domainLength = length - local.Length - 1;
+            var labels = new List<string>();
+            while (domainLength > 63 + 1 + 2)
+            {
+                labels.Add(new string('b', 63));
+                domainLength -= 64;
+            }
+
+            labels.Add(new string('c', domainLength));
+            return local + "@" + string.Join('.', labels);
+        }
+
+        [Fact]
+        public void ForgotPassword_EmailOf254Characters_IsValid()
+        {
+            string email = EmailOfLength(AuthenticationLimits.EmailAddressMaxLength);
+
+            Assert.Equal(AuthenticationLimits.EmailAddressMaxLength, email.Length);
+            Assert.True(new ForgotPasswordDTOValidator().Validate(new ForgotPasswordDTO { Email = email }).IsValid);
+        }
+
+        [Fact]
+        public void ForgotPassword_EmailOf255Characters_FailsWithEmailTooLong()
+        {
+            string email = EmailOfLength(AuthenticationLimits.EmailAddressMaxLength + 1);
+
+            var result = new ForgotPasswordDTOValidator().Validate(new ForgotPasswordDTO { Email = email });
+
+            Assert.Equal(AuthenticationLimits.EmailAddressMaxLength + 1, email.Length);
+            Assert.Contains(result.Errors, error => error.ErrorMessage == EventMessages.EmailTooLong);
+        }
+
         [Fact]
         public void ResetPassword_ValidInput_IsValid()
         {

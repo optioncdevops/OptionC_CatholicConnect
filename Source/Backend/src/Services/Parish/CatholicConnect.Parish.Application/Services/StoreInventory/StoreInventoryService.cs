@@ -870,6 +870,55 @@ namespace CatholicConnect.Parish.Application.Services.StoreInventory
         }
 
         /// <summary>
+        /// Posts the Stock In of many items in one transaction.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Save the Stock In grid.
+        /// Request Flow: StoreInventoryController.SaveBulkStockIn() -> StoreInventoryService.SaveBulkStockInAsync() -> IStoreInventoryRepository.StockInBulkAsync().
+        /// Validation Details: StoreBulkStockInDTOValidator ran before the action (one to 200 different items, each quantity 1 to 99,999, a source of 1 or 2); the request must carry a user.
+        /// Business Logic: One Stock In movement for each item in one transaction, all or none; answers how many items were stocked in: "{n} Items Stocked In Successfully."; maps a refusal (StoreItemService.MapRefusal).
+        /// Repository Interaction: Calls IStoreInventoryRepository.StockInBulkAsync().
+        /// Response Details: Created with the message; UnAuthorized; Conflict (an item is archived); UnprocessableEntity (a quantity, the source or the day is not valid); InternalServerError (logged).
+        /// </remarks>
+        /// <param name="input">The rows, source, day, reference, notes and key.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        public async Task<ResultArgs> SaveBulkStockInAsync(StoreBulkStockInDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else
+                {
+                    var outcome = await repository.StockInBulkAsync(input);
+                    if (outcome.Result > 0)
+                    {
+                        result.StatusCode = ErrorCodes.Created;
+                        result.StatusMessage = string.Format(CultureInfo.InvariantCulture, ParishMessages.StoreStockBulkStockedIn, outcome.Result);
+                        result.ResultData = outcome;
+                    }
+                    else
+                    {
+                        (result.StatusCode, result.StatusMessage) = outcome.Result == 0 ? (ErrorCodes.UnprocessableEntity, ParishMessages.StoreStockNotAdjusted) : StoreItemService.MapRefusal((StoreSaveStatus)outcome.Result);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, ParishLogMessages.SaveStoreInventoryFailed, userContext.ParishId, userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
         /// Posts the adjustments of many items in one transaction.
         /// </summary>
         /// <remarks>

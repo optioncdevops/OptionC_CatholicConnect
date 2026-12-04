@@ -8,10 +8,28 @@
       "port": 5184
     },
     {
+      "name": "event-web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "Source/Frontend/event", "run", "dev", "--", "--no-open"],
+      "port": 5185
+    },
+    {
       "name": "parish-api",
       "runtimeExecutable": "dotnet",
       "runtimeArgs": ["run", "--project", "Source/Backend/src/Services/Parish/CatholicConnect.Parish.API", "--launch-profile", "https"],
       "port": 5084
+    },
+    {
+      "name": "event-api",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": ["run", "--project", "Source/Backend/src/Services/Event/CatholicConnect.Event.API", "--launch-profile", "http"],
+      "port": 5085
+    },
+    {
+      "name": "gateway-https",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": ["run", "--project", "Source/Backend/src/Gateway/CatholicConnect.Gateway", "--launch-profile", "https"],
+      "port": 5080
     },
     {
       "name": "gateway",

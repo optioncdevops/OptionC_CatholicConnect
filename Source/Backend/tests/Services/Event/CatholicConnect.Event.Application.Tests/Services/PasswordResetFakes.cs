@@ -96,3 +96,28 @@ namespace CatholicConnect.Event.Application.Tests.Services
         }
     }
 }
+
+namespace CatholicConnect.Event.Application.Tests.Services
+{
+    /// <summary>
+    /// Hand-written fake of IBackgroundMailOutbox: keeps the queued mails so a test can read them; never sends anything.
+    /// </summary>
+    public sealed class FakeBackgroundMailOutbox: IBackgroundMailOutbox
+    {
+        /// <summary>Gets the mails queued, in order.</summary>
+        public List<QueuedMail> Queued { get; } = [];
+
+        /// <summary>Gets the number of mails queued.</summary>
+        public int Mails => Queued.Count;
+
+        /// <summary>Gets the last mail queued.</summary>
+        public QueuedMail? Last => Queued.Count == 0 ? null : Queued[^1];
+
+        /// <summary>Records the mail.</summary>
+        /// <param name="mail">The mail to send.</param>
+        public void Enqueue(QueuedMail mail)
+        {
+            Queued.Add(mail);
+        }
+    }
+}

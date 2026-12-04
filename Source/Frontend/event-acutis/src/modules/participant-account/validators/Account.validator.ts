@@ -11,6 +11,7 @@ export const ACCOUNT_FIELD_LIMITS = Object.freeze({
   city: 50,
   zipCode: 10,
   code: 6,
+  captchaAnswer: 10,
 } as const)
 
 /** The genders of the API as the form holds them (text): 1 Male, 2 Female, 3 Other. */
@@ -49,6 +50,7 @@ export const ACCOUNT_MESSAGES = Object.freeze({
   zipCodeTooLong: 'Zip Code Must Be At Most 10 Characters.',
   zipCodeInvalid: 'Enter A Valid Zip Code.',
   codeRequired: 'Verification Code Is Required.',
+  captchaRequired: 'Type The Characters Of The Image.',
   codeInvalid: 'Verification Code Must Be Six Digits.',
 } as const)
 
@@ -72,7 +74,7 @@ export const signInSchema = z.object({
 
 /**
  * Form rules of the sign-up form, a preview of the API validator with the same texts. `today` is today's date (`yyyy-MM-dd`, from the shared
- * converter): a date of birth must be before it. The API also refuses an e-mail that already has an account.
+ * converter): a date of birth must be before it. The captcha answer (the characters of the image) must be typed. The API also refuses an e-mail that already has an account.
  */
 export const signUpSchema = (today: string) =>
   z
@@ -92,6 +94,7 @@ export const signUpSchema = (today: string) =>
       countryId: z.string(),
       stateId: z.string(),
       zipCode: z.string().trim().max(ACCOUNT_FIELD_LIMITS.zipCode, ACCOUNT_MESSAGES.zipCodeTooLong).refine((value) => value === '' || ZIP_PATTERN.test(value), ACCOUNT_MESSAGES.zipCodeInvalid),
+      captchaAnswer: z.string().trim().min(1, ACCOUNT_MESSAGES.captchaRequired).max(ACCOUNT_FIELD_LIMITS.captchaAnswer, ACCOUNT_MESSAGES.captchaRequired),
     })
     .refine((v) => v.confirmPassword === v.password, { path: ['confirmPassword'], message: ACCOUNT_MESSAGES.passwordsDoNotMatch })
 

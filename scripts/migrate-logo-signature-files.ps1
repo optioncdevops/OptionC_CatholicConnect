@@ -1,13 +1,13 @@
 <#
 .SYNOPSIS
-    One-time file move for "one signature per account" and "one logo per organisation" (owner decision 2026-12-02, database scripts 674 to 678).
+    One-time file move for "one signature per account" and "one logo per organisation" (owner decision 2026-12-02, database scripts 691 to 695).
 
 .DESCRIPTION
     Every app uses one common document folder (ApplicationFilePath:Doc_BasePath, the same value in every service of an environment), and each service keeps
     its files in its own portal folder under it (FilePortalFolder: ParishAcutis, DPCommon for Diocese and Parish, Event, Donor, Congregation, EventAcutis).
-    Run once per environment, after scripts 674 to 678 have been applied. It copies, under that common folder:
+    Run once per environment, after scripts 691 to 695 have been applied. It copies, under that common folder:
       1. the pastor signatures      DPCommon\Priests\Signatures\*   ->  DPCommon\Users\Signatures\
-         (script 674 moved their names from Diocese.Person.SignatureFileName to dbo.UserDetails.SignatureFileName; the APIs now read Users\Signatures)
+         (script 691 moved their names from Diocese.Person.SignatureFileName to dbo.UserDetails.SignatureFileName; the APIs now read Users\Signatures)
       2. the Parish Acutis logos    ParishAcutis\Dioceses\Logos\*   ->  DPCommon\Dioceses\Logos\
                                     ParishAcutis\Parishes\Logos\*   ->  DPCommon\Parishes\Logos\
          (Parish Acutis now keeps the diocese and parish logos in the DPCommon portal folder)

@@ -90,7 +90,7 @@ const RadioInner = <TFieldValues extends FieldValues = FieldValues>({
         <label
           htmlFor={inputId}
           className={cn(
-            "inline-flex items-start gap-2",
+            "inline-flex items-center gap-2",
             disabled ? themeChoiceLabelDisabledClass : "cursor-pointer",
           )}
         >
@@ -101,7 +101,6 @@ const RadioInner = <TFieldValues extends FieldValues = FieldValues>({
             className={cn(
               themeChoiceInputRadioClass,
               disabled && themeChoiceInputDisabledClass,
-              "mt-0.5",
               mergedError && themeChoiceInputErrorClass,
             )}
             checked={isChecked}

@@ -209,7 +209,7 @@ export function FormAddressLines<T extends FieldValues>({ control, name1, name2,
 //#endregion
 
 //#region Choices
-export function FormSelect<T extends FieldValues>({ control, name, id, label, hint, options, placeholder, required, disabled, onSearch, searchable = true, clearable = true }: Bind<T> & {
+export function FormSelect<T extends FieldValues>({ control, name, id, label, hint, options, placeholder, required, disabled, onSearch, searchable = true, clearable = true, searchPlaceholder, allowCreate, canCreate, createLabel, onCreate, createOnExactMatch, loading, loadError }: Bind<T> & {
   id?: string
   label: string
   hint?: string
@@ -223,6 +223,15 @@ export function FormSelect<T extends FieldValues>({ control, name, id, label, hi
   loading?: boolean
   searchable?: boolean
   clearable?: boolean
+  searchPlaceholder?: string
+  /** Inline creation (off by default; needs `canCreate` and `onCreate` too): an "Add New" action at the foot of the menu. `onCreate(searchText)` runs the page's create workflow and then sets the field to the new record. */
+  allowCreate?: boolean
+  canCreate?: boolean
+  createLabel?: string
+  onCreate?: (searchText: string) => void
+  createOnExactMatch?: boolean
+  /** The text of a failed options fetch; the menu shows it instead of the empty state. */
+  loadError?: string
 }) {
   const readOnly = useFormReadOnly()
   return (
@@ -230,6 +239,7 @@ export function FormSelect<T extends FieldValues>({ control, name, id, label, hi
       <RequiredReporter control={control} name={name} required={required} />
     <Controller control={control} name={name} render={({ field, fieldState }) => (
       <Dropdown name={id ?? field.name} label={label} infoTooltip={hint} options={toDropdownOptions(options)} placeholder={placeholder} required={required} disabled={disabled || readOnly} searchable={searchable} clearable={clearable}
+        searchPlaceholder={searchPlaceholder} allowCreate={allowCreate} canCreate={canCreate} createLabel={createLabel} onCreate={onCreate} createOnExactMatch={createOnExactMatch} loading={loading} loadError={loadError}
         onSearchChange={onSearch} autoSelectSingleOption={false} value={(field.value as string | null | undefined) ?? ''} onValueChange={(value) => { field.onChange(value ?? '') }} error={fieldState.error?.message} />
     )} />
     </>

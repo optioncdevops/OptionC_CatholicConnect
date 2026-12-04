@@ -2145,6 +2145,9 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>A movement was reversed.</summary>
         public const string StoreMovementReversed = "Movement Reversed Successfully.";
 
+        /// <summary>The count of the items a Stock In grid stocked in: {0} the number.</summary>
+        public static readonly System.Text.CompositeFormat StoreStockBulkStockedIn = System.Text.CompositeFormat.Parse("{0} Items Stocked In Successfully.");
+
         /// <summary>The count of the items a bulk adjustment changed: {0} the number.</summary>
         public static readonly System.Text.CompositeFormat StoreStockBulkAdjusted = System.Text.CompositeFormat.Parse("{0} Items Adjusted Successfully.");
 

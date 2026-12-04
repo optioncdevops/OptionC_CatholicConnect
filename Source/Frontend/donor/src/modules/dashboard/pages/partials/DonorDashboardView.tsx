@@ -139,10 +139,10 @@ export function DonorDashboardView({ pageTitle }: DonorDashboardViewProps) {
       </Show>
       <CardGrid>
         <Show when={totals} fallback={<><CardCell span="3"><Skeleton height="lg" /></CardCell><CardCell span="3"><Skeleton height="lg" /></CardCell><CardCell span="3"><Skeleton height="lg" /></CardCell><CardCell span="3"><Skeleton height="lg" /></CardCell></>}>
-          <DashboardKpi span="3" id="cardAmountDonated" label="Amount Donated" value={formatMoney(totals?.yearToDateAmount)} hint="Year To Date" fact={{ label: 'Overall', value: formatMoney(totals?.overallAmount) }} icon={<Icon as={DollarSign} size="lg" />} />
-          <DashboardKpi span="3" id="cardGiftsDonated" label="Gifts Donated" value={formatCount(totals?.giftQuantity)} hint="Gifts Count" fact={{ label: 'Estimated Amount', value: formatMoney(totals?.giftAmount) }} icon={<Icon as={Gift} size="lg" />} />
-          <DashboardKpi span="3" id="lnkActiveEvents" label="Active Events" value={formatCount(totals?.activeEventCount)} hint="Overall" to={DASHBOARD_PATHS.events} icon={<Icon as={CalendarDays} size="lg" />} />
-          <DashboardKpi span="3" id="lnkCommitments" label="Commitments" value={formatCount(totals?.commitmentCount)} hint="Overall" to={DASHBOARD_PATHS.myCommitments} icon={<Icon as={ClipboardList} size="lg" />} />
+          <DashboardKpi span="3" tone="success" id="cardAmountDonated" label="Amount Donated" value={formatMoney(totals?.yearToDateAmount)} hint="Year To Date" fact={{ label: 'Overall', value: formatMoney(totals?.overallAmount) }} icon={<Icon as={DollarSign} size="lg" />} />
+          <DashboardKpi span="3" tone="secondary" id="cardGiftsDonated" label="Gifts Donated" value={formatCount(totals?.giftQuantity)} hint="Gifts Count" fact={{ label: 'Estimated Amount', value: formatMoney(totals?.giftAmount) }} icon={<Icon as={Gift} size="lg" />} />
+          <DashboardKpi span="3" tone="primary" id="lnkActiveEvents" label="Active Events" value={formatCount(totals?.activeEventCount)} hint="Overall" to={DASHBOARD_PATHS.events} icon={<Icon as={CalendarDays} size="lg" />} />
+          <DashboardKpi span="3" tone="warning" id="lnkCommitments" label="Commitments" value={formatCount(totals?.commitmentCount)} hint="Overall" to={DASHBOARD_PATHS.myCommitments} icon={<Icon as={ClipboardList} size="lg" />} />
         </Show>
         <CardCell span="7">
           <Card

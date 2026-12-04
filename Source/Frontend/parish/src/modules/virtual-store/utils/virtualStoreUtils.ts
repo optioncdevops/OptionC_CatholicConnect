@@ -57,7 +57,7 @@ export const STORE_QUANTITY_MODE_OPTIONS: readonly { value: string; label: strin
 export const STORE_CATALOG_PAGE_SIZE = 24
 
 /** The page the print page goes back to, and the path of the list. */
-export const STORE_PATHS = Object.freeze({ list: '/virtual-store', print: '/store-item-print', announcement: '/add-announcement', settingsRights: '/virtual-store/settings' } as const)
+export const STORE_PATHS = Object.freeze({ list: '/virtual-store', itemDetails: '/store-item-details', print: '/store-item-print', announcement: '/add-announcement', settingsRights: '/virtual-store/settings' } as const)
 
 /** The sub-tabs of the Store Settings tab, in order: the store itself, the orders and delivery, the sales and the online payment with the merchant account. */
 export const STORE_SETTINGS_TABS: readonly { key: StoreSettingsSubTab; id: string; label: string }[] = Object.freeze([

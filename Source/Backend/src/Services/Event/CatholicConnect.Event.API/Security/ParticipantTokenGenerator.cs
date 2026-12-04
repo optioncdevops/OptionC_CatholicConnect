@@ -40,6 +40,7 @@ namespace CatholicConnect.Event.API.Security
                 SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(Encoding.ASCII.GetBytes(setting.SecurityKey)), SecurityAlgorithms.HmacSha256),
                 Subject = new ClaimsIdentity(
                 [
+                    new Claim(Microsoft.IdentityModel.JsonWebTokens.JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString("N")),
                     new Claim(SessionField.UserId, ConversionHelper.ToText(participant.Id)),
                     new Claim(SessionField.UserName, participant.Email),
                     new Claim(SessionField.Email, participant.Email),

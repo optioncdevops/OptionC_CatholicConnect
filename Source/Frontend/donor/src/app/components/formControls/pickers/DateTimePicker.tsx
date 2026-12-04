@@ -296,7 +296,7 @@ const DateTimePickerInner: React.FC<DateTimePickerInnerProps> = ({
                   ? "text-foreground"
                   : error
                     ? "text-danger-500"
-                    : "text-secondary-400",
+                    : "text-fg-subtle",
             )}
           >
             {displayText}
@@ -307,7 +307,7 @@ const DateTimePickerInner: React.FC<DateTimePickerInnerProps> = ({
                 role="button"
                 tabIndex={-1}
                 aria-label="Clear date and time"
-                className="inline-flex h-5 w-5 items-center justify-center rounded-full text-secondary-400 transition-colors hover:bg-secondary-100 hover:text-secondary-600"
+                className="inline-flex h-5 w-5 items-center justify-center rounded-full text-fg-subtle transition-colors hover:bg-primary-50 hover:text-fg"
                 onClick={(e) => {
                   e.stopPropagation();
                   handleClear();

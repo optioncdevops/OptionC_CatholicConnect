@@ -188,7 +188,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.Sacrament
         /// <summary>Gets or sets the media type of the logo (image/png or image/jpeg), or null.</summary>
         public string? LogoContentType { get; set; }
 
-        /// <summary>Gets or sets the stored file name of the parish priest's signature (dbo.UserDetails.SignatureFileName, script 678), or null; read by the service
+        /// <summary>Gets or sets the stored file name of the parish priest's signature (dbo.UserDetails.SignatureFileName, script 695), or null; read by the service
         /// only, never sent to the browser.</summary>
         [JsonIgnore]
         public string? PastorSignatureFileName { get; set; }

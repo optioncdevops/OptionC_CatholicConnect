@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Text } from '@app/components/layout'
-import { CardCell, CardLink, KpiCard, type CardSpan } from '@app/components/workspace'
+import { CardCell, CardLink, KpiCard, type CardSpan, type KpiTone } from '@app/components/workspace'
 
 export interface DashboardKpiProps {
   /** Id of the card (`cardFundsRaised`). */
@@ -18,10 +18,12 @@ export interface DashboardKpiProps {
   zero?: boolean
   icon: ReactNode
   span?: CardSpan
+  /** The soft colour of the card, chosen for what the figure means (money in: success; people and events: primary; a ratio: info; something time-bound: warning). */
+  tone?: KpiTone
 }
 
 /** One headline count as a card of the card grid (the Diocese count-card pattern): the label, the figure and one icon, the period and the second figure on the left of the bottom line, View All on the right. */
-export function DashboardKpi({ id, label, value, hint, fact, to, zero, icon, span = '4' }: DashboardKpiProps) {
+export function DashboardKpi({ id, label, value, hint, fact, to, zero, icon, span = '4', tone }: DashboardKpiProps) {
   //#region Render
   const note = [hint ?? '', fact ? `${fact.label}: ${fact.value}` : ''].filter((part) => part !== '').join(' · ')
   return (
@@ -32,10 +34,11 @@ export function DashboardKpi({ id, label, value, hint, fact, to, zero, icon, spa
         value={value}
         zero={zero}
         icon={icon}
+        tone={tone}
         actions={note === '' && !to ? undefined : (
           <>
             <Text tone="muted" size="sm">{note}</Text>
-            {to ? <CardLink id={`lnkViewAll${id.replace(/^card|^lnk/, '')}`} to={to} arrow description={`View all ${label.toLowerCase()}`}>View All</CardLink> : null}
+            {to ? <CardLink id={`lnkViewAll${id.replace(/^card|^lnk/, '')}`} to={to} arrow outline description={`View all ${label.toLowerCase()}`}>View All</CardLink> : null}
           </>
         )}
       />

@@ -249,6 +249,7 @@ namespace CatholicConnect.Event.Application.Tests.Services.Contact
         [Theory]
         [InlineData(1, ErrorCodes.Success, ErrorMessages.DeleteSuccess)]
         [InlineData(0, ErrorCodes.NotFound, ErrorMessages.NoRecordFound)]
+        [InlineData(-4, ErrorCodes.Conflict, EventMessages.ContactInUse)]
         public async Task DeleteContactAsync_Outcome_ReturnsTheMappedAnswer(int outcome, long statusCode, string message)
         {
             _repository.Outcome = new ContentSaveResult { Result = outcome };

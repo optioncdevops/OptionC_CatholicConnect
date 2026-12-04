@@ -116,7 +116,7 @@ export default function EventFormPage() {
           <EventItemsTable control={control} canWrite={access.canWrite} />
         </FormSection>
 
-        <FormActions variant="inline">
+        <FormActions>
           <Show when={access.canWrite}>
             <Button id="btnSaveEvent" type="submit" variant="primary" startIcon={<Icon as={Save} />} loading={isSubmitting}>Save</Button>
           </Show>

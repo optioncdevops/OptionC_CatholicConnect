@@ -1,9 +1,9 @@
 -- One signature per sign-in account (owner decision 2026-12-02): the signature image of a diocese or parish user, printed wherever that user signs a certificate
--- (today the pastor line of the sacrament certificates, script 678). Members (primary role 10) never have one.
+-- (today the pastor line of the sacrament certificates, script 695). Members (primary role 10) never have one.
 -- 1. dbo.UserDetails.SignatureFileName: the stored file name (a GUID plus the extension, chosen by the server) under the Diocese/Parish shared file folder
 --    (ApplicationFilePath:Doc_BasePath of Diocese and Parish, decision P28), relative folder Users/Signatures. It replaces Diocese.Person.SignatureFileName
 --    (script 082, the pastor signature of the Diocese Priests form): the stored names are copied here and the old column is cleared (kept, no longer read or written:
---    Diocese.usp_PersonFile_Manage reads and writes this column since script 675). The files move from Priests/Signatures to Users/Signatures with
+--    Diocese.usp_PersonFile_Manage reads and writes this column since script 692). The files move from Priests/Signatures to Users/Signatures with
 --    scripts/migrate-logo-signature-files.ps1 (run once per environment, after this script).
 -- 2. dbo.usp_UserSignature_Manage (dbo: used by the Diocese and Parish APIs through the shared DPCommon library): @ActionId, in ascending order with no gaps.
 --    Every action reads or writes one live account (IsDeleted = 0) whose primary role is not Member (10), limited by the scope the API passes from the token:

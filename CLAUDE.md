@@ -16,7 +16,7 @@ Source/Frontend/     one React app per API ({parish-acutis,event-acutis,diocese,
 Source/Backend/      CatholicConnect.slnx   src/{Gateway,Services/{S},Shared/{Core,Persistence,Unified,Common/{DPCommon,EDCommon}}}, tests
 Source/Database/     1.GoLiveScript/ (one-time, destructive)   2.Script/ (numbered {NNN}_{Schema}_{Topic}.sql, T-SQL, optionccom_parish)   Optionccom_ed/ (Donor only, own numbering, optionccom_ed)
 Source/Tests/        E2E/{S}/{phase}/*.ps1, Database/{S}/{phase}/*.sql, Performance/ (test assets that are not xUnit; the xUnit tests are in Source/Backend/tests)
-scripts/             setup-graphify.ps1 (installs Graphify and builds the local code graph graphify-out/, ignored by Git; what it indexes: .graphifyignore); migrate-logo-signature-files.ps1 (one-time file move per environment after database scripts 674-678: -CommonRoot <common Doc_BasePath>: signatures and logos into the DPCommon portal folder)
+scripts/             setup-graphify.ps1 (installs Graphify and builds the local code graph graphify-out/, ignored by Git; what it indexes: .graphifyignore); migrate-logo-signature-files.ps1 (one-time file move per environment after database scripts 691-695: -CommonRoot <common Doc_BasePath>: signatures and logos into the DPCommon portal folder)
 ```
 
 ## Mandatory standards (read before writing code)

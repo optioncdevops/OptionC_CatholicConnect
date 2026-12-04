@@ -1,10 +1,10 @@
 -- The parish priest's signature on the sacrament certificates (owner request 2026-12-02): result set 2 of the certificate action (ActionId 7, the parish header) gains
--- PastorSignatureFileName, the account signature of the parish priest (dbo.Parish.PastorId -> dbo.UserDetails.SignatureFileName, script 674; NULL when the parish has no parish
+-- PastorSignatureFileName, the account signature of the parish priest (dbo.Parish.PastorId -> dbo.UserDetails.SignatureFileName, script 691; NULL when the parish has no parish
 -- priest or he has no signature). The Parish API prints it on the browser certificates and the Report API on the DevExpress certificates; both read the file from
 -- Users/Signatures under the Diocese/Parish shared file folder. LogoFileName (the parish logo, Parishes/Logos) was already returned.
 -- Procedures (base: 510_Parish_Sacrament_SearchAllColumns.sql, copied unchanged except that one column): Parish.usp_Baptism_Manage, usp_Eucharist_Manage, usp_Confirmation_Manage,
 -- usp_Matrimony_Manage, usp_Funeral_Manage. Parish.usp_AnointingOfTheSick_Manage has no certificate and is not repeated here. Same parameters, ActionIds and other result sets.
--- Depends on: 674_dbo_UserDetails_Signature.sql, 510_Parish_Sacrament_SearchAllColumns.sql. Safe to run more than once. Run with sqlcmd -C -I -b.
+-- Depends on: 691_dbo_UserDetails_Signature.sql, 510_Parish_Sacrament_SearchAllColumns.sql. Safe to run more than once. Run with sqlcmd -C -I -b.
 
 SET NOCOUNT ON;
 GO

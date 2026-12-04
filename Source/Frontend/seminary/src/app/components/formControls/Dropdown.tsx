@@ -50,8 +50,10 @@ import {
   filterFlatOptions,
   filterGroupedOptions,
   findNormalizedOptionLabel,
+  flattenNormalizedOptions,
   isGroupedOptionsArray,
   isOptionDisabled,
+  normalizeSearchText,
   normalizeSelectOptions,
   serializeOptionIdForForm,
   toOptionIdentityKey,
@@ -163,6 +165,22 @@ interface BaseDropdownProps
    * Disable in multi-row tables where a new blank row should stay empty.
    */
   autoSelectSingleOption?: boolean;
+  /** Placeholder of the search box in the open menu. */
+  searchPlaceholder?: string;
+  /** Inline creation (optional, off by default): shows an "Add New" action at the foot of the menu. It also needs `canCreate` and `onCreate`, and the field enabled. */
+  allowCreate?: boolean;
+  /** Whether the user may create a record (the caller's permission check). */
+  canCreate?: boolean;
+  /** Name of the record in the create action: "Add New {createLabel}" and the text of the empty state. */
+  createLabel?: string;
+  /** Called when the user chooses the create action, with the text typed in the search box. The caller creates the record (a quick create or a dialog) and selects it afterwards. */
+  onCreate?: (searchText: string) => void;
+  /** When true, the contextual `Add "text"` action stays even if an option has exactly that label (default: it is hidden, so the existing record is chosen). */
+  createOnExactMatch?: boolean;
+  /** The options are being fetched: the menu shows "Loading..." instead of the empty state and the create action is hidden. */
+  loading?: boolean;
+  /** The text of a failed options fetch (the caller's message): the menu shows it instead of the empty state and the create action is hidden. */
+  loadError?: string;
 }
 
 export interface DropdownProps<
@@ -206,6 +224,14 @@ const DropdownInner = <TFieldValues extends FieldValues = FieldValues>({
   autoSelectSingleOption = true,
   rules,
   tabIndex,
+  searchPlaceholder = "Search...",
+  allowCreate = false,
+  canCreate = false,
+  createLabel,
+  onCreate,
+  createOnExactMatch = false,
+  loading = false,
+  loadError,
 }: DropdownProps<TFieldValues>) => {
   const generatedId = useId();
   const fieldId = name ?? `dropdown-${generatedId}`;
@@ -279,6 +305,24 @@ const DropdownInner = <TFieldValues extends FieldValues = FieldValues>({
     );
   }, [filteredOptions, groupedMode]);
 
+  // Inline creation: one action at the foot of the menu, after the options, reachable with the arrow keys.
+  const createEnabled = allowCreate && canCreate && !!onCreate && !disabled;
+  const typedText = search.trim().replace(/\s+/g, " ");
+  // An exact match is looked for in every option, not only in the ones the search left visible (the search compares the raw text, the match ignores case and extra spaces).
+  const hasExactMatch =
+    typedText !== "" &&
+    flattenNormalizedOptions(normalizedOptions, groupedMode).some(
+      (option) => normalizeSearchText(option.label) === normalizeSearchText(typedText),
+    );
+  const contextualCreate = createEnabled && typedText !== "" && (createOnExactMatch || !hasExactMatch);
+  const createActionLabel = contextualCreate
+    ? `Add "${typedText}"`
+    : `Add New${createLabel ? ` ${createLabel}` : ""}`;
+  // While the options load, or when loading them failed, there is nothing to match against: the action is hidden then.
+  const createAvailable = createEnabled && !loading && !loadError;
+  const createIndex = createAvailable ? selectableOptions.length : -1;
+  const navigableCount = selectableOptions.length + (createAvailable ? 1 : 0);
+
   const findLabel = (val?: string | number) =>
     findNormalizedOptionLabel(normalizedOptions, groupedMode, val);
 
@@ -324,6 +368,16 @@ const DropdownInner = <TFieldValues extends FieldValues = FieldValues>({
     }
   };
 
+  /** The user chose the create action: the menu closes (focus back on the trigger, so a dialog returns it there) and the caller takes over with the typed text. */
+  const runCreate = () => {
+    if (!createAvailable) {
+      return;
+    }
+    const text = typedText;
+    closeMenu(true);
+    onCreate?.(text);
+  };
+
   const openMenu = (preferredIndex?: number) => {
     if (disabled) {
       return;
@@ -338,7 +392,7 @@ const DropdownInner = <TFieldValues extends FieldValues = FieldValues>({
         ? preferredIndex
         : selectedIdx >= 0
           ? selectedIdx
-          : selectableOptions.length > 0
+          : navigableCount > 0
             ? 0
             : -1;
     setActiveIndex(nextIndex);
@@ -404,15 +458,15 @@ const DropdownInner = <TFieldValues extends FieldValues = FieldValues>({
       return;
     }
     setActiveIndex((prev) => {
-      if (selectableOptions.length === 0) {
+      if (navigableCount === 0) {
         return -1;
       }
       if (prev < 0) {
         return 0;
       }
-      return Math.min(prev, selectableOptions.length - 1);
+      return Math.min(prev, navigableCount - 1);
     });
-  }, [selectableOptions, isOpen]);
+  }, [navigableCount, isOpen]);
 
   useEffect(() => {
     if (!isOpen || activeIndex < 0) {
@@ -423,6 +477,7 @@ const DropdownInner = <TFieldValues extends FieldValues = FieldValues>({
 
   const closeMenuRef = useLatest(closeMenu);
   const commitOptionRef = useLatest(commitOption);
+  const runCreateRef = useLatest(runCreate);
 
   useEffect(() => {
     if (!isOpen || typeof window === "undefined" || !document.body) {
@@ -484,14 +539,14 @@ const DropdownInner = <TFieldValues extends FieldValues = FieldValues>({
         return;
       }
 
-      if (selectableOptions.length === 0) {
+      if (navigableCount === 0) {
         return;
       }
 
       if (event.key === "ArrowDown") {
         event.preventDefault();
         setActiveIndex((prev) => {
-          if (prev < selectableOptions.length - 1) {
+          if (prev < navigableCount - 1) {
             return prev + 1;
           }
           return 0;
@@ -505,7 +560,7 @@ const DropdownInner = <TFieldValues extends FieldValues = FieldValues>({
           if (prev > 0) {
             return prev - 1;
           }
-          return selectableOptions.length - 1;
+          return navigableCount - 1;
         });
         return;
       }
@@ -518,12 +573,18 @@ const DropdownInner = <TFieldValues extends FieldValues = FieldValues>({
 
       if (event.key === "End") {
         event.preventDefault();
-        setActiveIndex(selectableOptions.length - 1);
+        setActiveIndex(navigableCount - 1);
         return;
       }
 
       if (event.key === "Enter") {
         const index = activeIndex >= 0 ? activeIndex : 0;
+        // Enter on the create action is the explicit creation; typing text and pressing Enter never creates by itself.
+        if (createIndex >= 0 && index === createIndex) {
+          event.preventDefault();
+          runCreateRef.current();
+          return;
+        }
         const option = selectableOptions[index];
         if (!option) {
           return;
@@ -565,7 +626,7 @@ const DropdownInner = <TFieldValues extends FieldValues = FieldValues>({
       window.removeEventListener("resize", handleScrollOrResize);
       window.removeEventListener("scroll", handleScrollOrResize, true);
     };
-  }, [isOpen, activeIndex, selectableOptions, searchable, closeMenuRef, commitOptionRef]);
+  }, [isOpen, activeIndex, selectableOptions, navigableCount, createIndex, searchable, closeMenuRef, commitOptionRef, runCreateRef]);
 
   const renderDropdown = (
     fieldValue?: string,
@@ -588,7 +649,9 @@ const DropdownInner = <TFieldValues extends FieldValues = FieldValues>({
     const activeOptionId =
       isOpen && activeIndex >= 0 && selectableOptions[activeIndex]
         ? `${listboxId}-option-${toOptionIdentityKey(selectableOptions[activeIndex].id)}`
-        : undefined;
+        : isOpen && createIndex >= 0 && activeIndex === createIndex
+          ? `${listboxId}-create`
+          : undefined;
 
     const getSelectableIndex = (optionId: string | number) =>
       selectableOptions.findIndex((option) =>
@@ -624,7 +687,9 @@ const DropdownInner = <TFieldValues extends FieldValues = FieldValues>({
         if (isOpen) {
           const index = activeIndex >= 0 ? activeIndex : 0;
           const option = selectableOptions[index];
-          if (option) {
+          if (createIndex >= 0 && index === createIndex) {
+            runCreate();
+          } else if (option) {
             commitOption(option.id, fieldOnChange);
           } else {
             closeMenu(true);
@@ -641,10 +706,10 @@ const DropdownInner = <TFieldValues extends FieldValues = FieldValues>({
           openMenu(0);
         } else {
           setActiveIndex((prev) => {
-            if (selectableOptions.length === 0) {
+            if (navigableCount === 0) {
               return -1;
             }
-            if (prev < selectableOptions.length - 1) {
+            if (prev < navigableCount - 1) {
               return prev + 1;
             }
             return 0;
@@ -657,17 +722,17 @@ const DropdownInner = <TFieldValues extends FieldValues = FieldValues>({
         event.preventDefault();
         if (!isOpen) {
           openMenu(
-            selectableOptions.length > 0 ? selectableOptions.length - 1 : -1,
+            navigableCount > 0 ? navigableCount - 1 : -1,
           );
         } else {
           setActiveIndex((prev) => {
-            if (selectableOptions.length === 0) {
+            if (navigableCount === 0) {
               return -1;
             }
             if (prev > 0) {
               return prev - 1;
             }
-            return selectableOptions.length - 1;
+            return navigableCount - 1;
           });
         }
       }
@@ -845,7 +910,8 @@ const DropdownInner = <TFieldValues extends FieldValues = FieldValues>({
                 ref={menuRef}
                 id={listboxId}
                 className={cn(
-                  "fixed overflow-auto animate-popup",
+                  "fixed animate-popup",
+                  createEnabled ? "flex flex-col overflow-hidden" : "overflow-auto",
                   resolveFormControlPortalLayerClass(),
                   themeFormControlMenuClass,
                   menuStyle.placement === "top" && "animate-popup-top",
@@ -879,7 +945,7 @@ const DropdownInner = <TFieldValues extends FieldValues = FieldValues>({
                           themeFormControlTextClass,
                           "text-slate-800 dark:text-slate-100",
                         )}
-                        placeholder="Search..."
+                        placeholder={searchPlaceholder}
                         value={search}
                         onChange={(e) => {
                           setSearch(e.target.value);
@@ -891,7 +957,7 @@ const DropdownInner = <TFieldValues extends FieldValues = FieldValues>({
                     </div>
                   </div>
                 )}
-                <div className="p-1">
+                <div className={cn("p-1", createEnabled && "min-h-0 flex-1 overflow-auto")}>
                   {groupedMode
                     ? (filteredOptions as NormalizedOptionGroup[]).map(
                         (group, groupIndex) => {
@@ -936,17 +1002,71 @@ const DropdownInner = <TFieldValues extends FieldValues = FieldValues>({
                           </React.Fragment>
                         ),
                       )}
-                  {selectableOptions.length === 0 && (
+                  {loading && (
                     <div
+                      role="status"
+                      className={cn(
+                        "flex items-center justify-center gap-2 px-2 py-2 text-foreground-muted",
+                        themeFormControlTextClass,
+                      )}
+                    >
+                      <AppIcon name="loader2" size="controlField" className="animate-spin" decorative />
+                      Loading...
+                    </div>
+                  )}
+                  {!loading && loadError && (
+                    <div
+                      role="alert"
+                      className={cn(
+                        "px-2 py-2 text-center text-danger-500",
+                        themeFormControlTextClass,
+                      )}
+                    >
+                      {loadError}
+                    </div>
+                  )}
+                  {!loading && !loadError && selectableOptions.length === 0 && (
+                    <div
+                      role={createEnabled ? "status" : undefined}
                       className={cn(
                         "px-2 py-2 text-center text-foreground-muted",
                         themeFormControlTextClass,
                       )}
                     >
-                      No results found
+                      {createEnabled ? "No matching records found." : "No results found"}
                     </div>
                   )}
                 </div>
+                {createAvailable && (
+                  <div className="shrink-0 border-t border-line p-1">
+                    <button
+                      ref={(el) => {
+                        optionRefs.current[createIndex] = el;
+                      }}
+                      id={`${listboxId}-create`}
+                      type="button"
+                      tabIndex={-1}
+                      role="option"
+                      aria-selected={false}
+                      className={cn(
+                        "flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-left font-medium text-primary-600 dark:text-primary-400",
+                        themeFormControlTextClass,
+                        themeFormDropdownOptionHoverClass,
+                        activeIndex === createIndex && "bg-primary-50 dark:bg-primary-900/40",
+                      )}
+                      onMouseEnter={() => {
+                        setActiveIndex(createIndex);
+                      }}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        runCreate();
+                      }}
+                    >
+                      <AppIcon name="plus" size="controlField" decorative />
+                      <span className="truncate">{createActionLabel}</span>
+                    </button>
+                  </div>
+                )}
               </div>,
               document.body,
             )}

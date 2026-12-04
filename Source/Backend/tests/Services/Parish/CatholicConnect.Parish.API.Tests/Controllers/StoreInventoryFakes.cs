@@ -144,6 +144,14 @@ namespace CatholicConnect.Parish.API.Tests.Controllers
             return Record(nameof(SaveAdjustmentAsync), input);
         }
 
+        /// <summary>Records SaveBulkStockInAsync.</summary>
+        /// <param name="input">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> SaveBulkStockInAsync(StoreBulkStockInDTO input)
+        {
+            return Record(nameof(SaveBulkStockInAsync), input);
+        }
+
         /// <summary>Records SaveBulkAdjustmentAsync.</summary>
         /// <param name="input">The argument.</param>
         /// <returns>The configured answer.</returns>

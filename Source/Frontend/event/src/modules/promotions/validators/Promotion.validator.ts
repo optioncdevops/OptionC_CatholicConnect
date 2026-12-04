@@ -18,7 +18,7 @@ export const INVITATION_MESSAGES = Object.freeze({
   recipientsRequired: 'At least one recipient is required.',
   recipientsTooMany: 'At most 50 recipients can be invited at once.',
   recipientInvalid: 'Every recipient must be a valid email address of at most 255 characters.',
-  recipientDuplicate: 'A Recipient Is Listed More Than Once.',
+  recipientDuplicate: 'A recipient is listed more than once.',
 } as const)
 
 /** The form of a recipient address: the pattern of the API (`InvitationLimits.EmailPattern`). */

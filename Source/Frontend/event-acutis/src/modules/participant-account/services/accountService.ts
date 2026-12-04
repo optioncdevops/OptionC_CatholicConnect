@@ -1,7 +1,7 @@
 import { unwrapEnvelope, type ApiResponse, type ApiResult, type PagedResult } from '@app/api/unwrapEnvelope'
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
-import type { ChangePasswordInput, CountryQuery, CountryRow, ParticipantProfile, SignInAnswer, SignInInput, SignUpInput, StateQuery, StateRow, VerifyEmailInput } from '../types/Account.types'
+import type { CaptchaChallenge, ChangePasswordInput, CountryQuery, CountryRow, ParticipantProfile, SignInAnswer, SignInInput, SignUpInput, StateQuery, StateRow, VerifyEmailInput } from '../types/Account.types'
 
 const route = (action: string) => apiPath('event', 'ParticipantAccount', action)
 const publicRoute = (action: string) => apiPath('event', 'PublicEvent', action)
@@ -12,6 +12,8 @@ const publicRoute = (action: string) => apiPath('event', 'PublicEvent', action)
  * `ApiResult` with the API's message (rule F-11).
  */
 export const accountService = {
+  captcha: async (): Promise<ApiResult<CaptchaChallenge>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<CaptchaChallenge>>(route('GetCaptcha'), { skipAuthRedirect: true })),
   signIn: async (input: SignInInput): Promise<ApiResult<SignInAnswer>> =>
     unwrapEnvelope(await httpClient.post<ApiResponse<SignInAnswer>>(route('SignIn'), input, { skipAuthRedirect: true })),
 

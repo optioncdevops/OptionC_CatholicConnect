@@ -18,7 +18,7 @@ namespace CatholicConnect.Parish.API.Tests.Security
         private static readonly string[] _postings =
         [
             nameof(StoreInventoryController.SaveStockIn), nameof(StoreInventoryController.SaveStockOut), nameof(StoreInventoryController.SaveAdjustment),
-            nameof(StoreInventoryController.SaveBulkAdjustment), nameof(StoreInventoryController.ReverseMovement)
+            nameof(StoreInventoryController.SaveBulkStockIn), nameof(StoreInventoryController.SaveBulkAdjustment), nameof(StoreInventoryController.ReverseMovement)
         ];
 
         /// <summary>Gets every read action.</summary>

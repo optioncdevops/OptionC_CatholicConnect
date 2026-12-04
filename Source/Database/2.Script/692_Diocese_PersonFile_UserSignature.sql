@@ -1,12 +1,12 @@
--- The pastor signature of the Diocese Priests form is the account signature since script 674 (dbo.UserDetails.SignatureFileName, one signature per sign-in account,
--- owner decision 2026-12-02); Diocese.Person.SignatureFileName is retired (cleared by 674, no longer read; usp_Person_Manage still accepts @SignatureFileName, which the API
+-- The pastor signature of the Diocese Priests form is the account signature since script 691 (dbo.UserDetails.SignatureFileName, one signature per sign-in account,
+-- owner decision 2026-12-02); Diocese.Person.SignatureFileName is retired (cleared by 691, no longer read; usp_Person_Manage still accepts @SignatureFileName, which the API
 -- never passes, so the retired column stays NULL).
 -- Diocese.usp_PersonFile_Manage version 2 (base: 085_Diocese_PersonFile.sql): ActionIds 2 (set signature), 4 (clear signature) and 5 (get names) read and write
 --   dbo.UserDetails.SignatureFileName; the scope is unchanged (the signed-in user's diocese, a live person whose account role is 4, 6, 11 or 12). Actions 1 and 3 (photo) are unchanged.
 -- Diocese.usp_Person_Manage version 5 (base: 614_Diocese_ParishPastors.sql): ActionId 4 (get by id) and 7 (file names) return SignatureFileName from dbo.UserDetails.
 --   Every other ActionId, parameter and result set is unchanged.
 -- The API keeps the signature files in Users/Signatures (was Priests/Signatures) under the Diocese/Parish shared file folder.
--- Depends on: 674_dbo_UserDetails_Signature.sql, 085, 614. Safe to run more than once. Run with sqlcmd -C -I -b.
+-- Depends on: 691_dbo_UserDetails_Signature.sql, 085, 614. Safe to run more than once. Run with sqlcmd -C -I -b.
 
 SET NOCOUNT ON;
 GO

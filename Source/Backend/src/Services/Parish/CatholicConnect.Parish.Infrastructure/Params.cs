@@ -1512,6 +1512,9 @@ namespace CatholicConnect.Parish.Infrastructure
             /// <summary>The key of one submission (nvarchar(64)): a repeated key posts nothing twice.</summary>
             public const string IdempotencyKey = "@IdempotencyKey";
 
+            /// <summary>The rows of the Stock In grid: a table-valued parameter of Parish.StoreStockInType.</summary>
+            public const string Rows = "@Rows";
+
             /// <summary>The rows of a bulk adjustment: a table-valued parameter of Parish.StoreAdjustmentType (empty for the other actions).</summary>
             public const string Adjustments = "@Adjustments";
 

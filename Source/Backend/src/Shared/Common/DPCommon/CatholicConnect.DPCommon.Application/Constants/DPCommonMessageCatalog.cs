@@ -1661,7 +1661,7 @@ namespace CatholicConnect.DPCommon.Application.Constants
         /// <summary>The photos of the religious people (server-chosen file names).</summary>
         public const string PeoplePhotoFolder = "People/Photos";
 
-        /// <summary>The signatures of the sign-in accounts (dbo.UserDetails.SignatureFileName, script 674; server-chosen file names). The Parish API reads them for the
+        /// <summary>The signatures of the sign-in accounts (dbo.UserDetails.SignatureFileName, script 691; server-chosen file names). The Parish API reads them for the
         /// certificates and the Report API reads them through its read-only access to this folder.</summary>
         public const string UserSignatureFolder = "Users/Signatures";
 

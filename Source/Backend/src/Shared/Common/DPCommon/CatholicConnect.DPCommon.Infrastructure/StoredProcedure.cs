@@ -239,7 +239,7 @@ namespace CatholicConnect.DPCommon.Infrastructure
         public const string LegacySyncQueueFail = "dbo.usp_LegacySyncQueue_Fail";
 
         /// <summary>
-        /// The signature of one sign-in account (dbo.UserDetails.SignatureFileName, script 674), selected by @ActionId (1 get the file name, 2 set, 3 clear), limited to a
+        /// The signature of one sign-in account (dbo.UserDetails.SignatureFileName, script 691), selected by @ActionId (1 get the file name, 2 set, 3 clear), limited to a
         /// live account that is not a Member and to the scope the API passes: @ParishId (the account belongs to the parish), else @DioceseId (the account belongs to the
         /// diocese), else the account @UserId itself (My Profile). Parameters: @ActionId, @UserId, @DioceseId, @ParishId, @FileName, @UpdatedBy.
         /// </summary>

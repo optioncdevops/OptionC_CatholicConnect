@@ -856,7 +856,7 @@ const MultiSelectInner = <TFieldValues extends FieldValues = FieldValues>({
         {helperText && !mergedError && (
           <p
             id={helperId}
-            className="mt-1 text-xs text-secondary-500 dark:text-secondary-400"
+            className="mt-1 text-xs text-fg-muted"
           >
             {helperText}
           </p>
