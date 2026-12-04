@@ -19,6 +19,7 @@ export function UnsavedChangesDialog({ id, open, onConfirm, onCancel }: UnsavedC
       message="You have unsaved changes. If you leave now, they will be lost."
       confirmLabel="Discard"
       cancelLabel="Stay"
+      answers="labels"
       tone="danger"
       confirmIcon={<Undo2 className="size-4" />}
       onConfirm={onConfirm}

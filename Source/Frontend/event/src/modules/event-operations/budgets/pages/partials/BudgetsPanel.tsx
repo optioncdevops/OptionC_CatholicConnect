@@ -143,7 +143,8 @@ export function BudgetsPanel({ eventId, pageTitle }: BudgetsPanelProps) {
           id="dlgDeleteBudget"
           open={toDelete.length > 0}
           title={toDelete.length > 1 ? 'Delete Budgets' : 'Delete Budget'}
-          message={toDelete.length === 1 ? `The budget ${toDelete[0]?.name ?? ''} Will be deleted with its expenses and attachments. This cannot be undone.` : `${String(toDelete.length)} budgets will be deleted with their expenses and attachments. This cannot be undone.`}
+          message={toDelete.length === 1 ? 'Are you sure to delete this Budget? Its expenses and attachments are deleted too. This cannot be undone.' : `Are you sure to delete these ${String(toDelete.length)} budgets? Their expenses and attachments are deleted too. This cannot be undone.`}
+          recordName={toDelete.length === 1 ? toDelete[0]?.name : undefined}
           confirmLabel="Delete"
           tone="danger"
           loading={remove.isPending}

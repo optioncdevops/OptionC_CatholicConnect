@@ -81,7 +81,7 @@ export default function PaymentMethodsPage() {
   const columns = useMemo<ColumnDef<PaymentMethod>[]>(() => [
     {
       id: 'actions',
-      header: '',
+      header: 'Actions',
       enableSorting: false,
       enableHiding: false,
       meta: { align: 'left', system: true, fit: true },
@@ -139,7 +139,8 @@ export default function PaymentMethodsPage() {
         id="dlgPrimaryPaymentMethod"
         open={toPrimary !== null}
         title="Make Primary"
-        message="Are You Sure To Make This Your Primary Payment Method?"
+        message="Are you sure to make this your primary Payment Method?"
+        recordName={toPrimary ? accountLabel(toPrimary) : undefined}
         confirmLabel="Confirm"
         loading={setPrimary.isPending}
         onConfirm={confirmPrimary}
@@ -149,7 +150,8 @@ export default function PaymentMethodsPage() {
         id="dlgDeletePaymentMethod"
         open={toDelete !== null}
         title="Delete Payment Method"
-        message="Are You Sure To Delete This Payment Method?"
+        message="Are you sure to delete this Payment Method? This cannot be undone."
+        recordName={toDelete ? accountLabel(toDelete) : undefined}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

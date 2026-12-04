@@ -87,7 +87,8 @@ export function MemberFormationTab({ member }: MemberTabProps) {
         id="dlgDeleteFormationStage"
         open={toDelete !== null}
         title="Delete Formation Stage"
-        message={`Delete The Stage ${toDelete ? toDelete.formationStageName : ''}? This Cannot Be Undone.`}
+        message="Are you sure to delete this Formation Stage? This cannot be undone."
+        recordName={toDelete?.formationStageName}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

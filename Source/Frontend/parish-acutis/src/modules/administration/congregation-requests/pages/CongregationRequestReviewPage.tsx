@@ -164,7 +164,8 @@ export default function CongregationRequestReviewPage() {
         id="dlgApproveRequest"
         open={confirm !== null}
         title={confirm === 'link' ? 'Link To Existing' : 'Approve As New'}
-        message={confirm === 'link' ? 'The Request Will Be Approved And The Selected Congregation Added To The Diocese.' : 'A New Congregation Will Be Created From This Request, With Its Canonical Right, Form And Clerical Or Lay, And Added To The Diocese.'}
+        message={confirm === 'link' ? 'Are you sure to approve this Request? The selected congregation is added to the diocese.' : 'Are you sure to approve this Request as a new congregation? It is created with its canonical right, form and clerical or lay, and added to the diocese.'}
+        recordName={request.name}
         confirmLabel="Approve"
         loading={approve.isPending}
         onConfirm={handleApprove}

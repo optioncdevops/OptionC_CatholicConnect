@@ -161,7 +161,8 @@ export function AssignmentsList({ pageTitle, member, canManage }: AssignmentsLis
         id="dlgDeleteAssignment"
         open={toDelete !== null}
         title="Delete Assignment"
-        message={`Delete The Assignment To ${toDelete ? assignmentPlace(toDelete) : 'This Place'}? This Cannot Be Undone.`}
+        message="Are you sure to delete this Assignment? This cannot be undone."
+        recordName={toDelete ? assignmentPlace(toDelete) : undefined}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

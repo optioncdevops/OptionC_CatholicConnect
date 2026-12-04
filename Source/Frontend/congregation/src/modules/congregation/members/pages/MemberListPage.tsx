@@ -21,7 +21,6 @@ import {
   MEMBER_PATHS,
   MEMBER_STATUS_OPTIONS,
   memberListName,
-  memberName,
   memberStatusTone,
   statusText,
   toLookupOptions,
@@ -157,7 +156,7 @@ export default function MemberListPage() {
         id="dlgDeleteMember"
         open={toDelete !== null}
         title="Delete Member"
-        message={`Remove ${toDelete ? memberName(toDelete) : 'This Member'} From The Congregation?`}
+        message="Are you sure to delete this Member from the congregation?"
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

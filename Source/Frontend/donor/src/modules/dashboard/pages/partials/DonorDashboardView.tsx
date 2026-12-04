@@ -232,6 +232,7 @@ export function DonorDashboardView({ pageTitle }: DonorDashboardViewProps) {
         open={toDelete !== null}
         title="Delete Commitment"
         message={DASHBOARD_MESSAGES.deleteCommitmentQuestion}
+        recordName={toDelete?.eventName}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

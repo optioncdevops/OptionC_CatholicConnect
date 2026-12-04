@@ -170,7 +170,8 @@ export default function DataAcquisitionListPage() {
         id="dlgDeleteSupportData"
         open={toDelete !== null}
         title={`Delete ${node.label}`}
-        message={isAcutisRole ? 'This Role And Its Menu Rights Will Be Deleted. This Cannot Be Undone.' : `This ${node.label} Will Be Deleted. This Cannot Be Undone.`}
+        message={isAcutisRole ? 'Are you sure to delete this Role? Its menu rights are deleted too. This cannot be undone.' : `Are you sure to delete this ${node.label}? This cannot be undone.`}
+        recordName={toDelete?.name}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

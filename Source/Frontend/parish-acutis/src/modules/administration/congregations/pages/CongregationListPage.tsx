@@ -127,7 +127,8 @@ export default function CongregationListPage() {
         id="dlgDeleteCongregation"
         open={deleteId !== null}
         title="Delete Congregation"
-        message="This Congregation Will Be Deleted From The Master. This Cannot Be Undone."
+        message="Are you sure to delete this Congregation from the master? This cannot be undone."
+        recordName={data?.items.find((row) => row.id === deleteId)?.name}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

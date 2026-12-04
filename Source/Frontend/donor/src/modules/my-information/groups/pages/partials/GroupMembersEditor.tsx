@@ -149,7 +149,7 @@ export function GroupMembersEditor({ group, relationTypes, canManage, pageTitle 
         id="dlgRemoveGroupMember"
         open={toRemove !== null}
         title="Remove Member"
-        message="Do You Want To Remove This Member From The Group?"
+        message="Are you sure to remove this Member from the group?"
         confirmLabel="Remove"
         tone="danger"
         loading={remove.isPending}
