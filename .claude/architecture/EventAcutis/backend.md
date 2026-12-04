@@ -15,7 +15,7 @@ The notes of **this one service**. How the whole backend works (gateway, shared 
 | Log name / `LogName` | `EventAcutis` -> `serilogs/EventAcutis_.log` and the audit tables in `AuditLogDB` (see `database.md`) |
 | Action names | `ApiActionName.EventAcutis` in `CatholicConnect.Unified/ApiActionName.cs` (empty) |
 | SQL schema | `EventAcutis` |
-| Own file folder | `ApplicationFilePath:Doc_BasePath` = `D:\CatholicConnectData\EventAcutis\` in Development; empty in Pilot, Staging and Live until the real folder is provided |
+| File folder | `ApplicationFilePath:Doc_BasePath` = the common document folder of every app (Development `D:\CatholicConnectData\`, the same in every service; empty in Pilot, Staging and Live until the deployment provides it); this service's files live in its portal folder `{Doc_BasePath}\EventAcutis`, set in code (`AddFileHandlerSetup(configuration, FilePortalFolder.EventAcutis)`, `../Platform/backend.md` section 2.9) |
 
 ## 2. Projects and namespaces
 

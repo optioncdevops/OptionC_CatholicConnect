@@ -11,9 +11,11 @@ global using CatholicConnect.Report.Infrastructure.Common.Enums;
 global using CatholicConnect.Report.Infrastructure.Common.Models;
 
 global using System.Collections.Concurrent;
+global using System.ComponentModel;
 global using System.Globalization;
 global using System.Security.Claims;
 
 global using Microsoft.Data.SqlClient;
 global using Microsoft.Extensions.Configuration;
 global using Microsoft.Extensions.Logging;
+global using Microsoft.Extensions.Options;

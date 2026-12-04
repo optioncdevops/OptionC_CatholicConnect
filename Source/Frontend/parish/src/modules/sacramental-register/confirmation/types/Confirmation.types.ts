@@ -80,6 +80,9 @@ export interface ConfirmationCertificateParish {
   pastorName: string | null
   logo: string | null
   logoContentType: string | null
+  /** The parish priest's stored signature as base64 (printed above the Parish Priest line), or null when he has none. */
+  pastorSignature: string | null
+  pastorSignatureContentType: string | null
 }
 
 /** The data of a confirmation certificate (`SacramentCertificateResult<ConfirmationResult>`). */

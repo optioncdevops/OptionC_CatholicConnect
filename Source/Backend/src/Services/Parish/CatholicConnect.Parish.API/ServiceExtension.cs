@@ -224,7 +224,7 @@ namespace CatholicConnect.Parish.API
             services.AddMailServiceSetup(configuration);
 
             // Uploaded files (ApplicationFilePath:Doc_BasePath)
-            services.AddFileHandlerSetup(configuration);
+            services.AddFileHandlerSetup(configuration, FilePortalFolder.DPCommon);
 
             return services;
         }

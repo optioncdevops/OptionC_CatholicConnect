@@ -191,4 +191,16 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Input.Parish
         /// </summary>
         public int? VicariateId { get; set; }
     }
+
+    /// <summary>
+    /// Input DTO of the logo upload of a parish of the diocese (PNG or JPEG, at most 1 MB). Bound from the multipart form of ParishController.SaveParishLogo, sent by
+    /// the Add/Edit Parish form after the parish is saved.
+    /// </summary>
+    public class ParishLogoDTO: DioceseImageDTO
+    {
+        /// <summary>
+        /// Gets or sets the identifier of the parish the logo belongs to.
+        /// </summary>
+        public int Id { get; set; }
+    }
 }

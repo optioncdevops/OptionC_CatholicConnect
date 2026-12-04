@@ -117,8 +117,11 @@ namespace CatholicConnect.Unified
         /// <summary>A connection string is missing; {0} is its name.</summary>
         public const string ConnectionStringMissing = "ConnectionStrings:{0} is not configured.";
 
-        /// <summary>The file root of a service is empty; {0} is the settings section.</summary>
+        /// <summary>The common document folder is empty; {0} is the settings section.</summary>
         public const string DocBasePathMissing = "{0}:Doc_BasePath is not configured.";
+
+        /// <summary>The portal folder a host set for its files is not a single folder name.</summary>
+        public const string PortalFolderInvalid = "The portal folder of ApplicationFilePath must be a single folder name.";
 
         /// <summary>The path of a file operation would leave the service's file root.</summary>
         public const string PathOutsideBaseFolder = "The path is outside the configured base folder.";

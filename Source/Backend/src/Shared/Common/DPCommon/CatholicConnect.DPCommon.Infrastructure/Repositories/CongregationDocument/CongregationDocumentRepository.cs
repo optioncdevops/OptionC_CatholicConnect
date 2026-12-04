@@ -114,7 +114,7 @@ namespace CatholicConnect.DPCommon.Infrastructure.Repositories.CongregationDocum
             parameters.Add(Params.CongregationDocument.Title, input.Title, DbType.String, size: CongregationLimits.DocumentTitleMaxLength);
             parameters.Add(Params.CongregationDocument.DocumentDate, input.DocumentDate, DbType.Date);
             parameters.Add(Params.CongregationDocument.ValidTo, input.ValidTo, DbType.Date);
-            parameters.Add(Params.CongregationDocument.FileName, input.FileName, DbType.String, size: CongregationLimits.DocumentFileNameMaxLength);
+            parameters.Add(Params.Common.FileName, input.FileName, DbType.String, size: CongregationLimits.DocumentFileNameMaxLength);
             parameters.Add(Params.CongregationDocument.OriginalFileName, input.OriginalFileName, DbType.String, size: CongregationLimits.DocumentFileNameMaxLength);
             parameters.Add(Params.CongregationDocument.ContentType, input.ContentType, DbType.String, size: CongregationLimits.ContentTypeMaxLength);
             parameters.Add(Params.CongregationDocument.SizeBytes, input.SizeBytes, DbType.Int32);

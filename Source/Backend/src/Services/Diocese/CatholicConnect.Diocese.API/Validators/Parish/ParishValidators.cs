@@ -109,4 +109,22 @@ namespace CatholicConnect.Diocese.API.Validators.Parish
             RuleFor(input => input.VicariateId).GreaterThan(0).WithMessage(DioceseMessages.ParishVicariateInvalid).When(input => input.VicariateId.HasValue);
         }
     }
+
+    /// <summary>
+    /// FluentValidation validator for ParishLogoDTO (the logo upload of the Add/Edit Parish form): the parish and one image, a PNG or JPEG by its signature and its
+    /// extension (DioceseImageDTOValidator), at most 1 MB.
+    /// </summary>
+    public class ParishLogoDTOValidator: AbstractValidator<ParishLogoDTO>
+    {
+        /// <summary>
+        /// Declares the rules of the logo upload.
+        /// </summary>
+        public ParishLogoDTOValidator()
+        {
+            RuleLevelCascadeMode = CascadeMode.Stop;
+            Include(new DioceseImageDTOValidator());
+            RuleFor(input => input.Id).GreaterThan(0).WithMessage(DioceseMessages.ParishIdRequired);
+            RuleFor(input => input.Image).Must(image => image is null || image.Length <= ParishLimits.LogoMaxBytes).WithMessage(DioceseMessages.LogoTooLarge);
+        }
+    }
 }

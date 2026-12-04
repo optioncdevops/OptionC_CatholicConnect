@@ -45,7 +45,7 @@ namespace CatholicConnect.Report.Infrastructure.Repositories.Report
         /// Request Flow: IReportService.GetBaptismCertificateReportAsync() -> IReportRepository.GetBaptismCertificateAsync() -> SQL Server.
         /// Validation Details: None; BaptismCertificateReportQueryDTOValidator ran in the report storage before the service was called.
         /// Business Logic: Passes the parish, user and role from UserContextData (never the request); the procedure reads the entry only in that parish,
-        /// and only in the own family for a parishioner (role 10). The parish header of result set 2 (read as a CertificateBaseResult) is copied onto the entry row, so the report binds one flat row.
+        /// and only in the own family for a parishioner (role 10). The parish header of result set 2 (read as a CertificateBaseResult) is copied onto the entry row (with the file names of the parish logo and the parish priest's signature, which the service reads), so the report binds one flat row.
         /// Repository Interaction: Runs StoredProcedure.BaptismManage (Parish.usp_Baptism_Manage) with ActionId DefaultNumber.Seven (certificate) through IDapperHandler.QueryMultipleAsync.
         /// Response Details: The certificate row, or null when the procedure finds no entry.
         /// </remarks>
@@ -72,6 +72,8 @@ namespace CatholicConnect.Report.Infrastructure.Repositories.Report
                     entry.ZipCode = parish.ZipCode;
                     entry.DioceseName = parish.DioceseName;
                     entry.PastorName = parish.PastorName;
+                    entry.LogoFileName = parish.LogoFileName;
+                    entry.PastorSignatureFileName = parish.PastorSignatureFileName;
                 }
 
                 return entry;
@@ -87,7 +89,7 @@ namespace CatholicConnect.Report.Infrastructure.Repositories.Report
         /// Request Flow: IReportService.GetConfirmationCertificateReportAsync() -> IReportRepository.GetConfirmationCertificateAsync() -> SQL Server.
         /// Validation Details: None; CertificateReportQueryDTOValidator ran in the report storage before the service was called.
         /// Business Logic: Passes the parish, user and role from UserContextData (never the request); the procedure reads the entry only in that parish,
-        /// and only in the own family for a parishioner (role 10). The parish header of result set 2 (read as a CertificateBaseResult) is copied onto the entry row, so the report binds one flat row.
+        /// and only in the own family for a parishioner (role 10). The parish header of result set 2 (read as a CertificateBaseResult) is copied onto the entry row (with the file names of the parish logo and the parish priest's signature, which the service reads), so the report binds one flat row.
         /// Repository Interaction: Runs StoredProcedure.ConfirmationManage (Parish.usp_Confirmation_Manage) with ActionId DefaultNumber.Seven (certificate) through IDapperHandler.QueryMultipleAsync.
         /// Response Details: The certificate row, or null when the procedure finds no entry.
         /// </remarks>
@@ -114,6 +116,8 @@ namespace CatholicConnect.Report.Infrastructure.Repositories.Report
                     entry.ZipCode = parish.ZipCode;
                     entry.DioceseName = parish.DioceseName;
                     entry.PastorName = parish.PastorName;
+                    entry.LogoFileName = parish.LogoFileName;
+                    entry.PastorSignatureFileName = parish.PastorSignatureFileName;
                 }
 
                 return entry;
@@ -129,7 +133,7 @@ namespace CatholicConnect.Report.Infrastructure.Repositories.Report
         /// Request Flow: IReportService.GetHolyCommunionCertificateReportAsync() -> IReportRepository.GetHolyCommunionCertificateAsync() -> SQL Server.
         /// Validation Details: None; CertificateReportQueryDTOValidator ran in the report storage before the service was called.
         /// Business Logic: Passes the parish, user and role from UserContextData (never the request); the procedure reads the entry only in that parish,
-        /// and only in the own family for a parishioner (role 10). The parish header of result set 2 (read as a CertificateBaseResult) is copied onto the entry row, so the report binds one flat row.
+        /// and only in the own family for a parishioner (role 10). The parish header of result set 2 (read as a CertificateBaseResult) is copied onto the entry row (with the file names of the parish logo and the parish priest's signature, which the service reads), so the report binds one flat row.
         /// Repository Interaction: Runs StoredProcedure.EucharistManage (Parish.usp_Eucharist_Manage) with ActionId DefaultNumber.Seven (certificate) through IDapperHandler.QueryMultipleAsync.
         /// Response Details: The certificate row, or null when the procedure finds no entry.
         /// </remarks>
@@ -156,6 +160,8 @@ namespace CatholicConnect.Report.Infrastructure.Repositories.Report
                     entry.ZipCode = parish.ZipCode;
                     entry.DioceseName = parish.DioceseName;
                     entry.PastorName = parish.PastorName;
+                    entry.LogoFileName = parish.LogoFileName;
+                    entry.PastorSignatureFileName = parish.PastorSignatureFileName;
                 }
 
                 return entry;
@@ -171,7 +177,7 @@ namespace CatholicConnect.Report.Infrastructure.Repositories.Report
         /// Request Flow: IReportService.GetMatrimonyCertificateReportAsync() -> IReportRepository.GetMatrimonyCertificateAsync() -> SQL Server.
         /// Validation Details: None; CertificateReportQueryDTOValidator ran in the report storage before the service was called.
         /// Business Logic: Passes the parish, user and role from UserContextData (never the request); the procedure reads the entry only in that parish,
-        /// and for a parishioner (role 10) only when the groom or the bride is of the own family. The parish header of result set 2 (read as a CertificateBaseResult) is copied onto the entry row, so the report binds one flat row.
+        /// and for a parishioner (role 10) only when the groom or the bride is of the own family. The parish header of result set 2 (read as a CertificateBaseResult) is copied onto the entry row (with the file names of the parish logo and the parish priest's signature, which the service reads), so the report binds one flat row.
         /// Repository Interaction: Runs StoredProcedure.MatrimonyManage (Parish.usp_Matrimony_Manage) with ActionId DefaultNumber.Seven (certificate) through IDapperHandler.QueryMultipleAsync.
         /// Response Details: The certificate row, or null when the procedure finds no entry.
         /// </remarks>
@@ -198,6 +204,8 @@ namespace CatholicConnect.Report.Infrastructure.Repositories.Report
                     entry.ZipCode = parish.ZipCode;
                     entry.DioceseName = parish.DioceseName;
                     entry.PastorName = parish.PastorName;
+                    entry.LogoFileName = parish.LogoFileName;
+                    entry.PastorSignatureFileName = parish.PastorSignatureFileName;
                 }
 
                 return entry;

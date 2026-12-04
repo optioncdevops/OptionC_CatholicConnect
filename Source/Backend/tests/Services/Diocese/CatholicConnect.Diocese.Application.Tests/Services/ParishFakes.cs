@@ -32,6 +32,21 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
         /// <summary>Gets the history of the last add or update.</summary>
         public string? ReceivedHistory { get; private set; }
 
+        /// <summary>Gets or sets the row answered by GetLogoFileNameAsync (null: the parish is not found).</summary>
+        public ParishLogoFileResult? LogoFile { get; set; }
+
+        /// <summary>Gets or sets the outcome answered by SetLogoFileNameAsync and ClearLogoFileNameAsync.</summary>
+        public ParishLogoOutcomeResult LogoOutcome { get; set; } = new() { Result = (int)ParishSaveStatus.Done };
+
+        /// <summary>Gets the number of logo calls.</summary>
+        public int LogoCalls { get; private set; }
+
+        /// <summary>Gets the parish of the last logo call.</summary>
+        public int? ReceivedLogoParishId { get; private set; }
+
+        /// <summary>Gets the stored file name of the last SetLogoFileNameAsync call.</summary>
+        public string? ReceivedLogoFileName { get; private set; }
+
         /// <summary>Returns an empty page.</summary>
         /// <param name="query">The query.</param>
         /// <returns>An empty page.</returns>
@@ -86,6 +101,38 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
         public Task<ParishSaveStatus> DeleteParishAsync(int id)
         {
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Status);
+        }
+
+        /// <summary>Records the parish and returns the configured logo row.</summary>
+        /// <param name="id">The parish.</param>
+        /// <returns>The configured row.</returns>
+        public Task<ParishLogoFileResult?> GetLogoFileNameAsync(int id)
+        {
+            LogoCalls++;
+            ReceivedLogoParishId = id;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(LogoFile);
+        }
+
+        /// <summary>Records the parish and the stored name and returns the configured logo outcome.</summary>
+        /// <param name="id">The parish.</param>
+        /// <param name="fileName">The stored file name.</param>
+        /// <returns>The configured outcome.</returns>
+        public Task<ParishLogoOutcomeResult> SetLogoFileNameAsync(int id, string fileName)
+        {
+            LogoCalls++;
+            ReceivedLogoParishId = id;
+            ReceivedLogoFileName = fileName;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(LogoOutcome);
+        }
+
+        /// <summary>Records the parish and returns the configured logo outcome.</summary>
+        /// <param name="id">The parish.</param>
+        /// <returns>The configured outcome.</returns>
+        public Task<ParishLogoOutcomeResult> ClearLogoFileNameAsync(int id)
+        {
+            LogoCalls++;
+            ReceivedLogoParishId = id;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(LogoOutcome);
         }
     }
 

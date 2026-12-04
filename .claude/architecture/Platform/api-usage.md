@@ -57,3 +57,16 @@ The Parish app calls `StoreShop/StartPayment`, `GetPaymentStatus` and `ConfirmRe
 ## ParishAcutis Customers Type (2026-11-30, script 635)
 
 The `parish-acutis` app now calls `Dashboard/GetDashboardSummary` (the dashboard cards); `Diocese/SaveDiocese` and `UpdateDiocese` send `customersType` and `bishopName` instead of `isClosed`; `Parish/SaveParish` and `UpdateParish` send `customersType` and `parishPriest`; `Parish/GetParishes` takes the optional `customersType` filter; the list sort keys `mobile`, `address`, `email`, `status` (and `bishopName`, `parishPriest`, `customersType`) are accepted.
+
+## Signatures and parish logo (2026-12-02, owner request)
+
+Each image is sent by its own call (multipart `image`, plus `id` for a record); an image GET is fetched as a blob with the token and a 404 means "none" (`notFoundAsNull`). The Diocese `Priest` signature calls are unchanged.
+
+| Service | Controller | Actions | Where |
+|---|---|---|---|
+| Diocese | `Profile` | GetMySignature, UploadMySignature, RemoveMySignature | `modules/profile` (diocese app), Signature card |
+| Diocese | `Staff` | GetStaffSignature, SaveStaffSignature, DeleteStaffSignature | `modules/directory/staff` (diocese app), `/add-staff` and `/edit-staff` Signature section |
+| Diocese | `Parish` | GetParishLogo, SaveParishLogo, DeleteParishLogo | `modules/diocese/parishes` (diocese app), `/add-parish` and `/edit-parish` Logo section (on an add, after `SaveParish` with the new id) |
+| Parish | `Profile` | GetMySignature, UploadMySignature, RemoveMySignature | `modules/profile` (parish app), Signature card, hidden for a member (role 10, the API answers 403) |
+| Parish | `Staff` | GetStaffSignature, SaveStaffSignature, DeleteStaffSignature | `modules/people/staff` (parish app), `/add-staff` and `/edit-staff` Signature section |
+| Parish | `Baptism`, `Confirmation`, `Eucharist`, `Matrimony`, `Funeral` | the certificate reads (unchanged actions) | the five `*CertificatePage.tsx`: `parish.pastorSignature` and `pastorSignatureContentType` (base64, like `logo`) printed above the Parish Priest line |

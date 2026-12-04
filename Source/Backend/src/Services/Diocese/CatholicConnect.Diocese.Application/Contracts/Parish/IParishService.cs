@@ -52,6 +52,13 @@ namespace CatholicConnect.Diocese.Application.Contracts.Parish
         /// <returns>ResultArgs containing the lists.</returns>
         Task<ResultArgs> GetParishOptionsAsync();
 
+        /// <summary>
+        /// Returns the logo of a parish of the signed-in user's diocese as an image file.
+        /// </summary>
+        /// <param name="id">The parish identifier.</param>
+        /// <returns>ResultArgs containing a FileDownloadResult, or the refusal.</returns>
+        Task<ResultArgs> GetParishLogoAsync(int id);
+
         #endregion GET Methods
 
         #region POST Methods
@@ -91,6 +98,13 @@ namespace CatholicConnect.Diocese.Application.Contracts.Parish
         /// <returns>ResultArgs with the outcome.</returns>
         Task<ResultArgs> UpdateParishAsync(ParishUpdateDTO input);
 
+        /// <summary>
+        /// Stores the logo of a parish of the signed-in user's diocese, replacing the previous one.
+        /// </summary>
+        /// <param name="input">The parish and the logo image.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        Task<ResultArgs> SaveParishLogoAsync(ParishLogoDTO input);
+
         #endregion PUT Methods
 
         #region DELETE Methods
@@ -109,6 +123,13 @@ namespace CatholicConnect.Diocese.Application.Contracts.Parish
         /// <param name="id">The parish identifier.</param>
         /// <returns>ResultArgs with the outcome.</returns>
         Task<ResultArgs> DeleteParishAsync(int id);
+
+        /// <summary>
+        /// Removes the logo of a parish of the signed-in user's diocese.
+        /// </summary>
+        /// <param name="id">The parish identifier.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        Task<ResultArgs> DeleteParishLogoAsync(int id);
 
         #endregion DELETE Methods
     }

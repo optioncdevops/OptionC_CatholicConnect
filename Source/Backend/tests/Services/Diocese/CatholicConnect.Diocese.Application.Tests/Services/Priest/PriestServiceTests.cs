@@ -417,7 +417,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.Priest
         public async Task GetSignatureAsync_FileStored_ReturnsTheFileFromTheSignatureFolder()
         {
             _repository.FileNames = new PriestFileNamesResult { SignatureFileName = "s1.png" };
-            _files.Files[$"{DioceseFilePaths.PriestSignatureFolder}/s1.png"] = _png;
+            _files.Files[$"{DPCommonFilePaths.UserSignatureFolder}/s1.png"] = _png;
 
             var result = await Service().GetSignatureAsync(5);
 
@@ -530,7 +530,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.Priest
             var result = await Service().SaveSignatureAsync(new PriestSignatureDTO { Id = 5, Image = Image("sign.jpg") });
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
-            Assert.True(_files.Files.ContainsKey($"{DioceseFilePaths.PriestSignatureFolder}/{_repository.LastStoredName}"));
+            Assert.True(_files.Files.ContainsKey($"{DPCommonFilePaths.UserSignatureFolder}/{_repository.LastStoredName}"));
             Assert.EndsWith(".jpg", _repository.LastStoredName, StringComparison.Ordinal);
         }
 
@@ -572,7 +572,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.Priest
 
             await Service().SaveSignatureAsync(new PriestSignatureDTO { Id = 5, Image = Image("sign.png") });
 
-            Assert.Equal([$"{DioceseFilePaths.PriestSignatureFolder}/old-sign.png"], _files.Deleted);
+            Assert.Equal([$"{DPCommonFilePaths.UserSignatureFolder}/old-sign.png"], _files.Deleted);
         }
 
         [Fact]
@@ -631,7 +631,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.Priest
         public async Task DeleteSignatureAsync_SignatureExists_ClearsItAndRemovesTheFile()
         {
             _repository.FileOutcome = new PriestFileOutcomeResult { Result = 1, PreviousFileName = "s.png" };
-            _files.Files[$"{DioceseFilePaths.PriestSignatureFolder}/s.png"] = _png;
+            _files.Files[$"{DPCommonFilePaths.UserSignatureFolder}/s.png"] = _png;
 
             var result = await Service().DeleteSignatureAsync(5);
 

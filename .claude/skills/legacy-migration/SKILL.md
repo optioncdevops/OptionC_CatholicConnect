@@ -149,7 +149,7 @@ Script file names `{NNN}_{Schema}_{Topic}.sql`, next free number, one flat seque
 - The user, the diocese / parish scope and the role come from `UserContextData` (the token), never from the request. A legacy parameter such as `userId`, `dioceseId`, `createdBy` that the browser used to send is removed from the DTO.
 - Messages come from the service catalog in Title Case; the status codes are explicit on every outcome (rule 0.27).
 - Excel import / export uses the shared helper over BSoft.XlsxForge (decision D11), never GemBox or OLEDB.
-- File upload/download only through the file handler rooted at the service `Doc_BasePath`; never a public folder.
+- File upload/download only through the file handler rooted at the service's portal folder under the common `Doc_BasePath` (backend-api-standards 0.18); never a public folder.
 - Mail sending stays off (`SMTPMailConfig:SendMailFlag = 0`) until the owner provides values.
 - Which service issues tokens for users of the migrated app is a decision in the module README (Diocese issues the diocese users' tokens, D1); a new issuer reuses `JwtTokenGenerator`'s approach and the shared `JWTSetting`.
 

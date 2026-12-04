@@ -334,6 +334,12 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>Validation: a logo or signature image is larger than 1 MB.</summary>
         public const string LogoTooLarge = "A Logo Or Signature Image Must Be 1 MB Or Smaller.";
 
+        /// <summary>The logo of a parish was stored (the Parish form).</summary>
+        public const string ParishLogoUploaded = "Logo Uploaded Successfully.";
+
+        /// <summary>The logo of a parish was removed (the Parish form).</summary>
+        public const string ParishLogoRemoved = "Logo Removed Successfully.";
+
         /// <summary>Validation: the file is not a PNG or JPEG image.</summary>
         public const string ImageInvalidType = "An Image Must Be A PNG Or JPEG Image.";
 
@@ -1496,6 +1502,15 @@ namespace CatholicConnect.Diocese.Application.Constants
 
         /// <summary>Deleting a parish failed with an exception.</summary>
         public const string DeleteParishFailed = "Error while deleting parish {ParishId}";
+
+        /// <summary>Reading, storing or removing a parish logo failed with an exception.</summary>
+        public const string ParishLogoFailed = "Error while handling the logo of parish {ParishId} of diocese {DioceseId}";
+
+        /// <summary>The stored logo file of a parish is missing from the file folder.</summary>
+        public const string ParishLogoMissing = "The logo file {FileName} of parish {ParishId} is missing from the file folder";
+
+        /// <summary>A replaced or removed parish logo file could not be deleted.</summary>
+        public const string ParishLogoCleanupFailed = "The parish logo file {FileName} could not be removed";
 
         /// <summary>Loading the mission parish list failed with an exception.</summary>
         public const string GetMissionParishesFailed = "Error while loading the clusters of diocese {DioceseId}";

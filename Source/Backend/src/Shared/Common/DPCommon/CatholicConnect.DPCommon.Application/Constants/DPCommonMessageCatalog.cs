@@ -199,6 +199,27 @@ namespace CatholicConnect.DPCommon.Application.Constants
         /// <summary>The person identifier is missing.</summary>
         public const string PersonInvalid = "The Selected Person Is Not Valid.";
 
+        /// <summary>The signature was stored.</summary>
+        public const string SignatureUploaded = "Signature Uploaded Successfully.";
+
+        /// <summary>The signature was removed.</summary>
+        public const string SignatureRemoved = "Signature Removed Successfully.";
+
+        /// <summary>The signature upload has no file.</summary>
+        public const string SignatureRequired = "A Signature Image Is Required.";
+
+        /// <summary>The signature image is larger than the limit.</summary>
+        public const string SignatureTooLarge = "Signature Must Be 1 MB Or Smaller.";
+
+        /// <summary>The signature image is not a PNG or JPEG image.</summary>
+        public const string SignatureInvalidType = "Signature Must Be A PNG Or JPEG Image.";
+
+        /// <summary>A Member (role 10) asked for an own signature; members never have one.</summary>
+        public const string SignatureNotForMembers = "A Member Cannot Have A Signature.";
+
+        /// <summary>The account identifier of a signature upload is missing.</summary>
+        public const string SignatureUserInvalid = "The Selected User Is Not Valid.";
+
         /// <summary>Congregations: the congregation of the Add Congregation dialog is missing.</summary>
         public const string CongregationRequired = "Congregation Is Required.";
 
@@ -1201,6 +1222,21 @@ namespace CatholicConnect.DPCommon.Application.Constants
         /// <summary>Log text: a stale photo file could not be removed.</summary>
         public const string ReligiousPhotoCleanupFailed = "The religious person photo file {FileName} could not be removed";
 
+        /// <summary>Log text: a signature could not be read.</summary>
+        public const string GetUserSignatureFailed = "Error while reading the signature of account {Id} (scope {Scope}) for user {UserId}";
+
+        /// <summary>Log text: the stored signature file is missing.</summary>
+        public const string UserSignatureMissing = "The signature file {FileName} of account {Id} is missing from the file folder";
+
+        /// <summary>Log text: a signature could not be stored.</summary>
+        public const string SaveUserSignatureFailed = "Error while uploading the signature of account {Id} (scope {Scope}) by user {UserId}";
+
+        /// <summary>Log text: a signature could not be removed.</summary>
+        public const string RemoveUserSignatureFailed = "Error while removing the signature of account {Id} (scope {Scope}) by user {UserId}";
+
+        /// <summary>Log text: a stale signature file could not be removed.</summary>
+        public const string UserSignatureCleanupFailed = "The signature file {FileName} could not be removed";
+
         /// <summary>Log text: the congregations of a diocese could not be read.</summary>
         public const string GetCongregationsFailed = "Error while reading the congregations of type {CongregationType} of diocese {DioceseId}";
 
@@ -1624,6 +1660,10 @@ namespace CatholicConnect.DPCommon.Application.Constants
     {
         /// <summary>The photos of the religious people (server-chosen file names).</summary>
         public const string PeoplePhotoFolder = "People/Photos";
+
+        /// <summary>The signatures of the sign-in accounts (dbo.UserDetails.SignatureFileName, script 643; server-chosen file names). The Parish API reads them for the
+        /// certificates and the Report API reads them through its read-only access to this folder.</summary>
+        public const string UserSignatureFolder = "Users/Signatures";
 
         /// <summary>The documents of the congregations present in a diocese (server-chosen file names; README 5.3).</summary>
         public const string CongregationDocumentFolder = "Congregations/Documents";

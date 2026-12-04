@@ -114,7 +114,10 @@ namespace CatholicConnect.ParishAcutis.API
             services.AddScoped<EdICfrSyncService, EdCfrSyncService>();
 
             // Uploaded files (ApplicationFilePath:Doc_BasePath)
-            services.AddFileHandlerSetup(configuration);
+            services.AddFileHandlerSetup(configuration, FilePortalFolder.ParishAcutis);
+
+            // The diocese and parish logos, kept in the Diocese/Parish portal folder ({Doc_BasePath}\DPCommon; one logo per organisation, owner decision 2026-12-02)
+            services.AddDPCommonFileHandlerSetup();
 
             // Excel templates and uploads (BSoft.XlsxForge, in memory: no file is stored)
             services.AddExcelWorkbookSetup();

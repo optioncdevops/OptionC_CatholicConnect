@@ -2751,6 +2751,9 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The parish names a logo file that is not in the logo folder.</summary>
         public const string LogoFileMissing = "The logo file of parish {ParishId} is missing from the file folder";
 
+        /// <summary>The stored signature file of the parish priest is missing from the file folder (the certificate is printed without it).</summary>
+        public const string PastorSignatureFileMissing = "The signature file of the parish priest of parish {ParishId} is missing from the file folder";
+
         /// <summary>Reading the pastors failed with an exception.</summary>
         public const string GetPastorsFailed = "Error while reading the pastors of parish {ParishId}";
 

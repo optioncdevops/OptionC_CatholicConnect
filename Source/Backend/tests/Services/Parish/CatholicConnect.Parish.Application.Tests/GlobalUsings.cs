@@ -284,6 +284,7 @@ global using CatholicConnect.Persistence.Handlers;
 global using CatholicConnect.Unified.Enums;
 global using CatholicConnect.Unified.Excel;
 global using CatholicConnect.Unified.LegacyDioceseApi;
+global using CatholicConnect.DPCommon.Application.Constants;
 global using CatholicConnect.DPCommon.Application.Contracts.LegacySync;
 global using CatholicConnect.Unified.MailService;
 global using CatholicConnect.Unified.Models;
