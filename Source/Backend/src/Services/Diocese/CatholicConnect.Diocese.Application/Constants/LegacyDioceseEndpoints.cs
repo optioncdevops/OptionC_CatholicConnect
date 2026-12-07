@@ -6,16 +6,17 @@ namespace CatholicConnect.Diocese.Application.Constants
     /// refused: the legacy sign-in, menu, bell, profile, user, rights, diocese, parish, clergy and staff endpoints (the new portal has its
     /// own pages for them, decision O2), the Religious Ed endpoints (decision O8), the NYS, Terra Nova and Healthy High Five reports (decision O14:
     /// general school reports only), the saint of the day (deferred, D4), the whole Scholarship controller (deferred by the owner: the legacy module
-    /// is broken, Inventory G), and DataRequest/GetCategoryListByID (no page uses it). The 24 endpoints whose legacy code did not limit an id to the
+    /// is broken, Inventory G), DataRequest/GetCategoryListByID (no page uses it) and SecureMessage/SendMessage (the Support page was removed by the
+    /// owner on 2026-12-04, script 674). The 23 endpoints whose legacy code did not limit an id to the
     /// caller's diocese (Inventories E, F, H: FileLibrary SaveFile and DeleteFile, Training SaveEvent, RegisterUsers and UpdateEventRegistrationSchool,
-    /// CertificationPeriods UpdateCertificationPeriodsList, SecureMessage SendMessage, DataRequest GetSubmissionList, DownloadSubmissionFile and
+    /// CertificationPeriods UpdateCertificationPeriodsList, DataRequest GetSubmissionList, DownloadSubmissionFile and
     /// SaveSubmissionDisposition, and 14 Reports endpoints) are listed since the legacy diocese-scope fixes of 2026-11-19 (legacy repository
     /// BackEnd/Database/DioceseScopeFix, decision O13): an id of another diocese now gets the legacy 404, which the forwarder passes on.
     /// </summary>
     public static class LegacyDioceseEndpoints
     {
         /// <summary>
-        /// Gets the allowed endpoints keyed by "{Controller}/{Action}" of the legacy route (case-insensitive): 91 endpoints in 13 legacy controllers.
+        /// Gets the allowed endpoints keyed by "{Controller}/{Action}" of the legacy route (case-insensitive): 90 endpoints in 12 legacy controllers.
         /// </summary>
         public static FrozenDictionary<string, LegacyDioceseEndpoint> All { get; } = new Dictionary<string, LegacyDioceseEndpoint>(StringComparer.OrdinalIgnoreCase)
         {
@@ -95,7 +96,6 @@ namespace CatholicConnect.Diocese.Application.Constants
             ["SchoolGroup/GetSchoolGroupListPage"] = new(HttpMethod.Get, DioceseFeature.SchoolGroups),
             ["SchoolGroup/InsertSchoolGroup"] = new(HttpMethod.Post, DioceseFeature.SchoolGroups),
             ["SchoolGroup/UpdateSchoolGroup"] = new(HttpMethod.Post, DioceseFeature.SchoolGroups),
-            ["SecureMessage/SendMessage"] = new(HttpMethod.Post, DioceseFeature.Support),
             ["StudentSearch/Search"] = new(HttpMethod.Get, DioceseFeature.StudentSearch),
             ["Training/DeleteEvent"] = new(HttpMethod.Delete, DioceseFeature.Training),
             ["Training/GetEventAttendance"] = new(HttpMethod.Get, DioceseFeature.Training),

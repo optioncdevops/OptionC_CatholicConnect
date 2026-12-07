@@ -28,16 +28,16 @@ const show = (type: ToastType, title: string, message: Messages, toastId?: strin
   toast.custom((id) => createElement(ToastCard, { id, type, title, messages, duration }), { duration, id: toastId })
 }
 
-/** The first line of the toast of a refused submit with empty required fields; the lines under it name each field ("Event Name Is Required."), while each field itself says "This Field Is Required." (owner request 2026-11-24). */
-const REQUIRED_SUBMIT_TOAST = 'Please Fill The Required Fields.'
+/** The first line of the toast of a refused submit with empty required fields; the lines under it name each field ("Event Name is required."), while each field itself says "This Field is required." (owner request 2026-11-24). */
+const REQUIRED_SUBMIT_TOAST = 'Please fill the required fields.'
 
 /** The id of the one toast a refused submit may leave (a second refused submit replaces it). */
 const INVALID_SUBMIT_TOAST = 'invalid-submit'
 
 /**
- * A refused submit (client-side validation): every invalid field shows its own message (an empty required field says "This Field Is Required."), the page scrolls
- * to the first one and focuses it, and one toast without a page title says "Please Fill The Required Fields." when a required field is empty, then names every invalid
- * field with its own message ("Event Name Is Required.", a wrong format), once under a fixed id (owner request 2026-11-24; this copy differs from the other apps).
+ * A refused submit (client-side validation): every invalid field shows its own message (an empty required field says "This Field is required."), the page scrolls
+ * to the first one and focuses it, and one toast without a page title says "Please fill the required fields." when a required field is empty, then names every invalid
+ * field with its own message ("Event Name is required.", a wrong format), once under a fixed id (owner request 2026-11-24; this copy differs from the other apps).
  */
 const invalidSubmit = (messages: readonly string[]) => {
   toast.dismiss(INVALID_SUBMIT_TOAST)

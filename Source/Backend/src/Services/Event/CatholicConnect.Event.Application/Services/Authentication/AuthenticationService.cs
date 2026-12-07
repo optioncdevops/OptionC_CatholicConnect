@@ -19,7 +19,7 @@ namespace CatholicConnect.Event.Application.Services.Authentication
         /// Validation Details: The request must carry a user (UserContextData.UserId greater than 0).
         /// Business Logic: Loads the account with the role of the token; a missing, disabled or locked account answers UnAuthorized.
         /// Repository Interaction: Calls IAuthenticationRepository.GetAccountByIdAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and a SessionResult; UnAuthorized; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and a SessionResult; UnAuthorized; InternalServerError (logged).
         /// </remarks>
         /// <returns>ResultArgs containing the session.</returns>
         public async Task<ResultArgs> GetSessionAsync()
@@ -65,7 +65,7 @@ namespace CatholicConnect.Event.Application.Services.Authentication
         /// Validation Details: The request must carry a user.
         /// Business Logic: Read/Write allows everything; Read Only allows an action that does not change data; Deny refuses (logged as a warning).
         /// Repository Interaction: Calls IAuthenticationRepository.GetAccessRightAsync().
-        /// Response Details: Success; UnAuthorized; Forbidden with "You Do Not Have Permission To Perform This Action."; InternalServerError (logged).
+        /// Response Details: Success; UnAuthorized; Forbidden with "You do not have permission to perform this action."; InternalServerError (logged).
         /// </remarks>
         /// <param name="feature">The feature of the action.</param>
         /// <param name="requiresWrite">True when the action changes data.</param>
@@ -119,10 +119,13 @@ namespace CatholicConnect.Event.Application.Services.Authentication
         /// Request Flow: AuthenticationController.SignIn() -> AuthenticationService.SignInAsync() -> IAuthenticationRepository.GetAccountByEmailAsync().
         /// Validation Details: SignInDTOValidator ran before the action.
         /// Business Logic: An unknown e-mail, an account that may not use the portal (the SQL rule), an account without a password and a wrong password all
-        /// answer UnAuthorized with "Invalid Email Or Password."; only after a correct password is a disabled or locked account told so (Forbidden).
+        /// answer UnAuthorized with "Invalid email or password."; only after a correct password is a disabled or locked account told so (Forbidden).
+        /// Brute-force protection (test report D56): every wrong password is counted per typed e-mail address; after AuthenticationLimits.SignInMaxFailures within
+        /// SignInWindowMinutes the address is locked for SignInLockMinutes and every sign-in, even with the right password, answers Forbidden with "Too many failed sign-in
+        /// attempts. Try again in 15 minutes." (the same for a known and an unknown address). A good sign-in clears the count.
         /// The password is compared in SQL Server (AccountCredentialResult.PasswordMatches). The token is issued for the primary role.
         /// Repository Interaction: Calls IAuthenticationRepository.GetAccountByEmailAsync() with the e-mail and the password.
-        /// Response Details: Success with "Signed In Successfully." and a SignInResult; UnAuthorized; Forbidden; InternalServerError (logged).
+        /// Response Details: Success with "Signed in successfully." and a SignInResult; UnAuthorized; Forbidden; InternalServerError (logged).
         /// </remarks>
         /// <param name="input">The e-mail and password.</param>
         /// <returns>ResultArgs containing the session and the token.</returns>
@@ -132,12 +135,24 @@ namespace CatholicConnect.Event.Application.Services.Authentication
             var result = new ResultArgs();
             try
             {
-                var lookup = await repository.GetAccountByEmailAsync(input.Email.Trim(), input.Password);
+                string email = input.Email.Trim();
+                int lockedSeconds = await repository.GetSignInLockSecondsAsync(email);
+                if (lockedSeconds > 0)
+                {
+                    result.StatusCode = ErrorCodes.Forbidden;
+                    result.StatusMessage = string.Format(CultureInfo.InvariantCulture, EventMessages.SignInLockedOut, MailContents.ExpiryText((int)Math.Ceiling(TimeSpan.FromSeconds(lockedSeconds).TotalMinutes)));
+                    return result;
+                }
+
+                var lookup = await repository.GetAccountByEmailAsync(email, input.Password);
                 var account = lookup.Account;
                 if (account is null || !account.PasswordMatches)
                 {
-                    result.StatusCode = ErrorCodes.UnAuthorized;
-                    result.StatusMessage = EventMessages.SignInFailed;
+                    lockedSeconds = await repository.RecordSignInFailureAsync(email);
+                    result.StatusCode = lockedSeconds > 0 ? ErrorCodes.Forbidden : ErrorCodes.UnAuthorized;
+                    result.StatusMessage = lockedSeconds > 0
+                        ? string.Format(CultureInfo.InvariantCulture, EventMessages.SignInLockedOut, MailContents.ExpiryText((int)Math.Ceiling(TimeSpan.FromSeconds(lockedSeconds).TotalMinutes)))
+                        : EventMessages.SignInFailed;
                 }
                 else if (!account.IsActive)
                 {
@@ -151,6 +166,7 @@ namespace CatholicConnect.Event.Application.Services.Authentication
                 }
                 else
                 {
+                    await repository.ClearSignInFailuresAsync(email);
                     var user = new AccountBaseResult { UserId = account.UserId, DioceseId = account.DioceseId, DioceseName = account.DioceseName, ParishId = account.ParishId, ParishName = account.ParishName, Email = account.Email, FirstName = account.FirstName, LastName = account.LastName, RoleId = account.RoleId, RoleName = account.RoleName };
                     await launchRouter.RecordSignInAsync(account.UserId, EDApp.Event);
                     var token = tokenGenerator.CreateToken(user);
@@ -182,7 +198,7 @@ namespace CatholicConnect.Event.Application.Services.Authentication
         /// stored and the address of that app is answered instead, with nothing issued here (ICfrLaunchRouter); otherwise this app is recorded as the last one. The
         /// other app is opened with a transfer token instead of a CFR code: the e-mail then comes from the redeemed hand-over, and this app is recorded.
         /// Repository Interaction: Calls IAuthenticationRepository.GetAccountByEmailAsync() with an empty password.
-        /// Response Details: Success with "Signed In Successfully." and a LaunchSignInResult; UnAuthorized; Forbidden; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Signed in successfully." and a LaunchSignInResult; UnAuthorized; Forbidden; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="input">The one-time launch code.</param>
         /// <returns>ResultArgs containing the session, the token and the CFR App Switcher values.</returns>
@@ -193,7 +209,7 @@ namespace CatholicConnect.Event.Application.Services.Authentication
             try
             {
                 bool fromTransfer = !string.IsNullOrWhiteSpace(input.Transfer);
-                var exchange = fromTransfer ? await launchRouter.RedeemTransferAsync(input.Transfer.Trim()) : await launchClient.ExchangeCodeAsync(input.Code.Trim());
+                var exchange = fromTransfer ? await launchRouter.RedeemTransferAsync(input.Transfer.Trim()) : await launchClient.ExchangeCodeAsync(EDApp.Event, input.Code.Trim());
                 if (exchange is null)
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
@@ -272,9 +288,9 @@ namespace CatholicConnect.Event.Application.Services.Authentication
         /// Purpose: The role menu of the header.
         /// Request Flow: AuthenticationController.SwitchRole() -> AuthenticationService.SwitchRoleAsync() -> IAuthenticationRepository.GetAccountByIdAsync().
         /// Validation Details: SwitchRoleDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: A role the account does not hold answers Forbidden with "You Do Not Hold This Role.".
+        /// Business Logic: A role the account does not hold answers Forbidden with "You do not hold this role.".
         /// Repository Interaction: Calls IAuthenticationRepository.GetAccountByIdAsync() with the requested role.
-        /// Response Details: Success with "Role Changed Successfully." and a SignInResult; UnAuthorized; Forbidden; InternalServerError (logged).
+        /// Response Details: Success with "Role changed successfully." and a SignInResult; UnAuthorized; Forbidden; InternalServerError (logged).
         /// </remarks>
         /// <param name="input">The role to switch to.</param>
         /// <returns>ResultArgs containing the new session and token.</returns>
@@ -324,9 +340,10 @@ namespace CatholicConnect.Event.Application.Services.Authentication
         /// Validation Details: ChangePasswordDTOValidator ran before the action; the request must carry a user.
         /// Business Logic: The account must be active and unlocked; the procedure then checks the current password and encrypts the new one in
         /// SQL Server, so no row changed means the current password is wrong (UnprocessableEntity); only the signed-in user's own password can
-        /// change.
-        /// Repository Interaction: Calls IAuthenticationRepository.GetAccountByIdAsync() and ChangePasswordAsync().
-        /// Response Details: Success with "Password Changed Successfully."; UnAuthorized; UnprocessableEntity; InternalServerError (logged).
+        /// change. After a change (QA D71) the user's token cut-off is set to now, so every token issued before it is refused, and the answer carries a fresh
+        /// session and token for the caller, who replaces the old token with it.
+        /// Repository Interaction: Calls IAuthenticationRepository.GetAccountByIdAsync(), ChangePasswordAsync() and SetTokenCutoffAsync().
+        /// Response Details: Success with "Password changed successfully." and a SignInResult; UnAuthorized; UnprocessableEntity; InternalServerError (logged).
         /// </remarks>
         /// <param name="input">The current and the new password.</param>
         /// <returns>ResultArgs with the outcome.</returns>
@@ -348,6 +365,15 @@ namespace CatholicConnect.Event.Application.Services.Authentication
                     int rows = await repository.ChangePasswordAsync(input);
                     result.StatusCode = rows > 0 ? ErrorCodes.Success : ErrorCodes.UnprocessableEntity;
                     result.StatusMessage = rows > 0 ? EventMessages.PasswordChanged : EventMessages.CurrentPasswordIncorrect;
+                    if (rows > 0)
+                    {
+                        // QA D71: every token issued before this moment stops working (a whole second, as the token's issue time is); the session that changed the password gets a fresh token.
+                        var now = DateTime.UtcNow;
+                        await repository.SetTokenCutoffAsync(now.AddTicks(-(now.Ticks % TimeSpan.TicksPerSecond)));
+                        var user = new AccountBaseResult { UserId = account.UserId, DioceseId = account.DioceseId, DioceseName = account.DioceseName, ParishId = account.ParishId, ParishName = account.ParishName, Email = account.Email, FirstName = account.FirstName, LastName = account.LastName, RoleId = account.RoleId, RoleName = account.RoleName };
+                        var token = tokenGenerator.CreateToken(user);
+                        result.ResultData = new SignInResult { User = user, Roles = lookup.Roles, Menu = lookup.Menu, Token = token.Token, ExpiresAt = token.ExpiresAt };
+                    }
                 }
             }
             catch (Exception ex)

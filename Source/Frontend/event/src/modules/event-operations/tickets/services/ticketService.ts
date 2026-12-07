@@ -1,7 +1,7 @@
 import { unwrapEnvelope, type ApiResponse, type ApiResult } from '@app/api/unwrapEnvelope'
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
-import type { Ticket, TicketInput, TicketPage, TicketQuery, TicketType } from '../types/Ticket.types'
+import type { Ticket, TicketInput, TicketPage, TicketQuery } from '../types/Ticket.types'
 
 const route = (action: string) => apiPath('event', 'Ticket', action)
 
@@ -16,10 +16,6 @@ export const ticketService = {
 
   get: async (eventId: number, id: number): Promise<ApiResult<Ticket>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<Ticket>>(route('GetTicketById'), { params: { eventId, id } })),
-
-  /** The ticket types of the parish for the Ticket Type select. */
-  types: async (): Promise<ApiResult<TicketType[]>> =>
-    unwrapEnvelope(await httpClient.get<ApiResponse<TicketType[]>>(route('GetTicketTypes'))),
 
   /** Adds a ticket (201); the answer's data is the new ticket id. */
   create: async (eventId: number, input: TicketInput): Promise<ApiResult<number>> =>

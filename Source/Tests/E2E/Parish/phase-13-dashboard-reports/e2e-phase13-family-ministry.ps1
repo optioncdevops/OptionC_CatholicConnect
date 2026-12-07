@@ -289,7 +289,7 @@ SELECT 1;
     $l3 = Invoke-Download $BaseUrl 'ParishReport' 'ExportMinistryMembers' "?kind=1&ministryId=$outsideId" $tokens.admin
     $l4 = Invoke-Api $BaseUrl 'GET' 'ParishReport' 'GetMinistryMembers' $null $tokens.admin '?kind=1&ministryId=0'
     $text = "print 2,001: $($l1.Status) $($l1.Message); print other parish's ministry: $($l2.Status) $($l2.Message); export it: $($l3.Status) $($l3.Message); ministry 0: $($l4.Status) $((@($l4.Body.errors) | ForEach-Object { $_.message }) -join ' ')"
-    $expected = "print 2,001: 422 Too Many Rows To Print. Narrow The Filters Or Export To Excel.; print other parish's ministry: 404 No Record Found.; export it: 404 No Record Found.; ministry 0: 400 The Selected Ministry Is Not Valid."
+    $expected = "print 2,001: 422 Too Many Rows To Print. Narrow The Filters Or Export To Excel.; print other parish's ministry: 404 No record found.; export it: 404 No record found.; ministry 0: 400 The Selected Ministry Is Not Valid."
     Add-Case 'E13C-11' 'Limits and refusals: a print above 2,000 rows refused with the API message; another parish''s ministry not found by the print and the export; an invalid ministry id' $expected $text ($text -eq $expected)
     #endregion
 

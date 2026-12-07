@@ -107,10 +107,10 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Giving
 
             Assert.Equal(status, result.StatusCode);
             Assert.Equal(message, result.StatusMessage);
-            Assert.Empty(_gateway.Requests);
+            Assert.Empty(_gateway.Charges);
         }
 
-        /// <summary>A schedule update answers 200 "Updated Successfully." and charges nothing.</summary>
+        /// <summary>A schedule update answers 200 "Updated successfully." and charges nothing.</summary>
         [Fact]
         public async Task UpdateScheduleAsync_Schedule_ReturnsUpdatedWithoutACharge()
         {
@@ -119,7 +119,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Giving
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(ErrorMessages.UpdatedSuccessfully, result.StatusMessage);
             Assert.Equal(77, Assert.IsType<GivingSaveResult>(result.ResultData).ScheduleId);
-            Assert.Empty(_gateway.Requests);
+            Assert.Empty(_gateway.Charges);
             Assert.Null(_payments.LastApply);
         }
 
@@ -139,10 +139,10 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Giving
 
             Assert.Equal(status, result.StatusCode);
             Assert.Equal(message, result.StatusMessage);
-            var request = Assert.Single(_gateway.Requests);
+            var request = Assert.Single(_gateway.Charges);
             Assert.Equal(501, request.DonationId);
             Assert.Equal(40m, request.Amount);
-            Assert.Equal(55, request.ProviderOrganizationId);
+            Assert.Equal(31, request.Method.PaymentMethodId);
             Assert.Equal(501, _payments.LastApply!.DonationId);
             Assert.Equal((int)paymentStatus, Assert.IsType<GivingSaveResult>(result.ResultData).PaymentStatusId);
         }
@@ -158,8 +158,8 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Giving
 
             Assert.Equal(ErrorCodes.InternalServerError, refused.StatusCode);
             Assert.Equal(ErrorMessages.SaveFailed, refused.StatusMessage);
-            Assert.Equal(ErrorCodes.InternalServerError, failed.StatusCode);
-            Assert.Equal(ErrorMessages.InternalServerError, failed.StatusMessage);
+            Assert.Equal(DonorErrorCodes.ServiceUnavailable, failed.StatusCode);
+            Assert.Equal(DonorMessages.PaymentProviderUnavailable, failed.StatusMessage);
         }
 
         /// <summary>Stop Recurring maps every outcome; the toast is "Recurring Stopped Successfully." (legacy typo fixed).</summary>

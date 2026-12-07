@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Save, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
@@ -33,10 +33,15 @@ function SupportDataForm({ node, row, pageTitle, onClose }: SupportDataFormProps
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<SupportDataFormValues>({
+  const { control, handleSubmit, watch, formState: { isSubmitting } } = useForm<SupportDataFormValues>({
     resolver: zodResolver(supportDataSchema(node.label)),
     defaultValues: row ? toFormValues(row) : emptySupportData(),
   })
+  // A refused save (for example a duplicate name) stays until the person edits the name; then the old banner is cleared.
+  useEffect(() => {
+    const subscription = watch(() => { setFormError(undefined) })
+    return () => { subscription.unsubscribe() }
+  }, [watch])
   //#endregion
 
   //#region Handlers
@@ -58,6 +63,7 @@ function SupportDataForm({ node, row, pageTitle, onClose }: SupportDataFormProps
   //#region Render
   return (
     <Form id="formSupportData" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
+      <FormRequiredNote id="txtSupportDataRequiredNote" placement="inline" />
       <FormTextField
         id="txtSupportDataName"
         control={control}
@@ -69,7 +75,6 @@ function SupportDataForm({ node, row, pageTitle, onClose }: SupportDataFormProps
         autoFocus
         autoComplete="off"
       />
-      <FormRequiredNote id="txtSupportDataRequiredNote" placement="inline" />
       <FormActions variant="inline">
         <Button startIcon={<Icon as={Save} />} id="btnSaveSupportData" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         <Button startIcon={<Icon as={X} />} id="btnCancelSupportData" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>

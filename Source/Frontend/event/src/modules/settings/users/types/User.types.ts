@@ -11,6 +11,8 @@ export interface StaffUser {
   email: string
   phone: string
   isHomeOrganization: boolean
+  /** The name of the organisation the account belongs to (empty when not returned). */
+  organizationName: string
   isCurrentUser: boolean
   createdDate: string
   roleId: number

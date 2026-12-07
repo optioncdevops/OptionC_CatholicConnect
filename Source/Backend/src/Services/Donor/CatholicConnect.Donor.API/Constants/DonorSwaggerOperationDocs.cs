@@ -121,63 +121,6 @@ namespace CatholicConnect.Donor.API.Constants
         }
 
         /// <summary>
-        /// Swagger text of OrganizationController.
-        /// </summary>
-        public static class Organization
-        {
-            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
-            public const string ControllerDescription = "Organisations of the platform for the SuperAdmin: list, add with the first Admin, edit, logo and the Donor and Event access rights.";
-
-            /// <summary>Summary of GetList.</summary>
-            public const string GetListSummary = "Get organizations";
-
-            /// <summary>Description of GetList.</summary>
-            public const string GetListDescription = "Returns one page of the organisations with their licence, place and active donor count.";
-
-            /// <summary>Summary of GetById.</summary>
-            public const string GetByIdSummary = "Get organization";
-
-            /// <summary>Description of GetById.</summary>
-            public const string GetByIdDescription = "Returns every field of one organisation for the edit form.";
-
-            /// <summary>Summary of Create.</summary>
-            public const string CreateSummary = "Add organization";
-
-            /// <summary>Description of Create.</summary>
-            public const string CreateDescription = "Creates an organisation and its first Admin account (or makes the existing account with the e-mail its Admin).";
-
-            /// <summary>Summary of Update.</summary>
-            public const string UpdateSummary = "Update organization";
-
-            /// <summary>Description of Update.</summary>
-            public const string UpdateDescription = "Changes the fields, the licence and the Event access of an organisation; the e-mail is not editable.";
-
-            /// <summary>Summary of UploadLogo.</summary>
-            public const string UploadLogoSummary = "Upload logo";
-
-            /// <summary>Description of UploadLogo.</summary>
-            public const string UploadLogoDescription = "Stores the logo of an organisation (PNG, JPG or GIF, at most 1 MB), replacing the previous one.";
-
-            /// <summary>Summary of GetLogo.</summary>
-            public const string GetLogoSummary = "Get logo";
-
-            /// <summary>Description of GetLogo.</summary>
-            public const string GetLogoDescription = "Returns the logo of an organisation as an image file.";
-
-            /// <summary>Summary of GetAccessRights.</summary>
-            public const string GetAccessRightsSummary = "Get access rights";
-
-            /// <summary>Description of GetAccessRights.</summary>
-            public const string GetAccessRightsDescription = "Returns one page of the organisations whose licence has not ended, with the Donor and Event access switches.";
-
-            /// <summary>Summary of SaveAccessRights.</summary>
-            public const string SaveAccessRightsSummary = "Save access rights";
-
-            /// <summary>Description of SaveAccessRights.</summary>
-            public const string SaveAccessRightsDescription = "Switches the Donor and Event access of the organisations of one page on or off.";
-        }
-
-        /// <summary>
         /// Swagger text of DonorController.
         /// </summary>
         public static class Donor
@@ -227,6 +170,12 @@ namespace CatholicConnect.Donor.API.Constants
             /// <summary>Description of ChangeRole.</summary>
             public const string ChangeRoleDescription = "Promotes a donor to Admin, or demotes an Admin promoted from donor back to Donor.";
 
+            /// <summary>Summary of ChangeStatus.</summary>
+            public const string ChangeStatusSummary = "Activate or deactivate";
+
+            /// <summary>Description of ChangeStatus.</summary>
+            public const string ChangeStatusDescription = "Activates or deactivates a donor (role Donor only): an inactive donor stays in the list but cannot sign in to the organisation.";
+
             /// <summary>Summary of UploadPhoto.</summary>
             public const string UploadPhotoSummary = "Upload photo";
 
@@ -251,23 +200,11 @@ namespace CatholicConnect.Donor.API.Constants
             /// <summary>Description of GetGroupMembers.</summary>
             public const string GetGroupMembersDescription = "Returns the members of a group of the organisation with their status.";
 
-            /// <summary>Summary of GetRights.</summary>
-            public const string GetRightsSummary = "Get donor rights";
-
-            /// <summary>Description of GetRights.</summary>
-            public const string GetRightsDescription = "Returns one page of the donors who have signed in, with their Donor access switch.";
-
             /// <summary>Summary of GetDateRange.</summary>
             public const string GetDateRangeSummary = "Get donor list date range";
 
             /// <summary>Description of GetDateRange.</summary>
             public const string GetDateRangeDescription = "Returns the earliest and latest join date of the listed members (null when none), the default date filter of the donor list.";
-
-            /// <summary>Summary of SaveRights.</summary>
-            public const string SaveRightsSummary = "Save donor rights";
-
-            /// <summary>Description of SaveRights.</summary>
-            public const string SaveRightsDescription = "Switches the Donor access of the donors of one page on or off.";
         }
 
         /// <summary>
@@ -576,13 +513,13 @@ namespace CatholicConnect.Donor.API.Constants
         public static class Category
         {
             /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
-            public const string ControllerDescription = "Charitable organisation donation categories of the Admin's organisation: list with the global category, add, rename, delete and the picker.";
+            public const string ControllerDescription = "Charitable organisation donation categories of the Admin's organisation: list with the global category and the status, add, rename, activate or deactivate, delete, and the picker.";
 
             /// <summary>Summary of GetList.</summary>
             public const string GetListSummary = "Get categories";
 
             /// <summary>Description of GetList.</summary>
-            public const string GetListDescription = "Returns one page of the organisation's charitable donation categories and the global one, deleted ones only when asked for.";
+            public const string GetListDescription = "Returns one page of the organisation's not-deleted charitable donation categories and the global one, Active and Inactive, with their status.";
 
             /// <summary>Summary of GetById.</summary>
             public const string GetByIdSummary = "Get category";
@@ -600,19 +537,25 @@ namespace CatholicConnect.Donor.API.Constants
             public const string UpdateSummary = "Update category";
 
             /// <summary>Description of Update.</summary>
-            public const string UpdateDescription = "Renames a category of the organisation; the global category and other organisations' categories cannot be changed.";
+            public const string UpdateDescription = "Renames a category of the organisation, Active or Inactive; the global category and other organisations' categories cannot be changed.";
+
+            /// <summary>Summary of ChangeStatus.</summary>
+            public const string ChangeStatusSummary = "Activate or deactivate category";
+
+            /// <summary>Description of ChangeStatus.</summary>
+            public const string ChangeStatusDescription = "Sets a category of the organisation Active or Inactive; an Inactive category stays on the list and can be edited, leaves the pickers, and donations keep it.";
 
             /// <summary>Summary of Delete.</summary>
             public const string DeleteSummary = "Delete category";
 
             /// <summary>Description of Delete.</summary>
-            public const string DeleteDescription = "Marks a category of the organisation deleted; donations keep it.";
+            public const string DeleteDescription = "Marks a category of the organisation deleted; it leaves the list and the pickers, and donations keep it.";
 
             /// <summary>Summary of GetPicker.</summary>
             public const string GetPickerSummary = "Get category picker";
 
             /// <summary>Description of GetPicker.</summary>
-            public const string GetPickerDescription = "Returns the organisation's and the global categories that are not deleted, by name.";
+            public const string GetPickerDescription = "Returns the organisation's and the global categories that are Active and not deleted, by name.";
         }
 
         /// <summary>
@@ -829,51 +772,69 @@ namespace CatholicConnect.Donor.API.Constants
         }
 
         /// <summary>
-        /// Swagger text of PaymentController (the payment provider's signed callbacks).
+        /// Swagger text of PaymentController (the Admin's void and refund, and MattMoney's webhook).
         /// </summary>
         public static class Payment
         {
             /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
-            public const string ControllerDescription = "Callbacks of the payment provider: anonymous, accepted only with a valid HMAC-SHA256 signature of the body in the X-Payment-Signature header.";
+            public const string ControllerDescription = "Payments after the sale: the Admin's void and full refund of a donation, and the status updates MattMoney sends to the secret webhook address.";
 
-            /// <summary>Summary of Callback.</summary>
-            public const string CallbackSummary = "Payment callback";
+            /// <summary>Summary of GetReversal.</summary>
+            public const string GetReversalSummary = "Void or refund state";
 
-            /// <summary>Description of Callback.</summary>
-            public const string CallbackDescription = "Records a signed payment status of a donation and applies it once per reference and status, forward transitions and the provider's later moves only.";
+            /// <summary>Description of GetReversal.</summary>
+            public const string GetReversalDescription = "Tells whether a donation of the Admin's organisation, paid through a saved method, can still be voided or refunded.";
 
-            /// <summary>Summary of OrganizationSettings.</summary>
-            public const string OrganizationSettingsSummary = "Organisation payment settings";
+            /// <summary>Summary of Void.</summary>
+            public const string VoidSummary = "Void a payment";
 
-            /// <summary>Description of OrganizationSettings.</summary>
-            public const string OrganizationSettingsDescription = "Applies MattMoney's signed settings of a registered organisation: active, card and bank enabled; the organisation takes online payments only when active with a method.";
+            /// <summary>Description of Void.</summary>
+            public const string VoidDescription = "Cancels a donation's payment before it settles, for its full amount; the donation becomes Cancelled when MattMoney accepts.";
+
+            /// <summary>Summary of Refund.</summary>
+            public const string RefundSummary = "Refund a payment";
+
+            /// <summary>Description of Refund.</summary>
+            public const string RefundDescription = "Returns a settled donation's payment in full; the donation becomes Reversal when MattMoney accepts.";
+
+            /// <summary>Summary of Webhook.</summary>
+            public const string WebhookSummary = "Payment status webhook";
+
+            /// <summary>Description of Webhook.</summary>
+            public const string WebhookDescription = "Receives a status update from MattMoney with the secret key in the query string; applied only when it carries the organisation's key, once per reference and status.";
         }
 
         /// <summary>
-        /// Swagger text of PaymentAccountController.
+        /// Swagger text of PaymentMethodController.
         /// </summary>
-        public static class PaymentAccount
+        public static class PaymentMethod
         {
             /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
-            public const string ControllerDescription = "MattMoney accounts: the donor's saved-account page and the return from the MattMoney page, and the SuperAdmin registration of an organisation.";
+            public const string ControllerDescription = "The donor's saved cards and bank accounts: stored by MattMoney, only a token and the last four digits are kept.";
 
-            /// <summary>Summary of StartSetup.</summary>
-            public const string StartSetupSummary = "Open the account page";
+            /// <summary>Summary of List.</summary>
+            public const string ListSummary = "Saved payment methods";
 
-            /// <summary>Description of StartSetup.</summary>
-            public const string StartSetupDescription = "Answers the MattMoney page where the signed-in donor adds or changes the saved account used for automatic charges.";
+            /// <summary>Description of List.</summary>
+            public const string ListDescription = "Returns the signed-in donor's saved payment methods of an organisation, the Primary one first.";
 
-            /// <summary>Summary of Return.</summary>
-            public const string ReturnSummary = "Record the page return";
+            /// <summary>Summary of Add.</summary>
+            public const string AddSummary = "Add a payment method";
 
-            /// <summary>Description of Return.</summary>
-            public const string ReturnDescription = "Records a signed return from the MattMoney page: the donor's MattMoney account and the payment's reference; the final status comes only from the signed callback.";
+            /// <summary>Description of Add.</summary>
+            public const string AddDescription = "Sends a card or bank account to MattMoney and keeps its token; the first one becomes the Primary method.";
 
-            /// <summary>Summary of RegisterOrganization.</summary>
-            public const string RegisterOrganizationSummary = "Register an organisation";
+            /// <summary>Summary of SetPrimary.</summary>
+            public const string SetPrimarySummary = "Make Primary";
 
-            /// <summary>Description of RegisterOrganization.</summary>
-            public const string RegisterOrganizationDescription = "Registers an organisation with MattMoney and keeps its key encrypted on the server; it takes payments after MattMoney activates it.";
+            /// <summary>Description of SetPrimary.</summary>
+            public const string SetPrimaryDescription = "Makes a saved method the Primary one, which Wishlist Pay and automatic instalments charge.";
+
+            /// <summary>Summary of Delete.</summary>
+            public const string DeleteSummary = "Delete a payment method";
+
+            /// <summary>Description of Delete.</summary>
+            public const string DeleteDescription = "Deletes a saved method; the Primary one cannot be deleted.";
         }
 
         /// <summary>
@@ -1116,7 +1077,7 @@ namespace CatholicConnect.Donor.API.Constants
         public static class Survey
         {
             /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
-            public const string ControllerDescription = "The survey builder: an organisation's event surveys (Admin) and the one default survey (SuperAdmin), with their questions, options and image.";
+            public const string ControllerDescription = "The survey builder: an organisation's event surveys and its default survey (Admin), with their questions, options and image.";
 
             /// <summary>Summary of GetList.</summary>
             public const string GetListSummary = "Get event surveys";
@@ -1158,7 +1119,7 @@ namespace CatholicConnect.Donor.API.Constants
             public const string CreateSummary = "Create survey";
 
             /// <summary>Description of Create.</summary>
-            public const string CreateDescription = "Creates an Admin's survey for one of his events, or the SuperAdmin's default survey, with 1 to 50 questions.";
+            public const string CreateDescription = "Creates an Admin's survey for one of his events, or his organisation's default survey (no event), with 1 to 50 questions.";
 
             /// <summary>Summary of UploadImage.</summary>
             public const string UploadImageSummary = "Upload survey image";
@@ -1245,7 +1206,7 @@ namespace CatholicConnect.Donor.API.Constants
             public const string GetSurveysSummary = "Get report surveys";
 
             /// <summary>Description of GetSurveys.</summary>
-            public const string GetSurveysDescription = "Returns the surveys the caller may report on: the Admin's event surveys and the default survey for his events, or the SuperAdmin's default survey.";
+            public const string GetSurveysDescription = "Returns the surveys the caller may report on: the Admin's event surveys, his organisation's default survey, and the shared default survey when his events have answers to it.";
 
             /// <summary>Summary of GetSummary.</summary>
             public const string GetSummarySummary = "Get survey summary";
@@ -1450,45 +1411,12 @@ namespace CatholicConnect.Donor.API.Constants
         }
 
         /// <summary>
-        /// Swagger text of CfrSyncController.
-        /// </summary>
-        public static class CfrSync
-        {
-            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
-            public const string ControllerDescription = "The CFR sync of an organisation, for the SuperAdmin: the Enable CFR switch, the push of the organisation and its users to CFR, who is already migrated, and the status of each push.";
-
-            /// <summary>Summary of GetCfrSyncStatus.</summary>
-            public const string GetCfrSyncStatusSummary = "Get the CFR sync status";
-
-            /// <summary>Description of GetCfrSyncStatus.</summary>
-            public const string GetCfrSyncStatusDescription = "Returns whether CFR is enabled for the organisation, whether it was synced, the primary administrator, the counts of synced, failed and not yet synced rows and the latest result of each push.";
-
-            /// <summary>Summary of GetCfrSyncList.</summary>
-            public const string GetCfrSyncListSummary = "List the CFR sync rows";
-
-            /// <summary>Description of GetCfrSyncList.</summary>
-            public const string GetCfrSyncListDescription = "Returns one page of the organisation and its eligible users with the CFR status of each (Success, Failed or Yet To Sync), searched by name or e-mail and sorted on the server.";
-
-            /// <summary>Summary of UpdateCfrEnabled.</summary>
-            public const string UpdateCfrEnabledSummary = "Enable or disable CFR";
-
-            /// <summary>Description of UpdateCfrEnabled.</summary>
-            public const string UpdateCfrEnabledDescription = "Turns CFR on or off for the organisation; turning it on needs an Admin account and pushes the organisation and the Admin account to CFR.";
-
-            /// <summary>Summary of RunCfrSync.</summary>
-            public const string RunCfrSyncSummary = "Sync users with CFR";
-
-            /// <summary>Description of RunCfrSync.</summary>
-            public const string RunCfrSyncDescription = "Sends the organisation, when it is not synced, and then the chosen users, or the next batch of users that are not synced yet, to CFR; users that already succeeded are skipped.";
-        }
-
-        /// <summary>
-        /// Swagger texts of DashboardController (the Donor, Admin and Super Admin dashboards and the donor's notification bell).
+        /// Swagger texts of DashboardController (the Donor and Admin dashboards and the donor's notification bell).
         /// </summary>
         public static class Dashboard
         {
             /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
-            public const string ControllerDescription = "The home dashboards of the donor app: the donor's giving totals and recent activity, the Admin's funds, donors, events and chart, the Super Admin's organisation counters, and the donor's notification bell.";
+            public const string ControllerDescription = "The home dashboards of the donor app: the donor's giving totals and recent activity, the Admin's funds, donors, events and chart, and the donor's notification bell.";
 
             /// <summary>Summary of GetDonorDashboard.</summary>
             public const string GetDonorDashboardSummary = "Get donor dashboard";
@@ -1501,12 +1429,6 @@ namespace CatholicConnect.Donor.API.Constants
 
             /// <summary>Description of GetAdminDashboard.</summary>
             public const string GetAdminDashboardDescription = "Returns the organisation's funds, donor, retention and event counts, licence days left, next and upcoming events, top donors, target-exceeded events and the funds chart of this year.";
-
-            /// <summary>Summary of GetSuperAdminDashboard.</summary>
-            public const string GetSuperAdminDashboardSummary = "Get super admin dashboard";
-
-            /// <summary>Description of GetSuperAdminDashboard.</summary>
-            public const string GetSuperAdminDashboardDescription = "Returns the number of organisations overall and of those created this calendar year.";
 
             /// <summary>Summary of GetNotifications.</summary>
             public const string GetNotificationsSummary = "Get notifications";

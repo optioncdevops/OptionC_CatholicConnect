@@ -2,6 +2,7 @@ import type { TableState } from '@app/components/dataTable'
 import type { DateRange } from '@app/components/formControls'
 import type { BadgeTone } from '@app/components/ui'
 import { toInputDate } from '@app/utilities/dateFormat'
+import { formatUsPhone } from '@app/utilities/inputFormat'
 import { emptyToUndefined, idToText, intToText, toNumberOrUndefined, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   MassRequest,
@@ -111,7 +112,7 @@ export const toMassRequestFormValues = (request: MassRequest): MassRequestFormVa
   firstName: request.requesterKind === 2 ? request.firstName : '',
   lastName: request.requesterKind === 2 ? request.lastName : '',
   email: request.email,
-  mobile: request.mobile,
+  mobile: formatUsPhone(request.mobile),
   dedicatedTo: request.dedicatedTo ?? '',
   intention: request.intention,
   firstChoiceDate: toInputDate(request.firstChoiceDate),

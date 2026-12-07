@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
-import { ArrowLeft, Lock, Repeat } from '@app/components/icons/fontAwesome'
+import { ArrowLeft, Church, FileText, Handshake, History, Lock, Repeat, UserRound } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { IdentityCard, PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Avatar, Badge, Button, EmptyState, Icon, PageSpinner, PrimaryCard, TabPanel, Tabs } from '@app/components/ui'
+import { Alert, Avatar, Badge, Button, ButtonNavbar, EmptyState, Icon, PageSpinner, PrimaryCard } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useSeminarianProfile } from '../hooks/useSeminarians'
 import type { MinorTransition, ProfileTab } from '../types/Seminarians.types'
@@ -13,6 +13,14 @@ import { DocumentsTab } from './partials/DocumentsTab'
 import { FormationTab, HistoryTab, PersonalTab, SponsorTab } from './partials/ProfileTabs'
 
 const PAGE_TITLE = 'Seminarian Profile'
+
+const PROFILE_TAB_ICONS: Record<ProfileTab, ReactNode> = {
+  personal: <Icon as={UserRound} />,
+  sponsor: <Icon as={Handshake} />,
+  formation: <Icon as={Church} />,
+  documents: <Icon as={FileText} />,
+  history: <Icon as={History} />,
+}
 
 /** The text of the Minor Seminary transition alert. */
 const transitionText = (transition: MinorTransition): string => (transition.outcome === 2
@@ -94,14 +102,12 @@ export default function SeminarianProfilePage() {
       <Show when={transition}>
         <Alert tone="info" title="Minor Seminary Transition">{transition ? transitionText(transition) : ''}</Alert>
       </Show>
-      <Tabs id="tabsSeminarianProfile" value={shown} onChange={setTab} wrap items={tabs.map((item) => ({ key: item.key, id: `tab${item.label}`, label: item.label }))} />
-      <TabPanel tabsId="tabsSeminarianProfile" tabKey={shown} tabId={`tab${tabs.find((item) => item.key === shown)?.label ?? ''}`}>
-        <Show when={shown === 'personal'}><PersonalTab detail={detail} /></Show>
-        <Show when={shown === 'sponsor'}><SponsorTab detail={detail} /></Show>
-        <Show when={shown === 'formation'}><FormationTab detail={detail} /></Show>
-        <Show when={shown === 'documents'}><DocumentsTab detail={detail} /></Show>
-        <Show when={shown === 'history'}><HistoryTab detail={detail} /></Show>
-      </TabPanel>
+      <ButtonNavbar id="navSeminarianProfile" ariaLabel="Choose Section" value={shown} onChange={setTab} items={tabs.map((item) => ({ key: item.key, id: `tab${item.label}`, label: item.label, icon: PROFILE_TAB_ICONS[item.key] }))} />
+      <Show when={shown === 'personal'}><PersonalTab detail={detail} /></Show>
+      <Show when={shown === 'sponsor'}><SponsorTab detail={detail} /></Show>
+      <Show when={shown === 'formation'}><FormationTab detail={detail} /></Show>
+      <Show when={shown === 'documents'}><DocumentsTab detail={detail} /></Show>
+      <Show when={shown === 'history'}><HistoryTab detail={detail} /></Show>
       <ChangeStatusModal profile={profile} open={changing} onClose={() => { setChanging(false) }} />
     </Stack>
   )

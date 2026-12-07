@@ -160,7 +160,7 @@ SELECT CAST(@ParishId AS varchar(12)) + '|' + CAST(@Parish2Id AS varchar(12));
     #region Seed of the default sets
     $r = Get-List 1 $adminToken
     $names = Get-Names $r
-    Add-Case 'E1-06' 'First list of Locations copies the default set' '200, Church / Online / Parish Hall, total 3' "$($r.Status) $($names -join ', ') total=$($r.Data.totalCount)" ($r.Status -eq 200 -and ($names -join ',') -eq 'Church,Online,Parish Hall' -and $r.Data.totalCount -eq 3 -and $r.Message -eq 'Data Retrieved Successfully.')
+    Add-Case 'E1-06' 'First list of Locations copies the default set' '200, Church / Online / Parish Hall, total 3' "$($r.Status) $($names -join ', ') total=$($r.Data.totalCount)" ($r.Status -eq 200 -and ($names -join ',') -eq 'Church,Online,Parish Hall' -and $r.Data.totalCount -eq 3 -and $r.Message -eq 'Data retrieved successfully.')
     $r = Get-List 1 $adminToken
     Add-Case 'E1-07' 'Second list does not copy the defaults again' 'total 3' "total=$($r.Data.totalCount)" ($r.Data.totalCount -eq 3)
     $expected = @{ 2 = 4; 3 = 5; 4 = 4; 5 = 2; 6 = 4; 7 = 4; 8 = 4 }
@@ -174,12 +174,12 @@ SELECT CAST(@ParishId AS varchar(12)) + '|' + CAST(@Parish2Id AS varchar(12));
     #region Save, get, duplicate, update, delete
     $r = Save-Row 1 'Chapel' $adminToken
     $chapelId = [int]$r.Data
-    Add-Case 'E1-10' 'Save a row' '201 Saved Successfully., new id' "$($r.Status) $($r.Message) id=$chapelId" ($r.Status -eq 201 -and $r.Message -eq 'Saved Successfully.' -and $chapelId -gt 0)
+    Add-Case 'E1-10' 'Save a row' '201 Saved successfully., new id' "$($r.Status) $($r.Message) id=$chapelId" ($r.Status -eq 201 -and $r.Message -eq 'Saved successfully.' -and $chapelId -gt 0)
     $createdBy = (Invoke-Sql "SELECT CAST(CreatedBy AS varchar(12)) FROM Event.SupportData WHERE Id = $chapelId" | Select-Object -Last 1).Trim()
     $adminId = (Invoke-Sql "SELECT Id FROM dbo.UserDetails WHERE Email = N'$($mail.admin)'" | Select-Object -Last 1).Trim()
     Add-Case 'E1-11' 'CreatedBy is the signed-in user (never from the request)' "CreatedBy $adminId" "CreatedBy $createdBy" ($createdBy -eq $adminId)
     $r = Save-Row 1 'chapel' $adminToken
-    Add-Case 'E1-12' 'Save a duplicate name (other case)' '409 A Record With This Name Already Exists.' "$($r.Status) $($r.Message)" ($r.Status -eq 409 -and $r.Message -eq 'A Record With This Name Already Exists.')
+    Add-Case 'E1-12' 'Save a duplicate name (other case)' '409 A record with this name already exists.' "$($r.Status) $($r.Message)" ($r.Status -eq 409 -and $r.Message -eq 'A record with this name already exists.')
     $r = Save-Row 2 'Chapel' $adminToken
     Add-Case 'E1-13' 'The same name in another node is allowed' '201' "$($r.Status)" ($r.Status -eq 201)
     $r = Save-Row 1 '  Padded Name  ' $adminToken
@@ -192,35 +192,35 @@ SELECT CAST(@ParishId AS varchar(12)) + '|' + CAST(@Parish2Id AS varchar(12));
     $r = Invoke-Api 'GET' 'SupportData' 'GetSupportDataById' "nodeId=1&id=$chapelId" $null $adminToken
     Add-Case 'E1-16' 'Get by id' '200, Chapel, node 1' "$($r.Status) $($r.Data.name) node=$($r.Data.nodeId)" ($r.Status -eq 200 -and $r.Data.name -eq 'Chapel' -and $r.Data.nodeId -eq 1)
     $r = Invoke-Api 'GET' 'SupportData' 'GetSupportDataById' "nodeId=3&id=$chapelId" $null $adminToken
-    Add-Case 'E1-17' 'Get by id with another node' '404 No Record Found.' "$($r.Status) $($r.Message)" ($r.Status -eq 404 -and $r.Message -eq 'No Record Found.')
+    Add-Case 'E1-17' 'Get by id with another node' '404 No record found.' "$($r.Status) $($r.Message)" ($r.Status -eq 404 -and $r.Message -eq 'No record found.')
 
     $r = Invoke-Api 'PUT' 'SupportData' 'UpdateSupportData' "id=$chapelId" @{ nodeId = 1; name = 'Side Chapel' } $adminToken
-    Add-Case 'E1-18' 'Update (rename)' '200 Updated Successfully.' "$($r.Status) $($r.Message)" ($r.Status -eq 200 -and $r.Message -eq 'Updated Successfully.')
+    Add-Case 'E1-18' 'Update (rename)' '200 Updated successfully.' "$($r.Status) $($r.Message)" ($r.Status -eq 200 -and $r.Message -eq 'Updated successfully.')
     $g = Invoke-Api 'GET' 'SupportData' 'GetSupportDataById' "nodeId=1&id=$chapelId" $null $adminToken
     $updatedBy = (Invoke-Sql "SELECT CAST(UpdatedBy AS varchar(12)) FROM Event.SupportData WHERE Id = $chapelId" | Select-Object -Last 1).Trim()
     Add-Case 'E1-19' 'The new name is stored and UpdatedBy is the user' "Side Chapel, UpdatedBy $adminId" "$($g.Data.name), UpdatedBy $updatedBy" ($g.Data.name -eq 'Side Chapel' -and $updatedBy -eq $adminId)
     $r = Invoke-Api 'PUT' 'SupportData' 'UpdateSupportData' "id=$chapelId" @{ nodeId = 1; name = 'church' } $adminToken
-    Add-Case 'E1-20' 'Update to a name that exists' '409' "$($r.Status) $($r.Message)" ($r.Status -eq 409 -and $r.Message -eq 'A Record With This Name Already Exists.')
+    Add-Case 'E1-20' 'Update to a name that exists' '409' "$($r.Status) $($r.Message)" ($r.Status -eq 409 -and $r.Message -eq 'A record with this name already exists.')
     $r = Invoke-Api 'PUT' 'SupportData' 'UpdateSupportData' "id=$chapelId" @{ nodeId = 1; name = 'Side Chapel' } $adminToken
     Add-Case 'E1-21' 'Update to its own name' '200' "$($r.Status)" ($r.Status -eq 200)
     $r = Invoke-Api 'PUT' 'SupportData' 'UpdateSupportData' 'id=99999999' @{ nodeId = 1; name = 'Nothing' } $adminToken
-    Add-Case 'E1-22' 'Update a row that does not exist' '404 No Record Found.' "$($r.Status) $($r.Message)" ($r.Status -eq 404 -and $r.Message -eq 'No Record Found.')
+    Add-Case 'E1-22' 'Update a row that does not exist' '404 No record found.' "$($r.Status) $($r.Message)" ($r.Status -eq 404 -and $r.Message -eq 'No record found.')
     $r = Invoke-Api 'PUT' 'SupportData' 'UpdateSupportData' "id=$chapelId" @{ nodeId = 3; name = 'Wrong Node' } $adminToken
     Add-Case 'E1-23' 'Update with the wrong node' '404' "$($r.Status)" ($r.Status -eq 404)
 
     $r = Invoke-Api 'DELETE' 'SupportData' 'DeleteSupportData' "nodeId=1&id=$chapelId" $null $adminToken
-    Add-Case 'E1-24' 'Delete' '200 Deleted Successfully.' "$($r.Status) $($r.Message)" ($r.Status -eq 200 -and $r.Message -eq 'Deleted Successfully.')
+    Add-Case 'E1-24' 'Delete' '200 Deleted successfully.' "$($r.Status) $($r.Message)" ($r.Status -eq 200 -and $r.Message -eq 'Deleted successfully.')
     $g = Invoke-Api 'GET' 'SupportData' 'GetSupportDataById' "nodeId=1&id=$chapelId" $null $adminToken
     Add-Case 'E1-25' 'The deleted row is gone' '404' "$($g.Status)" ($g.Status -eq 404)
     $r = Invoke-Api 'DELETE' 'SupportData' 'DeleteSupportData' "nodeId=1&id=$chapelId" $null $adminToken
-    Add-Case 'E1-26' 'Delete again' '404 No Record Found.' "$($r.Status) $($r.Message)" ($r.Status -eq 404 -and $r.Message -eq 'No Record Found.')
+    Add-Case 'E1-26' 'Delete again' '404 No record found.' "$($r.Status) $($r.Message)" ($r.Status -eq 404 -and $r.Message -eq 'No record found.')
     #endregion
 
     #region Delete in use (a temporary table with a foreign key to Event.SupportData)
     $usedId = [int](Save-Row 1 'Used Row' $adminToken).Data
     Invoke-Sql "CREATE TABLE $refTable (Id int IDENTITY (1, 1) PRIMARY KEY, SupportDataId int NOT NULL CONSTRAINT FK_E2eRef_$tag FOREIGN KEY REFERENCES Event.SupportData (Id)); INSERT INTO $refTable (SupportDataId) VALUES ($usedId);" | Out-Null
     $r = Invoke-Api 'DELETE' 'SupportData' 'DeleteSupportData' "nodeId=1&id=$usedId" $null $adminToken
-    Add-Case 'E1-27' 'Delete a row a foreign key refers to' '409 This Record Is In Use And Cannot Be Deleted.' "$($r.Status) $($r.Message)" ($r.Status -eq 409 -and $r.Message -eq 'This Record Is In Use And Cannot Be Deleted.')
+    Add-Case 'E1-27' 'Delete a row a foreign key refers to' '409 This record is in use and cannot be deleted.' "$($r.Status) $($r.Message)" ($r.Status -eq 409 -and $r.Message -eq 'This record is in use and cannot be deleted.')
     $g = Invoke-Api 'GET' 'SupportData' 'GetSupportDataById' "nodeId=1&id=$usedId" $null $adminToken
     Add-Case 'E1-28' 'The row in use is still there' '200' "$($g.Status)" ($g.Status -eq 200)
     Invoke-Sql "DROP TABLE $refTable;" | Out-Null
@@ -308,7 +308,7 @@ SELECT CAST(@ParishId AS varchar(12)) + '|' + CAST(@Parish2Id AS varchar(12));
     $r = Invoke-Api 'GET' 'SupportData' 'GetSupportDataById' "nodeId=1&id=$paddedId" $null $staffToken
     Add-Case 'E1-61' 'Read Only on Locations: get by id' '200' "$($r.Status)" ($r.Status -eq 200)
     $r = Save-Row 1 'Staff Hall' $staffToken
-    Add-Case 'E1-62' 'Read Only on Locations: save' '403 You Do Not Have Permission To Perform This Action.' "$($r.Status) $($r.Message)" ($r.Status -eq 403)
+    Add-Case 'E1-62' 'Read Only on Locations: save' '403 You do not have permission to perform this action.' "$($r.Status) $($r.Message)" ($r.Status -eq 403)
     $r = Invoke-Api 'PUT' 'SupportData' 'UpdateSupportData' "id=$paddedId" @{ nodeId = 1; name = 'Staff Rename' } $staffToken
     Add-Case 'E1-63' 'Read Only on Locations: update' '403' "$($r.Status)" ($r.Status -eq 403)
     $r = Invoke-Api 'DELETE' 'SupportData' 'DeleteSupportData' "nodeId=1&id=$paddedId" $null $staffToken

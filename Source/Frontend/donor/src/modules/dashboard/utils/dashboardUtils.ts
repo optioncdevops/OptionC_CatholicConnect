@@ -3,6 +3,7 @@ import type { Datum, LineSeries } from '@app/components/charts'
 import type { TableState } from '@app/components/dataTable'
 import { toLoginResult, type LoginResult } from '@app/services/authService'
 import { formatDate, monthName } from '@app/utilities/dateFormat'
+import { formatMoney } from '@app/utilities/money'
 import type {
   DashboardChartPoint, DashboardCommitment, DashboardCommitmentDeleteTarget, DashboardDonation, DashboardEventAmount, SessionAnswer,
 } from '../types/Dashboard.types'
@@ -18,8 +19,8 @@ export const DASHBOARD_LIMITS = Object.freeze({ licenceAlertDays: 10, tableRows:
  * the access permission texts are the legacy ones (I 2.2, kept as the legacy wording, P7-26) with the organisation name of the session.
  */
 export const DASHBOARD_MESSAGES = Object.freeze({
-  deleteCommitmentQuestion: 'Do You Want To Delete This Commitment?',
-  wishlistQuestion: 'Would You Like To Review?',
+  deleteCommitmentQuestion: 'Are you sure to delete this Commitment? This cannot be undone.',
+  wishlistQuestion: 'Would you like to review your wishlist now?',
   accessExpiring: (organization: string, days: number) =>
     `Your ${organization} organization access permission will be expired within ${String(days)} days. Please contact Administrator.`,
   accessExpired: (organization: string) => `Your ${organization} organization access permission is expired. Please contact Administrator.`,
@@ -47,8 +48,8 @@ export const DASHBOARD_PATHS = Object.freeze({
   groups: '/groups',
 } as const)
 
-/** The roles of the Donor app (`Donor.Role`). */
-export const DASHBOARD_ROLES = Object.freeze({ superAdmin: 1, admin: 2, donor: 3 } as const)
+/** The roles of the Donor app (`Donor.Role`; the SuperAdmin role was retired, script 070). */
+export const DASHBOARD_ROLES = Object.freeze({ admin: 2, donor: 3 } as const)
 
 /** The lists of the failed donations dialog (the API's `listKind`). */
 export const FAILED_LIST_IDS = Object.freeze({ online: 1, cheque: 2 } as const)
@@ -103,6 +104,13 @@ export const firstRows = <T>(rows: readonly T[]): T[] => rows.slice(0, DASHBOARD
 
 /** True when the API sent a sixth row, so "View More" is shown. */
 export const hasMoreRows = (rows: readonly unknown[]): boolean => rows.length >= DASHBOARD_LIMITS.moreRowsAt
+
+/** The title of the top donors card with the number of donors it shows ("Top 5 Donors"); "Top Donors" when there is none. */
+export const topDonorsTitle = (shown: number): string => (shown > 0 ? `Top ${String(shown)} Donors` : 'Top Donors')
+
+/** The second line of the next-event card: the start date, the goal and the amount raised so far. */
+export const nextEventHint = (event: DashboardEventAmount): string =>
+  `Starts ${formatDate(event.startDate)} · Goal ${formatMoney(event.targetAmount)} · Raised ${formatMoney(event.raisedAmount)}`
 
 /** The scale of a Target Exceeded bar: the larger of the goal and the raised amount, so both bars are drawn to the same scale. */
 export const eventAmountScale = (event: DashboardEventAmount): number => Math.max(event.targetAmount, event.raisedAmount, 1)

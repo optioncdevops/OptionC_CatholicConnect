@@ -1,8 +1,7 @@
-import { ArrowLeftRight } from '@app/components/icons/fontAwesome'
 import { useSearchParams } from 'react-router-dom'
-import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Icon, PageSpinner } from '@app/components/ui'
-import { EventBand, EventMoreMenu, MergedSectionsNav, useMergedSections } from '@modules/event-context'
+import { PageHeader, Stack } from '@app/components/layout'
+import { Alert, PageSpinner } from '@app/components/ui'
+import { EventBand, useMergedSections } from '@modules/event-context'
 import { PromotionEventPicker } from '../components/PromotionEventPicker'
 import { eventIdFromQuery } from '../utils/promotionUtils'
 import { InvitationsPanel } from './partials/InvitationsPanel'
@@ -28,23 +27,16 @@ export default function PromotionsPage() {
       <PageHeader
         id="txtPageTitle"
         title={PAGE_TITLE}
-        actions={
-          <Show when={eventId !== undefined}>
-            <EventMoreMenu id="menuPromotionsMore" items={[{ key: 'chooseEvent', id: 'menuItemChooseAnotherEvent', label: 'Choose Another Event', icon: <Icon as={ArrowLeftRight} />, onSelect: () => { setParams({}) } }]} />
-          </Show>
-        }
       />
       {eventId === undefined ? (
         <PromotionEventPicker id="ddlPromotionEvent" pageTitle={PAGE_TITLE} onPick={(id) => { setParams({ eventId: String(id) }) }} />
       ) : (
-        <>
-          <EventBand id="txtPromotionEventName" eventId={eventId} name={undefined} />
-          {!sections.isPending && <MergedSectionsNav id="navPromotions" items={sections.items} />}
+        <EventBand id="txtPromotionEventName" eventId={eventId} name={undefined}>
           {sections.isPending && <PageSpinner />}
           {!sections.isPending && sections.paths.length === 0 && <Alert tone="info" title={PAGE_TITLE}>Promotions Are Not Available For A Completed Event.</Alert>}
           {!sections.isPending && sections.paths.includes('/marketing') && <PromotionLinksPanel eventId={eventId} pageTitle={PAGE_TITLE} />}
           {!sections.isPending && sections.paths.includes('/send-invitations') && <InvitationsPanel eventId={eventId} pageTitle={PAGE_TITLE} />}
-        </>
+        </EventBand>
       )}
     </Stack>
   )

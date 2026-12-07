@@ -102,13 +102,13 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.CfrSync
 
             Assert.Equal(CfrSyncConstants.StatusFailed, results[0].Status);
             Assert.Equal(CfrSyncConstants.StatusSkipped, results[1].Status);
-            Assert.Equal(ParishAcutisMessages.CfrSyncDioceseNotSynced, results[1].Message);
+            Assert.Equal(ParishAcutisMessages.CfrSyncDioceseNotEnabled, results[1].Message);
             Assert.Equal(CfrSyncConstants.StatusSynced, results[2].Status);
             Assert.Equal(CfrSyncConstants.StatusSynced, results[3].Status);
             Assert.Equal(["Diocese", "Diocese", "User"], _client.SentCalls.Select(call => call.Kind));
             var skipped = Assert.Single(_repository.AuditRows, audit => audit.Outcome == CfrSyncConstants.OutcomeSkipped);
             Assert.False(skipped.Success);
-            Assert.Equal(ParishAcutisMessages.CfrSyncDioceseNotSynced, skipped.ErrorMessage);
+            Assert.Equal(ParishAcutisMessages.CfrSyncDioceseNotEnabled, skipped.ErrorMessage);
             Assert.Equal(CfrSyncEntityType.DioceseUser, skipped.EntityType);
         }
 
@@ -125,8 +125,26 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.CfrSync
             Assert.Equal(CfrSyncConstants.StatusSkipped, results[2].Status);
             Assert.Equal(ParishAcutisMessages.CfrSyncMainParishNotSynced, results[2].Message);
             Assert.Equal(CfrSyncConstants.StatusSkipped, results[3].Status);
-            Assert.Equal(ParishAcutisMessages.CfrSyncParishNotSynced, results[3].Message);
+            Assert.Equal(ParishAcutisMessages.CfrSyncParishNotEnabled, results[3].Message);
             Assert.Equal(CfrSyncConstants.StatusSynced, results[4].Status);
+        }
+
+        [Theory]
+        [InlineData(null, true)]
+        [InlineData((byte)0, true)]
+        [InlineData((byte)1, false)]
+        public async Task PushBatchAsync_UserWhoseOrganizationIsNotEnabled_IsSkippedAndAnEnabledOneIsPushed(byte? parentState, bool skipped)
+        {
+            var user = CfrSyncRows.ParishUser(910, 40, 5);
+            user.ParentState = parentState;
+
+            var results = await Service().PushBatchAsync(Batch(false, user));
+
+            Assert.Equal(skipped ? CfrSyncConstants.StatusSkipped : CfrSyncConstants.StatusSynced, results[0].Status);
+            if (skipped)
+            {
+                Assert.Equal(ParishAcutisMessages.CfrSyncParishNotEnabled, results[0].Message);
+            }
         }
 
         [Fact]
@@ -138,7 +156,7 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.CfrSync
 
             Assert.Equal("MAIN_PARISH_INVALID", results[0].ErrorCode);
             Assert.Equal(CfrSyncConstants.StatusSkipped, results[1].Status);
-            Assert.Equal(ParishAcutisMessages.CfrSyncParishNotSynced, results[1].Message);
+            Assert.Equal(ParishAcutisMessages.CfrSyncParishNotEnabled, results[1].Message);
         }
 
         [Fact]

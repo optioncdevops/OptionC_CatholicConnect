@@ -70,7 +70,7 @@ namespace CatholicConnect.Event.Application.Contracts.EventFile
         /// Validation Details: EventLogoDTOValidator ran before the action (type, signature, size).
         /// Business Logic: The row is written first and the file saved second; a failed save restores the previous logo; the previous file is removed after a success.
         /// Repository Interaction: Calls IEventFileRepository.SetLogoAsync().
-        /// Response Details: Success with "Saved Successfully."; UnAuthorized; NotFound; Conflict; InternalServerError.
+        /// Response Details: Success with "Saved successfully."; UnAuthorized; NotFound; Conflict; InternalServerError.
         /// </remarks>
         /// <param name="eventId">The event identifier.</param>
         /// <param name="input">The file.</param>
@@ -90,7 +90,7 @@ namespace CatholicConnect.Event.Application.Contracts.EventFile
         /// Validation Details: The request must carry a user.
         /// Business Logic: The row is deleted first and the file second; a failed file delete is logged, not shown.
         /// Repository Interaction: Calls IEventFileRepository.DeleteImageAsync().
-        /// Response Details: Success with "Deleted Successfully."; UnAuthorized; NotFound; Conflict; InternalServerError.
+        /// Response Details: Success with "Deleted successfully."; UnAuthorized; NotFound; Conflict; InternalServerError.
         /// </remarks>
         /// <param name="eventId">The event identifier.</param>
         /// <param name="imageId">The image identifier.</param>

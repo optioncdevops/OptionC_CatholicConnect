@@ -1,11 +1,11 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
-import { Eye, Plus } from '@app/components/icons/fontAwesome'
+import { Briefcase, CheckCircle2, ClipboardCheck, Eye, FileText, List, Play, Plus } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { PageHeader, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, Icon, Tabs } from '@app/components/ui'
+import { Alert, Badge, Button, ButtonNavbar, Icon } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { usePlacementLookups, usePlacements } from '../hooks/useInternships'
 import type { InternshipsTab, PlacementRow } from '../types/Internships.types'
@@ -13,6 +13,15 @@ import { INTERNSHIPS_PATHS, INTERNSHIPS_TABS, hoursText, methodLabel, placementS
 import { PlacementFormModal } from './partials/PlacementFormModal'
 
 const PAGE_TITLE = 'Internships'
+
+const INTERNSHIP_TAB_ICONS: Record<string, ReactNode> = {
+  All: <Icon as={List} />,
+  Proposed: <Icon as={FileText} />,
+  'Sponsor Approved': <Icon as={CheckCircle2} />,
+  Running: <Icon as={Play} />,
+  'Final Submitted': <Icon as={Briefcase} />,
+  Reviewed: <Icon as={ClipboardCheck} />,
+}
 
 /**
  * Internships: the pastoral placements of the seminary, by status (Proposed, Sponsor Approved, Running, Final Submitted, Reviewed), paged on the server. The Admin
@@ -69,12 +78,12 @@ export default function InternshipsListPage() {
         title={PAGE_TITLE}
         actions={canAdd ? <Button id="btnNewPlacement" startIcon={<Icon as={Plus} />} onClick={() => { setFormOpen(true) }}>New Placement</Button> : undefined}
       />
-      <Tabs
-        id="tabsInternships"
+      <ButtonNavbar
+        id="navInternships"
+        ariaLabel="Choose Status"
         value={tab}
         onChange={changeTab}
-        wrap
-        items={INTERNSHIPS_TABS.map((item) => ({ key: item.key, id: `tab${item.label.replace(' ', '')}`, label: item.label }))}
+        items={INTERNSHIPS_TABS.map((item) => ({ key: item.key, id: `tab${item.label.replace(' ', '')}`, label: item.label, icon: INTERNSHIP_TAB_ICONS[item.label] }))}
       />
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>

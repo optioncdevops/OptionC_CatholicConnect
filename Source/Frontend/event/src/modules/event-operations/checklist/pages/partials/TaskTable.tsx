@@ -2,33 +2,42 @@ import { useMemo } from 'react'
 import { ArrowDown, ArrowUp, Eye, Pencil, Star, Trash2 } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
-import { Checkbox } from '@app/components/form'
+import { Checkbox, NativeSelect } from '@app/components/form'
 import { Badge, Icon, IconButton, type MenuItemDef } from '@app/components/ui'
 import { formatDate, formatUtcDateTime } from '@app/utilities/dateFormat'
-import type { ChecklistTask } from '../../types/Checklist.types'
+import type { ChecklistFilter, ChecklistTask } from '../../types/Checklist.types'
+import { EMPTY_CELL, TASK_STATUS_OPTIONS } from '../../utils/checklistUtils'
 
 export interface TaskTableProps {
-  /** Id of the table (`tblPendingTasks`, `tblCompletedTasks`). */
+  /** Id of the table (`tblTasks`). */
   id: string
   tasks: ChecklistTask[]
-  /** True for the pending list: its rows can be moved and the Completed On column is left out. */
-  isPendingList: boolean
-  /** False for a Read Only role, a Completed event or a switched-off module: the rows only open as View. */
+  /** Which tasks the table shows: the pending list can be moved (Move Up and Move Down); the Completed On column shows unless only pending tasks are listed. */
+  filter: ChecklistFilter
+  /** False for a Read Only role, a Completed event or a switched-off module: the rows only open as View and the status is only text. */
   canChange: boolean
   loading: boolean
   onOpen: (task: ChecklistTask) => void
   onToggleCompleted: (task: ChecklistTask) => void
   onToggleImportant: (task: ChecklistTask) => void
+  onStatusChange: (task: ChecklistTask, taskStatus: number) => void
   onMove: (task: ChecklistTask, step: -1 | 1) => void
   onDelete: (task: ChecklistTask) => void
 }
 
+/** The status text of a completed task: Done is the Completed state, so the stored status is not shown for it. */
+const COMPLETED_LABEL = 'Completed'
+
+const STATUS_LABELS = new Map(TASK_STATUS_OPTIONS.map((option) => [option.value, option.label]))
+
 /**
- * One list of the checklist (the pending tasks in their order or the completed ones), a client-side `DataTable` because the API returns the whole
- * list (at most 500 tasks). Sorting is off so the pending order is the order of the rows; the row menu holds Edit, the completion and important
- * toggles, Move Up / Move Down (pending only) and Delete.
+ * The tasks of the checklist as one list (all of them, only the pending ones in their order, or only the completed ones), a client-side `DataTable` because the API
+ * returns the whole list (at most 500 tasks). Sorting is off so the pending order is the order of the rows. The Task Status column is a dropdown (Not Started, In
+ * Progress, On Hold: Completed is the Done checkbox); the row menu holds Edit, Move Up / Move Down (pending list only) and Delete.
  */
-export function TaskTable({ id, tasks, isPendingList, canChange, loading, onOpen, onToggleCompleted, onToggleImportant, onMove, onDelete }: TaskTableProps) {
+export function TaskTable({ id, tasks, filter, canChange, loading, onOpen, onToggleCompleted, onToggleImportant, onStatusChange, onMove, onDelete }: TaskTableProps) {
+  const isPendingList = filter === 'pending'
+
   //#region Columns
   // The Done checkbox and the Important star are in the row itself, so the row menu does not repeat them.
   const columns = useMemo<ColumnDef<ChecklistTask>[]>(() => {
@@ -47,9 +56,28 @@ export function TaskTable({ id, tasks, isPendingList, canChange, loading, onOpen
         />
       ),
     }
+    const statusColumn: ColumnDef<ChecklistTask> = {
+      id: 'taskStatus',
+      header: 'Task Status',
+      accessorFn: (row) => (row.isCompleted ? COMPLETED_LABEL : STATUS_LABELS.get(String(row.taskStatus)) ?? EMPTY_CELL),
+      enableSorting: false,
+      meta: { minWidth: 'md' },
+      cell: ({ row }) => (canChange && !row.original.isCompleted
+        ? (
+          <NativeSelect
+            id={`ddlTaskStatus${String(row.original.id)}`}
+            aria-label="Task Status"
+            options={TASK_STATUS_OPTIONS}
+            value={String(row.original.taskStatus)}
+            onChange={(event) => { onStatusChange(row.original, Number(event.target.value)) }}
+          />
+        )
+        : (row.original.isCompleted ? COMPLETED_LABEL : STATUS_LABELS.get(String(row.original.taskStatus)) ?? EMPTY_CELL)),
+    }
     const base: ColumnDef<ChecklistTask>[] = [
       ...(canChange ? [doneColumn] : []),
       { id: 'title', header: 'Task Name', accessorKey: 'title', enableSorting: false },
+      statusColumn,
       {
         id: 'isImportant',
         header: 'Important',
@@ -68,12 +96,12 @@ export function TaskTable({ id, tasks, isPendingList, canChange, loading, onOpen
           )
           : (row.original.isImportant ? <Badge tone="gold" dot>Important</Badge> : null)),
       },
-      { id: 'categoryName', header: 'Category', accessorFn: (row) => row.categoryName ?? '', enableSorting: false },
-      { id: 'assignedUserName', header: 'Assigned To', accessorFn: (row) => row.assignedUserName ?? '', enableSorting: false },
+      { id: 'categoryName', header: 'Category', accessorFn: (row) => row.categoryName ?? EMPTY_CELL, enableSorting: false },
+      { id: 'assignedName', header: 'Assigned To', accessorFn: (row) => row.assignedName ?? EMPTY_CELL, enableSorting: false },
       { id: 'dueDate', header: 'Due Date', accessorFn: (row) => formatDate(row.dueDate), enableSorting: false },
     ]
     if (!isPendingList) base.push({ id: 'completedAt', header: 'Completed On', accessorFn: (row) => formatUtcDateTime(row.completedAt), enableSorting: false })
-    base.push({ id: 'createdByName', header: 'Created By', accessorFn: (row) => row.createdByName ?? '', enableSorting: false })
+    base.push({ id: 'createdByName', header: 'Created By', accessorFn: (row) => row.createdByName ?? EMPTY_CELL, enableSorting: false })
     base.push(actionsColumn<ChecklistTask>((row) => {
       if (!canChange) return [{ key: 'view', id: 'menuItemViewTask', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { onOpen(row) } }]
       const index = tasks.findIndex((task) => task.id === row.id)
@@ -88,7 +116,7 @@ export function TaskTable({ id, tasks, isPendingList, canChange, loading, onOpen
       return items
     }))
     return base
-  }, [tasks, isPendingList, canChange, onOpen, onToggleCompleted, onToggleImportant, onMove, onDelete])
+  }, [tasks, isPendingList, canChange, onOpen, onToggleCompleted, onToggleImportant, onStatusChange, onMove, onDelete])
   //#endregion
 
   //#region Render
@@ -99,9 +127,9 @@ export function TaskTable({ id, tasks, isPendingList, canChange, loading, onOpen
       data={tasks}
       getRowId={(row) => String(row.id)}
       loading={loading}
-      exportFileName={isPendingList ? 'pending-tasks' : 'completed-tasks'}
-      emptyTitle={isPendingList ? 'No Pending Tasks' : 'No Completed Tasks'}
-      emptyDescription={isPendingList && canChange ? 'Add the first task of this event.' : undefined}
+      exportFileName="tasks"
+      emptyTitle={filter === 'completed' ? 'No Completed Tasks' : filter === 'pending' ? 'No Pending Tasks' : 'No Tasks'}
+      emptyDescription={filter !== 'completed' && canChange ? 'Add the first task of this event.' : undefined}
     />
   )
   //#endregion

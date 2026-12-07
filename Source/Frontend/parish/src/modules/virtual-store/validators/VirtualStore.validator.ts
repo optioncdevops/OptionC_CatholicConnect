@@ -82,10 +82,11 @@ export const STORE_MESSAGES = Object.freeze({
   itemNameTooLong: 'Item Name Must Be 150 Characters Or Fewer.',
   itemCodeTooLong: 'Item Code Must Be 30 Characters Or Fewer.',
   shortDescriptionTooLong: 'Short Description Must Be 250 Characters Or Fewer.',
-  fullDescriptionTooLong: 'Full Description Must Be 2000 Characters Or Fewer.',
+  fullDescriptionTooLong: 'Description Must Be 2000 Characters Or Fewer.',
   quantityRequired: 'Quantity Available Is Required.',
   quantityInvalid: 'Quantity Available Must Be A Whole Number From 0 To 99999.',
   lowStockLevelInvalid: 'Low Stock Level Must Be A Whole Number From 0 To 99998.',
+  priceRequired: 'Price Is Required.',
   priceInvalid: 'Price Must Be An Amount From 0.00 To 999999.99 With Two Decimals At Most.',
   priceNoteTooLong: 'Price Note Must Be 50 Characters Or Fewer.',
   notesTooLong: 'Notes For Office Must Be 1000 Characters Or Fewer.',
@@ -100,7 +101,8 @@ export const STORE_MESSAGES = Object.freeze({
   mapLinkInvalid: 'Map Link Must Be A Valid Https Address.',
   mapLinkTooLong: 'Map Link Must Be 250 Characters Or Fewer.',
   contactPhoneTooLong: 'Contact Phone Must Be 30 Characters Or Fewer.',
-  contactEmailInvalid: 'Please Enter A Valid Email Address.',
+  contactPhoneInvalid: 'Enter A Contact Phone As (999) 999-9999.',
+  contactEmailInvalid: 'Enter A Valid Email Address.',
   contactEmailTooLong: 'Contact Email Must Be 150 Characters Or Fewer.',
   hoursNoteTooLong: 'Hours Note Must Be 250 Characters Or Fewer.',
   noticeTextTooLong: 'Temporary Notice Must Be 250 Characters Or Fewer.',
@@ -111,6 +113,8 @@ export const STORE_MESSAGES = Object.freeze({
   hourTimeRequired: 'Opening And Closing Times Are Required For An Open Day.',
   hourCloseBeforeOpen: 'Closing Time Must Be After Opening Time.',
   reasonRequired: 'Reason Is Required.',
+  stockInNothingEntered: 'Enter A Received Quantity For At Least One Item.',
+  adjustmentNothingChanged: 'Enter An Adjusted Stock That Differs From The Current Stock For At Least One Item.',
   stockReasonTooLong: 'Reason Must Be 250 Characters Or Fewer.',
   itemRequired: 'Item Is Required.',
   stockQuantityRequired: 'Quantity Is Required.',
@@ -130,8 +134,8 @@ const WHOLE_NUMBER = /^\d+$/
 const AMOUNT = /^\d+(\.\d{1,2})?$/
 /** An https address. */
 const HTTPS_ADDRESS = /^https:\/\/[^\s/$.?#].[^\s]*$/i
-/** A plain e-mail shape (the API checks the same). */
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+/** A US phone number as the form shapes it while it is typed: exactly ten digits as `(999) 999-9999`. */
+const PHONE = /^\(\d{3}\) \d{3}-\d{4}$/
 /** A three letter currency code. */
 const CURRENCY_CODE = /^[A-Za-z]{3}$/
 
@@ -150,7 +154,7 @@ export const storeCategorySchema = z.object({
 })
 
 /**
- * The schema of the item form: the required name, category and quantity, the optional numbers and the lengths. `showPrices` decides whether the price fields
+ * The schema of the item form: the required name, category, quantity and price (an item without a price cannot be ordered), the optional numbers and the lengths. `showPrices` decides whether the price fields
  * are checked (they are not on the form otherwise); `photosAllowed` is the room left for photos on an edit. The server checks the same rules and the rest.
  */
 export const storeItemSchema = (photosAllowed: number) =>
@@ -163,7 +167,7 @@ export const storeItemSchema = (photosAllowed: number) =>
     quantity: z.string().trim().min(1, STORE_MESSAGES.quantityRequired).refine((text) => isWholeNumberUpTo(text, STORE_FIELD_LIMITS.quantityMax), STORE_MESSAGES.quantityInvalid),
     unitId: z.string(),
     lowStockLevel: z.string().trim().refine((text) => text === '' || isWholeNumberUpTo(text, STORE_FIELD_LIMITS.lowStockLevelMax), STORE_MESSAGES.lowStockLevelInvalid),
-    price: z.string().trim().refine((text) => text === '' || (AMOUNT.test(text) && numberOf(text) <= STORE_FIELD_LIMITS.priceMax), STORE_MESSAGES.priceInvalid),
+    price: z.string().trim().min(1, STORE_MESSAGES.priceRequired).refine((text) => text === '' || (AMOUNT.test(text) && numberOf(text) <= STORE_FIELD_LIMITS.priceMax), STORE_MESSAGES.priceInvalid),
     priceNote: z.string().trim().max(STORE_FIELD_LIMITS.priceNote, STORE_MESSAGES.priceNoteTooLong),
     isFeatured: z.boolean(),
     newUntil: z.string(),
@@ -208,8 +212,8 @@ export const storeSettingSchema = z
     about: z.string().trim().max(STORE_FIELD_LIMITS.about, STORE_MESSAGES.aboutTooLong),
     location: z.string().trim().max(STORE_FIELD_LIMITS.location, STORE_MESSAGES.locationTooLong),
     mapLink: z.string().trim().max(STORE_FIELD_LIMITS.mapLink, STORE_MESSAGES.mapLinkTooLong).refine((text) => text === '' || HTTPS_ADDRESS.test(text), STORE_MESSAGES.mapLinkInvalid),
-    contactPhone: z.string().trim().max(STORE_FIELD_LIMITS.contactPhone, STORE_MESSAGES.contactPhoneTooLong),
-    contactEmail: z.string().trim().max(STORE_FIELD_LIMITS.contactEmail, STORE_MESSAGES.contactEmailTooLong).refine((text) => text === '' || EMAIL.test(text), STORE_MESSAGES.contactEmailInvalid),
+    contactPhone: z.string().trim().max(STORE_FIELD_LIMITS.contactPhone, STORE_MESSAGES.contactPhoneTooLong).refine((text) => text === '' || PHONE.test(text), STORE_MESSAGES.contactPhoneInvalid),
+    contactEmail: z.string().trim().max(STORE_FIELD_LIMITS.contactEmail, STORE_MESSAGES.contactEmailTooLong).refine((text) => text === '' || z.email().safeParse(text).success, STORE_MESSAGES.contactEmailInvalid),
     hoursNote: z.string().trim().max(STORE_FIELD_LIMITS.hoursNote, STORE_MESSAGES.hoursNoteTooLong),
     noticeText: z.string().trim().max(STORE_FIELD_LIMITS.noticeText, STORE_MESSAGES.noticeTextTooLong),
     noticeFrom: z.string(),
@@ -233,12 +237,6 @@ export const storeSettingSchema = z
 
 //#region Inventory (the stock ledger)
 
-/** The quantity of a Stock In or a Stock Out: a whole number from 1 to 99,999. */
-const stockQuantity = z.string().trim().min(1, STORE_MESSAGES.stockQuantityRequired).refine((text) => isWholeNumberUpTo(text, STORE_FIELD_LIMITS.quantityMax) && numberOf(text) >= 1, STORE_MESSAGES.stockQuantityInvalid)
-
-/** A counted quantity: a whole number from 0 to 99,999. */
-const countedQuantity = z.string().trim().min(1, STORE_MESSAGES.countedRequired).refine((text) => isWholeNumberUpTo(text, STORE_FIELD_LIMITS.quantityMax), STORE_MESSAGES.countedInvalid)
-
 /** The reference and the notes every posting form has. */
 const stockExtras = {
   movementDate: z.string(),
@@ -246,31 +244,14 @@ const stockExtras = {
   notes: z.string().trim().max(STORE_FIELD_LIMITS.stockNotes, STORE_MESSAGES.stockNotesTooLong),
 }
 
-/** The schema of the Stock In form. */
-export const storeStockInSchema = z.object({
-  itemId: z.string().min(1, STORE_MESSAGES.itemRequired),
-  quantity: stockQuantity,
+/** The schema of the Stock In grid: a quantity from 1 to 99,999 for each item that was filled in, the source of the delivery, and the reference and notes within their columns. */
+export const storeBulkStockInSchema = z.object({
+  received: z.record(z.string(), z.string().trim().refine((text) => text === '' || (isWholeNumberUpTo(text, STORE_FIELD_LIMITS.quantityMax) && numberOf(text) >= 1), STORE_MESSAGES.stockQuantityInvalid)),
   sourceType: z.string().min(1, STORE_MESSAGES.sourceRequired),
   ...stockExtras,
 })
 
-/** The schema of the Stock Out form. */
-export const storeStockOutSchema = z.object({
-  itemId: z.string().min(1, STORE_MESSAGES.itemRequired),
-  quantity: stockQuantity,
-  reasonCode: z.string().min(1, STORE_MESSAGES.stockOutReasonRequired),
-  ...stockExtras,
-})
-
-/** The schema of the single Adjustment form: the counted quantity and the required reason. */
-export const storeAdjustmentSchema = z.object({
-  itemId: z.string().min(1, STORE_MESSAGES.itemRequired),
-  countedQuantity,
-  reason: z.string().trim().min(1, STORE_MESSAGES.reasonRequired).max(STORE_FIELD_LIMITS.stockReason, STORE_MESSAGES.stockReasonTooLong),
-  ...stockExtras,
-})
-
-/** The schema of the bulk adjustment grid: a valid count for each row that was filled in, and the required reason of the batch. */
+/** The schema of the bulk adjustment grid: a valid adjusted stock for each row that was filled in and, for each row that changes the stock, its own reason. */
 export const storeBulkAdjustmentSchema = z.object({
   rows: z.array(
     z.object({
@@ -278,9 +259,12 @@ export const storeBulkAdjustmentSchema = z.object({
       name: z.string(),
       current: z.number(),
       counted: z.string().trim().refine((text) => text === '' || isWholeNumberUpTo(text, STORE_FIELD_LIMITS.quantityMax), STORE_MESSAGES.countedInvalid),
+      reason: z.string().trim().max(STORE_FIELD_LIMITS.stockReason, STORE_MESSAGES.stockReasonTooLong),
+    }).superRefine((row, context) => {
+      const changes = row.counted !== '' && numberOf(row.counted) !== row.current
+      if (changes && row.reason === '') context.addIssue({ code: 'custom', path: ['reason'], message: STORE_MESSAGES.reasonRequired })
     }),
   ),
-  reason: z.string().trim().min(1, STORE_MESSAGES.reasonRequired).max(STORE_FIELD_LIMITS.stockReason, STORE_MESSAGES.stockReasonTooLong),
 })
 
 /** The schema of the Reverse dialog: the required reason. */

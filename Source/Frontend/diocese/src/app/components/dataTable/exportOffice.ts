@@ -1,4 +1,5 @@
 import type { Column, Row } from '@tanstack/react-table'
+import { toExportDateText } from '@app/utilities/exportDate'
 import { saveFile } from '@app/utilities/fileDownload'
 import { columnTitle } from './exportCsv'
 
@@ -11,12 +12,12 @@ export interface ExportTable {
 const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 const DOCX_TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 
-/** A cell as text or a number: empty for nothing, ISO for a date, JSON for an object. */
+/** A cell as text or a number: empty for nothing, the US `MM/dd/yyyy` for a date (an ISO date text too), JSON for an object. */
 const cellOf = (value: unknown): string | number => {
   if (value === null || value === undefined) return ''
   if (typeof value === 'number' && Number.isFinite(value)) return value
-  if (value instanceof Date) return value.toISOString()
-  return typeof value === 'object' ? JSON.stringify(value) : String(value)
+  if (value instanceof Date) return toExportDateText(value)
+  return typeof value === 'object' ? JSON.stringify(value) : toExportDateText(String(value))
 }
 
 const exportable = <T,>(columns: Column<T, unknown>[]) => columns.filter((column) => !column.columnDef.meta?.system)

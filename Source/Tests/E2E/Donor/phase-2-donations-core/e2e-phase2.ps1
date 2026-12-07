@@ -162,7 +162,7 @@ SELECT CONCAT(@A, '|', @B, '|', (SELECT UserId FROM dbo.UserDetails WHERE Email 
     $adminToken = Get-Token $mail.admin $pass.admin
     $adminBToken = Get-Token $mail.adminB $pass.adminB
     $donorToken = Get-Token $mail.donor $pass.donor
-    Add-Case 'D2-00' 'Setup: the SuperAdmin, the Admins of organisations A and B and a donor of A sign in' 'four tokens' "sa=$([bool]$saToken) admin=$([bool]$adminToken) adminB=$([bool]$adminBToken) donor=$([bool]$donorToken)" ([bool]$saToken -and [bool]$adminToken -and [bool]$adminBToken -and [bool]$donorToken)
+    Add-Case 'D2-00' 'Setup: the Admins of organisations A and B and a donor of A sign in; the retired SuperAdmin account gets no token (script 070)' 'three tokens; no SuperAdmin token' "sa=$([bool]$saToken) admin=$([bool]$adminToken) adminB=$([bool]$adminBToken) donor=$([bool]$donorToken)" (-not [bool]$saToken -and [bool]$adminToken -and [bool]$adminBToken -and [bool]$donorToken)
     #endregion
 
     #region Event
@@ -179,7 +179,7 @@ SELECT CONCAT(
     $r = Invoke-Api 'GET' 'Event/GetList' $null ''
     $d = Invoke-Api 'GET' 'Event/GetList' $null $donorToken
     $s = Invoke-Api 'GET' 'Event/GetList' $null $saToken
-    Add-Case 'D2-E02' 'Event list without a token; as a Donor; as the SuperAdmin' '401; 403; 403' "$($r.Status); $($d.Status); $($s.Status)" ($r.Status -eq 401 -and $d.Status -eq 403 -and $s.Status -eq 403)
+    Add-Case 'D2-E02' 'Event list without a token; as a Donor; as the retired SuperAdmin (no token)' '401; 403; 401' "$($r.Status); $($d.Status); $($s.Status)" ($r.Status -eq 401 -and $d.Status -eq 403 -and $s.Status -eq 401)
 
     $form = [ordered]@{ eventName = "E2E Feast $tag"; description = 'Fictional event of the end-to-end check'; startDate = (& $day 10); startTime = '09:00:00'; endDate = (& $day 12); endTime = '17:30:00'; location = 'Parish Hall'; isFundRaising = $true; targetAmount = 2500.50; statusId = 1; isGlobalShare = $false
         items = @([ordered]@{ itemName = 'Chairs'; requiredQuantity = 40; purpose = 'Seating'; dateFrom = (& $day 5); dateTo = (& $day 12); isActive = $true }, [ordered]@{ itemName = 'Tables'; requiredQuantity = 8; isActive = $true }) }
@@ -193,7 +193,7 @@ SELECT CONCAT(
     $r = Invoke-Api 'POST' 'Event/Create' $form $adminToken
     $eventA = [int]$r.Data.eventId
     $row = Get-SqlValue "SELECT CONCAT(e.OrgId, '|', e.CreatedBy, '|', e.StatusId, '|', e.TargetAmount, '|', CONVERT(char(8), e.StartTime, 108), '|', (SELECT COUNT(*) FROM Donor.EventItem AS t WHERE t.EventId = e.EventId AND t.IsDeleted = 0 AND t.IsActive = 1)) FROM Donor.Event AS e WHERE e.EventId = $eventA"
-    Add-Case 'D2-E04' 'Create the event as Admin A: 201 with a new id above the copied ids; organisation and creator from the token; 2 active items' "201 Saved Successfully., $orgA|$adminA|1|2500.50|09:00:00|2" "$($r.Status) $($r.Message) id=$eventA, $row" ($r.Status -eq 201 -and $r.Message -eq 'Saved Successfully.' -and $eventA -gt 72 -and $row -eq "$orgA|$adminA|1|2500.50|09:00:00|2")
+    Add-Case 'D2-E04' 'Create the event as Admin A: 201 with a new id above the copied ids; organisation and creator from the token; 2 active items' "201 Saved successfully., $orgA|$adminA|1|2500.50|09:00:00|2" "$($r.Status) $($r.Message) id=$eventA, $row" ($r.Status -eq 201 -and $r.Message -eq 'Saved successfully.' -and $eventA -gt 72 -and $row -eq "$orgA|$adminA|1|2500.50|09:00:00|2")
 
     $dup = [ordered]@{}; foreach ($k in $form.Keys) { $dup[$k] = $form[$k] }; $dup.eventName = "  e2e FEAST $tag  "; $dup.items = @()
     $r = Invoke-Api 'POST' 'Event/Create' $dup $adminToken
@@ -221,7 +221,7 @@ SELECT CONCAT(
     $upd.items = @([ordered]@{ itemId = $chairs; itemName = 'Folding Chairs'; requiredQuantity = 50; isActive = $false }, [ordered]@{ itemName = 'Candles'; requiredQuantity = 200; isActive = $true })
     $r = Invoke-Api 'PUT' 'Event/Update' $upd $adminToken
     $items = Get-SqlValue "SELECT CONCAT((SELECT CONCAT(ItemName, '/', RequiredQuantity, '/', CAST(IsActive AS int), '/', CAST(IsDeleted AS int)) FROM Donor.EventItem WHERE ItemId = $chairs), '|', (SELECT CAST(IsDeleted AS int) FROM Donor.EventItem WHERE ItemId = $tables), '|', (SELECT COUNT(*) FROM Donor.EventItem WHERE EventId = $eventA AND ItemName = 'Candles' AND IsDeleted = 0), '|', (SELECT CONCAT(StatusId, '/', UpdatedBy) FROM Donor.Event WHERE EventId = $eventA))"
-    Add-Case 'D2-E08' 'Update as Admin A (past dates allowed on edit, Active): Chairs renamed and deactivated, Tables missing from the list is removed (soft), Candles added' "200 Updated Successfully., Folding Chairs/50/0/0|1|1|2/$adminA" "$($r.Status) $($r.Message), $items" ($r.Status -eq 200 -and $r.Message -eq 'Updated Successfully.' -and $items -eq "Folding Chairs/50/0/0|1|1|2/$adminA")
+    Add-Case 'D2-E08' 'Update as Admin A (past dates allowed on edit, Active): Chairs renamed and deactivated, Tables missing from the list is removed (soft), Candles added' "200 Updated successfully., Folding Chairs/50/0/0|1|1|2/$adminA" "$($r.Status) $($r.Message), $items" ($r.Status -eq 200 -and $r.Message -eq 'Updated successfully.' -and $items -eq "Folding Chairs/50/0/0|1|1|2/$adminA")
 
     $l = Invoke-Api 'GET' "Event/GetList?search=E2E%20Feast%20$tag&statusId=3" $null $adminToken
     $stored = Get-SqlValue "SELECT StatusId FROM Donor.Event WHERE EventId = $eventA"
@@ -270,7 +270,7 @@ SELECT CONCAT(
     $again = Invoke-Api 'DELETE' "Event/DeleteImage?eventId=$eventA&imageId=$imageId" $null $adminToken
     $gone = Get-File "Event/GetImage?eventId=$eventA&imageId=$imageId" $adminToken
     $onDisk = Test-Path (Join-Path $imageFolder $stored)
-    Add-Case 'D2-E16' 'Delete an image as Admin B; as Admin A (row then file); again; GetImage of the deleted image' '404; 200 Deleted Successfully., file gone; 404; 404' "$($db.Status); $($da.Status) $($da.Message) onDisk=$onDisk; $($again.Status); $($gone.Status)" ($db.Status -eq 404 -and $da.Status -eq 200 -and $da.Message -eq 'Deleted Successfully.' -and -not $onDisk -and $again.Status -eq 404 -and $gone.Status -eq 404 -and (Get-EventFiles $eventA).Count -eq 4)
+    Add-Case 'D2-E16' 'Delete an image as Admin B; as Admin A (row then file); again; GetImage of the deleted image' '404; 200 Deleted successfully., file gone; 404; 404' "$($db.Status); $($da.Status) $($da.Message) onDisk=$onDisk; $($again.Status); $($gone.Status)" ($db.Status -eq 404 -and $da.Status -eq 200 -and $da.Message -eq 'Deleted successfully.' -and -not $onDisk -and $again.Status -eq 404 -and $gone.Status -eq 404 -and (Get-EventFiles $eventA).Count -eq 4)
 
     $p = Invoke-Api 'GET' 'Event/GetPicker' $null $adminToken
     $picked = @($p.Data | ForEach-Object { $_.eventId })
@@ -283,7 +283,7 @@ SELECT CONCAT(
     $p0 = @((Invoke-Api 'GET' 'Event/GetPicker' $null $adminToken).Data | ForEach-Object { $_.eventId })
     $p1 = @((Invoke-Api 'GET' 'Event/GetPicker?includeDeleted=true' $null $adminToken).Data | Where-Object { $_.eventId -eq $eventA })
     $f = Get-File "Event/GetImage?eventId=$eventA&imageId=$([int](Get-SqlValue "SELECT MIN(EventImageId) FROM Donor.EventImage WHERE EventId = $eventA"))" $adminToken
-    Add-Case 'D2-E18' 'Delete event A (soft; items stay); GetById; delete again; picker without and with deleted events; an image of the deleted event' "200, 1|$adminA|2; 404; 404; absent, present deleted; 404" "$($r.Status) $($r.Message), $row; $($g.Status); $($again.Status); $(-not ($p0 -contains $eventA)), $($p1.Count) $($p1[0].isDeleted); $($f.Status)" ($r.Status -eq 200 -and $r.Message -eq 'Deleted Successfully.' -and $row -eq "1|$adminA|2" -and $g.Status -eq 404 -and $again.Status -eq 404 -and -not ($p0 -contains $eventA) -and $p1.Count -eq 1 -and $p1[0].isDeleted -eq $true -and $f.Status -eq 404)
+    Add-Case 'D2-E18' 'Delete event A (soft; items stay); GetById; delete again; picker without and with deleted events; an image of the deleted event' "200, 1|$adminA|2; 404; 404; absent, present deleted; 404" "$($r.Status) $($r.Message), $row; $($g.Status); $($again.Status); $(-not ($p0 -contains $eventA)), $($p1.Count) $($p1[0].isDeleted); $($f.Status)" ($r.Status -eq 200 -and $r.Message -eq 'Deleted successfully.' -and $row -eq "1|$adminA|2" -and $g.Status -eq 404 -and $again.Status -eq 404 -and -not ($p0 -contains $eventA) -and $p1.Count -eq 1 -and $p1[0].isDeleted -eq $true -and $f.Status -eq 404)
     #endregion
 
     #region Category
@@ -293,7 +293,7 @@ SELECT CONCAT(
     $r = Invoke-Api 'GET' 'Category/GetList' $null ''
     $d = Invoke-Api 'GET' 'Category/GetList' $null $donorToken
     $s = Invoke-Api 'GET' 'Category/GetPicker' $null $saToken
-    Add-Case 'D2-C01' 'Category list without a token; as a Donor; picker as the SuperAdmin' '401; 403; 403' "$($r.Status); $($d.Status); $($s.Status)" ($r.Status -eq 401 -and $d.Status -eq 403 -and $s.Status -eq 403)
+    Add-Case 'D2-C01' 'Category list without a token; as a Donor; picker as the retired SuperAdmin (no token)' '401; 403; 401' "$($r.Status); $($d.Status); $($s.Status)" ($r.Status -eq 401 -and $d.Status -eq 403 -and $s.Status -eq 401)
 
     $r = Invoke-Api 'GET' 'Category/GetList?pageSize=100' $null $adminToken
     $rows = @($r.Data.items)
@@ -305,7 +305,7 @@ SELECT CONCAT(
     $cat2 = [int]$c2.Data.categoryId
     $stored = Get-SqlValue "SELECT CONCAT(CategoryName, '|', OrgId, '|', CAST(IsDeleted AS int)) FROM Donor.OrgDonationPurposeCategory WHERE CategoryId = $cat1"
     $e = Invoke-Api 'POST' 'Category/Create' @{ categoryName = '   ' } $adminToken
-    Add-Case 'D2-C03' 'Create categories as Admin A (trimmed; spaces, digits and symbols allowed); an empty name' "201, 201, E2E Books $tag|$orgA|0; 400 Category Name Is Required." "$($c1.Status), $($c2.Status), $stored; $($e.Status) $(@($e.Body.errors)[0].message)" ($c1.Status -eq 201 -and $c1.Message -eq 'Saved Successfully.' -and $c2.Status -eq 201 -and $stored -eq "E2E Books $tag|$orgA|0" -and $e.Status -eq 400 -and @($e.Body.errors)[0].message -eq 'Category Name Is Required.')
+    Add-Case 'D2-C03' 'Create categories as Admin A (trimmed; spaces, digits and symbols allowed); an empty name' "201, 201, E2E Books $tag|$orgA|0; 400 Category Name Is Required." "$($c1.Status), $($c2.Status), $stored; $($e.Status) $(@($e.Body.errors)[0].message)" ($c1.Status -eq 201 -and $c1.Message -eq 'Saved successfully.' -and $c2.Status -eq 201 -and $stored -eq "E2E Books $tag|$orgA|0" -and $e.Status -eq 400 -and @($e.Body.errors)[0].message -eq 'Category Name Is Required.')
 
     $r = Invoke-Api 'POST' 'Category/Create' @{ categoryName = "e2e BOOKS $tag" } $adminToken
     $gn = Invoke-Api 'POST' 'Category/Create' @{ categoryName = 'general' } $adminToken
@@ -317,37 +317,50 @@ SELECT CONCAT(
     $same = Invoke-Api 'PUT' 'Category/Update' @{ categoryId = $cat1; categoryName = "e2e books and bibles $tag" } $adminToken
     $clash = Invoke-Api 'PUT' 'Category/Update' @{ categoryId = $cat1; categoryName = "E2E Fund #2 $tag & More" } $adminToken
     $stored = Get-SqlValue "SELECT CategoryName FROM Donor.OrgDonationPurposeCategory WHERE CategoryId = $cat1"
-    Add-Case 'D2-C05' 'Rename as Admin A; its own name in another case; the name of another category of A' "200 Updated Successfully.; 200; 409 Could Not Update, Category Already Exists.; e2e books and bibles $tag" "$($r.Status) $($r.Message); $($same.Status); $($clash.Status) $($clash.Message); $stored" ($r.Status -eq 200 -and $r.Message -eq 'Updated Successfully.' -and $same.Status -eq 200 -and $clash.Status -eq 409 -and $clash.Message -eq 'Could Not Update, Category Already Exists.' -and $stored -eq "e2e books and bibles $tag")
+    Add-Case 'D2-C05' 'Rename as Admin A; its own name in another case; the name of another category of A' "200 Updated successfully.; 200; 409 Could Not Update, Category Already Exists.; e2e books and bibles $tag" "$($r.Status) $($r.Message); $($same.Status); $($clash.Status) $($clash.Message); $stored" ($r.Status -eq 200 -and $r.Message -eq 'Updated successfully.' -and $same.Status -eq 200 -and $clash.Status -eq 409 -and $clash.Message -eq 'Could Not Update, Category Already Exists.' -and $stored -eq "e2e books and bibles $tag")
 
     $gu = Invoke-Api 'PUT' 'Category/Update' @{ categoryId = $globalId; categoryName = "E2E General $tag" } $adminToken
-    $gd = Invoke-Api 'DELETE' "Category/Delete?categoryId=$globalId" $null $adminToken
+    $gd = Invoke-Api 'PUT' 'Category/ChangeStatus' @{ categoryId = $globalId; isActive = $false } $adminToken
+    $gx = Invoke-Api 'DELETE' "Category/Delete?categoryId=$globalId" $null $adminToken
     $gg = Invoke-Api 'GET' "Category/GetById?categoryId=$globalId" $null $adminToken
     $globalAfter = Get-SqlValue "SELECT CONCAT(CategoryId, '|', CategoryName, '|', CAST(ISNULL(IsDeleted, 0) AS int), '|', CONVERT(varchar(23), ISNULL(LastUpdatedOn, '19000101'), 121)) FROM Donor.OrgDonationPurposeCategory WHERE OrgId = -1"
-    Add-Case 'D2-C06' 'The global category: update and delete refused, read allowed, the row unchanged' '404; 404; 200 isGlobal; unchanged' "$($gu.Status); $($gd.Status); $($gg.Status) $($gg.Data.isGlobal); $($globalAfter -eq $global)" ($gu.Status -eq 404 -and $gd.Status -eq 404 -and $gg.Status -eq 200 -and $gg.Data.isGlobal -eq $true -and $globalAfter -eq $global)
+    Add-Case 'D2-C06' 'The global category: update, deactivate and delete refused, read allowed, the row unchanged' '404; 404; 404; 200 isGlobal; unchanged' "$($gu.Status); $($gd.Status); $($gx.Status); $($gg.Status) $($gg.Data.isGlobal); $($globalAfter -eq $global)" ($gu.Status -eq 404 -and $gd.Status -eq 404 -and $gx.Status -eq 404 -and $gg.Status -eq 200 -and $gg.Data.isGlobal -eq $true -and $globalAfter -eq $global)
 
     $xu = Invoke-Api 'PUT' 'Category/Update' @{ categoryId = $cat1; categoryName = "E2E Taken $tag" } $adminBToken
-    $xd = Invoke-Api 'DELETE' "Category/Delete?categoryId=$cat1" $null $adminBToken
+    $xd = Invoke-Api 'PUT' 'Category/ChangeStatus' @{ categoryId = $cat1; isActive = $false } $adminBToken
+    $xx = Invoke-Api 'DELETE' "Category/Delete?categoryId=$cat1" $null $adminBToken
     $xg = Invoke-Api 'GET' "Category/GetById?categoryId=$cat1" $null $adminBToken
-    $xl = Invoke-Api 'GET' 'Category/GetList?pageSize=100&includeDeleted=true' $null $adminBToken
+    $xl = Invoke-Api 'GET' 'Category/GetList?pageSize=100' $null $adminBToken
     $legacy = Get-SqlValue 'SELECT TOP (1) CategoryId FROM Donor.OrgDonationPurposeCategory WHERE OrgId > 0 AND ISNULL(IsDeleted, 0) = 0 ORDER BY CategoryId'
-    $lg = Invoke-Api 'DELETE' "Category/Delete?categoryId=$legacy" $null $adminToken
-    Add-Case 'D2-C07' 'A category of A as Admin B (update, delete, get, list); a legacy category of another organisation deleted as Admin A' '404; 404; 404; not listed (2 rows: B + General); 404' "$($xu.Status); $($xd.Status); $($xg.Status); $($xl.Data.totalCount); $($lg.Status)" ($xu.Status -eq 404 -and $xd.Status -eq 404 -and $xg.Status -eq 404 -and $xl.Data.totalCount -eq 2 -and -not (@($xl.Data.items | ForEach-Object { $_.categoryId }) -contains $cat1) -and $lg.Status -eq 404)
+    $lg = Invoke-Api 'PUT' 'Category/ChangeStatus' @{ categoryId = $legacy; isActive = $false } $adminToken
+    Add-Case 'D2-C07' 'A category of A as Admin B (update, deactivate, delete, get, list); a legacy category of another organisation deactivated as Admin A' '404; 404; 404; 404; not listed (2 rows: B + General); 404' "$($xu.Status); $($xd.Status); $($xx.Status); $($xg.Status); $($xl.Data.totalCount); $($lg.Status)" ($xu.Status -eq 404 -and $xd.Status -eq 404 -and $xx.Status -eq 404 -and $xg.Status -eq 404 -and $xl.Data.totalCount -eq 2 -and -not (@($xl.Data.items | ForEach-Object { $_.categoryId }) -contains $cat1) -and $lg.Status -eq 404)
 
-    $r = Invoke-Api 'DELETE' "Category/Delete?categoryId=$cat2" $null $adminToken
-    $again = Invoke-Api 'DELETE' "Category/Delete?categoryId=$cat2" $null $adminToken
+    $r = Invoke-Api 'PUT' 'Category/ChangeStatus' @{ categoryId = $cat2; isActive = $false } $adminToken
+    $again = Invoke-Api 'PUT' 'Category/ChangeStatus' @{ categoryId = $cat2; isActive = $false } $adminToken
     $ed = Invoke-Api 'PUT' 'Category/Update' @{ categoryId = $cat2; categoryName = "E2E Revived $tag" } $adminToken
-    $without = Invoke-Api 'GET' 'Category/GetList?pageSize=100' $null $adminToken
-    $with = Invoke-Api 'GET' 'Category/GetList?pageSize=100&includeDeleted=true' $null $adminToken
-    $deletedRow = @($with.Data.items | Where-Object { $_.categoryId -eq $cat2 })
-    Add-Case 'D2-C08' 'Delete category 2 (soft); again; rename the deleted one; list without and with deleted rows' '200 Deleted Successfully.; 404; 404; 2 rows; 3 rows, the deleted one isDeleted' "$($r.Status) $($r.Message); $($again.Status); $($ed.Status); $($without.Data.totalCount); $($with.Data.totalCount) $($deletedRow[0].isDeleted)" ($r.Status -eq 200 -and $r.Message -eq 'Deleted Successfully.' -and $again.Status -eq 404 -and $ed.Status -eq 404 -and $without.Data.totalCount -eq 2 -and $with.Data.totalCount -eq 3 -and $deletedRow[0].isDeleted -eq $true)
+    $with = Invoke-Api 'GET' 'Category/GetList?pageSize=100' $null $adminToken
+    $inactiveRow = @($with.Data.items | Where-Object { $_.categoryId -eq $cat2 })
+    $flags = Get-SqlValue "SELECT CONCAT(CAST(IsActive AS int), '|', CAST(ISNULL(IsDeleted, 0) AS int), '|', CategoryName) FROM Donor.OrgDonationPurposeCategory WHERE CategoryId = $cat2"
+    Add-Case 'D2-C08' 'Deactivate category 2 (status only, owner review 2026-12-02); again (no change); rename the Inactive one; the list shows every row with its status' "200 Deactivated Successfully.; 200; 200 Updated successfully.; 3 rows, the Inactive one isActive false; 0|0|E2E Revived $tag" "$($r.Status) $($r.Message); $($again.Status); $($ed.Status) $($ed.Message); $($with.Data.totalCount) $($inactiveRow[0].isActive); $flags" ($r.Status -eq 200 -and $r.Message -eq 'Deactivated Successfully.' -and $again.Status -eq 200 -and $ed.Status -eq 200 -and $ed.Message -eq 'Updated successfully.' -and $with.Data.totalCount -eq 3 -and $inactiveRow[0].isActive -eq $false -and $flags -eq "0|0|E2E Revived $tag")
 
-    $r = Invoke-Api 'POST' 'Category/Create' @{ categoryName = "E2E Fund #2 $tag & More" } $adminToken
-    $search = Invoke-Api 'GET' "Category/GetList?search=E2E%20Fund&includeDeleted=true&sortDescending=true" $null $adminToken
-    Add-Case 'D2-C09' 'The name of a deleted category can be added again (legacy counted deleted rows, defect 20); search by prefix with deleted rows' '201; 2 rows' "$($r.Status); $($search.Data.totalCount)" ($r.Status -eq 201 -and $search.Data.totalCount -eq 2)
+    $dup = Invoke-Api 'POST' 'Category/Create' @{ categoryName = "e2e revived $tag" } $adminToken
+    $on = Invoke-Api 'PUT' 'Category/ChangeStatus' @{ categoryId = $cat2; isActive = $true } $adminToken
+    $off = Invoke-Api 'PUT' 'Category/ChangeStatus' @{ categoryId = $cat2; isActive = $false } $adminToken
+    $r = Invoke-Api 'POST' 'Category/Create' @{ categoryName = "E2E Delete Me $tag" } $adminToken
+    $cat3 = [int]$r.Data.categoryId
+    $del = Invoke-Api 'DELETE' "Category/Delete?categoryId=$cat3" $null $adminToken
+    $delAgain = Invoke-Api 'DELETE' "Category/Delete?categoryId=$cat3" $null $adminToken
+    $delStatus = Invoke-Api 'PUT' 'Category/ChangeStatus' @{ categoryId = $cat3; isActive = $true } $adminToken
+    $delGet = Invoke-Api 'GET' "Category/GetById?categoryId=$cat3" $null $adminToken
+    $after = Invoke-Api 'GET' 'Category/GetList?pageSize=100' $null $adminToken
+    $reuse = Invoke-Api 'POST' 'Category/Create' @{ categoryName = "E2E Delete Me $tag" } $adminToken
+    $null = Invoke-Api 'DELETE' "Category/Delete?categoryId=$([int]$reuse.Data.categoryId)" $null $adminToken
+    $bad = Invoke-Api 'PUT' 'Category/ChangeStatus' @{ categoryId = 0; isActive = $true } $adminToken
+    Add-Case 'D2-C09' 'The name of an Inactive category is still taken; Activate and Deactivate it again; Delete a category (soft); again; status and get of the deleted one; the list leaves it out; its name is free again; no category' "409 Could Not Save, Category Already Exists.; 200 Activated Successfully.; 200; 201; 200 Deleted successfully.; 404; 404; 404; 3 rows; 201; 400" "$($dup.Status) $($dup.Message); $($on.Status) $($on.Message); $($off.Status); $($r.Status); $($del.Status) $($del.Message); $($delAgain.Status); $($delStatus.Status); $($delGet.Status); $($after.Data.totalCount); $($reuse.Status); $($bad.Status)" ($dup.Status -eq 409 -and $dup.Message -eq 'Could Not Save, Category Already Exists.' -and $on.Status -eq 200 -and $on.Message -eq 'Activated Successfully.' -and $off.Status -eq 200 -and $r.Status -eq 201 -and $del.Status -eq 200 -and $del.Message -eq 'Deleted successfully.' -and $delAgain.Status -eq 404 -and $delStatus.Status -eq 404 -and $delGet.Status -eq 404 -and $after.Data.totalCount -eq 3 -and -not (@($after.Data.items | ForEach-Object { $_.categoryId }) -contains $cat3) -and $reuse.Status -eq 201 -and $bad.Status -eq 400)
 
     $p = Invoke-Api 'GET' 'Category/GetPicker' $null $adminToken
     $picked = @($p.Data | ForEach-Object { $_.categoryId })
-    Add-Case 'D2-C10' 'Category picker of Admin A: General and the not-deleted categories of A, by name; not the deleted one, not the one of B' "200 3 rows, General first" "$($p.Status) $($picked.Count) [$((@($p.Data) | ForEach-Object { $_.categoryName }) -join ', ')]" ($p.Status -eq 200 -and $picked.Count -eq 3 -and $picked -contains $globalId -and $picked -contains $cat1 -and -not ($picked -contains $cat2) -and -not ($picked -contains $catB))
+    Add-Case 'D2-C10' 'Category picker of Admin A: General and the Active categories of A, by name; not the Inactive one, not the deleted one, not the one of B' "200 2 rows, General first" "$($p.Status) $($picked.Count) [$((@($p.Data) | ForEach-Object { $_.categoryName }) -join ', ')]" ($p.Status -eq 200 -and $picked.Count -eq 2 -and $picked -contains $globalId -and $picked -contains $cat1 -and -not ($picked -contains $cat2) -and -not ($picked -contains $cat3) -and -not ($picked -contains $catB))
     #endregion
 
     #region InHand
@@ -381,7 +394,7 @@ SELECT CONCAT(@GA, '|', @GB);
     $r = Invoke-Api 'GET' 'InHand/GetFormData' $null ''
     $d = Invoke-Api 'POST' 'InHand/Create' @{ donorId = $donorId; eventId = $plainEvent; donationTypeId = 1; amount = 5 } $donorToken
     $s = Invoke-Api 'GET' 'InHand/GetFormData' $null $saToken
-    Add-Case 'D2-H01' 'In-hand form lists without a token; a save as a Donor; the form lists as the SuperAdmin' '401; 403; 403' "$($r.Status); $($d.Status); $($s.Status)" ($r.Status -eq 401 -and $d.Status -eq 403 -and $s.Status -eq 403)
+    Add-Case 'D2-H01' 'In-hand form lists without a token; a save as a Donor; the form lists as the retired SuperAdmin (no token)' '401; 403; 401' "$($r.Status); $($d.Status); $($s.Status)" ($r.Status -eq 401 -and $d.Status -eq 403 -and $s.Status -eq 401)
 
     $f = Invoke-Api 'GET' 'InHand/GetFormData' $null $adminToken
     $fd = @($f.Data.donors | ForEach-Object { $_.userId }); $fg = @($f.Data.groups | ForEach-Object { $_.groupId }); $fe = @($f.Data.events | ForEach-Object { $_.eventId }); $fc = @($f.Data.categories | ForEach-Object { $_.categoryId })
@@ -401,7 +414,7 @@ SELECT CONCAT(@GA, '|', @GB);
     $r = Invoke-Api 'POST' 'InHand/Create' @{ isNewDonor = $false; donorTypeId = 1; donorId = $donorId; isOrgDonation = $false; eventId = $plainEvent; donationTypeId = 1; amount = 125.50; description = 'E2E cash' } $adminToken
     $cashId = [int]$r.Data.inHandId
     $row = Get-SqlValue "SELECT CONCAT(h.OrganizationId, '|', h.ReceivedBy, '|', h.DonatedDonorId, '|', h.DonorTypeId, '|', h.DonatedByGroup, '|', h.EventId, '|', h.DonationType, '|', CAST(h.FromInHand AS int), '|', CAST(h.IsOrgDonation AS int), '|', h.OrgDonationCategoryId, '|', c.Amount) FROM Donor.InKindOrCashInHand AS h INNER JOIN Donor.Ref_InHandCashDetails AS c ON c.Ref_InHandId = h.InHandId WHERE h.InHandId = $cashId"
-    Add-Case 'D2-H05' 'Cash of the donor of A for an event: organisation and receiver from the token, the legacy row shape' "201 Saved Successfully., $orgA|$adminA|$donorId|1|0|$plainEvent|1|1|0|0|125.50" "$($r.Status) $($r.Message), $row" ($r.Status -eq 201 -and $r.Message -eq 'Saved Successfully.' -and $row -eq "$orgA|$adminA|$donorId|1|0|$plainEvent|1|1|0|0|125.50")
+    Add-Case 'D2-H05' 'Cash of the donor of A for an event: organisation and receiver from the token, the legacy row shape' "201 Saved successfully., $orgA|$adminA|$donorId|1|0|$plainEvent|1|1|0|0|125.50" "$($r.Status) $($r.Message), $row" ($r.Status -eq 201 -and $r.Message -eq 'Saved successfully.' -and $row -eq "$orgA|$adminA|$donorId|1|0|$plainEvent|1|1|0|0|125.50")
 
     $x1 = Invoke-Api 'POST' 'InHand/Create' @{ donorTypeId = 1; donorId = $adminBId; eventId = $plainEvent; donationTypeId = 1; amount = 5 } $adminToken
     $x2 = Invoke-Api 'POST' 'InHand/Create' @{ donorTypeId = 1; donorId = $donorId; eventId = $eventB; donationTypeId = 1; amount = 5 } $adminToken
@@ -409,7 +422,8 @@ SELECT CONCAT(@GA, '|', @GB);
     $x4 = Invoke-Api 'POST' 'InHand/Create' @{ donorTypeId = 2; groupId = $groupB; donorId = $adminBId; eventId = $plainEvent; donationTypeId = 1; amount = 5 } $adminToken
     $x5 = Invoke-Api 'POST' 'InHand/Create' @{ donorTypeId = 1; donorId = $adminA; eventId = $plainEvent; donationTypeId = 1; amount = 5 } $adminToken
     $x6 = Invoke-Api 'POST' 'InHand/Create' @{ donorTypeId = 1; donorId = $donorId; eventId = $nfEvent; donationTypeId = 1; amount = 5 } $adminToken
-    Add-Case 'D2-H06' 'Save as Admin A with a donor of B, an event of B, a category of B, a group of B, an Admin as donor, a non-fund-raising event' '404 x6' "$($x1.Status); $($x2.Status); $($x3.Status); $($x4.Status); $($x5.Status); $($x6.Status)" ($x1.Status -eq 404 -and $x2.Status -eq 404 -and $x3.Status -eq 404 -and $x4.Status -eq 404 -and $x5.Status -eq 404 -and $x6.Status -eq 404)
+    $x7 = Invoke-Api 'POST' 'InHand/Create' @{ donorTypeId = 1; donorId = $donorId; isOrgDonation = $true; categoryId = $cat2; donationTypeId = 1; amount = 5 } $adminToken
+    Add-Case 'D2-H06' 'Save as Admin A with a donor of B, an event of B, a category of B, a group of B, an Admin as donor, a non-fund-raising event, an Inactive category of A' '404 x7' "$($x1.Status); $($x2.Status); $($x3.Status); $($x4.Status); $($x5.Status); $($x6.Status); $($x7.Status)" ($x1.Status -eq 404 -and $x2.Status -eq 404 -and $x3.Status -eq 404 -and $x4.Status -eq 404 -and $x5.Status -eq 404 -and $x6.Status -eq 404 -and $x7.Status -eq 404)
 
     $a1 = Invoke-Api 'POST' 'InHand/Create' @{ donorId = $donorId; eventId = $plainEvent; donationTypeId = 1; amount = 0.99 } $adminToken
     $a2 = Invoke-Api 'POST' 'InHand/Create' @{ donorId = $donorId; eventId = $plainEvent; donationTypeId = 1; amount = 100000000 } $adminToken
@@ -448,7 +462,7 @@ SELECT CONCAT(@GA, '|', @GB);
     $r = Invoke-Api 'POST' 'InHand/Create' @{ isNewDonor = $true; firstName = 'Other'; lastName = 'Name'; email = $mail.adminB; phoneNumber = '5550001111'; eventId = $plainEvent; donationTypeId = 1; amount = 15 } $adminToken
     $after = Get-SqlValue "SELECT CONCAT(CONVERT(varchar(64), HASHBYTES('SHA2_256', u.PasswordEncrypted), 2), '|', u.FirstName, '|', (SELECT COUNT(*) FROM Donor.Ref_DonorDetails AS r WHERE r.DonorId = u.UserId AND r.OrgId = $orgA AND r.IsDeleted = 0 AND r.DMSRoleId = 3), '|', (SELECT COUNT(*) FROM Donor.InKindOrCashInHand AS h WHERE h.DonatedDonorId = u.UserId AND h.InHandId = $([int]$r.Data.inHandId))) FROM dbo.UserDetails AS u WHERE u.UserId = $adminBId"
     $signIn = Get-Token $mail.adminB $pass.adminB
-    Add-Case 'D2-H12' 'New donor with an e-mail that already has an account (the Admin of B): recorded on that account, membership of A added, the message says so, no password or profile change' "200 Saved Successfully. This Email Already Has An Account, So The Donation Was Recorded On It.; $before|E2E|1|1; still signs in" "$($r.Status) $($r.Message); $after; signs in $([bool]$signIn)" ($r.Status -eq 200 -and $r.Message -eq 'Saved Successfully. This Email Already Has An Account, So The Donation Was Recorded On It.' -and $r.Data.donorId -eq $adminBId -and $after -eq "$before|E2E|1|1" -and [bool]$signIn)
+    Add-Case 'D2-H12' 'New donor with an e-mail that already has an account (the Admin of B): recorded on that account, membership of A added, the message says so, no password or profile change' "200 Saved successfully. This Email Already Has An Account, So The Donation Was Recorded On It.; $before|E2E|1|1; still signs in" "$($r.Status) $($r.Message); $after; signs in $([bool]$signIn)" ($r.Status -eq 200 -and $r.Message -eq 'Saved successfully. This Email Already Has An Account, So The Donation Was Recorded On It.' -and $r.Data.donorId -eq $adminBId -and $after -eq "$before|E2E|1|1" -and [bool]$signIn)
 
     $cq = @{ donorId = $donorId; eventId = $plainEvent; donationTypeId = 3; amount = 250; chequeNumber = '000123'; accountNumber = '12345678901234567'; chequeDate = (& $day 2) }
     $c1 = Invoke-Api 'POST' 'InHand/Create' $cq $adminToken
@@ -470,7 +484,7 @@ SELECT CONCAT(@GA, '|', @GB);
     $r = Invoke-Api 'GET' 'Donation/GetInHand' $null ''
     $d = Invoke-Api 'GET' 'Donation/GetCheques' $null $donorToken
     $s = Invoke-Api 'PUT' 'Donation/SetChequeStatus' @{ chequeId = $cheques[0]; approve = $true } $saToken
-    Add-Case 'D2-D01' 'In-hand list without a token; cheque list as a Donor; cheque approve as the SuperAdmin' '401; 403; 403' "$($r.Status); $($d.Status); $($s.Status)" ($r.Status -eq 401 -and $d.Status -eq 403 -and $s.Status -eq 403)
+    Add-Case 'D2-D01' 'In-hand list without a token; cheque list as a Donor; cheque approve as the retired SuperAdmin (no token)' '401; 403; 401' "$($r.Status); $($d.Status); $($s.Status)" ($r.Status -eq 401 -and $d.Status -eq 403 -and $s.Status -eq 401)
 
     $ih = Invoke-Api 'GET' 'Donation/GetInHand?pageSize=100' $null $adminToken
     $names = @($ih.Data.items | ForEach-Object { $_.giftName })
@@ -554,7 +568,7 @@ SELECT CONCAT((SELECT UserId FROM dbo.UserDetails WHERE Email = '$($mail.donor2)
     $a = Invoke-Api 'GET' 'Commitment/GetMine' $null $adminToken
     $s = Invoke-Api 'GET' 'Commitment/GetEventPicker' $null $saToken
     $p = Invoke-Api 'PUT' 'Commitment/SavePledges' @{ eventId = $giftEvent; donorTypeId = 1; lines = @(@{ itemId = $blankets; quantity = 1; committedOn = (& $day 3) }) } $adminToken
-    Add-Case 'D2-P01' 'My Commitments without a token; as an Admin; event picker as the SuperAdmin; a save as an Admin' '401; 403; 403; 403' "$($r.Status); $($a.Status); $($s.Status); $($p.Status)" ($r.Status -eq 401 -and $a.Status -eq 403 -and $s.Status -eq 403 -and $p.Status -eq 403)
+    Add-Case 'D2-P01' 'My Commitments without a token; as an Admin; event picker as the retired SuperAdmin (no token); a save as an Admin' '401; 403; 401; 403' "$($r.Status); $($a.Status); $($s.Status); $($p.Status)" ($r.Status -eq 401 -and $a.Status -eq 403 -and $s.Status -eq 401 -and $p.Status -eq 403)
 
     $p = Invoke-Api 'GET' 'Commitment/GetEventPicker' $null $donorToken
     $picked = @($p.Data | ForEach-Object { [int]$_.eventId })
@@ -574,7 +588,7 @@ SELECT CONCAT((SELECT UserId FROM dbo.UserDetails WHERE Email = '$($mail.donor2)
     $r = Invoke-Api 'PUT' 'Commitment/SavePledges' @{ eventId = $giftEvent; donorTypeId = 1; groupId = $groupB; lines = @(@{ itemId = $blankets; quantity = 5; committedOn = (& $day 3) }, @{ itemId = $rice; quantity = 2; committedOn = (& $day 4) }) } $donorToken
     $rows = Get-SqlValue "SELECT STRING_AGG(CONCAT(ItemId, ':', CommittedQuantity, ':', DonorTypeId, ':', DonatedByGroup, ':', DonatedDonorId, ':', IsItemReceived, ':', CONVERT(char(10), CommittedOn, 23)), ',') WITHIN GROUP (ORDER BY ItemId) FROM Donor.Commitments WHERE EventId = $giftEvent"
     $expected = "$($blankets):5:1:0:$($donorId):0:$(& $day 3),$($rice):2:1:0:$($donorId):0:$(& $day 4)"
-    Add-Case 'D2-P05' 'Individual pledges of the donor (the group sent with an individual pledge is ignored): the donor from the token, open, the typed dates' "200 Saved Successfully. saved 2, $expected" "$($r.Status) $($r.Message) saved $($r.Data.savedCount), $rows" ($r.Status -eq 200 -and $r.Message -eq 'Saved Successfully.' -and [int]$r.Data.savedCount -eq 2 -and $rows -eq $expected)
+    Add-Case 'D2-P05' 'Individual pledges of the donor (the group sent with an individual pledge is ignored): the donor from the token, open, the typed dates' "200 Saved successfully. saved 2, $expected" "$($r.Status) $($r.Message) saved $($r.Data.savedCount), $rows" ($r.Status -eq 200 -and $r.Message -eq 'Saved successfully.' -and [int]$r.Data.savedCount -eq 2 -and $rows -eq $expected)
 
     $blanketPledge = [int](Get-SqlValue "SELECT CONCAT(CommitmentId, '') FROM Donor.Commitments WHERE EventId = $giftEvent AND ItemId = $blankets")
     $r = Invoke-Api 'PUT' 'Commitment/SavePledges' @{ eventId = $giftEvent; donorTypeId = 1; lines = @(@{ itemId = $blankets; quantity = 8; committedOn = (& $day 5) }) } $donorToken
@@ -612,7 +626,7 @@ SELECT CONCAT((SELECT UserId FROM dbo.UserDetails WHERE Email = '$($mail.donor2)
     $po = Invoke-Api 'DELETE' "Commitment/DeleteMine?donationId=$moneyOpen" $null $donorToken
     $again = Invoke-Api 'DELETE' "Commitment/DeleteMine?donationId=$moneyOpen" $null $donorToken
     $flags = Get-SqlValue "SELECT STRING_AGG(CONCAT(DonationId, ':', ISNULL(IsDeleted, 0)), ',') WITHIN GROUP (ORDER BY DonationId) FROM Donor.Donations WHERE DonationId IN ($moneyOpen, $moneyPaid)"
-    Add-Case 'D2-P12' 'Delete the paid money pledge; the unpaid one (marked deleted, the row stays, defect 13); the same again' "422 A Paid Pledge Cannot Be Deleted.; 200 Deleted Successfully.; 404; $($moneyOpen):1,$($moneyPaid):0" "$($pp.Status) $($pp.Message); $($po.Status) $($po.Message); $($again.Status); $flags" ($pp.Status -eq 422 -and $pp.Message -eq 'A Paid Pledge Cannot Be Deleted.' -and $po.Status -eq 200 -and $po.Message -eq 'Deleted Successfully.' -and $again.Status -eq 404 -and $flags -eq "$($moneyOpen):1,$($moneyPaid):0")
+    Add-Case 'D2-P12' 'Delete the paid money pledge; the unpaid one (marked deleted, the row stays, defect 13); the same again' "422 A Paid Pledge Cannot Be Deleted.; 200 Deleted successfully.; 404; $($moneyOpen):1,$($moneyPaid):0" "$($pp.Status) $($pp.Message); $($po.Status) $($po.Message); $($again.Status); $flags" ($pp.Status -eq 422 -and $pp.Message -eq 'A Paid Pledge Cannot Be Deleted.' -and $po.Status -eq 200 -and $po.Message -eq 'Deleted successfully.' -and $again.Status -eq 404 -and $flags -eq "$($moneyOpen):1,$($moneyPaid):0")
     #endregion
 
     #region Pledge
@@ -620,7 +634,7 @@ SELECT CONCAT((SELECT UserId FROM dbo.UserDetails WHERE Email = '$($mail.donor2)
     $d = Invoke-Api 'GET' 'Pledge/GetList' $null $donorToken
     $s = Invoke-Api 'GET' 'Pledge/GetStatus' $null $saToken
     $c = Invoke-Api 'POST' 'Pledge/Confirm' @{ eventId = $giftEvent; lines = @(@{ commitmentId = $blanketPledge; quantity = 1; estimatedAmount = 0; receivedBy = $adminA }) } $donorToken
-    Add-Case 'D2-Q01' 'Pledges list without a token; as a Donor; status as the SuperAdmin; a confirm as a Donor' '401; 403; 403; 403' "$($r.Status); $($d.Status); $($s.Status); $($c.Status)" ($r.Status -eq 401 -and $d.Status -eq 403 -and $s.Status -eq 403 -and $c.Status -eq 403)
+    Add-Case 'D2-Q01' 'Pledges list without a token; as a Donor; status as the retired SuperAdmin (no token); a confirm as a Donor' '401; 403; 401; 403' "$($r.Status); $($d.Status); $($s.Status); $($c.Status)" ($r.Status -eq 401 -and $d.Status -eq 403 -and $s.Status -eq 401 -and $c.Status -eq 403)
 
     $l = Invoke-Api 'GET' "Pledge/GetList?eventId=$giftEvent&donorTypeId=1" $null $adminToken
     $rowsA = @($l.Data.items | ForEach-Object { "$($_.kindId):$($_.giftName):$($_.committedQuantity):$($_.amount)" })
@@ -645,7 +659,7 @@ SELECT CONCAT((SELECT UserId FROM dbo.UserDetails WHERE Email = '$($mail.donor2)
     $r = Invoke-Api 'POST' 'Pledge/Confirm' @{ eventId = $giftEvent; lines = @(@{ commitmentId = $blanketPledge; quantity = 3; estimatedAmount = 30.25; receivedBy = $adminA }) } $adminToken
     $state = Get-SqlValue "SELECT STRING_AGG(CONCAT(CommittedQuantity, ':', ISNULL(IsItemReceived, 0), ':', CASE WHEN ReceivedOn IS NULL THEN '-' ELSE 'd' END, ':', DonatedDonorId), ',') WITHIN GROUP (ORDER BY IsItemReceived, CommitmentId) FROM Donor.Commitments WHERE EventId = $giftEvent AND ItemId = $blankets"
     $receipt = Get-SqlValue "SELECT CONCAT(h.FromInHand, '|', h.DonorTypeId, '|', h.DonatedByGroup, '|', h.DonatedDonorId, '|', h.DonationType, '|', h.OrganizationId, '|', h.ReceivedBy, '|', h.IsInkindEvent, '|', h.IsOrgDonation, '|', g.InkindItemId, '|', g.InkindQuantity, '|', g.IsInkind, '|', g.EstimatedAmount) FROM Donor.InKindOrCashInHand AS h INNER JOIN Donor.Ref_InKindOrGiftDetails AS g ON g.Ref_InHandId = h.InHandId WHERE h.OrganizationId = $orgA AND h.FromInHand = 0"
-    Add-Case 'D2-Q05' 'Partial receipt of 3 of 8: the rest (5) stays open and a received pledge of 3 is added (the legacy closed the pledge, defect 10); one header and one gift line as the legacy confirmed rows' "200 Saved Successfully. receipts 1 closed 0; 5:0:-:$donorId,3:1:d:$donorId; 0|1|0|$donorId|2|$orgA|$adminA|1|0|$blankets|3|1|30.25" "$($r.Status) $($r.Message) receipts $($r.Data.receiptCount) closed $($r.Data.closedCount); $state; $receipt" ($r.Status -eq 200 -and $r.Message -eq 'Saved Successfully.' -and [int]$r.Data.receiptCount -eq 1 -and [int]$r.Data.closedCount -eq 0 -and $state -eq "5:0:-:$donorId,3:1:d:$donorId" -and $receipt -eq "0|1|0|$donorId|2|$orgA|$adminA|1|0|$blankets|3|1|30.25")
+    Add-Case 'D2-Q05' 'Partial receipt of 3 of 8: the rest (5) stays open and a received pledge of 3 is added (the legacy closed the pledge, defect 10); one header and one gift line as the legacy confirmed rows' "200 Saved successfully. receipts 1 closed 0; 5:0:-:$donorId,3:1:d:$donorId; 0|1|0|$donorId|2|$orgA|$adminA|1|0|$blankets|3|1|30.25" "$($r.Status) $($r.Message) receipts $($r.Data.receiptCount) closed $($r.Data.closedCount); $state; $receipt" ($r.Status -eq 200 -and $r.Message -eq 'Saved successfully.' -and [int]$r.Data.receiptCount -eq 1 -and [int]$r.Data.closedCount -eq 0 -and $state -eq "5:0:-:$donorId,3:1:d:$donorId" -and $receipt -eq "0|1|0|$donorId|2|$orgA|$adminA|1|0|$blankets|3|1|30.25")
 
     $st = Invoke-Api 'GET' "Pledge/GetStatus?eventId=$giftEvent" $null $adminToken
     $bl = @($st.Data.items | Where-Object { $_.itemId -eq $blankets })[0]

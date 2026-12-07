@@ -103,6 +103,22 @@ namespace CatholicConnect.DPCommon.Infrastructure
         public const string CongregationWorkManage = "dbo.usp_CongregationWork_Manage";
 
         /// <summary>
+        /// The institution register of the Diocese portal (phase IN0, script 623): insert, update, delete, get, list, options, similar names, close, reopen and
+        /// administrators (ActionIds 1 to 10); @DioceseId is the signed-in user's.
+        /// </summary>
+        public const string InstitutionManage = "dbo.usp_Institution_Manage";
+
+        /// <summary>
+        /// The supporting parishes of an institution (script 624): insert, end, delete and list (ActionIds 1 to 4).
+        /// </summary>
+        public const string InstitutionParishManage = "dbo.usp_InstitutionParish_Manage";
+
+        /// <summary>
+        /// The Institutions import (script 625): check and commit of a JSON array of rows (ActionIds 1 and 2).
+        /// </summary>
+        public const string InstitutionImportManage = "dbo.usp_InstitutionImport_Manage";
+
+        /// <summary>
         /// The read-only congregation view of the Parish portal (decision RC12), selected by @ActionId (1 congregations related to the parish, 2 religious serving in the
         /// parish, 3 one congregation with its houses and works in the parish). Parameters: @ActionId, @DioceseId, @ParishId, @Id, @CongregationType, the paging
         /// parameters (scripts 334, 336).
@@ -227,5 +243,12 @@ namespace CatholicConnect.DPCommon.Infrastructure
         /// 3 set status, 4 get, 5 list (paged, total count in a second result set).
         /// </summary>
         public const string OwnerSeminaryManage = "Seminary.usp_OwnerSeminary_Manage";
+
+        /// <summary>
+        /// The signature of one sign-in account (dbo.UserDetails.SignatureFileName, script 691), selected by @ActionId (1 get the file name, 2 set, 3 clear), limited to a
+        /// live account that is not a Member and to the scope the API passes: @ParishId (the account belongs to the parish), else @DioceseId (the account belongs to the
+        /// diocese), else the account @UserId itself (My Profile). Parameters: @ActionId, @UserId, @DioceseId, @ParishId, @FileName, @UpdatedBy.
+        /// </summary>
+        public const string UserSignatureManage = "dbo.usp_UserSignature_Manage";
     }
 }

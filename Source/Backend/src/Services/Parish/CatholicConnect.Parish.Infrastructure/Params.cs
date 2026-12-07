@@ -166,8 +166,11 @@ namespace CatholicConnect.Parish.Infrastructure
             /// <summary>The vicariate of the parish (dbo.Vicariate.Id), or NULL.</summary>
             public const string VicariateId = "@VicariateId";
 
-            /// <summary>The pastor of the parish (dbo.UserDetails.Id), or NULL.</summary>
+            /// <summary>The parish priest of the parish (dbo.Parish.PastorId, a dbo.UserDetails.Id), or NULL.</summary>
             public const string PastorId = "@PastorId";
+
+            /// <summary>The pastors who are not the parish priest (dbo.ParishClergy role 6) as a JSON array of user ids.</summary>
+            public const string PastorIds = "@PastorIds";
 
             /// <summary>The associate pastors as a JSON array of user ids.</summary>
             public const string AssociatePastorIds = "@AssociatePastorIds";
@@ -193,6 +196,27 @@ namespace CatholicConnect.Parish.Infrastructure
         {
             /// <summary>The node of the Data Acquisition tree: 1 Song Category, 2 User Role, 3 Study Level, 4 Program, 5 Occupation, 6 Blogs and Forums Category, 7 Blogs and Forums Tag (SupportDataNode).</summary>
             public const string SupportDataId = "@SupportDataId";
+        }
+
+        /// <summary>
+        /// Parameters of the CertificateTemplateController procedure (Parish.usp_CertificateTemplate_Manage) that no other controller uses. The parish and the updater are in Common.
+        /// </summary>
+        public static class CertificateTemplate
+        {
+            /// <summary>The sacrament (tinyint, CertificateSacrament).</summary>
+            public const string SacramentType = "@SacramentType";
+
+            /// <summary>The chosen template, or the parish template that is renamed or deleted (int, Parish.CertificateTemplate.Id).</summary>
+            public const string TemplateId = "@TemplateId";
+
+            /// <summary>The template a new parish template is copied from (int, Parish.CertificateTemplate.Id), or NULL for a blank template.</summary>
+            public const string SourceTemplateId = "@SourceTemplateId";
+
+            /// <summary>The description of a parish template (nvarchar(300), CertificateTemplateLimits.DescriptionMaxLength), or NULL.</summary>
+            public const string Description = "@Description";
+
+            /// <summary>The server-chosen banner file name of a parish template (nvarchar(255), CertificateTemplateLimits.BannerFileNameMaxLength).</summary>
+            public const string BannerFileName = "@BannerFileName";
         }
 
         /// <summary>
@@ -1488,6 +1512,9 @@ namespace CatholicConnect.Parish.Infrastructure
             /// <summary>The key of one submission (nvarchar(64)): a repeated key posts nothing twice.</summary>
             public const string IdempotencyKey = "@IdempotencyKey";
 
+            /// <summary>The rows of the Stock In grid: a table-valued parameter of Parish.StoreStockInType.</summary>
+            public const string Rows = "@Rows";
+
             /// <summary>The rows of a bulk adjustment: a table-valued parameter of Parish.StoreAdjustmentType (empty for the other actions).</summary>
             public const string Adjustments = "@Adjustments";
 
@@ -1967,6 +1994,45 @@ namespace CatholicConnect.Parish.Infrastructure
 
             /// <summary>Whether the provider activated the account (bit).</summary>
             public const string IsCardEnabled = "@IsCardEnabled";
+
+            /// <summary>The Application Key of the parish's store product at MattMoney (write-only).</summary>
+            public const string AppKey = "@AppKey";
+
+            /// <summary>Whether the account takes bank accounts (eCheck).</summary>
+            public const string IsAchEnabled = "@IsAchEnabled";
+
+            /// <summary>The payment method of an attempt: 1 Card, 2 eCheck (tinyint).</summary>
+            public const string MethodType = "@MethodType";
+
+            /// <summary>The card type: 1 American Express, 2 Discover, 3 MasterCard, 4 Visa (tinyint).</summary>
+            public const string CardType = "@CardType";
+
+            /// <summary>The last 4 digits of the card or account (char(4)); the full number is never stored.</summary>
+            public const string Last4 = "@Last4";
+
+            /// <summary>The card expiry month (tinyint).</summary>
+            public const string ExpirationMonth = "@ExpirationMonth";
+
+            /// <summary>The card expiry year (smallint).</summary>
+            public const string ExpirationYear = "@ExpirationYear";
+
+            /// <summary>The bank account holder type: 0 Personal, 1 Business (tinyint).</summary>
+            public const string AchHolderType = "@AchHolderType";
+
+            /// <summary>The holder's first name (nvarchar(32)).</summary>
+            public const string HolderFirstName = "@HolderFirstName";
+
+            /// <summary>The holder's last name (nvarchar(32)).</summary>
+            public const string HolderLastName = "@HolderLastName";
+
+            /// <summary>MattMoney's token of the stored account (varchar(25)).</summary>
+            public const string Token = "@Token";
+
+            /// <summary>MattMoney's second token (varchar(25)).</summary>
+            public const string TokenSf = "@TokenSf";
+
+            /// <summary>MattMoney's fuzeID of the sale (bigint).</summary>
+            public const string FuzeId = "@FuzeId";
 
             /// <summary>Whether the call comes from the provider's settings push (bit).</summary>
             public const string FromProvider = "@FromProvider";

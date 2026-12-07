@@ -136,6 +136,38 @@ namespace CatholicConnect.Event.API.Tests.Controllers
         {
             return Task.FromResult(0);
         }
+
+        /// <summary>Not used by the access tests.</summary>
+        /// <param name="validFromUtc">Ignored.</param>
+        /// <returns>Zero.</returns>
+        public Task<int> SetTokenCutoffAsync(DateTime validFromUtc)
+        {
+            return Task.FromResult(0);
+        }
+
+        /// <summary>Not used by the access tests.</summary>
+        /// <param name="email">Ignored.</param>
+        /// <returns>Zero (not locked).</returns>
+        public Task<int> GetSignInLockSecondsAsync(string email)
+        {
+            return Task.FromResult(0);
+        }
+
+        /// <summary>Not used by the access tests.</summary>
+        /// <param name="email">Ignored.</param>
+        /// <returns>Zero (not locked).</returns>
+        public Task<int> RecordSignInFailureAsync(string email)
+        {
+            return Task.FromResult(0);
+        }
+
+        /// <summary>Not used by the access tests.</summary>
+        /// <param name="email">Ignored.</param>
+        /// <returns>A completed task.</returns>
+        public Task ClearSignInFailuresAsync(string email)
+        {
+            return Task.CompletedTask;
+        }
     }
 
     /// <summary>
@@ -166,11 +198,16 @@ namespace CatholicConnect.Event.API.Tests.Controllers
         /// <summary>Gets the launch codes received, in order.</summary>
         public List<string> Codes { get; } = [];
 
-        /// <summary>Records the code and returns the configured answer.</summary>
+        /// <summary>Gets the apps (CFR products) whose client exchanged each code, in order.</summary>
+        public List<EDApp> Apps { get; } = [];
+
+        /// <summary>Records the app and the code and returns the configured answer.</summary>
+        /// <param name="app">The app whose product client exchanges the code.</param>
         /// <param name="code">The one-time launch code.</param>
         /// <returns>The configured answer.</returns>
-        public Task<CfrLaunchExchangeResult?> ExchangeCodeAsync(string code)
+        public Task<CfrLaunchExchangeResult?> ExchangeCodeAsync(EDApp app, string code)
         {
+            Apps.Add(app);
             Codes.Add(code);
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Answer);
         }

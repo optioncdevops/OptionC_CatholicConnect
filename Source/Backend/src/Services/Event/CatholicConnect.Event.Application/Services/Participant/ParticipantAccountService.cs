@@ -7,7 +7,7 @@ namespace CatholicConnect.Event.Application.Services.Participant
     ///   decision P5-1); passwords are checked in SQL Server (EV10); the e-mail verification code is random, stored hashed and only mailed (P5-3); the participant of
     ///   a signed-in call is UserContextData.UserId of the participant token.
     /// </summary>
-    public class ParticipantAccountService(IParticipantRepository repository, IParticipantTokenGenerator tokenGenerator, ISmtpMailService mailService, UserContextData userContext, ILogger<ParticipantAccountService> logger): IParticipantAccountService
+    public class ParticipantAccountService(IParticipantRepository repository, IParticipantTokenGenerator tokenGenerator, ISmtpMailService mailService, ICaptchaService captcha, UserContextData userContext, ILogger<ParticipantAccountService> logger): IParticipantAccountService
     {
         #region GET Methods
 
@@ -20,7 +20,7 @@ namespace CatholicConnect.Event.Application.Services.Participant
         /// Validation Details: The request must carry a participant (UserContextData.UserId above 0).
         /// Business Logic: An inactive or unknown participant answers UnAuthorized.
         /// Repository Interaction: Calls IParticipantRepository.GetProfileAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and a ParticipantProfileResult; UnAuthorized; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and a ParticipantProfileResult; UnAuthorized; InternalServerError (logged).
         /// </remarks>
         /// <returns>ResultArgs containing the profile.</returns>
         public async Task<ResultArgs> GetProfileAsync()
@@ -43,40 +43,75 @@ namespace CatholicConnect.Event.Application.Services.Participant
             return result;
         }
 
+        /// <summary>
+        /// Makes a new image captcha for the sign-up form.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The sign-up form of the portal asks for one when it opens and again after a failed or refreshed try.
+        /// Request Flow: ParticipantAccountController.GetCaptcha() -> ParticipantAccountService.GetCaptchaAsync() -> ICaptchaService.Create().
+        /// Validation Details: None; the call is anonymous and rate limited.
+        /// Business Logic: A random code is drawn; only its salted hash is kept for a few minutes and the image holds no readable text.
+        /// Repository Interaction: None.
+        /// Response Details: Success with a CaptchaChallengeResult (identifier and image); InternalServerError (logged).
+        /// </remarks>
+        /// <returns>ResultArgs containing the captcha.</returns>
+        public Task<ResultArgs> GetCaptchaAsync()
+        {
+            var result = new ResultArgs();
+            try
+            {
+                result.StatusCode = ErrorCodes.Success;
+                result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+                result.ResultData = captcha.Create();
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, EventLogMessages.CaptchaCreateFailed);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return Task.FromResult(result);
+        }
+
         #endregion GET Methods
 
         #region POST Methods
 
         /// <summary>
-        /// Creates a participant account (security review M3: the answer never tells whether the e-mail address already had one).
+        /// Creates a participant account; an e-mail address that already has an account is refused (QA D66) and nobody is signed in to it.
         /// </summary>
         /// <remarks>
         /// Purpose: The sign-up form.
         /// Request Flow: ParticipantAccountController.SignUp() -> ParticipantAccountService.SignUpAsync() -> IParticipantRepository.AddParticipantAsync(), ISmtpMailService.
         /// Validation Details: ParticipantSignUpDTOValidator ran before the action.
-        /// Business Logic: A new account (not verified) and an e-mail already used (-1) answer the same Created text with no data and no token; the participant signs in
-        /// next. An address that already has an account gets the "You Already Have An Account" mail (off while SMTPMailConfig:SendMailFlag is 0: logged, nothing about
-        /// the address).
+        /// Business Logic: The image captcha is checked first (once per captcha): a missing, wrong, expired or used answer answers UnprocessableEntity and nothing is saved. A new account (not verified) answers Created with no data and no token; the participant signs in next. An e-mail already used (-1) answers Conflict with the message to sign in or reset the password and creates nothing.
         /// Repository Interaction: Calls IParticipantRepository.AddParticipantAsync().
-        /// Response Details: Created with "Registration Received. Please Sign In To Continue." and no data; InternalServerError (logged).
+        /// Response Details: Created with "Registration received. Please sign in to continue." and no data; Conflict when the e-mail has an account; UnprocessableEntity when the captcha fails; InternalServerError (logged).
         /// </remarks>
         /// <param name="input">The sign-up form.</param>
-        /// <returns>ResultArgs with the neutral outcome and no data.</returns>
+        /// <returns>ResultArgs with the outcome and no data.</returns>
         public async Task<ResultArgs> SignUpAsync(ParticipantSignUpDTO input)
         {
             ArgumentNullException.ThrowIfNull(input);
             var result = new ResultArgs();
             try
             {
-                var saved = await repository.AddParticipantAsync(input);
-                bool exists = saved.Result == (int)ParticipantSaveStatus.Exists;
-                if (saved.Result > 0 || exists)
+                if (!captcha.Verify(input.CaptchaId, input.CaptchaAnswer))
                 {
-                    if (exists && !await mailService.SendMailAsync(EventMailContents.AccountExistsSubject, EventMailContents.AccountExistsBody, input.Email.Trim()))
-                    {
-                        AppLogger.LogWarning(logger, null, EventLogMessages.AccountExistsMailNotSent);
-                    }
+                    result.StatusCode = ErrorCodes.UnprocessableEntity;
+                    result.StatusMessage = EventMessages.CaptchaFailed;
+                    return result;
+                }
 
+                var saved = await repository.AddParticipantAsync(input);
+                if (saved.Result == (int)ParticipantSaveStatus.Exists)
+                {
+                    result.StatusCode = ErrorCodes.Conflict;
+                    result.StatusMessage = EventMessages.ParticipantEmailExists;
+                }
+                else if (saved.Result > 0)
+                {
                     result.StatusCode = ErrorCodes.Created;
                     result.StatusMessage = EventMessages.ParticipantSignUpReceived;
                 }
@@ -103,10 +138,10 @@ namespace CatholicConnect.Event.Application.Services.Participant
         /// Purpose: The sign-in form.
         /// Request Flow: ParticipantAccountController.SignIn() -> ParticipantAccountService.SignInAsync() -> IParticipantRepository.GetSignInAsync(), IParticipantTokenGenerator.
         /// Validation Details: SignInDTOValidator ran before the action.
-        /// Business Logic: An unknown e-mail and a wrong password answer the same UnAuthorized text "Invalid Email Or Password." (P5-4); a disabled account answers
+        /// Business Logic: An unknown e-mail and a wrong password answer the same UnAuthorized text "Invalid email or password." (P5-4); a disabled account answers
         /// Forbidden; no password is returned.
         /// Repository Interaction: Calls IParticipantRepository.GetSignInAsync().
-        /// Response Details: Success with "Signed In Successfully." and a ParticipantSignInResult; UnAuthorized; Forbidden; InternalServerError (logged).
+        /// Response Details: Success with "Signed in successfully." and a ParticipantSignInResult; UnAuthorized; Forbidden; InternalServerError (logged).
         /// </remarks>
         /// <param name="input">The e-mail and the password.</param>
         /// <returns>ResultArgs containing the token and the participant.</returns>
@@ -153,10 +188,10 @@ namespace CatholicConnect.Event.Application.Services.Participant
         /// Purpose: The participant Change Password page.
         /// Request Flow: ParticipantAccountController.ChangePassword() -> ParticipantAccountService.ChangePasswordAsync() -> IParticipantRepository.ChangePasswordAsync().
         /// Validation Details: ChangePasswordDTOValidator ran before the action; the request must carry a participant.
-        /// Business Logic: The current password is required (P5-5): -3 answers UnprocessableEntity "The Current Password Is Incorrect."; 0 (no active account)
+        /// Business Logic: The current password is required (P5-5): -3 answers UnprocessableEntity "The current password is incorrect."; 0 (no active account)
         /// answers UnAuthorized.
         /// Repository Interaction: Calls IParticipantRepository.ChangePasswordAsync().
-        /// Response Details: Success with "Password Changed Successfully."; UnAuthorized; UnprocessableEntity; InternalServerError (logged).
+        /// Response Details: Success with "Password changed successfully."; UnAuthorized; UnprocessableEntity; InternalServerError (logged).
         /// </remarks>
         /// <param name="input">The current and the new password.</param>
         /// <returns>ResultArgs with the outcome.</returns>
@@ -197,7 +232,7 @@ namespace CatholicConnect.Event.Application.Services.Participant
         /// RandomNumberGenerator) are stored as a hash (valid ParticipantLimits.CodeMinutes) and handed to the mail service (EventMailContents.VerificationBody); the
         /// code is never returned. When the mail is not sent (mail off) the answer says so and the miss is logged.
         /// Repository Interaction: Calls IParticipantRepository.GetProfileAsync() and SaveCodeAsync().
-        /// Response Details: Success with "A Verification Code Is Sent To Your Email Address."; CustomMessage (HTTP 200) with "The Verification Code Could Not Be Sent.
+        /// Response Details: Success with "A verification code is sent to your email address."; CustomMessage (HTTP 200) with "The Verification Code Could Not Be Sent.
         /// Please Try Again Later."; UnAuthorized; Conflict; InternalServerError (logged).
         /// </remarks>
         /// <returns>ResultArgs with the outcome.</returns>
@@ -251,7 +286,7 @@ namespace CatholicConnect.Event.Application.Services.Participant
         /// Validation Details: VerifyEmailDTOValidator ran before the action; the request must carry a participant.
         /// Business Logic: -4 (no live code or expired), -5 (wrong) and -7 (too many tries) answer UnprocessableEntity with their message; 0 answers UnAuthorized.
         /// Repository Interaction: Calls IParticipantRepository.VerifyCodeAsync().
-        /// Response Details: Success with "Email Address Verified Successfully."; UnAuthorized; UnprocessableEntity; InternalServerError (logged).
+        /// Response Details: Success with "Email address verified successfully."; UnAuthorized; UnprocessableEntity; InternalServerError (logged).
         /// </remarks>
         /// <param name="input">The code.</param>
         /// <returns>ResultArgs with the outcome.</returns>

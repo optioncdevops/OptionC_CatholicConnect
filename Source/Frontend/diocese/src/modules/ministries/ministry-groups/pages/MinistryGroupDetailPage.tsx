@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { ArrowLeft, Pencil } from '@app/components/icons/fontAwesome'
+import { ArrowLeft, CalendarClock, NotebookPen, Pencil, Users } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Fact, Grid, PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, PrimaryCard, Icon, PageSpinner, Tabs } from '@app/components/ui'
+import { Alert, Badge, Button, PrimaryCard, Icon, PageSpinner, ButtonNavbar } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useMinistryGroup } from '../hooks/useMinistryGroups'
 import { MINISTRY_GROUP_PATHS, MINISTRY_GROUP_TITLE, groupEditPath, groupIdFromState, groupKindLabel, groupStatusLabel } from '../utils/ministryGroupUtils'
@@ -14,9 +14,9 @@ import { GroupMembersTab } from './partials/GroupMembersTab'
 type TabKey = 'members' | 'activities' | 'meetings'
 
 const TABS = [
-  { key: 'members' as const, id: 'tabGroupMembers', label: 'Members' },
-  { key: 'activities' as const, id: 'tabGroupActivities', label: 'Activities' },
-  { key: 'meetings' as const, id: 'tabGroupMeetings', label: 'Minutes Of Meeting' },
+  { key: 'members' as const, id: 'tabGroupMembers', label: 'Members', icon: <Icon as={Users} /> },
+  { key: 'activities' as const, id: 'tabGroupActivities', label: 'Activities', icon: <Icon as={CalendarClock} /> },
+  { key: 'meetings' as const, id: 'tabGroupMeetings', label: 'Minutes Of Meeting', icon: <Icon as={NotebookPen} /> },
 ]
 
 /** The details of one group (legacy `View-Ministries-Group-Details`): its facts, and the Members, Activities and Minutes Of Meeting tabs. A leader of an active body can open it for editing. */
@@ -60,7 +60,7 @@ function MinistryGroupDetail({ id }: { id: number }) {
         </Grid>
       </PrimaryCard>
       <Stack gap={3}>
-        <Tabs id="tabsGroup" items={TABS} value={tab} onChange={setTab} />
+        <ButtonNavbar id="navGroup" ariaLabel="Choose Section" items={TABS} value={tab} onChange={setTab} />
         <Show when={tab === 'members'}>
           <GroupMembersTab ministryId={data.id} />
         </Show>

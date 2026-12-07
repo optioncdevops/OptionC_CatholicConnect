@@ -1,10 +1,9 @@
 import { unwrapEnvelope, type ApiResponse, type ApiResult } from '@app/api/unwrapEnvelope'
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
-import type { PaymentAccountSetup, WishlistCount, WishlistPage, WishlistPayInput, WishlistPayResult, WishlistQuery, WishlistSaved } from '../types/Wishlist.types'
+import type { WishlistCount, WishlistPage, WishlistPayInput, WishlistPayResult, WishlistQuery, WishlistSaved } from '../types/Wishlist.types'
 
 const route = (action: string) => apiPath('donor', 'Wishlist', action)
-const accountRoute = (action: string) => apiPath('donor', 'PaymentAccount', action)
 
 /**
  * My Wishlist of the signed-in donor (Donor API, `WishlistController`, Donor only; the donor is always the token's user, the payment is taken
@@ -31,8 +30,4 @@ export const wishlistService = {
   /** Pays rows of the wishlist: each is saved as a one-time donation and charged; the answer is the summary per row. */
   pay: async (input: WishlistPayInput): Promise<ApiResult<WishlistPayResult>> =>
     unwrapEnvelope(await httpClient.post<ApiResponse<WishlistPayResult>>(route('Pay'), input)),
-
-  /** Opens the MattMoney page to add or change the donor's saved account (`PaymentAccount/StartSetup`, the organisation must be one of his). */
-  startAccountSetup: async (organizationId: number): Promise<ApiResult<PaymentAccountSetup>> =>
-    unwrapEnvelope(await httpClient.post<ApiResponse<PaymentAccountSetup>>(accountRoute('StartSetup'), { organizationId })),
 }

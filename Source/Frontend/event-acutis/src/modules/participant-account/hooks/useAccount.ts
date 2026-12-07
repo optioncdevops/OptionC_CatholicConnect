@@ -8,9 +8,14 @@ import { toSessionUser } from '../utils/accountUtils'
 /** Query keys of the account module. */
 export const accountKeys = {
   profile: ['account', 'profile'] as const,
+  captcha: ['account', 'captcha'] as const,
   countries: (query: CountryQuery) => ['account', 'countries', query] as const,
   states: (query: StateQuery) => ['account', 'states', query] as const,
 }
+
+/** A new image captcha for the sign-up form; never cached or reused (an image works once), so a refetch is the Refresh Image button. */
+export const useCaptcha = () =>
+  useQuery({ queryKey: accountKeys.captcha, queryFn: () => accountService.captcha(), select: (result) => result.data, staleTime: 0, gcTime: 0, retry: false, refetchOnWindowFocus: false, refetchOnReconnect: false })
 
 /** The profile of the signed-in participant; only while signed in. */
 export const useProfile = () => {

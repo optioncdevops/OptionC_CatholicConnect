@@ -120,8 +120,11 @@ namespace CatholicConnect.Donor.Infrastructure.Models.Output.Dashboard
         /// <summary>Gets or sets the 10 newest commitments, the rows of My Commitments (result set 3).</summary>
         public List<CommitmentResult> RecentCommitments { get; set; } = [];
 
-        /// <summary>Gets or sets the 5 newest events shared with the donor's groups (result set 4).</summary>
+        /// <summary>Gets or sets the 5 newest events of the token's organisation shared with the donor's groups (result set 4).</summary>
         public List<DashboardInvitationResult> EventInvitations { get; set; } = [];
+
+        /// <summary>Gets or sets the upcoming events of the token's organisation, at most 6 (5 shown, a sixth switches on View More; result set 5).</summary>
+        public List<DashboardEventAmountResult> UpcomingEvents { get; set; } = [];
     }
 
     /// <summary>
@@ -228,18 +231,6 @@ namespace CatholicConnect.Donor.Infrastructure.Models.Output.Dashboard
 
         /// <summary>Gets or sets the chart points, one per event and month (result set 7).</summary>
         public List<DashboardChartResult> Chart { get; set; } = [];
-    }
-
-    /// <summary>
-    /// The Super Admin counters (ActionId 3).
-    /// </summary>
-    public class SuperAdminDashboardResult
-    {
-        /// <summary>Gets or sets every organisation.</summary>
-        public int OverallCount { get; set; }
-
-        /// <summary>Gets or sets the organisations created this calendar year.</summary>
-        public int YearToDateCount { get; set; }
     }
 
     /// <summary>

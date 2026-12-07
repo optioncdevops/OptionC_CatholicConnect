@@ -14,7 +14,7 @@ import { formatMoney } from '@app/utilities/money'
 import { formatPhoneDisplay } from '@app/utilities/phoneFormat'
 import { useAdminDashboard } from '../../hooks/useDashboard'
 import type { DashboardEventAmount, DashboardTopDonor } from '../../types/Dashboard.types'
-import { DASHBOARD_PATHS, chartMonths, eventAmountScale, firstRows, hasMoreRows, orDash, toChartSeries } from '../../utils/dashboardUtils'
+import { DASHBOARD_PATHS, chartMonths, eventAmountScale, firstRows, hasMoreRows, nextEventHint, orDash, toChartSeries, topDonorsTitle } from '../../utils/dashboardUtils'
 import { AccessPermissionAlert } from './AccessPermissionAlert'
 import { DashboardKpi } from './DashboardKpi'
 
@@ -24,8 +24,9 @@ interface AdminDashboardViewProps {
 
 /**
  * The Admin dashboard (role 2; legacy `admin-dashboard`) of the token's organisation, as a grid of cards like the Diocese dashboard: the count cards Funds Raised, Gifts Received,
- * Donors, Donor Retention, Events and the next event; the chart "Funds Raised In {year}" beside Target Exceeded; the upcoming events and the top donors (5 rows,
- * "View More" when a sixth came back); and, once per sign-in session, the access permission alert.
+ * Donors, Donor Retention, Events and the next upcoming event (name, start date, goal, raised); the chart "Funds Raised In {year}" beside Target Exceeded; the
+ * upcoming events and the top donors (5 rows, "View More" when a sixth came back; the title names how many are shown, "Top 5 Donors"); and, once per
+ * sign-in session, the access permission alert. Every figure is the token organisation's (the API reads it from the token).
  */
 export function AdminDashboardView({ pageTitle }: AdminDashboardViewProps) {
   //#region Hooks
@@ -59,7 +60,7 @@ export function AdminDashboardView({ pageTitle }: AdminDashboardViewProps) {
       { key: 'view', id: 'menuItemViewDonations', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { void navigate(DASHBOARD_PATHS.donorDonations, { state: { donorId: row.donorId } }) } },
     ]),
     { id: 'name', header: 'Donor Name', accessorKey: 'donorName' },
-    { id: 'phone', header: 'Phone Number', accessorFn: (row) => orDash(formatPhoneDisplay(row.phoneNumber)) },
+    { id: 'phone', header: 'Phone Number', accessorFn: (row) => orDash(formatPhoneDisplay(row.phoneNumber)), meta: { nowrap: true } },
     { id: 'email', header: 'Email', accessorFn: (row) => orDash(row.email) },
     { id: 'gifts', header: 'Estimated Gifts Value', accessorFn: (row) => formatMoney(row.estimatedGiftsValue), meta: { align: 'right' } },
     { id: 'funds', header: 'Funds Raised', accessorFn: (row) => formatMoney(row.fundsRaised), meta: { align: 'right' } },
@@ -74,17 +75,18 @@ export function AdminDashboardView({ pageTitle }: AdminDashboardViewProps) {
       </Show>
       <CardGrid>
         <Show when={funds && counts} fallback={<><CardCell span="4"><Skeleton height="lg" /></CardCell><CardCell span="4"><Skeleton height="lg" /></CardCell><CardCell span="4"><Skeleton height="lg" /></CardCell></>}>
-          <DashboardKpi id="cardFundsRaised" label="Funds Raised" value={formatMoney(funds?.yearToDateAmount)} hint="Year To Date" fact={{ label: 'Overall', value: formatMoney(funds?.overallAmount) }} icon={<Icon as={DollarSign} size="lg" />} />
-          <DashboardKpi id="cardGiftsReceived" label="Gifts Received" value={formatCount(funds?.giftQuantity)} hint="Gifts Count" fact={{ label: 'Estimated Amount', value: formatMoney(funds?.giftAmount) }} icon={<Icon as={Gift} size="lg" />} />
-          <DashboardKpi id="lnkDonors" label="Donors" value={formatCount(counts?.donorsYearToDate)} hint="Year To Date" fact={{ label: 'Overall', value: formatCount(counts?.donorsOverall) }} to={DASHBOARD_PATHS.donors} icon={<Icon as={Users} size="lg" />} />
-          <DashboardKpi id="cardDonorRetention" label="Donor Retention" value={formatPercent(counts?.retentionYearToDate)} hint="Year To Date" fact={{ label: 'Overall', value: formatPercent(counts?.retentionOverall) }} icon={<Icon as={Percent} size="lg" />} />
-          <DashboardKpi id="lnkEvents" label="Events" value={formatCount(counts?.eventsYearToDate)} hint="Year To Date" fact={{ label: 'Overall', value: formatCount(counts?.eventsOverall) }} to={DASHBOARD_PATHS.events} icon={<Icon as={CalendarDays} size="lg" />} />
+          <DashboardKpi tone="success" id="cardFundsRaised" label="Funds Raised" value={formatMoney(funds?.yearToDateAmount)} hint="Year To Date" fact={{ label: 'Overall', value: formatMoney(funds?.overallAmount) }} icon={<Icon as={DollarSign} size="lg" />} />
+          <DashboardKpi tone="secondary" id="cardGiftsReceived" label="Gifts Received" value={formatCount(funds?.giftQuantity)} hint="Gifts Count" fact={{ label: 'Estimated Amount', value: formatMoney(funds?.giftAmount) }} icon={<Icon as={Gift} size="lg" />} />
+          <DashboardKpi tone="primary" id="lnkDonors" label="Donors" value={formatCount(counts?.donorsYearToDate)} hint="Year To Date" fact={{ label: 'Overall', value: formatCount(counts?.donorsOverall) }} to={DASHBOARD_PATHS.donors} icon={<Icon as={Users} size="lg" />} />
+          <DashboardKpi tone="info" id="cardDonorRetention" label="Donor Retention" value={formatPercent(counts?.retentionYearToDate)} hint="Year To Date" fact={{ label: 'Overall', value: formatPercent(counts?.retentionOverall) }} icon={<Icon as={Percent} size="lg" />} />
+          <DashboardKpi tone="primary" id="lnkEvents" label="Events" value={formatCount(counts?.eventsYearToDate)} hint="Year To Date" fact={{ label: 'Overall', value: formatCount(counts?.eventsOverall) }} to={DASHBOARD_PATHS.events} icon={<Icon as={CalendarDays} size="lg" />} />
           <DashboardKpi
+            tone="warning"
             id="cardUpcomingEvent"
-            label="Upcoming Events"
+            label="Next Upcoming Event"
             value={next ? next.eventName : 'No Upcoming Events'}
             zero={!next}
-            hint={next ? `Goal ${formatMoney(next.targetAmount)} · Raised ${formatMoney(next.raisedAmount)}` : undefined}
+            hint={next ? nextEventHint(next) : undefined}
             icon={<Icon as={CalendarClock} size="lg" />}
           />
         </Show>
@@ -139,7 +141,7 @@ export function AdminDashboardView({ pageTitle }: AdminDashboardViewProps) {
         <CardCell span="12">
           <Card
             id="cardTopDonors"
-            title="Top Donors"
+            title={topDonorsTitle(firstRows(topDonors).length)}
             actions={hasMoreRows(topDonors) ? <Button id="btnViewMoreTopDonors" size="sm" variant="outline" onClick={() => { void navigate(DASHBOARD_PATHS.topDonors) }}>View More</Button> : undefined}
           >
             <DataTable

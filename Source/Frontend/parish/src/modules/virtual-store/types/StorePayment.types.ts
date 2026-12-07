@@ -98,26 +98,41 @@ export interface StorePaymentSettingFormValues {
   paymentHoldMinutes: string
 }
 
-/** The body of `SavePaymentAccount`: `orgKey` is write-only (a blank key keeps the saved one, so it is left out). */
-export interface StorePaymentAccountInput {
-  providerOrganizationId: number
-  orgKey?: string
-  isActive: boolean
+/** The MattMoney settings of the parish (`GetPaymentAccount`, a copy of Donor's Payment Settings): the keys themselves are never sent, only whether one is saved. */
+export interface StorePaymentAccount {
+  parishId: number
+  providerOrganizationId: number | null
+  hasOrgKey: boolean
+  hasAppKey: boolean
   isCardEnabled: boolean
+  isAchEnabled: boolean
+  settingsUpdatedOn: string | null
 }
 
-/** The values of the Merchant Account form: the key is typed here only and is cleared as soon as the form is saved or closed. */
+/** The body of `SavePaymentAccount`: `orgKey` and `appKey` are write-only, `null` keeps the saved key. */
+export interface StorePaymentAccountInput {
+  providerOrganizationId: number
+  orgKey: string | null
+  appKey: string | null
+  isCardEnabled: boolean
+  isAchEnabled: boolean
+}
+
+/** The values of the MattMoney form: the keys are typed here only and are cleared as soon as the form is saved. */
 export interface StorePaymentAccountFormValues {
   providerOrganizationId: string
   orgKey: string
-  isActive: boolean
+  appKey: string
   isCardEnabled: boolean
+  isAchEnabled: boolean
 }
 
-/** The outcome of `SavePaymentSettings` and `SavePaymentAccount` (`hasKey` only for the account). */
+/** The outcome of `SavePaymentSettings` and `SavePaymentAccount` (the key flags and `canPay` only for the account). */
 export interface StorePaymentSaveOutcome {
   result: number
-  hasKey?: boolean
+  hasOrgKey?: boolean
+  hasAppKey?: boolean
+  canPay?: boolean
 }
 
 //#endregion

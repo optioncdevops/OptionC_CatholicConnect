@@ -109,6 +109,36 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Interfaces.User
         /// <returns>The outcome of the update.</returns>
         Task<UserSaveResult> UpdateUserAsync(UserUpdateDTO input, string? photoFileName);
 
+        /// <summary>
+        /// Activates or deactivates an Acutis user.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Active / Deactivate action of the user grid.
+        /// Request Flow: IUserService.UpdateUserStatusAsync() -> IUserRepository.UpdateUserStatusAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only.
+        /// Business Logic: Passes UserContextData.UserId as UpdatedBy; the procedure refuses the own account, the last active Acutis Admin and an Acutis Admin account for a caller who is not one.
+        /// Repository Interaction: Runs StoredProcedure.UserManage with ActionId DefaultNumber.Eight (set status) through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The outcome row: a UserSaveStatus.
+        /// </remarks>
+        /// <param name="input">The identifier and the new state.</param>
+        /// <returns>The outcome of the change.</returns>
+        Task<UserSaveResult> UpdateUserStatusAsync(UserStatusDTO input);
+
+        /// <summary>
+        /// Sets a new password of an Acutis user.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Change Password popup of the user grid.
+        /// Request Flow: IUserService.ResetUserPasswordAsync() -> IUserRepository.ResetUserPasswordAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only.
+        /// Business Logic: Passes UserContextData.UserId as UpdatedBy; the procedure encrypts the password (dbo.usp_Password_Encrypt) and refuses the own account and an Acutis Admin account for a caller who is not one.
+        /// Repository Interaction: Runs StoredProcedure.UserManage with ActionId DefaultNumber.Nine (reset password) through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The outcome row: a UserSaveStatus.
+        /// </remarks>
+        /// <param name="input">The identifier and the new password.</param>
+        /// <returns>The outcome of the change.</returns>
+        Task<UserSaveResult> ResetUserPasswordAsync(UserPasswordDTO input);
+
         #endregion PUT Methods
 
         #region DELETE Methods

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 
 import type { Control, ControllerFieldState, ControllerRenderProps, FieldValues, Path, RegisterOptions } from "react-hook-form";
 import { Controller } from "react-hook-form";
 import { cn } from "@app/utilities/cn";
+import { useFilterBarFit } from "@app/components/layout/filterBarFit";
 import { Tooltip } from "@app/components/tooltips/Tooltip";
 import {
   themeFieldWrapperClass,
@@ -133,6 +134,7 @@ const InputFieldInner = <TFieldValues extends FieldValues = FieldValues>({
   /** Always holds the latest controlled value — used by undo/redo to avoid DOM-read lag. */
   const currentValueRef = useRef<string>("");
   const reactId = useId();
+  const filterBarFit = useFilterBarFit();
   const fieldId =
     name ??
     (typeof props.id === "string"
@@ -234,6 +236,7 @@ const InputFieldInner = <TFieldValues extends FieldValues = FieldValues>({
           themeFieldWrapperClass,
           hideLabel && "gap-0!",
           wrapperClassName,
+          filterBarFit && type === "date" && "sm:w-56",
         )}
       >
         <FormFieldLabel
@@ -352,11 +355,11 @@ const InputFieldInner = <TFieldValues extends FieldValues = FieldValues>({
             )}
           />
           {isPassword ? (
-            <Tooltip content={showPassword ? "Hide password" : "Show password"}>
+            <Tooltip content={showPassword ? "Hide password" : "Show password"} triggerClassName="absolute inset-y-0 right-0 items-center">
               <button
                 type="button"
                 className={cn(
-                  "absolute inset-y-0 right-0 flex items-center pr-3 transition-colors hover:text-foreground",
+                  "flex h-full items-center pr-3 transition-colors hover:text-foreground",
                   isAuthVariant
                     ? "text-foreground-muted"
                     : "text-muted-foreground",
@@ -366,9 +369,9 @@ const InputFieldInner = <TFieldValues extends FieldValues = FieldValues>({
                 aria-label={showPassword ? "Hide password" : "Show password"}
               >
                 {showPassword ? (
-                  <AppIcon name="eye" size="controlField" decorative />
-                ) : (
                   <AppIcon name="eyeOff" size="controlField" decorative />
+                ) : (
+                  <AppIcon name="eye" size="controlField" decorative />
                 )}
               </button>
             </Tooltip>

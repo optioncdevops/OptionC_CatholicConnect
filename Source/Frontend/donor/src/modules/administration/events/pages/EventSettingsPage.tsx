@@ -4,7 +4,8 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { FormActions, Switch } from '@app/components/form'
+import { FormActions } from '@app/components/form'
+import { CommonSwitch } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -78,7 +79,7 @@ export default function EventSettingsPage() {
       meta: { system: true },
       cell: ({ row }) => {
         const line = settingOf(row.original, changes)
-        return <Switch id={`chkShowRaised${row.id}`} label={line.isShowRaised ? 'Show' : 'Hide'} checked={line.isShowRaised} disabled={!access.canWrite} onChange={(checked) => { handleChange(row.original, { isShowRaised: checked }) }} />
+        return <CommonSwitch name={`chkShowRaised${row.id}`} label={line.isShowRaised ? 'Show' : 'Hide'} checked={line.isShowRaised} disabled={!access.canWrite} onCheckedChange={(checked) => { handleChange(row.original, { isShowRaised: checked }) }} />
       },
     },
     {
@@ -88,7 +89,7 @@ export default function EventSettingsPage() {
       meta: { system: true },
       cell: ({ row }) => {
         const line = settingOf(row.original, changes)
-        return <Switch id={`chkEventSurvey${row.id}`} label={line.isEventSurvey ? 'Event' : 'Default'} checked={line.isEventSurvey} disabled={!access.canWrite} onChange={(checked) => { handleChange(row.original, { isEventSurvey: checked }) }} />
+        return <CommonSwitch name={`chkEventSurvey${row.id}`} label={line.isEventSurvey ? 'Event' : 'Default'} checked={line.isEventSurvey} disabled={!access.canWrite} onCheckedChange={(checked) => { handleChange(row.original, { isEventSurvey: checked }) }} />
       },
     },
   ], [changes, access.canWrite, handleChange])
@@ -110,13 +111,13 @@ export default function EventSettingsPage() {
         emptyTitle="No Data Available In Table"
         emptyDescription="The fund-raising events of your organization appear here."
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
-      />
-      <Show when={access.canWrite && (data?.totalCount ?? 0) > 0}>
-        <FormActions>
+        footer={access.canWrite && (data?.totalCount ?? 0) > 0 ? (
+        <FormActions variant="footer">
           <Button id="btnSaveEventSettings" variant="primary" startIcon={<Icon as={Save} />} loading={save.isPending} disabled={changedCount === 0} onClick={() => { void handleSave() }}>Save</Button>
           <Button id="btnCancelEventSettings" variant="outline" startIcon={<Icon as={X} />} disabled={changedCount === 0} onClick={handleCancel}>Cancel</Button>
         </FormActions>
-      </Show>
+        ) : undefined}
+      />
     </Stack>
   )
   //#endregion

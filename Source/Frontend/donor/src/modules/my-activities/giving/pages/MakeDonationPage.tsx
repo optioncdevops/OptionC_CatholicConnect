@@ -5,23 +5,25 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import {
-  Form, FormActions, FormCheckbox, FormCheckboxGroup, FormGrid, FormNativeSelect, FormRadioGroup, FormRequiredNote, FormSection, FormTextField, FormTextarea,
-  SegmentedControl,
-} from '@app/components/form'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, SegmentedControl } from '@app/components/form'
+import { FormCheckbox, FormCheckboxGroup, FormRadioGroup, FormSelect, FormTextField, FormTextarea } from '@app/components/formControls'
 import { Fact, Grid, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, LinkButton, PageSpinner, PrimaryCard } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate, toInputTime, todayIsoDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useDonationEventImages, useDonationForm, useFetchDonationSurvey, useSaveDonation, useSchedule, useUpdateSchedule } from '../hooks/useGiving'
+import { PaymentMethodModal } from '../components/PaymentMethodModal'
 import type { AmountChoice, DonationFormValues, DonationSaved, DonationSurvey, PaymentOutcome } from '../types/Giving.types'
+import type { PaymentMethodFields, PaymentMethodSubmitResult } from '../types/PaymentMethod.types'
 import {
   AMOUNT_OPTIONS, DAY_OF_MONTH_OPTIONS, FREQUENCY_OPTIONS, GIVING_PATHS, WEEKDAY_OPTIONS, categoryOptions, chosenAmount, editFrequencyOptions, emptyDonationForm,
-  groupOptions, liveSurveyQuestions, openPaymentPage, payAsOptions, savedFromError, scheduleKeyFromState, targetFromState, toDonationInput, toDonationValues, toScheduleFormValues,
+  groupOptions, isServerFailure, liveSurveyQuestions, payAsOptions, savedFromError, scheduleKeyFromState, targetFromState, toDonationInput, toDonationValues, toScheduleFormValues,
 } from '../utils/givingUtils'
-import { FREQUENCY_IDS, GIVING_FIELD_LIMITS, GIVING_MESSAGES, PAY_AS_IDS, authorizedUntilBounds, donationSchema, isRecurringFrequency } from '../validators/Giving.validator'
+import { NEW_PAYMENT_CHOICE, NO_PAYMENT, failedReasonFromError, newAccountLabel, toPaymentChoice } from '../utils/paymentMethodUtils'
+import { FREQUENCY_IDS, GIVING_FIELD_LIMITS, GIVING_MESSAGES, PAY_AS_IDS, authorizedUntilBounds, donationSchema, isRecurringFrequency, needsPayment } from '../validators/Giving.validator'
 import { DonationEventImageTile } from './partials/DonationEventImageTile'
+import { DonationPaymentSection } from './partials/DonationPaymentSection'
 import { DonationSurveyModal } from './partials/DonationSurveyModal'
 import { PaymentResultModal } from './partials/PaymentResultModal'
 
@@ -32,9 +34,11 @@ const PAGE_TITLE = 'Make Donation'
  * `{ eventId }` or `{ organizationId }` for a new donation, `{ scheduleId }` (My Giving, Edit) or `{ donationId }` (My Commitments, a money
  * pledge) for an edit. The header of the event (or only the organisation), the amount ($100 / $200 / $500 / Other), the frequency with its date
  * fields (an organisation donation is always one-time and names a category), Pay As Individual or one of the donor's joined groups, the prayer
- * intention. Pay sends a new donation: the server charges a one-time donation at once through its payment gateway and creates the instalments
- * of a schedule as Pending. In edit mode the form is filled from the record and Update changes it in place (only a money pledge may become One
- * Time (Immediate), which is paid now). The API's message is shown in a toast and, for a payment, in the Payment Details dialog; closing it opens
+ * intention, and the Payment Method: one of the donor's saved methods of the organisation or a new card or checking account typed in the add
+ * dialog (sent with the donation, kept nowhere in the browser and dropped after the submit). Pay sends a new donation: the server charges a
+ * one-time donation at once through MattMoney and creates the instalments of a schedule as Pending (charged later to the Primary method). In
+ * edit mode the form is filled from the record and Update changes it in place (only a money pledge may become One Time (Immediate), which is
+ * paid now and then needs a Payment Method). The API's message is shown in a toast and, for a payment, in the Payment Details dialog; closing it opens
  * the survey the event offers (Submit or Skip, phase 5) and then goes back. Pay and Update are disabled when the organisation cannot take payments or the record can no longer be changed.
  */
 export default function MakeDonationPage() {
@@ -56,6 +60,8 @@ export default function MakeDonationPage() {
   const [outcome, setOutcome] = useState<PaymentOutcome | null>(null)
   const [closing, setClosing] = useState(false)
   const [survey, setSurvey] = useState<DonationSurvey | null>(null)
+  /** The new card or bank account typed in the add dialog for this donation (memory only, dropped after the submit). */
+  const [newMethod, setNewMethod] = useState<PaymentMethodFields | null>(null)
   const today = todayIsoDate()
   const isEdit = scheduleKey !== undefined
   const isOrganization = target !== undefined && 'organizationId' in target
@@ -67,7 +73,7 @@ export default function MakeDonationPage() {
   //#endregion
 
   //#region Form
-  const schema = useMemo(() => donationSchema(today, isOrganization), [today, isOrganization])
+  const schema = useMemo(() => donationSchema(today, isOrganization, isEdit), [today, isOrganization, isEdit])
   const { control, handleSubmit, reset, setValue, formState: { isSubmitting } } = useForm<DonationFormValues>({ resolver: zodResolver(schema), defaultValues: emptyDonationForm(today) })
   const amountChoice = useWatch({ control, name: 'amountChoice' })
   const frequency = useWatch({ control, name: 'frequency' })
@@ -75,6 +81,10 @@ export default function MakeDonationPage() {
   const untilBounds = authorizedUntilBounds(frequency, effectiveFrom, today)
   const donorTypeId = useWatch({ control, name: 'donorTypeId' })
   const hasPrayer = useWatch({ control, name: 'hasPrayer' })
+  const paymentChoice = useWatch({ control, name: 'paymentChoice' })
+  const chargedFrequency = isOrganization ? FREQUENCY_IDS.oneTime : frequency
+  const hasPayment = needsPayment(isEdit, chargedFrequency)
+  const isAddingMethod = hasPayment && paymentChoice === NEW_PAYMENT_CHOICE && newMethod === null
   //#endregion
 
   //#region Effects
@@ -89,31 +99,58 @@ export default function MakeDonationPage() {
   /** Shows the payment answer of a pay-now (a new one-time donation or a money pledge paid now) in the Payment Details dialog. */
   const showPayment = (message: string, saved: DonationSaved | undefined, amount: number) => { setOutcome({ title: PAGE_TITLE, message, saved, amount }) }
 
+  /** The new details typed in the add dialog are kept for the donation (nothing is sent until Pay or Update). */
+  const handleNewMethod = (fields: PaymentMethodFields): Promise<PaymentMethodSubmitResult> => {
+    setNewMethod(fields)
+    return Promise.resolve({ saved: true })
+  }
+
+  /** Closing the add dialog without details leaves Payment Method unchosen. */
+  const handleCloseNewMethod = () => {
+    if (newMethod === null) setValue('paymentChoice', '', { shouldValidate: false })
+  }
+
+  /** Drops the new card or bank account after a submit, whatever the answer: it is typed again for a new try. */
+  const forgetNewMethod = () => {
+    save.reset()
+    update.reset()
+    if (newMethod !== null) {
+      setNewMethod(null)
+      setValue('paymentChoice', '', { shouldValidate: false })
+    }
+  }
+
   const handleValid = async (values: DonationFormValues) => {
     setFormError(undefined)
     const amount = chosenAmount(values)
     const paysNow = isEdit ? values.frequency === FREQUENCY_IDS.oneTime : true
+    const payment = needsPayment(isEdit, isOrganization ? FREQUENCY_IDS.oneTime : values.frequency) ? toPaymentChoice(values.paymentChoice, newMethod) : NO_PAYMENT
     try {
       if (scheduleKey) {
-        const result = await update.mutateAsync({ key: scheduleKey, input: toDonationValues(values) })
+        const result = await update.mutateAsync({ key: scheduleKey, input: toDonationValues(values, payment) })
         notify.result(PAGE_TITLE, result)
-        if (result.data.redirectUrl) openPaymentPage(result.data.redirectUrl)
-        else if (paysNow) showPayment(result.statusMessage, result.data, amount)
+        if (paysNow) showPayment(result.statusMessage, result.data, amount)
         else void navigate(-1)
       } else if (target) {
-        const result = await save.mutateAsync(toDonationInput(target, values))
+        const result = await save.mutateAsync(toDonationInput(target, values, payment))
         notify.result(PAGE_TITLE, result)
-        if (result.data.redirectUrl) openPaymentPage(result.data.redirectUrl)
-        else showPayment(result.statusMessage, result.data, amount)
+        showPayment(result.statusMessage, result.data, amount)
       }
     } catch (e) {
       const saved = savedFromError(e)
+      const failedReason = failedReasonFromError(e)
       if (saved) {
         notify.failure(PAGE_TITLE, e)
         showPayment(errorMessage(e), saved, amount)
+      } else if (failedReason) {
+        notify.failure(PAGE_TITLE, e)
+        setOutcome({ title: PAGE_TITLE, message: errorMessage(e), failedReason, amount })
       } else {
+        if (isServerFailure(e)) notify.failure(PAGE_TITLE, e)
         setFormError(errorMessage(e))
       }
+    } finally {
+      forgetNewMethod()
     }
   }
 
@@ -224,7 +261,7 @@ export default function MakeDonationPage() {
               <Show when={!isOrganization}>
                 <FormSection id="sectionFrequency" icon={<Icon as={Repeat} />} title="Donation Frequency">
                   <FormGrid>
-                    <FormNativeSelect id="ddlDonationFrequency" control={control} name="frequency" label="Donation Frequency" required placeholder="Select donation frequency" options={frequencyOptions} />
+                    <FormSelect id="ddlDonationFrequency" control={control} name="frequency" label="Donation Frequency" required placeholder="Select donation frequency" options={frequencyOptions} clearable={false} searchable={false} />
                     <Show when={frequency === FREQUENCY_IDS.scheduled}>
                       <FormTextField id="dtpTransactionOn" control={control} name="transactionOn" label="Date" type="date" required min={today} placeholder="Select date" />
                     </Show>
@@ -233,7 +270,7 @@ export default function MakeDonationPage() {
                       <FormTextField id="dtpAuthorizedUntil" control={control} name="authorizedUntil" label="Authorized Until Date" type="date" required min={untilBounds.min} max={untilBounds.max} placeholder="Select authorized until date" />
                     </Show>
                     <Show when={frequency === FREQUENCY_IDS.monthly || frequency === FREQUENCY_IDS.annual}>
-                      <FormNativeSelect id="ddlChooseDate" control={control} name="dayOfMonth" label="Choose Date" required placeholder="Select choose date" options={[...DAY_OF_MONTH_OPTIONS]} />
+                      <FormSelect id="ddlChooseDate" control={control} name="dayOfMonth" label="Choose Date" required placeholder="Select choose date" options={[...DAY_OF_MONTH_OPTIONS]} clearable={false} />
                     </Show>
                   </FormGrid>
                   <Show when={frequency === FREQUENCY_IDS.weekly}>
@@ -245,14 +282,31 @@ export default function MakeDonationPage() {
                 <FormRadioGroup id="rdoPayAs" control={control} name="donorTypeId" legend="Pay As" inline options={payAsOptions(groups.length > 0)} />
                 <FormGrid>
                   <Show when={donorTypeId === PAY_AS_IDS.group}>
-                    <FormNativeSelect id="ddlGroup" control={control} name="groupId" label="Group" required placeholder="Select group" options={groupOptions(groups)} />
+                    <FormSelect id="ddlGroup" control={control} name="groupId" label="Group" required placeholder="Select group" options={groupOptions(groups)} clearable={false} />
                   </Show>
                   <Show when={isOrganization}>
-                    <FormNativeSelect id="ddlCategory" control={control} name="categoryId" label="Category" required placeholder="Select category" options={categoryOptions(data?.categories ?? [])} />
+                    <FormSelect id="ddlCategory" control={control} name="categoryId" label="Category" required placeholder="Select category" options={categoryOptions(data?.categories ?? [])} clearable={false} />
                   </Show>
                 </FormGrid>
               </FormSection>
-              <FormSection id="sectionPrayer" icon={<Icon as={Church} />} title="Prayer Intentions">
+              <FormSection
+                id="sectionPrayer"
+                icon={<Icon as={Church} />}
+                title="Prayer Intentions"
+                footer={(
+                  <FormActions variant="footer">
+                    <Show when={access.canWrite}>
+                      <Show
+                        when={isEdit}
+                        fallback={<Button id="btnPay" type="submit" variant="primary" startIcon={<Icon as={CreditCard} />} loading={isSubmitting} disabled={!canPay}>Pay</Button>}
+                      >
+                        <Button id="btnUpdateDonation" type="submit" variant="primary" startIcon={<Icon as={Save} />} loading={isSubmitting} disabled={!canPay || !isEditable}>Update</Button>
+                      </Show>
+                    </Show>
+                    <Button id="btnCancelDonation" variant="outline" startIcon={<Icon as={X} />} onClick={handleCancel}>Cancel</Button>
+                  </FormActions>
+                )}
+              >
                 <FormCheckbox id="chkPrayerIntention" control={control} name="hasPrayer" label="Add A Prayer Intention" />
                 <Show when={hasPrayer}>
                   <FormGrid cols={1}>
@@ -260,21 +314,21 @@ export default function MakeDonationPage() {
                   </FormGrid>
                 </Show>
               </FormSection>
-            </Grid>
-            <FormActions>
-              <Show when={access.canWrite}>
-                <Show
-                  when={isEdit}
-                  fallback={<Button id="btnPay" type="submit" variant="primary" startIcon={<Icon as={CreditCard} />} loading={isSubmitting} disabled={!canPay}>Pay</Button>}
-                >
-                  <Button id="btnUpdateDonation" type="submit" variant="primary" startIcon={<Icon as={Save} />} loading={isSubmitting} disabled={!canPay || !isEditable}>Update</Button>
-                </Show>
+              <Show when={hasPayment}>
+                <DonationPaymentSection
+                  control={control}
+                  organizationId={header.organizationId}
+                  isSchedule={chargedFrequency !== FREQUENCY_IDS.oneTime}
+                  newLabel={newMethod ? newAccountLabel(newMethod) : undefined}
+                  onChangeNew={() => { setNewMethod(null) }}
+                  pageTitle={PAGE_TITLE}
+                />
               </Show>
-              <Button id="btnCancelDonation" variant="outline" startIcon={<Icon as={X} />} onClick={handleCancel}>Cancel</Button>
-            </FormActions>
+            </Grid>
           </Form>
         </>
       )}
+      <PaymentMethodModal open={isAddingMethod} pageTitle={PAGE_TITLE} onSubmit={handleNewMethod} onClose={handleCloseNewMethod} />
       <PaymentResultModal outcome={outcome} closing={closing} onClose={() => { void handleCloseResult() }} />
       {survey && <DonationSurveyModal survey={survey} onClose={handleCloseSurvey} />}
     </Stack>

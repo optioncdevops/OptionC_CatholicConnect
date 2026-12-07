@@ -77,7 +77,7 @@ export const memberService = {
   memberFormation: async (id: number): Promise<ApiResult<MemberFormation>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<MemberFormation>>(route('Formation', 'GetMemberFormation'), { params: { id } })),
 
-  /** The formation stages of the congregation's type (the men's with Diaconate, or the women's). */
+  /** The formation stages of the congregation's type (the men's or the women's); Diaconate is not offered, it is recorded by the Seminary module. */
   formationStages: async (): Promise<ApiResult<LookupOption[]>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<LookupOption[]>>(route('Formation', 'GetFormationStageOptions'))),
 

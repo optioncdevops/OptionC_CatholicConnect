@@ -1,5 +1,5 @@
 import type { FieldErrors } from 'react-hook-form'
-import type { Option } from '@app/components/form'
+import type { Option } from '@app/components/formControls'
 import type { TableState } from '@app/components/dataTable'
 import { formatAmount } from '@app/utilities/format'
 import { idToText, intToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
@@ -10,7 +10,7 @@ import type {
 } from '../types/Survey.types'
 import { SURVEY_FIELD_LIMITS, SURVEY_QUESTION_TYPES, isAnswered, isChoiceType } from '../validators/Survey.validator'
 
-/** The survey paths: the list by role (Admin 212, Donor 308), the editors, the answer page, the answered details, the settings (Admin 224), the reports, the dashboard. */
+/** The survey paths: the list by role (Admin 212, Donor 308), the editors (an event survey, the organisation's default survey), the answer page, the answered details, the settings (Admin 224), the report, the dashboard. */
 export const SURVEY_PATHS = Object.freeze({
   list: '/surveys',
   editor: '/survey-editor',
@@ -21,15 +21,13 @@ export const SURVEY_PATHS = Object.freeze({
   dashboard: '/dashboard',
   /** Survey Report (Admin, menu 222). */
   report: '/survey-report',
-  /** Default Survey Report (SuperAdmin, menu 108). */
-  defaultReport: '/default-survey-report',
   /** The pages a survey link leads to before sign-in. */
   signIn: '/login',
   signUp: '/sign-up',
 } as const)
 
-/** The roles of the Donor app (`Donor.Role`): the SuperAdmin, the Admin of an organisation and a Donor. */
-export const SURVEY_ROLES = Object.freeze({ superAdmin: 1, admin: 2, donor: 3 } as const)
+/** The roles of the Donor app (`Donor.Role`): the Admin of an organisation and a Donor (the SuperAdmin role was retired, script 070). */
+export const SURVEY_ROLES = Object.freeze({ admin: 2, donor: 3 } as const)
 
 /** The question types of the Question Type select (legacy order). */
 export const QUESTION_TYPE_OPTIONS: readonly Option[] = Object.freeze([
@@ -159,8 +157,6 @@ export const SURVEY_REPORT_FILE_NAME = 'SurveyReport.xlsx'
 /** The value of the "All" choice of the report filters. */
 export const ALL_VALUE = ''
 
-/** The page title of the report by its path: Default Survey Report (SuperAdmin) or Survey Report (Admin). */
-export const reportTitleOf = (pathname: string): string => (pathname === SURVEY_PATHS.defaultReport ? 'Default Survey Report' : 'Survey Report')
 
 /** The survey and event of `/survey-answers`, from `location.state`; `undefined` when the state is missing. */
 export const answersFromState = (state: unknown): SurveyAnswersState | undefined => {

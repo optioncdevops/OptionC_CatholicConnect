@@ -20,11 +20,15 @@ export const HOUSE_MESSAGES = Object.freeze({
   bishopConsentOnInFuture: 'Bishop Consent On Cannot Be In The Future.',
   addressTooLong: 'An Address Line Must Be 255 Characters Or Fewer.',
   cityTooLong: 'City Must Be 100 Characters Or Fewer.',
-  zipTooLong: 'Zip Code Must Be 10 Characters Or Fewer.',
-  phoneTooLong: 'Phone Must Be 20 Characters Or Fewer.',
+  zipInvalid: 'Enter A Valid Zip Code.',
+  phoneInvalid: 'Enter A Phone Number As (999) 999-9999.',
   emailInvalid: 'Enter A Valid Email Address.',
   notesTooLong: 'Notes Must Be 1000 Characters Or Fewer.',
 } as const)
+
+/** A US phone number as the form shapes it while it is typed: exactly ten digits as `(999) 999-9999`. */
+const PHONE_PATTERN = /^\(\d{3}\) \d{3}-\d{4}$/
+const ZIP_PATTERN = /^\d{5}(-\d{4})?$/
 
 const notFuture = (message: string) => z.string().refine((value) => value === '' || !isFutureIsoDate(value), message)
 
@@ -45,8 +49,8 @@ export const houseSchema = (isNew: boolean) =>
       addressLine1: z.string().trim().max(HOUSE_FIELD_LIMITS.address, HOUSE_MESSAGES.addressTooLong),
       addressLine2: z.string().trim().max(HOUSE_FIELD_LIMITS.address, HOUSE_MESSAGES.addressTooLong),
       city: z.string().trim().max(HOUSE_FIELD_LIMITS.city, HOUSE_MESSAGES.cityTooLong),
-      zipCode: z.string().trim().max(HOUSE_FIELD_LIMITS.zip, HOUSE_MESSAGES.zipTooLong),
-      phone: z.string().trim().max(HOUSE_FIELD_LIMITS.phone, HOUSE_MESSAGES.phoneTooLong),
+      zipCode: z.string().trim().refine((value) => value === '' || ZIP_PATTERN.test(value), HOUSE_MESSAGES.zipInvalid),
+      phone: z.string().trim().refine((value) => value === '' || PHONE_PATTERN.test(value), HOUSE_MESSAGES.phoneInvalid),
       email: z
         .string()
         .trim()

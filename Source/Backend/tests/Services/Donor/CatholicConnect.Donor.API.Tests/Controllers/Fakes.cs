@@ -3,7 +3,7 @@ namespace CatholicConnect.Donor.API.Tests.Controllers
     /// <summary>
     /// Hand-written fake of the Donor services: every method answers with the same configured ResultArgs and records its name and argument.
     /// </summary>
-    public sealed class FakeServices: IAuthenticationService, IPasswordResetService, IRegistrationService, ILookupService, IOrganizationService, IDonorService, IProfileService
+    public sealed class FakeServices: IAuthenticationService, IPasswordResetService, IRegistrationService, ILookupService, IDonorService, IProfileService
     {
         /// <summary>Gets or sets the answer of every method.</summary>
         public ResultArgs Answer { get; set; } = new() { StatusCode = ErrorCodes.Success, StatusMessage = ErrorMessages.Success };
@@ -140,68 +140,12 @@ namespace CatholicConnect.Donor.API.Tests.Controllers
             return Record(nameof(GetRelationTypesAsync));
         }
 
-        /// <summary>Records GetListAsync.</summary>
-        /// <param name="query">The argument.</param>
-        /// <returns>The configured answer.</returns>
-        public Task<ResultArgs> GetListAsync(OrganizationQueryDTO query)
-        {
-            return Record(nameof(GetListAsync), query);
-        }
-
         /// <summary>Records GetByIdAsync.</summary>
-        /// <param name="organizationId">The argument.</param>
+        /// <param name="donorId">The argument.</param>
         /// <returns>The configured answer.</returns>
-        public Task<ResultArgs> GetByIdAsync(int organizationId)
+        public Task<ResultArgs> GetByIdAsync(int donorId)
         {
-            return Record(nameof(GetByIdAsync), organizationId);
-        }
-
-        /// <summary>Records GetLogoAsync.</summary>
-        /// <param name="organizationId">The argument.</param>
-        /// <returns>The configured answer.</returns>
-        public Task<ResultArgs> GetLogoAsync(int organizationId)
-        {
-            return Record(nameof(GetLogoAsync), organizationId);
-        }
-
-        /// <summary>Records GetAccessRightsAsync.</summary>
-        /// <param name="query">The argument.</param>
-        /// <returns>The configured answer.</returns>
-        public Task<ResultArgs> GetAccessRightsAsync(OrganizationQueryDTO query)
-        {
-            return Record(nameof(GetAccessRightsAsync), query);
-        }
-
-        /// <summary>Records CreateAsync.</summary>
-        /// <param name="input">The argument.</param>
-        /// <returns>The configured answer.</returns>
-        public Task<ResultArgs> CreateAsync(OrganizationCreateDTO input)
-        {
-            return Record(nameof(CreateAsync), input);
-        }
-
-        /// <summary>Records UploadLogoAsync.</summary>
-        /// <param name="input">The argument.</param>
-        /// <returns>The configured answer.</returns>
-        public Task<ResultArgs> UploadLogoAsync(OrganizationLogoDTO input)
-        {
-            return Record(nameof(UploadLogoAsync), input);
-        }
-
-        /// <summary>Records UpdateAsync.</summary>
-        /// <param name="input">The argument.</param>
-        /// <returns>The configured answer.</returns>
-        public Task<ResultArgs> UpdateAsync(OrganizationUpdateDTO input)
-        {
-            return Record(nameof(UpdateAsync), input);
-        }
-
-        /// <summary>Records SaveAccessRightsAsync.</summary>
-        /// <param name="input">The argument.</param>
-        /// <returns>The configured answer.</returns>
-        public Task<ResultArgs> SaveAccessRightsAsync(OrganizationAccessDTO input)
-        {
-            return Record(nameof(SaveAccessRightsAsync), input);
+            return Record(nameof(GetByIdAsync), donorId);
         }
 
         /// <summary>Records GetListAsync.</summary>
@@ -234,14 +178,6 @@ namespace CatholicConnect.Donor.API.Tests.Controllers
         public Task<ResultArgs> GetGroupMembersAsync(int groupId)
         {
             return Record(nameof(GetGroupMembersAsync), groupId);
-        }
-
-        /// <summary>Records GetRightsAsync.</summary>
-        /// <param name="query">The argument.</param>
-        /// <returns>The configured answer.</returns>
-        public Task<ResultArgs> GetRightsAsync(DonorQueryDTO query)
-        {
-            return Record(nameof(GetRightsAsync), query);
         }
 
         /// <summary>Records GetDateRangeAsync.</summary>
@@ -291,12 +227,12 @@ namespace CatholicConnect.Donor.API.Tests.Controllers
             return Record(nameof(ChangeRoleAsync), input);
         }
 
-        /// <summary>Records SaveRightsAsync.</summary>
+        /// <summary>Records ChangeStatusAsync.</summary>
         /// <param name="input">The argument.</param>
         /// <returns>The configured answer.</returns>
-        public Task<ResultArgs> SaveRightsAsync(DonorAccessDTO input)
+        public Task<ResultArgs> ChangeStatusAsync(DonorStatusDTO input)
         {
-            return Record(nameof(SaveRightsAsync), input);
+            return Record(nameof(ChangeStatusAsync), input);
         }
 
         /// <summary>Records DeleteAsync.</summary>

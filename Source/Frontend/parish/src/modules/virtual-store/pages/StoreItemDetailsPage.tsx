@@ -50,46 +50,50 @@ export default function StoreItemDetailsPage() {
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} actions={back} />
       <PrimaryCard id="cardStoreItemDetails" title={detail.name} description={detail.categoryName}>
-        <Stack gap={4}>
-          <Row gap={2} wrap>
-            <StoreAvailabilityBadge availabilityId={detail.availabilityId} />
-            <Show when={detail.isFeatured}>
-              <Badge tone="gold">Featured</Badge>
+        <Grid cols="1-2" gap={6}>
+          <Stack gap={4}>
+            <Show when={images.length > 0}>
+              <Grid cols={images.length > 1 ? 2 : 1}>
+                {images.map((image) => (
+                  <StoreItemImageTile key={image.id} itemId={detail.id} imageId={image.id} name={detail.name} scope="catalog" />
+                ))}
+              </Grid>
             </Show>
-            <Show when={detail.isNew}>
-              <Badge tone="primary">New</Badge>
+            <Show when={images.length === 0}>
+              <StoreItemImageTile itemId={detail.id} imageId={null} name={detail.name} scope="catalog" />
             </Show>
-          </Row>
-          <Show when={detail.code}>
-            <Text id="txtStoreItemCode" size="xs" tone="subtle">{detail.code}</Text>
-          </Show>
-          <Show when={images.length > 0}>
-            <Grid cols={3}>
-              {images.map((image) => (
-                <StoreItemImageTile key={image.id} itemId={detail.id} imageId={image.id} name={detail.name} scope="catalog" />
-              ))}
-            </Grid>
-          </Show>
-          <Show when={images.length === 0}>
-            <StoreItemImageTile itemId={detail.id} imageId={null} name={detail.name} scope="catalog" />
-          </Show>
-          <Show when={detail.shortDescription}>
-            <Text id="txtStoreItemShortDescription" weight="medium">{detail.shortDescription}</Text>
-          </Show>
-          <Show when={detail.fullDescription}>
-            <Text id="txtStoreItemFullDescription">{detail.fullDescription}</Text>
-          </Show>
-          <Show when={quantity}>
-            <Text id="txtStoreItemQuantity">{`Quantity Available: ${quantity}`}</Text>
-          </Show>
-          <Show when={price}>
-            <Text id="txtStoreItemPrice" weight="semibold">{price}</Text>
-          </Show>
-          <Show when={detail.isStale}>
-            <Alert tone="warning" title="Please Confirm Availability">Please confirm availability with the parish office before you visit.</Alert>
-          </Show>
-          <Text size="xs" tone="subtle">{`Last Updated ${formatDate(detail.lastUpdated)}`}</Text>
-        </Stack>
+          </Stack>
+          <Stack gap={4}>
+            <Row gap={2} wrap>
+              <StoreAvailabilityBadge availabilityId={detail.availabilityId} />
+              <Show when={detail.isFeatured}>
+                <Badge tone="gold">Featured</Badge>
+              </Show>
+              <Show when={detail.isNew}>
+                <Badge tone="primary">New</Badge>
+              </Show>
+            </Row>
+            <Show when={detail.code}>
+              <Text id="txtStoreItemCode" size="xs" tone="subtle">{detail.code}</Text>
+            </Show>
+            <Show when={detail.shortDescription}>
+              <Text id="txtStoreItemShortDescription" weight="medium">{detail.shortDescription}</Text>
+            </Show>
+            <Show when={detail.fullDescription}>
+              <Text id="txtStoreItemFullDescription">{detail.fullDescription}</Text>
+            </Show>
+            <Show when={quantity}>
+              <Text id="txtStoreItemQuantity">{`Quantity Available: ${quantity}`}</Text>
+            </Show>
+            <Show when={price}>
+              <Text id="txtStoreItemPrice" weight="semibold">{price}</Text>
+            </Show>
+            <Show when={detail.isStale}>
+              <Alert tone="warning" title="Please Confirm Availability">Please confirm availability with the parish office before you visit.</Alert>
+            </Show>
+            <Text size="xs" tone="subtle">{`Last Updated ${formatDate(detail.lastUpdated)}`}</Text>
+          </Stack>
+        </Grid>
       </PrimaryCard>
       <Show when={banner.data}>
         {banner.data ? <StoreBanner banner={banner.data} orderingEnabled={shopOptions.data?.orderingEnabled === true} deliveryEnabled={shopOptions.data?.deliveryEnabled === true} onlinePaymentEnabled={shopOptions.data?.onlinePaymentAvailable === true} /> : null}

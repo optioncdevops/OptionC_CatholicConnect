@@ -87,8 +87,8 @@ namespace CatholicConnect.Report.API.Reports.Functions
         {
             ArgumentNullException.ThrowIfNull(operands);
             string text = operands.Length > 0 ? ConversionHelper.ToText(operands[0]).Trim() : string.Empty;
-            float radius = operands.Length > 1 ? ConversionHelper.ToFloat(operands[1]) : 0F;
-            float fontSize = operands.Length > 2 ? ConversionHelper.ToFloat(operands[2]) : 0F;
+            float radius = operands.Length > 1 ? ConversionHelper.ToInt32(operands[1]) : 0F;
+            float fontSize = operands.Length > 2 ? ConversionHelper.ToInt32(operands[2]) : 0F;
             int height = operands.Length > 3 ? ConversionHelper.ToInt32(operands[3]) : 0;
             if (string.IsNullOrEmpty(text) || radius <= 0F || fontSize <= 0F || height <= 0)
             {

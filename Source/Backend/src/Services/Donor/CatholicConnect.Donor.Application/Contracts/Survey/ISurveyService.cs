@@ -56,7 +56,7 @@ namespace CatholicConnect.Donor.Application.Contracts.Survey
         /// Returns the id of the default survey (0 when none exists).
         /// </summary>
         /// <remarks>
-        /// Purpose: The SuperAdmin's Default Survey editor.
+        /// Purpose: The Default Survey editor of the organisation's Admin (script 070).
         /// Request Flow: SurveyController.GetDefault() -> ISurveyService.GetDefaultAsync() -> ISurveyRepository.GetDefaultAsync().
         /// Validation Details: None.
         /// Business Logic: None beyond the read.
@@ -101,7 +101,7 @@ namespace CatholicConnect.Donor.Application.Contracts.Survey
         #region POST Methods
 
         /// <summary>
-        /// Creates an Admin's event survey or the SuperAdmin's default survey.
+        /// Creates an Admin's event survey, or his organisation's default survey when no event is given.
         /// </summary>
         /// <remarks>
         /// Purpose: Create Survey; the first save of the Default Survey.

@@ -6,7 +6,6 @@ import { PageSpinner } from '@app/components/ui'
 import { loginRoute } from '@modules/authentication/routes'
 import { RequireRead } from './RequireRead'
 import { cfrSyncRoutes } from '@modules/settings/cfr-sync'
-import { cfrSyncQueueRoutes } from '@modules/settings/cfr-sync-queue'
 import { CONGREGATION_REQUEST_PATHS, congregationRequestRoutes } from '@modules/administration/congregation-requests'
 import { CONGREGATION_PATHS, congregationRoutes } from '@modules/administration/congregations'
 import { dashboardRoutes } from '@modules/dashboard/routes'
@@ -18,6 +17,7 @@ import { PARISH_PATHS, parishRoutes } from '@modules/administration/parishes'
 import { SEMINARY_PATHS, seminaryRoutes } from '@modules/administration/seminaries'
 import { passwordResetRoutes } from '@modules/password-reset'
 import { profileRoutes } from '@modules/profile'
+import { ROLE_PATHS, roleRoutes } from '@modules/administration/roles'
 import { USER_RIGHTS_PATH, userRightRoutes } from '@modules/settings/user-rights'
 import { USER_PATHS, userRoutes } from '@modules/administration/users'
 
@@ -38,7 +38,6 @@ export const router = createBrowserRouter([
         children: [
           ...dashboardRoutes,
           ...cfrSyncRoutes.map((route) => guarded(`/${route.path ?? ''}`, [route])),
-          ...cfrSyncQueueRoutes.map((route) => guarded(`/${route.path ?? ''}`, [route])),
           guarded(CONGREGATION_PATHS.list, congregationRoutes),
           guarded(CONGREGATION_REQUEST_PATHS.list, congregationRequestRoutes),
           guarded('/data-acquisition', dataAcquisitionRoutes),
@@ -48,6 +47,7 @@ export const router = createBrowserRouter([
           guarded(ORGANIZATION_PATHS.accessRights, organizationAccessRightRoutes),
           guarded(PARISH_PATHS.list, parishRoutes),
           guarded(SEMINARY_PATHS.list, seminaryRoutes),
+          guarded(ROLE_PATHS.list, roleRoutes),
           guarded(USER_RIGHTS_PATH, userRightRoutes),
           guarded(USER_PATHS.list, userRoutes),
           ...profileRoutes,

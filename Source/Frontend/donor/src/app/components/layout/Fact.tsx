@@ -16,7 +16,7 @@ export function Fact({ id, label, value, multiline }: FactProps) {
   const empty = value === undefined || value === null || value === ''
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
-      <span className="text-xs font-medium text-fg-muted">{label}</span>
+      <span className="text-sm font-bold text-fg">{label}</span>
       <span id={id} className={cn('text-sm break-words text-fg', multiline && 'whitespace-pre-line')}>{empty ? '-' : value}</span>
     </div>
   )

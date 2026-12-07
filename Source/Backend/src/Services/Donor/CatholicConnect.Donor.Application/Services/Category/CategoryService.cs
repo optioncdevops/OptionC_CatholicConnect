@@ -22,7 +22,7 @@ namespace CatholicConnect.Donor.Application.Services.Category
         /// Repository Interaction: Calls ICategoryRepository.GetListAsync() (Donor.usp_Category_Manage ActionId 5).
         /// Response Details: Success with "Data Retrieved Successfully." and a PagedResult; InternalServerError (logged).
         /// </remarks>
-        /// <param name="query">Paging, search and the include-deleted switch.</param>
+        /// <param name="query">Paging and search (every category is listed with its status).</param>
         /// <returns>ResultArgs with the page.</returns>
         public async Task<ResultArgs> GetListAsync(CategoryQueryDTO query)
         {
@@ -238,6 +238,63 @@ namespace CatholicConnect.Donor.Application.Services.Category
             return result;
         }
 
+        /// <summary>
+        /// Activates or deactivates a category of the organisation.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Activate / Deactivate in the action column of Charitable Organization Donation (owner review 2026-12-01; Deactivate is the former
+        /// soft Delete, legacy: soft delete by id with no organisation check, so the global row was deletable by URL).
+        /// Request Flow: CategoryController.ChangeStatus() -> CategoryService.ChangeStatusAsync() -> ICategoryRepository.ChangeStatusAsync().
+        /// Validation Details: CategoryStatusDTOValidator ran before the action.
+        /// Business Logic: Outcomes: Done Success; NotFound NotFound (the global row, another organisation's, unknown or deleted); any other code
+        /// InternalServerError. Names are unique among the not-deleted categories, so an Activate is never refused for its name. A category used by
+        /// donations can be deactivated; it only leaves the pickers.
+        /// Repository Interaction: Calls ICategoryRepository.ChangeStatusAsync() (Donor.usp_Category_Manage ActionId 7).
+        /// Response Details: Success "Activated Successfully." or "Deactivated Successfully."; NotFound "No Record Found."; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="input">The category and its new status.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        public async Task<ResultArgs> ChangeStatusAsync(CategoryStatusDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var result = new ResultArgs();
+            try
+            {
+                var saved = await repository.ChangeStatusAsync(input);
+                switch ((DonationOutcome)saved.Outcome)
+                {
+                    case DonationOutcome.Done:
+                        result.StatusCode = ErrorCodes.Success;
+                        result.StatusMessage = input.IsActive ? DonorMessages.CategoryActivated : DonorMessages.CategoryDeactivated;
+                        break;
+                    case DonationOutcome.NotFound:
+                        result.StatusCode = ErrorCodes.NotFound;
+                        result.StatusMessage = ErrorMessages.NoRecordFound;
+                        break;
+                    case DonationOutcome.NameInUse:
+                    case DonationOutcome.ImageLimit:
+                    case DonationOutcome.InvalidReference:
+                    case DonationOutcome.ExistingDonor:
+                    case DonationOutcome.InvalidState:
+                    case DonationOutcome.AccountUnavailable:
+                    case DonationOutcome.InvalidReceiver:
+                    case DonationOutcome.Paid:
+                    default:
+                        result.StatusCode = ErrorCodes.InternalServerError;
+                        result.StatusMessage = ErrorMessages.SaveFailed;
+                        break;
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, DonorLogMessages.SaveCategoryFailed, input.CategoryId, userContext.OrganizationId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
         #endregion PUT Methods
 
         #region DELETE Methods
@@ -246,11 +303,12 @@ namespace CatholicConnect.Donor.Application.Services.Category
         /// Deletes a category of the organisation (soft).
         /// </summary>
         /// <remarks>
-        /// Purpose: Delete Category (legacy: soft delete by id with no organisation check, so the global row was deletable by URL).
+        /// Purpose: Delete Category (legacy: soft delete by id with no organisation check, so the global row was deletable by URL). Separate from the
+        /// status since the owner review of 2026-12-02: a deleted category leaves the page.
         /// Request Flow: CategoryController.Delete() -> CategoryService.DeleteAsync() -> ICategoryRepository.DeleteAsync().
         /// Validation Details: None.
         /// Business Logic: Outcomes: Done Success; NotFound NotFound (the global row, another organisation's, unknown or already deleted); any
-        /// other code InternalServerError. A category used by donations can be deleted (legacy).
+        /// other code InternalServerError. A category used by donations can be deleted (legacy); reports keep its name.
         /// Repository Interaction: Calls ICategoryRepository.DeleteAsync() (Donor.usp_Category_Manage ActionId 3).
         /// Response Details: Success "Deleted Successfully."; NotFound "No Record Found."; InternalServerError (logged).
         /// </remarks>

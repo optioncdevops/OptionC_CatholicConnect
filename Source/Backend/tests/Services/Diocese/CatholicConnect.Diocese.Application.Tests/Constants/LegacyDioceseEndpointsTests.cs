@@ -1,16 +1,16 @@
 namespace CatholicConnect.Diocese.Application.Tests.Constants
 {
     /// <summary>
-    /// Tests for <see cref="LegacyDioceseEndpoints"/>: the allow-list holds the 91 endpoints in 13 legacy controllers (decisions O2, O8, O11, O13, O14) and nothing
+    /// Tests for <see cref="LegacyDioceseEndpoints"/>: the allow-list holds the 90 endpoints in 12 legacy controllers (decisions O2, O8, O11, O13, O14) and nothing
     /// the new portal owns or the owner dropped.
     /// </summary>
     public class LegacyDioceseEndpointsTests
     {
         [Fact]
-        public void All_Holds91EndpointsIn13Controllers()
+        public void All_Holds90EndpointsIn12Controllers()
         {
-            Assert.Equal(91, LegacyDioceseEndpoints.All.Count);
-            Assert.Equal(13, LegacyDioceseEndpoints.All.Keys.Select(key => key.Split('/')[0]).Distinct(StringComparer.OrdinalIgnoreCase).Count());
+            Assert.Equal(90, LegacyDioceseEndpoints.All.Count);
+            Assert.Equal(12, LegacyDioceseEndpoints.All.Keys.Select(key => key.Split('/')[0]).Distinct(StringComparer.OrdinalIgnoreCase).Count());
         }
 
         [Theory]
@@ -41,16 +41,16 @@ namespace CatholicConnect.Diocese.Application.Tests.Constants
         [Fact]
         public void All_UsesOnlyTheNewSchoolFeaturesAndTheDashboard()
         {
-            DioceseFeature[] expected = [DioceseFeature.Dashboard, DioceseFeature.DioceseDirectory, DioceseFeature.CatholicSchools, DioceseFeature.CatholicSchoolDirectory, DioceseFeature.StudentSearch, DioceseFeature.Notification, DioceseFeature.DataRequest, DioceseFeature.SchoolGroups, DioceseFeature.FileLibrary, DioceseFeature.Training, DioceseFeature.Support, DioceseFeature.SchoolReports];
+            DioceseFeature[] expected = [DioceseFeature.Dashboard, DioceseFeature.DioceseDirectory, DioceseFeature.CatholicSchools, DioceseFeature.CatholicSchoolDirectory, DioceseFeature.StudentSearch, DioceseFeature.Notification, DioceseFeature.DataRequest, DioceseFeature.SchoolGroups, DioceseFeature.FileLibrary, DioceseFeature.Training, DioceseFeature.SchoolReports];
 
             Assert.Equal(expected.Order(), LegacyDioceseEndpoints.All.Values.Select(endpoint => endpoint.Feature).Distinct().Order());
         }
 
         [Fact]
-        public void All_Has67ReadsAnd24Changes()
+        public void All_Has67ReadsAnd23Changes()
         {
             Assert.Equal(67, LegacyDioceseEndpoints.All.Values.Count(endpoint => endpoint.Method == HttpMethod.Get));
-            Assert.Equal(24, LegacyDioceseEndpoints.All.Values.Count(endpoint => endpoint.Method != HttpMethod.Get));
+            Assert.Equal(23, LegacyDioceseEndpoints.All.Values.Count(endpoint => endpoint.Method != HttpMethod.Get));
         }
     }
 }

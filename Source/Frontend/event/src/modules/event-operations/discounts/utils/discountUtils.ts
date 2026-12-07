@@ -30,7 +30,7 @@ export const APPLIES_TO_CHOICES: readonly DiscountChoice[] = [
 ]
 
 /** The address of the discount list of an event. */
-export const discountListPath = (eventId: number): string => `/discounts?eventId=${String(eventId)}`
+export const discountListPath = (eventId: number): string => `/discounts?eventId=${String(eventId)}#sectionDiscounts`
 
 /** The edit identity of the router state, or `undefined` when the state holds no valid event (a page opened without the list). */
 export const toDiscountFormState = (state: unknown): DiscountFormState | undefined => {
@@ -74,13 +74,13 @@ export const valueText = (discount: Discount): string => {
 /** The tickets the offer covers: every number for offer 1 and `All Tickets`, else the numbers or the range. */
 export const ticketNumberText = (discount: Discount): string => {
   const appliesTo = idToText(discount.appliesTo)
-  if (appliesTo === DISCOUNT_CODES.specificTickets || appliesTo === DISCOUNT_CODES.ticketRange) return discount.ticketNumbers ?? ''
+  if (appliesTo === DISCOUNT_CODES.specificTickets || appliesTo === DISCOUNT_CODES.ticketRange) return discount.ticketNumbers ?? '-'
   return APPLIES_TO_CHOICES.find((choice) => choice.value === DISCOUNT_CODES.allTickets)?.label ?? ''
 }
 
-/** The validity window as the grid shows it (`20 Nov 2026 - 30 Nov 2026`); an open end is `-`. */
+/** The validity window as the grid shows it (`11/20/2026 - 11/30/2026`); an open end is `-`, no window at all is `No Expiry`. */
 export const validityText = (discount: Discount): string =>
-  discount.validFrom === null && discount.validTo === null ? '' : `${formatDate(discount.validFrom)} - ${formatDate(discount.validTo)}`
+  discount.validFrom === null && discount.validTo === null ? 'No Expiry' : `${formatDate(discount.validFrom)} - ${formatDate(discount.validTo)}`
 
 /** The quantity typed in the price preview as a whole number above 0; `undefined` when it is blank or not such a number. */
 export const toPreviewQuantity = (text: string): number | undefined => toPositiveInt(text)
@@ -100,6 +100,7 @@ export const emptyDiscount = (): DiscountFormValues => ({
   ticketNumbers: '',
   validFrom: '',
   validTo: '',
+  limitType: 'none',
 })
 
 /** Fills the edit form from the API discount. */
@@ -114,6 +115,7 @@ export const toFormValues = (discount: Discount): DiscountFormValues => ({
   ticketNumbers: discount.ticketNumbers ?? '',
   validFrom: discount.validFrom ?? '',
   validTo: discount.validTo ?? '',
+  limitType: discount.usageLimit === null ? 'none' : 'limit',
   usageLimit: discount.usageLimit ?? undefined,
 })
 
@@ -132,6 +134,6 @@ export const toInput = (values: DiscountFormValues): DiscountInput => {
     ticketNumbers: hasNumbers ? (emptyToUndefined(values.ticketNumbers) ?? null) : null,
     validFrom: emptyToUndefined(values.validFrom) ?? null,
     validTo: emptyToUndefined(values.validTo) ?? null,
-    usageLimit: values.usageLimit ?? null,
+    usageLimit: values.limitType === 'limit' ? (values.usageLimit ?? null) : null,
   }
 }

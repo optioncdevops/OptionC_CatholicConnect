@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import { useFieldArray, type Control } from 'react-hook-form'
 import type { ColumnDef } from '@tanstack/react-table'
@@ -21,13 +21,15 @@ export interface TrainingSessionsCardProps {
   error?: string
   canWrite: boolean
   pageTitle: string
+  /** The last part of the card: the Save and Cancel bar of the event form (rule F-21). */
+  footer?: ReactNode
 }
 
 /**
  * The "Event Sessions" of the event form: the sessions are added, edited and removed here and saved with the event; at least one is
  * needed, so the last one cannot be removed (as on the legacy page). The legacy save silently keeps a removed session that has attendance.
  */
-export function TrainingSessionsCard({ control, registrationStart, error, canWrite, pageTitle }: TrainingSessionsCardProps) {
+export function TrainingSessionsCard({ control, registrationStart, error, canWrite, pageTitle, footer }: TrainingSessionsCardProps) {
   //#region Hooks
   const { fields, append, update, remove } = useFieldArray({ control, name: 'sessions', keyName: 'key' })
   //#endregion
@@ -70,6 +72,7 @@ export function TrainingSessionsCard({ control, registrationStart, error, canWri
       <PrimaryCard
         id="sectionEventSessions"
         title="Event Sessions"
+        footer={footer}
         actions={canWrite ? <Button size="sm" id="btnAddSession" startIcon={<Icon as={Plus} />} onClick={() => { setEditIndex(undefined); setDialogOpen(true) }}>Add Session</Button> : undefined}
       >
         <Stack gap={3}>

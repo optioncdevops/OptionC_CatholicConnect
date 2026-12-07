@@ -21,7 +21,7 @@ export const SIGN_IN_MESSAGES = Object.freeze({
 /** The schema of the sign-in form. */
 export const signInSchema = z.object({
   email: z.string().trim().min(1, SIGN_IN_MESSAGES.emailRequired).max(SIGN_IN_FIELD_LIMITS.email, SIGN_IN_MESSAGES.emailTooLong).regex(EMAIL_PATTERN, SIGN_IN_MESSAGES.emailInvalid),
-  password: z.string().min(1, SIGN_IN_MESSAGES.passwordRequired).max(SIGN_IN_FIELD_LIMITS.passwordMax, SIGN_IN_MESSAGES.passwordTooLong),
+  password: z.string().trim().min(1, SIGN_IN_MESSAGES.passwordRequired).max(SIGN_IN_FIELD_LIMITS.passwordMax, SIGN_IN_MESSAGES.passwordTooLong),
 })
 
 /** The schema of the organisation chooser: one organisation of the list the API sent. */

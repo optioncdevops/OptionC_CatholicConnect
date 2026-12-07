@@ -52,7 +52,11 @@ export const DONOR_MESSAGES = Object.freeze({
   photoType: 'Upload A PNG, JPG Or GIF Image.',
   photoTooLarge: `Image Must Be At Most ${String(DONOR_FILE_LIMITS.maxSizeMb)} MB.`,
   dateRangeInvalid: 'End Date Cannot Be Less Than Start Date.',
+  roleInvalid: 'Role Must Be Admin Or Donor.',
 } as const)
+
+/** The roles Add Donor accepts ('2' Admin, '3' Donor; the API's DonorCreateDTOValidator). */
+export const DONOR_ROLE_IDS = Object.freeze(['2', '3'] as const)
 
 const ZIP = /^\d{5}(-\d{4})?$/
 const TEN_DIGITS = /^\d{10}$/
@@ -82,7 +86,8 @@ const optionalZip = z.string().trim().refine((value) => value === '' || ZIP.test
 
 /**
  * The schema of the profile form (Add Donor, Edit Donor, My Profile), a preview of the API validator with the same texts. `mode` `create` adds
- * the e-mail and the first password the Admin types (legacy: the Admin sets it); `edit` and `profile` leave both out (the e-mail cannot change).
+ * the e-mail, the first password the Admin types (legacy: the Admin sets it) and the role (Admin or Donor); `edit` and `profile` leave them out
+ * (the e-mail cannot change; the role changes by Promote / Demote).
  * `today` is `yyyy-MM-dd`, for the rule that a date of birth is in the past. The server stays authoritative (state and country ids against its lists).
  */
 export const donorSchema = (mode: 'create' | 'edit' | 'profile', today: string) =>
@@ -116,12 +121,14 @@ export const donorSchema = (mode: 'create' | 'edit' | 'profile', today: string) 
       interests: optionalText(DONOR_MESSAGES.interestsTooLong, DONOR_FIELD_LIMITS.interests),
       password: z.string(),
       confirmPassword: z.string(),
+      roleId: z.string(),
       photo: z.array(z.instanceof(File)).max(1),
     })
     .superRefine((values, ctx) => {
       const photoProblem = values.photo.map(validateDonorPhoto).find((problem) => problem !== undefined)
       if (photoProblem) ctx.addIssue({ code: 'custom', path: ['photo'], message: photoProblem })
       if (mode !== 'create') return
+      if (!DONOR_ROLE_IDS.some((id) => id === values.roleId)) ctx.addIssue({ code: 'custom', path: ['roleId'], message: DONOR_MESSAGES.roleInvalid })
       const emailIssue = emailProblem(values.email)
       if (emailIssue) ctx.addIssue({ code: 'custom', path: ['email'], message: emailIssue })
       const problem = passwordProblem(values.password, PASSWORD_MESSAGES.required)
@@ -156,6 +163,7 @@ export const DONOR_IMPORT_MESSAGES = Object.freeze({
   dateOfBirthRequired: 'Date Of Birth Is Required.',
   dateInvalid: 'Enter A Valid Date (MM/DD/YYYY).',
   stateInvalid: 'Enter A Valid State Abbreviation (E.g. NY).',
+  countryInvalid: 'Country Must Be One Of The Countries Sheet Of The Template.',
   emailRepeated: 'This Email Is Already In Another Row.',
 } as const)
 
@@ -178,11 +186,11 @@ export const validateDonorImportFile = (file: File | undefined): string | undefi
 
 /**
  * The schema of the Edit Row dialog of the import preview, a preview of the server's row rules with the same texts (PHASE.md 2.4): the required
- * columns, the column limits, the gender letters, the date format, 10-digit numbers, a known state code (`stateCodes`, from `Lookup/GetStates`)
- * an e-mail that no other row of the file uses (`otherEmails`) and a date of birth before `today` (`yyyy-MM-dd`). The server checks every row
- * again on Commit.
+ * columns, the column limits, the gender letters, the date format, 10-digit numbers, a known state code (`stateCodes`, from `Lookup/GetStates`),
+ * a known country name (`countryNames`, from `Lookup/GetCountries`), an e-mail that no other row of the file uses (`otherEmails`) and a date of
+ * birth before `today` (`yyyy-MM-dd`). The server checks every row again on Commit.
  */
-export const donorImportRowSchema = (stateCodes: readonly string[], otherEmails: readonly string[], today: string) =>
+export const donorImportRowSchema = (stateCodes: readonly string[], countryNames: readonly string[], otherEmails: readonly string[], today: string) =>
   z
     .object({
       firstName: firstNameField(),
@@ -202,6 +210,7 @@ export const donorImportRowSchema = (stateCodes: readonly string[], otherEmails:
       physicalCity: cityField(),
       physicalState: z.string().refine((value) => value === '' || stateCodes.includes(value), DONOR_IMPORT_MESSAGES.stateInvalid),
       physicalZipCode: optionalZip,
+      physicalCountry: z.string().refine((value) => value === '' || countryNames.includes(value), DONOR_IMPORT_MESSAGES.countryInvalid),
       homeNumber: optionalDigits(DONOR_MESSAGES.homeInvalid),
       workNumber: optionalDigits(DONOR_MESSAGES.workInvalid),
       educationLevel: optionalText(DONOR_MESSAGES.educationLevelTooLong, DONOR_FIELD_LIMITS.educationLevel),

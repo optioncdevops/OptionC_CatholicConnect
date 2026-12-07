@@ -1,5 +1,9 @@
+import { formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
 import { idToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
 import type { ChangePasswordFormValues, ContactFormValues, ContactInput, Profile } from '../types/Profile.types'
+
+/** The Member role of the Parish API (`PrimaryRoleId` 10): a member has no signature (the API answers 403), so My Profile hides the signature card. */
+export const PROFILE_MEMBER_ROLE_ID = 10
 
 /** An empty change password form. */
 export const emptyChangePassword = (): ChangePasswordFormValues => ({ currentPassword: '', newPassword: '', confirmPassword: '' })
@@ -30,20 +34,20 @@ export const emptyContact = (): ContactFormValues => ({
 
 /** Fills the Contact Details form from the profile (a missing value is an empty field; the ids become text for the selects). */
 export const toContactFormValues = (profile: Profile): ContactFormValues => ({
-  mobile: profile.mobile ?? '',
+  mobile: formatUsPhone(profile.mobile),
   mailingAddressLine1: profile.mailingAddressLine1 ?? '',
   mailingAddressLine2: profile.mailingAddressLine2 ?? '',
   mailingCity: profile.mailingCity ?? '',
   mailingStateId: idToText(profile.mailingStateId),
   mailingCountryId: idToText(profile.mailingCountryId),
-  mailingZipCode: profile.mailingZipCode ?? '',
+  mailingZipCode: formatUsZip(profile.mailingZipCode),
   isPhysicalSameAsMailing: profile.isPhysicalSameAsMailing,
   physicalAddressLine1: profile.physicalAddressLine1 ?? '',
   physicalAddressLine2: profile.physicalAddressLine2 ?? '',
   physicalCity: profile.physicalCity ?? '',
   physicalStateId: idToText(profile.physicalStateId),
   physicalCountryId: idToText(profile.physicalCountryId),
-  physicalZipCode: profile.physicalZipCode ?? '',
+  physicalZipCode: formatUsZip(profile.physicalZipCode),
 })
 
 /** The body of a contact save: the trimmed texts, the ids as numbers (a blank select is left out), the physical fields only when they differ. */

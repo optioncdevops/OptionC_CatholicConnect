@@ -173,6 +173,7 @@ namespace CatholicConnect.Donor.API.Controllers.Giving
         /// <response code="422">The payment is not available, the details are not valid, or the payment was rejected.</response>
         /// <response code="500">Internal server error occurred.</response>
         [HttpPost]
+        [EnableRateLimiting(PublicRateLimit.PaymentPolicy)]
         [ActionName(ApiActionName.Donor.SaveDonation)]
         [SwaggerOperation(Summary = DonorSwaggerOperationDocs.Giving.SaveDonationSummary, Description = DonorSwaggerOperationDocs.Giving.SaveDonationDescription)]
         public async Task<IActionResult> SaveDonation([FromBody] DonationSaveDTO input)
@@ -206,6 +207,7 @@ namespace CatholicConnect.Donor.API.Controllers.Giving
         /// <response code="422">The record can no longer be changed, the payment is not available, the details are not valid, or the payment was rejected.</response>
         /// <response code="500">Internal server error occurred.</response>
         [HttpPut]
+        [EnableRateLimiting(PublicRateLimit.PaymentPolicy)]
         [ActionName(ApiActionName.Donor.UpdateSchedule)]
         [SwaggerOperation(Summary = DonorSwaggerOperationDocs.Giving.UpdateScheduleSummary, Description = DonorSwaggerOperationDocs.Giving.UpdateScheduleDescription)]
         public async Task<IActionResult> UpdateSchedule([FromQuery] ScheduleKeyDTO key, [FromBody] DonationValuesDTO input)

@@ -8,11 +8,11 @@ import { notify } from '@app/components/feedback'
 import { Show, Stack } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon, PrimaryCard } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
-import { useEventCurrency } from '@modules/event-context'
 import { TicketLockNotice } from '../../components/TicketLockNotice'
 import { useDeleteTicket, useTicketList } from '../../hooks/useTickets'
 import type { Ticket, TicketFormState } from '../../types/Ticket.types'
-import { perOrderText, priceText, quantityText, salesPeriodText, toTicketQuery } from '../../utils/ticketUtils'
+import { perOrderText, priceText, quantityText, toTicketQuery } from '../../utils/ticketUtils'
+import { useEventCurrency } from '@modules/event-context'
 
 export interface TicketsPanelProps {
   /** The event whose tickets are shown. */
@@ -28,6 +28,7 @@ export interface TicketsPanelProps {
  */
 export function TicketsPanel({ eventId, pageTitle }: TicketsPanelProps) {
   //#region Hooks
+  const currency = useEventCurrency(eventId)
   const navigate = useNavigate()
   const access = useFeatureAccess('/tickets')
   const remove = useDeleteTicket()
@@ -37,7 +38,6 @@ export function TicketsPanel({ eventId, pageTitle }: TicketsPanelProps) {
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   const [toDelete, setToDelete] = useState<Ticket | null>(null)
   const { data, isLoading, isFetching, error } = useTicketList(toTicketQuery(eventId, state))
-  const currency = useEventCurrency(eventId)
   //#endregion
 
   //#region Functions
@@ -70,7 +70,6 @@ export function TicketsPanel({ eventId, pageTitle }: TicketsPanelProps) {
     { id: 'quantity', header: 'Quantity', accessorFn: (row) => quantityText(row), enableSorting: false },
     { id: 'sold', header: 'Tickets Sold', accessorFn: (row) => row.soldCount, enableSorting: false, meta: { align: 'right' } },
     { id: 'price', header: 'Price', accessorFn: (row) => priceText(row, currency) },
-    { id: 'salesStart', header: 'Sales Period', accessorFn: (row) => salesPeriodText(row) },
     { id: 'perOrder', header: 'Per Order', accessorFn: (row) => perOrderText(row), enableSorting: false },
     { id: 'barcode', header: 'Ticket Code', accessorKey: 'barcode', enableSorting: false },
     actionsColumn<Ticket>((row) => {
@@ -82,7 +81,7 @@ export function TicketsPanel({ eventId, pageTitle }: TicketsPanelProps) {
           ]
         : [{ key: 'view', id: 'menuItemViewTicket', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { void navigate('/edit-ticket', { state: formState }) } }]
     }),
-  ], [eventId, canChange, currency, navigate])
+  ], [eventId, canChange, navigate, currency])
   //#endregion
 
   //#region Render
@@ -120,7 +119,8 @@ export function TicketsPanel({ eventId, pageTitle }: TicketsPanelProps) {
           id="dlgDeleteTicket"
           open={toDelete !== null}
           title="Delete Ticket"
-          message={toDelete ? `${toDelete.name} Will Be Deleted With Its Discounts. This Cannot Be Undone.` : ''}
+          message="Are you sure to delete this Ticket? Its discounts are deleted too. This cannot be undone."
+          recordName={toDelete?.name}
           confirmLabel="Delete"
           tone="danger"
           loading={remove.isPending}

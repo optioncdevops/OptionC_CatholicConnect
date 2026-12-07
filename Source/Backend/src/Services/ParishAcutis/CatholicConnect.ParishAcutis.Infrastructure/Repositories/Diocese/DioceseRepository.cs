@@ -34,6 +34,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Repositories.Diocese
             parameters.Add(Params.Common.SortBy, query.SortBy, DbType.String, size: Constant.Paging.MaxSortByLength);
             parameters.Add(Params.Common.SortDescending, query.SortDescending, DbType.Boolean);
             parameters.Add(Params.Diocese.IsClosed, query.IsClosed, DbType.Boolean);
+            parameters.Add(Params.Common.CustomersType, (byte?)query.CustomersType, DbType.Byte);
             var page = await dapperHandler.QueryMultipleAsync(StoredProcedure.DioceseManage, parameters, async grid => new PagedResult<DioceseListResult>
             {
                 Items = [.. await grid.ReadAsync<DioceseListResult>()],
@@ -191,7 +192,8 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Repositories.Diocese
             parameters.Add(Params.Common.Phone, input.Phone, DbType.String, size: DioceseLimits.PhoneMaxLength);
             parameters.Add(Params.Common.Fax, input.Fax, DbType.String, size: DioceseLimits.FaxMaxLength);
             parameters.Add(Params.Common.Website, input.Website, DbType.String, size: DioceseLimits.WebsiteMaxLength);
-            parameters.Add(Params.Diocese.IsClosed, input.IsClosed, DbType.Boolean);
+            parameters.Add(Params.Common.CustomersType, (byte)input.CustomersType, DbType.Byte);
+            parameters.Add(Params.Diocese.BishopName, input.BishopName, DbType.String, size: DioceseLimits.BishopNameMaxLength);
             parameters.Add(Params.Common.LogoFileName, logoFileName, DbType.String, size: DioceseLimits.LogoFileNameMaxLength);
             parameters.Add(Params.Common.AdminEmail, input.AdminEmail, DbType.String, size: AuthenticationLimits.EmailMaxLength);
             parameters.Add(Params.Common.AdminFirstName, input.AdminFirstName, DbType.String, size: DioceseLimits.AdminNameMaxLength);
@@ -244,7 +246,8 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Repositories.Diocese
             parameters.Add(Params.Common.Phone, input.Phone, DbType.String, size: DioceseLimits.PhoneMaxLength);
             parameters.Add(Params.Common.Fax, input.Fax, DbType.String, size: DioceseLimits.FaxMaxLength);
             parameters.Add(Params.Common.Website, input.Website, DbType.String, size: DioceseLimits.WebsiteMaxLength);
-            parameters.Add(Params.Diocese.IsClosed, input.IsClosed, DbType.Boolean);
+            parameters.Add(Params.Common.CustomersType, (byte)input.CustomersType, DbType.Byte);
+            parameters.Add(Params.Diocese.BishopName, input.BishopName, DbType.String, size: DioceseLimits.BishopNameMaxLength);
             parameters.Add(Params.Common.LogoFileName, logoFileName, DbType.String, size: DioceseLimits.LogoFileNameMaxLength);
             parameters.Add(Params.Common.RemoveLogo, input.RemoveLogo, DbType.Boolean);
             parameters.Add(Params.Common.UpdatedBy, userContext.UserId, DbType.Int32);

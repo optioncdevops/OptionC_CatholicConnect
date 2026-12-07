@@ -3,10 +3,11 @@
 # Invite Donors; slice C: Invited Tree and Giving Tree) against a running Donor API and the development database optionccom_ed.
 # Usage (the API must be running in Development; direct: http://localhost:5086, through the gateway: http://localhost:5080/donor):
 #   powershell -File e2e-phase4.ps1 [-BaseUrl http://localhost:5196]
-# The connection string (ConnectionStrings:ConnString) is read from the user-secrets of the Donor API project and kept in memory only; nothing
+# The instance runs the stub gateway (MattMoney__Enabled=false). Payment contract v3: each donor who gives first adds a stub card for the
+# organisation (PaymentMethod/Add) and names it in Make Donation. The connection string (ConnectionStrings:ConnString) is read from the user-secrets of the Donor API project and kept in memory only; nothing
 # secret is printed or written, and no share token or e-mail address of a share is printed. The script creates fictional organisations and
 # accounts (e-mails ending @e2e.catholicconnect.local, organisation names 'E2E Org ... <tag>', random passwords encrypted with
-# dbo.usp_Password_Encrypt), groups, events, images, settings rows, donations, share links, referral rows and group shares of those
+# dbo.usp_Password_Encrypt), groups, events, images, settings rows, saved stub cards, donations, share links, referral rows and group shares of those
 # organisations and accounts, and removes everything it created in the finally block. Legacy rows of the tables the phase writes
 # (Donor.EventFundRaisingStatus, Donor.EventShareTreeView, Donor.EventsSharedViaGroup, Donor.Ref_DonorDetails, Donor.Donations) are only read:
 # their checksum is compared before and after.
@@ -107,6 +108,13 @@ function Get-Token([string]$email, [string]$password)
 }
 
 function Ids($items, [string]$name) { return @($items | ForEach-Object { [int]$_.$name }) }
+
+# Adds a stub card of the caller for the organisation (his first one there is Primary) and answers its id.
+function Add-Card([int]$organizationId, [string]$token)
+{
+    $card = [ordered]@{ organizationId = $organizationId; methodType = 1; holderFirstName = 'Test'; holderLastName = 'Donor'; cardType = 4; cardNumber = '4111111111111111'; expirationMonth = 12; expirationYear = (Get-Date).Year + 3; cvv = '123' }
+    return [int](Invoke-Api 'POST' 'PaymentMethod/Add' $card $token).Data.paymentMethodId
+}
 #endregion
 
 $tag = "e2e$(Get-Random -Minimum 100000 -Maximum 999999)"
@@ -116,7 +124,7 @@ $mail = @{ admin = "$tag.admin$domain"; adminB = "$tag.adminb$domain"; donor = "
 $today = (Get-Date).Date
 $day = { param([int]$offset) $today.AddDays($offset).ToString('yyyy-MM-dd') }
 [byte[]]$png = 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52, 0x01, 0x02, 0x03
-$legacyQuery = "SELECT CONCAT((SELECT CONCAT(COUNT(*), ':', CHECKSUM_AGG(CHECKSUM(Id, OrgId, EventId, IsShow, IsEventSurvey))) FROM Donor.EventFundRaisingStatus), '|', (SELECT CONCAT(COUNT(*), ':', CHECKSUM_AGG(CHECKSUM(SharedId, EventId, SharedBy, SharedTo, SharedThrough, SharedOn, HitOn, Level))) FROM Donor.EventShareTreeView), '|', (SELECT CONCAT(COUNT(*), ':', CHECKSUM_AGG(CHECKSUM(SharedId, EventId, GroupId, SharedBy, SharedOn))) FROM Donor.EventsSharedViaGroup), '|', (SELECT CONCAT(COUNT(*), ':', CHECKSUM_AGG(CHECKSUM(Ref_DonorId, DonorId, OrgId, Isaccepted, Issubscribed, IsDeleted, DMSRoleId, IsDMSAccess))) FROM Donor.Ref_DonorDetails), '|', (SELECT CONCAT(COUNT(*), ':', CHECKSUM_AGG(CHECKSUM(DonationId, PaymentStatusId, Amount))) FROM Donor.Donations))"
+$legacyQuery = "SELECT CONCAT((SELECT CONCAT(COUNT(*), ':', CHECKSUM_AGG(CHECKSUM(Id, OrgId, EventId, IsShow, IsEventSurvey))) FROM Donor.EventFundRaisingStatus), '|', (SELECT CONCAT(COUNT(*), ':', CHECKSUM_AGG(CHECKSUM(SharedId, EventId, SharedBy, SharedTo, SharedThrough, SharedOn, HitOn, Level))) FROM Donor.EventShareTreeView), '|', (SELECT CONCAT(COUNT(*), ':', CHECKSUM_AGG(CHECKSUM(SharedId, EventId, GroupId, SharedBy, SharedOn))) FROM Donor.EventsSharedViaGroup), '|', (SELECT CONCAT(COUNT(*), ':', CHECKSUM_AGG(CHECKSUM(Ref_DonorId, DonorId, OrgId, Isaccepted, Issubscribed, IsDeleted, DMSRoleId, IsDMSAccess))) FROM Donor.Ref_DonorDetails), '|', (SELECT CONCAT(COUNT(*), ':', CHECKSUM_AGG(CHECKSUM(DonationId, PaymentStatusId, Amount))) FROM Donor.Donations), '|', (SELECT COUNT(*) FROM Donor.PaymentMethod), '|', (SELECT COUNT(*) FROM dbo.OrganizationPayment), '|', (SELECT COUNT(*) FROM dbo.MattMoneyDetails))"
 $legacyChecksum = Get-SqlValue $legacyQuery
 $imageIds = New-Object System.Collections.Generic.List[object]
 
@@ -177,8 +185,9 @@ SELECT CONCAT(@A, '|', @B, '|', @Admin, '|', @Donor, '|', @Donor2, '|', @Donor3,
     $upload = Invoke-Upload 'Event/UploadImage' @{ eventId = $e1 } 'cover.png' $png $adminToken
     $image1 = [int]$upload.Data.eventImageId
     if ($image1 -gt 0) { $imageIds.Add(@($e1, $image1)) }
-    $paid = Invoke-Api 'POST' 'Giving/SaveDonation' ([ordered]@{ eventId = $e1; amount = 100.00; donationFrequency = 1; donorTypeId = 1 }) $donorToken
-    Add-Case 'E4-00' 'Setup: organisations A and B, Admins A and B, the donor of A, donors 2 and 3 of B, groups of A and B, events of A (Active global with an item and an image, Planning upcoming, Completed, Suspended, not fund-raising) and of B, a paid donation of 100.00 to the Active event' 'all ids; image; donation 201' "tokens $([bool]$adminToken)/$([bool]$adminBToken)/$([bool]$donorToken)/$([bool]$donor2Token)/$([bool]$donor3Token) events $e1/$e2/$e3/$e4/$e5/$eB image $image1 donation $($paid.Status)" ([bool]$adminToken -and [bool]$adminBToken -and [bool]$donorToken -and [bool]$donor2Token -and [bool]$donor3Token -and $e1 -gt 0 -and $e2 -gt 0 -and $e3 -gt 0 -and $e4 -gt 0 -and $e5 -gt 0 -and $eB -gt 0 -and $image1 -gt 0 -and $paid.Status -eq 201)
+    $cardId = Add-Card $orgA $donorToken
+    $paid = Invoke-Api 'POST' 'Giving/SaveDonation' ([ordered]@{ eventId = $e1; amount = 100.00; donationFrequency = 1; donorTypeId = 1; payment = @{ paymentMethodId = $cardId } }) $donorToken
+    Add-Case 'E4-00' 'Setup: organisations A and B, Admins A and B, the donor of A, donors 2 and 3 of B, groups of A and B, events of A (Active global with an item and an image, Planning upcoming, Completed, Suspended, not fund-raising) and of B, the donor''s stub card for A, a paid donation of 100.00 to the Active event' 'all ids; image; card; donation 201' "tokens $([bool]$adminToken)/$([bool]$adminBToken)/$([bool]$donorToken)/$([bool]$donor2Token)/$([bool]$donor3Token) events $e1/$e2/$e3/$e4/$e5/$eB image $image1 card $cardId donation $($paid.Status)" ([bool]$adminToken -and [bool]$adminBToken -and [bool]$donorToken -and [bool]$donor2Token -and [bool]$donor3Token -and $e1 -gt 0 -and $e2 -gt 0 -and $e3 -gt 0 -and $e4 -gt 0 -and $e5 -gt 0 -and $eB -gt 0 -and $image1 -gt 0 -and $cardId -gt 0 -and $paid.Status -eq 201)
     #endregion
 
     #region Slice A: refusals
@@ -247,7 +256,7 @@ SELECT CONCAT(@A, '|', @B, '|', @Admin, '|', @Donor, '|', @Donor2, '|', @Donor3,
     $hiddenCard = @((Invoke-Api 'GET' 'EventDonor/GetEvents' $null $donorToken).Data.items | Where-Object { [int]$_.eventId -eq $e1 })[0]
     $save2 = Invoke-Api 'PUT' 'EventSetting/SaveSettings' @{ settings = @(@{ eventId = $e1; isShowRaised = $true; isEventSurvey = $true }) } $adminToken
     $stored2 = Get-SqlValue "SELECT CONCAT(COUNT(*), ':', MAX(IsShow), ':', MAX(IsEventSurvey)) FROM Donor.EventFundRaisingStatus WHERE EventId = $e1"
-    Add-Case 'E4-09' 'Save settings: two events inserted with both switches; the hidden event shows no Raised on the details and the card; a second save updates the row in place' "200 Updated Successfully. saved 2; $($e1):$($orgA):0:1,$($e2):$($orgA):1:0; details raised null shown False; card raised null; 200; 1:1:1" "$($save.Status) $($save.Message) saved $($save.Data.savedCount); $stored; details raised $(if ($null -eq $hidden.Data.raisedAmount) { 'null' } else { $hidden.Data.raisedAmount }) shown $($hidden.Data.isRaisedShown); card raised $(if ($null -eq $hiddenCard.raisedAmount) { 'null' } else { $hiddenCard.raisedAmount }); $($save2.Status); $stored2" ($save.Status -eq 200 -and $save.Message -eq 'Updated Successfully.' -and [int]$save.Data.savedCount -eq 2 -and $stored -eq "$($e1):$($orgA):0:1,$($e2):$($orgA):1:0" -and $null -eq $hidden.Data.raisedAmount -and $hidden.Data.isRaisedShown -eq $false -and $null -eq $hiddenCard.raisedAmount -and $save2.Status -eq 200 -and $stored2 -eq '1:1:1')
+    Add-Case 'E4-09' 'Save settings: two events inserted with both switches; the hidden event shows no Raised on the details and the card; a second save updates the row in place' "200 Updated successfully. saved 2; $($e1):$($orgA):0:1,$($e2):$($orgA):1:0; details raised null shown False; card raised null; 200; 1:1:1" "$($save.Status) $($save.Message) saved $($save.Data.savedCount); $stored; details raised $(if ($null -eq $hidden.Data.raisedAmount) { 'null' } else { $hidden.Data.raisedAmount }) shown $($hidden.Data.isRaisedShown); card raised $(if ($null -eq $hiddenCard.raisedAmount) { 'null' } else { $hiddenCard.raisedAmount }); $($save2.Status); $stored2" ($save.Status -eq 200 -and $save.Message -eq 'Updated successfully.' -and [int]$save.Data.savedCount -eq 2 -and $stored -eq "$($e1):$($orgA):0:1,$($e2):$($orgA):1:0" -and $null -eq $hidden.Data.raisedAmount -and $hidden.Data.isRaisedShown -eq $false -and $null -eq $hiddenCard.raisedAmount -and $save2.Status -eq 200 -and $stored2 -eq '1:1:1')
 
     $rowsBefore = Get-SqlValue "SELECT CONCAT(COUNT(*), '') FROM Donor.EventFundRaisingStatus WHERE EventId IN ($e1, $e2, $e3, $e4, $e5, $eB)"
     $xB = Invoke-Api 'PUT' 'EventSetting/SaveSettings' @{ settings = @(@{ eventId = $e3; isShowRaised = $false; isEventSurvey = $false }, @{ eventId = $eB; isShowRaised = $false; isEventSurvey = $false }) } $adminToken
@@ -255,7 +264,7 @@ SELECT CONCAT(@A, '|', @B, '|', @Admin, '|', @Donor, '|', @Donor2, '|', @Donor3,
     $xNone = Invoke-Api 'PUT' 'EventSetting/SaveSettings' @{ settings = @() } $adminToken
     $xTwice = Invoke-Api 'PUT' 'EventSetting/SaveSettings' @{ settings = @(@{ eventId = $e3; isShowRaised = $false; isEventSurvey = $false }, @{ eventId = $e3; isShowRaised = $true; isEventSurvey = $false }) } $adminToken
     $rowsAfter = Get-SqlValue "SELECT CONCAT(COUNT(*), '') FROM Donor.EventFundRaisingStatus WHERE EventId IN ($e1, $e2, $e3, $e4, $e5, $eB)"
-    Add-Case 'E4-10' 'Save settings refused, nothing saved: an event of B in the list (with a valid one); a not fund-raising event; no row; the same event twice' "404 No Record Found.; 404; 400 Select Between 1 And 100 Events To Save.; 400 An Event Can Be Saved Only Once.; rows $rowsBefore" "$($xB.Status) $($xB.Message); $($xPlain.Status); $($xNone.Status) $($xNone.Errors -join '/'); $($xTwice.Status) $($xTwice.Errors -join '/'); rows $rowsAfter" ($xB.Status -eq 404 -and $xB.Message -eq 'No Record Found.' -and $xPlain.Status -eq 404 -and $xNone.Status -eq 400 -and $xNone.Errors -contains 'Select Between 1 And 100 Events To Save.' -and $xTwice.Status -eq 400 -and $xTwice.Errors -contains 'An Event Can Be Saved Only Once.' -and $rowsAfter -eq $rowsBefore)
+    Add-Case 'E4-10' 'Save settings refused, nothing saved: an event of B in the list (with a valid one); a not fund-raising event; no row; the same event twice' "404 No record found.; 404; 400 Select Between 1 And 100 Events To Save.; 400 An Event Can Be Saved Only Once.; rows $rowsBefore" "$($xB.Status) $($xB.Message); $($xPlain.Status); $($xNone.Status) $($xNone.Errors -join '/'); $($xTwice.Status) $($xTwice.Errors -join '/'); rows $rowsAfter" ($xB.Status -eq 404 -and $xB.Message -eq 'No record found.' -and $xPlain.Status -eq 404 -and $xNone.Status -eq 400 -and $xNone.Errors -contains 'Select Between 1 And 100 Events To Save.' -and $xTwice.Status -eq 400 -and $xTwice.Errors -contains 'An Event Can Be Saved Only Once.' -and $rowsAfter -eq $rowsBefore)
 
     $list = Invoke-Api 'GET' "Event/GetList?pageSize=100&search=$([uri]::EscapeDataString("E2E Active $tag"))" $null $adminToken
     $listRow = @($list.Data.items)[0]
@@ -365,7 +374,8 @@ SELECT CONCAT(@A, '|', @B, '|', @Admin, '|', @Donor, '|', @Donor2, '|', @Donor3,
     # State from slice B: on the Active event the donor referred donor 3 (level 2), donor 3 referred donor 2 (level 3); the donor gave 100.00.
     # Donor 2's membership of A is restored so he can give 20.00; donor 3's stays removed.
     Invoke-Sql "UPDATE Donor.Ref_DonorDetails SET IsDeleted = 0 WHERE DonorId = $donor2Id AND OrgId = $orgA;" | Out-Null
-    $gift2 = Invoke-Api 'POST' 'Giving/SaveDonation' ([ordered]@{ eventId = $e1; amount = 20.00; donationFrequency = 1; donorTypeId = 1 }) $donor2Token
+    $card2Id = Add-Card $orgA $donor2Token
+    $gift2 = Invoke-Api 'POST' 'Giving/SaveDonation' ([ordered]@{ eventId = $e1; amount = 20.00; donationFrequency = 1; donorTypeId = 1; payment = @{ paymentMethodId = $card2Id } }) $donor2Token
 
     $t1 = Invoke-Api 'GET' "EventTree/GetInvitedTree?eventId=$e1" $null ''
     $t2 = Invoke-Api 'GET' "EventTree/GetInvitedTree?eventId=$e1" $null $adminToken
@@ -411,10 +421,14 @@ DELETE FROM Donor.EventShareLink WHERE EventId IN (SELECT EventId FROM @Events) 
 DELETE FROM Donor.EventShareTreeView WHERE EventId IN (SELECT EventId FROM @Events) OR SharedTo IN (SELECT UserId FROM @Users) OR SharedBy IN (SELECT UserId FROM @Users);
 DELETE FROM Donor.EventsSharedViaGroup WHERE EventId IN (SELECT EventId FROM @Events);
 DELETE FROM Donor.EventFundRaisingStatus WHERE EventId IN (SELECT EventId FROM @Events);
-DELETE FROM Donor.PaymentCallback WHERE ProviderReference IN (SELECT ProviderReference FROM Donor.Donations WHERE DonorId IN (SELECT UserId FROM @Users) AND ProviderReference IS NOT NULL);
+DELETE FROM Donor.PaymentCallback WHERE DonationId IN (SELECT DonationId FROM Donor.Donations WHERE DonorId IN (SELECT UserId FROM @Users)) OR ProviderReference IN (SELECT ProviderReference FROM Donor.Donations WHERE DonorId IN (SELECT UserId FROM @Users) AND ProviderReference IS NOT NULL);
+DELETE FROM Donor.PaymentRefund WHERE DonationId IN (SELECT DonationId FROM Donor.Donations WHERE DonorId IN (SELECT UserId FROM @Users));
 DELETE FROM Donor.Prayers WHERE DonorId IN (SELECT UserId FROM @Users);
 DELETE FROM Donor.MyWishlist WHERE DonorId IN (SELECT UserId FROM @Users);
 DELETE FROM Donor.Donations WHERE DonorId IN (SELECT UserId FROM @Users);
+DELETE FROM Donor.PaymentMethod WHERE DonorId IN (SELECT UserId FROM @Users);
+DELETE FROM dbo.OrganizationPayment WHERE OrganizationId IN (SELECT OrganizationId FROM @Orgs);
+DELETE FROM dbo.MattMoneyDetails WHERE OrganizationId IN (SELECT OrganizationId FROM @Orgs);
 DELETE gm FROM Donor.DonorGroupMembers AS gm INNER JOIN Donor.GroupsDetails AS g ON g.GroupId = gm.GroupId WHERE g.OrgId IN (SELECT OrganizationId FROM @Orgs);
 DELETE FROM Donor.GroupsDetails WHERE OrgId IN (SELECT OrganizationId FROM @Orgs);
 DELETE FROM Donor.EventImage WHERE EventId IN (SELECT EventId FROM @Events);
@@ -424,7 +438,7 @@ DELETE FROM Donor.Ref_DonorDetails WHERE DonorId IN (SELECT UserId FROM @Users) 
 DELETE FROM dbo.UserDetails WHERE UserId IN (SELECT UserId FROM @Users);
 DELETE FROM dbo.Organizations WHERE OrganizationId IN (SELECT OrganizationId FROM @Orgs);
 COMMIT TRANSACTION;
-SELECT CAST((SELECT COUNT(*) FROM Donor.Donations WHERE DonorId IN (SELECT UserId FROM @Users)) + (SELECT COUNT(*) FROM Donor.EventShareTreeView WHERE SharedTo IN (SELECT UserId FROM @Users) OR SharedBy IN (SELECT UserId FROM @Users)) + (SELECT COUNT(*) FROM Donor.EventsSharedViaGroup WHERE EventId IN (SELECT EventId FROM @Events)) + (SELECT COUNT(*) FROM Donor.EventFundRaisingStatus WHERE EventId IN (SELECT EventId FROM @Events)) + (SELECT COUNT(*) FROM Donor.GroupsDetails WHERE GroupName LIKE 'E2E % $tag') + (SELECT COUNT(*) FROM Donor.Event WHERE EventName LIKE 'E2E % $tag') + (SELECT COUNT(*) FROM Donor.Ref_DonorDetails WHERE DonorId IN (SELECT UserId FROM @Users)) + (SELECT COUNT(*) FROM dbo.UserDetails WHERE Email LIKE '$tag.%$domain') + (SELECT COUNT(*) FROM dbo.Organizations WHERE OrganizationName LIKE 'E2E Org % $tag') AS varchar(12));
+SELECT CAST((SELECT COUNT(*) FROM Donor.Donations WHERE DonorId IN (SELECT UserId FROM @Users)) + (SELECT COUNT(*) FROM Donor.PaymentMethod WHERE DonorId IN (SELECT UserId FROM @Users)) + (SELECT COUNT(*) FROM Donor.EventShareTreeView WHERE SharedTo IN (SELECT UserId FROM @Users) OR SharedBy IN (SELECT UserId FROM @Users)) + (SELECT COUNT(*) FROM Donor.EventsSharedViaGroup WHERE EventId IN (SELECT EventId FROM @Events)) + (SELECT COUNT(*) FROM Donor.EventFundRaisingStatus WHERE EventId IN (SELECT EventId FROM @Events)) + (SELECT COUNT(*) FROM Donor.GroupsDetails WHERE GroupName LIKE 'E2E % $tag') + (SELECT COUNT(*) FROM Donor.Event WHERE EventName LIKE 'E2E % $tag') + (SELECT COUNT(*) FROM Donor.Ref_DonorDetails WHERE DonorId IN (SELECT UserId FROM @Users)) + (SELECT COUNT(*) FROM dbo.UserDetails WHERE Email LIKE '$tag.%$domain') + (SELECT COUNT(*) FROM dbo.Organizations WHERE OrganizationName LIKE 'E2E Org % $tag') AS varchar(12));
 "@
     $left = Get-SqlValue $cleanup
     $left = [string]([int]$left + [int](Get-SqlValue "SELECT CONCAT(COUNT(*), '') FROM Donor.EventShareLink WHERE RecipientEmail LIKE '$tag.%'"))

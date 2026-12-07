@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { InputField } from '@app/components/formControls'
 import { Globe, MapPin, Phone, Printer, Search } from '@app/components/icons/fontAwesome'
-import { FilterBar, Grid, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
+import { FilterBar, Grid, PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, EmptyState, Icon, SecondaryCard, Skeleton, TextLink } from '@app/components/ui'
 import { openInNewTab } from '@app/utilities/openInNewTab'
 import { useDioceseDirectory } from '../hooks/useCatholicSchools'
@@ -49,38 +49,40 @@ export default function DioceseDirectoryPage() {
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
-      <FilterBar>
-        <InputField
-          id="txtSearchDioceses"
-          label="Search"
-          type="search"
-          startIcon={<Icon as={Search} />}
-          placeholder="Search a directory"
-          value={text}
-          onChange={(event) => { changeText(event.target.value) }}
-        />
-      </FilterBar>
-      {isLoading ? (
-        <Grid cols="cards-3">
-          {LOADING_CARDS.map((key) => <Skeleton key={key} height="lg" />)}
-        </Grid>
-      ) : matches.length === 0 ? (
-        <Show when={!error}>
-          <EmptyState title="No Records Found" description={text.trim() === '' ? 'The school system lists no diocese.' : 'Try a different search.'} />
-        </Show>
-      ) : (
-        <Stack gap={4}>
-          <Text id="txtDioceseCount" tone="muted">{`Showing ${String(shown.length)} Of ${String(matches.length)}`}</Text>
+      <PagePanel>
+        <FilterBar>
+          <InputField
+            id="txtSearchDioceses"
+            label="Search"
+            type="search"
+            startIcon={<Icon as={Search} />}
+            placeholder="Search a directory"
+            value={text}
+            onChange={(event) => { changeText(event.target.value) }}
+          />
+        </FilterBar>
+        {isLoading ? (
           <Grid cols="cards-3">
-            {shown.map((diocese, index) => <DioceseCard key={diocese.key} diocese={diocese} position={index + 1} />)}
+            {LOADING_CARDS.map((key) => <Skeleton key={key} height="lg" />)}
           </Grid>
-          <Show when={shown.length < matches.length}>
-            <Row justify="center">
-              <Button id="btnShowMoreDioceses" variant="outline" onClick={() => { setVisible((current) => current + DIOCESE_CARD_PAGE_SIZE) }}>Show More</Button>
-            </Row>
+        ) : matches.length === 0 ? (
+          <Show when={!error}>
+            <EmptyState title="No Records Found" description={text.trim() === '' ? 'The school system lists no diocese.' : 'Try a different search.'} />
           </Show>
-        </Stack>
-      )}
+        ) : (
+          <Stack gap={4}>
+            <Text id="txtDioceseCount" tone="muted">{`Showing ${String(shown.length)} Of ${String(matches.length)}`}</Text>
+            <Grid cols="cards-3">
+              {shown.map((diocese, index) => <DioceseCard key={diocese.key} diocese={diocese} position={index + 1} />)}
+            </Grid>
+            <Show when={shown.length < matches.length}>
+              <Row justify="center">
+                <Button id="btnShowMoreDioceses" variant="outline" onClick={() => { setVisible((current) => current + DIOCESE_CARD_PAGE_SIZE) }}>Show More</Button>
+              </Row>
+            </Show>
+          </Stack>
+        )}
+      </PagePanel>
     </Stack>
   )
   //#endregion

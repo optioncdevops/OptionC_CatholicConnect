@@ -118,7 +118,8 @@ export function AbsencesList({ pageTitle, member, canWrite }: AbsencesListProps)
           <Select id="filterAbsenceDiocese" label="Diocese" placeholder="All" clearable options={toPresenceOptions(presences.data ?? [])} value={presenceId} onChange={(value) => { setPresenceId(value); setState({ ...state, pageIndex: 0 }) }} loading={presences.isFetching} />
         </Show>
         <Select id={`filter${idPart}AbsenceStatus`} label="Status" placeholder="All" clearable searchable={false} options={[...ABSENCE_STATUS_FILTER_OPTIONS]} value={status} onChange={(value) => { setStatus(value); setState({ ...state, pageIndex: 0 }) }} />
-        <Show when={canWrite}>
+        {/* On Away & Abroad, Add Absence sits on the right of the page title (PageHeader actions); a member's tab keeps it beside its filter. */}
+        <Show when={canWrite && !showMember}>
           <FilterAction>
             <Button id={`btnAdd${idPart}Absence`} startIcon={<Icon as={Plus} />} onClick={() => { void navigate(MEMBER_PATHS.addAbsence, { state: member ? { memberId: member.id, tab: 'absences' } : {} }) }}>Add Absence</Button>
           </FilterAction>
@@ -128,6 +129,7 @@ export function AbsencesList({ pageTitle, member, canWrite }: AbsencesListProps)
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
       <DataTable
+        level={showMember ? 'primary' : 'secondary'}
         id={`tbl${idPart}Absences`}
         columns={columns}
         data={data?.items ?? []}
@@ -144,7 +146,8 @@ export function AbsencesList({ pageTitle, member, canWrite }: AbsencesListProps)
         id="dlgDeleteAbsence"
         open={toDelete !== null}
         title="Delete Absence"
-        message="Delete This Absence? This Cannot Be Undone."
+        message="Are you sure to delete this Absence? This cannot be undone."
+        recordName={toDelete ? `${toDelete.absencePurposeName}, ${formatDate(toDelete.startDate)}` : undefined}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

@@ -1,5 +1,6 @@
 import type { TableState } from '@app/components/dataTable'
 import type { Option } from '@app/components/form'
+import { formatUsPhone } from '@app/utilities/inputFormat'
 import { emptyToUndefined, idToText, intToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
 import type { StaffUser, UserCreateInput, UserFormState, UserFormValues, UserQuery, UserRoleOption, UserUpdateInput } from '../types/User.types'
 
@@ -35,7 +36,7 @@ export const toFormValues = (user: StaffUser): UserFormValues => ({
   firstName: user.firstName,
   lastName: user.lastName,
   email: user.email,
-  phone: user.phone,
+  phone: formatUsPhone(user.phone),
   roleId: idToText(user.roleId),
   password: '',
   confirmPassword: '',

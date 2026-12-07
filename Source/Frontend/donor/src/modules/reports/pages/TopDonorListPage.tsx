@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { PageHeader, Show, Stack } from '@app/components/layout'
+import { PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
 import { Alert, Icon } from '@app/components/ui'
 import { downloadBlob } from '@app/utilities/downloadFile'
 import { formatMoney } from '@app/utilities/money'
@@ -55,7 +55,7 @@ export default function TopDonorListPage() {
       },
     ]),
     { id: 'name', header: 'Donor Name', accessorFn: (row) => row.donorName },
-    { id: 'phone', header: 'Phone Number', accessorFn: (row) => orDash(formatPhoneDisplay(row.phoneNumber)), enableSorting: false },
+    { id: 'phone', header: 'Phone Number', accessorFn: (row) => orDash(formatPhoneDisplay(row.phoneNumber)), enableSorting: false, meta: { nowrap: true } },
     { id: 'email', header: 'Email', accessorFn: (row) => orDash(row.email), enableSorting: false },
     { id: 'gifts', header: 'Estimated Gifts Value', accessorFn: (row) => formatMoney(row.estimatedGiftsValue), meta: { align: 'right' } },
     { id: 'funds', header: 'Funds Raised', accessorFn: (row) => formatMoney(row.fundsRaised), meta: { align: 'right' } },
@@ -66,6 +66,7 @@ export default function TopDonorListPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      <PagePanel>
       <ReportActions onExport={handleExport} exporting={exportReport.isPending} />
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
@@ -81,6 +82,7 @@ export default function TopDonorListPage() {
       />
       <ReportTotal id="txtTotalGifts" label="Total Estimated Gifts Value" amount={data?.totalGifts} />
       <ReportTotal id="txtTotalFunds" label="Total Funds Raised" amount={data?.totalFunds} />
+      </PagePanel>
     </Stack>
   )
   //#endregion

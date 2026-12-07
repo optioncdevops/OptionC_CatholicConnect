@@ -34,7 +34,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Survey
             Assert.Equal(2, Assert.IsType<DefaultSurveyResult>(results[3].ResultData).SurveyId);
         }
 
-        /// <summary>A survey out of scope answers 404 "No Record Found.".</summary>
+        /// <summary>A survey out of scope answers 404 "No record found.".</summary>
         [Fact]
         public async Task GetByIdAsync_OutOfScope_ReturnsNotFound()
         {
@@ -77,16 +77,16 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Survey
             Assert.Equal(ErrorMessages.NoRecordFound, noFile.StatusMessage);
         }
 
-        /// <summary>An Admin's create without an event answers 400 "Select An Event." and does not reach the repository; the SuperAdmin needs none.</summary>
+        /// <summary>
+        /// An Admin's create without an event is his organisation's default survey (script 070): it reaches the repository and answers 201; the
+        /// procedure keeps one per organisation.
+        /// </summary>
         [Fact]
-        public async Task CreateAsync_AdminWithoutEvent_ReturnsBadRequest()
+        public async Task CreateAsync_AdminWithoutEvent_CreatesTheOrganisationDefaultSurvey()
         {
             var admin = await Service().CreateAsync(new SurveyCreateDTO { SurveyTitle = "T" });
-            var superAdmin = await Service(DonorRole.SuperAdmin).CreateAsync(new SurveyCreateDTO { SurveyTitle = "T" });
 
-            Assert.Equal(ErrorCodes.BadRequest, admin.StatusCode);
-            Assert.Equal(DonorMessages.SurveyEventRequired, admin.StatusMessage);
-            Assert.Equal(ErrorCodes.Created, superAdmin.StatusCode);
+            Assert.Equal((ErrorCodes.Created, ErrorMessages.SavedSuccessfully), (admin.StatusCode, admin.StatusMessage));
             Assert.Equal([nameof(ISurveyRepository.CreateAsync)], _repository.Calls);
         }
 

@@ -7,39 +7,30 @@ export const CONTACT_FIELD_LIMITS = Object.freeze({
   jobTitle: 50,
   email: 255,
   phone: 20,
-  phoneDigitsMin: 10,
-  phoneDigitsMax: 15,
   notes: 500,
 } as const)
 
 /** The texts of the form rules: the same as the API validator (`ContactDTOValidator`) and its result codes. */
 export const CONTACT_MESSAGES = Object.freeze({
-  firstNameRequired: 'First Name Is Required And Must Be At Most 50 Characters.',
-  lastNameTooLong: 'Last Name Must Be At Most 50 Characters.',
-  nameInvalid: 'Names Can Contain Letters, Spaces, Apostrophes, Hyphens And Dots Only.',
-  categoryRequired: 'Category Is Required.',
-  companyRequired: 'Company Is Required And Must Be At Most 50 Characters.',
-  jobTitleRequired: 'Job Title Is Required And Must Be At Most 50 Characters.',
-  emailRequired: 'Email Is Required.',
-  emailInvalid: 'Email Must Be A Valid Email Address Of At Most 255 Characters.',
-  phoneRequired: 'Phone Number Is Required.',
-  phoneInvalid: 'Phone Number Must Have 10 To 15 Digits.',
-  notesTooLong: 'Notes Must Be At Most 500 Characters.',
+  firstNameRequired: 'First name is required and must be at most 50 characters.',
+  lastNameTooLong: 'Last name must be at most 50 characters.',
+  nameInvalid: 'Names can contain letters, spaces, apostrophes, hyphens and dots only.',
+  categoryRequired: 'Category is required.',
+  companyRequired: 'Company is required and must be at most 50 characters.',
+  jobTitleRequired: 'Job title is required and must be at most 50 characters.',
+  emailRequired: 'Email is required.',
+  emailInvalid: 'Email must be a valid email address of at most 255 characters.',
+  phoneRequired: 'Phone number is required.',
+  phoneInvalid: 'Enter a phone number as (999) 999-9999.',
+  notesTooLong: 'Notes must be at most 500 characters.',
 } as const)
 
 /** Letters, spaces, apostrophes, hyphens and dots (`ContactLimits.NamePattern`). */
 const NAME_PATTERN = /^[\p{L} .'-]*$/u
 /** The e-mail pattern of the API (`EventLimits.EmailPattern`). */
 const EMAIL_PATTERN = /^[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+\.)+[A-Za-z]{2,}$/
-/** Digits, spaces, parentheses, hyphens, dots and a leading plus (`ContactLimits.PhonePattern`). */
-const PHONE_PATTERN = /^\+?[0-9 ().-]+$/
-const NON_DIGITS = /\D/g
-
-/** True when the text holds 10 to 15 digits. */
-const hasPhoneDigits = (phone: string): boolean => {
-  const digits = phone.replace(NON_DIGITS, '').length
-  return digits >= CONTACT_FIELD_LIMITS.phoneDigitsMin && digits <= CONTACT_FIELD_LIMITS.phoneDigitsMax
-}
+/** A US phone number as the form shapes it while it is typed: exactly ten digits as `(999) 999-9999`. */
+const PHONE_PATTERN = /^\(\d{3}\) \d{3}-\d{4}$/
 
 /** Form rules of the contact form, a preview of the API validator with the same texts; the API also checks the category and the e-mail already used. */
 export const contactSchema = z.object({
@@ -54,7 +45,6 @@ export const contactSchema = z.object({
     .trim()
     .min(1, CONTACT_MESSAGES.phoneRequired)
     .max(CONTACT_FIELD_LIMITS.phone, CONTACT_MESSAGES.phoneInvalid)
-    .regex(PHONE_PATTERN, CONTACT_MESSAGES.phoneInvalid)
-    .refine(hasPhoneDigits, CONTACT_MESSAGES.phoneInvalid),
+    .regex(PHONE_PATTERN, CONTACT_MESSAGES.phoneInvalid),
   notes: z.string().max(CONTACT_FIELD_LIMITS.notes, CONTACT_MESSAGES.notesTooLong),
 })

@@ -41,20 +41,20 @@ export const isValidTypedAnswer = (inputType: number, answer: string): boolean =
 
 /** The texts of the form rules: the same as the API validators (`AttendeeBaseDTOValidator`) where the API has one. */
 export const BOOKING_MESSAGES = Object.freeze({
-  firstNameInvalid: 'Attendee First Name Is Required And Must Be At Most 50 Characters.',
-  lastNameInvalid: 'Attendee Last Name Is Required And Must Be At Most 50 Characters.',
-  nameInvalid: 'Attendee First Name And Last Name Can Only Contain Letters, Spaces, Apostrophes, Hyphens And Periods.',
-  emailInvalid: 'Attendee Email Must Be A Valid Email Address Of At Most 255 Characters.',
+  firstNameInvalid: 'Attendee first name is required and must be at most 50 characters.',
+  lastNameInvalid: 'Attendee last name is required and must be at most 50 characters.',
+  nameInvalid: 'Attendee first name and last name can only contain letters, spaces, apostrophes, hyphens and periods.',
+  emailInvalid: 'Attendee email must be a valid email address of at most 255 characters.',
   attendeesInvalid: 'A Booking Must Have 1 To 100 Attendees.',
-  answerTooLong: 'An Answer Must Be At Most 1000 Characters.',
-  /** `Attendee 2 Shirt Size Is Required.` */
-  answerRequired: (attendeeNumber: number, label: string) => `Attendee ${String(attendeeNumber)} ${label} Is Required.`,
+  answerTooLong: 'An answer must be at most 1000 characters.',
+  /** `Attendee 2 Shirt Size is required.` */
+  answerRequired: (attendeeNumber: number, label: string) => `Attendee ${String(attendeeNumber)} ${label} is required.`,
   /** `Attendee 2 Birth Date Must Be A Valid Date.` */
   /** `Attendee 2 Contact Email Must Be A Valid Email Address.` */
   answerTypedInvalid: (attendeeNumber: number, label: string, kind: string) => `Attendee ${String(attendeeNumber)} ${label} Must Be A Valid ${kind}.`,
-  answerDateInvalid: (attendeeNumber: number, label: string) => `Attendee ${String(attendeeNumber)} ${label} Must Be A Valid Date.`,
+  answerDateInvalid: (attendeeNumber: number, label: string) => `Attendee ${String(attendeeNumber)} ${label} must be a valid date.`,
   /** `Attendee 2 Shirt Size Must Be One Of The Listed Values.` */
-  answerOptionInvalid: (attendeeNumber: number, label: string) => `Attendee ${String(attendeeNumber)} ${label} Must Be One Of The Listed Values.`,
+  answerOptionInvalid: (attendeeNumber: number, label: string) => `Attendee ${String(attendeeNumber)} ${label} must be one of the listed values.`,
 } as const)
 
 const EMAIL_PATTERN = /^[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+\.)+[A-Za-z]{2,}$/
@@ -73,7 +73,7 @@ export const questionOptionValues = (options: string | null | undefined): string
  * and 1 to 100 tickets in all. Anything else gives `undefined` (the page then offers the way back to the events).
  */
 export const parseCheckoutState = (state: unknown): CheckoutState | undefined => {
-  const value = state as { eventId?: unknown; lines?: unknown } | null | undefined
+  const value = state as { eventId?: unknown; lines?: unknown; answers?: unknown } | null | undefined
   if (!isPositiveInt(value?.eventId) || !Array.isArray(value.lines)) return undefined
   const lines: CheckoutLine[] = []
   for (const entry of value.lines as unknown[]) {
@@ -85,7 +85,13 @@ export const parseCheckoutState = (state: unknown): CheckoutState | undefined =>
   const tickets = lines.reduce((sum, line) => sum + line.quantity, 0)
   const distinct = new Set(lines.map((line) => line.ticketId)).size === lines.length
   if (lines.length < 1 || lines.length > BOOKING_FIELD_LIMITS.itemsMax || tickets > BOOKING_FIELD_LIMITS.attendeesMax || !distinct) return undefined
-  return { eventId: value.eventId, lines }
+  const answers: Record<string, string> = {}
+  if (typeof value.answers === 'object' && value.answers !== null) {
+    for (const [key, answer] of Object.entries(value.answers)) {
+      if (typeof answer === 'string') answers[key] = answer
+    }
+  }
+  return { eventId: value.eventId, lines, answers }
 }
 
 /** The router state of `/booking-confirmation` and `/edit-my-details` when it holds a booking id, else `undefined`. */

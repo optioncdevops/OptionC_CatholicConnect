@@ -1,12 +1,12 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
-import { Eye, Lock } from '@app/components/icons/fontAwesome'
+import { CheckCircle2, Clock, Eye, FileText, List, Lock, Megaphone, Send, ThumbsUp, XCircle } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { Select } from '@app/components/formControls'
 import { PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Icon, Tabs } from '@app/components/ui'
+import { Alert, Badge, ButtonNavbar, Icon } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { intToText, toPascalCase } from '@app/utilities/valueConvert'
 import { usePetitions } from '../hooks/useMilestones'
@@ -14,6 +14,17 @@ import type { MilestoneFilters, MilestonesTab, PetitionRow } from '../types/Mile
 import { EMPTY_FILTERS, MILESTONES_PATHS, MILESTONES_TABS, MILESTONE_OPTIONS, milestoneName, petitionTone, statusName, tabLabel, toPetitionQuery } from '../utils/milestonesUtils'
 
 const PAGE_TITLE = 'Milestones'
+
+const MILESTONE_TAB_ICONS: Record<string, ReactNode> = {
+  All: <Icon as={List} />,
+  Petitioned: <Icon as={FileText} />,
+  Voting: <Icon as={ThumbsUp} />,
+  'Sent To Sponsor': <Icon as={Send} />,
+  Called: <Icon as={Megaphone} />,
+  Deferred: <Icon as={Clock} />,
+  'Not Called': <Icon as={XCircle} />,
+  Received: <Icon as={CheckCircle2} />,
+}
 
 /**
  * Milestones: one row per petition for Candidacy, Lector, Acolyte, Diaconate or Priesthood, paged, sorted and searched on the server, with the canonical
@@ -68,12 +79,12 @@ export default function MilestonesListPage() {
   return (
     <Stack gap={5}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Tabs
-        id="tabsMilestones"
+      <ButtonNavbar
+        id="navMilestones"
+        ariaLabel="Choose Status"
         value={String(tab)}
         onChange={(key) => { handleTab(Number(key)) }}
-        wrap
-        items={MILESTONES_TABS.map((item) => ({ key: String(item), id: `tab${toPascalCase(tabLabel(item))}`, label: tabLabel(item) }))}
+        items={MILESTONES_TABS.map((item) => ({ key: String(item), id: `tab${toPascalCase(tabLabel(item))}`, label: tabLabel(item), icon: MILESTONE_TAB_ICONS[tabLabel(item)] }))}
       />
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>

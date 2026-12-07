@@ -31,11 +31,11 @@ export const toReturnState = (state: unknown): ReturnState => {
 /** A new sign-up form. */
 export const emptySignUp = (): SignUpFormValues => ({
   email: '', password: '', confirmPassword: '', firstName: '', middleName: '', lastName: '', dateOfBirth: '', gender: '',
-  phone: '', addressLine1: '', addressLine2: '', city: '', countryId: '', stateId: '', zipCode: '',
+  phone: '', addressLine1: '', addressLine2: '', city: '', countryId: '', stateId: '', zipCode: '', captchaAnswer: '',
 })
 
-/** The body of the sign-up: blanks become `null`, the selects become numbers. */
-export const toSignUpInput = (values: SignUpFormValues): SignUpInput => ({
+/** The body of the sign-up: blanks become `null`, the selects become numbers; the captcha identifier is the one of the image on screen. */
+export const toSignUpInput = (values: SignUpFormValues, captchaId: string): SignUpInput => ({
   email: values.email.trim(),
   password: values.password,
   confirmPassword: values.confirmPassword,
@@ -51,6 +51,8 @@ export const toSignUpInput = (values: SignUpFormValues): SignUpInput => ({
   stateId: toPositiveInt(values.stateId) ?? null,
   zipCode: emptyToUndefined(values.zipCode) ?? null,
   countryId: toPositiveInt(values.countryId) ?? null,
+  captchaId: emptyToUndefined(captchaId) ?? null,
+  captchaAnswer: emptyToUndefined(values.captchaAnswer) ?? null,
 })
 
 /** The query of the Country select: the typed text, the first page, by name. */
@@ -69,3 +71,9 @@ export const toStateOptions = (rows: readonly StateRow[] | undefined): Option[] 
 
 /** The genders as select options. */
 export const toGenderOptions = (): Option[] => GENDERS.map((choice) => ({ value: choice.value, label: choice.label }))
+
+/** The pages a signed-in member may open: the event pages, the booking pages and the account pages of the portal. A page outside this list is a staff page, so a member never returns to one. */
+const MEMBER_PAGES = ['/registration', '/sharing', '/find-events', '/checkout', '/booking-', '/my-events', '/edit-my-details', '/my-surveys', '/answer-survey', '/verify-email', '/change-password'] as const
+
+/** True when `path` is a page of the member portal (the page a member returns to after signing in). */
+export const isMemberPage = (path: string | undefined): path is string => path !== undefined && MEMBER_PAGES.some((page) => path.startsWith(page))

@@ -5,7 +5,7 @@ namespace CatholicConnect.Event.Application.Services.Dashboard
     /// Service Responsibility:
     /// - Owns the ResultArgs response of the Dashboard page; the parish is the signed-in user's (UserContextData), never a value of the request.
     /// </summary>
-    public class DashboardService(IDashboardRepository repository, UserContextData userContext, ILogger<DashboardService> logger): IDashboardService
+    public class DashboardService(IDashboardRepository repository, IAuthenticationRepository authenticationRepository, UserContextData userContext, ILogger<DashboardService> logger): IDashboardService
     {
         #region GET Methods
 
@@ -16,9 +16,9 @@ namespace CatholicConnect.Event.Application.Services.Dashboard
         /// Purpose: The Dashboard page.
         /// Request Flow: DashboardController.GetDashboard() -> DashboardService.GetDashboardAsync() -> IDashboardRepository.GetDashboardAsync().
         /// Validation Details: The request must carry a user; the month filter was checked by its validator.
-        /// Business Logic: A parish without events gives zeros and empty lists with the success message; the month filter is passed on as it arrives.
-        /// Repository Interaction: Calls IDashboardRepository.GetDashboardAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the figures; UnAuthorized; InternalServerError (logged).
+        /// Business Logic: A parish without events gives zeros and empty lists with the success message; the month filter is passed on as it arrives. Every part of the figures is kept only when the role has a Read right on a page that owns it (DashboardAccessFilter: events, orders, attendees, finance, tasks, speakers, sponsors); the other parts are zeros and empty lists and Access tells the page which parts to hide (D58).
+        /// Repository Interaction: Calls IDashboardRepository.GetDashboardAsync() and IAuthenticationRepository.GetAccessRightAsync() for the pages behind each part.
+        /// Response Details: Success with "Data retrieved successfully." and the figures; UnAuthorized; InternalServerError (logged).
         /// </remarks>
         /// <param name="query">The optional month filter (year and month together, or neither for every event).</param>
         /// <returns>ResultArgs containing the dashboard figures.</returns>
@@ -35,7 +35,9 @@ namespace CatholicConnect.Event.Application.Services.Dashboard
                 }
                 else
                 {
-                    result.ResultData = await repository.GetDashboardAsync(query);
+                    var data = await repository.GetDashboardAsync(query);
+                    DashboardAccessFilter.Apply(data, await DashboardAccessFilter.GetAccessAsync(authenticationRepository));
+                    result.ResultData = data;
                     result.StatusCode = ErrorCodes.Success;
                     result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
                 }
@@ -59,7 +61,7 @@ namespace CatholicConnect.Event.Application.Services.Dashboard
         /// Validation Details: The request must carry a user; the window was validated before the action.
         /// Business Logic: A window without events gives an empty list with the success message.
         /// Repository Interaction: Calls IDashboardRepository.GetCalendarAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the entries; UnAuthorized; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the entries; UnAuthorized; InternalServerError (logged).
         /// </remarks>
         /// <param name="query">The window of dates and the optional event type.</param>
         /// <returns>ResultArgs containing the calendar entries.</returns>

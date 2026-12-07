@@ -1,12 +1,14 @@
-import { useState } from 'react'
-import { ClipboardList, History, RefreshCw, Undo2, X } from '@app/components/icons/fontAwesome'
+import { useCallback, useMemo, useState } from 'react'
+import { Check, ClipboardList, History, RefreshCw, Undo2, X } from '@app/components/icons/fontAwesome'
+import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
+import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Badge, Button, Icon, Modal, PageSpinner, SecondaryCard } from '@app/components/ui'
 import { formatUtcDateTime } from '@app/utilities/dateFormat'
 import { usePayment, useRetryRefund } from '../../hooks/useStorePayment'
-import type { StorePaymentRefund } from '../../types/StorePayment.types'
+import type { StorePaymentEvent, StorePaymentHistory, StorePaymentRefund } from '../../types/StorePayment.types'
 import { STORE_ATTEMPT_STATUS_VIEW, STORE_ORDER_PAYMENT_STATUS_VIEW, STORE_PAYMENT_FAILURE_LABEL, STORE_REFUND_FAILURE_LABEL, STORE_REFUND_STATUS_VIEW } from '../../utils/storePaymentUtils'
 import { moneyText } from '../../utils/storeSalesUtils'
 import { STORE_ORDER_STATUS } from '../../validators/StoreOrders.validator'
@@ -40,10 +42,49 @@ export function PaymentDetailModal({ attemptId, pageTitle, canRefund, onClose }:
   //#endregion
 
   //#region Handlers
-  const sendAgain = (refund: StorePaymentRefund) => {
+  const retryMutate = retry.mutate
+  const sendAgain = useCallback((refund: StorePaymentRefund) => {
     if (attemptId === undefined) return
-    retry.mutate({ refundId: refund.refundId, attemptId }, { onSuccess: (result) => { notify.result(pageTitle, result) }, onError: (e) => { notify.failure(pageTitle, e) } })
-  }
+    retryMutate({ refundId: refund.refundId, attemptId }, { onSuccess: (result) => { notify.result(pageTitle, result) }, onError: (e) => { notify.failure(pageTitle, e) } })
+  }, [attemptId, pageTitle, retryMutate])
+  //#endregion
+
+  //#region Columns
+  const currency = payment?.header.currency ?? null
+  const retrying = retry.isPending
+  const refundColumns = useMemo<ColumnDef<StorePaymentRefund>[]>(() => [
+    actionsColumn<StorePaymentRefund>((row) => {
+      const handOpen = canRefund && (row.status === STORE_REFUND_STATUS.failed || row.status === STORE_REFUND_STATUS.manualPending)
+      if (!handOpen) return []
+      const items = []
+      if (row.status === STORE_REFUND_STATUS.failed) items.push({ key: 'retry', id: 'btnRetryPaymentRefund', label: 'Send Again', icon: <Icon as={RefreshCw} />, disabled: retrying, onSelect: () => { sendAgain(row) } })
+      items.push({ key: 'done', id: 'btnMarkPaymentRefundDone', label: 'Mark Refund Done', icon: <Icon as={Check} />, onSelect: () => { setClosing({ refundId: row.refundId, refundNumber: row.refundNumber }) } })
+      return items
+    }, (row) => row.refundNumber),
+    { id: 'refundNumber', header: 'Refund Number', accessorKey: 'refundNumber', enableSorting: false },
+    { id: 'status', header: 'Status', accessorFn: (row) => row.status, cell: ({ row }) => <Badge tone={STORE_REFUND_STATUS_VIEW[row.original.status]?.tone ?? 'neutral'}>{STORE_REFUND_STATUS_VIEW[row.original.status]?.label ?? '-'}</Badge>, enableSorting: false },
+    { id: 'amount', header: 'Amount', accessorFn: (row) => moneyText(row.amount, currency), enableSorting: false },
+    { id: 'kind', header: 'Kind', accessorKey: 'kindName', enableSorting: false },
+    { id: 'reason', header: 'Reason', accessorKey: 'reason', enableSorting: false },
+    { id: 'requested', header: 'Requested On', accessorFn: (row) => `${formatUtcDateTime(row.createdAt)}${row.approvedByName ? ` By ${row.approvedByName}` : ''}`, enableSorting: false },
+    { id: 'failure', header: 'Failure', accessorFn: (row) => (row.failureCode ? (STORE_REFUND_FAILURE_LABEL[row.failureCode] ?? '-') : '-'), enableSorting: false },
+    { id: 'reference', header: 'Provider Reference', accessorFn: (row) => row.gatewayRefundReference ?? '-', enableSorting: false },
+    { id: 'nextTry', header: 'Next Try On', accessorFn: (row) => (row.nextRetryAt ? `${formatUtcDateTime(row.nextRetryAt)} (Tried ${String(row.attemptCount)} Times)` : '-'), enableSorting: false },
+  ], [canRefund, currency, retrying, sendAgain])
+
+  const eventColumns = useMemo<ColumnDef<StorePaymentEvent>[]>(() => [
+    { id: 'gatewayStatus', header: 'Provider Status', accessorKey: 'gatewayStatusName', enableSorting: false },
+    { id: 'outcome', header: 'Outcome', accessorKey: 'outcomeName', enableSorting: false },
+    { id: 'receivedAt', header: 'Received On', accessorFn: (row) => formatUtcDateTime(row.receivedAt), enableSorting: false },
+    { id: 'receivedCount', header: 'Times Received', accessorKey: 'receivedCount', enableSorting: false },
+    { id: 'amount', header: 'Amount', accessorFn: (row) => (row.amount === null ? '-' : moneyText(row.amount, currency)), enableSorting: false },
+  ], [currency])
+
+  const historyColumns = useMemo<ColumnDef<StorePaymentHistory>[]>(() => [
+    { id: 'status', header: 'Status', accessorFn: (row) => `${row.refundId === null ? (STORE_ATTEMPT_STATUS_VIEW[row.toStatus]?.label ?? '-') : (STORE_REFUND_STATUS_VIEW[row.toStatus]?.label ?? '-')}${row.refundId === null ? '' : ' (Refund)'}`, enableSorting: false },
+    { id: 'changedAt', header: 'Changed On', accessorFn: (row) => formatUtcDateTime(row.changedAt), enableSorting: false },
+    { id: 'note', header: 'Note', accessorFn: (row) => row.note ?? '-', enableSorting: false },
+  ], [])
   //#endregion
 
   //#region Render
@@ -98,66 +139,13 @@ export function PaymentDetailModal({ attemptId, pageTitle, canRefund, onClose }:
               </Stack>
             </SecondaryCard>
             <OrderSectionCard id="cardPaymentRefunds" icon={Undo2} title="Refunds">
-            <Stack gap={2}>
-              <Show when={payment.refunds.length === 0}>
-                <Text id="txtPaymentNoRefunds" tone="muted">No refund was requested for this payment.</Text>
-              </Show>
-              {payment.refunds.map((refund) => {
-                const refundView = STORE_REFUND_STATUS_VIEW[refund.status]
-                const handOpen = canRefund && (refund.status === STORE_REFUND_STATUS.failed || refund.status === STORE_REFUND_STATUS.manualPending)
-                return (
-                  <SecondaryCard key={refund.refundId} id={`cardPaymentRefund${String(refund.refundId)}`}>
-                    <Stack gap={2}>
-                      <Row gap={3} wrap>
-                        <Text id={`txtPaymentRefundNumber${String(refund.refundId)}`} weight="semibold">{refund.refundNumber}</Text>
-                        <Badge tone={refundView?.tone ?? 'neutral'}>{refundView?.label ?? '-'}</Badge>
-                        <Text id={`txtPaymentRefundAmount${String(refund.refundId)}`}>{moneyText(refund.amount, header.currency)}</Text>
-                        <Text id={`txtPaymentRefundKind${String(refund.refundId)}`} tone="muted">{refund.kindName}</Text>
-                      </Row>
-                      <Text id={`txtPaymentRefundReason${String(refund.refundId)}`} tone="muted">{`${refund.reason} - ${formatUtcDateTime(refund.createdAt)}${refund.approvedByName ? ` By ${refund.approvedByName}` : ''}`}</Text>
-                      <Show when={refund.failureCode}>
-                        <Text id={`txtPaymentRefundFailure${String(refund.refundId)}`} tone="danger">{STORE_REFUND_FAILURE_LABEL[refund.failureCode ?? 0] ?? '-'}</Text>
-                      </Show>
-                      <Show when={refund.gatewayRefundReference}>
-                        <Text id={`txtPaymentRefundReference${String(refund.refundId)}`} tone="muted" breakWords>{`Provider Reference: ${refund.gatewayRefundReference ?? ''}`}</Text>
-                      </Show>
-                      <Show when={refund.nextRetryAt}>
-                        <Text id={`txtPaymentRefundRetry${String(refund.refundId)}`} tone="muted">{`Next Try On ${formatUtcDateTime(refund.nextRetryAt)} (Tried ${String(refund.attemptCount)} Times)`}</Text>
-                      </Show>
-                      <Show when={handOpen}>
-                        <Row gap={2} wrap>
-                          <Show when={refund.status === STORE_REFUND_STATUS.failed}>
-                            <Button id={`btnRetryPaymentRefund${String(refund.refundId)}`} size="sm" variant="outline" startIcon={<Icon as={RefreshCw} />} loading={retry.isPending} onClick={() => { sendAgain(refund) }}>Send Again</Button>
-                          </Show>
-                          <Button id={`btnMarkPaymentRefundDone${String(refund.refundId)}`} size="sm" variant="primary" onClick={() => { setClosing({ refundId: refund.refundId, refundNumber: refund.refundNumber }) }}>Mark Refund Done</Button>
-                        </Row>
-                      </Show>
-                    </Stack>
-                  </SecondaryCard>
-                )
-              })}
-            </Stack>
+              <DataTable id="tblPaymentRefunds" level="secondary" columns={refundColumns} initiallyHidden={['reference']} data={payment.refunds} getRowId={(row) => String(row.refundId)} searchable={false} hidePrint initialPageSize={100} emptyTitle="No Refunds" emptyDescription="No refund was requested for this payment." />
             </OrderSectionCard>
             <OrderSectionCard id="cardPaymentEvents" icon={ClipboardList} title="Gateway Events">
-            <Stack gap={1}>
-              <Show when={payment.events.length === 0}>
-                <Text id="txtPaymentNoEvents" tone="muted">The payment provider has not sent any event yet.</Text>
-              </Show>
-              {payment.events.map((event) => (
-                <Text key={event.eventId} id={`txtPaymentEvent${String(event.eventId)}`} tone="muted">
-                  {`${event.gatewayStatusName} - ${event.outcomeName} - ${formatUtcDateTime(event.receivedAt)}${event.receivedCount > 1 ? ` (Received ${String(event.receivedCount)} Times)` : ''}${event.amount === null ? '' : ` - ${moneyText(event.amount, header.currency)}`}`}
-                </Text>
-              ))}
-            </Stack>
+              <DataTable id="tblPaymentEvents" level="secondary" columns={eventColumns} data={payment.events} getRowId={(row) => String(row.eventId)} searchable={false} hidePrint initialPageSize={100} emptyTitle="No Events" emptyDescription="The payment provider has not sent any event yet." />
             </OrderSectionCard>
             <OrderSectionCard id="cardPaymentHistory" icon={History} title="History">
-            <Stack gap={1}>
-              {payment.history.map((step) => (
-                <Text key={step.historyId} id={`txtPaymentHistory${String(step.historyId)}`} tone="muted">
-                  {`${step.refundId === null ? (STORE_ATTEMPT_STATUS_VIEW[step.toStatus]?.label ?? '-') : (STORE_REFUND_STATUS_VIEW[step.toStatus]?.label ?? '-')}${step.refundId === null ? '' : ' (Refund)'} On ${formatUtcDateTime(step.changedAt)}${step.note ? ` - ${step.note}` : ''}`}
-                </Text>
-              ))}
-            </Stack>
+              <DataTable id="tblPaymentHistory" level="secondary" columns={historyColumns} data={payment.history} getRowId={(row) => String(row.historyId)} searchable={false} hidePrint initialPageSize={100} emptyTitle="No History" emptyDescription="This payment has no history yet." />
             </OrderSectionCard>
           </Stack>
         ) : null}

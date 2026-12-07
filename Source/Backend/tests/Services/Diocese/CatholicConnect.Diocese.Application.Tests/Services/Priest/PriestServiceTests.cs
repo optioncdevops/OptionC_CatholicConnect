@@ -88,6 +88,27 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.Priest
         }
 
         [Fact]
+        public async Task GetPriestByIdAsync_Found_KeepsTheParishPriestFlagsAsRead()
+        {
+            _repository.Detail = new PriestDetailResult
+            {
+                Priest = new PriestResult { Id = 5, IsParishPriest = true },
+                History =
+                [
+                    new PriestHistoryResult { DateFrom = new DateTime(2020, 1, 15), DateTo = new DateTime(2022, 4, 16), IsParishPriest = false },
+                    new PriestHistoryResult { DateFrom = new DateTime(2022, 4, 16), IsParishPriest = true }
+                ]
+            };
+
+            var result = await Service().GetPriestByIdAsync(5);
+
+            var detail = Assert.IsType<PriestDetailResult>(result.ResultData);
+            Assert.True(detail.Priest.IsParishPriest);
+            Assert.False(detail.History[0].IsParishPriest);
+            Assert.True(detail.History[1].IsParishPriest);
+        }
+
+        [Fact]
         public async Task GetPriestByIdAsync_NotFound_ReturnsNotFound()
         {
             var result = await Service().GetPriestByIdAsync(5);
@@ -146,6 +167,22 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.Priest
             Assert.Equal(ErrorCodes.Created, result.StatusCode);
             Assert.Equal(ErrorMessages.SavedSuccessfully, result.StatusMessage);
             Assert.Equal(42, result.ResultData);
+        }
+
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public async Task AddPriestAsync_ParishPriestFlag_IsPassedAsGiven(bool isParishPriest)
+        {
+            await Service().AddPriestAsync(new PriestDTO { RoleId = PriestLimits.PastorRoleId, ParishId = 7, IsParishPriest = isParishPriest });
+
+            Assert.Equal(isParishPriest, _repository.LastAdded?.IsParishPriest);
+        }
+
+        [Fact]
+        public void PriestDTO_ParishPriestFlag_DefaultsToTrue()
+        {
+            Assert.True(new PriestDTO().IsParishPriest);
         }
 
         [Fact]
@@ -380,7 +417,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.Priest
         public async Task GetSignatureAsync_FileStored_ReturnsTheFileFromTheSignatureFolder()
         {
             _repository.FileNames = new PriestFileNamesResult { SignatureFileName = "s1.png" };
-            _files.Files[$"{DioceseFilePaths.PriestSignatureFolder}/s1.png"] = _png;
+            _files.Files[$"{DPCommonFilePaths.UserSignatureFolder}/s1.png"] = _png;
 
             var result = await Service().GetSignatureAsync(5);
 
@@ -493,7 +530,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.Priest
             var result = await Service().SaveSignatureAsync(new PriestSignatureDTO { Id = 5, Image = Image("sign.jpg") });
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
-            Assert.True(_files.Files.ContainsKey($"{DioceseFilePaths.PriestSignatureFolder}/{_repository.LastStoredName}"));
+            Assert.True(_files.Files.ContainsKey($"{DPCommonFilePaths.UserSignatureFolder}/{_repository.LastStoredName}"));
             Assert.EndsWith(".jpg", _repository.LastStoredName, StringComparison.Ordinal);
         }
 
@@ -535,7 +572,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.Priest
 
             await Service().SaveSignatureAsync(new PriestSignatureDTO { Id = 5, Image = Image("sign.png") });
 
-            Assert.Equal([$"{DioceseFilePaths.PriestSignatureFolder}/old-sign.png"], _files.Deleted);
+            Assert.Equal([$"{DPCommonFilePaths.UserSignatureFolder}/old-sign.png"], _files.Deleted);
         }
 
         [Fact]
@@ -594,7 +631,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.Priest
         public async Task DeleteSignatureAsync_SignatureExists_ClearsItAndRemovesTheFile()
         {
             _repository.FileOutcome = new PriestFileOutcomeResult { Result = 1, PreviousFileName = "s.png" };
-            _files.Files[$"{DioceseFilePaths.PriestSignatureFolder}/s.png"] = _png;
+            _files.Files[$"{DPCommonFilePaths.UserSignatureFolder}/s.png"] = _png;
 
             var result = await Service().DeleteSignatureAsync(5);
 

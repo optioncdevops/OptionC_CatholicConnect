@@ -262,6 +262,27 @@ namespace CatholicConnect.DPCommon.Application.Constants
         /// <summary>The person identifier is missing.</summary>
         public const string PersonInvalid = "The Selected Person Is Not Valid.";
 
+        /// <summary>The signature was stored.</summary>
+        public const string SignatureUploaded = "Signature Uploaded Successfully.";
+
+        /// <summary>The signature was removed.</summary>
+        public const string SignatureRemoved = "Signature Removed Successfully.";
+
+        /// <summary>The signature upload has no file.</summary>
+        public const string SignatureRequired = "A Signature Image Is Required.";
+
+        /// <summary>The signature image is larger than the limit.</summary>
+        public const string SignatureTooLarge = "Signature Must Be 1 MB Or Smaller.";
+
+        /// <summary>The signature image is not a PNG or JPEG image.</summary>
+        public const string SignatureInvalidType = "Signature Must Be A PNG Or JPEG Image.";
+
+        /// <summary>A Member (role 10) asked for an own signature; members never have one.</summary>
+        public const string SignatureNotForMembers = "A Member Cannot Have A Signature.";
+
+        /// <summary>The account identifier of a signature upload is missing.</summary>
+        public const string SignatureUserInvalid = "The Selected User Is Not Valid.";
+
         /// <summary>Congregations: the congregation of the Add Congregation dialog is missing.</summary>
         public const string CongregationRequired = "Congregation Is Required.";
 
@@ -1011,6 +1032,159 @@ namespace CatholicConnect.DPCommon.Application.Constants
 
         /// <summary>The CFR launch cannot run because the CfrSync section of appsettings is incomplete.</summary>
         public const string CfrLaunchNotConfigured = "CFR Launch Is Not Configured.";
+
+        /// <summary>Institutions: the name is missing.</summary>
+        public const string InstitutionNameRequired = "Name Is Required.";
+
+        /// <summary>Institutions: the name is longer than the column.</summary>
+        public const string InstitutionNameTooLong = "Name Must Be 200 Characters Or Fewer.";
+
+        /// <summary>Institutions: the code is longer than the column.</summary>
+        public const string InstitutionCodeTooLong = "Code Must Be 20 Characters Or Fewer.";
+
+        /// <summary>Institutions: no type is chosen.</summary>
+        public const string InstitutionTypeRequired = "Type Is Required.";
+
+        /// <summary>Institutions: the type is not an active type (institution -6, import -6).</summary>
+        public const string InstitutionTypeInvalid = "The Selected Type Is Not Valid.";
+
+        /// <summary>Institutions: the owner kind is not Diocese or Independent Catholic (validator, institution -3 on insert, import -3).</summary>
+        public const string InstitutionOwnerInvalid = "Owned By Must Be Diocese Or Independent Catholic.";
+
+        /// <summary>Institutions: the diocese does not own the institution (institution -3, supporting parish -3; decision IN6).</summary>
+        public const string InstitutionNotOwned = "This Institution Is Owned By A Parish Or A Congregation And Can Only Be Viewed.";
+
+        /// <summary>Institutions: the parish is not a live parish of the diocese (institution -5, supporting parish -5).</summary>
+        public const string InstitutionParishInvalid = "The Selected Parish Is Not Valid For This Diocese.";
+
+        /// <summary>Institutions: an Independent Catholic institution has no recognition date (validator, institution -8, import -8).</summary>
+        public const string InstitutionRecognitionRequired = "Catholic Recognition On Is Required For An Independent Catholic Institution.";
+
+        /// <summary>Institutions: the established date is in the future.</summary>
+        public const string InstitutionEstablishedOnInFuture = "Established On Cannot Be In The Future.";
+
+        /// <summary>Institutions: the recognition date is in the future.</summary>
+        public const string InstitutionRecognitionOnInFuture = "Catholic Recognition On Cannot Be In The Future.";
+
+        /// <summary>Institutions: an Admin e-mail without the Admin's names (validator, institution -10, import -10).</summary>
+        public const string InstitutionAdminNameRequired = "Admin First Name And Last Name Are Required When An Admin Email Is Given.";
+
+        /// <summary>Institutions: an Admin name is longer than the column.</summary>
+        public const string InstitutionAdminNameTooLong = "Admin Name Must Be 100 Characters Or Fewer.";
+
+        /// <summary>Institutions: a live institution of the diocese has the name (institution -99, import -99).</summary>
+        public const string InstitutionNameExists = "An Institution With This Name Already Exists In This Diocese.";
+
+        /// <summary>Institutions: the institution has current staff other than its Admin (institution -4).</summary>
+        public const string InstitutionHasStaff = "This Institution Has Current Staff And Cannot Be Deleted. Close It Instead.";
+
+        /// <summary>Institutions: the closing date is before the established date (institution -7).</summary>
+        public const string InstitutionClosedBeforeEstablished = "Closed On Cannot Be Before Established On.";
+
+        /// <summary>Institutions: close of a closed institution (institution -9 on close).</summary>
+        public const string InstitutionAlreadyClosed = "This Institution Is Already Closed.";
+
+        /// <summary>Institutions: reopen of an open institution (institution -9 on reopen).</summary>
+        public const string InstitutionNotClosed = "This Institution Is Not Closed.";
+
+        /// <summary>Institutions: the closing date is missing.</summary>
+        public const string InstitutionClosedOnRequired = "Closed On Is Required.";
+
+        /// <summary>Institutions: the closing date is in the future.</summary>
+        public const string InstitutionClosedOnInFuture = "Closed On Cannot Be In The Future.";
+
+        /// <summary>Institutions: the closing reason is longer than the column.</summary>
+        public const string InstitutionClosedReasonTooLong = "Reason Must Be 500 Characters Or Fewer.";
+
+        /// <summary>Institutions: the close was done.</summary>
+        public const string InstitutionClosed = "Closed Successfully.";
+
+        /// <summary>Institutions: the reopen was done.</summary>
+        public const string InstitutionReopened = "Reopened Successfully.";
+
+        /// <summary>Institutions: the similar-name check got no name.</summary>
+        public const string InstitutionSimilarNameRequired = "Name Is Required.";
+
+        /// <summary>Supporting parishes: the start date is missing.</summary>
+        public const string SupportStartedOnRequired = "Started On Is Required.";
+
+        /// <summary>Supporting parishes: the start date is in the future.</summary>
+        public const string SupportStartedOnInFuture = "Started On Cannot Be In The Future.";
+
+        /// <summary>Supporting parishes: the end date is missing.</summary>
+        public const string SupportEndedOnRequired = "Ended On Is Required.";
+
+        /// <summary>Supporting parishes: the end date is in the future.</summary>
+        public const string SupportEndedOnInFuture = "Ended On Cannot Be In The Future.";
+
+        /// <summary>Supporting parishes: the end date is before the start date (supporting parish -7).</summary>
+        public const string SupportEndedBeforeStarted = "Ended On Cannot Be Before Started On.";
+
+        /// <summary>Supporting parishes: the notes are longer than the column.</summary>
+        public const string SupportNotesTooLong = "Notes Must Be 500 Characters Or Fewer.";
+
+        /// <summary>Supporting parishes: the parish owns the institution (supporting parish -6).</summary>
+        public const string SupportingParishIsOwner = "The Owner Parish Cannot Be A Supporting Parish.";
+
+        /// <summary>Supporting parishes: an open link to the parish exists (supporting parish -99).</summary>
+        public const string SupportingParishExists = "This Parish Already Supports This Institution.";
+
+        /// <summary>Supporting parishes: the end was done.</summary>
+        public const string SupportEnded = "Ended Successfully.";
+
+        /// <summary>Institutions import: no file was sent.</summary>
+        public const string ImportFileRequired = "File Is Required.";
+
+        /// <summary>Institutions import: the file is empty.</summary>
+        public const string ImportFileEmpty = "File Is Empty.";
+
+        /// <summary>Institutions import: the file is larger than InstitutionImportLimits.MaxFileBytes.</summary>
+        public const string ImportFileTooLarge = "File Must Be At Most 2 MB.";
+
+        /// <summary>Institutions import: the file is not an .xlsx workbook.</summary>
+        public const string ImportFileType = "File Must Be An Excel Workbook (.xlsx).";
+
+        /// <summary>Institutions import: the workbook cannot be read.</summary>
+        public const string ImportFileInvalid = "File Is Not A Valid Excel Workbook.";
+
+        /// <summary>Institutions import: more than InstitutionImportLimits.MaxDataRows rows.</summary>
+        public const string ImportTooManyRows = "The File Has More Than 1,000 Rows.";
+
+        /// <summary>Institutions import: no data row.</summary>
+        public const string ImportNoRows = "The File Has No Data Rows.";
+
+        /// <summary>Institutions import: a date cell is not a date.</summary>
+        public const string ImportDateInvalid = "Date Must Be A Valid Date In The Format yyyy-MM-dd.";
+
+        /// <summary>Institutions import: the owner cell is empty.</summary>
+        public const string ImportOwnedByRequired = "Owned By Is Required.";
+
+        /// <summary>Institutions import: the parish name is not one live parish of the diocese (import -5).</summary>
+        public const string ImportParishUnknown = "The Parish Is Not One Parish Of This Diocese.";
+
+        /// <summary>Institutions import: the type name is not an active type (import -6).</summary>
+        public const string ImportTypeUnknown = "The Type Is Not In The Type List.";
+
+        /// <summary>Institutions import: a similar name exists in the diocese (warning -50).</summary>
+        public const string ImportSimilarName = "A Similar Name Exists In This Diocese. The Row Will Be Imported.";
+
+        /// <summary>Institutions import: more messages than InstitutionImportLimits.MaxListedMessages.</summary>
+        public const string ImportMessagesCapped = "Only The First 200 Messages Are Listed.";
+
+        /// <summary>Institutions import: the check found no error.</summary>
+        public const string ImportValidated = "Data Validated Successfully.";
+
+        /// <summary>Institutions import: the check found errors.</summary>
+        public const string ImportValidatedWithErrors = "Data Validated With Errors.";
+
+        /// <summary>Institutions import: no row can be saved.</summary>
+        public const string ImportNothingToSave = "No Row Can Be Imported. Correct The File And Upload It Again.";
+
+        /// <summary>Institutions import: the valid rows were saved.</summary>
+        public const string ImportSaved = "Imported Successfully.";
+
+        /// <summary>Institutions import: a heading is wrong ({0} the column letter, {1} the heading expected).</summary>
+        public static readonly CompositeFormat ImportHeadingWrong = CompositeFormat.Parse("Heading Of Column {0} Must Be {1}.");
     }
 
     /// <summary>
@@ -1113,6 +1287,21 @@ namespace CatholicConnect.DPCommon.Application.Constants
 
         /// <summary>Log text: a stale photo file could not be removed.</summary>
         public const string ReligiousPhotoCleanupFailed = "The religious person photo file {FileName} could not be removed";
+
+        /// <summary>Log text: a signature could not be read.</summary>
+        public const string GetUserSignatureFailed = "Error while reading the signature of account {Id} (scope {Scope}) for user {UserId}";
+
+        /// <summary>Log text: the stored signature file is missing.</summary>
+        public const string UserSignatureMissing = "The signature file {FileName} of account {Id} is missing from the file folder";
+
+        /// <summary>Log text: a signature could not be stored.</summary>
+        public const string SaveUserSignatureFailed = "Error while uploading the signature of account {Id} (scope {Scope}) by user {UserId}";
+
+        /// <summary>Log text: a signature could not be removed.</summary>
+        public const string RemoveUserSignatureFailed = "Error while removing the signature of account {Id} (scope {Scope}) by user {UserId}";
+
+        /// <summary>Log text: a stale signature file could not be removed.</summary>
+        public const string UserSignatureCleanupFailed = "The signature file {FileName} could not be removed";
 
         /// <summary>Log text: the congregations of a diocese could not be read.</summary>
         public const string GetCongregationsFailed = "Error while reading the congregations of type {CongregationType} of diocese {DioceseId}";
@@ -1476,6 +1665,57 @@ namespace CatholicConnect.DPCommon.Application.Constants
 
         /// <summary>Log text: a stale circular file could not be removed.</summary>
         public const string CircularFileCleanupFailed = "The circular file {FileName} could not be removed";
+
+        /// <summary>Log text: GetInstitutionsFailed (an exception was caught).</summary>
+        public const string GetInstitutionsFailed = "Error while reading the institutions of diocese {DioceseId}";
+
+        /// <summary>Log text: GetInstitutionFailed (an exception was caught).</summary>
+        public const string GetInstitutionFailed = "Error while reading institution {Id} of diocese {DioceseId}";
+
+        /// <summary>Log text: GetInstitutionOptionsFailed (an exception was caught).</summary>
+        public const string GetInstitutionOptionsFailed = "Error while reading the institution options of diocese {DioceseId}";
+
+        /// <summary>Log text: GetSimilarInstitutionsFailed (an exception was caught).</summary>
+        public const string GetSimilarInstitutionsFailed = "Error while reading the similar institution names of diocese {DioceseId}";
+
+        /// <summary>Log text: GetInstitutionAdministratorsFailed (an exception was caught).</summary>
+        public const string GetInstitutionAdministratorsFailed = "Error while reading the administrators of institution {Id} of diocese {DioceseId}";
+
+        /// <summary>Log text: SaveInstitutionFailed (an exception was caught).</summary>
+        public const string SaveInstitutionFailed = "Error while saving an institution of diocese {DioceseId} by user {UserId}";
+
+        /// <summary>Log text: UpdateInstitutionFailed (an exception was caught).</summary>
+        public const string UpdateInstitutionFailed = "Error while updating institution {Id} by user {UserId}";
+
+        /// <summary>Log text: CloseInstitutionFailed (an exception was caught).</summary>
+        public const string CloseInstitutionFailed = "Error while closing institution {Id} by user {UserId}";
+
+        /// <summary>Log text: ReopenInstitutionFailed (an exception was caught).</summary>
+        public const string ReopenInstitutionFailed = "Error while reopening institution {Id} by user {UserId}";
+
+        /// <summary>Log text: DeleteInstitutionFailed (an exception was caught).</summary>
+        public const string DeleteInstitutionFailed = "Error while deleting institution {Id} by user {UserId}";
+
+        /// <summary>Log text: GetSupportingParishesFailed (an exception was caught).</summary>
+        public const string GetSupportingParishesFailed = "Error while reading the supporting parishes of institution {InstitutionId}";
+
+        /// <summary>Log text: SaveSupportingParishFailed (an exception was caught).</summary>
+        public const string SaveSupportingParishFailed = "Error while saving a supporting parish of institution {InstitutionId} by user {UserId}";
+
+        /// <summary>Log text: EndSupportingParishFailed (an exception was caught).</summary>
+        public const string EndSupportingParishFailed = "Error while ending supporting parish link {Id} by user {UserId}";
+
+        /// <summary>Log text: DeleteSupportingParishFailed (an exception was caught).</summary>
+        public const string DeleteSupportingParishFailed = "Error while deleting supporting parish link {Id} by user {UserId}";
+
+        /// <summary>Log text: InstitutionImportTemplateFailed (an exception was caught).</summary>
+        public const string InstitutionImportTemplateFailed = "Error while building the institutions import template of diocese {DioceseId}";
+
+        /// <summary>Log text: InstitutionImportValidateFailed (an exception was caught).</summary>
+        public const string InstitutionImportValidateFailed = "Error while checking an institutions import of diocese {DioceseId}";
+
+        /// <summary>Log text: InstitutionImportCommitFailed (an exception was caught).</summary>
+        public const string InstitutionImportCommitFailed = "Error while saving an institutions import of diocese {DioceseId} by user {UserId}";
     }
 
     /// <summary>
@@ -1486,6 +1726,10 @@ namespace CatholicConnect.DPCommon.Application.Constants
     {
         /// <summary>The photos of the religious people (server-chosen file names).</summary>
         public const string PeoplePhotoFolder = "People/Photos";
+
+        /// <summary>The signatures of the sign-in accounts (dbo.UserDetails.SignatureFileName, script 691; server-chosen file names). The Parish API reads them for the
+        /// certificates and the Report API reads them through its read-only access to this folder.</summary>
+        public const string UserSignatureFolder = "Users/Signatures";
 
         /// <summary>The documents of the congregations present in a diocese (server-chosen file names; README 5.3).</summary>
         public const string CongregationDocumentFolder = "Congregations/Documents";

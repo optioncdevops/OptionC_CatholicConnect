@@ -43,7 +43,7 @@ Generated from the item lists of the inventories in `Inventory/` (one row per le
 | E-A.37 | Registration summary with participant questions per ticket (`registration-summary`). | 5 | Build | Tested | `event-acutis` `/checkout`: one attendee block per ticket with the form's questions (P5-10) |
 | E-A.38 | Registration confirmation, payment modal, payment-return handler (`registration-confirmation`). | 5 | Build | Migrated | `event-acutis` `/booking-confirmation`; Pay Now calls `ParticipantBooking/StartPayment` (MattMoney payment window, `/payment-return` hands the result to `CompletePayment`; 2026-11-18) |
 | E-A.39 | Participant sign-in (`participant-login`). | 5 | Build | Tested | `event-acutis` `/sign-in` on `ParticipantAccount/SignIn` (Participant JWT scheme, P5-1, P5-4) |
-| E-A.40 | Participant sign-up with e-mail OTP (`user-registration`). | 5 | Build | Tested | `event-acutis` `/sign-up`, `/verify-email` on `ParticipantAccount/{SignUp, SendVerificationCode, VerifyEmail}` (code on the server, not required while mail is off, P5-3) |
+| E-A.40 | Participant sign-up with e-mail OTP (`user-registration`). | 5 | Build | Tested | `event-acutis` `/sign-up`, `/verify-email` on `ParticipantAccount/{SignUp, SendVerificationCode, VerifyEmail}` (code on the server, not required while mail is off, P5-3; sign-up checks the built-in image captcha, `GetCaptcha`, 2026-12-03) |
 | E-A.41 | Find more events (`find-more-events`). | 5 | Build | Tested | `event-acutis` `/` (`FindEventsPage`) on `PublicEvent/GetEvents` |
 | E-A.42 | View my events and registrations, Zoom join (`View-My-Events`). | 5 | Build | Tested | `event-acutis` `/my-events` on `ParticipantBooking/{GetMyBookings, GetMyBookingById}`; the Zoom join link comes with phase 7 (EV7) |
 | E-A.43 | Edit my registration details (`edit-my-details`). | 5 | Build | Tested | `event-acutis` `/edit-my-details` on `ParticipantBooking/UpdateAttendees` (P5-12) |
@@ -108,7 +108,7 @@ Generated from the item lists of the inventories in `Inventory/` (one row per le
 | E-A.102 | `emsmake-notification-read` (no authorization). | 5 | Build | Tested | `ParticipantNotification/MarkNotificationRead` (only the participant's own) |
 | E-A.103 | `check-login` participant login and JWT (anonymous). | 5 | Build | Tested | `ParticipantAccount/SignIn` |
 | E-A.104 | `participant-update-password` (anonymous). | 5 | Build | Tested | `ParticipantAccount/ChangePassword` (current password required, P5-5) |
-| E-A.105 | `save-participant-registration` (anonymous). | 5 | Build | Tested | `ParticipantAccount/SignUp` (signs in at once) |
+| E-A.105 | `save-participant-registration` (anonymous). | 5 | Build | Tested | `ParticipantAccount/SignUp` (signs in at once; built-in image captcha checked first, 2026-12-03) |
 | E-A.106 | `verify-email` OTP mail (anonymous). | 5 | Build | Tested | `ParticipantAccount/SendVerificationCode` (hashed 6-digit code, never returned, P5-3) |
 | E-A.107 | `verify-otp` (anonymous). | 5 | Build | Tested | `ParticipantAccount/VerifyEmail` (checked on the server) |
 | E-A.108 | `confirmation-email` (anonymous). | 5 | Build | Tested | The booking mail: a fixed text to the participant, sent by `SaveBooking` through the mail service (off: logged, P5-17) |

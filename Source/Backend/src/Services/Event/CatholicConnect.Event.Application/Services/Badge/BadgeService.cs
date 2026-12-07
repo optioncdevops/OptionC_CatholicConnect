@@ -18,9 +18,9 @@ namespace CatholicConnect.Event.Application.Services.Badge
         /// Purpose: The people table of the Badges page.
         /// Request Flow: BadgeController.GetBadgePeople() -> BadgeService.GetBadgePeopleAsync() -> IBadgeRepository.GetBadgePeopleAsync().
         /// Validation Details: BadgePeopleQueryDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: An event of another parish (no header) answers NotFound with "No Record Found.".
+        /// Business Logic: An event of another parish (no header) answers NotFound with "No record found.".
         /// Repository Interaction: Calls IBadgeRepository.GetBadgePeopleAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the page; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the page; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="query">The event, paging, search, sort and role values.</param>
         /// <returns>ResultArgs containing the page.</returns>
@@ -60,9 +60,9 @@ namespace CatholicConnect.Event.Application.Services.Badge
         /// Purpose: The template picker and the Badge Templates page.
         /// Request Flow: BadgeController.GetBadgeTemplates() -> BadgeService.GetBadgeTemplatesAsync() -> IBadgeRepository.GetBadgeTemplatesAsync().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: An event of another parish (no header) answers NotFound with "No Record Found.".
+        /// Business Logic: An event of another parish (no header) answers NotFound with "No record found.".
         /// Repository Interaction: Calls IBadgeRepository.GetBadgeTemplatesAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the templates; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the templates; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="eventId">The event identifier.</param>
         /// <returns>ResultArgs containing the templates.</returns>
@@ -101,9 +101,9 @@ namespace CatholicConnect.Event.Application.Services.Badge
         /// Purpose: Show a template.
         /// Request Flow: BadgeController.GetBadgeTemplateById() -> BadgeService.GetBadgeTemplateByIdAsync() -> IBadgeRepository.GetBadgeTemplateByIdAsync().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: A template of another event, or of an event of another parish, answers NotFound with "No Record Found.".
+        /// Business Logic: A template of another event, or of an event of another parish, answers NotFound with "No record found.".
         /// Repository Interaction: Calls IBadgeRepository.GetBadgeTemplateByIdAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the template; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the template; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="eventId">The event identifier.</param>
         /// <param name="id">The template identifier.</param>
@@ -268,7 +268,7 @@ namespace CatholicConnect.Event.Application.Services.Badge
         /// Validation Details: BadgeTemplateDTOValidator ran before the action (title, text, colour, size, alignment, image type, signature and size); the request must carry a user.
         /// Business Logic: The row is written first and the image saved second under a server-chosen name (never the client's); a failed save removes the row; NotFound; Conflict for a title already used (-23).
         /// Repository Interaction: Calls IBadgeRepository.AddBadgeTemplateAsync() and, after a failed save, DeleteBadgeTemplateAsync().
-        /// Response Details: Created with "Saved Successfully." and the new id; UnAuthorized; NotFound; Conflict; InternalServerError (logged).
+        /// Response Details: Created with "Saved successfully." and the new id; UnAuthorized; NotFound; Conflict; InternalServerError (logged).
         /// </remarks>
         /// <param name="eventId">The event identifier.</param>
         /// <param name="input">The template and its optional image.</param>
@@ -393,7 +393,7 @@ namespace CatholicConnect.Event.Application.Services.Badge
         /// Purpose: The delete button of a template.
         /// Request Flow: BadgeController.DeleteBadgeTemplate() -> BadgeService.DeleteBadgeTemplateAsync() -> IBadgeRepository.DeleteBadgeTemplateAsync() and IFileHandlerService.DeleteFile().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: Success with "Deleted Successfully."; NotFound; Conflict for a system template (-24); the row is deleted first and the background file second, a failed file delete is logged, not shown.
+        /// Business Logic: Success with "Deleted successfully."; NotFound; Conflict for a system template (-24); the row is deleted first and the background file second, a failed file delete is logged, not shown.
         /// Repository Interaction: Calls IBadgeRepository.DeleteBadgeTemplateAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; InternalServerError (logged).
         /// </remarks>

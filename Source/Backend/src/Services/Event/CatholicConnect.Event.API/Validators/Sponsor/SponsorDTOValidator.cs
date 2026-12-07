@@ -14,7 +14,7 @@ namespace CatholicConnect.Event.API.Validators.Sponsor
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
             RuleFor(input => input.Name).NotEmpty().WithMessage(EventMessages.SponsorNameRequired).Must(name => name.Trim().Length <= SponsorLimits.NameMaxLength).WithMessage(EventMessages.SponsorNameTooLong).Matches(SponsorLimits.NamePattern).WithMessage(EventMessages.SponsorNameInvalid);
-            RuleFor(input => input.SponsorshipType).InclusiveBetween(SponsorLimits.SponsorshipTitle, SponsorLimits.SponsorshipAssociate).WithMessage(EventMessages.SponsorshipTypeInvalid);
+            RuleFor(input => input.SponsorshipType).GreaterThan(0).WithMessage(EventMessages.SponsorshipTypeInvalid);
             RuleFor(input => input.DonationType).InclusiveBetween(SponsorLimits.DonationAmount, SponsorLimits.DonationInKind).WithMessage(EventMessages.SponsorDonationTypeInvalid);
             RuleFor(input => input.Amount).NotNull().WithMessage(EventMessages.SponsorAmountInvalid).GreaterThan(0).WithMessage(EventMessages.SponsorAmountInvalid).LessThanOrEqualTo(SponsorLimits.AmountMax).WithMessage(EventMessages.SponsorAmountInvalid).When(input => input.DonationType == SponsorLimits.DonationAmount);
             RuleFor(input => input.ItemName).NotEmpty().WithMessage(EventMessages.SponsorItemNameRequired).Must(name => name is not null && name.Trim().Length <= SponsorLimits.ItemNameMaxLength).WithMessage(EventMessages.SponsorItemNameTooLong).When(input => input.DonationType == SponsorLimits.DonationInKind);

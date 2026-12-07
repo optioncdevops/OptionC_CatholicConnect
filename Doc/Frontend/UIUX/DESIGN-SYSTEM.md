@@ -75,13 +75,13 @@ Tailwind defaults: sm 640, md 768, lg 1024, xl 1280, 2xl 1536. Sidebar fixed fro
 | Forms | Form, FormSection, FormGrid, TextField (phone/zip masks), Textarea, NativeSelect, Select/MultiSelect (OptionPicker), TagInput, DateRange, FileUpload, RichTextEditor, Checkbox/Radio/Switch/Segmented | 36 px fields, error under the field with `role="alert"` |
 | Data | DataTable (server mode, sort, search, columns, fullscreen, CSV), RowActions, Pagination, PrintableTable | Actions column first |
 | Feedback | notify / ToastCard, Alert, EmptyState, Skeleton, Spinner/PageSpinner, ConfirmDialog, Modal | Toast = page title + API message (F-11) |
-| Display | Card (Primary, Secondary, Tertiary), Badge (7 tones), Avatar, Tabs, Stepper, Tooltip, InfoTip (info icon, tip opens to the right; not in event and donor), RichTextView, Charts (Bar, Area, Donut), MonthCalendar | Charts carry an `sr-only` data table |
+| Display | Card (Primary, Secondary, Tertiary), Badge (7 tones), Avatar, Tabs (rounded light tabs, purple active edge), ButtonNavbar (2026-12-01: a wrapping row of shared Buttons that switches a view or section, the chosen one white with a thick dark bar on its left edge, the others dark filled (primary 700) with white text, an optional icon at the end of the label in the gold accent colour, icon names chosen in code per page; CFR Sync, Data Acquisition, Liturgy Calendar and, in `diocese` and `parish-acutis`, every other page-level tab strip, which no longer uses `Tabs` except the Bishop's Message compare drawer), Stepper, Tooltip, InfoTip (info icon, tip opens to the right; not in event and donor), RichTextView, Charts (Bar, Area, Donut), MonthCalendar | Charts carry an `sr-only` data table |
 
 ## Light shell and page patterns (2026-11-18, pilot)
 - **Page area:** no outer card; the title, then white cards, sit on the page background. Horizontal padding 16 / 24 / 32 px (phone, tablet, desktop), 24 px vertical.
 - **Page heading:** `PageHeader`: 24 px semibold charcoal title, a 36 px gold rule under it, an optional one-line description (14 px secondary), actions and the required-field note on the right. No dark band. (Rules F-25 and F-28 were amended.)
 - **Sidebar:** white, a hairline right border, 16-px outline icons, section labels in small caps secondary text, the active item on lavender with a 3 px purple marker and primary-700 text, nested items indented under a hairline rule, a slim scrollbar; 256 px expanded, 72 px collapsed (tooltips), a 288 px drawer on a phone.
-- **Top bar:** white with a hairline border; the organization as a quiet outlined label with a lavender icon tile (it is a label, not a selector, because the app has no switching), the role badge, the theme switch and the account menu.
+- **Top bar:** white with a hairline border; the organization as plain bold text, its name only, with no card, border, icon tile or caption (owner instruction 2026-12-01; it shows only when the session has an organization, it is a label, not a selector), the role badge, the theme switch and the account menu.
 - **Cards:** 12 px radius, hairline border, `shadow-card` (one 1 px, 5 % shadow); secondary cards are a tinted block, tertiary a plain bordered tile.
 - **Welcome strip:** a white card with a soft gold cross tile, the greeting, a line, today's date and the season chip; about 76 px high.
 - **Charts:** dashed horizontal grid lines, rounded bars capped at 56 px, series colours from `--chart-N`.
@@ -103,7 +103,55 @@ Tailwind defaults: sm 640, md 768, lg 1024, xl 1280, 2xl 1536. Sidebar fixed fro
 - **Form section:** heading (16 px semibold, `h2`) over a rule, inside a card; the section is a labelled `group`. Fields use 14 to 15 px labels, 36 px controls, a 3-column grid from 1024 (4 for short fields), one column on a phone.
 - **Field messages:** an error is an icon plus text in danger-700 (danger-400 in dark), announced with `role="alert"` and linked with `aria-describedby`; a required field adds a hidden "(required)" and a visible asterisk (danger-700). A date field carries the hint "Format: MM/DD/YYYY".
 - **Read-only form:** values at full text contrast on the muted surface, default cursor, no asterisks, no required-field note, a "view-only" note at the top, Save hidden and Cancel kept.
-- **Sticky action bar:** Save and Cancel centred; the page keeps `scroll-padding-bottom: 6rem` so a focused field is never covered.
+- **Sticky action bar (in the card footer since 2026-12-01; no bar outside a card, second change the same day):** the bar goes to the footer of the card that holds the form, whatever the card is (form panel, primary or secondary card, page panel, data table or the last section); a Back-only page puts Back in the title band.  Save and Cancel centred, drawn by `Form` as the footer of the form card (inside the container, sticky to the bottom of the window while the card is on screen); the page keeps `scroll-padding-bottom: 6rem` so a focused field is never covered.
 
 ## Icons
 Font Awesome Free icons through `Icon` (`event-acutis` still lucide-react) (`xs` 14, `sm` 16, `md` 20, `lg` 24, `xl` 32). Navigation 20 px, inline 16 px. Icons are hidden from screen readers unless they carry meaning alone. One icon per concept across the app (**Proposed:** fix the dashboard repeats).
+
+## Dropdown with inline create
+
+**Preview:** in `Source/Frontend/diocese`, `npm run dev` and open `/preview/` shows the standard, no-permission, quick-create, dialog and link approaches on browser-local data (development-only, outside `src`, not in the build).
+
+**Status: available in the shared `Dropdown` / `FormSelect` (diocese, parish, parish-acutis, congregation, seminary); enabled in no page or module. Each dropdown adopts it later, on an explicit business decision.
+
+Off by default: without `allowCreate` the menu is exactly the standard one. When enabled, an "Add New {createLabel}" action (Plus icon) sits under a divider below the scrollable options, so the search box and the action stay visible while the list scrolls. With text typed and no exact match it reads `Add "text"`; with no match it also shows "No matching records found."; an exact match (ignoring case and extra spaces) hides the contextual action unless `createOnExactMatch` is set. While `loading` or after a `loadError` the menu shows that state and no action. Nothing is ever created by typing, Tab or leaving the field.
+
+| Prop | Default | Purpose |
+|---|---|---|
+| `allowCreate` | `false` | Turns the feature on |
+| `canCreate` | `false` | The caller's permission result |
+| `createLabel` | none | Names the record: "Add New {createLabel}" |
+| `onCreate(searchText)` | none | The consumer's creation workflow |
+| `createOnExactMatch` | `false` | Keep `Add "text"` when an option matches exactly |
+| `searchPlaceholder` | `Search...` | Placeholder of the search box |
+| `loading`, `loadError` | none | Show "Loading..." or the error text instead of the empty state |
+
+The action appears only when `allowCreate`, `canCreate` and `onCreate` are all set and the field is enabled and editable.
+
+```tsx
+// Standard usage (today)
+<FormSelect name="vicarGeneralId" options={options} placeholder="Select vicar general" />
+
+// Creation-enabled usage (documentation example, not used in any page)
+<FormSelect
+  name="masterId"
+  options={options}
+  placeholder="Select record"
+  allowCreate
+  canCreate={hasCreatePermission}
+  createLabel="Record"
+  onCreate={handleCreateRecord}
+/>
+```
+
+**Contract of `onCreate(searchText)`:** called once when the user activates the action (click, or Enter on it); the menu has closed and focus is back on the field; `searchText` is the typed text, trimmed with spaces collapsed ("" for the generic action). The component does nothing after the call.
+
+**The consumer is responsible for:**
+- **Permission:** compute `canCreate` (for example from `useFeatureAccess`); the API must enforce it too.
+- **Quick create:** validate the text, call the module's service, show the API message with `notify.result`, refetch the option list, then set the field value to the new id.
+- **Dialog create:** open the module's own dialog (prefilled from `searchText`), save through its service, close it, refetch the option list, then select the new id; Cancel leaves the field and the form unchanged. Render the dialog outside the page `<Form>` so its submit cannot reach the page form.
+- **Duplicates, validation, persistence, audit:** the API and the module's validator own them; keep what was typed when a save is refused.
+
+**Accessibility:** the action is a `role="option"` in the listbox, reached with the arrow keys (it is the last stop) and activated with Enter; `aria-activedescendant` follows it; the empty and loading states are `role="status"`, the load error `role="alert"`; the focus ring and light and dark colours come from the existing menu styles.
+
+**To enable it in a module:** add the four props to its `FormSelect`, write the creation workflow in that module (service, hook, dialog), follow the contract above, and note it in that service's `frontend.md`.

@@ -1,7 +1,8 @@
 import type { PageQuery } from '@app/api/unwrapEnvelope'
 import type { TableState } from '@app/components/dataTable'
-import type { Option } from '@app/components/form'
+import type { Option } from '@app/components/formControls'
 import type { BadgeTone } from '@app/components/ui'
+import { ApiError } from '@app/config/httpClient'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   Cheque, DonationEventOption, DonationFilterValues, DonationListFilter, DonationRow, DonorDonationsRouteState, DonorTypeId, InHandCategory, InHandDonation, InHandDonor,
@@ -210,3 +211,21 @@ export const toInHandInput = (values: InHandFormValues): InHandInput => {
 }
 
 //#endregion
+
+/** The labels of the payment statuses (`Donor.PaymentStatus`; 7 is "Pending"). */
+const PAYMENT_STATUS_LABELS: Readonly<Record<number, string>> = Object.freeze({
+  0: 'New', 1: 'Processing', 2: 'Rejected', 3: 'Funded', 4: 'Cancelled', 5: 'Reversal', 6: 'Disputed', 7: 'Pending',
+})
+
+/** The label of a payment status code, or `-`. */
+export const paymentStatusLabel = (statusId: number): string => PAYMENT_STATUS_LABELS[statusId] ?? '-'
+
+/** The label of a payment method type: 1 Credit Card, 2 eCheck. */
+export const methodTypeLabel = (methodType: number): string => (methodType === 2 ? 'eCheck' : methodType === 1 ? 'Credit Card' : '-')
+
+/** MattMoney's message carried by a refused void or refund (`resultData.providerMessage` of a 422), or `undefined`. */
+export const providerMessageFromError = (error: unknown): string | undefined => {
+  if (!(error instanceof ApiError) || typeof error.body !== 'object' || error.body === null || !('resultData' in error.body)) return undefined
+  const data = error.body.resultData
+  return typeof data === 'object' && data !== null && 'providerMessage' in data && typeof data.providerMessage === 'string' && data.providerMessage !== '' ? data.providerMessage : undefined
+}

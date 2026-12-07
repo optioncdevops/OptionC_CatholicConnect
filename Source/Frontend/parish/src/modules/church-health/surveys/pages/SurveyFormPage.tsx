@@ -87,7 +87,7 @@ export default function SurveyFormPage() {
         <FormSection id="sectionSurvey" title="Survey Details">
           <FormGrid>
             <FormTextField control={control} id="txtSurveyName" name="name" label="Survey Name" required autoFocus placeholder="Enter survey name" maxLength={SURVEY_FIELD_LIMITS.name} />
-            <FormSwitch control={control} id="chkSurveyActive" name="isActive" label="Active" description="Only an active survey can be answered." />
+            <FormSwitch fieldAligned control={control} id="chkSurveyActive" name="isActive" label="Active" description="Only an active survey can be answered." />
             <FormSpan>
               <FormTextarea control={control} id="txtaSurveyDescription" name="description" label="Description" placeholder="Enter description" rows={3} maxLength={SURVEY_FIELD_LIMITS.description} />
             </FormSpan>

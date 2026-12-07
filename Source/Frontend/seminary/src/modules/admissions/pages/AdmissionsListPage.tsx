@@ -1,11 +1,11 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
-import { Check, Eye, FileText, Plus, Send, Undo2 } from '@app/components/icons/fontAwesome'
+import { AlertTriangle, ArrowLeft, Check, CheckCircle2, Eye, FileText, List, Plus, Send, Undo2, UserCheck, UserPlus } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, Icon, Tabs } from '@app/components/ui'
+import { Alert, Badge, Button, ButtonNavbar, Icon } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { intToText } from '@app/utilities/valueConvert'
 import { useApplicationCounts, useApplications } from '../hooks/useAdmissions'
@@ -17,6 +17,15 @@ import { APPLICATION_STATUS } from '../validators/Admissions.validator'
 import { ListDecisions, type ListDecisionTarget } from './partials/ListDecisions'
 
 const PAGE_TITLE = 'Admissions'
+
+const ADMISSION_TAB_ICONS: Record<string, ReactNode> = {
+  All: <Icon as={List} />,
+  New: <Icon as={UserPlus} />,
+  'Missing Items': <Icon as={AlertTriangle} />,
+  Ready: <Icon as={CheckCircle2} />,
+  Accepted: <Icon as={UserCheck} />,
+  Returned: <Icon as={ArrowLeft} />,
+}
 
 /**
  * Admissions: the applications of the seminary, paged, sorted and searched on the server, by status (New, Missing Items, Ready, Accepted, Returned).
@@ -97,12 +106,12 @@ export default function AdmissionsListPage() {
         title={PAGE_TITLE}
         actions={<Button id="btnAddApplication" startIcon={<Icon as={Plus} />} onClick={() => { void navigate(ADMISSIONS_PATHS.add) }}>Add Application</Button>}
       />
-      <Tabs
-        id="tabsAdmissions"
+      <ButtonNavbar
+        id="navAdmissions"
+        ariaLabel="Choose Status"
         value={tab}
         onChange={handleTab}
-        wrap
-        items={ADMISSIONS_TABS.map((item) => ({ key: item.key, id: `tab${item.label.replace(' ', '')}`, label: tabLabelWithCount(item.label, counts?.[TAB_COUNT[item.key]]) }))}
+        items={ADMISSIONS_TABS.map((item) => ({ key: item.key, id: `tab${item.label.replace(' ', '')}`, label: tabLabelWithCount(item.label, counts?.[TAB_COUNT[item.key]]), icon: ADMISSION_TAB_ICONS[item.label] }))}
       />
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>

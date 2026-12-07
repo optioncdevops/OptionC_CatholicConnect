@@ -45,12 +45,12 @@ export function MovementReportTab({ pageTitle }: MovementReportTabProps) {
     { id: 'code', header: 'Item Code', accessorFn: (row) => row.code ?? '-' },
     { id: 'name', header: 'Item Name', accessorKey: 'name' },
     { id: 'category', header: 'Category', accessorKey: 'categoryName', enableSorting: false },
-    { id: 'opening', header: 'Opening Balance', accessorKey: 'openingBalance', enableSorting: false },
-    { id: 'receipts', header: 'Receipts', accessorKey: 'receipts', enableSorting: false },
-    { id: 'issues', header: 'Issues', accessorKey: 'issues', enableSorting: false },
+    { id: 'opening', header: 'Opening Stock', accessorKey: 'openingBalance', enableSorting: false },
+    { id: 'receipts', header: 'Stock Received', accessorKey: 'receipts', enableSorting: false },
+    { id: 'issues', header: 'Stock Issued', accessorKey: 'issues', enableSorting: false },
     { id: 'adjustments', header: 'Adjustments', accessorKey: 'adjustments', enableSorting: false },
     { id: 'reversals', header: 'Reversals', accessorKey: 'reversals', enableSorting: false },
-    { id: 'closing', header: 'Closing Balance', accessorKey: 'closingBalance' },
+    { id: 'closing', header: 'Closing Stock', accessorKey: 'closingBalance' },
   ], [])
   //#endregion
 
@@ -60,7 +60,7 @@ export function MovementReportTab({ pageTitle }: MovementReportTabProps) {
       <Show when={error ?? options.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error ?? options.error)}</Alert>
       </Show>
-      <Text id="txtMovementReportNote" tone="muted">Closing Balance = Opening Balance + Receipts - Issues + Adjustments + Reversals. Leave the dates empty for this month up to today.</Text>
+      <Text id="txtMovementReportNote" tone="muted">Closing Stock = Opening Stock + Stock Received - Stock Issued + Adjustments + Reversals. Sales and delivery dispatches count as stock issued; returns and delivery returns as stock received. Leave the dates empty for this month up to today.</Text>
       <FilterBar>
         <Select id="filterMovementReportCategory" label="Category" placeholder="All" value={filters.categoryId} onChange={(value) => { changeFilters({ categoryId: value ?? '' }) }} options={lookupOptions(options.data?.categories ?? [])} />
         <InputField id="dtpMovementReportFrom" label="From" type="date" placeholder="Select start date" value={filters.dateFrom} onChange={(e) => { changeFilters({ dateFrom: e.target.value }) }} />
@@ -70,12 +70,12 @@ export function MovementReportTab({ pageTitle }: MovementReportTabProps) {
         </FilterAction>
       </FilterBar>
       <Grid cols={3} gap={4}>
-        <StatCard label="Opening Balance" value={String(totals?.openingBalance ?? 0)} tone="info" />
-        <StatCard label="Receipts" value={String(totals?.receipts ?? 0)} tone="primary" />
-        <StatCard label="Issues" value={String(totals?.issues ?? 0)} tone="warning" />
+        <StatCard label="Opening Stock" value={String(totals?.openingBalance ?? 0)} tone="info" />
+        <StatCard label="Stock Received" value={String(totals?.receipts ?? 0)} tone="primary" />
+        <StatCard label="Stock Issued" value={String(totals?.issues ?? 0)} tone="warning" />
         <StatCard label="Adjustments" value={String(totals?.adjustments ?? 0)} tone="info" />
         <StatCard label="Reversals" value={String(totals?.reversals ?? 0)} tone="info" />
-        <StatCard label="Closing Balance" value={String(totals?.closingBalance ?? 0)} tone="primary" />
+        <StatCard label="Closing Stock" value={String(totals?.closingBalance ?? 0)} tone="primary" />
       </Grid>
       <DataTable
         id="tblMovementReport"

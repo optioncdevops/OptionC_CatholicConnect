@@ -11,6 +11,14 @@ const TONE: Record<AlertTone, { box: string; icon: ReactNode }> = {
   danger: { box: 'border-danger-500/40 bg-danger-50 text-danger-700 dark:bg-danger-700/15 dark:text-danger-400', icon: <AlertCircle className="size-5" aria-hidden /> },
 }
 
+/** The solid accent bar at the left edge of a compact alert. */
+const ACCENT: Record<AlertTone, string> = {
+  info: 'border-l-info-600',
+  success: 'border-l-success-600',
+  warning: 'border-l-warning-600',
+  danger: 'border-l-danger-600',
+}
+
 export interface AlertProps {
   tone?: AlertTone
   title?: string
@@ -18,14 +26,15 @@ export interface AlertProps {
   className?: string
 }
 
+/** A slim note: a small icon, the title and the text flowing on one line (wrapping when long), a solid accent bar at the left edge and tight padding. Every alert of the app has this look. */
 export function Alert({ tone = 'info', title, children, className }: AlertProps) {
   const { box, icon } = TONE[tone]
   return (
-    <div role={tone === 'danger' ? 'alert' : 'status'} className={cn('flex gap-3 rounded-lg border p-4 text-sm', box, className)}>
-      <span className="mt-0.5 shrink-0">{icon}</span>
-      <div className="min-w-0 space-y-1">
-        {title && <p className="font-semibold">{title}</p>}
-        {children && <div className="whitespace-pre-line opacity-90">{children}</div>}
+    <div role={tone === 'danger' ? 'alert' : 'status'} className={cn('flex items-start gap-2 rounded-md border border-l-4 px-3 py-1.5 text-sm', box, ACCENT[tone], className)}>
+      <span className="mt-0.5 shrink-0 [&>svg]:size-4">{icon}</span>
+      <div className="min-w-0">
+        {title && <span className="font-semibold">{title}{children ? <span className="mx-1.5 opacity-60" aria-hidden>·</span> : null}</span>}
+        {children && <span className="whitespace-pre-line opacity-90">{children}</span>}
       </div>
     </div>
   )

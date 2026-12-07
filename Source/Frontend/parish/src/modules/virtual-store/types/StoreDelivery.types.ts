@@ -314,9 +314,6 @@ export interface StoreDeliveryReturnFormValues {
 
 //#region Tabs
 
-/** The sub-tabs of the Delivery tab of the office. */
-export type StoreDeliverySubTab = 'queue' | 'zones' | 'report'
-
 /** What a delivery order can be moved by: the buttons of its dialog. */
 export type StoreDeliveryAction = 'pack' | 'ship' | 'outForDelivery' | 'delivered' | 'failed' | 'return'
 

@@ -19,7 +19,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StoreSalesReport
             return new StoreSalesReportService(_repository, _reports, user ?? TestUsers.SignedIn(), _logger);
         }
 
-        /// <summary>Each report answers Success with "Data Retrieved Successfully." and the repository data, and the query is passed on as given.</summary>
+        /// <summary>Each report answers Success with "Data retrieved successfully." and the repository data, and the query is passed on as given.</summary>
         /// <returns>A task.</returns>
         [Fact]
         public async Task Reports_ReturnTheRepositoryData()

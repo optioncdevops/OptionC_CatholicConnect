@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ArrowLeftRight, Plus, Printer, Trash2 } from '@app/components/icons/fontAwesome'
+import { Plus, Printer, Trash2 } from '@app/components/icons/fontAwesome'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -82,7 +82,6 @@ export default function BadgeTemplateListPage() {
             <EventMoreMenu
               id="menuBadgeTemplateMore"
               items={[
-                { key: 'chooseEvent', id: 'menuItemChooseAnotherEvent', label: 'Choose Another Event', icon: <Icon as={ArrowLeftRight} />, onSelect: () => { setParams({}) } },
                 { key: 'print', id: 'menuItemPrintBadges', label: 'Print Badges', icon: <Icon as={Printer} />, onSelect: () => { void navigate(badgeListPath(eventId ?? 0)) } },
               ]}
             />
@@ -116,7 +115,7 @@ export default function BadgeTemplateListPage() {
         id="dlgDeleteBadgeTemplate"
         open={toDelete !== null}
         title="Delete Badge Template"
-        message={toDelete ? `${toDelete.title} Will Be Deleted. This Cannot Be Undone.` : ''}
+        message={toDelete ? `${toDelete.title} will be deleted. This cannot be undone.` : ''}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

@@ -42,7 +42,7 @@ CLAUDE.md                                       working agreements and which sta
 | Report | 5088 | `/report` (in `src/Report`; no frontend app of its own, its reports are shown in `parish-acutis`) |
 | Seminary | 5089 | `/seminary` (the Seminary Portal; frontend app `seminary`, port 5189) |
 
-Next free port: 5090.
+Next free port: 5090 (5089 was planned for the Institution service, phase IN2, but the Seminary service uses it; IN2 needs another port).
 
 ## Data access
 

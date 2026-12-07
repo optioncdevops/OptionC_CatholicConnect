@@ -2,8 +2,8 @@ import { useRef, useState, type FormEvent } from 'react'
 import { ScanLine } from '@app/components/icons/fontAwesome'
 import { notify } from '@app/components/feedback'
 import { Form, TextField } from '@app/components/form'
-import { FilterAction, FilterBar } from '@app/components/layout'
-import { Button, PrimaryCard, Icon } from '@app/components/ui'
+import { FilterBar, Row } from '@app/components/layout'
+import { Button, Icon } from '@app/components/ui'
 import { useScanCheckIn } from '../../hooks/useCheckIn'
 import type { CheckInAttendee } from '../../types/CheckIn.types'
 import { CHECK_IN_FIELD_LIMITS, validateAttendeeCode } from '../../validators/CheckIn.validator'
@@ -18,7 +18,7 @@ export interface CheckInScanBoxProps {
 }
 
 /**
- * The scan box: a keyboard-wedge scanner types the code and presses Enter (the form submits), or the person types it and presses Check In. The
+ * The scan box (a part of the Check-In card, above its list): a keyboard-wedge scanner types the code and presses Enter (the form submits), or the person types it and presses Check In. The
  * API's message is shown unchanged; on success the box is cleared and focused again for the next code.
  */
 export function CheckInScanBox({ pageTitle, eventId, onCheckedIn }: CheckInScanBoxProps) {
@@ -64,26 +64,27 @@ export function CheckInScanBox({ pageTitle, eventId, onCheckedIn }: CheckInScanB
 
   //#region Render
   return (
-    <PrimaryCard title="Scan Ticket">
+    <>
       <Form id="formCheckInScan" onSubmit={submit}>
         <FilterBar>
           <TextField
             ref={inputRef}
             id="txtAttendeeCode"
             label="Scan Or Enter Ticket Code"
-            placeholder="Enter ticket code"
+            hideLabel
+            placeholder="Scan Or Enter Ticket Code"
             autoFocus
             autoComplete="off"
             maxLength={CHECK_IN_FIELD_LIMITS.attendeeCode}
             value={code}
             onChange={(e) => { setCode(e.target.value) }}
           />
-          <FilterAction>
+          <Row>
             <Button id="btnCheckIn" type="submit" variant="primary" startIcon={<Icon as={ScanLine} />} loading={scan.isPending}>Check In</Button>
-          </FilterAction>
+          </Row>
         </FilterBar>
       </Form>
-    </PrimaryCard>
+    </>
   )
   //#endregion
 }

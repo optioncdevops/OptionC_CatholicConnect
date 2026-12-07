@@ -65,6 +65,7 @@ export const PARISH_MESSAGES = Object.freeze({
   passwordWeak: 'Password Must Contain An Upper-Case Letter, A Lower-Case Letter, A Digit And A Special Character.',
   passwordMismatch: 'Password And Confirm Password Do Not Match.',
   clergyDuplicate: 'A Priest Can Be Chosen Only Once.',
+  parishPriestInPastors: 'The Parish Priest Cannot Also Be One Of The Pastors.',
 } as const)
 
 const ZIP_PATTERN = /^\d{5}(-\d{4})?$/
@@ -102,6 +103,7 @@ export const parishSchema = (isNew: boolean) =>
       vicariateId: z.string(),
       landmark: z.string().trim().max(PARISH_FIELD_LIMITS.landmark, PARISH_MESSAGES.landmarkTooLong),
       pastorId: z.string(),
+      pastorIds: z.array(z.string()),
       associatePastorIds: z.array(z.string()),
       assistantPastorIds: z.array(z.string()),
       adminFirstName: isNew ? z.string().trim().min(1, PARISH_MESSAGES.adminFirstNameRequired).max(PARISH_FIELD_LIMITS.adminName, PARISH_MESSAGES.adminFirstNameInvalid).regex(PERSON_NAME_PATTERN, PARISH_MESSAGES.adminFirstNameInvalid) : z.string(),
@@ -119,7 +121,8 @@ export const parishSchema = (isNew: boolean) =>
         else if (!PASSWORD_STRENGTH_PATTERN.test(v.adminPassword)) ctx.addIssue({ code: 'custom', path: ['adminPassword'], message: PARISH_MESSAGES.passwordWeak })
         if (v.adminPassword !== v.adminConfirmPassword) ctx.addIssue({ code: 'custom', path: ['adminConfirmPassword'], message: PARISH_MESSAGES.passwordMismatch })
       }
-      const chosen = [v.pastorId, ...v.associatePastorIds, ...v.assistantPastorIds].filter((id) => id !== '')
+      if (v.pastorId !== '' && v.pastorIds.includes(v.pastorId)) ctx.addIssue({ code: 'custom', path: ['pastorIds'], message: PARISH_MESSAGES.parishPriestInPastors })
+      const chosen = [v.pastorId, ...v.pastorIds, ...v.associatePastorIds, ...v.assistantPastorIds].filter((id) => id !== '')
       if (new Set(chosen).size !== chosen.length) ctx.addIssue({ code: 'custom', path: ['assistantPastorIds'], message: PARISH_MESSAGES.clergyDuplicate })
     })
 
@@ -144,5 +147,26 @@ export const validateParishImportFile = (file: File | undefined): string | undef
   if (!allowed.includes(extensionOf(file.name))) return PARISH_IMPORT_MESSAGES.fileType
   if (file.size === 0) return PARISH_IMPORT_MESSAGES.fileEmpty
   if (file.size > megabytesToBytes(PARISH_IMPORT_LIMITS.maxSizeMb)) return PARISH_IMPORT_MESSAGES.fileSize
+  return undefined
+}
+
+/** The logo rules of the API (the same image rules as the pastor photo, `DioceseImageDTOValidator`): a PNG or JPEG of at most 1 MB. */
+export const PARISH_LOGO_LIMITS = Object.freeze({ maxSizeMb: 1, extensions: ['png', 'jpg', 'jpeg'] } as const)
+
+/** The texts of the logo check: Title Case sentences that name the field. */
+export const PARISH_LOGO_MESSAGES = Object.freeze({
+  logoRequired: 'Logo Is Required.',
+  logoEmpty: 'Logo Is Empty.',
+  logoType: 'Logo Must Be A PNG Or JPEG Image.',
+  logoSize: 'Logo Must Be 1 MB Or Smaller.',
+} as const)
+
+/** The problem with a chosen logo (none chosen, empty, not a PNG or JPEG, larger than 1 MB), or `undefined` when it is acceptable. The API checks the content too. */
+export const validateParishLogo = (file: File | undefined): string | undefined => {
+  const allowed: readonly string[] = PARISH_LOGO_LIMITS.extensions
+  if (!file) return PARISH_LOGO_MESSAGES.logoRequired
+  if (!allowed.includes(extensionOf(file.name))) return PARISH_LOGO_MESSAGES.logoType
+  if (file.size === 0) return PARISH_LOGO_MESSAGES.logoEmpty
+  if (file.size > megabytesToBytes(PARISH_LOGO_LIMITS.maxSizeMb)) return PARISH_LOGO_MESSAGES.logoSize
   return undefined
 }

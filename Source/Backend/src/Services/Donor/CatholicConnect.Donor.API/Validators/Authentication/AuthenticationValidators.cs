@@ -64,7 +64,8 @@ namespace CatholicConnect.Donor.API.Validators.Authentication
     }
 
     /// <summary>
-    /// FluentValidation validator for SwitchRoleDTO: one of the Donor roles (1 SuperAdmin, 2 Admin, 3 Donor).
+    /// FluentValidation validator for SwitchRoleDTO: one of the Donor roles a user can hold, 2 Admin or 3 Donor (the SuperAdmin role 1 was
+    /// retired by script 070).
     /// </summary>
     public class SwitchRoleDTOValidator: AbstractValidator<SwitchRoleDTO>
     {
@@ -73,7 +74,7 @@ namespace CatholicConnect.Donor.API.Validators.Authentication
         /// </summary>
         public SwitchRoleDTOValidator()
         {
-            RuleFor(input => input.RoleId).Must(roleId => Enum.IsDefined((DonorRole)roleId)).WithMessage(DonorMessages.RoleRequired);
+            RuleFor(input => input.RoleId).Must(roleId => roleId is (int)DonorRole.Admin or (int)DonorRole.Donor).WithMessage(DonorMessages.RoleRequired);
         }
     }
 

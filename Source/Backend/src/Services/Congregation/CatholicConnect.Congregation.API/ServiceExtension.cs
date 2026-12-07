@@ -69,7 +69,7 @@ namespace CatholicConnect.Congregation.API
             services.Configure<PasswordResetSetting>(configuration.GetSection(PasswordResetSetting.SectionName));
 
             // Uploaded files (ApplicationFilePath:Doc_BasePath)
-            services.AddFileHandlerSetup(configuration);
+            services.AddFileHandlerSetup(configuration, FilePortalFolder.Congregation);
 
             return services;
         }

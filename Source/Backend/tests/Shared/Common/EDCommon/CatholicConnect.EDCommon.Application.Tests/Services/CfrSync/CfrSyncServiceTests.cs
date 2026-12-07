@@ -2,7 +2,7 @@ namespace CatholicConnect.EDCommon.Application.Tests.Services.CfrSync
 {
     /// <summary>
     /// Tests for <see cref="CfrSyncService"/>: every outcome of the status, list, Enable CFR and Sync Users operations with its exact status code and message, the order and the
-    /// content of the pushes (the organisation without a password, a user with its password), the audit rows, the batch, the automatic sync of a saved user (only for a migrated organisation and an eligible user, never throwing),
+    /// content of the pushes (each to both CFR products, Event then Donor; owner 2026-12-03) (the organisation without a password, a user with its password), the audit rows, the batch, the automatic sync of a saved user (only for a migrated organisation and an eligible user, never throwing),
     /// the unauthenticated refusal and the exception paths.
     /// </summary>
     public class CfrSyncServiceTests
@@ -16,9 +16,14 @@ namespace CatholicConnect.EDCommon.Application.Tests.Services.CfrSync
             return new CfrSyncService(_repository, push, _client, user ?? TestUsers.SuperAdmin(), NullLogger<CfrSyncService>.Instance);
         }
 
-        private static CfrSyncAuditResult Row(string entity, bool success)
+        private static CfrSyncAuditResult Row(string entity, bool success, EDApp product)
         {
-            return new CfrSyncAuditResult { EntityType = entity, Identifier = "1", Success = success };
+            return new CfrSyncAuditResult { EntityType = entity, Identifier = "1", Success = success, ProductId = (int)product };
+        }
+
+        private static List<CfrSyncAuditResult> Rows(string entity, bool success)
+        {
+            return [Row(entity, success, EDApp.Event), Row(entity, success, EDApp.Donor)];
         }
 
         private static CfrUserSourceResult User(int id)
@@ -42,11 +47,24 @@ namespace CatholicConnect.EDCommon.Application.Tests.Services.CfrSync
         public async Task GetCfrSyncStatusAsync_OrganizationAndAdminAccepted_ReturnsSuccess()
         {
             _repository.Overview!.HasBeenMigrated = true;
-            _repository.Overview.Audit = [Row(CfrSyncConstants.OrganizationEntity, true), Row(CfrSyncConstants.UserEntity, true)];
+            _repository.Overview.Audit = [.. Rows(CfrSyncConstants.OrganizationEntity, true), .. Rows(CfrSyncConstants.UserEntity, true)];
 
             var result = await Service().GetCfrSyncStatusAsync(new CfrOrganizationDTO { OrganizationId = 12 });
 
             Assert.Equal(CfrSyncConstants.SuccessStatus, Assert.IsType<CfrSyncOverviewResult>(result.ResultData).Status);
+        }
+
+        [Theory]
+        [InlineData(EDApp.Event)]
+        [InlineData(EDApp.Donor)]
+        public async Task GetCfrSyncStatusAsync_AdminAcceptedByOnlyOneProduct_ReturnsNotSynced(EDApp product)
+        {
+            _repository.Overview!.HasBeenMigrated = true;
+            _repository.Overview.Audit = [.. Rows(CfrSyncConstants.OrganizationEntity, true), Row(CfrSyncConstants.UserEntity, true, product)];
+
+            var result = await Service().GetCfrSyncStatusAsync(new CfrOrganizationDTO { OrganizationId = 12 });
+
+            Assert.Equal(CfrSyncConstants.NotSyncedStatus, Assert.IsType<CfrSyncOverviewResult>(result.ResultData).Status);
         }
 
         [Fact]
@@ -161,12 +179,12 @@ namespace CatholicConnect.EDCommon.Application.Tests.Services.CfrSync
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(EDCommonMessages.CfrSyncCompleted, result.StatusMessage);
-            Assert.Equal([(HttpMethod.Post, CfrSyncConstants.UpsertOrganizationPath), (HttpMethod.Post, CfrSyncConstants.CreateUserPath)], _client.Requests.Select(request => (request.Method, request.Path)));
+            Assert.Equal([(HttpMethod.Post, CfrSyncConstants.UpsertOrganizationPath, EDApp.Event), (HttpMethod.Post, CfrSyncConstants.UpsertOrganizationPath, EDApp.Donor), (HttpMethod.Post, CfrSyncConstants.CreateUserPath, EDApp.Event), (HttpMethod.Post, CfrSyncConstants.CreateUserPath, EDApp.Donor)], _client.Requests.Select(request => (request.Method, request.Path, request.Product)));
             Assert.DoesNotContain("password", _client.Requests[0].Body, StringComparison.OrdinalIgnoreCase);
-            Assert.Contains("\"password\":", _client.Requests[1].Body, StringComparison.Ordinal);
+            Assert.Contains("\"password\":", _client.Requests[2].Body, StringComparison.Ordinal);
             Assert.Contains("\"contactPerson\":\"Ann Lee\"", _client.Requests[0].Body, StringComparison.Ordinal);
-            Assert.Contains($"\"roleId\":{CfrSyncConstants.AdministratorRoleId}", _client.Requests[1].Body, StringComparison.Ordinal);
-            Assert.Equal([CfrSyncConstants.OrganizationEntity, CfrSyncConstants.UserEntity], _repository.Audit.Select(audit => audit.EntityType));
+            Assert.Contains($"\"roleId\":{CfrSyncConstants.AdministratorRoleId}", _client.Requests[2].Body, StringComparison.Ordinal);
+            Assert.Equal([(CfrSyncConstants.OrganizationEntity, 1), (CfrSyncConstants.OrganizationEntity, 2), (CfrSyncConstants.UserEntity, 1), (CfrSyncConstants.UserEntity, 2)], _repository.Audit.Select(audit => (audit.EntityType, audit.ProductId)));
             Assert.All(_repository.Audit, audit => Assert.True(audit.Success));
             Assert.Equal([true], _repository.Saved.Select(saved => saved.IsEnabled));
             Assert.Equal(2, Assert.IsType<CfrSyncRunResult>(result.ResultData).Rows.Count);
@@ -191,14 +209,14 @@ namespace CatholicConnect.EDCommon.Application.Tests.Services.CfrSync
             var result = await Service().UpdateCfrEnabledAsync(new CfrEnableDTO { OrganizationId = 12, IsEnabled = true });
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
-            Assert.Equal([CfrSyncConstants.CreateUserPath], _client.Requests.Select(request => request.Path));
+            Assert.Equal([(CfrSyncConstants.CreateUserPath, EDApp.Event), (CfrSyncConstants.CreateUserPath, EDApp.Donor)], _client.Requests.Select(request => (request.Path, request.Product)));
         }
 
         [Fact]
         public async Task UpdateCfrEnabledAsync_EverythingAlreadySynced_ReportsAlreadySynced()
         {
             _repository.Overview!.HasBeenMigrated = true;
-            _repository.Overview.Audit = [Row(CfrSyncConstants.UserEntity, true)];
+            _repository.Overview.Audit = Rows(CfrSyncConstants.UserEntity, true);
 
             var result = await Service().UpdateCfrEnabledAsync(new CfrEnableDTO { OrganizationId = 12, IsEnabled = true });
 
@@ -264,10 +282,8 @@ namespace CatholicConnect.EDCommon.Application.Tests.Services.CfrSync
             Assert.Equal(ErrorCodes.UnprocessableEntity, result.StatusCode);
             Assert.Equal(EDCommonMessages.CfrSyncSavedIncomplete, result.StatusMessage);
             Assert.Single(_repository.Saved);
-            Assert.Single(_client.Requests);
-            var audit = Assert.Single(_repository.Audit);
-            Assert.False(audit.Success);
-            Assert.Equal("CFR Refused The Request. Status 400: bad", audit.ErrorMessage);
+            Assert.Equal([(CfrSyncConstants.UpsertOrganizationPath, EDApp.Event), (CfrSyncConstants.UpsertOrganizationPath, EDApp.Donor)], _client.Requests.Select(request => (request.Path, request.Product)));
+            Assert.Equal([((int)EDApp.Event, false, "CFR refused the request. Status 400: bad"), ((int)EDApp.Donor, true, null)], _repository.Audit.Select(audit => (audit.ProductId, audit.Success, audit.ErrorMessage)));
         }
 
         [Fact]
@@ -305,10 +321,11 @@ namespace CatholicConnect.EDCommon.Application.Tests.Services.CfrSync
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(EDCommonMessages.CfrSyncCompleted, result.StatusMessage);
-            Assert.Equal(3, _client.Requests.Count(request => request.Path == CfrSyncConstants.CreateUserPath));
+            Assert.Equal(3, _client.Requests.Count(request => request.Path == CfrSyncConstants.CreateUserPath && request.Product == EDApp.Event));
+            Assert.Equal(3, _client.Requests.Count(request => request.Path == CfrSyncConstants.CreateUserPath && request.Product == EDApp.Donor));
             Assert.DoesNotContain(_client.Requests, request => request.Path == CfrSyncConstants.UpsertOrganizationPath);
             Assert.Equal(CfrSyncConstants.SyncBatchSize, Assert.Single(_repository.SourceQueries).BatchSize);
-            Assert.Equal(["1", "2", "3"], _repository.Audit.Select(audit => audit.Identifier));
+            Assert.Equal(["1", "1", "2", "2", "3", "3"], _repository.Audit.Select(audit => audit.Identifier));
         }
 
         [Fact]
@@ -320,7 +337,7 @@ namespace CatholicConnect.EDCommon.Application.Tests.Services.CfrSync
             var result = await Service().RunCfrSyncAsync(new CfrSyncRunDTO { OrganizationId = 12 });
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
-            Assert.Equal([CfrSyncConstants.UpsertOrganizationPath, CfrSyncConstants.CreateUserPath], _client.Requests.Select(request => request.Path));
+            Assert.Equal([CfrSyncConstants.UpsertOrganizationPath, CfrSyncConstants.UpsertOrganizationPath, CfrSyncConstants.CreateUserPath, CfrSyncConstants.CreateUserPath], _client.Requests.Select(request => request.Path));
         }
 
         [Fact]
@@ -334,7 +351,8 @@ namespace CatholicConnect.EDCommon.Application.Tests.Services.CfrSync
 
             Assert.Equal(ErrorCodes.UnprocessableEntity, result.StatusCode);
             Assert.Equal(EDCommonMessages.CfrSyncIncomplete, result.StatusMessage);
-            Assert.Single(_client.Requests);
+            Assert.DoesNotContain(_client.Requests, request => request.Path == CfrSyncConstants.CreateUserPath);
+            Assert.Equal(2, _client.Requests.Count);
         }
 
         [Fact]
@@ -350,7 +368,7 @@ namespace CatholicConnect.EDCommon.Application.Tests.Services.CfrSync
             Assert.Equal(EDCommonMessages.CfrSyncIncomplete, result.StatusMessage);
             var run = Assert.IsType<CfrSyncRunResult>(result.ResultData);
             Assert.Equal(["2"], run.Rows.Select(row => row.Identifier));
-            Assert.Equal(["1 Of The Selected Users Cannot Be Sent To CFR."], run.Warnings);
+            Assert.Equal(["1 of the selected users cannot be sent to CFR."], run.Warnings);
         }
 
         [Fact]
@@ -365,8 +383,8 @@ namespace CatholicConnect.EDCommon.Application.Tests.Services.CfrSync
             var result = await Service().RunCfrSyncAsync(new CfrSyncRunDTO { OrganizationId = 12, UserIds = [5] });
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
-            Assert.Equal([(HttpMethod.Post, CfrSyncConstants.CreateUserPath), (HttpMethod.Put, CfrSyncConstants.UpdateUserPath + "5")], _client.Requests.Select(request => (request.Method, request.Path)));
-            Assert.Equal("Updated", Assert.Single(_repository.Audit).Outcome);
+            Assert.Equal([(HttpMethod.Post, CfrSyncConstants.CreateUserPath, EDApp.Event), (HttpMethod.Put, CfrSyncConstants.UpdateUserPath + "5", EDApp.Event), (HttpMethod.Post, CfrSyncConstants.CreateUserPath, EDApp.Donor)], _client.Requests.Select(request => (request.Method, request.Path, request.Product)));
+            Assert.Equal(["Updated", "Created"], _repository.Audit.Select(audit => audit.Outcome));
         }
 
         [Fact]
@@ -461,9 +479,8 @@ namespace CatholicConnect.EDCommon.Application.Tests.Services.CfrSync
             var result = await Service().RunCfrSyncAsync(new CfrSyncRunDTO { OrganizationId = 12 });
 
             Assert.Equal(ErrorCodes.UnprocessableEntity, result.StatusCode);
-            var audit = Assert.Single(_repository.Audit);
-            Assert.False(audit.Success);
-            Assert.Equal(EDCommonMessages.CfrSyncRequestFailed, audit.ErrorMessage);
+            Assert.Equal(2, _repository.Audit.Count);
+            Assert.All(_repository.Audit, audit => Assert.Equal((false, EDCommonMessages.CfrSyncRequestFailed), (audit.Success, audit.ErrorMessage)));
         }
 
         [Fact]
@@ -493,11 +510,12 @@ namespace CatholicConnect.EDCommon.Application.Tests.Services.CfrSync
             var result = await Service().SyncSavedUserAsync(12, 34);
 
             Assert.True(Assert.IsType<bool>(result.ResultData));
-            var request = Assert.Single(_client.Requests);
+            Assert.Equal([EDApp.Event, EDApp.Donor], _client.Requests.Select(sent => sent.Product));
+            var request = _client.Requests[0];
             Assert.Equal((HttpMethod.Post, CfrSyncConstants.CreateUserPath), (request.Method, request.Path));
             Assert.Contains("\"password\":", request.Body, StringComparison.Ordinal);
-            var audit = Assert.Single(_repository.Audit);
-            Assert.Equal((12, CfrSyncConstants.UserEntity, "34", true), (audit.OrganizationId, audit.EntityType, audit.Identifier, audit.Success));
+            Assert.Equal([(int)EDApp.Event, (int)EDApp.Donor], _repository.Audit.Select(audit => audit.ProductId));
+            Assert.All(_repository.Audit, audit => Assert.Equal((12, CfrSyncConstants.UserEntity, "34", true), (audit.OrganizationId, audit.EntityType, audit.Identifier, audit.Success)));
             var query = Assert.Single(_repository.SourceQueries);
             Assert.Equal(34, query.UserId);
         }
@@ -571,7 +589,7 @@ namespace CatholicConnect.EDCommon.Application.Tests.Services.CfrSync
             var result = await Service().SyncSavedUserAsync(12, 34);
 
             Assert.False(Assert.IsType<bool>(result.ResultData));
-            Assert.False(Assert.Single(_repository.Audit).Success);
+            Assert.Equal([((int)EDApp.Event, false), ((int)EDApp.Donor, true)], _repository.Audit.Select(audit => (audit.ProductId, audit.Success)));
         }
 
         [Fact]
@@ -584,7 +602,7 @@ namespace CatholicConnect.EDCommon.Application.Tests.Services.CfrSync
             var result = await Service().SyncSavedUserAsync(12, 34);
 
             Assert.False(Assert.IsType<bool>(result.ResultData));
-            Assert.Equal(EDCommonMessages.CfrSyncRequestFailed, Assert.Single(_repository.Audit).ErrorMessage);
+            Assert.Equal([EDCommonMessages.CfrSyncRequestFailed, EDCommonMessages.CfrSyncRequestFailed], _repository.Audit.Select(audit => audit.ErrorMessage));
         }
 
         [Fact]

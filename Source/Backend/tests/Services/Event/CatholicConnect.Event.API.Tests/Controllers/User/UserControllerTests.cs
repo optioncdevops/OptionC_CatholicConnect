@@ -63,6 +63,15 @@ namespace CatholicConnect.Event.API.Tests.Controllers.User
             Assert.DoesNotContain(names, name => name.Contains("Password", StringComparison.OrdinalIgnoreCase));
         }
 
+        /// <summary>
+        /// The Users list shows the organization name (QA defect D15), so the result carries it, empty by default.
+        /// </summary>
+        [Fact]
+        public void UserResult_CarriesTheOrganizationName()
+        {
+            Assert.Equal(string.Empty, new UserResult().OrganizationName);
+        }
+
         [Fact]
         public async Task GetUsers_ServiceSucceeds_ReturnsOkAndPassesTheQuery()
         {

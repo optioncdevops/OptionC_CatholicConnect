@@ -17,6 +17,7 @@ global using CatholicConnect.Unified;
 global using Swashbuckle.AspNetCore.SwaggerUI;
 
 global using Yarp.ReverseProxy.Configuration;
+global using Yarp.ReverseProxy.Forwarder;
 global using Yarp.ReverseProxy.Transforms;
 
 global using static CatholicConnect.Unified.Constant;

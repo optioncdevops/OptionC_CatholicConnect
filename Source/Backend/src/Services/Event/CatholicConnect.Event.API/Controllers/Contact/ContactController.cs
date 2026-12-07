@@ -276,6 +276,7 @@ namespace CatholicConnect.Event.API.Controllers.Contact
         /// <response code="200">Deleted.</response>
         /// <response code="403">No Read/Write right on the Contact Directory feature.</response>
         /// <response code="404">No such contact in the parish.</response>
+        /// <response code="409">A checklist task is assigned to the contact.</response>
         /// <response code="500">Internal server error occurred.</response>
         [HttpDelete]
         [ActionName(ApiActionName.Event.DeleteContact)]

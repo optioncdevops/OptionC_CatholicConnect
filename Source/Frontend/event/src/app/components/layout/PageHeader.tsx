@@ -1,13 +1,12 @@
-import { useMemo, useSyncExternalStore, type ReactNode } from 'react'
+import { useSyncExternalStore, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { ChevronRight, Eye } from '@app/components/icons/fontAwesome'
+import { cn } from '@app/utilities/cn'
 import { Link, useLocation } from 'react-router-dom'
 import { appConfig } from '@app/config/app.config'
 import { usePageTitle } from '@app/hooks/usePageTitle'
 import { toPascalCase } from '@app/utilities/valueConvert'
 import { Button } from '../ui/Button'
-import { useActivePath, useNavNodes } from './AppLayout'
-import { navIcon } from './navIcons'
 import { PAGE_HEADER_NOTE_SLOT_ID, eventHeaderSlot, pageTitleSlot } from './pageHeaderSlot'
 
 export interface Crumb {
@@ -35,22 +34,8 @@ export interface PageHeaderProps {
   actions?: ReactNode
 }
 
-/** The icon the menu gives the page's link, found from the menu the same way the sidebar highlights it (none when the entry has no icon). */
-function usePageIcon() {
-  const { nodes } = useNavNodes()
-  const activePath = useActivePath(nodes)
-  return useMemo(() => {
-    for (const node of nodes) {
-      if (node.type === 'header') continue
-      const hit = node.type === 'link' ? node.to === activePath : node.children.some((child) => child.to === activePath)
-      if (hit) return node.icon ? navIcon(node.icon) : undefined
-    }
-    return undefined
-  }, [nodes, activePath])
-}
-
 /**
- * The heading of a page as a slim title card: the icon of the page's menu entry on a small neutral tile (a slim accent bar when the entry has no icon), the title and, on the right
+ * The heading of a page as a slim title card: the title and, on the right
  * of the same row, the page actions and (on a form page) the required-field note. Only the title is shown, no label or description, to save the height; breadcrumbs sit above the card.
  * On paper only the title prints.
  */
@@ -58,7 +43,6 @@ export function PageHeader({ id, title, breadcrumbs, actions }: PageHeaderProps)
   usePageTitle(title)
   const location = useLocation()
   const preview = appConfig.pagePreview?.(location) ?? null
-  const PageIcon = usePageIcon()
   const slot = useSyncExternalStore(pageTitleSlot.subscribe, pageTitleSlot.get)
   // An event page with no form panel shows the title band under the event tabs (the slot of `EventBand`).
   const eventSlot = useSyncExternalStore(eventHeaderSlot.subscribe, eventHeaderSlot.get)
@@ -76,13 +60,8 @@ export function PageHeader({ id, title, breadcrumbs, actions }: PageHeaderProps)
     </nav>
   ) : null
   const band = (
-    <div className={slot ? 'relative flex flex-wrap items-center justify-between gap-x-4 gap-y-2 bg-line-strong/30 px-5 py-1.5 sm:px-6 dark:bg-surface-raised dark:bg-none print:p-0' : 'relative flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-1 print:p-0'}>
+    <div className={slot ? 'relative flex flex-wrap items-center justify-between gap-x-4 gap-y-2 bg-line-strong/30 px-5 py-1.5 sm:px-6 dark:bg-surface-raised dark:bg-none print:p-0' : cn('relative flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-1 print:p-0', moved && 'border-b border-line pb-2')}>
       <div className="relative flex min-w-0 items-center gap-3">
-        {PageIcon ? (
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-primary-500 to-primary-700 text-white shadow-sm print:hidden" aria-hidden><PageIcon className="size-4" /></span>
-        ) : (
-          <span className="h-6 w-1 shrink-0 rounded-full bg-gradient-to-b from-primary-500 to-primary-700 print:hidden" aria-hidden />
-        )}
         <div className="min-w-0">
           <h1 id={id} className="font-sans text-lg leading-7 font-semibold tracking-tight text-fg [overflow-wrap:anywhere] sm:text-[1.25rem] print:text-black">{title}</h1>
         </div>

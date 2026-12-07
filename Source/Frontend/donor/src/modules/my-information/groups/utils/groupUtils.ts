@@ -1,6 +1,6 @@
 import type { PageQuery } from '@app/api/unwrapEnvelope'
 import type { TableState } from '@app/components/dataTable'
-import type { Option } from '@app/components/form'
+import type { Option } from '@app/components/formControls'
 import { idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   GroupCreateInput, GroupDetail, GroupFormValues, GroupMember, GroupMemberUpdate, GroupRouteState, GroupSummary, GroupUpdateInput, RelationType,

@@ -2,69 +2,64 @@ import { useMemo, useState } from 'react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
-import { History, RefreshCw } from '@app/components/icons/fontAwesome'
+import { RefreshCw } from '@app/components/icons/fontAwesome'
 import { Row, Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, Icon, PrimaryCard, Tooltip } from '@app/components/ui'
+import { Alert, Badge, Button, Icon, Tooltip } from '@app/components/ui'
 import { formatUtcDateTime } from '@app/utilities/dateFormat'
 import { shortenText } from '@app/utilities/valueConvert'
 import { useCfrSyncList } from '../../hooks/useCfrSync'
-import type { CfrSyncEntityRef, CfrSyncEntityStatus, CfrSyncListItem, CfrSyncStatusKey } from '../../types/CfrSync.types'
-import { cfrSyncEntityLabel, cfrSyncErrorText, cfrSyncRowActionLabel, type CfrSyncKindConfig, cfrSyncRowName, cfrSyncStatusChips, cfrSyncStatusTone, toCfrSyncListQuery } from '../../utils/cfrSyncUtils'
+import type { CfrSyncListItem } from '../../types/CfrSync.types'
+import { cfrSyncEntityLabel, cfrSyncErrorText, cfrSyncRowActionLabel, cfrSyncRowName, cfrSyncStatusText, cfrSyncStatusTone, toCfrSyncListQuery, type CfrSyncGroup, type CfrSyncKindConfig } from '../../utils/cfrSyncUtils'
 import { validateCfrSyncSearch } from '../../validators/CfrSync.validator'
-import { CfrSyncStatusChips } from './CfrSyncStatusChips'
 
 /** The longest error shown in a cell before it is cut (the tooltip holds the whole text). */
 const ERROR_PREVIEW_LENGTH = 80
 
 interface CfrSyncListCardProps {
   config: CfrSyncKindConfig
-  /** The counts of the overview, for the numbers on the pills. */
-  entities: readonly CfrSyncEntityStatus[] | undefined
-  /** True for the Read/Write right: every row then has its Sync button; History is for every role. */
+  /** `organizations` is the Enable page (dioceses, parishes, missions); `users` is the Sync Users page (the users of `organizationId`). */
+  group: CfrSyncGroup
+  /** The organization whose users are listed (the Sync Users page); the users list is not read while it is `undefined`. */
+  organizationId?: number
+  /** The status the list is filtered on (a key of the Status dropdown); `undefined` or `All` lists every status. The parent keys the card by it, so a new status starts on the first page. */
+  status?: string
+  /** True for the Read/Write right: every row then has its button; History is for every role. */
   canWrite: boolean
   /** True while a run or a retry is in progress: the row buttons are disabled. */
   busy: boolean
-  /** True when CFR is configured: the Sync buttons are disabled until it is. */
+  /** True when CFR is configured: the row buttons are disabled until it is. */
   configured: boolean
   onSyncRow: (row: CfrSyncListItem) => void
-  onHistory: (entity: CfrSyncEntityRef, name: string) => void
 }
 
 /**
- * The records and the status of their latest push, in one table: the status pills (the only filter, with counts) and the search of the table, paged, sorted, searched and filtered on the server (rule F-14). The
- * column ids are the sort keys the API whitelists. Every row has History and, for Read/Write, one button that sends it again at any time: Sync (never sent), Retry (failed or skipped) or Re-sync (already
- * synced). A diocese, parish or mission is sent with the users under it; a user is sent alone.
+ * The records and the status of their latest push, in one table: the search of the table and the status chosen by the page, paged, sorted, searched and filtered on the server (rule F-14). The column ids are the sort
+ * keys the API whitelists. The Enable page lists the organizations (Enable / Retry / Re-enable on every row); the Sync Users page lists the users of the chosen organization, with their e-mail (Sync / Retry / Re-sync
+ * on every row). Any row can be sent again at any time. The page puts it inside its own card.
  */
-export function CfrSyncListCard({ config, entities, canWrite, busy, configured, onSyncRow, onHistory }: CfrSyncListCardProps) {
+export function CfrSyncListCard({ config, group, organizationId, status, canWrite, busy, configured, onSyncRow }: CfrSyncListCardProps) {
   //#region States
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
-  const [status, setStatus] = useState<CfrSyncStatusKey>('All')
   //#endregion
 
   //#region Functions
-  const query = toCfrSyncListQuery(state, status)
+  const isUsers = group === 'users'
+  const query = toCfrSyncListQuery(state, status, isUsers ? { usersOnly: true, organizationId } : { organizationsOnly: true })
   const searchProblem = validateCfrSyncSearch(state.search)
-  const { data, isLoading, isFetching, error } = useCfrSyncList(config, query, searchProblem === undefined)
-  //#endregion
-
-  //#region Handlers
-  /** A pill filters the table on the server and returns it to the first page; the search text stays. */
-  const handleStatusChange = (next: CfrSyncStatusKey) => {
-    setStatus(next)
-    setState((current) => ({ ...current, pageIndex: 0 }))
-  }
+  const { data, isLoading, isFetching, error } = useCfrSyncList(config, query, searchProblem === undefined && (!isUsers || organizationId !== undefined))
   //#endregion
 
   //#region Columns
   const columns = useMemo<ColumnDef<CfrSyncListItem>[]>(() => [
-    { id: 'EntityType', header: 'Type', accessorFn: (row) => cfrSyncEntityLabel(row.entityType) },
+    ...(isUsers ? [] : [{ id: 'EntityType', header: 'Type', accessorFn: (row: CfrSyncListItem) => cfrSyncEntityLabel(row.entityType) }]),
     { id: 'DisplayName', header: 'Name', accessorFn: (row) => cfrSyncRowName(row) },
+    ...(isUsers ? [{ id: 'email', header: 'Email', accessorFn: (row: CfrSyncListItem) => row.email ?? '-', enableSorting: false }] : []),
     { id: 'EntityId', header: 'Identifier', accessorKey: 'identifier' },
     {
       id: 'Status',
       header: 'Status',
-      accessorKey: 'status',
-      cell: ({ row }) => <Badge tone={cfrSyncStatusTone(row.original.status)} dot>{row.original.status}</Badge>,
+      accessorFn: (row) => cfrSyncStatusText(row.status, group),
+      cell: ({ row }) => <Badge tone={cfrSyncStatusTone(row.original.status)} dot>{cfrSyncStatusText(row.original.status, group)}</Badge>,
     },
     { id: 'lastOutcome', header: 'Last Outcome', accessorFn: (row) => row.lastOutcome ?? '-', enableSorting: false },
     { id: 'LastProcessedDate', header: 'Last Synced', accessorFn: (row) => formatUtcDateTime(row.lastProcessedDate) },
@@ -80,49 +75,43 @@ export function CfrSyncListCard({ config, entities, canWrite, busy, configured, 
     },
     {
       id: 'actions',
-      header: 'Action',
+      header: 'Actions',
       enableSorting: false,
       cell: ({ row }) => (
         <Row gap={2}>
           <Show when={canWrite}>
             <Button id={`btnSyncCfrRow${row.original.entityType}${row.original.entityId}`} size="xs" variant="outline" startIcon={<Icon as={RefreshCw} />} disabled={busy || !configured} onClick={() => { onSyncRow(row.original) }}>
-              {cfrSyncRowActionLabel(row.original.status)}
+              {cfrSyncRowActionLabel(row.original.status, row.original.entityType)}
             </Button>
           </Show>
-          <Button id={`btnHistoryCfrRow${row.original.entityType}${row.original.entityId}`} size="xs" variant="ghost" startIcon={<Icon as={History} />} onClick={() => { onHistory({ entityType: row.original.entityType, entityId: row.original.entityId }, cfrSyncRowName(row.original)) }}>
-            History
-          </Button>
         </Row>
       ),
     },
-  ], [canWrite, busy, configured, onSyncRow, onHistory])
+  ], [group, isUsers, canWrite, busy, configured, onSyncRow])
   //#endregion
 
   //#region Render
   return (
-    <PrimaryCard id="sectionCfrSyncList" title="Records">
-      <Stack gap={4}>
-        <CfrSyncStatusChips chips={cfrSyncStatusChips(entities)} value={status} onChange={handleStatusChange} />
-        <Show when={error}>
-          <Alert tone="danger" title={config.title}>{errorMessage(error)}</Alert>
-        </Show>
-        <Show when={searchProblem}>
-          <Alert tone="warning" title={config.title}>{searchProblem}</Alert>
-        </Show>
-        <DataTable
-          id="tblCfrSync"
-          level="secondary"
-          columns={columns}
-          data={data?.items ?? []}
-          getRowId={(row) => `${row.entityType}-${row.identifier}`}
-          loading={isLoading || isFetching}
-          exportFileName="cfr-sync"
-          emptyTitle="No Records Found"
-          emptyDescription="Try a different search or status."
-          server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
-        />
-      </Stack>
-    </PrimaryCard>
+    <Stack gap={4}>
+      <Show when={error}>
+        <Alert tone="danger" title={config.title}>{errorMessage(error)}</Alert>
+      </Show>
+      <Show when={searchProblem}>
+        <Alert tone="warning" title={config.title}>{searchProblem}</Alert>
+      </Show>
+      <DataTable
+        id="tblCfrSync"
+        level="secondary"
+        columns={columns}
+        data={data?.items ?? []}
+        getRowId={(row) => `${row.entityType}-${row.identifier}`}
+        loading={isLoading || isFetching}
+        exportFileName="cfr-sync"
+        emptyTitle="No Records Found"
+        emptyDescription="Try a different search or status."
+        server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
+      />
+    </Stack>
   )
   //#endregion
 }

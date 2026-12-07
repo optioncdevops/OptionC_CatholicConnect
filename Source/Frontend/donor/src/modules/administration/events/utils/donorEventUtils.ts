@@ -1,4 +1,4 @@
-import type { Option } from '@app/components/form'
+import type { Option } from '@app/components/formControls'
 import { idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   DonorEventBase, DonorEventCard, DonorEventGroup, EventDetailsRouteState, EventSettingLine, EventSettingRow, ShareByEmailInput, ShareEmailFormValues,

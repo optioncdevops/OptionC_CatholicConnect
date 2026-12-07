@@ -133,7 +133,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.ParishNotification
             var result = await Service().AddParishNotificationAsync(new ParishNotificationDTO());
 
             Assert.Equal(ErrorCodes.Created, result.StatusCode);
-            Assert.Equal("Saved Successfully.", result.StatusMessage);
+            Assert.Equal("Saved successfully.", result.StatusMessage);
             Assert.Equal(42, result.ResultData);
         }
 
@@ -141,8 +141,8 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.ParishNotification
         [InlineData(ParishNotificationSaveStatus.VicariateInvalid, ErrorCodes.UnprocessableEntity, "The Vicariate Is Not One Of The Diocese's.")]
         [InlineData(ParishNotificationSaveStatus.ParishInvalid, ErrorCodes.UnprocessableEntity, "A Parish Is Not One Of The Diocese's.")]
         [InlineData(ParishNotificationSaveStatus.NoRecipient, ErrorCodes.UnprocessableEntity, "No Parish User Matches These Recipients.")]
-        [InlineData(ParishNotificationSaveStatus.NotFound, ErrorCodes.InternalServerError, "Failed To Save Record.")]
-        [InlineData(ParishNotificationSaveStatus.AlreadyCancelled, ErrorCodes.InternalServerError, "Failed To Save Record.")]
+        [InlineData(ParishNotificationSaveStatus.NotFound, ErrorCodes.InternalServerError, "Failed to save record.")]
+        [InlineData(ParishNotificationSaveStatus.AlreadyCancelled, ErrorCodes.InternalServerError, "Failed to save record.")]
         public async Task AddParishNotificationAsync_EveryRefusal_MapsItsStatusAndMessage(ParishNotificationSaveStatus status, int code, string message)
         {
             _repository.AddResult = (int)status;
@@ -176,10 +176,10 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.ParishNotification
         }
 
         [Theory]
-        [InlineData(ParishNotificationSaveStatus.Done, ErrorCodes.Success, "Updated Successfully.")]
-        [InlineData(ParishNotificationSaveStatus.NotFound, ErrorCodes.NotFound, "No Record Found.")]
+        [InlineData(ParishNotificationSaveStatus.Done, ErrorCodes.Success, "Updated successfully.")]
+        [InlineData(ParishNotificationSaveStatus.NotFound, ErrorCodes.NotFound, "No record found.")]
         [InlineData(ParishNotificationSaveStatus.AlreadyCancelled, ErrorCodes.Conflict, "This Notification Is Already Cancelled.")]
-        [InlineData(ParishNotificationSaveStatus.NoRecipient, ErrorCodes.InternalServerError, "Failed To Save Record.")]
+        [InlineData(ParishNotificationSaveStatus.NoRecipient, ErrorCodes.InternalServerError, "Failed to save record.")]
         public async Task CancelParishNotificationAsync_EveryOutcome_MapsItsStatusAndMessage(ParishNotificationSaveStatus status, int code, string message)
         {
             _repository.Status = status;

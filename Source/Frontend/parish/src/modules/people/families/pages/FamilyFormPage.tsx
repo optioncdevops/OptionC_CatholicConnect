@@ -179,7 +179,7 @@ export default function FamilyFormPage() {
               <FormTextField control={control} id="txtFamilyCode" name="code" label="Id" required={codeShown} disabled={isEdit} placeholder="Enter id" maxLength={FAMILY_FIELD_LIMITS.code} hint={isEdit ? 'The id cannot be changed.' : undefined} />
             </Show>
             <FormTextField control={control} id="txtFamilyName" name="name" label="Family Name" required autoFocus placeholder="Enter family name" maxLength={FAMILY_FIELD_LIMITS.name} />
-            <FormTextField control={control} id="txtHomePhone" name="homePhone" label="Home Phone" type="tel" required placeholder="Enter home phone" maxLength={FAMILY_FIELD_LIMITS.phone} />
+            <FormTextField control={control} id="txtHomePhone" name="homePhone" label="Home Phone" type="tel" required inputFormat="phone" placeholder="Enter home phone" />
             <FormTextField control={control} id="txtFamilyEmail" name="email" label="Email" type="email" required placeholder="Enter email" maxLength={FAMILY_FIELD_LIMITS.email} autoComplete="off" />
             <FormSelect control={control} id="ddlBaseCommunity" name="baseCommunityId" label="Base Community" placeholder="Select base community" options={communityOptions} />
             <FormSelect control={control} id="ddlMissionParish" name="missionParishId" label="Mission Parish" placeholder="Select mission parish" options={options.data.missionParishes.map((item) => ({ value: idToText(item.id), label: item.name }))} />
@@ -188,7 +188,7 @@ export default function FamilyFormPage() {
             </Show>
           </FormGrid>
           <Show when={isEdit}>
-            <FormSwitch control={control} id="chkFamilyActive" name="isActive" label="Active" description="An inactive family deactivates its members and their sign-in access." />
+            <FormSwitch fieldAligned control={control} id="chkFamilyActive" name="isActive" label="Active" description="An inactive family deactivates its members and their sign-in access." />
           </Show>
         </FormSection>
 
@@ -200,7 +200,7 @@ export default function FamilyFormPage() {
             <Show when={hasStates}>
               <FormSelect control={control} id="ddlState" name="stateId" label="State" required clearable={false} placeholder="Select state" options={countryStates.map((item) => ({ value: idToText(item.stateId), label: item.stateName }))} />
             </Show>
-            <FormTextField control={control} id="txtZipCode" name="zipCode" label="Zip Code" required placeholder="Enter zip code" maxLength={FAMILY_FIELD_LIMITS.zip} />
+            <FormTextField control={control} id="txtZipCode" name="zipCode" label="Zip Code" required inputFormat="zip" placeholder="Enter zip code" />
           </FormGrid>
         </FormSection>
 
@@ -215,7 +215,7 @@ export default function FamilyFormPage() {
                 <Show when={mailingHasStates}>
                   <FormSelect control={control} id="ddlMailingState" name="mailingStateId" label="Mailing State" required clearable={false} placeholder="Select mailing state" options={mailingCountryStates.map((item) => ({ value: idToText(item.stateId), label: item.stateName }))} />
                 </Show>
-                <FormTextField control={control} id="txtMailingZipCode" name="mailingZipCode" label="Mailing Zip Code" required placeholder="Enter mailing zip code" maxLength={FAMILY_FIELD_LIMITS.zip} />
+                <FormTextField control={control} id="txtMailingZipCode" name="mailingZipCode" label="Mailing Zip Code" required inputFormat="zip" placeholder="Enter mailing zip code" />
               </FormGrid>
             </Show>
           </Stack>

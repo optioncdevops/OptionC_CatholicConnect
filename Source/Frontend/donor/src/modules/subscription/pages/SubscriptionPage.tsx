@@ -98,11 +98,10 @@ export default function SubscriptionPage() {
         id="dlgToggleSubscription"
         open={toToggle !== null}
         title={toToggle?.isSubscribed ? 'Unsubscribe' : 'Subscribe'}
-        message={toToggle?.kind === 'group'
-          ? `Do You Want To ${toToggle.isSubscribed ? 'Unsubscribe' : 'Subscribe'} This Group?`
-          : `Do You Want To ${toToggle?.isSubscribed ? 'Unsubscribe' : 'Subscribe'} This Organization?`}
+        message={`Are you sure to ${toToggle?.isSubscribed ? 'unsubscribe from' : 'subscribe to'} this ${toToggle?.kind === 'group' ? 'Group' : 'Organization'}?`}
+        recordName={toToggle?.name}
         confirmLabel={toToggle?.isSubscribed ? 'Unsubscribe' : 'Subscribe'}
-        tone={toToggle?.isSubscribed ? 'danger' : 'primary'}
+        tone={toToggle?.isSubscribed ? 'warning' : 'primary'}
         loading={setOrganization.isPending || setGroup.isPending}
         onConfirm={confirmToggle}
         onCancel={() => { setToToggle(null) }}

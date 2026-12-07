@@ -76,60 +76,77 @@ namespace CatholicConnect.Donor.API.Tests.Controllers
     /// </summary>
     public sealed class FakePaymentService: RecordingFake, IPaymentService
     {
-        /// <summary>Records CheckSignature.</summary>
-        /// <param name="signature">The argument.</param>
-        /// <param name="body">The argument.</param>
+        /// <summary>Records GetReversalAsync.</summary>
+        /// <param name="key">The argument.</param>
         /// <returns>The configured answer.</returns>
-        public ResultArgs CheckSignature(string? signature, string body)
+        public Task<ResultArgs> GetReversalAsync(PaymentReversalKeyDTO key)
         {
-            Calls.Add(nameof(CheckSignature));
-            return Answer;
+            return Record(nameof(GetReversalAsync), key);
         }
 
-        /// <summary>Records RecordCallbackAsync.</summary>
-        /// <param name="input">The argument.</param>
+        /// <summary>Records ReverseAsync.</summary>
+        /// <param name="key">The first argument.</param>
+        /// <param name="kind">The second argument.</param>
         /// <returns>The configured answer.</returns>
-        public Task<ResultArgs> RecordCallbackAsync(PaymentCallbackDTO input)
+        public Task<ResultArgs> ReverseAsync(PaymentReversalKeyDTO key, int kind)
         {
-            return Record(nameof(RecordCallbackAsync), input);
+            return Record(nameof(ReverseAsync), key, kind);
         }
 
-        /// <summary>Records ApplyOrganizationSettingsAsync.</summary>
-        /// <param name="input">The argument.</param>
+        /// <summary>Records ApplyWebhookAsync.</summary>
+        /// <param name="pathKey">The first argument.</param>
+        /// <param name="body">The second argument.</param>
         /// <returns>The configured answer.</returns>
-        public Task<ResultArgs> ApplyOrganizationSettingsAsync(PaymentOrganizationSettingsDTO input)
+        public Task<ResultArgs> ApplyWebhookAsync(string? pathKey, JsonElement body)
         {
-            return Record(nameof(ApplyOrganizationSettingsAsync), input);
+            return Record(nameof(ApplyWebhookAsync), pathKey, body);
         }
     }
 
     /// <summary>
-    /// Records the calls of PaymentAccountController and answers the configured ResultArgs.
+    /// Records the calls of PaymentMethodController and answers the configured ResultArgs.
     /// </summary>
-    public sealed class FakePaymentAccountService: RecordingFake, IPaymentAccountService
+    public sealed class FakePaymentMethodService: RecordingFake, IPaymentMethodService
     {
-        /// <summary>Records StartSetupAsync.</summary>
-        /// <param name="input">The argument.</param>
+        /// <summary>Records GetListAsync.</summary>
+        /// <param name="query">The argument.</param>
         /// <returns>The configured answer.</returns>
-        public Task<ResultArgs> StartSetupAsync(PaymentAccountSetupDTO input)
+        public Task<ResultArgs> GetListAsync(PaymentMethodQueryDTO query)
         {
-            return Record(nameof(StartSetupAsync), input);
+            return Record(nameof(GetListAsync), query);
         }
 
-        /// <summary>Records ReturnAsync.</summary>
+        /// <summary>Records AddAsync.</summary>
         /// <param name="input">The argument.</param>
         /// <returns>The configured answer.</returns>
-        public Task<ResultArgs> ReturnAsync(PaymentReturnDTO input)
+        public Task<ResultArgs> AddAsync(PaymentMethodAddDTO input)
         {
-            return Record(nameof(ReturnAsync), input);
+            return Record(nameof(AddAsync), input);
         }
 
-        /// <summary>Records RegisterOrganizationAsync.</summary>
-        /// <param name="input">The argument.</param>
+        /// <summary>Records SetPrimaryAsync.</summary>
+        /// <param name="key">The argument.</param>
         /// <returns>The configured answer.</returns>
-        public Task<ResultArgs> RegisterOrganizationAsync(PaymentOrganizationRegisterDTO input)
+        public Task<ResultArgs> SetPrimaryAsync(PaymentMethodKeyDTO key)
         {
-            return Record(nameof(RegisterOrganizationAsync), input);
+            return Record(nameof(SetPrimaryAsync), key);
+        }
+
+        /// <summary>Records ResolveAsync.</summary>
+        /// <param name="choice">The first argument.</param>
+        /// <param name="organizationId">The second argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> ResolveAsync(PaymentChoiceDTO choice, int organizationId)
+        {
+            return Record(nameof(ResolveAsync), choice, organizationId);
+        }
+
+        /// <summary>Records DeleteAsync.</summary>
+        /// <param name="key">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> DeleteAsync(PaymentMethodKeyDTO key)
+        {
+            return Record(nameof(DeleteAsync), key);
         }
     }
 }

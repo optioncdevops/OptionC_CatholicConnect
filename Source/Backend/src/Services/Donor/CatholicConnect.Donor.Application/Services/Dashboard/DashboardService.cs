@@ -12,8 +12,6 @@ namespace CatholicConnect.Donor.Application.Services.Dashboard
 
         private const string AdminDashboardName = "Admin";
 
-        private const string SuperAdminDashboardName = "Super Admin";
-
         private const string NotificationsName = "Notifications";
 
         #region GET Methods
@@ -22,10 +20,11 @@ namespace CatholicConnect.Donor.Application.Services.Dashboard
         /// Returns the Donor dashboard of the signed-in donor.
         /// </summary>
         /// <remarks>
-        /// Purpose: The totals, recent donations, recent commitments and event invitations (legacy Donor.FetchDonorDashboardDetails).
+        /// Purpose: The totals, recent donations, recent commitments and event invitations (legacy Donor.FetchDonorDashboardDetails) and the upcoming events.
         /// Request Flow: DashboardController.GetDonorDashboard() -> DashboardService.GetDonorDashboardAsync() -> IDashboardRepository.GetDonorDashboardAsync().
         /// Validation Details: None.
-        /// Business Logic: The donor is UserContextData.UserId; empty lists are a success.
+        /// Business Logic: The donor is UserContextData.UserId and the organisation UserContextData.OrganizationId (every event figure and list is
+        /// that organisation's only, review of 01-Dec-2026); empty lists are a success.
         /// Repository Interaction: Calls IDashboardRepository.GetDonorDashboardAsync() (Donor.usp_Dashboard_Manage ActionId 1).
         /// Response Details: Success "Data Retrieved Successfully." with a DonorDashboardResult; InternalServerError (logged).
         /// </remarks>
@@ -35,7 +34,7 @@ namespace CatholicConnect.Donor.Application.Services.Dashboard
             var result = new ResultArgs();
             try
             {
-                result.ResultData = await repository.GetDonorDashboardAsync(userContext.UserId);
+                result.ResultData = await repository.GetDonorDashboardAsync(userContext.UserId, userContext.OrganizationId);
                 result.StatusCode = ErrorCodes.Success;
                 result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
             }
@@ -73,37 +72,6 @@ namespace CatholicConnect.Donor.Application.Services.Dashboard
             catch (Exception ex)
             {
                 AppLogger.LogError(logger, ex, DonorLogMessages.DashboardFailed, AdminDashboardName, userContext.UserId, userContext.OrganizationId);
-                result.StatusCode = ErrorCodes.InternalServerError;
-                result.StatusMessage = ErrorMessages.InternalServerError;
-            }
-
-            return result;
-        }
-
-        /// <summary>
-        /// Returns the Super Admin organisation counters.
-        /// </summary>
-        /// <remarks>
-        /// Purpose: Total Organizations Associated and Newly Joined Organizations (legacy dbo.GetSuperAdminDashboardDetails).
-        /// Request Flow: DashboardController.GetSuperAdminDashboard() -> DashboardService.GetSuperAdminDashboardAsync() -> IDashboardRepository.GetSuperAdminDashboardAsync().
-        /// Validation Details: None.
-        /// Business Logic: None; the Super Admin works with no organisation scope.
-        /// Repository Interaction: Calls IDashboardRepository.GetSuperAdminDashboardAsync() (Donor.usp_Dashboard_Manage ActionId 3).
-        /// Response Details: Success "Data Retrieved Successfully." with a SuperAdminDashboardResult; InternalServerError (logged).
-        /// </remarks>
-        /// <returns>ResultArgs with the counters.</returns>
-        public async Task<ResultArgs> GetSuperAdminDashboardAsync()
-        {
-            var result = new ResultArgs();
-            try
-            {
-                result.ResultData = await repository.GetSuperAdminDashboardAsync();
-                result.StatusCode = ErrorCodes.Success;
-                result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
-            }
-            catch (Exception ex)
-            {
-                AppLogger.LogError(logger, ex, DonorLogMessages.DashboardFailed, SuperAdminDashboardName, userContext.UserId, userContext.OrganizationId);
                 result.StatusCode = ErrorCodes.InternalServerError;
                 result.StatusMessage = ErrorMessages.InternalServerError;
             }

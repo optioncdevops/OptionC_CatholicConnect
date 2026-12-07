@@ -1,10 +1,14 @@
 import { useState } from 'react'
 import { Stack } from '@app/components/layout'
-import { TabPanel, Tabs } from '@app/components/ui'
+import { ChartColumn, Wallet, type AppIconComponent } from '@app/components/icons/fontAwesome'
+import { ButtonNavbar, Icon, TabPanel } from '@app/components/ui'
 import type { StorePaymentsSubTab } from '../../types/StorePayment.types'
 import { STORE_PAYMENTS_TABS } from '../../utils/storePaymentUtils'
 import { PaymentQueueTab } from './PaymentQueueTab'
 import { PaymentReportTab } from './PaymentReportTab'
+
+/** The icon of each sub-tab. */
+const TAB_ICONS: Record<StorePaymentsSubTab, AppIconComponent> = { queue: Wallet, report: ChartColumn }
 
 export interface StorePaymentsTabProps {
   pageTitle: string
@@ -21,7 +25,7 @@ export function StorePaymentsTab({ pageTitle, canRefund }: StorePaymentsTabProps
   //#region Render
   return (
     <Stack gap={4}>
-      <Tabs id="tabsStorePayments" items={STORE_PAYMENTS_TABS.map((item) => ({ key: item.key, id: item.id, label: item.label }))} value={tab} onChange={setTab} />
+      <ButtonNavbar id="navStorePayments" ariaLabel="Choose Section" items={STORE_PAYMENTS_TABS.map((item) => ({ key: item.key, id: item.id, label: item.label, icon: <Icon as={TAB_ICONS[item.key]} /> }))} value={tab} onChange={setTab} />
       <TabPanel tabsId="tabsStorePayments" tabKey={tab} tabId={STORE_PAYMENTS_TABS.find((item) => item.key === tab)?.id}>
         {tab === 'queue' ? <PaymentQueueTab pageTitle={pageTitle} canRefund={canRefund} /> : null}
         {tab === 'report' ? <PaymentReportTab pageTitle={pageTitle} /> : null}

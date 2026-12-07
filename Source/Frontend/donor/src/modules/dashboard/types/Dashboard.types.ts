@@ -84,12 +84,14 @@ export interface DashboardEventInvitation {
   sharedOn: string | null
 }
 
-/** `Dashboard/GetDonorDashboard`. */
+/** `Dashboard/GetDonorDashboard`. The event figures and lists (Active Events, invitations, upcoming events) are the token organisation's only. */
 export interface DonorDashboard {
   totals: DonorDashboardTotals
   recentDonations: DashboardDonation[]
   recentCommitments: DashboardCommitment[]
   eventInvitations: DashboardEventInvitation[]
+  /** The next fund-raising events of the organisation (at most 6: 5 shown, a sixth switches on View More). */
+  upcomingEvents: DashboardEventAmount[]
 }
 
 /** The commitment to delete: exactly one of the two ids (`Commitment/DeleteMine`). */
@@ -168,13 +170,7 @@ export interface AdminDashboard {
 
 //#endregion
 
-//#region Super Admin and notifications
-
-/** `Dashboard/GetSuperAdminDashboard`: every organisation, and those created this calendar year. */
-export interface SuperAdminDashboard {
-  overallCount: number
-  yearToDateCount: number
-}
+//#region Notifications
 
 /** An open, unread group invitation of the donor. */
 export interface DashboardNotification {

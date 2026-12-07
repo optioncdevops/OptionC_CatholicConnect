@@ -1,5 +1,6 @@
 import { useId, useRef, useState, type ReactNode } from 'react'
 import { FileText, Trash2, UploadCloud } from '@app/components/icons/fontAwesome'
+import { Button } from '@app/components/ui/Button'
 import { appConfig } from '@app/config/app.config'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { cn } from '@app/utilities/cn'
@@ -66,17 +67,15 @@ export function FileUpload({ id: givenId, label, hint, error, required, value, o
         onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
         onDragLeave={() => { setDragging(false) }}
         onDrop={(e) => { e.preventDefault(); setDragging(false); accept(e.dataTransfer.files) }}
-        className={cn('flex items-center gap-3 rounded-lg border-2 border-dashed px-3 py-2 transition-colors', dragging ? 'border-primary-500 bg-primary-50 dark:bg-primary-950' : 'border-field-border bg-surface-muted hover:border-primary-500', (error ?? problem) && 'border-danger-500')}
+        className={cn('flex items-center gap-3 rounded-lg border-2 border-dashed px-3 py-2 transition-colors', dragging ? 'border-primary-500 bg-primary-50 dark:bg-primary-950' : 'border-field-border bg-field hover:border-primary-500', (error ?? problem) && 'border-danger-500')}
       >
         {preview && <div className="shrink-0">{preview}</div>}
-        <UploadCloud className="size-6 shrink-0 text-primary-600 dark:text-primary-300" aria-hidden />
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-50 text-primary-600 dark:bg-primary-950 dark:text-primary-300" aria-hidden><UploadCloud className="size-5" /></span>
         <div className="min-w-0 flex-1">
-          <p className="text-sm text-fg">
-            Drag {multiple ? 'files' : 'a file'} here or{' '}
-            <button id={`${id}Browse`} type="button" onClick={() => input.current?.click()} className="font-semibold text-primary-600 hover:underline dark:text-primary-300">browse</button>
-          </p>
+          <p className="text-sm font-medium text-fg">Drag {multiple ? 'files' : 'a file'} here</p>
           <p id={`${id}-hint`} className="text-xs text-fg-muted">{hint ?? `${extensions.join(', ').toUpperCase()} up to ${maxSizeMb} MB`}</p>
         </div>
+        <Button id={`${id}Browse`} type="button" variant="outline" size="sm" startIcon={<UploadCloud aria-hidden />} onClick={() => input.current?.click()}>Browse</Button>
         <input
           ref={input}
           id={id}
@@ -102,3 +101,4 @@ export function FileUpload({ id: givenId, label, hint, error, required, value, o
     </FieldShell>
   )
 }
+

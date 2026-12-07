@@ -32,7 +32,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Donor
             parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
             parameters.Add(Params.Common.DateFrom, query.DateFrom, DbType.Date);
             parameters.Add(Params.Common.DateTo, query.DateTo, DbType.Date);
-            OrganizationRepository.AddPaging(parameters, query);
+            RepositoryPaging.AddPaging(parameters, query);
             var page = await dapperHandler.QueryMultipleAsync(StoredProcedure.DonorManage, parameters, async grid => new PagedResult<DonorListResult> { Items = [.. await grid.ReadAsync<DonorListResult>()], TotalCount = await grid.ReadSingleAsync<int>(), PageNumber = query.PageNumber, PageSize = query.PageSize }, CommandType.StoredProcedure);
             return page;
         }
@@ -105,7 +105,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Donor
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Nine, DbType.Int32);
             parameters.Add(Params.Common.OrgId, userContext.OrganizationId, DbType.Int32);
             parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
-            OrganizationRepository.AddPaging(parameters, query);
+            RepositoryPaging.AddPaging(parameters, query);
             var page = await dapperHandler.QueryMultipleAsync(StoredProcedure.DonorManage, parameters, async grid => new PagedResult<GroupListResult> { Items = [.. await grid.ReadAsync<GroupListResult>()], TotalCount = await grid.ReadSingleAsync<int>(), PageNumber = query.PageNumber, PageSize = query.PageSize }, CommandType.StoredProcedure);
             return page;
         }
@@ -132,31 +132,6 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Donor
             parameters.Add(Params.Common.GroupId, groupId, DbType.Int32);
             var members = await dapperHandler.QueryMultipleAsync(StoredProcedure.DonorManage, parameters, async grid => await grid.ReadSingleAsync<bool>() ? [.. await grid.ReadAsync<GroupMemberResult>()] : (List<GroupMemberResult>?)null, CommandType.StoredProcedure);
             return members;
-        }
-
-        /// <summary>
-        /// Returns one page of the donor access rights.
-        /// </summary>
-        /// <remarks>
-        /// Purpose: The Donor Rights page.
-        /// Request Flow: DonorService.GetRightsAsync() -> DonorRepository.GetRightsAsync() -> Donor.usp_Donor_Manage.
-        /// Validation Details: None; DonorQueryDTOValidator ran before the action.
-        /// Business Logic: Passes the scope of the token and paging, search and sort as given.
-        /// Repository Interaction: Donor.usp_Donor_Manage ActionId 7 (DefaultNumber.Seven) through IDapperHandler.QueryMultipleAsync.
-        /// Response Details: A PagedResult of DonorRightResult.
-        /// </remarks>
-        /// <param name="query">Paging, search and sort.</param>
-        /// <returns>The page.</returns>
-        public async Task<PagedResult<DonorRightResult>> GetRightsAsync(DonorQueryDTO query)
-        {
-            ArgumentNullException.ThrowIfNull(query);
-            var parameters = new DynamicParameters();
-            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Seven, DbType.Int32);
-            parameters.Add(Params.Common.OrgId, userContext.OrganizationId, DbType.Int32);
-            parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
-            OrganizationRepository.AddPaging(parameters, query);
-            var page = await dapperHandler.QueryMultipleAsync(StoredProcedure.DonorManage, parameters, async grid => new PagedResult<DonorRightResult> { Items = [.. await grid.ReadAsync<DonorRightResult>()], TotalCount = await grid.ReadSingleAsync<int>(), PageNumber = query.PageNumber, PageSize = query.PageSize }, CommandType.StoredProcedure);
-            return page;
         }
 
         /// <summary>
@@ -192,8 +167,8 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Donor
         /// Purpose: Add Donor.
         /// Request Flow: DonorService.CreateAsync() -> DonorRepository.CreateAsync() -> Donor.usp_Donor_Manage.
         /// Validation Details: None; DonorCreateDTOValidator ran before the action.
-        /// Business Logic: Passes the scope of the token, the profile (ProfileRepository.AddProfileParameters), the trimmed e-mail as varchar(50)
-        /// and the typed password as nvarchar(50).
+        /// Business Logic: Passes the scope of the token, the profile (ProfileRepository.AddProfileParameters), the trimmed e-mail as varchar(50),
+        /// the typed password as nvarchar(50) and the chosen role (2 Admin or 3 Donor).
         /// Repository Interaction: Donor.usp_Donor_Manage ActionId 1 (DefaultNumber.One).
         /// Response Details: The outcome row (Outcome, UserId).
         /// </remarks>
@@ -209,6 +184,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Donor
             ProfileRepository.AddProfileParameters(parameters, input);
             parameters.Add(Params.Common.Email, input.Email.Trim(), DbType.AnsiString, size: AuthenticationLimits.EmailMaxLength);
             parameters.Add(Params.Common.Password, input.Password, DbType.String, size: AuthenticationLimits.PasswordMaxLength);
+            parameters.Add(Params.Common.RoleId, input.RoleId, DbType.Int32);
             var outcome = await dapperHandler.QuerySingleAsync<DonorSaveResult>(StoredProcedure.DonorManage, parameters, CommandType.StoredProcedure);
             return outcome;
         }
@@ -322,35 +298,28 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Donor
         }
 
         /// <summary>
-        /// Saves the donor access rights of one page.
+        /// Activates or deactivates a donor.
         /// </summary>
         /// <remarks>
-        /// Purpose: The Save button of Donor Rights.
-        /// Request Flow: DonorService.SaveRightsAsync() -> DonorRepository.SaveRightsAsync() -> Donor.usp_Donor_Manage.
-        /// Validation Details: None; DonorAccessDTOValidator ran before the action (1 to 100 distinct rows).
-        /// Business Logic: Passes the scope of the token; the rows travel as the table type StoredProcedure.DonorAccessListType.
-        /// Repository Interaction: Donor.usp_Donor_Manage ActionId 8 (DefaultNumber.Eight) with @AccessList.
-        /// Response Details: The outcome row (Outcome, RowsAffected).
+        /// Purpose: Activate / Deactivate of the donor list.
+        /// Request Flow: DonorService.ChangeStatusAsync() -> DonorRepository.ChangeStatusAsync() -> Donor.usp_Donor_Manage.
+        /// Validation Details: None; DonorStatusDTOValidator ran before the action.
+        /// Business Logic: Passes the scope of the token, the donor and the status as a bit.
+        /// Repository Interaction: Donor.usp_Donor_Manage ActionId 14 (DefaultNumber.Fourteen) with @DonorId and @IsActive.
+        /// Response Details: The outcome row (Outcome, UserId).
         /// </remarks>
-        /// <param name="input">The rows.</param>
+        /// <param name="input">The donor and the status.</param>
         /// <returns>The outcome.</returns>
-        public async Task<AccessSaveResult> SaveRightsAsync(DonorAccessDTO input)
+        public async Task<DonorSaveResult> ChangeStatusAsync(DonorStatusDTO input)
         {
             ArgumentNullException.ThrowIfNull(input);
-            using var rows = new DataTable();
-            rows.Columns.Add(nameof(DonorAccessItemDTO.UserId), typeof(int));
-            rows.Columns.Add(nameof(DonorAccessItemDTO.IsDmsAccess), typeof(bool));
-            foreach (var item in input.Items)
-            {
-                rows.Rows.Add(item.UserId, item.IsDmsAccess);
-            }
-
             var parameters = new DynamicParameters();
-            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Eight, DbType.Int32);
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Fourteen, DbType.Int32);
             parameters.Add(Params.Common.OrgId, userContext.OrganizationId, DbType.Int32);
             parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
-            parameters.Add(Params.Common.AccessList, rows.AsTableValuedParameter(StoredProcedure.DonorAccessListType));
-            var outcome = await dapperHandler.QuerySingleAsync<AccessSaveResult>(StoredProcedure.DonorManage, parameters, CommandType.StoredProcedure);
+            parameters.Add(Params.Common.DonorId, input.DonorId, DbType.Int32);
+            parameters.Add(Params.Common.IsActive, input.IsActive, DbType.Boolean);
+            var outcome = await dapperHandler.QuerySingleAsync<DonorSaveResult>(StoredProcedure.DonorManage, parameters, CommandType.StoredProcedure);
             return outcome;
         }
 

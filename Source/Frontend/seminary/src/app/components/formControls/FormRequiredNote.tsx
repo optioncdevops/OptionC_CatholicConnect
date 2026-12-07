@@ -15,19 +15,17 @@ const subscribe = () => () => undefined
 const readSlot = () => document.getElementById(PAGE_HEADER_NOTE_SLOT_ID)
 const noSlot = () => null
 
-/** The red asterisk of the note, the same red as the asterisk of a required label. */
-const ASTERISK = <span className="text-danger-700 dark:text-danger-400">*</span>
-
 /**
  * The one line a form shows to say what the asterisk on a label means. On a form page it is drawn into the title band of the page's main card
- * (the band has an empty slot for it); with no band on screen, or with `placement="inline"`, it is a line of the form, at the right. The asterisk is red in both places.
+ * (the band has an empty slot for it); with no band on screen, or with `placement="inline"`, it is a line of the form.
  */
 export function FormRequiredNote({ id, placement = 'header' }: FormRequiredNoteProps) {
   const slot = useSyncExternalStore(subscribe, readSlot, noSlot)
   const readOnly = useFormReadOnly()
   if (readOnly) return null
   if (placement === 'header' && slot) {
-    return createPortal(<span id={id} className="text-sm whitespace-nowrap text-fg-muted">{ASTERISK} Indicates A Required Field</span>, slot)
+    return createPortal(<span id={id} className="text-sm whitespace-nowrap text-fg-muted"><span className="text-danger-700 dark:text-danger-400">*</span> Indicates a required field</span>, slot)
   }
-  return <p id={id} className="text-right text-xs text-fg-subtle">{ASTERISK} Indicates A Required Field</p>
+  // Inline (a dialog or a card): the same note as the title band, red asterisk included, aligned to the right edge of the form.
+  return <p id={id} className="-mb-2.5 text-right text-sm leading-5 text-fg-muted"><span className="text-danger-700 dark:text-danger-400">*</span> Indicates a required field</p>
 }

@@ -120,7 +120,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.SupportData
 
             Assert.Equal(ErrorCodes.Created, result.StatusCode);
             Assert.Equal(ErrorMessages.SavedSuccessfully, result.StatusMessage);
-            Assert.Equal("Saved Successfully.", result.StatusMessage);
+            Assert.Equal("Saved successfully.", result.StatusMessage);
             Assert.Equal(41, result.ResultData);
             Assert.Same(input, _repository.ReceivedArgument);
         }
@@ -207,7 +207,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.SupportData
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(ErrorMessages.UpdatedSuccessfully, result.StatusMessage);
-            Assert.Equal("Updated Successfully.", result.StatusMessage);
+            Assert.Equal("Updated successfully.", result.StatusMessage);
             Assert.Same(input, _repository.ReceivedArgument);
         }
 
@@ -311,7 +311,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.SupportData
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(ErrorMessages.DeleteSuccess, result.StatusMessage);
-            Assert.Equal("Deleted Successfully.", result.StatusMessage);
+            Assert.Equal("Deleted successfully.", result.StatusMessage);
             Assert.Same(key, _repository.ReceivedArgument);
         }
 

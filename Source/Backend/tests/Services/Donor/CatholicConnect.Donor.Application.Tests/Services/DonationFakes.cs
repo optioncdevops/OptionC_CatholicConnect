@@ -196,6 +196,16 @@ namespace CatholicConnect.Donor.Application.Tests.Services
         }
 
         /// <summary>Answers the configured outcome.</summary>
+        /// <param name="input">The category and its new status.</param>
+        /// <returns>The outcome.</returns>
+        public Task<CategorySaveResult> ChangeStatusAsync(CategoryStatusDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            Check(input);
+            return Task.FromResult(new CategorySaveResult { Outcome = Outcome, CategoryId = input.CategoryId });
+        }
+
+        /// <summary>Answers the configured outcome.</summary>
         /// <param name="categoryId">The category.</param>
         /// <returns>The outcome.</returns>
         public Task<CategorySaveResult> DeleteAsync(int categoryId)

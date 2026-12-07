@@ -1,4 +1,4 @@
-import { NativeSelect, TextField } from '@app/components/form'
+import { Select, TextInput } from '@app/components/formControls'
 import { Text } from '@app/components/layout'
 import type { WishlistEntry, WishlistGroup } from '../../types/Wishlist.types'
 import { DONATE_AS_OPTIONS, groupOptions } from '../../utils/wishlistUtils'
@@ -17,17 +17,17 @@ interface WishlistRowFieldProps {
 export function WishlistAmountField({ rowId, entry, enabled, onChange }: WishlistRowFieldProps) {
   //#region Render
   return (
-    <TextField
+    <TextInput
       id={`txtAmount${rowId}`}
       label="Amount"
       hideLabel
       inputFormat="money"
       startSymbol="$"
       maxLength={WISHLIST_FIELD_LIMITS.amountLength}
-      placeholder="Enter amount"
+      placeholder="0.00"
       disabled={!enabled}
       value={entry.amount}
-      onChange={(e) => { onChange({ amount: e.target.value }) }}
+      onChange={(value) => { onChange({ amount: value }) }}
     />
   )
   //#endregion
@@ -37,14 +37,17 @@ export function WishlistAmountField({ rowId, entry, enabled, onChange }: Wishlis
 export function WishlistDonateAsField({ rowId, entry, enabled, onChange }: WishlistRowFieldProps) {
   //#region Render
   return (
-    <NativeSelect
+    <Select
       id={`ddlDonateAs${rowId}`}
       label="Donate As"
       hideLabel
-      options={[...DONATE_AS_OPTIONS]}
+      compact
+      options={DONATE_AS_OPTIONS}
+      searchable={false}
+      clearable={false}
       disabled={!enabled}
       value={entry.donorTypeId}
-      onChange={(e) => { onChange({ donorTypeId: e.target.value, groupId: '' }) }}
+      onChange={(value) => { onChange({ donorTypeId: value ?? '', groupId: '' }) }}
     />
   )
   //#endregion
@@ -55,16 +58,17 @@ export function WishlistGroupField({ rowId, entry, enabled, groups, onChange }: 
   //#region Render
   if (groups.length === 0) return <Text tone="muted" size="xs">{WISHLIST_MESSAGES.noGroups}</Text>
   return (
-    <NativeSelect
+    <Select
       id={`ddlGroup${rowId}`}
       label="Group"
       hideLabel
+      compact
       placeholder="Select group"
       options={groupOptions(groups)}
       disabled={!enabled || entry.donorTypeId !== DONATE_AS_IDS.group}
       required={entry.donorTypeId === DONATE_AS_IDS.group}
       value={entry.groupId}
-      onChange={(e) => { onChange({ groupId: e.target.value }) }}
+      onChange={(value) => { onChange({ groupId: value ?? '' }) }}
     />
   )
   //#endregion

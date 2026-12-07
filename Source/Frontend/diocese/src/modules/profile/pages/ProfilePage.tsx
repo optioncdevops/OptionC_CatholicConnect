@@ -11,12 +11,14 @@ import { addressLine, profileFullName } from '../utils/profileUtils'
 import { PROFILE_FILE_LIMITS } from '../validators/Profile.validator'
 import { ChangePasswordCard } from './partials/ChangePasswordCard'
 import { ContactDetailsModal } from './partials/ContactDetailsModal'
+import { SignatureCard } from './partials/SignatureCard'
 
 const PAGE_TITLE = 'My Profile'
 
 /**
  * My Profile (legacy `user-profile`, the account menu's "Profile"): the photo with upload and remove, the account (name, e-mail, role, diocese; read
- * only, the name and e-mail are kept by the administrator), the contact details with the edit dialog, and the change password card. The legacy
+ * only, the name and e-mail are kept by the administrator), the contact details with the edit dialog, the signature card (uploaded and removed by
+ * its own calls, printed on certificates) and the change password card. The legacy
  * Donation / Event / Award figures were constants and are dropped.
  */
 export default function ProfilePage() {
@@ -105,6 +107,7 @@ export default function ProfilePage() {
           </Stack>
         </Grid>
       </PrimaryCard>
+      <SignatureCard pageTitle={PAGE_TITLE} />
       <ChangePasswordCard pageTitle={PAGE_TITLE} />
       <ContactDetailsModal profile={data} open={editing} pageTitle={PAGE_TITLE} onClose={() => { setEditing(false) }} />
       <ConfirmDialog

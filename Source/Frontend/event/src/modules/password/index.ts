@@ -1,0 +1,5 @@
+export { passwordGuestRoutes, passwordLinkRoutes } from './routes'
+export * from './types/Password.types'
+export * from './services/passwordService'
+export * from './utils/passwordUtils'
+export * from './validators/Password.validator'

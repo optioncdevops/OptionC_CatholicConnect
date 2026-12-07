@@ -4,7 +4,7 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormNativeSelect, FormRequiredNote, FormSection, FormSelect, FormTextField, FormAddressLines } from '@app/components/form'
+import { Form, FormActions, FormGrid, FormNativeSelect, FormRequiredNote, FormSection, FormSelect, FormTextField, FormAddressLines, CaptchaField } from '@app/components/form'
 import { PageHeader, Stack, Text } from '@app/components/layout'
 import { Button } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
@@ -12,16 +12,17 @@ import { useDebounce } from '@app/hooks/useDebounce'
 import { appConfig } from '@app/config/app.config'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { todayIsoDate } from '@app/utilities/dateFormat'
-import { useCountries, useSignIn, useSignUp, useStates } from '../hooks/useAccount'
+import { useCaptcha, useCountries, useSendCode, useSignIn, useSignUp, useStates } from '../hooks/useAccount'
 import type { SignUpFormValues } from '../types/Account.types'
 import { emptySignUp, toCountryOptions, toCountryQuery, toGenderOptions, toReturnState, toSignUpInput, toStateOptions, toStateQuery } from '../utils/accountUtils'
 import { ACCOUNT_FIELD_LIMITS, signUpSchema } from '../validators/Account.validator'
 
 const PAGE_TITLE = 'Create Account'
+const VERIFY_TITLE = 'Verify Email'
 
 /**
  * Participant sign-up: one account per e-mail. The answer is the same for a new and a used e-mail and no session is made: the participant is sent to Sign In next. The country and the state are searched on the server; a state that does not
- * belong to the chosen country is cleared. The account is verified later with a mailed code (Verify Email).
+ * belong to the chosen country is cleared. The form shows the built-in image captcha of the API and sends the identifier of the image with the typed characters. A new account is signed in and sent to Verify Email with the code already mailed.
  */
 export default function SignUpPage() {
   //#region Hooks
@@ -29,6 +30,8 @@ export default function SignUpPage() {
   const location = useLocation()
   const signUp = useSignUp()
   const signIn = useSignIn()
+  const sendCode = useSendCode()
+  const captcha = useCaptcha()
   //#endregion
 
   //#region States
@@ -63,19 +66,32 @@ export default function SignUpPage() {
   const onValid = async (values: SignUpFormValues) => {
     setFormError(undefined)
     try {
-      const result = await signUp.mutateAsync(toSignUpInput(values))
+      const result = await signUp.mutateAsync(toSignUpInput(values, captcha.data?.captchaId ?? ''))
       notify.result(PAGE_TITLE, result)
       // The answer is the same for a new and a used e-mail (security review M3), so the account is signed in with the typed credentials: for a new account the participant goes straight on to what
       // they came for; when the e-mail was already registered with another password the sign-in is refused and the participant is sent to Sign In.
       try {
-        await signIn.mutateAsync({ email: values.email.trim(), password: values.password })
-        const back = toReturnState(location.state)
-        void navigate(back.from ?? '/my-events', { replace: true, state: back.fromState })
+        const answer = await signIn.mutateAsync({ email: values.email.trim(), password: values.password })
+        if (answer.data.participant.isEmailVerified) {
+          const back = toReturnState(location.state)
+          void navigate(back.from ?? '/my-events', { replace: true, state: back.fromState })
+        } else {
+          // A new account is not verified: the code is mailed now and the participant goes straight to Verify Email.
+          try {
+            notify.result(VERIFY_TITLE, await sendCode.mutateAsync())
+          } catch (e) {
+            notify.failure(VERIFY_TITLE, e)
+          }
+          void navigate('/verify-email', { replace: true, state: location.state })
+        }
       } catch {
         void navigate('/sign-in', { replace: true, state: location.state })
       }
     } catch (e) {
       setFormError(errorMessage(e))
+      // An image works once: a refused sign-up needs a new one.
+      setValue('captchaAnswer', '')
+      void captcha.refetch()
     }
   }
 
@@ -94,7 +110,7 @@ export default function SignUpPage() {
         <FormSection id="sectionSignUpAccount" title="Account">
           <FormGrid cols={2}>
             <FormTextField control={control} id="txtSignUpEmail" name="email" label="Email" type="email" autoComplete="email" autoFocus required placeholder="Enter email" maxLength={ACCOUNT_FIELD_LIMITS.email} />
-            <FormTextField control={control} id="txtSignUpPhone" name="phone" label="Phone Number" type="tel" autoComplete="tel" placeholder="Enter phone number" maxLength={ACCOUNT_FIELD_LIMITS.phone} />
+            <FormTextField control={control} id="txtSignUpPhone" name="phone" label="Phone Number" type="tel" autoComplete="tel" placeholder="Enter phone number" inputFormat="phone" />
             <FormTextField control={control} id="txtSignUpPassword" name="password" label="Password" type="password" autoComplete="new-password" required placeholder="Enter password" maxLength={ACCOUNT_FIELD_LIMITS.passwordMax} hint="8 to 40 characters with an upper-case letter, a lower-case letter, a digit and a special character." />
             <FormTextField control={control} id="txtSignUpConfirmPassword" name="confirmPassword" label="Confirm Password" type="password" autoComplete="new-password" required placeholder="Enter confirm password" maxLength={ACCOUNT_FIELD_LIMITS.passwordMax} />
           </FormGrid>
@@ -112,13 +128,16 @@ export default function SignUpPage() {
           <FormGrid>
             <FormAddressLines control={control} id="txtaSignUpAddress" name1="addressLine1" name2="addressLine2" label="Address" maxLength={ACCOUNT_FIELD_LIMITS.address} />
             <FormTextField control={control} id="txtSignUpCity" name="city" label="City" autoComplete="address-level2" placeholder="Enter city" maxLength={ACCOUNT_FIELD_LIMITS.city} />
-            <FormTextField control={control} id="txtSignUpZipCode" name="zipCode" label="Zip Code" autoComplete="postal-code" placeholder="Enter zip code" maxLength={ACCOUNT_FIELD_LIMITS.zipCode} />
+            <FormTextField control={control} id="txtSignUpZipCode" name="zipCode" label="Zip Code" autoComplete="postal-code" placeholder="Enter zip code" inputFormat="zip" />
             <FormSelect control={control} id="ddlSignUpCountry" name="countryId" label="Country" placeholder="Select country" options={toCountryOptions(countries.data)} loading={countries.isFetching} onSearch={setCountrySearch} />
             <FormSelect control={control} id="ddlSignUpState" name="stateId" label="State" placeholder="Select state" options={stateOptions} loading={states.isFetching} onSearch={setStateSearch} disabled={countryId === ''} />
           </FormGrid>
         </FormSection>
+        <CaptchaField id="captchaSignUp" image={captcha.data?.image} loading={captcha.isFetching} onRefresh={() => { setValue('captchaAnswer', ''); void captcha.refetch() }}>
+          <FormTextField control={control} id="txtSignUpCaptcha" name="captchaAnswer" label="Characters In The Image" required autoComplete="off" placeholder="Enter the characters" maxLength={ACCOUNT_FIELD_LIMITS.captchaAnswer} />
+        </CaptchaField>
         <FormActions variant="inline">
-          <Button id="btnSignUpSave" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+          <Button id="btnSignUpSave" type="submit" variant="primary" loading={isSubmitting || captcha.isPending}>Save</Button>
           <Button id="btnSignUpCancel" variant="outline" onClick={() => { void navigate('/') }}>Cancel</Button>
         </FormActions>
       </Form>

@@ -282,7 +282,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Post
 
             Assert.Equal(ErrorCodes.Created, result.StatusCode);
             Assert.Equal(ErrorMessages.SavedSuccessfully, result.StatusMessage);
-            Assert.Equal("Saved Successfully.", result.StatusMessage);
+            Assert.Equal("Saved successfully.", result.StatusMessage);
             Assert.Equal(21, result.ResultData);
             Assert.Same(input, _repository.ReceivedArgument);
             Assert.Equal([PostKind.Blog], _repository.Kinds);
@@ -463,7 +463,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Post
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(ErrorMessages.UpdatedSuccessfully, result.StatusMessage);
-            Assert.Equal("Updated Successfully.", result.StatusMessage);
+            Assert.Equal("Updated successfully.", result.StatusMessage);
             Assert.Null(result.ResultData);
             Assert.Same(input, _repository.ReceivedArgument);
             Assert.Null(_repository.ReceivedImage);
@@ -613,7 +613,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Post
 
         #region Delete
 
-        /// <summary>A done delete answers Success with "Deleted Successfully." and keeps the image with the row.</summary>
+        /// <summary>A done delete answers Success with "Deleted successfully." and keeps the image with the row.</summary>
         /// <param name="kind">The post kind.</param>
         /// <returns>A task.</returns>
         [Theory]
@@ -626,7 +626,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Post
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(ErrorMessages.DeleteSuccess, result.StatusMessage);
-            Assert.Equal("Deleted Successfully.", result.StatusMessage);
+            Assert.Equal("Deleted successfully.", result.StatusMessage);
             Assert.Equal(7, _repository.ReceivedArgument);
             Assert.Equal([kind], _repository.Kinds);
             Assert.Empty(_files.Deleted);

@@ -13,6 +13,9 @@ export const STAFF_FIELD_LIMITS = Object.freeze({
 /** The photo rules of the API validator (PNG or JPEG, at most 1 MB); the API checks the file signature again. */
 export const STAFF_FILE_LIMITS = Object.freeze({ maxSizeMb: 1, extensions: ['png', 'jpg', 'jpeg'] } as const)
 
+/** The signature rules of the API validator (the same image rules as the photo: PNG or JPEG, at most 1 MB); the API checks the file signature again. */
+export const STAFF_SIGNATURE_LIMITS = Object.freeze({ maxSizeMb: 1, extensions: ['png', 'jpg', 'jpeg'] } as const)
+
 /** The column sizes of Parish.StaffNote and the rules of the API validator (`StaffNoteLimits`, `StaffNoteDTOValidator`); the API is authoritative. */
 export const STAFF_NOTE_FIELD_LIMITS = Object.freeze({ title: 100, notes: 4000 } as const)
 
@@ -34,7 +37,7 @@ export const STAFF_MESSAGES = Object.freeze({
   tooManyRoles: 'Select At Most 20 Roles.',
   emailInvalid: 'Enter A Valid Email Address.',
   mobileRequired: 'Mobile Number Is Required.',
-  mobileInvalid: 'Enter A Valid Mobile Number With At Least 10 Digits.',
+  mobileInvalid: 'Enter A Mobile Number As (999) 999-9999.',
   address1Required: 'Address Line 1 Is Required.',
   addressTooLong: 'An Address Line Must Be 150 Characters Or Fewer.',
   cityRequired: 'City Is Required.',
@@ -51,6 +54,8 @@ export const STAFF_MESSAGES = Object.freeze({
   confirmPasswordMismatch: 'Password And Confirm Password Do Not Match.',
   photoTooLarge: 'Photo Must Be 1 MB Or Smaller.',
   photoInvalidType: 'Photo Must Be A PNG Or JPEG Image.',
+  signatureTooLarge: 'Signature Must Be 1 MB Or Smaller.',
+  signatureInvalidType: 'Signature Must Be A PNG Or JPEG Image.',
   noteDateRequired: 'Date Is Required.',
   noteRequired: 'Note Is Required.',
   noteTitleTooLong: 'Title Must Be 100 Characters Or Fewer.',
@@ -60,14 +65,14 @@ export const STAFF_MESSAGES = Object.freeze({
 /** The hint of the password field. */
 export const STAFF_PASSWORD_HINT = `Use ${String(STAFF_FIELD_LIMITS.passwordMin)} to ${String(STAFF_FIELD_LIMITS.passwordMax)} characters with an upper-case letter, a lower-case letter, a digit and a special character.`
 
-const PHONE_PATTERN = /^[0-9+()\-.\s]+$/
+/** A US phone number as the form shapes it while it is typed: exactly ten digits as `(999) 999-9999`. */
+const PHONE_PATTERN = /^\(\d{3}\) \d{3}-\d{4}$/
 const UNITED_STATES_ZIP = /^\d{5}(-\d{4})?$/
 
 /** A password holds an upper-case letter, a lower-case letter, a digit and a character that is none of those (the portal's policy, `MemberLimits.PasswordPattern`). */
 export const STAFF_PASSWORD_PATTERN = /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[^A-Za-z\d]).+$/
 
-const digitsOf = (text: string): number => text.replace(/\D/g, '').length
-const validPhone = (value: string): boolean => value.length <= STAFF_FIELD_LIMITS.phone && PHONE_PATTERN.test(value) && digitsOf(value) >= STAFF_FIELD_LIMITS.phoneMinDigits
+const validPhone = (value: string): boolean => PHONE_PATTERN.test(value)
 const validPassword = (value: string): boolean => value.length >= STAFF_FIELD_LIMITS.passwordMin && value.length <= STAFF_FIELD_LIMITS.passwordMax && STAFF_PASSWORD_PATTERN.test(value)
 const validEmail = (value: string): boolean => value.length <= STAFF_FIELD_LIMITS.email && z.email().safeParse(value).success
 
@@ -76,6 +81,14 @@ export const validateStaffPhoto = (file: File): string | undefined => {
   const extension = file.name.split('.').pop()?.toLowerCase() ?? ''
   if (!(STAFF_FILE_LIMITS.extensions as readonly string[]).includes(extension)) return STAFF_MESSAGES.photoInvalidType
   if (file.size > megabytesToBytes(STAFF_FILE_LIMITS.maxSizeMb)) return STAFF_MESSAGES.photoTooLarge
+  return undefined
+}
+
+/** The signature of its upload control: PNG or JPEG by extension and at most 1 MB (the API checks the file signature again); `undefined` when the file is fine. */
+export const validateStaffSignature = (file: File): string | undefined => {
+  const extension = file.name.split('.').pop()?.toLowerCase() ?? ''
+  if (!(STAFF_SIGNATURE_LIMITS.extensions as readonly string[]).includes(extension)) return STAFF_MESSAGES.signatureInvalidType
+  if (file.size > megabytesToBytes(STAFF_SIGNATURE_LIMITS.maxSizeMb)) return STAFF_MESSAGES.signatureTooLarge
   return undefined
 }
 

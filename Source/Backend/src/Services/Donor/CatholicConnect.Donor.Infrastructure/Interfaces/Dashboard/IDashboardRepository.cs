@@ -12,16 +12,17 @@ namespace CatholicConnect.Donor.Infrastructure.Interfaces.Dashboard
         /// Returns the Donor dashboard of one donor.
         /// </summary>
         /// <remarks>
-        /// Purpose: The totals, the recent donations and commitments and the event invitations of the Donor dashboard.
+        /// Purpose: The totals, the recent donations and commitments, the event invitations and the upcoming events of the Donor dashboard.
         /// Request Flow: DashboardService.GetDonorDashboardAsync() -> IDashboardRepository.GetDonorDashboardAsync() -> SQL Server.
         /// Validation Details: None.
-        /// Business Logic: In the procedure.
-        /// Repository Interaction: Donor.usp_Dashboard_Manage ActionId 1 (4 result sets).
+        /// Business Logic: In the procedure; every event figure and list is limited to the organisation (script 075).
+        /// Repository Interaction: Donor.usp_Dashboard_Manage ActionId 1 (5 result sets).
         /// Response Details: A DonorDashboardResult.
         /// </remarks>
         /// <param name="userId">The donor (the token's user).</param>
+        /// <param name="organizationId">The organisation of the token, the only one whose events are counted and listed.</param>
         /// <returns>The dashboard.</returns>
-        Task<DonorDashboardResult> GetDonorDashboardAsync(int userId);
+        Task<DonorDashboardResult> GetDonorDashboardAsync(int userId, int organizationId);
 
         /// <summary>
         /// Returns the Admin dashboard of one organisation.
@@ -37,20 +38,6 @@ namespace CatholicConnect.Donor.Infrastructure.Interfaces.Dashboard
         /// <param name="organizationId">The organisation (the token's).</param>
         /// <returns>The dashboard.</returns>
         Task<AdminDashboardResult> GetAdminDashboardAsync(int organizationId);
-
-        /// <summary>
-        /// Returns the Super Admin organisation counters.
-        /// </summary>
-        /// <remarks>
-        /// Purpose: The counters of the Super Admin dashboard.
-        /// Request Flow: DashboardService.GetSuperAdminDashboardAsync() -> IDashboardRepository.GetSuperAdminDashboardAsync() -> SQL Server.
-        /// Validation Details: None.
-        /// Business Logic: In the procedure.
-        /// Repository Interaction: Donor.usp_Dashboard_Manage ActionId 3.
-        /// Response Details: A SuperAdminDashboardResult.
-        /// </remarks>
-        /// <returns>The counters.</returns>
-        Task<SuperAdminDashboardResult> GetSuperAdminDashboardAsync();
 
         /// <summary>
         /// Returns the notification bell of one donor.

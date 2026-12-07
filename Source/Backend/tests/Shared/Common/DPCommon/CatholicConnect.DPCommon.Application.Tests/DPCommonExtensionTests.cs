@@ -16,6 +16,24 @@ namespace CatholicConnect.DPCommon.Application.Tests
         }
 
         [Fact]
+        public void AddDPCommonSetup_Services_RegistersTheInstitutionRepositoriesServicesAndValidators()
+        {
+            var services = new ServiceCollection();
+
+            services.AddDPCommonSetup();
+
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IInstitutionRepository) && descriptor.ImplementationType == typeof(InstitutionRepository) && descriptor.Lifetime == ServiceLifetime.Scoped);
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IInstitutionParishRepository) && descriptor.ImplementationType == typeof(InstitutionParishRepository) && descriptor.Lifetime == ServiceLifetime.Scoped);
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IInstitutionImportRepository) && descriptor.ImplementationType == typeof(InstitutionImportRepository) && descriptor.Lifetime == ServiceLifetime.Scoped);
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IInstitutionService) && descriptor.ImplementationType == typeof(InstitutionService) && descriptor.Lifetime == ServiceLifetime.Scoped);
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IInstitutionParishService) && descriptor.ImplementationType == typeof(InstitutionParishService) && descriptor.Lifetime == ServiceLifetime.Scoped);
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IInstitutionImportService) && descriptor.ImplementationType == typeof(InstitutionImportService) && descriptor.Lifetime == ServiceLifetime.Scoped);
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IValidator<InstitutionDTO>) && descriptor.ImplementationType == typeof(InstitutionDTOValidator));
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IValidator<InstitutionCloseDTO>) && descriptor.ImplementationType == typeof(InstitutionCloseDTOValidator));
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IValidator<InstitutionParishDTO>) && descriptor.ImplementationType == typeof(InstitutionParishDTOValidator));
+        }
+
+        [Fact]
         public void AddDPCommonSetup_Services_RegistersTheReligiousPersonRepositoryServiceAndValidators()
         {
             var services = new ServiceCollection();
@@ -27,6 +45,19 @@ namespace CatholicConnect.DPCommon.Application.Tests
             Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IValidator<ReligiousPersonDTO>) && descriptor.ImplementationType == typeof(ReligiousPersonDTOValidator));
             Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IValidator<ReligiousPersonUpdateDTO>) && descriptor.ImplementationType == typeof(ReligiousPersonUpdateDTOValidator));
             Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IValidator<ReligiousPersonPhotoDTO>) && descriptor.ImplementationType == typeof(ReligiousPersonPhotoDTOValidator));
+        }
+
+        [Fact]
+        public void AddDPCommonSetup_Services_RegistersTheUserSignatureRepositoryServiceAndValidators()
+        {
+            var services = new ServiceCollection();
+
+            services.AddDPCommonSetup();
+
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IUserSignatureRepository) && descriptor.ImplementationType == typeof(UserSignatureRepository) && descriptor.Lifetime == ServiceLifetime.Scoped);
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IUserSignatureService) && descriptor.ImplementationType == typeof(UserSignatureService) && descriptor.Lifetime == ServiceLifetime.Scoped);
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IValidator<UserSignatureImageDTO>) && descriptor.ImplementationType == typeof(UserSignatureImageDTOValidator));
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IValidator<UserSignatureDTO>) && descriptor.ImplementationType == typeof(UserSignatureDTOValidator));
         }
 
         [Fact]

@@ -103,7 +103,7 @@ function MemberForm({ institutionId, establishedOn, options, member, pageTitle, 
         <FormTextField control={control} id="dtpDateFrom" name="dateFrom" label="Date From" type="date" required placeholder="Select date from" min={establishedOn} max={today} />
         <FormTextField control={control} id="dtpDateTo" name="dateTo" label="Date To" type="date" placeholder="Select date to" min={dateFrom || establishedOn} max={today} />
       </FormGrid>
-      <FormSwitch control={control} id="chkMemberActive" name="isActive" label="Active" description="An inactive office bearer stays in the list as a past holder." />
+      <FormSwitch fieldAligned control={control} id="chkMemberActive" name="isActive" label="Active" description="An inactive office bearer stays in the list as a past holder." />
       <FormRequiredNote id="txtMemberRequiredNote" placement="inline" />
       <FormActions variant="inline">
         <Button startIcon={<Icon as={Save} />} id="btnSaveMember" type="submit" variant="primary" loading={isSubmitting}>Save</Button>

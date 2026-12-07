@@ -16,7 +16,7 @@ namespace CatholicConnect.Donor.Infrastructure.Interfaces.Category
         /// Purpose: The Charitable Organization Donation list.
         /// Request Flow: CategoryService.GetListAsync() -> ICategoryRepository.GetListAsync() -> SQL Server.
         /// Validation Details: None; the query was validated before the action ran.
-        /// Business Logic: Paging, search, sort direction and the include-deleted switch as given.
+        /// Business Logic: Paging, search and sort direction as given; Active and Inactive categories are listed.
         /// Repository Interaction: Donor.usp_Category_Manage ActionId DefaultNumber.Five, two result sets.
         /// Response Details: The page and the total count.
         /// </remarks>
@@ -90,6 +90,21 @@ namespace CatholicConnect.Donor.Infrastructure.Interfaces.Category
         /// <param name="input">The category and its name.</param>
         /// <returns>The outcome.</returns>
         Task<CategorySaveResult> UpdateAsync(CategoryUpdateDTO input);
+
+        /// <summary>
+        /// Activates or deactivates a category of the organisation.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Activate / Deactivate in the action column of Charitable Organization Donation.
+        /// Request Flow: CategoryService.ChangeStatusAsync() -> ICategoryRepository.ChangeStatusAsync() -> SQL Server.
+        /// Validation Details: None; CategoryStatusDTOValidator ran before the action.
+        /// Business Logic: Activate or Deactivate by the status asked for.
+        /// Repository Interaction: Donor.usp_Category_Manage ActionId DefaultNumber.Seven with @IsActive, both directions.
+        /// Response Details: The outcome row (Outcome, CategoryId).
+        /// </remarks>
+        /// <param name="input">The category and its new status.</param>
+        /// <returns>The outcome.</returns>
+        Task<CategorySaveResult> ChangeStatusAsync(CategoryStatusDTO input);
 
         #endregion PUT Methods
 

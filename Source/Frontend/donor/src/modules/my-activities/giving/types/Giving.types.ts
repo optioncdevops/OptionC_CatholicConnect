@@ -1,4 +1,5 @@
 import type { PagedResult, PageQuery } from '@app/api/unwrapEnvelope'
+import type { PaymentChoice } from './PaymentMethod.types'
 
 //#region Make Donation form
 
@@ -36,7 +37,7 @@ export interface DonationFormCategory {
   isGlobal: boolean
 }
 
-/** The Make Donation form: the header, whether Pay is enabled (the payment gateway decides), the joined groups and the categories. */
+/** The Make Donation form: the header, whether Pay is enabled (the organisation's MattMoney settings decide), the joined groups and the categories. */
 export interface DonationForm {
   header: DonationFormHeader
   canPay: boolean
@@ -66,6 +67,8 @@ export interface DonationInput {
   recurringDays: string | null
   recurringDate: number | null
   prayerIntention: string | null
+  /** The payment: required for every new donation and for an edit changed to One Time (Immediate); otherwise both parts `null`. */
+  payment: PaymentChoice
 }
 
 /** The answer of a save: the donation, the schedule, the instalments and, for a one-time donation, the payment result. */
@@ -78,7 +81,6 @@ export interface DonationSaved {
   paymentStatusId: number
   providerReference: string | null
   failedReason: string | null
-  redirectUrl: string | null
 }
 
 //#endregion
@@ -260,6 +262,8 @@ export interface DonationFormValues {
   categoryId: string
   hasPrayer: boolean
   prayerIntention: string
+  /** Payment Method: a saved method's id, `new` (the details typed in the add dialog) or '' (none chosen). */
+  paymentChoice: string
 }
 
 /** The result shown in the payment dialog after Pay: the API's message and, when it saved something, its answer. */
@@ -267,6 +271,8 @@ export interface PaymentOutcome {
   title: string
   message: string
   saved?: DonationSaved
+  /** MattMoney's reason of a refusal that saved nothing (a new card or bank account refused). */
+  failedReason?: string
   amount: number
 }
 
@@ -341,31 +347,6 @@ export interface DonationSurveyLine {
 /** The values of the survey dialog. */
 export interface DonationSurveyFormValues {
   answers: DonationSurveyLine[]
-}
-
-//#endregion
-
-//#region Payment page return
-
-/** The query MattMoney returns the browser with (`/payment-return`), posted unchanged to `PaymentAccount/Return` (the server checks the signature). */
-export interface PaymentReturnInput {
-  paymentId: number
-  partnerUserId: number
-  mmUserId: number
-  resultCode: number
-  refId: string
-  totalAmount: string
-  accountType: number | null
-  paymentStatus: number | null
-  t: number
-  sig: string
-}
-
-/** The answer of `PaymentAccount/Return`: the donation (0 for an account set-up), its status after the return, and whether the account is stored. */
-export interface PaymentReturnResult {
-  donationId: number
-  paymentStatusId: number
-  hasPaymentAccount: boolean
 }
 
 //#endregion

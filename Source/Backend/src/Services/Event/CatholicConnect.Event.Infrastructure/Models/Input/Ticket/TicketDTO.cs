@@ -9,9 +9,9 @@ namespace CatholicConnect.Event.Infrastructure.Models.Input.Ticket
     public class TicketDTO
     {
         /// <summary>
-        /// Gets or sets the ticket type (a ticket type of the parish, support data node 8).
+        /// Gets or sets the ticket name (the longest is TicketLimits.NameMaxLength). The procedure finds or creates the matching ticket type row of the parish behind the name.
         /// </summary>
-        public int TicketTypeId { get; set; }
+        public string TicketName { get; set; } = string.Empty;
 
         /// <summary>
         /// Gets or sets a value indicating whether the ticket is paid (true) or free (false).

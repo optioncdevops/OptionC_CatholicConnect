@@ -10,14 +10,15 @@ const PASSWORD_SPECIAL = /[^A-Za-z\d]/
 
 /** The texts of the form rules (the same as the API validator). */
 export const PROFILE_MESSAGES = Object.freeze({
-  currentPasswordRequired: 'Current Password Is Required.',
-  currentPasswordTooLong: 'Current Password Is Too Long.',
-  newPasswordRequired: 'New Password Is Required.',
-  newPasswordTooShort: `New Password Must Be At Least ${String(PROFILE_FIELD_LIMITS.passwordMin)} Characters.`,
-  newPasswordTooLong: 'New Password Is Too Long.',
-  newPasswordWeak: 'New Password Must Contain An Upper-Case Letter, A Lower-Case Letter, A Digit And A Special Character.',
-  confirmPasswordRequired: 'Confirm Password Is Required.',
-  confirmPasswordMismatch: 'New Password And Confirm Password Do Not Match.',
+  currentPasswordRequired: 'Current password is required.',
+  currentPasswordTooLong: 'Current password is too long.',
+  newPasswordRequired: 'New password is required.',
+  newPasswordTooShort: `New password must be at least ${String(PROFILE_FIELD_LIMITS.passwordMin)} characters.`,
+  newPasswordTooLong: 'New password is too long.',
+  newPasswordWeak: 'New password must contain an upper-case letter, a lower-case letter, a digit and a special character.',
+  confirmPasswordRequired: 'Confirm password is required.',
+  confirmPasswordMismatch: 'New password and confirm password do not match.',
+  newPasswordSameAsCurrent: 'New password must be different from the current password.',
 } as const)
 
 /** The hint of the change password card. */
@@ -41,15 +42,17 @@ export const passwordRuleChecks = (value: string): PasswordRuleCheck[] => [
 /** The schema of the change password form: the current password, the new one with the policy, and the new one again. */
 export const changePasswordSchema = z
   .object({
-    currentPassword: z.string().min(1, PROFILE_MESSAGES.currentPasswordRequired).max(PROFILE_FIELD_LIMITS.passwordMax, PROFILE_MESSAGES.currentPasswordTooLong),
+    currentPassword: z.string().trim().min(1, PROFILE_MESSAGES.currentPasswordRequired).max(PROFILE_FIELD_LIMITS.passwordMax, PROFILE_MESSAGES.currentPasswordTooLong),
     newPassword: z
       .string()
+      .trim()
       .min(1, PROFILE_MESSAGES.newPasswordRequired)
       .min(PROFILE_FIELD_LIMITS.passwordMin, PROFILE_MESSAGES.newPasswordTooShort)
       .max(PROFILE_FIELD_LIMITS.passwordMax, PROFILE_MESSAGES.newPasswordTooLong)
       .refine((value) => PASSWORD_UPPER.test(value) && PASSWORD_LOWER.test(value) && PASSWORD_DIGIT.test(value) && PASSWORD_SPECIAL.test(value), PROFILE_MESSAGES.newPasswordWeak),
-    confirmPassword: z.string().min(1, PROFILE_MESSAGES.confirmPasswordRequired),
+    confirmPassword: z.string().trim().min(1, PROFILE_MESSAGES.confirmPasswordRequired),
   })
   .superRefine((values, ctx) => {
+    if (values.newPassword !== '' && values.newPassword === values.currentPassword) ctx.addIssue({ code: 'custom', path: ['newPassword'], message: PROFILE_MESSAGES.newPasswordSameAsCurrent })
     if (values.confirmPassword !== '' && values.confirmPassword !== values.newPassword) ctx.addIssue({ code: 'custom', path: ['confirmPassword'], message: PROFILE_MESSAGES.confirmPasswordMismatch })
   })

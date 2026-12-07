@@ -7,20 +7,20 @@ import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/formControls'
 import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
 import { openInNewTab } from '@app/utilities/openInNewTab'
 import { toPositiveInt } from '@app/utilities/valueConvert'
 import { loadAllParishes, useCreateParishLoginTransfer, useDeleteParish, useParishList, useParishOptions } from '../hooks/useParishes'
 import type { ParishListQuery, ParishSummary } from '../types/Parish.types'
-import { PARISH_PATHS, toAutoLoginUrl } from '../utils/parishUtils'
+import { PARISH_CUSTOMERS_TYPE_OPTIONS, PARISH_PATHS, parishAddress, isParishInactive, parishCustomersTypeLabel, parishStatusLabel, toAutoLoginUrl } from '../utils/parishUtils'
 
 const PAGE_TITLE = 'Parish Details'
 
 /**
- * The parishes of every diocese: paged, sorted and searched on the server, with a diocese filter. The column ids are the sort keys the API
- * whitelists (`name`, `code`, `dioceseName`, `startedOn`, `establishedOn`); the other columns are not sortable. Only main parishes are
+ * The parishes of every diocese: paged, sorted and searched on the server, with a diocese filter and a Customers Type filter. The column ids are the sort keys the API
+ * whitelists (`name`, `code`, `dioceseName`, `parishPriest`, `customersType`, `startedOn`, `establishedOn`, `mobile`, `address`, `email`, `status`); the other columns are not sortable. Only main parishes are
  * listed (mission parishes belong to the Diocese portal, each row shows their count). A parish that other records refer to cannot be deleted.
  */
 export default function ParishListPage() {
@@ -35,8 +35,9 @@ export default function ParishListPage() {
   //#region States
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   const [dioceseId, setDioceseId] = useState<string | null>(null)
+  const [customersType, setCustomersType] = useState<string | null>(null)
   const [deleteId, setDeleteId] = useState<number | null>(null)
-  // The server data follows the table state and the diocese filter (the query key holds the whole query).
+  // The server data follows the table state and the diocese and Customers Type filters (the query key holds the whole query).
   const query: ParishListQuery = {
     pageNumber: state.pageIndex + 1,
     pageSize: state.pageSize,
@@ -44,6 +45,7 @@ export default function ParishListPage() {
     sortBy: state.sorting[0]?.id,
     sortDescending: state.sorting[0]?.desc,
     dioceseId: toPositiveInt(dioceseId),
+    customersType: toPositiveInt(customersType),
   }
   const { data, isLoading, isFetching, error } = useParishList(query)
   //#endregion
@@ -51,6 +53,11 @@ export default function ParishListPage() {
   //#region Handlers
   const handleDioceseChange = (value: string | null) => {
     setDioceseId(value)
+    setState((current) => ({ ...current, pageIndex: 0 }))
+  }
+
+  const handleCustomersTypeChange = (value: string | null) => {
+    setCustomersType(value)
     setState((current) => ({ ...current, pageIndex: 0 }))
   }
 
@@ -79,7 +86,7 @@ export default function ParishListPage() {
 
   //#region Columns
   const columns = useMemo<ColumnDef<ParishSummary>[]>(() => [
-    { id: 'code', header: 'Id', accessorKey: 'code' },
+    { id: 'code', header: 'Parish Code', accessorKey: 'code' },
     {
       id: 'name',
       header: 'Parish',
@@ -89,9 +96,17 @@ export default function ParishListPage() {
     { id: 'dioceseName', header: 'Diocese', accessorKey: 'dioceseName' },
     { id: 'startedOn', header: 'Start Date', accessorFn: (parish) => formatDate(parish.startedOn) },
     { id: 'establishedOn', header: 'Establishment Date', accessorFn: (parish) => formatDate(parish.establishedOn) },
-    { id: 'mobile', header: 'Mobile Number', accessorKey: 'mobile', enableSorting: false },
-    { id: 'address', header: 'Address', accessorFn: (parish) => [parish.addressLine1, parish.addressLine2, parish.city].filter((part) => part).join(', '), enableSorting: false },
-    { id: 'email', header: 'Email', accessorKey: 'email', enableSorting: false },
+    { id: 'parishPriest', header: 'Parish Priest', accessorFn: (parish) => parish.parishPriest ?? '' },
+    { id: 'customersType', header: 'Category', accessorFn: (parish) => parishCustomersTypeLabel(parish.customersType) },
+    { id: 'mobile', header: 'Mobile Number', accessorKey: 'mobile' },
+    { id: 'address', header: 'Address', accessorFn: parishAddress },
+    { id: 'email', header: 'Email', accessorKey: 'email' },
+    {
+      id: 'status',
+      header: 'Status',
+      accessorFn: (parish) => parishStatusLabel(parish.customersType),
+      cell: ({ row }) => <Badge tone={isParishInactive(row.original.customersType) ? 'warning' : 'success'} dot>{parishStatusLabel(row.original.customersType)}</Badge>,
+    },
     { id: 'missionParishCount', header: 'Mission Parishes', accessorKey: 'missionParishCount', enableSorting: false },
     actionsColumn<ParishSummary>((parish) => [
       { key: 'edit', id: access.canWrite ? 'menuItemEditParish' : 'menuItemViewParish', label: access.canWrite ? 'Edit' : 'View', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(PARISH_PATHS.edit, { state: { id: parish.id } }) } },
@@ -127,6 +142,14 @@ export default function ParishListPage() {
           options={(options.data?.dioceses ?? []).map((diocese) => ({ value: String(diocese.dioceseId), label: diocese.dioceseName }))}
           onChange={handleDioceseChange}
         />
+        <Select
+          id="filterCustomersType"
+          label="Category"
+          placeholder="All Categories"
+          value={customersType}
+          options={PARISH_CUSTOMERS_TYPE_OPTIONS.map((option) => ({ value: option.value, label: option.label }))}
+          onChange={handleCustomersTypeChange}
+        />
       </FilterBar>
       <DataTable
         id="tblParishes"
@@ -144,7 +167,8 @@ export default function ParishListPage() {
         id="dlgDeleteParish"
         open={deleteId !== null}
         title="Delete Parish"
-        message="This Parish And Its Administrator Account Will Be Deleted. This Cannot Be Undone."
+        message="Are you sure to delete this Parish? Its administrator account is deleted too. This cannot be undone."
+        recordName={data?.items.find((row) => row.id === deleteId)?.name}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

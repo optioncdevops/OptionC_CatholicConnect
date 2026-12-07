@@ -287,6 +287,19 @@ namespace CatholicConnect.Event.Application.Tests.Services
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Outcome);
         }
 
+        /// <summary>Records the status and returns the configured outcome.</summary>
+        /// <param name="eventId">The event identifier.</param>
+        /// <param name="id">The task identifier.</param>
+        /// <param name="taskStatus">The status.</param>
+        /// <returns>The configured outcome.</returns>
+        public Task<ContentSaveResult> SetTaskStatusAsync(int eventId, int id, int taskStatus)
+        {
+            CallNames.Add(nameof(SetTaskStatusAsync));
+            (ReceivedEventId, ReceivedId) = (eventId, id);
+            ReceivedArgument = taskStatus;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Outcome);
+        }
+
         /// <summary>Records the body and returns the configured outcome.</summary>
         /// <param name="eventId">The event identifier.</param>
         /// <param name="input">The body.</param>

@@ -108,13 +108,13 @@ export function OrganizationProfileForm({ profile, canWrite, pageTitle }: Organi
           <Show when={stateShown}>
             <FormSelect control={control} id="ddlState" name="stateId" label="State" required clearable={false} placeholder="Select state" options={waitingForStates ? [] : toStateOptions(states)} loading={waitingForStates} disabled={!canWrite} />
           </Show>
-          <FormTextField control={control} id="txtZipCode" name="zipCode" label="Zip Code" placeholder="Enter zip code" maxLength={ORGANIZATION_PROFILE_FIELD_LIMITS.zip} disabled={!canWrite} />
+          <FormTextField control={control} id="txtZipCode" name="zipCode" label="Zip Code" placeholder="Enter zip code" inputFormat="zip" disabled={!canWrite} />
         </FormGrid>
       </FormSection>
 
       <FormSection id="sectionOrganizationContact" title="Contact Details">
         <FormGrid>
-          <FormTextField control={control} id="txtPhone" name="phone" label="Phone" type="tel" required placeholder="Enter phone" maxLength={ORGANIZATION_PROFILE_FIELD_LIMITS.phone} disabled={!canWrite} />
+          <FormTextField control={control} id="txtPhone" name="phone" label="Phone" type="tel" required placeholder="Enter phone" inputFormat="phone" disabled={!canWrite} />
           <FormTextField control={control} id="txtOrganizationEmail" name="email" label="Email" type="email" required placeholder="Enter email" maxLength={ORGANIZATION_PROFILE_FIELD_LIMITS.email} disabled={!canWrite} autoComplete="off" />
           <FormTextField control={control} id="txtWebAddress" name="webAddress" label="Web Address" type="url" placeholder="Enter web address" maxLength={ORGANIZATION_PROFILE_FIELD_LIMITS.link} disabled={!canWrite} />
         </FormGrid>
@@ -122,7 +122,7 @@ export function OrganizationProfileForm({ profile, canWrite, pageTitle }: Organi
 
       <FormSection id="sectionOrganizationSocial" title="Social Media">
         <FormGrid cols={2}>
-          <FormTextField control={control} id="txtTwitter" name="twitter" label="X / Twitter" placeholder="Enter X link or handle" maxLength={ORGANIZATION_PROFILE_FIELD_LIMITS.link} disabled={!canWrite} />
+          <FormTextField control={control} id="txtTwitter" name="twitter" label="X" placeholder="Enter X link or handle" maxLength={ORGANIZATION_PROFILE_FIELD_LIMITS.link} disabled={!canWrite} />
           <FormTextField control={control} id="txtFacebook" name="facebook" label="Facebook" placeholder="Enter Facebook link or handle" maxLength={ORGANIZATION_PROFILE_FIELD_LIMITS.link} disabled={!canWrite} />
         </FormGrid>
       </FormSection>

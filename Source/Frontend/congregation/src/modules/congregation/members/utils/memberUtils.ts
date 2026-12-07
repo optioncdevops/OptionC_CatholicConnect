@@ -1,3 +1,4 @@
+import { formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
 import type { TableState } from '@app/components/dataTable'
 import { toInputDate } from '@app/utilities/dateFormat'
 import { emptyToUndefined, idToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
@@ -174,11 +175,11 @@ export const toMemberFormValues = (member: MemberDetail): MemberFormValues => ({
   lastName: member.lastName,
   dateOfBirth: toInputDate(member.dateOfBirth),
   email: member.email ?? '',
-  mobile: member.mobile ?? '',
+  mobile: formatUsPhone(member.mobile),
   addressLine1: member.addressLine1 ?? '',
   addressLine2: member.addressLine2 ?? '',
   city: member.city ?? '',
-  zipCode: member.zipCode ?? '',
+  zipCode: formatUsZip(member.zipCode),
   entryDate: toInputDate(member.entryDate),
   firstProfessionDate: toInputDate(member.firstProfessionDate),
   perpetualProfessionDate: toInputDate(member.perpetualProfessionDate),
@@ -447,7 +448,7 @@ export const toAbsenceFormValues = (row: Absence): AbsenceFormValues => ({
   city: row.city,
   hostInstitution: row.hostInstitution ?? '',
   addressAbroad: row.addressAbroad ?? '',
-  contactPhone: row.contactPhone ?? '',
+  contactPhone: formatUsPhone(row.contactPhone),
   contactEmail: row.contactEmail ?? '',
   startDate: toInputDate(row.startDate),
   expectedReturnDate: toInputDate(row.expectedReturnDate),

@@ -1,16 +1,19 @@
-# End-to-end checks of Donor phase 3 (slice A: Make Donation and signed callbacks; slice B: schedule edit and stop, My Giving, Failed Donations,
+# End-to-end checks of Donor phase 3 (slice A: Make Donation and the payment webhook; slice B: schedule edit and stop, My Giving, Failed Donations,
 # money-pledge edit, Subscription Paid and Donate; slice C: My Wishlist add, remove, list, count and Pay) against a running Donor API and the
-# development database optionccom_ed.
+# development database optionccom_ed. Payment contract v3 (.claude/phases/Donor/phase-9-mattmoney/CONTRACT.md): every Make Donation names a saved
+# payment method (or a new one), Wishlist Pay charges the Primary method, and status updates arrive on the anonymous webhook
+# Payment/Webhook?key={PaymentGateway:WebhookPathKey} with the organisation's OrgKey in Custom1 (the signed Payment/Callback no longer exists).
 # Usage (the API must be running in Development; direct: http://localhost:5086, through the gateway: http://localhost:5080/donor):
 #   powershell -File e2e-phase3.ps1 [-BaseUrl http://localhost:5196] [-RejectedBaseUrl http://localhost:5197] [-NotReadyBaseUrl http://localhost:5198]
 # -RejectedBaseUrl is a second instance of the same build started with the environment variable PaymentGateway__Stub__Outcome=Rejected (the stub
 # then rejects every payment); without it cases G3-12, G3-27 and G3-45 are reported Not Run. -NotReadyBaseUrl is a third instance started with
-# PaymentGateway__Stub__Ready=false (no organisation can take payments); without it case G3-47 is reported Not Run. The connection string (ConnectionStrings:ConnString) and the callback
-# secret (PaymentGateway:CallbackSecret) are read from the user-secrets of the Donor API project and kept in memory only; nothing secret is printed
+# PaymentGateway__Stub__Ready=false (no organisation can take payments); without it case G3-47 is reported Not Run. All instances run with
+# MattMoney__Enabled=false (the stub gateway). The connection string (ConnectionStrings:ConnString) and the webhook path key
+# (PaymentGateway:WebhookPathKey) are read from the user-secrets of the Donor API project and kept in memory only; nothing secret is printed
 # or written. The script creates fictional organisations and accounts (e-mails ending @e2e.catholicconnect.local, organisation names
-# 'E2E Org ... <tag>', random passwords encrypted with dbo.usp_Password_Encrypt), groups, events, categories, donations, schedules, prayers and
-# callbacks of those organisations and accounts, and removes everything it created in the finally block. Legacy rows are only read (their
-# checksum is compared before and after).
+# 'E2E Org ... <tag>', random passwords encrypted with dbo.usp_Password_Encrypt), groups, events, categories, payment settings (a stub OrgKey),
+# saved stub cards, donations, schedules, prayers and webhook rows of those organisations and accounts, and removes everything it created in the
+# finally block. Legacy rows are only read (their checksum is compared before and after).
 param([string]$BaseUrl = 'http://localhost:5086', [string]$RejectedBaseUrl = '', [string]$NotReadyBaseUrl = '')
 
 $ErrorActionPreference = 'Stop'
@@ -28,10 +31,13 @@ $database = $parts['database']; if (-not $database) { $database = $parts['initia
 $user = $parts['user id']; if (-not $user) { $user = $parts['uid'] }
 $env:SQLCMDPASSWORD = $parts['password']; if (-not $env:SQLCMDPASSWORD) { $env:SQLCMDPASSWORD = $parts['pwd'] }
 if ($database -ne 'optionccom_ed') { throw "The Donor connection string points at $database, not optionccom_ed." }
-$secretLine = $secrets | Where-Object { $_ -like 'PaymentGateway:CallbackSecret*' } | Select-Object -First 1
-if (-not $secretLine) { throw 'PaymentGateway:CallbackSecret is not in the user-secrets of the Donor API project.' }
-$callbackSecret = $secretLine.Substring($secretLine.IndexOf('=') + 1).Trim()
-$secrets = $null; $secretLine = $null; $line = $null
+$keyLine = $secrets | Where-Object { $_ -like 'PaymentGateway:WebhookPathKey*' } | Select-Object -First 1
+if (-not $keyLine) { throw 'PaymentGateway:WebhookPathKey is not in the user-secrets of the Donor API project.' }
+$pathKey = $keyLine.Substring($keyLine.IndexOf('=') + 1).Trim()
+$phraseLine = $secrets | Where-Object { $_ -like 'MattMoney:OrgKeyEncryptionKey*' } | Select-Object -First 1
+if (-not $phraseLine) { throw 'MattMoney:OrgKeyEncryptionKey is not in the user-secrets of the Donor API project.' }
+$passphrase = $phraseLine.Substring($phraseLine.IndexOf('=') + 1).Trim()
+$secrets = $null; $keyLine = $null; $line = $null; $phraseLine = $null
 
 function Invoke-Sql([string]$query)
 {
@@ -76,19 +82,15 @@ function Invoke-Api([string]$method, [string]$path, $body, [string]$token, [stri
     return Send $method "$base/api/v1/$path" $json $headers
 }
 
-function Invoke-Callback([string]$json, [string]$signature)
+# Posts a Payroc status update (field names as MattMoney forwards them) to the anonymous webhook; -key overrides the path key.
+function Invoke-Webhook($body, [string]$key = $pathKey)
 {
-    $headers = @{}
-    if ($null -ne $signature) { $headers['X-Payment-Signature'] = $signature }
-    return Send 'POST' "$BaseUrl/api/v1/Payment/Callback" $json $headers
+    return Send 'POST' "$BaseUrl/api/v1/Payment/Webhook?key=$key" ($body | ConvertTo-Json -Compress) @{}
 }
 
-function Get-Signature([string]$json)
+function New-Card
 {
-    $hmac = New-Object System.Security.Cryptography.HMACSHA256 (, [System.Text.Encoding]::UTF8.GetBytes($callbackSecret))
-    $value = -join ($hmac.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($json)) | ForEach-Object { $_.ToString('x2') })
-    $hmac.Dispose()
-    return $value
+    return [ordered]@{ organizationId = 0; methodType = 1; holderFirstName = 'Test'; holderLastName = 'Donor'; cardType = 4; cardNumber = '4111111111111111'; expirationMonth = 12; expirationYear = (Get-Date).Year + 3; cvv = '123' }
 }
 
 function New-Password
@@ -120,7 +122,8 @@ $pass = @{ sa = New-Password; admin = New-Password; adminB = New-Password; donor
 $mail = @{ sa = "$tag.sa$domain"; admin = "$tag.admin$domain"; adminB = "$tag.adminb$domain"; donor = "$tag.donor$domain"; donor2 = "$tag.donor2$domain" }
 $today = (Get-Date).Date
 $day = { param([int]$offset) $today.AddDays($offset).ToString('yyyy-MM-dd') }
-$legacyChecksum = Get-SqlValue "SELECT CONCAT(COUNT(*), ':', CHECKSUM_AGG(CHECKSUM(DonationId, PaymentStatusId, ProviderReference, FailedReason, IsDeleted, Amount)), ':', (SELECT COUNT(*) FROM dbo.RecurringTransactions), ':', (SELECT COUNT(*) FROM Donor.Prayers)) FROM Donor.Donations"
+$legacyQuery = "SELECT CONCAT(COUNT(*), ':', CHECKSUM_AGG(CHECKSUM(DonationId, PaymentStatusId, ProviderReference, FailedReason, IsDeleted, Amount)), ':', (SELECT COUNT(*) FROM dbo.RecurringTransactions), ':', (SELECT COUNT(*) FROM Donor.Prayers), ':', (SELECT COUNT(*) FROM dbo.MattMoneyDetails), ':', (SELECT CHECKSUM_AGG(CHECKSUM(OrganizationId, MMOrganizationId, IsAchEnable)) FROM dbo.MattMoneyDetails), ':', (SELECT COUNT(*) FROM dbo.OrganizationPayment), ':', (SELECT COUNT(*) FROM Donor.PaymentMethod), ':', (SELECT COUNT(*) FROM Donor.PaymentRefund)) FROM Donor.Donations"
+$legacyChecksum = Get-SqlValue $legacyQuery
 
 try
 {
@@ -171,16 +174,24 @@ SELECT CONCAT(@A, '|', @B, '|', @Donor, '|', @GA, '|', @GB, '|', (SELECT TOP (1)
     $eventB = [int](Invoke-Api 'POST' 'Event/Create' $otherForm $adminBToken).Data.eventId
     $categoryA = [int](Invoke-Api 'POST' 'Category/Create' @{ categoryName = "E2E Fund $tag" } $adminToken).Data.categoryId
     $categoryB = [int](Invoke-Api 'POST' 'Category/Create' @{ categoryName = "E2E Other Fund $tag" } $adminBToken).Data.categoryId
-    Add-Case 'G3-00' 'Setup: four tokens, organisations A and B, the donor''s joined group of A, a group of B, a fund-raising and a plain event of A, an event of B, a category of A and of B' 'all ids' "tokens $([bool]$saToken)/$([bool]$adminToken)/$([bool]$adminBToken)/$([bool]$donorToken) events $giftEvent/$plainEvent/$eventB categories $categoryA/$categoryB/$globalCategory groups $groupA/$groupB" ([bool]$saToken -and [bool]$adminToken -and [bool]$adminBToken -and [bool]$donorToken -and $giftEvent -gt 0 -and $plainEvent -gt 0 -and $eventB -gt 0 -and $categoryA -gt 0 -and $categoryB -gt 0 -and $globalCategory -gt 0)
+    # Payment settings of A (a stub OrgKey, sent back as Custom1 by the webhook cases), saved as the Acutis portal saves them since 2026-12-01
+    # (dbo.usp_OrganizationPayment_Manage ActionId 3, script 071, with Donor's passphrase), and the donor's stub card for A (his first: Primary)
+    $orgKey = "stub-org-key-$tag"
+    $settings = (Invoke-Sql "DECLARE @r TABLE (Outcome int, OrganizationId int, CanPay bit); INSERT @r EXEC dbo.usp_OrganizationPayment_Manage @ActionId = 3, @OrganizationId = $orgA, @ProviderOrganizationId = $(990000 + (Get-Random -Minimum 1 -Maximum 9999)), @OrgKey = N'$orgKey', @EncryptionKey = N'$($passphrase.Replace("'", "''"))', @IsCardEnabled = 1, @IsAchEnabled = 1, @UserId = -1; SELECT CONCAT(Outcome, '|', CAST(CanPay AS int)) FROM @r;" | Select-Object -First 1)
+    $card = New-Card; $card.organizationId = $orgA
+    $added = Invoke-Api 'POST' 'PaymentMethod/Add' $card $donorToken
+    $cardId = [int]$added.Data.paymentMethodId
+    $pay = @{ paymentMethodId = $cardId }
+    Add-Case 'G3-00' 'Setup: three tokens (the SuperAdmin is refused at sign-in: role retired, script 070), organisations A and B, the donor''s joined group of A, a group of B, a fund-raising and a plain event of A, an event of B, a category of A and of B, payment settings of A, the donor''s stub card for A (Primary)' 'all ids; settings 201; card 201 Primary' "tokens $([bool]$saToken)/$([bool]$adminToken)/$([bool]$adminBToken)/$([bool]$donorToken) events $giftEvent/$plainEvent/$eventB categories $categoryA/$categoryB/$globalCategory groups $groupA/$groupB; settings $settings; card $($added.Status) $cardId Primary $($added.Data.isPrimary)" (-not [bool]$saToken -and [bool]$adminToken -and [bool]$adminBToken -and [bool]$donorToken -and $giftEvent -gt 0 -and $plainEvent -gt 0 -and $eventB -gt 0 -and $categoryA -gt 0 -and $categoryB -gt 0 -and $globalCategory -gt 0 -and $settings -eq '1|1' -and $added.Status -eq 201 -and $cardId -gt 0 -and $added.Data.isPrimary -eq $true)
     #endregion
 
     #region Giving
-    $oneTime = [ordered]@{ eventId = $giftEvent; amount = 100.00; donationFrequency = 1; donorTypeId = 1; prayerIntention = 'E2E prayer for the parish' }
+    $oneTime = [ordered]@{ eventId = $giftEvent; amount = 100.00; donationFrequency = 1; donorTypeId = 1; prayerIntention = 'E2E prayer for the parish'; payment = $pay }
     $r = Invoke-Api 'GET' "Giving/GetDonationForm?eventId=$giftEvent" $null ''
     $a = Invoke-Api 'POST' 'Giving/SaveDonation' $oneTime $adminToken
     $s = Invoke-Api 'POST' 'Giving/SaveDonation' $oneTime $saToken
     $f = Invoke-Api 'GET' "Giving/GetDonationForm?eventId=$giftEvent" $null $adminToken
-    Add-Case 'G3-01' 'Make Donation without a token; a save as an Admin; as the SuperAdmin; the form as an Admin (Donor only)' '401; 403; 403; 403' "$($r.Status); $($a.Status); $($s.Status); $($f.Status)" ($r.Status -eq 401 -and $a.Status -eq 403 -and $s.Status -eq 403 -and $f.Status -eq 403)
+    Add-Case 'G3-01' 'Make Donation without a token; a save as an Admin; as the retired SuperAdmin (no token); the form as an Admin (Donor only)' '401; 403; 401; 403' "$($r.Status); $($a.Status); $($s.Status); $($f.Status)" ($r.Status -eq 401 -and $a.Status -eq 403 -and $s.Status -eq 401 -and $f.Status -eq 403)
 
     $accessBefore = Get-SqlValue "SELECT CONCAT(IsDMSAccess, '') FROM dbo.UserDetails WHERE UserId = $donorId"
     $f = Invoke-Api 'GET' "Giving/GetDonationForm?eventId=$giftEvent" $null $donorToken
@@ -202,16 +213,16 @@ SELECT CONCAT(@A, '|', @B, '|', @Donor, '|', @GA, '|', @GB, '|', (SELECT TOP (1)
     $row = Get-SqlValue "SELECT CONCAT(d.PaymentStatusId, '|', d.DonorId, '|', d.DonorTypeId, '|', d.DonatedBy, '|', d.DonationFequency, '|', d.Amount, '|', d.DonateToOrgId, '|', d.IsAutoPayment, '|', d.IsTransactionCompleted, '|', LEFT(d.ProviderReference, 5), '|', ISNULL(d.RecurringTransactionId, 0), '|', (SELECT COUNT(*) FROM Donor.Prayers AS p WHERE p.DonationId = d.DonationId AND p.ScheduleId IS NULL AND p.DonorId = $donorId AND p.EventId = $giftEvent)) FROM Donor.Donations AS d WHERE d.DonationId = $fundedId"
     Add-Case 'G3-04' 'One-time event donation of 100.00 with a prayer: saved Pending, charged by the stub and Funded; the donor from the token; the prayer keyed by DonationId' "201 Your Payment Has Been Processed Successfully. status 3; 3|$donorId|1|$donorId|1|100.00|$orgA|0|1|STUB-|0|1" "$($r.Status) $($r.Message) status $($r.Data.paymentStatusId); $row" ($r.Status -eq 201 -and $r.Message -eq 'Your Payment Has Been Processed Successfully.' -and [int]$r.Data.paymentStatusId -eq 3 -and $fundedRef -like 'STUB-*' -and $row -eq "3|$donorId|1|$donorId|1|100.00|$orgA|0|1|STUB-|0|1")
 
-    $r = Invoke-Api 'POST' 'Giving/SaveDonation' ([ordered]@{ organizationId = $orgA; categoryId = $categoryA; amount = 12.34; donationFrequency = 1; donorTypeId = 2; groupId = $groupA }) $donorToken
+    $r = Invoke-Api 'POST' 'Giving/SaveDonation' ([ordered]@{ organizationId = $orgA; categoryId = $categoryA; amount = 12.34; donationFrequency = 1; donorTypeId = 2; groupId = $groupA; payment = $pay }) $donorToken
     $orgDonationId = [int]$r.Data.donationId; $orgRef = [string]$r.Data.providerReference
     $row = Get-SqlValue "SELECT CONCAT(EventId, '|', DonateToOrgId, '|', OrgDonationCategoryId, '|', DonorTypeId, '|', DonatedBy, '|', PaymentStatusId) FROM Donor.Donations WHERE DonationId = $orgDonationId"
-    $g = Invoke-Api 'POST' 'Giving/SaveDonation' ([ordered]@{ organizationId = $orgA; categoryId = $globalCategory; amount = 5; donationFrequency = 1; donorTypeId = 1 }) $donorToken
+    $g = Invoke-Api 'POST' 'Giving/SaveDonation' ([ordered]@{ organizationId = $orgA; categoryId = $globalCategory; amount = 5; donationFrequency = 1; donorTypeId = 1; payment = $pay }) $donorToken
     Add-Case 'G3-05' 'Organisation donation of A with its category as the joined group; another with the global category' "201; 0|$orgA|$categoryA|2|$groupA|3; 201" "$($r.Status); $row; $($g.Status)" ($r.Status -eq 201 -and $row -eq "0|$orgA|$categoryA|2|$groupA|3" -and $g.Status -eq 201)
 
-    $r = Invoke-Api 'POST' 'Giving/SaveDonation' ([ordered]@{ eventId = $giftEvent; amount = 40; donationFrequency = 2; transactionOn = (& $day 10); prayerIntention = 'E2E scheduled prayer' }) $donorToken
+    $r = Invoke-Api 'POST' 'Giving/SaveDonation' ([ordered]@{ eventId = $giftEvent; amount = 40; donationFrequency = 2; transactionOn = (& $day 10); prayerIntention = 'E2E scheduled prayer'; payment = $pay }) $donorToken
     $sid = [int]$r.Data.scheduleId; $pledgeSchedule = $sid; $pledgeId = [int]$r.Data.donationId
     $row = Get-SqlValue "SELECT CONCAT(t.DonationFrequency, '|', t.DonorId, '|', CONVERT(char(10), t.EffectiveFrom, 23), '|', (SELECT STRING_AGG(CONCAT(CONVERT(char(10), d.TransactionOn, 23), ':', d.PaymentStatusId, ':', d.IsAutoPayment, ':', d.DonationFequency), ',') FROM Donor.Donations AS d WHERE d.RecurringTransactionId = t.RecurringTransactionId), '|', (SELECT COUNT(*) FROM Donor.Prayers AS p WHERE p.ScheduleId = t.RecurringTransactionId AND p.DonationId IS NULL)) FROM dbo.RecurringTransactions AS t WHERE t.RecurringTransactionId = $sid"
-    Add-Case 'G3-06' 'One time (schedule) on today + 10: a schedule and one Pending auto-pay instalment, nothing charged; the prayer keyed by ScheduleId' "201 Saved Successfully. 1; 2|$donorId|$(& $day 10)|$(& $day 10):7:1:2|1" "$($r.Status) $($r.Message) $($r.Data.instalmentCount); $row" ($r.Status -eq 201 -and $r.Message -eq 'Saved Successfully.' -and [int]$r.Data.instalmentCount -eq 1 -and $row -eq "2|$donorId|$(& $day 10)|$(& $day 10):7:1:2|1")
+    Add-Case 'G3-06' 'One time (schedule) on today + 10: a schedule and one Pending auto-pay instalment, nothing charged; the prayer keyed by ScheduleId' "201 Saved successfully. 1; 2|$donorId|$(& $day 10)|$(& $day 10):7:1:2|1" "$($r.Status) $($r.Message) $($r.Data.instalmentCount); $row" ($r.Status -eq 201 -and $r.Message -eq 'Saved successfully.' -and [int]$r.Data.instalmentCount -eq 1 -and $row -eq "2|$donorId|$(& $day 10)|$(& $day 10):7:1:2|1")
 
     $plans = @(
         @{ Id = 'G3-07'; Name = 'Weekly, Monday and Sunday, today to today + 13'; Body = [ordered]@{ eventId = $giftEvent; amount = 10; donationFrequency = 3; effectiveFrom = (& $day 0); authorizedUntil = (& $day 13); recurringDays = '1000001' }; Expected = (Get-ExpectedDates 3 $today $today.AddDays(13) '1000001' 0) },
@@ -220,6 +231,7 @@ SELECT CONCAT(@A, '|', @B, '|', @Donor, '|', @GA, '|', @GB, '|', (SELECT TOP (1)
     $planIds = @{}
     foreach ($plan in $plans)
     {
+        $plan.Body['payment'] = $pay
         $r = Invoke-Api 'POST' 'Giving/SaveDonation' $plan.Body $donorToken
         $sid = [int]$r.Data.scheduleId
         $planIds[$plan.Id] = $sid
@@ -238,36 +250,44 @@ SELECT CONCAT(@A, '|', @B, '|', @Donor, '|', @GA, '|', @GB, '|', (SELECT TOP (1)
         @([ordered]@{ eventId = $giftEvent; amount = 10; donationFrequency = 3; effectiveFrom = (& $day 0); authorizedUntil = (& $day 13); recurringDays = '0000000' }, 'Please Select At Least One Day From The Week Days.'),
         @([ordered]@{ eventId = $giftEvent; amount = 10; donationFrequency = 4; effectiveFrom = (& $day 0); authorizedUntil = $today.AddMonths(2).ToString('yyyy-MM-dd'); recurringDate = 29 }, 'Choose Date Must Be Between 1 And 28.'),
         @([ordered]@{ eventId = $giftEvent; amount = 10; donationFrequency = 4; effectiveFrom = (& $day -1); authorizedUntil = $today.AddMonths(2).ToString('yyyy-MM-dd'); recurringDate = 5 }, 'Effective From Cannot Be Before Today.'),
-        @([ordered]@{ eventId = $giftEvent; amount = 10; donationFrequency = 3; effectiveFrom = (& $day 0); authorizedUntil = (& $day 5); recurringDays = '1111111' }, 'Please Select Valid Date Range.'),
+        @([ordered]@{ eventId = $giftEvent; amount = 10; donationFrequency = 3; effectiveFrom = (& $day 0); authorizedUntil = (& $day 5); recurringDays = '1111111' }, 'Enter A Valid Date Range.'),
         @([ordered]@{ eventId = $giftEvent; amount = 10; donationFrequency = 5; effectiveFrom = (& $day 0); authorizedUntil = $today.AddYears(5).AddDays(1).ToString('yyyy-MM-dd'); recurringDate = 5 }, 'Authorized Until Date Must Be Within 5 Years Of Effective From.'),
         @([ordered]@{ eventId = $giftEvent; amount = 10; donationFrequency = 2; transactionOn = (& $day -1) }, 'Date Cannot Be Before Today.'),
         @([ordered]@{ eventId = $giftEvent; amount = 10; donationFrequency = 1; prayerIntention = ('p' * 201) }, 'Prayer Intention Must Be At Most 200 Characters.'),
         @([ordered]@{ organizationId = $orgA; amount = 10; donationFrequency = 1 }, 'Category Is Required.'),
         @([ordered]@{ organizationId = $orgA; categoryId = $categoryA; amount = 10; donationFrequency = 2; transactionOn = (& $day 3) }, 'An Organization Donation Can Only Be One Time.'),
         @([ordered]@{ eventId = $giftEvent; organizationId = $orgA; amount = 10; donationFrequency = 1 }, 'Select An Event Or An Organization.'),
-        @([ordered]@{ eventId = $giftEvent; amount = 10; donationFrequency = 1; donorTypeId = 2 }, 'Group Is Required.'))
+        @([ordered]@{ eventId = $giftEvent; amount = 10; donationFrequency = 1; donorTypeId = 2 }, 'Group Is Required.'),
+        @([ordered]@{ eventId = $giftEvent; amount = 10; donationFrequency = 1; payment = $null }, 'Select A Payment Method Or Add A New One.'),
+        @([ordered]@{ eventId = $giftEvent; amount = 10; donationFrequency = 3; effectiveFrom = (& $day 0); authorizedUntil = (& $day 13); recurringDays = '1000001'; payment = $null }, 'Select A Payment Method Or Add A New One.'),
+        @([ordered]@{ eventId = $giftEvent; amount = 10; donationFrequency = 1; payment = [ordered]@{ paymentMethodId = $cardId; newPaymentMethod = (New-Card) } }, 'Select A Payment Method Or Add A New One.'))
     $answers = @(); $allOk = $true
     foreach ($case in $bad)
     {
+        # every case names the donor's card except those that set payment = $null: there the field is left out of the body
+        if (-not $case[0].Contains('payment')) { $case[0]['payment'] = $pay } elseif ($null -eq $case[0]['payment']) { $case[0].Remove('payment') }
         $r = Invoke-Api 'POST' 'Giving/SaveDonation' $case[0] $donorToken
         $ok = $r.Status -eq 400 -and $r.Errors -contains $case[1]
         if (-not $ok) { $allOk = $false }
         $answers += "$($r.Status) $($r.Errors -join '/')"
     }
     $after = Get-SqlValue "SELECT CONCAT(COUNT(*), '') FROM Donor.Donations WHERE DonorId = $donorId"
-    Add-Case 'G3-10' 'Validation refusals (amount range and decimals, frequency, weekdays, day of month, Effective From in the past, range too short and above 5 years, scheduled date in the past, prayer above 200, category, organisation one-time, both targets, group missing); nothing written' "15 x 400 with the message; $before rows" "$($answers -join '; '); $after rows" ($allOk -and $before -eq $after)
+    Add-Case 'G3-10' 'Validation refusals (amount range and decimals, frequency, weekdays, day of month, Effective From in the past, range too short and above 5 years, scheduled date in the past, prayer above 200, category, organisation one-time, both targets, group missing; no payment method for a one-time and for a weekly donation, both a saved and a new method); nothing written' "18 x 400 with the message; $before rows" "$($answers -join '; '); $after rows" ($allOk -and $before -eq $after)
 
-    $gb = Invoke-Api 'POST' 'Giving/SaveDonation' ([ordered]@{ eventId = $giftEvent; amount = 10; donationFrequency = 1; donorTypeId = 2; groupId = $groupB }) $donorToken
-    $cb = Invoke-Api 'POST' 'Giving/SaveDonation' ([ordered]@{ organizationId = $orgA; categoryId = $categoryB; amount = 10; donationFrequency = 1 }) $donorToken
-    $ob = Invoke-Api 'POST' 'Giving/SaveDonation' ([ordered]@{ organizationId = $orgB; categoryId = $categoryB; amount = 10; donationFrequency = 1 }) $donorToken
-    $eb = Invoke-Api 'POST' 'Giving/SaveDonation' ([ordered]@{ eventId = $eventB; amount = 10; donationFrequency = 1 }) $donorToken
-    $pe = Invoke-Api 'POST' 'Giving/SaveDonation' ([ordered]@{ eventId = $plainEvent; amount = 10; donationFrequency = 1 }) $donorToken
+    $gb = Invoke-Api 'POST' 'Giving/SaveDonation' ([ordered]@{ eventId = $giftEvent; amount = 10; donationFrequency = 1; donorTypeId = 2; groupId = $groupB; payment = $pay }) $donorToken
+    $cb = Invoke-Api 'POST' 'Giving/SaveDonation' ([ordered]@{ organizationId = $orgA; categoryId = $categoryB; amount = 10; donationFrequency = 1; payment = $pay }) $donorToken
+    $ob = Invoke-Api 'POST' 'Giving/SaveDonation' ([ordered]@{ organizationId = $orgB; categoryId = $categoryB; amount = 10; donationFrequency = 1; payment = $pay }) $donorToken
+    $eb = Invoke-Api 'POST' 'Giving/SaveDonation' ([ordered]@{ eventId = $eventB; amount = 10; donationFrequency = 1; payment = $pay }) $donorToken
+    $pe = Invoke-Api 'POST' 'Giving/SaveDonation' ([ordered]@{ eventId = $plainEvent; amount = 10; donationFrequency = 1; payment = $pay }) $donorToken
+    $card2 = New-Card; $card2.organizationId = $orgA
+    $card2Id = [int](Invoke-Api 'POST' 'PaymentMethod/Add' $card2 $donor2Token).Data.paymentMethodId
+    $fm = Invoke-Api 'POST' 'Giving/SaveDonation' ([ordered]@{ eventId = $giftEvent; amount = 10; donationFrequency = 1; payment = @{ paymentMethodId = $card2Id } }) $donorToken
     $after2 = Get-SqlValue "SELECT CONCAT(COUNT(*), '') FROM Donor.Donations WHERE DonorId = $donorId"
-    Add-Case 'G3-11' 'Refused by the server: a group the donor has not joined; a category of B on a donation to A; organisation B; an event of B; a plain event; nothing written' "404; 422 The Donation Details Are Not Valid.; 404; 404; 404; $after rows" "$($gb.Status); $($cb.Status) $($cb.Message); $($ob.Status); $($eb.Status); $($pe.Status); $after2 rows" ($gb.Status -eq 404 -and $cb.Status -eq 422 -and $cb.Message -eq 'The Donation Details Are Not Valid.' -and $ob.Status -eq 404 -and $eb.Status -eq 404 -and $pe.Status -eq 404 -and $after2 -eq $after)
+    Add-Case 'G3-11' 'Refused by the server: a group the donor has not joined; a category of B on a donation to A; organisation B; an event of B; a plain event; the saved method of another donor; nothing written' "404; 422 The Donation Details Are Not Valid.; 404; 404; 404; 404 (method $card2Id); $after rows" "$($gb.Status); $($cb.Status) $($cb.Message); $($ob.Status); $($eb.Status); $($pe.Status); $($fm.Status) (method $card2Id); $after2 rows" ($gb.Status -eq 404 -and $cb.Status -eq 422 -and $cb.Message -eq 'The Donation Details Are Not Valid.' -and $ob.Status -eq 404 -and $eb.Status -eq 404 -and $pe.Status -eq 404 -and $card2Id -gt 0 -and $fm.Status -eq 404 -and $after2 -eq $after)
 
     if ($RejectedBaseUrl)
     {
-        $r = Invoke-Api 'POST' 'Giving/SaveDonation' ([ordered]@{ eventId = $giftEvent; amount = 15; donationFrequency = 1 }) $donorToken $RejectedBaseUrl
+        $r = Invoke-Api 'POST' 'Giving/SaveDonation' ([ordered]@{ eventId = $giftEvent; amount = 15; donationFrequency = 1; payment = $pay }) $donorToken $RejectedBaseUrl
         $rejectedId = [int]$r.Data.donationId
         $row = Get-SqlValue "SELECT CONCAT(PaymentStatusId, '|', FailedReason, '|', CASE WHEN FailedOn IS NULL THEN 0 ELSE 1 END, '|', IsTransactionCompleted) FROM Donor.Donations WHERE DonationId = $([int]$r.Data.donationId)"
         Add-Case 'G3-12' 'One-time donation on the instance whose stub rejects: the donation keeps status 2 with the reason and the date' '422 Your Payment Was Rejected.; 2|Declined By The Payment Provider.|1|1' "$($r.Status) $($r.Message); $row" ($r.Status -eq 422 -and $r.Message -eq 'Your Payment Was Rejected.' -and $row -eq '2|Declined By The Payment Provider.|1|1')
@@ -279,29 +299,29 @@ SELECT CONCAT(@A, '|', @B, '|', @Donor, '|', @GA, '|', @GB, '|', (SELECT TOP (1)
     #endregion
 
     #region Payment
-    $json = "{`"providerReference`":`"$fundedRef`",`"paymentStatusId`":6}"
-    $n = Invoke-Callback $json $null
-    $w = Invoke-Callback $json ('0' * 64)
-    $o = Invoke-Callback ($json.Replace(':6', ':5')) (Get-Signature $json)
+    # Payroc status updates on the webhook (contract v3): an ACH dispute code on a sale maps to Disputed (6), allowed from Funded (3)
+    $dispute = [ordered]@{ TransRefID = $fundedRef; Transaction_Type = 1; Transaction_Data_Type = 1; ACH_Dispute_Code = 'R10'; Custom1 = $orgKey }
+    $wp = Invoke-Webhook $dispute "not-the-key-$tag"
+    $dispute.Custom1 = 'forged-org-key'
+    $fk = Invoke-Webhook $dispute
+    $dispute.Custom1 = $orgKey
+    $nr = Invoke-Webhook ([ordered]@{ Transaction_Type = 1; Transaction_Data_Type = 0; Custom1 = $orgKey })
     $status = Get-SqlValue "SELECT CONCAT(PaymentStatusId, '|', (SELECT COUNT(*) FROM Donor.PaymentCallback WHERE ProviderReference = '$fundedRef')) FROM Donor.Donations WHERE DonationId = $fundedId"
-    Add-Case 'G3-13' 'Callbacks without a signature, with a wrong one, with the signature of another body: refused before the body is read, nothing written' "401; 401 Invalid Signature.; 401; 3|0" "$($n.Status); $($w.Status) $($w.Message); $($o.Status); $status" ($n.Status -eq 401 -and $w.Status -eq 401 -and $w.Message -eq 'Invalid Signature.' -and $o.Status -eq 401 -and $status -eq '3|0')
+    Add-Case 'G3-13' 'Webhook refusals (replace the signature cases of the removed signed callback): a wrong path key; a Custom1 that is not the OrgKey of A; no TransRefID; nothing applied or logged' "404; 403; 422; 3|0" "$($wp.Status); $($fk.Status); $($nr.Status); $status" ($wp.Status -eq 404 -and $fk.Status -eq 403 -and $nr.Status -eq 422 -and $status -eq '3|0')
 
-    $r = Invoke-Callback $json (Get-Signature $json)
+    $r = Invoke-Webhook $dispute
     $state = Get-SqlValue "SELECT CONCAT(d.PaymentStatusId, '|', c.IsApplied, '|', c.ReceivedCount, '|', c.DonationId) FROM Donor.Donations AS d INNER JOIN Donor.PaymentCallback AS c ON c.ProviderReference = d.ProviderReference AND c.PaymentStatusId = 6 WHERE d.DonationId = $fundedId"
-    Add-Case 'G3-14' 'Signed callback Disputed (6) of the funded donation: applied once and logged' "200 Payment Status Updated.; 6|1|1|$fundedId" "$($r.Status) $($r.Message); $state" ($r.Status -eq 200 -and $r.Message -eq 'Payment Status Updated.' -and $state -eq "6|1|1|$fundedId")
+    Add-Case 'G3-14' 'Webhook (was the signed callback) Disputed (an ACH dispute code on the sale, 6) of the funded donation: applied once and logged' "200 Payment Status Updated.; 6|1|1|$fundedId" "$($r.Status) $($r.Message); $state" ($r.Status -eq 200 -and $r.Message -eq 'Payment Status Updated.' -and $state -eq "6|1|1|$fundedId")
 
-    $r = Invoke-Callback $json (Get-Signature $json)
+    $r = Invoke-Webhook $dispute
     $state = Get-SqlValue "SELECT CONCAT(d.PaymentStatusId, '|', c.IsApplied, '|', c.ReceivedCount) FROM Donor.Donations AS d INNER JOIN Donor.PaymentCallback AS c ON c.ProviderReference = d.ProviderReference AND c.PaymentStatusId = 6 WHERE d.DonationId = $fundedId"
-    Add-Case 'G3-15' 'The same signed callback again: accepted, no second change, counted' '200 Payment Status Already Received.; 6|1|2' "$($r.Status) $($r.Message); $state" ($r.Status -eq 200 -and $r.Message -eq 'Payment Status Already Received.' -and $state -eq '6|1|2')
+    Add-Case 'G3-15' 'The same webhook again: accepted, no second change, counted' '200 Payment Status Already Received.; 6|1|2' "$($r.Status) $($r.Message); $state" ($r.Status -eq 200 -and $r.Message -eq 'Payment Status Already Received.' -and $state -eq '6|1|2')
 
-    $back = "{`"providerReference`":`"$orgRef`",`"paymentStatusId`":0}"
-    $b = Invoke-Callback $back (Get-Signature $back)
-    $unknown = "{`"providerReference`":`"STUB-UNKNOWN-$tag`",`"paymentStatusId`":3}"
-    $u = Invoke-Callback $unknown (Get-Signature $unknown)
-    $invalid = "{`"providerReference`":`"$orgRef`",`"paymentStatusId`":7}"
-    $i = Invoke-Callback $invalid (Get-Signature $invalid)
+    $b = Invoke-Webhook ([ordered]@{ TransRefID = $orgRef; Transaction_Type = 1; Transaction_Data_Type = 1; ACH_Transaction_Status = 0; Custom1 = $orgKey })
+    $u = Invoke-Webhook ([ordered]@{ TransRefID = "STUB-UNKNOWN-$tag"; Transaction_Type = 1; Transaction_Data_Type = 0; Custom1 = $orgKey })
+    $i = Invoke-Webhook ([ordered]@{ TransRefID = $orgRef; Transaction_Type = 9; Transaction_Data_Type = 0; Custom1 = $orgKey })
     $state = Get-SqlValue "SELECT CONCAT(PaymentStatusId, '') FROM Donor.Donations WHERE DonationId = $orgDonationId"
-    Add-Case 'G3-16' 'Signed callbacks refused: Funded back to New (backward); an unknown reference; Pending (a status a provider cannot send; Cancelled 4 is a card void since phase 9, contract 5); the donation stays Funded' '422 The Payment Status Cannot Change From Its Current State.; 404; 400; 3' "$($b.Status) $($b.Message); $($u.Status); $($i.Status); $state" ($b.Status -eq 422 -and $b.Message -eq 'The Payment Status Cannot Change From Its Current State.' -and $u.Status -eq 404 -and $i.Status -eq 400 -and $state -eq '3')
+    Add-Case 'G3-16' 'Webhooks not applied (were the refused signed callbacks): Funded back to New (an ACH status 0, backward) ignored; an unknown reference; a transaction type that maps to no status ignored; the donation stays Funded' '200 Payment Status Ignored.; 503 The Payment Is Not Known Yet.; 200 Payment Status Ignored.; 3' "$($b.Status) $($b.Message); $($u.Status) $($u.Message); $($i.Status) $($i.Message); $state" ($b.Status -eq 200 -and $b.Message -eq 'Payment Status Ignored.' -and $u.Status -eq 503 -and $u.Message -eq 'The Payment Is Not Known Yet.' -and $i.Status -eq 200 -and $i.Message -eq 'Payment Status Ignored.' -and $state -eq '3')
     #endregion
 
     #region Slice B: schedule edit and stop, My Giving, Failed Donations, money-pledge edit, Subscription Paid
@@ -311,7 +331,7 @@ SELECT CONCAT(@A, '|', @B, '|', @Donor, '|', @GA, '|', @GB, '|', (SELECT TOP (1)
     $s = Invoke-Api 'PUT' 'Giving/StopSchedule' @{ scheduleId = $weeklyId; stopOn = (& $day 0) } $saToken
     $u = Invoke-Api 'GET' 'Giving/GetFailedDonations' $null ''
     $k = Invoke-Api 'GET' 'Giving/GetSchedule' $null $donorToken
-    Add-Case 'G3-20' 'Slice B refusals: GetSchedule without a token; My Giving as an Admin; Stop as the SuperAdmin; Failed Donations without a token; GetSchedule without a key' '401; 403; 403; 401; 400 Select A Recurring Donation Or A Money Pledge.' "$($r.Status); $($a.Status); $($s.Status); $($u.Status); $($k.Status) $($k.Errors -join '/')" ($r.Status -eq 401 -and $a.Status -eq 403 -and $s.Status -eq 403 -and $u.Status -eq 401 -and $k.Status -eq 400 -and $k.Errors -contains 'Select A Recurring Donation Or A Money Pledge.')
+    Add-Case 'G3-20' 'Slice B refusals: GetSchedule without a token; My Giving as an Admin; Stop as the retired SuperAdmin (no token); Failed Donations without a token; GetSchedule without a key' '401; 403; 401; 401; 400 Select A Recurring Donation Or A Money Pledge.' "$($r.Status); $($a.Status); $($s.Status); $($u.Status); $($k.Status) $($k.Errors -join '/')" ($r.Status -eq 401 -and $a.Status -eq 403 -and $s.Status -eq 401 -and $u.Status -eq 401 -and $k.Status -eq 400 -and $k.Errors -contains 'Select A Recurring Donation Or A Money Pledge.')
 
     $g = Invoke-Api 'GET' "Giving/GetSchedule?scheduleId=$weeklyId" $null $donorToken
     $p = Invoke-Api 'GET' "Giving/GetSchedule?donationId=$pledgeId" $null $donorToken
@@ -331,7 +351,7 @@ SELECT CONCAT(@A, '|', @B, '|', @Donor, '|', @GA, '|', @GB, '|', (SELECT TOP (1)
     $r = Invoke-Api 'PUT' "Giving/UpdateSchedule?scheduleId=$weeklyId" $edit $donorToken
     $expected = Get-ExpectedDates 3 $today $today.AddDays(20) '0010000' 0
     $state = Get-SqlValue "SELECT CONCAT((SELECT CONCAT(PaymentStatusId, ':', Amount) FROM Donor.Donations WHERE DonationId = $fundedInstalment AND RecurringTransactionId = $weeklyId), '|', (SELECT CONCAT(PaymentStatusId, ':', Amount) FROM Donor.Donations WHERE DonationId = $pastInstalment AND RecurringTransactionId = $weeklyId), '|', (SELECT STRING_AGG(CONVERT(char(10), TransactionOn, 23), ',') WITHIN GROUP (ORDER BY TransactionOn) FROM Donor.Donations WHERE RecurringTransactionId = $weeklyId AND DonationId NOT IN ($fundedInstalment, $pastInstalment)), '|', (SELECT CONCAT(RTRIM(RecurringDays), ':', Amount, ':', IsDeleted) FROM dbo.RecurringTransactions WHERE RecurringTransactionId = $weeklyId), '|', (SELECT STRING_AGG(PrayerIntention, ',') FROM Donor.Prayers WHERE ScheduleId = $weeklyId))"
-    Add-Case 'G3-23' 'Update the weekly schedule in place (Wednesdays, today to today + 20, 11.00): same schedule id; the funded and the past instalments kept; only the open future ones replaced; prayer replaced' "200 Updated Successfully. schedule $weeklyId; 3:10.00|7:10.00|$expected|0010000:11.00:0|E2E updated prayer" "$($r.Status) $($r.Message) schedule $($r.Data.scheduleId); $state" ($r.Status -eq 200 -and $r.Message -eq 'Updated Successfully.' -and [int]$r.Data.scheduleId -eq $weeklyId -and $state -eq "3:10.00|7:10.00|$expected|0010000:11.00:0|E2E updated prayer")
+    Add-Case 'G3-23' 'Update the weekly schedule in place (Wednesdays, today to today + 20, 11.00): same schedule id; the funded and the past instalments kept; only the open future ones replaced; prayer replaced' "200 Updated successfully. schedule $weeklyId; 3:10.00|7:10.00|$expected|0010000:11.00:0|E2E updated prayer" "$($r.Status) $($r.Message) schedule $($r.Data.scheduleId); $state" ($r.Status -eq 200 -and $r.Message -eq 'Updated successfully.' -and [int]$r.Data.scheduleId -eq $weeklyId -and $state -eq "3:10.00|7:10.00|$expected|0010000:11.00:0|E2E updated prayer")
 
     $dates = @(Invoke-Sql "SELECT CONVERT(char(10), TransactionOn, 23) FROM Donor.Donations WHERE RecurringTransactionId = $monthlyId ORDER BY TransactionOn" | Where-Object { $_ -and $_.Trim() } | ForEach-Object { $_.Trim() })
     $stopOn = $dates[1]
@@ -386,12 +406,13 @@ SELECT CONCAT(@A, '|', @B, '|', @Donor, '|', @GA, '|', @GB, '|', (SELECT TOP (1)
 
     $mine = Invoke-Api 'GET' 'Commitment/GetMine?pageSize=50' $null $donorToken
     $listed = @($mine.Data.items | Where-Object { [int]$_.donationId -eq $pledgeId }).Count
-    $x = Invoke-Api 'PUT' "Giving/UpdateSchedule?donationId=$pledgeId" ([ordered]@{ amount = 45; donationFrequency = 1 }) $donor2Token
+    $x = Invoke-Api 'PUT' "Giving/UpdateSchedule?donationId=$pledgeId" ([ordered]@{ amount = 45; donationFrequency = 1; payment = $pay }) $donor2Token
+    $np = Invoke-Api 'PUT' "Giving/UpdateSchedule?donationId=$pledgeId" ([ordered]@{ amount = 45; donationFrequency = 1 }) $donorToken
     $r = Invoke-Api 'PUT' "Giving/UpdateSchedule?donationId=$pledgeId" ([ordered]@{ amount = 45; donationFrequency = 2; transactionOn = (& $day 12); prayerIntention = 'E2E pledge prayer' }) $donorToken
-    $moved = Get-SqlValue "SELECT CONCAT(d.DonationFequency, '|', d.Amount, '|', CONVERT(char(10), d.TransactionOn, 23), '|', d.RecurringTransactionId, '|', d.PaymentStatusId, '|', CONVERT(char(10), t.EffectiveFrom, 23), '|', (SELECT COUNT(*) FROM Donor.Donations AS x WHERE x.RecurringTransactionId = t.RecurringTransactionId)) FROM Donor.Donations AS d INNER JOIN dbo.RecurringTransactions AS t ON t.RecurringTransactionId = d.RecurringTransactionId WHERE d.DonationId = $pledgeId"
-    Add-Case 'G3-28' 'Money pledge listed on My Commitments; edited by another donor 404; moved in place to today + 12 with 45.00 (same donation, its schedule follows)' "1; 404; 200 Updated Successfully.; 2|45.00|$(& $day 12)|$pledgeSchedule|7|$(& $day 12)|1" "$listed; $($x.Status); $($r.Status) $($r.Message); $moved" ($listed -eq 1 -and $x.Status -eq 404 -and $r.Status -eq 200 -and $r.Message -eq 'Updated Successfully.' -and $moved -eq "2|45.00|$(& $day 12)|$pledgeSchedule|7|$(& $day 12)|1")
+    $moved =Get-SqlValue "SELECT CONCAT(d.DonationFequency, '|', d.Amount, '|', CONVERT(char(10), d.TransactionOn, 23), '|', d.RecurringTransactionId, '|', d.PaymentStatusId, '|', CONVERT(char(10), t.EffectiveFrom, 23), '|', (SELECT COUNT(*) FROM Donor.Donations AS x WHERE x.RecurringTransactionId = t.RecurringTransactionId)) FROM Donor.Donations AS d INNER JOIN dbo.RecurringTransactions AS t ON t.RecurringTransactionId = d.RecurringTransactionId WHERE d.DonationId = $pledgeId"
+    Add-Case 'G3-28' 'Money pledge listed on My Commitments; edited by another donor 404; paid now without a payment method 400; moved in place to today + 12 with 45.00 (same donation, its schedule follows)' "1; 404; 400 Select A Payment Method Or Add A New One.; 200 Updated successfully.; 2|45.00|$(& $day 12)|$pledgeSchedule|7|$(& $day 12)|1" "$listed; $($x.Status); $($np.Status) $($np.Errors -join '/'); $($r.Status) $($r.Message); $moved" ($listed -eq 1 -and $x.Status -eq 404 -and $np.Status -eq 400 -and $np.Errors -contains 'Select A Payment Method Or Add A New One.' -and $r.Status -eq 200 -and $r.Message -eq 'Updated successfully.' -and $moved -eq "2|45.00|$(& $day 12)|$pledgeSchedule|7|$(& $day 12)|1")
 
-    $r = Invoke-Api 'PUT' "Giving/UpdateSchedule?donationId=$pledgeId" ([ordered]@{ amount = 45; donationFrequency = 1; prayerIntention = 'E2E pledge prayer' }) $donorToken
+    $r = Invoke-Api 'PUT' "Giving/UpdateSchedule?donationId=$pledgeId" ([ordered]@{ amount = 45; donationFrequency = 1; prayerIntention = 'E2E pledge prayer'; payment = $pay }) $donorToken
     $paid = Get-SqlValue "SELECT CONCAT(d.DonationFequency, '|', d.PaymentStatusId, '|', ISNULL(d.RecurringTransactionId, 0), '|', LEFT(d.ProviderReference, 5), '|', (SELECT CAST(IsDeleted AS int) FROM dbo.RecurringTransactions WHERE RecurringTransactionId = $pledgeSchedule), '|', (SELECT COUNT(*) FROM Donor.Prayers AS p WHERE p.DonationId = d.DonationId AND p.ScheduleId IS NULL)) FROM Donor.Donations AS d WHERE d.DonationId = $pledgeId"
     $mine = Invoke-Api 'GET' 'Commitment/GetMine?pageSize=50' $null $donorToken
     $listed = @($mine.Data.items | Where-Object { [int]$_.donationId -eq $pledgeId }).Count
@@ -413,7 +434,7 @@ SELECT CONCAT(@A, '|', @B, '|', @Donor, '|', @GA, '|', @GB, '|', (SELECT TOP (1)
     $a = Invoke-Api 'GET' 'Wishlist/GetList' $null $adminToken
     $s = Invoke-Api 'POST' 'Wishlist/Add' @{ eventId = $giftEvent } $saToken
     $p = Invoke-Api 'POST' 'Wishlist/Pay' @{ lines = @(@{ eventId = $giftEvent; amount = 5; donorTypeId = 1 }) } $adminToken
-    Add-Case 'G3-40' 'Wishlist refusals by role: the list without a token; the list as an Admin; an add as the SuperAdmin; a payment as an Admin (Donor only)' '401; 403; 403; 403' "$($r.Status); $($a.Status); $($s.Status); $($p.Status)" ($r.Status -eq 401 -and $a.Status -eq 403 -and $s.Status -eq 403 -and $p.Status -eq 403)
+    Add-Case 'G3-40' 'Wishlist refusals by role: the list without a token; the list as an Admin; an add as the retired SuperAdmin (no token); a payment as an Admin (Donor only)' '401; 403; 401; 403' "$($r.Status); $($a.Status); $($s.Status); $($p.Status)" ($r.Status -eq 401 -and $a.Status -eq 403 -and $s.Status -eq 401 -and $p.Status -eq 403)
 
     $add = Invoke-Api 'POST' 'Wishlist/Add' @{ eventId = $giftEvent } $donorToken
     $again = Invoke-Api 'POST' 'Wishlist/Add' @{ eventId = $giftEvent } $donorToken
@@ -446,7 +467,7 @@ SELECT CONCAT(@A, '|', @B, '|', @Donor, '|', @GA, '|', @GB, '|', (SELECT TOP (1)
     $pay = Invoke-Api 'POST' 'Wishlist/Pay' @{ lines = @(@{ eventId = $giftEvent; amount = 25.5; donorTypeId = 1 }, @{ eventId = $wishEvent; amount = 30; donorTypeId = 2; groupId = $groupA }) } $donorToken
     $rows = @($pay.Data.rows)
     $saved = Get-SqlValue "SELECT STRING_AGG(CONCAT(d.EventId, ':', d.DonationFequency, ':', d.PaymentStatusId, ':', d.Amount, ':', d.DonorTypeId, ':', d.DonatedBy, ':', d.DonateToOrgId, ':', LEFT(d.ProviderReference, 5)), ',') WITHIN GROUP (ORDER BY d.DonationId) FROM Donor.Donations AS d WHERE d.DonationId IN ($([int]$rows[0].donationId), $([int]$rows[1].donationId)) AND d.DonorId = $donorId"
-    Add-Case 'G3-44' 'Wishlist Pay of two rows (25.50 as the donor, 30.00 as the joined group): each saved as a one-time donation of the event''s organisation and charged with the stored method, Funded; the summary per row (event, amount, status, details); the total' "201 Your Payment Has Been Processed Successfully.; E2E Giving $tag 25.5 3 Your Payment Has Been Processed Successfully. | E2E Wish $tag 30 3; total 55.5; $giftEvent:1:3:25.50:1:$($donorId):$($orgA):STUB-,$($wishEvent):1:3:30.00:2:$($groupA):$($orgA):STUB-" "$($pay.Status) $($pay.Message); $($rows[0].eventName) $($rows[0].amount) $($rows[0].paymentStatusId) $($rows[0].paymentDetails) | $($rows[1].eventName) $($rows[1].amount) $($rows[1].paymentStatusId); total $($pay.Data.totalAmount); $saved" ($pay.Status -eq 201 -and $pay.Message -eq 'Your Payment Has Been Processed Successfully.' -and $rows.Count -eq 2 -and $rows[0].eventName -eq "E2E Giving $tag" -and [decimal]$rows[0].amount -eq 25.5 -and [int]$rows[0].paymentStatusId -eq 3 -and $rows[0].paymentDetails -eq 'Your Payment Has Been Processed Successfully.' -and $rows[1].eventName -eq "E2E Wish $tag" -and [int]$rows[1].paymentStatusId -eq 3 -and [decimal]$pay.Data.totalAmount -eq 55.5 -and $saved -eq "$($giftEvent):1:3:25.50:1:$($donorId):$($orgA):STUB-,$($wishEvent):1:3:30.00:2:$($groupA):$($orgA):STUB-")
+    Add-Case 'G3-44' 'Wishlist Pay of two rows (25.50 as the donor, 30.00 as the joined group): each saved as a one-time donation of the event''s organisation and charged to the donor''s Primary method of that organisation, Funded; the summary per row (event, amount, status, details); the total' "201 Your Payment Has Been Processed Successfully.; E2E Giving $tag 25.5 3 Your Payment Has Been Processed Successfully. | E2E Wish $tag 30 3; total 55.5; $giftEvent:1:3:25.50:1:$($donorId):$($orgA):STUB-,$($wishEvent):1:3:30.00:2:$($groupA):$($orgA):STUB-" "$($pay.Status) $($pay.Message); $($rows[0].eventName) $($rows[0].amount) $($rows[0].paymentStatusId) $($rows[0].paymentDetails) | $($rows[1].eventName) $($rows[1].amount) $($rows[1].paymentStatusId); total $($pay.Data.totalAmount); $saved" ($pay.Status -eq 201 -and $pay.Message -eq 'Your Payment Has Been Processed Successfully.' -and $rows.Count -eq 2 -and $rows[0].eventName -eq "E2E Giving $tag" -and [decimal]$rows[0].amount -eq 25.5 -and [int]$rows[0].paymentStatusId -eq 3 -and $rows[0].paymentDetails -eq 'Your Payment Has Been Processed Successfully.' -and $rows[1].eventName -eq "E2E Wish $tag" -and [int]$rows[1].paymentStatusId -eq 3 -and [decimal]$pay.Data.totalAmount -eq 55.5 -and $saved -eq "$($giftEvent):1:3:25.50:1:$($donorId):$($orgA):STUB-,$($wishEvent):1:3:30.00:2:$($groupA):$($orgA):STUB-")
 
     if ($RejectedBaseUrl)
     {
@@ -481,6 +502,13 @@ SELECT CONCAT(@A, '|', @B, '|', @Donor, '|', @GA, '|', @GB, '|', (SELECT TOP (1)
     {
         $results.Add([pscustomobject]@{ Id = 'G3-47'; Case = 'Wishlist Pay to an organisation that cannot take payments'; Expected = 'needs -NotReadyBaseUrl'; Actual = 'not run'; Status = 'Not Run' })
     }
+
+    # donor 2's only card of A (G3-11) loses its Primary flag (test data): Pay has no method to charge
+    $noPrimary = Get-SqlValue "UPDATE m SET IsPrimary = 0 FROM Donor.PaymentMethod AS m INNER JOIN dbo.UserDetails AS u ON u.UserId = m.DonorId WHERE u.Email = '$($mail.donor2)'; SELECT CONCAT(@@ROWCOUNT, '')"
+    $before = Get-SqlValue "SELECT CONCAT(COUNT(*), '') FROM Donor.Donations AS d INNER JOIN dbo.UserDetails AS u ON u.UserId = d.DonorId WHERE u.Email = '$($mail.donor2)'"
+    $np = Invoke-Api 'POST' 'Wishlist/Pay' @{ lines = @(@{ eventId = $giftEvent; amount = 10; donorTypeId = 1 }) } $donor2Token
+    $after = Get-SqlValue "SELECT CONCAT(COUNT(*), '') FROM Donor.Donations AS d INNER JOIN dbo.UserDetails AS u ON u.UserId = d.DonorId WHERE u.Email = '$($mail.donor2)'"
+    Add-Case 'G3-48' 'Wishlist Pay of a donor without a Primary method of the event''s organisation: refused, nothing written' "1 card; 422 Add A Payment Method Before Paying.; $before rows" "$noPrimary card; $($np.Status) $($np.Message); $after rows" ($noPrimary -eq '1' -and $np.Status -eq 422 -and $np.Message -eq 'Add A Payment Method Before Paying.' -and $after -eq $before)
     #endregion
 }
 finally
@@ -493,11 +521,15 @@ DECLARE @Orgs TABLE (OrganizationId int PRIMARY KEY);
 INSERT INTO @Orgs SELECT OrganizationId FROM dbo.Organizations WHERE OrganizationName LIKE 'E2E Org % $tag';
 DECLARE @Users TABLE (UserId int PRIMARY KEY);
 INSERT INTO @Users SELECT UserId FROM dbo.UserDetails WHERE Email LIKE '$tag.%$domain';
-DELETE FROM Donor.PaymentCallback WHERE ProviderReference IN (SELECT ProviderReference FROM Donor.Donations WHERE DonorId IN (SELECT UserId FROM @Users) AND ProviderReference IS NOT NULL) OR ProviderReference = 'STUB-UNKNOWN-$tag';
+DELETE FROM Donor.PaymentCallback WHERE DonationId IN (SELECT DonationId FROM Donor.Donations WHERE DonorId IN (SELECT UserId FROM @Users)) OR ProviderReference IN (SELECT ProviderReference FROM Donor.Donations WHERE DonorId IN (SELECT UserId FROM @Users) AND ProviderReference IS NOT NULL) OR ProviderReference = 'STUB-UNKNOWN-$tag';
+DELETE FROM Donor.PaymentRefund WHERE DonationId IN (SELECT DonationId FROM Donor.Donations WHERE DonorId IN (SELECT UserId FROM @Users));
 DELETE FROM Donor.Prayers WHERE DonorId IN (SELECT UserId FROM @Users);
 DELETE FROM Donor.MyWishlist WHERE DonorId IN (SELECT UserId FROM @Users);
 DELETE FROM Donor.Donations WHERE DonorId IN (SELECT UserId FROM @Users);
 DELETE FROM dbo.RecurringTransactions WHERE DonorId IN (SELECT UserId FROM @Users);
+DELETE FROM Donor.PaymentMethod WHERE DonorId IN (SELECT UserId FROM @Users);
+DELETE FROM dbo.OrganizationPayment WHERE OrganizationId IN (SELECT OrganizationId FROM @Orgs);
+DELETE FROM dbo.MattMoneyDetails WHERE OrganizationId IN (SELECT OrganizationId FROM @Orgs);
 DELETE c FROM Donor.Ref_InHandCashDetails AS c INNER JOIN Donor.InKindOrCashInHand AS h ON h.InHandId = c.Ref_InHandId WHERE h.OrganizationId IN (SELECT OrganizationId FROM @Orgs);
 DELETE q FROM Donor.Ref_InHandChequeDetails AS q INNER JOIN Donor.InKindOrCashInHand AS h ON h.InHandId = q.Ref_InHandId WHERE h.OrganizationId IN (SELECT OrganizationId FROM @Orgs);
 DELETE FROM Donor.InKindOrCashInHand WHERE OrganizationId IN (SELECT OrganizationId FROM @Orgs);
@@ -510,13 +542,13 @@ DELETE r FROM Donor.Ref_DonorDetails AS r INNER JOIN dbo.UserDetails AS u ON u.U
 DELETE FROM dbo.UserDetails WHERE Email LIKE '$tag.%$domain';
 DELETE FROM dbo.Organizations WHERE OrganizationId IN (SELECT OrganizationId FROM @Orgs);
 COMMIT TRANSACTION;
-SELECT CAST((SELECT COUNT(*) FROM Donor.Donations WHERE DonorId IN (SELECT UserId FROM @Users)) + (SELECT COUNT(*) FROM Donor.Prayers WHERE DonorId IN (SELECT UserId FROM @Users)) + (SELECT COUNT(*) FROM Donor.MyWishlist WHERE DonorId IN (SELECT UserId FROM @Users)) + (SELECT COUNT(*) FROM dbo.RecurringTransactions WHERE DonorId IN (SELECT UserId FROM @Users)) + (SELECT COUNT(*) FROM Donor.PaymentCallback WHERE ProviderReference = 'STUB-UNKNOWN-$tag') + (SELECT COUNT(*) FROM Donor.GroupsDetails WHERE GroupName LIKE 'E2E % $tag') + (SELECT COUNT(*) FROM Donor.Event WHERE EventName LIKE 'E2E % $tag') + (SELECT COUNT(*) FROM Donor.OrgDonationPurposeCategory WHERE CategoryName LIKE '%$tag%') + (SELECT COUNT(*) FROM dbo.UserDetails WHERE Email LIKE '$tag.%$domain') + (SELECT COUNT(*) FROM dbo.Organizations WHERE OrganizationName LIKE 'E2E Org % $tag') AS varchar(12));
+SELECT CAST((SELECT COUNT(*) FROM Donor.Donations WHERE DonorId IN (SELECT UserId FROM @Users)) + (SELECT COUNT(*) FROM Donor.Prayers WHERE DonorId IN (SELECT UserId FROM @Users)) + (SELECT COUNT(*) FROM Donor.MyWishlist WHERE DonorId IN (SELECT UserId FROM @Users)) + (SELECT COUNT(*) FROM dbo.RecurringTransactions WHERE DonorId IN (SELECT UserId FROM @Users)) + (SELECT COUNT(*) FROM Donor.PaymentCallback WHERE ProviderReference = 'STUB-UNKNOWN-$tag') + (SELECT COUNT(*) FROM Donor.PaymentMethod WHERE DonorId IN (SELECT UserId FROM @Users)) + (SELECT COUNT(*) FROM dbo.OrganizationPayment WHERE OrganizationId IN (SELECT OrganizationId FROM @Orgs)) + (SELECT COUNT(*) FROM dbo.MattMoneyDetails WHERE OrganizationId IN (SELECT OrganizationId FROM @Orgs)) + (SELECT COUNT(*) FROM Donor.GroupsDetails WHERE GroupName LIKE 'E2E % $tag') + (SELECT COUNT(*) FROM Donor.Event WHERE EventName LIKE 'E2E % $tag') + (SELECT COUNT(*) FROM Donor.OrgDonationPurposeCategory WHERE CategoryName LIKE '%$tag%') + (SELECT COUNT(*) FROM dbo.UserDetails WHERE Email LIKE '$tag.%$domain') + (SELECT COUNT(*) FROM dbo.Organizations WHERE OrganizationName LIKE 'E2E Org % $tag') AS varchar(12));
 "@
     $left = Get-SqlValue $cleanup
-    $legacyAfter = Get-SqlValue "SELECT CONCAT(COUNT(*), ':', CHECKSUM_AGG(CHECKSUM(DonationId, PaymentStatusId, ProviderReference, FailedReason, IsDeleted, Amount)), ':', (SELECT COUNT(*) FROM dbo.RecurringTransactions), ':', (SELECT COUNT(*) FROM Donor.Prayers)) FROM Donor.Donations"
-    Add-Case 'G3-99' 'Cleanup: the test organisations, accounts, groups, events, categories, donations, schedules, prayers, wishlist rows and callbacks are removed; the legacy donations, schedules and prayers are unchanged' "0 rows left; legacy $legacyChecksum" "$left rows left; legacy $legacyAfter" ($left -eq '0' -and $legacyAfter -eq $legacyChecksum)
+    $legacyAfter = Get-SqlValue $legacyQuery
+    Add-Case 'G3-99' 'Cleanup: the test organisations, accounts, groups, events, categories, payment settings (and their dbo.MattMoneyDetails rows), saved methods, donations, schedules, prayers, wishlist rows, reversals and webhook rows are removed; the legacy donations, schedules, prayers and payment rows are unchanged' "0 rows left; legacy $legacyChecksum" "$left rows left; legacy $legacyAfter" ($left -eq '0' -and $legacyAfter -eq $legacyChecksum)
     $env:SQLCMDPASSWORD = $null
-    $callbackSecret = $null
+    $pathKey = $null
     $http.Dispose()
     #endregion
 }

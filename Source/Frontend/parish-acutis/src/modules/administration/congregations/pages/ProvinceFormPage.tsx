@@ -97,8 +97,8 @@ export default function ProvinceFormPage() {
           <FormGrid>
             <FormTextField id="txtProvinceName" control={control} name="name" label="Province Name" required autoFocus placeholder="Enter province name" maxLength={PROVINCE_FIELD_LIMITS.name} />
             <FormTextField id="txtProvincialSuperior" control={control} name="provincialSuperior" label="Provincial Superior" placeholder="Enter provincial superior" maxLength={PROVINCE_FIELD_LIMITS.provincialSuperior} />
+            <FormSwitch fieldAligned id="chkActive" control={control} name="isActive" label="Active" />
           </FormGrid>
-          <FormSwitch id="chkActive" control={control} name="isActive" label="Active" />
         </FormSection>
 
         <FormSection id="sectionAddressDetails" title="Address Details">
@@ -109,14 +109,14 @@ export default function ProvinceFormPage() {
             <Show when={hasStates}>
               <FormSelect id="ddlState" control={control} name="stateId" label="State" placeholder="Select state" loading={states.isLoading} options={stateOptions} />
             </Show>
-            <FormTextField id="txtZipCode" control={control} name="zipCode" label="Zip Code" placeholder="Enter zip code" maxLength={PROVINCE_FIELD_LIMITS.zip} />
+            <FormTextField id="txtZipCode" control={control} name="zipCode" label="Zip Code" placeholder="Enter zip code" inputFormat="zip" />
           </FormGrid>
         </FormSection>
 
         <FormSection id="sectionContactDetails" title="Contact Details">
           <FormGrid>
             <FormTextField id="txtEmail" control={control} name="email" label="Email" type="email" placeholder="Enter email" maxLength={PROVINCE_FIELD_LIMITS.email} autoComplete="off" />
-            <FormTextField id="txtPhone" control={control} name="phone" label="Phone" type="tel" placeholder="Enter phone" maxLength={PROVINCE_FIELD_LIMITS.phone} />
+            <FormTextField id="txtPhone" control={control} name="phone" label="Phone" type="tel" placeholder="Enter phone" inputFormat="phone" />
             <FormTextField id="txtWebsite" control={control} name="website" label="Website" type="url" placeholder="Enter website" maxLength={PROVINCE_FIELD_LIMITS.website} />
           </FormGrid>
         </FormSection>

@@ -12,7 +12,7 @@ namespace CatholicConnect.Donor.API.Tests.Validators.Giving
         /// <returns>The input.</returns>
         private static DonationSaveDTO OneTime()
         {
-            return new DonationSaveDTO { EventId = 27, Amount = 100m, DonationFrequency = GivingLimits.FrequencyOneTime };
+            return new DonationSaveDTO { Payment = new PaymentChoiceDTO { PaymentMethodId = 31 }, EventId = 27, Amount = 100m, DonationFrequency = GivingLimits.FrequencyOneTime };
         }
 
         /// <summary>A valid recurring event donation of the given frequency.</summary>
@@ -20,7 +20,7 @@ namespace CatholicConnect.Donor.API.Tests.Validators.Giving
         /// <returns>The input.</returns>
         private static DonationSaveDTO Recurring(int frequency)
         {
-            return new DonationSaveDTO { EventId = 27, Amount = 25.50m, DonationFrequency = frequency, EffectiveFrom = DateTime.Today, AuthorizedUntil = DateTime.Today.AddYears(1), RecurringDays = "1010100", RecurringDate = 15 };
+            return new DonationSaveDTO { Payment = new PaymentChoiceDTO { PaymentMethodId = 31 }, EventId = 27, Amount = 25.50m, DonationFrequency = frequency, EffectiveFrom = DateTime.Today, AuthorizedUntil = DateTime.Today.AddYears(1), RecurringDays = "1010100", RecurringDate = 15 };
         }
 
         /// <summary>The only error message of an input.</summary>
@@ -38,11 +38,11 @@ namespace CatholicConnect.Donor.API.Tests.Validators.Giving
             var validator = new DonationSaveDTOValidator();
 
             Assert.True(validator.Validate(OneTime()).IsValid);
-            Assert.True(validator.Validate(new DonationSaveDTO { EventId = 27, Amount = 1m, DonationFrequency = GivingLimits.FrequencyScheduled, TransactionOn = DateTime.Today }).IsValid);
+            Assert.True(validator.Validate(new DonationSaveDTO { Payment = new PaymentChoiceDTO { PaymentMethodId = 31 }, EventId = 27, Amount = 1m, DonationFrequency = GivingLimits.FrequencyScheduled, TransactionOn = DateTime.Today }).IsValid);
             Assert.True(validator.Validate(Recurring(GivingLimits.FrequencyWeekly)).IsValid);
             Assert.True(validator.Validate(Recurring(GivingLimits.FrequencyMonthly)).IsValid);
             Assert.True(validator.Validate(Recurring(GivingLimits.FrequencyAnnual)).IsValid);
-            Assert.True(validator.Validate(new DonationSaveDTO { OrganizationId = 1040, CategoryId = 3, Amount = 999_999.99m, DonorTypeId = 2, GroupId = 17, PrayerIntention = new string('p', 200) }).IsValid);
+            Assert.True(validator.Validate(new DonationSaveDTO { Payment = new PaymentChoiceDTO { PaymentMethodId = 31 }, OrganizationId = 1040, CategoryId = 3, Amount = 999_999.99m, DonorTypeId = 2, GroupId = 17, PrayerIntention = new string('p', 200) }).IsValid);
         }
 
         /// <summary>The target is exactly one of an event and an organisation.</summary>
@@ -100,8 +100,8 @@ namespace CatholicConnect.Donor.API.Tests.Validators.Giving
         [Fact]
         public void OrganizationDonation_RecurringOrNoCategory_Fails()
         {
-            var recurring = new DonationSaveDTO { OrganizationId = 1040, CategoryId = 3, Amount = 10m, DonationFrequency = GivingLimits.FrequencyScheduled, TransactionOn = DateTime.Today };
-            var noCategory = new DonationSaveDTO { OrganizationId = 1040, Amount = 10m };
+            var recurring = new DonationSaveDTO { Payment = new PaymentChoiceDTO { PaymentMethodId = 31 }, OrganizationId = 1040, CategoryId = 3, Amount = 10m, DonationFrequency = GivingLimits.FrequencyScheduled, TransactionOn = DateTime.Today };
+            var noCategory = new DonationSaveDTO { Payment = new PaymentChoiceDTO { PaymentMethodId = 31 }, OrganizationId = 1040, Amount = 10m };
 
             Assert.Equal(DonorMessages.OrganizationDonationOneTime, Error(recurring));
             Assert.Equal(DonorMessages.CategoryRequired, Error(noCategory));
@@ -124,8 +124,8 @@ namespace CatholicConnect.Donor.API.Tests.Validators.Giving
         [Fact]
         public void Scheduled_MissingOrPastDate_Fails()
         {
-            var missing = new DonationSaveDTO { EventId = 27, Amount = 10m, DonationFrequency = GivingLimits.FrequencyScheduled };
-            var past = new DonationSaveDTO { EventId = 27, Amount = 10m, DonationFrequency = GivingLimits.FrequencyScheduled, TransactionOn = DateTime.Today.AddDays(-1) };
+            var missing = new DonationSaveDTO { Payment = new PaymentChoiceDTO { PaymentMethodId = 31 }, EventId = 27, Amount = 10m, DonationFrequency = GivingLimits.FrequencyScheduled };
+            var past = new DonationSaveDTO { Payment = new PaymentChoiceDTO { PaymentMethodId = 31 }, EventId = 27, Amount = 10m, DonationFrequency = GivingLimits.FrequencyScheduled, TransactionOn = DateTime.Today.AddDays(-1) };
 
             Assert.Equal(DonorMessages.ScheduledDateRequired, Error(missing));
             Assert.Equal(DonorMessages.ScheduledDateInPast, Error(past));

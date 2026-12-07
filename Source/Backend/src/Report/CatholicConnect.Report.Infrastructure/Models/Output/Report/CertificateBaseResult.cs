@@ -3,7 +3,7 @@ namespace CatholicConnect.Report.Infrastructure.Models.Output.Report
     /// <summary>
     /// The columns every sacrament certificate prints: the register entry's identity and book reference (result set 1 of the certificate action, ActionId 7,
     /// of the Parish sacrament procedures) and the parish header (result set 2, read into this class and copied onto the entry). The DevExpress reports bind
-    /// these properties by name.
+    /// these properties by name; the two pictures (ParishLogo, PastorSignature) are read by the service from the files the header names.
     /// </summary>
     public class CertificateBaseResult
     {
@@ -27,6 +27,26 @@ namespace CatholicConnect.Report.Infrastructure.Models.Output.Report
 
         /// <summary>Gets or sets the name of the parish priest (the Pastor's Name, or the church representative's signature of the Baptism Certificate).</summary>
         public string? PastorName { get; set; }
+
+        /// <summary>
+        /// Gets or sets the stored file name of the parish logo under Parishes/Logos of the Diocese/Parish shared folder (result set 2), or null when the parish has
+        /// no logo. Read by the service only: hidden from the designer's field list.
+        /// </summary>
+        [Browsable(false)]
+        public string? LogoFileName { get; set; }
+
+        /// <summary>
+        /// Gets or sets the stored file name of the parish priest's account signature under Users/Signatures of the Diocese/Parish shared folder (result set 2), or
+        /// null when the parish has no parish priest or he has no signature. Read by the service only: hidden from the designer's field list.
+        /// </summary>
+        [Browsable(false)]
+        public string? PastorSignatureFileName { get; set; }
+
+        /// <summary>Gets or sets the parish logo (PNG or JPEG bytes) the certificate prints, or null when there is none or its file is missing.</summary>
+        public byte[]? ParishLogo { get; set; }
+
+        /// <summary>Gets or sets the parish priest's signature (PNG or JPEG bytes) printed where the parish priest signs, or null when there is none or its file is missing.</summary>
+        public byte[]? PastorSignature { get; set; }
 
         /// <summary>Gets or sets the entry identifier.</summary>
         public int Id { get; set; }

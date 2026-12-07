@@ -127,7 +127,7 @@ try {
     Check 'T1b' 'Acutis: a weak starting password answers 400' ($weakPw.Status -eq 400) "status=$($weakPw.Status)"
     $prov = A 'POST' 'CongregationUser/SaveUser' @{ congregationId = $cid; firstName = 'Zzprov'; lastName = 'Rc6'; email = "provincial$suffix"; provinceId = $east; password = $provincialPassword; confirmPassword = $provincialPassword } $acutisToken
     $provincialId = [int]$prov.Json.resultData
-    Check 'T2' 'Acutis: SaveUser of the Provincial of province East answers 201 with the id' ($prov.Status -eq 201 -and $prov.Json.statusMessage -eq 'Saved Successfully.' -and $provincialId -gt 0) "status=$($prov.Status)"
+    Check 'T2' 'Acutis: SaveUser of the Provincial of province East answers 201 with the id' ($prov.Status -eq 201 -and $prov.Json.statusMessage -eq 'Saved successfully.' -and $provincialId -gt 0) "status=$($prov.Status)"
     $dup = A 'POST' 'CongregationUser/SaveUser' @{ congregationId = $cid; firstName = 'Zzdup'; lastName = 'Rc6'; email = "provincial$suffix"; provinceId = $east; password = $provincialPassword; confirmPassword = $provincialPassword } $acutisToken
     Check 'T3' 'Acutis: the same e-mail again answers 409' ($dup.Status -eq 409 -and $dup.Json.statusMessage -eq 'An Account With This Email Already Exists.') "status=$($dup.Status)"
     $list = A 'GET' "CongregationUser/GetUsers?congregationId=$cid&pageNumber=1&pageSize=10" $null $acutisToken
@@ -197,7 +197,7 @@ try {
     Check 'T11b' 'SaveUser for a house of another congregation answers 422' ($women.Status -eq 422) "status=$($women.Status)"
     $invite = P 'POST' 'User/SaveUser' @{ firstName = 'Zzlocal'; lastName = 'East'; email = "local$suffix"; houseId = $houseEast } $pt
     $localId = [int]$invite.Json.resultData
-    Check 'T11' 'SaveUser invites the Local Superior of house East (201, "Saved Successfully.", the id)' ($invite.Status -eq 201 -and $invite.Json.statusMessage -eq 'Saved Successfully.' -and $localId -gt 0) "status=$($invite.Status)"
+    Check 'T11' 'SaveUser invites the Local Superior of house East (201, "Saved successfully.", the id)' ($invite.Status -eq 201 -and $invite.Json.statusMessage -eq 'Saved successfully.' -and $localId -gt 0) "status=$($invite.Status)"
     $tokens = Sql "SELECT COUNT(1) FROM dbo.CongregationPasswordReset WHERE UserId = $localId AND UsedAt IS NULL AND ExpiresAt > DATEADD(DAY, 6, SYSUTCDATETIME());" | Select-Object -First 1
     Check 'T11c' 'The invite stored one usable 7-day token hash' ("$tokens".Trim() -eq '1') "tokens=$tokens"
     $users = P 'GET' 'User/GetUsers?pageNumber=1&pageSize=10' $null $pt
@@ -247,7 +247,7 @@ try {
 
     # ----- The Provincial manages the Local Superior
     $upd = P 'PUT' 'User/UpdateUser' @{ id = $localId; firstName = 'Zzlocal'; lastName = 'East Renamed'; email = "local$suffix"; houseId = $houseEast } $pt
-    Check 'T18a' 'UpdateUser answers 200 "Updated Successfully."' ($upd.Status -eq 200 -and $upd.Json.statusMessage -eq 'Updated Successfully.') "status=$($upd.Status)"
+    Check 'T18a' 'UpdateUser answers 200 "Updated successfully."' ($upd.Status -eq 200 -and $upd.Json.statusMessage -eq 'Updated successfully.') "status=$($upd.Status)"
     $updWest = P 'PUT' 'User/UpdateUser' @{ id = $localId; firstName = 'Zzlocal'; lastName = 'East'; email = "local$suffix"; houseId = $houseWest } $pt
     Check 'T18b' 'UpdateUser to a house outside the province answers 422' ($updWest.Status -eq 422) "status=$($updWest.Status)"
     $rup = P 'PUT' 'User/ResetUserPassword' @{ id = $localId } $pt

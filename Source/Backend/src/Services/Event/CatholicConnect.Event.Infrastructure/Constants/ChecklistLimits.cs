@@ -10,5 +10,8 @@ namespace CatholicConnect.Event.Infrastructure.Constants
 
         /// <summary>The most tasks of an event (the list is returned whole).</summary>
         public const int TasksMax = 500;
+
+        /// <summary>The highest task status: 0 Not Started, 1 In Progress, 2 On Hold (Event.ChecklistTask.TaskStatus).</summary>
+        public const int TaskStatusMax = 2;
     }
 }

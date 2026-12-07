@@ -53,7 +53,7 @@ function AddressFields({ control, setValue, options, kind }: AddressFieldsProps)
       <Show when={hasStates}>
         <FormSelect id={`ddl${prefix}State`} control={control} name={stateName} label="State" required placeholder="Select state" options={countryStates.map((state) => ({ value: idToText(state.stateId), label: state.stateName }))} />
       </Show>
-      <FormTextField id={`txt${prefix}ZipCode`} control={control} name={kind === 'mailing' ? 'mailingZipCode' : 'physicalZipCode'} label="Zip Code" required placeholder="Enter zip code" maxLength={PROFILE_FIELD_LIMITS.zip} />
+      <FormTextField id={`txt${prefix}ZipCode`} control={control} name={kind === 'mailing' ? 'mailingZipCode' : 'physicalZipCode'} label="Zip Code" required inputFormat="zip" placeholder="Enter zip code" />
     </FormGrid>
   )
   //#endregion
@@ -102,7 +102,7 @@ function ContactForm({ profile, options, pageTitle, onClose }: ContactFormProps)
     <Form id="formContact" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle}>
       <FormRequiredNote id="txtContactRequiredNote" placement="inline" />
       <FormGrid cols={2}>
-        <FormTextField id="txtMobile" control={control} name="mobile" label="Mobile Number" type="tel" required autoFocus placeholder="Enter mobile number" maxLength={PROFILE_FIELD_LIMITS.phone} />
+        <FormTextField id="txtMobile" control={control} name="mobile" label="Mobile Number" type="tel" required autoFocus inputFormat="phone" placeholder="Enter mobile number" />
       </FormGrid>
       <FormSection id="sectionMailingAddress" title="Mailing Address">
         <AddressFields control={control} setValue={setValue} options={options} kind="mailing" />

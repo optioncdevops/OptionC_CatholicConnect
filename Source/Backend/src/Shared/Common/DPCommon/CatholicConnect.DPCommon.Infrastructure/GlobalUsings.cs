@@ -20,11 +20,13 @@ global using CatholicConnect.DPCommon.Infrastructure.Interfaces.CongregationPres
 global using CatholicConnect.DPCommon.Infrastructure.Interfaces.CongregationReport;
 global using CatholicConnect.DPCommon.Infrastructure.Interfaces.CongregationRequest;
 global using CatholicConnect.DPCommon.Infrastructure.Interfaces.CongregationWork;
+global using CatholicConnect.DPCommon.Infrastructure.Interfaces.Institution;
 global using CatholicConnect.DPCommon.Infrastructure.Interfaces.LegacySync;
 global using CatholicConnect.DPCommon.Infrastructure.Interfaces.News;
 global using CatholicConnect.DPCommon.Infrastructure.Interfaces.Newsletter;
 global using CatholicConnect.DPCommon.Infrastructure.Interfaces.OwnerSeminary;
 global using CatholicConnect.DPCommon.Infrastructure.Interfaces.ReligiousPerson;
+global using CatholicConnect.DPCommon.Infrastructure.Interfaces.UserSignature;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Input.ChurchEvent;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Input.Circular;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationAbsence;
@@ -40,6 +42,7 @@ global using CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationPr
 global using CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationReport;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationRequest;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationWork;
+global using CatholicConnect.DPCommon.Infrastructure.Models.Input.Institution;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Input.LegacySync;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Input.News;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Input.Newsletter;
@@ -60,11 +63,13 @@ global using CatholicConnect.DPCommon.Infrastructure.Models.Output.CongregationP
 global using CatholicConnect.DPCommon.Infrastructure.Models.Output.CongregationReport;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Output.CongregationRequest;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Output.CongregationWork;
+global using CatholicConnect.DPCommon.Infrastructure.Models.Output.Institution;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Output.LegacySync;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Output.News;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Output.Newsletter;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Output.OwnerSeminary;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Output.ReligiousPerson;
+global using CatholicConnect.DPCommon.Infrastructure.Models.Output.UserSignature;
 global using CatholicConnect.DPCommon.Infrastructure.Repositories.News;
 global using CatholicConnect.Persistence.Handlers;
 global using CatholicConnect.Unified;

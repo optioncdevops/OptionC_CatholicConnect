@@ -34,34 +34,35 @@ export const DISCOUNT_CODES = Object.freeze({
 
 /** The texts of the form rules: the same as the API validators (`DiscountDTOValidator`, `PricePreviewQueryDTOValidator`) and its result codes. */
 export const DISCOUNT_MESSAGES = Object.freeze({
-  ticketRequired: 'Ticket Is Required.',
-  codeRequired: 'Discount Code Is Required.',
-  codeTooLong: 'Discount Code Must Be At Most 30 Characters.',
-  codeInvalid: 'Discount Code Can Only Contain Letters, Digits, Hyphens And Underscores.',
-  offerTypeInvalid: 'Offer Type Must Be Buy X Get Y Free, Reduction Or Percentage.',
-  buyQuantityRequired: 'Quantity To Buy Is Required.',
-  getQuantityRequired: 'Quantity To Get Free Is Required.',
-  reductionRequired: 'Discount Value Is Required.',
-  percentageRequired: 'Discount Percentage Is Required.',
-  ticketNumbersRequired: 'Ticket Numbers Is Required.',
-  ticketRangeRequired: 'Ticket Range Is Required.',
-  quantitiesRange: 'Quantity To Buy And Quantity To Get Must Be Between 1 And 99.',
+  ticketRequired: 'Ticket is required.',
+  codeRequired: 'Discount code is required.',
+  codeTooLong: 'Discount code must be at most 30 characters.',
+  codeInvalid: 'Discount code can only contain letters and digits, with no spaces or symbols.',
+  offerTypeInvalid: 'Discount type must be buy x get y free, reduction or percentage.',
+  buyQuantityRequired: 'Quantity to buy is required.',
+  getQuantityRequired: 'Quantity to get free is required.',
+  reductionRequired: 'Discount value is required.',
+  percentageRequired: 'Discount percentage is required.',
+  ticketNumbersRequired: 'Ticket numbers is required.',
+  ticketRangeRequired: 'Ticket range is required.',
+  quantitiesRange: 'Quantity to buy and quantity to get must be between 1 and 99.',
   reductionRange: 'Discount Value Must Be Greater Than 0 And At Most 999,999.99.',
-  percentageRange: 'Discount Percentage Must Be Greater Than 0 And At Most 100.',
-  appliesToInvalid: 'Applies To Must Be All Tickets, Specific Tickets Or A Ticket Range.',
-  ticketNumbersInvalid: 'Ticket Numbers Must Be Numbers Above 0 Separated By Commas, Like 1,2,5.',
-  ticketRangeInvalid: 'Ticket Range Must Be Two Numbers Above 0 Like 1-10, The First Not Above The Second.',
-  ticketNumbersTooLong: 'Ticket Numbers Must Be At Most 30 Characters.',
-  validFromInvalid: 'Valid From Is Not A Valid Date.',
-  validToInvalid: 'Valid To Is Not A Valid Date.',
-  validToBeforeFrom: 'Valid To Cannot Be Before Valid From.',
-  usageLimitRange: 'Usage Limit Must Be Between 1 And 99,999.',
-  previewTicketRequired: 'Ticket Is Required.',
-  previewQuantityRange: 'Quantity Must Be Between 1 And 100.',
+  percentageRange: 'Discount percentage must be greater than 0 and at most 100.',
+  appliesToInvalid: 'Applies to must be all tickets, specific tickets or a ticket range.',
+  ticketNumbersInvalid: 'Ticket numbers must be numbers above 0 separated by commas, like 1,2,5.',
+  ticketRangeInvalid: 'Ticket range must be two numbers above 0 like 1-10, the first not above the second.',
+  ticketNumbersTooLong: 'Ticket numbers must be at most 30 characters.',
+  validFromInvalid: 'Valid from is not a valid date.',
+  validToInvalid: 'Valid to is not a valid date.',
+  validToBeforeFrom: 'Valid to cannot be before valid from.',
+  usageLimitRange: 'Usage limit must be between 1 and 99,999.',
+  usageLimitRequired: 'Number of orders is required when the usage is limited.',
+  previewTicketRequired: 'Ticket is required.',
+  previewQuantityRange: 'Quantity must be between 1 and 100.',
 } as const)
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
-const CODE_PATTERN = /^[A-Za-z0-9_-]+$/
+const CODE_PATTERN = /^[A-Za-z0-9]+$/
 const NUMBER_LIST_PATTERN = /^[1-9]\d*(,[1-9]\d*)*$/
 const RANGE_PATTERN = /^[1-9]\d*-[1-9]\d*$/
 
@@ -111,6 +112,7 @@ export const discountSchema = z
     ticketNumbers: z.string().trim(),
     validFrom: z.string().refine((value) => value === '' || DATE_PATTERN.test(value), DISCOUNT_MESSAGES.validFromInvalid),
     validTo: z.string().refine((value) => value === '' || DATE_PATTERN.test(value), DISCOUNT_MESSAGES.validToInvalid),
+    limitType: z.enum(['none', 'limit'] as const),
     usageLimit: z.number().optional(),
   })
   .superRefine((v, ctx) => {
@@ -142,8 +144,13 @@ export const discountSchema = z
     if (DATE_PATTERN.test(v.validFrom) && DATE_PATTERN.test(v.validTo) && v.validTo < v.validFrom) {
       ctx.addIssue({ code: 'custom', path: ['validTo'], message: DISCOUNT_MESSAGES.validToBeforeFrom })
     }
+    if (v.limitType === 'none') return
     const limit = v.usageLimit
-    if (limit !== undefined && (!Number.isInteger(limit) || limit < DISCOUNT_FIELD_LIMITS.usageLimitMin || limit > DISCOUNT_FIELD_LIMITS.usageLimitMax)) {
+    if (limit === undefined) {
+      ctx.addIssue({ code: 'custom', path: ['usageLimit'], message: DISCOUNT_MESSAGES.usageLimitRequired })
+      return
+    }
+    if (!Number.isInteger(limit) || limit < DISCOUNT_FIELD_LIMITS.usageLimitMin || limit > DISCOUNT_FIELD_LIMITS.usageLimitMax) {
       ctx.addIssue({ code: 'custom', path: ['usageLimit'], message: DISCOUNT_MESSAGES.usageLimitRange })
     }
   })

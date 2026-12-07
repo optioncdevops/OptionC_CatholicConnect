@@ -13,8 +13,8 @@ export interface RowActionItem extends MenuItemDef {
   disabledReason?: string
 }
 
-/** The icon button tone of a menu item: a destructive item is red, every other one takes the brand colour. */
-const toneOf = (item: MenuItemDef): NonNullable<IconButtonProps['tone']> => (item.tone === 'danger' ? 'danger' : 'primary')
+/** The icon button tone of a row action: every icon, a destructive one included, takes the theme primary colour (owner request 2026-12-04); the "..." menu keeps the red item text. */
+const ROW_ACTION_TONE: NonNullable<IconButtonProps['tone']> = 'primary'
 
 /**
  * The actions column (`DataTable` always places it first) whose icon buttons are built per row (view, edit, delete ...). An item without an icon, or the items beyond
@@ -46,13 +46,13 @@ export function actionsColumn<T>(items: (row: T) => RowActionItem[], rowLabel?: 
           {direct.map((item) => {
             const reason = item.disabled ? item.disabledReason : undefined
             const name = [who ? `${item.label} ${who}` : item.label, reason].filter(Boolean).join(', ')
-            return <IconButton key={item.key} id={item.id ? `${item.id}${suffix}` : undefined} label={reason ?? item.label} aria-label={name} tone={toneOf(item)} size="sm" icon={item.icon} disabled={item.disabled} onClick={item.onSelect} />
+            return <IconButton key={item.key} id={item.id ? `${item.id}${suffix}` : undefined} label={reason ?? item.label} aria-label={name} tone={ROW_ACTION_TONE} size="xs" icon={item.icon} disabled={item.disabled} onClick={item.onSelect} />
           })}
           {overflow.length > 0 && (
             <MenuDropdown
               id={rowId ? `${rowId}Menu` : undefined}
               items={overflow}
-              render={(props) => <IconButton id={rowId ? `${rowId}Actions` : undefined} label={who ? `More Actions For ${who}` : 'More Actions'} size="sm" icon={<MoreHorizontal className="size-4" />} {...props} />}
+              render={(props) => <IconButton id={rowId ? `${rowId}Actions` : undefined} label={who ? `More Actions For ${who}` : 'More Actions'} tone={ROW_ACTION_TONE} size="xs" icon={<MoreHorizontal className="size-4" />} {...props} />}
             />
           )}
         </div>

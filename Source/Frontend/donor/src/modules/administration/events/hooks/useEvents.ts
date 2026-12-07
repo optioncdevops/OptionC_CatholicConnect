@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { eventService } from '../services/eventService'
-import type { EventCreated, EventImageCreated, EventInput, EventListQuery, EventUpdateInput } from '../types/Event.types'
+import type { EventImageCreated, EventListQuery, EventUpdateInput } from '../types/Event.types'
 
 /** Query keys of the event module: one place, so a mutation invalidates exactly what it changed. */
 export const eventKeys = {
@@ -34,7 +34,6 @@ function useEventMutation<TInput, TResult>(mutationFn: (input: TInput) => Promis
   return useMutation({ mutationFn, onSuccess: () => client.invalidateQueries({ queryKey: eventKeys.all }) })
 }
 
-export const useCreateEvent = () => useEventMutation((input: EventInput): Promise<ApiResult<EventCreated>> => eventService.create(input))
 export const useUpdateEvent = () => useEventMutation((input: EventUpdateInput) => eventService.update(input))
 export const useDeleteEvent = () => useEventMutation((eventId: number) => eventService.remove(eventId))
 export const useUploadEventImage = () =>

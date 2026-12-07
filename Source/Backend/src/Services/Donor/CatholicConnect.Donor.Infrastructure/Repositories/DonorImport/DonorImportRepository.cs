@@ -56,7 +56,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.DonorImport
         {
             ArgumentNullException.ThrowIfNull(query);
             var parameters = Scoped(DefaultNumber.Three);
-            OrganizationRepository.AddPaging(parameters, query);
+            RepositoryPaging.AddPaging(parameters, query);
             var page = await dapperHandler.QueryMultipleAsync(StoredProcedure.DonorImportManage, parameters, async grid => new PagedResult<DonorImportRevertItemResult> { Items = [.. await grid.ReadAsync<DonorImportRevertItemResult>()], TotalCount = await grid.ReadSingleAsync<int>(), PageNumber = query.PageNumber, PageSize = query.PageSize }, CommandType.StoredProcedure);
             return page;
         }
@@ -72,7 +72,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.DonorImport
         /// Purpose: The Save step of Import Donors.
         /// Request Flow: DonorImportService.CommitAsync() -> DonorImportRepository.CommitAsync() -> Donor.usp_DonorImport_Manage.
         /// Validation Details: None; the service validated every row.
-        /// Business Logic: The rows travel as the table type StoredProcedure.DonorImportRowType, its 19 columns in their order.
+        /// Business Logic: The rows travel as the table type StoredProcedure.DonorImportRowType, its 20 columns in their order (CountryId last, script 074).
         /// Repository Interaction: ActionId 2 (DefaultNumber.Two) through IDapperHandler.QuerySingleAsync.
         /// Response Details: The counts.
         /// </remarks>
@@ -101,12 +101,13 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.DonorImport
             table.Columns.Add(nameof(DonorImportRecord.HighSchoolAttended), typeof(string));
             table.Columns.Add(nameof(DonorImportRecord.Occupation), typeof(string));
             table.Columns.Add(nameof(DonorImportRecord.Interests), typeof(string));
+            table.Columns.Add(nameof(DonorImportRecord.CountryId), typeof(int));
             foreach (var row in rows)
             {
                 table.Rows.Add(row.FirstName, row.LastName, row.Gender, row.Email, row.DateOfBirth.ToDateTime(TimeOnly.MinValue), row.PhoneNumber,
                     row.JoinDate.HasValue ? row.JoinDate.Value.ToDateTime(TimeOnly.MinValue) : DBNull.Value, Value(row.PhysicalAddress1), Value(row.PhysicalAddress2),
                     Value(row.PhysicalCity), Value(row.StateAbbr), Value(row.PhysicalZipCode), Value(row.HomeNumber), Value(row.WorkNumber), Value(row.EducationLevel),
-                    Value(row.CollegeAttended), Value(row.HighSchoolAttended), Value(row.Occupation), Value(row.Interests));
+                    Value(row.CollegeAttended), Value(row.HighSchoolAttended), Value(row.Occupation), Value(row.Interests), row.CountryId.HasValue ? row.CountryId.Value : DBNull.Value);
             }
 
             var parameters = Scoped(DefaultNumber.Two);

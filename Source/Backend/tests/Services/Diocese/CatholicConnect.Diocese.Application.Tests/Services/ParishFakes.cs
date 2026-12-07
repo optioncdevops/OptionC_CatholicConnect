@@ -23,11 +23,29 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
         /// <summary>Gets the password of the last add (an update sends none).</summary>
         public string? ReceivedPassword { get; private set; }
 
+        /// <summary>Gets the pastors (not the parish priest) of the last add.</summary>
+        public List<int>? ReceivedPastorIds { get; private set; }
+
         /// <summary>Gets the number of update calls.</summary>
         public int UpdateCalls { get; private set; }
 
         /// <summary>Gets the history of the last add or update.</summary>
         public string? ReceivedHistory { get; private set; }
+
+        /// <summary>Gets or sets the row answered by GetLogoFileNameAsync (null: the parish is not found).</summary>
+        public ParishLogoFileResult? LogoFile { get; set; }
+
+        /// <summary>Gets or sets the outcome answered by SetLogoFileNameAsync and ClearLogoFileNameAsync.</summary>
+        public ParishLogoOutcomeResult LogoOutcome { get; set; } = new() { Result = (int)ParishSaveStatus.Done };
+
+        /// <summary>Gets the number of logo calls.</summary>
+        public int LogoCalls { get; private set; }
+
+        /// <summary>Gets the parish of the last logo call.</summary>
+        public int? ReceivedLogoParishId { get; private set; }
+
+        /// <summary>Gets the stored file name of the last SetLogoFileNameAsync call.</summary>
+        public string? ReceivedLogoFileName { get; private set; }
 
         /// <summary>Returns an empty page.</summary>
         /// <param name="query">The query.</param>
@@ -54,13 +72,14 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
         }
 
         /// <summary>Records the password and returns the configured add result.</summary>
-        /// <param name="input">The input; its text is recorded.</param>
+        /// <param name="input">The input; its text and its pastors are recorded.</param>
         /// <param name="adminPassword">The password.</param>
         /// <returns>The configured add result.</returns>
         public Task<int> AddParishAsync(ParishDTO input, string adminPassword)
         {
             ArgumentNullException.ThrowIfNull(input);
             ReceivedHistory = input.History;
+            ReceivedPastorIds = input.PastorIds;
             ReceivedPassword = adminPassword;
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(AddResult);
         }
@@ -82,6 +101,38 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
         public Task<ParishSaveStatus> DeleteParishAsync(int id)
         {
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Status);
+        }
+
+        /// <summary>Records the parish and returns the configured logo row.</summary>
+        /// <param name="id">The parish.</param>
+        /// <returns>The configured row.</returns>
+        public Task<ParishLogoFileResult?> GetLogoFileNameAsync(int id)
+        {
+            LogoCalls++;
+            ReceivedLogoParishId = id;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(LogoFile);
+        }
+
+        /// <summary>Records the parish and the stored name and returns the configured logo outcome.</summary>
+        /// <param name="id">The parish.</param>
+        /// <param name="fileName">The stored file name.</param>
+        /// <returns>The configured outcome.</returns>
+        public Task<ParishLogoOutcomeResult> SetLogoFileNameAsync(int id, string fileName)
+        {
+            LogoCalls++;
+            ReceivedLogoParishId = id;
+            ReceivedLogoFileName = fileName;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(LogoOutcome);
+        }
+
+        /// <summary>Records the parish and returns the configured logo outcome.</summary>
+        /// <param name="id">The parish.</param>
+        /// <returns>The configured outcome.</returns>
+        public Task<ParishLogoOutcomeResult> ClearLogoFileNameAsync(int id)
+        {
+            LogoCalls++;
+            ReceivedLogoParishId = id;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(LogoOutcome);
         }
     }
 

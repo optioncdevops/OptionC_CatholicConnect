@@ -1,11 +1,11 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
-import { CalendarPlus, Eye, Lock, MessageSquareText } from '@app/components/icons/fontAwesome'
+import { ArrowLeft, CalendarPlus, CheckCheck, ClipboardCheck, Eye, List, Lock, MessageSquareText, PencilLine, Send, ShieldCheck } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, Icon, Tabs, Tooltip } from '@app/components/ui'
+import { Alert, Badge, Button, ButtonNavbar, Icon, Tooltip } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { intToText } from '@app/utilities/valueConvert'
 import { useEvaluationList, useEvaluationLookups } from '../hooks/useEvaluations'
@@ -13,6 +13,17 @@ import type { EvaluationRow, EvaluationsTab } from '../types/Evaluations.types'
 import { EVALUATIONS_PATHS, EVALUATIONS_TABS, SELF_LABEL, SELF_TONE, STATUS_LABEL, STATUS_TONE, toEvaluationQuery, versionText } from '../utils/evaluationsUtils'
 
 const PAGE_TITLE = 'Evaluations'
+
+const EVALUATION_TAB_ICONS: Record<string, ReactNode> = {
+  All: <Icon as={List} />,
+  Draft: <Icon as={PencilLine} />,
+  'Faculty Review': <Icon as={ClipboardCheck} />,
+  'Sent Back': <Icon as={ArrowLeft} />,
+  'Admin Signed': <Icon as={ShieldCheck} />,
+  'Seminarian Read': <Icon as={Eye} />,
+  Released: <Icon as={Send} />,
+  Acknowledged: <Icon as={CheckCheck} />,
+}
 
 /** Why a locked row has no action. */
 const LOCKED = 'Excluded: Recorded As Spiritual Director'
@@ -108,12 +119,12 @@ export default function EvaluationsListPage() {
         title={PAGE_TITLE}
         actions={lookups?.caller.canDecide ? <Button id="btnOpenCycle" startIcon={<Icon as={CalendarPlus} />} onClick={() => { void navigate(EVALUATIONS_PATHS.openCycle) }}>Open Cycle</Button> : undefined}
       />
-      <Tabs
-        id="tabsEvaluations"
+      <ButtonNavbar
+        id="navEvaluations"
+        ariaLabel="Choose Status"
         value={tab}
         onChange={handleTab}
-        wrap
-        items={EVALUATIONS_TABS.map((item) => ({ key: item.tab, id: `tab${item.tab.replace(' ', '')}`, label: item.tab }))}
+        items={EVALUATIONS_TABS.map((item) => ({ key: item.tab, id: `tab${item.tab.replace(' ', '')}`, label: item.tab, icon: EVALUATION_TAB_ICONS[item.tab] }))}
       />
       <Show when={missing.length > 0}>
         <Alert tone="warning" title="Evaluations Missing">{missing.map((person) => person.name).join(', ')}</Alert>

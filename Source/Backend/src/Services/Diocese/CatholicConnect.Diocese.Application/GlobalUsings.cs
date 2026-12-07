@@ -126,6 +126,7 @@ global using CatholicConnect.DPCommon.Infrastructure.Interfaces.CongregationRepo
 global using CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationReport;
 global using CatholicConnect.Diocese.Infrastructure.Models.Output.ParishNotification;
 global using CatholicConnect.Diocese.Infrastructure.Models.Output.LegacyDiocese;
+global using CatholicConnect.DPCommon.Application.Constants;
 global using CatholicConnect.DPCommon.Application.Contracts.LegacySync;
 global using CatholicConnect.Unified;
 global using CatholicConnect.Unified.Enums;
@@ -135,5 +136,4 @@ global using CatholicConnect.Unified.MailService;
 global using CatholicConnect.Unified.Models;
 global using CatholicConnect.Unified.PasswordReset;
 global using CatholicConnect.Unified.Services;
-global using CatholicConnect.DPCommon.Application.Constants;
 global using CatholicConnect.DPCommon.Application.Contracts.CfrLaunch;

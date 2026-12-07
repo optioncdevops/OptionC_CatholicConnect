@@ -7,7 +7,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormCheckbox, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea, FormAddressLines } from '@app/components/formControls'
 import { Grid, PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, Icon, PageSpinner, Tabs } from '@app/components/ui'
+import { Alert, Button, ButtonNavbar, Icon, PageSpinner } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { todayIsoDate } from '@app/utilities/dateFormat'
@@ -174,10 +174,15 @@ export default function PriestFormPage() {
             <FormSelect id="ddlRole" control={control} name="roleId" label="Role" required disabled={isEdit} placeholder="Select role" options={toSelectOptions(o?.roles ?? [])} />
             <Show when={!isBishop}>
               <FormSelect id="ddlParish" control={control} name="parishId" label="Name Of Parish" disabled={isEdit} placeholder="Select parish" clearable options={toParishOptions(o?.parishes ?? [])} hint={isEdit ? 'A pastor is moved to another parish with Pastor Transfer.' : undefined} />
+              <Show when={!isEdit && roleId === String(PRIEST_ROLE.pastor) && parishId !== ''}>
+                <FormCheckbox id="chkIsParishPriest" control={control} name="isParishPriest" label="Parish Priest" />
+              </Show>
               <FormSelect id="ddlMissionParish" control={control} name="missionParishId" label="Name Of Cluster" placeholder="Select cluster" clearable options={toMissionParishOptions(o?.missionParishes ?? [], parishId)} />
             </Show>
             <FormSelect id="ddlDesignation" control={control} name="designationId" label="Designation" required placeholder="Select designation" options={toSelectOptions(o?.designations ?? [])} />
-            <FormTextField id="txtConsecrators" control={control} name="consecrators" label="Consecrators" placeholder="Enter consecrators" maxLength={PRIEST_FIELD_LIMITS.consecrators} />
+            <Show when={isBishop}>
+              <FormTextField id="txtConsecrators" control={control} name="consecrators" label="Consecrators" placeholder="Enter consecrators" maxLength={PRIEST_FIELD_LIMITS.consecrators} />
+            </Show>
             <FormTextField id="txtMobileNumber" control={control} name="mobile" label="Mobile Number" type="tel" required placeholder="(555) 555-5555" inputFormat="phone" />
             <FormTextField id="txtContactEmail" control={control} name="contactEmail" label="Email" type="email" required placeholder="Enter email" maxLength={PRIEST_FIELD_LIMITS.email} />
           </FormGrid>
@@ -190,7 +195,7 @@ export default function PriestFormPage() {
             <FormSelect id="ddlCountry" control={control} name="countryId" label="Country" required placeholder="Select country" options={toSelectOptions(o?.countries ?? [])} />
             <FormSelect id="ddlState" control={control} name="stateId" label="State" required placeholder="Select state" options={toStateOptions(states ?? [], countryId)} />
             <FormTextField id="txtZipCode" control={control} name="zipCode" label="Zip Code" required placeholder="12345 or 12345-6789" inputFormat="zip" />
-            <FormSpan><FormCheckbox id="chkMailingSameAsAddress" control={control} name="mailingSameAsAddress" label="Same As Physical Address" /></FormSpan>
+            <FormSpan><FormCheckbox id="chkMailingSameAsAddress" control={control} name="mailingSameAsAddress" label="Mailing Address Same As Above" /></FormSpan>
             <Show when={!mailingSameAsAddress}>
               <FormSpan><FormAddressLines control={control} id="txtaMailingAddress" name1="mailingAddressLine1" name2="mailingAddressLine2" label="Mailing Address" required maxLength={PRIEST_FIELD_LIMITS.address} /></FormSpan>
               <FormTextField id="txtMailingCity" control={control} name="mailingCity" label="Mailing City" required placeholder="Enter mailing city" maxLength={PRIEST_FIELD_LIMITS.city} />
@@ -244,14 +249,16 @@ export default function PriestFormPage() {
               <FormTextField id="txtPassword" control={control} name="password" label={isEdit ? 'New Password' : 'Password'} type="password" required={!isEdit} placeholder={isEdit ? 'Enter new password' : 'Enter password'} maxLength={PRIEST_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
               <FormTextField id="txtConfirmPassword" control={control} name="confirmPassword" label="Confirm Password" type="password" required={!isEdit} placeholder="Re-enter password" maxLength={PRIEST_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
             </Show>
-            <FormCheckbox id="chkIsLocked" control={control} name="isLocked" label="Locked Out Of Account" />
-            <FormCheckbox id="chkIsActive" control={control} name="isActive" label="Account Is Active" />
+            <Show when={isEdit}>
+              <FormCheckbox fieldAligned id="chkIsLocked" control={control} name="isLocked" label="Locked Out Of Account" />
+            </Show>
+            <FormCheckbox fieldAligned id="chkIsActive" control={control} name="isActive" label="Account Is Active" />
           </FormGrid>
         </FormSection>
 
         <FormSection id="sectionTabs" title="More Details" description="Sacraments, education, formation, history and tags." icon={<Icon as={IdCard} />}>
           <Stack gap={6}>
-            <Tabs id="tabsPriest" items={tabs} value={tab} onChange={setTab} />
+            <ButtonNavbar id="navPriest" ariaLabel="Choose Section" items={tabs} value={tab} onChange={setTab} />
             <Show when={tab === 'sacraments'}><PriestSacramentsTab control={control} /></Show>
             <Show when={tab === 'education'}>
               <PriestEducationTab pageTitle={PAGE_TITLE} rows={education} onChange={changeEducation} levels={o?.educationLevels ?? []} programs={o?.educationPrograms ?? []} canWrite={access.canWrite} />

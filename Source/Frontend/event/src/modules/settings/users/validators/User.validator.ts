@@ -5,44 +5,38 @@ export const USER_FIELD_LIMITS = Object.freeze({
   name: 50,
   email: 50,
   phone: 20,
-  phoneDigitsMin: 10,
-  phoneDigitsMax: 15,
   passwordMin: 8,
   passwordMax: 40,
 } as const)
 
 /** The texts of the form rules: the same as the API validators (`UserBaseDTOValidator`, `UserDTOValidator`, `UserPasswordDTOValidator`). */
 export const USER_MESSAGES = Object.freeze({
-  firstNameRequired: 'First Name Is Required And Must Be At Most 50 Characters.',
-  lastNameRequired: 'Last Name Is Required And Must Be At Most 50 Characters.',
-  nameInvalid: 'Names Can Contain Letters, Spaces, Apostrophes, Hyphens And Dots Only.',
-  emailRequired: 'Email Is Required.',
-  emailInvalid: 'Email Must Be A Valid Email Address Of At Most 50 Characters.',
-  phoneInvalid: 'Phone Number Must Have 10 To 15 Digits.',
-  passwordRequired: 'Password Is Required.',
-  passwordTooShort: 'Password Must Be At Least 8 Characters.',
-  passwordTooLong: 'Password Must Be At Most 40 Characters.',
-  passwordWeak: 'Password Must Contain An Upper-Case Letter, A Lower-Case Letter, A Digit And A Special Character.',
-  roleRequired: 'Role Is Required.',
-  confirmRequired: 'Confirm Password Is Required.',
-  passwordsDoNotMatch: 'Password And Confirm Password Do Not Match.',
+  firstNameRequired: 'First name is required and must be at most 50 characters.',
+  lastNameRequired: 'Last name is required and must be at most 50 characters.',
+  nameInvalid: 'Names can contain letters, spaces, apostrophes, hyphens and dots only.',
+  emailRequired: 'Email is required.',
+  emailInvalid: 'Email must be a valid email address of at most 50 characters.',
+  phoneInvalid: 'Enter a phone number as (999) 999-9999.',
+  passwordRequired: 'Password is required.',
+  passwordTooShort: 'Password must be at least 8 characters.',
+  passwordTooLong: 'Password must be at most 40 characters.',
+  passwordWeak: 'Password must contain an upper-case letter, a lower-case letter, a digit and a special character.',
+  roleRequired: 'Role is required.',
+  confirmRequired: 'Confirm password is required.',
+  passwordsDoNotMatch: 'Password and confirm password do not match.',
 } as const)
+
+/** The hint under a password field: the rule of the password pattern in words. */
+export const PASSWORD_HINT = 'Use 8 to 40 characters with an upper-case letter, a lower-case letter, a digit and a special character.'
 
 /** Letters, spaces, apostrophes, hyphens and dots (`UserLimits.NamePattern`). */
 const NAME_PATTERN = /^[\p{L} .'-]*$/u
 /** The e-mail pattern of the API (`EventLimits.EmailPattern`). */
 const EMAIL_PATTERN = /^[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+\.)+[A-Za-z]{2,}$/
-/** Digits, spaces, parentheses, hyphens, dots and a leading plus (`UserLimits.PhonePattern`). */
-const PHONE_PATTERN = /^\+?[0-9 ().-]+$/
+/** A US phone number as the form shapes it while it is typed: exactly ten digits as `(999) 999-9999`. */
+const PHONE_PATTERN = /^\(\d{3}\) \d{3}-\d{4}$/
 /** A lower-case letter, an upper-case letter, a digit and a character that is none of these (`UserLimits.PasswordPattern`). */
 const PASSWORD_PATTERN = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d]).+$/
-const NON_DIGITS = /\D/g
-
-/** True when the text holds 10 to 15 digits. */
-const hasPhoneDigits = (phone: string): boolean => {
-  const digits = phone.replace(NON_DIGITS, '').length
-  return digits >= USER_FIELD_LIMITS.phoneDigitsMin && digits <= USER_FIELD_LIMITS.phoneDigitsMax
-}
 
 /** The password rules, with the required message first: a password typed must have 8 to 40 characters and the four character classes. */
 const passwordRule = z
@@ -60,7 +54,7 @@ const baseShape = {
   phone: z
     .string()
     .trim()
-    .refine((phone) => phone === '' || (phone.length <= USER_FIELD_LIMITS.phone && PHONE_PATTERN.test(phone) && hasPhoneDigits(phone)), USER_MESSAGES.phoneInvalid),
+    .refine((phone) => phone === '' || (phone.length <= USER_FIELD_LIMITS.phone && PHONE_PATTERN.test(phone)), USER_MESSAGES.phoneInvalid),
 }
 
 /**

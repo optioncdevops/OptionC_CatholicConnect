@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { Plus } from '@app/components/icons/fontAwesome'
+import { Church, Plus, School } from '@app/components/icons/fontAwesome'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Button, Icon, Tabs } from '@app/components/ui'
+import { Button, ButtonNavbar, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import type { NotificationRecipientKind } from '../types/Notification.types'
 import { NOTIFICATION_PATHS, NOTIFICATION_TITLE, notificationTabFromState } from '../utils/notificationUtils'
@@ -37,7 +37,7 @@ export default function NotificationListPage() {
           <Button id="btnAddNotification" startIcon={<Icon as={Plus} />} onClick={() => { void navigate(NOTIFICATION_PATHS.add, { state: { tab } }) }}>Add Notification</Button>
         ) : undefined}
       />
-      <Tabs id="tabsNotifications" items={NOTIFICATION_RECIPIENT_KINDS.map((kind) => ({ key: kind.key, id: kind.tabId, label: kind.label }))} value={tab} onChange={setTab} />
+      <ButtonNavbar id="navNotifications" ariaLabel="Choose Recipient Type" items={NOTIFICATION_RECIPIENT_KINDS.map((kind) => ({ key: kind.key, id: kind.tabId, label: kind.label, icon: <Icon as={kind.key === 'schools' ? School : Church} /> }))} value={tab} onChange={setTab} />
       <Show when={tab === 'schools'}><SchoolNotificationsTab canWrite={access.canWrite} /></Show>
       <Show when={tab === 'parishes'}><ParishNotificationsTab canWrite={access.canWrite} /></Show>
     </Stack>

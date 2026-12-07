@@ -67,7 +67,7 @@ namespace CatholicConnect.Event.Application.Contracts.Booking
         /// Business Logic: A token of a participant that no longer exists is refused (UnAuthorized, nothing booked); when EventPortal:RequireVerifiedEmail is on an unverified participant is refused; the server prices the order; a booking mail is handed to
         /// the mail service (off: logged).
         /// Repository Interaction: Calls IParticipantRepository.GetProfileAsync(), IBookingRepository.AddBookingAsync() and GetMyBookingAsync().
-        /// Response Details: Created with the BookingDetailResult and "Your Booking Is Confirmed." or "Your Booking Is Saved And Waits For Payment."; UnAuthorized;
+        /// Response Details: Created with the BookingDetailResult and "Your booking is confirmed." or "Your booking is saved and waits for payment."; UnAuthorized;
         /// Forbidden; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
         /// </remarks>
         /// <param name="eventId">The event identifier.</param>
@@ -101,7 +101,7 @@ namespace CatholicConnect.Event.Application.Contracts.Booking
         /// Validation Details: PaymentReturnDTOValidator ran before the action; the request must carry a participant.
         /// Business Logic: Only the participant's own started payment with result 0 and the stored amount confirms the booking; a repeated return changes nothing.
         /// Repository Interaction: Calls IBookingRepository.CompletePaymentAsync().
-        /// Response Details: Success with the booking identifier and "Payment Received. Your Booking Is Confirmed."; UnAuthorized; NotFound; Conflict with the booking
+        /// Response Details: Success with the booking identifier and "Payment received. Your booking is confirmed."; UnAuthorized; NotFound; Conflict with the booking
         /// identifier for a failed or closed payment; InternalServerError (logged).
         /// </remarks>
         /// <param name="input">What the provider sent back.</param>
@@ -121,7 +121,7 @@ namespace CatholicConnect.Event.Application.Contracts.Booking
         /// Validation Details: BookingAttendeesDTOValidator ran before the action; the request must carry a participant.
         /// Business Logic: Tickets and amounts never change; a Completed event answers Conflict.
         /// Repository Interaction: Calls IBookingRepository.UpdateAttendeesAsync().
-        /// Response Details: Success with "Updated Successfully."; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
+        /// Response Details: Success with "Updated successfully."; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
         /// </remarks>
         /// <param name="id">The booking identifier.</param>
         /// <param name="input">Every attendee of the booking.</param>

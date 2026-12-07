@@ -248,7 +248,7 @@ namespace CatholicConnect.Donor.Application.Services.Authentication
             try
             {
                 bool fromTransfer = !string.IsNullOrWhiteSpace(input.Transfer);
-                var exchange = fromTransfer ? await launchRouter.RedeemTransferAsync(input.Transfer.Trim()) : await launchClient.ExchangeCodeAsync(input.Code.Trim());
+                var exchange = fromTransfer ? await launchRouter.RedeemTransferAsync(input.Transfer.Trim()) : await launchClient.ExchangeCodeAsync(EDApp.Donor, input.Code.Trim());
                 if (exchange is null)
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
@@ -324,11 +324,11 @@ namespace CatholicConnect.Donor.Application.Services.Authentication
         /// Switches the signed-in user to another role the user holds and issues a token for it.
         /// </summary>
         /// <remarks>
-        /// Purpose: The role switch of the header: Admin or SuperAdmin to Donor and back (legacy switch-role).
+        /// Purpose: The role switch of the header: Admin to Donor and back (legacy switch-role; the SuperAdmin role was retired by script 070).
         /// Request Flow: AuthenticationController.SwitchRole() -> AuthenticationService.SwitchRoleAsync() -> IAuthenticationRepository.GetAccountByIdAsync().
         /// Validation Details: SwitchRoleDTOValidator ran before the action; the request must carry a user.
         /// Business Logic: A role the account does not hold answers Forbidden with "You Do Not Hold This Role." (the legacy switched to any
-        /// role, SuperAdmin included). The organisation of the token is kept when the user holds the new role there; otherwise the procedure
+        /// role; role 1 is refused by the validator since script 070). The organisation of the token is kept when the user holds the new role there; otherwise the procedure
         /// picks the role's organisation (Donor: the home organisation; Admin: the only one, or RequiresOrganization).
         /// Repository Interaction: Calls IAuthenticationRepository.GetAccountByIdAsync() with the requested role.
         /// Response Details: Success with "Role Changed Successfully." and a SignInResult; UnAuthorized; Forbidden; InternalServerError (logged).

@@ -9,10 +9,9 @@ import type { DashboardCommitmentDeleteTarget, DashboardFailedDonationQuery } fr
  */
 export const dashboardKeys = {
   all: ['dashboard'] as const,
-  session: () => [...dashboardKeys.all, 'session'] as const,
+  session: (scope: string) => [...dashboardKeys.all, 'session', scope] as const,
   donor: (scope: string) => [...dashboardKeys.all, 'donor', scope] as const,
   admin: (scope: string) => [...dashboardKeys.all, 'admin', scope] as const,
-  superAdmin: (scope: string) => [...dashboardKeys.all, 'super-admin', scope] as const,
   /** Keyed by the page path, so the bell reads the invitations again each time a page opens (not polled). */
   notifications: (scope: string, pathname: string) => [...dashboardKeys.all, 'notifications', scope, pathname] as const,
   failed: (scope: string, query: DashboardFailedDonationQuery) => [...dashboardKeys.all, 'failed', scope, query] as const,
@@ -22,9 +21,14 @@ export const dashboardKeys = {
 /** The scope of the signed-in user's figures: user and organisation of the session. */
 const useDashboardScope = () => useSession((state) => `${state.user?.id ?? ''}:${String(state.user?.organizationId ?? 0)}:${String(state.user?.roleId ?? 0)}`)
 
-/** The session read fresh from the API each time the dashboard opens (menu and rights may have changed since the sign-in). */
-export const useSessionRefresh = () =>
-  useQuery({ queryKey: dashboardKeys.session(), queryFn: dashboardService.session, select: (result) => result.data, staleTime: 0, refetchOnMount: 'always' })
+/**
+ * The session read fresh from the API each time the dashboard opens (menu and rights may have changed since the sign-in). The key holds the scope
+ * (user, organisation, role), so after a role switch the answer read under the previous role is never applied to the new token.
+ */
+export const useSessionRefresh = () => {
+  const scope = useDashboardScope()
+  return useQuery({ queryKey: dashboardKeys.session(scope), queryFn: dashboardService.session, select: (result) => result.data, staleTime: 0, refetchOnMount: 'always' })
+}
 
 /** The Donor dashboard, read fresh each time it opens. */
 export const useDonorDashboard = () => {
@@ -36,12 +40,6 @@ export const useDonorDashboard = () => {
 export const useAdminDashboard = () => {
   const scope = useDashboardScope()
   return useQuery({ queryKey: dashboardKeys.admin(scope), queryFn: dashboardService.admin, select: (result) => result.data, staleTime: 0, refetchOnMount: 'always' })
-}
-
-/** The Super Admin counters, read fresh each time the dashboard opens. */
-export const useSuperAdminDashboard = () => {
-  const scope = useDashboardScope()
-  return useQuery({ queryKey: dashboardKeys.superAdmin(scope), queryFn: dashboardService.superAdmin, select: (result) => result.data, staleTime: 0, refetchOnMount: 'always' })
 }
 
 /** The bell's invitations of the page `pathname`; idle unless `enabled` (a donor). The previous count of the same user stays while the next page reads it. */

@@ -10,7 +10,7 @@ import { Alert, Badge, ConfirmDialog, Icon, type MenuItemDef } from '@app/compon
 import { formatDate } from '@app/utilities/dateFormat'
 import { useDeleteUser, useUserList } from '../../hooks/useUsers'
 import type { StaffUser, UserFormState } from '../../types/User.types'
-import { toUserQuery, userName } from '../../utils/userUtils'
+import { toUserQuery } from '../../utils/userUtils'
 import { SetPasswordModal } from './SetPasswordModal'
 
 export interface UsersTableProps {
@@ -64,9 +64,9 @@ export function UsersTable({ canChange, pageTitle }: UsersTableProps) {
     {
       id: 'organization',
       header: 'Organization',
-      accessorFn: (row) => (row.isHomeOrganization ? 'Home' : 'Member'),
+      accessorFn: (row) => row.organizationName || (row.isHomeOrganization ? 'Home' : 'Member'),
       enableSorting: false,
-      cell: ({ row }) => (row.original.isHomeOrganization ? <Badge tone="success" dot>Home</Badge> : <Badge tone="neutral" dot>Member</Badge>),
+      cell: ({ row }) => (row.original.organizationName || (row.original.isHomeOrganization ? <Badge tone="success" dot>Home</Badge> : <Badge tone="neutral" dot>Member</Badge>)),
     },
     actionsColumn<StaffUser>((row) => {
       const formState: UserFormState = { id: row.userId }
@@ -103,7 +103,7 @@ export function UsersTable({ canChange, pageTitle }: UsersTableProps) {
         id="dlgDeleteUser"
         open={toDelete !== null}
         title="Delete User"
-        message={toDelete ? `The User ${userName(toDelete)} Will Be Deleted And Can No Longer Sign In. This Cannot Be Undone.` : ''}
+        message="Are you sure to delete this User? The user can no longer sign in. This cannot be undone."
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

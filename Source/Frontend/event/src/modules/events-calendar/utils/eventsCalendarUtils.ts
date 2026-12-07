@@ -15,7 +15,7 @@ export const calendarTone = (startDay: string, endDay: string, today: string): C
   return startDay <= today ? 'success' : 'primary'
 }
 
-/** One calendar event per day of each event (a multi-day event shows on every day of the window it covers, its days joined into one bar by `span`); the days are the ones of the event's own time zone. */
+/** One calendar event per day of each event (a multi-day event shows on every day of the window it covers, its days joined into one bar by `span` and tied by `group`, so the name runs along the bar on the first day of each week); the days are the ones of the event's own time zone. */
 export const toCalendarEvents = (entries: CalendarEntry[], windowStart: string, windowEnd: string): CalendarEvent[] => {
   const today = todayIsoDate()
   return entries.flatMap((entry) => {
@@ -26,7 +26,7 @@ export const toCalendarEvents = (entries: CalendarEntry[], windowStart: string, 
     for (let day = parseISO(startDay); formatIsoDate(day) <= endDay && days.length < 62; day = addDays(day, 1)) {
       const iso = format(day, 'yyyy-MM-dd')
       const span = startDay === endDay ? undefined : iso === startDay ? 'start' : iso === endDay ? 'end' : 'middle'
-      if (iso >= windowStart && iso <= windowEnd) days.push({ id: `${String(entry.id)}-${iso}`, date: iso, title: entry.name, tone, ...(span ? { span } : {}) })
+      if (iso >= windowStart && iso <= windowEnd) days.push({ id: `${String(entry.id)}-${iso}`, date: iso, title: entry.name, tone, group: entry.id, ...(span ? { span } : {}) })
     }
     return days
   })

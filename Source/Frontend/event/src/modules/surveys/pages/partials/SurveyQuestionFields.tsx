@@ -106,7 +106,8 @@ export function SurveyQuestionFields({ control, index, count, disabled, onMove, 
         id={`dlgRemoveQuestion${number}`}
         open={confirmRemove}
         title="Remove Question"
-        message={`Question ${number} And Its Options Will Be Removed From The Survey.`}
+        message="Are you sure to remove this Question and its options from the survey?"
+        recordName={`Question ${number}`}
         confirmLabel="Remove"
         tone="danger"
         onConfirm={() => { setConfirmRemove(false); onRemove(index) }}

@@ -121,7 +121,44 @@ export interface OrganizationAccessSaved {
 }
 
 /** The tabs of the edit page of an organisation (an add shows the details only). */
-export type OrganizationTabKey = 'details' | 'cfrSync'
+export type OrganizationTabKey = 'details' | 'payment' | 'cfrSync'
+
+/** The MattMoney payment settings of an organisation (`OrganizationPayment/GetOrganizationPayment`): the keys themselves are never returned, only whether one is stored. */
+export interface OrganizationPayment {
+  organizationId: number
+  providerOrganizationId: number | null
+  hasOrgKey: boolean
+  hasAppKey: boolean
+  isCardEnabled: boolean
+  isAchEnabled: boolean
+  settingsUpdatedOn: string | null
+}
+
+/** The body of `OrganizationPayment/SaveOrganizationPayment`: `orgKey` and `appKey` are write-only, `null` keeps the stored key. */
+export interface OrganizationPaymentInput {
+  organizationId: number
+  providerOrganizationId: number
+  orgKey: string | null
+  appKey: string | null
+  isCardEnabled: boolean
+  isAchEnabled: boolean
+}
+
+/** The answer of a save: whether the organisation can now take payments (an Organization Key and at least one method). */
+export interface OrganizationPaymentSaved {
+  outcome: number
+  organizationId: number
+  canPay: boolean
+}
+
+/** The values of the Payment Settings form (the keys typed now; empty keeps the stored one). */
+export interface OrganizationPaymentFormValues {
+  providerOrganizationId: string
+  orgKey: string
+  appKey: string
+  isCardEnabled: boolean
+  isAchEnabled: boolean
+}
 
 /** The status tabs of the CFR table: every row, or only the synced, the failed or the not yet synced ones. */
 export type CfrStatusTabKey = 'all' | 'synced' | 'failed' | 'yetToSync'
@@ -161,17 +198,29 @@ export interface CfrSyncOverview {
   audit: CfrSyncAuditRow[]
 }
 
-/** One row of the CFR rows table (`OrganizationCfrSync/GetCfrSyncList`): the organisation or one eligible user with the status of its latest push. `status` is the API's text: Success, Failed or Yet To Sync. */
+/**
+ * One row of the CFR rows table (`OrganizationCfrSync/GetCfrSyncList`): the organisation or one eligible user with the status of its latest push. Every push goes to both CFR
+ * products (Event and Donor, owner 2026-12-03): `status` is the combined text (Success only when both accepted, Failed when either refused, else Yet To Sync), `eventStatus`
+ * and `donorStatus` the text of each product.
+ */
 export interface CfrSyncRow {
   entityType: string
   identifier: string
   displayName: string | null
   email: string | null
   status: string
+  eventStatus: string
+  donorStatus: string
   outcome: string | null
   errorMessage: string | null
   /** When the latest push was recorded (UTC ISO text), or null when the row was never sent. */
   processedDate: string | null
+}
+
+/** One status badge of a CFR row: the product it belongs to (null when both products have the same status) and the API's status text. */
+export interface CfrProductStatus {
+  product: string | null
+  status: string
 }
 
 /** The body of Sync Users and of the Retry of one row (`OrganizationCfrSync/RunCfrSync`): the organisation and, for a retry, the one user. */

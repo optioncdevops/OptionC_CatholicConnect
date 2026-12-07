@@ -12,7 +12,7 @@ namespace CatholicConnect.Event.Application.Tests.Services.PublicEvent
 
         private PublicEventService Service()
         {
-            return new PublicEventService(_repository, _supportData, _files, NullLogger<PublicEventService>.Instance);
+            return new PublicEventService(_repository, _supportData, _files, new FakePublicLinkProtector(), NullLogger<PublicEventService>.Instance);
         }
 
         private static PledgeDTO Pledge()

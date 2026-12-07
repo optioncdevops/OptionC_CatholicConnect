@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Ban, KeyRound, Pencil, Plus } from '@app/components/icons/fontAwesome'
+import { Ban, CheckCircle2, KeyRound, Pencil, Plus } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -77,7 +77,8 @@ export default function CongregationUsersTab({ congregationId, canWrite }: { con
       ? [actionsColumn<CongregationUserSummary>((row) => [
         { key: 'edit', id: 'menuItemEditUser', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(CONGREGATION_PATHS.editUser, { state: { congregationId, id: row.id, user: row } }) } },
         { key: 'password', id: 'menuItemResetUserPassword', label: 'Reset Password', icon: <Icon as={KeyRound} />, disabled: !row.isActive, onSelect: () => { setPasswordUser(row) } },
-        { key: 'deactivate', id: 'menuItemDeactivateUser', label: 'Deactivate', icon: <Icon as={Ban} />, tone: 'danger' as const, disabled: !row.isActive, onSelect: () => { setDeactivateId(row.id) } },
+        // The icon shows the user's status (Active: a check, Inactive: a ban sign; owner request 2026-12-04, as Donor's Charitable Donation); the label names the action.
+        { key: 'deactivate', id: 'menuItemDeactivateUser', label: 'Deactivate', icon: <Icon as={row.isActive ? CheckCircle2 : Ban} />, tone: 'danger' as const, disabled: !row.isActive, onSelect: () => { setDeactivateId(row.id) } },
       ])]
       : []),
   ], [navigate, canWrite, congregationId])
@@ -111,9 +112,9 @@ export default function CongregationUsersTab({ congregationId, canWrite }: { con
         id="dlgDeactivateUser"
         open={deactivateId !== null}
         title="Deactivate User"
-        message="This User Will No Longer Be Able To Sign In To The Congregation Portal."
+        message="Are you sure to deactivate this User? The user can no longer sign in to the congregation portal."
         confirmLabel="Deactivate"
-        tone="danger"
+        tone="warning"
         loading={deactivate.isPending}
         onConfirm={handleConfirmDeactivate}
         onCancel={() => { setDeactivateId(null) }}

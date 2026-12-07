@@ -161,7 +161,7 @@ Each phase is an independent release with its own scripts (new numbers; scripts 
 | No negative balances, no duplicate stock posting | A, B, C |
 
 ## Phase A built (2026-11-26)
-The inventory ledger and the new navigation are built and verified: scripts 578 and 579, `StoreInventoryController` (17 actions), the Inventory tab, tests and e2e phases 15 and 16. See `.claude/architecture/Parish/endpoints.md`.
+The inventory ledger and the new navigation are built and verified: scripts 578 and 579, `StoreInventoryController` (17 actions; 18 since 2026-12-03 with `SaveBulkStockIn`, script 690), the Inventory tab, tests and e2e phases 15 and 16. See `.claude/architecture/Parish/endpoints.md`.
 
 ## Phase B built (2026-11-26)
 Physical sales, returns and refunds and the sales reports are built and verified: scripts 580 (tables, triggers, features 120 to 122), 581 (`usp_StoreStock_Post` types 6 Sale and 7 Return) and 582 (`usp_StoreSale_Manage`, ActionIds 1 to 15); four controllers with 21 actions (`StoreSale`, `StoreSaleSetting`, `StoreReturn`, `StoreSalesReport`); the tabs Sales, Returns and Reports and the receipt print page; e2e phase 17. Contract: `Doc/Backend/VirtualStorePhaseB.md`. See `.claude/architecture/Parish/endpoints.md`.
@@ -187,3 +187,7 @@ Price fix (2026-11-27, parish app only): the item form, the Items grid and Recen
 ## Validation review fixes (2026-11-27, script 600)
 
 The server is online-only: PlaceOrder PaymentMode 2 only, return refund Card only, SavePaymentSettings refuses AllowPayAtPickup true, `600_Parish_StorePayment_OnlineOnly.sql` (applied twice) sets the default 0. Order status filters accept 1 to 12; Complete Order notes max 250; Free Above above 0; bulk key max 53. The e2e phases 17 to 20 and db-test-594 / db-plan-594 were reworked and pass (2026-11-27); the payment forms accept Card refunds only; open findings (a) to (g) of the rework are in `.claude/phases/Parish/virtual-store/SUMMARY.md`; smaller review findings. Detail: `.claude/architecture/Parish/database.md`, `endpoints.md`. Next free script number: 601.
+
+## Staff pages rework (2026-12-03)
+
+`SaveBulkStockIn` (POST, feature 119; 1 to 200 different items, quantity 1 to 99,999; one transaction, all or none; 201 "{n} Items Stocked In Successfully."; procedure `Parish.usp_StoreInventory_StockInBulk`, script 690 not yet applied). In the Parish app the Inventory tab has Stock In (a grid of all non-archived items), Stock Adjustment (a grid with a reason per changed row) and no Stock Out; the backend `SaveStockOut` stays for sales and orders. New staff Item Details page `/store-item-details`. Not done: Receipts KPI cards and New Sale button, the Orders five-step workflow, reorder of saved photos. Notes: `.claude/architecture/Parish/frontend.md`.

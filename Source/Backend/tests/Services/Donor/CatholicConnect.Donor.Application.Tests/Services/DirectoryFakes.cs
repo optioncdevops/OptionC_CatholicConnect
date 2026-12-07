@@ -34,109 +34,6 @@ namespace CatholicConnect.Donor.Application.Tests.Services
     }
 
     /// <summary>
-    /// Hand-written fake of IOrganizationRepository: answers the configured rows and outcome, records the inputs, or throws.
-    /// </summary>
-    public sealed class FakeOrganizationRepository: IOrganizationRepository
-    {
-        /// <summary>Gets or sets the answer of GetByIdAsync.</summary>
-        public OrganizationDetailResult? Organization { get; set; }
-
-        /// <summary>Gets or sets the answer of GetLogoFileNameAsync.</summary>
-        public StoredFileResult? StoredFile { get; set; }
-
-        /// <summary>Gets or sets the outcome code of every write.</summary>
-        public int Outcome { get; set; } = (int)DirectoryOutcome.Done;
-
-        /// <summary>Gets or sets the file name the logo write replaced.</summary>
-        public string? PreviousFileName { get; set; }
-
-        /// <summary>Gets or sets a value indicating whether every call throws.</summary>
-        public bool Throws { get; set; }
-
-        /// <summary>Gets the last input or argument received.</summary>
-        public object? LastInput { get; private set; }
-
-        /// <summary>Gets the file name passed to SetLogoAsync.</summary>
-        public string? SavedFileName { get; private set; }
-
-        /// <summary>Returns an empty page.</summary>
-        /// <param name="query">The query.</param>
-        /// <returns>The page.</returns>
-        public Task<PagedResult<OrganizationListResult>> GetListAsync(OrganizationQueryDTO query)
-        {
-            LastInput = query;
-            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(new PagedResult<OrganizationListResult> { Items = [new OrganizationListResult { OrganizationId = 7 }], TotalCount = 1 });
-        }
-
-        /// <summary>Returns the configured organisation.</summary>
-        /// <param name="organizationId">The organisation.</param>
-        /// <returns>The organisation.</returns>
-        public Task<OrganizationDetailResult?> GetByIdAsync(int organizationId)
-        {
-            LastInput = organizationId;
-            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Organization);
-        }
-
-        /// <summary>Returns the configured file name row.</summary>
-        /// <param name="organizationId">The organisation.</param>
-        /// <returns>The row.</returns>
-        public Task<StoredFileResult?> GetLogoFileNameAsync(int organizationId)
-        {
-            LastInput = organizationId;
-            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(StoredFile);
-        }
-
-        /// <summary>Returns an empty page.</summary>
-        /// <param name="query">The query.</param>
-        /// <returns>The page.</returns>
-        public Task<PagedResult<OrganizationBaseResult>> GetAccessRightsAsync(OrganizationQueryDTO query)
-        {
-            LastInput = query;
-            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(new PagedResult<OrganizationBaseResult>());
-        }
-
-        /// <summary>Returns the configured outcome.</summary>
-        /// <param name="input">The form.</param>
-        /// <returns>The outcome.</returns>
-        public Task<OrganizationSaveResult> CreateAsync(OrganizationCreateDTO input)
-        {
-            LastInput = input;
-            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(new OrganizationSaveResult { Outcome = Outcome, OrganizationId = 1200 });
-        }
-
-        /// <summary>Records the file name and returns the configured outcome.</summary>
-        /// <param name="organizationId">The organisation.</param>
-        /// <param name="fileName">The file name.</param>
-        /// <returns>The outcome.</returns>
-        public Task<OrganizationLogoResult> SetLogoAsync(int organizationId, string fileName)
-        {
-            LastInput = organizationId;
-            SavedFileName = fileName;
-            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(new OrganizationLogoResult { Outcome = Outcome, OrganizationId = organizationId, PreviousFileName = PreviousFileName });
-        }
-
-        /// <summary>Returns the configured outcome.</summary>
-        /// <param name="input">The form.</param>
-        /// <returns>The outcome.</returns>
-        public Task<OrganizationSaveResult> UpdateAsync(OrganizationUpdateDTO input)
-        {
-            ArgumentNullException.ThrowIfNull(input);
-            LastInput = input;
-            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(new OrganizationSaveResult { Outcome = Outcome, OrganizationId = input.OrganizationId });
-        }
-
-        /// <summary>Returns a done outcome.</summary>
-        /// <param name="input">The rows.</param>
-        /// <returns>The outcome.</returns>
-        public Task<AccessSaveResult> SaveAccessRightsAsync(OrganizationAccessDTO input)
-        {
-            ArgumentNullException.ThrowIfNull(input);
-            LastInput = input;
-            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(new AccessSaveResult { Outcome = 1, RowsAffected = input.Items.Count });
-        }
-    }
-
-    /// <summary>
     /// Hand-written fake of IDonorRepository: answers the configured rows and outcome, records the inputs, or throws.
     /// </summary>
     public sealed class FakeDonorRepository: IDonorRepository
@@ -213,15 +110,6 @@ namespace CatholicConnect.Donor.Application.Tests.Services
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Members);
         }
 
-        /// <summary>Returns an empty page.</summary>
-        /// <param name="query">The query.</param>
-        /// <returns>The page.</returns>
-        public Task<PagedResult<DonorRightResult>> GetRightsAsync(DonorQueryDTO query)
-        {
-            LastInput = query;
-            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(new PagedResult<DonorRightResult>());
-        }
-
         /// <summary>Returns the configured date range.</summary>
         /// <returns>The range.</returns>
         public Task<ListDateRangeResult> GetDateRangeAsync()
@@ -280,14 +168,14 @@ namespace CatholicConnect.Donor.Application.Tests.Services
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(new DonorSaveResult { Outcome = Outcome, UserId = input.DonorId });
         }
 
-        /// <summary>Returns a done outcome.</summary>
-        /// <param name="input">The rows.</param>
+        /// <summary>Records the input and returns the configured outcome.</summary>
+        /// <param name="input">The donor and the status.</param>
         /// <returns>The outcome.</returns>
-        public Task<AccessSaveResult> SaveRightsAsync(DonorAccessDTO input)
+        public Task<DonorSaveResult> ChangeStatusAsync(DonorStatusDTO input)
         {
             ArgumentNullException.ThrowIfNull(input);
             LastInput = input;
-            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(new AccessSaveResult { Outcome = 1, RowsAffected = input.Items.Count });
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(new DonorSaveResult { Outcome = Outcome, UserId = input.DonorId });
         }
 
         /// <summary>Returns the configured outcome.</summary>

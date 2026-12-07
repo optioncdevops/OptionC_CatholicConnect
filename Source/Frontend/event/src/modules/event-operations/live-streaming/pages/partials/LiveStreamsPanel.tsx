@@ -5,7 +5,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Show, Stack, Text } from '@app/components/layout'
+import { Show, Stack } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon, PageSpinner, PrimaryCard, type MenuItemDef } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDateTime } from '@app/utilities/dateFormat'
@@ -29,7 +29,7 @@ export interface LiveStreamsPanelProps {
 export function LiveStreamsPanel({ eventId, pageTitle }: LiveStreamsPanelProps) {
   //#region Hooks
   const navigate = useNavigate()
-  const access = useFeatureAccess('/live-streaming')
+  const access = useFeatureAccess('/photo-gallery')
   const remove = useDeleteLiveStream()
   //#endregion
 
@@ -99,7 +99,6 @@ export function LiveStreamsPanel({ eventId, pageTitle }: LiveStreamsPanelProps) 
         <PageSpinner />
       </Show>
       <Show when={data}>
-        <Text id="txtLiveStreamTimeZone" tone="muted">{`Times are in the time zone of the event: ${data?.timeZoneId ?? ''}.`}</Text>
         <LiveStreamLockNotice pageTitle={pageTitle} isCompleted={data?.isCompleted ?? false} isOnline={data?.isOnline ?? true} />
       </Show>
       <PrimaryCard
@@ -127,7 +126,8 @@ export function LiveStreamsPanel({ eventId, pageTitle }: LiveStreamsPanelProps) 
           id="dlgDeleteLiveStream"
           open={toDelete !== null}
           title="Delete Live Stream"
-          message={toDelete ? `The Live Stream ${toDelete.title} Will Be Deleted. This Cannot Be Undone.` : ''}
+          message="Are you sure to delete this Live Stream? This cannot be undone."
+          recordName={toDelete?.title}
           confirmLabel="Delete"
           tone="danger"
           loading={remove.isPending}

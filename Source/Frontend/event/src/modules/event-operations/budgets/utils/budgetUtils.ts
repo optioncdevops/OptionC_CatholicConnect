@@ -1,6 +1,7 @@
 import type { TableState } from '@app/components/dataTable'
 import type { Option } from '@app/components/form'
 import { isoDatePart } from '@app/utilities/dateFormat'
+import { formatMoney } from '@app/utilities/format'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   Budget,
@@ -20,13 +21,8 @@ import { BUDGET_CODES } from '../validators/Budget.validator'
 /** The page size of the expense table of a budget. */
 export const EXPENSE_PAGE_SIZE = 10
 
-/** The decimals of an amount. */
-const AMOUNT_DECIMALS = 2
-
-const amountFormat = new Intl.NumberFormat('en-US', { minimumFractionDigits: AMOUNT_DECIMALS, maximumFractionDigits: AMOUNT_DECIMALS })
-
 /** The address of the budget list of an event. */
-export const budgetListPath = (eventId: number): string => `/budgets?eventId=${String(eventId)}`
+export const budgetListPath = (eventId: number): string => `/budgets?eventId=${String(eventId)}#sectionBudgets`
 
 /** The edit identity of the router state, or `undefined` when the state holds no valid event (a page opened without the list). */
 export const toBudgetFormState = (state: unknown): BudgetFormState | undefined => {
@@ -60,8 +56,8 @@ export const toExpenseQuery = (eventId: number, budgetId: number, state: TableSt
 /** The categories of the parish as the options of the Category select (the id as text). */
 export const toCategoryOptions = (items: readonly BudgetLookup[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: item.name }))
 
-/** An amount as the page shows it: two decimals with thousands separators and the currency code of the event (`1,250.00 USD`). */
-export const amountText = (amount: number, currencyCode: string): string => `${amountFormat.format(amount)} ${currencyCode}`.trim()
+/** An amount as the page shows it: two decimals, written in the currency of the event when its code is given (`₹1,250.00`, `$1,250.00`). */
+export const amountText = (amount: number, currencyCode?: string): string => formatMoney(amount, currencyCode)
 
 /** The label of the status of a budget (1 In Progress, 2 Completed). */
 export const budgetStatusLabel = (budget: Budget): string => (budget.status === BUDGET_CODES.budgetCompleted ? 'Completed' : 'In Progress')

@@ -17,6 +17,9 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Constants
         /// <summary>The longest motto (dbo.Diocese.Motto nvarchar(50)).</summary>
         public const int MottoMaxLength = 50;
 
+        /// <summary>The longest bishop name (dbo.Diocese.BishopName nvarchar(150)).</summary>
+        public const int BishopNameMaxLength = 150;
+
         /// <summary>The longest address line (nvarchar(255)).</summary>
         public const int AddressMaxLength = 255;
 

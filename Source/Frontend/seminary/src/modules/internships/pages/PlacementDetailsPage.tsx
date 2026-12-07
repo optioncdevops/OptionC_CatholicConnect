@@ -1,13 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
-import { Briefcase, CheckCircle2, Pencil, Play, Save, X } from '@app/components/icons/fontAwesome'
+import { Briefcase, CalendarDays, CheckCircle2, ClipboardCheck, ClipboardList, Pencil, Play, Save, ShieldCheck, X } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormGrid, FormTextField } from '@app/components/formControls'
 import { IdentityCard, PageHeader, Row, Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, Icon, Modal, PageSpinner, TabPanel, Tabs } from '@app/components/ui'
+import { Alert, Badge, Button, ButtonNavbar, ConfirmDialog, Icon, Modal, PageSpinner } from '@app/components/ui'
 import { todayIsoDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { usePlacement, useRecordSiteApproval, useStartPlacement } from '../hooks/useInternships'
@@ -22,11 +22,11 @@ import { WeeklyLogsTab } from './partials/WeeklyLogsTab'
 
 const PAGE_TITLE = 'Placement Details'
 
-const TABS: { key: PlacementTab; id: string; label: string }[] = [
-  { key: 'overview', id: 'tabPlacementOverview', label: 'Overview' },
-  { key: 'logs', id: 'tabWeeklyLogs', label: 'Weekly Logs' },
-  { key: 'evaluations', id: 'tabSupervisorEvaluations', label: 'Supervisor Evaluations' },
-  { key: 'review', id: 'tabAdminReview', label: 'Admin Review' },
+const TABS: { key: PlacementTab; id: string; label: string; icon: ReactNode }[] = [
+  { key: 'overview', id: 'tabPlacementOverview', label: 'Overview', icon: <Icon as={ClipboardList} /> },
+  { key: 'logs', id: 'tabWeeklyLogs', label: 'Weekly Logs', icon: <Icon as={CalendarDays} /> },
+  { key: 'evaluations', id: 'tabSupervisorEvaluations', label: 'Supervisor Evaluations', icon: <Icon as={ClipboardCheck} /> },
+  { key: 'review', id: 'tabAdminReview', label: 'Admin Review', icon: <Icon as={ShieldCheck} /> },
 ]
 
 const EMPTY_APPROVAL: SponsorApprovalValues = { approvedBy: '', approvedOn: '' }
@@ -112,13 +112,11 @@ export default function PlacementDetailsPage() {
             facts={[{ label: 'Site Type', value: placement.typeName }, { label: 'Supervisor', value: placement.supervisorName ?? '' }, { label: 'Evaluation Method', value: methodLabel(placement.evaluationMethod) }]}
             aside={<Badge tone={placementTone(placement.status)} dot>{placementStatusLabel(placement.status)}</Badge>}
           />
-          <Tabs id="tabsPlacement" value={tab} onChange={setTab} items={TABS} />
-          <TabPanel tabsId="tabsPlacement" tabKey={tab} tabId={TABS.find((item) => item.key === tab)?.id}>
-            <Show when={tab === 'overview'}><OverviewTab placement={placement} history={detail.history} /></Show>
-            <Show when={tab === 'logs'}><WeeklyLogsTab placement={placement} logs={detail.logs} /></Show>
-            <Show when={tab === 'evaluations'}><SupervisorEvaluationsTab placement={placement} evaluations={detail.evaluations} items={detail.items} /></Show>
-            <Show when={tab === 'review'}><ReviewTab placement={placement} evaluations={detail.evaluations} /></Show>
-          </TabPanel>
+          <ButtonNavbar id="navPlacement" ariaLabel="Choose Section" value={tab} onChange={setTab} items={TABS} />
+          <Show when={tab === 'overview'}><OverviewTab placement={placement} history={detail.history} /></Show>
+          <Show when={tab === 'logs'}><WeeklyLogsTab placement={placement} logs={detail.logs} /></Show>
+          <Show when={tab === 'evaluations'}><SupervisorEvaluationsTab placement={placement} evaluations={detail.evaluations} items={detail.items} /></Show>
+          <Show when={tab === 'review'}><ReviewTab placement={placement} evaluations={detail.evaluations} /></Show>
           <PlacementFormModal open={editing} placement={placement} onClose={() => { setEditing(false) }} />
           <Modal
             id="dlgSponsorApproval"

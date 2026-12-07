@@ -6,6 +6,8 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
     /// </summary>
     public static class ParishAcutisErrorCodes
     {
+        /// <summary>A provider the service calls (MattMoney) did not answer or answered with an unexpected status (HTTP 503).</summary>
+        public const int ServiceUnavailable = 503;
     }
 
     /// <summary>
@@ -182,6 +184,24 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
         /// <summary>A user may not delete the account he is signed in with.</summary>
         public const string UserSelfDelete = "You Cannot Delete Your Own Account.";
 
+        /// <summary>An administrator activated a user from the user grid.</summary>
+        public const string UserActivated = "Activated Successfully.";
+
+        /// <summary>An administrator deactivated a user from the user grid.</summary>
+        public const string UserDeactivated = "Deactivated Successfully.";
+
+        /// <summary>A user may not activate or deactivate the account he is signed in with.</summary>
+        public const string UserOwnStatusChange = "You Cannot Activate Or Deactivate Your Own Account.";
+
+        /// <summary>An administrator set a new password of another user.</summary>
+        public const string UserPasswordChanged = "Password Changed Successfully.";
+
+        /// <summary>A user may not set his own password through the user grid (the profile page asks for the current password).</summary>
+        public const string UserOwnPasswordReset = "Change Your Own Password On Your Profile Page.";
+
+        /// <summary>Validation: the new password of the Change Password popup is missing.</summary>
+        public const string NewPasswordRequired = "New Password Is Required.";
+
         /// <summary>Validation: the name of a Data Acquisition row is missing.</summary>
         public const string SupportDataNameRequired = "Name Is Required.";
 
@@ -242,14 +262,17 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
         /// <summary>Validation: the motto is longer than the column.</summary>
         public const string MottoTooLong = "Motto Is Too Long.";
 
-        /// <summary>Validation: the start date is missing.</summary>
-        public const string StartDateRequired = "Start Date Is Required.";
+        /// <summary>Validation: the bishop name is longer than the column.</summary>
+        public const string BishopNameTooLong = "Bishop Name Is Too Long.";
+
+        /// <summary>Validation: the parish priest name is longer than the column.</summary>
+        public const string ParishPriestTooLong = "Parish Priest Name Is Too Long.";
+
+        /// <summary>Validation: the category (Customers Type) is not one of the four categories.</summary>
+        public const string CustomersTypeInvalid = "Category Must Be One Of The Listed Categories.";
 
         /// <summary>Validation: the start date is in the future.</summary>
         public const string StartDateInFuture = "Start Date Cannot Be In The Future.";
-
-        /// <summary>Validation: the establishment date is missing.</summary>
-        public const string EstablishmentDateRequired = "Establishment Date Is Required.";
 
         /// <summary>Validation: the establishment date is in the future.</summary>
         public const string EstablishmentDateInFuture = "Establishment Date Cannot Be In The Future.";
@@ -326,11 +349,14 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
         /// <summary>Validation: the parish identifier is missing.</summary>
         public const string ParishIdRequired = "Parish Id Is Required.";
 
-        /// <summary>Validation: the pastor or a clergy identifier is not valid.</summary>
-        public const string ParishPersonInvalidValue = "Enter A Valid Pastor Or Clergy Selection.";
+        /// <summary>Validation: the parish priest, a pastor or a clergy identifier is not valid.</summary>
+        public const string ParishPersonInvalidValue = "Enter A Valid Parish Priest, Pastor Or Clergy Selection.";
 
-        /// <summary>Validation: a person is chosen twice among the pastor, the associate pastors and the assistant pastors.</summary>
-        public const string ParishClergyDuplicate = "A Person Can Hold Only One Place In The Pastor And Clergy Selection.";
+        /// <summary>Validation: a person is chosen twice among the parish priest, the pastors, the associate pastors and the assistant pastors.</summary>
+        public const string ParishClergyDuplicate = "A Person Can Hold Only One Place In The Parish Priest, Pastors And Clergy Selection.";
+
+        /// <summary>Validation: the parish priest is also chosen as one of the pastors (script 616).</summary>
+        public const string ParishPriestAlsoPastor = "The Parish Priest Cannot Also Be One Of The Pastors.";
 
         /// <summary>A parish with this code already exists in the diocese.</summary>
         public const string ParishCodeExists = "A Parish Or Mission Parish With This Code Already Exists In The Diocese.";
@@ -341,8 +367,8 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
         /// <summary>The selected diocese does not exist.</summary>
         public const string ParishDioceseInvalid = "The Selected Diocese Is Not Valid.";
 
-        /// <summary>The pastor or a clergy selection is not valid for the diocese.</summary>
-        public const string ParishClergyInvalid = "The Selected Pastor, Associate Pastors Or Assistant Pastors Are Not Valid For This Diocese.";
+        /// <summary>The parish priest, a pastor or a clergy selection is not valid for the diocese, is not free, or a person is in two lists.</summary>
+        public const string ParishClergyInvalid = "The Selected Parish Priest, Pastors, Associate Pastors Or Assistant Pastors Are Not Valid For This Diocese.";
 
         /// <summary>A parish with mission parishes cannot be deleted.</summary>
         public const string ParishHasMissionParishes = "This Parish Has Mission Parishes And Cannot Be Deleted.";
@@ -361,18 +387,6 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
 
         /// <summary>Validation: the User Rights portal is not 1 (Acutis), 2 (Diocese) or 3 (Parish).</summary>
         public const string RightPortalInvalid = "Portal Must Be Acutis, Diocese Or Parish.";
-
-        /// <summary>Validation: the diocese of the User Rights screen is given but not a valid identifier.</summary>
-        public const string RightDioceseValueInvalid = "Diocese Is Invalid.";
-
-        /// <summary>Validation: the Diocese portal needs a diocese.</summary>
-        public const string RightDioceseRequired = "Diocese Is Required For The Diocese Portal.";
-
-        /// <summary>Validation: the parish of the User Rights screen is given but not a valid identifier.</summary>
-        public const string RightParishValueInvalid = "Parish Is Invalid.";
-
-        /// <summary>Validation: the Parish portal needs a parish.</summary>
-        public const string RightParishRequired = "Parish Is Required For The Parish Portal.";
 
         /// <summary>Validation: a right has no valid feature.</summary>
         public const string RightFeatureRequired = "Feature Is Required.";
@@ -394,12 +408,6 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
 
         /// <summary>The role does not belong to the portal (or the diocese) of the User Rights screen.</summary>
         public const string RightRoleInvalid = "The Selected Role Does Not Belong To This Portal.";
-
-        /// <summary>The diocese of the User Rights screen does not exist or is deleted.</summary>
-        public const string RightDioceseInvalid = "The Selected Diocese Is Not Valid.";
-
-        /// <summary>The parish of the User Rights screen does not exist, is deleted or is a mission parish.</summary>
-        public const string RightParishInvalid = "The Selected Parish Is Not Valid.";
 
         /// <summary>A feature of a save is not a page of the portal (unknown, inactive, a header or a group).</summary>
         public const string RightFeatureInvalid = "One Or More Features Are Not Valid For This Portal.";
@@ -737,6 +745,12 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
         /// <summary>CFR sync row skipped: the password of the administrator could not be read (CFR would send a generated password by e-mail instead).</summary>
         public const string CfrSyncUserPasswordUnavailable = "Skipped: Password Could Not Be Read.";
 
+        /// <summary>CFR sync row skipped: the diocese of a user is not enabled in CFR (its latest push did not succeed).</summary>
+        public const string CfrSyncDioceseNotEnabled = "Skipped: Diocese Is Not Enabled. Enable The Diocese First.";
+
+        /// <summary>CFR sync row skipped: the parish or mission of a user is not enabled in CFR (its latest push did not succeed).</summary>
+        public const string CfrSyncParishNotEnabled = "Skipped: Parish Is Not Enabled. Enable The Parish First.";
+
         /// <summary>CFR sync row skipped: the diocese of the row was not synced.</summary>
         public const string CfrSyncDioceseNotSynced = "Skipped: Diocese Not Synced.";
 
@@ -884,6 +898,12 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
         /// <summary>The sign-in failed with an exception.</summary>
         public const string SignInFailed = "Error while signing in";
 
+        /// <summary>Writing the login history of an allowed sign-in failed with an exception; the sign-in went on.</summary>
+        public const string RecordLoginFailed = "Error while recording the sign-in of user {UserId}";
+
+        /// <summary>Reading the dashboard counts failed with an exception.</summary>
+        public const string GetDashboardSummaryFailed = "Error while reading the dashboard counts";
+
         /// <summary>Reading the session failed with an exception.</summary>
         public const string GetSessionFailed = "Error while reading the session of user {UserId}";
 
@@ -928,6 +948,12 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
 
         /// <summary>Deleting a user failed with an exception.</summary>
         public const string DeleteUserFailed = "Error while deleting Acutis user {Id} by user {UserId}";
+
+        /// <summary>Activating or deactivating a user failed with an exception.</summary>
+        public const string UpdateUserStatusFailed = "Error while setting the status of Acutis user {Id} by user {UserId}";
+
+        /// <summary>Setting the password of a user failed with an exception (the password is never logged).</summary>
+        public const string ResetUserPasswordFailed = "Error while setting the password of Acutis user {Id} by user {UserId}";
 
         /// <summary>A photo file could not be removed from the file folder.</summary>
         public const string PhotoCleanupFailed = "The photo file {FileName} could not be removed";
@@ -1015,12 +1041,6 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
 
         /// <summary>Reading the roles of a portal for the User Rights screen failed with an exception.</summary>
         public const string GetRightRolesFailed = "Error while reading the roles of portal {PortalId} for user {UserId}";
-
-        /// <summary>Reading the diocese selector of the User Rights screen failed with an exception.</summary>
-        public const string GetRightDiocesesFailed = "Error while reading the diocese selector of the User Rights screen for user {UserId}";
-
-        /// <summary>Reading the parish selector of the User Rights screen failed with an exception.</summary>
-        public const string GetRightParishesFailed = "Error while reading the parish selector of the User Rights screen for user {UserId}";
 
         /// <summary>Reading the rights of a role failed with an exception.</summary>
         public const string GetRightsFailed = "Error while reading the rights of role {RoleId} of portal {PortalId} for user {UserId}";
@@ -1178,6 +1198,12 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
         /// <summary>A queue row was given up after the last allowed attempt.</summary>
         public const string CfrQueueItemGivenUp = "CFR sync queue row of parish {ParishId} given up after {Attempts} attempts";
 
+        /// <summary>One round of the CFR user worker failed with an exception (the worker keeps running).</summary>
+        public const string CfrUserRoundFailed = "Error in a round of the CFR user worker";
+
+        /// <summary>One user could not be pushed to CFR or its result could not be recorded (the user is tried again in a later round).</summary>
+        public const string CfrUserItemFailed = "Error while pushing user {UserId} ({EntityType}) to CFR";
+
         /// <summary>A CFR sync was refused because the CfrSync settings are not configured.</summary>
         public const string CfrSyncNotConfigured = "User {UserId} was refused a CFR sync: the CfrSync settings (BaseUrl, ClientId, ClientSecret) are not all set";
 
@@ -1243,5 +1269,20 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
 
         /// <summary>Transferring the ownership of a seminary failed with an exception.</summary>
         public const string TransferSeminaryOwnershipFailed = "Error while transferring the ownership of seminary {Id} by user {UserId}";
+
+        /// <summary>Reading the payment settings of an organisation (optionccom_ed) failed with an exception.</summary>
+        public const string GetOrganizationPaymentFailed = "Error while reading the payment settings of organization {Id}";
+
+        /// <summary>Saving the payment settings of an organisation failed with an exception (the keys are never logged).</summary>
+        public const string SaveOrganizationPaymentFailed = "Error while saving the payment settings of organization {Id} for user {UserId}";
+
+        /// <summary>MattMoney:BaseUrl or MattMoney:OrgKeyEncryptionKey is missing or too short, so payment settings cannot be saved.</summary>
+        public const string OrganizationPaymentSettingsMissing = "The MattMoney settings (BaseUrl, OrgKeyEncryptionKey of at least 32 characters) are missing; the payment settings of organization {Id} were not saved";
+
+        /// <summary>MattMoney's health check answered with an HTTP error while an OrgKey was checked (the key is never logged).</summary>
+        public const string MattMoneyKeyCheckFailed = "MattMoney answered HTTP {StatusCode} to an OrgKey check";
+
+        /// <summary>MattMoney could not be reached while an OrgKey was checked.</summary>
+        public const string MattMoneyUnavailable = "MattMoney could not be reached while the payment settings of organization {Id} were saved";
     }
 }

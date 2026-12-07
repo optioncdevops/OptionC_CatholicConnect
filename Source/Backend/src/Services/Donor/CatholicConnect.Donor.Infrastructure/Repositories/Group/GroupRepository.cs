@@ -389,7 +389,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Group
         {
             ArgumentNullException.ThrowIfNull(query);
             var parameters = Scoped(action);
-            OrganizationRepository.AddPaging(parameters, query);
+            RepositoryPaging.AddPaging(parameters, query);
             var page = await dapperHandler.QueryMultipleAsync(StoredProcedure.GroupManage, parameters, async grid => new PagedResult<GroupSummaryResult> { Items = [.. await grid.ReadAsync<GroupSummaryResult>()], TotalCount = await grid.ReadSingleAsync<int>(), PageNumber = query.PageNumber, PageSize = query.PageSize }, CommandType.StoredProcedure);
             return page;
         }

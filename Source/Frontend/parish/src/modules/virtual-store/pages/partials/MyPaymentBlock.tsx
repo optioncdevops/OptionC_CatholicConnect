@@ -40,6 +40,9 @@ export function MyPaymentBlock({ header, pageTitle }: MyPaymentBlockProps) {
               <Text id="txtMyOrderPaymentAttempts" tone="muted">{`Payment Attempts: ${String(header.attemptCount)}`}</Text>
             </Show>
           </Stack>
+          <Show when={header.attemptCount > 0 && !header.canRetry && timeLeft !== ''}>
+            <Text id="txtMyOrderPaymentProcessing" tone="muted">Payment processing. We will notify you when it is confirmed. You do not need to pay again.</Text>
+          </Show>
           <Show when={header.canRetry}>
             <Row gap={2}>
               <PayNowButton id="btnPayMyOrderNow" orderId={header.orderId} pageTitle={pageTitle} label={header.attemptCount > 0 ? 'Try Again' : 'Pay Now'} />

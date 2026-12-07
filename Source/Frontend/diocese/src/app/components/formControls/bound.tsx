@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import { fitWidth, useFilterBarFit } from '@app/components/layout/filterBarFit'
 import { RequiredReporter } from './FormProgress'
 import { Controller, useController, type Control, type FieldPath, type FieldValues } from 'react-hook-form'
-import { CalendarDays, Clock, Hash, Link as LinkIcon, Mail, Phone, Search } from '@app/components/icons/fontAwesome'
+import { Search } from '@app/components/icons/fontAwesome'
 import { toNumberOrUndefined } from '@app/utilities/valueConvert'
 import { AddressLinesField, type AddressLinesFieldProps } from './AddressLinesField'
 import { CheckboxGroup } from './CheckboxGroup'
@@ -56,15 +56,9 @@ function Lockable({ locked, children }: { locked: boolean; children: ReactNode }
 
 const INPUT_RULES: Record<InputFormat, InputValidationRule> = { phone: 'phone', zip: 'zip', digits: 'digitsOnly' }
 
-/** The icon a field type shows at its start when the page gives none. */
+/** The icon a field type shows at its start when the page gives none: only a search box has one. Email, phone, link and number fields carry no icon (the date and time pickers draw their own calendar and clock), so form controls look alike. */
 const TYPE_ICON: Partial<Record<string, ReactNode>> = {
-  email: <Mail className="size-4" />,
-  tel: <Phone className="size-4" />,
-  url: <LinkIcon className="size-4" />,
   search: <Search className="size-4" />,
-  number: <Hash className="size-4" />,
-  time: <Clock className="size-4" />,
-  date: <CalendarDays className="size-4" />,
 }
 
 //#region Text
@@ -209,7 +203,7 @@ export function FormAddressLines<T extends FieldValues>({ control, name1, name2,
 //#endregion
 
 //#region Choices
-export function FormSelect<T extends FieldValues>({ control, name, id, label, hint, options, placeholder, required, disabled, onSearch, searchable = true, clearable = true }: Bind<T> & {
+export function FormSelect<T extends FieldValues>({ control, name, id, label, hint, options, placeholder, required, disabled, onSearch, searchable = true, clearable = true, searchPlaceholder, allowCreate, canCreate, createLabel, onCreate, createOnExactMatch, loading, loadError }: Bind<T> & {
   id?: string
   label: string
   hint?: string
@@ -223,6 +217,15 @@ export function FormSelect<T extends FieldValues>({ control, name, id, label, hi
   loading?: boolean
   searchable?: boolean
   clearable?: boolean
+  searchPlaceholder?: string
+  /** Inline creation (off by default; needs `canCreate` and `onCreate` too): an "Add New" action at the foot of the menu. `onCreate(searchText)` runs the page's create workflow and then sets the field to the new record. */
+  allowCreate?: boolean
+  canCreate?: boolean
+  createLabel?: string
+  onCreate?: (searchText: string) => void
+  createOnExactMatch?: boolean
+  /** The text of a failed options fetch; the menu shows it instead of the empty state. */
+  loadError?: string
 }) {
   const readOnly = useFormReadOnly()
   return (
@@ -230,6 +233,7 @@ export function FormSelect<T extends FieldValues>({ control, name, id, label, hi
       <RequiredReporter control={control} name={name} required={required} />
     <Controller control={control} name={name} render={({ field, fieldState }) => (
       <Dropdown name={id ?? field.name} label={label} infoTooltip={hint} options={toDropdownOptions(options)} placeholder={placeholder} required={required} disabled={disabled || readOnly} searchable={searchable} clearable={clearable}
+        searchPlaceholder={searchPlaceholder} allowCreate={allowCreate} canCreate={canCreate} createLabel={createLabel} onCreate={onCreate} createOnExactMatch={createOnExactMatch} loading={loading} loadError={loadError}
         onSearchChange={onSearch} autoSelectSingleOption={false} value={(field.value as string | null | undefined) ?? ''} onValueChange={(value) => { field.onChange(value ?? '') }} error={fieldState.error?.message} />
     )} />
     </>
@@ -263,13 +267,13 @@ export function FormMultiSelect<T extends FieldValues>({ control, name, id, labe
   )
 }
 
-export function FormCheckbox<T extends FieldValues>({ control, name, id, label, hint, disabled, required }: Bind<T> & { id?: string; label: string; hint?: string; disabled?: boolean; required?: boolean }) {
+export function FormCheckbox<T extends FieldValues>({ control, name, id, label, hint, disabled, required, fieldAligned }: Bind<T> & { id?: string; label: string; hint?: string; disabled?: boolean; required?: boolean; /** Lines the checkbox up with the text fields beside it in a form grid (an empty label row, then a row of the input height). */ fieldAligned?: boolean }) {
   const readOnly = useFormReadOnly()
   return (
     <>
       <RequiredReporter control={control} name={name} required={required} />
     <Controller control={control} name={name} render={({ field, fieldState }) => (
-      <CommonCheckbox name={id ?? field.name} label={label} helperText={hint} required={required} disabled={disabled || readOnly} checked={Boolean(field.value)} onCheckedChange={(checked) => { field.onChange(checked) }} error={fieldState.error?.message} />
+      <CommonCheckbox name={id ?? field.name} label={label} helperText={hint} required={required} disabled={disabled || readOnly} fieldAligned={fieldAligned} checked={Boolean(field.value)} onCheckedChange={(checked) => { field.onChange(checked) }} error={fieldState.error?.message} />
     )} />
     </>
   )
@@ -293,13 +297,13 @@ export function FormCheckboxGroup<T extends FieldValues>({ control, name, id, le
   )
 }
 
-export function FormRadioGroup<T extends FieldValues>({ control, name, id, legend, options, disabled, inline, required }: Bind<T> & { id?: string; legend: string; options: readonly FieldOption[]; disabled?: boolean; /** The options sit in one row. */ inline?: boolean; required?: boolean }) {
+export function FormRadioGroup<T extends FieldValues>({ control, name, id, legend, options, disabled, inline, required, fieldAligned }: Bind<T> & { id?: string; legend: string; options: readonly FieldOption[]; disabled?: boolean; /** The options sit in one row. */ inline?: boolean; required?: boolean; /** Lines the group up with the text fields beside it in a form grid (label on top, the options centred in an input-height row). */ fieldAligned?: boolean }) {
   const readOnly = useFormReadOnly()
   return (
     <>
       <RequiredReporter control={control} name={name} required={required} />
     <Controller control={control} name={name} render={({ field, fieldState }) => (
-      <RadioGroup name={id ?? field.name} label={legend} options={toDropdownOptions(options)} required={required} disabled={disabled || readOnly} direction={inline ? 'horizontal' : 'vertical'} value={(field.value as string | undefined) ?? ''} onValueChange={(value) => { field.onChange(value) }} error={fieldState.error?.message} />
+      <RadioGroup name={id ?? field.name} label={legend} options={toDropdownOptions(options)} required={required} disabled={disabled || readOnly} direction={inline ? 'horizontal' : 'vertical'} value={(field.value as string | undefined) ?? ''} fieldAligned={fieldAligned} onValueChange={(value) => { field.onChange(value) }} error={fieldState.error?.message} />
     )} />
     </>
   )

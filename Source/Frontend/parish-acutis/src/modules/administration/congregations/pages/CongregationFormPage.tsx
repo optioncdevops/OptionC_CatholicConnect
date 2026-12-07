@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Save, Trash2, Undo2, X } from '@app/components/icons/fontAwesome'
+import { Church, Landmark, Save, Trash2, Undo2, UsersRound, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
@@ -7,7 +7,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormFileDropzone, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormSwitch, FormTextField, FormTextarea } from '@app/components/formControls'
 import { PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
-import { Alert, Avatar, Button, Icon, PageSpinner, Tabs } from '@app/components/ui'
+import { Alert, Avatar, Button, ButtonNavbar, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -110,14 +110,15 @@ export default function CongregationFormPage() {
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <PagePanel>
-        <Tabs
-          id="tabsCongregation"
+        <ButtonNavbar
+          id="navCongregation"
+          ariaLabel="Choose Section"
           value={tab}
           onChange={setTab}
           items={[
-            { key: 'details', id: 'tabDetails', label: 'Details' },
-            { key: 'provinces', id: 'tabProvinces', label: 'Provinces', disabled: id === undefined },
-            { key: 'users', id: 'tabUsers', label: 'Users', disabled: id === undefined },
+            { key: 'details', id: 'tabDetails', label: 'Details', icon: <Icon as={Church} /> },
+            { key: 'provinces', id: 'tabProvinces', label: 'Provinces', icon: <Icon as={Landmark} />, disabled: id === undefined },
+            { key: 'users', id: 'tabUsers', label: 'Users', icon: <Icon as={UsersRound} />, disabled: id === undefined },
           ]}
         />
       </PagePanel>
@@ -137,20 +138,20 @@ export default function CongregationFormPage() {
                 <Button startIcon={<Icon as={removeLogo ? Undo2 : Trash2} />} id="btnRemoveLogo" variant="outline" onClick={() => { setValue('removeLogo', !removeLogo, { shouldDirty: true }) }}>{removeLogo ? 'Keep Logo' : 'Remove Logo'}</Button>
               </Show>
             </Stack>
-            <FormRadioGroup id="rdoCongregationType" control={control} name="congregationType" legend="Type" required inline options={[...CONGREGATION_TYPE_OPTIONS]} />
             <FormGrid>
               <FormTextField id="txtName" control={control} name="name" label="Congregation Name" required autoFocus placeholder="Enter congregation name" maxLength={CONGREGATION_FIELD_LIMITS.name} />
               <FormTextField id="txtAbbreviation" control={control} name="abbreviation" label="Abbreviation" placeholder="Enter abbreviation" maxLength={CONGREGATION_FIELD_LIMITS.abbreviation} />
+              <FormRadioGroup id="rdoCongregationType" control={control} name="congregationType" legend="Type" required inline fieldAligned options={[...CONGREGATION_TYPE_OPTIONS]} />
+              <Show when={congregationType === CONGREGATION_MEN}>
+                <FormRadioGroup id="rdoClerical" control={control} name="isClerical" legend="Clerical Or Lay" required inline fieldAligned options={[...CONGREGATION_CLERICAL_OPTIONS]} />
+              </Show>
               <FormSelect id="ddlInstituteForm" control={control} name="instituteForm" label="Form" required placeholder="Select form" searchable={false} options={[...CONGREGATION_FORM_OPTIONS]} />
               <FormSelect id="ddlCanonicalRight" control={control} name="canonicalRight" label="Canonical Right" required placeholder="Select canonical right" searchable={false} options={[...CONGREGATION_RIGHT_OPTIONS]} />
               <Show when={canonicalRight === CONGREGATION_DIOCESAN}>
                 <FormSelect id="ddlHomeDiocese" control={control} name="homeDioceseId" label="Home Diocese" required placeholder="Select home diocese" options={dioceseOptions} />
               </Show>
+              <FormSwitch fieldAligned id="chkActive" control={control} name="isActive" label="Active" />
             </FormGrid>
-            <Show when={congregationType === CONGREGATION_MEN}>
-              <FormRadioGroup id="rdoClerical" control={control} name="isClerical" legend="Clerical Or Lay" required inline options={[...CONGREGATION_CLERICAL_OPTIONS]} />
-            </Show>
-            <FormSwitch id="chkActive" control={control} name="isActive" label="Active" />
           </FormSection>
 
           <FormSection id="sectionFoundation" title="Foundation">

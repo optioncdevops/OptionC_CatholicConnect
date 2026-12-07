@@ -34,7 +34,8 @@ const AD_HOC_RESULTS_ACTION: Record<AdHocType, string> = {
 
 /** A legacy GET; an XML answer with nothing in it comes as HTTP 204 with no body, which is turned into `null` data. */
 const read = async <T>(action: string, params?: Record<string, string | number>, timeout?: number): Promise<ApiResult<T | null>> => {
-  const body = await httpClient.get<ApiResponse<T | null> | undefined>(route(action), { params, timeout })
+  // A call with its own long timeout is a report build or an export: a second try would only double the wait, so it is not retried.
+  const body = await httpClient.get<ApiResponse<T | null> | undefined>(route(action), { params, timeout, skipRetry: timeout !== undefined })
   return body ? unwrapEnvelope(body) : { data: null, statusCode: 204, statusMessage: '' }
 }
 
@@ -67,8 +68,11 @@ export const schoolReportService = {
   schoolDays: (): Promise<ApiResult<LegacySchoolDaysPage | null>> => read<LegacySchoolDaysPage>('GetSchoolDaysReportPage'),
 
   /** Approves or rejects the school days of a school's current year (legacy `POST UpdateSchoolDaysApprovalStatus`: the values in the query, no body). */
-  updateSchoolDaysApproval: async (input: SchoolDaysApprovalInput): Promise<ApiResult<unknown>> =>
-    unwrapEnvelope(await httpClient.post<ApiResponse<unknown>>(route('UpdateSchoolDaysApprovalStatus'), undefined, { params: { schoolId: input.schoolId, statusId: input.statusId, reason: input.reason } })),
+  updateSchoolDaysApproval: async (input: SchoolDaysApprovalInput): Promise<ApiResult<unknown>> => {
+    const answer = unwrapEnvelope(await httpClient.post<ApiResponse<unknown>>(route('UpdateSchoolDaysApprovalStatus'), undefined, { params: { schoolId: input.schoolId, statusId: input.statusId, reason: input.reason } }))
+    // The legacy API's own text is not the standard one: a pass-through call has no Diocese message, so the standard text is set here.
+    return { ...answer, statusMessage: 'Updated Successfully.' }
+  },
 
   /** An ad hoc report's definition and the option lists of its type (legacy `GetAdHocPage`; `reportId` 0 for a new report, `typeId` 1 to 4). */
   adHocPage: (reportId: number, typeId: number): Promise<ApiResult<LegacyAdHocPage | null>> => read<LegacyAdHocPage>('GetAdHocPage', { reportId, type: typeId }),

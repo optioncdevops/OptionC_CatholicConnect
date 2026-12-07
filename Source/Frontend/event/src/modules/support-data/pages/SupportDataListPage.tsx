@@ -74,7 +74,7 @@ export default function SupportDataListPage({ node }: SupportDataListPageProps) 
   return (
     <Stack gap={4}>
       <PageHeader
-        title={node.title}
+        title={node.heading ?? node.title}
         actions={
           <Show when={access.canWrite}>
             <Button id="btnAddSupportData" startIcon={<Icon as={Plus} />} onClick={() => { setModal({}) }}>{`Add ${node.label}`}</Button>
@@ -86,6 +86,7 @@ export default function SupportDataListPage({ node }: SupportDataListPageProps) 
       </Show>
       <DataTable
         id="tblSupportData"
+        exportFileName={node.title}
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
@@ -99,7 +100,8 @@ export default function SupportDataListPage({ node }: SupportDataListPageProps) 
         id="dlgDeleteSupportData"
         open={toDelete !== null}
         title={`Delete ${node.label}`}
-        message={`This ${node.label} Will Be Deleted. This Cannot Be Undone.`}
+        message={`Are you sure to delete this ${node.label}? This cannot be undone.`}
+        recordName={toDelete?.name}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

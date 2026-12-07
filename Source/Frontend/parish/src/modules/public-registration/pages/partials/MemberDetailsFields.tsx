@@ -49,7 +49,7 @@ export function MemberDetailsFields({ control, setValue, form, options, stateReq
           <Show when={hasStates}>
             <FormSelect control={control} id="ddlMemberState" name="stateId" label="State" required clearable={false} placeholder="Select state" options={countryStates.map((item) => ({ value: idToText(item.stateId), label: item.stateName }))} />
           </Show>
-          <FormTextField control={control} id="txtMemberZipCode" name="zipCode" label="Zip Code" required placeholder="Enter zip code" maxLength={REGISTRATION_FIELD_LIMITS.zip} />
+          <FormTextField control={control} id="txtMemberZipCode" name="zipCode" label="Zip Code" required inputFormat="zip" placeholder="Enter zip code" />
         </FormGrid>
       </FormSection>
       <FormSection id="sectionMemberProfile" title="Education And Work">

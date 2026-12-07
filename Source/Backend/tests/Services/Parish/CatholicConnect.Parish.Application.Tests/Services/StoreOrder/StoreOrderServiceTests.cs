@@ -41,7 +41,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StoreOrder
 
         #region Reads
 
-        /// <summary>Each read answers Success with "Data Retrieved Successfully." and the repository data.</summary>
+        /// <summary>Each read answers Success with "Data retrieved successfully." and the repository data.</summary>
         /// <returns>A task.</returns>
         [Fact]
         public async Task Reads_ReturnTheRepositoryData()
@@ -73,7 +73,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StoreOrder
             Assert.Equal<(int, int)?>((3, 25), _repository.ListedPaging);
         }
 
-        /// <summary>An order that the parish does not have answers 404 with "No Record Found." and no data.</summary>
+        /// <summary>An order that the parish does not have answers 404 with "No record found." and no data.</summary>
         /// <returns>A task.</returns>
         [Fact]
         public async Task GetOrderAsync_NoOrder_NotFound()

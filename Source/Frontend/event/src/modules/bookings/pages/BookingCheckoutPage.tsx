@@ -55,8 +55,8 @@ export default function BookingCheckoutPage() {
         lines={lines}
         ticketNames={ticketNames}
         previews={previews.data}
-        currencyCode={tickets.data.currencyCode}
         questions={form.data.questions}
+        answers={checkout.answers}
         profile={profile.data}
         pageTitle={PAGE_TITLE}
       />

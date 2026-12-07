@@ -416,6 +416,33 @@ namespace CatholicConnect.Parish.API.Controllers.StoreInventory
         }
 
         /// <summary>
+        /// Posts a Stock In of many items at once.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Save the Stock In grid (one Stock In movement for each item, all or none).
+        /// Request Flow: Client API POST -> StoreInventoryController.SaveBulkStockIn() -> IStoreInventoryService.SaveBulkStockInAsync() -> Database.
+        /// Validation Details: StoreBulkStockInDTOValidator runs before the action; FeatureAccessFilter checks Read/Write on the feature.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IStoreInventoryService.SaveBulkStockInAsync().
+        /// Response Details: Standard ResultArgs holding the outcome with status 201, or 400, 401, 403, 409, 422, 500.
+        /// </remarks>
+        /// <param name="input">The rows, source, day, reference, notes and key.</param>
+        /// <returns>The outcome.</returns>
+        /// <response code="201">The number of items stocked in.</response>
+        /// <response code="400">The form is invalid.</response>
+        /// <response code="403">No Read/Write right on the feature.</response>
+        /// <response code="409">An item is archived.</response>
+        /// <response code="422">A quantity, the source or the day is not valid.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPost]
+        [ActionName(ApiActionName.Parish.SaveBulkStockIn)]
+        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.StoreInventory.SaveBulkStockInSummary, Description = ParishSwaggerOperationDocs.StoreInventory.SaveBulkStockInDescription)]
+        public async Task<IActionResult> SaveBulkStockIn([FromBody] StoreBulkStockInDTO input)
+        {
+            return ApiResultArgs(await service.SaveBulkStockInAsync(input), APIHttpType.HttpPost);
+        }
+
+        /// <summary>
         /// Posts the counted quantity of many items at once.
         /// </summary>
         /// <remarks>

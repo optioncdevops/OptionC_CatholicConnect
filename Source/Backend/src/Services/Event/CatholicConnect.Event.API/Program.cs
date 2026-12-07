@@ -9,6 +9,7 @@ builder.Services.AddDIServicesSetup(builder.Configuration);
 builder.Services.AddSwaggerGenSetup(SwaggerModuleDoc.Event, typeof(Program).Assembly);
 builder.Services.AddAuthenticationSetup(builder.Configuration);
 builder.Services.AddParticipantAuthentication(builder.Configuration);
+builder.Services.AddTokenRevocation();
 builder.Services.AddCorsSetup(builder.Configuration, builder.Environment);
 builder.Services.AddPublicRateLimit(builder.Configuration);
 

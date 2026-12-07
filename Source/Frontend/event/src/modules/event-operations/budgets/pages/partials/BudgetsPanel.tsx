@@ -13,6 +13,7 @@ import { useBudgetList, useDeleteBudgets } from '../../hooks/useBudgets'
 import type { Budget, BudgetFormState } from '../../types/Budget.types'
 import { amountText, budgetStatusLabel, toBudgetIds, toBudgetQuery } from '../../utils/budgetUtils'
 import { BUDGET_CODES } from '../../validators/Budget.validator'
+import { useEventCurrency } from '@modules/event-context'
 
 export interface BudgetsPanelProps {
   /** The event whose budgets are shown. */
@@ -28,6 +29,7 @@ export interface BudgetsPanelProps {
  */
 export function BudgetsPanel({ eventId, pageTitle }: BudgetsPanelProps) {
   //#region Hooks
+  const currency = useEventCurrency(eventId)
   const navigate = useNavigate()
   const access = useFeatureAccess('/budgets')
   const remove = useDeleteBudgets()
@@ -41,7 +43,6 @@ export function BudgetsPanel({ eventId, pageTitle }: BudgetsPanelProps) {
 
   //#region Functions
   const canChange = access.canWrite && data !== undefined && !data.isCompleted && data.isModuleEnabled
-  const currency = data?.currencyCode ?? ''
   //#endregion
 
   //#region Handlers
@@ -90,7 +91,7 @@ export function BudgetsPanel({ eventId, pageTitle }: BudgetsPanelProps) {
           ]
         : [{ key: 'view', id: 'menuItemViewBudget', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { void navigate('/edit-budget', { state: formState }) } }]
     }),
-  ], [eventId, canChange, currency, navigate])
+  ], [eventId, canChange, navigate, currency])
   //#endregion
 
   //#region Render
@@ -105,7 +106,7 @@ export function BudgetsPanel({ eventId, pageTitle }: BudgetsPanelProps) {
           <StatCard label="Total Estimated" value={amountText(data?.totalEstimated ?? 0, currency)} />
           <Show when={data?.targetAmount !== null && data?.targetAmount !== undefined}>
             <StatCard label="Fund Raised" value={amountText(data?.fundRaised ?? 0, currency)} />
-            <StatCard label="Fund Raising Target" value={amountText(data?.targetAmount ?? 0, currency)} />
+            <StatCard label="Fundraising Target" value={amountText(data?.targetAmount ?? 0, currency)} />
           </Show>
           <StatCard label="Total Allotted" value={amountText(data?.totalAllotted ?? 0, currency)} />
           <StatCard label="Total Expenses" value={amountText(data?.totalExpenses ?? 0, currency)} />
@@ -142,7 +143,8 @@ export function BudgetsPanel({ eventId, pageTitle }: BudgetsPanelProps) {
           id="dlgDeleteBudget"
           open={toDelete.length > 0}
           title={toDelete.length > 1 ? 'Delete Budgets' : 'Delete Budget'}
-          message={toDelete.length === 1 ? `The Budget ${toDelete[0]?.name ?? ''} Will Be Deleted With Its Expenses And Attachments. This Cannot Be Undone.` : `${String(toDelete.length)} Budgets Will Be Deleted With Their Expenses And Attachments. This Cannot Be Undone.`}
+          message={toDelete.length === 1 ? 'Are you sure to delete this Budget? Its expenses and attachments are deleted too. This cannot be undone.' : `Are you sure to delete these ${String(toDelete.length)} budgets? Their expenses and attachments are deleted too. This cannot be undone.`}
+          recordName={toDelete.length === 1 ? toDelete[0]?.name : undefined}
           confirmLabel="Delete"
           tone="danger"
           loading={remove.isPending}

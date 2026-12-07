@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { ArrowLeft } from '@app/components/icons/fontAwesome'
+import { ArrowLeft, CalendarClock, FileText, Music, UsersRound } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, Icon, PageSpinner, Tabs } from '@app/components/ui'
+import { Alert, Button, ButtonNavbar, Icon, PageSpinner, type ButtonNavbarItem } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useWorshipDefaults, useWorshipService } from '../hooks/useWorshipPlanner'
 import type { WorshipServiceRouteState, WorshipServiceTab } from '../types/WorshipPlanner.types'
@@ -15,11 +15,11 @@ import { WorshipTeamsTable } from './partials/WorshipTeamsTable'
 
 const PAGE_TITLE = 'Worship Service Details'
 
-const TAB_ITEMS: { key: WorshipServiceTab; id: string; label: string }[] = [
-  { key: 'details', id: 'tabServiceDetails', label: 'Service Details' },
-  { key: 'teams', id: 'tabServiceTeams', label: 'Teams And Roles' },
-  { key: 'schedules', id: 'tabServiceSchedules', label: 'Schedules' },
-  { key: 'rehearsals', id: 'tabServiceRehearsals', label: 'Rehearsals' },
+const TAB_ITEMS: ButtonNavbarItem<WorshipServiceTab>[] = [
+  { key: 'details', id: 'tabServiceDetails', label: 'Service Details', icon: <Icon as={FileText} /> },
+  { key: 'teams', id: 'tabServiceTeams', label: 'Teams And Roles', icon: <Icon as={UsersRound} /> },
+  { key: 'schedules', id: 'tabServiceSchedules', label: 'Schedules', icon: <Icon as={CalendarClock} /> },
+  { key: 'rehearsals', id: 'tabServiceRehearsals', label: 'Rehearsals', icon: <Icon as={Music} /> },
 ]
 
 /**
@@ -67,7 +67,7 @@ function WorshipServicePage({ mode, route }: { mode: 'add' | 'edit' | 'clone'; r
         <Alert tone="warning" title={title}>{errorMessage(defaults.error)}</Alert>
       </Show>
       <Show when={serviceId !== undefined}>
-        <Tabs id="tabsWorshipService" items={TAB_ITEMS} value={tab} onChange={setTab} />
+        <ButtonNavbar id="navWorshipService" ariaLabel="Choose Section" items={TAB_ITEMS} value={tab} onChange={setTab} />
       </Show>
       <Show when={tab === 'details'}>
         <WorshipServiceDetailsForm mode={mode} service={existing.data} sourceId={route.sourceId} defaults={defaults.data} canWrite={access.canWrite} pageTitle={title} />

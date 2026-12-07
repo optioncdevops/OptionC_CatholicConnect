@@ -1,33 +1,32 @@
 import { useMemo, useState } from 'react'
-import { Save, X } from '@app/components/icons/fontAwesome'
+import { CreditCard, Save, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm, type FieldErrors } from 'react-hook-form'
+import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormSection, FormSwitch, FormTextField } from '@app/components/formControls'
-import { Row, Show, Stack, Text } from '@app/components/layout'
+import { Form, FormActions, FormSection, FormSwitch, FormTextField } from '@app/components/formControls'
+import { Grid, Show, Stack, Text } from '@app/components/layout'
 import { Button, Icon } from '@app/components/ui'
 import { formatUtcDateTime } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useSavePaymentAccount } from '../../hooks/useStorePayment'
-import type { StorePaymentAccountFormValues, StorePaymentSetting } from '../../types/StorePayment.types'
-import { toPaymentAccountFormValues, toPaymentAccountInput } from '../../utils/storePaymentUtils'
-import { STORE_PAYMENT_FIELD_LIMITS, storePaymentAccountSchema } from '../../validators/StorePayment.validator'
-import { InfoTip } from './InfoTip'
+import type { StorePaymentAccount, StorePaymentAccountFormValues } from '../../types/StorePayment.types'
+import { switchStateText, toPaymentAccountFormValues, toPaymentAccountInput } from '../../utils/storePaymentUtils'
+import { STORE_PAYMENT_FIELD_LIMITS, STORE_PAYMENT_MESSAGES, storePaymentAccountSchema } from '../../validators/StorePayment.validator'
 
 export interface PaymentAccountFormProps {
   pageTitle: string
-  /** The settings and account status read from the API (never the key). */
-  setting: StorePaymentSetting
-  /** True with Read/Write on the Store Online Payment feature (126): the account can be saved. */
+  /** The MattMoney settings read from the API. */
+  account: StorePaymentAccount
+  /** True with Read/Write on the Store Online Payment feature (126): the settings can be saved. */
   canWrite: boolean
 }
 
 /**
- * The Merchant Account of the parish with the payment provider: the organization id, the merchant key and the two switches the provider reports. The key is write-only: it is typed here, sent
- * once, and the box is cleared at once; it is never shown, stored or read back, and a blank key keeps the saved one. The status texts come from the API.
+ * The MattMoney settings of the parish (a copy of Donor's Payment Settings): MattMoney's Organization Id, the Organization Key and the Application Key (both write-only: the page only says whether
+ * one is saved, an empty field keeps it) and the accepted methods, Accept Credit Cards and Accept eCheck. Save sends them; the API answers the message shown in the toast (an id of another parish is shown in the form).
  */
-export function PaymentAccountForm({ pageTitle, setting, canWrite }: PaymentAccountFormProps) {
+export function PaymentAccountForm({ pageTitle, account, canWrite }: PaymentAccountFormProps) {
   //#region Hooks
   const save = useSavePaymentAccount()
   //#endregion
@@ -37,19 +36,25 @@ export function PaymentAccountForm({ pageTitle, setting, canWrite }: PaymentAcco
   //#endregion
 
   //#region Form
-  const values = useMemo(() => toPaymentAccountFormValues(setting), [setting])
-  const { control, handleSubmit, reset, formState: { isSubmitting, isDirty } } = useForm<StorePaymentAccountFormValues>({ resolver: zodResolver(storePaymentAccountSchema), defaultValues: values, values })
+  const values = useMemo(() => toPaymentAccountFormValues(account), [account])
+  const { control, handleSubmit, setValue, reset, formState: { isSubmitting, isDirty } } = useForm<StorePaymentAccountFormValues>({ resolver: zodResolver(storePaymentAccountSchema), defaultValues: values, values })
+  const isCardEnabled = useWatch({ control, name: 'isCardEnabled' })
+  const isAchEnabled = useWatch({ control, name: 'isAchEnabled' })
   //#endregion
 
   //#region Handlers
   const onValid = async (v: StorePaymentAccountFormValues) => {
     setFormError(undefined)
     try {
-      const result = await save.mutateAsync(toPaymentAccountInput(v))
-      reset({ ...v, orgKey: '' })
-      notify.result(pageTitle, result)
+      notify.result(pageTitle, await save.mutateAsync(toPaymentAccountInput(v)))
     } catch (e) {
+      notify.failure(pageTitle, e)
       setFormError(errorMessage(e))
+    } finally {
+      // The keys were in the request only: clear the fields and drop the mutation.
+      setValue('orgKey', '')
+      setValue('appKey', '')
+      save.reset()
     }
   }
 
@@ -59,20 +64,22 @@ export function PaymentAccountForm({ pageTitle, setting, canWrite }: PaymentAcco
   //#endregion
 
   //#region Render
-  const status = [setting.hasAccount ? 'Account Saved' : 'No Account Yet', setting.hasKey ? 'Key Saved' : 'No Key Saved', setting.isActive ? 'Account Active' : 'Account Not Active', setting.isCardEnabled ? 'Card Enabled' : 'Card Not Enabled', setting.canPay ? 'Ready To Take Payments' : 'Not Ready To Take Payments'].join(', ')
   return (
     <Form id="formPaymentAccount" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle} dirty={isDirty} submitting={isSubmitting} readOnly={!canWrite}>
-      <FormSection id="sectionPaymentAccount" title="Merchant Account" description={`The account of the parish with the payment provider. Money from card payments goes to this account. The key is never shown again after you save it. Status: ${status}.`}>
+      <FormSection id="sectionPaymentAccount" icon={<Icon as={CreditCard} />} title="MattMoney" description="The account of the parish with MattMoney. The keys are never shown again after you save them.">
         <Stack gap={4}>
-          <Show when={setting.lastSettingsPushAt}>
-            <Text id="txtPaymentAccountPush" tone="muted">{`Last Update From The Provider: ${formatUtcDateTime(setting.lastSettingsPushAt)}`}</Text>
+          <Grid cols={3} gap={4}>
+            <FormTextField control={control} id="txtPaymentOrganizationId" name="providerOrganizationId" label="MattMoney Organization Id" required autoFocus placeholder="Enter mattmoney organization id" inputFormat="digits" maxLength={STORE_PAYMENT_FIELD_LIMITS.organizationIdDigits} autoComplete="off" />
+            <FormTextField control={control} id="txtPaymentOrgKey" name="orgKey" label="Organization Key" type="password" placeholder="Enter organization key" hint={account.hasOrgKey ? STORE_PAYMENT_MESSAGES.keySaved : STORE_PAYMENT_MESSAGES.keyMissing} maxLength={STORE_PAYMENT_FIELD_LIMITS.orgKey} autoComplete="new-password" />
+            <FormTextField control={control} id="txtPaymentAppKey" name="appKey" label="Application Key" type="password" placeholder="Enter application key" hint={account.hasAppKey ? STORE_PAYMENT_MESSAGES.keySaved : STORE_PAYMENT_MESSAGES.keyMissing} maxLength={STORE_PAYMENT_FIELD_LIMITS.appKey} autoComplete="new-password" />
+          </Grid>
+          <Grid cols={3} gap={4}>
+            <FormSwitch fieldAligned control={control} id="chkAcceptCreditCards" name="isCardEnabled" label="Accept Credit Cards" description={switchStateText(isCardEnabled)} />
+            <FormSwitch fieldAligned control={control} id="chkAcceptECheck" name="isAchEnabled" label="Accept eCheck" description={switchStateText(isAchEnabled)} />
+          </Grid>
+          <Show when={account.settingsUpdatedOn}>
+            <Text id="txtPaymentAccountUpdated" tone="muted">{`Last Updated: ${formatUtcDateTime(account.settingsUpdatedOn)}`}</Text>
           </Show>
-          <FormGrid cols={2}>
-            <FormTextField control={control} id="txtPaymentOrganizationId" name="providerOrganizationId" label="Merchant Organization Id" required autoFocus placeholder="Enter merchant organization id" inputFormat="digits" maxLength={STORE_PAYMENT_FIELD_LIMITS.organizationIdDigits} autoComplete="off" />
-            <FormTextField control={control} id="txtPaymentOrgKey" name="orgKey" label="Merchant Key" type="password" placeholder="Enter merchant key" hint={setting.hasKey ? 'Leave empty to keep the saved key.' : 'Paste the key the provider gave the parish.'} maxLength={STORE_PAYMENT_FIELD_LIMITS.orgKey} autoComplete="new-password" />
-            <Row gap={2}><FormSwitch control={control} id="chkPaymentAccountActive" name="isActive" label="Account Active" /><InfoTip text="The account is switched on." /></Row>
-            <Row gap={2}><FormSwitch control={control} id="chkPaymentCardEnabled" name="isCardEnabled" label="Card Enabled" /><InfoTip text="The account takes card payments." /></Row>
-          </FormGrid>
         </Stack>
       </FormSection>
       <Show when={canWrite}>

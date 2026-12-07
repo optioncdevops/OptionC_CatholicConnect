@@ -204,6 +204,12 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.OrganizationProfile
         /// <summary>The currency is not an active currency.</summary>
         CurrencyInvalid = -7,
 
+        /// <summary>A United States zip code is not 5 digits or 5 digits, a hyphen and 4 digits.</summary>
+        ZipInvalid = -8,
+
+        /// <summary>The zip code belongs to another state than the one chosen.</summary>
+        ZipNotInState = -9,
+
         /// <summary>The profile was saved.</summary>
         Done = 1
     }

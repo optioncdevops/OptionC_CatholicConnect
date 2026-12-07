@@ -34,6 +34,12 @@ export const DONATION_TYPE_IDS = Object.freeze({ cash: '1', gift: '2', check: '3
 
 /** The texts of the forms: the API's own texts, Title Case sentences that name the field. */
 export const DONATION_MESSAGES = Object.freeze({
+  /** The question of the Void / Refund dialog (the full amount only: there are no partial refunds). */
+  reversalQuestion: 'Are You Sure To Reverse The Full Amount Of This Payment?',
+  /** Shown when the API allows neither a void nor a refund (already reversed, or not yet settled for a refund). */
+  reversalNotAvailable: 'This Payment Cannot Be Voided Or Refunded Now.',
+  /** Shown when another request is voiding or refunding the payment now (the server holds the claim, script 068). */
+  reversalInProgress: 'A Void Or Refund Of This Payment Is Already In Progress.',
   donorTypeInvalid: 'Select A Valid Donor Type.',
   donorRequired: 'Donor Is Required.',
   groupRequired: 'Group Is Required.',

@@ -24,8 +24,8 @@ export const emptyResetPassword = (): ResetPasswordFormValues => ({ newPassword:
 /** A new change password form. */
 export const emptyChangePassword = (): ChangePasswordFormValues => ({ currentPassword: '', newPassword: '', confirmPassword: '' })
 
-/** The body of a reset: the token of the link and the new password exactly as typed (a password is never trimmed). */
+/** The body of a reset: the token of the link and the new password as the form validated it (the schema trims the spaces around a password, as at sign-in). */
 export const toResetInput = (token: string, values: ResetPasswordFormValues): ResetPasswordInput => ({ token, newPassword: values.newPassword })
 
-/** The body of a change: the two passwords exactly as typed (the confirmation stays in the form). */
+/** The body of a change: the two passwords as the form validated them, spaces around them already trimmed (the confirmation stays in the form). */
 export const toChangePasswordInput = (values: ChangePasswordFormValues): ChangePasswordInput => ({ currentPassword: values.currentPassword, newPassword: values.newPassword })

@@ -26,7 +26,6 @@ namespace CatholicConnect.Donor.API
             services.AddScoped<IPasswordResetRepository, PasswordResetRepository>();
             services.AddScoped<IRegistrationRepository, RegistrationRepository>();
             services.AddScoped<ILookupRepository, LookupRepository>();
-            services.AddScoped<IOrganizationRepository, OrganizationRepository>();
             services.AddScoped<IProfileRepository, ProfileRepository>();
             services.AddScoped<IGroupRepository, GroupRepository>();
             services.AddScoped<IMembershipRepository, MembershipRepository>();
@@ -63,7 +62,6 @@ namespace CatholicConnect.Donor.API
             services.AddScoped<IPasswordResetService, PasswordResetService>();
             services.AddScoped<IRegistrationService, RegistrationService>();
             services.AddScoped<ILookupService, LookupService>();
-            services.AddScoped<IOrganizationService, OrganizationService>();
             services.AddScoped<IProfileService, ProfileService>();
             services.AddScoped<IGroupService, GroupService>();
             services.AddScoped<IMembershipService, MembershipService>();
@@ -109,11 +107,12 @@ namespace CatholicConnect.Donor.API
             services.AddScoped<DonorRoleAccessFilter>();
             services.Configure<MvcOptions>(options => options.Filters.AddService<DonorRoleAccessFilter>());
 
-            // Payment gateway: MattMoney:Enabled picks MattMoneyPaymentGateway (a typed HttpClient on MattMoney:BaseUrl with MattMoney:TimeoutSeconds;
-            // every MattMoney setting and the callback secret are checked here, so a half-configured API does not start), else PaymentGateway:Provider
-            // must be Stub (StubPaymentGateway: tests, e2e, Development). Secrets (callback secret, AppKey, PlatformKey, OrgKeyEncryptionKey) come from
-            // the user-secrets (Development) or the environment, never a committed file; the signature of the provider's callbacks is checked
-            // before their body is bound
+            // Payment gateway (contract v3, MattMoney's partner token API): MattMoney:Enabled picks MattMoneyPaymentGateway (a typed HttpClient on
+            // MattMoney:BaseUrl with MattMoney:TimeoutSeconds; every MattMoney setting and the webhook path key are checked here, so a half-configured
+            // API does not start), else PaymentGateway:Provider must be Stub (StubPaymentGateway: tests, e2e, Development). Secrets
+            // (OrgKeyEncryptionKey, WebhookPathKey) come from the user-secrets (Development) or the environment, never a committed file. The OrgKey and AppKey of each organisation
+            // are entered in the Acutis portal (Edit Organization > Payment Settings, owner decision 2026-12-01) and stored encrypted in dbo.OrganizationPayment under the same
+            // OrgKeyEncryptionKey, which the ParishAcutis API must therefore hold too; Donor only reads them
             services.Configure<PaymentGatewaySetting>(configuration.GetSection(PaymentGatewaySetting.SectionName));
             services.Configure<MattMoneySetting>(configuration.GetSection(MattMoneySetting.SectionName));
             services.Configure<RecurringChargeSetting>(configuration.GetSection(RecurringChargeSetting.SectionName));
@@ -123,8 +122,7 @@ namespace CatholicConnect.Donor.API
             if (mattMoney.Enabled)
             {
                 bool baseValid = Uri.TryCreate(mattMoney.BaseUrl, UriKind.Absolute, out var baseUri) && (baseUri.Scheme == Uri.UriSchemeHttps || (baseUri.Scheme == Uri.UriSchemeHttp && baseUri.IsLoopback));
-                bool returnValid = Uri.TryCreate(mattMoney.ReturnUrl, UriKind.Absolute, out var returnUri) && (returnUri.Scheme == Uri.UriSchemeHttps || (returnUri.Scheme == Uri.UriSchemeHttp && returnUri.IsLoopback));
-                if (!baseValid || !returnValid || string.IsNullOrWhiteSpace(mattMoney.AppKey) || string.IsNullOrWhiteSpace(mattMoney.PlatformKey) || mattMoney.OrgKeyEncryptionKey.Length < MattMoneySetting.EncryptionKeyMinLength || mattMoney.OrgKeyEncryptionKey.Length > PaymentLimits.EncryptionKeyMaxLength || gateway.CallbackSecret.Length < PaymentGatewaySetting.CallbackSecretMinLength || mattMoney.TimeoutSeconds <= 0)
+                if (!baseValid || mattMoney.OrgKeyEncryptionKey.Length < MattMoneySetting.EncryptionKeyMinLength || mattMoney.OrgKeyEncryptionKey.Length > PaymentLimits.EncryptionKeyMaxLength || gateway.WebhookPathKey.Length < PaymentLimits.WebhookPathKeyMinLength || mattMoney.TimeoutSeconds <= 0)
                 {
                     throw new InvalidOperationException(DonorMessages.MattMoneySettingsInvalid);
                 }
@@ -146,16 +144,14 @@ namespace CatholicConnect.Donor.API
             }
 
             services.AddScoped<IPaymentProviderRepository, PaymentProviderRepository>();
-            services.AddScoped<IPaymentAccountService, PaymentAccountService>();
+            services.AddScoped<IPaymentMethodRepository, PaymentMethodRepository>();
+            services.AddScoped<IPaymentMethodService, PaymentMethodService>();
             services.AddScoped<IRecurringChargeService, RecurringChargeService>();
             if (mattMoney.Enabled)
             {
                 // The daily job of the automatic instalments (RecurringCharge) charges through MattMoney only: with the stub it is never registered
                 services.AddHostedService<RecurringChargeJob>();
             }
-
-            services.AddScoped<PaymentSignatureFilter>();
-            services.Configure<MvcOptions>(options => options.Filters.AddService<PaymentSignatureFilter>());
 
             // Shared library of the Event and Donor services (CatholicConnect.EDCommon): its repositories and services
             services.AddEDCommonSetup();
@@ -173,7 +169,7 @@ namespace CatholicConnect.Donor.API
             services.Configure<PasswordResetSetting>(configuration.GetSection(PasswordResetSetting.SectionName));
 
             // Uploaded files (ApplicationFilePath:Doc_BasePath): donor photos (DonorProfile/) and organisation logos (OrganizationLogo/, also served to donors by Subscription/GetLogo) and event images (EventImage/)
-            services.AddFileHandlerSetup(configuration);
+            services.AddFileHandlerSetup(configuration, FilePortalFolder.Donor);
 
             // Import Donors workbooks (BSoft.XlsxForge through IExcelWorkbookService): the template is built and the upload read in memory, never stored
             services.AddExcelWorkbookSetup();

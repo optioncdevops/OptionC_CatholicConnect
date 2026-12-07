@@ -40,6 +40,7 @@ const COLS = {
   'kpi-5': 'grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5',
   'kpi-6': 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 2xl:grid-cols-6',
   '2-1': 'grid-cols-1 lg:grid-cols-3 [&>:first-child]:lg:col-span-2',
+  '1-2': 'grid-cols-1 lg:grid-cols-3 [&>:last-child]:lg:col-span-2',
 }
 
 /** Responsive grid: `cols` is the column count from a large screen up; it collapses on a phone. */
@@ -104,9 +105,9 @@ export function FilterBar({ cols = 3, children }: { cols?: 3 | 4; children?: Rea
   return <div className={`grid grid-cols-1 items-end gap-3 md:grid-cols-2 ${cols === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>{children}</div>
 }
 
-/** A button or a short note in a `FilterBar` cell, as high as a field (36 px) and lifted by the line every field reserves for its message (26 px), so it lines up with the input boxes beside it. */
+/** A button or a short note in a `FilterBar` cell, as high as a field (36 px) and lifted by the line every field reserves for its message (22 px: the 6 px gap and the 16 px line), so it lines up with the input boxes beside it. */
 export function FilterAction({ children }: { children?: ReactNode }) {
-  return <div className="mb-6.5 flex h-9 items-center gap-2">{children}</div>
+  return <div className="mb-5.5 flex h-9 items-center gap-2">{children}</div>
 }
 
 /** A centred column of a readable width for a short page (a sign-in form, a confirmation): the content never stretches across a wide screen. */

@@ -1,10 +1,9 @@
-import { Building2, Church, Home, Landmark, Network, School, UserRound, Users, UsersRound } from '@app/components/icons/fontAwesome'
+import { Building2, Church, Home, Landmark, Network, School, Users, UsersRound } from '@app/components/icons/fontAwesome'
 import type { AppIconComponent } from '@app/components/icons/fontAwesome'
-import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Fact, Grid, Row, Show, Stack, Text } from '@app/components/layout'
 import { CatholicContentWidget, catholicContentWidgetEnabled } from '@app/components/integrations'
-import { Alert, Avatar, Button, Icon, PageSpinner } from '@app/components/ui'
+import { Alert, Avatar, Icon, PageSpinner } from '@app/components/ui'
 import { Card, CardCell, CardGrid, CardLink, KpiCard, PageToolbar } from '@app/components/workspace'
 import { usePageTitle } from '@app/hooks/usePageTitle'
 import { formatDate, formatLongDate, todayIsoDate } from '@app/utilities/dateFormat'
@@ -21,19 +20,14 @@ const PAGE_TITLE = 'Dashboard'
 const TILE_ICONS: Readonly<Record<number, AppIconComponent>> = { 34: Church, 5: Home, 6: Users, 40: Landmark, 42: UsersRound, 43: Network, 100: School }
 
 /**
- * The dashboard of the Parish app (legacy `dashboard`, P76), in the same card language as the Diocese dashboard: a light title row (the date, the parish name, My Profile), one
+ * The dashboard of the Parish app (legacy `dashboard`, P76), in the same card language as the Diocese dashboard: a light title row (the date and the parish name; My Profile is in the header's account menu), one
  * card per figure the role may read (each opens its page), the parish details card, the banners and the latest announcements, current connect cards, councils, associations and
  * institutions as cards of equal height. The server sends only the sections the role may read; the Saint of the Day comes from the Catholic Content widget (full width under the figures, only in a build with the widget key); the gospel is deferred (P9).
  */
 export default function DashboardPage() {
   //#region Hooks
   usePageTitle(PAGE_TITLE)
-  const navigate = useNavigate()
   const dashboard = useDashboard()
-  //#endregion
-
-  //#region Handlers
-  const openProfile = () => { void navigate('/profile') }
   //#endregion
 
   //#region Render
@@ -49,7 +43,6 @@ export default function DashboardPage() {
         id="txtPageTitle"
         caption={formatLongDate(todayIsoDate())}
         title={parish.parishName}
-        actions={<Button id="btnMyProfile" variant="outline" startIcon={<Icon as={UserRound} />} onClick={openProfile}>My Profile</Button>}
       />
       <CardGrid>
         {figures.map((figure) => (
@@ -83,9 +76,9 @@ export default function DashboardPage() {
                 {parishFacts(parish).map((fact) => <Fact key={fact.id} id={fact.id} label={fact.label} value={fact.value} />)}
               </Grid>
               <Grid cols={4}>
-                <Fact id="txtDashboardPastor" label="Parish Pastor" value={parish.pastorName ?? undefined} />
-                <Fact id="txtDashboardPastorEmail" label="Pastor Email" value={parish.pastorEmail ?? undefined} />
-                <Fact id="txtDashboardPastorPhone" label="Pastor Phone" value={parish.pastorMobile ?? undefined} />
+                <Fact id="txtDashboardPastor" label="Parish Priest" value={parish.pastorName ?? undefined} />
+                <Fact id="txtDashboardPastorEmail" label="Parish Priest Email" value={parish.pastorEmail ?? undefined} />
+                <Fact id="txtDashboardPastorPhone" label="Parish Priest Phone" value={parish.pastorMobile ?? undefined} />
               </Grid>
             </Stack>
           </Card>

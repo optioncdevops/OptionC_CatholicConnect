@@ -358,6 +358,7 @@ $pass = New-Password
 $callbackSecret = New-Secret
 $passPhrase = New-Secret
 $merchantKey = "mk-$tag-$(New-Secret)"
+$webhookKey = New-Secret
 $marker = "Processor${tag}Text"
 $mail = @{ admin = "$tag.admin$domain"; pastor = "$tag.pastor$domain"; staff = "$tag.staff$domain"; member = "$tag.member$domain"; none = "$tag.none$domain"; assoc = "$tag.assoc$domain"; admin2 = "$tag.admin2$domain"; payonly = "$tag.payonly$domain"; ret121 = "$tag.ret121$domain" }
 $BaseUrl = ''
@@ -452,8 +453,8 @@ SELECT CONCAT(@ParishId, '|', @Parish2Id, '|', (SELECT Id FROM dbo.UserDetails W
     foreach ($who in @('admin', 'staff', 'member', 'none')) { $r["${who}Queue"] = (Invoke-Api $BaseUrl 'GET' 'StorePaymentOffice' 'GetPayments' $null $tokens[$who] '?pageNumber=1&pageSize=5').Status }
     foreach ($who in @('admin', 'pastor', 'payonly')) { $r["${who}Save"] = (Send-PaySettings $tokens[$who] $false).Status }
     foreach ($who in @('staff', 'ret121', 'member', 'none')) { $r["${who}Save"] = (Send-PaySettings $tokens[$who] $false).Status }
-    $r.staffAccount = (Invoke-Api $BaseUrl 'POST' 'StorePaymentOffice' 'SavePaymentAccount' @{ providerOrganizationId = 1; isActive = $true; isCardEnabled = $true } $staff).Status
-    $r.memberAccount = (Invoke-Api $BaseUrl 'POST' 'StorePaymentOffice' 'SavePaymentAccount' @{ providerOrganizationId = 1; isActive = $true; isCardEnabled = $true } $member).Status
+    $r.staffAccount = (Invoke-Api $BaseUrl 'POST' 'StorePaymentOffice' 'SavePaymentAccount' @{ providerOrganizationId = 1; isCardEnabled = $true; isAchEnabled = $false } $staff).Status
+    $r.memberAccount = (Invoke-Api $BaseUrl 'POST' 'StorePaymentOffice' 'SavePaymentAccount' @{ providerOrganizationId = 1; isCardEnabled = $true; isAchEnabled = $false } $member).Status
     $r.memberPayment = (Get-Payment $member 1).Status
     $r.memberReport = (Invoke-Api $BaseUrl 'GET' 'StorePaymentOffice' 'GetPaymentReport' $null $member).Status
     $r.nonePay = (Send-Start $none 1).Status
@@ -476,20 +477,25 @@ SELECT CONCAT(@ParishId, '|', @Parish2Id, '|', (SELECT Id FROM dbo.UserDetails W
     Add-Compare 'E20-04' 'Settings validation: a hold of 4 or 241 minutes is 400; turning online payment on without a merchant account is refused (422, -47, the not available message) and nothing is saved' 'hold4 400; hold241 400; noAccount 422 Online Payment Is Not Available At The Moment.; stillOff False' (Join-Result $r)
     #endregion
 
-    #region E20-05 merchant account
+    #region E20-05 MattMoney settings of the parish (a copy of Donor's Payment Settings, script 670)
     $r = [ordered]@{}
-    $s1 = Invoke-Api $BaseUrl 'POST' 'StorePaymentOffice' 'SavePaymentAccount' @{ providerOrganizationId = 501; orgKey = $merchantKey; isActive = $false; isCardEnabled = $true } $admin
-    $r.saveInactive = "$($s1.Status) $($s1.Message) hasKey $($s1.Data.hasKey)"
+    $appKey = "ak-$tag-$(New-Secret)"
+    $s1 = Invoke-Api $BaseUrl 'POST' 'StorePaymentOffice' 'SavePaymentAccount' @{ providerOrganizationId = 501; orgKey = $merchantKey; isCardEnabled = $true; isAchEnabled = $false } $admin
+    $r.saveOrgKeyOnly = "$($s1.Status) $($s1.Message) org $($s1.Data.hasOrgKey) app $($s1.Data.hasAppKey) canPay $($s1.Data.canPay)"
     $on = Send-PaySettings $admin $true
-    $r.onInactive = "$($on.Status)"
-    $s2 = Invoke-Api $BaseUrl 'POST' 'StorePaymentOffice' 'SavePaymentAccount' @{ providerOrganizationId = 501; isActive = $true; isCardEnabled = $true } $pastor
-    $r.activateKeepsKey = "$($s2.Status) hasKey $($s2.Data.hasKey)"
-    $g = Invoke-Api $BaseUrl 'GET' 'StorePaymentOffice' 'GetPaymentSettings' $null $staff
-    $r.read = "$($g.Status) account $($g.Data.hasAccount) key $($g.Data.hasKey) active $($g.Data.isActive) card $($g.Data.isCardEnabled) org $($g.Data.providerOrganizationId) canPay $($g.Data.canPay)"
-    $r.keyNeverAnswered = "echoed $(@($rawAnswers | Where-Object { $_ -like "*$merchantKey*" }).Count)"
-    $r.keyEncrypted = Get-Scalar "SELECT CONCAT(CASE WHEN DATALENGTH(OrgKeyEncrypted) > 0 THEN '1' ELSE '0' END, '/', CASE WHEN CHARINDEX(CAST(N'$merchantKey' AS varbinary(max)), CAST(OrgKeyEncrypted AS varbinary(max))) > 0 OR CHARINDEX(CAST('$merchantKey' AS varbinary(max)), CAST(OrgKeyEncrypted AS varbinary(max))) > 0 THEN 'plain' ELSE 'encrypted' END) FROM Parish.StorePaymentAccount WHERE ParishId = $parishId"
+    $r.onWithoutAppKey = "$($on.Status)"
+    $bad = Invoke-Api $BaseUrl 'POST' 'StorePaymentOffice' 'SavePaymentAccount' @{ providerOrganizationId = 501; orgKey = "INVALID-$tag"; isCardEnabled = $true; isAchEnabled = $false } $admin
+    $r.keyRefused = "$($bad.Status) $($bad.Message)"
+    $s2 = Invoke-Api $BaseUrl 'POST' 'StorePaymentOffice' 'SavePaymentAccount' @{ providerOrganizationId = 501; appKey = $appKey; isCardEnabled = $true; isAchEnabled = $true } $pastor
+    $r.appKeyKeepsOrgKey = "$($s2.Status) org $($s2.Data.hasOrgKey) app $($s2.Data.hasAppKey) canPay $($s2.Data.canPay)"
+    $g = Invoke-Api $BaseUrl 'GET' 'StorePaymentOffice' 'GetPaymentAccount' $null $staff
+    $r.read = "$($g.Status) org $($g.Data.providerOrganizationId) hasOrgKey $($g.Data.hasOrgKey) hasAppKey $($g.Data.hasAppKey) card $($g.Data.isCardEnabled) ach $($g.Data.isAchEnabled)"
+    $r.longKey = (Invoke-Api $BaseUrl 'POST' 'StorePaymentOffice' 'SavePaymentAccount' @{ providerOrganizationId = 501; appKey = ('k' * 65); isCardEnabled = $true; isAchEnabled = $false } $admin).Status
+    $r.noOrganization = (Invoke-Api $BaseUrl 'POST' 'StorePaymentOffice' 'SavePaymentAccount' @{ providerOrganizationId = 0; isCardEnabled = $true; isAchEnabled = $false } $admin).Status
+    $r.keysNeverAnswered = "echoed $(@($rawAnswers | Where-Object { $_ -like "*$merchantKey*" -or $_ -like "*$appKey*" }).Count)"
+    $r.keysEncrypted = Get-Scalar "SELECT CONCAT(CASE WHEN DATALENGTH(OrgKeyEncrypted) > 0 AND DATALENGTH(AppKeyEncrypted) > 0 THEN '1' ELSE '0' END, '/', CASE WHEN CHARINDEX(CAST(N'$merchantKey' AS varbinary(max)), CAST(OrgKeyEncrypted AS varbinary(max))) > 0 OR CHARINDEX(CAST('$merchantKey' AS varbinary(max)), CAST(OrgKeyEncrypted AS varbinary(max))) > 0 OR CHARINDEX(CAST('$appKey' AS varbinary(max)), CAST(AppKeyEncrypted AS varbinary(max))) > 0 THEN 'plain' ELSE 'encrypted' END) FROM Parish.StorePaymentAccount WHERE ParishId = $parishId"
     $r.noOtherAccount = Get-Scalar "SELECT COUNT(*) FROM Parish.StorePaymentAccount WHERE ParishId <> $parishId AND CreatedBy IN (SELECT Id FROM dbo.UserDetails WHERE Email LIKE N'$tag.%')"
-    Add-Compare 'E20-05' 'The merchant account: the Admin saves it inactive with a key (200, hasKey True); switching online payment on is still refused (422); the pastor activates it without sending the key and the key is kept; the answers never hold the key (0 echoes in every answer so far), the database holds it encrypted (not as plain text); no other parish got an account' "saveInactive 200 Updated Successfully. hasKey True; onInactive 422; activateKeepsKey 200 hasKey True; read 200 account True key True active True card True org 501 canPay False; keyNeverAnswered echoed 0; keyEncrypted 1/encrypted; noOtherAccount 0" (Join-Result $r)
+    Add-Compare 'E20-05' 'The MattMoney settings (a copy of Donor): the Admin saves the id and the Organization Key (checked with MattMoney, the Fake accepts it): 200, org key saved, no application key, cannot pay; switching online payment on is refused (422, no application key); a key the Fake refuses (INVALID...) is 422 and saves nothing; the pastor saves the Application Key and both methods without sending the Organization Key and it is kept (can pay); the settings read back only flags; an application key of 65 characters and an id of 0 are 400; the answers never hold a key, the database holds both keys encrypted, no other parish got an account' "saveOrgKeyOnly 200 Updated successfully. org True app False canPay False; onWithoutAppKey 422; keyRefused 422 The Organization Key Was Not Accepted By MattMoney.; appKeyKeepsOrgKey 200 org True app True canPay True; read 200 org 501 hasOrgKey True hasAppKey True card True ach True; longKey 400; noOrganization 400; keysNeverAnswered echoed 0; keysEncrypted 1/encrypted; noOtherAccount 0" (Join-Result $r)
     #endregion
 
     #region E20-06 online payment off
@@ -510,7 +516,7 @@ SELECT CONCAT(@ParishId, '|', @Parish2Id, '|', (SELECT Id FROM dbo.UserDetails W
     $on = Send-PaySettings $admin $true $false 30
     $o = Invoke-Api $BaseUrl 'GET' 'StoreShop' 'GetShopOptions' $null $member
     $g = Invoke-Api $BaseUrl 'GET' 'StorePaymentOffice' 'GetPaymentSettings' $null $admin
-    Add-Compare 'E20-07' 'Online payment on: the Admin saves it (200); the settings answer canPay True; the member options show onlinePaymentAvailable True, pay at pickup False (online-only), hold 30' '200 Updated Successfully.; canPay True; shop available True pickup False hold 30' "$($on.Status) $($on.Message); canPay $($g.Data.canPay); shop available $($o.Data.onlinePaymentAvailable) pickup $($o.Data.allowPayAtPickup) hold $($o.Data.paymentHoldMinutes)"
+    Add-Compare 'E20-07' 'Online payment on: the Admin saves it (200); the settings answer canPay True; the member options show onlinePaymentAvailable True, pay at pickup False (online-only), hold 30' '200 Updated successfully.; canPay True; shop available True pickup False hold 30' "$($on.Status) $($on.Message); canPay $($g.Data.canPay); shop available $($o.Data.onlinePaymentAvailable) pickup $($o.Data.allowPayAtPickup) hold $($o.Data.paymentHoldMinutes)"
     #endregion
 
     #region E20-08 place a pickup order with online payment
@@ -603,7 +609,7 @@ SELECT CONCAT(@ParishId, '|', @Parish2Id, '|', (SELECT Id FROM dbo.UserDetails W
     $r.statusNine = (Send-Raw $badStatus (Get-Hmac $badStatus)).Status
     $zeroId = New-CallbackBody 0 3
     $r.paymentZero = (Send-Raw $zeroId (Get-Hmac $zeroId)).Status
-    Add-Compare 'E20-18' 'Callback values: a signed callback for an unknown payment id is 404 and stores nothing; another provider reference than the one the attempt has is refused (409, the not accepted message) and the order is unchanged; a missing reference (unsigned 401, signed 400), a status of 9 and payment id 0 are 400' 'unknown 404 Payment Not Found. stored 0; otherReference 409 The Callback Is Not Accepted. attempt 3/0/0 order 12|2|1|0.00; noReference 401; noReferenceSigned 400 Invalid Request.; statusNine 400; paymentZero 400' (Join-Result $r)
+    Add-Compare 'E20-18' 'Callback values: a signed callback for an unknown payment id is 404 and stores nothing; another provider reference than the one the attempt has is refused (409, the not accepted message) and the order is unchanged; a missing reference (unsigned 401, signed 400), a status of 9 and payment id 0 are 400' 'unknown 404 Payment Not Found. stored 0; otherReference 409 The Callback Is Not Accepted. attempt 3/0/0 order 12|2|1|0.00; noReference 401; noReferenceSigned 400 Invalid request.; statusNine 400; paymentZero 400' (Join-Result $r)
     #endregion
 
     #region E20-19 wrong amount
@@ -913,6 +919,107 @@ SELECT CONCAT(@ParishId, '|', @Parish2Id, '|', (SELECT Id FROM dbo.UserDetails W
     Add-Compare 'E20-48' 'A provider that is down: the cancel of a paid order is 200 and its refund stays Sent (2) for the job to send again; Start Payment answers 503 The Payment Provider Is Not Available. Please Try Again Later., the attempt is Failed with code 2 (Provider Start Failed) and the order stays Awaiting Payment (12)' "cancel 200; refunds 1/2/2.20; start 503 The Payment Provider Is Not Available. Please Try Again Later.; attempt 5/2; order 12/0" (Join-Result $r)
     #endregion
 
+    #region E20-51 to E20-55 Pay Order (the card or bank account typed on the checkout, MattMoney partner token API, Fake gateway) and the MattMoney webhook (2026-12-01, scripts 638 to 640)
+    Start-Api @{ StorePayment__WebhookPathKey = $webhookKey }
+    $cardGood = '4111111111111111'; $cardDeclined = '4000000000000099'; $routing = '021000021'; $account = '123456789'
+    function New-PayBody([long]$orderId, [string]$key, [int]$method = 1, [string]$number = '4111111111111111')
+    {
+        $body = @{ orderId = $orderId; idempotencyKey = $key; methodType = $method; holderFirstName = 'Mary'; holderLastName = "O'Smith-Jones"; amount = 0.01 }
+        if ($method -eq 1) { $body['cardType'] = 4; $body['cardNumber'] = $number; $body['expirationMonth'] = 12; $body['expirationYear'] = 2030; $body['cvv'] = '123' }
+        else { $body['achHolderType'] = 0; $body['routingNumber'] = '021000021'; $body['accountNumber'] = '123456789' }
+        return $body
+    }
+    function Send-Pay([string]$token, $body) { return Invoke-Api $BaseUrl 'POST' 'StoreShop' 'PayOrder' $body $token }
+    function New-PlacedOrder { Set-Cart $member $card 1 | Out-Null; return [long](Send-Place $member 2).Data.orderId }
+    function Send-Webhook([string]$key, $fields)
+    {
+        $uri = "$BaseUrl/api/v1/StorePaymentWebhook/Webhook" + $(if ($key) { "?key=$key" } else { '' })
+        return Invoke-Web @{ Uri = $uri; Method = 'POST'; UseBasicParsing = $true; Body = [Text.Encoding]::UTF8.GetBytes(($fields | ConvertTo-Json -Compress)); ContentType = 'application/json' } 'POST'
+    }
+    function Get-PayRow([long]$orderId) { return Get-Scalar "SELECT TOP 1 CONCAT(Status, '|', ISNULL(MethodType, 0), '|', ISNULL(Last4, '-'), '|', ISNULL(Token, '-'), '|', CASE WHEN ProviderFuzeId IS NULL THEN 'nofuze' ELSE 'fuze' END, '|', ISNULL(GatewayReference, '-')) FROM Parish.StorePaymentAttempt WHERE OrderId = $orderId ORDER BY Id DESC" }
+    function Get-OrderPaid([long]$orderId) { return Get-Scalar "SELECT CONCAT(Status, '|', PaymentStatus) FROM Parish.StoreOrder WHERE Id = $orderId" }
+
+    #region E20-51 a card is charged and the order is paid
+    $order1 = New-PlacedOrder
+    $pay1 = Send-Pay $member (New-PayBody $order1 (New-Key))
+    $attempt1 = [int](Get-Scalar "SELECT TOP 1 Id FROM Parish.StorePaymentAttempt WHERE OrderId = $order1 ORDER BY Id DESC")
+    $r = [ordered]@{}
+    $r.pay = "$($pay1.Status) $($pay1.Message)"
+    $r.row = Get-PayRow $order1
+    $r.order = Get-OrderPaid $order1
+    $r.amount = Get-Scalar "SELECT CASE WHEN a.Amount = o.Total THEN 'stored total' ELSE 'other amount' END FROM Parish.StorePaymentAttempt AS a INNER JOIN Parish.StoreOrder AS o ON o.Id = a.OrderId WHERE a.Id = $attempt1"
+    $paid1 = Send-Pay $member (New-PayBody $order1 (New-Key))
+    $r.again = "$($paid1.Status) $($paid1.Message)"
+    Add-Compare 'E20-51' 'Pay Order with a valid Visa: 200 Payment Completed Successfully.; the attempt is Paid (4) with method 1, the last 4 digits only, the Fake token and a fuze id and the reference FAKE-id; the order is New with payment Paid; the amount is the stored order total, not the 0.01 of the request; a second Pay Order of the paid order is 409 This Order Is Not Waiting For A Payment Right Now.' "pay 200 Payment Completed Successfully.; row 4|1|1111|FAKE-OK|fuze|FAKE-$attempt1; order 1|2; amount stored total; again 409 This Order Is Not Waiting For A Payment Right Now." (Join-Result $r)
+    #endregion
+
+    #region E20-52 a declined card closes the attempt and the member can try again
+    $order2 = New-PlacedOrder
+    $bad = Send-Pay $member (New-PayBody $order2 (New-Key) 1 $cardDeclined)
+    $r = [ordered]@{}
+    $r.declined = "$($bad.Status) $($bad.Message)"
+    $r.row = (Get-Scalar "SELECT TOP 1 CONCAT(Status, '/', ISNULL(FailureCode, 0)) FROM Parish.StorePaymentAttempt WHERE OrderId = $order2 ORDER BY Id DESC")
+    $r.order = Get-OrderPaid $order2
+    $retry = Send-Pay $member (New-PayBody $order2 (New-Key))
+    $r.retry = "$($retry.Status) $($retry.Message)"
+    $r.after = Get-OrderPaid $order2
+    Add-Compare 'E20-52' 'A declined card (the Fake declines a number ending 0099): 422 Declined By The Payment Provider.; the attempt is Failed (5) with code 1 and the order stays Awaiting Payment (12|1); a new try with a good card is 200 and the order is paid' "declined 422 Declined By The Payment Provider.; row 5/1; order 12|1; retry 200 Payment Completed Successfully.; after 1|2" (Join-Result $r)
+    #endregion
+
+    #region E20-53 an eCheck is Processing until the MattMoney webhook settles it
+    $order3 = New-PlacedOrder
+    $ach = Send-Pay $member (New-PayBody $order3 (New-Key) 2)
+    $attempt3 = [int](Get-Scalar "SELECT TOP 1 Id FROM Parish.StorePaymentAttempt WHERE OrderId = $order3 ORDER BY Id DESC")
+    $ref3 = "FAKE-$attempt3"
+    $hook = @{ TransRefID = $ref3; Custom1 = $merchantKey; Transaction_Type = 1; Transaction_Data_Type = 1; ACH_Transaction_Status = 3 }
+    $r = [ordered]@{}
+    $r.pay = "$($ach.Status) $($ach.Message)"
+    $r.row = Get-PayRow $order3
+    $r.order = Get-OrderPaid $order3
+    $r.wrongKey = (Send-Webhook ('x' * 40) $hook).Status
+    $r.noKey = (Send-Webhook '' $hook).Status
+    $otherOrgHook = @{ TransRefID = $ref3; Custom1 = 'another-organization-key'; Transaction_Type = 1; Transaction_Data_Type = 1; ACH_Transaction_Status = 3 }
+    $r.otherOrg = (Send-Webhook $webhookKey $otherOrgHook).Status
+    $r.unknown = (Send-Webhook $webhookKey @{ TransRefID = 'NO-SUCH-REF'; Custom1 = $merchantKey; Transaction_Type = 1; ACH_Transaction_Status = 3 }).Status
+    $r.noRef = (Send-Webhook $webhookKey @{ Custom1 = $merchantKey }).Status
+    $r.stillOrder = Get-OrderPaid $order3
+    $funded = Send-Webhook $webhookKey $hook
+    $r.funded = "$($funded.Status) $($funded.Message)"
+    $r.paidRow = Get-PayRow $order3
+    $r.paidOrder = Get-OrderPaid $order3
+    $replay = Send-Webhook $webhookKey $hook
+    $r.replay = "$($replay.Status) $($replay.Message)"
+    Add-Compare 'E20-53' 'Pay Order with a bank account: 200 Payment Is Being Processed., the attempt is Processing (3) with method 2 and the last 4 digits of the account, the order still waits (12|1); the webhook is refused with a wrong key (404), no key (404), another organization key (403), no reference (422) and answers 503 for an unknown reference; the Funded webhook (ACH status 3 with the organization key) is 200 Callback Applied Successfully., the attempt is Paid and the order paid (1|2); the same webhook again is 200 Callback Already Received.' "pay 200 Payment Is Being Processed.; row 3|2|6789|FAKE-OK|fuze|$ref3; order 12|1; wrongKey 404; noKey 404; otherOrg 403; unknown 503; noRef 422; stillOrder 12|1; funded 200 Callback Applied Successfully.; paidRow 4|2|6789|FAKE-OK|fuze|$ref3; paidOrder 1|2; replay 200 Callback Already Received." (Join-Result $r)
+    #endregion
+
+    #region E20-54 Pay Order validation and access
+    $order4 = New-PlacedOrder
+    $r = [ordered]@{}
+    $badNumber = Send-Pay $member (New-PayBody $order4 (New-Key) 1 '4111111111111112')
+    $r.luhn = $badNumber.Status
+    $noKey = New-PayBody $order4 ''; $r.noKey = (Send-Pay $member $noKey).Status
+    $badMethod = New-PayBody $order4 (New-Key) 1; $badMethod['methodType'] = 9; $r.method = (Send-Pay $member $badMethod).Status
+    $expired = New-PayBody $order4 (New-Key); $expired['expirationYear'] = 2020; $r.expired = (Send-Pay $member $expired).Status
+    $r.noToken = (Send-Pay '' (New-PayBody $order4 (New-Key))).Status
+    $r.noRoute = (Send-Pay $none (New-PayBody $order4 (New-Key))).Status
+    $r.attempts = Get-Scalar "SELECT COUNT(*) FROM Parish.StorePaymentAttempt WHERE OrderId = $order4"
+    Send-MemberCancel $member $order4 | Out-Null
+    Add-Compare 'E20-54' 'Pay Order refuses a card number that fails the Luhn check, a missing submission key, a method that is not 1 or 2 and an expired card (400); no token is 401, a user without the shopping right 403; none of them opens a payment attempt (0)' 'luhn 400; noKey 400; method 400; expired 400; noToken 401; noRoute 403; attempts 0' (Join-Result $r)
+    #endregion
+
+    #region E20-55 no card or bank number is stored or logged
+    $logText = ''
+    foreach ($file in $apiFiles) { if (Test-Path $file) { $logText += Read-SharedText $file } }
+    $answersText = ($rawAnswers -join "`n")
+    $r = [ordered]@{}
+    $numbers = @($cardGood, $cardDeclined, $routing, $account, $webhookKey)
+    $r.inLog = @($numbers | Where-Object { $logText.Contains($_) }).Count
+    $r.inAnswers = @(@($cardGood, $cardDeclined, $routing, $account, $webhookKey) | Where-Object { $answersText.Contains($_) }).Count
+    $r.inDatabase = Get-Scalar "SELECT COUNT(*) FROM Parish.StorePaymentAttempt WHERE ParishId = $parishId AND (Token LIKE N'%$cardGood%' OR Token LIKE N'%$account%' OR Last4 NOT LIKE N'[0-9][0-9][0-9][0-9]')"
+    Add-Compare 'E20-55' 'The card numbers, the routing and account numbers and the webhook key are never in the API log or in an answer, and the attempts hold only the token and the last 4 digits' 'inLog 0; inAnswers 0; inDatabase 0' (Join-Result $r)
+    #endregion
+    #endregion
+
     #region E20-49 parish scope and secrets
     $r = [ordered]@{}
     $otherQueue = Invoke-Api $BaseUrl 'GET' 'StorePaymentOffice' 'GetPayments' $null $other '?pageNumber=1&pageSize=50'
@@ -922,8 +1029,8 @@ SELECT CONCAT(@ParishId, '|', @Parish2Id, '|', (SELECT Id FROM dbo.UserDetails W
     $logText = ''
     foreach ($file in $apiFiles) { if (Test-Path $file) { $logText += Read-SharedText $file } }
     $answersText = ($rawAnswers -join "`n")
-    $secretsInLog = @($callbackSecret, $passPhrase, $merchantKey, $pass) | Where-Object { $logText.Contains($_) }
-    $secretsInAnswers = @($callbackSecret, $passPhrase, $merchantKey, $pass) | Where-Object { $answersText.Contains($_) }
+    $secretsInLog = @($callbackSecret, $passPhrase, $merchantKey, $webhookKey, $pass) | Where-Object { $logText.Contains($_) }
+    $secretsInAnswers = @($callbackSecret, $passPhrase, $merchantKey, $webhookKey, $pass) | Where-Object { $answersText.Contains($_) }
     $signaturesInLog = @($signatures | Where-Object { $logText.Contains($_) }).Count
     $r.secretsInLog = @($secretsInLog).Count
     $r.secretsInAnswers = @($secretsInAnswers).Count

@@ -17,9 +17,9 @@ namespace CatholicConnect.Event.Application.Services.Ticket
         /// Purpose: Fill the Tickets page.
         /// Request Flow: TicketController.GetTickets() -> TicketService.GetTicketListAsync() -> ITicketRepository.GetTicketListAsync().
         /// Validation Details: EventContentQueryDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: An event of another parish (no header) answers NotFound with "No Record Found.".
+        /// Business Logic: An event of another parish (no header) answers NotFound with "No record found.".
         /// Repository Interaction: Calls ITicketRepository.GetTicketListAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the page; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the page; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="query">The event, paging, search and sort values.</param>
         /// <returns>ResultArgs containing the page.</returns>
@@ -59,9 +59,9 @@ namespace CatholicConnect.Event.Application.Services.Ticket
         /// Purpose: Fill the edit form.
         /// Request Flow: TicketController.GetTicketById() -> TicketService.GetTicketByIdAsync() -> ITicketRepository.GetTicketByIdAsync().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: A ticket of another event or parish, or a deleted one, answers NotFound with "No Record Found.".
+        /// Business Logic: A ticket of another event or parish, or a deleted one, answers NotFound with "No record found.".
         /// Repository Interaction: Calls ITicketRepository.GetTicketByIdAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the ticket; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the ticket; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="eventId">The event identifier.</param>
         /// <param name="id">The ticket identifier.</param>
@@ -103,7 +103,7 @@ namespace CatholicConnect.Event.Application.Services.Ticket
         /// Validation Details: The request must carry a user.
         /// Business Logic: The repository copies the default ticket types to the parish on the first call; an empty list is a success.
         /// Repository Interaction: Calls ITicketRepository.GetTicketTypesAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the list; UnAuthorized; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the list; UnAuthorized; InternalServerError (logged).
         /// </remarks>
         /// <returns>ResultArgs containing the ticket types.</returns>
         public async Task<ResultArgs> GetTicketTypesAsync()
@@ -144,7 +144,7 @@ namespace CatholicConnect.Event.Application.Services.Ticket
         /// Purpose: Save the add form.
         /// Request Flow: TicketController.SaveTicket() -> TicketService.AddTicketAsync() -> ITicketRepository.AddTicketAsync().
         /// Validation Details: TicketDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Created with the new id and "Saved Successfully."; NotFound; Conflict for a ticket type already used (-1), a
+        /// Business Logic: Maps the procedure outcome: Created with the new id and "Saved successfully."; NotFound; Conflict for a ticket type already used (-1), a
         /// Completed event (-6) or a switched-off Registration Form module (-9); UnprocessableEntity for a ticket type not of the parish (-2), a sales period that
         /// ends in the past or after the event (-5), the 51st ticket (-8) or quantities above the participants (-10).
         /// Repository Interaction: Calls ITicketRepository.AddTicketAsync().
@@ -204,7 +204,7 @@ namespace CatholicConnect.Event.Application.Services.Ticket
         /// Purpose: Save the edit form.
         /// Request Flow: TicketController.UpdateTicket() -> TicketService.UpdateTicketAsync() -> ITicketRepository.UpdateTicketAsync().
         /// Validation Details: TicketDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Maps the procedure outcome as the add does: Success with "Updated Successfully."; NotFound (also a ticket that is not of the event);
+        /// Business Logic: Maps the procedure outcome as the add does: Success with "Updated successfully."; NotFound (also a ticket that is not of the event);
         /// Conflict (-1, -6, -9); UnprocessableEntity (-2, -5, -10).
         /// Repository Interaction: Calls ITicketRepository.UpdateTicketAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
@@ -263,7 +263,7 @@ namespace CatholicConnect.Event.Application.Services.Ticket
         /// Purpose: The delete button of a ticket row.
         /// Request Flow: TicketController.DeleteTicket() -> TicketService.DeleteTicketAsync() -> ITicketRepository.DeleteTicketAsync().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Success with "Deleted Successfully.", NotFound, Conflict for a Completed event or a switched-off module. The
+        /// Business Logic: Maps the procedure outcome: Success with "Deleted successfully.", NotFound, Conflict for a Completed event or a switched-off module. The
         /// live discounts of the ticket are flagged deleted with it (decision P4-6).
         /// Repository Interaction: Calls ITicketRepository.DeleteTicketAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; InternalServerError (logged).

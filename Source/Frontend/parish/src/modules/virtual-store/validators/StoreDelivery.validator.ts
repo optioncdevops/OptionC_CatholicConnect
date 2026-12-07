@@ -42,7 +42,7 @@ export const STORE_DELIVERY_MESSAGES = Object.freeze({
   dateRangeInvalid: 'The End Date Must Not Be Before The Start Date.',
   recipientNameTooLong: 'Recipient Name Must Be 100 Characters Or Fewer.',
   phoneRequired: 'Phone Is Required.',
-  phoneInvalid: 'Phone Must Be 5 To 30 Characters: Digits And + ( ) . / - Or Spaces.',
+  phoneInvalid: 'Enter A Phone Number As (999) 999-9999.',
   addressLine1Required: 'Address Line 1 Is Required.',
   addressLine1TooLong: 'Address Line 1 Must Be 120 Characters Or Fewer.',
   addressLine2TooLong: 'Address Line 2 Must Be 120 Characters Or Fewer.',
@@ -51,7 +51,7 @@ export const STORE_DELIVERY_MESSAGES = Object.freeze({
   stateRequired: 'State Is Required.',
   stateTooLong: 'State Must Be 50 Characters Or Fewer.',
   zipRequired: 'ZIP Code Is Required.',
-  zipInvalid: 'ZIP Code Must Be 3 To 10 Characters: Letters, Digits, Spaces Or Hyphens.',
+  zipInvalid: 'Enter A Valid Zip Code.',
   instructionsTooLong: 'Delivery Instructions Must Be 300 Characters Or Fewer.',
   carrierRequired: 'Carrier Is Required.',
   carrierTooLong: 'Carrier Must Be 60 Characters Or Fewer.',
@@ -76,14 +76,16 @@ export const STORE_DELIVERY_MESSAGES = Object.freeze({
 /** The limit and the text of the notes of the Delivered form (`MarkDelivered` takes 300 characters, a pickup completion 500). */
 export const STORE_DELIVERED_NOTES = Object.freeze({ max: STORE_DELIVERY_FIELD_LIMITS.note, message: STORE_DELIVERY_MESSAGES.notesTooLong } as const)
 
-const PHONE = /^[0-9+().\-/ ]+$/
-const ZIP = /^[A-Za-z0-9 -]+$/
+/** A US phone number as the form shapes it while it is typed: exactly ten digits as `(999) 999-9999`. */
+const PHONE = /^\(\d{3}\) \d{3}-\d{4}$/
+/** A US zip code as the form shapes it while it is typed: `12345` or `12345-6789`. */
+const ZIP = /^\d{5}(-\d{4})?$/
 const ZIP_PREFIX = /^[A-Za-z0-9-]+$/
 
-/** True when the text is a ZIP code the API accepts (3 to 10 characters: letters, digits, spaces, hyphens); used before the fee for a ZIP is asked. */
+/** True when the text is a complete US zip code (`12345` or `12345-6789`); used before the fee for a ZIP is asked. */
 export const isValidDeliveryZip = (text: string): boolean => {
   const zip = text.trim()
-  return zip.length >= STORE_DELIVERY_FIELD_LIMITS.zipMin && zip.length <= STORE_DELIVERY_FIELD_LIMITS.zip && ZIP.test(zip)
+  return ZIP.test(zip)
 }
 
 /** True when the text is an amount with two decimals at most from 0 to the largest fee. */
@@ -105,7 +107,7 @@ export const deliveryAddressIssues = (v: StoreDeliveryAddressFormValues): Delive
   else if (recipientName.length > limits.recipientName) issues.push({ field: 'recipientName', message: messages.recipientNameTooLong })
   const phone = v.phone.trim()
   if (phone === '') issues.push({ field: 'phone', message: messages.phoneRequired })
-  else if (phone.length < limits.phoneMin || phone.length > limits.phone || !PHONE.test(phone)) issues.push({ field: 'phone', message: messages.phoneInvalid })
+  else if (!PHONE.test(phone)) issues.push({ field: 'phone', message: messages.phoneInvalid })
   const line1 = v.addressLine1.trim()
   if (line1 === '') issues.push({ field: 'addressLine1', message: messages.addressLine1Required })
   else if (line1.length > limits.addressLine) issues.push({ field: 'addressLine1', message: messages.addressLine1TooLong })

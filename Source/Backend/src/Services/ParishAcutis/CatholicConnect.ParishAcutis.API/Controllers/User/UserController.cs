@@ -175,6 +175,60 @@ namespace CatholicConnect.ParishAcutis.API.Controllers.User
             return ApiResultArgs(await service.UpdateUserAsync(input), APIHttpType.HttpPut);
         }
 
+        /// <summary>
+        /// Activates or deactivates an Acutis user.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Active / Deactivate action of the user grid.
+        /// Request Flow: Client API PUT -> UserController.UpdateUserStatus() -> IUserService.UpdateUserStatusAsync() -> Database.
+        /// Validation Details: UserStatusDTOValidator runs before the action; FeatureAccessFilter checks Read/Write on the feature.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IUserService.UpdateUserStatusAsync().
+        /// Response Details: Standard ResultArgs with status 200, or 400, 401, 403, 404, 409, 500.
+        /// </remarks>
+        /// <param name="input">The identifier and the new state.</param>
+        /// <returns>The outcome.</returns>
+        /// <response code="200">Activated or deactivated.</response>
+        /// <response code="400">The request is invalid.</response>
+        /// <response code="403">No Read/Write right on the feature, or the account is an Acutis Admin and the caller is not.</response>
+        /// <response code="404">No such user.</response>
+        /// <response code="409">The user is the signed-in user or the last active Acutis Admin.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPut]
+        [ActionName(ApiActionName.ParishAcutis.UpdateUserStatus)]
+        [SwaggerOperation(Summary = ParishAcutisSwaggerOperationDocs.User.UpdateUserStatusSummary, Description = ParishAcutisSwaggerOperationDocs.User.UpdateUserStatusDescription)]
+        public async Task<IActionResult> UpdateUserStatus([FromBody] UserStatusDTO input)
+        {
+            return ApiResultArgs(await service.UpdateUserStatusAsync(input), APIHttpType.HttpPut);
+        }
+
+        /// <summary>
+        /// Sets a new password of an Acutis user.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Change Password popup of the user grid.
+        /// Request Flow: Client API PUT -> UserController.ResetUserPassword() -> IUserService.ResetUserPasswordAsync() -> Database.
+        /// Validation Details: UserPasswordDTOValidator runs before the action; FeatureAccessFilter checks Read/Write on the feature.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IUserService.ResetUserPasswordAsync().
+        /// Response Details: Standard ResultArgs with status 200, or 400, 401, 403, 404, 409, 500.
+        /// </remarks>
+        /// <param name="input">The identifier and the new password typed twice.</param>
+        /// <returns>The outcome.</returns>
+        /// <response code="200">Password changed.</response>
+        /// <response code="400">The password does not meet the rules or the two entries differ.</response>
+        /// <response code="403">No Read/Write right on the feature, or the account is an Acutis Admin and the caller is not.</response>
+        /// <response code="404">No such user.</response>
+        /// <response code="409">The user is the signed-in user (the profile page changes the own password).</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPut]
+        [ActionName(ApiActionName.ParishAcutis.ResetUserPassword)]
+        [SwaggerOperation(Summary = ParishAcutisSwaggerOperationDocs.User.ResetUserPasswordSummary, Description = ParishAcutisSwaggerOperationDocs.User.ResetUserPasswordDescription)]
+        public async Task<IActionResult> ResetUserPassword([FromBody] UserPasswordDTO input)
+        {
+            return ApiResultArgs(await service.ResetUserPasswordAsync(input), APIHttpType.HttpPut);
+        }
+
         #endregion PUT Methods
 
         #region DELETE Methods

@@ -1,3 +1,4 @@
+import { formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
 import { emptyToUndefined, idToText, intToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type { Congregation, CongregationFormValues, CongregationInput, Province, ProvinceFormValues, ProvinceInput, ProvinceRouteState } from '../types/Congregation.types'
 import type { CongregationUserCreateInput, CongregationUserFormValues, CongregationUserRouteState, CongregationUserSummary, CongregationUserUpdateInput } from '../types/CongregationUser.types'
@@ -143,10 +144,10 @@ export const toProvinceFormValues = (p: Province): ProvinceFormValues => ({
   city: p.city ?? '',
   countryId: idToText(p.countryId),
   stateId: idToText(p.stateId),
-  zipCode: p.zipCode ?? '',
+  zipCode: formatUsZip(p.zipCode),
   provincialSuperior: p.provincialSuperior ?? '',
   email: p.email ?? '',
-  phone: p.phone ?? '',
+  phone: formatUsPhone(p.phone),
   website: p.website ?? '',
   isActive: p.isActive,
 })

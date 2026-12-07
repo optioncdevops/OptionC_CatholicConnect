@@ -16,8 +16,10 @@ export interface Sponsor {
   /** The stored logo name (a cache key, never a URL); `null` when the sponsor has no logo. */
   logoFileName: string | null
   name: string
-  /** 1 Title Sponsor, 2 Associate Sponsor. */
+  /** The id of the type of sponsorship, a row of the Sponsorship Types list (Support Data). */
   sponsorshipType: number
+  /** The name of that type, such as Title Sponsor. */
+  sponsorshipTypeName: string
   /** 1 Amount, 2 In Kind Gifts. */
   donationType: number
   /** The amount of a donation of type 1; `null` for type 2. */
@@ -52,7 +54,13 @@ export interface SponsorFormValues {
   itemCount?: number
 }
 
-/** One choice of a fixed list of the API (type of sponsorship, type of donation): the value as text and its label. */
+/** A type of sponsorship of the organisation (`Sponsor/GetSponsorshipTypes`). */
+export interface SponsorshipType {
+  id: number
+  name: string
+}
+
+/** One choice of a fixed list of the API (type of donation): the value as text and its label. */
 export interface SponsorChoice {
   value: string
   label: string

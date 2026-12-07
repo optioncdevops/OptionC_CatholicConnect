@@ -14,7 +14,7 @@ namespace CatholicConnect.Event.API.Security
         /// Purpose: Issue the bearer token after a sign-in or a role switch.
         /// Request Flow: AuthenticationService.SignInAsync() / SwitchRoleAsync() -> JwtTokenGenerator.CreateToken().
         /// Validation Details: None; the service has checked the password, the account state and the role.
-        /// Business Logic: Writes the claims UserId, UserName (the e-mail), Email, FirstName, LastName, RoleId, DioceseId and ParishId; signs them
+        /// Business Logic: Writes the claims jti (a new id per token, for the Sign Out deny list), UserId, UserName (the e-mail), Email, FirstName, LastName, RoleId, DioceseId and ParishId; signs them
         /// with HMAC-SHA256 and the JWTSetting key (the same ASCII encoding the validation in AddAuthenticationSetup uses), with the configured
         /// issuer and audience; the token is valid for JWTSetting.AccessTokenMinutes from now (UTC).
         /// Repository Interaction: None.
@@ -32,15 +32,18 @@ namespace CatholicConnect.Event.API.Security
                 throw new InvalidOperationException(ExceptionMessages.JwtSettingMissing);
             }
 
-            var expiresAt = DateTime.UtcNow.AddMinutes(setting.AccessTokenMinutes);
+            var issuedAt = DateTime.UtcNow;
+            var expiresAt = issuedAt.AddMinutes(setting.AccessTokenMinutes);
             var descriptor = new SecurityTokenDescriptor
             {
+                IssuedAt = issuedAt,
                 Issuer = setting.Issuer,
                 Audience = setting.Audience,
                 Expires = expiresAt,
                 SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(Encoding.ASCII.GetBytes(setting.SecurityKey)), SecurityAlgorithms.HmacSha256),
                 Subject = new ClaimsIdentity(
                 [
+                    new Claim(Microsoft.IdentityModel.JsonWebTokens.JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString("N")),
                     new Claim(SessionField.UserId, ConversionHelper.ToText(account.UserId)),
                     new Claim(SessionField.UserName, account.Email),
                     new Claim(SessionField.Email, account.Email),

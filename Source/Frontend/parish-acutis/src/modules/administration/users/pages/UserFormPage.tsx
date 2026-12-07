@@ -107,15 +107,15 @@ export default function UserFormPage() {
             <FormTextField id="txtFirstName" control={control} name="firstName" label="First Name" required autoFocus placeholder="Enter first name" maxLength={USER_FIELD_LIMITS.firstName} />
             <FormTextField id="txtMiddleName" control={control} name="middleName" label="Middle Name" placeholder="Enter middle name" maxLength={USER_FIELD_LIMITS.middleName} />
             <FormTextField id="txtLastName" control={control} name="lastName" label="Last Name" required placeholder="Enter last name" maxLength={USER_FIELD_LIMITS.lastName} />
+            <FormRadioGroup id="rdoGender" control={control} name="gender" legend="Gender" required inline fieldAligned options={GENDER_OPTIONS} />
           </FormGrid>
-          <FormRadioGroup id="rdoGender" control={control} name="gender" legend="Gender" required inline options={GENDER_OPTIONS} />
         </FormSection>
 
         <FormSection id="sectionContactDetails" title="Contact Details">
           <FormGrid cols={3}>
-            <FormTextField id="txtHomePhone" control={control} name="homePhone" label="Home Phone" type="tel" placeholder="Enter home phone" maxLength={USER_FIELD_LIMITS.phone} />
-            <FormTextField id="txtMobileNumber" control={control} name="cellPhone" label="Mobile Number" type="tel" required placeholder="Enter mobile number" maxLength={USER_FIELD_LIMITS.phone} />
-            <FormTextField id="txtWorkPhone" control={control} name="officePhone" label="Work Phone" type="tel" required placeholder="Enter work phone" maxLength={USER_FIELD_LIMITS.phone} />
+            <FormTextField id="txtHomePhone" control={control} name="homePhone" label="Home Phone" type="tel" placeholder="Enter home phone" inputFormat="phone" />
+            <FormTextField id="txtMobileNumber" control={control} name="cellPhone" label="Mobile Number" type="tel" required placeholder="Enter mobile number" inputFormat="phone" />
+            <FormTextField id="txtWorkPhone" control={control} name="officePhone" label="Work Phone" type="tel" required placeholder="Enter work phone" inputFormat="phone" />
           </FormGrid>
         </FormSection>
 
@@ -127,7 +127,7 @@ export default function UserFormPage() {
             <Show when={hasStates}>
               <FormSelect id="ddlState" control={control} name="stateId" label="State" required placeholder="Select state" loading={states.isLoading} options={stateOptions(states.data ?? [])} />
             </Show>
-            <FormTextField id="txtZipCode" control={control} name="zipCode" label="Zip Code" required placeholder="Enter zip code" maxLength={USER_FIELD_LIMITS.zip} />
+            <FormTextField id="txtZipCode" control={control} name="zipCode" label="Zip Code" required placeholder="Enter zip code" inputFormat="zip" />
           </FormGrid>
         </FormSection>
 
@@ -139,8 +139,8 @@ export default function UserFormPage() {
               <FormTextField id="txtPassword" control={control} name="password" label="Password" type="password" required placeholder="Enter password" maxLength={USER_FIELD_LIMITS.passwordMax} autoComplete="new-password" hint={USER_PASSWORD_HINT} />
               <FormTextField id="txtConfirmPassword" control={control} name="confirmPassword" label="Confirm Password" type="password" required placeholder="Enter confirm password" maxLength={USER_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
             </Show>
+            <FormRadioGroup id="rdoStatus" control={control} name="isActive" legend="Status" inline fieldAligned options={STATUS_OPTIONS} />
           </FormGrid>
-          <FormRadioGroup id="rdoStatus" control={control} name="isActive" legend="Status" inline options={STATUS_OPTIONS} />
         </FormSection>
 
         <FormActions>

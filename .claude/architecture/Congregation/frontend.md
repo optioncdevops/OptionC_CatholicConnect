@@ -47,7 +47,13 @@ npm run check       # tsc -b + eslint + vite build, zero warnings (the frontend 
 - **QA pass (2026-11-23):** the sortable columns Type (Houses, Works) and Since (Formation) now send the sort keys the procedures accept (`type`, `since`); the Assignments list shows the diocese's note (`approvalNote`, "Diocese Note"); the Formation, Assignments and Away & Abroad tabs of Member Details show Add / Edit / Delete by their own feature's right (not the Members right); the dashboard hides its count tiles when the call fails (the alert stays).
 - No Reports page yet: `Report/*` exists in the API, the menu feature 14 is inactive (`IsActive` 0) until the page is built.
 - Not clicked through in a browser by the owner after RC10 (`npm run check` and the API e2e only).
+- **F-15 drift (open, recorded 2026-12-02):** `src/app/components/formControls/bound.tsx` is behind `parish` (no `FormSwitch` `fieldAligned`, no `FilterBar fit` width on `Select`, both of 2026-11-26); `../Platform/frontend.md`, Open items, "F-15 drift in `congregation` and `seminary`".
 
 ## 6. Keep this note current
 
 Update it in the same change as the frontend code of this app: a new module, route, service, hook, type or a settled or new open item. **Also update the Platform note**: `../Platform/api-usage.md` (the row of this app), `../Platform/frontend.md` (the app row) and, for a change to the shared code, the same change in every other app and its note.
+
+- 2026-11-30: phone, zip, fax and email fields follow the shared contact-field rule (`inputFormat`, matching validator, defaults through `@app/utilities/inputFormat`); here the zip check is unconditional. Details: `../Platform/frontend.md`, "Contact fields".
+- 2026-11-30: shared `InputField` password toggle fixed and `fieldAligned` checkboxes on the account flags; see `../Platform/frontend.md`, "Password toggle and field-aligned checkboxes".
+- 2026-12-02: shared `RadioGroup` / `FormRadioGroup` `fieldAligned` prop (`RadioGroup.tsx` byte-identical with `parish`, the same edit in this app's older `bound.tsx`); no page of this app uses it yet. See `../Platform/frontend.md`, "Field-aligned radio groups".
+- Button row (2026-12-01, owner instruction): Member Details uses the shared `ButtonNavbar` (`navMemberDetails`, icon at the end of each label, `TAB_ICONS`) instead of `Tabs`; the button ids (`tabMember...`) are unchanged.

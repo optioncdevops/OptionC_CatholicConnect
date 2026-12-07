@@ -198,6 +198,17 @@ namespace CatholicConnect.Event.API.Tests.Controllers
             return Record(nameof(SetTaskImportantAsync), eventId, id);
         }
 
+        /// <summary>Records SetTaskStatusAsync.</summary>
+        /// <param name="eventId">The event identifier.</param>
+        /// <param name="id">The task identifier.</param>
+        /// <param name="input">The body.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> SetTaskStatusAsync(int eventId, int id, ChecklistStatusDTO input)
+        {
+            LastArgument = input;
+            return Record(nameof(SetTaskStatusAsync), eventId, id);
+        }
+
         /// <summary>Records SaveTaskOrderAsync.</summary>
         /// <param name="eventId">The event identifier.</param>
         /// <param name="input">The body.</param>

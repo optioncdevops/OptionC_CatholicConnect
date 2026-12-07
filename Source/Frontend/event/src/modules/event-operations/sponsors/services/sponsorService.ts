@@ -2,7 +2,7 @@ import { unwrapEnvelope, type ApiResponse, type ApiResult } from '@app/api/unwra
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
 import { toFormData } from '@app/utilities/multipart'
-import type { Sponsor, SponsorInput, SponsorPage, SponsorQuery } from '../types/Sponsor.types'
+import type { Sponsor, SponsorInput, SponsorPage, SponsorQuery, SponsorshipType } from '../types/Sponsor.types'
 
 const route = (action: string) => apiPath('event', 'Sponsor', action)
 
@@ -17,6 +17,10 @@ export const sponsorService = {
 
   get: async (eventId: number, id: number): Promise<ApiResult<Sponsor>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<Sponsor>>(route('GetSponsorById'), { params: { eventId, id } })),
+
+  /** The types of sponsorship of the organisation (the Sponsorship Types list of Support Data), for the type dropdown of the form. */
+  types: async (eventId: number): Promise<ApiResult<SponsorshipType[]>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<SponsorshipType[]>>(route('GetSponsorshipTypes'), { params: { eventId } })),
 
   /** Adds a sponsor (201); the answer's data is the new sponsor id. */
   create: async (eventId: number, input: SponsorInput): Promise<ApiResult<number>> =>

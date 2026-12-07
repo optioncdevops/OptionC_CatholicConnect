@@ -1,12 +1,12 @@
-import { useMemo, useState } from 'react'
-import { Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
+import { useMemo, useState, type ReactNode } from 'react'
+import { BookOpen, Briefcase, GraduationCap, MessageSquareText, Music, Pencil, Plus, ShieldCheck, Tag, Trash2 } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/formControls'
 import { FilterBar, PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, Icon, Tabs } from '@app/components/ui'
+import { Alert, Badge, Button, ButtonNavbar, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useSession } from '@app/stores/sessionStore'
 import { toPascalCase } from '@app/utilities/valueConvert'
@@ -16,6 +16,12 @@ import { DEFAULT_NODE, PROGRAM_NODE_ID, nodeOf, nodeOfKey, toSupportDataQuery, v
 import { SupportDataModal } from './partials/SupportDataModal'
 
 const PAGE_TITLE = 'Data Acquisition'
+
+/** The icon at the end of each list button, by node id (Song Category, User Role, Study Level, Program, Occupation, Blogs & Forums Category, Blogs & Forums Tag). */
+const NODE_ICONS: Record<number, ReactNode> = {
+  1: <Icon as={Music} />, 2: <Icon as={ShieldCheck} />, 3: <Icon as={GraduationCap} />, 4: <Icon as={BookOpen} />, 5: <Icon as={Briefcase} />,
+  6: <Icon as={MessageSquareText} />, 7: <Icon as={Tag} />,
+}
 
 /** The form the dialog is open for: an add (no id) or an edit of one row. */
 interface ModalTarget {
@@ -48,7 +54,7 @@ export default function DataAcquisitionListPage() {
   //#region Functions
   const node = nodeOf(nodeId)
   const isProgram = nodeId === PROGRAM_NODE_ID
-  const tabs = useMemo(() => nodes.map((item) => ({ key: String(item.id), id: `tab${toPascalCase(item.label)}`, label: item.label })), [nodes])
+  const tabs = useMemo(() => nodes.map((item) => ({ key: String(item.id), id: `tab${toPascalCase(item.label)}`, label: item.label, icon: NODE_ICONS[item.id] })), [nodes])
   const studyLevels = useStudyLevelOptions(isProgram)
   const { data, isLoading, isFetching, error } = useSupportDataList(toSupportDataQuery(nodeId, state, studyLevelFilter))
   //#endregion
@@ -118,7 +124,7 @@ export default function DataAcquisitionListPage() {
         }
       />
       <PagePanel>
-        <Tabs id="tabsDataAcquisition" items={tabs} value={String(nodeId)} onChange={selectNode} />
+        <ButtonNavbar id="navDataAcquisition" ariaLabel="Choose List" items={tabs} value={String(nodeId)} onChange={selectNode} />
         <Show when={error}>
           <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
         </Show>

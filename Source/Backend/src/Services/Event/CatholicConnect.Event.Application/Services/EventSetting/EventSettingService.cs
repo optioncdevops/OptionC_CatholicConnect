@@ -16,9 +16,9 @@ namespace CatholicConnect.Event.Application.Services.EventSetting
         /// Purpose: Fill the Event Settings page.
         /// Request Flow: EventSettingController.GetEventSetting() -> EventSettingService.GetEventSettingAsync() -> IEventSettingRepository.GetEventSettingAsync().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: An event of another parish answers NotFound with "No Record Found.".
+        /// Business Logic: An event of another parish answers NotFound with "No record found.".
         /// Repository Interaction: Calls IEventSettingRepository.GetEventSettingAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the settings; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the settings; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="eventId">The event identifier.</param>
         /// <returns>ResultArgs containing the settings.</returns>
@@ -61,7 +61,7 @@ namespace CatholicConnect.Event.Application.Services.EventSetting
         /// Purpose: Save the Event Settings page.
         /// Request Flow: EventSettingController.UpdateEventSetting() -> EventSettingService.UpdateEventSettingAsync() -> IEventSettingRepository.UpdateEventSettingAsync().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Success with "Updated Successfully.", NotFound, Conflict (EventSettingsLocked) for a Completed event, whatever switches are sent.
+        /// Business Logic: Maps the procedure outcome: Success with "Updated successfully.", NotFound, Conflict (EventSettingsLocked) for a Completed event, whatever switches are sent.
         /// Repository Interaction: Calls IEventSettingRepository.UpdateEventSettingAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; InternalServerError (logged).
         /// </remarks>
@@ -87,7 +87,7 @@ namespace CatholicConnect.Event.Application.Services.EventSetting
                         EventSaveStatus.Done => (ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully),
                         EventSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                         EventSaveStatus.Completed => (ErrorCodes.Conflict, EventMessages.EventSettingsLocked),
-                        EventSaveStatus.NameExists or EventSaveStatus.LookupInvalid or EventSaveStatus.CoordinatorInvalid or EventSaveStatus.InUse or EventSaveStatus.DateInvalid or EventSaveStatus.NotStarted or EventSaveStatus.ImageLimit or EventSaveStatus.NotUpcoming or EventSaveStatus.CurrencyInvalid or EventSaveStatus.CurrencyLocked or EventSaveStatus.OngoingNotStarted => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        EventSaveStatus.NameExists or EventSaveStatus.LookupInvalid or EventSaveStatus.CoordinatorInvalid or EventSaveStatus.InUse or EventSaveStatus.DateInvalid or EventSaveStatus.NotStarted or EventSaveStatus.ImageLimit or EventSaveStatus.NotUpcoming or EventSaveStatus.CurrencyInvalid or EventSaveStatus.CurrencyLocked or EventSaveStatus.OngoingNotStarted or EventSaveStatus.Archived => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                 }

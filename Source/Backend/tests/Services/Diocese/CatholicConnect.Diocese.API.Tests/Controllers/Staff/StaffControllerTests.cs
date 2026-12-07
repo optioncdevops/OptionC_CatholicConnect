@@ -8,9 +8,11 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers.Staff
     {
         private readonly FakeStaffService _service = new();
 
+        private readonly FakeUserSignatureService _signatures = new();
+
         private StaffController Controller()
         {
-            return new StaffController(_service) { ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() } };
+            return new StaffController(_service, _signatures) { ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() } };
         }
 
         [Fact]
@@ -31,21 +33,25 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers.Staff
         [InlineData(nameof(StaffController.SaveStaffPhoto), typeof(HttpPutAttribute))]
         [InlineData(nameof(StaffController.DeleteStaff), typeof(HttpDeleteAttribute))]
         [InlineData(nameof(StaffController.DeleteStaffPhoto), typeof(HttpDeleteAttribute))]
+        [InlineData(nameof(StaffController.GetStaffSignature), typeof(HttpGetAttribute))]
+        [InlineData(nameof(StaffController.SaveStaffSignature), typeof(HttpPutAttribute))]
+        [InlineData(nameof(StaffController.DeleteStaffSignature), typeof(HttpDeleteAttribute))]
         public void Action_HasItsVerb(string action, Type verb)
         {
             Assert.Contains(typeof(StaffController).GetMethod(action)!.GetCustomAttributes(), attribute => attribute.GetType() == verb);
         }
 
         [Fact]
-        public void Controller_PublicActionsAreExactlyTheNineStaffActions()
+        public void Controller_PublicActionsAreExactlyTheTwelveStaffActions()
         {
             string[] actions = [.. typeof(StaffController).GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly).Select(method => method.Name)];
 
-            Assert.Equal(9, actions.Length);
+            Assert.Equal(12, actions.Length);
             string[] expected =
             [
                 nameof(StaffController.DeleteStaff), nameof(StaffController.DeleteStaffPhoto), nameof(StaffController.GetStaff), nameof(StaffController.GetStaffMembers),
-                nameof(StaffController.GetStaffOptions), nameof(StaffController.GetStaffPhoto), nameof(StaffController.SaveStaff), nameof(StaffController.SaveStaffPhoto), nameof(StaffController.UpdateStaff)
+                nameof(StaffController.GetStaffOptions), nameof(StaffController.GetStaffPhoto), nameof(StaffController.SaveStaff), nameof(StaffController.SaveStaffPhoto), nameof(StaffController.UpdateStaff),
+                nameof(StaffController.GetStaffSignature), nameof(StaffController.SaveStaffSignature), nameof(StaffController.DeleteStaffSignature)
             ];
             Assert.Equal(expected.Order(), actions.Order());
         }
@@ -174,6 +180,95 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers.Staff
             Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
             Assert.Equal([nameof(IStaffService.DeletePhotoAsync)], _service.Calls);
             Assert.Equal(9, _service.LastArgument);
+        }
+
+        [Fact]
+        public void SaveStaffSignature_ReadsItsBodyAsAForm()
+        {
+            var parameter = typeof(StaffController).GetMethod(nameof(StaffController.SaveStaffSignature))!.GetParameters().Single();
+
+            Assert.NotNull(parameter.GetCustomAttribute<FromFormAttribute>());
+        }
+
+        [Fact]
+        public async Task GetStaffSignature_ServiceAnswersAFile_ReturnsTheFileOfTheDioceseScope()
+        {
+            byte[] content = [1, 2, 3];
+            _signatures.Answer = new ResultArgs { StatusCode = ErrorCodes.Success, ResultData = new FileDownloadResult { Content = content, ContentType = "image/jpeg" } };
+
+            var result = await Controller().GetStaffSignature(7);
+
+            var file = Assert.IsType<FileContentResult>(result);
+            Assert.Equal("image/jpeg", file.ContentType);
+            Assert.Equal(content, file.FileContents);
+            Assert.Equal([nameof(IUserSignatureService.GetSignatureAsync)], _signatures.Calls);
+            Assert.Equal(UserSignatureScope.Diocese, _signatures.LastScope);
+            Assert.Equal(7, _signatures.LastId);
+            Assert.Empty(_service.Calls);
+        }
+
+        [Fact]
+        public async Task GetStaffSignature_ServiceAnswersNotFound_Returns404()
+        {
+            _signatures.Answer = new ResultArgs { StatusCode = ErrorCodes.NotFound, StatusMessage = ErrorMessages.NoRecordFound };
+
+            var result = await Controller().GetStaffSignature(7);
+
+            Assert.Equal(StatusCodes.Status404NotFound, ActionResults.StatusOf(result));
+        }
+
+        [Fact]
+        public async Task SaveStaffSignature_ServiceSucceeds_ReturnsOkAndPassesTheDioceseScopeTheAccountAndTheBody()
+        {
+            var input = new UserSignatureDTO { Id = 9 };
+
+            var result = await Controller().SaveStaffSignature(input);
+
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(IUserSignatureService.SaveSignatureAsync)], _signatures.Calls);
+            Assert.Equal(UserSignatureScope.Diocese, _signatures.LastScope);
+            Assert.Equal(9, _signatures.LastId);
+            Assert.Same(input, _signatures.LastInput);
+        }
+
+        [Theory]
+        [InlineData(ErrorCodes.BadRequest, StatusCodes.Status400BadRequest)]
+        [InlineData(ErrorCodes.NotFound, StatusCodes.Status404NotFound)]
+        [InlineData(ErrorCodes.InternalServerError, StatusCodes.Status500InternalServerError)]
+        public async Task SaveStaffSignature_ServiceRefuses_ReturnsTheMappedStatus(int code, int http)
+        {
+            _signatures.Answer = new ResultArgs { StatusCode = code, StatusMessage = "x" };
+
+            var result = await Controller().SaveStaffSignature(new UserSignatureDTO { Id = 9 });
+
+            Assert.Equal(http, ActionResults.StatusOf(result));
+        }
+
+        [Fact]
+        public async Task SaveStaffSignature_NullInput_Throws()
+        {
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Controller().SaveStaffSignature(null!));
+        }
+
+        [Fact]
+        public async Task DeleteStaffSignature_ServiceSucceeds_ReturnsOkAndPassesTheDioceseScopeAndTheId()
+        {
+            var result = await Controller().DeleteStaffSignature(9);
+
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(IUserSignatureService.DeleteSignatureAsync)], _signatures.Calls);
+            Assert.Equal(UserSignatureScope.Diocese, _signatures.LastScope);
+            Assert.Equal(9, _signatures.LastId);
+        }
+
+        [Fact]
+        public async Task DeleteStaffSignature_ServiceAnswersNotFound_Returns404()
+        {
+            _signatures.Answer = new ResultArgs { StatusCode = ErrorCodes.NotFound, StatusMessage = ErrorMessages.NoRecordFound };
+
+            var result = await Controller().DeleteStaffSignature(9);
+
+            Assert.Equal(StatusCodes.Status404NotFound, ActionResults.StatusOf(result));
         }
     }
 }

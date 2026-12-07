@@ -20,17 +20,20 @@ import { appConfig } from '@app/config/app.config'
 import { useClickOutside } from '@app/hooks/useClickOutside'
 import { useDebounce } from '@app/hooks/useDebounce'
 import { CARD_SURFACE, CardLevelContext, type CardLevel } from '@app/components/ui/Card'
-import { claimTitleSlot } from '@app/components/layout/pageHeaderSlot'
+import { claimFilterSlot, claimTitleSlot } from '@app/components/layout/pageHeaderSlot'
 import { cn } from '@app/utilities/cn'
 import { toPascalCase } from '@app/utilities/valueConvert'
 import { Button } from '@app/components/ui/Button'
 import { IconButton } from '@app/components/ui/IconButton'
+import { Tooltip } from '@app/components/ui/Tooltip'
 import { EmptyState } from '@app/components/ui/EmptyState'
 import { Skeleton } from '@app/components/ui/Skeleton'
 import { DataTablePagination } from './DataTablePagination'
 import { columnTitle } from './exportCsv'
 import { downloadDocx, downloadXlsx, toExportTable, toExportTableFromItems, type ExportTable } from './exportOffice'
+import { printTable } from './exportPrint'
 import type { ExportAllConfig, ServerSideConfig } from './types'
+import { isDateCellValue } from './dateCell'
 import { SEARCH_PLACEHOLDER, searchAllColumns } from './searchAllColumns'
 
 export interface DataTableProps<T> {
@@ -62,6 +65,8 @@ export interface DataTableProps<T> {
   toolbarActions?: ReactNode
   /** Shown while a row selection exists (bulk actions). */
   bulkActions?: (rows: T[]) => ReactNode
+  /** The last part of the card, under the pager: the Save and Cancel bar of a page whose form is this table (rule F-21: no action bar outside a card). */
+  footer?: ReactNode
   emptyTitle?: string
   emptyDescription?: string
   emptyAction?: ReactNode
@@ -108,7 +113,7 @@ const isInteractiveTarget = (target: EventTarget): boolean => target instanceof 
 
 export function DataTable<T>({
   id, columns, data, getRowId, loading, searchable = true, selectable, onSelectionChange, exportFileName, initiallyHidden, actionsPlacement = 'start', hidePrint, columnMenu = true,
-  onRowClick, toolbarActions, bulkActions, emptyTitle = 'Nothing To Show', emptyDescription, emptyAction, error, onRetry, initialPageSize = appConfig.defaultPageSize, server, exportAll, level: levelProp,
+  onRowClick, toolbarActions, bulkActions, footer, emptyTitle = 'Nothing To Show', emptyDescription, emptyAction, error, onRetry, initialPageSize = appConfig.defaultPageSize, server, exportAll, level: levelProp,
   renderSubRow,
 }: DataTableProps<T>) {
   const panelLevel = useContext(CardLevelContext)
@@ -234,14 +239,15 @@ export function DataTable<T>({
     {fullscreen && <div className="fixed inset-0 z-40 bg-slate-900/70 backdrop-blur-[1px] print:hidden" onClick={() => { setFullscreen(false) }} aria-hidden />}
     <div className={cn('relative min-w-0 overflow-hidden print:overflow-visible', CARD_SURFACE[level], 'bg-surface dark:bg-surface-raised', fullscreen && 'fixed inset-4 z-[41] flex flex-col print:static print:inset-auto')}>
       {loading && <div className="absolute inset-x-0 top-0 z-10 h-1 animate-pulse bg-primary-600" role="progressbar" aria-label="Loading" />}
-      {!fullscreen && level === 'primary' && <div ref={claimTitleSlot} className="border-b border-line empty:hidden" />}
+      {!fullscreen && level === 'primary' && <div ref={claimTitleSlot} className="border-b border-line empty:hidden [&>div]:px-3 sm:[&>div]:px-4" />}
+      {!fullscreen && level === 'primary' && <div ref={claimFilterSlot} className="border-b border-line bg-surface px-3 py-3 sm:px-4 empty:hidden print:hidden" />}
       {(searchable || columnMenu || exportFileName || toolbarActions) && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface px-3 py-2.5 print:hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface px-3 py-2 sm:px-4 print:hidden">
           <div className="flex flex-wrap items-center gap-2">
             {exportFileName && (
               <div className="inline-flex h-8 items-center gap-0.5" role="group" aria-label="Export">
                 <span className="mr-1 text-sm font-medium text-fg-muted">Export</span>
-                {!hidePrint && <IconButton id={id ? `${id}Print` : undefined} label="Print" size="sm" tone="primary" icon={<Printer className="size-4" />} disabled={rows.length === 0} onClick={() => { window.print() }} />}
+                {!hidePrint && <IconButton id={id ? `${id}Print` : undefined} label="Print" size="sm" tone="primary" icon={<Printer className="size-4" />} disabled={rows.length === 0} onClick={() => { void exportAs(printTable) }} />}
                 <IconButton id={id ? `${id}ExportExcel` : undefined} label="Export To Excel" size="sm" tone="primary" icon={exporting ? <Loader2 className="size-4 animate-spin" /> : <FileSpreadsheet className="size-4" />} disabled={rows.length === 0 || exporting} onClick={() => { void exportAs(downloadXlsx) }} />
                 <IconButton id={id ? `${id}ExportWord` : undefined} label="Export To Word" size="sm" tone="primary" icon={<FileText className="size-4" />} disabled={rows.length === 0 || exporting} onClick={() => { void exportAs(downloadDocx) }} />
               </div>
@@ -270,10 +276,12 @@ export function DataTable<T>({
         </div>
       )}
 
-      {/* The box scrolls in both directions up to 70% of the screen, so the sticky header row stays in view while a long page scrolls inside it. */}
+      {/* The box scrolls in both directions up to 70% of the screen, so the sticky header row stays in view while a long page scrolls inside it. The grid sits in its own rounded frame inside the card (the look of the Event app). */}
+      <div className={cn('px-3 py-2.5 sm:px-4 print:p-0', fullscreen && 'flex min-h-0 flex-1 flex-col')}>
+      <div className={cn('overflow-hidden rounded-xl border border-line-strong print:overflow-visible print:rounded-none print:border-0', fullscreen && 'flex min-h-0 flex-1 flex-col')}>
       <div className={cn('max-h-[70dvh] overflow-auto print:max-h-none print:overflow-visible', fullscreen && 'max-h-none min-h-0 flex-1')}>
         <table id={id} className="w-full border-collapse text-sm">
-          <thead className="sticky top-0 z-[1] bg-surface-muted text-sm text-fg-muted">
+          <thead className="sticky top-0 z-[1] bg-[color-mix(in_srgb,var(--line-strong)_28%,var(--surface))] text-[13px] text-fg">
             {table.getHeaderGroups().map((group) => (
               <tr key={group.id}>
                 {group.headers.map((header) => {
@@ -281,13 +289,13 @@ export function DataTable<T>({
                   const canSort = header.column.getCanSort()
                   const align = header.column.columnDef.meta?.align ?? 'left'
                   return (
-                    <th key={header.id} scope="col" aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined} className={cn('border border-line-strong border-t-0 first:border-l-0 last:border-r-0 px-3 py-2.5 font-semibold whitespace-nowrap print:whitespace-normal', ALIGN[align], header.column.columnDef.meta?.fit && FIT_WIDTH, header.column.columnDef.meta?.minWidth && MIN_WIDTH[header.column.columnDef.meta.minWidth], printHidden(header.column.id))}>
-                      {header.isPlaceholder ? null : canSort ? (
+                    <th key={header.id} scope="col" aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined} className={cn('group/th border-b-2 border-r border-line-strong last:border-r-0 px-3 py-1.5 font-semibold whitespace-nowrap print:whitespace-normal', header.column.columnDef.meta?.wrapHeader && 'whitespace-normal', ALIGN[align], header.column.columnDef.meta?.fit && FIT_WIDTH, header.column.columnDef.meta?.minWidth && MIN_WIDTH[header.column.columnDef.meta.minWidth], printHidden(header.column.id))}>
+                      {header.isPlaceholder ? null : <Tooltip text={headerTip(header.column)} className="flex w-full">{canSort ? (
                         <button id={id ? `${id}Sort${toPascalCase(header.column.id)}` : undefined} type="button" onClick={header.column.getToggleSortingHandler()} className="flex w-full items-center justify-between gap-1.5 font-semibold hover:text-primary-700 dark:hover:text-primary-300">
                           {flexRender(header.column.columnDef.header, header.getContext())}
-                          {sorted === 'asc' ? <ArrowUp className="size-3.5" aria-hidden /> : sorted === 'desc' ? <ArrowDown className="size-3.5" aria-hidden /> : <ArrowUpDown className="size-3.5 opacity-40" aria-hidden />}
+                          {sorted === 'asc' ? <ArrowUp className="size-3.5" aria-hidden /> : sorted === 'desc' ? <ArrowDown className="size-3.5" aria-hidden /> : <ArrowUpDown className="size-3.5 opacity-0 transition-opacity group-hover/th:opacity-50 group-focus-within/th:opacity-50" aria-hidden />}
                         </button>
-                      ) : flexRender(header.column.columnDef.header, header.getContext())}
+                      ) : <span className={cn(!header.column.columnDef.meta?.wrapHeader && 'truncate')}>{flexRender(header.column.columnDef.header, header.getContext())}</span>}</Tooltip>}
                     </th>
                   )
                 })}
@@ -297,7 +305,7 @@ export function DataTable<T>({
           <tbody className="[&>tr:last-child>td]:border-b-0">
             {failed ? null : loading
               ? Array.from({ length: Math.min(effPagination.pageSize, 6) }, (_, i) => (
-                  <tr key={i}>{Array.from({ length: visibleColumnCount }, (_, c) => <td key={c} className="border border-line-strong border-t-0 first:border-l-0 last:border-r-0 px-3 py-3"><Skeleton className="h-4 w-full max-w-40" /></td>)}</tr>
+                  <tr key={i}>{Array.from({ length: visibleColumnCount }, (_, c) => <td key={c} className="border border-line-strong border-t-0 first:border-l-0 last:border-r-0 px-3 py-1.5"><Skeleton className="h-4 w-full max-w-40" /></td>)}</tr>
                 ))
               : rows.map((row) => {
                   const subRow = renderSubRow?.(row.original)
@@ -315,10 +323,10 @@ export function DataTable<T>({
                           event.preventDefault()
                           onRowClick(row.original)
                         } : undefined}
-                        className={cn('bg-surface transition-colors hover:bg-primary-50/60 data-selected:bg-primary-50 dark:hover:bg-primary-400/10 dark:data-selected:bg-primary-950/60', onRowClick && 'cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring')}
+                        className={cn('bg-surface transition-colors even:bg-line-strong/10 hover:bg-line-strong/20 even:hover:bg-line-strong/20 data-selected:bg-primary-100/70 dark:even:bg-white/5 dark:hover:bg-primary-400/10 dark:data-selected:bg-primary-950/60', onRowClick && 'cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring')}
                       >
                         {row.getVisibleCells().map((cell) => (
-                          <td key={cell.id} className={cn('min-w-24 border border-line-strong border-t-0 first:border-l-0 last:border-r-0 px-3 py-2.5 text-fg', ALIGN[cell.column.columnDef.meta?.align ?? 'left'], cell.column.columnDef.meta?.fit && FIT_WIDTH, cell.column.columnDef.meta?.minWidth && MIN_WIDTH[cell.column.columnDef.meta.minWidth], printHidden(cell.column.id))}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                          <td key={cell.id} className={cn('min-w-24 border border-line-strong border-t-0 first:border-l-0 last:border-r-0 px-3 py-1 text-fg', ALIGN[cell.column.columnDef.meta?.align ?? 'left'], (cell.column.columnDef.meta?.nowrap || isDateCellValue(cell.getValue())) && 'whitespace-nowrap', cell.column.columnDef.meta?.fit && FIT_WIDTH, cell.column.columnDef.meta?.minWidth && MIN_WIDTH[cell.column.columnDef.meta.minWidth], printHidden(cell.column.id))}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
                         ))}
                       </tr>
                       {subRow !== null && subRow !== undefined && (
@@ -342,6 +350,8 @@ export function DataTable<T>({
           !loading && rows.length === 0 && <EmptyState title={emptyTitle} description={emptyDescription} action={emptyAction} />
         )}
       </div>
+      </div>
+      </div>
 
       <DataTablePagination
         id={id}
@@ -352,9 +362,17 @@ export function DataTable<T>({
         onPageSizeChange={(pageSize) => { table.setPagination({ pageIndex: 0, pageSize }) }}
         onRefresh={() => { void queryClient.invalidateQueries() }}
       />
+      {footer}
     </div>
     </>
   )
+}
+
+/** The tooltip text of a column header: its title, or its string header, so a caption cut short shows in full; the selection and actions columns are named. */
+const headerTip = <T,>(column: Column<T, unknown>): string => {
+  if (column.id === 'select') return 'Select All Rows'
+  if (column.id === 'actions') return 'Actions'
+  return columnTitle(column)
 }
 
 function ColumnMenu<T>({ id, columns }: { id?: string; columns: Column<T, unknown>[] }) {

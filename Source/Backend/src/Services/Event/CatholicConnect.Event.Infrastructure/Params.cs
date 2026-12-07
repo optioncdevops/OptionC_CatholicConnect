@@ -188,6 +188,36 @@ namespace CatholicConnect.Event.Infrastructure
         {
             /// <summary>The feature whose access is checked (Event.ModuleFeature.Id).</summary>
             public const string FeatureId = "@FeatureId";
+
+            /// <summary>The jti claim of an access token (Event.usp_RevokedToken_Manage).</summary>
+            public const string Jti = "@Jti";
+
+            /// <summary>When an access token expires, UTC (Event.usp_RevokedToken_Manage).</summary>
+            public const string ExpiresAtUtc = "@ExpiresAtUtc";
+
+            /// <summary>The time from which the tokens of a user are valid, UTC (Event.usp_TokenCutoff_Manage).</summary>
+            public const string ValidFromUtc = "@ValidFromUtc";
+
+            /// <summary>The new password of a password reset.</summary>
+            public const string NewPassword = "@NewPassword";
+
+            /// <summary>The SHA-256 of a reset token as lower-case hexadecimal (char(64)).</summary>
+            public const string TokenHash = "@TokenHash";
+
+            /// <summary>Minutes a reset token stays valid (PasswordResetLimits.ExpiryMinutes).</summary>
+            public const string ExpiryMinutes = "@ExpiryMinutes";
+
+            /// <summary>The most reset requests in the window (PasswordResetLimits.MaxRequests).</summary>
+            public const string MaxRequests = "@MaxRequests";
+
+            /// <summary>The most wrong passwords an e-mail address may type in the window before it is locked (AuthenticationLimits.SignInMaxFailures).</summary>
+            public const string MaxFailures = "@MaxFailures";
+
+            /// <summary>The minutes an e-mail address stays locked after too many wrong passwords (AuthenticationLimits.SignInLockMinutes).</summary>
+            public const string LockMinutes = "@LockMinutes";
+
+            /// <summary>The window of the reset rate limit and of the failed sign-in count in minutes (PasswordResetLimits.WindowMinutes, AuthenticationLimits.SignInWindowMinutes).</summary>
+            public const string WindowMinutes = "@WindowMinutes";
         }
 
         /// <summary>
@@ -233,6 +263,9 @@ namespace CatholicConnect.Event.Infrastructure
 
             /// <summary>The tags text, or NULL.</summary>
             public const string Tags = "@Tags";
+
+            /// <summary>The meeting link of an online event.</summary>
+            public const string MeetingLink = "@MeetingLink";
 
             /// <summary>Whether the event is a fund-raising event.</summary>
             public const string IsFundRaising = "@IsFundRaising";
@@ -394,8 +427,8 @@ namespace CatholicConnect.Event.Infrastructure
         /// </summary>
         public static class Ticket
         {
-            /// <summary>The ticket type (Event.SupportData node 8 of the parish).</summary>
-            public const string TicketTypeId = "@TicketTypeId";
+            /// <summary>The ticket name (the procedure finds or creates the Event.SupportData node 8 row of the parish that carries it).</summary>
+            public const string TicketName = "@TicketName";
 
             /// <summary>The price of a paid ticket (0 for a free ticket).</summary>
             public const string Price = "@Price";
@@ -606,7 +639,10 @@ namespace CatholicConnect.Event.Infrastructure
             /// <summary>The due date of a task, or NULL.</summary>
             public const string DueDate = "@DueDate";
 
-            /// <summary>The active user of the parish a task is assigned to, or NULL.</summary>
+            /// <summary>The contact of the event a task is assigned to, or NULL.</summary>
+            public const string AssignedContactId = "@AssignedContactId";
+
+            /// <summary>The user of the organization (event staff) a task is assigned to, or NULL.</summary>
             public const string AssignedUserId = "@AssignedUserId";
 
             /// <summary>Whether a task is completed.</summary>
@@ -614,6 +650,9 @@ namespace CatholicConnect.Event.Infrastructure
 
             /// <summary>Whether a task is marked important.</summary>
             public const string IsImportant = "@IsImportant";
+
+            /// <summary>The status of a task: 0 Not Started, 1 In Progress, 2 On Hold.</summary>
+            public const string TaskStatus = "@TaskStatus";
         }
 
         /// <summary>

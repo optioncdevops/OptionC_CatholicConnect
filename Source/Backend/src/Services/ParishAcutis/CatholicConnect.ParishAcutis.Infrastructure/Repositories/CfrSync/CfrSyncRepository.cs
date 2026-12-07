@@ -53,6 +53,9 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Repositories.CfrSync
             parameters.Add(Params.CfrSync.Kind, (byte)kind, DbType.Byte);
             parameters.Add(Params.CfrSync.EntityTypeId, (byte?)query.EntityType, DbType.Byte);
             parameters.Add(Params.CfrSync.StatusId, (byte?)query.Status, DbType.Byte);
+            parameters.Add(Params.CfrSync.OrganizationsOnly, query.OrganizationsOnly, DbType.Boolean);
+            parameters.Add(Params.CfrSync.UsersOnly, query.UsersOnly, DbType.Boolean);
+            parameters.Add(Params.CfrSync.OrganizationId, query.OrganizationId, DbType.Int32);
             parameters.Add(Params.Common.PageNumber, query.PageNumber, DbType.Int32);
             parameters.Add(Params.Common.PageSize, query.PageSize, DbType.Int32);
             parameters.Add(Params.Common.Search, query.Search, DbType.String, size: Constant.Paging.MaxSearchLength);
@@ -91,6 +94,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Repositories.CfrSync
             parameters.Add(Params.CfrSync.EntityTypeId, (byte?)query.EntityType, DbType.Byte);
             parameters.Add(Params.CfrSync.EntityId, query.EntityId, DbType.Int32);
             parameters.Add(Params.CfrSync.IncludeUsers, query.IncludeUsers, DbType.Boolean);
+            parameters.Add(Params.CfrSync.UsersOnly, query.UsersOnly, DbType.Boolean);
             parameters.Add(Params.CfrSync.BatchSize, query.BatchSize, DbType.Int32);
             parameters.Add(Params.CfrSync.AfterStage, (byte?)query.AfterStage, DbType.Byte);
             parameters.Add(Params.CfrSync.AfterOrgId, query.AfterOrgId, DbType.Int32);

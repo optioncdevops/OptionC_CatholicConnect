@@ -3,7 +3,7 @@ import { Save, Trash2, Undo2 } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Checkbox, NativeSelect } from '@app/components/form'
+import { CommonCheckbox, Select } from '@app/components/formControls'
 import { Row, Show, Stack } from '@app/components/layout'
 import { Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { formatPhoneMask } from '@app/utilities/phoneFormat'
@@ -85,33 +85,36 @@ export function GroupMembersEditor({ group, relationTypes, canManage, pageTitle 
       enableSorting: false,
       accessorFn: (row) => row.relationTypeName || '-',
       cell: ({ row }) => (
-        <NativeSelect
+        <Select
           id={`ddlRelationType${idToText(row.original.memberId)}`}
-          aria-label="Relation Type"
+          label="Relation Type"
+          hideLabel
+          compact
+          searchable={false}
           placeholder="Select relation type"
           options={options}
           value={idToText(changes[row.original.memberId]?.relationType ?? row.original.relationType)}
           disabled={!canManage}
-          onChange={(e) => { handleChange(row.original, { relationType: relationFromText(e.target.value) }) }}
+          onChange={(value) => { handleChange(row.original, { relationType: relationFromText(value ?? '') }) }}
         />
       ),
     }
     return [
     { id: 'name', header: 'Name', accessorKey: 'name' },
     { id: 'email', header: 'Email', accessorKey: 'email' },
-    { id: 'phone', header: 'Phone Number', accessorFn: (row) => formatPhoneMask(row.phoneNumber) || '-' },
+    { id: 'phone', header: 'Phone Number', accessorFn: (row) => formatPhoneMask(row.phoneNumber) || '-', meta: { nowrap: true } },
     {
       id: 'groupAdmin',
       header: 'Is Admin',
       enableSorting: false,
       accessorFn: (row) => ((changes[row.memberId]?.isGroupAdmin ?? row.isGroupAdmin) ? 'Yes' : 'No'),
       cell: ({ row }) => (
-        <Checkbox
-          id={`chkGroupAdmin${idToText(row.original.memberId)}`}
+        <CommonCheckbox
+          name={`chkGroupAdmin${idToText(row.original.memberId)}`}
           label="Is Admin"
           checked={row.original.isCreator || (changes[row.original.memberId]?.isGroupAdmin ?? row.original.isGroupAdmin)}
           disabled={!canManage || row.original.isCreator}
-          onChange={(e) => { handleChange(row.original, { isGroupAdmin: e.target.checked }) }}
+          onCheckedChange={(checked) => { handleChange(row.original, { isGroupAdmin: checked }) }}
         />
       ),
     },
@@ -146,7 +149,7 @@ export function GroupMembersEditor({ group, relationTypes, canManage, pageTitle 
         id="dlgRemoveGroupMember"
         open={toRemove !== null}
         title="Remove Member"
-        message="Do You Want To Remove This Member From The Group?"
+        message="Are you sure to remove this Member from the group?"
         confirmLabel="Remove"
         tone="danger"
         loading={remove.isPending}

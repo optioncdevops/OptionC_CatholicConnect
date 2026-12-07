@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Save, X, HandHeart, UserRound, Wallet } from '@app/components/icons/fontAwesome'
+import { Save, X, HandCoins, HandHeart, NotepadText, UserRound, Wallet } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useFieldArray, useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import {
-  Form, FormActions, FormGrid, FormNativeSelect, FormPhoneField, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormTextField, FormTextarea,
-} from '@app/components/form'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormSection } from '@app/components/form'
+import { FormPhoneField, FormRadioGroup, FormSelect, FormTextField, FormTextarea } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
@@ -110,26 +109,27 @@ export default function InHandFormPage() {
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <Form id="formInHand" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
         <FormRequiredNote id="txtRequiredNote" />
-        <FormSection id="sectionDonationFrom" icon={<Icon as={UserRound} />} title="Donation From">
-          <FormRadioGroup id="rdoDonationFrom" control={control} name="donationFrom" legend="Donation From" inline options={[...DONATION_FROM_OPTIONS]} />
-          <Show
-            when={isExisting}
-            fallback={(
-              <FormGrid cols={4}>
-                <FormTextField id="txtFirstName" control={control} name="firstName" label="First Name" required autoFocus placeholder="Enter first name" maxLength={DONATION_FIELD_LIMITS.firstName} />
-                <FormTextField id="txtLastName" control={control} name="lastName" label="Last Name" required placeholder="Enter last name" maxLength={DONATION_FIELD_LIMITS.lastName} />
-                <FormTextField id="txtEmail" control={control} name="email" label="Email" type="email" required placeholder="Enter email" maxLength={DONATION_FIELD_LIMITS.email} />
-                <FormPhoneField id="txtPhoneNumber" control={control} name="phoneNumber" label="Phone Number" required placeholder="(###) ###-####" />
-              </FormGrid>
-            )}
-          >
-            <FormGrid>
-              <FormNativeSelect id="ddlDonorType" control={control} name="donorTypeId" label="Donor Type" required autoFocus placeholder="Select donor type" options={[...DONOR_TYPE_OPTIONS]} />
+        <FormSection id="sectionDonation" icon={<Icon as={HandCoins} />} title="Donation">
+        <FormSection id="sectionDonationFrom" level="secondary" icon={<Icon as={UserRound} />} title="Donation From">
+          <FormGrid cols={4}>
+            <FormRadioGroup id="rdoDonationFrom" control={control} name="donationFrom" legend="Donation From" inline options={[...DONATION_FROM_OPTIONS]} />
+            <Show
+              when={isExisting}
+              fallback={(
+                <>
+                  <FormTextField id="txtFirstName" control={control} name="firstName" label="First Name" required autoFocus placeholder="Enter first name" maxLength={DONATION_FIELD_LIMITS.firstName} />
+                  <FormTextField id="txtLastName" control={control} name="lastName" label="Last Name" required placeholder="Enter last name" maxLength={DONATION_FIELD_LIMITS.lastName} />
+                  <FormTextField id="txtEmail" control={control} name="email" label="Email" type="email" required placeholder="Enter email" maxLength={DONATION_FIELD_LIMITS.email} />
+                  <FormPhoneField id="txtPhoneNumber" control={control} name="phoneNumber" label="Phone Number" required placeholder="(###) ###-####" />
+                </>
+              )}
+            >
+              <FormSelect id="ddlDonorType" control={control} name="donorTypeId" label="Donor Type" required searchable={false} clearable={false} placeholder="Select donor type" options={[...DONOR_TYPE_OPTIONS]} />
               <Show
                 when={isGroup}
                 fallback={<FormSelect id="ddlDonorName" control={control} name="donorId" label="Donor Name" required clearable={false} placeholder="Select donor name" options={donorOptions(formData.data?.donors ?? [])} />}
               >
-                <FormNativeSelect id="ddlGroupDonors" control={control} name="groupId" label="Group" required placeholder="Select group" options={groupOptions(formData.data?.groups ?? [])} />
+                <FormSelect id="ddlGroupDonors" control={control} name="groupId" label="Group" required placeholder="Select group" options={groupOptions(formData.data?.groups ?? [])} />
                 <FormSelect
                   id="ddlGroupMember"
                   control={control}
@@ -143,42 +143,34 @@ export default function InHandFormPage() {
                   options={donorOptions(members.data ?? [])}
                 />
               </Show>
-            </FormGrid>
-          </Show>
+            </Show>
+          </FormGrid>
           <Show when={members.error}>
             <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(members.error)}</Alert>
           </Show>
         </FormSection>
 
-        <FormSection id="sectionDonationFor" icon={<Icon as={HandHeart} />} title="Donation For">
-          <FormGrid>
-            <FormNativeSelect id="ddlDonationFor" control={control} name="donationFor" label="Donation For" required placeholder="Select donation for" options={donationForOptions(hasEvents)} />
+        <FormSection id="sectionDonationFor" level="secondary" icon={<Icon as={HandHeart} />} title="Donation For">
+          <FormGrid cols={4}>
+            <FormSelect id="ddlDonationFor" control={control} name="donationFor" label="Donation For" required searchable={false} clearable={false} placeholder="Select donation for" options={donationForOptions(hasEvents)} />
             <Show
               when={isEvent}
-              fallback={<FormNativeSelect id="ddlCategory" control={control} name="categoryId" label="Category" required placeholder="Select category" options={categoryOptions(formData.data?.categories ?? [])} />}
+              fallback={<FormSelect id="ddlCategory" control={control} name="categoryId" label="Category" required placeholder="Select category" options={categoryOptions(formData.data?.categories ?? [])} />}
             >
-              <FormNativeSelect id="ddlEvent" control={control} name="eventId" label="Event" required placeholder="Select event" options={eventOptions(events)} />
+              <FormSelect id="ddlEvent" control={control} name="eventId" label="Event" required placeholder="Select event" options={eventOptions(events)} />
             </Show>
           </FormGrid>
         </FormSection>
 
-        <FormSection id="sectionDonationType" icon={<Icon as={Wallet} />} title="Donation Type">
-          <FormRadioGroup id="rdoDonationType" control={control} name="donationTypeId" legend="Donation Type" inline options={[...DONATION_TYPE_OPTIONS]} />
-          <Show when={eventItems.error}>
-            <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(eventItems.error)}</Alert>
-          </Show>
-          <Show when={isCheck}>
-            <FormGrid>
+        <FormSection id="sectionDonationType" level="secondary" icon={<Icon as={Wallet} />} title="Donation Type">
+          <FormGrid cols={4}>
+            <FormRadioGroup id="rdoDonationType" control={control} name="donationTypeId" legend="Donation Type" inline options={[...DONATION_TYPE_OPTIONS]} />
+            <Show when={isCheck}>
               <FormTextField id="txtCheckNumber" control={control} name="chequeNumber" label="Check Number" required inputFormat="digits" placeholder="Enter check number" maxLength={DONATION_FIELD_LIMITS.chequeNumber} />
               <FormTextField id="txtAccountNumber" control={control} name="accountNumber" label="Account Number" required inputFormat="digits" placeholder="Enter account number" maxLength={DONATION_FIELD_LIMITS.accountNumber} />
               <FormTextField id="dtpCheckDate" control={control} name="chequeDate" label="Check Date" type="date" required min={today} placeholder="Select check date" />
-            </FormGrid>
-          </Show>
-          <Show when={isInKind}>
-            <InKindGiftsTable control={control} fields={fields} />
-          </Show>
-          <Show when={isGift && !isInKind && !eventItems.isFetching}>
-            <FormGrid>
+            </Show>
+            <Show when={isGift && !isInKind && !eventItems.isFetching}>
               <FormTextField id="txtGiftType" control={control} name="giftType" label="Gift Type" required placeholder="Enter gift type" maxLength={DONATION_FIELD_LIMITS.giftType} />
               <FormTextField
                 id="txtGiftQuantity"
@@ -189,10 +181,8 @@ export default function InHandFormPage() {
                 required
                 placeholder="Enter gift quantity"
               />
-            </FormGrid>
-          </Show>
-          <Show when={!isInKind && !(isGift && eventItems.isFetching)}>
-            <FormGrid>
+            </Show>
+            <Show when={!isInKind && !(isGift && eventItems.isFetching)}>
               <FormTextField
                 id="txtAmount"
                 control={control}
@@ -203,7 +193,17 @@ export default function InHandFormPage() {
                 required
                 placeholder={isGift ? 'Enter estimate amount' : 'Enter amount'}
               />
-            </FormGrid>
+            </Show>
+          </FormGrid>
+          <Show when={eventItems.error}>
+            <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(eventItems.error)}</Alert>
+          </Show>
+        </FormSection>
+        </FormSection>
+
+        <FormSection id="sectionDonationDetails" icon={<Icon as={NotepadText} />} title={isInKind ? 'Gifts And Description' : 'Description'}>
+          <Show when={isInKind}>
+            <InKindGiftsTable control={control} fields={fields} />
           </Show>
           <FormGrid cols={1}>
             <FormTextarea id="txtaDescription" control={control} name="description" label="Description" placeholder="Enter description" maxLength={DONATION_FIELD_LIMITS.description} showCount />

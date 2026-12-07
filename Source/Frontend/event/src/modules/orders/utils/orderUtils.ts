@@ -13,7 +13,7 @@ export const ORDER_PICK_PAGE_SIZE = 25
 export const eventIdFromQuery = (value: string | null): number | undefined => toPositiveInt(value)
 
 /** The address of the orders list of an event. */
-export const orderListPath = (eventId: number): string => `/orders?eventId=${String(eventId)}`
+export const orderListPath = (eventId: number): string => `/orders?eventId=${String(eventId)}#sectionOrders`
 
 /** The query of the orders list from the event and the table state (sort keys `createdAt`, `buyer`, `amount`). */
 export const toOrderQuery = (eventId: number | undefined, state: TableState): OrderQuery => ({
@@ -49,6 +49,6 @@ export const statusTone = (status: number): BadgeTone => {
 export const statusLabel = (status: number): string => {
   if (status === ORDER_STATUS.pendingPayment) return 'Pending Payment'
   if (status === ORDER_STATUS.confirmed) return 'Confirmed'
-  if (status === ORDER_STATUS.cancelled) return 'Cancelled'
+  if (status === ORDER_STATUS.cancelled) return 'Canceled'
   return ''
 }

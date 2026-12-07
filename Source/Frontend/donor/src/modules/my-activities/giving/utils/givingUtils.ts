@@ -1,14 +1,15 @@
 import type { PageQuery } from '@app/api/unwrapEnvelope'
 import type { TableState } from '@app/components/dataTable'
-import type { Option } from '@app/components/form'
+import type { Option } from '@app/components/formControls'
 import type { BadgeTone } from '@app/components/ui'
 import { ApiError } from '@app/config/httpClient'
 import { toInputDate } from '@app/utilities/dateFormat'
 import { idToText, intToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   AmountChoice, DonationFormCategory, DonationSurvey, DonationSurveyFormValues, DonationSurveyInput, DonationSurveyQuestion, DonationFormGroup, DonationFormValues, DonationFrequency, DonationInput, DonationSaved, DonationTarget,
-  DonationValuesInput, MyGivingFilterValues, PaymentReturnInput, ScheduleKey, ScheduleStopInput, ScheduleValues, SingleGiving, SingleGivingQuery, StopFormValues,
+  DonationValuesInput, MyGivingFilterValues, ScheduleKey, ScheduleStopInput, ScheduleValues, SingleGiving, SingleGivingQuery, StopFormValues,
 } from '../types/Giving.types'
+import type { PaymentChoice } from '../types/PaymentMethod.types'
 import {
   DONATION_SURVEY_TYPES, DONATION_TYPE_IDS, FREQUENCY_IDS, GIVING_FIELD_LIMITS, ONLINE_FILTER_IDS, PAY_AS_IDS, STATUS_GROUP_IDS, allowedDonationTypes, isRecurringFrequency, isSurveyLineAnswered,
 } from '../validators/Giving.validator'
@@ -107,6 +108,7 @@ export const emptyDonationForm = (today: string): DonationFormValues => ({
   categoryId: '',
   hasPrayer: false,
   prayerIntention: '',
+  paymentChoice: '',
 })
 
 /** The amount of the form: the chosen button, or the typed Other amount (0 when empty). */
@@ -120,9 +122,9 @@ export const toRecurringDays = (weekDays: readonly string[]): string =>
 /**
  * The values a donor typed (the body of `Giving/UpdateSchedule`, and the common part of a save): the amount, Pay As, and only the fields of
  * the chosen frequency (`frequency` overrides the form's: an organisation donation is always one-time); the prayer intention only when ticked
- * and not blank.
+ * and not blank; the payment (a saved method or the new details, built by the page from the Payment Method choice).
  */
-export const toDonationValues = (values: DonationFormValues, frequency: string = values.frequency): DonationValuesInput => {
+export const toDonationValues = (values: DonationFormValues, payment: PaymentChoice, frequency: string = values.frequency): DonationValuesInput => {
   const recurring = isRecurringFrequency(frequency)
   const isGroup = values.donorTypeId === PAY_AS_IDS.group
   const prayer = values.hasPrayer ? values.prayerIntention.trim() : ''
@@ -137,17 +139,18 @@ export const toDonationValues = (values: DonationFormValues, frequency: string =
     recurringDays: frequency === FREQUENCY_IDS.weekly ? toRecurringDays(values.weekDays) : null,
     recurringDate: recurring && frequency !== FREQUENCY_IDS.weekly ? toPositiveInt(values.dayOfMonth) ?? null : null,
     prayerIntention: prayer === '' ? null : prayer,
+    payment,
   }
 }
 
 /** The body of `Giving/SaveDonation`: the target and the typed values (an organisation donation is always one-time with its category). */
-export const toDonationInput = (target: DonationTarget, values: DonationFormValues): DonationInput => {
+export const toDonationInput = (target: DonationTarget, values: DonationFormValues, payment: PaymentChoice): DonationInput => {
   const isOrganization = 'organizationId' in target
   return {
     eventId: 'eventId' in target ? target.eventId : null,
     organizationId: isOrganization ? target.organizationId : null,
     categoryId: isOrganization ? toPositiveInt(values.categoryId) ?? null : null,
-    ...toDonationValues(values, isOrganization ? FREQUENCY_IDS.oneTime : values.frequency),
+    ...toDonationValues(values, payment, isOrganization ? FREQUENCY_IDS.oneTime : values.frequency),
   }
 }
 
@@ -180,6 +183,7 @@ export const toScheduleFormValues = (schedule: ScheduleValues, today: string): D
   categoryId: '',
   hasPrayer: schedule.prayerIntention !== '',
   prayerIntention: schedule.prayerIntention,
+  paymentChoice: '',
 })
 
 /** The labels of the payment statuses (`Donor.PaymentStatus`; 7 is "Pending", legacy "On Reserve"). */
@@ -189,6 +193,9 @@ const PAYMENT_STATUS_LABELS: Readonly<Record<number, string>> = Object.freeze({
 
 /** The label of a payment status code, or `-` for an unknown one. */
 export const paymentStatusLabel = (statusId: number): string => PAYMENT_STATUS_LABELS[statusId] ?? '-'
+
+/** True for a failure of the server or of the payment provider (5xx, for example 503 when MattMoney cannot be reached): shown as an error toast too. */
+export const isServerFailure = (error: unknown): boolean => error instanceof ApiError && error.status >= 500
 
 /** The save answer carried by a refused save (a rejected payment answers 422 with the donation), or `undefined`. */
 export const savedFromError = (error: unknown): DonationSaved | undefined => {
@@ -319,23 +326,3 @@ export const toDonationSurveyInput = (survey: DonationSurvey, values: DonationSu
     return { questionId: line.questionId, answerText: line.answerText.trim() }
   }),
 })
-
-/** Opens the MattMoney page in this tab (a full-page redirect, contract 2: the page returns to `/payment-return`). */
-export const openPaymentPage = (url: string): void => { window.location.assign(url) }
-
-/** The return query of the MattMoney page as the API takes it; the text values are kept exactly as signed. */
-export const paymentReturnFromQuery = (query: URLSearchParams): PaymentReturnInput => ({
-  paymentId: toPositiveInt(query.get('PaymentId')) ?? 0,
-  partnerUserId: toPositiveInt(query.get('PartnerUserId')) ?? 0,
-  mmUserId: toPositiveInt(query.get('MMUserId')) ?? 0,
-  resultCode: toPositiveInt(query.get('ResultCode')) ?? 0,
-  refId: query.get('RefId') ?? '',
-  totalAmount: query.get('TotalAmount') ?? '',
-  accountType: toPositiveInt(query.get('AccountType')) ?? null,
-  paymentStatus: toPositiveInt(query.get('PaymentStatus')) ?? null,
-  t: toPositiveInt(query.get('t')) ?? 0,
-  sig: query.get('sig') ?? '',
-})
-
-/** Where the return page leads: the giving list. */
-export const PAYMENT_RETURN_PATHS = Object.freeze({ return: '/payment-return', myGiving: '/my-giving', wishlist: '/wishlist' } as const)

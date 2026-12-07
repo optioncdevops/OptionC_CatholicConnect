@@ -15,6 +15,12 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Constants
         /// <summary>The longest password a user may type (the nvarchar(40) password parameters of the procedures).</summary>
         public const int PasswordMaxLength = 40;
 
+        /// <summary>The longest client address kept in the login history (an IPv6 address is at most 45 characters; ParishAcutis.UserLoginHistory.IpAddress nvarchar(45)).</summary>
+        public const int IpAddressMaxLength = 45;
+
+        /// <summary>The longest browser text kept in the login history (ParishAcutis.UserLoginHistory.Browser nvarchar(300)).</summary>
+        public const int BrowserMaxLength = 300;
+
         /// <summary>A new password has a lower-case letter, an upper-case letter, a digit and a special character.</summary>
         public const string PasswordPattern = @"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d]).+$";
     }

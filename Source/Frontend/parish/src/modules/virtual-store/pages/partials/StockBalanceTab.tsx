@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ClipboardList, Download, FileSpreadsheet, Printer, Upload } from '@app/components/icons/fontAwesome'
+import { ClipboardList, Download, FileSpreadsheet, Printer } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -68,7 +68,6 @@ export function StockBalanceTab({ pageTitle, canWrite, onOpen }: StockBalanceTab
     actionsColumn<StoreStockBalanceRow>((row) => (canWrite
       ? [
           { key: 'stockIn', id: 'menuItemStockInItem', label: 'Stock In', icon: <Icon as={Download} />, onSelect: () => { onOpen('stockIn', row.id) } },
-          { key: 'stockOut', id: 'menuItemStockOutItem', label: 'Stock Out', icon: <Icon as={Upload} />, onSelect: () => { onOpen('stockOut', row.id) } },
           { key: 'adjust', id: 'menuItemAdjustItem', label: 'Adjust Stock', icon: <Icon as={ClipboardList} />, onSelect: () => { onOpen('adjustments', row.id) } },
         ]
       : []), (row) => row.name),
