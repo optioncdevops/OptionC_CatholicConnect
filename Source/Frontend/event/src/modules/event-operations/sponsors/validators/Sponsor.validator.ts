@@ -34,7 +34,7 @@ export const SPONSOR_MESSAGES = Object.freeze({
   sponsorshipTypeInvalid: 'Select a valid type of sponsorship.',
   donationTypeInvalid: 'Type of donation must be amount or in kind gifts.',
   amountRequired: 'Donation amount is required.',
-  amountRange: 'Donation Amount Must Be Greater Than 0 And At Most 9,999,999.99.',
+  amountRange: 'Donation amount must be greater than 0 and at most 9,999,999.99.',
   itemNameRequired: 'Item name is required for in kind gifts.',
   itemNameTooLong: 'Item name must be at most 150 characters.',
   itemCountRequired: 'Item count is required.',

@@ -158,7 +158,7 @@ export function SurveyForm({ survey, events, canChange, pageTitle }: SurveyFormP
           </Grid>
         ) : null}
         <Show when={!canChange && !survey?.hasImage}>
-          <Text id="txtNoSurveyImage" tone="muted">No Cover Image Yet.</Text>
+          <Text id="txtNoSurveyImage" tone="muted">No cover image yet.</Text>
         </Show>
         <Show when={canChange}>
           <FileUpload

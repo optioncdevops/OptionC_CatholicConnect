@@ -50,11 +50,11 @@ export const EVENT_MESSAGES = Object.freeze({
   coordinatorRequired: 'Coordinator is required.',
   targetAmountEmpty: 'Target amount is required.',
   targetAmountRequired: 'Target amount must be greater than 0 for a fundraising event.',
-  greetingTooLong: 'A Greeting Must Be 200 Characters Or Fewer.',
+  greetingTooLong: 'A greeting must be 200 characters or fewer.',
   imageType: 'An event image must be a PNG, JPEG or GIF image.',
   imageSize: 'An event image must be 2 MB or smaller.',
   logoSize: 'The event logo must be 1 MB or smaller.',
-  fileNameTooLong: 'A File Name Must Be 100 Characters Or Fewer.',
+  fileNameTooLong: 'A file name must be 100 characters or fewer.',
   imageCount: 'An event can have at most 10 images.',
 } as const)
 

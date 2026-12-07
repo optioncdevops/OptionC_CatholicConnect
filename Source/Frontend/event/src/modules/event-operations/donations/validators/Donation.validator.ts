@@ -14,7 +14,7 @@ export const DONATION_MESSAGES = Object.freeze({
   nameRequired: 'Donor name is required and must be at most 100 characters.',
   paymentTypeRequired: 'Payment type is required.',
   amountRequired: 'Amount is required.',
-  amountInvalid: 'Amount Must Be Between 0.01 And 99,999,999.99.',
+  amountInvalid: 'Amount must be between 0.01 and 99,999,999.99.',
   dateInvalid: 'Donation date is required and cannot be in the future.',
 } as const)
 
