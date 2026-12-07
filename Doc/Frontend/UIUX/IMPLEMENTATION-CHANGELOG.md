@@ -623,3 +623,15 @@ Owner request: on My Giving, Recurring Transaction tab, the Active Recurring Tra
 Files: `Source/Frontend/donor/src/modules/my-activities/giving/pages/partials/RecurringGivingTable.tsx`. `npm run check` passes in `donor`. Not browser-verified.
 
 Follow-up (same day): the sections had their own inner padding on top of the page panel's, which left an empty band around each list. `FormPanelSection` gained a `flush` prop (no inner padding; default unchanged, so every other section looks the same), and the two recurring lists use it. File added: `Source/Frontend/donor/src/app/components/form/FormPanel.tsx`. `npm run check` passes in `donor`.
+
+## 2026-12-07: Donor Details, no action on a row click (`donor`)
+
+Owner request: on Donor Details a click on a table row opened the donor's details (Individual Donors) or the group's members (Group Donors). A row click now does nothing on both tabs; View (the eye icon on Individual Donors, View on Group Donors), Edit and the other row actions are unchanged. The Import Donors preview keeps its row click (it opens the row's fix dialog).
+
+Files: `Source/Frontend/donor/src/modules/administration/donors/pages/DonorListPage.tsx`, `pages/partials/DonorGroupsTable.tsx`. `npm run check` passes in `donor`. Not browser-verified.
+
+## 2026-12-07: Hand cursor on the row action icons (`event`, `donor`, `parish-acutis`, `congregation`)
+
+Owner request: the icons of a table's Actions column (View, Edit, Delete ... and the "..." More Actions button) show the hand cursor on hover. `actionsColumn` (`dataTable/RowActions.tsx`) passes `cursor-pointer` (constant `ROW_ACTION_CURSOR`) to those icon buttons; a disabled action still shows no hand (`disabled:pointer-events-none`). `IconButton` itself is unchanged, so other icon buttons are as before; the actions, tooltips, colours and sizes are unchanged.
+
+Files: `Source/Frontend/{event,donor,parish-acutis,congregation}/src/app/components/dataTable/RowActions.tsx`. `npm run check` passes in the four apps. Not browser-verified.
