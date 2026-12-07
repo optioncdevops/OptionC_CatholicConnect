@@ -23,8 +23,10 @@ declare module '@tanstack/react-table' {
     minWidth?: 'sm' | 'md' | 'lg'
     /** The header text may wrap onto two lines (a long header over a narrow control), instead of widening the column. */
     wrapHeader?: boolean
-    /** The cell text stays on one line (a phone number, which would otherwise break at its hyphen). */
+    /** The cell text stays on one line. Every data cell now does by default (owner request 2026-12-07); kept so the pages that set it need no change. */
     nowrap?: boolean
+    /** The cell text may wrap onto several lines, against the one-line default. */
+    wrap?: boolean
   }
 }
 

@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Send, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
@@ -29,24 +28,19 @@ function GroupInviteForm({ groupId, pageTitle, onClose, onInvited }: Omit<GroupI
   const invite = useInviteGroupMembers()
   //#endregion
 
-  //#region States
-  const [formError, setFormError] = useState<string>()
-  //#endregion
-
   //#region Form
   const { control, handleSubmit, formState: { isSubmitting } } = useForm<GroupInviteFormValues>({ resolver: zodResolver(groupInviteSchema), defaultValues: EMPTY })
   //#endregion
 
   //#region Handlers
   const handleValid = async (values: GroupInviteFormValues) => {
-    setFormError(undefined)
     try {
       const result = await invite.mutateAsync({ groupId, emails: values.emails })
       notify.result(pageTitle, result)
       onInvited(result.data.alreadyMembers)
       onClose()
     } catch (e) {
-      setFormError(errorMessage(e))
+      notify.error(pageTitle, errorMessage(e))
     }
   }
 
@@ -55,7 +49,7 @@ function GroupInviteForm({ groupId, pageTitle, onClose, onInvited }: Omit<GroupI
 
   //#region Render
   return (
-    <Form id="formGroupInvite" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle}>
+    <Form id="formGroupInvite" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }}>
       <FormRequiredNote id="txtInviteRequiredNote" placement="inline" />
       <FormTagInput id="txtInviteEmails" control={control} name="emails" label="Email" required placeholder="Enter email and press Enter" maxTags={GROUP_FIELD_LIMITS.inviteMax} hint="Press Enter or comma after each email address." />
       <FormActions variant="inline">

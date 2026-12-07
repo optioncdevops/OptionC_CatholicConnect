@@ -109,14 +109,15 @@ export default function SurveyListPage() {
       if (!access.canWrite) {
         return [{ key: 'view', id: 'menuItemViewSurvey', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { void navigate('/edit-survey', { state: editState }) } }, results]
       }
-      const items = [{ key: 'edit', id: 'menuItemEditSurvey', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate('/edit-survey', { state: editState }) } }, results]
+      const edit = { key: 'edit', id: 'menuItemEditSurvey', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate('/edit-survey', { state: editState }) } }
       const published = isPublished(row)
       const statusItem = published
         ? { key: 'close', id: 'menuItemCloseSurvey', label: 'Close', icon: <Icon as={CirclePause} />, onSelect: () => { changeStatus(row, SURVEY_STATUS_VALUES.closed) } }
         : { key: 'publish', id: 'menuItemPublishSurvey', label: 'Publish', icon: <Icon as={CircleCheck} />, onSelect: () => { changeStatus(row, SURVEY_STATUS_VALUES.published) } }
       const shareItem = { key: 'share', id: 'menuItemShareSurvey', label: 'Share', icon: <Icon as={Share2} />, onSelect: () => { setToShare(row) } }
       const deleteItem = { key: 'delete', id: 'menuItemDeleteSurvey', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } }
-      return published ? [...items, statusItem, shareItem, deleteItem] : [...items, statusItem, deleteItem]
+      // Edit, Delete, then the other actions (owner order 2026-12-07).
+      return published ? [edit, deleteItem, results, statusItem, shareItem] : [edit, deleteItem, results, statusItem]
     }, undefined, SURVEY_MAX_ROW_ACTIONS),
   ], [access.canWrite, navigate, changeStatus])
   //#endregion

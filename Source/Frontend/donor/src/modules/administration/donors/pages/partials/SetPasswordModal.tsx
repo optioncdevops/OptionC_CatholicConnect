@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { KeyRound, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
@@ -25,23 +24,21 @@ const EMPTY: DonorPasswordFormValues = { newPassword: '', confirmPassword: '' }
 /** The fields of the dialog; mounted only while the dialog is open, so every opening starts empty. */
 function SetPasswordForm({ donorId, pageTitle, onClose }: Omit<SetPasswordModalProps, 'open'>) {
   const setPassword = useSetDonorPassword()
-  const [formError, setFormError] = useState<string>()
   const { control, handleSubmit, formState: { isSubmitting } } = useForm<DonorPasswordFormValues>({ resolver: zodResolver(donorPasswordSchema), defaultValues: EMPTY })
 
   const handleValid = async (values: DonorPasswordFormValues) => {
-    setFormError(undefined)
     try {
       notify.result(pageTitle, await setPassword.mutateAsync({ donorId, newPassword: values.newPassword }))
       onClose()
     } catch (e) {
-      setFormError(errorMessage(e))
+      notify.error(pageTitle, errorMessage(e))
     }
   }
 
   const handleInvalid = (errors: FieldErrors<DonorPasswordFormValues>) => { notify.error(pageTitle, collectFieldErrorMessages(errors)) }
 
   return (
-    <Form id="formSetPassword" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle}>
+    <Form id="formSetPassword" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }}>
       <FormRequiredNote id="txtSetPasswordRequiredNote" placement="inline" />
       <FormTextField id="txtNewPassword" control={control} name="newPassword" label="New Password" type="password" required autoFocus placeholder="Enter new password" maxLength={DONOR_FIELD_LIMITS.passwordMax} autoComplete="new-password" hint={PASSWORD_HINT} />
       <FormTextField id="txtConfirmNewPassword" control={control} name="confirmPassword" label="Confirm Password" type="password" required placeholder="Enter confirm password" maxLength={DONOR_FIELD_LIMITS.passwordMax} autoComplete="new-password" />

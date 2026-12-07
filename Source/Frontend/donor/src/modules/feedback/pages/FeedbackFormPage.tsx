@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { MessageSquare, Save, X } from '@app/components/icons/fontAwesome'
+import { List, MessageSquare, Save, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
@@ -8,7 +8,7 @@ import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSpan } from '@app/components/form'
 import { FormSelect, FormTextarea } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, EmptyState, Icon, PageSpinner, PrimaryCard } from '@app/components/ui'
+import { Alert, Button, EmptyState, Icon, PageSpinner } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { toPositiveInt } from '@app/utilities/valueConvert'
 import { useFeedbackEvents, useFeedbackOrganizations, useSaveFeedback } from '../hooks/useFeedback'
@@ -113,19 +113,20 @@ export default function FeedbackFormPage() {
             </FormSpan>
           </FormGrid>
         </FormSection>
+        {/* The donor's Feedback List is the second section of the same panel, under the description and above the Save bar (owner request 2026-12-07). It is not part of the save: each organisation opens and pages on its own. */}
+        <FormSection id="sectionFeedbackList" icon={<Icon as={List} />} title="Feedback List">
+          <Stack gap={3}>
+            <Show when={!organizations.error && (organizations.data?.length ?? 0) === 0}>
+              <EmptyState icon={<Icon as={MessageSquare} size="lg" />} title="No Organizations Found" description="You do not belong to an organization yet." />
+            </Show>
+            {organizations.data?.map((organization) => <MyFeedbackSection key={organization.organizationId} organization={organization} pageTitle={PAGE_TITLE} />)}
+          </Stack>
+        </FormSection>
         <FormActions>
           <Button id="btnSaveFeedback" type="submit" variant="primary" startIcon={<Icon as={Save} />} loading={isSubmitting}>Save</Button>
           <Button id="btnCancelFeedback" variant="outline" startIcon={<Icon as={X} />} onClick={handleCancel}>Cancel</Button>
         </FormActions>
       </Form>
-      <PrimaryCard id="cardFeedbackList" title="Feedback List">
-        <Stack gap={3}>
-          <Show when={!organizations.error && (organizations.data?.length ?? 0) === 0}>
-            <EmptyState icon={<Icon as={MessageSquare} size="lg" />} title="No Organizations Found" description="You do not belong to an organization yet." />
-          </Show>
-          {organizations.data?.map((organization) => <MyFeedbackSection key={organization.organizationId} organization={organization} pageTitle={PAGE_TITLE} />)}
-        </Stack>
-      </PrimaryCard>
     </Stack>
   )
   //#endregion

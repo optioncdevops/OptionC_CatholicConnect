@@ -5,10 +5,10 @@ import { useForm, type FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormRequiredNote } from '@app/components/form'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormSection } from '@app/components/form'
 import { FormTextField } from '@app/components/formControls'
-import { PageHeader, Stack, PagePanel } from '@app/components/layout'
-import { Button, Icon, SecondaryCard } from '@app/components/ui'
+import { PageHeader, Stack } from '@app/components/layout'
+import { Button, Icon } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { PASSWORD_HINT } from '@app/utilities/passwordRule'
 import { useChangePassword } from '../hooks/usePassword'
@@ -57,22 +57,21 @@ export default function ChangePasswordPage() {
   return (
     <Stack gap={6}>
       <PageHeader title={PAGE_TITLE} />
-      <PagePanel>
-      <SecondaryCard description={PASSWORD_HINT}>
-        <Form id="formChangePassword" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE}>
-          <FormRequiredNote id="txtPasswordRequiredNote" placement="inline" />
+      {/* The standard form page (owner request 2026-12-07, as Survey Settings and Edit Event): one section in the page panel and the Save bar as the panel's footer (centred, Cancel first, a rule above it). */}
+      <Form id="formChangePassword" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE}>
+        <FormRequiredNote id="txtPasswordRequiredNote" />
+        <FormSection id="sectionChangePassword" icon={<Icon as={KeyRound} />} title="Password" description={PASSWORD_HINT}>
           <FormGrid cols={3}>
             <FormTextField id="txtCurrentPassword" control={control} name="currentPassword" label="Current Password" type="password" required autoFocus placeholder="Enter current password" maxLength={PASSWORD_FIELD_LIMITS.passwordMax} autoComplete="current-password" />
             <FormTextField id="txtNewPassword" control={control} name="newPassword" label="New Password" type="password" required placeholder="Enter new password" maxLength={PASSWORD_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
             <FormTextField id="txtConfirmPassword" control={control} name="confirmPassword" label="Confirm Password" type="password" required placeholder="Enter confirm password" maxLength={PASSWORD_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
           </FormGrid>
-          <FormActions variant="inline">
-            <Button id="btnChangePassword" startIcon={<Icon as={KeyRound} />} type="submit" variant="primary" loading={isSubmitting}>Change Password</Button>
-            <Button id="btnCancelChangePassword" startIcon={<Icon as={X} />} variant="outline" onClick={handleCancel}>Cancel</Button>
-          </FormActions>
-        </Form>
-      </SecondaryCard>
-      </PagePanel>
+        </FormSection>
+        <FormActions>
+          <Button id="btnChangePassword" startIcon={<Icon as={KeyRound} />} type="submit" variant="primary" loading={isSubmitting}>Change Password</Button>
+          <Button id="btnCancelChangePassword" startIcon={<Icon as={X} />} variant="outline" onClick={handleCancel}>Cancel</Button>
+        </FormActions>
+      </Form>
     </Stack>
   )
   //#endregion

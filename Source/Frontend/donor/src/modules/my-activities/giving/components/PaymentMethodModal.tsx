@@ -27,7 +27,6 @@ interface PaymentMethodModalProps {
 /** The fields of the dialog; mounted only while it is open, so every opening starts empty and closing drops what was typed. */
 function PaymentMethodForm({ pageTitle, onSubmit, onClose }: Omit<PaymentMethodModalProps, 'open'>) {
   //#region States
-  const [formError, setFormError] = useState<string>()
   const [failedReason, setFailedReason] = useState<string | null>(null)
   const today = todayIsoDate()
   //#endregion
@@ -44,14 +43,12 @@ function PaymentMethodForm({ pageTitle, onSubmit, onClose }: Omit<PaymentMethodM
 
   //#region Handlers
   const handleValid = async (values: PaymentMethodFormValues) => {
-    setFormError(undefined)
     setFailedReason(null)
     const fields = toPaymentMethodFields(values)
     // The numbers and the CVV are wiped from the form whatever the answer: they are typed again for a new try.
     reset(withoutSecretFields(getValues()))
     const result = await onSubmit(fields)
     if (result.saved) return
-    setFormError(result.message)
     setFailedReason(result.failedReason)
   }
 
@@ -60,7 +57,7 @@ function PaymentMethodForm({ pageTitle, onSubmit, onClose }: Omit<PaymentMethodM
 
   //#region Render
   return (
-    <Form id="formPaymentMethod" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle}>
+    <Form id="formPaymentMethod" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }}>
       <FormRequiredNote id="txtPaymentMethodRequiredNote" placement="inline" />
       <FormRadioGroup id="rdoPaymentType" control={control} name="methodType" legend="Payment Type" required inline options={[...METHOD_TYPE_OPTIONS]} />
       <FormGrid cols={2}>

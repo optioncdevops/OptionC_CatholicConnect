@@ -64,14 +64,15 @@ export function LiturgyReadingGrid({ canWrite, onOpen, onEdit, onDelete }: Litur
     { id: 'title', header: 'Title', accessorKey: 'liturgyTitle' },
     { id: 'firstReading', header: 'First Reading', accessorKey: 'firstReading', enableSorting: false },
     { id: 'gospel', header: 'Gospel', accessorKey: 'gospel', enableSorting: false },
+    // Edit, Delete, then the other actions (owner order 2026-12-07).
     actionsColumn<LiturgyReadingSummary>((reading) => [
-      { key: 'view', id: 'menuItemViewReading', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { onOpen(reading.liturgyId) } },
       ...(canWrite
         ? [
             { key: 'edit', id: 'menuItemEditReading', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { onEdit(reading.liturgyId) } },
             { key: 'delete', id: 'menuItemDeleteReading', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { onDelete(reading.liturgyId) } },
           ]
         : []),
+      { key: 'view', id: 'menuItemViewReading', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { onOpen(reading.liturgyId) } },
     ]),
   ], [canWrite, onOpen, onEdit, onDelete])
   //#endregion
