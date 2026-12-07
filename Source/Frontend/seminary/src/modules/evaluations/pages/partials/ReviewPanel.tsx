@@ -1,83 +1,86 @@
-import { History, MessageSquarePlus, ThumbsUp, UserCheck } from '@app/components/icons/fontAwesome'
+import { History, ThumbsUp, UserCheck } from '@app/components/icons/fontAwesome'
 import { Row, Show, Stack, Text } from '@app/components/layout'
 import { Badge, Button, Icon, PrimaryCard } from '@app/components/ui'
 import { formatDate, formatDateTimeMedium } from '@app/utilities/dateFormat'
-import { intToText } from '@app/utilities/valueConvert'
+import { intToText, joinFilled } from '@app/utilities/valueConvert'
 import type { EvaluationDetail } from '../../types/Evaluations.types'
-import { SELF_TONE } from '../../utils/evaluationsUtils'
+import { DIMENSIONS, SELF_LABEL, SELF_TONE, SEMINARIAN_KIND, VOTE_LABEL, answerOf, criteriaOf, narrativeOf } from '../../utils/evaluationsUtils'
 
 export interface ReviewPanelProps {
   detail: EvaluationDetail
-  onComment: () => void
   onVote: () => void
 }
 
-/** The right side of an evaluation: the seminarian's self-evaluation (read only), the faculty comments and votes, and the activity. */
-export function ReviewPanel({ detail, onComment, onVote }: ReviewPanelProps) {
+/** The right side of an evaluation: the seminarian's self-evaluation (read only), the faculty votes, and the activity. */
+export function ReviewPanel({ detail, onVote }: ReviewPanelProps) {
   //#region Render
-  const self = detail.selfEvaluation
+  const { evaluation } = detail
+  const self = evaluation.selfEvaluationStatus
   return (
     <Stack gap={4}>
-      <PrimaryCard id="cardSelfEvaluation" title="Self-Evaluation" actions={<Badge tone={SELF_TONE[self.status] ?? 'neutral'} dot>{self.status}</Badge>}>
+      <PrimaryCard id="cardSelfEvaluation" title="Self-Evaluation" actions={<Badge tone={SELF_TONE[self] ?? 'neutral'} dot>{SELF_LABEL[self]}</Badge>}>
         <Stack gap={2}>
-          <Show when={self.status === 'Waived'}>
-            <Text size="sm" tone="muted">Self-evaluation waived by Admin: {self.waiveReason}</Text>
+          <Show when={self === 3}>
+            <Text size="sm" tone="muted">Self-evaluation waived by Admin: {evaluation.selfWaiveReason}</Text>
           </Show>
-          <Show when={self.status === 'Pending'}>
-            <Text size="sm" tone="muted">Due {formatDate(detail.cycle.selfDue)}. The Formator's Submit For Review opens when it is submitted or waived.</Text>
+          <Show when={self === 1}>
+            <Text size="sm" tone="muted">Due {formatDate(evaluation.selfEvaluationDue)}. The Formator's Submit For Review opens when it is submitted or waived.</Text>
           </Show>
-          <Show when={self.status === 'Submitted'}>
-            <Text size="xs" tone="muted">Submitted {formatDate(self.submittedOn)}</Text>
-            {Object.entries(self.dimensions).map(([name, entry]) => (
-              <Stack key={name} gap={0}>
-                <Text weight="semibold">{name} · {intToText(entry.rating)}/5</Text>
-                <Text size="sm">{entry.narrative}</Text>
-              </Stack>
-            ))}
-            <Show when={self.goalsReview}>
-              <Text size="sm"><Text as="strong" weight="semibold">Goals Review: </Text>{self.goalsReview}</Text>
-            </Show>
+          <Show when={self === 2}>
+            <Text size="xs" tone="muted">Submitted {formatDate(evaluation.selfSubmittedAt)}</Text>
+            {DIMENSIONS.map((dimension) => {
+              const narrative = narrativeOf(detail, dimension.id, SEMINARIAN_KIND)
+              const answers = criteriaOf(detail, dimension.id, true).flatMap((criterion) => {
+                const answer = answerOf(detail, criterion.id, SEMINARIAN_KIND)
+                return answer ? [{ criterion, answer }] : []
+              })
+              if (!narrative && answers.length === 0) return null
+              return (
+                <Stack key={dimension.id} gap={0}>
+                  <Text weight="semibold">{dimension.name}</Text>
+                  {answers.map(({ criterion, answer }) => (
+                    <Text key={criterion.id} size="sm">{joinFilled([criterion.prompt, answer.ratingName, answer.answerText], ' · ')}</Text>
+                  ))}
+                  <Show when={narrative?.strengths}><Text size="sm">{narrative?.strengths}</Text></Show>
+                  <Show when={narrative?.growthAreas}><Text size="sm">{narrative?.growthAreas}</Text></Show>
+                </Stack>
+              )
+            })}
           </Show>
         </Stack>
       </PrimaryCard>
       <PrimaryCard
         id="cardFacultyReview"
         title="Faculty Review"
-        description={`Votes ${intToText(detail.votes.length)} of ${intToText(detail.votersTotal)}${detail.reviewClosed ? ' · Review closed' : ''}`}
-        actions={detail.permissions.canCommentVote ? (
-          <Row gap={2}>
-            <Button id="btnComment" size="xs" variant="outline" startIcon={<Icon as={MessageSquarePlus} />} onClick={onComment}>Comment</Button>
-            <Button id="btnVote" size="xs" startIcon={<Icon as={ThumbsUp} />} onClick={onVote}>{detail.myVote ? 'Change Vote' : 'Vote'}</Button>
-          </Row>
+        description={`Votes ${intToText(detail.votes.length)} of ${intToText(evaluation.votersTotal)}${evaluation.reviewClosedAt ? ' · Review closed' : ''}`}
+        actions={evaluation.canVote ? (
+          <Button id="btnVote" size="xs" startIcon={<Icon as={ThumbsUp} />} onClick={onVote}>{evaluation.myVote ? 'Change Vote' : 'Vote'}</Button>
         ) : undefined}
       >
         <Stack gap={3}>
           {detail.votes.map((vote) => (
-            <Stack key={vote.staffId} gap={0}>
-              <Row gap={2}><Icon as={UserCheck} /><Text weight="semibold">{vote.name}</Text><Badge tone="info">{vote.vote}</Badge></Row>
+            <Stack key={`${vote.staffName}${vote.votedAt}`} gap={0}>
+              <Row gap={2}><Icon as={UserCheck} /><Text weight="semibold">{vote.staffName}</Text><Badge tone="info">{VOTE_LABEL[vote.vote]}</Badge></Row>
               <Show when={vote.comment}><Text size="sm">{vote.comment}</Text></Show>
-              <Text size="xs" tone="muted">{formatDateTimeMedium(vote.at)}</Text>
+              <Text size="xs" tone="muted">{formatDateTimeMedium(vote.votedAt)}</Text>
             </Stack>
           ))}
-          {detail.comments.map((comment) => (
-            <Stack key={`${intToText(comment.staffId)}${comment.at}`} gap={0}>
-              <Text size="sm"><Text as="strong" weight="semibold">{comment.name}: </Text>{comment.text}</Text>
-              <Text size="xs" tone="muted">{formatDateTimeMedium(comment.at)}</Text>
-            </Stack>
-          ))}
-          <Show when={detail.votes.length === 0 && detail.comments.length === 0}>
-            <Text size="sm" tone="muted">No vote or comment yet.</Text>
+          <Show when={detail.votes.length === 0}>
+            <Text size="sm" tone="muted">No vote yet.</Text>
           </Show>
         </Stack>
       </PrimaryCard>
       <PrimaryCard id="cardEvaluationActivity" title="Activity" actions={<Icon as={History} />}>
         <Stack gap={3}>
-          {[...detail.activity].reverse().map((entry) => (
-            <Stack key={`${entry.at}${entry.text}`} gap={0}>
+          {detail.history.map((entry) => (
+            <Stack key={`${entry.at}${entry.text ?? ''}`} gap={0}>
               <Text size="sm">{entry.text}</Text>
-              <Text size="xs" tone="muted">{entry.by} · {formatDateTimeMedium(entry.at)}</Text>
+              <Text size="xs" tone="muted">{joinFilled([entry.by, formatDateTimeMedium(entry.at)], ' · ')}</Text>
             </Stack>
           ))}
+          <Show when={detail.history.length === 0}>
+            <Text size="sm" tone="muted">No activity yet.</Text>
+          </Show>
         </Stack>
       </PrimaryCard>
     </Stack>

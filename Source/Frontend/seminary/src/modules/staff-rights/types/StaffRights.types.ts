@@ -1,22 +1,32 @@
-export type { DirectoryPerson, MenuKey, PermissionGroup, StaffInput, StaffRole, StaffRow, StaffStatus, UserRightInput, UserRightRow } from '@prototype'
-
-/** The Add / Edit Staff form. */
-export interface StaffFormValues {
-  directoryId: string
-  title: string
-  firstName: string
-  lastName: string
-  email: string
-  phone: string
-  roles: string[]
-  groups: string[]
-  confidential: boolean
-  startDate: string
-  endDate: string
+/** A row of `Staff/GetUserRights` (`UserRightResult`): the feature ids are comma separated. */
+export interface UserRightResultRow {
+  staffId: number
+  name: string
+  isAdmin: boolean
+  isFormator: boolean
+  isFaculty: boolean
+  isAdministrator: boolean
+  hasConfidentialDocuments: boolean
+  featureIds: string
+  readOnlyFeatureIds: string
 }
 
-/** The filters of the staff list. */
-export interface StaffFilters {
-  role: string | null
-  status: string | null
+/** A line of the User Rights matrix as the page edits it. */
+export interface UserRightRow {
+  staffId: number
+  name: string
+  roleLabel: string
+  /** The Administrator's line is shown with every right and never sent. */
+  administrator: boolean
+  featureIds: number[]
+  readOnlyFeatureIds: number[]
+  confidential: boolean
+}
+
+/** A line of `Staff/SaveUserRights` (`UserRightRowDTO`). */
+export interface UserRightInput {
+  staffId: number
+  featureIds: number[]
+  readOnlyFeatureIds: number[]
+  confidential: boolean
 }

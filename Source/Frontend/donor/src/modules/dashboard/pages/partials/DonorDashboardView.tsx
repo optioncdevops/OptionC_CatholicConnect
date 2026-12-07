@@ -144,7 +144,8 @@ export function DonorDashboardView({ pageTitle }: DonorDashboardViewProps) {
           <DashboardKpi span="3" tone="primary" id="lnkActiveEvents" label="Active Events" value={formatCount(totals?.activeEventCount)} hint="Overall" to={DASHBOARD_PATHS.events} icon={<Icon as={CalendarDays} size="lg" />} />
           <DashboardKpi span="3" tone="warning" id="lnkCommitments" label="Commitments" value={formatCount(totals?.commitmentCount)} hint="Overall" to={DASHBOARD_PATHS.myCommitments} icon={<Icon as={ClipboardList} size="lg" />} />
         </Show>
-        <CardCell span="7">
+        {/* The table and the chart of the Recent 10 Donations fill the row, so the two cards are always the same height (owner request 2026-12-07). */}
+        <CardCell span="7" stretch>
           <Card
             id="cardRecentDonations"
             title="Recent 10 Donations"
@@ -168,7 +169,7 @@ export function DonorDashboardView({ pageTitle }: DonorDashboardViewProps) {
             </Stack>
           </Card>
         </CardCell>
-        <CardCell span="5">
+        <CardCell span="5" stretch>
           <Show when={!isLoading} fallback={<Skeleton height="lg" />}>
             <DonutChartCard title="Recent 10 Donations" data={slices} totalLabel="Total" formatValue={formatMoney} emptyTitle="No Donations Yet" />
           </Show>

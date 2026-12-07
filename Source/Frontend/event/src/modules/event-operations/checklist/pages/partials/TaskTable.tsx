@@ -107,12 +107,13 @@ export function TaskTable({ id, tasks, filter, canChange, loading, onOpen, onTog
       const index = tasks.findIndex((task) => task.id === row.id)
       const items: MenuItemDef[] = [
         { key: 'edit', id: 'menuItemEditTask', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { onOpen(row) } },
+        // Edit, Delete, then the other actions (owner order 2026-12-07).
+        { key: 'delete', id: 'menuItemDeleteTask', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', onSelect: () => { onDelete(row) } },
       ]
       if (isPendingList) {
         items.push({ key: 'up', id: 'menuItemMoveTaskUp', label: 'Move Up', icon: <Icon as={ArrowUp} />, disabled: index <= 0, onSelect: () => { onMove(row, -1) } })
         items.push({ key: 'down', id: 'menuItemMoveTaskDown', label: 'Move Down', icon: <Icon as={ArrowDown} />, disabled: index < 0 || index >= tasks.length - 1, onSelect: () => { onMove(row, 1) } })
       }
-      items.push({ key: 'delete', id: 'menuItemDeleteTask', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', onSelect: () => { onDelete(row) } })
       return items
     }))
     return base

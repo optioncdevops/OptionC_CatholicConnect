@@ -13,6 +13,69 @@ namespace CatholicConnect.DPCommon.Application.Constants
     /// </summary>
     public static class DPCommonMessages
     {
+        /// <summary>A seminary with this name is already active.</summary>
+        public const string SeminaryNameExists = "A Seminary With This Name Already Exists.";
+
+        /// <summary>The Administrator e-mail is used by another Seminary Portal account.</summary>
+        public const string SeminaryAdminEmailExists = "This Administrator Email Is Already Used By A Seminary Account.";
+
+        /// <summary>The stages do not fit the seminary type.</summary>
+        public const string SeminaryStagesInvalid = "A Minor Seminary Offers Only The Minor Seminary Pathway; Any Other Seminary Offers One Or More Of The Four Formation Stages.";
+
+        /// <summary>Validation: the seminary name is empty.</summary>
+        public const string SeminaryNameRequired = "Seminary Name Is Required.";
+
+        /// <summary>Validation: the seminary name is too long.</summary>
+        public const string SeminaryNameTooLong = "Seminary Name Must Be 200 Characters Or Fewer.";
+
+        /// <summary>Validation: the abbreviation is too long.</summary>
+        public const string SeminaryAbbreviationTooLong = "Abbreviation Must Be 30 Characters Or Fewer.";
+
+        /// <summary>Validation: no valid seminary type.</summary>
+        public const string SeminaryTypeRequired = "Seminary Type Is Required.";
+
+        /// <summary>Validation: a Religious Seminary is owned only by a Congregation (a Diocese portal user adds or edits a Minor or a Major Seminary only).</summary>
+        public const string SeminaryReligiousOwner = "A Religious Seminary Must Be Owned By A Congregation.";
+
+        /// <summary>Validation: no stage offered.</summary>
+        public const string SeminaryStagesRequired = "Select At Least One Formation Stage.";
+
+        /// <summary>Validation: no diocese where the seminary stands.</summary>
+        public const string SeminaryLocatedInRequired = "Located In Diocese Is Required.";
+
+        /// <summary>Validation: the city is empty.</summary>
+        public const string SeminaryCityRequired = "City Is Required.";
+
+        /// <summary>Validation: no country.</summary>
+        public const string SeminaryCountryRequired = "Country Is Required.";
+
+        /// <summary>Validation: the seminary e-mail is empty.</summary>
+        public const string SeminaryEmailRequired = "Email Is Required.";
+
+        /// <summary>Validation: the establishment date is in the future.</summary>
+        public const string SeminaryEstablishedInFuture = "Established On Cannot Be In The Future.";
+
+        /// <summary>Validation: a text field is longer than its column.</summary>
+        public const string SeminaryFieldTooLong = "A Field Is Longer Than Allowed.";
+
+        /// <summary>Validation: the Administrator first name is empty.</summary>
+        public const string SeminaryAdminFirstNameRequired = "Administrator First Name Is Required.";
+
+        /// <summary>Validation: the Administrator last name is empty.</summary>
+        public const string SeminaryAdminLastNameRequired = "Administrator Last Name Is Required.";
+
+        /// <summary>Validation: the Administrator sign-in e-mail is empty.</summary>
+        public const string SeminaryAdminEmailRequired = "Sign-In Email Is Required.";
+
+        /// <summary>Validation: the Administrator sign-in e-mail is too long or not an e-mail.</summary>
+        public const string SeminaryAdminEmailInvalid = "Enter A Valid Sign-In Email Address.";
+
+        /// <summary>Validation: the seminary phone has fewer than 10 digits or other characters.</summary>
+        public const string SeminaryPhoneInvalid = "Enter A Valid Phone Number With At Least 10 Digits.";
+
+        /// <summary>Validation: the seminary fax has fewer than 10 digits or other characters.</summary>
+        public const string SeminaryFaxInvalid = "Enter A Valid Fax Number With At Least 10 Digits.";
+
         /// <summary>The type of the page is not 8, 9 or 35.</summary>
         public const string ReligiousTypeInvalid = "The Selected Type Is Not Valid.";
 
@@ -1129,6 +1192,9 @@ namespace CatholicConnect.DPCommon.Application.Constants
     /// </summary>
     public static class DPCommonLogMessages
     {
+        /// <summary>A Seminaries page operation failed with an exception.</summary>
+        public const string OwnerSeminaryFailed = "Seminaries {Operation} failed for user {UserId}";
+
         /// <summary>The legacy sync of a diocese, parish or account (owner decisions O16 to O18) failed with an exception.</summary>
         public const string LegacySyncFailed = "Legacy sync {Operation} of {Id} failed";
 

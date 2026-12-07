@@ -19,7 +19,7 @@ namespace CatholicConnect.Unified.Tests
 
             Assert.Equal(string.Empty, setting.BaseUrl);
             Assert.Equal(string.Empty, setting.SigningKey);
-            Assert.Equal(100, setting.TimeoutSeconds);
+            Assert.Equal(280, setting.TimeoutSeconds);
             Assert.Equal(10, setting.TokenMinutes);
         }
 

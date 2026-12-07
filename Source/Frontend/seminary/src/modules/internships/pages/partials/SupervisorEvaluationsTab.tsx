@@ -1,123 +1,130 @@
 import { useEffect, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
-import { FilePen, Save, Send, Upload, X } from '@app/components/icons/fontAwesome'
+import { FilePen, Save, X } from '@app/components/icons/fontAwesome'
 import { notify } from '@app/components/feedback'
-import { Form, FormTextField } from '@app/components/formControls'
+import { Form, FormGrid, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/formControls'
 import { Fact, Grid, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, Icon, Modal, SecondaryCard } from '@app/components/ui'
+import { Badge, Button, Icon, Modal, SecondaryCard } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
-import { intToText, toPascalCase } from '@app/utilities/valueConvert'
-import { PASTORAL_SKILLS } from '@prototype/seedPhases'
-import { useAttachExternal, useResendLink, useSimulateSupervisorSubmitted } from '../../hooks/useInternships'
-import type { AttachValues, PlacementDetail, SupervisorEvaluation } from '../../types/Internships.types'
-import { EVALUATION_TONE } from '../../utils/internshipsUtils'
-import { INTERNSHIP_FIELD_LIMITS, attachSchema } from '../../validators/Internships.validator'
+import { toPascalCase } from '@app/utilities/valueConvert'
+import { usePlacementLookups, useRecordSupervisorEvaluation } from '../../hooks/useInternships'
+import type { Placement, SupervisorEvaluation, SupervisorEvaluationValues, SupervisorItem } from '../../types/Internships.types'
+import {
+  EMPTY_SUPERVISOR_EVALUATION, PASTORAL_SKILLS, PLACEMENT_STATUS, evaluationStatus, evaluationTypeLabel, methodLabel, toOptions, toSupervisorEvaluationInput,
+} from '../../utils/internshipsUtils'
+import { INTERNSHIP_FIELD_LIMITS, supervisorEvaluationSchema } from '../../validators/Internships.validator'
 
 const TITLE = 'Supervisor Evaluations'
 
+export interface SupervisorEvaluationsTabProps {
+  placement: Placement
+  evaluations: SupervisorEvaluation[]
+  items: SupervisorItem[]
+}
+
 /**
- * The supervisor's Mid-Point and Final evaluations: how they reach the supervisor (Parish Portal, e-mailed link) or arrive from outside (attached by the
- * Admin), their status, and a read-only view of the form (ratings of the pastoral skills, narrative, recommendation). The supervisor's side is simulated.
+ * The supervisor's Mid-Point and Final evaluations (created when the placement starts): their status and a read-only view of the form (ratings of the pastoral
+ * skills, overall comment). The Admin records an evaluation received outside the portal; the Final one moves the placement to Final Submitted.
  */
-export function SupervisorEvaluationsTab({ placement }: { placement: PlacementDetail }) {
+export function SupervisorEvaluationsTab({ placement, evaluations, items }: SupervisorEvaluationsTabProps) {
   //#region Hooks
-  const resend = useResendLink()
-  const submitted = useSimulateSupervisorSubmitted()
-  const attach = useAttachExternal()
+  const { data: lookups } = usePlacementLookups()
+  const record = useRecordSupervisorEvaluation()
   //#endregion
 
   //#region States
-  const [attaching, setAttaching] = useState<SupervisorEvaluation['kind'] | null>(null)
+  const [recording, setRecording] = useState<SupervisorEvaluation | null>(null)
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, reset } = useForm<AttachValues>({ resolver: zodResolver(attachSchema), mode: 'onBlur', defaultValues: { attachment: '' } })
+  const { control, handleSubmit, reset } = useForm<SupervisorEvaluationValues>({ resolver: zodResolver(supervisorEvaluationSchema), mode: 'onBlur', defaultValues: EMPTY_SUPERVISOR_EVALUATION })
+  const ratingOptions = toOptions(lookups?.ratingScale ?? [])
   //#endregion
 
   //#region Effects
-  useEffect(() => { if (attaching) reset({ attachment: '' }) }, [attaching, reset])
+  useEffect(() => { if (recording) reset({ ...EMPTY_SUPERVISOR_EVALUATION, submittedByName: placement.supervisorName ?? '' }) }, [recording, reset, placement.supervisorName])
   //#endregion
 
   //#region Handlers
-  const report = { onSuccess: (result: { statusCode: number; statusMessage: string }) => { notify.result(TITLE, result) }, onError: (e: unknown) => { notify.failure(TITLE, e) } }
-  const submitAttach = handleSubmit((values) => {
-    if (!attaching) return
-    attach.mutate({ id: placement.id, kind: attaching, attachment: values.attachment.trim() }, { ...report, onSuccess: (result) => { report.onSuccess(result); setAttaching(null) } })
-  }, (errors) => { notify.error('Attach External Evaluation', collectFieldErrorMessages(errors)) })
+  const submit = handleSubmit((values) => {
+    if (!recording) return
+    record.mutate({ id: placement.id, input: toSupervisorEvaluationInput(recording.evaluationType, values) }, {
+      onSuccess: (result) => { notify.result(TITLE, result); setRecording(null) },
+      onError: (e) => { notify.failure(TITLE, e) },
+    })
+  }, (errors) => { notify.error('Record Supervisor Evaluation', collectFieldErrorMessages(errors)) })
   //#endregion
 
   //#region Render
-  const external = placement.channel === 'External Upload'
-  const live = placement.status === 'Running' || placement.status === 'Final Submitted'
+  const live = placement.status === PLACEMENT_STATUS.running || placement.status === PLACEMENT_STATUS.finalSubmitted
   return (
     <Stack gap={4}>
-      <Alert tone="info" title={`Channel: ${placement.channel}`}>
-        {external ? 'The supervisor evaluates outside Catholic Connect; the Admin attaches the evaluation.' : placement.channel === 'Parish Portal' ? 'The supervisor evaluates in the Parish Portal (simulated here).' : 'The supervisor evaluates through a secure link sent by e-mail (simulated here).'}
-      </Alert>
-      <Grid cols={2}>
-        {placement.evaluations.map((evaluation) => {
-          const key = evaluation.kind === 'Final' ? 'Final' : 'MidPoint'
-          const done = evaluation.status === 'Submitted' || evaluation.status === 'Attached'
-          return (
-            <SecondaryCard
-              key={evaluation.kind}
-              id={`card${key}Evaluation`}
-              title={`${evaluation.kind} Evaluation`}
-              actions={<Badge tone={EVALUATION_TONE[evaluation.status]} dot>{evaluation.status}</Badge>}
-            >
-              <Stack gap={3}>
-                <Grid cols={3}>
-                  <Fact id={`txt${key}Sent`} label="Sent On" value={formatDate(evaluation.sentOn)} />
-                  <Fact id={`txt${key}Submitted`} label="Submitted On" value={formatDate(evaluation.submittedOn)} />
-                  <Fact id={`txt${key}Supervisor`} label="Supervisor" value={evaluation.supervisor} />
-                </Grid>
-                <Show when={placement.canManage && live && !done}>
-                  <Row gap={2} wrap>
-                    <Show when={!external}>
-                      <Button id={`btnResendLink${key}`} size="sm" variant="outline" startIcon={<Icon as={Send} />} loading={resend.isPending && resend.variables.kind === evaluation.kind} onClick={() => { resend.mutate({ id: placement.id, kind: evaluation.kind }, report) }}>{evaluation.status === 'Not Sent' ? 'Send Link' : 'Resend Link'}</Button>
-                      <Show when={placement.status === 'Running'}>
-                        <Button id={`btnSimulateSubmitted${key}`} size="sm" variant="secondary" startIcon={<Icon as={FilePen} />} loading={submitted.isPending && submitted.variables.kind === evaluation.kind} onClick={() => { submitted.mutate({ id: placement.id, kind: evaluation.kind }, report) }}>{`Simulate: Supervisor Submitted ${evaluation.kind}`}</Button>
-                      </Show>
-                    </Show>
-                    <Show when={external}>
-                      <Button id={`btnAttachExternal${key}`} size="sm" variant="secondary" startIcon={<Icon as={Upload} />} onClick={() => { setAttaching(evaluation.kind) }}>Attach External Evaluation</Button>
-                    </Show>
-                  </Row>
-                </Show>
-                <Show when={done} fallback={<Text tone="muted">The form shows here once the supervisor sends it.</Text>}>
-                  <Stack gap={2}>
-                    <Show when={evaluation.attachment}>
-                      <Text size="sm">{`Attached: ${evaluation.attachment ?? ''}`}</Text>
-                    </Show>
-                    <Grid cols={2}>
-                      {PASTORAL_SKILLS.map((skill) => <Fact key={skill} id={`txt${key}${toPascalCase(skill)}`} label={skill} value={evaluation.ratings[skill] === undefined ? '-' : `${intToText(evaluation.ratings[skill])} / 5`} />)}
-                    </Grid>
-                    <Fact id={`txt${key}Narrative`} label="Narrative" value={evaluation.narrative} multiline />
-                    <Fact id={`txt${key}Recommendation`} label="Recommendation" value={evaluation.recommendation} />
-                  </Stack>
-                </Show>
-              </Stack>
-            </SecondaryCard>
-          )
-        })}
-      </Grid>
+      <Show when={evaluations.length > 0} fallback={<Text tone="muted">The Mid-Point and Final evaluations are created when the placement starts.</Text>}>
+        <Grid cols={2}>
+          {evaluations.map((evaluation) => {
+            const key = toPascalCase(evaluationTypeLabel(evaluation.evaluationType))
+            const status = evaluationStatus(evaluation)
+            const ratings = items.filter((item) => item.supervisorEvaluationId === evaluation.id)
+            return (
+              <SecondaryCard
+                key={evaluation.id}
+                id={`card${key}Evaluation`}
+                title={`${evaluationTypeLabel(evaluation.evaluationType)} Evaluation`}
+                actions={<Badge tone={status.tone} dot>{status.label}</Badge>}
+              >
+                <Stack gap={3}>
+                  <Grid cols={3}>
+                    <Fact id={`txt${key}Channel`} label="Channel" value={methodLabel(evaluation.channel)} />
+                    <Fact id={`txt${key}Submitted`} label="Submitted On" value={formatDate(evaluation.submittedAt)} />
+                    <Fact id={`txt${key}SubmittedBy`} label="Submitted By" value={evaluation.submittedByName ?? ''} />
+                  </Grid>
+                  <Show when={placement.canManage && live && !evaluation.submittedAt && !evaluation.reviewedAt}>
+                    <Row gap={2} wrap>
+                      <Button id={`btnRecordEvaluation${key}`} size="sm" variant="secondary" startIcon={<Icon as={FilePen} />} onClick={() => { setRecording(evaluation) }}>Record Evaluation</Button>
+                    </Row>
+                  </Show>
+                  <Show when={evaluation.submittedAt} fallback={<Text tone="muted">The form shows here once the supervisor's evaluation is in.</Text>}>
+                    <Stack gap={2}>
+                      <Grid cols={2}>
+                        {ratings.map((item) => <Fact key={item.skill} id={`txt${key}${toPascalCase(item.skill)}`} label={item.skill} value={item.ratingName ?? '-'} />)}
+                      </Grid>
+                      <Fact id={`txt${key}Comment`} label="Overall Comment" value={evaluation.overallComment ?? ''} multiline />
+                    </Stack>
+                  </Show>
+                </Stack>
+              </SecondaryCard>
+            )
+          })}
+        </Grid>
+      </Show>
       <Modal
-        id="dlgAttachExternal"
-        open={attaching !== null}
-        onClose={() => { setAttaching(null) }}
-        title={`Attach External Evaluation · ${attaching ?? ''}`}
-        description="Prototype: only the file name or link is kept."
+        id="dlgRecordEvaluation"
+        open={recording !== null}
+        onClose={() => { setRecording(null) }}
+        title={`Record Supervisor Evaluation · ${recording ? evaluationTypeLabel(recording.evaluationType) : ''}`}
+        description="The evaluation the supervisor sent outside the portal."
+        size="lg"
         footer={(
           <>
-            <Button id="btnSaveAttachment" type="submit" form="formAttachExternal" startIcon={<Icon as={Save} />} loading={attach.isPending}>Save</Button>
-            <Button id="btnCancelAttachment" variant="outline" startIcon={<Icon as={X} />} onClick={() => { setAttaching(null) }}>Cancel</Button>
+            <Button id="btnSaveEvaluation" type="submit" form="formRecordEvaluation" startIcon={<Icon as={Save} />} loading={record.isPending}>Save</Button>
+            <Button id="btnCancelEvaluation" variant="outline" startIcon={<Icon as={X} />} onClick={() => { setRecording(null) }}>Cancel</Button>
           </>
         )}
       >
-        <Form id="formAttachExternal" onSubmit={(e) => { void submitAttach(e) }}>
-          <FormTextField control={control} id="txtAttachment" name="attachment" label="File Name Or Link" placeholder="Enter file name or link" maxLength={INTERNSHIP_FIELD_LIMITS.attachment} autoFocus required />
+        <Form id="formRecordEvaluation" onSubmit={(e) => { void submit(e) }}>
+          <FormGrid cols={2}>
+            <FormSpan>
+              <FormTextField control={control} id="txtSubmittedBy" name="submittedByName" label="Submitted By" placeholder="Enter submitted by" maxLength={INTERNSHIP_FIELD_LIMITS.name} autoFocus required />
+            </FormSpan>
+            {PASTORAL_SKILLS.map((skill, index) => (
+              <FormSelect key={skill} control={control} id={`ddlRating${toPascalCase(skill)}`} name={`ratings.${String(index)}` as `ratings.${number}`} label={skill} placeholder="Select rating" options={ratingOptions} searchable={false} />
+            ))}
+            <FormSpan>
+              <FormTextarea control={control} id="txtaOverallComment" name="overallComment" label="Overall Comment" placeholder="Enter overall comment" rows={4} maxLength={INTERNSHIP_FIELD_LIMITS.goals} />
+            </FormSpan>
+          </FormGrid>
         </Form>
       </Modal>
     </Stack>

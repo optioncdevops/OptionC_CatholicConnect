@@ -1,0 +1,47 @@
+global using System.Data;
+global using System.Text.Json.Serialization;
+
+global using CatholicConnect.Persistence.Handlers;
+global using CatholicConnect.Seminary.Infrastructure.Constants;
+global using CatholicConnect.Seminary.Infrastructure.Interfaces.Academics;
+global using CatholicConnect.Seminary.Infrastructure.Interfaces.Application;
+global using CatholicConnect.Seminary.Infrastructure.Interfaces.Authentication;
+global using CatholicConnect.Seminary.Infrastructure.Interfaces.Evaluation;
+global using CatholicConnect.Seminary.Infrastructure.Interfaces.Formation;
+global using CatholicConnect.Seminary.Infrastructure.Interfaces.Internship;
+global using CatholicConnect.Seminary.Infrastructure.Interfaces.Milestone;
+global using CatholicConnect.Seminary.Infrastructure.Interfaces.Dashboard;
+global using CatholicConnect.Seminary.Infrastructure.Interfaces.Seminarian;
+global using CatholicConnect.Seminary.Infrastructure.Interfaces.Seminary;
+global using CatholicConnect.Seminary.Infrastructure.Interfaces.SeminaryProfile;
+global using CatholicConnect.Seminary.Infrastructure.Interfaces.Settings;
+global using CatholicConnect.Seminary.Infrastructure.Interfaces.Staff;
+global using CatholicConnect.Seminary.Infrastructure.Models.Input.Academics;
+global using CatholicConnect.Seminary.Infrastructure.Models.Input.Application;
+global using CatholicConnect.Seminary.Infrastructure.Models.Input.Evaluation;
+global using CatholicConnect.Seminary.Infrastructure.Models.Input.Formation;
+global using CatholicConnect.Seminary.Infrastructure.Models.Input.Internship;
+global using CatholicConnect.Seminary.Infrastructure.Models.Input.Milestone;
+global using CatholicConnect.Seminary.Infrastructure.Models.Input.Seminarian;
+global using CatholicConnect.Seminary.Infrastructure.Models.Input.SeminaryProfile;
+global using CatholicConnect.Seminary.Infrastructure.Models.Input.Settings;
+global using CatholicConnect.Seminary.Infrastructure.Models.Input.Staff;
+global using CatholicConnect.Seminary.Infrastructure.Models.Output.Academics;
+global using CatholicConnect.Seminary.Infrastructure.Models.Output.Application;
+global using CatholicConnect.Seminary.Infrastructure.Models.Output.Authentication;
+global using CatholicConnect.Seminary.Infrastructure.Models.Output.Evaluation;
+global using CatholicConnect.Seminary.Infrastructure.Models.Output.Formation;
+global using CatholicConnect.Seminary.Infrastructure.Models.Output.Internship;
+global using CatholicConnect.Seminary.Infrastructure.Models.Output.Milestone;
+global using CatholicConnect.Seminary.Infrastructure.Models.Output.Dashboard;
+global using CatholicConnect.Seminary.Infrastructure.Models.Output.Seminarian;
+global using CatholicConnect.Seminary.Infrastructure.Models.Output.SeminaryProfile;
+global using CatholicConnect.Seminary.Infrastructure.Models.Output.Settings;
+global using CatholicConnect.Seminary.Infrastructure.Models.Output.Staff;
+global using CatholicConnect.Unified;
+global using CatholicConnect.Unified.Enums;
+global using CatholicConnect.Unified.Models;
+
+global using Dapper;
+
+global using Microsoft.AspNetCore.Http;

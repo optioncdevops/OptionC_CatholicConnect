@@ -140,9 +140,9 @@ export function RegistrationFormEditor({ eventId, form, canChange, pageTitle, ac
     ...(canEditQuestions
       ? [actionsColumn<{ index: number; question: RegistrationQuestionFormValues }>((row) => [
         { key: 'edit', id: 'menuItemEditQuestion', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { setEditing({ kind: 'edit', index: row.index }) } },
+        { key: 'delete', id: 'menuItemDeleteQuestion', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', onSelect: () => { askRemove(row.index) } },
         { key: 'up', id: 'menuItemMoveQuestionUp', label: 'Move Up', icon: <Icon as={ArrowUp} />, disabled: row.index === 0, onSelect: () => { move(row.index, row.index - 1) } },
         { key: 'down', id: 'menuItemMoveQuestionDown', label: 'Move Down', icon: <Icon as={ArrowDown} />, disabled: row.index === questions.length - 1, onSelect: () => { move(row.index, row.index + 1) } },
-        { key: 'delete', id: 'menuItemDeleteQuestion', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', onSelect: () => { askRemove(row.index) } },
       ])]
       : []),
     { id: 'label', header: 'Field Name', accessorFn: (row) => row.question.label, enableSorting: false },

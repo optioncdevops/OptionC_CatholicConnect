@@ -17,7 +17,7 @@ import { EventGalleryCard } from '../components/EventGalleryCard'
 import { useCreateEvent, useEventItem, useEventOptions, useUpdateEvent, useUploadEventBanner, useUploadEventFile } from '../hooks/useEvents'
 import type { EventFormValues } from '../types/Event.types'
 import { emptyEvent, eventIdFromState, filesOfKind, lookupOptions, toEventFormValues, toEventInput, toEventUpdateInput } from '../utils/eventUtils'
-import { EVENT_FIELD_LIMITS, EVENT_FILE_KIND, EVENT_RECURRENCE, EVENT_RECURRENCE_OPTIONS, EVENT_STATUS_OPTIONS, eventSchema } from '../validators/Event.validator'
+import { EVENT_FIELD_LIMITS, EVENT_FILE_KIND, EVENT_RECURRENCE, EVENT_RECURRENCE_OPTIONS, EVENT_STATUS, EVENT_STATUS_OPTIONS, eventSchema } from '../validators/Event.validator'
 import { EventBannerCard } from './partials/EventBannerCard'
 
 const PAGE_TITLE = 'Events'
@@ -64,6 +64,7 @@ function EventForm({ id }: { id: number | undefined }) {
   // A removed banner, image or flyer refetches the event; `keepDirtyValues` keeps what was typed and not saved yet, so only the untouched fields take the fresh values.
   const { control, handleSubmit, formState: { isDirty, isSubmitting } } = useForm<EventFormValues>({ resolver: zodResolver(eventSchema), defaultValues: emptyEvent(), values, resetOptions: { keepDirtyValues: true } })
   const [isAllDay, recurrence, isRegistrationRequired] = useWatch({ control, name: ['isAllDay', 'recurrence', 'isRegistrationRequired'] })
+  const status = useWatch({ control, name: 'status' })
   const categories = useMemo(() => lookupOptions(options.data?.categories ?? []), [options.data])
   const roles = useMemo(() => lookupOptions(options.data?.roles ?? []), [options.data])
   const canWrite = access.canWrite && (id === undefined || existing.data?.item.isEditable === true)
@@ -142,6 +143,11 @@ function EventForm({ id }: { id: number | undefined }) {
       <Form id="formEvent" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty || hasQueuedFiles} submitting={isSubmitting}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionEvent" title="Details">
+          <Show when={id !== undefined}>
+            <FormGrid cols={4}>
+              <FormTextField control={control} id="txtEventId" name="eventId" label="Event Id" disabled />
+            </FormGrid>
+          </Show>
           <FormGrid cols={4}>
             <FormSelect control={control} id="ddlEventCategory" name="categoryId" label="Category" required placeholder="Select category" options={categories} disabled={!canWrite} />
             <FormTextField control={control} id="txtEventTitle" name="title" label="Title" required autoFocus placeholder="Enter title" maxLength={EVENT_FIELD_LIMITS.title} disabled={!canWrite} />
@@ -197,7 +203,7 @@ function EventForm({ id }: { id: number | undefined }) {
         <FormSection id="sectionEventPublishing" title="Publishing">
           <FormGrid cols={4}>
             <FormSelect control={control} id="ddlEventStatus" name="status" label="Status" required placeholder="Select status" options={EVENT_STATUS_OPTIONS} searchable={false} clearable={false} disabled={!canWrite} />
-            <FormTextField control={control} id="dtpEventPublishAt" name="publishAt" label="Publish At" type="datetime-local" required placeholder="Select publish at" disabled={!canWrite} />
+            <FormTextField control={control} id="dtpEventPublishAt" name="publishAt" label="Publish Date" type="datetime-local" required={status !== EVENT_STATUS.draft} placeholder="Select publish date" disabled={!canWrite} />
             <FormTextField control={control} id="dtpEventExpiresAt" name="expiresAt" label="Expires At" type="datetime-local" placeholder="Select expires at" disabled={!canWrite} />
             <FormSwitch control={control} id="chkEventFeatured" fieldAligned name="isFeatured" label="Featured" description="Mark this event as featured." disabled={!canWrite} />
           </FormGrid>

@@ -27,6 +27,21 @@ namespace CatholicConnect.Unified.Services
         }
 
         /// <summary>
+        /// Registers Data Protection and <see cref="IFileLinkService"/> (signed, short-lived links to stored files), for a host that also maps FileLinkExtension.MapFileLinks.
+        /// </summary>
+        /// <param name="services">Service collection being configured.</param>
+        /// <returns>The configured service collection.</returns>
+        public static IServiceCollection AddFileLinkSetup(this IServiceCollection services)
+        {
+            ArgumentNullException.ThrowIfNull(services);
+
+            services.AddDataProtection();
+            services.AddSingleton<IFileLinkService, FileLinkService>();
+
+            return services;
+        }
+
+        /// <summary>
         /// Registers a second <see cref="IFileHandlerService"/>, rooted at the Diocese/Parish portal folder under the same common document folder
         /// ({Doc_BasePath}\<see cref="FilePortalFolder.DPCommon"/>), under the key <see cref="FilePortalFolder.DPCommonFileHandlerKey"/>, for a host that is not
         /// Diocese or Parish but keeps files the Diocese and Parish portals show (owner decision 2026-12-02: one logo per diocese and parish). No setting of its

@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react'
-import { Save, X, History, UserCog } from '@app/components/icons/fontAwesome'
+import { Save, X, History } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormRequiredNote, FormSection } from '@app/components/form'
+import { Form, FormActions, FormGrid, FormRequiredNote } from '@app/components/form'
+import { FormPanelSection } from '@app/components/form/FormPanel'
 import { FormFileDropzone, FormTextField } from '@app/components/formControls'
 import { PageHeader, Stack } from '@app/components/layout'
 import { Alert, Avatar, Button, Icon, PageSpinner } from '@app/components/ui'
@@ -102,28 +103,30 @@ export default function ProfilePage() {
           stateOptions={stateOptions}
           countryOptions={countryOptions}
           today={today}
-          account={(
-            <FormSection id="sectionAccount" icon={<Icon as={UserCog} />} title="Account">
+          // Every section in one page panel with sub sections and the Save bar as its footer, as Add / Edit Donor (owner request 2026-12-07).
+          singlePanel
+          accountContent={(
+            <>
               <Stack gap={2}>
                 <FormFileDropzone id="fileProfilePhoto" control={control} name="photo" label="Photo" extensions={DONOR_FILE_LIMITS.extensions} maxSizeMb={DONOR_FILE_LIMITS.maxSizeMb} preview={<Avatar name={joinFilled([firstName, lastName], ' ') || 'Profile'} src={shownPhotoUrl} size="lg" />} />
               </Stack>
               <FormGrid>
                 <FormTextField id="txtEmail" control={control} name="email" label="Email" type="email" disabled maxLength={DONOR_FIELD_LIMITS.email} />
               </FormGrid>
-            </FormSection>
+            </>
+          )}
+          extraSections={profile.data && (
+            <FormPanelSection id="sectionMyHistory" icon={<Icon as={History} />} title="My History">
+              <DonorHistory donor={profile.data} />
+            </FormPanelSection>
+          )}
+          footer={(
+            <FormActions variant="footer">
+              <Button startIcon={<Icon as={Save} />} id="btnSaveProfile" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+              <Button startIcon={<Icon as={X} />} id="btnCancelProfile" variant="outline" onClick={handleCancel}>Cancel</Button>
+            </FormActions>
           )}
         />
-
-        {profile.data && (
-          <FormSection id="sectionMyHistory" icon={<Icon as={History} />} title="My History">
-            <DonorHistory donor={profile.data} />
-          </FormSection>
-        )}
-
-        <FormActions>
-          <Button startIcon={<Icon as={Save} />} id="btnSaveProfile" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
-          <Button startIcon={<Icon as={X} />} id="btnCancelProfile" variant="outline" onClick={handleCancel}>Cancel</Button>
-        </FormActions>
       </Form>
     </Stack>
   )

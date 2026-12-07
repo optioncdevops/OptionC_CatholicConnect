@@ -4,7 +4,7 @@ namespace CatholicConnect.DPCommon.Application.Validators.Circular
 {
     /// <summary>
     /// FluentValidation validator for CircularQueryDTO (the circular list): the shared paging, search and sort rules, the sort whitelist (issueDate, number, title, status,
-    /// publishAt) and the ranges of the filters (a category, an issuer and a language above 0, the status 1 to 3, the year 1900 to 2999, the source 0 to 2). The form validators
+    /// publishAt, category, issuedBy) and the ranges of the filters (a category, an issuer and a language above 0, the status 1 to 3, the year 1900 to 2999, the source 0 to 2). The form validators
     /// of the circulars are shared by the Parish and Diocese portals (this validator is shared as well and lives here).
     /// </summary>
     public class CircularQueryDTOValidator: AbstractValidator<CircularQueryDTO>
@@ -16,7 +16,7 @@ namespace CatholicConnect.DPCommon.Application.Validators.Circular
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
             Include(new PagedQueryDTOValidator());
-            RuleFor(input => input.SortBy).Must(sortBy => sortBy is NewsletterLimits.SortByIssueDate or CircularLimits.SortByNumber or NewsLimits.SortByTitle or NewsLimits.SortByPublishAt or NewsLimits.SortByStatus).WithMessage(ValidationMessages.SortByInvalid).When(input => !string.IsNullOrEmpty(input.SortBy));
+            RuleFor(input => input.SortBy).Must(sortBy => sortBy is NewsletterLimits.SortByIssueDate or CircularLimits.SortByNumber or NewsLimits.SortByTitle or NewsLimits.SortByPublishAt or NewsLimits.SortByStatus or CircularLimits.SortByCategory or CircularLimits.SortByIssuedBy).WithMessage(ValidationMessages.SortByInvalid).When(input => !string.IsNullOrEmpty(input.SortBy));
             RuleFor(input => input.CategoryId).GreaterThan(0).WithMessage(DPCommonMessages.NewsFilterInvalid).When(input => input.CategoryId is not null);
             RuleFor(input => input.IssuedById).GreaterThan(0).WithMessage(DPCommonMessages.NewsFilterInvalid).When(input => input.IssuedById is not null);
             RuleFor(input => input.LanguageId).GreaterThan(0).WithMessage(DPCommonMessages.NewsFilterInvalid).When(input => input.LanguageId is not null);

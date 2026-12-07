@@ -4,6 +4,7 @@ import { seminaryProfileService } from '../services/seminaryProfileService'
 import type { SeminaryProfileInput } from '../types/SeminaryProfile.types'
 
 export const seminaryProfileKeys = {
+  all: ['seminary-profile'] as const,
   profile: (seminaryId: number) => ['seminary-profile', seminaryId] as const,
 }
 
@@ -15,7 +16,7 @@ export function useSeminaryProfile() {
 export function useSaveSeminaryProfile() {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (input: SeminaryProfileInput) => seminaryProfileService.save(input),
-    onSuccess: async () => { await client.invalidateQueries({ queryKey: ['seminary-profile'] }) },
+    mutationFn: (input: SeminaryProfileInput) => seminaryProfileService.update(input),
+    onSuccess: async () => { await client.invalidateQueries({ queryKey: seminaryProfileKeys.all }) },
   })
 }

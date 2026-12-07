@@ -19,23 +19,23 @@ interface SacramentField {
 const BLOCKS: readonly { key: string; title: string; fields: readonly SacramentField[] }[] = [
   { key: 'baptism', title: 'Baptism', fields: [
     { name: 'baptismDate', label: 'Date Of Baptism', placeholder: 'Select date of baptism', date: true }, { name: 'baptismGodfather', label: 'Name Of The Godfather', placeholder: 'Enter name of the godfather' }, { name: 'baptismGodmother', label: 'Name Of The Godmother', placeholder: 'Enter name of the godmother' },
-    { name: 'baptismParish', label: 'Name Of The Parish', placeholder: 'Enter name of the parish' }, { name: 'baptismPastor', label: 'Name Of The Pastor', placeholder: 'Enter name of the pastor' }, { name: 'baptismPlace', label: 'Name Of The Place', placeholder: 'Enter name of the place' },
+    { name: 'baptismParish', label: 'Name Of Parish', placeholder: 'Enter name of parish' }, { name: 'baptismPastor', label: 'Name Of The Pastor', placeholder: 'Enter name of the pastor' }, { name: 'baptismPlace', label: 'Name Of The Place', placeholder: 'Enter name of the place' },
   ] },
   { key: 'eucharist', title: 'Holy Eucharist', fields: [
     { name: 'eucharistDate', label: 'Date Of First Holy Communion', placeholder: 'Select date of first holy communion', date: true }, { name: 'reconciliationDate', label: 'Date Of Reconciliation', placeholder: 'Select date of reconciliation', date: true },
-    { name: 'eucharistParish', label: 'Name Of The Parish', placeholder: 'Enter name of the parish' }, { name: 'eucharistPastor', label: 'Name Of The Pastor', placeholder: 'Enter name of the pastor' }, { name: 'eucharistPlace', label: 'Name Of The Place', placeholder: 'Enter name of the place' },
+    { name: 'eucharistParish', label: 'Name Of Parish', placeholder: 'Enter name of parish' }, { name: 'eucharistPastor', label: 'Name Of The Pastor', placeholder: 'Enter name of the pastor' }, { name: 'eucharistPlace', label: 'Name Of The Place', placeholder: 'Enter name of the place' },
   ] },
   { key: 'confirmation', title: 'Confirmation', fields: [
-    { name: 'confirmationDate', label: 'Date Of Confirmation', placeholder: 'Select date of confirmation', date: true }, { name: 'confirmationParish', label: 'Name Of The Parish', placeholder: 'Enter name of the parish' },
+    { name: 'confirmationDate', label: 'Date Of Confirmation', placeholder: 'Select date of confirmation', date: true }, { name: 'confirmationParish', label: 'Name Of Parish', placeholder: 'Enter name of parish' },
     { name: 'confirmationPastor', label: 'Name Of The Pastor', placeholder: 'Enter name of the pastor' }, { name: 'confirmationPlace', label: 'Name Of The Place', placeholder: 'Enter name of the place' },
   ] },
   { key: 'ordination', title: 'Holy Orders', fields: [
-    { name: 'ordinationDate', label: 'Date Of Ordination', placeholder: 'Select date of ordination', date: true }, { name: 'ordinationParish', label: 'Name Of The Parish', placeholder: 'Enter name of the parish' }, { name: 'ordinationBishop', label: 'Name Of The Bishop', placeholder: 'Enter name of the bishop' },
+    { name: 'ordinationDate', label: 'Date Of Ordination', placeholder: 'Select date of ordination', date: true }, { name: 'ordinationParish', label: 'Name Of Parish', placeholder: 'Enter name of parish' }, { name: 'ordinationBishop', label: 'Name Of The Bishop', placeholder: 'Enter name of the bishop' },
     { name: 'ordinationPlace', label: 'Name Of The Place', placeholder: 'Enter name of the place' }, { name: 'ordinationWitness1', label: 'First Witness', placeholder: 'Enter first witness' }, { name: 'ordinationWitness2', label: 'Second Witness', placeholder: 'Enter second witness' },
   ] },
   { key: 'anointing', title: 'Anointing Of The Sick / Last Rites', fields: [
-    { name: 'anointingDate', label: 'Date', placeholder: 'Select date', date: true }, { name: 'anointingPlace', label: 'Name Of The Place', placeholder: 'Enter name of the place' }, { name: 'anointingParish', label: 'Name Of The Parish', placeholder: 'Enter name of the parish' },
-    { name: 'anointingPastor', label: 'Name Of The Pastor', placeholder: 'Enter name of the pastor' }, { name: 'burialPlace', label: 'Place Of Burial', placeholder: 'Enter place of burial' }, { name: 'burialRites', label: 'Buried With The Rites Of', placeholder: 'Enter buried with the rites of' },
+    { name: 'anointingDate', label: 'Date', placeholder: 'Select date', date: true }, { name: 'anointingParish', label: 'Name Of Parish', placeholder: 'Enter name of parish' }, { name: 'anointingPastor', label: 'Name Of The Pastor', placeholder: 'Enter name of the pastor' },
+    { name: 'anointingPlace', label: 'Name Of The Place', placeholder: 'Enter name of the place' }, { name: 'burialPlace', label: 'Place Of Burial', placeholder: 'Enter place of burial' }, { name: 'burialRites', label: 'Buried With The Rites Of', placeholder: 'Enter buried with the rites of' },
   ] },
 ]
 

@@ -20,7 +20,7 @@ import {
   NEWSLETTERS_PATH, asDraftNewsletter, emptyNewsletter, isPublishedNewsletter, issueFileOf, lookupOptions, newsletterIdFromState, toNewsletterFormValues, toNewsletterInput, toNewsletterUpdateInput,
 } from '../utils/newsletterUtils'
 import {
-  NEWSLETTER_FIELD_LIMITS, NEWSLETTER_SOURCE_TYPE, NEWSLETTER_SOURCE_TYPE_OPTIONS, NEWSLETTER_STATUS_OPTIONS, isFileRequiredToPublish, newsletterSchema,
+  NEWSLETTER_FIELD_LIMITS, NEWSLETTER_SOURCE_TYPE, NEWSLETTER_SOURCE_TYPE_OPTIONS, NEWSLETTER_STATUS, NEWSLETTER_STATUS_OPTIONS, isFileRequiredToPublish, newsletterSchema,
 } from '../validators/Newsletter.validator'
 import { NewsletterCoverCard } from './partials/NewsletterCoverCard'
 import { NewsletterIssueFileCard } from './partials/NewsletterIssueFileCard'
@@ -156,6 +156,11 @@ function NewsletterForm({ id }: { id: number | undefined }) {
       <Form id="formNewsletter" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionNewsletter" title="Details">
+          <Show when={id !== undefined}>
+            <FormGrid cols={4}>
+              <FormTextField control={control} id="txtNewsletterId" name="newsletterId" label="Newsletter Id" disabled />
+            </FormGrid>
+          </Show>
           <FormGrid cols={4}>
             <FormTextField control={control} id="txtNewsletterTitle" name="title" label="Title" required autoFocus placeholder="Enter title" maxLength={NEWSLETTER_FIELD_LIMITS.title} disabled={!canWrite} />
             <FormSelect control={control} id="ddlNewsletterPublication" name="publicationId" label="Publication" required placeholder="Select publication" options={publications} disabled={!canWrite} />
@@ -180,7 +185,7 @@ function NewsletterForm({ id }: { id: number | undefined }) {
         <FormSection id="sectionNewsletterPublishing" title="Publishing">
           <FormGrid cols={4}>
             <FormSelect control={control} id="ddlNewsletterStatus" name="status" label="Status" required placeholder="Select status" options={NEWSLETTER_STATUS_OPTIONS} searchable={false} clearable={false} disabled={!canWrite} />
-            <FormTextField control={control} id="dtpNewsletterPublishAt" name="publishAt" label="Publish At" type="datetime-local" required placeholder="Select publish at" disabled={!canWrite} />
+            <FormTextField control={control} id="dtpNewsletterPublishAt" name="publishAt" label="Publish Date" type="datetime-local" required={status !== NEWSLETTER_STATUS.draft} placeholder="Select publish date" disabled={!canWrite} />
             <FormTextField control={control} id="dtpNewsletterExpiresAt" name="expiresAt" label="Expires At" type="datetime-local" placeholder="Select expires at" disabled={!canWrite} />
             <FormSwitch control={control} id="chkNewsletterFeatured" fieldAligned name="isFeatured" label="Featured" description="Mark this newsletter as featured." disabled={!canWrite} />
           </FormGrid>

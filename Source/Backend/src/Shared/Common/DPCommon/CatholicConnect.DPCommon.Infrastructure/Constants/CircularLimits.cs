@@ -35,6 +35,12 @@ namespace CatholicConnect.DPCommon.Infrastructure.Constants
         /// <summary>The sort key of the circular number.</summary>
         public const string SortByNumber = "number";
 
+        /// <summary>The sort key of the category name.</summary>
+        public const string SortByCategory = "category";
+
+        /// <summary>The sort key of the issued-by name.</summary>
+        public const string SortByIssuedBy = "issuedBy";
+
         /// <summary>The sort key of the parish name in the acknowledgment report (the default).</summary>
         public const string SortByParishName = "parishName";
 
