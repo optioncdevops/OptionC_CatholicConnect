@@ -207,6 +207,7 @@ export default function DonorImportPage() {
         </Stack>
       </PrimaryCard>
       <Row justify="center" wrap>
+        <Button id="btnCancelImport" variant="outline" startIcon={<Icon as={X} />} onClick={() => { void navigate(DONOR_PATHS.list) }}>Cancel</Button>
         <Row>
           <Show when={step > STEP_DOWNLOAD}>
             <Button id="btnBackImport" variant="outline" startIcon={<Icon as={ArrowLeft} />} disabled={commit.isPending} onClick={handleBack}>Back</Button>
@@ -218,7 +219,6 @@ export default function DonorImportPage() {
             <Button id="btnSaveImport" variant="primary" startIcon={<Icon as={Save} />} loading={commit.isPending} onClick={handleSave}>Save</Button>
           </Show>
         </Row>
-        <Button id="btnCancelImport" variant="outline" startIcon={<Icon as={X} />} onClick={() => { void navigate(DONOR_PATHS.list) }}>Cancel</Button>
       </Row>
       <ImportRowModal
         row={editing}
