@@ -249,7 +249,7 @@ namespace CatholicConnect.ParishAcutis.Application.Services.User
                         UserSaveStatus.StateRequired => (ErrorCodes.UnprocessableEntity, ParishAcutisMessages.StateRequired),
                         UserSaveStatus.AdminRoleRestricted => (ErrorCodes.Forbidden, ParishAcutisMessages.AdminRoleRestricted),
                         UserSaveStatus.OwnRoleChange => (ErrorCodes.Forbidden, ParishAcutisMessages.OwnRoleChangeForbidden),
-                        UserSaveStatus.NotFound or UserSaveStatus.Done or UserSaveStatus.LastAdministrator or UserSaveStatus.SelfDelete => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        UserSaveStatus.NotFound or UserSaveStatus.Done or UserSaveStatus.LastAdministrator or UserSaveStatus.SelfDelete or UserSaveStatus.OwnStatusChange or UserSaveStatus.OwnPasswordReset => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                     result.ResultData = saved.Result > 0 ? saved.Result : null;
@@ -331,7 +331,7 @@ namespace CatholicConnect.ParishAcutis.Application.Services.User
                         UserSaveStatus.InvalidCountry => (ErrorCodes.UnprocessableEntity, ParishAcutisMessages.CountryInvalid),
                         UserSaveStatus.InvalidState => (ErrorCodes.UnprocessableEntity, ParishAcutisMessages.StateNotInCountry),
                         UserSaveStatus.StateRequired => (ErrorCodes.UnprocessableEntity, ParishAcutisMessages.StateRequired),
-                        UserSaveStatus.SelfDelete => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        UserSaveStatus.SelfDelete or UserSaveStatus.OwnStatusChange or UserSaveStatus.OwnPasswordReset => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                     staleFile = (UserSaveStatus)saved.Result == UserSaveStatus.Done ? saved.PreviousPhotoFileName : photoName;
@@ -355,6 +355,105 @@ namespace CatholicConnect.ParishAcutis.Application.Services.User
                 {
                     AppLogger.LogWarning(logger, ex, ParishAcutisLogMessages.PhotoCleanupFailed, staleFile);
                 }
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Activates or deactivates an Acutis user.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Active / Deactivate action of the user grid.
+        /// Request Flow: UserController.UpdateUserStatus() -> UserService.UpdateUserStatusAsync() -> IUserRepository.UpdateUserStatusAsync().
+        /// Validation Details: UserStatusDTOValidator ran before the action; the request must carry a user.
+        /// Business Logic: Maps the procedure outcome: Success with "Activated Successfully." or "Deactivated Successfully.", NotFound, Conflict for the own account
+        /// or the last active Acutis Admin, Forbidden for an Acutis Admin account when the caller is not an Acutis Admin.
+        /// Repository Interaction: Calls IUserRepository.UpdateUserStatusAsync().
+        /// Response Details: Success; UnAuthorized; Forbidden; NotFound; Conflict; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="input">The identifier and the new state.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        public async Task<ResultArgs> UpdateUserStatusAsync(UserStatusDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else
+                {
+                    var changed = await repository.UpdateUserStatusAsync(input);
+                    (result.StatusCode, result.StatusMessage) = (UserSaveStatus)changed.Result switch
+                    {
+                        UserSaveStatus.Done => (ErrorCodes.Success, input.IsActive ? ParishAcutisMessages.UserActivated : ParishAcutisMessages.UserDeactivated),
+                        UserSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
+                        UserSaveStatus.OwnStatusChange => (ErrorCodes.Conflict, ParishAcutisMessages.UserOwnStatusChange),
+                        UserSaveStatus.LastAdministrator => (ErrorCodes.Conflict, ParishAcutisMessages.LastAdministrator),
+                        UserSaveStatus.AdminRoleRestricted => (ErrorCodes.Forbidden, ParishAcutisMessages.AdminRoleRestricted),
+                        UserSaveStatus.EmailExists or UserSaveStatus.InvalidRole or UserSaveStatus.InvalidCountry or UserSaveStatus.InvalidState or UserSaveStatus.StateRequired or UserSaveStatus.SelfDelete or UserSaveStatus.OwnRoleChange or UserSaveStatus.OwnPasswordReset => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
+                    };
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, ParishAcutisLogMessages.UpdateUserStatusFailed, input.Id, userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Sets a new password of an Acutis user.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Change Password popup of the user grid.
+        /// Request Flow: UserController.ResetUserPassword() -> UserService.ResetUserPasswordAsync() -> IUserRepository.ResetUserPasswordAsync().
+        /// Validation Details: UserPasswordDTOValidator ran before the action; the request must carry a user.
+        /// Business Logic: Passes the password to the procedure, which encrypts it in SQL Server; maps the outcome: Success with "Password Changed Successfully.", NotFound,
+        /// Conflict for the own account (the profile page changes it), Forbidden for an Acutis Admin account when the caller is not an Acutis Admin. The password is never logged.
+        /// Repository Interaction: Calls IUserRepository.ResetUserPasswordAsync().
+        /// Response Details: Success; UnAuthorized; Forbidden; NotFound; Conflict; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="input">The identifier and the new password.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        public async Task<ResultArgs> ResetUserPasswordAsync(UserPasswordDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else
+                {
+                    var changed = await repository.ResetUserPasswordAsync(input);
+                    (result.StatusCode, result.StatusMessage) = (UserSaveStatus)changed.Result switch
+                    {
+                        UserSaveStatus.Done => (ErrorCodes.Success, ParishAcutisMessages.UserPasswordChanged),
+                        UserSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
+                        UserSaveStatus.OwnPasswordReset => (ErrorCodes.Conflict, ParishAcutisMessages.UserOwnPasswordReset),
+                        UserSaveStatus.AdminRoleRestricted => (ErrorCodes.Forbidden, ParishAcutisMessages.AdminRoleRestricted),
+                        UserSaveStatus.EmailExists or UserSaveStatus.InvalidRole or UserSaveStatus.InvalidCountry or UserSaveStatus.InvalidState or UserSaveStatus.StateRequired or UserSaveStatus.SelfDelete or UserSaveStatus.LastAdministrator or UserSaveStatus.OwnRoleChange or UserSaveStatus.OwnStatusChange => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
+                    };
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, ParishAcutisLogMessages.ResetUserPasswordFailed, input.Id, userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
             }
 
             return result;
@@ -403,7 +502,7 @@ namespace CatholicConnect.ParishAcutis.Application.Services.User
                         UserSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                         UserSaveStatus.SelfDelete => (ErrorCodes.Conflict, ParishAcutisMessages.UserSelfDelete),
                         UserSaveStatus.AdminRoleRestricted => (ErrorCodes.Forbidden, ParishAcutisMessages.AdminRoleRestricted),
-                        UserSaveStatus.OwnRoleChange => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
+                        UserSaveStatus.OwnRoleChange or UserSaveStatus.OwnStatusChange or UserSaveStatus.OwnPasswordReset => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
                         UserSaveStatus.LastAdministrator => (ErrorCodes.Conflict, ParishAcutisMessages.LastAdministrator),
                         UserSaveStatus.EmailExists or UserSaveStatus.InvalidRole or UserSaveStatus.InvalidCountry or UserSaveStatus.InvalidState or UserSaveStatus.StateRequired => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed)

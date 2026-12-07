@@ -50,9 +50,9 @@ function CategoryForm({ onClose }: CategoryFormProps) {
   //#region Render
   return (
     <Form id="formCategory" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={DATA_REQUEST_TITLE}>
+      <FormRequiredNote id="txtCategoryRequiredNote" placement="inline" />
       <FormTextField id="txtCategoryName" control={control} name="name" label="Category Name" placeholder="Enter category name" required autoFocus autoComplete="off" maxLength={DATA_REQUEST_FIELD_LIMITS.categoryName} />
       <FormRichTextEditor id="txtaCategoryDescription" control={control} name="description" label="Description" placeholder="Enter description" required minHeight={160} />
-      <FormRequiredNote id="txtCategoryRequiredNote" placement="inline" />
       <FormActions variant="inline">
         <Button startIcon={<Icon as={Save} />} id="btnSaveCategory" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         <Button startIcon={<Icon as={X} />} id="btnCancelCategory" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>

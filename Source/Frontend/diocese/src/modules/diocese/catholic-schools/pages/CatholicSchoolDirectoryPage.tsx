@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
+import { GraduationCap, Landmark, UserRound, Users } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
 import { Select } from '@app/components/formControls'
 import { FilterBar, PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
-import { Alert, EmptyState, TabPanel, Tabs } from '@app/components/ui'
+import { Alert, ButtonNavbar, EmptyState, Icon } from '@app/components/ui'
 import { toPositiveInt } from '@app/utilities/valueConvert'
 import { useDirectoryContacts, useDirectorySchools } from '../hooks/useCatholicSchools'
 import type { DirectoryContact, DirectoryKind } from '../types/CatholicSchool.types'
@@ -13,11 +14,16 @@ import { DIRECTORY_KINDS, isDirectoryKind } from '../validators/CatholicSchool.v
 
 const PAGE_TITLE = 'Catholic School Directory'
 
-/** The id of the tab strip; the tab panel's ids are built from it. */
-const KIND_TABS_ID = 'tabsDirectoryKind'
+/** The icon of each directory kind (chosen here, in code). */
+const KIND_ICONS: Record<DirectoryKind, ReactNode> = {
+  'school-staff': <Icon as={UserRound} />,
+  parents: <Icon as={Users} />,
+  students: <Icon as={GraduationCap} />,
+  'school-alumni': <Icon as={Landmark} />,
+}
 
-/** The tabs of the four directory kinds. */
-const KIND_TABS = DIRECTORY_KINDS.map((item) => ({ key: item.kind, id: `tab${item.label}`, label: item.label }))
+/** The buttons of the four directory kinds. */
+const KIND_TABS = DIRECTORY_KINDS.map((item) => ({ key: item.kind, id: `tab${item.label}`, label: item.label, icon: KIND_ICONS[item.kind] }))
 
 /**
  * The staff, parents, students or alumni of one Catholic school from the legacy school system (legacy `/catholic-school-directory`;
@@ -39,7 +45,6 @@ export default function CatholicSchoolDirectoryPage() {
   //#region Functions
   const schoolId = toPositiveInt(schoolValue)
   const contacts = useDirectoryContacts(schoolId, kind)
-  const activeTabId = KIND_TABS.find((item) => item.key === kind)?.id
   //#endregion
 
   //#region Handlers
@@ -70,8 +75,8 @@ export default function CatholicSchoolDirectoryPage() {
         <FilterBar>
           <Select id="ddlSchool" label="School" placeholder="Select school" searchable options={toSchoolSelectOptions(schools.data ?? [])} value={schoolValue} onChange={setSchoolValue} loading={schools.isLoading} />
         </FilterBar>
-        <Tabs id={KIND_TABS_ID} items={KIND_TABS} value={kind} onChange={handleKindChange} />
-        <TabPanel tabsId={KIND_TABS_ID} tabKey={kind} tabId={activeTabId}>
+        <ButtonNavbar id="navDirectoryKind" ariaLabel="Choose Directory Kind" items={KIND_TABS} value={kind} onChange={handleKindChange} />
+        <Stack gap={4}>
           {schoolId === undefined ? (
             <EmptyState title="Select A School" description="Choose a school to see its directory." />
           ) : (
@@ -88,7 +93,7 @@ export default function CatholicSchoolDirectoryPage() {
               emptyDescription="The school system lists nobody of this kind at this school."
             />
           )}
-        </TabPanel>
+        </Stack>
       </PagePanel>
     </Stack>
   )

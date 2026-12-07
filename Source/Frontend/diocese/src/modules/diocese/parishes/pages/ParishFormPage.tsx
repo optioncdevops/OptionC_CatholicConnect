@@ -13,20 +13,22 @@ import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { todayIsoDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { idToText } from '@app/utilities/valueConvert'
-import { useParish, useParishOptions, useSaveParish } from '../hooks/useParishes'
+import { useParish, useParishLogo, useParishOptions, useRemoveParishLogo, useSaveParish, useUploadParishLogo } from '../hooks/useParishes'
 import type { ParishFormValues } from '../types/Parish.types'
 import {
   PARISH_GENDER_OPTIONS, PARISH_MISSION_PATHS, PARISH_PATHS, emptyParish, parishIdFromState, parishReturnFromState, toFormValues, toInput, toSelectOptions, toStateOptions,
 } from '../utils/parishUtils'
 import { PARISH_FIELD_LIMITS, parishSchema } from '../validators/Parish.validator'
 import { MissionParishGrid } from './partials/MissionParishGrid'
+import { ParishLogoField } from './partials/ParishLogoField'
 
 const PAGE_TITLE = 'Parish Details'
 
 /**
  * Add (`/add-parish`) and edit (`/edit-parish`, the id in `location.state`) a parish (legacy `/add-parish-details`,
  * `/edit-parish-details/:id`). An add also creates the parish administrator's login and sets the pastor and clergy; an edit neither shows
- * nor sends the administrator account (the API keeps it). The edit page lists the parish's mission parishes. Save and Cancel return to the
+ * nor sends the administrator account (the API keeps it). The logo (printed on the parish's certificates) is uploaded by its own calls: as soon as it is
+ * chosen on an edit and right after the first save on an add (the Priests form pattern). The edit page lists the parish's mission parishes. Save and Cancel return to the
  * page that opened the form (the vicariate edit page) or to the parish list.
  */
 export default function ParishFormPage() {
@@ -41,10 +43,14 @@ export default function ParishFormPage() {
   const existing = useParish(id)
   const options = useParishOptions()
   const save = useSaveParish(id)
+  const logo = useParishLogo(id)
+  const uploadLogo = useUploadParishLogo()
+  const removeLogo = useRemoveParishLogo()
   //#endregion
 
   //#region States
   const [formError, setFormError] = useState<string>()
+  const [pendingLogo, setPendingLogo] = useState<File>()
   //#endregion
 
   //#region Form
@@ -71,10 +77,36 @@ export default function ParishFormPage() {
   //#endregion
 
   //#region Handlers
+  const sendLogo = async (file: File) => {
+    if (id === undefined) return
+    try {
+      notify.result(PAGE_TITLE, await uploadLogo.mutateAsync({ id, image: file }))
+    } catch (e) {
+      notify.failure(PAGE_TITLE, e)
+    }
+  }
+
+  const dropLogo = async () => {
+    if (id === undefined) return
+    try {
+      notify.result(PAGE_TITLE, await removeLogo.mutateAsync(id))
+    } catch (e) {
+      notify.failure(PAGE_TITLE, e)
+    }
+  }
+
   const handleValid = async (values: ParishFormValues) => {
     setFormError(undefined)
     try {
-      notify.result(PAGE_TITLE, await save.mutateAsync(toInput(values, !isEdit)))
+      const result = await save.mutateAsync(toInput(values, !isEdit))
+      notify.result(PAGE_TITLE, result)
+      if (!isEdit && typeof result.data === 'number' && pendingLogo) {
+        try {
+          await uploadLogo.mutateAsync({ id: result.data, image: pendingLogo })
+        } catch (e) {
+          notify.failure(PAGE_TITLE, e)
+        }
+      }
       void navigate(back.path, { state: back.state })
     } catch (e) {
       setFormError(errorMessage(e))
@@ -113,11 +145,27 @@ export default function ParishFormPage() {
             <FormTextField id="dtpStartDate" control={control} name="startedOn" label="Start Date" type="date" required placeholder="Select start date" max={today} />
             <FormTextField id="dtpEstablishmentDate" control={control} name="establishedOn" label="Establishment Date" type="date" required placeholder="Select establishment date" max={today} />
             <Show when={!isEdit}>
-              <FormSelect id="ddlPastor" control={control} name="pastorId" label="Pastor" placeholder="Select pastor" clearable options={toSelectOptions(freePastors)} hint="Only pastors without a parish are listed." />
+              <FormSelect id="ddlPastor" control={control} name="pastorId" label="Parish Priest" placeholder="Select parish priest" clearable options={toSelectOptions(freePastors)} hint="Only pastors without a parish are listed." />
+              <FormMultiSelect id="ddlPastors" control={control} name="pastorIds" label="Pastors" placeholder="Select pastors" options={toSelectOptions(freePastors)} hint="Pastors who are not the parish priest; only pastors without a parish are listed." />
               <FormMultiSelect id="ddlAssociatePastors" control={control} name="associatePastorIds" label="Associate Pastors" placeholder="Select associate pastors" options={toSelectOptions(clergy)} />
               <FormMultiSelect id="ddlAssistantPastors" control={control} name="assistantPastorIds" label="Assistant Pastors" placeholder="Select assistant pastors" options={toSelectOptions(clergy)} />
             </Show>
           </FormGrid>
+        </FormSection>
+
+        <FormSection id="sectionParishLogo" title="Logo" description="A PNG or JPEG file of at most 1 MB, printed on the parish's certificates; a new parish's logo is uploaded after the first save.">
+          <ParishLogoField
+            saved={logo.data}
+            loading={logo.isLoading}
+            pending={pendingLogo}
+            onPendingChange={setPendingLogo}
+            canWrite={access.canWrite}
+            immediate={isEdit}
+            busy={removeLogo.isPending || uploadLogo.isPending}
+            onUpload={sendLogo}
+            onRemove={dropLogo}
+            pageTitle={PAGE_TITLE}
+          />
         </FormSection>
 
         <FormSection id="sectionContactDetails" title="Contact Details">

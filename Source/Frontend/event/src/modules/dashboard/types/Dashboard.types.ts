@@ -70,6 +70,17 @@ export interface DashboardCard {
   speakers: DashboardCardSpeaker[]
 }
 
+/** Which parts of the dashboard the signed-in role may see (`access` of `Dashboard/GetDashboard`). */
+export interface DashboardAccess {
+  events: boolean
+  orders: boolean
+  attendees: boolean
+  finance: boolean
+  tasks: boolean
+  speakers: boolean
+  sponsors: boolean
+}
+
 /** The figures of the Event dashboard of the signed-in user's parish (`Dashboard/GetDashboard`). */
 export interface DashboardData {
   totalEvents: number
@@ -88,6 +99,8 @@ export interface DashboardData {
   income: DashboardIncome[]
   tasks: DashboardTask[]
   cards: DashboardCard[]
+  /** The parts of the dashboard the role may see; the API sends the other parts as zeros and empty lists (rights of the Events, Orders, Attendees, Money, Checklist, Speakers and Sponsors pages). */
+  access: DashboardAccess
 }
 
 /** The month filter of the dashboard (`Dashboard/GetDashboard?year=&month=`): both set shows the events that start in that month, an empty object shows every event. */

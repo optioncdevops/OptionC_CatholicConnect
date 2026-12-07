@@ -6,7 +6,7 @@ namespace CatholicConnect.Event.Application.Services.PublicEvent
     /// - Owns the ResultArgs responses of the anonymous reads of the public portal; only public events answer data (decision P5-6), and only their own images are
     ///   served, from the service's file folder (decision P5-15). No user is involved: these reads run without a token.
     /// </summary>
-    public class PublicEventService(IPublicEventRepository repository, ISupportDataRepository supportDataRepository, IFileHandlerService fileHandler, ILogger<PublicEventService> logger): IPublicEventService
+    public class PublicEventService(IPublicEventRepository repository, ISupportDataRepository supportDataRepository, IFileHandlerService fileHandler, IPublicLinkProtector linkProtector, ILogger<PublicEventService> logger): IPublicEventService
     {
         #region GET Methods
 
@@ -17,9 +17,9 @@ namespace CatholicConnect.Event.Application.Services.PublicEvent
         /// Purpose: The find-events page.
         /// Request Flow: PublicEventController.GetEvents() -> PublicEventService.GetEventListAsync() -> IPublicEventRepository.GetEventListAsync().
         /// Validation Details: PublicEventQueryDTOValidator ran before the action.
-        /// Business Logic: An empty page is a normal answer.
+        /// Business Logic: An empty page is a normal answer; every card gets the encrypted token its public address carries (the event identifier is never put in an address).
         /// Repository Interaction: Calls IPublicEventRepository.GetEventListAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the page; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the page; InternalServerError (logged).
         /// </remarks>
         /// <param name="query">The paging and the search.</param>
         /// <returns>ResultArgs containing the page.</returns>
@@ -29,7 +29,13 @@ namespace CatholicConnect.Event.Application.Services.PublicEvent
             var result = new ResultArgs();
             try
             {
-                result.ResultData = await repository.GetEventListAsync(query);
+                var page = await repository.GetEventListAsync(query);
+                foreach (var item in page.Items)
+                {
+                    item.LinkToken = linkProtector.Protect(item.Id);
+                }
+
+                result.ResultData = page;
                 result.StatusCode = ErrorCodes.Success;
                 result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
             }
@@ -50,7 +56,7 @@ namespace CatholicConnect.Event.Application.Services.PublicEvent
         /// Purpose: The registration and sharing landing pages.
         /// Request Flow: PublicEventController.GetEvent() -> PublicEventService.GetEventAsync() -> IPublicEventRepository.GetEventAsync().
         /// Validation Details: None.
-        /// Business Logic: A non-public event answers NotFound with "No Record Found.".
+        /// Business Logic: A non-public event answers NotFound with "No record found.".
         /// Repository Interaction: Calls IPublicEventRepository.GetEventAsync().
         /// Response Details: Success with a PublicEventResult; NotFound; InternalServerError (logged).
         /// </remarks>
@@ -321,7 +327,7 @@ namespace CatholicConnect.Event.Application.Services.PublicEvent
         /// Purpose: The contacts block of the landing page.
         /// Request Flow: PublicEventController.GetEventContacts() -> PublicEventService.GetEventContactsAsync() -> IPublicEventRepository.GetEventContactsAsync().
         /// Validation Details: None.
-        /// Business Logic: An event that is not public answers NotFound with "No Record Found."; a public event without contacts answers an empty list.
+        /// Business Logic: An event that is not public answers NotFound with "No record found."; a public event without contacts answers an empty list.
         /// Repository Interaction: Calls IPublicEventRepository.GetEventContactsAsync().
         /// Response Details: Success with the contacts (name, job title, company, phone, e-mail); NotFound; InternalServerError (logged).
         /// </remarks>
@@ -347,6 +353,36 @@ namespace CatholicConnect.Event.Application.Services.PublicEvent
             return result;
         }
 
+        /// <summary>
+        /// Turns the encrypted link of a public event back into its event identifier.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The registration and sharing landing pages open from an address that carries an encrypted token, not the identifier.
+        /// Request Flow: PublicEventController.ResolveLink() -> PublicEventService.ResolveLinkAsync() -> IPublicLinkProtector.Unprotect().
+        /// Validation Details: None; a token that is empty, altered or from another key is not valid.
+        /// Business Logic: Decrypts the token; an invalid token answers NotFound with "No record found.", the same answer as an event that is not public.
+        /// Response Details: Success with a PublicLinkResult; NotFound.
+        /// </remarks>
+        /// <param name="token">The encrypted token of the link.</param>
+        /// <returns>ResultArgs containing the event identifier.</returns>
+        public Task<ResultArgs> ResolveLinkAsync(string token)
+        {
+            var result = new ResultArgs();
+            int? eventId = linkProtector.Unprotect(token);
+            if (eventId is null)
+            {
+                result.StatusCode = ErrorCodes.NotFound;
+                result.StatusMessage = ErrorMessages.NoRecordFound;
+            }
+            else
+            {
+                result.ResultData = new PublicLinkResult { EventId = eventId.Value };
+                result.StatusCode = ErrorCodes.Success;
+                result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+            }
+
+            return Task.FromResult(result);
+        }
         #endregion GET Methods
 
         #region POST Methods
@@ -360,7 +396,7 @@ namespace CatholicConnect.Event.Application.Services.PublicEvent
         /// Validation Details: PledgeDTOValidator ran before the action.
         /// Business Logic: Maps the procedure outcome (DonationSaveStatus) to a status code and a catalog message; the event, its public state, its Completed state, the Donation switch and the fund-raising flag are read by the procedure, never trusted from the request.
         /// Repository Interaction: Calls IPublicEventRepository.AddPledgeAsync().
-        /// Response Details: Created with "Thank You. Your Pledge Has Been Recorded." and the new id; NotFound; Conflict (Completed, module off, not fund-raising, a repeat or a full hour); InternalServerError (logged without the name, e-mail address or message).
+        /// Response Details: Created with "Thank you. Your pledge has been recorded." and the new id; NotFound; Conflict (Completed, module off, not fund-raising, a repeat or a full hour); InternalServerError (logged without the name, e-mail address or message).
         /// </remarks>
         /// <param name="input">The pledge.</param>
         /// <returns>ResultArgs with the outcome.</returns>

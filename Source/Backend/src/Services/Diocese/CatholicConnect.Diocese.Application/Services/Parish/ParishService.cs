@@ -5,7 +5,7 @@ namespace CatholicConnect.Diocese.Application.Services.Parish
     /// Service Responsibility:
     /// - Owns the ResultArgs responses of the parish screens, hashes the administrator password, maps the procedure results and logs failures.
     /// </summary>
-    public class ParishService(IParishRepository repository, UserContextData userContext, ILegacySyncQueueService legacySyncQueue, ILogger<ParishService> logger): IParishService
+    public class ParishService(IParishRepository repository, IFileHandlerService fileHandler, UserContextData userContext, ILegacySyncQueueService legacySyncQueue, ILogger<ParishService> logger): IParishService
     {
         #region GET Methods
 
@@ -123,6 +123,66 @@ namespace CatholicConnect.Diocese.Application.Services.Parish
             catch (Exception ex)
             {
                 AppLogger.LogError(logger, ex, DioceseLogMessages.GetParishOptionsFailed, userContext.DioceseId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Returns the logo of a parish of the signed-in user's diocese as an image file.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Show the logo on the Edit Parish form; the browser never receives a file path.
+        /// Request Flow: ParishController.GetParishLogo() -> ParishService.GetParishLogoAsync() -> IParishRepository.GetLogoFileNameAsync() and IFileHandlerService.GetFileAsync().
+        /// Validation Details: The request must carry a user; the parish id must be positive.
+        /// Business Logic: Reads the file in Parishes/Logos under the service file root only (the folder the Parish portal and Parish Acutis use); a parish outside
+        /// the diocese, a parish without a logo, or a missing file (logged as a warning) answers NotFound.
+        /// Repository Interaction: Calls IParishRepository.GetLogoFileNameAsync().
+        /// Response Details: Success with a FileDownloadResult (image/png or image/jpeg); UnAuthorized; BadRequest; NotFound; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="id">The parish identifier.</param>
+        /// <returns>ResultArgs containing the file.</returns>
+        public async Task<ResultArgs> GetParishLogoAsync(int id)
+        {
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0 || id <= 0)
+                {
+                    result.StatusCode = userContext.UserId <= 0 ? ErrorCodes.UnAuthorized : ErrorCodes.BadRequest;
+                    result.StatusMessage = userContext.UserId <= 0 ? ErrorMessages.UnAuthorized : DioceseMessages.ParishIdRequired;
+                }
+                else
+                {
+                    string? name = (await repository.GetLogoFileNameAsync(id))?.LogoFileName;
+                    byte[]? content = name is null ? null : await fileHandler.GetFileAsync(DioceseFilePaths.ParishLogoFolder, name);
+                    if (name is not null && content is null)
+                    {
+                        AppLogger.LogWarning(logger, null, DioceseLogMessages.ParishLogoMissing, name, id);
+                    }
+
+                    if (name is null || content is null)
+                    {
+                        result.StatusCode = ErrorCodes.NotFound;
+                        result.StatusMessage = ErrorMessages.NoRecordFound;
+                    }
+                    else
+                    {
+                        result.StatusCode = ErrorCodes.Success;
+                        result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+                        result.ResultData = new FileDownloadResult
+                        {
+                            Content = content,
+                            ContentType = string.Equals(Path.GetExtension(name), DioceseSettingLimits.PngExtension, StringComparison.OrdinalIgnoreCase) ? DioceseFilePaths.PngContentType : DioceseFilePaths.JpegContentType
+                        };
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, DioceseLogMessages.ParishLogoFailed, id, userContext.DioceseId);
                 result.StatusCode = ErrorCodes.InternalServerError;
                 result.StatusMessage = ErrorMessages.InternalServerError;
             }
@@ -254,6 +314,66 @@ namespace CatholicConnect.Diocese.Application.Services.Parish
             return result;
         }
 
+        /// <summary>
+        /// Stores the logo of a parish of the signed-in user's diocese, replacing the previous one.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The logo upload of the Add and Edit Parish form, sent after the parish is saved.
+        /// Request Flow: ParishController.SaveParishLogo() -> ParishService.SaveParishLogoAsync() -> IFileHandlerService.SaveFileAsAsync() and IParishRepository.SetLogoFileNameAsync().
+        /// Validation Details: ParishLogoDTOValidator ran before the action (PNG or JPEG by signature and extension, at most 1 MB); the request must carry a user.
+        /// Business Logic: Stores the file under a server-chosen name in Parishes/Logos before the save (the one logo of the parish, dbo.Parish.LogoFileName, shown
+        /// by the Parish portal and on its certificates), then removes the replaced file, or the new file when the parish is not found or the save failed.
+        /// Repository Interaction: Calls IParishRepository.SetLogoFileNameAsync().
+        /// Response Details: Success with "Logo Uploaded Successfully."; UnAuthorized; BadRequest; NotFound; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="input">The parish and the logo image.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        public async Task<ResultArgs> SaveParishLogoAsync(ParishLogoDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var result = new ResultArgs();
+            string? storedName = null;
+            string? staleFile = null;
+            try
+            {
+                if (userContext.UserId <= 0 || input.Image is not { Length: > 0 })
+                {
+                    result.StatusCode = userContext.UserId <= 0 ? ErrorCodes.UnAuthorized : ErrorCodes.BadRequest;
+                    result.StatusMessage = userContext.UserId <= 0 ? ErrorMessages.UnAuthorized : DioceseMessages.ImageRequired;
+                }
+                else
+                {
+                    storedName = await fileHandler.SaveFileAsAsync(input.Image, DioceseFilePaths.ParishLogoFolder, $"{Guid.NewGuid():N}{Path.GetExtension(input.Image.FileName).ToLowerInvariant()}");
+                    var saved = await repository.SetLogoFileNameAsync(input.Id, storedName);
+                    bool done = saved.Result == (int)ParishSaveStatus.Done;
+                    result.StatusCode = done ? ErrorCodes.Success : ErrorCodes.NotFound;
+                    result.StatusMessage = done ? DioceseMessages.ParishLogoUploaded : ErrorMessages.NoRecordFound;
+                    staleFile = done ? saved.PreviousFileName : storedName;
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, DioceseLogMessages.ParishLogoFailed, input.Id, userContext.DioceseId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+                staleFile = storedName;
+            }
+
+            if (staleFile is not null)
+            {
+                try
+                {
+                    fileHandler.DeleteFile(Path.Combine(DioceseFilePaths.ParishLogoFolder, staleFile));
+                }
+                catch (Exception ex)
+                {
+                    AppLogger.LogWarning(logger, ex, DioceseLogMessages.ParishLogoCleanupFailed, staleFile);
+                }
+            }
+
+            return result;
+        }
+
         #endregion PUT Methods
 
         #region DELETE Methods
@@ -306,6 +426,61 @@ namespace CatholicConnect.Diocese.Application.Services.Parish
                 AppLogger.LogError(logger, ex, DioceseLogMessages.DeleteParishFailed, id);
                 result.StatusCode = ErrorCodes.InternalServerError;
                 result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Removes the logo of a parish of the signed-in user's diocese.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Remove Logo button of the Edit Parish form.
+        /// Request Flow: ParishController.DeleteParishLogo() -> ParishService.DeleteParishLogoAsync() -> IParishRepository.ClearLogoFileNameAsync() and IFileHandlerService.DeleteFile().
+        /// Validation Details: The request must carry a user; the parish id must be positive.
+        /// Business Logic: Clears the logo name and removes the file; a parish outside the diocese, or one without a logo, answers NotFound.
+        /// Repository Interaction: Calls IParishRepository.ClearLogoFileNameAsync().
+        /// Response Details: Success with "Logo Removed Successfully."; UnAuthorized; BadRequest; NotFound; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="id">The parish identifier.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        public async Task<ResultArgs> DeleteParishLogoAsync(int id)
+        {
+            var result = new ResultArgs();
+            string? staleFile = null;
+            try
+            {
+                if (userContext.UserId <= 0 || id <= 0)
+                {
+                    result.StatusCode = userContext.UserId <= 0 ? ErrorCodes.UnAuthorized : ErrorCodes.BadRequest;
+                    result.StatusMessage = userContext.UserId <= 0 ? ErrorMessages.UnAuthorized : DioceseMessages.ParishIdRequired;
+                }
+                else
+                {
+                    var removed = await repository.ClearLogoFileNameAsync(id);
+                    bool done = removed.Result == (int)ParishSaveStatus.Done && removed.PreviousFileName is not null;
+                    result.StatusCode = done ? ErrorCodes.Success : ErrorCodes.NotFound;
+                    result.StatusMessage = done ? DioceseMessages.ParishLogoRemoved : ErrorMessages.NoRecordFound;
+                    staleFile = done ? removed.PreviousFileName : null;
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, DioceseLogMessages.ParishLogoFailed, id, userContext.DioceseId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            if (staleFile is not null)
+            {
+                try
+                {
+                    fileHandler.DeleteFile(Path.Combine(DioceseFilePaths.ParishLogoFolder, staleFile));
+                }
+                catch (Exception ex)
+                {
+                    AppLogger.LogWarning(logger, ex, DioceseLogMessages.ParishLogoCleanupFailed, staleFile);
+                }
             }
 
             return result;

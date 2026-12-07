@@ -1,12 +1,12 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { ClipboardList, Megaphone, Save, Send, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm, type FieldErrors } from 'react-hook-form'
+import { Controller, useForm, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormFileDropzone, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormSwitch, FormTextField, FormTextarea } from '@app/components/formControls'
-import { PageHeader, Row, Show, Stack } from '@app/components/layout'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/formControls'
+import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -17,14 +17,14 @@ import { STORE_PATHS, announcementState, emptyStoreItem, lookupOptions, storeIdF
 import { STORE_FIELD_LIMITS, STORE_FILE_LIMITS, STORE_OPERATION, STORE_PUBLISH_STATUS, storeItemSchema } from '../validators/VirtualStore.validator'
 import { StoreItemHistoryCard } from './partials/StoreItemHistoryCard'
 import { StoreItemPhotosCard } from './partials/StoreItemPhotosCard'
-import { InfoTip } from './partials/InfoTip'
+import { StoreItemPhotoPicker } from './partials/StoreItemPhotoPicker'
 
 const PAGE_TITLE = 'Item Details'
 
 /**
  * Add (`/add-store-item`) and edit (`/edit-store-item`, the id in `location.state`) an item of the Virtual Store: the category, name, code, descriptions, quantity with its
- * unit and low stock level, the price when the store shows prices, Featured and New Until, and the notes for the office (staff only). An add can send photos with the
- * save; an edit keeps its photos and its History beneath the form. Save keeps the item as it is; Save And Publish also shows it to the members. A second person's change
+ * unit and low stock level, the price when the store shows prices (Featured, New Until, Short Description and the office notes are not asked; an edit keeps the values the item has). An add can send photos with the
+ * save, chosen with drag and drop and shown as thumbnails that can be previewed, reordered and removed, and opens the Item Details page of the new item; an edit keeps its photos and its History beneath the form. Save keeps the item as it is; Save And Publish also shows it to the members. A second person's change
  * made after the form was read is refused by the API (409) and shown in the form. An archived item is restored from the list before it can be changed.
  */
 export default function StoreItemFormPage() {
@@ -52,6 +52,8 @@ function StoreItemForm({ id }: { id: number | undefined }) {
 
   //#region States
   const [formError, setFormError] = useState<string>()
+  /** True from the first Save press until the save has failed: a second press (or Save And Publish) while the first is running does nothing, so no item or toast is doubled. */
+  const saving = useRef(false)
   //#endregion
 
   //#region Form
@@ -73,6 +75,8 @@ function StoreItemForm({ id }: { id: number | undefined }) {
 
   //#region Handlers
   const saveItem = async (v: StoreItemFormValues, publish: boolean) => {
+    if (saving.current) return
+    saving.current = true
     setFormError(undefined)
     try {
       const result = await save.mutateAsync(toStoreItemInput(v, id, existing.data?.rowVersion, publish))
@@ -90,8 +94,10 @@ function StoreItemForm({ id }: { id: number | undefined }) {
         }
       }
       if (id !== undefined && publish && !published) notify.result(PAGE_TITLE, await status.mutateAsync({ ids: [id], operation: STORE_OPERATION.publish }))
-      goToList()
+      if (id === undefined && typeof itemId === 'number') void navigate(STORE_PATHS.itemDetails, { state: { id: itemId }, replace: true })
+      else goToList()
     } catch (e) {
+      saving.current = false
       setFormError(errorMessage(e))
     }
   }
@@ -133,7 +139,6 @@ function StoreItemForm({ id }: { id: number | undefined }) {
             <FormSelect control={control} id="ddlStoreItemCategory" name="categoryId" label="Category" required placeholder="Select category" options={categories} />
             <FormTextField control={control} id="txtStoreItemName" name="name" label="Item Name" required autoFocus placeholder="Enter item name" maxLength={STORE_FIELD_LIMITS.itemName} autoComplete="off" />
             <FormTextField control={control} id="txtStoreItemCode" name="code" label="Item Code" placeholder="Enter item code" maxLength={STORE_FIELD_LIMITS.itemCode} autoComplete="off" />
-            <FormTextField control={control} id="txtStoreItemShortDescription" name="shortDescription" label="Short Description" placeholder="Enter short description" maxLength={STORE_FIELD_LIMITS.shortDescription} autoComplete="off" />
             <FormSpan>
               <FormTextarea control={control} id="txtaStoreItemFullDescription" name="fullDescription" label="Full Description" placeholder="Enter full description" rows={4} maxLength={STORE_FIELD_LIMITS.fullDescription} showCount />
             </FormSpan>
@@ -155,36 +160,21 @@ function StoreItemForm({ id }: { id: number | undefined }) {
             <FormTextField control={control} id="txtStoreItemPriceNote" name="priceNote" label="Price Note" placeholder="Enter price note, for example Per Box" maxLength={STORE_FIELD_LIMITS.priceNote} autoComplete="off" />
           </FormGrid>
         </FormSection>
-        <FormSection id="sectionStoreItemDisplay" title="Display">
-          <FormGrid cols={3}>
-            <Row gap={2}><FormSwitch control={control} id="chkStoreItemFeatured" name="isFeatured" label="Featured" /><InfoTip text="Featured items are shown first, in the Featured row." /></Row>
-            <FormTextField control={control} id="dtpStoreItemNewUntil" name="newUntil" label="New Until" type="date" placeholder="Select new until" hint="The New tag shows until this date." />
-            <FormSpan>
-              <FormTextarea control={control} id="txtaStoreItemNotes" name="notesForOffice" label="Notes For Office" placeholder="Enter notes for the office" rows={3} maxLength={STORE_FIELD_LIMITS.notesForOffice} showCount />
-            </FormSpan>
-          </FormGrid>
-        </FormSection>
         <Show when={!isEdit && canWrite}>
           <FormSection key="photos" id="sectionStoreItemPhotos" title="Photos">
-            <FormFileDropzone
+            <Controller
               control={control}
-              id="fileStoreItemNewPhotos"
               name="photos"
-              label="Add Photos"
-              multiple
-              hint={`Up to ${String(STORE_FILE_LIMITS.maxImages)} JPEG or PNG photos. The first one is the main photo.`}
-              extensions={STORE_FILE_LIMITS.extensions}
-              maxSizeMb={STORE_FILE_LIMITS.maxSizeMb}
-              onReject={(message) => { notify.warning(PAGE_TITLE, message) }}
+              render={({ field }) => <StoreItemPhotoPicker value={field.value} onChange={field.onChange} onReject={(message) => { notify.warning(PAGE_TITLE, message) }} disabled={isSubmitting} />}
             />
           </FormSection>
         </Show>
-        <FormActions>
+        <FormActions status={<></>}>
           <Show when={canWrite}>
             <Button startIcon={<Icon as={Save} />} id="btnSaveStoreItem" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </Show>
           <Show when={canWrite && !published}>
-            <Button startIcon={<Icon as={Send} />} id="btnSaveAndPublishStoreItem" variant="outline" loading={isSubmitting} onClick={() => { void handleSubmit((v) => saveItem(v, true), invalid)() }}>Save And Publish</Button>
+            <Button startIcon={<Icon as={Send} />} id="btnSaveAndPublishStoreItem" variant="outline" loading={isSubmitting} disabled={isSubmitting} onClick={() => { void handleSubmit((v) => saveItem(v, true), invalid)() }}>Save And Publish</Button>
           </Show>
           <Button startIcon={<Icon as={X} />} id="btnCancelStoreItem" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
         </FormActions>

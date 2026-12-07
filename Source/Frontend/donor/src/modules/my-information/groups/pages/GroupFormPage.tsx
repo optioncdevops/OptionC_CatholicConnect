@@ -5,7 +5,8 @@ import { useForm, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSpan, FormTextField, FormTextarea } from '@app/components/form'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSpan } from '@app/components/form'
+import { FormRadioGroup, FormTextField, FormTextarea } from '@app/components/formControls'
 import { Fact, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner, PrimaryCard } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -97,7 +98,7 @@ export default function GroupFormPage() {
             </FormSpan>
           </FormGrid>
         </FormSection>
-        <FormActions variant={isEdit ? 'inline' : 'bar'}>
+        <FormActions>
           <Button id="btnSaveGroup" type="submit" variant="primary" startIcon={<Icon as={Save} />} loading={isSubmitting} disabled={isEdit && !canManage}>Save</Button>
           <Button id="btnCancelGroup" variant="outline" startIcon={<Icon as={X} />} onClick={handleCancel}>Cancel</Button>
         </FormActions>

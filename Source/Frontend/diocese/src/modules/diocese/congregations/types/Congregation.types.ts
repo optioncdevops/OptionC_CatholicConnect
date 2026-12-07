@@ -357,6 +357,8 @@ export interface CongregationDetailTabProps {
 export interface CongregationDetailTab {
   key: CongregationDetailTabKey
   label: string
+  /** The icon at the end of the button of the tab. */
+  icon: ReactNode
   render: (props: CongregationDetailTabProps) => ReactNode
 }
 
@@ -451,6 +453,8 @@ export interface CongregationMemberTabProps {
 export interface CongregationMemberTab {
   key: CongregationMemberTabKey
   label: string
+  /** The icon at the end of the button of the tab. */
+  icon: ReactNode
   render: (props: CongregationMemberTabProps) => ReactNode
 }
 

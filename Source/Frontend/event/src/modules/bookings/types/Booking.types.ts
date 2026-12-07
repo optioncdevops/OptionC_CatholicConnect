@@ -12,6 +12,8 @@ export interface CheckoutLine {
 export interface CheckoutState {
   eventId: number
   lines: CheckoutLine[]
+  /** The answers given on the landing page, by the question id as text; they fill the first attendee. */
+  answers: Record<string, string>
 }
 
 /** The router state of `/booking-confirmation` and `/edit-my-details`: the booking. */

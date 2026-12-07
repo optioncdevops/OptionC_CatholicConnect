@@ -7,6 +7,7 @@ import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormGrid, FormNativeSelect, FormRequiredNote, FormTextField, FileUpload } from '@app/components/form'
 import { Fact, Show } from '@app/components/layout'
 import { Button, ConfirmDialog, Icon, Modal } from '@app/components/ui'
+import { todayIsoDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useUnsavedChangesGuard } from '@modules/event-context'
 import { useCreateExpense, useDeleteExpenseAttachment, useUpdateExpense, useUploadExpenseAttachment } from '../../hooks/useBudgets'
@@ -132,7 +133,7 @@ export function ExpenseModal({ eventId, budgetId, balanceAmount, expense, canCha
           />
           <FormNativeSelect control={control} id="ddlExpenseStatus" name="status" label="Payment Status" required options={[...EXPENSE_STATUS_OPTIONS]} disabled={!canChange} />
           <Show when={status === BUDGET_CODES.expensePaid}>
-            <FormTextField control={control} id="dtpExpensePaymentDate" name="paymentDate" label="Payment Date" type="date" required placeholder="Select payment date" disabled={!canChange} />
+            <FormTextField control={control} id="dtpExpensePaymentDate" name="paymentDate" label="Payment Date" type="date" required placeholder="Select payment date" max={todayIsoDate()} disabled={!canChange} />
           </Show>
         </FormGrid>
 
@@ -166,7 +167,8 @@ export function ExpenseModal({ eventId, budgetId, balanceAmount, expense, canCha
         id="dlgRemoveExpenseAttachment"
         open={askRemove}
         title="Remove Attachment"
-        message={`The Attachment ${expense?.attachmentName ?? ''} Will Be Removed. This Cannot Be Undone.`}
+        message="Are you sure to remove this Attachment? This cannot be undone."
+        recordName={expense?.attachmentName}
         confirmLabel="Remove"
         tone="danger"
         loading={removeAttachment.isPending}

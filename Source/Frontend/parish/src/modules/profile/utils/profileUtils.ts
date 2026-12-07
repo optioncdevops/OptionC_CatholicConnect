@@ -2,6 +2,9 @@ import { formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
 import { idToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
 import type { ChangePasswordFormValues, ContactFormValues, ContactInput, Profile } from '../types/Profile.types'
 
+/** The Member role of the Parish API (`PrimaryRoleId` 10): a member has no signature (the API answers 403), so My Profile hides the signature card. */
+export const PROFILE_MEMBER_ROLE_ID = 10
+
 /** An empty change password form. */
 export const emptyChangePassword = (): ChangePasswordFormValues => ({ currentPassword: '', newPassword: '', confirmPassword: '' })
 

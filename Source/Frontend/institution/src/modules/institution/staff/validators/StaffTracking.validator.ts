@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { megabytesToBytes } from '@app/utilities/fileSize'
 import { toNumberOrUndefined } from '@app/utilities/valueConvert'
 
-/** The column sizes of the staff tracking (`StaffTrackingLimits` of the Institution API, scripts 683 / 684); the API validators are authoritative. */
+/** The column sizes of the staff tracking (`StaffTrackingLimits` of the Institution API, scripts 738 / 739); the API validators are authoritative. */
 export const STAFF_TRACKING_FIELD_LIMITS = Object.freeze({
   trainingProgram: 200,
   notes: 500,

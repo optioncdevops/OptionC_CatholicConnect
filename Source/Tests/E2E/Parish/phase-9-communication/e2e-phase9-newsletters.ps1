@@ -209,7 +209,7 @@ SELECT CONCAT(@ParishId, '|', @Parish2Id);
     $u3 = Invoke-Multipart $BaseUrl 'PUT' 'UpdateNewsletter' @{ Id = $easter; Name = "May $tag"; DateFrom = '2099-04-02' } $null '' '' $tokens.admin
     $u4 = Invoke-Multipart $BaseUrl 'PUT' 'UpdateNewsletter' @{ Id = $easter; Name = "Taken $tag"; DateFrom = '2099-04-02' } $null '' '' $tokens.admin2
     $files = @(Get-ChildItem $folder -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -in (Get-Scalar "SELECT STRING_AGG(StoredFileName, ',') FROM Parish.Newsletter WHERE Name LIKE N'%$tag'").Split(',') })
-    Add-Case 'E9B-05' 'Updates: rename without a file (the PDF kept); replace the file with a PNG; the name of another newsletter; an update by parish two; the files on disk' '200 Updated Successfully.; application/pdf; 200; image/png; 409; 404; 2 files' "$($u1.Status) $($u1.Message); $($f3.Type); $($u2.Status); $($f4.Type); $($u3.Status); $($u4.Status); $($files.Count) files" ($u1.Status -eq 200 -and $u1.Message -eq 'Updated Successfully.' -and $f3.Type -eq 'application/pdf' -and $u2.Status -eq 200 -and $f4.Type -eq 'image/png' -and $u3.Status -eq 409 -and $u4.Status -eq 404 -and $files.Count -eq 2)
+    Add-Case 'E9B-05' 'Updates: rename without a file (the PDF kept); replace the file with a PNG; the name of another newsletter; an update by parish two; the files on disk' '200 Updated successfully.; application/pdf; 200; image/png; 409; 404; 2 files' "$($u1.Status) $($u1.Message); $($f3.Type); $($u2.Status); $($f4.Type); $($u3.Status); $($u4.Status); $($files.Count) files" ($u1.Status -eq 200 -and $u1.Message -eq 'Updated successfully.' -and $f3.Type -eq 'application/pdf' -and $u2.Status -eq 200 -and $f4.Type -eq 'image/png' -and $u3.Status -eq 409 -and $u4.Status -eq 404 -and $files.Count -eq 2)
     #endregion
 
     #region E9B-06 deletes
@@ -217,7 +217,7 @@ SELECT CONCAT(@ParishId, '|', @Parish2Id);
     $d2 = Invoke-Api $BaseUrl 'DELETE' 'Newsletter' 'DeleteNewsletter' $null $tokens.admin "?id=$may"
     $d3 = Invoke-Api $BaseUrl 'DELETE' 'Newsletter' 'DeleteNewsletter' $null $tokens.admin "?id=$may"
     $f5 = Invoke-Download $BaseUrl $may $tokens.admin
-    Add-Case 'E9B-06' 'Deletes: by parish two; by the administrator; again; the file of the deleted newsletter' '404; 200 Deleted Successfully.; 404; 404' "$($d1.Status); $($d2.Status) $($d2.Message); $($d3.Status); $($f5.Status)" ($d1.Status -eq 404 -and $d2.Status -eq 200 -and $d2.Message -eq 'Deleted Successfully.' -and $d3.Status -eq 404 -and $f5.Status -eq 404)
+    Add-Case 'E9B-06' 'Deletes: by parish two; by the administrator; again; the file of the deleted newsletter' '404; 200 Deleted successfully.; 404; 404' "$($d1.Status); $($d2.Status) $($d2.Message); $($d3.Status); $($f5.Status)" ($d1.Status -eq 404 -and $d2.Status -eq 200 -and $d2.Message -eq 'Deleted successfully.' -and $d3.Status -eq 404 -and $f5.Status -eq 404)
     #endregion
 }
 finally

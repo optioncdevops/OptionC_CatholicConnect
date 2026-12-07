@@ -2,9 +2,9 @@ import { useMemo, useState } from 'react'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { NativeSelect } from '@app/components/form'
+import { Select } from '@app/components/formControls'
 import { FilterBar, PageHeader, Show, Stack, PagePanel } from '@app/components/layout'
-import { Alert, Tabs } from '@app/components/ui'
+import { Alert } from '@app/components/ui'
 import { downloadBlob } from '@app/utilities/downloadFile'
 import { todayIsoDate } from '@app/utilities/dateFormat'
 import { idToText, toPositiveInt } from '@app/utilities/valueConvert'
@@ -14,11 +14,12 @@ import { ReportDateRange } from '../components/ReportDateRange'
 import { useExportDonationReport, useReportFormData, useRerunReport } from '../hooks/useReports'
 import type { DonationReportFilterValues } from '../types/Report.types'
 import {
-  REPORT_FILE_NAMES, REPORT_KIND_TABS, defaultDonationValues, familyGroupOptions, familyGroups, toFamilyDonationFilter, toReportKind, toSortQuery,
+  REPORT_FILE_NAMES, defaultDonationValues, familyGroupOptions, familyGroups, toFamilyDonationFilter, toReportKind, toSortQuery,
   type ReportKindTab,
 } from '../utils/reportUtils'
 import { REPORT_MESSAGES, isValidDateRange } from '../validators/Report.validator'
 
+import { ReportKindNavbar } from './partials/ReportKindNavbar'
 const PAGE_TITLE = 'Donation By Family'
 
 /**
@@ -93,16 +94,17 @@ export default function FamilyDonationReportPage() {
       <Show when={formData.error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(formData.error)}</Alert>
       </Show>
-      <Tabs id="tabsFamilyDonation" items={REPORT_KIND_TABS} value={tab} onChange={handleTab} />
+      <ReportKindNavbar id="navFamilyDonation" value={tab} onChange={handleTab} />
       <FilterBar actions={<ReportActions compact onRun={handleRun} onExport={handleExport} exporting={exportReport.isPending} />}>
-        <NativeSelect
+        <Select
           id="ddlFamilyGroup"
           label="Family Group"
           placeholder="Select family group"
           options={options}
+          clearable={false}
           disabled={formData.isLoading}
           value={values.groupId || idToText(firstGroupId)}
-          onChange={(e) => { change({ groupId: e.target.value }) }}
+          onChange={(value) => { change({ groupId: value ?? '' }) }}
         />
         <ReportDateRange dateFrom={values.dateFrom} dateTo={values.dateTo} onChange={change} />
       </FilterBar>

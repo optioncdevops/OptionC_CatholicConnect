@@ -2,7 +2,7 @@ namespace CatholicConnect.Donor.API.Tests.Security
 {
     /// <summary>
     /// Security tests of the payment controllers (phase 3 and the phase 9 rework, contract v3). GivingController and PaymentMethodController need
-    /// a token and only the Donor role, PaymentSettingsController and the Void / Refund of PaymentController only the Admin role
+    /// a token and only the Donor role, the Void / Refund of PaymentController only the Admin role (the Payment Settings moved to the Acutis portal on 2026-12-01)
     /// (DonorRoleAccessFilter with the real AuthenticationService: anonymous 401, another role 403). The webhook is anonymous, so the real
     /// PaymentService refuses a wrong path key (404) and an update whose Custom1 is not the organisation's OrgKey (403) and never applies them.
     /// </summary>
@@ -50,20 +50,19 @@ namespace CatholicConnect.Donor.API.Tests.Security
             Assert.DoesNotContain(controller.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly), method => method.GetCustomAttribute<AllowAnonymousAttribute>() is not null);
         }
 
-        /// <summary>Only the webhook of PaymentController is anonymous; PaymentSettings and PaymentMethod have no anonymous action.</summary>
+        /// <summary>Only the webhook of PaymentController is anonymous; PaymentMethod has no anonymous action.</summary>
         [Fact]
         public void Payment_OnlyTheWebhookIsAnonymous()
         {
             Assert.Equal([nameof(PaymentController.Webhook)], typeof(PaymentController).GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly).Where(method => method.GetCustomAttribute<AllowAnonymousAttribute>() is not null).Select(method => method.Name));
-            Assert.DoesNotContain(typeof(PaymentSettingsController).GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly), method => method.GetCustomAttribute<AllowAnonymousAttribute>() is not null);
             Assert.DoesNotContain(typeof(PaymentMethodController).GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly), method => method.GetCustomAttribute<AllowAnonymousAttribute>() is not null);
         }
 
-        /// <summary>An anonymous call of Make Donation, a saved method, the Payment Settings or a refund is refused with 401.</summary>
+        /// <summary>An anonymous call of Make Donation, a saved method or a refund is refused with 401.</summary>
         [Fact]
         public async Task Anonymous_IsRefusedWith401()
         {
-            var attributes = new[] { typeof(GivingController).GetCustomAttribute<DonorRoleAccessAttribute>()!, typeof(PaymentMethodController).GetCustomAttribute<DonorRoleAccessAttribute>()!, typeof(PaymentSettingsController).GetCustomAttribute<DonorRoleAccessAttribute>()!, typeof(PaymentController).GetMethod(nameof(PaymentController.Refund))!.GetCustomAttribute<DonorRoleAccessAttribute>()! };
+            var attributes = new[] { typeof(GivingController).GetCustomAttribute<DonorRoleAccessAttribute>()!, typeof(PaymentMethodController).GetCustomAttribute<DonorRoleAccessAttribute>()!, typeof(PaymentController).GetMethod(nameof(PaymentController.Refund))!.GetCustomAttribute<DonorRoleAccessAttribute>()! };
 
             foreach (var attribute in attributes)
             {
@@ -89,7 +88,7 @@ namespace CatholicConnect.Donor.API.Tests.Security
             Assert.Equal(runs ? null : StatusCodes.Status403Forbidden, methodsRefusal?.StatusCode);
         }
 
-        /// <summary>The Payment Settings, the void and the refund run for an Admin only; a Donor and the SuperAdmin are refused with 403.</summary>
+        /// <summary>The void and the refund run for an Admin only; a Donor and the SuperAdmin are refused with 403.</summary>
         /// <param name="role">The role.</param>
         /// <param name="runs">Whether the action runs.</param>
         [Theory]
@@ -98,10 +97,10 @@ namespace CatholicConnect.Donor.API.Tests.Security
         [InlineData(DonorRole.Donor, false)]
         public async Task AdminEndpoints_Role_IsCheckedOnTheServer(DonorRole role, bool runs)
         {
-            var (settingsRan, _) = await Run(typeof(PaymentSettingsController).GetCustomAttribute<DonorRoleAccessAttribute>()!, As(role));
             var (voidRan, voidRefusal) = await Run(typeof(PaymentController).GetMethod(nameof(PaymentController.Void))!.GetCustomAttribute<DonorRoleAccessAttribute>()!, As(role));
+            var (refundRan, _) = await Run(typeof(PaymentController).GetMethod(nameof(PaymentController.Refund))!.GetCustomAttribute<DonorRoleAccessAttribute>()!, As(role));
 
-            Assert.Equal((runs, runs), (settingsRan, voidRan));
+            Assert.Equal((runs, runs), (refundRan, voidRan));
             Assert.Equal(runs ? null : StatusCodes.Status403Forbidden, voidRefusal?.StatusCode);
         }
 
@@ -124,9 +123,9 @@ namespace CatholicConnect.Donor.API.Tests.Security
             var service = new PaymentService(payments, providers, new StubPaymentGateway(Options.Create(new PaymentGatewaySetting())), Options.Create(new PaymentGatewaySetting { WebhookPathKey = PathKey }), Options.Create(new MattMoneySetting { OrgKeyEncryptionKey = new string('k', 40) }), NullLogger<PaymentService>.Instance);
             var controller = new PaymentController(service) { ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() } };
 
-            var wrongPath = await controller.Webhook("not-the-key", JsonDocument.Parse("{\"TransRefID\":1,\"Custom1\":\"ORG-KEY\",\"Transaction_Type\":3}").RootElement);
-            var wrongKey = await controller.Webhook(PathKey, JsonDocument.Parse("{\"TransRefID\":1,\"Custom1\":\"FORGED\",\"Transaction_Type\":3}").RootElement);
-            var accepted = await controller.Webhook(PathKey, JsonDocument.Parse("{\"TransRefID\":1,\"Custom1\":\"ORG-KEY\",\"Transaction_Type\":3}").RootElement);
+            var wrongPath = await controller.Webhook("not-the-key", JsonElement.Parse("{\"TransRefID\":1,\"Custom1\":\"ORG-KEY\",\"Transaction_Type\":3}"));
+            var wrongKey = await controller.Webhook(PathKey, JsonElement.Parse("{\"TransRefID\":1,\"Custom1\":\"FORGED\",\"Transaction_Type\":3}"));
+            var accepted = await controller.Webhook(PathKey, JsonElement.Parse("{\"TransRefID\":1,\"Custom1\":\"ORG-KEY\",\"Transaction_Type\":3}"));
 
             Assert.Equal(StatusCodes.Status404NotFound, Controllers.ActionResults.StatusOf(wrongPath));
             Assert.Equal(StatusCodes.Status403Forbidden, Controllers.ActionResults.StatusOf(wrongKey));
@@ -214,21 +213,6 @@ namespace CatholicConnect.Donor.API.Tests.Security
         {
             ArgumentNullException.ThrowIfNull(query);
             return Task.FromResult<PaymentOrganizationKeyResult?>(new PaymentOrganizationKeyResult { OrganizationId = query.OrganizationId, OrgKey = "ORG-KEY", IsActive = true });
-        }
-
-        /// <summary>Not used.</summary>
-        /// <returns>Never.</returns>
-        public Task<PaymentSettingsResult?> GetSettingsAsync()
-        {
-            throw new NotSupportedException(nameof(GetSettingsAsync));
-        }
-
-        /// <summary>Not used.</summary>
-        /// <param name="input">Ignored.</param>
-        /// <returns>Never.</returns>
-        public Task<PaymentOrganizationSettingsResult> SaveSettingsAsync(PaymentSettingsSaveDTO input)
-        {
-            throw new NotSupportedException(nameof(SaveSettingsAsync));
         }
     }
 }

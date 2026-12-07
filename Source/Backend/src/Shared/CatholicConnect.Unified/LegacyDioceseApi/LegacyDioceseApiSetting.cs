@@ -27,7 +27,7 @@ namespace CatholicConnect.Unified.LegacyDioceseApi
         /// <summary>
         /// Gets or sets how long one forwarded call may take, in seconds, before it is abandoned (a report export can be slow).
         /// </summary>
-        public int TimeoutSeconds { get; set; } = 100;
+        public int TimeoutSeconds { get; set; } = 280;
 
         /// <summary>Shortest wait for one sync call to the legacy API, in seconds.</summary>
         public const int MinSyncTimeoutSeconds = 1;

@@ -39,6 +39,7 @@ export function useUnsavedChangesGuard({ dirty, submitting = false }: UnsavedCha
       confirmIcon={<LogOut className="size-4" />}
       confirmLabel="Leave"
       cancelLabel="Stay On Page"
+      answers="labels"
       onConfirm={() => { blocker.proceed() }}
       onCancel={() => { blocker.reset() }}
     />

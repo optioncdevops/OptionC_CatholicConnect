@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTablePagination } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { TextField } from '@app/components/form'
+import { InputField } from '@app/components/formControls'
 import { Grid, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, EmptyState, Icon, PrimaryCard, Skeleton } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
@@ -81,7 +81,7 @@ export function EventSurveysTab({ canWrite, pageTitle }: EventSurveysTabProps) {
         id="cardEventSurveys"
         title="Surveys"
         description={DELETE_NOTE}
-        actions={<TextField id="txtSearchSurveys" label="Search" hideLabel placeholder="Search..." startIcon={<Icon as={Search} />} value={search} onChange={(e) => { handleSearch(e.target.value) }} />}
+        actions={<InputField id="txtSearchSurveys" name="txtSearchSurveys" label="Search" hideLabel placeholder="Search..." startIcon={<Icon as={Search} />} value={search} onChange={(e) => { handleSearch(e.target.value) }} />}
       >
         <Stack gap={4}>
           <Show when={!isLoading && !error && (data?.totalCount ?? 0) === 0}>
@@ -128,7 +128,8 @@ export function EventSurveysTab({ canWrite, pageTitle }: EventSurveysTabProps) {
         id="dlgDeleteSurvey"
         open={toDelete !== null}
         title="Delete Survey"
-        message="Are You Sure To Delete The Survey?"
+        message="Are you sure to delete this Survey? This cannot be undone."
+        recordName={toDelete?.surveyTitle}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

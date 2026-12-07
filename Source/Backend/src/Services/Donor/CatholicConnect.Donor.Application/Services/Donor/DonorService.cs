@@ -220,39 +220,6 @@ namespace CatholicConnect.Donor.Application.Services.Donor
         }
 
         /// <summary>
-        /// Returns one page of the donor access rights.
-        /// </summary>
-        /// <remarks>
-        /// Purpose: The Donor Rights page (legacy GetDonorAccess).
-        /// Request Flow: DonorController.GetRights() -> DonorService.GetRightsAsync() -> IDonorRepository.GetRightsAsync().
-        /// Validation Details: DonorQueryDTOValidator ran before the action.
-        /// Business Logic: Passes the query as given; an empty page is a success.
-        /// Repository Interaction: Calls IDonorRepository.GetRightsAsync() (Donor.usp_Donor_Manage ActionId 7).
-        /// Response Details: Success with "Data Retrieved Successfully." and a PagedResult; InternalServerError (logged).
-        /// </remarks>
-        /// <param name="query">Paging, search and sort.</param>
-        /// <returns>ResultArgs with the page.</returns>
-        public async Task<ResultArgs> GetRightsAsync(DonorQueryDTO query)
-        {
-            ArgumentNullException.ThrowIfNull(query);
-            var result = new ResultArgs();
-            try
-            {
-                result.ResultData = await repository.GetRightsAsync(query);
-                result.StatusCode = ErrorCodes.Success;
-                result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
-            }
-            catch (Exception ex)
-            {
-                AppLogger.LogError(logger, ex, DonorLogMessages.GetDonorsFailed, userContext.OrganizationId);
-                result.StatusCode = ErrorCodes.InternalServerError;
-                result.StatusMessage = ErrorMessages.InternalServerError;
-            }
-
-            return result;
-        }
-
-        /// <summary>
         /// Returns the default date range of the donor list.
         /// </summary>
         /// <remarks>
@@ -628,31 +595,60 @@ namespace CatholicConnect.Donor.Application.Services.Donor
         }
 
         /// <summary>
-        /// Saves the donor access rights of one page.
+        /// Activates or deactivates a donor.
         /// </summary>
         /// <remarks>
-        /// Purpose: The Save button of Donor Rights (legacy SaveDonorAccess, a WHILE loop over CSV lists with the organisation from the query).
-        /// Request Flow: DonorController.SaveRights() -> DonorService.SaveRightsAsync() -> IDonorRepository.SaveRightsAsync().
-        /// Validation Details: DonorAccessDTOValidator ran before the action (1 to 100 distinct rows).
-        /// Business Logic: Only role-3 members of the token organisation are changed; other ids are ignored.
-        /// Repository Interaction: Calls IDonorRepository.SaveRightsAsync() (Donor.usp_Donor_Manage ActionId 8).
-        /// Response Details: Success "Updated Successfully."; InternalServerError (logged).
+        /// Purpose: Activate / Deactivate of the donor list (review 2026-12-01: the per-donor replacement of the Donor Rights page; the same
+        /// IsDMSAccess flag, which the sign-in reads).
+        /// Request Flow: DonorController.ChangeStatus() -> DonorService.ChangeStatusAsync() -> IDonorRepository.ChangeStatusAsync().
+        /// Validation Details: DonorStatusDTOValidator ran before the action (a donor id).
+        /// Business Logic: Outcomes: Done Success; NotFound NotFound; NotADonor UnprocessableEntity (an Admin is never deactivated here);
+        /// any other code InternalServerError.
+        /// Repository Interaction: Calls IDonorRepository.ChangeStatusAsync() (Donor.usp_Donor_Manage ActionId 14).
+        /// Response Details: Success "Updated Successfully."; NotFound "No Record Found."; UnprocessableEntity "Only A Donor Can Be Activated Or
+        /// Deactivated."; InternalServerError (logged).
         /// </remarks>
-        /// <param name="input">The rows.</param>
+        /// <param name="input">The donor and the status.</param>
         /// <returns>ResultArgs with the outcome.</returns>
-        public async Task<ResultArgs> SaveRightsAsync(DonorAccessDTO input)
+        public async Task<ResultArgs> ChangeStatusAsync(DonorStatusDTO input)
         {
             ArgumentNullException.ThrowIfNull(input);
             var result = new ResultArgs();
             try
             {
-                await repository.SaveRightsAsync(input);
-                result.StatusCode = ErrorCodes.Success;
-                result.StatusMessage = ErrorMessages.UpdatedSuccessfully;
+                var saved = await repository.ChangeStatusAsync(input);
+                switch ((DirectoryOutcome)saved.Outcome)
+                {
+                    case DirectoryOutcome.Done:
+                        result.StatusCode = ErrorCodes.Success;
+                        result.StatusMessage = ErrorMessages.UpdatedSuccessfully;
+                        break;
+                    case DirectoryOutcome.NotFound:
+                        result.StatusCode = ErrorCodes.NotFound;
+                        result.StatusMessage = ErrorMessages.NoRecordFound;
+                        break;
+                    case DirectoryOutcome.NotADonor:
+                        result.StatusCode = ErrorCodes.UnprocessableEntity;
+                        result.StatusMessage = DonorMessages.StatusNotSettable;
+                        break;
+                    case DirectoryOutcome.EmailInUse:
+                    case DirectoryOutcome.AlreadyMember:
+                    case DirectoryOutcome.Joined:
+                    case DirectoryOutcome.Reactivated:
+                    case DirectoryOutcome.NotPromotable:
+                    case DirectoryOutcome.NotDemotable:
+                    case DirectoryOutcome.CannotDemoteSelf:
+                    case DirectoryOutcome.AccountUnavailable:
+                    case DirectoryOutcome.LookupInvalid:
+                    default:
+                        result.StatusCode = ErrorCodes.InternalServerError;
+                        result.StatusMessage = ErrorMessages.SaveFailed;
+                        break;
+                }
             }
             catch (Exception ex)
             {
-                AppLogger.LogError(logger, ex, DonorLogMessages.SaveDonorRightsFailed, userContext.OrganizationId);
+                AppLogger.LogError(logger, ex, DonorLogMessages.SaveDonorFailed, input.DonorId, userContext.OrganizationId);
                 result.StatusCode = ErrorCodes.InternalServerError;
                 result.StatusMessage = ErrorMessages.InternalServerError;
             }

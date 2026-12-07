@@ -38,7 +38,7 @@ namespace CatholicConnect.Institution.Infrastructure.Repositories.StaffExit
         /// Purpose: The Reason list of the Exit tab.
         /// Request Flow: StaffExitService.GetReasonsAsync() -> StaffExitRepository.GetReasonsAsync() -> SQL Server.
         /// Validation Details: None.
-        /// Business Logic: A fixed list (script 682), the same for every institution.
+        /// Business Logic: A fixed list (script 737), the same for every institution.
         /// Repository Interaction: Runs StoredProcedure.StaffExitManage with ActionId DefaultNumber.Four through IDapperHandler.QueryAsync.
         /// Response Details: The reasons in their order.
         /// </remarks>
@@ -62,7 +62,7 @@ namespace CatholicConnect.Institution.Infrastructure.Repositories.StaffExit
         /// Purpose: The Record Exit button of the Exit tab.
         /// Request Flow: StaffExitService.AddAsync() -> StaffExitRepository.AddAsync() -> SQL Server.
         /// Validation Details: StaffExitDTOValidator ran before the action.
-        /// Business Logic: The institution, the caller (Admin rule) and CreatedBy come from UserContextData; the rules of 666 for a row with a login apply in the procedure.
+        /// Business Logic: The institution, the caller (Admin rule) and CreatedBy come from UserContextData; the rules of 727 for a row with a login apply in the procedure.
         /// Repository Interaction: Runs StoredProcedure.StaffExitManage with ActionId DefaultNumber.One through IDapperHandler.ExecuteScalarAsync.
         /// Response Details: The new exit identifier, or a refusal (0, -1, -2, -4, -7, -9, -11).
         /// </remarks>

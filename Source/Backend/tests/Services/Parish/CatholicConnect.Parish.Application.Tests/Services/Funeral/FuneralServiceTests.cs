@@ -366,5 +366,38 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Funeral
             Assert.Equal((ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed), FuneralService.MapRefusal(SacramentSaveStatus.BaptismInUse, ErrorMessages.DeleteFailed));
             Assert.Equal((ErrorCodes.InternalServerError, ErrorMessages.SaveFailed), FuneralService.MapRefusal((SacramentSaveStatus)(-50), ErrorMessages.SaveFailed));
         }
+
+        [Fact]
+        public async Task GetCertificateAsync_WithAPastorSignature_ReturnsTheSignatureFromTheUserSignatureFolder()
+        {
+            _repository.Certificate = Certificate(null);
+            _repository.Certificate.Parish.PastorSignatureFileName = "sign.png";
+            _files.Files[$"{DPCommonFilePaths.UserSignatureFolder}/sign.png"] = [4, 5, 6];
+
+            var result = await Service().GetCertificateAsync(5);
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            var certificate = Assert.IsType<SacramentCertificateResult<FuneralResult>>(result.ResultData);
+            Assert.Equal([4, 5, 6], certificate.Parish.PastorSignature);
+            Assert.Equal(ParishFilePaths.PngContentType, certificate.Parish.PastorSignatureContentType);
+        }
+
+        [Fact]
+        public async Task GetCertificateAsync_PastorSignatureFileMissing_ReturnsTheCertificateWithoutASignatureAndLogsAWarning()
+        {
+            var logger = new RecordingLogger<FuneralService>();
+            _repository.Certificate = Certificate(null);
+            _repository.Certificate.Parish.PastorSignatureFileName = "gone.png";
+
+            var result = await new FuneralService(_repository, _files, TestUsers.SignedIn(), logger).GetCertificateAsync(5);
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            var certificate = Assert.IsType<SacramentCertificateResult<FuneralResult>>(result.ResultData);
+            Assert.Null(certificate.Parish.PastorSignature);
+            Assert.Null(certificate.Parish.PastorSignatureContentType);
+            var entry = Assert.Single(logger.Entries);
+            Assert.Equal(LogLevel.Warning, entry.Level);
+            Assert.Equal(ParishLogMessages.PastorSignatureFileMissing, entry.Template);
+        }
     }
 }

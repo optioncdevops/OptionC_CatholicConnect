@@ -192,7 +192,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.MissionParish
         }
 
         [Theory]
-        [InlineData(MissionParishSaveStatus.NotFound, ErrorCodes.NotFound, "No Record Found.")]
+        [InlineData(MissionParishSaveStatus.NotFound, ErrorCodes.NotFound, "No record found.")]
         [InlineData(MissionParishSaveStatus.EmailExists, ErrorCodes.Conflict, "A Parish Or Mission Parish With This Email Already Exists.")]
         [InlineData(MissionParishSaveStatus.StateNotInCountry, ErrorCodes.UnprocessableEntity, "The Selected State Does Not Belong To The Country.")]
         [InlineData(MissionParishSaveStatus.StateRequired, ErrorCodes.UnprocessableEntity, "State Is Required For The Selected Country.")]
@@ -247,7 +247,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.MissionParish
         }
 
         [Theory]
-        [InlineData(MissionParishSaveStatus.NotFound, ErrorCodes.NotFound, "No Record Found.")]
+        [InlineData(MissionParishSaveStatus.NotFound, ErrorCodes.NotFound, "No record found.")]
         [InlineData(MissionParishSaveStatus.InUse, ErrorCodes.Conflict, "This Mission Parish Has Users And Cannot Be Deleted.")]
         [InlineData(MissionParishSaveStatus.HasFamilies, ErrorCodes.Conflict, "This Mission Parish Has Families And Cannot Be Deleted.")]
         [InlineData(MissionParishSaveStatus.HasInstitutions, ErrorCodes.Conflict, "This Mission Parish Has Institutions And Cannot Be Deleted.")]

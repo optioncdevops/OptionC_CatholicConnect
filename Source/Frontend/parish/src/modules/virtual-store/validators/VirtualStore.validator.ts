@@ -112,6 +112,8 @@ export const STORE_MESSAGES = Object.freeze({
   hourTimeRequired: 'Opening And Closing Times Are Required For An Open Day.',
   hourCloseBeforeOpen: 'Closing Time Must Be After Opening Time.',
   reasonRequired: 'Reason Is Required.',
+  stockInNothingEntered: 'Enter A Received Quantity For At Least One Item.',
+  adjustmentNothingChanged: 'Enter An Adjusted Stock That Differs From The Current Stock For At Least One Item.',
   stockReasonTooLong: 'Reason Must Be 250 Characters Or Fewer.',
   itemRequired: 'Item Is Required.',
   stockQuantityRequired: 'Quantity Is Required.',
@@ -234,12 +236,6 @@ export const storeSettingSchema = z
 
 //#region Inventory (the stock ledger)
 
-/** The quantity of a Stock In or a Stock Out: a whole number from 1 to 99,999. */
-const stockQuantity = z.string().trim().min(1, STORE_MESSAGES.stockQuantityRequired).refine((text) => isWholeNumberUpTo(text, STORE_FIELD_LIMITS.quantityMax) && numberOf(text) >= 1, STORE_MESSAGES.stockQuantityInvalid)
-
-/** A counted quantity: a whole number from 0 to 99,999. */
-const countedQuantity = z.string().trim().min(1, STORE_MESSAGES.countedRequired).refine((text) => isWholeNumberUpTo(text, STORE_FIELD_LIMITS.quantityMax), STORE_MESSAGES.countedInvalid)
-
 /** The reference and the notes every posting form has. */
 const stockExtras = {
   movementDate: z.string(),
@@ -247,31 +243,14 @@ const stockExtras = {
   notes: z.string().trim().max(STORE_FIELD_LIMITS.stockNotes, STORE_MESSAGES.stockNotesTooLong),
 }
 
-/** The schema of the Stock In form. */
-export const storeStockInSchema = z.object({
-  itemId: z.string().min(1, STORE_MESSAGES.itemRequired),
-  quantity: stockQuantity,
+/** The schema of the Stock In grid: a quantity from 1 to 99,999 for each item that was filled in, the source of the delivery, and the reference and notes within their columns. */
+export const storeBulkStockInSchema = z.object({
+  received: z.record(z.string(), z.string().trim().refine((text) => text === '' || (isWholeNumberUpTo(text, STORE_FIELD_LIMITS.quantityMax) && numberOf(text) >= 1), STORE_MESSAGES.stockQuantityInvalid)),
   sourceType: z.string().min(1, STORE_MESSAGES.sourceRequired),
   ...stockExtras,
 })
 
-/** The schema of the Stock Out form. */
-export const storeStockOutSchema = z.object({
-  itemId: z.string().min(1, STORE_MESSAGES.itemRequired),
-  quantity: stockQuantity,
-  reasonCode: z.string().min(1, STORE_MESSAGES.stockOutReasonRequired),
-  ...stockExtras,
-})
-
-/** The schema of the single Adjustment form: the counted quantity and the required reason. */
-export const storeAdjustmentSchema = z.object({
-  itemId: z.string().min(1, STORE_MESSAGES.itemRequired),
-  countedQuantity,
-  reason: z.string().trim().min(1, STORE_MESSAGES.reasonRequired).max(STORE_FIELD_LIMITS.stockReason, STORE_MESSAGES.stockReasonTooLong),
-  ...stockExtras,
-})
-
-/** The schema of the bulk adjustment grid: a valid count for each row that was filled in, and the required reason of the batch. */
+/** The schema of the bulk adjustment grid: a valid adjusted stock for each row that was filled in and, for each row that changes the stock, its own reason. */
 export const storeBulkAdjustmentSchema = z.object({
   rows: z.array(
     z.object({
@@ -279,9 +258,12 @@ export const storeBulkAdjustmentSchema = z.object({
       name: z.string(),
       current: z.number(),
       counted: z.string().trim().refine((text) => text === '' || isWholeNumberUpTo(text, STORE_FIELD_LIMITS.quantityMax), STORE_MESSAGES.countedInvalid),
+      reason: z.string().trim().max(STORE_FIELD_LIMITS.stockReason, STORE_MESSAGES.stockReasonTooLong),
+    }).superRefine((row, context) => {
+      const changes = row.counted !== '' && numberOf(row.counted) !== row.current
+      if (changes && row.reason === '') context.addIssue({ code: 'custom', path: ['reason'], message: STORE_MESSAGES.reasonRequired })
     }),
   ),
-  reason: z.string().trim().min(1, STORE_MESSAGES.reasonRequired).max(STORE_FIELD_LIMITS.stockReason, STORE_MESSAGES.stockReasonTooLong),
 })
 
 /** The schema of the Reverse dialog: the required reason. */

@@ -11,6 +11,7 @@ export const ACCOUNT_FIELD_LIMITS = Object.freeze({
   city: 50,
   zipCode: 10,
   code: 6,
+  captchaAnswer: 10,
 } as const)
 
 /** The genders of the API as the form holds them (text): 1 Male, 2 Female, 3 Other. */
@@ -18,38 +19,40 @@ export const ACCOUNT_GENDERS = Object.freeze({ male: '1', female: '2', other: '3
 
 /** The texts of the form rules: the same as the API validators (`ParticipantSignUpDTOValidator`, `SignInDTOValidator`, `ChangePasswordDTOValidator`, `VerifyEmailDTOValidator`). */
 export const ACCOUNT_MESSAGES = Object.freeze({
-  emailRequired: 'Email Is Required.',
-  emailInvalid: 'Email Must Be A Valid Email Address Of At Most 255 Characters.',
-  passwordRequired: 'Password Is Required.',
-  passwordTooShort: 'Password Must Be At Least 8 Characters.',
-  passwordTooLong: 'Password Is Too Long.',
-  passwordWeak: 'Password Must Contain An Upper-Case Letter, A Lower-Case Letter, A Digit And A Special Character.',
-  passwordsDoNotMatch: 'Password And Confirm Password Do Not Match.',
-  currentPasswordRequired: 'Current Password Is Required.',
-  newPasswordRequired: 'New Password Is Required.',
-  newPasswordTooShort: 'New Password Must Be At Least 8 Characters.',
-  newPasswordWeak: 'New Password Must Contain An Upper-Case Letter, A Lower-Case Letter, A Digit And A Special Character.',
-  newPasswordsDoNotMatch: 'New Password And Confirm Password Do Not Match.',
-  firstNameRequired: 'First Name Is Required.',
-  firstNameTooLong: 'First Name Must Be At Most 50 Characters.',
-  nameInvalid: 'First Name, Middle Name And Last Name Can Only Contain Letters, Spaces, Apostrophes, Hyphens And Periods.',
-  middleNameTooLong: 'Middle Name Must Be At Most 50 Characters.',
-  lastNameRequired: 'Last Name Is Required.',
-  lastNameTooLong: 'Last Name Must Be At Most 50 Characters.',
-  dateOfBirthInvalid: 'Date Of Birth Must Be A Date In The Past.',
-  genderInvalid: 'Gender Must Be Male, Female Or Other.',
-  phoneRequired: 'Phone Number Is Required.',
-  phoneTooLong: 'Phone Number Must Be At Most 20 Characters.',
-  phoneInvalid: 'Enter A Phone Number As (999) 999-9999.',
-  addressRequired: 'Address Line 1 Is Required.',
-  addressTooLong: 'An Address Line Must Be At Most 100 Characters.',
-  cityRequired: 'City Is Required.',
-  cityTooLong: 'City Must Be At Most 50 Characters.',
-  zipCodeRequired: 'Zip Code Is Required.',
-  zipCodeTooLong: 'Zip Code Must Be At Most 10 Characters.',
-  zipCodeInvalid: 'Enter A Valid Zip Code.',
-  codeRequired: 'Verification Code Is Required.',
-  codeInvalid: 'Verification Code Must Be Six Digits.',
+  emailRequired: 'Email is required.',
+  emailInvalid: 'Email must be a valid email address of at most 255 characters.',
+  passwordRequired: 'Password is required.',
+  passwordTooShort: 'Password must be at least 8 characters.',
+  passwordTooLong: 'Password is too long.',
+  passwordWeak: 'Password must contain an upper-case letter, a lower-case letter, a digit and a special character.',
+  passwordsDoNotMatch: 'Password and confirm password do not match.',
+  currentPasswordRequired: 'Current password is required.',
+  newPasswordRequired: 'New password is required.',
+  newPasswordTooShort: 'New password must be at least 8 characters.',
+  newPasswordWeak: 'New password must contain an upper-case letter, a lower-case letter, a digit and a special character.',
+  newPasswordsDoNotMatch: 'New password and confirm password do not match.',
+  newPasswordSameAsCurrent: 'New password must be different from the current password.',
+  firstNameRequired: 'First name is required.',
+  firstNameTooLong: 'First name must be at most 50 characters.',
+  nameInvalid: 'First name, middle name and last name can only contain letters, spaces, apostrophes, hyphens and periods.',
+  middleNameTooLong: 'Middle name must be at most 50 characters.',
+  lastNameRequired: 'Last name is required.',
+  lastNameTooLong: 'Last name must be at most 50 characters.',
+  dateOfBirthInvalid: 'Date of birth must be a date in the past.',
+  genderInvalid: 'Gender must be male, female or other.',
+  phoneRequired: 'Phone number is required.',
+  phoneTooLong: 'Phone number must be at most 20 characters.',
+  phoneInvalid: 'Enter a phone number as (999) 999-9999.',
+  addressRequired: 'Address line 1 is required.',
+  addressTooLong: 'An address line must be at most 100 characters.',
+  cityRequired: 'City is required.',
+  cityTooLong: 'City must be at most 50 characters.',
+  zipCodeRequired: 'Zip code is required.',
+  zipCodeTooLong: 'Zip code must be at most 10 characters.',
+  zipCodeInvalid: 'Enter a valid zip code.',
+  codeRequired: 'Verification code is required.',
+  captchaRequired: 'Type the characters of the image.',
+  codeInvalid: 'Verification code must be six digits.',
 } as const)
 
 const EMAIL_PATTERN = /^[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+\.)+[A-Za-z]{2,}$/
@@ -72,7 +75,7 @@ export const signInSchema = z.object({
 
 /**
  * Form rules of the sign-up form, a preview of the API validator with the same texts. `today` is today's date (`yyyy-MM-dd`, from the shared
- * converter): a date of birth must be before it. The API also refuses an e-mail that already has an account.
+ * converter): a date of birth must be before it. The captcha answer (the characters of the image) must be typed. The API also refuses an e-mail that already has an account.
  */
 export const signUpSchema = (today: string) =>
   z
@@ -92,6 +95,7 @@ export const signUpSchema = (today: string) =>
       countryId: z.string(),
       stateId: z.string(),
       zipCode: z.string().trim().max(ACCOUNT_FIELD_LIMITS.zipCode, ACCOUNT_MESSAGES.zipCodeTooLong).refine((value) => value === '' || ZIP_PATTERN.test(value), ACCOUNT_MESSAGES.zipCodeInvalid),
+      captchaAnswer: z.string().trim().min(1, ACCOUNT_MESSAGES.captchaRequired).max(ACCOUNT_FIELD_LIMITS.captchaAnswer, ACCOUNT_MESSAGES.captchaRequired),
     })
     .refine((v) => v.confirmPassword === v.password, { path: ['confirmPassword'], message: ACCOUNT_MESSAGES.passwordsDoNotMatch })
 
@@ -103,6 +107,7 @@ export const changePasswordSchema = z
     confirmPassword: z.string(),
   })
   .refine((v) => v.confirmPassword === v.newPassword, { path: ['confirmPassword'], message: ACCOUNT_MESSAGES.newPasswordsDoNotMatch })
+  .refine((v) => v.newPassword !== v.currentPassword, { path: ['newPassword'], message: ACCOUNT_MESSAGES.newPasswordSameAsCurrent })
 
 /** Form rules of the verify e-mail form: six digits. */
 export const verifyEmailSchema = z.object({

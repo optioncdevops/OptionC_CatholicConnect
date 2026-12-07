@@ -2,7 +2,7 @@ namespace CatholicConnect.Institution.Infrastructure.Constants
 {
     /// <summary>
     /// Field limits, the copy rule, the sort columns and the filter values of the staff tracking (README section 5.5, Institutions phase IN5). The lengths equal the tables
-    /// of scripts 683 / 684 and the parameters of the procedures 686 to 691; the validators and the repositories read them and the frontend validators mirror them.
+    /// of scripts 738 / 739 and the parameters of the procedures 741 to 746; the validators and the repositories read them and the frontend validators mirror them.
     /// </summary>
     public static class StaffTrackingLimits
     {
@@ -131,7 +131,7 @@ namespace CatholicConnect.Institution.Infrastructure.Constants
     }
 
     /// <summary>
-    /// The kind of a Compliance Renewals item (Institution.usp_ComplianceRenewal_Manage, script 690): the credential kind + 1 for a credential.
+    /// The kind of a Compliance Renewals item (Institution.usp_ComplianceRenewal_Manage, script 745): the credential kind + 1 for a credential.
     /// </summary>
     public enum ComplianceItemKind
     {
@@ -149,7 +149,7 @@ namespace CatholicConnect.Institution.Infrastructure.Constants
     }
 
     /// <summary>
-    /// The record kind of a reminder (Institution.ComplianceReminderLog.ItemKind, script 684): which table the item comes from. The values are stored and never change.
+    /// The record kind of a reminder (Institution.ComplianceReminderLog.ItemKind, script 739): which table the item comes from. The values are stored and never change.
     /// </summary>
     public enum ComplianceLogKind
     {
@@ -161,7 +161,7 @@ namespace CatholicConnect.Institution.Infrastructure.Constants
     }
 
     /// <summary>
-    /// The Result of the writes of the staff tracking procedures (686, 687, 688; a positive insert result is the new identifier). Fixed by the procedures.
+    /// The Result of the writes of the staff tracking procedures (741, 742, 743; a positive insert result is the new identifier). Fixed by the procedures.
     /// </summary>
     public enum StaffTrackingOutcome
     {
@@ -185,8 +185,8 @@ namespace CatholicConnect.Institution.Infrastructure.Constants
     }
 
     /// <summary>
-    /// The Result of the writes of Institution.usp_StaffExit_Manage (689; a positive insert result is the new exit identifier). Fixed by the procedure; the values of the
-    /// staff rules are those of 666.
+    /// The Result of the writes of Institution.usp_StaffExit_Manage (744; a positive insert result is the new exit identifier). Fixed by the procedure; the values of the
+    /// staff rules are those of 727.
     /// </summary>
     public enum StaffExitOutcome
     {

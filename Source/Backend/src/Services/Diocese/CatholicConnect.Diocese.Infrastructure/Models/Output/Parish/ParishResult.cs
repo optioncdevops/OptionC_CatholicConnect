@@ -41,12 +41,12 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.Parish
         public DateTime EstablishedOn { get; set; }
 
         /// <summary>
-        /// Gets or sets the pastor, or null.
+        /// Gets or sets the parish priest (dbo.Parish.PastorId), or null when the parish has none.
         /// </summary>
         public int? PastorId { get; set; }
 
         /// <summary>
-        /// Gets or sets the pastor's name, or null.
+        /// Gets or sets the parish priest's name, or null.
         /// </summary>
         public string? PastorName { get; set; }
 
@@ -195,7 +195,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.Parish
     }
 
     /// <summary>
-    /// An associate (role 11) or assistant (role 12) pastor of the parish (result 4 of Diocese.usp_Parish_Manage ActionId 4).
+    /// A pastor who is not the parish priest (role 6), an associate (role 11) or an assistant (role 12) pastor of the parish (result 4 of Diocese.usp_Parish_Manage ActionId 4).
     /// </summary>
     public class ParishClergyResult
     {
@@ -210,7 +210,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.Parish
         public string Name { get; set; } = string.Empty;
 
         /// <summary>
-        /// Gets or sets the role in the parish: 11 associate pastor, 12 assistant pastor.
+        /// Gets or sets the role in the parish: 6 pastor (not the parish priest), 11 associate pastor, 12 assistant pastor.
         /// </summary>
         public int RoleId { get; set; }
     }
@@ -236,7 +236,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.Parish
         public ParishAdministratorResult? Administrator { get; set; }
 
         /// <summary>
-        /// Gets or sets the associate and assistant pastors.
+        /// Gets or sets the pastors (not the parish priest), the associate and the assistant pastors, ordered by role.
         /// </summary>
         public List<ParishClergyResult> Clergy { get; set; } = [];
     }
@@ -252,7 +252,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.Parish
         public List<LookupResult> Vicariates { get; set; } = [];
 
         /// <summary>
-        /// Gets or sets the pastors who have no parish yet (the Pastor list of a new parish).
+        /// Gets or sets the pastors who have no parish yet (the Parish Priest and the Pastors lists of a new parish).
         /// </summary>
         public List<LookupResult> FreePastors { get; set; } = [];
 
@@ -287,7 +287,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.Parish
         /// <summary>An account with the administrator's login e-mail exists.</summary>
         AdminEmailExists = -96,
 
-        /// <summary>The parish or mission parish owns or houses a live institution of the register (dbo.Institution; scripts 645 and 646), so it cannot be deleted.</summary>
+        /// <summary>The parish or mission parish owns or houses a live institution of the register (dbo.Institution; scripts 706 and 707), so it cannot be deleted.</summary>
         HasInstitutions = -10,
 
         /// <summary>Live families of the Parish portal belong to the parish or mission parish, so it cannot be deleted.</summary>
@@ -308,7 +308,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.Parish
         /// <summary>The code is required because the diocese does not generate codes.</summary>
         CodeRequired = -3,
 
-        /// <summary>The pastor or a priest of the clergy is not valid for the parish.</summary>
+        /// <summary>The parish priest or a priest of the clergy is not valid for the parish, or a person is in two lists.</summary>
         InvalidClergy = -2,
 
         /// <summary>No such record in the diocese.</summary>
@@ -316,5 +316,26 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.Parish
 
         /// <summary>The record was updated or deleted.</summary>
         Done = 1
+    }
+
+    /// <summary>
+    /// The stored logo file name of a parish of the diocese (ActionId 1 of Diocese.usp_ParishLogo_Manage); read by the service only, never sent to the browser.
+    /// </summary>
+    public class ParishLogoFileResult
+    {
+        /// <summary>Gets or sets the stored file name under Parishes/Logos, or null when the parish has no logo.</summary>
+        public string? LogoFileName { get; set; }
+    }
+
+    /// <summary>
+    /// The outcome of a set or clear of a parish logo (ActionIds 2 and 3 of Diocese.usp_ParishLogo_Manage).
+    /// </summary>
+    public class ParishLogoOutcomeResult
+    {
+        /// <summary>Gets or sets the result: 1 done, 0 the parish is not found in the diocese.</summary>
+        public int Result { get; set; }
+
+        /// <summary>Gets or sets the file the service removes after the change (the replaced or cleared logo), or null.</summary>
+        public string? PreviousFileName { get; set; }
     }
 }

@@ -11,9 +11,9 @@ export const EVALUATION_QUESTION_TYPE = Object.freeze({ text: 1, single: 2, mult
 
 /** The texts of the form rules: the same as the API validator. */
 export const EVALUATION_MESSAGES = Object.freeze({
-  answerTooLong: 'An Answer Must Be At Most 1000 Characters.',
-  required: 'Answer Every Required Question.',
-  optionInvalid: 'An Answer Is Not One Of The Allowed Options.',
+  answerTooLong: 'An answer must be at most 1000 characters.',
+  required: 'Answer every required question.',
+  optionInvalid: 'An answer is not one of the allowed options.',
 } as const)
 
 /**

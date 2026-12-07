@@ -3,15 +3,17 @@ import { ArrowLeft, ArrowRight, Download, Save, X } from '@app/components/icons/
 import { Navigate, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { FileUpload } from '@app/components/form'
+import { FileDropzone } from '@app/components/formControls'
 import { Fact, Grid, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, Icon, PrimaryCard, Skeleton, Stepper } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
+import { useSession } from '@app/stores/sessionStore'
+import { fileTimestamp } from '@app/utilities/dateFormat'
 import { downloadBlob } from '@app/utilities/downloadFile'
-import { useCommitDonorImport, useDonorStates, useDownloadDonorImportTemplate, useValidateDonorImport } from '../hooks/useDonors'
+import { useCommitDonorImport, useDonorCountries, useDonorStates, useDownloadDonorImportTemplate, useValidateDonorImport } from '../hooks/useDonors'
 import type { DonorImportFields, DonorImportPreviewRow } from '../types/Donor.types'
 import {
-  DONOR_IMPORT_STEPS, DONOR_IMPORT_TEMPLATE_FILE_NAME, DONOR_PATHS, applyImportEdit, importPreviewFromError, otherImportEmails, toImportRows, toStateCodeOptions,
+  DONOR_IMPORT_STEPS, DONOR_PATHS, applyImportEdit, importPreviewFromError, importTemplateFileName, otherImportEmails, toCountryNameOptions, toImportRows, toStateCodeOptions,
 } from '../utils/donorUtils'
 import { DONOR_IMPORT_LIMITS, validateDonorImportFile } from '../validators/Donor.validator'
 import { ImportPreviewTable } from './partials/ImportPreviewTable'
@@ -37,6 +39,9 @@ export default function DonorImportPage() {
   const validate = useValidateDonorImport()
   const commit = useCommitDonorImport()
   const { data: states } = useDonorStates()
+  const { data: countries } = useDonorCountries()
+  const organizationName = useSession((session) => session.user?.organizationName)
+  const organizationId = useSession((session) => session.user?.organizationId)
   //#endregion
 
   //#region States
@@ -62,7 +67,7 @@ export default function DonorImportPage() {
   //#region Handlers
   const handleDownload = () => {
     download.mutate(undefined, {
-      onSuccess: (file) => { downloadBlob(file, DONOR_IMPORT_TEMPLATE_FILE_NAME) },
+      onSuccess: (file) => { downloadBlob(file, importTemplateFileName(organizationName, organizationId, fileTimestamp())) },
       onError: (e) => { notify.failure(PAGE_TITLE, e) },
     })
   }
@@ -145,13 +150,13 @@ export default function DonorImportPage() {
       <PrimaryCard>
         <Stack gap={4}>
           <Show when={step === STEP_DOWNLOAD}>
-            <Text id="txtImportDownloadHint" tone="muted">Download the template, fill one donor per row and keep the columns marked with * filled. Dates are mm/dd/yyyy.</Text>
+            <Text id="txtImportDownloadHint" tone="muted">Download the template, fill one donor per row and keep the columns marked with * filled. Dates are mm/dd/yyyy. Pick the Physical Country from the Countries sheet of the template.</Text>
             <Row>
               <Button id="btnDownloadTemplate" startIcon={<Icon as={Download} />} loading={download.isPending} onClick={handleDownload}>Download Template</Button>
             </Row>
           </Show>
           <Show when={step === STEP_UPLOAD}>
-            <FileUpload
+            <FileDropzone
               id="fileDonorImport"
               label="Upload Completed Spreadsheet"
               required
@@ -219,6 +224,7 @@ export default function DonorImportPage() {
         row={editing}
         otherEmails={editing && rows ? otherImportEmails(rows, editing.rowNumber) : []}
         stateOptions={toStateCodeOptions(states)}
+        countryOptions={toCountryNameOptions(countries)}
         pageTitle={PAGE_TITLE}
         onSave={handleSaveRow}
         onClose={() => { setEditing(undefined) }}

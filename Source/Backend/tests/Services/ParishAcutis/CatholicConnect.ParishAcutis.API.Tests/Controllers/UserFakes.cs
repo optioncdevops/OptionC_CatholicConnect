@@ -72,6 +72,22 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Controllers
             return Record(nameof(UpdateUserAsync), input);
         }
 
+        /// <summary>Records UpdateUserStatusAsync.</summary>
+        /// <param name="input">The status change.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> UpdateUserStatusAsync(UserStatusDTO input)
+        {
+            return Record(nameof(UpdateUserStatusAsync), input);
+        }
+
+        /// <summary>Records ResetUserPasswordAsync.</summary>
+        /// <param name="input">The new password.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> ResetUserPasswordAsync(UserPasswordDTO input)
+        {
+            return Record(nameof(ResetUserPasswordAsync), input);
+        }
+
         /// <summary>Records DeleteUserAsync.</summary>
         /// <param name="id">The identifier.</param>
         /// <returns>The configured answer.</returns>

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { DollarSign, HandCoins, Layers, Network, Users } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { NativeSelect } from '@app/components/form'
+import { Select } from '@app/components/formControls'
 import { Grid, Show, Stack, StatCard } from '@app/components/layout'
 import { Alert, EmptyState, Icon, SecondaryCard, Skeleton, TreeView, TreeViewActions, useTreeView } from '@app/components/ui'
 import { formatMoney } from '@app/utilities/money'
@@ -33,7 +33,7 @@ export function EventTreeView({ kind, pageTitle }: EventTreeViewProps) {
     <Stack gap={6}>
       {/* The event picker and the figures of its tree share one row (owner, 2026-11-25). */}
       <Grid cols="picker-kpi" align="center">
-        <NativeSelect id="ddlTreeEvent" label="Events" placeholder="Select event" options={treeEventOptions(events.data ?? [])} value={event} onChange={(e) => { setEvent(e.target.value) }} />
+        <Select id="ddlTreeEvent" label="Events" placeholder="Select event" options={treeEventOptions(events.data ?? [])} value={event} onChange={(value) => { setEvent(value ?? '') }} />
         <Show when={tree.data}>
           <StatCard id="txtTreeRaised" label="Raised Amount" value={formatMoney(tree.data?.raisedAmount)} hint={tree.data?.eventName} icon={<Icon as={DollarSign} />} />
           <StatCard id="txtTreePeople" label="People In Tree" value={String(summary.people)} icon={<Icon as={Users} />} tone="info" muted={summary.people === 0} />

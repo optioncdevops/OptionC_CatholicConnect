@@ -47,6 +47,15 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Security
         {
             throw new NotSupportedException();
         }
+
+        /// <summary>Not supported by this fake.</summary>
+        /// <param name="userId">The user.</param>
+        /// <param name="client">The client.</param>
+        /// <returns>Nothing: this fake does not support the call.</returns>
+        public Task<int> RecordLoginAsync(int userId, SignInClientDTO? client)
+        {
+            throw new NotSupportedException();
+        }
     }
 
     /// <summary>

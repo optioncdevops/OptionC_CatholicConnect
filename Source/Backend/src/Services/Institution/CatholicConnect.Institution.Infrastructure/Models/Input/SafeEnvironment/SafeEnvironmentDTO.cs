@@ -1,7 +1,7 @@
 namespace CatholicConnect.Institution.Infrastructure.Models.Input.SafeEnvironment
 {
     /// <summary>
-    /// The described fields of a safe-environment record (dbo.InstitutionSafeEnvironment, script 683): the background check, the training, the renewal date and the notes.
+    /// The described fields of a safe-environment record (dbo.InstitutionSafeEnvironment, script 738): the background check, the training, the renewal date and the notes.
     /// Shared by the add, the update and the stored record.
     /// </summary>
     public class SafeEnvironmentFieldsDTO

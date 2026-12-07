@@ -110,6 +110,36 @@ namespace CatholicConnect.Event.API.Tests.Controllers
             LastId = id;
             return Task.FromResult(Answer);
         }
+
+        /// <summary>Records ArchiveEventAsync.</summary>
+        /// <param name="id">The event identifier.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> ArchiveEventAsync(int id)
+        {
+            Calls.Add(nameof(ArchiveEventAsync));
+            LastId = id;
+            return Task.FromResult(Answer);
+        }
+
+        /// <summary>Records RestoreEventAsync.</summary>
+        /// <param name="id">The event identifier.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> RestoreEventAsync(int id)
+        {
+            Calls.Add(nameof(RestoreEventAsync));
+            LastId = id;
+            return Task.FromResult(Answer);
+        }
+
+        /// <summary>Records CopyEventAsync.</summary>
+        /// <param name="id">The identifier of the event to copy.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> CopyEventAsync(int id)
+        {
+            Calls.Add(nameof(CopyEventAsync));
+            LastId = id;
+            return Task.FromResult(Answer);
+        }
     }
 
     /// <summary>

@@ -199,7 +199,7 @@ SELECT CONCAT(@D, '|', @A, '|', @B);
     $s2 = Invoke-Api $DioceseUrl 'POST' 'SaveNews' (New-NewsBody $everyone 1 $true @() @() 2) $tokens.dadmin
     $s3 = Invoke-Api $DioceseUrl 'POST' 'SaveNews' (New-NewsBody $draft 2 $true @() @() 1) $tokens.dadmin
     $ids.Targeted = [int]$s1.Data; $ids.Everyone = [int]$s2.Data; $ids.Draft = [int]$s3.Data
-    Add-Case 'N-05' 'Diocese portal saves a targeted item (parish A, role 7), an item for all parishes and a draft' '201 Saved Successfully. x3 with ids' "$($s1.Status) $($s1.Message) $($ids.Targeted); $($s2.Status) $($ids.Everyone); $($s3.Status) $($ids.Draft)" ($s1.Status -eq 201 -and $s1.Message -eq 'Saved Successfully.' -and $ids.Targeted -gt 0 -and $s2.Status -eq 201 -and $s3.Status -eq 201)
+    Add-Case 'N-05' 'Diocese portal saves a targeted item (parish A, role 7), an item for all parishes and a draft' '201 Saved successfully. x3 with ids' "$($s1.Status) $($s1.Message) $($ids.Targeted); $($s2.Status) $($ids.Everyone); $($s3.Status) $($ids.Draft)" ($s1.Status -eq 201 -and $s1.Message -eq 'Saved successfully.' -and $ids.Targeted -gt 0 -and $s2.Status -eq 201 -and $s3.Status -eq 201)
     #endregion
 
     #region N-06 targeting
@@ -256,7 +256,7 @@ SELECT CONCAT(@D, '|', @A, '|', @B);
     $u2 = Invoke-Api $ParishUrl 'PUT' 'UpdateNews' $hij $tokens.aadmin
     $u3 = Invoke-Api $DioceseUrl 'PUT' 'UpdateNews' $upd $tokens.dreader
     $short = Get-Scalar "SELECT ShortDescription FROM dbo.News WHERE Id = $($ids.Targeted)"
-    Add-Case 'N-13' 'Update: Diocese Read/Write 200; the Parish portal cannot change a diocese item (404); Read Only 403' '200 Updated Successfully.; 404; 403; Updated short' "$($u1.Status) $($u1.Message); $($u2.Status); $($u3.Status); $short" ($u1.Status -eq 200 -and $u1.Message -eq 'Updated Successfully.' -and $u2.Status -eq 404 -and $u3.Status -eq 403 -and $short -eq 'Updated short')
+    Add-Case 'N-13' 'Update: Diocese Read/Write 200; the Parish portal cannot change a diocese item (404); Read Only 403' '200 Updated successfully.; 404; 403; Updated short' "$($u1.Status) $($u1.Message); $($u2.Status); $($u3.Status); $short" ($u1.Status -eq 200 -and $u1.Message -eq 'Updated successfully.' -and $u2.Status -eq 404 -and $u3.Status -eq 403 -and $short -eq 'Updated short')
     #endregion
 
     #region N-14 files
@@ -287,9 +287,9 @@ SELECT CONCAT(@D, '|', @A, '|', @B);
     $d2 = Invoke-Api $DioceseUrl 'DELETE' 'DeleteFile' $null $tokens.dadmin "?newsId=$($ids.Targeted)&fileId=$fileId"
     $rb1 = Invoke-Api $DioceseUrl 'DELETE' 'RemoveBanner' $null $tokens.dadmin "?newsId=$($ids.Targeted)"
     $rb2 = Invoke-Api $DioceseUrl 'DELETE' 'RemoveBanner' $null $tokens.dadmin "?newsId=$($ids.Targeted)"
-    Add-Case 'N-16' 'Removals: the attachment 200 and its file deleted, again 404; the banner 200 and its file deleted, again 404' '200 Deleted Successfully. file gone; 404; 200 Banner Removed Successfully. file gone; 404' `
+    Add-Case 'N-16' 'Removals: the attachment 200 and its file deleted, again 404; the banner 200 and its file deleted, again 404' '200 Deleted successfully. file gone; 404; 200 Banner Removed Successfully. file gone; 404' `
         "$($d1.Status) $($d1.Message) file $(Test-Path $attachmentPath); $($d2.Status); $($rb1.Status) $($rb1.Message) file $(Test-Path $bannerPath); $($rb2.Status)" `
-        ($d1.Status -eq 200 -and $d1.Message -eq 'Deleted Successfully.' -and -not (Test-Path $attachmentPath) -and $d2.Status -eq 404 -and $rb1.Status -eq 200 -and $rb1.Message -eq 'Banner Removed Successfully.' -and -not (Test-Path $bannerPath) -and $rb2.Status -eq 404)
+        ($d1.Status -eq 200 -and $d1.Message -eq 'Deleted successfully.' -and -not (Test-Path $attachmentPath) -and $d2.Status -eq 404 -and $rb1.Status -eq 200 -and $rb1.Message -eq 'Banner Removed Successfully.' -and -not (Test-Path $bannerPath) -and $rb2.Status -eq 404)
     #endregion
 
     #region N-17 Data Acquisition: News Category (node 6)
@@ -321,7 +321,7 @@ SELECT CONCAT(@D, '|', @A, '|', @B);
     $x2 = Invoke-Api $DioceseUrl 'DELETE' 'DeleteNews' $null $tokens.dadmin "?id=$($ids.Targeted)"
     $x3 = Invoke-Api $ParishUrl 'GET' 'GetNewsById' $null $tokens.astaff "?id=$($ids.Targeted)"
     $x4 = Invoke-Api $DioceseUrl 'DELETE' 'DeleteNews' $null $tokens.dadmin "?id=$($ids.Targeted)"
-    Add-Case 'N-18' 'Delete: the Parish portal cannot delete a diocese item (404); the Diocese portal 200; the item is gone for parish A; deleting again 404' '404; 200 Deleted Successfully.; 404; 404' "$($x1.Status); $($x2.Status) $($x2.Message); $($x3.Status); $($x4.Status)" ($x1.Status -eq 404 -and $x2.Status -eq 200 -and $x2.Message -eq 'Deleted Successfully.' -and $x3.Status -eq 404 -and $x4.Status -eq 404)
+    Add-Case 'N-18' 'Delete: the Parish portal cannot delete a diocese item (404); the Diocese portal 200; the item is gone for parish A; deleting again 404' '404; 200 Deleted successfully.; 404; 404' "$($x1.Status); $($x2.Status) $($x2.Message); $($x3.Status); $($x4.Status)" ($x1.Status -eq 404 -and $x2.Status -eq 200 -and $x2.Message -eq 'Deleted successfully.' -and $x3.Status -eq 404 -and $x4.Status -eq 404)
     #endregion
 }
 finally

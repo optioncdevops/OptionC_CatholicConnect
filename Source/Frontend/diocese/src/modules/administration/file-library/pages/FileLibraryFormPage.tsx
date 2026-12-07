@@ -40,7 +40,8 @@ export default function FileLibraryFormPage() {
 
   //#region Form
   const today = todayIsoDate()
-  const schema = useMemo(() => fileLibrarySchema(!isEdit, today), [isEdit, today])
+  const savedStartDate = isEdit ? details.data?.values.startDate ?? '' : ''
+  const schema = useMemo(() => fileLibrarySchema(!isEdit, today, savedStartDate), [isEdit, today, savedStartDate])
   const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<FileLibraryFormValues>({
     resolver: zodResolver(schema),
     defaultValues: emptyFileLibraryForm(),
@@ -80,7 +81,13 @@ export default function FileLibraryFormPage() {
       <Form id="formLibraryFile" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={FILE_LIBRARY_TITLE} dirty={isDirty} submitting={isSubmitting}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionGeneralInformation" title="General Information">
-          <FormGrid cols={2}>
+          <FormGrid cols={3}>
+            <FormTextField id="txtFileTitle" control={control} name="title" label="Title" required autoFocus placeholder="Enter title" maxLength={FILE_LIBRARY_FIELD_LIMITS.title} />
+            <FormTextField id="dtpFileStartDate" control={control} name="startDate" label="Start Date" type="date" required placeholder="Select start date" min={savedStartDate !== '' && savedStartDate < today ? savedStartDate : today} />
+            <FormTextField id="dtpFileEndDate" control={control} name="endDate" label="End Date" type="date" required placeholder="Select end date" min={startDate || today} />
+            <FormSelect id="ddlTargetSchools" control={control} name="targetSchools" label="Target Schools" searchable={false} clearable={false} placeholder="Select target schools" options={details.data?.schoolOptions ?? []} />
+            <FormSelect id="ddlTargetAudience" control={control} name="targetAudience" label="Target Audience" required searchable={false} clearable={false} placeholder="Select target audience" options={details.data?.audienceOptions ?? []} />
+            <FormCheckbox fieldAligned id="chkFileIsAvailable" control={control} name="isAvailable" label="Is Available" />
             <FormSpan>
               {file ? (
                 <Row gap={4} align="end" wrap>
@@ -100,15 +107,9 @@ export default function FileLibraryFormPage() {
                 />
               )}
             </FormSpan>
-            <FormTextField id="txtFileTitle" control={control} name="title" label="Title" required autoFocus placeholder="Enter title" maxLength={FILE_LIBRARY_FIELD_LIMITS.title} />
-            <FormCheckbox id="chkFileIsAvailable" control={control} name="isAvailable" label="Is Available" />
             <FormSpan>
               <FormTextarea id="txtaFileDescription" control={control} name="description" label="Description" placeholder="Enter description" rows={3} maxLength={FILE_LIBRARY_FIELD_LIMITS.description} showCount />
             </FormSpan>
-            <FormTextField id="dtpFileStartDate" control={control} name="startDate" label="Start Date" type="date" required placeholder="Select start date" min={isEdit ? undefined : today} />
-            <FormTextField id="dtpFileEndDate" control={control} name="endDate" label="End Date" type="date" required placeholder="Select end date" min={startDate || undefined} />
-            <FormSelect id="ddlTargetSchools" control={control} name="targetSchools" label="Target Schools" required searchable={false} clearable={false} placeholder="Select target schools" options={details.data?.schoolOptions ?? []} />
-            <FormSelect id="ddlTargetAudience" control={control} name="targetAudience" label="Target Audience" required searchable={false} clearable={false} placeholder="Select target audience" options={details.data?.audienceOptions ?? []} />
           </FormGrid>
         </FormSection>
 

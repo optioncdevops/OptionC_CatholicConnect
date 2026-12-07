@@ -80,6 +80,16 @@ namespace CatholicConnect.Event.Infrastructure.Models.Input.Participant
         /// Gets or sets the country (dbo.Country.Id), or null.
         /// </summary>
         public int? CountryId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the identifier of the image captcha the form was given (ParticipantAccount/GetCaptcha); never stored.
+        /// </summary>
+        public string? CaptchaId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the characters the person read in the captcha image; checked by the server (once per captcha), never stored.
+        /// </summary>
+        public string? CaptchaAnswer { get; set; }
     }
 
     /// <summary>

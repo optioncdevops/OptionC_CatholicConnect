@@ -260,7 +260,7 @@ Files: the API writes under `ApplicationFilePath:Doc_BasePath` = `D:\CatholicCon
 | ED-E1 | an event of organisation B is invisible to A (get, list, delete, settings, status all 404 / 0) and readable by B; stays `IsDeleted 0` | Pass | Pass |
 | ED-E2 | organiser of an organisation whose EMS licence ended: sign-in 403 `Your Account Is Disabled. Contact Your Administrator.` | Pass | Pass |
 | ED-E3 | token issued while the licence was valid: list and options 403 after the licence ends, new sign-in 403 | Pass | Pass |
-| ED-E4 | a live legacy account without EMS access is a valid coordinator | Pass | Pass |
+| ED-E4 | a live legacy account without EMS access is a valid coordinator | Superseded 2026-12-03 (D41, script 675: only staff can be a coordinator) | Pass |
 | E2-197 | 11 images deleted through `DeleteEventImage` (all 200), 0 rows, 0 files | Pass | Pass |
 | E2-198, E2-199 | cleanup: 0 rows left; no image file left, 2 logo files removed by name, 0 stray files | Pass | Pass |
 

@@ -281,6 +281,36 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.StoreInventory
         }
 
         /// <summary>
+        /// Posts the Stock In of many items in one transaction.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Save the Stock In grid.
+        /// Request Flow: IStoreInventoryService.SaveBulkStockInAsync() -> IStoreInventoryRepository.StockInBulkAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only.
+        /// Business Logic: Passes the parish, UserContextData.UserId and the rows as Parish.StoreStockInType; the procedure posts one Stock In for each item or none.
+        /// Repository Interaction: Runs StoredProcedure.StoreInventoryStockInBulk through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The outcome row: the number of items stocked in, or a StoreSaveStatus.
+        /// </remarks>
+        /// <param name="input">The rows, source, day, reference, notes and key.</param>
+        /// <returns>The outcome.</returns>
+        public async Task<StoreStockPostResult> StockInBulkAsync(StoreBulkStockInDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            using var rows = ToStockInTable(input.Rows);
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ParishId, userContext.ParishId, DbType.Int32);
+            parameters.Add(Params.Authentication.UserId, userContext.UserId, DbType.Int32);
+            parameters.Add(Params.StoreInventory.SourceType, input.SourceType, DbType.Byte);
+            parameters.Add(Params.StoreInventory.Reference, input.Reference, DbType.String, size: StoreLimits.StockReferenceMaxLength);
+            parameters.Add(Params.StoreInventory.Notes, input.Notes, DbType.String, size: StoreLimits.StockNotesMaxLength);
+            parameters.Add(Params.StoreInventory.MovementDate, input.MovementDate, DbType.Date);
+            parameters.Add(Params.StoreInventory.IdempotencyKey, input.IdempotencyKey, DbType.String, size: StoreLimits.IdempotencyKeyMaxLength);
+            parameters.Add(Params.StoreInventory.Rows, rows.AsTableValuedParameter(StoredProcedure.StoreStockInType));
+            var outcome = await dapperHandler.QuerySingleAsync<StoreStockPostResult>(StoredProcedure.StoreInventoryStockInBulk, parameters, CommandType.StoredProcedure);
+            return outcome;
+        }
+
+        /// <summary>
         /// Posts the adjustments of many items in one transaction.
         /// </summary>
         /// <remarks>
@@ -354,6 +384,25 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.StoreInventory
             parameters.Add(Params.StoreInventory.Reference, input.Reference, DbType.String, size: StoreLimits.StockReferenceMaxLength);
             parameters.Add(Params.StoreInventory.Notes, input.Notes, DbType.String, size: StoreLimits.StockNotesMaxLength);
             parameters.Add(Params.StoreInventory.IdempotencyKey, input.IdempotencyKey, DbType.String, size: StoreLimits.IdempotencyKeyMaxLength);
+        }
+
+        /// <summary>
+        /// Builds the table-valued parameter of the Stock In grid (Parish.StoreStockInType; each item once, the last row of an item wins).
+        /// </summary>
+        /// <param name="rows">The rows.</param>
+        /// <returns>The table to pass as StoredProcedure.StoreStockInType.</returns>
+        public static DataTable ToStockInTable(IEnumerable<StoreStockInRowDTO> rows)
+        {
+            ArgumentNullException.ThrowIfNull(rows);
+            var table = new DataTable();
+            table.Columns.Add(nameof(StoreStockInRowDTO.ItemId), typeof(int));
+            table.Columns.Add(nameof(StoreStockInRowDTO.Quantity), typeof(int));
+            foreach (var row in rows.GroupBy(row => row.ItemId).Select(group => group.Last()))
+            {
+                table.Rows.Add(row.ItemId, row.Quantity);
+            }
+
+            return table;
         }
 
         /// <summary>

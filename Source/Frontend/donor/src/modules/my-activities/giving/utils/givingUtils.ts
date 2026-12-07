@@ -1,6 +1,6 @@
 import type { PageQuery } from '@app/api/unwrapEnvelope'
 import type { TableState } from '@app/components/dataTable'
-import type { Option } from '@app/components/form'
+import type { Option } from '@app/components/formControls'
 import type { BadgeTone } from '@app/components/ui'
 import { ApiError } from '@app/config/httpClient'
 import { toInputDate } from '@app/utilities/dateFormat'

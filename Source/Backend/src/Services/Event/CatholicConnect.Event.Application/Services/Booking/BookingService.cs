@@ -20,7 +20,7 @@ namespace CatholicConnect.Event.Application.Services.Booking
         /// Validation Details: ParticipantPageQueryDTOValidator ran before the action; the request must carry a participant.
         /// Business Logic: An empty page is a normal answer.
         /// Repository Interaction: Calls IBookingRepository.GetMyBookingListAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the page; UnAuthorized; InternalServerError (logged).
+        /// Response Details: Success with "Data retrieved successfully." and the page; UnAuthorized; InternalServerError (logged).
         /// </remarks>
         /// <param name="query">The page.</param>
         /// <returns>ResultArgs containing the page.</returns>
@@ -59,7 +59,7 @@ namespace CatholicConnect.Event.Application.Services.Booking
         /// Purpose: The booking confirmation, a booking of My Events and the Edit My Details form.
         /// Request Flow: ParticipantBookingController.GetMyBookingById() -> BookingService.GetMyBookingAsync() -> IBookingRepository.GetMyBookingAsync().
         /// Validation Details: The request must carry a participant.
-        /// Business Logic: A booking of another participant answers NotFound "No Record Found.".
+        /// Business Logic: A booking of another participant answers NotFound "No record found.".
         /// Repository Interaction: Calls IBookingRepository.GetMyBookingAsync().
         /// Response Details: Success with a BookingDetailResult; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
@@ -100,7 +100,7 @@ namespace CatholicConnect.Event.Application.Services.Booking
         /// Purpose: The staff Orders page.
         /// Request Flow: OrderController.GetOrders() -> BookingService.GetOrderListAsync() -> IBookingRepository.GetOrderListAsync().
         /// Validation Details: EventContentQueryDTOValidator ran before the action; FeatureAccessFilter checked the right; the request must carry a user.
-        /// Business Logic: An event of another parish (no header) answers NotFound "No Record Found.".
+        /// Business Logic: An event of another parish (no header) answers NotFound "No record found.".
         /// Repository Interaction: Calls IBookingRepository.GetOrderListAsync().
         /// Response Details: Success with an OrderPage; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
@@ -149,11 +149,11 @@ namespace CatholicConnect.Event.Application.Services.Booking
         /// Validation Details: BookingDTOValidator ran before the action; the request must carry a participant.
         /// Business Logic: The participant of the token must still exist: the profile is read first and a token of a deleted or inactive account answers
         /// UnAuthorized with nothing booked (the order would otherwise fail on the foreign key to the participant). When EventPortal:RequireVerifiedEmail is on, an
-        /// unverified participant answers Forbidden "Please Verify Your Email Address Before Booking."; the procedure checks the sale rules, prices and numbers the order; the saved booking is read back and its mail (EventMailContents.BookingBody,
+        /// unverified participant answers Forbidden "Please verify your email address before booking."; the procedure checks the sale rules, prices and numbers the order; the saved booking is read back and its mail (EventMailContents.BookingBody,
         /// values HTML-encoded) is handed to the mail service, a mail not sent is logged. The codes of the procedure map to: 0 NotFound; -6 Conflict (Completed);
         /// -15 Conflict (registration closed); -17 Conflict (sold out); -14, -16, -18, -19, -20 UnprocessableEntity with their messages.
         /// Repository Interaction: Calls IParticipantRepository.GetProfileAsync(), IBookingRepository.AddBookingAsync() and GetMyBookingAsync().
-        /// Response Details: Created with the BookingDetailResult and "Your Booking Is Confirmed." (free) or "Your Booking Is Saved And Waits For Payment."; UnAuthorized;
+        /// Response Details: Created with the BookingDetailResult and "Your booking is confirmed." (free) or "Your booking is saved and waits for payment."; UnAuthorized;
         /// Forbidden; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
         /// </remarks>
         /// <param name="eventId">The event identifier.</param>
@@ -232,7 +232,7 @@ namespace CatholicConnect.Event.Application.Services.Booking
         /// Validation Details: The request must carry a participant.
         /// Business Logic: Without a provider (IPaymentGateway.IsConfigured false) the request is logged and answers Conflict "Online Payment Is Not Available Yet. The
         /// Booking Stays Pending Payment." with nothing written; otherwise the procedure writes a Started payment of the stored total (0 NotFound for a booking of another
-        /// participant; -6 Conflict, the event is Completed; -21 Conflict "This Booking Does Not Wait For Payment.") and the provider's payment page address is returned;
+        /// participant; -6 Conflict, the event is Completed; -21 Conflict "This booking does not wait for payment.") and the provider's payment page address is returned;
         /// when the provider gives no address the request answers the same Conflict as without a provider. The booking is never confirmed here (legacy defect C2).
         /// Repository Interaction: Calls IBookingRepository.StartPaymentAsync().
         /// Response Details: Success with the payment page address; UnAuthorized; NotFound; Conflict; InternalServerError (logged).
@@ -301,7 +301,7 @@ namespace CatholicConnect.Event.Application.Services.Booking
         /// Request Flow: ParticipantBookingController.CompletePayment() -> BookingService.CompletePaymentAsync() -> IBookingRepository.CompletePaymentAsync().
         /// Validation Details: PaymentReturnDTOValidator ran before the action; the request must carry a participant.
         /// Business Logic: The procedure confirms the booking only for the participant's own started payment with result 0 and the stored amount (1 Success "Payment Received.
-        /// Your Booking Is Confirmed."; 2 Success, already paid; 0 NotFound; -22 Conflict "Payment Was Not Completed. The Booking Still Waits For Payment."; -23 Conflict, the
+        /// Your booking is confirmed."; 2 Success, already paid; 0 NotFound; -22 Conflict "Payment was not completed. The booking still waits for payment."; -23 Conflict, the
         /// payment was already closed; -24 Conflict, the amount is not the stored one). A repeated return changes nothing. The booking identifier is the result data of every
         /// answer that found the payment.
         /// Repository Interaction: Calls IBookingRepository.CompletePaymentAsync().
@@ -360,7 +360,7 @@ namespace CatholicConnect.Event.Application.Services.Booking
         /// Validation Details: BookingAttendeesDTOValidator ran before the action; the request must carry a participant.
         /// Business Logic: Tickets and amounts never change (P5-12). The codes map to: 0 NotFound; -6 Conflict (Completed); -18, -19, -20 UnprocessableEntity.
         /// Repository Interaction: Calls IBookingRepository.UpdateAttendeesAsync().
-        /// Response Details: Success with "Updated Successfully."; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
+        /// Response Details: Success with "Updated successfully."; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
         /// </remarks>
         /// <param name="id">The booking identifier.</param>
         /// <param name="input">Every attendee of the booking.</param>

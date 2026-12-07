@@ -3,7 +3,7 @@ namespace CatholicConnect.Event.API.Tests.Controllers
     /// <summary>
     /// Hand-written fake of the Event services: every method answers with the same configured ResultArgs and records its name.
     /// </summary>
-    public sealed class FakeServices: IAuthenticationService
+    public sealed class FakeServices: IAuthenticationService, IPasswordResetService
     {
         /// <summary>Gets or sets the answer of every method.</summary>
         public ResultArgs Answer { get; set; } = new() { StatusCode = ErrorCodes.Success, StatusMessage = ErrorMessages.Success };
@@ -39,6 +39,22 @@ namespace CatholicConnect.Event.API.Tests.Controllers
         public Task<ResultArgs> CheckFeatureAccessAsync(EventFeature feature, bool requiresWrite)
         {
             return Record(nameof(CheckFeatureAccessAsync), (feature, requiresWrite));
+        }
+
+        /// <summary>Records ForgotPasswordAsync.</summary>
+        /// <param name="input">The body.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> ForgotPasswordAsync(ForgotPasswordDTO input)
+        {
+            return Record(nameof(ForgotPasswordAsync), input);
+        }
+
+        /// <summary>Records ResetPasswordAsync.</summary>
+        /// <param name="input">The body.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> ResetPasswordAsync(ResetPasswordDTO input)
+        {
+            return Record(nameof(ResetPasswordAsync), input);
         }
 
         /// <summary>Records SignInAsync.</summary>

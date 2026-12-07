@@ -1,16 +1,24 @@
-import { useMemo, useState } from 'react'
-import { RefreshCw, UsersRound } from '@app/components/icons/fontAwesome'
+import { useMemo, useState, type ReactNode } from 'react'
+import { CircleCheck, CircleX, Clock, List, RefreshCw, UsersRound } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { CommonSwitch } from '@app/components/formControls'
-import { Show, Stack } from '@app/components/layout'
-import { Alert, Badge, BlockingLoader, Button, ConfirmDialog, Icon, PrimaryCard, Skeleton, Tabs } from '@app/components/ui'
+import { Row, Show, Stack } from '@app/components/layout'
+import { Alert, Badge, BlockingLoader, Button, ConfirmDialog, ButtonNavbar, Icon, PrimaryCard, Skeleton } from '@app/components/ui'
 import { formatUtcDateTime } from '@app/utilities/dateFormat'
 import { useCfrSyncList, useCfrSyncStatus, useRunCfrSync, useSetCfrEnabled } from '../../hooks/useOrganizations'
 import type { CfrStatusTabKey, CfrSyncListQuery, CfrSyncRow } from '../../types/Organization.types'
-import { CFR_FAILED_STATUS, CFR_YET_TO_SYNC_STATUS, cfrEntityLabel, cfrStatusOfTab, cfrStatusTabItems, cfrStatusTone, toCfrRetryInput } from '../../utils/organizationUtils'
+import { CFR_FAILED_STATUS, CFR_YET_TO_SYNC_STATUS, cfrEntityLabel, cfrProductStatuses, cfrStatusOfTab, cfrStatusTabItems, cfrStatusTone, toCfrRetryInput } from '../../utils/organizationUtils'
+
+/** The icon of each status button, by key (chosen here, in code). */
+const STATUS_ICONS: Record<CfrStatusTabKey, ReactNode> = {
+  all: <Icon as={List} />,
+  synced: <Icon as={CircleCheck} />,
+  failed: <Icon as={CircleX} />,
+  yetToSync: <Icon as={Clock} />,
+}
 
 export interface OrganizationCfrSyncTabProps {
   /** The organisation being edited. */
@@ -84,7 +92,13 @@ export function OrganizationCfrSyncTab({ organizationId, canWrite, pageTitle }: 
       id: 'status',
       header: 'Status',
       accessorFn: (row) => row.status,
-      cell: ({ row }) => <Badge tone={cfrStatusTone(row.original.status)} dot>{row.original.status}</Badge>,
+      cell: ({ row }) => (
+        <Row gap={2} wrap>
+          {cfrProductStatuses(row.original).map((badge) => (
+            <Badge key={badge.product ?? 'all'} tone={cfrStatusTone(badge.status)} dot>{badge.product ? `${badge.product}: ${badge.status}` : badge.status}</Badge>
+          ))}
+        </Row>
+      ),
     },
     { id: 'processedDate', header: 'Last Synced', accessorFn: (row) => formatUtcDateTime(row.processedDate) },
     { id: 'error', header: 'Error', accessorFn: (row) => row.errorMessage ?? '-', enableSorting: false },
@@ -137,7 +151,7 @@ export function OrganizationCfrSyncTab({ organizationId, canWrite, pageTitle }: 
             <BlockingLoader label="Syncing With CFR" />
           </Show>
           <Show when={overview.isEnabled}>
-          <Tabs id="tabsCfrStatus" value={statusTab} onChange={chooseStatusTab} items={cfrStatusTabItems(overview)} wrap />
+          <ButtonNavbar id="navCfrStatus" ariaLabel="Choose Status" value={statusTab} onChange={chooseStatusTab} items={cfrStatusTabItems(overview).map((item) => ({ key: item.key, id: item.id, label: item.label, icon: STATUS_ICONS[item.key] }))} />
           <Show when={rows.error}>
             <Alert tone="danger" title={pageTitle}>{errorMessage(rows.error)}</Alert>
           </Show>

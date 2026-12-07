@@ -113,6 +113,9 @@ namespace CatholicConnect.DPCommon.Infrastructure
             /// <summary>The file, or NULL for the banner (file info).</summary>
             public const string FileId = "@FileId";
 
+            /// <summary>The server-chosen stored file name (a congregation document, a user signature).</summary>
+            public const string FileName = "@FileName";
+
             /// <summary>The original file name.</summary>
             public const string OriginalName = "@OriginalName";
 
@@ -215,7 +218,7 @@ namespace CatholicConnect.DPCommon.Infrastructure
             /// <summary>The parish the institution is located in; NULL for no filter on the institution report (institution register, institution report).</summary>
             public const string LocatedInParishId = "@LocatedInParishId";
 
-            /// <summary>The Parish portal list tab: 1 owned, 2 located in, 3 supported; NULL for all the parish reads (institution register script 635, institution report script 670).</summary>
+            /// <summary>The Parish portal list tab: 1 owned, 2 located in, 3 supported; NULL for all the parish reads (institution register script 696, institution report script 731).</summary>
             public const string ParishRelation = "@ParishRelation";
         }
 
@@ -660,9 +663,6 @@ namespace CatholicConnect.DPCommon.Infrastructure
             /// <summary>The last valid day, or NULL.</summary>
             public const string ValidTo = "@ValidTo";
 
-            /// <summary>The server-chosen stored file name.</summary>
-            public const string FileName = "@FileName";
-
             /// <summary>The client's file name.</summary>
             public const string OriginalFileName = "@OriginalFileName";
 
@@ -862,7 +862,7 @@ namespace CatholicConnect.DPCommon.Infrastructure
         }
 
         /// <summary>
-        /// Parameters of dbo.usp_InstitutionCompliance_Get (the Safe Environment Compliance report of the owner portals, script 692, phase IN5).
+        /// Parameters of dbo.usp_InstitutionCompliance_Get (the Safe Environment Compliance report of the owner portals, script 747, phase IN5).
         /// </summary>
         public static class InstitutionCompliance
         {
@@ -871,7 +871,7 @@ namespace CatholicConnect.DPCommon.Infrastructure
         }
 
         /// <summary>
-        /// Parameters of dbo.usp_InstitutionParish_Manage (the supporting parishes of an institution, scripts 624 and 636).
+        /// Parameters of dbo.usp_InstitutionParish_Manage (the supporting parishes of an institution, scripts 624 and 697).
         /// </summary>
         public static class InstitutionParish
         {
@@ -892,7 +892,7 @@ namespace CatholicConnect.DPCommon.Infrastructure
         }
 
         /// <summary>
-        /// Parameters of Institution.usp_Invitation_Manage (the account and access of an institution's Admin or staff member, Institutions phase IN2, script 661).
+        /// Parameters of Institution.usp_Invitation_Manage (the account and access of an institution's Admin or staff member, Institutions phase IN2, script 722).
         /// </summary>
         public static class InstitutionInvitation
         {

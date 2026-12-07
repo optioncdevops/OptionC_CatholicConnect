@@ -37,6 +37,31 @@ namespace CatholicConnect.Parish.API.Validators.StoreInventory
     }
 
     /// <summary>
+    /// FluentValidation validator for StoreBulkStockInDTO: one to 200 different items, each with a quantity 1 to 99,999, a source of 1 or 2, notes and reference within their columns and a valid key.
+    /// </summary>
+    public class StoreBulkStockInDTOValidator: AbstractValidator<StoreBulkStockInDTO>
+    {
+        /// <summary>
+        /// Declares the rules of the Stock In grid.
+        /// </summary>
+        public StoreBulkStockInDTOValidator()
+        {
+            RuleLevelCascadeMode = CascadeMode.Stop;
+            RuleFor(input => input.Rows).NotEmpty().WithMessage(ParishMessages.StoreAdjustmentRowsInvalid)
+                .Must(rows => rows.Count <= StoreLimits.AdjustmentRowsMax && rows.Select(row => row.ItemId).Distinct().Count() == rows.Count).WithMessage(ParishMessages.StoreAdjustmentRowsInvalid);
+            RuleForEach(input => input.Rows).ChildRules(row =>
+            {
+                row.RuleFor(item => item.ItemId).GreaterThan(0).WithMessage(ParishMessages.StoreItemInvalid);
+                row.RuleFor(item => item.Quantity).InclusiveBetween(1, StoreLimits.QuantityMax).WithMessage(ParishMessages.StoreStockQuantityInvalid);
+            });
+            RuleFor(input => input.SourceType).InclusiveBetween(StoreLimits.SourcePurchase, StoreLimits.SourceDonation).WithMessage(ParishMessages.StoreSourceInvalid);
+            RuleFor(input => input.Reference).MaximumLength(StoreLimits.StockReferenceMaxLength).WithMessage(ParishMessages.StoreReferenceTooLong);
+            RuleFor(input => input.Notes).MaximumLength(StoreLimits.StockNotesMaxLength).WithMessage(ParishMessages.StoreStockNotesTooLong);
+            RuleFor(input => input.IdempotencyKey).Must(key => key is not null && key.Length > 0 && key.Length <= StoreLimits.BulkIdempotencyKeyMaxLength && key.All(character => char.IsAsciiLetterOrDigit(character) || character is '-' or '_')).WithMessage(ParishMessages.StoreIdempotencyKeyInvalid).When(input => input.IdempotencyKey is not null);
+        }
+    }
+
+    /// <summary>
     /// FluentValidation validator for StoreStockOutDTO: the shared posting rules, a quantity 1 to 99,999 and a reason code 1 to 4.
     /// </summary>
     public class StoreStockOutDTOValidator: AbstractValidator<StoreStockOutDTO>

@@ -32,7 +32,7 @@ namespace CatholicConnect.EventAcutis.API
             services.AddMailServiceSetup(configuration);
 
             // Uploaded files (ApplicationFilePath:Doc_BasePath)
-            services.AddFileHandlerSetup(configuration);
+            services.AddFileHandlerSetup(configuration, FilePortalFolder.EventAcutis);
 
             return services;
         }

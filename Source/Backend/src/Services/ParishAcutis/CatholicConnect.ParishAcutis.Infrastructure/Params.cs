@@ -103,6 +103,9 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
             /// <summary>The establishment date of a diocese or a parish.</summary>
             public const string EstablishedOn = "@EstablishedOn";
 
+            /// <summary>The Customers Type of a diocese or a parish: the value of a save, or the optional filter of the list (NULL for all).</summary>
+            public const string CustomersType = "@CustomersType";
+
             /// <summary>The first address line of a diocese or a parish.</summary>
             public const string AddressLine1 = "@AddressLine1";
 
@@ -169,6 +172,12 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
             /// <summary>The current password of a password change, checked by the procedure.</summary>
             public const string CurrentPassword = "@CurrentPassword";
 
+            /// <summary>The client address of a successful sign-in, kept in the login history.</summary>
+            public const string IpAddress = "@IpAddress";
+
+            /// <summary>The browser (User-Agent) of a successful sign-in, kept in the login history.</summary>
+            public const string Browser = "@Browser";
+
             /// <summary>The SHA-256 hash (lower-case hexadecimal) of a reset token; the token itself is never sent to the database.</summary>
             public const string TokenHash = "@TokenHash";
 
@@ -233,8 +242,11 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
             /// <summary>The motto.</summary>
             public const string Motto = "@Motto";
 
-            /// <summary>The closed flag of a save, or the closed filter of the list (NULL for all).</summary>
+            /// <summary>The closed filter of the list (NULL for all); a save derives the flag from the Customers Type.</summary>
             public const string IsClosed = "@IsClosed";
+
+            /// <summary>The bishop's name.</summary>
+            public const string BishopName = "@BishopName";
         }
 
         /// <summary>
@@ -250,11 +262,17 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
             /// <summary>The landline number.</summary>
             public const string Landline = "@Landline";
 
+            /// <summary>The name of the parish priest.</summary>
+            public const string ParishPriest = "@ParishPriest";
+
             /// <summary>The member-registration switch of a save.</summary>
             public const string IsMemberRegistrationEnabled = "@IsMemberRegistrationEnabled";
 
-            /// <summary>The pastor of a new parish (dbo.UserDetails.Id), or NULL.</summary>
+            /// <summary>The parish priest of a new parish (dbo.UserDetails.Id), or NULL.</summary>
             public const string PastorId = "@PastorId";
+
+            /// <summary>The pastors of a new parish who are not the parish priest (dbo.ParishClergy RoleId 6) as a JSON array of account identifiers (script 616).</summary>
+            public const string PastorIds = "@PastorIds";
 
             /// <summary>The associate pastors of a new parish as a JSON array of account identifiers.</summary>
             public const string AssociatePastorIds = "@AssociatePastorIds";
@@ -264,7 +282,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
         }
 
         /// <summary>
-        /// Parameters of the UserRightController procedures (ParishAcutis.usp_UserRight_Manage) that no other controller uses. The role, the diocese, the audit users
+        /// Parameters of the UserRightController procedures (ParishAcutis.usp_UserRight_Manage) that no other controller uses. The role, the audit users
         /// and the search and paging parameters are in Common.
         /// </summary>
         public static class UserRight
@@ -272,8 +290,8 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
             /// <summary>The portal: 1 Acutis, 2 Diocese, 3 Parish (UserRightPortal).</summary>
             public const string PortalId = "@PortalId";
 
-            /// <summary>The parish of the Parish portal (a main parish).</summary>
-            public const string ParishId = "@ParishId";
+            /// <summary>Apply to all: true for the Diocese and Parish portals (the page is a common place: the rights of a system role are set once and apply to every diocese or parish), false for the Acutis portal (bit; procedure version 5, script 612).</summary>
+            public const string ApplyToAll = "@ApplyToAll";
 
             /// <summary>The rights to save: a table-valued parameter of the table type ParishAcutis.UserRightType (FeatureId, AccessRight).</summary>
             public const string Rights = "@Rights";
@@ -630,7 +648,35 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
         }
 
         /// <summary>
-        /// Parameters of the InstitutionController procedure (ParishAcutis.usp_Institution_Get, script 678) that no other controller uses (@ActionId, @Id, @DioceseId, @IsActive and the
+        /// Parameters of dbo.usp_OrganizationPayment_Manage (optionccom_ed) that only OrganizationPaymentController uses (@ActionId is in <see cref="Common"/>, @OrganizationId in
+        /// <see cref="Organization"/>).
+        /// </summary>
+        public static class OrganizationPayment
+        {
+            /// <summary>The MattMoney organisation id (dbo.OrganizationPayment.ProviderOrganizationId).</summary>
+            public const string ProviderOrganizationId = "@ProviderOrganizationId";
+
+            /// <summary>The Organization Key MattMoney issued (nvarchar(200), stored only encrypted; NULL keeps the stored one).</summary>
+            public const string OrgKey = "@OrgKey";
+
+            /// <summary>The Application Key of the organisation's product at MattMoney (nvarchar(200), stored only encrypted; NULL keeps the stored one).</summary>
+            public const string AppKey = "@AppKey";
+
+            /// <summary>The passphrase the keys are encrypted with (MattMoney:OrgKeyEncryptionKey, nvarchar(128)).</summary>
+            public const string EncryptionKey = "@EncryptionKey";
+
+            /// <summary>The Acutis user who saves (UserContextData.UserId).</summary>
+            public const string UserId = "@UserId";
+
+            /// <summary>Whether the organisation takes credit cards.</summary>
+            public const string IsCardEnabled = "@IsCardEnabled";
+
+            /// <summary>Whether the organisation takes eCheck (ACH).</summary>
+            public const string IsAchEnabled = "@IsAchEnabled";
+        }
+
+        /// <summary>
+        /// Parameters of the InstitutionController procedure (ParishAcutis.usp_Institution_Get, script 735) that no other controller uses (@ActionId, @Id, @DioceseId, @IsActive and the
         /// paging, search and sort parameters are in <see cref="Common"/>).
         /// </summary>
         public static class Institution

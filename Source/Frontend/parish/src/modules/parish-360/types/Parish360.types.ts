@@ -50,13 +50,14 @@ export interface Parish360Counts {
   institutions: number
 }
 
-/** One pastor or clergy member (`ParishClergyResult`). */
+/** The parish priest or one clergy member (`ParishClergyResult`): `roleName` is "Parish Priest" for the parish priest (`isParishPriest`), otherwise the role name. */
 export interface Parish360Clergy {
   userId: number
   name: string
   email: string
   roleId: number
   roleName: string
+  isParishPriest: boolean
 }
 
 /** One mission parish of the cluster (`MissionParishLinkResult`). */

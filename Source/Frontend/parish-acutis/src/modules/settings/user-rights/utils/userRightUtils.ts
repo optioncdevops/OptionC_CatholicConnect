@@ -1,8 +1,6 @@
 import type { Option } from '@app/components/formControls'
-import { emptyToUndefined, idToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
-import type {
-  RightDiocese, RightDiocesesQuery, RightInput, RightParish, RightParishesQuery, RightRolesQuery, RightsQuery, RightsTree, SaveRightsInput, UserRightAccess, UserRightFormValues, UserRightPortalId, UserRightRow,
-} from '../types/UserRight.types'
+import { idToText, toPositiveInt } from '@app/utilities/valueConvert'
+import type { RightInput, RightRolesQuery, RightsQuery, RightsTree, SaveRightsInput, UserRightAccess, UserRightFormValues, UserRightPortalId, UserRightRow } from '../types/UserRight.types'
 
 /** The route of the screen (legacy `/user-rights`; menu "User Rights", feature 7). */
 export const USER_RIGHTS_PATH = '/user-rights'
@@ -32,9 +30,6 @@ export const USER_RIGHTS_FEATURE_ID = 7
 /** Rows of the grid shown at once: the trees are bounded (9 Acutis, 43 Diocese, about 100 Parish features), so a few pages hold one. */
 export const USER_RIGHT_GRID_PAGE_SIZE = 50
 
-/** Rows of the diocese and parish selectors fetched per search (the API allows 1 to 100); the search narrows the list on the server. */
-const LOOKUP_PAGE_SIZE = 25
-
 /** The three choices of a page row, in the order of the legacy radios: the access, the text the radio holds, the label and the id suffix. */
 const ACCESS_CHOICES = [
   { access: 1, value: '1', label: 'Read/Write', suffix: 'ReadWrite' },
@@ -43,7 +38,19 @@ const ACCESS_CHOICES = [
 ] as const
 
 /** A new form: the Acutis portal chosen, nothing else. */
-export const emptyUserRights = (): UserRightFormValues => ({ portalId: idToText(USER_RIGHT_PORTAL.acutis), dioceseId: '', parishId: '', roleId: '', rights: [] })
+export const emptyUserRights = (): UserRightFormValues => ({ portalId: idToText(USER_RIGHT_PORTAL.acutis), roleId: '', rights: [] })
+
+/**
+ * The starting form when another page opened this one for a role (`navigate(path, { state: { portalId, roleId } })`, the "User Rights" action of Data
+ * Acquisition): that portal and role are chosen. A missing or unknown portal, or a role that is not a positive id, falls back to the new form.
+ */
+export const userRightsFromState = (state: unknown): UserRightFormValues => {
+  if (typeof state !== 'object' || state === null || !('portalId' in state) || !('roleId' in state)) return emptyUserRights()
+  const { portalId, roleId } = state
+  const portalKnown = USER_RIGHT_PORTAL_OPTIONS.some((option) => option.value === portalId)
+  const role = typeof roleId === 'string' ? toPositiveInt(roleId) : undefined
+  return portalKnown && typeof portalId === 'string' && role !== undefined ? { portalId, roleId: idToText(role), rights: [] } : emptyUserRights()
+}
 
 /** The portal a select holds as the API's id (an unknown text falls back to the Acutis portal; the schema has already refused it). */
 const toPortalId = (text: string): UserRightPortalId => {
@@ -51,63 +58,17 @@ const toPortalId = (text: string): UserRightPortalId => {
   return text === idToText(USER_RIGHT_PORTAL.parish) ? USER_RIGHT_PORTAL.parish : USER_RIGHT_PORTAL.acutis
 }
 
-/** True when the Diocese portal is chosen: the Diocese select is shown and the roles and rights are scoped to the diocese. */
-export const isDiocesePortal = (portalText: string): boolean => toPortalId(portalText) === USER_RIGHT_PORTAL.diocese
+/** True when the Diocese or the Parish portal is chosen: a common place (no diocese or parish is chosen, the rights of a system role apply to every one), so the page explains it. */
+export const isCommonPortal = (portalText: string): boolean => toPortalId(portalText) !== USER_RIGHT_PORTAL.acutis
 
-/** True when the Parish portal is chosen: the Parish select is shown and the roles and rights are scoped to the parish. */
-export const isParishPortal = (portalText: string): boolean => toPortalId(portalText) === USER_RIGHT_PORTAL.parish
+/** What the chosen common portal holds the rights of, in lower case for a sentence: `diocese` or `parish`. */
+export const commonPortalNoun = (portalText: string): string => (toPortalId(portalText) === USER_RIGHT_PORTAL.diocese ? 'diocese' : 'parish')
 
-/** True when the roles can be asked for: always for the Acutis portal, for the Diocese portal once a diocese is chosen, for the Parish portal once a parish is chosen. */
-export const canLoadRoles = (portalText: string, dioceseText: string, parishText: string): boolean =>
-  (!isDiocesePortal(portalText) || toPositiveInt(dioceseText) !== undefined) && (!isParishPortal(portalText) || toPositiveInt(parishText) !== undefined)
-
-/** The query of the roles of the chosen portal (and diocese or parish). */
-export const toRolesQuery = (portalText: string, dioceseText: string, parishText: string): RightRolesQuery => ({
-  portalId: toPortalId(portalText),
-  dioceseId: isDiocesePortal(portalText) ? toPositiveInt(dioceseText) : undefined,
-  parishId: isParishPortal(portalText) ? toPositiveInt(parishText) : undefined,
-})
+/** The query of the roles of the chosen portal. */
+export const toRolesQuery = (portalText: string): RightRolesQuery => ({ portalId: toPortalId(portalText) })
 
 /** The query of the feature tree of the chosen role. */
-export const toRightsQuery = (portalText: string, dioceseText: string, parishText: string, roleText: string): RightsQuery => ({ ...toRolesQuery(portalText, dioceseText, parishText), roleId: toPositiveInt(roleText) ?? 0 })
-
-/** The query of the diocese selector: the first page of the dioceses whose name starts with the typed text. */
-export const toDioceseQuery = (search: string, maxSearchLength: number): RightDiocesesQuery => ({
-  pageNumber: 1,
-  pageSize: LOOKUP_PAGE_SIZE,
-  search: emptyToUndefined(search)?.slice(0, maxSearchLength),
-})
-
-/** The query of the parish selector: the first page of the parishes whose name or code starts with the typed text. */
-export const toParishQuery = (search: string, maxSearchLength: number): RightParishesQuery => ({
-  pageNumber: 1,
-  pageSize: LOOKUP_PAGE_SIZE,
-  search: emptyToUndefined(search)?.slice(0, maxSearchLength),
-})
-
-/** A diocese of the API as an option of the Diocese select (the name, with its code below). */
-export const toDioceseOption = (diocese: RightDiocese): Option => ({ value: idToText(diocese.id), label: diocese.name, description: diocese.code ?? undefined })
-
-/** The options of the Diocese select: the page of the search and, first, the chosen diocese when the page no longer holds it (so its name stays visible). */
-export const dioceseOptions = (items: readonly RightDiocese[], selected: Option | null): Option[] => {
-  const options = items.map(toDioceseOption)
-  return selected && !options.some((option) => option.value === selected.value) ? [selected, ...options] : options
-}
-
-/** A parish of the API as an option of the Parish select (the name, with its code and its diocese below). */
-export const toParishOption = (parish: RightParish): Option => ({ value: idToText(parish.id), label: parish.name, description: joinFilled([parish.code, parish.dioceseName], ' - ') })
-
-/** The options of the Parish select: the page of the search and, first, the chosen parish when the page no longer holds it (so its name stays visible). */
-export const parishOptions = (items: readonly RightParish[], selected: Option | null): Option[] => {
-  const options = items.map(toParishOption)
-  return selected && !options.some((option) => option.value === selected.value) ? [selected, ...options] : options
-}
-
-/** The line at the foot of the Parish list when the search has more parishes than the page shows; `undefined` when all are shown. */
-export const parishListHint = (shown: number, total: number): string | undefined => (total > shown ? `Showing ${shown} of ${total} parishes. Type to search by name or code.` : undefined)
-
-/** The line at the foot of the Diocese list when the search has more dioceses than the page shows; `undefined` when all are shown. */
-export const dioceseListHint = (shown: number, total: number): string | undefined => (total > shown ? `Showing ${shown} of ${total} dioceses. Type to search by name.` : undefined)
+export const toRightsQuery = (portalText: string, roleText: string): RightsQuery => ({ ...toRolesQuery(portalText), roleId: toPositiveInt(roleText) ?? 0 })
 
 /** The common access of the page rows under a group, or null when they differ (or there are none): what the group's radios show. */
 const commonAccess = (children: readonly UserRightRow[]): UserRightAccess | null => {
@@ -183,12 +144,10 @@ export const commitChanges = (rows: UserRightRow[]): UserRightRow[] => rows.map(
 export const changedRights = (rows: readonly UserRightRow[]): RightInput[] =>
   rows.flatMap((row) => (row.canGrant && row.accessRight !== null && row.accessRight !== row.savedAccessRight ? [{ featureId: row.featureId, accessRight: row.accessRight }] : []))
 
-/** The body of a save: the scope (the diocese only for the Diocese portal, the parish only for the Parish portal) and the changed rights. */
+/** The body of a save: the portal, the role and the changed rights. */
 export const toSaveInput = (values: UserRightFormValues): SaveRightsInput => ({
   portalId: toPortalId(values.portalId),
   roleId: toPositiveInt(values.roleId) ?? 0,
-  dioceseId: isDiocesePortal(values.portalId) ? toPositiveInt(values.dioceseId) : undefined,
-  parishId: isParishPortal(values.portalId) ? toPositiveInt(values.parishId) : undefined,
   rights: changedRights(values.rights),
 })
 

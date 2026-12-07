@@ -68,7 +68,7 @@ namespace CatholicConnect.Event.Application.Contracts.Evaluation
         /// Purpose: Save the evaluation form (the first save, or an update of the user's own answers).
         /// Request Flow: EvaluationController.SaveEvaluation() -> IEvaluationService.SaveEvaluationAsync() -> ISurveyRepository.SaveEvaluationAsync().
         /// Validation Details: EvaluationAnswersDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Success with "Saved Successfully." (first save) or "Updated Successfully.", NotFound, Conflict for a survey that is not
+        /// Business Logic: Maps the procedure outcome: Success with "Saved successfully." (first save) or "Updated successfully.", NotFound, Conflict for a survey that is not
         /// Published, UnprocessableEntity for a required question left unanswered or an answer that is not one of the options.
         /// Repository Interaction: Calls ISurveyRepository.SaveEvaluationAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).

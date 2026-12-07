@@ -1,6 +1,6 @@
 import { CircleCheck } from '@app/components/icons/fontAwesome'
 import { Divider, Row, Show, Stack, Text } from '@app/components/layout'
-import { Badge, Button, EmptyState, Icon } from '@app/components/ui'
+import { Badge, Button, EmptyState, Icon, Tooltip } from '@app/components/ui'
 import { Card } from '@app/components/workspace'
 import { formatDate } from '@app/utilities/dateFormat'
 import { intToText, joinFilled } from '@app/utilities/valueConvert'
@@ -21,12 +21,12 @@ const TASKS_SHOWN = 4
 /** The Action Center card: what needs the organiser now. The counts of overdue tasks, pending tasks and bookings awaiting payment link to their pages, and the pending tasks can be completed here. */
 export function DashboardActionCenter({ data, completingId, onComplete }: DashboardActionCenterProps) {
   //#region Render
-  const nothingToDo = data.overdueTasks === 0 && data.pendingTasks === 0 && data.pendingBookings === 0 && data.tasks.length === 0
+  const nothingToDo = (!data.access.tasks || (data.overdueTasks === 0 && data.pendingTasks === 0 && data.tasks.length === 0)) && (!data.access.orders || data.pendingBookings === 0)
   const counts = [
-    { id: 'lnkActionOverdueTasks', feature: '/checklist', to: '/checklist', label: 'Overdue Tasks', value: data.overdueTasks, danger: true },
-    { id: 'lnkActionPendingTasks', feature: '/checklist', to: '/checklist', label: 'Pending Tasks', value: data.pendingTasks, danger: false },
-    { id: 'lnkActionAwaitingPayment', feature: '/orders', to: '/orders', label: 'Awaiting Payments', value: data.pendingBookings, danger: false },
-  ]
+    { id: 'lnkActionOverdueTasks', feature: '/checklist', to: '/checklist', label: 'Overdue Tasks', hint: 'Open checklist tasks past their due date, for events that have not ended.', value: data.overdueTasks, danger: true, allowed: data.access.tasks },
+    { id: 'lnkActionPendingTasks', feature: '/checklist', to: '/checklist', label: 'Pending Tasks', hint: 'Open checklist tasks of events that have not ended; the same events as Event Readiness.', value: data.pendingTasks, danger: false, allowed: data.access.tasks },
+    { id: 'lnkActionAwaitingPayment', feature: '/orders', to: '/orders', label: 'Awaiting Payments', hint: 'Orders with status pending, waiting for payment.', value: data.pendingBookings, danger: false, allowed: data.access.orders },
+  ].filter((item) => item.allowed)
   return (
     <Card
       id="crdDashboardActionCenter"
@@ -46,7 +46,7 @@ export function DashboardActionCenter({ data, completingId, onComplete }: Dashbo
               {counts.map((item) => (
                 <DashboardLink key={item.id} id={item.id} feature={item.feature} to={item.to}>
                   <Row justify="between">
-                    <Text>{item.label}</Text>
+                    <Tooltip text={item.hint}><Text>{item.label}</Text></Tooltip>
                     <Badge tone={item.danger && item.value > 0 ? 'danger' : 'neutral'}>{intToText(item.value)}</Badge>
                   </Row>
                 </DashboardLink>

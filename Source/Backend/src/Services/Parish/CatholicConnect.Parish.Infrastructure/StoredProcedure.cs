@@ -61,6 +61,14 @@ namespace CatholicConnect.Parish.Infrastructure
         public const string ParishSettingManage = "Parish.usp_ParishSetting_Manage";
 
         /// <summary>
+        /// Report Settings operations of the signed-in user's parish selected by @ActionId (1 list the certificate templates the parish sees with its choice,
+        /// 2 save the template of one sacrament, 3 the template code of each sacrament (retired, no caller since script 642), 4 create a parish template blank or
+        /// as a copy, 5 and 6 the layout read and save of the Report API, 7 rename a parish template, 8 delete a parish template). Parameters: @ActionId,
+        /// @ParishId, @SacramentType, @TemplateId, @SourceTemplateId, @Name, @Description, @Code, @Layout, @UpdatedBy (scripts 612 and 642).
+        /// </summary>
+        public const string CertificateTemplateManage = "Parish.usp_CertificateTemplate_Manage";
+
+        /// <summary>
         /// My Profile operations of the signed-in user selected by @ActionId (1 get, 2 save the contact details, 3 set the photo returning the previous file name,
         /// 4 the photo file name, 5 the country and state options, 6 remove the photo returning its file name).
         /// Parameters: @ActionId, @UserId, @Mobile, the mailing and physical address columns, @IsPhysicalSameAsMailing, @PhotoFileName, @UpdatedBy.
@@ -495,6 +503,15 @@ namespace CatholicConnect.Parish.Infrastructure
         /// </summary>
         public const string StoreInventoryManage = "Parish.usp_StoreInventory_Manage";
 
+        /// <summary>
+        /// The Stock In grid of the Virtual Store: many items received together in one transaction. Parameters: @ParishId, @UserId, @SourceType, @Reference, @Notes, @MovementDate,
+        /// @IdempotencyKey, @Rows (<see cref="StoreStockInType"/>). Answers one outcome row: the number of items stocked in, or a StoreSaveStatus.
+        /// </summary>
+        public const string StoreInventoryStockInBulk = "Parish.usp_StoreInventory_StockInBulk";
+
+        /// <summary>The table type of the Stock In grid (ItemId, Quantity).</summary>
+        public const string StoreStockInType = "Parish.StoreStockInType";
+
         /// <summary>The table type of a bulk adjustment (ItemId, CountedQuantity, Reason).</summary>
         public const string StoreAdjustmentType = "Parish.StoreAdjustmentType";
 
@@ -557,6 +574,15 @@ namespace CatholicConnect.Parish.Infrastructure
         /// @Search, @SortBy, @SortDescending.
         /// </summary>
         public const string StorePaymentManage = "Parish.usp_StorePayment_Manage";
+
+        /// <summary>MattMoney keys and methods of a parish selected by @ActionId (1 the keys for a provider call, 2 the settings for the Admin, 3 save). Parameters: @ActionId, @ParishId, @UserId, @ProviderOrganizationId, @OrgKey, @AppKey, @EncryptionKey, @IsCardEnabled, @IsAchEnabled.</summary>
+        public const string StorePaymentAccountManage = "Parish.usp_StorePaymentAccount_Manage";
+
+        /// <summary>The payment attempts that carry a MattMoney transaction reference (the lookup of the webhook). Parameter: @GatewayReference.</summary>
+        public const string StorePaymentFindByReference = "Parish.usp_StorePayment_FindByReference";
+
+        /// <summary>Writes the payment method and MattMoney's fuzeID on a payment attempt (script 670 (former 640)). Parameters: @ParishId, @AttemptId, @MethodType, @CardType, @Last4, @ExpirationMonth, @ExpirationYear, @AchHolderType, @HolderFirstName, @HolderLastName, @Token, @TokenSf, @FuzeId.</summary>
+        public const string StorePaymentMethodRecord = "Parish.usp_StorePaymentMethod_Record";
 
         /// <summary>The table type of the items of a status change (Id).</summary>
         public const string StoreIdType = "Parish.StoreIdType";

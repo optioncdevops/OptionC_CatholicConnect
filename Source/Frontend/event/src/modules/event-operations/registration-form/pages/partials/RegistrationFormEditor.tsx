@@ -1,19 +1,22 @@
-import { useImperativeHandle, useState, type ReactNode, type Ref } from 'react'
-import { ArrowDown, ArrowUp, Plus, Trash2 } from '@app/components/icons/fontAwesome'
+import { useImperativeHandle, useMemo, useState, type ReactNode, type Ref } from 'react'
+import { ArrowDown, ArrowUp, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useFieldArray, useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormCheckbox, FormGrid, FormNativeSelect, FormRequiredNote, FormSection, FormSpan, FormTextField, FormTextarea } from '@app/components/form'
-import { FilterAction, FilterBar, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, ConfirmDialog, Icon, IconButton, SecondaryCard, TertiaryCard } from '@app/components/ui'
+import { Form, FormGrid, FormRequiredNote, FormSection, FormTextField, FormTextarea } from '@app/components/form'
+import type { ColumnDef } from '@tanstack/react-table'
+import { DataTable, actionsColumn } from '@app/components/dataTable'
+import { Show, Stack, Text } from '@app/components/layout'
+import { Button, ConfirmDialog, Icon, SecondaryCard } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useUnsavedChangesGuard } from '@modules/event-context'
 import { useDeleteRegistrationQuestion, useSaveRegistrationForm } from '../../hooks/useRegistration'
-import type { RegistrationForm, RegistrationFormValues, RegistrationSectionHandle } from '../../types/Registration.types'
-import { emptyQuestion, toFormInput, toFormValues, toInputTypeOptions } from '../../utils/registrationUtils'
-import { REGISTRATION_FIELD_LIMITS, needsOptions, registrationFormSchema } from '../../validators/Registration.validator'
+import type { RegistrationForm, RegistrationFormValues, RegistrationQuestionFormValues, RegistrationSectionHandle } from '../../types/Registration.types'
+import { toFormInput, toFormValues, toInputTypeOptions } from '../../utils/registrationUtils'
+import { REGISTRATION_FIELD_LIMITS, registrationFormSchema } from '../../validators/Registration.validator'
+import { QuestionModal } from './QuestionModal'
 
 export interface RegistrationFormEditorProps {
   eventId: number
@@ -28,21 +31,29 @@ export interface RegistrationFormEditorProps {
   handleRef: Ref<RegistrationSectionHandle>
   /** The registration settings fields (enable, most registrations, period), drawn at the top of the Registration section, above the form title. */
   leading?: ReactNode
+  /** The last part of the last panel: the Save and Cancel bar of the page (rule F-21). */
+  footer?: ReactNode
 }
 
-/** A saved question waiting for the delete confirmation: its place in the editor and its id. */
+/** A question waiting for the delete confirmation: its place in the editor, its id (0 for a row not saved yet) and its text. */
 interface PendingDelete {
   index: number
   questionId: number
   label: string
 }
 
+/** The text of the delete confirmation: a saved question is deleted at once, a new row (not saved yet) is only taken out of the form; a row without a text is named as the new question. */
+const deleteMessage = (pending: PendingDelete): string => {
+  return pending.questionId > 0 ? 'Are you sure to delete this Question? This cannot be undone.' : 'Are you sure to delete this Question? It is not saved yet and is removed from the form.'
+}
+
 /**
  * The registration form of the event: the title, the description and the custom questions (field name, input type, input values of a radio button
  * or a dropdown, required), in their order. Save sends the whole form (a question removed here is removed by the save); the trash icon of a saved
- * question deletes it at once after a confirmation, a new row is only taken out. The ids of the question rows are their place in the form (1 to 30).
+ * question deletes it at once after a confirmation, a new row (not saved yet) is only taken out of the form, also after a confirmation. A saved question keeps its database id (`questionId`, 0 for a new row); the order of the
+ * form is the order of the rows, which the API turns into the sort order.
  */
-export function RegistrationFormEditor({ eventId, form, canChange, pageTitle, active, handleRef, leading }: RegistrationFormEditorProps) {
+export function RegistrationFormEditor({ eventId, form, canChange, pageTitle, active, handleRef, leading, footer }: RegistrationFormEditorProps) {
   //#region Hooks
   const navigate = useNavigate()
   const save = useSaveRegistrationForm()
@@ -57,6 +68,7 @@ export function RegistrationFormEditor({ eventId, form, canChange, pageTitle, ac
   //#region States
   const [formError, setFormError] = useState<string>()
   const [toDelete, setToDelete] = useState<PendingDelete | null>(null)
+  const [editing, setEditing] = useState<{ kind: 'add' } | { kind: 'edit'; index: number } | null>(null)
   //#endregion
 
   //#region Form
@@ -66,12 +78,11 @@ export function RegistrationFormEditor({ eventId, form, canChange, pageTitle, ac
   })
   const goToList = () => { void navigate('/events') }
   const guard = useUnsavedChangesGuard(isDirty, goToList)
-  const { fields, append, remove, move } = useFieldArray({ control, name: 'questions' })
+  const { fields, append, update, remove, move } = useFieldArray({ control, name: 'questions' })
   const questions = useWatch({ control, name: 'questions' })
   //#endregion
 
   //#region Functions
-  const inputTypeOptions = toInputTypeOptions()
   const isFull = fields.length >= REGISTRATION_FIELD_LIMITS.questions
   //#endregion
 
@@ -100,12 +111,17 @@ export function RegistrationFormEditor({ eventId, form, canChange, pageTitle, ac
   const askRemove = (index: number) => {
     const question = questions[index]
     if (!question) return
-    if (question.questionId > 0) setToDelete({ index, questionId: question.questionId, label: question.label })
-    else remove(index)
+    setToDelete({ index, questionId: question.questionId, label: question.label.trim() })
   }
 
   const confirmDelete = () => {
     if (!toDelete) return
+    // A row that was never saved is only taken out of the editor: there is nothing to delete on the server.
+    if (toDelete.questionId <= 0) {
+      remove(toDelete.index)
+      setToDelete(null)
+      return
+    }
     removeQuestion.mutate({ eventId, id: toDelete.questionId }, {
       onSuccess: (result) => {
         notify.result(pageTitle, result)
@@ -114,6 +130,31 @@ export function RegistrationFormEditor({ eventId, form, canChange, pageTitle, ac
       },
       onError: (e) => { notify.failure(pageTitle, e); setToDelete(null) },
     })
+  }
+  //#endregion
+
+  //#region Functions
+  const typeLabels = useMemo(() => new Map(toInputTypeOptions().map((option) => [option.value, option.label])), [])
+  const rows = questions.map((question, index) => ({ index, question }))
+  const columns: ColumnDef<{ index: number; question: RegistrationQuestionFormValues }>[] = [
+    ...(canEditQuestions
+      ? [actionsColumn<{ index: number; question: RegistrationQuestionFormValues }>((row) => [
+        { key: 'edit', id: 'menuItemEditQuestion', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { setEditing({ kind: 'edit', index: row.index }) } },
+        { key: 'up', id: 'menuItemMoveQuestionUp', label: 'Move Up', icon: <Icon as={ArrowUp} />, disabled: row.index === 0, onSelect: () => { move(row.index, row.index - 1) } },
+        { key: 'down', id: 'menuItemMoveQuestionDown', label: 'Move Down', icon: <Icon as={ArrowDown} />, disabled: row.index === questions.length - 1, onSelect: () => { move(row.index, row.index + 1) } },
+        { key: 'delete', id: 'menuItemDeleteQuestion', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', onSelect: () => { askRemove(row.index) } },
+      ])]
+      : []),
+    { id: 'label', header: 'Field Name', accessorFn: (row) => row.question.label, enableSorting: false },
+    { id: 'inputType', header: 'Input Type', accessorFn: (row) => typeLabels.get(row.question.inputType) ?? '', enableSorting: false },
+    { id: 'options', header: 'Input Values', accessorFn: (row) => row.question.options, enableSorting: false },
+    { id: 'isRequired', header: 'Required', accessorFn: (row) => (row.question.isRequired ? 'Yes' : 'No'), enableSorting: false },
+  ]
+
+  const saveQuestion = (question: RegistrationQuestionFormValues) => {
+    if (editing?.kind === 'edit') update(editing.index, question)
+    else append(question)
+    setEditing(null)
   }
   //#endregion
 
@@ -126,69 +167,48 @@ export function RegistrationFormEditor({ eventId, form, canChange, pageTitle, ac
       <FormSection id="sectionRegistrationForm" title="Registration">
         {leading}
         <FormGrid cols={2}>
-          <FormTextField control={control} id="txtRegistrationTitle" name="title" label="Form Title" autoFocus placeholder="Enter form title" maxLength={REGISTRATION_FIELD_LIMITS.title} disabled={!canChange} autoComplete="off" />
+          <FormTextField control={control} id="txtRegistrationTitle" name="title" label="Form Title" required autoFocus placeholder="Enter form title" maxLength={REGISTRATION_FIELD_LIMITS.title} disabled={!canChange} autoComplete="off" />
           <FormTextarea control={control} id="txtaRegistrationDescription" name="description" label="Form Description" placeholder="Enter form description" maxLength={REGISTRATION_FIELD_LIMITS.description} showCount rows={2} disabled={!canChange} />
         </FormGrid>
       </FormSection>
 
-      <FormSection id="sectionRegistrationQuestions" title="Questions">
+      <FormSection id="sectionRegistrationQuestions" title="Questions" footer={footer}>
         <SecondaryCard
           actions={
             <Show when={canEditQuestions}>
-              <Button id="btnAddQuestion" size="sm" startIcon={<Icon as={Plus} />} disabled={isFull} onClick={() => { append(emptyQuestion()) }}>Add Question</Button>
+              <Button id="btnAddQuestion" size="sm" startIcon={<Icon as={Plus} />} disabled={isFull} onClick={() => { setEditing({ kind: 'add' }) }}>Add Question</Button>
             </Show>
           }
         >
           <Stack gap={4}>
-            <Show when={fields.length === 0}>
-              <Alert tone="info">First Name, Last Name and Email are asked automatically, so add only the extra questions you need.</Alert>
-            </Show>
             <Show when={isFull && canEditQuestions}>
               <Text id="txtRegistrationQuestionLimit" tone="muted">{`The form has reached the limit of ${String(REGISTRATION_FIELD_LIMITS.questions)} questions. Delete one to add another.`}</Text>
             </Show>
-            {fields.map((field, index) => {
-              const number = String(index + 1)
-              return (
-                <TertiaryCard
-                  key={field.id}
-                  title={`Question ${number}`}
-                  actions={
-                    <Show when={canEditQuestions}>
-                      <Row gap={1}>
-                        <IconButton id={`ibtnMoveQuestionUp${number}`} label="Move Up" icon={<Icon as={ArrowUp} />} disabled={index === 0} onClick={() => { move(index, index - 1) }} />
-                        <IconButton id={`ibtnMoveQuestionDown${number}`} label="Move Down" icon={<Icon as={ArrowDown} />} disabled={index === fields.length - 1} onClick={() => { move(index, index + 1) }} />
-                        <IconButton id={`ibtnDeleteQuestion${number}`} label="Delete Question" tone="danger" icon={<Icon as={Trash2} />} onClick={() => { askRemove(index) }} />
-                      </Row>
-                    </Show>
-                  }
-                >
-                  <FilterBar cols={3}>
-                    <FormTextField control={control} id={`txtQuestionLabel${number}`} name={`questions.${index}.label`} label="Field Name" required placeholder="Enter field name" maxLength={REGISTRATION_FIELD_LIMITS.label} disabled={!canEditQuestions} autoComplete="off" />
-                    <FormNativeSelect control={control} id={`ddlQuestionInputType${number}`} name={`questions.${index}.inputType`} label="Input Type" required placeholder="Select input type" options={inputTypeOptions} disabled={!canEditQuestions} />
-                    <FilterAction>
-                      <FormCheckbox control={control} id={`chkQuestionRequired${number}`} name={`questions.${index}.isRequired`} label="Required" disabled={!canEditQuestions} />
-                    </FilterAction>
-                    <Show when={needsOptions(questions[index]?.inputType ?? '')}>
-                      <FormSpan>
-                        <FormTextField
-                          control={control}
-                          id={`txtQuestionOptions${number}`}
-                          name={`questions.${index}.options`}
-                          label="Input Values"
-                          required
-                          placeholder="Enter input values separated by commas"
-                          maxLength={REGISTRATION_FIELD_LIMITS.options}
-                          disabled={!canEditQuestions}
-                        />
-                      </FormSpan>
-                    </Show>
-                  </FilterBar>
-                </TertiaryCard>
-              )
-            })}
+            <DataTable
+              id="tblRegistrationQuestions"
+              columns={columns}
+              data={rows}
+              getRowId={(row) => String(row.index)}
+              searchable={false}
+              columnMenu={false}
+              embedded
+              exportFileName="registration-questions"
+              emptyTitle="No Questions Yet"
+              emptyDescription="First name, last name and email are asked automatically, so add only the extra questions you need."
+            />
           </Stack>
         </SecondaryCard>
       </FormSection>
+
+      <Show when={editing !== null}>
+        <QuestionModal
+          question={editing?.kind === 'edit' ? questions[editing.index] : undefined}
+          otherLabels={questions.filter((_, index) => editing?.kind !== 'edit' || index !== editing.index).map((question) => question.label)}
+          pageTitle={pageTitle}
+          onSave={saveQuestion}
+          onClose={() => { setEditing(null) }}
+        />
+      </Show>
 
       <ConfirmDialog id="dlgDiscardRegistrationForm" {...guard.dialogProps} />
 
@@ -196,7 +216,8 @@ export function RegistrationFormEditor({ eventId, form, canChange, pageTitle, ac
         id="dlgDeleteRegistrationQuestion"
         open={toDelete !== null}
         title="Delete Question"
-        message={toDelete ? `The Question "${toDelete.label}" Will Be Deleted Now. This Cannot Be Undone.` : ''}
+        message={toDelete ? deleteMessage(toDelete) : ''}
+        recordName={toDelete ? toDelete.label || 'New Question' : undefined}
         confirmLabel="Delete"
         tone="danger"
         loading={removeQuestion.isPending}

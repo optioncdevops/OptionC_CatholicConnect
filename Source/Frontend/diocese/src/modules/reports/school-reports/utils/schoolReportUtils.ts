@@ -49,6 +49,7 @@ import type {
   SchoolReportState,
 } from '../types/SchoolReport.types'
 import { ALL_VALUE } from '../validators/SchoolReport.validator'
+import { toReportHeader } from './reportHeader'
 import { SCHOOL_REPORTS, findSchoolReport } from './schoolReportDefinitions'
 
 //#region Paths and titles
@@ -118,7 +119,9 @@ const seriesChart = (id: string, title: string, kind: ReportChart['kind'], label
 /** A figure: the legacy text, `0` when missing; with a percentage, `"12 (40%)"`. */
 const stat = (id: string, label: string, value: string | undefined, percentage?: string): ReportStat => {
   const count = (value ?? '').trim() || '0'
-  const percent = (percentage ?? '').trim()
+  const rawPercent = (percentage ?? '').trim()
+  const parsed = Number(rawPercent)
+  const percent = rawPercent !== '' && Number.isFinite(parsed) ? parsed.toFixed(2) : rawPercent
   return { id, label, value: percent === '' ? count : `${count} (${percent}%)` }
 }
 
@@ -204,7 +207,16 @@ export const toSchoolFilterOptions = (data: LegacySchoolFilterPage | null | unde
 /** The staff of one school with "All Staff Members" (`-1`) first, as the legacy page offered them. */
 export const toStaffOptions = (data: LegacyStaffListPage | null | undefined): ReportOption[] => [{ value: ALL_VALUE, label: 'All Staff Members' }, ...toOptions(data?.Staff)]
 
-/** The starting filters of a report: "All Schools" where the report allows it, today's date, the last month for a range, the legacy defaults, then the preset. */
+/**
+ * The staff picked after a change of the Staff Members list: "All Staff Members" and individual staff exclude each other. Picking All clears the
+ * individuals; picking an individual while All is on drops All.
+ */
+export const toStaffSelection = (previous: readonly string[], next: readonly string[]): string[] => {
+  if (!next.includes(ALL_VALUE)) return [...next]
+  return previous.includes(ALL_VALUE) ? next.filter((value) => value !== ALL_VALUE) : [ALL_VALUE]
+}
+
+/** The starting filters of a report:"All Schools" where the report allows it, today's date, the last month for a range, the legacy defaults, then the preset. */
 export const initialReportFilters = (definition: SchoolReportDefinition, preset?: Partial<ReportFilterValues>): ReportFilterValues => {
   const today = todayIsoDate()
   return {
@@ -233,13 +245,21 @@ export const initialReportFilters = (definition: SchoolReportDefinition, preset?
 /** The values after a school change: the school's own lists (terms, grades, staff) go back to their defaults. */
 export const withSchool = (values: ReportFilterValues, schoolId: string): ReportFilterValues => ({ ...values, schoolId, schoolGradeLevels: undefined, termId: undefined, staffIds: [ALL_VALUE] })
 
-/** The filters with the defaults of the loaded lists filled in: the selected year, every grade level, the newest term. */
+/** The picked staff that the loaded list of the school still has, or "All Staff Members" when none is left (a school change); the pick as it is while the list loads. */
+const availableStaff = (picked: readonly string[], staff: readonly ReportOption[]): string[] => {
+  if (staff.length === 0) return [...picked]
+  const kept = picked.filter((id) => staff.some((option) => option.value === id))
+  return kept.length > 0 ? kept : [ALL_VALUE]
+}
+
+/** The filters with the defaults of the loaded lists filled in: the selected year, every grade level, the newest term, the staff of the school. */
 export const effectiveReportFilters = (values: ReportFilterValues, lists: ReportOptionLists): EffectiveReportFilters => ({
   ...values,
   year: values.year ?? lists.defaultYear,
   gradeLevels: values.gradeLevels ?? lists.gradeLevels.map((option) => option.value),
   schoolGradeLevels: values.schoolGradeLevels ?? lists.schoolGradeLevels.map((option) => option.value),
   termId: values.termId ?? lists.terms[0]?.value ?? '',
+  staffIds: availableStaff(values.staffIds, lists.staff),
 })
 
 /** The filters as the legacy queries read them: lists joined with commas, "All Staff Members" as `-1`, and the label of the year. */
@@ -326,7 +346,7 @@ const mapVirtus = (data: unknown): MappedSource => {
       stat('statTotalPeople', 'Total People', page.TotalPeople),
       stat('statVirtusCertified', 'Virtus Certified', page.TotalVirtusCertified, page.VirtusCertifiedPercentage),
       stat('statVirtusCocSigned', 'Virtus COC Signed', page.TotalVirtusCodeOfConduct, page.VirtusCodeOfConductPercentage),
-      stat('statFingerprinted', 'Fingerprinted', page.TotalFingerPrinted, page.FingerPrintedPercentage),
+      stat('statFingerprinted', 'Finger Printed', page.TotalFingerPrinted, page.FingerPrintedPercentage),
       stat('statStateChecked', 'State Checked', page.TotalStateCheck, page.StateCheckPercentage),
       stat('statAbusePrevention', 'Abuse Prevention Certified', page.TotalAPCertified, page.APCertifiedPercentage),
     ],
@@ -341,9 +361,11 @@ const mapVirtus = (data: unknown): MappedSource => {
 const mapAttendance = (data: unknown): MappedSource => {
   const page = (data ?? {}) as LegacyAttendanceReport
   const labels = seriesLabels(page.XAxis)
+  const schools = stat('statTotalSchools', 'Total Schools', page.SchoolStat)
   return {
     stats: [
-      stat('statTotalSchools', 'Total Schools', page.SchoolStat),
+      // A single school makes the count of schools meaningless, so the tile is shown only for several.
+      ...(Number(schools.value) > 1 ? [schools] : []),
       stat('statTotalAttendance', 'Total Attendance', page.AttendanceStat),
       stat('statAbsences', 'Absences', page.AbsentStat, page.AbsentPercentage),
       stat('statTardy', 'Tardy', page.TardyStat, page.TardyPercentage),
@@ -437,7 +459,7 @@ const resolveColumns = (spec: ReportTableSpec, columnKeys: readonly string[] | u
   const keys = columnKeys && columnKeys.length > 0 ? columnKeys : spec.columns.map((column) => column.key)
   return keys
     .filter((key) => !(spec.hidden ?? []).includes(key))
-    .map((key) => ({ key, header: spec.columns.find((column) => column.key === key)?.header ?? key }))
+    .map((key) => ({ key, header: spec.columns.find((column) => column.key === key)?.header ?? toReportHeader(key) }))
 }
 
 /** The tables of a report before its first answer: the known columns, no row. */

@@ -1,7 +1,7 @@
 namespace CatholicConnect.Institution.Application.Constants
 {
     /// <summary>
-    /// The features of the Institution portal a right is granted on: the ids of Institution.ModuleFeature (seeded by Source/Database/2.Script/656_Institution_ModuleFeature.sql).
+    /// The features of the Institution portal a right is granted on: the ids of Institution.ModuleFeature (seeded by Source/Database/2.Script/717_Institution_ModuleFeature.sql).
     /// The values are stored in Institution.ModuleRight and Institution.UserModuleAccess and never change. A controller names its feature with the FeatureAccess attribute; the
     /// section headers 9 Institution and 10 My Account have no controller.
     /// </summary>
@@ -31,10 +31,10 @@ namespace CatholicConnect.Institution.Application.Constants
         /// <summary>The signed-in account's password change (menu "Change Password").</summary>
         ChangePassword = 8,
 
-        /// <summary>The Safe Environment tab of Staff Details (grantable, no sidebar entry; script 685, phase IN5).</summary>
+        /// <summary>The Safe Environment tab of Staff Details (grantable, no sidebar entry; script 740, phase IN5).</summary>
         SafeEnvironment = 11,
 
-        /// <summary>The Licences And Certifications and Catechist Certification tabs of Staff Details (grantable, no sidebar entry; script 685, phase IN5).</summary>
+        /// <summary>The Licences And Certifications and Catechist Certification tabs of Staff Details (grantable, no sidebar entry; script 740, phase IN5).</summary>
         Credentials = 12
     }
 

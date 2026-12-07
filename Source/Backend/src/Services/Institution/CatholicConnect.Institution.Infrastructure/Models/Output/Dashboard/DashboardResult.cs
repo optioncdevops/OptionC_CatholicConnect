@@ -1,7 +1,7 @@
 namespace CatholicConnect.Institution.Infrastructure.Models.Output.Dashboard
 {
     /// <summary>
-    /// The counts of the Dashboard of the Institution portal (Institution.usp_Dashboard_Get, script 669; README section 9).
+    /// The counts of the Dashboard of the Institution portal (Institution.usp_Dashboard_Get, script 730; README section 9).
     /// </summary>
     public class DashboardResult
     {

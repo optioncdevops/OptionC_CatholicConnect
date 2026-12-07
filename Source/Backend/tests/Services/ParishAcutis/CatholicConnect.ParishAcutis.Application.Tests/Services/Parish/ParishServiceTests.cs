@@ -69,6 +69,20 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.Parish
         }
 
         [Fact]
+        public async Task GetParishByIdAsync_WithPastors_ReturnsTheParishPriestAndThePastorNames()
+        {
+            _repository.Parish = new ParishResult { Id = 3, PastorName = "John Priest", PastorNames = "Ann Pastor, Bob Pastor", ClergyCount = 2 };
+
+            var result = await Service().GetParishByIdAsync(3);
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            var parish = Assert.IsType<ParishResult>(result.ResultData);
+            Assert.Equal("John Priest", parish.PastorName);
+            Assert.Equal("Ann Pastor, Bob Pastor", parish.PastorNames);
+            Assert.Equal(2, parish.ClergyCount);
+        }
+
+        [Fact]
         public async Task GetParishByIdAsync_NotFound_ReturnsNotFoundWithNoRecordFound()
         {
             var result = await Service().GetParishByIdAsync(99);
@@ -259,6 +273,31 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.Parish
             Assert.Equal(12, result.ResultData);
             Assert.Equal("Str0ng!Pass", _repository.ReceivedPassword);
             Assert.Null(_repository.ReceivedLogoFileName);
+        }
+
+        [Fact]
+        public async Task AddParishAsync_WithPastors_PassesTheParishPriestAndThePastorsToTheDatabase()
+        {
+            _repository.Outcome = new ParishSaveResult { Result = 12 };
+
+            var result = await Service().AddParishAsync(new ParishDTO { Password = "Str0ng!Pass", PastorId = 9, PastorIds = [13, 14], AssociatePastorIds = [10] });
+
+            Assert.Equal(ErrorCodes.Created, result.StatusCode);
+            Assert.NotNull(_repository.ReceivedAddInput);
+            Assert.Equal(9, _repository.ReceivedAddInput.PastorId);
+            Assert.Equal([13, 14], _repository.ReceivedAddInput.PastorIds);
+            Assert.Equal([10], _repository.ReceivedAddInput.AssociatePastorIds);
+        }
+
+        [Fact]
+        public async Task AddParishAsync_PastorRefused_ReturnsUnprocessableEntityWithTheClergyMessage()
+        {
+            _repository.Outcome = new ParishSaveResult { Result = (int)ParishSaveStatus.InvalidClergy };
+
+            var result = await Service().AddParishAsync(new ParishDTO { Password = "Str0ng!Pass", PastorIds = [13] });
+
+            Assert.Equal(ErrorCodes.UnprocessableEntity, result.StatusCode);
+            Assert.Equal(ParishAcutisMessages.ParishClergyInvalid, result.StatusMessage);
         }
 
         [Fact]

@@ -1,11 +1,11 @@
-import { useMemo, useState } from 'react'
-import { Check, X } from '@app/components/icons/fontAwesome'
+import { useMemo, useState, type ReactNode } from 'react'
+import { Check, Handshake, Mail, X } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { PageHeader, Show, Stack, PagePanel } from '@app/components/layout'
-import { Alert, ConfirmDialog, Icon, Tabs } from '@app/components/ui'
+import { Alert, ButtonNavbar, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
 import { formatPhoneMask } from '@app/utilities/phoneFormat'
@@ -17,9 +17,9 @@ import { isMembershipStatus } from '../validators/Membership.validator'
 
 const PAGE_TITLE = 'Organization Details'
 
-const TABS: { key: MembershipStatus; id: string; label: string }[] = [
-  { key: 'Referred', id: 'tabReferredOrganization', label: 'Referred Organization' },
-  { key: 'Invited', id: 'tabInvitedOrganization', label: 'Invited Organization' },
+const TABS: { key: MembershipStatus; id: string; label: string; icon: ReactNode }[] = [
+  { key: 'Referred', id: 'tabReferredOrganization', label: 'Referred Organization', icon: <Icon as={Handshake} /> },
+  { key: 'Invited', id: 'tabInvitedOrganization', label: 'Invited Organization', icon: <Icon as={Mail} /> },
 ]
 
 /** An answer waiting for its confirmation. */
@@ -75,7 +75,7 @@ export default function OrganizationDetailsPage() {
           { id: 'city', header: 'City', accessorFn: (row: Membership) => row.city || '-', enableSorting: false },
           { id: 'country', header: 'Country', accessorFn: (row: Membership) => row.country || '-', enableSorting: false },
           { id: 'zipCode', header: 'Zip Code', accessorFn: (row: Membership) => row.zipCode || '-', enableSorting: false },
-          { id: 'phone', header: 'Phone Number', accessorFn: (row: Membership) => formatPhoneMask(row.phoneNumber) || row.phoneNumber || '-', enableSorting: false },
+          { id: 'phone', header: 'Phone Number', accessorFn: (row: Membership) => formatPhoneMask(row.phoneNumber) || row.phoneNumber || '-', enableSorting: false, meta: { nowrap: true } },
         ]),
     { id: 'date', header: isInvited ? 'Invited Date' : 'Referred On', accessorFn: (row) => formatDate(row.date) },
     { id: 'referredBy', header: isInvited ? 'Invited By' : 'Referred By', accessorFn: (row) => row.referredBy || '-', enableSorting: false },
@@ -93,7 +93,7 @@ export default function OrganizationDetailsPage() {
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <PagePanel>
-      <Tabs id="tabsOrganizations" items={TABS} value={tab} onChange={handleTab} />
+      <ButtonNavbar id="navOrganizations" ariaLabel="Choose List" items={TABS} value={tab} onChange={handleTab} />
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
@@ -111,9 +111,10 @@ export default function OrganizationDetailsPage() {
         id="dlgAnswerOrganization"
         open={answer !== null}
         title={answer?.accept ? 'Join Organization' : 'Reject Organization'}
-        message={answer?.accept ? 'Do You Want To Join This Organization?' : 'Do You Want To Reject This Organization?'}
+        message={answer?.accept ? 'Are you sure to join this Organization?' : 'Are you sure to reject this Organization?'}
+        recordName={answer?.membership.organizationName}
         confirmLabel={answer?.accept ? 'Join' : 'Reject'}
-        tone={answer?.accept ? 'primary' : 'danger'}
+        tone={answer?.accept ? 'primary' : 'warning'}
         loading={respond.isPending}
         onConfirm={confirmAnswer}
         onCancel={() => { setAnswer(null) }}

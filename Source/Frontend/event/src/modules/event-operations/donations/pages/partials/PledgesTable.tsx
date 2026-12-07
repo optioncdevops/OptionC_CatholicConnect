@@ -11,6 +11,7 @@ import { shortenText } from '@app/utilities/valueConvert'
 import { useDeletePledge, usePledgeList } from '../../hooks/useDonations'
 import type { Pledge } from '../../types/Donation.types'
 import { amountText, pledgeName, toDonationQuery } from '../../utils/donationUtils'
+import { useEventCurrency } from '@modules/event-context'
 
 interface PledgesTableProps {
   /** The event whose pledges are shown. */
@@ -31,6 +32,7 @@ const MESSAGE_PREVIEW_LENGTH = 60
  */
 export function PledgesTable({ eventId, pageTitle, canWrite }: PledgesTableProps) {
   //#region Hooks
+  const currency = useEventCurrency(eventId)
   const remove = useDeletePledge()
   //#endregion
 
@@ -42,7 +44,6 @@ export function PledgesTable({ eventId, pageTitle, canWrite }: PledgesTableProps
 
   //#region Functions
   const canChange = canWrite && data !== undefined && !data.isCompleted && data.isModuleEnabled
-  const currency = data?.currencyCode ?? ''
   //#endregion
 
   //#region Handlers
@@ -104,7 +105,7 @@ export function PledgesTable({ eventId, pageTitle, canWrite }: PledgesTableProps
           id="dlgDeletePledge"
           open={toDelete !== null}
           title="Delete Pledge"
-          message={toDelete ? `The Pledge Of ${pledgeName(toDelete)} Will Be Deleted. This Cannot Be Undone.` : ''}
+          message="Are you sure to delete this Pledge? This cannot be undone."
           confirmLabel="Delete"
           tone="danger"
           loading={remove.isPending}

@@ -137,7 +137,7 @@ try {
         (Call 'DELETE' 'SupportData/DeleteSupportData?supportDataId=1&id=6' $null $tokNo)
     )
     Check 'API-3.2' 'A role WITHOUT the DataAcquisition right gets 403 on every action' (@($no | Where-Object { $_.Status -ne 403 }).Count -eq 0) (($no | ForEach-Object { $_.Status }) -join ' ')
-    Check 'API-3.3' 'The 403 body carries the standard permission message; nothing was created by the refused SaveSupportData' ($no[0].Json.statusMessage -eq 'You Do Not Have Permission To Perform This Action.' -and [int](SqlValue "SELECT COUNT(*) FROM dbo.Role WHERE Name = N'E2E NoRight'") -eq 0) $no[0].Json.statusMessage
+    Check 'API-3.3' 'The 403 body carries the standard permission message; nothing was created by the refused SaveSupportData' ($no[0].Json.statusMessage -eq 'You do not have permission to perform this action.' -and [int](SqlValue "SELECT COUNT(*) FROM dbo.Role WHERE Name = N'E2E NoRight'") -eq 0) $no[0].Json.statusMessage
     $roRead = @((Call 'GET' 'SupportData/GetSupportData?supportDataId=1' $null $tokRO), (Call 'GET' 'SupportData/GetSupportDataById?supportDataId=1&id=6' $null $tokRO), (Call 'GET' 'SupportData/GetCountryOptions' $null $tokRO))
     Check 'API-3.4' 'Read Only can read: GetSupportData, GetSupportDataById, GetCountryOptions answer 200' (@($roRead | Where-Object { $_.Status -ne 200 }).Count -eq 0) (($roRead | ForEach-Object { $_.Status }) -join ' ')
     $roWrite = @((Call 'POST' 'SupportData/SaveSupportData' @{ supportDataId = 1; name = 'E2E ReadOnly' } $tokRO), (Call 'PUT' 'SupportData/UpdateSupportData' @{ supportDataId = 1; id = 6; name = 'E2E ReadOnly' } $tokRO), (Call 'DELETE' 'SupportData/DeleteSupportData?supportDataId=3&id=1' $null $tokRO))
@@ -152,7 +152,7 @@ try {
     $bishop1 = @($n1.Json.resultData.items | Where-Object { $_.id -eq 4 })[0]
     Check 'API-1.1' 'Node 1 (Diocese Role) lists the type 1 and type 0 roles, all read only (IsSystem); ministry (3) and Acutis (4) roles are not listed' ($n1.Status -eq 200 -and $pastor1.isSystem -eq $true -and $bishop1.isSystem -eq $true -and ($n1names -contains 'Bishop') -and ($n1names -contains 'Pastor') -and -not ($n1names -contains 'Director') -and -not ($n1names -contains 'Acutis Admin')) "count=$($n1.Json.resultData.totalCount)"
     Check 'API-1.2' 'Node 2 (Parish Role) lists the type 0 roles but not the diocese-only roles (Bishop, Vicar General)' ($n2.Status -eq 200 -and ($n2names -contains 'Pastor') -and -not ($n2names -contains 'Bishop') -and -not ($n2names -contains 'Vicar General')) "count=$($n2.Json.resultData.totalCount)"
-    Check 'API-1.3' 'The answer is the standard paged envelope (items, totalCount, pageNumber, pageSize) with "Data Retrieved Successfully."' ($null -ne $n1.Json.resultData.totalCount -and $null -ne $n1.Json.resultData.pageNumber -and $null -ne $n1.Json.resultData.pageSize -and $n1.Json.statusMessage -eq 'Data Retrieved Successfully.') ''
+    Check 'API-1.3' 'The answer is the standard paged envelope (items, totalCount, pageNumber, pageSize) with "Data retrieved successfully."' ($null -ne $n1.Json.resultData.totalCount -and $null -ne $n1.Json.resultData.pageNumber -and $null -ne $n1.Json.resultData.pageSize -and $n1.Json.statusMessage -eq 'Data retrieved successfully.') ''
     $n3 = Call 'GET' 'SupportData/GetSupportData?supportDataId=3&pageSize=100&search=United' $null $tokA
     $n3all = Call 'GET' 'SupportData/GetSupportData?supportDataId=3&pageSize=1' $null $tokA
     $us = @($n3.Json.resultData.items | Where-Object { $_.id -eq 1 })[0]
@@ -169,14 +169,14 @@ try {
     $r1 = Call 'POST' 'SupportData/SaveSupportData' @{ supportDataId = 1; name = '  E2E Diocese Role  '; createdBy = 99999; roleType = 3; isSystem = $true } $tokA
     $r1Id = [int]$r1.Json.resultData
     $r1db = (Sql "SELECT RoleType, IsSystem, IsDeleted, ISNULL(CAST(DioceseId AS varchar(10)), 'NULL'), CreatedBy, Name FROM dbo.Role WHERE Id = $r1Id" | Select-Object -First 1) -split '\s{1,}', 6
-    Check 'API-2.1' 'Create a Diocese Role: 201 "Saved Successfully." with the new id; stored as type 1, not system, global, trimmed name, CreatedBy = the signed-in user (forged createdBy / roleType / isSystem in the body ignored)' ($r1.Status -eq 201 -and $r1.Json.statusMessage -eq 'Saved Successfully.' -and $r1Id -gt 0 -and $r1db[0] -eq '1' -and $r1db[1] -eq '0' -and $r1db[3] -eq 'NULL' -and $r1db[4] -eq "$idA" -and $r1db[5] -eq 'E2E Diocese Role') "status=$($r1.Status) id=$r1Id db=$($r1db -join '|')"
+    Check 'API-2.1' 'Create a Diocese Role: 201 "Saved successfully." with the new id; stored as type 1, not system, global, trimmed name, CreatedBy = the signed-in user (forged createdBy / roleType / isSystem in the body ignored)' ($r1.Status -eq 201 -and $r1.Json.statusMessage -eq 'Saved successfully.' -and $r1Id -gt 0 -and $r1db[0] -eq '1' -and $r1db[1] -eq '0' -and $r1db[3] -eq 'NULL' -and $r1db[4] -eq "$idA" -and $r1db[5] -eq 'E2E Diocese Role') "status=$($r1.Status) id=$r1Id db=$($r1db -join '|')"
     $messages.Add($r1.Json.statusMessage)
     $r1get = Call 'GET' "SupportData/GetSupportDataById?supportDataId=1&id=$r1Id" $null $tokA
     Check 'API-2.2' 'GetSupportDataById returns the new role: name, not system, not in use' ($r1get.Status -eq 200 -and $r1get.Json.resultData.name -eq 'E2E Diocese Role' -and $r1get.Json.resultData.isSystem -eq $false -and $r1get.Json.resultData.inUse -eq $false) ''
     $r1up = Call 'PUT' 'SupportData/UpdateSupportData' @{ supportDataId = 1; id = $r1Id; name = 'E2E Diocese Role Renamed' } $tokRW
     $r1upDb = (Sql "SELECT Name, UpdatedBy, CASE WHEN UpdatedAt IS NULL THEN 0 ELSE 1 END, CreatedBy FROM dbo.Role WHERE Id = $r1Id" | Select-Object -First 1)
     $messages.Add($r1up.Json.statusMessage)
-    Check 'API-2.3' 'Rename it as the Read/Write user: 200 "Updated Successfully."; UpdatedBy is that user, UpdatedAt set, CreatedBy unchanged' ($r1up.Status -eq 200 -and $r1up.Json.statusMessage -eq 'Updated Successfully.' -and $r1upDb -match '^E2E Diocese Role Renamed\s+' + $idRW + '\s+1\s+' + $idA) "status=$($r1up.Status) db=$r1upDb"
+    Check 'API-2.3' 'Rename it as the Read/Write user: 200 "Updated successfully."; UpdatedBy is that user, UpdatedAt set, CreatedBy unchanged' ($r1up.Status -eq 200 -and $r1up.Json.statusMessage -eq 'Updated successfully.' -and $r1upDb -match '^E2E Diocese Role Renamed\s+' + $idRW + '\s+1\s+' + $idA) "status=$($r1up.Status) db=$r1upDb"
     $r1dupNode = Call 'POST' 'SupportData/SaveSupportData' @{ supportDataId = 1; name = 'e2e diocese role renamed' } $tokA
     $r1dupSys = Call 'POST' 'SupportData/SaveSupportData' @{ supportDataId = 1; name = 'Pastor' } $tokA
     $messages.Add($r1dupNode.Json.statusMessage)
@@ -196,12 +196,12 @@ try {
     $r1delDb = (Sql "SELECT IsDeleted, UpdatedBy FROM dbo.Role WHERE Id = $r1Id" | Select-Object -First 1) -split '\s+'
     $r1after = Call 'GET' "SupportData/GetSupportDataById?supportDataId=1&id=$r1Id" $null $tokA
     $messages.Add($r1del.Json.statusMessage)
-    Check 'API-2.8' 'Delete a Diocese Role: 200 "Deleted Successfully."; the row is soft deleted by that user; GetSupportDataById then answers 404' ($r1del.Status -eq 200 -and $r1del.Json.statusMessage -eq 'Deleted Successfully.' -and $r1delDb[0] -eq '1' -and $r1delDb[1] -eq "$idRW" -and $r1after.Status -eq 404) "delete=$($r1del.Status) IsDeleted=$($r1delDb[0]) get=$($r1after.Status)"
+    Check 'API-2.8' 'Delete a Diocese Role: 200 "Deleted successfully."; the row is soft deleted by that user; GetSupportDataById then answers 404' ($r1del.Status -eq 200 -and $r1del.Json.statusMessage -eq 'Deleted successfully.' -and $r1delDb[0] -eq '1' -and $r1delDb[1] -eq "$idRW" -and $r1after.Status -eq 404) "delete=$($r1del.Status) IsDeleted=$($r1delDb[0]) get=$($r1after.Status)"
     $r1again = Call 'POST' 'SupportData/SaveSupportData' @{ supportDataId = 1; name = 'E2E Diocese Role Renamed' } $tokA
     Check 'API-2.9' 'The name of a deleted role can be used again (the unique index covers live rows only)' ($r1again.Status -eq 201) "status=$($r1again.Status)"
     $r1delAgain = Call 'DELETE' "SupportData/DeleteSupportData?supportDataId=1&id=$r1Id" $null $tokA
     $messages.Add($r1delAgain.Json.statusMessage)
-    Check 'API-2.10' 'Deleting a role that is already deleted answers 404 "No Record Found." (the legacy always said success)' ($r1delAgain.Status -eq 404 -and $r1delAgain.Json.statusMessage -eq 'No Record Found.') "status=$($r1delAgain.Status)"
+    Check 'API-2.10' 'Deleting a role that is already deleted answers 404 "No record found." (the legacy always said success)' ($r1delAgain.Status -eq 404 -and $r1delAgain.Json.statusMessage -eq 'No record found.') "status=$($r1delAgain.Status)"
     $p1del = Call 'DELETE' "SupportData/DeleteSupportData?supportDataId=2&id=$p1Id" $null $tokA
     Check 'API-2.11' 'Delete a Parish Role: 200' ($p1del.Status -eq 200) "status=$($p1del.Status)"
 
@@ -209,14 +209,14 @@ try {
     $c1 = Call 'POST' 'SupportData/SaveSupportData' @{ supportDataId = 3; name = 'E2E Country One' } $tokA
     $c1Id = [int]$c1.Json.resultData
     $c1db = (Sql "SELECT Name, IsActive, CreatedBy, ISNULL(Code, 'NULL') FROM dbo.Country WHERE Id = $c1Id" | Select-Object -First 1)
-    Check 'API-2.12' 'Create a Country: 201 "Saved Successfully."; stored active with the next free id and CreatedBy = the signed-in user' ($c1.Status -eq 201 -and $c1Id -gt 400 -and $c1db -match "^E2E Country One\s+1\s+$idA\s+NULL") "status=$($c1.Status) id=$c1Id db=$c1db"
+    Check 'API-2.12' 'Create a Country: 201 "Saved successfully."; stored active with the next free id and CreatedBy = the signed-in user' ($c1.Status -eq 201 -and $c1Id -gt 400 -and $c1db -match "^E2E Country One\s+1\s+$idA\s+NULL") "status=$($c1.Status) id=$c1Id db=$c1db"
     $c1dup = Call 'POST' 'SupportData/SaveSupportData' @{ supportDataId = 3; name = 'e2e country one' } $tokA
     $c1dupSeed = Call 'POST' 'SupportData/SaveSupportData' @{ supportDataId = 3; name = 'United States' } $tokA
     $messages.Add($c1dup.Json.statusMessage)
     Check 'API-2.13' 'A duplicate Country name (any case, and a seeded country) answers 409 "Country Already Exists."' ($c1dup.Status -eq 409 -and $c1dup.Json.statusMessage -eq 'Country Already Exists.' -and $c1dupSeed.Status -eq 409) "$($c1dup.Status) $($c1dupSeed.Status)"
     $c1up = Call 'PUT' 'SupportData/UpdateSupportData' @{ supportDataId = 3; id = $c1Id; name = 'E2E Country Uno' } $tokA
     $c1upDb = (Sql "SELECT Name, UpdatedBy FROM dbo.Country WHERE Id = $c1Id" | Select-Object -First 1)
-    Check 'API-2.14' 'Rename a Country: 200 "Updated Successfully."; UpdatedBy set' ($c1up.Status -eq 200 -and $c1up.Json.statusMessage -eq 'Updated Successfully.' -and $c1upDb -match "^E2E Country Uno\s+$idA") "status=$($c1up.Status) db=$c1upDb"
+    Check 'API-2.14' 'Rename a Country: 200 "Updated successfully."; UpdatedBy set' ($c1up.Status -eq 200 -and $c1up.Json.statusMessage -eq 'Updated successfully.' -and $c1upDb -match "^E2E Country Uno\s+$idA") "status=$($c1up.Status) db=$c1upDb"
     $c1upDup = Call 'PUT' 'SupportData/UpdateSupportData' @{ supportDataId = 3; id = $c1Id; name = 'Canada' } $tokA
     $c1upSelf = Call 'PUT' 'SupportData/UpdateSupportData' @{ supportDataId = 3; id = $c1Id; name = 'E2E Country Uno' } $tokA
     Check 'API-2.15' 'Renaming a Country to an existing name answers 409; saving it with its own name unchanged answers 200' ($c1upDup.Status -eq 409 -and $c1upSelf.Status -eq 200) "$($c1upDup.Status) $($c1upSelf.Status)"
@@ -227,7 +227,7 @@ try {
     $s1 = Call 'POST' 'SupportData/SaveSupportData' @{ supportDataId = 4; name = 'E2E State One'; countryId = $c1Id } $tokA
     $s1Id = [int]$s1.Json.resultData
     $s1db = (Sql "SELECT Name, CountryId, IsState, IsActive, CreatedBy FROM dbo.State WHERE Id = $s1Id" | Select-Object -First 1)
-    Check 'API-2.17' 'Create a State in a country: 201 "Saved Successfully."; stored active in that country with CreatedBy = the signed-in user' ($s1.Status -eq 201 -and $s1Id -gt 72 -and $s1db -match "^E2E State One\s+$c1Id\s+1\s+1\s+$idA") "status=$($s1.Status) id=$s1Id db=$s1db"
+    Check 'API-2.17' 'Create a State in a country: 201 "Saved successfully."; stored active in that country with CreatedBy = the signed-in user' ($s1.Status -eq 201 -and $s1Id -gt 72 -and $s1db -match "^E2E State One\s+$c1Id\s+1\s+1\s+$idA") "status=$($s1.Status) id=$s1Id db=$s1db"
     $s1dup = Call 'POST' 'SupportData/SaveSupportData' @{ supportDataId = 4; name = 'e2e state one'; countryId = $c1Id } $tokA
     $messages.Add($s1dup.Json.statusMessage)
     Check 'API-2.18' 'A duplicate State name in the same country answers 409 "State Already Exists In This Country."' ($s1dup.Status -eq 409 -and $s1dup.Json.statusMessage -eq 'State Already Exists In This Country.') "status=$($s1dup.Status)"
@@ -251,9 +251,9 @@ try {
     $sNoCountry = Call 'POST' 'SupportData/SaveSupportData' @{ supportDataId = 4; name = 'E2E State NoCountry' } $tokA
     Check 'API-2.24' 'A State without a country answers 400 "Country Is Required For A State." (the legacy accepted CountryID 0)' ($sNoCountry.Status -eq 400 -and $sNoCountry.Raw -match 'Country Is Required For A State\.') "status=$($sNoCountry.Status)"
     $sDel = Call 'DELETE' "SupportData/DeleteSupportData?supportDataId=4&id=$s2Id" $null $tokA
-    Check 'API-2.25' 'Delete a State that is not in use: 200 "Deleted Successfully."; the row is gone' ($sDel.Status -eq 200 -and $sDel.Json.statusMessage -eq 'Deleted Successfully.' -and [int](SqlValue "SELECT COUNT(*) FROM dbo.State WHERE Id = $s2Id") -eq 0) "status=$($sDel.Status)"
+    Check 'API-2.25' 'Delete a State that is not in use: 200 "Deleted successfully."; the row is gone' ($sDel.Status -eq 200 -and $sDel.Json.statusMessage -eq 'Deleted successfully.' -and [int](SqlValue "SELECT COUNT(*) FROM dbo.State WHERE Id = $s2Id") -eq 0) "status=$($sDel.Status)"
     $sDelAgain = Call 'DELETE' "SupportData/DeleteSupportData?supportDataId=4&id=$s2Id" $null $tokA
-    Check 'API-2.26' 'Deleting an unknown State answers 404 "No Record Found."' ($sDelAgain.Status -eq 404 -and $sDelAgain.Json.statusMessage -eq 'No Record Found.') "status=$($sDelAgain.Status)"
+    Check 'API-2.26' 'Deleting an unknown State answers 404 "No record found."' ($sDelAgain.Status -eq 404 -and $sDelAgain.Json.statusMessage -eq 'No record found.') "status=$($sDelAgain.Status)"
     $c2Del = Call 'DELETE' "SupportData/DeleteSupportData?supportDataId=3&id=$c2Id" $null $tokA
     Check 'API-2.27' 'Delete a Country with no states and no references: 200; the row is gone and the name can be created again' ($c2Del.Status -eq 200 -and [int](SqlValue "SELECT COUNT(*) FROM dbo.Country WHERE Id = $c2Id") -eq 0 -and (Call 'POST' 'SupportData/SaveSupportData' @{ supportDataId = 3; name = 'E2E Country Two' } $tokA).Status -eq 201) "status=$($c2Del.Status)"
 
@@ -329,7 +329,7 @@ try {
     $pd1 = Call 'DELETE' "SupportData/DeleteSupportData?supportDataId=2&id=$pRoleId" $null $tokA
     $pRoleRow = SqlValue "SELECT Name + '/' + CAST(IsDeleted AS varchar(2)) FROM dbo.Role WHERE Id = $pRoleId"
     foreach ($x in @($pg1, $pu1, $pd1)) { $messages.Add($x.Json.statusMessage) }
-    Check 'API-9.1' 'A role a PARISH added in the Parish portal (RoleType 2 with a ParishId) is not listed in the Parish Role or the Diocese Role node, is not found by id, and can be neither renamed nor deleted from the Acutis screen (404 "No Record Found."): the row is untouched' (@($pl1.Json.resultData.items).Count -eq 0 -and $pl1.Json.resultData.totalCount -eq 0 -and @($pl2.Json.resultData.items).Count -eq 0 -and $pg1.Status -eq 404 -and $pu1.Status -eq 404 -and $pd1.Status -eq 404 -and $pRoleRow -eq 'E2E Parish Added Role/0') "list=$(@($pl1.Json.resultData.items).Count)/$($pl1.Json.resultData.totalCount) byId=$($pg1.Status) rename=$($pu1.Status) delete=$($pd1.Status) row=$pRoleRow"
+    Check 'API-9.1' 'A role a PARISH added in the Parish portal (RoleType 2 with a ParishId) is not listed in the Parish Role or the Diocese Role node, is not found by id, and can be neither renamed nor deleted from the Acutis screen (404 "No record found."): the row is untouched' (@($pl1.Json.resultData.items).Count -eq 0 -and $pl1.Json.resultData.totalCount -eq 0 -and @($pl2.Json.resultData.items).Count -eq 0 -and $pg1.Status -eq 404 -and $pu1.Status -eq 404 -and $pd1.Status -eq 404 -and $pRoleRow -eq 'E2E Parish Added Role/0') "list=$(@($pl1.Json.resultData.items).Count)/$($pl1.Json.resultData.totalCount) byId=$($pg1.Status) rename=$($pu1.Status) delete=$($pd1.Status) row=$pRoleRow"
     $pn = Call 'POST' 'SupportData/SaveSupportData' @{ supportDataId = 2; name = 'E2E Parish Added Role' } $tokA
     $pnId = [int]$pn.Json.resultData
     Check 'API-9.2' 'The name of a parish role no longer blocks a global role of the same name: the Acutis screen creates it (201) and the parish role is still there' ($pn.Status -eq 201 -and $pnId -gt 0 -and $pnId -ne $pRoleId -and [int](SqlValue "SELECT COUNT(*) FROM dbo.Role WHERE Name = N'E2E Parish Added Role' AND IsDeleted = 0") -eq 2 -and (SqlValue "SELECT ISNULL(CAST(ParishId AS varchar(10)), 'NULL') FROM dbo.Role WHERE Id = $pnId") -eq 'NULL') "status=$($pn.Status) new=$pnId"
@@ -405,7 +405,7 @@ try {
     $keyBad = @((Call 'GET' 'SupportData/GetSupportDataById?supportDataId=9&id=1' $null $tokA), (Call 'GET' 'SupportData/GetSupportDataById?supportDataId=1&id=0' $null $tokA), (Call 'DELETE' 'SupportData/DeleteSupportData?supportDataId=0&id=1' $null $tokA), (Call 'DELETE' 'SupportData/DeleteSupportData?supportDataId=1' $null $tokA), (Call 'PUT' 'SupportData/UpdateSupportData' @{ supportDataId = 1; id = 0; name = 'E2E X' } $tokA), (Call 'GET' 'SupportData/GetSupportData?supportDataId=7' $null $tokA), (Call 'GET' 'SupportData/GetSupportData' $null $tokA))
     Check 'API-6.3' 'A bad node or identifier in GetSupportDataById, DeleteSupportData, UpdateSupportData and GetSupportData answers 400' (@($keyBad | Where-Object { $_.Status -ne 400 }).Count -eq 0) (($keyBad | ForEach-Object { $_.Status }) -join ' ')
     $nf = @((Call 'GET' 'SupportData/GetSupportDataById?supportDataId=3&id=999999' $null $tokA), (Call 'GET' 'SupportData/GetSupportDataById?supportDataId=4&id=999999' $null $tokA), (Call 'PUT' 'SupportData/UpdateSupportData' @{ supportDataId = 3; id = 999999; name = 'E2E X' } $tokA), (Call 'PUT' 'SupportData/UpdateSupportData' @{ supportDataId = 4; id = 999999; name = 'E2E X'; countryId = 1 } $tokA), (Call 'PUT' 'SupportData/UpdateSupportData' @{ supportDataId = 1; id = 999999; name = 'E2E X' } $tokA), (Call 'DELETE' 'SupportData/DeleteSupportData?supportDataId=1&id=999999' $null $tokA), (Call 'DELETE' 'SupportData/DeleteSupportData?supportDataId=3&id=999999' $null $tokA))
-    Check 'API-6.4' 'An unknown id answers 404 "No Record Found." on get, update and delete of every node' (@($nf | Where-Object { $_.Status -ne 404 }).Count -eq 0 -and $nf[2].Json.statusMessage -eq 'No Record Found.') (($nf | ForEach-Object { $_.Status }) -join ' ')
+    Check 'API-6.4' 'An unknown id answers 404 "No record found." on get, update and delete of every node' (@($nf | Where-Object { $_.Status -ne 404 }).Count -eq 0 -and $nf[2].Json.statusMessage -eq 'No record found.') (($nf | ForEach-Object { $_.Status }) -join ' ')
 
     # ===================== Paging, sort, search (API-7) =====================
     foreach ($i in 1..5) { Call 'POST' 'SupportData/SaveSupportData' @{ supportDataId = 1; name = "E2E Page $i" } $tokA | Out-Null }

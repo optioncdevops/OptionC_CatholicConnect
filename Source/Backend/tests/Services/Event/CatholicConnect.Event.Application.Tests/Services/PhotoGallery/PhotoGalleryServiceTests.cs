@@ -173,7 +173,7 @@ namespace CatholicConnect.Event.Application.Tests.Services.PhotoGallery
         }
 
         [Fact]
-        public async Task UploadPhotosAsync_FileSaveFails_RemovesTheRowAndReturnsInternalServerError()
+        public async Task UploadPhotosAsync_FileSaveFails_RemovesTheRowAndNamesTheCause()
         {
             _repository.AddOutcomes.Clear();
             _repository.AddOutcomes.Add(new ContentSaveResult { Result = 31 });
@@ -182,9 +182,23 @@ namespace CatholicConnect.Event.Application.Tests.Services.PhotoGallery
             var result = await Service().UploadPhotosAsync(3, new EventPhotosDTO { Files = [File("a.png")] });
 
             Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
-            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+            Assert.Equal(EventMessages.PhotoSaveFailed, result.StatusMessage);
             Assert.Equal([nameof(IPhotoGalleryRepository.AddPhotoAsync), nameof(IPhotoGalleryRepository.DeletePhotoAsync)], _repository.CallNames);
             Assert.Equal(31, _repository.ReceivedId);
+        }
+
+        [Fact]
+        public async Task UploadPhotosAsync_StorageNotConfigured_RemovesTheRowAndSaysSo()
+        {
+            _repository.AddOutcomes.Clear();
+            _repository.AddOutcomes.Add(new ContentSaveResult { Result = 31 });
+            _files.SaveThrowsNotConfigured = true;
+
+            var result = await Service().UploadPhotosAsync(3, new EventPhotosDTO { Files = [File("a.png")] });
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(EventMessages.PhotoStorageNotConfigured, result.StatusMessage);
+            Assert.Equal([nameof(IPhotoGalleryRepository.AddPhotoAsync), nameof(IPhotoGalleryRepository.DeletePhotoAsync)], _repository.CallNames);
         }
 
         [Fact]

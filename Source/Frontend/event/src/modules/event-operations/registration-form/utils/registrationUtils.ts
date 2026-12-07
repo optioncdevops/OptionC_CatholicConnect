@@ -13,7 +13,7 @@ import type {
   RegistrationSettingsFormValues,
   RegistrationSettingsInput,
 } from '../types/Registration.types'
-import { REGISTRATION_INPUT_TYPES, REGISTRATION_OPTION_SEPARATOR, needsOptions } from '../validators/Registration.validator'
+import { REGISTRATION_FIELD_LIMITS, REGISTRATION_INPUT_TYPES, REGISTRATION_OPTION_SEPARATOR, needsOptions } from '../validators/Registration.validator'
 import { eventPickLabel } from '@modules/event-context'
 
 /** The page size of the server search of the event picker. */
@@ -54,7 +54,7 @@ export const emptyQuestion = (): RegistrationQuestionFormValues => ({ questionId
 
 /** Fills the form editor from the API form (the questions in their order). */
 export const toFormValues = (form: RegistrationForm): RegistrationFormValues => ({
-  title: form.title ?? '',
+  title: (form.title ?? '').trim() !== '' ? (form.title ?? '') : form.eventName.slice(0, REGISTRATION_FIELD_LIMITS.title),
   description: form.description ?? '',
   questions: form.questions.map((question) => ({
     questionId: question.id,
@@ -93,14 +93,12 @@ export const toSettingsFormValues = (settings: RegistrationSettings): Registrati
 })
 
 /**
- * The registration period offered when registration is switched on and no dates were entered: from today until the event starts (until the event ends
- * when it has started already); never later than the end of the event, so the organiser only changes it when needed.
+ * The registration period offered when registration is switched on and no dates were entered: from today until the event starts (registration happens before the event; for an event that
+ * has started already, the day it started), so the organiser only changes it when needed.
  */
-export const defaultRegistrationPeriod = (settings: Pick<RegistrationSettings, 'eventStartDate' | 'eventEndDate'>, today: string = todayIsoDate()): { startDate: string; endDate: string } => {
-  const lastDay = settings.eventEndDate
-  const startDate = today > lastDay ? lastDay : today
-  const endDate = settings.eventStartDate >= startDate ? settings.eventStartDate : lastDay
-  return { startDate, endDate }
+export const defaultRegistrationPeriod = (settings: Pick<RegistrationSettings, 'eventStartDate'>, today: string = todayIsoDate()): { startDate: string; endDate: string } => {
+  const startDate = today > settings.eventStartDate ? settings.eventStartDate : today
+  return { startDate, endDate: settings.eventStartDate }
 }
 
 /** The body of a save of the settings: the dates only when registration is on (the API clears them when it is off). */

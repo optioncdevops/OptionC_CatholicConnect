@@ -2,7 +2,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.WorshipPlanner
 {
     /// <summary>
     /// Tests for <see cref="WorshipTemplateService"/>: the templates list passes the query on to the templates read (the default templatedAt sort is the
-    /// repository's), the remove answers "Deleted Successfully." or the refusal MapRefusal gives (404 NotFound, a failed save otherwise), a non-positive id answers
+    /// repository's), the remove answers "Deleted successfully." or the refusal MapRefusal gives (404 NotFound, a failed save otherwise), a non-positive id answers
     /// NotFound without a database call, the unauthenticated refusal without a database call, the logged exception paths with the context's parish and user,
     /// the null query and the repository that takes the user and the parish from the context.
     /// </summary>
@@ -62,7 +62,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.WorshipPlanner
             Assert.Equal("templatedAt", WorshipPlannerLimits.SortByTemplatedAt);
         }
 
-        /// <summary>A done remove answers Success with "Deleted Successfully." and passes the identifier.</summary>
+        /// <summary>A done remove answers Success with "Deleted successfully." and passes the identifier.</summary>
         /// <returns>A task.</returns>
         [Fact]
         public async Task RemoveTemplateAsync_Done_ReturnsDeletedAndPassesTheId()
@@ -71,7 +71,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.WorshipPlanner
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(ErrorMessages.DeleteSuccess, result.StatusMessage);
-            Assert.Equal("Deleted Successfully.", result.StatusMessage);
+            Assert.Equal("Deleted successfully.", result.StatusMessage);
             Assert.Null(result.ResultData);
             Assert.Equal(6, _repository.ReceivedArgument);
             Assert.Equal([nameof(IWorshipServiceRepository.RemoveTemplateAsync)], _repository.Calls);

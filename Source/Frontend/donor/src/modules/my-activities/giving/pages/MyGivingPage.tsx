@@ -1,8 +1,9 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useState, type ReactNode } from 'react'
+import { Repeat, Wallet } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
-import { NativeSelect, RadioGroup } from '@app/components/form'
+import { RadioGroup, Select, toFlatOptions } from '@app/components/formControls'
 import { FilterBar, PageHeader, Show, Stack, PagePanel } from '@app/components/layout'
-import { Tabs } from '@app/components/ui'
+import { ButtonNavbar, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import type { MyGivingFilterValues, RecurringGiving } from '../types/Giving.types'
 import {
@@ -17,9 +18,9 @@ const PAGE_TITLE = 'My Giving'
 
 type GivingTab = 'single' | 'recurring'
 
-const TABS: { key: GivingTab; id: string; label: string }[] = [
-  { key: 'single', id: 'tabSingleTransaction', label: 'Single Transaction' },
-  { key: 'recurring', id: 'tabRecurringTransaction', label: 'Recurring Transaction' },
+const TABS: { key: GivingTab; id: string; label: string; icon: ReactNode }[] = [
+  { key: 'single', id: 'tabSingleTransaction', label: 'Single Transaction', icon: <Icon as={Wallet} /> },
+  { key: 'recurring', id: 'tabRecurringTransaction', label: 'Recurring Transaction', icon: <Icon as={Repeat} /> },
 ]
 
 /**
@@ -63,42 +64,44 @@ export default function MyGivingPage() {
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <PagePanel>
-      <Tabs id="tabsMyGiving" items={TABS} value={tab} onChange={setTab} />
+      <ButtonNavbar id="navMyGiving" ariaLabel="Choose Transaction Type" items={TABS} value={tab} onChange={setTab} />
       <FilterBar>
         <RadioGroup
-          id="rdoDonorType"
-          name="donorType"
-          legend="Donor Type"
-          inline
-          options={[...DONOR_TYPE_OPTIONS]}
+          name="rdoDonorType"
+          label="Donor Type"
+          direction="horizontal"
+          options={toFlatOptions(DONOR_TYPE_OPTIONS)}
           value={filter.donorTypeId}
-          onChange={(donorTypeId) => { setFilter((current) => ({ ...current, donorTypeId })) }}
+          onValueChange={(donorTypeId) => { setFilter((current) => ({ ...current, donorTypeId })) }}
         />
         <Show when={tab === 'single'}>
-          <NativeSelect
+          <Select
             id="filterIsOnlineDonation"
             label="Is Online Donation"
             placeholder="All"
-            options={[...ONLINE_FILTER_OPTIONS]}
+            options={ONLINE_FILTER_OPTIONS}
+            searchable={false}
             value={filter.isOnline}
-            onChange={(e) => { handleOnline(e.target.value) }}
+            onChange={(value) => { handleOnline(value ?? '') }}
           />
-          <NativeSelect
+          <Select
             id="filterDonationType"
             label="Donation Type"
             placeholder="All"
             options={donationTypeOptions(filter.isOnline)}
+            searchable={false}
             value={filter.donationTypeId}
-            onChange={(e) => { handleDonationType(e.target.value) }}
+            onChange={(value) => { handleDonationType(value ?? '') }}
           />
-          <NativeSelect
+          <Select
             id="filterPaymentStatus"
             label="Payment Status"
             placeholder="All"
-            options={[...STATUS_GROUP_OPTIONS]}
+            options={STATUS_GROUP_OPTIONS}
+            searchable={false}
             disabled={!statusEnabled}
             value={filter.statusGroupId}
-            onChange={(e) => { setFilter((current) => ({ ...current, statusGroupId: e.target.value })) }}
+            onChange={(value) => { setFilter((current) => ({ ...current, statusGroupId: value ?? '' })) }}
           />
         </Show>
       </FilterBar>

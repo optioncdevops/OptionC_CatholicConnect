@@ -1,7 +1,7 @@
 import type { PageQuery } from '@app/api/unwrapEnvelope'
 
-/** The nine editable lists of Event support data (`nodeId`): 1 Location, 2 Category, 3 Event Type, 4 Status, 5 Offer Type, 6 Payment Type, 7 Task Category, 8 Ticket Type, 9 Budget Category. */
-export type SupportDataNodeId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9
+/** The eleven editable lists of Event support data (`nodeId`): 1 Location, 2 Category, 3 Event Type, 4 Status, 5 Offer Type, 6 Payment Type, 7 Task Category, 8 Ticket Type, 9 Budget Category, 10 Sponsorship Type, 11 Contact Category. */
+export type SupportDataNodeId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11
 
 /**
  * One editable list: its id for the API, the page title (plural, also the toast title), the singular label (the "Add" button, the dialog and the
@@ -10,6 +10,8 @@ export type SupportDataNodeId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9
 export interface SupportDataNode {
   id: SupportDataNodeId
   title: string
+  /** The page heading when it says more than the title (Offer Types: what the two values are); the title stays the toast and file name. */
+  heading?: string
   label: string
   namePlaceholder: string
   routePath: string

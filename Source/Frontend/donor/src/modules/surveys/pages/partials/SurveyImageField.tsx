@@ -1,5 +1,5 @@
-import { FileUpload } from '@app/components/form'
-import { Grid, Show } from '@app/components/layout'
+import { FileDropzone, ImageUploadPanel } from '@app/components/formControls'
+import { Show } from '@app/components/layout'
 import { ImagePreview } from '@app/components/ui'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { SurveyImageTile } from '../../components/SurveyImageTile'
@@ -28,19 +28,25 @@ export function SurveyImageField({ surveyId, hasImage, files, onChange, error, d
 
   //#region Render
   return (
-    <Grid cols={2}>
-      <Show
-        when={chosen}
-        fallback={surveyId > 0
-          ? <SurveyImageTile surveyId={surveyId} hasImage={hasImage} caption="Survey Image" idSuffix="Saved" />
-          : <ImagePreview id="imgSurveyPreview" alt="No Image Available" caption="Survey Image" />}
-      >
-        <ImagePreview id="imgSurveyPreview" src={previewUrl} alt={chosen?.name ?? 'Survey Image'} />
-      </Show>
+    <ImageUploadPanel
+      preview={(
+        <>
+          <Show when={chosen}>
+            <ImagePreview id="imgSurveyPreview" src={previewUrl} alt={chosen?.name ?? 'Survey image'} caption="Selected image preview" aspect="square" fit="contain" />
+          </Show>
+          <Show when={!chosen && surveyId > 0 && hasImage}>
+            <SurveyImageTile surveyId={surveyId} hasImage={hasImage} caption="Current survey image" idSuffix="Saved" aspect="square" fit="contain" />
+          </Show>
+          <Show when={!chosen && !(surveyId > 0 && hasImage)}>
+            <ImagePreview id="imgSurveyPreview" alt="No survey image" caption="Survey image preview" aspect="square" fit="contain" />
+          </Show>
+        </>
+      )}
+    >
       <Show when={!disabled}>
-        <FileUpload id="fileSurveyImage" label="Survey Image" value={files} onChange={onChange} extensions={SURVEY_FILE_LIMITS.extensions} maxSizeMb={SURVEY_FILE_LIMITS.maxSizeMb} error={error} />
+        <FileDropzone id="fileSurveyImage" label="Survey image (optional)" hint="PNG, JPG, or GIF · Up to 1 MB" value={files} onChange={onChange} extensions={SURVEY_FILE_LIMITS.extensions} maxSizeMb={SURVEY_FILE_LIMITS.maxSizeMb} error={error} tall />
       </Show>
-    </Grid>
+    </ImageUploadPanel>
   )
   //#endregion
 }

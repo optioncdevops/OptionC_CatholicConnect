@@ -56,7 +56,7 @@ namespace CatholicConnect.Event.API.Tests.Validators.InKindItem
         }
 
         [Theory]
-        [InlineData(0)]
+        [InlineData(1)]
         [InlineData(99999)]
         public void Item_RequiredQuantityInRange_IsValid(int quantity)
         {
@@ -67,6 +67,7 @@ namespace CatholicConnect.Event.API.Tests.Validators.InKindItem
         }
 
         [Theory]
+        [InlineData(0)]
         [InlineData(-1)]
         [InlineData(100000)]
         public void Item_RequiredQuantityOutOfRange_FailsWithQuantityInvalid(int quantity)

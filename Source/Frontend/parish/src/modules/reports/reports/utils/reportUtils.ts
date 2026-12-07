@@ -1,5 +1,6 @@
 import type { Datum } from '@app/components/charts'
 import type { TableState } from '@app/components/dataTable'
+import type { FieldOption } from '@app/components/formControls'
 import type { LabelSheetItem, PrintableTableColumn } from '@app/components/ui'
 import { formatDate, formatDateTime, monthEndIsoDate, monthName, monthStartIsoDate, shiftIsoDate, todayIsoDate } from '@app/utilities/dateFormat'
 import { emptyToUndefined, intToText, joinFilled, toNumberOrUndefined, toPositiveInt } from '@app/utilities/valueConvert'
@@ -43,6 +44,7 @@ import type {
   ReportRangeQuery,
   ReportRequest,
   SacramentReportRowBase,
+  CertificateTemplateOption,
 } from '../types/Report.types'
 import { REPORT_CHOICES } from '../validators/Report.validator'
 
@@ -66,7 +68,7 @@ export const REPORT_PATHS = Object.freeze({
   massRequests: '/mass-request-report',
   print: '/report-print',
   baptismCertificate: '/baptism-report-certificate',
-  eucharistCertificate: '/eucharist-report-certificate',
+  holyCommunionCertificate: '/holy-communion-report-certificate',
   confirmationCertificate: '/confirmation-report-certificate',
   matrimonyCertificate: '/matrimony-report-certificate',
 } as const)
@@ -520,18 +522,38 @@ export const MASS_REQUEST_PRINT_COLUMNS: PrintableTableColumn<MassRequestReportR
  */
 export const REPORT_VIEWER = Object.freeze({
   baptismCertificate: 'BaptismCertificate',
-  eucharistCertificate: 'EucharistCertificate',
+  holyCommunionCertificate: 'HolyCommunionCertificate',
   confirmationCertificate: 'ConfirmationCertificate',
   matrimonyCertificate: 'MatrimonyCertificate',
   idParameter: 'id',
+  templateParameter: 'template',
 } as const)
 
-/** The name of a sacrament certificate report of the Report API (`REPORT_VIEWER`, without the id parameter). */
-export type CertificateReportName = Exclude<(typeof REPORT_VIEWER)[keyof typeof REPORT_VIEWER], typeof REPORT_VIEWER.idParameter>
+/** The name of a sacrament certificate report of the Report API (`REPORT_VIEWER`, without the parameter names). */
+export type CertificateReportName = Exclude<(typeof REPORT_VIEWER)[keyof typeof REPORT_VIEWER], typeof REPORT_VIEWER.idParameter | typeof REPORT_VIEWER.templateParameter>
 
-/** The report URL of a sacrament certificate of one entry (`ConfirmationCertificate?id=7`). */
-export const toCertificateReportUrl = (reportName: CertificateReportName, id: number): string =>
-  `${reportName}?${new URLSearchParams({ [REPORT_VIEWER.idParameter]: intToText(id) }).toString()}`
+/** The sacrament of each certificate report (Parish API `CertificateSacrament`), to find the parish's template for it (Report Settings). */
+const CERTIFICATE_SACRAMENT: Readonly<Record<CertificateReportName, number>> = Object.freeze({
+  [REPORT_VIEWER.baptismCertificate]: 1,
+  [REPORT_VIEWER.holyCommunionCertificate]: 2,
+  [REPORT_VIEWER.confirmationCertificate]: 3,
+  [REPORT_VIEWER.matrimonyCertificate]: 4,
+})
+
+/** The templates this certificate can be printed with (built-in and the parish's own, Report Settings), as the choices of the page's Template select (the code is the value). */
+export const certificateTemplateChoices = (templates: readonly CertificateTemplateOption[] | undefined, reportName: CertificateReportName): FieldOption[] =>
+  (templates ?? []).filter((template) => template.sacramentType === CERTIFICATE_SACRAMENT[reportName]).map((template) => ({ value: template.code, label: template.name }))
+
+/** The template code the parish prints this certificate with by default (Report Settings), or `undefined` when it is not known (the Report API then uses its standard layout). */
+export const defaultCertificateTemplateCode = (templates: readonly CertificateTemplateOption[] | undefined, reportName: CertificateReportName): string | undefined =>
+  templates?.find((template) => template.sacramentType === CERTIFICATE_SACRAMENT[reportName] && template.isSelected)?.code
+
+/** The report URL of a sacrament certificate of one entry in the parish's template (`ConfirmationCertificate?id=7&template=Standard`); without a template, only the id. */
+export const toCertificateReportUrl = (reportName: CertificateReportName, id: number, template?: string): string => {
+  const parameters = new URLSearchParams({ [REPORT_VIEWER.idParameter]: intToText(id) })
+  if (template) parameters.set(REPORT_VIEWER.templateParameter, template)
+  return `${reportName}?${parameters.toString()}`
+}
 
 /** The entry id the certificate page received in `location.state` (`{ id }`), or `undefined` when the state is missing or holds no positive id. */
 export const certificateIdFromState = (state: unknown): number | undefined => {

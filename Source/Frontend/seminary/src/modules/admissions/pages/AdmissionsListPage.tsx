@@ -1,16 +1,26 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
-import { Eye, FileText, Plus, Send } from '@app/components/icons/fontAwesome'
+import { AlertTriangle, ArrowLeft, CheckCircle2, Eye, FileText, List, Plus, Send, UserCheck, UserPlus } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, Icon, Tabs, Tooltip } from '@app/components/ui'
+import { Alert, Badge, Button, ButtonNavbar, Icon, Tooltip } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { intToText } from '@app/utilities/valueConvert'
 import { useApplications } from '../hooks/useAdmissions'
 import type { AdmissionsTab, ApplicationRow } from '../types/Admissions.types'
 import { ADMISSIONS_PATHS, ADMISSIONS_TABS, STATUS_TONE, countOfTab, rowsOfTab } from '../utils/admissionsUtils'
+
+/** The icon at the end of each status button. */
+const ADMISSION_TAB_ICONS: Record<string, ReactNode> = {
+  All: <Icon as={List} />,
+  New: <Icon as={UserPlus} />,
+  'Missing Items': <Icon as={AlertTriangle} />,
+  Ready: <Icon as={CheckCircle2} />,
+  Accepted: <Icon as={UserCheck} />,
+  Returned: <Icon as={ArrowLeft} />,
+}
 
 const PAGE_TITLE = 'Admissions'
 
@@ -82,12 +92,12 @@ export default function AdmissionsListPage() {
         title={PAGE_TITLE}
         actions={<Button id="btnAddApplication" startIcon={<Icon as={Plus} />} onClick={() => { void navigate(ADMISSIONS_PATHS.add) }}>Add Application</Button>}
       />
-      <Tabs
-        id="tabsAdmissions"
+      <ButtonNavbar
+        id="navAdmissions"
+        ariaLabel="Choose Status"
         value={tab}
         onChange={setTab}
-        wrap
-        items={ADMISSIONS_TABS.map((item) => ({ key: item, id: `tab${item.replace(' ', '')}`, label: item, badge: <Badge tone={item === 'All' ? 'neutral' : STATUS_TONE[item]}>{intToText(countOfTab(data, item))}</Badge> }))}
+        items={ADMISSIONS_TABS.map((item) => ({ key: item, id: `tab${item.replace(' ', '')}`, label: <>{item}<Badge tone={item === 'All' ? 'neutral' : STATUS_TONE[item]}>{intToText(countOfTab(data, item))}</Badge></>, icon: ADMISSION_TAB_ICONS[item] }))}
       />
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>

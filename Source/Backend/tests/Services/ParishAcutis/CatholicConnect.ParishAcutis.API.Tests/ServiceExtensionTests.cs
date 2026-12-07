@@ -39,7 +39,8 @@ namespace CatholicConnect.ParishAcutis.API.Tests
             {
                 ["ConnectionStrings:" + Constant.DBConnectionName.EdConnString] = SomeConnection,
                 ["EventDonorCfrSync:BaseUrl"] = "https://cfr.example.test",
-                ["EventDonorCfrSync:ClientId"] = "eventdonor-client",
+                ["EventDonorCfrSync:Event:ClientId"] = "event-client",
+                ["EventDonorCfrSync:Donor:ClientId"] = "donor-client",
                 ["CfrSync:BaseUrl"] = "https://other.example.test"
             }).Build();
             var services = new ServiceCollection();
@@ -52,9 +53,46 @@ namespace CatholicConnect.ParishAcutis.API.Tests
 
             Assert.IsType<CatholicConnect.EDCommon.Application.Services.CfrSync.CfrSyncService>(scope.ServiceProvider.GetRequiredService<EdICfrSyncService>());
             Assert.IsType<CatholicConnect.EDCommon.Infrastructure.Repositories.CfrSync.CfrSyncRepository>(scope.ServiceProvider.GetRequiredService<EdICfrSyncRepository>());
-            var setting = provider.GetRequiredService<IOptions<CatholicConnect.Unified.CfrSync.CfrSyncSetting>>().Value;
+            var setting = provider.GetRequiredService<IOptions<EdCfrSyncSetting>>().Value;
             Assert.Equal("https://cfr.example.test", setting.BaseUrl.TrimEnd('/'));
-            Assert.Equal("eventdonor-client", setting.ClientId);
+            Assert.Equal(("event-client", "donor-client"), (setting.Event.ClientId, setting.Donor.ClientId));
+        }
+
+        [Fact]
+        public void AddDIServicesSetup_RegistersTheSharedFileHandlerUnderItsKey()
+        {
+            var services = new ServiceCollection();
+
+            services.AddDIServicesSetup(BuildConfiguration([]));
+
+            var shared = Assert.Single(services, descriptor => descriptor.ServiceType == typeof(IFileHandlerService) && descriptor.IsKeyedService);
+            Assert.Equal(FilePortalFolder.DPCommonFileHandlerKey, shared.ServiceKey);
+            Assert.Equal(ServiceLifetime.Scoped, shared.Lifetime);
+        }
+
+        [Fact]
+        public void AddDIServicesSetup_DioceseAndParishServices_ResolveWithTheSharedFileHandler()
+        {
+            var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["ConnectionStrings:" + Constant.DBConnectionName.ConnString] = SomeConnection,
+                ["ConnectionStrings:" + Constant.DBConnectionName.EdConnString] = SomeConnection,
+                ["ApplicationFilePath:Doc_BasePath"] = "D:\\CatholicConnectData\\"
+            }).Build();
+            var services = new ServiceCollection();
+            services.AddLogging();
+            services.AddSingleton<IConfiguration>(configuration);
+            services.AddScoped<UserContextData>();
+            services.AddDIServicesSetup(configuration);
+            using var provider = services.BuildServiceProvider();
+            using var scope = provider.CreateScope();
+
+            Assert.NotNull(scope.ServiceProvider.GetRequiredService<IDioceseService>());
+            Assert.NotNull(scope.ServiceProvider.GetRequiredService<IParishService>());
+            Assert.IsType<FileHandlerService>(scope.ServiceProvider.GetRequiredKeyedService<IFileHandlerService>(FilePortalFolder.DPCommonFileHandlerKey));
+            var setting = provider.GetRequiredService<IOptions<ApplicationFilePathSetting>>().Value;
+            Assert.Equal("D:\\CatholicConnectData\\", setting.DocBasePath);
+            Assert.Equal(FilePortalFolder.ParishAcutis, setting.PortalFolder);
         }
 
         [Fact]

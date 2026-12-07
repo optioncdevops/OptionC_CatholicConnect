@@ -3,6 +3,7 @@ global using System.Text;
 
 global using Microsoft.AspNetCore.Http;
 global using Microsoft.Extensions.Logging.Abstractions;
+global using Microsoft.Extensions.Hosting.Internal;
 global using Microsoft.Extensions.Options;
 
 global using CatholicConnect.Event.Application.Constants;
@@ -21,6 +22,10 @@ global using CatholicConnect.Event.Infrastructure.Models.Input.Badge;
 global using CatholicConnect.Event.Infrastructure.Models.Output.Attendee;
 global using CatholicConnect.Event.Infrastructure.Models.Output.Badge;
 global using CatholicConnect.Event.Application.Contracts.Authentication;
+global using CatholicConnect.Event.Application.Services.PasswordReset;
+global using CatholicConnect.Event.Infrastructure.Interfaces.PasswordReset;
+global using CatholicConnect.Event.Infrastructure.Models.Output.PasswordReset;
+global using CatholicConnect.Unified.PasswordReset;
 global using CatholicConnect.Event.Application.Contracts.Participant;
 global using CatholicConnect.Event.Application.Contracts.Payment;
 global using CatholicConnect.Event.Application.Services.Booking;
@@ -150,3 +155,9 @@ global using CatholicConnect.Event.Application.Services.Role;
 global using CatholicConnect.Event.Infrastructure.Interfaces.Role;
 global using CatholicConnect.Event.Infrastructure.Models.Input.Role;
 global using CatholicConnect.Event.Infrastructure.Models.Output.Role;
+global using CatholicConnect.Event.Application.Contracts.Mail;
+global using CatholicConnect.Event.Application.Services.Mail;
+global using CatholicConnect.Event.Application.Services.ParticipantDirectory;
+global using CatholicConnect.Event.Infrastructure.Interfaces.ParticipantDirectory;
+global using CatholicConnect.Event.Infrastructure.Models.Input.ParticipantDirectory;
+global using CatholicConnect.Event.Infrastructure.Models.Output.ParticipantDirectory;

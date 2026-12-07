@@ -21,6 +21,8 @@ namespace CatholicConnect.Event.API
 
             // Infrastructure
             services.AddScoped<IAuthenticationRepository, AuthenticationRepository>();
+            services.AddScoped<ITokenRevocationRepository, TokenRevocationRepository>();
+            services.AddScoped<IPasswordResetRepository, PasswordResetRepository>();
             services.AddScoped<IEventRepository, EventRepository>();
             services.AddScoped<IEventFileRepository, EventFileRepository>();
             services.AddScoped<IEventSettingRepository, EventSettingRepository>();
@@ -46,6 +48,7 @@ namespace CatholicConnect.Event.API
             services.AddScoped<IDashboardRepository, DashboardRepository>();
             services.AddScoped<IContactRepository, ContactRepository>();
             services.AddScoped<IUserRepository, UserRepository>();
+            services.AddScoped<IParticipantDirectoryRepository, ParticipantDirectoryRepository>();
             services.AddScoped<ILiveStreamRepository, LiveStreamRepository>();
             services.AddScoped<IDonationRepository, DonationRepository>();
             services.AddScoped<IInKindItemRepository, InKindItemRepository>();
@@ -54,6 +57,11 @@ namespace CatholicConnect.Event.API
 
             // Application
             services.AddScoped<IAuthenticationService, AuthenticationService>();
+            services.AddScoped<ISignOutService, SignOutService>();
+            services.AddScoped<IPasswordResetService, PasswordResetService>();
+            services.AddSingleton<BackgroundMailOutbox>();
+            services.AddSingleton<IBackgroundMailOutbox>(provider => provider.GetRequiredService<BackgroundMailOutbox>());
+            services.AddHostedService<MailQueueWorker>();
             services.AddScoped<IEventService, EventService>();
             services.AddScoped<IEventFileService, EventFileService>();
             services.AddScoped<IEventSettingService, EventSettingService>();
@@ -69,6 +77,8 @@ namespace CatholicConnect.Event.API
             services.AddScoped<IRegistrationService, RegistrationService>();
             services.AddScoped<IInvitationService, InvitationService>();
             services.AddScoped<IPublicEventService, PublicEventService>();
+            // The public links carry a short keyed token of the event (HMAC with a key derived from the JWT signing key: no new secret in the code or the settings).
+            services.AddSingleton<IPublicLinkProtector, PublicLinkProtector>();
             services.AddScoped<IParticipantAccountService, ParticipantAccountService>();
             services.AddScoped<IParticipantNotificationService, ParticipantNotificationService>();
             services.AddScoped<IBookingService, BookingService>();
@@ -82,6 +92,7 @@ namespace CatholicConnect.Event.API
             services.AddScoped<IDashboardService, DashboardService>();
             services.AddScoped<IContactService, ContactService>();
             services.AddScoped<IUserService, UserService>();
+            services.AddScoped<IParticipantDirectoryService, ParticipantDirectoryService>();
             services.AddScoped<ILiveStreamService, LiveStreamService>();
             services.AddScoped<IDonationService, DonationService>();
             services.AddScoped<IInKindItemService, InKindItemService>();
@@ -91,6 +102,9 @@ namespace CatholicConnect.Event.API
 
             // Payment provider of the bookings: MattMoney as in the legacy portal (MattMoney:BaseUrl; empty = no provider, a paid booking stays Pending Payment)
             services.Configure<MattMoneySetting>(configuration.GetSection(MattMoneySetting.SectionName));
+            // Built-in image captcha of the participant sign-up (no external service, no key): one in-memory store of salted hashes
+            services.AddSingleton(TimeProvider.System);
+            services.AddSingleton<ICaptchaService, CaptchaService>();
             services.AddHttpClient<IPaymentGateway, MattMoneyPaymentGateway>(client => client.Timeout = TimeSpan.FromSeconds(PaymentLimits.ProviderTimeoutSeconds));
 
             // Security: the Event service issues the portal's tokens (JWTSetting) and checks the menu rights on the server before every action
@@ -111,11 +125,14 @@ namespace CatholicConnect.Event.API
             // Mail (SMTPMailConfig)
             services.AddMailServiceSetup(configuration);
 
+            // Forgot / reset password: the address of the reset page of the event app (PasswordReset:ResetUrl)
+            services.Configure<PasswordResetSetting>(configuration.GetSection(PasswordResetSetting.SectionName));
+
             // Public address of the event portal for the share links and the invitation mails (EventPortal:PublicBaseUrl)
             services.Configure<EventPortalSetting>(configuration.GetSection(EventPortalSetting.SectionName));
 
             // Uploaded files (ApplicationFilePath:Doc_BasePath)
-            services.AddFileHandlerSetup(configuration);
+            services.AddFileHandlerSetup(configuration, FilePortalFolder.Event);
 
             // Excel workbooks (BSoft.XlsxForge, decision D11): the attendee import template and the import upload
             services.AddExcelWorkbookSetup();

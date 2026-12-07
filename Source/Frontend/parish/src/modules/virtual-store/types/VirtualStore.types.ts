@@ -441,6 +441,29 @@ export interface StoreStockFilters {
   pageIndex: number
 }
 
+/** One row of the quantity grid as the table shows it: the item, the number typed so far and the message of the last check. */
+export interface StoreQuantityGridRow {
+  itemId: number
+  name: string
+  quantity: string
+  error: string | undefined
+}
+
+/** One row of the bulk adjustment grid as the table shows it: the item and its quantity on record, the count typed so far and the message of the last check. */
+export interface StoreBulkAdjustmentGridRow {
+  itemId: number
+  code: string | null
+  name: string
+  categoryName: string
+  current: number
+  counted: string
+  reason: string
+  /** The message of the Adjusted Stock cell. */
+  error: string | undefined
+  /** The message of the Reason cell. */
+  reasonError: string | undefined
+}
+
 //#endregion
 
 //#region Inventory (the stock ledger, feature 119)
@@ -581,33 +604,10 @@ export interface StoreStockItemOptionsQuery {
   itemId?: number
 }
 
-/** The body of `SaveStockIn` (`StoreStockInDTO`). */
-export interface StoreStockInInput {
-  itemId: number
-  quantity: number
+/** The body of `SaveBulkStockIn` (`StoreBulkStockInDTO`): the items of the Stock In grid with the quantity received of each. */
+export interface StoreBulkStockInInput {
+  rows: { itemId: number; quantity: number }[]
   sourceType: number
-  movementDate?: string
-  reference?: string
-  notes?: string
-  idempotencyKey: string
-}
-
-/** The body of `SaveStockOut` (`StoreStockOutDTO`). */
-export interface StoreStockOutInput {
-  itemId: number
-  quantity: number
-  reasonCode: number
-  movementDate?: string
-  reference?: string
-  notes?: string
-  idempotencyKey: string
-}
-
-/** The body of `SaveAdjustment` (`StoreAdjustmentDTO`). */
-export interface StoreAdjustmentInput {
-  itemId: number
-  countedQuantity: number
-  reason: string
   movementDate?: string
   reference?: string
   notes?: string
@@ -629,40 +629,27 @@ export interface StoreReversalInput {
   idempotencyKey: string
 }
 
-/** The values of the Stock In form. */
-export interface StoreStockInFormValues {
-  itemId: string
-  quantity: string
+/** The values of the Stock In grid: the quantity typed for each item (the key is the item id; an empty text skips the item) and the delivery details. */
+export interface StoreBulkStockInFormValues {
+  received: Record<number, string>
   sourceType: string
   movementDate: string
   reference: string
   notes: string
 }
 
-/** The values of the Stock Out form. */
-export interface StoreStockOutFormValues {
-  itemId: string
-  quantity: string
-  reasonCode: string
-  movementDate: string
-  reference: string
-  notes: string
-}
-
-/** The values of the single Adjustment form. */
-export interface StoreAdjustmentFormValues {
-  itemId: string
-  countedQuantity: string
-  reason: string
-  movementDate: string
-  reference: string
-  notes: string
+/** One row of the Stock In grid. */
+export interface StoreStockInGridRow {
+  itemId: number
+  name: string
+  current: number
+  received: string
+  error: string | undefined
 }
 
 /** The values of the bulk adjustment grid: the counted quantity of each listed item, and the reason of the batch. */
 export interface StoreBulkAdjustmentFormValues {
-  rows: { itemId: number; name: string; current: number; counted: string }[]
-  reason: string
+  rows: { itemId: number; name: string; current: number; counted: string; reason: string }[]
 }
 
 /** The values of the Reverse dialog. */

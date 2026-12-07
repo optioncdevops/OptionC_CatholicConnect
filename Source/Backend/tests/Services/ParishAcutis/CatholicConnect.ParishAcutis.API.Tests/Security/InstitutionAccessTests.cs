@@ -3,7 +3,7 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Security
     /// <summary>
     /// End-to-end tests of the server-side rights of the Institutions screen (all dioceses, read only): the real FeatureAccessFilter and AuthenticationService run against the
     /// attributes of the real InstitutionController actions. A role without the right gets 403, Read Only and Read/Write can read, a request without a user gets 401, the
-    /// controller asks for feature 17 and has no write action.
+    /// controller asks for feature 18 and has no write action.
     /// </summary>
     public class InstitutionAccessTests
     {
@@ -92,10 +92,13 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Security
             Assert.Null(controller.GetCustomAttribute<AllowAnonymousAttribute>());
         }
 
+        /// <summary>
+        /// The controller asks for menu feature 18, the Institutions page (17 is Role Details on dev).
+        /// </summary>
         [Fact]
-        public void Controller_AsksForFeature17()
+        public void Controller_AsksForFeature18()
         {
-            Assert.Equal(17, (int)typeof(InstitutionController).GetCustomAttribute<FeatureAccessAttribute>()!.Feature);
+            Assert.Equal(18, (int)typeof(InstitutionController).GetCustomAttribute<FeatureAccessAttribute>()!.Feature);
         }
 
         [Fact]

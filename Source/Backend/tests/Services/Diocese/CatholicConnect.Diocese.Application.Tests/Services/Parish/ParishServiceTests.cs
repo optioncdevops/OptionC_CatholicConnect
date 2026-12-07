@@ -8,10 +8,11 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.Parish
     {
         private readonly FakeParishRepository _repository = new();
         private readonly FakeLegacySyncQueueService _sync = new();
+        private readonly FakeFileHandlerService _files = new();
 
         private ParishService Service(UserContextData? user = null)
         {
-            return new ParishService(_repository, user ?? TestUsers.SignedIn(), _sync, NullLogger<ParishService>.Instance);
+            return new ParishService(_repository, _files, user ?? TestUsers.SignedIn(), _sync, NullLogger<ParishService>.Instance);
         }
 
         [Fact]
@@ -89,6 +90,17 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.Parish
             Assert.Equal(ErrorMessages.SavedSuccessfully, result.StatusMessage);
             Assert.Equal(12, result.ResultData);
             Assert.Equal("Adm1n!Password", _repository.ReceivedPassword);
+        }
+
+        [Fact]
+        public async Task AddParishAsync_WithPastors_PassesThePastorsToTheDatabase()
+        {
+            _repository.AddResult = 12;
+
+            var result = await Service().AddParishAsync(new ParishDTO { AdminPassword = "Adm1n!Password", PastorId = 3, PastorIds = [4, 5] });
+
+            Assert.Equal(ErrorCodes.Created, result.StatusCode);
+            Assert.Equal([4, 5], _repository.ReceivedPastorIds);
         }
 
         [Theory]

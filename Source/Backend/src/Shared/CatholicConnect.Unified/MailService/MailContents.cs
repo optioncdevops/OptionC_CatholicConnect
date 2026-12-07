@@ -88,16 +88,60 @@ namespace CatholicConnect.Unified.MailService
         /// <returns>The HTML body.</returns>
         public static string PasswordResetLink(string? firstName, string resetLink, int expiryMinutes)
         {
+            return PasswordResetLink(firstName, resetLink, expiryMinutes, DefaultProductName);
+        }
+
+        /// <summary>The product name the shared mails use when a service does not name its own.</summary>
+        public const string DefaultProductName = "Catholic Connect";
+
+        /// <summary>
+        /// Builds the subject of the forgot-password mail for a product, for example "Reset Your EventGive Password".
+        /// </summary>
+        /// <param name="productName">The product the user signed up to; blank falls back to <see cref="DefaultProductName"/>.</param>
+        /// <returns>The subject.</returns>
+        public static string PasswordResetSubjectFor(string? productName)
+        {
+            return $"Reset Your {(string.IsNullOrWhiteSpace(productName) ? DefaultProductName : productName.Trim())} Password";
+        }
+
+        /// <summary>
+        /// Writes a validity period for a mail: whole hours when the minutes divide by 60 ("24 hours", "1 hour"), otherwise minutes ("30 minutes").
+        /// </summary>
+        /// <param name="expiryMinutes">Minutes the link stays valid.</param>
+        /// <returns>The text, for example "24 hours".</returns>
+        public static string ExpiryText(int expiryMinutes)
+        {
+            if (expiryMinutes > 0 && expiryMinutes % 60 == 0)
+            {
+                int hours = expiryMinutes / 60;
+                return hours == 1 ? "1 hour" : $"{hours} hours";
+            }
+
+            return expiryMinutes == 1 ? "1 minute" : $"{expiryMinutes} minutes";
+        }
+
+        /// <summary>
+        /// Builds the mail that carries the reset link of the "Forgot password" flow for a named product. The validity is written as hours when the minutes are
+        /// whole hours ("24 hours", not "1440 minutes").
+        /// </summary>
+        /// <param name="firstName">First name of the recipient, or null.</param>
+        /// <param name="resetLink">The full address of the reset page with the token.</param>
+        /// <param name="expiryMinutes">Minutes the link stays valid.</param>
+        /// <param name="productName">The product the user signed up to; blank falls back to <see cref="DefaultProductName"/>.</param>
+        /// <returns>The HTML body.</returns>
+        public static string PasswordResetLink(string? firstName, string resetLink, int expiryMinutes, string? productName)
+        {
             ArgumentNullException.ThrowIfNull(resetLink);
 
+            string product = HtmlEncode(string.IsNullOrWhiteSpace(productName) ? DefaultProductName : productName.Trim());
             var body = new StringBuilder();
             body.Append("<h2>Reset your password</h2>");
             body.Append("<p>Hello").Append(string.IsNullOrWhiteSpace(firstName) ? string.Empty : $" {HtmlEncode(firstName.Trim())}").Append(",</p>");
-            body.Append("<p>We received a request to reset the password of your Catholic Connect account. Use the link below to choose a new password.</p>");
+            body.Append("<p>We received a request to reset the password of your ").Append(product).Append(" account. Use the link below to choose a new password.</p>");
             body.Append("<p><a href=\"").Append(HtmlEncode(resetLink.Trim())).Append("\">Reset my password</a></p>");
-            body.Append("<p>The link expires in ").Append(expiryMinutes).Append(" minutes and can only be used once. Never share it with anyone.</p>");
+            body.Append("<p>The link expires in ").Append(ExpiryText(expiryMinutes)).Append(" and can only be used once. Never share it with anyone.</p>");
             body.Append("<p>If you did not ask to reset your password, you can ignore this email - your password has not changed.</p>");
-            body.Append("<p>- Catholic Connect</p>");
+            body.Append("<p>- ").Append(product).Append("</p>");
             return body.ToString();
         }
 

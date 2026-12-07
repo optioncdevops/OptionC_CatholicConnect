@@ -11,7 +11,7 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.StorePaymentOffice
         private readonly FakeStorePaymentOfficeService _service = new();
 
         /// <summary>Gets every GET action of the controller.</summary>
-        public static string[] ReadActions { get; } = [nameof(StorePaymentOfficeController.GetPaymentSettings), nameof(StorePaymentOfficeController.GetPayments), nameof(StorePaymentOfficeController.GetPayment), nameof(StorePaymentOfficeController.GetPaymentReport), nameof(StorePaymentOfficeController.ExportPayments)];
+        public static string[] ReadActions { get; } = [nameof(StorePaymentOfficeController.GetPaymentSettings), nameof(StorePaymentOfficeController.GetPaymentAccount), nameof(StorePaymentOfficeController.GetPayments), nameof(StorePaymentOfficeController.GetPayment), nameof(StorePaymentOfficeController.GetPaymentReport), nameof(StorePaymentOfficeController.ExportPayments)];
 
         /// <summary>Gets every POST action of the controller.</summary>
         public static string[] WriteActions { get; } = [nameof(StorePaymentOfficeController.SavePaymentSettings), nameof(StorePaymentOfficeController.SavePaymentAccount), nameof(StorePaymentOfficeController.RequestRefund), nameof(StorePaymentOfficeController.RetryRefund), nameof(StorePaymentOfficeController.MarkRefundDone)];
@@ -75,7 +75,7 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.StorePaymentOffice
         public void Requests_CarryOnlyTheirOwnColumns()
         {
             Assert.Equal(new[] { nameof(StorePaymentSettingDTO.OnlinePaymentEnabled), nameof(StorePaymentSettingDTO.AllowPayAtPickup), nameof(StorePaymentSettingDTO.PaymentHoldMinutes) }.Order(), typeof(StorePaymentSettingDTO).GetProperties().Select(property => property.Name).Order());
-            Assert.Equal(new[] { nameof(StorePaymentAccountDTO.ProviderOrganizationId), nameof(StorePaymentAccountDTO.OrgKey), nameof(StorePaymentAccountDTO.IsActive), nameof(StorePaymentAccountDTO.IsCardEnabled) }.Order(), typeof(StorePaymentAccountDTO).GetProperties().Select(property => property.Name).Order());
+            Assert.Equal(new[] { nameof(StorePaymentAccountDTO.ProviderOrganizationId), nameof(StorePaymentAccountDTO.OrgKey), nameof(StorePaymentAccountDTO.AppKey), nameof(StorePaymentAccountDTO.IsCardEnabled), nameof(StorePaymentAccountDTO.IsAchEnabled) }.Order(), typeof(StorePaymentAccountDTO).GetProperties().Select(property => property.Name).Order());
             Assert.Equal(new[] { nameof(StorePaymentRefundRequestDTO.OrderId), nameof(StorePaymentRefundRequestDTO.ReturnId), nameof(StorePaymentRefundRequestDTO.Amount), nameof(StorePaymentRefundRequestDTO.Reason), nameof(StorePaymentRefundRequestDTO.IdempotencyKey) }.Order(), typeof(StorePaymentRefundRequestDTO).GetProperties().Select(property => property.Name).Order());
             Assert.Equal(new[] { nameof(StorePaymentRefundIdDTO.RefundId), nameof(StorePaymentRefundIdDTO.AttemptId) }.Order(), typeof(StorePaymentRefundIdDTO).GetProperties().Select(property => property.Name).Order());
             Assert.Equal(new[] { nameof(StorePaymentRefundDoneDTO.RefundId), nameof(StorePaymentRefundDoneDTO.GatewayRefundReference) }.Order(), typeof(StorePaymentRefundDoneDTO).GetProperties().Select(property => property.Name).Order());
@@ -86,7 +86,8 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.StorePaymentOffice
         public void Results_NeverCarryTheMerchantKey()
         {
             Assert.DoesNotContain(typeof(StorePaymentSettingResult).GetProperties(), property => property.Name.Contains("OrgKey", StringComparison.OrdinalIgnoreCase));
-            Assert.DoesNotContain(typeof(StorePaymentAccountOutcomeResult).GetProperties(), property => property.Name.Contains("OrgKey", StringComparison.OrdinalIgnoreCase));
+            Assert.DoesNotContain(typeof(StorePaymentAccountOutcomeResult).GetProperties(), property => property.Name is "OrgKey" or "AppKey");
+            Assert.DoesNotContain(typeof(StorePaymentAccountResult).GetProperties(), property => property.Name is "OrgKey" or "AppKey");
             Assert.All(typeof(StorePaymentAttemptResult).GetProperties().Where(property => property.Name is "OrgKey" or "MemberEmail" or "MemberFirstName" or "MemberLastName"), property => Assert.NotNull(property.GetCustomAttribute<System.Text.Json.Serialization.JsonIgnoreAttribute>()));
         }
 
@@ -107,6 +108,8 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.StorePaymentOffice
 
             await controller.GetPaymentSettings();
             Assert.Null(_service.LastArgument);
+            await controller.GetPaymentAccount();
+            Assert.Null(_service.LastArgument);
             await controller.GetPayments(query);
             Assert.Same(query, _service.LastArgument);
             await controller.GetPayment(id);
@@ -126,7 +129,7 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.StorePaymentOffice
 
             Assert.Equal(
                 [
-                    nameof(FakeStorePaymentOfficeService.GetPaymentSettingsAsync), nameof(FakeStorePaymentOfficeService.GetPaymentsAsync), nameof(FakeStorePaymentOfficeService.GetPaymentAsync), nameof(FakeStorePaymentOfficeService.GetPaymentReportAsync),
+                    nameof(FakeStorePaymentOfficeService.GetPaymentSettingsAsync), nameof(FakeStorePaymentOfficeService.GetPaymentAccountAsync), nameof(FakeStorePaymentOfficeService.GetPaymentsAsync), nameof(FakeStorePaymentOfficeService.GetPaymentAsync), nameof(FakeStorePaymentOfficeService.GetPaymentReportAsync),
                     nameof(FakeStorePaymentOfficeService.SavePaymentSettingsAsync), nameof(FakeStorePaymentOfficeService.SavePaymentAccountAsync), nameof(FakeStorePaymentOfficeService.RequestRefundAsync), nameof(FakeStorePaymentOfficeService.RetryRefundAsync),
                     nameof(FakeStorePaymentOfficeService.MarkRefundDoneAsync)
                 ],

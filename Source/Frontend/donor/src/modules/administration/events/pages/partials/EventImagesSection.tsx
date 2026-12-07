@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Upload } from '@app/components/icons/fontAwesome'
 import { notify } from '@app/components/feedback'
-import { FileUpload } from '@app/components/form'
+import { FileDropzone } from '@app/components/formControls'
 import { Grid, Row, Show, Stack, Text } from '@app/components/layout'
 import { Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useDeleteEventImage, useUploadEventImage } from '../../hooks/useEvents'
@@ -82,7 +82,7 @@ export function EventImagesSection({ eventId, images, canWrite, pageTitle }: Eve
       </Show>
       <Show when={canWrite}>
         <Show when={canAdd} fallback={<Text id="txtEventImagesFull" tone="muted">{EVENT_MESSAGES.imagesTooMany}</Text>}>
-          <FileUpload
+          <FileDropzone
             id="fileEventImage"
             label="Event Image"
             value={files}
@@ -100,7 +100,7 @@ export function EventImagesSection({ eventId, images, canWrite, pageTitle }: Eve
         id="dlgDeleteEventImage"
         open={toDelete !== null}
         title="Delete Image"
-        message="Are You Sure To Delete This Image?"
+        message="Are you sure to delete this Image? This cannot be undone."
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

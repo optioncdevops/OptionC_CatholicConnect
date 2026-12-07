@@ -11,20 +11,23 @@ export const USER_FIELD_LIMITS = Object.freeze({
 
 /** The texts of the form rules: the same as the API validators (`UserBaseDTOValidator`, `UserDTOValidator`, `UserPasswordDTOValidator`). */
 export const USER_MESSAGES = Object.freeze({
-  firstNameRequired: 'First Name Is Required And Must Be At Most 50 Characters.',
-  lastNameRequired: 'Last Name Is Required And Must Be At Most 50 Characters.',
-  nameInvalid: 'Names Can Contain Letters, Spaces, Apostrophes, Hyphens And Dots Only.',
-  emailRequired: 'Email Is Required.',
-  emailInvalid: 'Email Must Be A Valid Email Address Of At Most 50 Characters.',
-  phoneInvalid: 'Enter A Phone Number As (999) 999-9999.',
-  passwordRequired: 'Password Is Required.',
-  passwordTooShort: 'Password Must Be At Least 8 Characters.',
-  passwordTooLong: 'Password Must Be At Most 40 Characters.',
-  passwordWeak: 'Password Must Contain An Upper-Case Letter, A Lower-Case Letter, A Digit And A Special Character.',
-  roleRequired: 'Role Is Required.',
-  confirmRequired: 'Confirm Password Is Required.',
-  passwordsDoNotMatch: 'Password And Confirm Password Do Not Match.',
+  firstNameRequired: 'First name is required and must be at most 50 characters.',
+  lastNameRequired: 'Last name is required and must be at most 50 characters.',
+  nameInvalid: 'Names can contain letters, spaces, apostrophes, hyphens and dots only.',
+  emailRequired: 'Email is required.',
+  emailInvalid: 'Email must be a valid email address of at most 50 characters.',
+  phoneInvalid: 'Enter a phone number as (999) 999-9999.',
+  passwordRequired: 'Password is required.',
+  passwordTooShort: 'Password must be at least 8 characters.',
+  passwordTooLong: 'Password must be at most 40 characters.',
+  passwordWeak: 'Password must contain an upper-case letter, a lower-case letter, a digit and a special character.',
+  roleRequired: 'Role is required.',
+  confirmRequired: 'Confirm password is required.',
+  passwordsDoNotMatch: 'Password and confirm password do not match.',
 } as const)
+
+/** The hint under a password field: the rule of the password pattern in words. */
+export const PASSWORD_HINT = 'Use 8 to 40 characters with an upper-case letter, a lower-case letter, a digit and a special character.'
 
 /** Letters, spaces, apostrophes, hyphens and dots (`UserLimits.NamePattern`). */
 const NAME_PATTERN = /^[\p{L} .'-]*$/u

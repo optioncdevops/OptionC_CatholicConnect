@@ -34,6 +34,8 @@ export interface CardProps {
   footer?: ReactNode
   /** Remove the body padding (a table or a list fills the card). */
   flush?: boolean
+  /** Mark the card as the chosen one of a set (an accent border and ring), for example the selected template among its siblings. */
+  highlighted?: boolean
   children?: ReactNode
   className?: string
 }
@@ -42,12 +44,12 @@ interface CardShellProps extends CardProps {
   level: CardLevel
 }
 
-function CardShell({ level, id, title, description, actions, footer, flush, children, className }: CardShellProps) {
+function CardShell({ level, id, title, description, actions, footer, flush, highlighted, children, className }: CardShellProps) {
   const hasHeader = title || description || actions
   const space = CARD_SPACING[level]
   const Heading = level === 'primary' ? 'h2' : level === 'secondary' ? 'h3' : 'h4'
   return (
-    <section id={id} className={cn('min-w-0', CARD_SURFACE[level], className)}>
+    <section id={id} className={cn('min-w-0', CARD_SURFACE[level], highlighted && 'border-primary-500 ring-2 ring-primary-500/30 dark:border-primary-400 dark:ring-primary-400/30', className)}>
       {hasHeader && (
         <header className={cn('flex items-start justify-between gap-3 border-b border-line', space.header)}>
           <div className="min-w-0">

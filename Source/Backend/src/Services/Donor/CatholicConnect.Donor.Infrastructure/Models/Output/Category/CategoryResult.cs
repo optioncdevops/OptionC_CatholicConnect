@@ -20,12 +20,12 @@ namespace CatholicConnect.Donor.Infrastructure.Models.Output.Category
     /// </summary>
     public class CategoryResult: CategoryPickerResult
     {
-        /// <summary>Gets or sets a value indicating whether the category is deleted (listed only with includeDeleted).</summary>
-        public bool IsDeleted { get; set; }
+        /// <summary>Gets or sets a value indicating whether the category is Active (Donor.OrgDonationPurposeCategory.IsActive, 076; Status column of the list). An Inactive category is left out of the pickers.</summary>
+        public bool IsActive { get; set; }
     }
 
     /// <summary>
-    /// The outcome of a category create, update or delete (Donor.usp_Category_Manage ActionId 1 to 3; the Application enum DonationOutcome).
+    /// The outcome of a category create, update, delete or status change (Donor.usp_Category_Manage ActionId 1 to 3 and 7; the Application enum DonationOutcome).
     /// </summary>
     public class CategorySaveResult: OutcomeResult
     {

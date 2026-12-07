@@ -1,7 +1,7 @@
 namespace CatholicConnect.DPCommon.Infrastructure.Interfaces.InstitutionCompliance
 {
     /// <summary>
-    /// Data access of the Safe Environment Compliance report of the owner portals (Institutions phase IN5): dbo.usp_InstitutionCompliance_Get (script 692). The scope comes from
+    /// Data access of the Safe Environment Compliance report of the owner portals (Institutions phase IN5): dbo.usp_InstitutionCompliance_Get (script 747). The scope comes from
     /// UserContextData (the token).
     /// </summary>
     public interface IInstitutionComplianceRepository

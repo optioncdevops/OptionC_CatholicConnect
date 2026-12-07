@@ -1,7 +1,7 @@
 namespace CatholicConnect.DPCommon.Infrastructure.Constants
 {
     /// <summary>
-    /// Fixed values of the Institutions report of the owner portals (Institutions phase IN4, dbo.usp_InstitutionReport_Get, script 670): the sort whitelist of the procedure and the
+    /// Fixed values of the Institutions report of the owner portals (Institutions phase IN4, dbo.usp_InstitutionReport_Get, script 731): the sort whitelist of the procedure and the
     /// Parish portal relation filter. The validator reads them; the frontend of the Diocese, Parish and Congregation apps mirrors them.
     /// </summary>
     public static class InstitutionReportLimits

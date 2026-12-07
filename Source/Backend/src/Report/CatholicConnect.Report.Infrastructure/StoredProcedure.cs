@@ -21,24 +21,6 @@ namespace CatholicConnect.Report.Infrastructure
     /// </example>
     public static class StoredProcedure
     {
-        /// <summary>
-        /// The Parish Acutis diocese procedure (owned by the ParishAcutis service, reused as it is, owner decision: no report procedure of its own).
-        /// The Diocese List report uses ActionId 5 (DefaultNumber.Five, get list): result set 1 the page of dioceses, 2 the total count.
-        /// </summary>
-        public const string DioceseManage = "ParishAcutis.usp_Diocese_Manage";
-
-        /// <summary>
-        /// The Parish Acutis access check (owned by the ParishAcutis service, reused as it is): the right of a role on a feature of the Acutis
-        /// menu (0 none, 1 Read/Write, 2 Read Only) for an active, unlocked Acutis user holding that role.
-        /// </summary>
-        public const string ModuleRightGetAccess = "ParishAcutis.usp_ModuleRight_GetAccess";
-
-        /// <summary>
-        /// The Parish Acutis sign-in lookup (owned by the ParishAcutis service, reused as it is): finds an Acutis account by e-mail and compares the
-        /// typed password with the encrypted one inside SQL Server (dbo.fn_PasswordMatches), returning only the outcome. Result set 1 the account
-        /// with PasswordMatches, IsActive and IsLocked; result set 2 the menu, which the Report Portal does not read.
-        /// </summary>
-        public const string AuthenticationGetUser = "ParishAcutis.usp_Authentication_GetUser";
 
         /// <summary>
         /// The Parish access check (owned by the Parish service, reused as it is): the right of a role on a feature of the Parish menu (0 none,
@@ -69,5 +51,11 @@ namespace CatholicConnect.Report.Infrastructure
         /// (DefaultNumber.Seven, certificate): result set 1 the entry (scoped to the parish, and for a parishioner to a groom or bride of the own family), 2 the parish header.
         /// </summary>
         public const string MatrimonyManage = "Parish.usp_Matrimony_Manage";
+
+        /// <summary>
+        /// The Parish certificate template procedure of Report Settings (owned by the Parish service, scripts 612 and 642). The Report API uses ActionId 5
+        /// (DefaultNumber.Five, the layout of an active template of the parish by sacrament and code) and ActionId 6 (DefaultNumber.Six, save that layout).
+        /// </summary>
+        public const string CertificateTemplateManage = "Parish.usp_CertificateTemplate_Manage";
     }
 }

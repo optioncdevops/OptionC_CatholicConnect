@@ -105,8 +105,9 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Input.Parish
     }
 
     /// <summary>
-    /// Input DTO to add a parish: the base columns plus the code (required only when the diocese does not generate codes), the pastor and the
+    /// Input DTO to add a parish: the base columns plus the code (required only when the diocese does not generate codes), the parish priest, the pastors and the
     /// associate and assistant pastors (set only when the parish is created; later changes go through Pastor Transfer), and the parish administrator account.
+    /// A person is in one list only (script 614: any number of pastors, one parish priest).
     /// </summary>
     public class ParishDTO: ParishBaseDTO
     {
@@ -116,9 +117,14 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Input.Parish
         public string? Code { get; set; }
 
         /// <summary>
-        /// Gets or sets the pastor (an active pastor of the diocese who has no parish yet), or null.
+        /// Gets or sets the parish priest (dbo.Parish.PastorId: an active pastor of the diocese who has no parish yet), or null.
         /// </summary>
         public int? PastorId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the pastors who are not the parish priest (dbo.ParishClergy role 6): active pastors of the diocese who have no parish yet.
+        /// </summary>
+        public List<int> PastorIds { get; set; } = [];
 
         /// <summary>
         /// Gets or sets the associate pastors (role 11).
@@ -184,5 +190,17 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Input.Parish
         /// Gets or sets the vicariate the list is limited to, or null for every parish of the diocese.
         /// </summary>
         public int? VicariateId { get; set; }
+    }
+
+    /// <summary>
+    /// Input DTO of the logo upload of a parish of the diocese (PNG or JPEG, at most 1 MB). Bound from the multipart form of ParishController.SaveParishLogo, sent by
+    /// the Add/Edit Parish form after the parish is saved.
+    /// </summary>
+    public class ParishLogoDTO: DioceseImageDTO
+    {
+        /// <summary>
+        /// Gets or sets the identifier of the parish the logo belongs to.
+        /// </summary>
+        public int Id { get; set; }
     }
 }

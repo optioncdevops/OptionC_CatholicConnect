@@ -38,6 +38,14 @@
   thead { display: table-header-group; position: static !important; }
   tr { break-inside: avoid; }
   th { white-space: normal !important; }
+  /* Every column of a data table prints, in the width of the sheet: no scroll box, no clipped panel, small padding and wrapping text. */
+  #main-content * { overflow: visible !important; max-height: none !important; }
+  table { width: 100% !important; table-layout: auto; font-size: 10px; }
+  th, td { min-width: 0 !important; max-width: none !important; padding: 3px 5px !important; white-space: normal !important; text-overflow: clip !important; word-break: normal; overflow-wrap: break-word; }
+  /* Sort arrows are screen controls and take header width; a tooltip open under the pointer when the dialog opens is not part of the page. */
+  th svg, [role='tooltip'] { display: none !important; }
+  /* A table has many columns: the sheet is landscape so every column keeps whole words. */
+  @page { size: landscape; margin: 10mm; }
   /* A page with a .print-area (a certificate) prints that area only, from the top of the sheet, without the app shell. */
   body:has(.print-area) * { visibility: hidden; }
   body:has(.print-area) .print-area, body:has(.print-area) .print-area * { visibility: visible; }

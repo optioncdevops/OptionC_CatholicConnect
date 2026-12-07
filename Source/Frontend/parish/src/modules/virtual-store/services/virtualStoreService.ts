@@ -5,9 +5,9 @@ import { toFormData } from '@app/utilities/multipart'
 import type {
   StoreCatalogBanner, StoreCatalogCategory, StoreCatalogHighlights, StoreCatalogItem, StoreCatalogItemDetail, StoreCatalogQuery, StoreCategory, StoreCategoryInput, StoreCategoryQuery,
   StoreItem, StoreItemAnnouncement, StoreItemHistory, StoreItemInput, StoreItemMainImageInput, StoreItemOptions, StoreItemPrint, StoreItemQuantitiesInput, StoreItemQuantityInput, StoreItemQuery,
-  StoreItemRow, StoreItemStatusInput, StoreOverview, StoreSetting, StoreSettingInput, StoreAdjustmentInput, StoreBulkAdjustmentInput, StoreInventoryPrint, StoreLowStockQuery, StoreMovementReport,
-  StoreMovementReportQuery, StoreReversalInput, StoreStockBalanceQuery, StoreStockBalanceRow, StoreStockInInput, StoreStockItemOption, StoreStockItemOptionsQuery, StoreStockMovement,
-  StoreStockMovementQuery, StoreStockOutInput, StoreStockPost, StoreStockSummary,
+  StoreItemRow, StoreItemStatusInput, StoreOverview, StoreSetting, StoreSettingInput, StoreBulkAdjustmentInput, StoreInventoryPrint, StoreLowStockQuery, StoreMovementReport,
+  StoreMovementReportQuery, StoreReversalInput, StoreStockBalanceQuery, StoreStockBalanceRow, StoreBulkStockInInput, StoreStockItemOption, StoreStockItemOptionsQuery, StoreStockMovement,
+  StoreStockMovementQuery, StoreStockPost, StoreStockSummary,
 } from '../types/VirtualStore.types'
 
 const categoryRoute = (action: string) => apiPath('parish', 'StoreCategory', action)
@@ -158,14 +158,8 @@ export const virtualStoreService = {
   exportLowStock: async (query: StoreLowStockQuery): Promise<Blob> =>
     await httpClient.get<Blob>(inventoryRoute('ExportLowStock'), { params: query, responseType: 'blob' }),
 
-  stockIn: async (input: StoreStockInInput): Promise<ApiResult<StoreStockPost>> =>
-    unwrapEnvelope(await httpClient.post<ApiResponse<StoreStockPost>>(inventoryRoute('SaveStockIn'), input)),
-
-  stockOut: async (input: StoreStockOutInput): Promise<ApiResult<StoreStockPost>> =>
-    unwrapEnvelope(await httpClient.post<ApiResponse<StoreStockPost>>(inventoryRoute('SaveStockOut'), input)),
-
-  adjust: async (input: StoreAdjustmentInput): Promise<ApiResult<StoreStockPost>> =>
-    unwrapEnvelope(await httpClient.post<ApiResponse<StoreStockPost>>(inventoryRoute('SaveAdjustment'), input)),
+  stockInBulk: async (input: StoreBulkStockInInput): Promise<ApiResult<StoreStockPost>> =>
+    unwrapEnvelope(await httpClient.post<ApiResponse<StoreStockPost>>(inventoryRoute('SaveBulkStockIn'), input)),
 
   adjustBulk: async (input: StoreBulkAdjustmentInput): Promise<ApiResult<StoreStockPost>> =>
     unwrapEnvelope(await httpClient.post<ApiResponse<StoreStockPost>>(inventoryRoute('SaveBulkAdjustment'), input)),

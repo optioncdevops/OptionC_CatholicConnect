@@ -44,7 +44,7 @@ export default function DashboardPage() {
 
   //#region Functions
   const periodText = dashboardPeriodText(period)
-  const filterHint = period.period === PERIOD.custom && (period.year === '') !== (period.month === '') ? 'Select Both A Month And A Year.' : undefined
+  const filterHint = period.period === PERIOD.custom && (period.year === '') !== (period.month === '') ? 'Select both a month and a year.' : undefined
   const changePeriod = (next: { period?: string; year?: string; month?: string }) => {
     const merged = { period: period.period, year: period.year, month: period.month, ...next }
     setSearchParams(merged.period === PERIOD.allTime ? {} : merged.period === PERIOD.custom ? { period: merged.period, year: merged.year, month: merged.month } : { period: merged.period }, { replace: true })
@@ -71,8 +71,8 @@ export default function DashboardPage() {
         <>
           <Select id="ddlDashboardPeriod" label="Period" hideLabel placeholder="Select period" options={PERIOD_OPTIONS} value={period.period} onChange={(value) => { changePeriod({ period: value ?? PERIOD.allTime }) }} />
           <Show when={period.period === PERIOD.custom}>
-            <Select id="ddlDashboardMonth" label="Month" hideLabel placeholder="Select month" options={MONTH_OPTIONS} value={period.month} onChange={(value) => { changePeriod({ month: value ?? '' }) }} hint={filterHint} />
-            <Select id="ddlDashboardYear" label="Year" hideLabel placeholder="Select year" options={yearOptions()} value={period.year} onChange={(value) => { changePeriod({ year: value ?? '' }) }} hint={filterHint} />
+            <Select id="ddlDashboardMonth" label="Month" hideLabel placeholder="Select month" options={MONTH_OPTIONS} value={period.month} onChange={(value) => { changePeriod({ month: value ?? '' }) }} />
+            <Select id="ddlDashboardYear" label="Year" hideLabel placeholder="Select year" options={yearOptions()} value={period.year} onChange={(value) => { changePeriod({ year: value ?? '' }) }} />
           </Show>
           <Show when={events.canWrite}>
             <Button id="btnDashboardNewEvent" startIcon={<Icon as={Plus} />} onClick={() => { void navigate('/events/new') }}>New Event</Button>
@@ -100,12 +100,17 @@ export default function DashboardPage() {
   return (
     <Stack gap={5}>
       {toolbar}
-      <Text id="txtDashboardPeriod" tone="muted" size="sm">{`Figures cover: ${periodText}`}</Text>
+      <Text id="txtDashboardPeriod" tone="muted" size="sm">{filterHint ? `Figures cover: ${periodText} · ${filterHint}` : `Figures cover: ${periodText}`}</Text>
       <CardGrid>
         <DashboardKpiRow data={data} finance={finance} />
-        <CardCell span="7"><DashboardSchedule cards={scheduleCards(data.cards)} /></CardCell>
+        <Show when={data.access.events}>
+          <CardCell span="7"><DashboardSchedule cards={scheduleCards(data.cards)} /></CardCell>
+        </Show>
         <CardCell span="5"><DashboardActionCenter data={data} completingId={completeTask.isPending ? completeTask.variables.id : undefined} onComplete={setTaskToComplete} /></CardCell>
-        <CardCell span="5"><DonutPanel id="crdDashboardStatus" title="Event Status" description={`Events by status · ${periodText}`} data={statusSlices(data)} centerLabel="Events" /></CardCell>
+        <Show when={data.access.events}>
+          <CardCell span="5"><DonutPanel id="crdDashboardStatus" title="Event Status" description={`Events by status · ${periodText}`} data={statusSlices(data)} centerLabel="Events" /></CardCell>
+        </Show>
+        <Show when={data.access.finance}>
         {finance.length === 0
           ? <CardCell span="7"><BarsPanel id="crdDashboardFinance0" title="Financial Collection" description={`Bookings, donations and sponsorships · ${periodText}`} rows={[]} empty={{ title: 'No Income Yet', description: 'Confirmed bookings, donations and cash sponsorships appear here by currency.' }} /></CardCell>
           : finance.map((row) => (
@@ -119,8 +124,11 @@ export default function DashboardPage() {
                 />
               </CardCell>
             ))}
-        <CardCell span="6"><ProgressPanel id="crdDashboardReadiness" title="Event Readiness" description="Checklist completion of the ongoing and upcoming events" rows={readinessRows(data.cards, data.tasks)} empty={{ title: 'No Events To Show', description: 'Checklist progress appears here for ongoing and upcoming events.' }} /></CardCell>
-        <Show when={campaigns.length > 0}>
+        </Show>
+        <Show when={data.access.events}>
+          <CardCell span="6"><ProgressPanel id="crdDashboardReadiness" title="Event Readiness" description="Checklist completion of the ongoing and upcoming events" rows={readinessRows(data.cards, data.tasks)} empty={{ title: 'No Events To Show', description: 'Checklist progress appears here for ongoing and upcoming events.' }} /></CardCell>
+        </Show>
+        <Show when={data.access.events && campaigns.length > 0}>
           <CardCell span="6"><ProgressPanel id="crdDashboardCampaigns" title="Fundraising Progress" description="Amount raised against each target; above 100% the target is exceeded" rows={campaigns} labelWidth={280} empty={{ title: 'No Fundraising Events' }} /></CardCell>
         </Show>
       </CardGrid>
@@ -128,8 +136,10 @@ export default function DashboardPage() {
         id="dlgCompleteTask"
         open={taskToComplete !== null}
         title="Complete Task"
-        message={taskToComplete ? `${taskToComplete.title} Will Be Marked As Completed.` : ''}
+        message="Are you sure to mark this Task as completed?"
+        recordName={taskToComplete?.title}
         confirmLabel="Complete"
+        tone="success"
         loading={completeTask.isPending}
         onConfirm={confirmComplete}
         onCancel={() => { setTaskToComplete(null) }}

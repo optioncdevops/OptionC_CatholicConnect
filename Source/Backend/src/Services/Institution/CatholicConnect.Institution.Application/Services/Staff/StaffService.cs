@@ -3,8 +3,8 @@ namespace CatholicConnect.Institution.Application.Services.Staff
     /// <summary>
     /// Business-logic implementation of IStaffService for the Institution microservice (the Staff page, Institutions phase IN3 item IN3-4).
     /// Service Responsibility:
-    /// - Reads and writes the staff of the token's institution through IStaffRepository (Institution.usp_Staff_Manage, script 666), maps every outcome of the procedure to a
-    ///   status and a catalog message, and invites a person whose Can Sign In is switched on through the shared IInstitutionInvitationService (661 action 1 with the staff row).
+    /// - Reads and writes the staff of the token's institution through IStaffRepository (Institution.usp_Staff_Manage, script 727), maps every outcome of the procedure to a
+    ///   status and a catalog message, and invites a person whose Can Sign In is switched on through the shared IInstitutionInvitationService (722 action 1 with the staff row).
     /// </summary>
     public class StaffService(IStaffRepository repository, IInstitutionInvitationService invitationService, UserContextData userContext, ILogger<StaffService> logger): IStaffService
     {

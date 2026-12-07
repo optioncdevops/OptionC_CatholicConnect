@@ -101,7 +101,7 @@ namespace CatholicConnect.Institution.Application.Services.StaffExit
         /// Purpose: The Record Exit button of the Exit tab.
         /// Request Flow: StaffExitController.SaveStaffExit() -> StaffExitService.AddAsync() -> IStaffExitRepository.AddAsync().
         /// Validation Details: StaffExitDTOValidator ran before the action; FeatureAccessFilter checked Read/Write on Staff; the token must carry an account and an institution.
-        /// Business Logic: The rules of the Staff page for a row with a login (666): only the Admin ends a row marked Admin or with a login (-1), a congregation row is ended by
+        /// Business Logic: The rules of the Staff page for a row with a login (727): only the Admin ends a row marked Admin or with a login (-1), a congregation row is ended by
         /// the congregation (-2), one active Admin must remain (-11); the date is not before a current Date From (-7); a person without a current row has left already (-9).
         /// Repository Interaction: Calls IStaffExitRepository.AddAsync().
         /// Response Details: Created with "Saved Successfully." and the new identifier; UnAuthorized; NotFound; Forbidden (Admin only); Conflict (congregation row, already

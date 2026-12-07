@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
-import { Plus } from '@app/components/icons/fontAwesome'
+import { ChartColumn, ClipboardList, CreditCard, FileText, LayoutDashboard, Layers, MapPin, Plus, RotateCcw, Settings, Tag, Tags } from '@app/components/icons/fontAwesome'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { PageHeader, Show, Stack, Text } from '@app/components/layout'
-import { Button, Icon, TabPanel, Tabs, type TabItem } from '@app/components/ui'
+import { Button, ButtonNavbar, Icon, TabPanel, type ButtonNavbarItem } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import type { StoreDeliverySubTab } from '../types/StoreDelivery.types'
 import type { StoreInventoryTab as StoreInventorySubTab, StoreStaffTab } from '../types/VirtualStore.types'
@@ -78,23 +78,23 @@ export default function VirtualStorePage() {
   //#endregion
 
   //#region Functions
-  const tabs = useMemo<TabItem<StoreStaffTab>[]>(() => [
-    { key: 'overview', id: 'tabStoreOverview', label: 'Dashboard' },
-    { key: 'items', id: 'tabStoreItems', label: 'Items' },
-    { key: 'categories', id: 'tabStoreCategories', label: 'Categories' },
-    ...(inventoryAccess.canRead ? [{ key: 'inventory' as const, id: 'tabStoreInventory', label: 'Inventory' }] : []),
-    ...(salesAccess.canRead ? [{ key: 'sales' as const, id: 'tabStoreReceipts', label: 'Receipts' }] : []),
-    ...(ordersAccess.canRead ? [{ key: 'orders' as const, id: 'tabStoreOrders', label: 'Orders' }] : []),
-    ...(deliveryAccess.canRead ? [{ key: 'delivery' as const, id: 'tabStoreDelivery', label: 'Delivery' }] : []),
-    ...(paymentsAccess.canRead ? [{ key: 'payments' as const, id: 'tabStorePayments', label: 'Payments' }] : []),
-    ...(returnsAccess.canRead ? [{ key: 'returns' as const, id: 'tabStoreReturns', label: 'Returns' }] : []),
-    ...(reportsAccess.canRead ? [{ key: 'reports' as const, id: 'tabStoreReports', label: 'Reports' }] : []),
-    ...(settingsAccess.canRead || paymentsAccess.canRead ? [{ key: 'settings' as const, id: 'tabStoreSettings', label: 'Store Settings' }] : []),
+  const tabs = useMemo<ButtonNavbarItem<StoreStaffTab>[]>(() => [
+    { key: 'overview', id: 'tabStoreOverview', label: 'Dashboard', icon: <Icon as={LayoutDashboard} /> },
+    { key: 'items', id: 'tabStoreItems', label: 'Items', icon: <Icon as={Tag} /> },
+    { key: 'categories', id: 'tabStoreCategories', label: 'Categories', icon: <Icon as={Tags} /> },
+    ...(inventoryAccess.canRead ? [{ key: 'inventory' as const, id: 'tabStoreInventory', label: 'Inventory', icon: <Icon as={Layers} /> }] : []),
+    ...(salesAccess.canRead ? [{ key: 'sales' as const, id: 'tabStoreReceipts', label: 'Receipts', icon: <Icon as={FileText} /> }] : []),
+    ...(ordersAccess.canRead ? [{ key: 'orders' as const, id: 'tabStoreOrders', label: 'Orders', icon: <Icon as={ClipboardList} /> }] : []),
+    ...(deliveryAccess.canRead ? [{ key: 'delivery' as const, id: 'tabStoreDelivery', label: 'Delivery', icon: <Icon as={MapPin} /> }] : []),
+    ...(paymentsAccess.canRead ? [{ key: 'payments' as const, id: 'tabStorePayments', label: 'Payments', icon: <Icon as={CreditCard} /> }] : []),
+    ...(returnsAccess.canRead ? [{ key: 'returns' as const, id: 'tabStoreReturns', label: 'Returns', icon: <Icon as={RotateCcw} /> }] : []),
+    ...(reportsAccess.canRead ? [{ key: 'reports' as const, id: 'tabStoreReports', label: 'Reports', icon: <Icon as={ChartColumn} /> }] : []),
+    ...(settingsAccess.canRead || paymentsAccess.canRead ? [{ key: 'settings' as const, id: 'tabStoreSettings', label: 'Store Settings', icon: <Icon as={Settings} /> }] : []),
   ], [inventoryAccess.canRead, salesAccess.canRead, ordersAccess.canRead, deliveryAccess.canRead, paymentsAccess.canRead, returnsAccess.canRead, reportsAccess.canRead, settingsAccess.canRead])
   const activeTab = tabs.some((item) => item.key === tab) ? tab : 'overview'
   const tabLabel = tabs.find((item) => item.key === activeTab)?.label
   // Each tab names itself in the header of its card (Categories, Receipts, Orders ...); the Dashboard, the landing tab, keeps the name of the page, and a settings section keeps its own name.
-  const headerTitle = activeTab === 'settings' && settingsSection ? settingsSection : activeTab === 'overview' ? PAGE_TITLE : (typeof tabLabel === 'string' ? tabLabel : PAGE_TITLE)
+  const headerTitle = activeTab === 'settings' && settingsSection ? settingsSection : (typeof tabLabel === 'string' ? tabLabel : PAGE_TITLE)
   //#endregion
 
   //#region Render
@@ -130,13 +130,12 @@ export default function VirtualStorePage() {
           </>
         )}
       />
-      <Text id="txtStoreSubtitle" tone="muted">Manage parish store items, categories, stock and publishing.</Text>
-      <Tabs id="tabsVirtualStore" items={tabs} value={activeTab} onChange={changeTab} />
+      <ButtonNavbar id="navVirtualStore" ariaLabel="Choose Section" items={tabs} value={activeTab} onChange={changeTab} />
       <TabPanel tabsId="tabsVirtualStore" tabKey={activeTab} tabId={tabs.find((item) => item.key === activeTab)?.id}>
         {activeTab === 'overview' ? <StoreOverviewTab pageTitle={PAGE_TITLE} canOpenSettings={settingsAccess.canRead} canOpenInventory={inventoryAccess.canRead} onSelectTab={changeTab} /> : null}
         {activeTab === 'items' ? <StaffItemsTab pageTitle={PAGE_TITLE} canWrite /> : null}
         {activeTab === 'categories' ? <StaffCategoriesTab pageTitle={PAGE_TITLE} canWrite addRequest={addRequest} /> : null}
-        {activeTab === 'inventory' ? <StoreInventoryTab pageTitle={PAGE_TITLE} canWrite={inventoryAccess.canWrite} initialTab={inventoryOpen.inventoryTab} initialItemId={inventoryOpen.itemId} stockInRequest={stockInRequest} onSubTabChange={setInventorySubTab} /> : null}
+        {activeTab === 'inventory' ? <StoreInventoryTab pageTitle={PAGE_TITLE} canWrite={inventoryAccess.canWrite} initialTab={inventoryOpen.inventoryTab} stockInRequest={stockInRequest} onSubTabChange={setInventorySubTab} /> : null}
         {activeTab === 'sales' ? <StoreSalesTab pageTitle={PAGE_TITLE} /> : null}
         {activeTab === 'orders' ? <StoreOrdersTab pageTitle={PAGE_TITLE} canWrite={ordersAccess.canWrite} /> : null}
         {activeTab === 'delivery' ? <StoreDeliveryTab pageTitle={PAGE_TITLE} canWrite={deliveryAccess.canWrite} addRequest={addRequest} onSubTabChange={setDeliverySubTab} /> : null}

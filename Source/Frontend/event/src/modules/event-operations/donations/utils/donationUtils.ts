@@ -1,17 +1,13 @@
 import type { TableState } from '@app/components/dataTable'
 import type { Option } from '@app/components/form'
 import { isoDatePart } from '@app/utilities/dateFormat'
+import { formatMoney } from '@app/utilities/format'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type { Donation, DonationEventPick, DonationEventPickQuery, DonationFormValues, DonationInput, DonationLookup, DonationQuery, Pledge } from '../types/Donation.types'
 import { eventPickLabel } from '@modules/event-context'
 
 /** The page size of the server search of the event picker. */
 export const DONATION_PICK_PAGE_SIZE = 25
-
-/** The decimals of an amount. */
-const AMOUNT_DECIMALS = 2
-
-const amountFormat = new Intl.NumberFormat('en-US', { minimumFractionDigits: AMOUNT_DECIMALS, maximumFractionDigits: AMOUNT_DECIMALS })
 
 /** The id of the event in the address (`?eventId=12`), or `undefined` when there is none or it is not a positive whole number. */
 export const eventIdFromQuery = (value: string | null): number | undefined => toPositiveInt(value)
@@ -42,8 +38,8 @@ export const toDonationEventOptions = (items: readonly DonationEventPick[] | und
 /** The payment types of the parish as the options of the Payment Type select (the id as text). */
 export const toPaymentTypeOptions = (items: readonly DonationLookup[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: item.name }))
 
-/** An amount as the page shows it: two decimals with thousands separators and the currency code of the event (`1,250.00 USD`). */
-export const amountText = (amount: number, currencyCode: string): string => `${amountFormat.format(amount)} ${currencyCode}`.trim()
+/** An amount as the page shows it: two decimals, written in the currency of the event when its code is given (`₹1,250.00`, `$1,250.00`). */
+export const amountText = (amount: number, currencyCode?: string): string => formatMoney(amount, currencyCode)
 
 /** What is still to raise towards the target: the target less the funds raised, never below zero. */
 export const remainingToRaise = (targetAmount: number, fundsRaised: number): number => Math.max(0, targetAmount - fundsRaised)

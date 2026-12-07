@@ -3,7 +3,7 @@ namespace CatholicConnect.Institution.Infrastructure.Repositories.Dashboard
     /// <summary>
     /// Dapper (SQL Server) implementation of IDashboardRepository for the Institution microservice (Institutions phase IN3, item IN3-7).
     /// Infrastructure Responsibility:
-    /// - Calls Institution.usp_Dashboard_Get (script 669) through IDapperHandler for the institution of UserContextData.
+    /// - Calls Institution.usp_Dashboard_Get (script 730) through IDapperHandler for the institution of UserContextData.
     /// </summary>
     public class DashboardRepository(IDapperHandler dapperHandler, UserContextData userContext): IDashboardRepository
     {

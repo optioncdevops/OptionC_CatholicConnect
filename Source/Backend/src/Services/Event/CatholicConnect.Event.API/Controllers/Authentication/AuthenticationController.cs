@@ -1,15 +1,16 @@
 namespace CatholicConnect.Event.API.Controllers.Authentication
 {
     /// <summary>
-    /// API controller for the sign-in of Event portal users in the Event microservice: access token, session, role switch and password change.
-    /// Every action needs a valid token except SignIn, which must be reachable before sign-in.
+    /// API controller for the sign-in of Event portal users in the Event microservice: access token, session, role switch, password change and the forgot / reset password flow.
+    /// Every action needs a valid token except SignIn, AuthenticateLaunch, ForgotPassword and ResetPassword, which must be reachable before sign-in.
     /// Service Responsibility:
     /// - IAuthenticationService checks passwords and roles, issues tokens and returns ResultArgs.
+    /// - IPasswordResetService runs the forgot / reset password flow (one-time token, only its hash stored).
     /// </summary>
     [Authorize]
     [ApiExplorerSettings(GroupName = SwaggerModuleDoc.Event)]
     [SwaggerTag(EventSwaggerOperationDocs.Authentication.ControllerDescription)]
-    public class AuthenticationController(IAuthenticationService service): BaseController
+    public class AuthenticationController(IAuthenticationService service, IPasswordResetService passwordResetService): BaseController
     {
         #region GET Methods
 
@@ -147,6 +148,59 @@ namespace CatholicConnect.Event.API.Controllers.Authentication
         public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordDTO input)
         {
             return ApiResultArgs(await service.ChangePasswordAsync(input), APIHttpType.HttpPost);
+        }
+
+        /// <summary>
+        /// Starts the forgot-password flow. Anonymous on purpose: the user cannot sign in.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The forgot-password form of the sign-in page.
+        /// Request Flow: Client API POST -> AuthenticationController.ForgotPassword() -> IPasswordResetService.ForgotPasswordAsync() -> Database.
+        /// Validation Details: ForgotPasswordDTOValidator runs before the action.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IPasswordResetService.ForgotPasswordAsync().
+        /// Response Details: Standard ResultArgs with status 200 and the same neutral message for every e-mail, or 400, 500.
+        /// </remarks>
+        /// <param name="input">The e-mail.</param>
+        /// <returns>The neutral answer.</returns>
+        /// <response code="200">The neutral answer.</response>
+        /// <response code="400">The body is invalid.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [AllowAnonymous]
+        [EnableRateLimiting(PublicRateLimit.CredentialsPolicy)]
+        [HttpPost]
+        [ActionName(ApiActionName.Event.ForgotPassword)]
+        [SwaggerOperation(Summary = EventSwaggerOperationDocs.Authentication.ForgotPasswordSummary, Description = EventSwaggerOperationDocs.Authentication.ForgotPasswordDescription)]
+        public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordDTO input)
+        {
+            return ApiResultArgs(await passwordResetService.ForgotPasswordAsync(input), APIHttpType.HttpPost);
+        }
+
+        /// <summary>
+        /// Sets a new password with the token of a reset link. Anonymous on purpose: the token is the proof.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The reset-password form opened from the mail link.
+        /// Request Flow: Client API POST -> AuthenticationController.ResetPassword() -> IPasswordResetService.ResetPasswordAsync() -> Database.
+        /// Validation Details: ResetPasswordDTOValidator runs before the action.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IPasswordResetService.ResetPasswordAsync().
+        /// Response Details: Standard ResultArgs with status 200, or 400, 422, 500.
+        /// </remarks>
+        /// <param name="input">The token and the new password.</param>
+        /// <returns>The outcome.</returns>
+        /// <response code="200">Password reset.</response>
+        /// <response code="400">The body is invalid.</response>
+        /// <response code="422">The link is invalid, used or expired.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [AllowAnonymous]
+        [EnableRateLimiting(PublicRateLimit.CredentialsPolicy)]
+        [HttpPost]
+        [ActionName(ApiActionName.Event.ResetPassword)]
+        [SwaggerOperation(Summary = EventSwaggerOperationDocs.Authentication.ResetPasswordSummary, Description = EventSwaggerOperationDocs.Authentication.ResetPasswordDescription)]
+        public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordDTO input)
+        {
+            return ApiResultArgs(await passwordResetService.ResetPasswordAsync(input), APIHttpType.HttpPost);
         }
 
         #endregion POST Methods

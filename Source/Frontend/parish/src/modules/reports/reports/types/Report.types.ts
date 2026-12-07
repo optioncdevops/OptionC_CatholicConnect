@@ -397,3 +397,14 @@ export type ReportPrintData =
   | { kind: 'matrimonies'; print: ReportPrint<MatrimonyReportRow> }
   | { kind: 'funerals'; print: ReportPrint<FuneralReportRow> }
   | { kind: 'massRequests'; print: ReportPrint<MassRequestReportRow> }
+
+/**
+ * A template a sacrament's certificate can be printed with (Parish API `GetCertificateTemplateOptions`, `CertificateTemplateResult`): a built-in layout or one of the
+ * parish's own designs (Report Settings); `isSelected` marks the one the parish prints by default.
+ */
+export interface CertificateTemplateOption {
+  sacramentType: number
+  code: string
+  name: string
+  isSelected: boolean
+}

@@ -5,7 +5,7 @@ import { PageHeader, Stack } from '@app/components/layout'
 import { Alert, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { TicketLockNotice } from '../components/TicketLockNotice'
-import { useTicket, useTicketList, useTicketTypes } from '../hooks/useTickets'
+import { useTicket, useTicketList } from '../hooks/useTickets'
 import { ticketListPath, toTicketFormState, toTicketQuery, usedPlaces } from '../utils/ticketUtils'
 import { TicketForm } from './partials/TicketForm'
 import { EventBand, useRouteIdentity } from '@modules/event-context'
@@ -27,16 +27,14 @@ export default function TicketFormPage() {
   const eventId = formState?.eventId ?? 0
   const header = useTicketList(toTicketQuery(eventId, HEADER_STATE))
   const existing = useTicket(eventId, formState?.id)
-  const types = useTicketTypes()
   //#endregion
 
   //#region Render
   if (!formState) return <Navigate to="/tickets" replace />
-  if (header.isLoading || existing.isLoading || types.isLoading) return <PageSpinner />
+  if (header.isLoading || existing.isLoading) return <PageSpinner />
   if (header.error) return <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(header.error)}</Alert>
   if (existing.error) return <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(existing.error)}</Alert>
-  if (types.error) return <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(types.error)}</Alert>
-  if (!header.data || !types.data || (formState.id !== undefined && !existing.data)) return <PageSpinner />
+  if (!header.data || (formState.id !== undefined && !existing.data)) return <PageSpinner />
 
   const event = header.data
   const placesLeft = Math.max(0, event.numberOfParticipants - usedPlaces(event.items, formState.id))
@@ -47,7 +45,7 @@ export default function TicketFormPage() {
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <EventBand id="txtTicketEventName" eventId={eventId} name={event.eventName} />
       <TicketLockNotice pageTitle={PAGE_TITLE} isCompleted={event.isCompleted} isModuleEnabled={event.isModuleEnabled} />
-      <TicketForm key={existing.data?.id ?? 0} eventId={eventId} event={event} placesLeft={placesLeft} ticket={existing.data} types={types.data} canChange={canChange} pageTitle={PAGE_TITLE} />
+      <TicketForm key={existing.data?.id ?? 0} eventId={eventId} event={event} placesLeft={placesLeft} ticket={existing.data} canChange={canChange} pageTitle={PAGE_TITLE} />
     </Stack>
   )
   //#endregion

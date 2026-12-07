@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { ArrowLeft } from '@app/components/icons/fontAwesome'
+import { ArrowLeft, Briefcase, Building2, CircleCheck, FileText, GraduationCap, Church, ClipboardList, Globe, UserRound, Users } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
-import { Alert, Button, Icon, PageSpinner, Tabs } from '@app/components/ui'
+import { Alert, Button, ButtonNavbar, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { usePortalManaged } from '../hooks/useCongregationApprovals'
 import { useCongregationPresence } from '../hooks/useCongregationDetails'
@@ -27,16 +27,16 @@ const PAGE_TITLE = 'Congregation Details'
  * Institutions, the presence's institutions of the register, read only), RC8 Approvals.
  */
 const DETAIL_TABS: readonly CongregationDetailTab[] = [
-  { key: 'profile', label: 'Profile', render: (props) => <CongregationProfileTab presence={props.presence} /> },
-  { key: 'houses', label: 'Houses', render: (props) => <CongregationHousesTab {...props} /> },
-  { key: 'members', label: 'Members', render: (props) => <CongregationMembersTab {...props} /> },
-  { key: 'formation', label: 'Formation', render: (props) => <CongregationFormationTab {...props} /> },
-  { key: 'assignments', label: 'Assignments', render: (props) => <CongregationAssignmentsTab {...props} /> },
-  { key: 'absences', label: 'Away & Abroad', render: (props) => <CongregationAbsencesTab {...props} /> },
-  { key: 'institutions', label: 'Institutions', render: (props) => <CongregationInstitutionsTab kind={props.kind} presence={props.presence} /> },
-  { key: 'parishes', label: 'Parishes', render: (props) => <CongregationParishesTab {...props} /> },
-  { key: 'documents', label: 'Documents', render: (props) => <CongregationDocumentsTab {...props} /> },
-  { key: 'approvals', label: 'Approvals', render: (props) => <CongregationApprovalsTab kind={props.kind} canWrite={props.canWrite} presenceId={props.presence.id} /> },
+  { key: 'profile', label: 'Profile', icon: <Icon as={UserRound} />, render: (props) => <CongregationProfileTab presence={props.presence} /> },
+  { key: 'houses', label: 'Houses', icon: <Icon as={Building2} />, render: (props) => <CongregationHousesTab {...props} /> },
+  { key: 'members', label: 'Members', icon: <Icon as={Users} />, render: (props) => <CongregationMembersTab {...props} /> },
+  { key: 'formation', label: 'Formation', icon: <Icon as={GraduationCap} />, render: (props) => <CongregationFormationTab {...props} /> },
+  { key: 'assignments', label: 'Assignments', icon: <Icon as={ClipboardList} />, render: (props) => <CongregationAssignmentsTab {...props} /> },
+  { key: 'absences', label: 'Away & Abroad', icon: <Icon as={Globe} />, render: (props) => <CongregationAbsencesTab {...props} /> },
+  { key: 'institutions', label: 'Institutions', icon: <Icon as={Briefcase} />, render: (props) => <CongregationInstitutionsTab kind={props.kind} presence={props.presence} /> },
+  { key: 'parishes', label: 'Parishes', icon: <Icon as={Church} />, render: (props) => <CongregationParishesTab {...props} /> },
+  { key: 'documents', label: 'Documents', icon: <Icon as={FileText} />, render: (props) => <CongregationDocumentsTab {...props} /> },
+  { key: 'approvals', label: 'Approvals', icon: <Icon as={CircleCheck} />, render: (props) => <CongregationApprovalsTab kind={props.kind} canWrite={props.canWrite} presenceId={props.presence.id} /> },
 ]
 
 /** Congregation Details: the congregation's profile (the master card, read only, and the presence) and its houses, members, institutions, parish links and documents in the diocese. */
@@ -71,7 +71,7 @@ function CongregationDetail({ kind, id, initialTab }: { kind: CongregationKindCo
         actions={<Button id={`btnBack${kind.label}Congregation`} variant="outline" startIcon={<Icon as={ArrowLeft} />} onClick={() => { void navigate(kind.path) }}>Back</Button>}
       />
       <PagePanel>
-        <Tabs id={`tabs${kind.label}CongregationDetails`} items={DETAIL_TABS.map((item) => ({ key: item.key, id: `tab${kind.label}Congregation${item.label.replace(/\W/g, '')}`, label: item.label }))} value={tab} onChange={setTab} />
+        <ButtonNavbar id={`nav${kind.label}CongregationDetails`} ariaLabel="Choose Section" items={DETAIL_TABS.map((item) => ({ key: item.key, id: `tab${kind.label}Congregation${item.label.replace(/\W/g, '')}`, label: item.label, icon: item.icon }))} value={tab} onChange={setTab} />
       </PagePanel>
       <Show when={readOnlyHere}>
         <Alert tone="info" title="Managed In The Congregation Portal">The congregation keeps these records in its own portal; the diocese reads them here.</Alert>

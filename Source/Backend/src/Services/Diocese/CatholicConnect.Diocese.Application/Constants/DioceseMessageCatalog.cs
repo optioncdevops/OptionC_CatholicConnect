@@ -268,8 +268,14 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>The parish or mission parish code is required because the diocese does not generate codes.</summary>
         public const string ParishCodeRequired = "Id Is Required.";
 
-        /// <summary>The pastor or a priest of the clergy is not valid for the new parish.</summary>
-        public const string ParishClergyInvalid = "The Selected Pastor, Associate Pastors Or Assistant Pastors Are Not Valid For This Parish.";
+        /// <summary>The parish priest or a priest of the clergy is not valid for the new parish, or a person is in two lists.</summary>
+        public const string ParishClergyInvalid = "The Selected Parish Priest, Pastors, Associate Pastors Or Assistant Pastors Are Not Valid For This Parish.";
+
+        /// <summary>Validation: an entry of the Pastors list of a new parish is not a valid account id.</summary>
+        public const string PastorsInvalid = "Pastors Are Not Valid.";
+
+        /// <summary>Validation: the parish priest of a new parish is also in its Pastors list.</summary>
+        public const string ParishPriestInPastors = "The Parish Priest Cannot Also Be One Of The Pastors.";
 
         /// <summary>Validation: patron missing.</summary>
         public const string PatronRequired = "Patron Is Required.";
@@ -333,6 +339,12 @@ namespace CatholicConnect.Diocese.Application.Constants
 
         /// <summary>Validation: a logo or signature image is larger than 1 MB.</summary>
         public const string LogoTooLarge = "A Logo Or Signature Image Must Be 1 MB Or Smaller.";
+
+        /// <summary>The logo of a parish was stored (the Parish form).</summary>
+        public const string ParishLogoUploaded = "Logo Uploaded Successfully.";
+
+        /// <summary>The logo of a parish was removed (the Parish form).</summary>
+        public const string ParishLogoRemoved = "Logo Removed Successfully.";
 
         /// <summary>Validation: the file is not a PNG or JPEG image.</summary>
         public const string ImageInvalidType = "An Image Must Be A PNG Or JPEG Image.";
@@ -589,8 +601,8 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>Transfer refused: a target parish is not a parish of the diocese.</summary>
         public const string TransferParishInvalid = "The Parish To Transfer To Is Not Valid.";
 
-        /// <summary>Transfer refused: two pastors were sent to the same parish.</summary>
-        public const string TransferPastorConflict = "Only One Pastor Can Be Assigned To A Parish.";
+        /// <summary>Transfer refused: two parish priests were sent to the same parish.</summary>
+        public const string TransferPastorConflict = "Only One Parish Priest Can Be Assigned To A Parish.";
 
         /// <summary>Transfer refused: the request holds no move.</summary>
         public const string TransferNoMoves = "Select At Least One Pastor To Transfer.";
@@ -1077,6 +1089,9 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>User Rights: the save would lower the Admin role below Read/Write on User Rights.</summary>
         public const string RightAdminFloor = "The Admin Role Must Keep Read/Write Access To User Rights.";
 
+        /// <summary>User Rights: the role is a system role (added in the Acutis system for every diocese), so its rights cannot be changed here.</summary>
+        public const string RightSystemRole = "A System Role Is Common To Every Diocese And Can Only Be Changed In The Acutis Portal.";
+
         /// <summary>Data Acquisition: the list is not one of the five lists.</summary>
         public const string SupportDataNodeInvalid = "Support Data Type Is Invalid.";
 
@@ -1493,6 +1508,15 @@ namespace CatholicConnect.Diocese.Application.Constants
 
         /// <summary>Deleting a parish failed with an exception.</summary>
         public const string DeleteParishFailed = "Error while deleting parish {ParishId}";
+
+        /// <summary>Reading, storing or removing a parish logo failed with an exception.</summary>
+        public const string ParishLogoFailed = "Error while handling the logo of parish {ParishId} of diocese {DioceseId}";
+
+        /// <summary>The stored logo file of a parish is missing from the file folder.</summary>
+        public const string ParishLogoMissing = "The logo file {FileName} of parish {ParishId} is missing from the file folder";
+
+        /// <summary>A replaced or removed parish logo file could not be deleted.</summary>
+        public const string ParishLogoCleanupFailed = "The parish logo file {FileName} could not be removed";
 
         /// <summary>Loading the mission parish list failed with an exception.</summary>
         public const string GetMissionParishesFailed = "Error while loading the clusters of diocese {DioceseId}";

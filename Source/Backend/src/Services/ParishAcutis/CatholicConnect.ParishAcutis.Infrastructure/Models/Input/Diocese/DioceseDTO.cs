@@ -88,9 +88,14 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Input.Diocese
         public string? Website { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether the diocese is temporarily closed.
+        /// Gets or sets the category of the diocese (Customers Type); Temporarily Closed also closes the diocese.
         /// </summary>
-        public bool IsClosed { get; set; }
+        public CustomersType CustomersType { get; set; } = CustomersType.ActiveCustomers;
+
+        /// <summary>
+        /// Gets or sets the bishop's name, or null.
+        /// </summary>
+        public string? BishopName { get; set; }
 
         /// <summary>
         /// Gets or sets the logo (PNG or JPEG, at most 1 MB), or null for none.
@@ -163,6 +168,11 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Input.Diocese
         /// Gets or sets the closed filter: true for the closed dioceses only, false for the open ones only, null for all.
         /// </summary>
         public bool? IsClosed { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Customers Type (category) the list is limited to, or null for every category.
+        /// </summary>
+        public CustomersType? CustomersType { get; set; }
     }
 
     /// <summary>

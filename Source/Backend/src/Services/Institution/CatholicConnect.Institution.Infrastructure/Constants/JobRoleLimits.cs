@@ -2,7 +2,7 @@ namespace CatholicConnect.Institution.Infrastructure.Constants
 {
     /// <summary>
     /// Field limits and sort columns of the Job Roles page (decision IN32, Institutions phase IN3). The lengths equal Institution.JobRole (script 621) and the parameters of
-    /// Institution.usp_JobRole_Manage (script 664); the validator and the repository read them and the frontend validator mirrors them.
+    /// Institution.usp_JobRole_Manage (script 725); the validator and the repository read them and the frontend validator mirrors them.
     /// </summary>
     public static class JobRoleLimits
     {
@@ -26,7 +26,7 @@ namespace CatholicConnect.Institution.Infrastructure.Constants
     }
 
     /// <summary>
-    /// The Result of the writes of Institution.usp_JobRole_Manage (ActionIds 1 to 3; a positive insert result is the new identifier). Fixed by the procedure (script 664).
+    /// The Result of the writes of Institution.usp_JobRole_Manage (ActionIds 1 to 3; a positive insert result is the new identifier). Fixed by the procedure (script 725).
     /// </summary>
     public enum JobRoleOutcome
     {

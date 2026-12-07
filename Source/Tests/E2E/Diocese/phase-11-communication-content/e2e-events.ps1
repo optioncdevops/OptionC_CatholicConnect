@@ -200,7 +200,7 @@ SELECT CONCAT(@D, '|', @A, '|', @B, '|', (SELECT Id FROM dbo.ChurchEventCategory
     $s3 = Invoke-Api $DioceseUrl 'POST' 'SaveEvent' (New-EventBody $draft '2026-12-10' '2026-12-10' 0 $null $true @() @() 1 $cat.Diocesan) $tokens.dadmin
     $s4 = Invoke-Api $DioceseUrl 'POST' 'SaveEvent' (New-EventBody $soon '2026-12-20' '2026-12-21' 0 $null $true @() @() 2 $cat.Diocesan) $tokens.dadmin
     $ids.Weekly = [int]$s1.Data; $ids.Monthly = [int]$s2.Data; $ids.Draft = [int]$s3.Data; $ids.Soon = [int]$s4.Data
-    Add-Case 'E-05' 'Diocese portal saves a weekly event for parish A and role 7, a monthly event on the 31st for all parishes, a draft and a two-day event' '201 Saved Successfully. x4 with ids' "$($s1.Status) $($s1.Message) $($ids.Weekly); $($s2.Status) $($ids.Monthly); $($s3.Status) $($ids.Draft); $($s4.Status) $($ids.Soon)" ($s1.Status -eq 201 -and $s1.Message -eq 'Saved Successfully.' -and $ids.Weekly -gt 0 -and $s2.Status -eq 201 -and $s3.Status -eq 201 -and $s4.Status -eq 201)
+    Add-Case 'E-05' 'Diocese portal saves a weekly event for parish A and role 7, a monthly event on the 31st for all parishes, a draft and a two-day event' '201 Saved successfully. x4 with ids' "$($s1.Status) $($s1.Message) $($ids.Weekly); $($s2.Status) $($ids.Monthly); $($s3.Status) $($ids.Draft); $($s4.Status) $($ids.Soon)" ($s1.Status -eq 201 -and $s1.Message -eq 'Saved successfully.' -and $ids.Weekly -gt 0 -and $s2.Status -eq 201 -and $s3.Status -eq 201 -and $s4.Status -eq 201)
     #endregion
 
     #region E-06 calendar occurrences and targeting
@@ -294,7 +294,7 @@ SELECT CONCAT(@D, '|', @A, '|', @B, '|', (SELECT Id FROM dbo.ChurchEventCategory
     $stored = Get-Scalar "SELECT CONCAT(ISNULL(CONVERT(nvarchar(5), TimeFrom, 108), N'NULL'), '/', ISNULL(CONVERT(nvarchar(10), RecurrenceUntil, 23), N'NULL'), '/', ISNULL(RegistrationUrl, 'NULL'), '/', ISNULL(CostInfo, 'NULL')) FROM dbo.ChurchEvent WHERE Id = $($ids.Weekly)"
     $hij = New-EventBody 'Hijack' '2026-12-02' '2026-12-02' 0 $null $false @() @() 2 $cat.Diocesan; $hij.id = $ids.Weekly
     $u2 = Invoke-Api $ParishUrl 'PUT' 'UpdateEvent' $hij $tokens.aadmin
-    Add-Case 'E-15' 'Update: all day, no repeat, no registration clears the times, the repeat end and the link (the cost stays); the Parish portal cannot change a diocese event' '200 Updated Successfully. NULL/NULL/NULL/Free; 404' "$($u1.Status) $($u1.Message) $stored; $($u2.Status)" ($u1.Status -eq 200 -and $u1.Message -eq 'Updated Successfully.' -and $stored -eq 'NULL/NULL/NULL/Free' -and $u2.Status -eq 404)
+    Add-Case 'E-15' 'Update: all day, no repeat, no registration clears the times, the repeat end and the link (the cost stays); the Parish portal cannot change a diocese event' '200 Updated successfully. NULL/NULL/NULL/Free; 404' "$($u1.Status) $($u1.Message) $stored; $($u2.Status)" ($u1.Status -eq 200 -and $u1.Message -eq 'Updated successfully.' -and $stored -eq 'NULL/NULL/NULL/Free' -and $u2.Status -eq 404)
     #endregion
 
     #region E-16 Data Acquisition: Event Category (node 7)
@@ -330,9 +330,9 @@ SELECT CONCAT(@D, '|', @A, '|', @B, '|', (SELECT Id FROM dbo.ChurchEventCategory
     $d4 = Invoke-Api $DioceseUrl 'DELETE' 'DeleteEvent' $null $tokens.dadmin "?id=$($ids.Weekly)"
     $d5 = Invoke-Api $ParishUrl 'GET' 'GetEventCalendar' $null $tokens.astaff $dec
     Add-Case 'E-18' 'Removals: the flyer (file deleted) and the banner 200; the Parish portal cannot delete a diocese event (404); the Diocese portal 200; the event leaves the parish calendar' `
-        '200 file gone; 200 Banner Removed Successfully.; 404; 200 Deleted Successfully.; 0 rows' `
+        '200 file gone; 200 Banner Removed Successfully.; 404; 200 Deleted successfully.; 0 rows' `
         "$($d1.Status) file $(if (Test-Path $flyerPath) { 'kept' } else { 'gone' }); $($d2.Status) $($d2.Message); $($d3.Status); $($d4.Status) $($d4.Message); $(@($d5.Data | Where-Object { $_.eventId -eq $ids.Weekly }).Count) rows" `
-        ($d1.Status -eq 200 -and -not (Test-Path $flyerPath) -and $d2.Status -eq 200 -and $d2.Message -eq 'Banner Removed Successfully.' -and $d3.Status -eq 404 -and $d4.Status -eq 200 -and $d4.Message -eq 'Deleted Successfully.' -and @($d5.Data | Where-Object { $_.eventId -eq $ids.Weekly }).Count -eq 0)
+        ($d1.Status -eq 200 -and -not (Test-Path $flyerPath) -and $d2.Status -eq 200 -and $d2.Message -eq 'Banner Removed Successfully.' -and $d3.Status -eq 404 -and $d4.Status -eq 200 -and $d4.Message -eq 'Deleted successfully.' -and @($d5.Data | Where-Object { $_.eventId -eq $ids.Weekly }).Count -eq 0)
     #endregion
 }
 finally

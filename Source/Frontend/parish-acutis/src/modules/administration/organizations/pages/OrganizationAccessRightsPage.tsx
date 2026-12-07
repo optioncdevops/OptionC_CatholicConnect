@@ -131,13 +131,15 @@ export default function OrganizationAccessRightsPage() {
           emptyTitle="No Organizations Found"
           emptyDescription="Only organizations whose licence has not ended are listed."
           server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
+          footer={(
+            <FormActions variant="footer">
+              <Show when={access.canWrite}>
+                <Button startIcon={<Icon as={Save} />} id="btnSaveAccessRights" type="submit" variant="primary" loading={save.isPending} disabled={changedCount === 0}>Save</Button>
+              </Show>
+              <Button startIcon={<Icon as={X} />} id="btnCancelAccessRights" variant="outline" onClick={handleCancel} disabled={changedCount === 0 || save.isPending}>Cancel</Button>
+            </FormActions>
+          )}
         />
-        <FormActions>
-          <Show when={access.canWrite}>
-            <Button startIcon={<Icon as={Save} />} id="btnSaveAccessRights" type="submit" variant="primary" loading={save.isPending} disabled={changedCount === 0}>Save</Button>
-          </Show>
-          <Button startIcon={<Icon as={X} />} id="btnCancelAccessRights" variant="outline" onClick={handleCancel} disabled={changedCount === 0 || save.isPending}>Cancel</Button>
-        </FormActions>
       </Form>
     </Stack>
   )

@@ -90,7 +90,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services.InHand
             Assert.Equal(ErrorCodes.NotFound, (await Service().GetEventItemsAsync(5)).StatusCode);
         }
 
-        /// <summary>A save answers 201 "Saved Successfully." with the header and the account.</summary>
+        /// <summary>A save answers 201 "Saved successfully." with the header and the account.</summary>
         [Fact]
         public async Task CreateAsync_Done_ReturnsCreated()
         {

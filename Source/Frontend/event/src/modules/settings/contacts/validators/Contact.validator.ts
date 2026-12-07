@@ -12,17 +12,17 @@ export const CONTACT_FIELD_LIMITS = Object.freeze({
 
 /** The texts of the form rules: the same as the API validator (`ContactDTOValidator`) and its result codes. */
 export const CONTACT_MESSAGES = Object.freeze({
-  firstNameRequired: 'First Name Is Required And Must Be At Most 50 Characters.',
-  lastNameTooLong: 'Last Name Must Be At Most 50 Characters.',
-  nameInvalid: 'Names Can Contain Letters, Spaces, Apostrophes, Hyphens And Dots Only.',
-  categoryRequired: 'Category Is Required.',
-  companyRequired: 'Company Is Required And Must Be At Most 50 Characters.',
-  jobTitleRequired: 'Job Title Is Required And Must Be At Most 50 Characters.',
-  emailRequired: 'Email Is Required.',
-  emailInvalid: 'Email Must Be A Valid Email Address Of At Most 255 Characters.',
-  phoneRequired: 'Phone Number Is Required.',
-  phoneInvalid: 'Enter A Phone Number As (999) 999-9999.',
-  notesTooLong: 'Notes Must Be At Most 500 Characters.',
+  firstNameRequired: 'First name is required and must be at most 50 characters.',
+  lastNameTooLong: 'Last name must be at most 50 characters.',
+  nameInvalid: 'Names can contain letters, spaces, apostrophes, hyphens and dots only.',
+  categoryRequired: 'Category is required.',
+  companyRequired: 'Company is required and must be at most 50 characters.',
+  jobTitleRequired: 'Job title is required and must be at most 50 characters.',
+  emailRequired: 'Email is required.',
+  emailInvalid: 'Email must be a valid email address of at most 255 characters.',
+  phoneRequired: 'Phone number is required.',
+  phoneInvalid: 'Enter a phone number as (999) 999-9999.',
+  notesTooLong: 'Notes must be at most 500 characters.',
 } as const)
 
 /** Letters, spaces, apostrophes, hyphens and dots (`ContactLimits.NamePattern`). */

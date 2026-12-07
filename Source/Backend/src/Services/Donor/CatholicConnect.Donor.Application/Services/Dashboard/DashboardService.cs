@@ -20,10 +20,11 @@ namespace CatholicConnect.Donor.Application.Services.Dashboard
         /// Returns the Donor dashboard of the signed-in donor.
         /// </summary>
         /// <remarks>
-        /// Purpose: The totals, recent donations, recent commitments and event invitations (legacy Donor.FetchDonorDashboardDetails).
+        /// Purpose: The totals, recent donations, recent commitments and event invitations (legacy Donor.FetchDonorDashboardDetails) and the upcoming events.
         /// Request Flow: DashboardController.GetDonorDashboard() -> DashboardService.GetDonorDashboardAsync() -> IDashboardRepository.GetDonorDashboardAsync().
         /// Validation Details: None.
-        /// Business Logic: The donor is UserContextData.UserId; empty lists are a success.
+        /// Business Logic: The donor is UserContextData.UserId and the organisation UserContextData.OrganizationId (every event figure and list is
+        /// that organisation's only, review of 01-Dec-2026); empty lists are a success.
         /// Repository Interaction: Calls IDashboardRepository.GetDonorDashboardAsync() (Donor.usp_Dashboard_Manage ActionId 1).
         /// Response Details: Success "Data Retrieved Successfully." with a DonorDashboardResult; InternalServerError (logged).
         /// </remarks>
@@ -33,7 +34,7 @@ namespace CatholicConnect.Donor.Application.Services.Dashboard
             var result = new ResultArgs();
             try
             {
-                result.ResultData = await repository.GetDonorDashboardAsync(userContext.UserId);
+                result.ResultData = await repository.GetDonorDashboardAsync(userContext.UserId, userContext.OrganizationId);
                 result.StatusCode = ErrorCodes.Success;
                 result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
             }

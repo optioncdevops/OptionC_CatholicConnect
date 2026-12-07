@@ -1,35 +1,31 @@
 import { useState } from 'react'
-import { ArrowLeftRight, Plus, RotateCcw, Save } from '@app/components/icons/fontAwesome'
+import { Plus, RotateCcw, Save } from '@app/components/icons/fontAwesome'
 import { useSearchParams } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
-import { Badge, Alert, Button, ConfirmDialog, Icon, PageSpinner, Tabs, type TabItem } from '@app/components/ui'
+import { NativeSelect } from '@app/components/form'
+import { Grid, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
+import { Alert, Button, ConfirmDialog, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
-import { EventBand, EventMoreMenu } from '@modules/event-context'
-import { useChecklist, useDeleteTask, useSaveTaskOrder, useSetTaskCompleted, useSetTaskImportant } from '../hooks/useChecklist'
-import type { ChecklistTask } from '../types/Checklist.types'
-import { applyOrder, completedTasks, eventIdFromQuery, moveId, pendingTasks, toTaskIds } from '../utils/checklistUtils'
+import { EventBand } from '@modules/event-context'
+import { useChecklist, useDeleteTask, useSaveTaskOrder, useSetTaskCompleted, useSetTaskImportant, useSetTaskStatus } from '../hooks/useChecklist'
+import type { ChecklistFilter, ChecklistTask } from '../types/Checklist.types'
+import { CHECKLIST_FILTER_OPTIONS, applyOrder, completedTasks, eventIdFromQuery, filterFromValue, moveId, pendingTasks, toTaskIds } from '../utils/checklistUtils'
 import { ChecklistEventPicker } from './partials/ChecklistEventPicker'
 import { ChecklistLockNotice } from './partials/ChecklistLockNotice'
-import { QuickAddTask } from './partials/QuickAddTask'
 import { TaskModal } from './partials/TaskModal'
 import { TaskTable } from './partials/TaskTable'
 
 const PAGE_TITLE = 'Checklist'
 
-/** The two lists of the page. */
-type ChecklistTab = 'pending' | 'completed'
-
-/** What the task drawer shows: nothing, a new task, or the task of a row. */
+/** What the task dialog shows: nothing, a new task, or the task of a row. */
 type Editing = { kind: 'none' } | { kind: 'add' } | { kind: 'row'; id: number }
 
 /**
  * Checklist: the tasks of one event of the signed-in user's parish. The event comes from the address (`/checklist?eventId=12`); without it the page
- * shows the event picker (searched on the server). The API returns the whole list in one call (at most 500 tasks): the Pending Tasks tab keeps
- * the order and moves a task up or down until Save Order, the Completed Tasks tab lists the finished ones. The quick add box, the task drawer
- * (add, edit, view), the completion and important toggles, Save Order and Delete show only with Write, for an event that is not Completed and
- * whose Checklist module is on.
+ * shows the event picker (searched on the server). The API returns the whole list in one call (at most 500 tasks); a dropdown above the list chooses
+ * All Tasks, Pending or Completed. The Pending list keeps the order and moves a task up or down until Save Order. The task dialog (add, edit, view), the Done, Important and
+ * Task Status controls of a row, Save Order and Delete show only with Write, for an event that is not Completed and whose Checklist module is on.
  */
 export default function ChecklistListPage() {
   //#region Hooks
@@ -38,12 +34,13 @@ export default function ChecklistListPage() {
   const remove = useDeleteTask()
   const setCompleted = useSetTaskCompleted()
   const setImportant = useSetTaskImportant()
+  const setStatus = useSetTaskStatus()
   const saveOrder = useSaveTaskOrder()
   //#endregion
 
   //#region States
   const eventId = eventIdFromQuery(params.get('eventId'))
-  const [tab, setTab] = useState<ChecklistTab>('pending')
+  const [filter, setFilter] = useState<ChecklistFilter>('all')
   const [order, setOrder] = useState<number[] | null>(null)
   const [editing, setEditing] = useState<Editing>({ kind: 'none' })
   const [toDelete, setToDelete] = useState<ChecklistTask | null>(null)
@@ -54,10 +51,8 @@ export default function ChecklistListPage() {
   const canChange = access.canWrite && data !== undefined && !data.isCompleted && data.isModuleEnabled
   const pending = applyOrder(pendingTasks(data?.items ?? []), order)
   const completed = completedTasks(data?.items ?? [])
-  const tabs: TabItem<ChecklistTab>[] = [
-    { key: 'pending', id: 'tabPendingTasks', label: 'Pending Tasks', badge: <Badge tone="primary">{data?.pendingCount ?? 0}</Badge> },
-    { key: 'completed', id: 'tabCompletedTasks', label: 'Completed Tasks', badge: <Badge tone="neutral">{data?.completedCount ?? 0}</Badge> },
-  ]
+  // All Tasks: the pending ones in their order, then the completed ones (newest first), as the API sends them.
+  const shown = filter === 'pending' ? pending : filter === 'completed' ? completed : [...pending, ...completed]
   //#endregion
 
   //#region Handlers
@@ -77,6 +72,14 @@ export default function ChecklistListPage() {
   const toggleImportant = (task: ChecklistTask) => {
     if (eventId === undefined) return
     setImportant.mutate({ eventId, id: task.id, isImportant: !task.isImportant }, {
+      onSuccess: (result) => { notify.result(PAGE_TITLE, result) },
+      onError: (e) => { notify.failure(PAGE_TITLE, e) },
+    })
+  }
+
+  const changeStatus = (task: ChecklistTask, taskStatus: number) => {
+    if (eventId === undefined || taskStatus === task.taskStatus) return
+    setStatus.mutate({ eventId, id: task.id, taskStatus }, {
       onSuccess: (result) => { notify.result(PAGE_TITLE, result) },
       onError: (e) => { notify.failure(PAGE_TITLE, e) },
     })
@@ -110,11 +113,8 @@ export default function ChecklistListPage() {
         id="txtPageTitle"
         title={PAGE_TITLE}
         actions={
-          <Show when={eventId !== undefined}>
-            <EventMoreMenu id="menuChecklistMore" items={[{ key: 'chooseEvent', id: 'menuItemChooseAnotherEvent', label: 'Choose Another Event', icon: <Icon as={ArrowLeftRight} />, onSelect: () => { setParams({}); setOrder(null) } }]} />
-            <Show when={canChange}>
-              <Button id="btnAddTask" startIcon={<Icon as={Plus} />} onClick={() => { setEditing({ kind: 'add' }) }}>Add Task</Button>
-            </Show>
+          <Show when={eventId !== undefined && canChange}>
+            <Button id="btnAddTask" startIcon={<Icon as={Plus} />} onClick={() => { setEditing({ kind: 'add' }) }}>Add Task</Button>
           </Show>
         }
       />
@@ -129,50 +129,41 @@ export default function ChecklistListPage() {
           <PageSpinner />
         </Show>
         <Show when={data}>
-          <EventBand id="txtChecklistEventName" eventId={eventId} name={data?.eventName} />
+          <EventBand id="txtChecklistEventName" eventId={eventId} name={data?.eventName}>
           <ChecklistLockNotice pageTitle={PAGE_TITLE} isCompleted={data?.isCompleted ?? false} isModuleEnabled={data?.isModuleEnabled ?? true} />
-          <Show when={canChange}>
-            <QuickAddTask eventId={eventId ?? 0} pageTitle={PAGE_TITLE} />
-          </Show>
-          <Tabs id="tabsChecklist" items={tabs} value={tab} onChange={setTab} />
-          <Show when={tab === 'pending'}>
-            <Show when={canChange && pending.length > 1}>
-              <Text id="txtChecklistReorderHint" tone="muted" size="sm">To change the order of the tasks, open the row menu and choose Move Up or Move Down, then press Save Order.</Text>
-            </Show>
-            <Show when={canChange && order !== null}>
-              <Row gap={3} wrap>
-                <Text id="txtChecklistOrderNote" tone="muted">The new order is not saved yet.</Text>
-                <Button id="btnSaveTaskOrder" startIcon={<Icon as={Save} />} loading={saveOrder.isPending} onClick={submitOrder}>Save Order</Button>
-                <Button id="btnResetTaskOrder" variant="outline" startIcon={<Icon as={RotateCcw} />} onClick={() => { setOrder(null) }} disabled={saveOrder.isPending}>Reset Order</Button>
-              </Row>
-            </Show>
-            <TaskTable
-              id="tblPendingTasks"
-              tasks={pending}
-              isPendingList
-              canChange={canChange}
-              loading={isFetching || setCompleted.isPending || setImportant.isPending}
-              onOpen={(task) => { setEditing({ kind: 'row', id: task.id }) }}
-              onToggleCompleted={toggleCompleted}
-              onToggleImportant={toggleImportant}
-              onMove={move}
-              onDelete={setToDelete}
+          <Grid cols={4}>
+            <NativeSelect
+              id="ddlChecklistFilter"
+              aria-label="Task Filter"
+              options={CHECKLIST_FILTER_OPTIONS}
+              value={filter}
+              onChange={(event) => { setFilter(filterFromValue(event.target.value)) }}
             />
+          </Grid>
+          <Show when={filter === 'pending' && canChange && pending.length > 1}>
+            <Text id="txtChecklistReorderHint" tone="muted" size="sm">To change the order of the tasks, open the row menu and choose Move Up or Move Down, then press Save Order.</Text>
           </Show>
-          <Show when={tab === 'completed'}>
-            <TaskTable
-              id="tblCompletedTasks"
-              tasks={completed}
-              isPendingList={false}
-              canChange={canChange}
-              loading={isFetching || setCompleted.isPending || setImportant.isPending}
-              onOpen={(task) => { setEditing({ kind: 'row', id: task.id }) }}
-              onToggleCompleted={toggleCompleted}
-              onToggleImportant={toggleImportant}
-              onMove={move}
-              onDelete={setToDelete}
-            />
+          <Show when={filter === 'pending' && canChange && order !== null}>
+            <Row gap={3} wrap>
+              <Text id="txtChecklistOrderNote" tone="muted">The new order is not saved yet.</Text>
+              <Button id="btnSaveTaskOrder" startIcon={<Icon as={Save} />} loading={saveOrder.isPending} onClick={submitOrder}>Save Order</Button>
+              <Button id="btnResetTaskOrder" variant="outline" startIcon={<Icon as={RotateCcw} />} onClick={() => { setOrder(null) }} disabled={saveOrder.isPending}>Reset Order</Button>
+            </Row>
           </Show>
+          <TaskTable
+            id="tblTasks"
+            tasks={shown}
+            filter={filter}
+            canChange={canChange}
+            loading={isFetching || setCompleted.isPending || setImportant.isPending || setStatus.isPending}
+            onOpen={(task) => { setEditing({ kind: 'row', id: task.id }) }}
+            onToggleCompleted={toggleCompleted}
+            onToggleImportant={toggleImportant}
+            onStatusChange={changeStatus}
+            onMove={move}
+            onDelete={setToDelete}
+          />
+          </EventBand>
         </Show>
       </Show>
       <Show when={editing.kind !== 'none' && eventId !== undefined}>
@@ -189,7 +180,8 @@ export default function ChecklistListPage() {
         id="dlgDeleteTask"
         open={toDelete !== null}
         title="Delete Task"
-        message={toDelete ? `The Task ${toDelete.title} Will Be Deleted. This Cannot Be Undone.` : ''}
+        message="Are you sure to delete this Task? This cannot be undone."
+        recordName={toDelete?.title}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

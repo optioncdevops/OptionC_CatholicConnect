@@ -204,7 +204,7 @@ namespace CatholicConnect.Parish.Application.Services.ParishProfile
         /// Request Flow: ParishProfileController.UpdateParish() -> ParishProfileService.UpdateParishAsync() -> IFileHandlerService.SaveFileAsAsync() and IParishProfileRepository.UpdateParishAsync().
         /// Validation Details: ParishProfileUpdateDTOValidator ran before the action; the request must carry a user.
         /// Business Logic: History (rich text) is sanitised with ConversionHelper.ToSafeRichText before the save (null when no text is left). Stores a new logo under a server-chosen name before the save, maps the procedure outcome (Success "Updated Successfully.", NotFound, Conflict for the e-mail,
-        /// UnprocessableEntity for the vicariate, the state or the clergy) and removes the previous logo after a successful replacement or removal, or the new file after a failure.
+        /// UnprocessableEntity for the vicariate, the state or the clergy: not valid, a person in two lists, the parish priest also in a list) and removes the previous logo after a successful replacement or removal, or the new file after a failure.
         /// After Done, the parish is queued for the background worker of the Diocese API, which writes the new values over its legacy parish (owner decisions
         /// O17 and O18; this API holds no legacy key); queueing never changes this answer.
         /// Repository Interaction: Calls IParishProfileRepository.UpdateParishAsync(); after an update, ILegacySyncQueueService.EnqueueAsync(LegacySyncKind.Parish).
@@ -243,6 +243,8 @@ namespace CatholicConnect.Parish.Application.Services.ParishProfile
                         ParishSaveStatus.StateNotInCountry => (ErrorCodes.UnprocessableEntity, ParishMessages.StateNotInCountry),
                         ParishSaveStatus.StateRequired => (ErrorCodes.UnprocessableEntity, ParishMessages.StateRequired),
                         ParishSaveStatus.ClergyInvalid => (ErrorCodes.UnprocessableEntity, ParishMessages.ParishClergyInvalid),
+                        ParishSaveStatus.ClergyInTwoLists => (ErrorCodes.UnprocessableEntity, ParishMessages.ClergyDuplicate),
+                        ParishSaveStatus.ParishPriestInClergy => (ErrorCodes.UnprocessableEntity, ParishMessages.ParishPriestInClergy),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                     staleFile = (ParishSaveStatus)saved.Result == ParishSaveStatus.Done ? saved.PreviousLogoFileName : logoName;

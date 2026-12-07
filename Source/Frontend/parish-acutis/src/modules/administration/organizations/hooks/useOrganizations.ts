@@ -1,8 +1,8 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { fetchAllPages } from '@app/api/fetchAllPages'
 import type { ApiResult } from '@app/api/unwrapEnvelope'
-import { cfrSyncService, organizationService } from '../services/organizationService'
-import type { CfrEnableInput, CfrRunInput, CfrSyncListQuery, OrganizationAccessItem, OrganizationCreateInput, OrganizationListQuery, OrganizationSummary, OrganizationUpdateInput } from '../types/Organization.types'
+import { cfrSyncService, organizationPaymentService, organizationService } from '../services/organizationService'
+import type { CfrEnableInput, CfrRunInput, CfrSyncListQuery, OrganizationAccessItem, OrganizationCreateInput, OrganizationListQuery, OrganizationPaymentInput, OrganizationSummary, OrganizationUpdateInput } from '../types/Organization.types'
 
 /** Query keys of the organisation module. */
 export const organizationKeys = {
@@ -102,5 +102,23 @@ export function useRunCfrSync() {
   return useMutation({
     mutationFn: (input: CfrRunInput): Promise<ApiResult<unknown>> => cfrSyncService.run(input),
     onSettled: (_result, _error, input) => client.invalidateQueries({ queryKey: cfrSyncKeys.organization(input.organizationId) }),
+  })
+}
+
+/** Query key of the payment settings of one organisation. */
+export const organizationPaymentKeys = {
+  detail: (organizationId: number) => ['organizations', 'payment', organizationId] as const,
+}
+
+/** The payment settings of an organisation (never a key), read from the API every time the tab opens. */
+export const useOrganizationPayment = (organizationId: number) =>
+  useQuery({ queryKey: organizationPaymentKeys.detail(organizationId), queryFn: () => organizationPaymentService.get(organizationId), select: (result) => result.data, gcTime: 0, refetchOnWindowFocus: false })
+
+/** A Payment Settings save answers with the `ApiResult` for the page's toast; the settings of that organisation refetch. */
+export function useSaveOrganizationPayment() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (input: OrganizationPaymentInput) => organizationPaymentService.save(input),
+    onSuccess: (_result, input) => client.invalidateQueries({ queryKey: organizationPaymentKeys.detail(input.organizationId) }),
   })
 }

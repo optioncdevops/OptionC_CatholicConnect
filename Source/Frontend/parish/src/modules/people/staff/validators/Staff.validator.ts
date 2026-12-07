@@ -13,6 +13,9 @@ export const STAFF_FIELD_LIMITS = Object.freeze({
 /** The photo rules of the API validator (PNG or JPEG, at most 1 MB); the API checks the file signature again. */
 export const STAFF_FILE_LIMITS = Object.freeze({ maxSizeMb: 1, extensions: ['png', 'jpg', 'jpeg'] } as const)
 
+/** The signature rules of the API validator (the same image rules as the photo: PNG or JPEG, at most 1 MB); the API checks the file signature again. */
+export const STAFF_SIGNATURE_LIMITS = Object.freeze({ maxSizeMb: 1, extensions: ['png', 'jpg', 'jpeg'] } as const)
+
 /** The column sizes of Parish.StaffNote and the rules of the API validator (`StaffNoteLimits`, `StaffNoteDTOValidator`); the API is authoritative. */
 export const STAFF_NOTE_FIELD_LIMITS = Object.freeze({ title: 100, notes: 4000 } as const)
 
@@ -51,6 +54,8 @@ export const STAFF_MESSAGES = Object.freeze({
   confirmPasswordMismatch: 'Password And Confirm Password Do Not Match.',
   photoTooLarge: 'Photo Must Be 1 MB Or Smaller.',
   photoInvalidType: 'Photo Must Be A PNG Or JPEG Image.',
+  signatureTooLarge: 'Signature Must Be 1 MB Or Smaller.',
+  signatureInvalidType: 'Signature Must Be A PNG Or JPEG Image.',
   noteDateRequired: 'Date Is Required.',
   noteRequired: 'Note Is Required.',
   noteTitleTooLong: 'Title Must Be 100 Characters Or Fewer.',
@@ -76,6 +81,14 @@ export const validateStaffPhoto = (file: File): string | undefined => {
   const extension = file.name.split('.').pop()?.toLowerCase() ?? ''
   if (!(STAFF_FILE_LIMITS.extensions as readonly string[]).includes(extension)) return STAFF_MESSAGES.photoInvalidType
   if (file.size > megabytesToBytes(STAFF_FILE_LIMITS.maxSizeMb)) return STAFF_MESSAGES.photoTooLarge
+  return undefined
+}
+
+/** The signature of its upload control: PNG or JPEG by extension and at most 1 MB (the API checks the file signature again); `undefined` when the file is fine. */
+export const validateStaffSignature = (file: File): string | undefined => {
+  const extension = file.name.split('.').pop()?.toLowerCase() ?? ''
+  if (!(STAFF_SIGNATURE_LIMITS.extensions as readonly string[]).includes(extension)) return STAFF_MESSAGES.signatureInvalidType
+  if (file.size > megabytesToBytes(STAFF_SIGNATURE_LIMITS.maxSizeMb)) return STAFF_MESSAGES.signatureTooLarge
   return undefined
 }
 

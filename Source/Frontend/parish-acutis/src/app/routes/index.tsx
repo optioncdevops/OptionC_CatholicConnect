@@ -17,6 +17,7 @@ import { ORGANIZATION_PATHS, organizationAccessRightRoutes, organizationRoutes }
 import { PARISH_PATHS, parishRoutes } from '@modules/administration/parishes'
 import { passwordResetRoutes } from '@modules/password-reset'
 import { profileRoutes } from '@modules/profile'
+import { ROLE_PATHS, roleRoutes } from '@modules/administration/roles'
 import { USER_RIGHTS_PATH, userRightRoutes } from '@modules/settings/user-rights'
 import { USER_PATHS, userRoutes } from '@modules/administration/users'
 
@@ -46,6 +47,7 @@ export const router = createBrowserRouter([
           guarded(ORGANIZATION_PATHS.list, organizationRoutes),
           guarded(ORGANIZATION_PATHS.accessRights, organizationAccessRightRoutes),
           guarded(PARISH_PATHS.list, parishRoutes),
+          guarded(ROLE_PATHS.list, roleRoutes),
           guarded(USER_RIGHTS_PATH, userRightRoutes),
           guarded(USER_PATHS.list, userRoutes),
           ...profileRoutes,

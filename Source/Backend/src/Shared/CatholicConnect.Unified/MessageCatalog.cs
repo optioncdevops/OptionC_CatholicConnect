@@ -56,22 +56,22 @@ namespace CatholicConnect.Unified
     public static class ErrorMessages
     {
         public const string Success = "Success";
-        public const string DataRetrievedSuccessfully = "Data Retrieved Successfully.";
-        public const string SavedSuccessfully = "Saved Successfully.";
-        public const string UpdatedSuccessfully = "Updated Successfully.";
+        public const string DataRetrievedSuccessfully = "Data retrieved successfully.";
+        public const string SavedSuccessfully = "Saved successfully.";
+        public const string UpdatedSuccessfully = "Updated successfully.";
         public const string Failed = "Failed";
-        public const string Exist = "Record Already Exists.";
-        public const string NoRecordFound = "No Record Found.";
-        public const string SaveFailed = "Failed To Save Record.";
-        public const string DeleteSuccess = "Deleted Successfully.";
-        public const string DeleteFailed = "Failed To Delete Record.";
-        public const string InternalServerError = "An Internal Server Error Occurred.";
-        public const string UnAuthorized = "Unauthorized Access.";
-        public const string Forbidden = "You Do Not Have Permission To Perform This Action.";
-        public const string BadRequest = "Invalid Request.";
-        public const string NotFound = "Resource Not Found.";
-        public const string UnknownError = "An Unknown Error Occurred.";
-        public const string Undefined = "Undefined Error.";
+        public const string Exist = "Record already exists.";
+        public const string NoRecordFound = "No record found.";
+        public const string SaveFailed = "Failed to save record.";
+        public const string DeleteSuccess = "Deleted successfully.";
+        public const string DeleteFailed = "Failed to delete record.";
+        public const string InternalServerError = "An internal server error occurred.";
+        public const string UnAuthorized = "Unauthorized access.";
+        public const string Forbidden = "You do not have permission to perform this action.";
+        public const string BadRequest = "Invalid request.";
+        public const string NotFound = "Resource not found.";
+        public const string UnknownError = "An unknown error occurred.";
+        public const string Undefined = "Undefined error.";
 
         /// <summary>Signing in to a remote service failed; {0} is the HTTP status code.</summary>
         public const string HttpTokenLoginFailed = "Remote service sign-in failed (HTTP {0}).";
@@ -83,11 +83,11 @@ namespace CatholicConnect.Unified
     /// </summary>
     public static class ValidationMessages
     {
-        public const string PageNumberInvalid = "Page Number Must Be Greater Than Zero.";
-        public const string PageNumberTooLarge = "Page Number Is Out Of Range.";
-        public const string PageSizeInvalid = "Page Size Is Out Of Range.";
-        public const string SearchTooLong = "Search Text Is Too Long.";
-        public const string SortByInvalid = "Sort Column Is Not Valid.";
+        public const string PageNumberInvalid = "Page number must be greater than zero.";
+        public const string PageNumberTooLarge = "Page number is out of range.";
+        public const string PageSizeInvalid = "Page size is out of range.";
+        public const string SearchTooLong = "Search text is too long.";
+        public const string SortByInvalid = "Sort column is not valid.";
     }
 
     /// <summary>
@@ -117,8 +117,11 @@ namespace CatholicConnect.Unified
         /// <summary>A connection string is missing; {0} is its name.</summary>
         public const string ConnectionStringMissing = "ConnectionStrings:{0} is not configured.";
 
-        /// <summary>The file root of a service is empty; {0} is the settings section.</summary>
+        /// <summary>The common document folder is empty; {0} is the settings section.</summary>
         public const string DocBasePathMissing = "{0}:Doc_BasePath is not configured.";
+
+        /// <summary>The portal folder a host set for its files is not a single folder name.</summary>
+        public const string PortalFolderInvalid = "The portal folder of ApplicationFilePath must be a single folder name.";
 
         /// <summary>The path of a file operation would leave the service's file root.</summary>
         public const string PathOutsideBaseFolder = "The path is outside the configured base folder.";

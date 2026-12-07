@@ -97,6 +97,50 @@ namespace CatholicConnect.Parish.Infrastructure.Interfaces.StorePayment
         /// <returns>The refunds to send.</returns>
         Task<List<StorePaymentRefundPendingResult>> GetPendingRefundsAsync(StorePaymentRefundLookupDTO lookup);
 
+        /// <summary>
+        /// Reads the MattMoney settings of the signed-in Admin's parish (never a key).
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the Payment Settings page.
+        /// Request Flow: IStorePaymentOfficeService.GetPaymentAccountAsync() -> IStorePaymentRepository.GetAccountAsync() -> SQL Server.
+        /// Validation Details: None; the parish is UserContextData.ParishId.
+        /// Business Logic: The procedure answers flags only (HasOrgKey, HasAppKey), never a key.
+        /// Repository Interaction: Runs StoredProcedure.StorePaymentAccountManage with ActionId DefaultNumber.Two.
+        /// Response Details: The settings, or null for an unknown parish.
+        /// </remarks>
+        /// <returns>The settings, or null.</returns>
+        Task<StorePaymentAccountResult?> GetAccountAsync();
+
+        /// <summary>
+        /// Reads the keys of the signed-in member's parish for a provider call.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Give the gateway the Organization Key and the Application Key of the parish before a charge.
+        /// Request Flow: IStorePaymentService.PayOrderAsync() -> IStorePaymentRepository.GetProviderKeysAsync() -> SQL Server.
+        /// Validation Details: None; the parish is UserContextData.ParishId.
+        /// Business Logic: The keys are decrypted by the procedure with the passphrase of the settings; they never leave the server.
+        /// Repository Interaction: Runs StoredProcedure.StorePaymentAccountManage with ActionId DefaultNumber.One.
+        /// Response Details: The keys and the flags, or null when no Organization Key is saved.
+        /// </remarks>
+        /// <param name="input">The passphrase.</param>
+        /// <returns>The keys, or null.</returns>
+        Task<StorePaymentProviderKeyResult?> GetProviderKeysAsync(StorePaymentKeyQueryDTO input);
+
+        /// <summary>
+        /// Finds the payment attempts that carry a MattMoney transaction reference.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The webhook names only MattMoney's reference; the store finds its attempt by it.
+        /// Request Flow: IStorePaymentWebhookService.ApplyWebhookAsync() -> IStorePaymentRepository.FindByReferenceAsync() -> SQL Server.
+        /// Validation Details: None; the service checked the length.
+        /// Business Logic: The procedure reads one index; no parish scope (no user is signed in).
+        /// Repository Interaction: Runs StoredProcedure.StorePaymentFindByReference through IDapperHandler.QueryAsync.
+        /// Response Details: The attempts, empty when the reference is unknown.
+        /// </remarks>
+        /// <param name="input">The reference.</param>
+        /// <returns>The attempts.</returns>
+        Task<List<StorePaymentReferenceResult>> FindByReferenceAsync(StorePaymentReferenceDTO input);
+
         #endregion GET Methods
 
         #region POST Methods
@@ -117,14 +161,14 @@ namespace CatholicConnect.Parish.Infrastructure.Interfaces.StorePayment
         Task<StoreOutcomeResult> SaveSettingsAsync(StorePaymentSettingDTO input);
 
         /// <summary>
-        /// Saves the merchant account of the parish.
+        /// Saves the MattMoney settings of the parish.
         /// </summary>
         /// <remarks>
-        /// Purpose: Save the Account sub-tab.
+        /// Purpose: Save the Payment Settings (a copy of Donor's).
         /// Request Flow: IStorePaymentOfficeService.SavePaymentAccountAsync() -> IStorePaymentRepository.SaveAccountAsync() -> SQL Server.
         /// Validation Details: Parameter mapping only.
-        /// Business Logic: The key is encrypted in SQL Server with the passphrase of the settings; a null key keeps the saved key; only a boolean about the key is answered.
-        /// Repository Interaction: Runs StoredProcedure.StorePaymentManage with ActionId DefaultNumber.Three.
+        /// Business Logic: The keys are encrypted in SQL Server with the passphrase of the settings; a null key keeps the saved key; only booleans about the keys are answered; a MattMoney id of another parish is refused (-61).
+        /// Repository Interaction: Runs StoredProcedure.StorePaymentAccountManage with ActionId DefaultNumber.Three.
         /// Response Details: The outcome row.
         /// </remarks>
         /// <param name="input">The account and the passphrase.</param>
@@ -175,6 +219,21 @@ namespace CatholicConnect.Parish.Infrastructure.Interfaces.StorePayment
         /// <param name="input">The event and the hash of the raw body.</param>
         /// <returns>The outcome.</returns>
         Task<StorePaymentEventResult> ApplyEventAsync(StorePaymentEventDTO input);
+
+        /// <summary>
+        /// Writes the payment method and MattMoney's fuzeID on a payment attempt of the signed-in member's parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Keep what a void or a refund through MattMoney needs (TransRefID, FuzeID, Token, the amount), as Donor does.
+        /// Request Flow: IStorePaymentService.PayOrderAsync() -> IStorePaymentRepository.RecordMethodAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only; the procedure checks the ranges.
+        /// Business Logic: A NULL value keeps the stored one; only the attempt of the signed-in parish is written.
+        /// Repository Interaction: Runs StoredProcedure.StorePaymentMethodRecord through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The outcome row: 1 written, 0 unknown attempt, -11 a value out of range.
+        /// </remarks>
+        /// <param name="input">The attempt, the method and the fuzeID.</param>
+        /// <returns>The outcome.</returns>
+        Task<StoreOutcomeResult> RecordMethodAsync(StorePaymentMethodRecordDTO input);
 
         /// <summary>
         /// Runs one step of the payment job: expires the stale attempts and lists the refunds due.

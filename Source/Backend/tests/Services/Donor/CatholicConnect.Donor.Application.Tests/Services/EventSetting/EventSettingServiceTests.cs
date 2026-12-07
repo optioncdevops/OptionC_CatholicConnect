@@ -1,8 +1,8 @@
 namespace CatholicConnect.Donor.Application.Tests.Services.EventSetting
 {
     /// <summary>
-    /// Tests of EventSettingService: the upcoming and settings pages, every outcome of the save (Done 200 "Updated Successfully.", NotFound 404
-    /// with nothing saved, an unknown code 500 "Failed To Save Record.") and a 500 for every failure.
+    /// Tests of EventSettingService: the upcoming and settings pages, every outcome of the save (Done 200 "Updated successfully.", NotFound 404
+    /// with nothing saved, an unknown code 500 "Failed to save record.") and a 500 for every failure.
     /// </summary>
     public class EventSettingServiceTests
     {

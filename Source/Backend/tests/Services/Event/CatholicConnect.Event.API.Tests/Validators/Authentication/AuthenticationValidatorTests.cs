@@ -55,6 +55,7 @@ namespace CatholicConnect.Event.API.Tests.Validators.Authentication
         [InlineData("old", "NoDigits!Here", "NoDigits!Here", EventMessages.NewPasswordWeak)]
         [InlineData("old", "N0Special1234", "N0Special1234", EventMessages.NewPasswordWeak)]
         [InlineData("old", "N3w!Password", "Other!Passw0rd", EventMessages.PasswordsDoNotMatch)]
+        [InlineData("N3w!Password", "N3w!Password", "N3w!Password", EventMessages.NewPasswordSameAsCurrent)]
         public void ChangePassword_InvalidInput_FailsWithTheMessage(string current, string newPassword, string confirm, string message)
         {
             var result = new ChangePasswordDTOValidator().Validate(new ChangePasswordDTO { CurrentPassword = current, NewPassword = newPassword, ConfirmPassword = confirm });

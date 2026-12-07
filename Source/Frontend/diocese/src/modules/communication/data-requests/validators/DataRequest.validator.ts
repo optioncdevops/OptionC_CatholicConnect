@@ -64,9 +64,9 @@ export const categorySchema = z.object({
 
 /**
  * The schema of the request form: name (100), category, type of data, type of schools (Catholic only), due date and description (1000) are
- * required. A new request's due date is today or later (`today` is `yyyy-MM-dd`); an edited one keeps the date it has.
+ * required. The due date is today or later (`today` is `yyyy-MM-dd`) in an add and in an edit alike (the date picker disables earlier days in both), except that an edit may keep the due date it already has when that is in the past (`savedDueDate`).
  */
-export const dataRequestSchema = (isNew: boolean, today: string) =>
+export const dataRequestSchema = (today: string, savedDueDate = '') =>
   z
     .object({
       name: z.string().trim().min(1, DATA_REQUEST_MESSAGES.nameRequired).max(DATA_REQUEST_FIELD_LIMITS.name, DATA_REQUEST_MESSAGES.nameTooLong),
@@ -77,7 +77,7 @@ export const dataRequestSchema = (isNew: boolean, today: string) =>
       description: z.string().trim().min(1, DATA_REQUEST_MESSAGES.descriptionRequired).max(DATA_REQUEST_FIELD_LIMITS.description, DATA_REQUEST_MESSAGES.descriptionTooLong),
       isMandatory: z.boolean(),
     })
-    .refine((values) => !isNew || values.dueDate === '' || values.dueDate >= today, { message: DATA_REQUEST_MESSAGES.dueDatePast, path: ['dueDate'] })
+    .refine((values) => values.dueDate === '' || values.dueDate >= today || values.dueDate === savedDueDate, { message: DATA_REQUEST_MESSAGES.dueDatePast, path: ['dueDate'] })
 
 /** The schema of the accept / reject dialog: the comment may be empty and holds up to 100 characters. */
 export const dispositionSchema = z.object({

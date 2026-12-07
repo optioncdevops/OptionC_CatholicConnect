@@ -19,8 +19,8 @@ export const CARD_SURFACE: Record<CardLevel, string> = {
 
 /** Inner spacing of each level: the padding of the body, the padding of the header and the title style. */
 export const CARD_SPACING: Record<CardLevel, { body: string; header: string; title: string }> = {
-  primary: { body: 'px-5 py-4', header: 'px-5 py-3.5', title: 'text-base font-semibold text-fg' },
-  secondary: { body: 'p-4', header: 'px-4 py-3', title: 'text-sm font-semibold text-fg' },
+  primary: { body: 'px-4 py-3', header: 'px-4 py-2.5', title: 'text-base font-semibold text-fg' },
+  secondary: { body: 'p-3', header: 'px-3 py-2', title: 'text-sm font-semibold text-fg' },
   tertiary: { body: 'p-3', header: 'px-3 py-2', title: 'text-sm font-medium text-fg' },
 }
 
@@ -34,6 +34,8 @@ export interface CardProps {
   footer?: ReactNode
   /** Remove the body padding (a table or a list fills the card). */
   flush?: boolean
+  /** Mark the card as the chosen one of a set (an accent border and ring), for example the selected template among its siblings. */
+  highlighted?: boolean
   children?: ReactNode
   className?: string
 }
@@ -42,14 +44,16 @@ interface CardShellProps extends CardProps {
   level: CardLevel
 }
 
-function CardShell({ level, id, title, description, actions, footer, flush, children, className }: CardShellProps) {
+function CardShell({ level, id, title, description, actions, footer, flush, highlighted, children, className }: CardShellProps) {
   const hasHeader = title || description || actions
+  // No body (a collapsed section passes no children): the card is its header only, without an empty padded strip under it.
+  const hasBody = children !== undefined && children !== null && children !== false
   const space = CARD_SPACING[level]
   const Heading = level === 'primary' ? 'h2' : level === 'secondary' ? 'h3' : 'h4'
   return (
-    <section id={id} className={cn('min-w-0', CARD_SURFACE[level], className)}>
+    <section id={id} className={cn('min-w-0', CARD_SURFACE[level], highlighted && 'border-primary-500 ring-2 ring-primary-500/30 dark:border-primary-400 dark:ring-primary-400/30', className)}>
       {hasHeader && (
-        <header className={cn('flex items-start justify-between gap-3 border-b border-line', space.header)}>
+        <header className={cn('flex items-start justify-between gap-3', hasBody && 'border-b border-line', space.header)}>
           <div className="min-w-0">
             {title && <Heading className={space.title}>{title}</Heading>}
             {description && <p className="mt-0.5 text-sm text-fg-muted">{description}</p>}
@@ -57,7 +61,7 @@ function CardShell({ level, id, title, description, actions, footer, flush, chil
           {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
         </header>
       )}
-      <div className={cn(!flush && space.body)}>{children}</div>
+      {hasBody && <div className={cn(!flush && space.body)}>{children}</div>}
       {footer && <footer className={cn('border-t border-line', space.header)}>{footer}</footer>}
     </section>
   )

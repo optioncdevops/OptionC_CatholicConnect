@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { useFormState, type Control, type FieldArrayWithId } from 'react-hook-form'
 import type { ColumnDef } from '@tanstack/react-table'
 import { DataTable } from '@app/components/dataTable'
-import { FormNativeSelect, FormTextField, type Option } from '@app/components/form'
+import { FormSelect, FormTextField, type Option } from '@app/components/formControls'
 import { Show, Stack, Text } from '@app/components/layout'
 import { formatDate } from '@app/utilities/dateFormat'
 import type { PledgeConfirmFormValues } from '../../types/Pledge.types'
@@ -77,14 +77,7 @@ export function PledgeConfirmTable({ control, fields, receivers }: PledgeConfirm
       header: 'Received By',
       enableSorting: false,
       cell: ({ row }) => (
-        <FormNativeSelect
-          id={`ddlReceivedBy${row.id}`}
-          control={control}
-          name={`lines.${row.index}.receivedBy`}
-          aria-label="Received By"
-          placeholder="Select received by"
-          options={receivers}
-        />
+        <FormSelect id={`ddlReceivedBy${row.id}`} control={control} name={`lines.${row.index}.receivedBy`} label="Received By" hideLabel compact placeholder="Select received by" options={receivers} />
       ),
     },
   ], [control, receivers])

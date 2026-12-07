@@ -18,9 +18,11 @@ namespace CatholicConnect.ParishAcutis.API.Validators.Parish
             RuleFor(input => input.Code).NotEmpty().WithMessage(ParishAcutisMessages.ParishCodeRequired).MaximumLength(ParishLimits.CodeMaxLength).WithMessage(ParishAcutisMessages.ParishCodeTooLong);
             RuleFor(input => input.Name).NotEmpty().WithMessage(ParishAcutisMessages.ParishNameRequired).MaximumLength(ParishLimits.NameMaxLength).WithMessage(ParishAcutisMessages.ParishNameTooLong);
             RuleFor(input => input.Patron).NotEmpty().WithMessage(ParishAcutisMessages.PatronRequired).MaximumLength(ParishLimits.NameMaxLength).WithMessage(ParishAcutisMessages.PatronTooLong);
-            RuleFor(input => input.StartedOn).NotNull().WithMessage(ParishAcutisMessages.StartDateRequired).Must(date => date <= DateTime.UtcNow.AddHours(ParishLimits.LatestUtcOffsetHours).Date).WithMessage(ParishAcutisMessages.StartDateInFuture);
-            RuleFor(input => input.EstablishedOn).NotNull().WithMessage(ParishAcutisMessages.EstablishmentDateRequired).Must(date => date <= DateTime.UtcNow.AddHours(ParishLimits.LatestUtcOffsetHours).Date).WithMessage(ParishAcutisMessages.EstablishmentDateInFuture);
+            RuleFor(input => input.StartedOn).Must(date => date <= DateTime.UtcNow.AddHours(ParishLimits.LatestUtcOffsetHours).Date).WithMessage(ParishAcutisMessages.StartDateInFuture).When(input => input.StartedOn.HasValue);
+            RuleFor(input => input.EstablishedOn).Must(date => date <= DateTime.UtcNow.AddHours(ParishLimits.LatestUtcOffsetHours).Date).WithMessage(ParishAcutisMessages.EstablishmentDateInFuture).When(input => input.EstablishedOn.HasValue);
             RuleFor(input => input.EstablishedOn).GreaterThanOrEqualTo(input => input.StartedOn).WithMessage(ParishAcutisMessages.EstablishmentDateBeforeStart).When(input => input.StartedOn.HasValue && input.EstablishedOn.HasValue);
+            RuleFor(input => input.ParishPriest).MaximumLength(ParishLimits.ParishPriestMaxLength).WithMessage(ParishAcutisMessages.ParishPriestTooLong);
+            RuleFor(input => input.CustomersType).IsInEnum().WithMessage(ParishAcutisMessages.CustomersTypeInvalid);
             RuleFor(input => input.AddressLine1).NotEmpty().WithMessage(ParishAcutisMessages.Address1Required).MaximumLength(ParishLimits.TextMaxLength).WithMessage(ParishAcutisMessages.Address1TooLong);
             RuleFor(input => input.AddressLine2).MaximumLength(ParishLimits.TextMaxLength).WithMessage(ParishAcutisMessages.Address2TooLong);
             RuleFor(input => input.City).NotEmpty().WithMessage(ParishAcutisMessages.CityRequired).MaximumLength(ParishLimits.CityMaxLength).WithMessage(ParishAcutisMessages.CityTooLong);
@@ -52,8 +54,8 @@ namespace CatholicConnect.ParishAcutis.API.Validators.Parish
     }
 
     /// <summary>
-    /// FluentValidation validator for ParishDTO (add): the shared rules, the diocese, the pastor and clergy selections (valid identifiers, at most 100 per
-    /// list, nobody chosen twice) and the administrator account: name, gender and e-mail (lengths of dbo.UserDetails) and the password (8 to 40 characters with
+    /// FluentValidation validator for ParishDTO (add): the shared rules, the diocese, the parish priest, pastors and clergy selections (valid identifiers, at
+    /// most 100 per list, nobody chosen twice, the parish priest not also one of the pastors) and the administrator account: name, gender and e-mail (lengths of dbo.UserDetails) and the password (8 to 40 characters with
     /// an upper-case letter, a lower-case letter, a digit and a special character, the legacy create rule with every special character allowed) typed twice.
     /// </summary>
     public class ParishDTOValidator: AbstractValidator<ParishDTO>
@@ -69,7 +71,9 @@ namespace CatholicConnect.ParishAcutis.API.Validators.Parish
             RuleFor(input => input.PastorId).GreaterThan(0).WithMessage(ParishAcutisMessages.ParishPersonInvalidValue).When(input => input.PastorId.HasValue);
             RuleFor(input => input.AssociatePastorIds).Must(ids => ids is not null && ids.Count <= ParishLimits.ClergyMaxCount && ids.All(id => id > 0)).WithMessage(ParishAcutisMessages.ParishPersonInvalidValue);
             RuleFor(input => input.AssistantPastorIds).Must(ids => ids is not null && ids.Count <= ParishLimits.ClergyMaxCount && ids.All(id => id > 0)).WithMessage(ParishAcutisMessages.ParishPersonInvalidValue);
-            RuleFor(input => input).Must(input => input.AssociatePastorIds.Concat(input.AssistantPastorIds).Concat(input.PastorId.HasValue ? [input.PastorId.Value] : []).GroupBy(id => id).All(group => group.Count() == 1)).WithName(nameof(ParishDTO.AssociatePastorIds)).WithMessage(ParishAcutisMessages.ParishClergyDuplicate);
+            RuleFor(input => input.PastorIds).Must(ids => ids is not null && ids.Count <= ParishLimits.ClergyMaxCount && ids.All(id => id > 0)).WithMessage(ParishAcutisMessages.ParishPersonInvalidValue);
+            RuleFor(input => input.PastorIds).Must((input, ids) => !input.PastorId.HasValue || ids is null || !ids.Contains(input.PastorId.Value)).WithMessage(ParishAcutisMessages.ParishPriestAlsoPastor);
+            RuleFor(input => input).Must(input => input.AssociatePastorIds.Concat(input.AssistantPastorIds).Concat(input.PastorIds).Concat(input.PastorId.HasValue ? [input.PastorId.Value] : []).GroupBy(id => id).All(group => group.Count() == 1)).WithName(nameof(ParishDTO.AssociatePastorIds)).WithMessage(ParishAcutisMessages.ParishClergyDuplicate).When(input => input.AssociatePastorIds is not null && input.AssistantPastorIds is not null && input.PastorIds is not null && !(input.PastorId.HasValue && input.PastorIds.Contains(input.PastorId.Value)));
             RuleFor(input => input.AdminFirstName).NotEmpty().WithMessage(ParishAcutisMessages.FirstNameRequired).MaximumLength(ParishLimits.AdminNameMaxLength).WithMessage(ParishAcutisMessages.FirstNameTooLong);
             RuleFor(input => input.AdminLastName).NotEmpty().WithMessage(ParishAcutisMessages.LastNameRequired).MaximumLength(ParishLimits.AdminNameMaxLength).WithMessage(ParishAcutisMessages.LastNameTooLong);
             RuleFor(input => input.AdminGender).NotNull().WithMessage(ParishAcutisMessages.GenderRequired).Must(gender => gender is UserLimits.GenderMale or UserLimits.GenderFemale).WithMessage(ParishAcutisMessages.GenderRequired);
@@ -109,6 +113,7 @@ namespace CatholicConnect.ParishAcutis.API.Validators.Parish
             RuleLevelCascadeMode = CascadeMode.Stop;
             Include(new PagedQueryDTOValidator());
             RuleFor(input => input.DioceseId).GreaterThan(0).WithMessage(ParishAcutisMessages.ParishDioceseRequired).When(input => input.DioceseId.HasValue);
+            RuleFor(input => input.CustomersType).IsInEnum().WithMessage(ParishAcutisMessages.CustomersTypeInvalid).When(input => input.CustomersType.HasValue);
         }
     }
 

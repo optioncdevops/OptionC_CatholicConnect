@@ -62,7 +62,7 @@ Steps D11-A (guarded forwarder), D11-B (menu of 2026-11-19), D11-C to D11-E, D11
 | Area | File | Cases | Status |
 |---|---|---|---|
 | Guard: success, any account of a linked diocese gets the link (O15), case-insensitive names, write right per verb (4 features), no user, 8 refused endpoints, wrong method, refused right passed through, not configured, not linked, a link without both ids, the link read throws, exception, null arguments | `Application.Tests/Services/LegacyDiocese/LegacyDioceseServiceTests.cs` | 33 (counted from the file after O15) | Pass |
-| Allow-list: 91 endpoints in 13 controllers (was 119 in 14 for D11-A and D11-B), nothing the new portal owns or the owner dropped (11), no Religious Ed or saint, the 12 features used (no 56), 67 reads and 24 changes | `Application.Tests/Constants/LegacyDioceseEndpointsTests.cs` | 15 | Pass |
+| Allow-list: 90 endpoints in 12 controllers since 2026-12-04 (91 in 13 before the Support page was removed; 119 in 14 for D11-A and D11-B), nothing the new portal owns or the owner dropped (11), no Religious Ed or saint, the 11 features used (no 56, no 57), 67 reads and 23 changes | `Application.Tests/Constants/LegacyDioceseEndpointsTests.cs` | 15 | Pass |
 | Settings: section name, defaults, trimmed address and key, token life held to 1..60, binding reads the four settings and ignores an old `Dioceses` map (O15) | `Unified.Tests/LegacyDioceseApiSettingTests.cs` | 10 (counted from the file after O15) | Pass |
 | BaseController maps 503 to 503 (shared) | `Core.Tests/BaseControllerTests.cs` | 2 | Pass |
 | Controller: token required, verb and absolute route per action, route values and method passed, guard answer handed to the forwarder | `API.Tests/Controllers/LegacyDiocese/LegacyDioceseControllerTests.cs` | 9 | Pass |
@@ -123,10 +123,10 @@ Steps D11-A (guarded forwarder), D11-B (menu of 2026-11-19), D11-C to D11-E, D11
 | DR-1 to DR-4 | `DataRequest/GetRequestList`, and the re-added `GetSubmissionList`, `DownloadSubmissionFile`, `SaveSubmissionDisposition` | as NT | same | Pass |
 | FL-1 to FL-3 | `FileLibrary/GetFileList`, and the re-added `SaveFile` (POST), `DeleteFile` (DELETE) | as NT | same | Pass |
 | TR-1 to TR-5 | `Training/GetEventList`, and the re-added `Training/SaveEvent`, `RegisterUsers`, `UpdateEventRegistrationSchool`, `CertificationPeriods/UpdateCertificationPeriodsList` | as NT | same | Pass |
-| SUP-1 | The re-added `SecureMessage/SendMessage` | as NT | same | Pass |
+| SUP-1 | The re-added `SecureMessage/SendMessage` | as NT | same | Pass (case removed from the script on 2026-12-04 with the Support page) |
 | RP-1 to RP-15 | `Reports/GetReportListPage`, `GetSchoolFilterAjaxPage`, `GetStaffListPage` and the re-added report data, ad hoc results, School Days approval, ad hoc save and delete endpoints | as NT | same | Pass |
 | EXC-1 | The endpoints left out: NYS, Terra Nova, Healthy High Five (O14), `DataRequest/GetCategoryListByID`, Scholarship (O11) | 404 x5, 0 legacy requests | same | Pass |
-| EXC-2 | Staff without a right on Notification, Data Request, File Library, Training, School Reports and Support (51, 52, 54, 55, 58, 57) | 403, 0 legacy requests | same | Pass |
+| EXC-2 | Staff without a right on Notification, Data Request, File Library, Training and School Reports (51, 52, 54, 55, 58; Support 57 dropped on 2026-12-04) | 403 x5, 0 legacy requests | same (run with Support, 403 x6) | Pass; not run since the change |
 | PN-1 | The administrator reads the parish notifications of the diocese | 200, a page | same | Pass |
 | PN-2 | The form options (vicariates and parishes of the diocese) | 200 | 200 | Pass |
 | PN-3 | A notification without a title | 400 (validator) | 400 | Pass |

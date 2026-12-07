@@ -40,7 +40,8 @@ export default function DataRequestFormPage() {
 
   //#region Form
   const existing = useMemo(() => (id === undefined ? undefined : requests.data?.find((request) => request.id === id)), [id, requests.data])
-  const schema = useMemo(() => dataRequestSchema(!isEdit, today), [isEdit, today])
+  const savedDueDate = isEdit ? existing?.dueDate ?? '' : ''
+  const schema = useMemo(() => dataRequestSchema(today, savedDueDate), [today, savedDueDate])
   const { control, handleSubmit, formState: { isDirty, isSubmitting } } = useForm<DataRequestFormValues>({
     resolver: zodResolver(schema),
     defaultValues: emptyDataRequest(categoryIdFromState(location.state)),
@@ -100,7 +101,7 @@ export default function DataRequestFormPage() {
             <FormSelect id="ddlDataRequestCategory" control={control} name="categoryId" label="Category" required placeholder="Select category" options={options.data?.categories ?? []} loading={options.isLoading} />
             <FormSelect id="ddlDataRequestType" control={control} name="typeId" label="Type Of Data Requested" required placeholder="Select type of data requested" options={options.data?.types ?? []} loading={options.isLoading} />
             <FormSelect id="ddlDataRequestSchoolType" control={control} name="schoolType" label="Type Of Schools" required placeholder="Select type of schools" options={options.data?.schoolTypes ?? []} loading={options.isLoading} />
-            <FormTextField id="dtpDataRequestDueDate" control={control} name="dueDate" label="Due Date" type="date" required placeholder="Select due date" min={isEdit ? undefined : today} />
+            <FormTextField id="dtpDataRequestDueDate" control={control} name="dueDate" label="Due Date" type="date" required placeholder="Select due date" min={savedDueDate !== '' && savedDueDate < today ? savedDueDate : today} />
             <FormCheckbox id="chkDataRequestMandatory" control={control} name="isMandatory" label="Mandatory Submission" />
             <FormSpan>
               <FormTextarea id="txtaDataRequestDescription" control={control} name="description" label="Description" required placeholder="Enter description" rows={6} maxLength={DATA_REQUEST_FIELD_LIMITS.description} showCount />

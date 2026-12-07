@@ -16,7 +16,7 @@ Source/Frontend/     one React app per API ({parish-acutis,event-acutis,diocese,
 Source/Backend/      CatholicConnect.slnx   src/{Gateway,Services/{S},Shared/{Core,Persistence,Unified,Common/{DPCommon,EDCommon}}}, tests
 Source/Database/     1.GoLiveScript/ (one-time, destructive)   2.Script/ (numbered {NNN}_{Schema}_{Topic}.sql, T-SQL, optionccom_parish)   Optionccom_ed/ (Donor only, own numbering, optionccom_ed)
 Source/Tests/        E2E/{S}/{phase}/*.ps1, Database/{S}/{phase}/*.sql, Performance/ (test assets that are not xUnit; the xUnit tests are in Source/Backend/tests)
-scripts/             setup-graphify.ps1 (installs Graphify and builds the local code graph graphify-out/, ignored by Git; what it indexes: .graphifyignore)
+scripts/             setup-graphify.ps1 (installs Graphify and builds the local code graph graphify-out/, ignored by Git; what it indexes: .graphifyignore); migrate-logo-signature-files.ps1 (one-time file move per environment after database scripts 691-695: -CommonRoot <common Doc_BasePath>: signatures and logos into the DPCommon portal folder)
 ```
 
 ## Mandatory standards (read before writing code)
@@ -81,13 +81,13 @@ The graph holds no tests, documents, configuration or `Program.cs` wiring, shows
 - **Messages:** a constant goes into `CatholicConnect.Unified/MessageCatalog.cs` only when the code that uses it is shared by all services; otherwise into that service's own `Application/Constants/{S}MessageCatalog.cs`.
 - **Conversions:** use `ConversionHelper` / `CommonMethods` in `CatholicConnect.Unified`. If a conversion is needed and none exists, add it there: a general one to `ConversionHelper.cs`, one for a distinct type or topic in its own file (`ConversionHelper.{Topic}.cs`), with only the methods needed and a caller in the same change. Never convert inline in a feature.
 - **User context:** when a feature needs the signed-in user (audit columns, role checks, scope), it uses `CatholicConnect.Unified/Models/UserContextData.cs` and processes the values from it; never a second current-user class and never user values from the request.
-- **Files:** each service has its own `ApplicationFilePath:Doc_BasePath` folder, provided for that service; no default and never the gateway's `wwwroot`.
+- **Files:** `ApplicationFilePath:Doc_BasePath` is one common folder, the same in every service of an environment; each service keeps its files in its own portal folder under it, set in code (`AddFileHandlerSetup(configuration, FilePortalFolder.X)`, backend 0.18); no default and never the gateway's `wwwroot`.
 - **Queries are fast by design (backend 0.28):** every list is paged, sorted and searched in SQL (`PagedQueryDTO` in, `PagedResult<T>` out, total count in the same call), SARGable predicates, typed parameters, set-based code, indexes created with the table, the execution plan checked on realistic volume before a procedure is done.
 - **Database:** a table, column or stored procedure change is a numbered, re-runnable script in `Source/Database/2.Script/`, written with the code. Never edit an applied script. **SQL object rules (backend-api-standards 0.25):** an object (table, view, function, procedure) common to all services is created in `dbo`, any other object in the schema named after its service (`ParishAcutis`, `EventAcutis`, `Diocese`, `Parish`, `Event`, `Donor`, `Congregation`); procedures are named `{Schema}.usp_{Feature}_Manage` (one per feature, selected by `@ActionId`) or `{Schema}.usp_{Feature}_{Purpose}`; the ActionId value is always a `DefaultNumber` member (`CatholicConnect.Unified.Enums`), never a literal.
 - **XML comments on every member, never `/// <inheritdoc />`** (anywhere: API, Application, Infrastructure, shared, tests). An implementing member writes its own full comment (backend-api-standards 0.8).
 - **ActionIds are in order:** 1, 2, 3, ... with no gap and no reuse, always `(int)DefaultNumber.X` (0.25).
 - **DTOs and Results use inheritance:** shared columns once in a base class; a derived class inherits the narrowest base that has the columns it needs (0.26).
-- **Message wording is Title Case** ("Saved Successfully.", "Deleted Successfully.", 0.27 item 7).
+- **Message wording is sentence case** ("Saved successfully.", "This field is required.", 0.27 item 7): only the first word of a sentence and proper names or acronyms start with a capital letter. Headings, labels and titles stay Title Case. Done for the shared catalogs and the Event service; the other services still carry Title Case in their own catalogs and move over when they are next worked on.
 - **The API writes every user-visible message** (explicit `StatusCode` + `StatusMessage` from the catalog on every outcome, standard texts "Saved Successfully." / "Updated Successfully." / "Deleted Successfully."); the frontend shows it unchanged in a toast titled with the page name (0.27, frontend F-11).
 - Business rules are authoritative on the server; any frontend copy is only a preview.
 

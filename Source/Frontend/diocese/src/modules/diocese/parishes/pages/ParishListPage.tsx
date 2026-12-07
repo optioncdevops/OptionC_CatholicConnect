@@ -49,7 +49,7 @@ export default function ParishListPage() {
     { id: 'patron', header: 'Patron', accessorKey: 'patron' },
     { id: 'vicariateName', header: 'Vicariate Name', accessorFn: (parish) => parish.vicariateName ?? '-' },
     { id: 'establishedOn', header: 'Establishment Date', accessorFn: (parish) => formatDate(parish.establishedOn) },
-    { id: 'pastorName', header: 'Pastor', accessorFn: (parish) => parish.pastorName ?? '-' },
+    { id: 'pastorName', header: 'Parish Priest', accessorFn: (parish) => parish.pastorName ?? '-' },
     { id: 'address', header: 'Address', accessorFn: (parish) => parishAddressLines(parish) },
     { id: 'city', header: 'City', accessorKey: 'city' },
     { id: 'stateName', header: 'State', accessorFn: (parish) => parishStateName(parish) },

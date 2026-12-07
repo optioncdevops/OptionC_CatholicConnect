@@ -199,7 +199,7 @@ namespace CatholicConnect.DPCommon.Infrastructure.Models.Output.CongregationRepo
     }
 
     /// <summary>
-    /// One row of the works report (ActionId 5): a kind 3 institution of the register owned by the presence (dbo.Institution, script 652).
+    /// One row of the works report (ActionId 5): a kind 3 institution of the register owned by the presence (dbo.Institution, script 713).
     /// </summary>
     public class CongregationWorkReportResult: CongregationReportRowResult
     {

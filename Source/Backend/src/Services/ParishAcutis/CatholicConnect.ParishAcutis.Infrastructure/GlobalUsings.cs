@@ -13,6 +13,7 @@ global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.Congregation
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.CongregationProvince;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.CongregationUser;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.CongregationRequest;
+global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.Dashboard;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.Institution;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.Diocese;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.LegacySync;
@@ -24,6 +25,7 @@ global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.Organization
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.ParishAcutis;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.Parish;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.PasswordReset;
+global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.Role;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.SupportData;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.User;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.UserRight;
@@ -40,6 +42,7 @@ global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.LiturgyRea
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.LiturgyReadingImport;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.Organization;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.Parish;
+global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.Role;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.SupportData;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.User;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.UserRight;
@@ -50,6 +53,7 @@ global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Congregat
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.CongregationProvince;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.CongregationUser;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.CongregationRequest;
+global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Dashboard;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Institution;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Diocese;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.LegacySync;
@@ -60,6 +64,7 @@ global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Lookup;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Organization;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Parish;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.PasswordReset;
+global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Role;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.SupportData;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.User;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.UserRight;

@@ -1,7 +1,7 @@
 namespace CatholicConnect.Institution.Infrastructure.Models.Output.ComplianceRenewal
 {
     /// <summary>
-    /// The person and the due date of a Compliance Renewals item, shared by the list (690 ActionId 1) and the reminder job (691 ActionId 1).
+    /// The person and the due date of a Compliance Renewals item, shared by the list (745 ActionId 1) and the reminder job (746 ActionId 1).
     /// </summary>
     public class ComplianceItemBaseResult
     {

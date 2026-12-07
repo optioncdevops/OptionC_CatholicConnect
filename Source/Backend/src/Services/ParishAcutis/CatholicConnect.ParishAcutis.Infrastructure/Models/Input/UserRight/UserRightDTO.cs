@@ -1,8 +1,8 @@
 namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Input.UserRight
 {
     /// <summary>
-    /// The portal (and, for the Diocese portal, the diocese; for the Parish portal, the parish) a role list is read for: 1 Acutis, 2 Diocese, 3 Parish (UserRightPortal). The narrowest base of the User Rights
-    /// input DTOs. Bound from the query string of UserRightController.GetRightRoles.
+    /// The portal a role list is read for: 1 Acutis, 2 Diocese, 3 Parish (UserRightPortal). The Diocese and Parish portals are common places: the rights of a system role apply to every
+    /// diocese or parish, so no diocese or parish is part of the request. The narrowest base of the User Rights input DTOs. Bound from the query string of UserRightController.GetRightRoles.
     /// </summary>
     public class UserRightPortalDTO
     {
@@ -10,25 +10,15 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Input.UserRight
         /// Gets or sets the portal: 1 Acutis, 2 Diocese, 3 Parish.
         /// </summary>
         public int PortalId { get; set; }
-
-        /// <summary>
-        /// Gets or sets the diocese (dbo.Diocese.Id) of the Diocese portal; ignored for the Acutis portal.
-        /// </summary>
-        public int? DioceseId { get; set; }
-
-        /// <summary>
-        /// Gets or sets the parish (dbo.Parish.Id of a main parish) of the Parish portal; ignored for the other portals.
-        /// </summary>
-        public int? ParishId { get; set; }
     }
 
     /// <summary>
-    /// The scope of the rights of one role: the portal, the diocese (Diocese portal), the parish (Parish portal) and the role. Bound from the query string of UserRightController.GetRights.
+    /// The scope of the rights of one role: the portal and the role. Bound from the query string of UserRightController.GetRights.
     /// </summary>
     public class UserRightScopeDTO: UserRightPortalDTO
     {
         /// <summary>
-        /// Gets or sets the role whose rights are read or saved (ParishAcutis.Role.Id for the Acutis portal, dbo.Role.Id for the Diocese and Parish portals).
+        /// Gets or sets the role whose rights are read or saved (ParishAcutis.Role.Id for the Acutis portal, dbo.Role.Id of a system role for the Diocese and Parish portals).
         /// </summary>
         public int RoleId { get; set; }
     }
@@ -62,23 +52,4 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Input.UserRight
         public List<UserRightItemDTO> Rights { get; set; } = [];
     }
 
-    /// <summary>
-    /// Query of the diocese selector of the User Rights screen: paging and the search text (prefix of the diocese name). The page is ordered by name; SortBy and
-    /// SortDescending are not used. Bound from the query string of UserRightController.GetRightDioceses.
-    /// </summary>
-    public class UserRightDioceseQueryDTO: PagedQueryDTO
-    {
-    }
-
-    /// <summary>
-    /// Query of the parish selector of the User Rights screen: paging, the search text (prefix of the parish name or code) and an optional diocese. The page is ordered by
-    /// name; SortBy and SortDescending are not used. Bound from the query string of UserRightController.GetRightParishes.
-    /// </summary>
-    public class UserRightParishQueryDTO: PagedQueryDTO
-    {
-        /// <summary>
-        /// Gets or sets the diocese (dbo.Diocese.Id) whose parishes are listed, or null for all.
-        /// </summary>
-        public int? DioceseId { get; set; }
-    }
 }

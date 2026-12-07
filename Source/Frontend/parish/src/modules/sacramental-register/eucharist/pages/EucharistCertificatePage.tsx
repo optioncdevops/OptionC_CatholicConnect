@@ -53,7 +53,7 @@ export default function EucharistCertificatePage() {
       notes={entry.notations}
       notesLabel="Notations"
       issued={eucharistIssuedText(issuedOn)}
-      signatures={[{ id: 'txtSignaturePastor', label: 'Parish Priest', name: parish.pastorName ?? undefined }, { id: 'txtSignatureSeal', label: 'Parish Seal' }]}
+      signatures={[{ id: 'txtSignaturePastor', label: 'Parish Priest', name: parish.pastorName ?? undefined, imageSrc: toImageDataUrl(parish.pastorSignature, parish.pastorSignatureContentType), imageAlt: 'Parish Priest Signature' }, { id: 'txtSignatureSeal', label: 'Parish Seal' }]}
     />
   )
   //#endregion

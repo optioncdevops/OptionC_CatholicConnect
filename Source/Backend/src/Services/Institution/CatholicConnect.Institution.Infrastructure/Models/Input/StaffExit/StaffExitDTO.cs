@@ -1,7 +1,7 @@
 namespace CatholicConnect.Institution.Infrastructure.Models.Input.StaffExit
 {
     /// <summary>
-    /// The fields of an exit that can be changed (Institution.StaffExit, script 684): the reason, whether the person may be hired again and a note. Shared by the add and the update.
+    /// The fields of an exit that can be changed (Institution.StaffExit, script 739): the reason, whether the person may be hired again and a note. Shared by the add and the update.
     /// </summary>
     public class StaffExitFieldsDTO
     {

@@ -11,7 +11,7 @@ import { clergyRoleTone } from '../utils/ourPastorsUtils'
 const PAGE_TITLE = 'Our Pastors'
 
 /**
- * Our Pastors (legacy `view-our-pastors`): the current pastor and clergy of the parish with their role and e-mail, a bounded list in client mode.
+ * Our Pastors (legacy `view-our-pastors`): the current parish priest, pastors and other clergy of the parish with their role and e-mail, a bounded list in client mode.
  * The history of past pastors returns with the priest history of the Diocese portal (deferred).
  */
 export default function OurPastorsPage() {
@@ -22,7 +22,7 @@ export default function OurPastorsPage() {
   //#region Columns
   const columns = useMemo<ColumnDef<PastorRow>[]>(() => [
     { id: 'name', header: 'Name', accessorKey: 'name' },
-    { id: 'role', header: 'Role', accessorKey: 'roleName', cell: ({ row }) => <Badge tone={clergyRoleTone(row.original.roleId)}>{row.original.roleName}</Badge> },
+    { id: 'role', header: 'Role', accessorKey: 'roleName', cell: ({ row }) => <Badge tone={clergyRoleTone(row.original)}>{row.original.roleName}</Badge> },
     { id: 'email', header: 'Email', accessorKey: 'email' },
   ], [])
   //#endregion
@@ -41,7 +41,7 @@ export default function OurPastorsPage() {
         getRowId={(row) => String(row.userId)}
         loading={isLoading || isFetching}
         emptyTitle="No Pastors Found"
-        emptyDescription="The pastor and clergy are assigned on the Parish page."
+        emptyDescription="The parish priest and clergy are assigned on the Parish page."
       />
     </Stack>
   )

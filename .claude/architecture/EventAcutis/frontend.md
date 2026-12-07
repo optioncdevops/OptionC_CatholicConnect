@@ -37,7 +37,7 @@ npm run check    # tsc -b + eslint + vite build, zero warnings (the frontend has
 
 - **`dateFormat.ts` (2026-11-23, with the Diocese and Parish News):** this app's own copy got only the `HAS_OFFSET` regex fix (the backslashes before `d`), not `localToUtcInstant` / `utcInstantToLocal`; details in `../Platform/frontend.md`, "Shared utilities and hooks".
 
-- **Form controls (2026-11-17, shared files equal to `parish`; detail in `../Platform/frontend.md`, "Form controls (2026-11-17)"):** `DataTable` always puts the `actionsColumn` first (left-aligned); date, time and date-time fields open the browser picker on a click, icon at the end; `FileUpload` is one compact row with an `Avatar` `preview`; `RichTextEditor` is restyled (no rich text field here). Page: the participant `SignUpPage` (`modules/participant-account`) has Address Line 1 and 2 as two side-by-side textareas in one `FormAddressLines` row (ids `txtaAddressLine1`, `txtaAddressLine2` ...).
+- **Form controls (2026-11-17, shared files equal to `parish`; detail in `../Platform/frontend.md`, "Form controls (2026-11-17)"):** `DataTable` always puts the `actionsColumn` first (left-aligned); date, time and date-time fields open the browser picker on a click, icon at the end; `FileUpload` is one compact row with an `Avatar` `preview`; `RichTextEditor` is restyled (no rich text field here). Page (2026-12-02: the sign-up also carries the built-in image `CaptchaField` since 2026-12-03, see `../Event/frontend.md`): the participant `SignUpPage` (`modules/participant-account`) has Address Line 1 and 2 as two side-by-side textareas in one `FormAddressLines` row (ids `txtaAddressLine1`, `txtaAddressLine2` ...).
 
 ## 5. Keep this note current
 

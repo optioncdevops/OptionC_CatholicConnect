@@ -35,7 +35,7 @@ export const staffTrackingKeys = {
 const FIVE_MINUTES_MS = 5 * 60_000
 
 /**
- * The right of the signed-in account on a grantable feature without a menu link (11 Safe Environment, 12 Licences And Certifications, script 685): the menu the API sends
+ * The right of the signed-in account on a grantable feature without a menu link (11 Safe Environment, 12 Licences And Certifications, script 740): the menu the API sends
  * holds them by id. Only hides controls: the API checks the right on every request.
  */
 export function useTrackingFeatureAccess(featureId: number): FeatureAccess {

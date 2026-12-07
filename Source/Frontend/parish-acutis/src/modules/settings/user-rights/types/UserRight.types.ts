@@ -1,6 +1,7 @@
-import type { PageQuery } from '@app/api/unwrapEnvelope'
-
-/** The portal whose menu rights are edited: 1 Acutis (`ParishAcutis.ModuleRight`), 2 Diocese (`Diocese.ModuleRight`), 3 Parish (`Parish.ModuleRight`, rights per parish and role). */
+/**
+ * The portal whose menu rights are edited: 1 Acutis (`ParishAcutis.ModuleRight`), 2 Diocese, 3 Parish. The Diocese and Parish portals are COMMON places (owner decision 2026-12-01): the rights
+ * of a system role are set once here and apply to every diocese or parish, so no diocese or parish is chosen.
+ */
 export type UserRightPortalId = 1 | 2 | 3
 
 /** The access of a role to a page: 0 Deny, 1 Read/Write, 2 Read Only. */
@@ -15,47 +16,27 @@ export interface RightRole {
   name: string
 }
 
-/** A diocese of the Diocese select (`UserRight/GetRightDioceses`); `code` may be null. */
-export interface RightDiocese {
-  id: number
-  code: string | null
-  name: string
-}
-
-/** A parish of the Parish select (`UserRight/GetRightParishes`): the name, its code and the diocese it belongs to. */
-export interface RightParish {
-  id: number
-  code: string | null
-  name: string
-  dioceseName: string | null
-}
-
-/** The query of the roles: the portal and, for the Diocese portal, the diocese, for the Parish portal, the parish. */
+/** The query of the roles: the portal (the Diocese and Parish portals list the system roles only). */
 export interface RightRolesQuery {
   portalId: UserRightPortalId
-  dioceseId?: number
-  parishId?: number
 }
 
-/** The query of the diocese selector: the server page and the name prefix (the API ignores `sortBy` and `sortDescending`). */
-export type RightDiocesesQuery = PageQuery
-
-/** The query of the parish selector: the server page and the name or code prefix (the API ignores `sortBy` and `sortDescending`). */
-export type RightParishesQuery = PageQuery
-
-/** The query of the feature tree: the portal, the role and, for the Diocese portal, the diocese, for the Parish portal, the parish. */
+/** The query of the feature tree: the portal and the role. */
 export interface RightsQuery extends RightRolesQuery {
   roleId: number
 }
 
-/** One feature of the portal menu with the role's effective access (`UserRight/GetRights`); `canGrant` false is a header or a group, which never takes a right of its own. */
+/**
+ * One feature of the portal menu with the role's effective access (`UserRight/GetRights`); `canGrant` false is a header or a group, which never takes a right of its own.
+ * `accessRight` is null on the Diocese and Parish portals when the dioceses (or parishes) hold different values for the page: no radio is checked until one is chosen.
+ */
 export interface RightFeature {
   featureId: number
   parentId: number | null
   title: string
   kind: UserRightFeatureKind
   canGrant: boolean
-  accessRight: UserRightAccess
+  accessRight: UserRightAccess | null
 }
 
 /** The whole menu of a portal in menu order, with the access of the chosen role. */
@@ -63,10 +44,6 @@ export interface RightsTree {
   portalId: UserRightPortalId
   roleId: number
   roleName: string
-  dioceseId: number | null
-  dioceseName: string | null
-  parishId: number | null
-  parishName: string | null
   features: RightFeature[]
 }
 
@@ -76,12 +53,10 @@ export interface RightInput {
   accessRight: UserRightAccess
 }
 
-/** The body of `UserRight/SaveRights`: the scope and the rights that changed. The API takes the signed-in user from the token. */
+/** The body of `UserRight/SaveRights`: the portal, the role and the rights that changed. The API takes the signed-in user from the token. */
 export interface SaveRightsInput {
   portalId: UserRightPortalId
   roleId: number
-  dioceseId?: number
-  parishId?: number
   rights: RightInput[]
 }
 
@@ -110,8 +85,6 @@ export interface UserRightRow {
 /** The values of the page form: the selections as the selects hold them (ids as text) and the grid rows. */
 export interface UserRightFormValues {
   portalId: string
-  dioceseId: string
-  parishId: string
   roleId: string
   rights: UserRightRow[]
 }

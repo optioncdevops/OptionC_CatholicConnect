@@ -5,7 +5,8 @@ import { useFieldArray, useForm, type FieldErrors } from 'react-hook-form'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormNativeSelect, FormRequiredNote, FormSection, FormTextField, TextField } from '@app/components/form'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormSection } from '@app/components/form'
+import { FormSelect, FormTextField, InputField } from '@app/components/formControls'
 import { PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -128,28 +129,30 @@ export default function SurveyEditorPage() {
       <Form id="formSurvey" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionSurveyDetails" icon={<Icon as={ClipboardList} />} title="Survey Details">
-          <SurveyImageField surveyId={surveyId ?? 0} hasImage={survey?.hasImage === true} files={files} onChange={handleFiles} error={fileError} disabled={!access.canWrite} />
-          <FormGrid cols={3}>
-            <FormTextField
-              id="txtSurveyTitle"
-              control={control}
-              name="surveyTitle"
-              label="Survey Title"
-              required
-              autoFocus
-              disabled={!access.canWrite}
-              placeholder="Enter survey title"
-              maxLength={SURVEY_FIELD_LIMITS.surveyTitle}
-            />
-            <Show when={!isDefault}>
-              <Show
-                when={isEdit}
-                fallback={<FormNativeSelect id="ddlEvent" control={control} name="eventId" label="Events" required disabled={picker.isLoading} placeholder="Select events" options={eventOptions(picker.data ?? [])} />}
-              >
-                <TextField id="txtEventName" label="Events" placeholder="Select events" value={survey?.eventName ?? ''} disabled readOnly />
+          <Stack gap={5}>
+            <FormGrid cols={isDefault ? 1 : 2}>
+              <FormTextField
+                id="txtSurveyTitle"
+                control={control}
+                name="surveyTitle"
+                label="Survey Title"
+                required
+                autoFocus
+                disabled={!access.canWrite}
+                placeholder="Enter survey title"
+                maxLength={SURVEY_FIELD_LIMITS.surveyTitle}
+              />
+              <Show when={!isDefault}>
+                <Show
+                  when={isEdit}
+                  fallback={<FormSelect id="ddlEvent" control={control} name="eventId" label="Events" required clearable={false} disabled={picker.isLoading} placeholder="Select events" options={eventOptions(picker.data ?? [])} />}
+                >
+                  <InputField id="txtEventName" name="txtEventName" label="Events" placeholder="Select events" value={survey?.eventName ?? ''} disabled readOnly />
+                </Show>
               </Show>
-            </Show>
-          </FormGrid>
+            </FormGrid>
+            <SurveyImageField surveyId={surveyId ?? 0} hasImage={survey?.hasImage === true} files={files} onChange={handleFiles} error={fileError} disabled={!access.canWrite} />
+          </Stack>
         </FormSection>
         <FormSection id="sectionSurveyQuestions" icon={<Icon as={CircleHelp} />} title="Questions">
           <Stack gap={4}>
@@ -190,7 +193,7 @@ export default function SurveyEditorPage() {
         id="dlgDeleteQuestion"
         open={toRemove !== null}
         title="Delete Question"
-        message="Are You Sure To Delete The Question?"
+        message="Are you sure to delete this Question?"
         confirmLabel="Delete"
         tone="danger"
         onConfirm={confirmRemove}

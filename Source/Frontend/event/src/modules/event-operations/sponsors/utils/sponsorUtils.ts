@@ -1,14 +1,9 @@
 import type { TableState } from '@app/components/dataTable'
 import { formatAmount } from '@app/utilities/format'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
-import type { Sponsor, SponsorChoice, SponsorFormState, SponsorFormValues, SponsorInput, SponsorQuery } from '../types/Sponsor.types'
+import type { Option } from '@app/components/form'
+import type { Sponsor, SponsorChoice, SponsorFormState, SponsorFormValues, SponsorInput, SponsorQuery, SponsorshipType } from '../types/Sponsor.types'
 import { SPONSOR_CODES } from '../validators/Sponsor.validator'
-
-/** The types of sponsorship of the API, in the order shown. */
-export const SPONSORSHIP_TYPES: readonly SponsorChoice[] = [
-  { value: SPONSOR_CODES.titleSponsor, label: 'Title Sponsor', id: 'ddlSponsorshipTypeTitle' },
-  { value: SPONSOR_CODES.associateSponsor, label: 'Associate Sponsor', id: 'ddlSponsorshipTypeAssociate' },
-]
 
 /** The types of donation of the API, in the order shown. */
 export const DONATION_TYPES: readonly SponsorChoice[] = [
@@ -17,7 +12,7 @@ export const DONATION_TYPES: readonly SponsorChoice[] = [
 ]
 
 /** The address of the sponsor list of an event. */
-export const sponsorListPath = (eventId: number): string => `/sponsors?eventId=${String(eventId)}`
+export const sponsorListPath = (eventId: number): string => `/sponsors?eventId=${String(eventId)}#sectionSponsors`
 
 /** The edit identity of the router state, or `undefined` when the state holds no valid event (a page opened without the list). */
 export const toSponsorFormState = (state: unknown): SponsorFormState | undefined => {
@@ -40,18 +35,25 @@ export const toSponsorQuery = (eventId: number | undefined, state: TableState): 
 /** The label of a code of a fixed list (`1` of the types of sponsorship is `Title Sponsor`); `''` for an unknown code. */
 const labelOf = (choices: readonly SponsorChoice[], code: number): string => choices.find((choice) => choice.value === idToText(code))?.label ?? ''
 
-/** The label of the type of sponsorship of a sponsor. */
-export const sponsorshipLabel = (sponsor: Sponsor): string => labelOf(SPONSORSHIP_TYPES, sponsor.sponsorshipType)
+/** The label of the type of sponsorship of a sponsor: the name of its row of the Sponsorship Types list. */
+export const sponsorshipLabel = (sponsor: Sponsor): string => sponsor.sponsorshipTypeName
+
+/** The types of sponsorship of the organisation as the options of a select (the id as text); the saved type of an edit stays an option when the list does not hold it. */
+export const toSponsorshipTypeOptions = (types: readonly SponsorshipType[] | undefined, sponsor?: Sponsor): Option[] => {
+  const options = (types ?? []).map((item) => ({ value: idToText(item.id), label: item.name }))
+  const missing = sponsor !== undefined && !options.some((option) => option.value === idToText(sponsor.sponsorshipType))
+  return missing ? [{ value: idToText(sponsor.sponsorshipType), label: sponsor.sponsorshipTypeName }, ...options] : options
+}
 
 /** The label of the type of donation of a sponsor. */
 export const donationLabel = (sponsor: Sponsor): string => labelOf(DONATION_TYPES, sponsor.donationType)
 
 /** What the sponsor gives: the amount (`1500.5`) for a donation of type Amount, the count and the item (`20 x Chairs`) for In Kind Gifts. */
-export const donationText = (sponsor: Sponsor, currencyCode = ''): string =>
-  idToText(sponsor.donationType) === SPONSOR_CODES.amount ? (sponsor.amount === null ? '' : `${formatAmount(sponsor.amount)} ${currencyCode}`.trim()) : [idToText(sponsor.itemCount), sponsor.itemName ?? ''].filter(Boolean).join(' x ')
+export const donationText = (sponsor: Sponsor): string =>
+  idToText(sponsor.donationType) === SPONSOR_CODES.amount ? (sponsor.amount === null ? '' : formatAmount(sponsor.amount)) : [idToText(sponsor.itemCount), sponsor.itemName ?? ''].filter(Boolean).join(' x ')
 
-/** A new form: a Title Sponsor giving an amount, nothing typed. */
-export const emptySponsor = (): SponsorFormValues => ({ name: '', sponsorshipType: SPONSOR_CODES.titleSponsor, donationType: SPONSOR_CODES.amount, itemName: '' })
+/** A new form: giving an amount, nothing typed and no type of sponsorship chosen yet. */
+export const emptySponsor = (): SponsorFormValues => ({ name: '', sponsorshipType: '', donationType: SPONSOR_CODES.amount, itemName: '' })
 
 /** Fills the edit form from the API sponsor. */
 export const toFormValues = (sponsor: Sponsor): SponsorFormValues => ({

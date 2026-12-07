@@ -87,7 +87,7 @@ namespace CatholicConnect.Donor.Infrastructure.Models.Output.Payment
     }
 
     /// <summary>
-    /// The MattMoney key of an organisation (Donor.usp_PaymentProvider_Manage ActionId 1): read for every partner call and to check a webhook,
+    /// The MattMoney keys of an organisation (dbo.usp_OrganizationPayment_Manage ActionId 1, script 071; entered in the Acutis portal): read for every partner call and to check a webhook,
     /// never sent to the browser and never logged.
     /// </summary>
     public class PaymentOrganizationKeyResult
@@ -112,46 +112,6 @@ namespace CatholicConnect.Donor.Infrastructure.Models.Output.Payment
 
         /// <summary>Gets or sets a value indicating whether the organisation takes bank accounts.</summary>
         public bool IsAchEnabled { get; set; }
-    }
-
-    /// <summary>
-    /// The payment settings of an organisation shown to its Admin (Donor.usp_PaymentProvider_Manage ActionId 2): never the key, only whether one is stored.
-    /// </summary>
-    public class PaymentSettingsResult
-    {
-        /// <summary>Gets or sets the organisation.</summary>
-        public int OrganizationId { get; set; }
-
-        /// <summary>Gets or sets MattMoney's id of the organisation, or null when none was saved.</summary>
-        public int? ProviderOrganizationId { get; set; }
-
-        /// <summary>Gets or sets a value indicating whether an OrgKey is stored.</summary>
-        public bool HasOrgKey { get; set; }
-
-        /// <summary>Gets or sets a value indicating whether an AppKey is stored.</summary>
-        public bool HasAppKey { get; set; }
-
-        /// <summary>Gets or sets a value indicating whether the organisation takes cards.</summary>
-        public bool IsCardEnabled { get; set; }
-
-        /// <summary>Gets or sets a value indicating whether the organisation takes bank accounts.</summary>
-        public bool IsAchEnabled { get; set; }
-
-        /// <summary>Gets or sets when the settings were last saved, or null.</summary>
-        public DateTime? SettingsUpdatedOn { get; set; }
-    }
-
-    /// <summary>
-    /// The answer of Donor.usp_PaymentProvider_Manage ActionId 3: the outcome (GivingOutcome), the organisation and whether it can now take
-    /// online payments (a key and a method).
-    /// </summary>
-    public class PaymentOrganizationSettingsResult: OutcomeResult
-    {
-        /// <summary>Gets or sets the organisation.</summary>
-        public int OrganizationId { get; set; }
-
-        /// <summary>Gets or sets a value indicating whether the organisation can take online payments.</summary>
-        public bool CanPay { get; set; }
     }
 
     /// <summary>

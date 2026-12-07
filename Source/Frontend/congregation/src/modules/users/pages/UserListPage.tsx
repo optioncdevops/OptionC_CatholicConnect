@@ -116,13 +116,11 @@ export default function UserListPage() {
         id={confirm.mode === 'reset' ? 'dlgResetUserPassword' : 'dlgDeactivateUser'}
         open={confirm.mode !== 'none'}
         title={confirm.mode === 'reset' ? 'Reset Password' : 'Deactivate User'}
-        message={confirm.mode === 'none'
-          ? ''
-          : confirm.mode === 'reset'
-            ? `Send ${userName(confirm.user)} A Link To Choose A New Password?`
-            : `Deactivate ${userName(confirm.user)}? The User Can No Longer Sign In.`}
+        message={confirm.mode === 'reset'
+          ? 'Are you sure to send this User a link to choose a new password?'
+          : 'Are you sure to deactivate this User? The user can no longer sign in.'}
         confirmLabel={confirm.mode === 'reset' ? 'Reset Password' : 'Deactivate'}
-        tone={confirm.mode === 'reset' ? 'primary' : 'danger'}
+        tone={confirm.mode === 'reset' ? 'primary' : 'warning'}
         loading={deactivate.isPending || reset.isPending}
         onConfirm={handleConfirm}
         onCancel={() => { setConfirm({ mode: 'none' }) }}

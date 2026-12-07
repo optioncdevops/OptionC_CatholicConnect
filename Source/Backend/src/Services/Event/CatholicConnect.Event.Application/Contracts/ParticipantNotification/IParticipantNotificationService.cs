@@ -49,7 +49,7 @@ namespace CatholicConnect.Event.Application.Contracts.ParticipantNotification
         /// Validation Details: The request must carry a participant.
         /// Business Logic: A notification of another participant answers NotFound.
         /// Repository Interaction: Calls IParticipantNotificationRepository.MarkNotificationReadAsync().
-        /// Response Details: Success with "Updated Successfully."; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Updated successfully."; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="id">The notification identifier.</param>
         /// <returns>ResultArgs with the outcome.</returns>

@@ -1,7 +1,7 @@
 namespace CatholicConnect.Institution.Infrastructure.Models.Input.StaffCredential
 {
     /// <summary>
-    /// The described fields of a licence or certification (Institution.StaffCredential, script 684): the type, number, issuer, catechist level and hours, dates and notes.
+    /// The described fields of a licence or certification (Institution.StaffCredential, script 739): the type, number, issuer, catechist level and hours, dates and notes.
     /// Shared by the add, the update and the stored record.
     /// </summary>
     public class StaffCredentialFieldsDTO

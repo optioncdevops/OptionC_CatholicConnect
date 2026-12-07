@@ -51,7 +51,7 @@ const filled = (lines: readonly (string | null | undefined)[] | undefined) => (l
  * A report laid out for paper: a toolbar with Print that is not printed, then the sheet with the letterhead, the title, the filter lines, the table (its header
  * repeats on every printed page) and the footer line. When the browser prints, only the sheet is printed (`.print-area`, base.css), in black on white.
  */
-export function PrintableTable<T>({ id, title, letterhead, logoSrc, logoAlt, subtitle, columns, rows, getRowKey, footer, emptyText = 'No Rows To Print.', printButtonId, actions, printOnly = false }: PrintableTableProps<T>) {
+export function PrintableTable<T>({ id, title, letterhead, logoSrc, logoAlt, subtitle, columns, rows, getRowKey, footer, emptyText = 'No rows to print.', printButtonId, actions, printOnly = false }: PrintableTableProps<T>) {
   const lines = filled(letterhead)
   const filters = filled(subtitle)
   return (

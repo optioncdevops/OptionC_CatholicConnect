@@ -20,7 +20,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StoreOrderSetting
             return new StoreOrderSettingService(_repository, user ?? TestUsers.SignedIn(), _logger);
         }
 
-        /// <summary>The read answers Success with "Data Retrieved Successfully." and the settings (ordering off by default).</summary>
+        /// <summary>The read answers Success with "Data retrieved successfully." and the settings (ordering off by default).</summary>
         /// <returns>A task.</returns>
         [Fact]
         public async Task GetOrderSettingsAsync_ReturnsTheSettings()
@@ -53,7 +53,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StoreOrderSetting
             Assert.Empty(_repository.Calls);
         }
 
-        /// <summary>The save answers Success with "Updated Successfully." and passes the settings to the repository.</summary>
+        /// <summary>The save answers Success with "Updated successfully." and passes the settings to the repository.</summary>
         /// <returns>A task.</returns>
         [Fact]
         public async Task SaveOrderSettingsAsync_Done_ReturnsUpdated()
@@ -63,7 +63,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StoreOrderSetting
             var result = await Service().SaveOrderSettingsAsync(input);
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
-            Assert.Equal("Updated Successfully.", result.StatusMessage);
+            Assert.Equal("Updated successfully.", result.StatusMessage);
             Assert.Same(input, _repository.ReceivedArgument);
         }
 

@@ -127,6 +127,44 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Input.User
     }
 
     /// <summary>
+    /// Input DTO to activate or deactivate an Acutis user from the User Details grid. Bound from the JSON body of UserController.UpdateUserStatus.
+    /// </summary>
+    public class UserStatusDTO
+    {
+        /// <summary>
+        /// Gets or sets the identifier of the user whose status is changed.
+        /// </summary>
+        public int Id { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the account is active after the change (true activates, false deactivates).
+        /// </summary>
+        public bool IsActive { get; set; }
+    }
+
+    /// <summary>
+    /// Input DTO to set a new password of another Acutis user from the User Details grid (the Change Password popup). Bound from the JSON body of
+    /// UserController.ResetUserPassword. The password is encrypted in SQL Server and never returned.
+    /// </summary>
+    public class UserPasswordDTO
+    {
+        /// <summary>
+        /// Gets or sets the identifier of the user whose password is set.
+        /// </summary>
+        public int Id { get; set; }
+
+        /// <summary>
+        /// Gets or sets the new password (8 to 40 characters with an upper-case letter, a lower-case letter, a digit and a special character).
+        /// </summary>
+        public string NewPassword { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the new password typed a second time.
+        /// </summary>
+        public string ConfirmPassword { get; set; } = string.Empty;
+    }
+
+    /// <summary>
     /// Query of the Acutis user list: paging, search (prefix of the last name, first name or e-mail) and sort (name, email, role, status).
     /// Bound from the query string of UserController.GetUsers.
     /// </summary>
