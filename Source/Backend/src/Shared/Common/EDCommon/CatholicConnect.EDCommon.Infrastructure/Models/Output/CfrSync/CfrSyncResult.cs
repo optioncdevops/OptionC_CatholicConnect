@@ -16,6 +16,82 @@ namespace CatholicConnect.EDCommon.Infrastructure.Models.Output.CfrSync
         public bool HasBeenMigrated { get; set; }
 
         /// <summary>
+        /// Gets or sets a value indicating whether the Event product is enabled for the organisation (script Optionccom_ed/080).
+        /// </summary>
+        public bool IsEventEnabled { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the Donor product is enabled for the organisation (script Optionccom_ed/080).
+        /// </summary>
+        public bool IsDonorEnabled { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the organisation has Event access (dbo.Organizations.IsEMSAccess); Event CFR can be enabled only then (script Optionccom_ed/081).
+        /// </summary>
+        public bool HasEventAccess { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the organisation has DMS (Donor) access (dbo.Organizations.IsDMSAccess); Donor CFR can be enabled only then (script Optionccom_ed/081).
+        /// </summary>
+        public bool HasDonorAccess { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the Event product accepted the organisation row at least once.
+        /// </summary>
+        public bool EventMigrated { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the Donor product accepted the organisation row at least once.
+        /// </summary>
+        public bool DonorMigrated { get; set; }
+
+        /// <summary>
+        /// Lists the product ids enabled for the organisation, Event first (the EDApp values).
+        /// </summary>
+        /// <remarks>
+        /// Purpose: One place that turns the two flags into the products a push is sent to.
+        /// Request Flow: CfrSyncService -> CfrSyncStatusResult.GetEnabledProducts().
+        /// Validation Details: None.
+        /// Business Logic: Event when IsEventEnabled, then Donor when IsDonorEnabled.
+        /// Service Interaction: None.
+        /// Response Details: An empty list when neither product is enabled.
+        /// </remarks>
+        /// <returns>The enabled product ids.</returns>
+        public List<int> GetEnabledProducts()
+        {
+            var products = new List<int>();
+            if (IsEventEnabled)
+            {
+                products.Add(CfrSyncLimits.EventProductId);
+            }
+
+            if (IsDonorEnabled)
+            {
+                products.Add(CfrSyncLimits.DonorProductId);
+            }
+
+            return products;
+        }
+
+        /// <summary>
+        /// Tells whether a product already accepted the organisation row.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Decide which products still need the organisation row.
+        /// Request Flow: CfrSyncService -> CfrSyncStatusResult.IsProductMigrated().
+        /// Validation Details: None.
+        /// Business Logic: EventMigrated for Event, DonorMigrated for Donor.
+        /// Service Interaction: None.
+        /// Response Details: True when that product accepted the organisation row.
+        /// </remarks>
+        /// <param name="productId">The product id (1 Event, 2 Donor).</param>
+        /// <returns>True when the product accepted the organisation row.</returns>
+        public bool IsProductMigrated(int productId)
+        {
+            return productId == CfrSyncLimits.EventProductId ? EventMigrated : DonorMigrated;
+        }
+
+        /// <summary>
         /// Gets or sets a value indicating whether the organisation has a primary administrator (an eligible staff account with an e-mail).
         /// </summary>
         public bool HasPrimaryAdmin { get; set; }
@@ -218,6 +294,11 @@ namespace CatholicConnect.EDCommon.Infrastructure.Models.Output.CfrSync
         /// Gets or sets the web address (the legacy table has none, so it is always null).
         /// </summary>
         public string? SiteUrl { get; set; }
+
+        /// <summary>
+        /// Gets or sets the product ids this push is sent to (EDApp values); set by CfrSyncService, not read from SQL. Null means both products.
+        /// </summary>
+        public List<int>? Products { get; set; }
     }
 
     /// <summary>
@@ -259,6 +340,21 @@ namespace CatholicConnect.EDCommon.Infrastructure.Models.Output.CfrSync
         /// Gets or sets the user's current sign-in password (decrypted in SQL by dbo.fn_PasswordDecrypt), or null when the account has none. Sent to CFR.Sync only.
         /// </summary>
         public string? Password { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the latest push of this user to the Event product succeeded.
+        /// </summary>
+        public bool EventSynced { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the latest push of this user to the Donor product succeeded.
+        /// </summary>
+        public bool DonorSynced { get; set; }
+
+        /// <summary>
+        /// Gets or sets the product ids this push is sent to (EDApp values); set by CfrSyncService, not read from SQL. Null means both products.
+        /// </summary>
+        public List<int>? Products { get; set; }
     }
 
     /// <summary>

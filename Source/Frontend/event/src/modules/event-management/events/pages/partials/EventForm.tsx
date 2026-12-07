@@ -261,7 +261,7 @@ export function EventForm({ event, currentStatusId, options, locked, pageTitle, 
               <FormTextField control={control} id="txtTargetAmount" name="targetAmount" label="Target Amount" type="number" required placeholder="Enter target amount" min={0} step="0.01" disabled={locked} />
             </Show>
             <FilterAction>
-              <FormCheckbox control={control} id="chkIsGlobalShare" name="isGlobalShare" label="Share Globally" description="When On, This Event Is Shared Outside Your Own Parish. Leave Off To Keep It Within Your Parish." disabled={locked} />
+              <FormCheckbox control={control} id="chkIsGlobalShare" name="isGlobalShare" label="Share Globally" description="When on, this event is shared outside your own parish. Leave off to keep it within your parish." disabled={locked} />
             </FilterAction>
           </FilterBar>
           <Show when={currencyChanged}>

@@ -52,7 +52,7 @@ export function OrganizerLogoCard({ eventId, fileName, locked, pageTitle }: Orga
           <OrganizerLogoTile eventId={eventId} fileName={fileName} />
         </Show>
         <Show when={fileName === null && locked}>
-          <Text id="txtNoOrganizerLogo" tone="muted">No Event Logo Yet.</Text>
+          <Text id="txtNoOrganizerLogo" tone="muted">No event logo yet.</Text>
         </Show>
         <Show when={!locked}>
           <FileUpload
