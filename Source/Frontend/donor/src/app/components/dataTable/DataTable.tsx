@@ -32,7 +32,6 @@ import { DataTablePagination } from './DataTablePagination'
 import { columnTitle } from './exportCsv'
 import { downloadDocx, downloadXlsx, toExportTable, toExportTableFromItems, type ExportTable } from './exportOffice'
 import type { ExportAllConfig, ServerSideConfig } from './types'
-import { isDateCellValue } from './dateCell'
 import { SEARCH_PLACEHOLDER, searchAllColumns } from './searchAllColumns'
 
 export interface DataTableProps<T> {
@@ -325,7 +324,7 @@ export function DataTable<T>({
                         className={cn('bg-surface transition-colors even:bg-line-strong/10 hover:bg-line-strong/20 even:hover:bg-line-strong/20 data-selected:bg-primary-100/70 dark:even:bg-white/5 dark:hover:bg-primary-400/10 dark:data-selected:bg-primary-950/60', onRowClick && 'cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring')}
                       >
                         {row.getVisibleCells().map((cell) => (
-                          <td key={cell.id} className={cn('min-w-24 border border-line-strong border-t-0 first:border-l-0 last:border-r-0 px-3 py-1 text-fg', ALIGN[cell.column.columnDef.meta?.align ?? 'left'], (cell.column.columnDef.meta?.nowrap || isDateCellValue(cell.getValue())) && 'whitespace-nowrap', cell.column.columnDef.meta?.fit && FIT_WIDTH, cell.column.columnDef.meta?.minWidth && MIN_WIDTH[cell.column.columnDef.meta.minWidth], printHidden(cell.column.id))}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                          <td key={cell.id} className={cn('min-w-24 border border-line-strong border-t-0 first:border-l-0 last:border-r-0 px-3 py-1 text-fg', ALIGN[cell.column.columnDef.meta?.align ?? 'left'], !cell.column.columnDef.meta?.wrap && 'whitespace-nowrap print:whitespace-normal', cell.column.columnDef.meta?.fit && FIT_WIDTH, cell.column.columnDef.meta?.minWidth && MIN_WIDTH[cell.column.columnDef.meta.minWidth], printHidden(cell.column.id))}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
                         ))}
                       </tr>
                       {subRow !== null && subRow !== undefined && (
@@ -361,6 +360,8 @@ export function DataTable<T>({
         onPageSizeChange={(pageSize) => { table.setPagination({ pageIndex: 0, pageSize }) }}
         onRefresh={() => { void queryClient.invalidateQueries() }}
       />
+      {/* The page's Save / Cancel bar under the table, split from the pagination by the same strong rule as the bar of a form panel (FormPanel `divide-line-strong`; owner request 2026-12-07). A separate rule, so the bar itself is the card's last child as before. */}
+      {footer ? <div className="border-t border-line-strong" aria-hidden /> : null}
       {footer}
     </div>
     </>

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Select } from '@app/components/formControls'
-import { Row, Show, Stack, Text } from '@app/components/layout'
+import { Grid, Row, Show, Stack, Text } from '@app/components/layout'
 import { Badge, SecondaryCard } from '@app/components/ui'
 import { idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type { ReportQuestion, SurveyReportFilter } from '../../types/Survey.types'
@@ -37,15 +37,18 @@ export function SurveyQuestionReportCard({ pageTitle, filter, question, index }:
           </Show>
         </Row>
         <Show when={isChoiceType(question.questionType)}>
-          <Select
-            id={`filterReportOption${key}`}
-            label="Options"
-            placeholder="All"
-            searchable={false}
-            options={reportOptionOptions(question)}
-            value={optionId}
-            onChange={(value) => { setOptionId(value ?? '') }}
-          />
+          {/* The width of one filter field (a quarter of the row on a large screen, the full width on a phone), not the whole card: the options are short words (owner request 2026-12-07). */}
+          <Grid cols={4}>
+            <Select
+              id={`filterReportOption${key}`}
+              label="Options"
+              placeholder="All"
+              searchable={false}
+              options={reportOptionOptions(question)}
+              value={optionId}
+              onChange={(value) => { setOptionId(value ?? '') }}
+            />
+          </Grid>
         </Show>
         <SurveyRespondentsTable
           key={optionId}
