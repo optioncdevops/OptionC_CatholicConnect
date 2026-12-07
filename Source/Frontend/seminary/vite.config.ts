@@ -6,7 +6,7 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({
   plugins: [react(), tailwindcss()],
 
-  server: { port: 5188, strictPort: true, open: true },
+  server: { port: 5189, strictPort: true, open: true },
 
   build: {
     target: 'es2022',
@@ -54,8 +54,6 @@ export default defineConfig({
       '@designSystem': path.resolve(import.meta.dirname, 'src/designSystem'),
       '@modules': path.resolve(import.meta.dirname, 'src/modules'),
       '@assets': path.resolve(import.meta.dirname, 'src/assets'),
-      // The prototype's in-memory stand-in for the Seminary API (mock data, sign-in, rights). Removed when the services call the real API.
-      '@prototype': path.resolve(import.meta.dirname, 'src/prototype'),
     },
   },
 })

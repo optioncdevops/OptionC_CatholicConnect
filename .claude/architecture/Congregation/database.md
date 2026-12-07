@@ -34,6 +34,7 @@ Created by the logger at startup when `AuditLogDB` is reachable: `Congregation_a
 
 ## 5. Open items
 
+- **Seminaries (2026-11-30, Seminary Portal owner side; inventory row in `objects.md`):** `627_Congregation_ModuleFeature_Seminaries.sql` (menu row 15, default right Provincial Read/Write only; owner approved) is **applied** to the development database (2026-12-01, with the Seminary scripts 612 to 635, run twice, clean); the page calls `Seminary.usp_OwnerSeminary_Manage` of script 625 (`../Seminary/database.md`), not a procedure of this schema.
 - **Script `454_dbo_CongregationPortal_Drop.sql` is written, not applied** (RC10, 2026-11-23): it drops the 10 old `dbo` procedures (`usp_CongregationAuthentication_Manage`, `usp_CongregationPasswordReset_Manage`, `usp_CongregationPortal_Manage`, `usp_CongregationPortal{House,Member,Formation,Assignment,Absence,Work,Parish}_Manage`) and `dbo.fn_CongregationPortalScope`. The agent's environment refused the DROP on the shared database (permission); the owner applies it twice after review. Until then the `dbo` copies are dead code that nothing calls, and `db-test-440-congregation-schema.sql` answers 24 / 26.
 - Pilot, Staging and Live have not received scripts 440 to 454.
 - Inherited from RC6 (`../Diocese/database.md`): the dashboard in-formation count (`Congregation.usp_Portal_Manage` 1) costs about 5 reads per Active member not perpetually professed (2.2 s for one congregation of 100,000 members); the optional INCLUDE index on `dbo.ReligiousPersonFormation` would cut it.

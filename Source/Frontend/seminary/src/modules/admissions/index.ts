@@ -1,4 +1,4 @@
-export { admissionsRoutes } from './routes'
+export { admissionsRoutes, documentViewRoute } from './routes'
 export * from './types/Admissions.types'
 export * from './services/admissionsService'
 export * from './utils/admissionsUtils'

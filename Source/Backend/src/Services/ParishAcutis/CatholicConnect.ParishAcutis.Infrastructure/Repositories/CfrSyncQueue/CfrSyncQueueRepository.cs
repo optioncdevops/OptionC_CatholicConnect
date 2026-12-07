@@ -163,7 +163,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Repositories.CfrSyncQueue
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Five, DbType.Int32);
             parameters.Add(Params.CfrSyncBacklog.Id, input.Id, DbType.Int64);
             parameters.Add(Params.CfrSyncBacklog.Version, input.Version, DbType.Int32);
-            parameters.Add(Params.CfrSyncBacklog.Reason, input.Reason, DbType.String, size: CfrSyncQueueLimits.ReasonMaxLength);
+            parameters.Add(Params.Common.Reason, input.Reason, DbType.String, size: CfrSyncQueueLimits.ReasonMaxLength);
             parameters.Add(Params.CfrSyncBacklog.DelayMinutes, input.DelayMinutes, DbType.Int32);
             parameters.Add(Params.CfrSyncBacklog.GiveUp, input.GiveUp, DbType.Boolean);
             int rows = await dapperHandler.ExecuteScalarAsync<int>(StoredProcedure.CfrSyncQueueManage, parameters, CommandType.StoredProcedure);

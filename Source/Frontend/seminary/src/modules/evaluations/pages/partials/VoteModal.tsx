@@ -6,26 +6,29 @@ import { notify } from '@app/components/feedback'
 import { Form, FormGrid, FormRequiredNote, FormSelect, FormTextarea } from '@app/components/formControls'
 import { Button, Icon, Modal } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
-import type { EvaluationDetail, VoteValues } from '../../types/Evaluations.types'
+import { idToText } from '@app/utilities/valueConvert'
+import type { VoteValues } from '../../types/Evaluations.types'
 import { VOTE_OPTIONS } from '../../utils/evaluationsUtils'
 import { EVALUATION_FIELD_LIMITS, voteSchema } from '../../validators/Evaluations.validator'
 
 export interface VoteModalProps {
   open: boolean
-  myVote: EvaluationDetail['myVote']
+  /** The caller's present vote (1 to 4) and comment, when he has voted. */
+  myVote: number | null
+  myComment: string | null
   saving: boolean
   onConfirm: (values: VoteValues) => void
   onClose: () => void
 }
 
-/** Vote in the faculty review: one vote per person (Advance, Advance With Conditions, Repeat Or Extend, Concerns) with a comment; it can change until the review closes. */
-export function VoteModal({ open, myVote, saving, onConfirm, onClose }: VoteModalProps) {
+/** Vote in the faculty review: one vote per person (Advance, Advance With Conditions, Do Not Advance, Abstain) with a comment; it can change until the review closes. */
+export function VoteModal({ open, myVote, myComment, saving, onConfirm, onClose }: VoteModalProps) {
   //#region Form
   const { control, handleSubmit, reset } = useForm<VoteValues>({ resolver: zodResolver(voteSchema), mode: 'onBlur', defaultValues: { vote: '', comment: '' } })
   //#endregion
 
   //#region Effects
-  useEffect(() => { if (open) reset({ vote: myVote?.vote ?? '', comment: myVote?.comment ?? '' }) }, [open, myVote, reset])
+  useEffect(() => { if (open) reset({ vote: idToText(myVote), comment: myComment ?? '' }) }, [open, myVote, myComment, reset])
   //#endregion
 
   //#region Handlers

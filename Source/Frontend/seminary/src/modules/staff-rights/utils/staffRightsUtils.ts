@@ -1,59 +1,43 @@
-import type { FieldOption } from '@app/components/formControls'
-import type { BadgeTone } from '@app/components/ui'
-import { toPositiveInt } from '@app/utilities/valueConvert'
-import { RIGHT_MENUS, TODAY } from '@prototype'
-import type { DirectoryPerson, MenuKey, PermissionGroup, StaffFormValues, StaffInput, StaffRole, StaffRow, StaffStatus, UserRightRow } from '../types/StaffRights.types'
+import { splitList, toPositiveInt } from '@app/utilities/valueConvert'
+import type { UserRightInput, UserRightResultRow, UserRightRow } from '../types/StaffRights.types'
 
-export const ROLE_OPTIONS: FieldOption[] = [
-  { value: 'Admin', label: 'Admin', description: 'Runs the seminary in the portal; needs a permission group.' },
-  { value: 'Formator', label: 'Formator', description: 'Own assigned seminarians; writes evaluation drafts, proposes stages, votes.' },
-  { value: 'Faculty', label: 'Faculty', description: 'Enters grades for own courses; comments and votes.' },
+/** The title of Administration > Staff Rights (menu feature 12). */
+export const STAFF_RIGHTS_TITLE = 'Staff Rights'
+
+/**
+ * The menus a staff member is ticked for in User Rights: the staff features of Seminary.ModuleFeature (ids 1 to 9, `SeminaryFeature` of the API). The Administration
+ * pages (10 to 14) follow the Administration permission group, not a tick.
+ */
+export const RIGHT_FEATURES: readonly { id: number; label: string }[] = [
+  { id: 1, label: 'Dashboard' }, { id: 2, label: 'Admissions' }, { id: 3, label: 'User Details' }, { id: 4, label: 'Formation' }, { id: 5, label: 'Evaluations' },
+  { id: 6, label: 'Academics' }, { id: 7, label: 'Internships' }, { id: 8, label: 'Milestones' }, { id: 9, label: 'Reports' },
 ]
 
-export const GROUP_OPTIONS: FieldOption[] = [
-  { value: 'Administration', label: 'Administration', description: 'Profile, staff and rights, settings, semesters, internships, reports, audit log.' },
-  { value: 'Formation Decisions', label: 'Formation Decisions', description: 'Accept applications, approve stages, sign and release evaluations, milestones.' },
-]
+const RIGHT_FEATURE_IDS = RIGHT_FEATURES.map((feature) => feature.id)
 
-export const TITLE_OPTIONS: FieldOption[] = ['Fr.', 'Rev.', 'Br.', 'Sr.', 'Deacon', 'Dr.', 'Mr.', 'Mrs.', 'Ms.'].map((title) => ({ value: title, label: title }))
+/** The roles of a staff member as one label for the matrix ("Admin, Formator"); empty when no role is given yet. */
+const roleLabel = (staff: { isAdmin: boolean; isFormator: boolean; isFaculty: boolean }): string =>
+  [staff.isAdmin ? 'Admin' : '', staff.isFormator ? 'Formator' : '', staff.isFaculty ? 'Faculty' : ''].filter((role) => role !== '').join(', ')
 
-export const STATUS_OPTIONS: FieldOption[] = ['Active', 'Ended', 'Future'].map((status) => ({ value: status, label: status }))
+const toIds = (text: string): number[] => splitList(text).map((part) => toPositiveInt(part)).filter((id): id is number => id !== undefined)
 
-export const ROLE_FILTER_OPTIONS: FieldOption[] = [...ROLE_OPTIONS.map(({ value, label }) => ({ value, label })), { value: 'none', label: 'No Role Yet' }]
+/** The answer of `Staff/GetUserRights` as the matrix edits it. */
+export const toUserRightRows = (rows: readonly UserRightResultRow[]): UserRightRow[] => rows.map((row) => ({
+  staffId: row.staffId, name: row.name, roleLabel: roleLabel(row), administrator: row.isAdministrator, featureIds: toIds(row.featureIds),
+  readOnlyFeatureIds: toIds(row.readOnlyFeatureIds), confidential: row.hasConfidentialDocuments,
+}))
 
-export const STATUS_TONE: Record<StaffStatus, BadgeTone> = { Active: 'success', Ended: 'neutral', Future: 'info' }
-
-/** The column titles of the User Rights matrix, in the order of the sidebar. */
-export const MENU_LABELS: Record<MenuKey, string> = {
-  dashboard: 'Dashboard', admissions: 'Admissions', seminarians: 'Seminarians', formation: 'Formation', evaluations: 'Evaluations', academics: 'Academics',
-  internships: 'Internships', milestones: 'Milestones', reports: 'Reports', administration: 'Administration',
-}
-
-export const RIGHT_COLUMNS: readonly MenuKey[] = RIGHT_MENUS
-
-export const EMPTY_STAFF_VALUES: StaffFormValues = { directoryId: '', title: '', firstName: '', lastName: '', email: '', phone: '', roles: [], groups: [], confidential: false, startDate: TODAY, endDate: '' }
-
-export const toStaffFormValues = (staff: StaffRow | null): StaffFormValues => (staff ? {
-  directoryId: '', title: staff.title, firstName: staff.firstName, lastName: staff.lastName, email: staff.email, phone: staff.phone, roles: staff.roles, groups: staff.groups,
-  confidential: staff.confidential, startDate: staff.startDate, endDate: staff.endDate ?? '',
-} : EMPTY_STAFF_VALUES)
-
-export const toStaffInput = (values: StaffFormValues): StaffInput => ({
-  directoryId: toPositiveInt(values.directoryId) ?? null, title: values.title, firstName: values.firstName.trim(), lastName: values.lastName.trim(),
-  email: values.email.trim(), phone: values.phone.trim(), roles: values.roles as StaffRole[], groups: values.roles.includes('Admin') ? values.groups as PermissionGroup[] : [],
-  confidential: values.confidential, startDate: values.startDate, endDate: values.endDate === '' ? null : values.endDate,
+/** A line of `Staff/SaveUserRights`: a read-only right is kept only while its menu stays ticked. */
+export const toUserRightInput = (row: UserRightRow): UserRightInput => ({
+  staffId: row.staffId, featureIds: row.featureIds, readOnlyFeatureIds: row.readOnlyFeatureIds.filter((id) => row.featureIds.includes(id)), confidential: row.confidential,
 })
 
-export const directoryOptions = (people: readonly DirectoryPerson[]): FieldOption[] =>
-  people.map((person) => ({ value: String(person.id), label: `${person.title} ${person.firstName} ${person.lastName}`, description: person.email }))
-
-/** The staff list after the Role and Status filters. */
-export const filterStaff = (rows: readonly StaffRow[], role: string | null, status: string | null): StaffRow[] =>
-  rows.filter((row) => (!role || (role === 'none' ? row.roles.length === 0 : row.roles.includes(role as StaffRole))) && (!status || row.status === status))
-
 /** A row of the matrix with one menu ticked or cleared. */
-export const toggleRight = (row: UserRightRow, key: MenuKey, on: boolean): UserRightRow =>
-  ({ ...row, rights: on ? RIGHT_COLUMNS.filter((item) => item === key || row.rights.includes(item)) : row.rights.filter((item) => item !== key) })
+export const toggleRight = (row: UserRightRow, featureId: number, on: boolean): UserRightRow =>
+  ({ ...row, featureIds: on ? RIGHT_FEATURE_IDS.filter((id) => id === featureId || row.featureIds.includes(id)) : row.featureIds.filter((id) => id !== featureId) })
+
+/** A row of the matrix with every menu ticked or cleared. */
+export const setAllRights = (row: UserRightRow, on: boolean): UserRightRow => ({ ...row, featureIds: on ? [...RIGHT_FEATURE_IDS] : [] })
 
 /** True when every menu of the row is ticked. */
-export const hasAllRights = (row: UserRightRow): boolean => RIGHT_COLUMNS.every((key) => row.rights.includes(key))
+export const hasAllRights = (row: UserRightRow): boolean => RIGHT_FEATURE_IDS.every((id) => row.featureIds.includes(id))

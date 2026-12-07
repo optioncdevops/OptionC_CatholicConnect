@@ -3,14 +3,18 @@ import { ArrowLeft } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner, PrintableDocument } from '@app/components/ui'
-import { formatDate } from '@app/utilities/dateFormat'
-import { intToText } from '@app/utilities/valueConvert'
+import { formatDate, todayIsoDate } from '@app/utilities/dateFormat'
 import { useTranscript } from '../hooks/useAcademics'
-import { ACADEMICS_PATHS, ACADEMICS_TODAY } from '../utils/academicsUtils'
+import type { TranscriptLine } from '../types/Academics.types'
+import { ACADEMICS_PATHS, creditsText, gradeText, semesterLabel } from '../utils/academicsUtils'
 
 const PAGE_TITLE = 'Transcript'
 
-/** The printable transcript: completed courses by academic year and semester with credit hours, the credit totals and the theology prerequisites (no GPA). */
+/** The courses of a transcript grouped by semester, in the order the API gives them (oldest first). */
+const groupBySemester = (lines: readonly TranscriptLine[]): TranscriptLine[][] =>
+  [...lines.reduce((groups, line) => groups.set(line.semesterId, [...(groups.get(line.semesterId) ?? []), line]), new Map<number, TranscriptLine[]>()).values()]
+
+/** The transcript on screen (printed by the browser): completed courses by academic year and semester with credit hours, the credit totals and the theology prerequisites (no GPA). */
 export default function TranscriptReportPage() {
   //#region Hooks
   const navigate = useNavigate()
@@ -21,38 +25,41 @@ export default function TranscriptReportPage() {
   //#region Render
   if (!seminarianId) return <Navigate to={ACADEMICS_PATHS.list} replace />
   if (isLoading) return <PageSpinner />
-  const lastRelease = data?.releases.at(-1)
+  const header = data?.header ?? null
+  const lastRelease = data?.releases.at(0)
+  const met = (have: number, need: number) => `${creditsText(have)} of ${creditsText(need)} credit hours (${have >= need ? 'Met' : 'Not Met'})`
   return (
     <Stack gap={5}>
-      <PageHeader id="txtPageTitle" title={data ? `${PAGE_TITLE} · ${data.name}` : PAGE_TITLE} breadcrumbs={[{ label: 'Academics', to: ACADEMICS_PATHS.list }, { label: PAGE_TITLE }]} />
+      <PageHeader id="txtPageTitle" title={header ? `${PAGE_TITLE} · ${header.name}` : PAGE_TITLE} breadcrumbs={[{ label: 'Academics', to: ACADEMICS_PATHS.list }, { label: PAGE_TITLE }]} />
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
-      {data ? (
+      {data && header ? (
         <PrintableDocument
           id="docTranscript"
           title="Academic Transcript"
-          letterhead={[data.seminary, 'Office Of The Academic Dean']}
+          letterhead={[header.seminaryName, 'Office Of The Academic Dean']}
           intro="Completed courses: a passing grade in a locked semester. Only the grade is recorded; no GPA is calculated."
           fields={[
-            { id: 'txtTranscriptName', label: 'Seminarian', value: data.name },
-            { id: 'txtTranscriptBirth', label: 'Date Of Birth', value: formatDate(data.dateOfBirth) },
-            { id: 'txtTranscriptSponsor', label: 'Sponsor', value: data.sponsor },
-            { id: 'txtTranscriptStage', label: 'Stage And Year Level', value: `${data.stage} · ${data.yearLevel}` },
-            { id: 'txtTranscriptCredits', label: 'Credit Hours Completed', value: intToText(data.credits.total) },
-            { id: 'txtTranscriptPhilosophy', label: 'Philosophy Prerequisite', value: `${intToText(data.prerequisites.philosophy.have)} of ${intToText(data.prerequisites.philosophy.need)} credit hours (${data.prerequisites.philosophy.ok ? 'Met' : 'Not Met'})` },
-            { id: 'txtTranscriptTheology', label: 'Undergraduate Theology Prerequisite', value: `${intToText(data.prerequisites.theology.have)} of ${intToText(data.prerequisites.theology.need)} credit hours (${data.prerequisites.theology.ok ? 'Met' : 'Not Met'})` },
-            { id: 'txtTranscriptRelease', label: 'Released To Sponsor', value: lastRelease ? `${formatDate(lastRelease.releasedOn)} to ${lastRelease.releasedTo}` : 'Not Released' },
+            { id: 'txtTranscriptName', label: 'Seminarian', value: header.name },
+            { id: 'txtTranscriptNumber', label: 'Seminarian Number', value: header.seminarianNumber },
+            { id: 'txtTranscriptBirth', label: 'Date Of Birth', value: formatDate(header.dateOfBirth) },
+            { id: 'txtTranscriptSponsor', label: 'Sponsor', value: header.sponsorName ?? '' },
+            { id: 'txtTranscriptStage', label: 'Stage And Year Level', value: [header.stageName, header.yearLevel].filter(Boolean).join(' · ') },
+            { id: 'txtTranscriptCredits', label: 'Credit Hours Completed', value: creditsText(header.totalCredits) },
+            { id: 'txtTranscriptPhilosophy', label: 'Philosophy Prerequisite', value: met(header.philosophyCredits, header.philosophyNeeded) },
+            { id: 'txtTranscriptTheology', label: 'Undergraduate Theology Prerequisite', value: met(header.theologyCredits, header.theologyNeeded) },
+            { id: 'txtTranscriptRelease', label: 'Released To Sponsor', value: lastRelease ? `${formatDate(lastRelease.releasedAt)}${lastRelease.releasedBy ? ` by ${lastRelease.releasedBy}` : ''}` : 'Not Released' },
           ]}
-          tables={data.groups.map((group, index) => ({
+          tables={groupBySemester(data.lines).map((group, index) => ({
             id: `tblTranscriptGroup${String(index)}`,
-            title: `${group.term} ${group.year} · ${intToText(group.credits)} Credit Hours`,
+            title: `${group[0] ? semesterLabel(group[0]) : ''} · ${creditsText(group.reduce((total, line) => total + (line.creditsEarned ?? 0), 0))} Credit Hours`,
             headers: ['Code', 'Title', 'Area', 'Credit Hours', 'Grade'],
-            rows: group.courses.map((course) => [course.code, course.title, course.area, intToText(course.credits), course.grade]),
+            rows: group.map((line) => [line.courseCode, line.title, line.areaName, creditsText(line.creditHours), gradeText(line)]),
           }))}
           notesLabel="Confidential"
           notes="Grades are protected under FERPA. This transcript is released only to the sponsor with the seminarian's signed consent."
-          issued={`Printed On ${formatDate(ACADEMICS_TODAY)}`}
+          issued={`Printed On ${formatDate(todayIsoDate())}`}
           signatures={[{ id: 'txtSignatureDean', label: 'Academic Dean' }, { id: 'txtSignatureRector', label: 'Rector' }]}
           printButtonId="btnPrintTranscript"
           actions={<Button id="btnBackToAcademics" variant="outline" startIcon={<Icon as={ArrowLeft} />} onClick={() => { void navigate(-1) }}>Back</Button>}

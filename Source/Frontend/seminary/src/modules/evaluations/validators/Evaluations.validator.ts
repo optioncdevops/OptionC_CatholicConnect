@@ -1,15 +1,16 @@
 import { z } from 'zod'
 
-/** Field sizes of an evaluation (narratives, goals, reasons, comments); the API validator is authoritative. */
-export const EVALUATION_FIELD_LIMITS = Object.freeze({ narrative: 2000, goals: 2000, reason: 500, comment: 1000, year: 9 } as const)
+/** Field sizes of an evaluation; they mirror `EvaluationLimits` of the Seminary API, whose validator is authoritative. */
+export const EVALUATION_FIELD_LIMITS = Object.freeze({ cycleName: 150, narrative: 8000, goals: 8000, reason: 500, note: 1000, conditions: 1000, comment: 2000, pickMax: 500 } as const)
 
-const YEAR_PATTERN = /^\d{4}-\d{4}$/
+/** Recommendation 2 Advance With Conditions needs the conditions. */
+export const RECOMMENDATION_WITH_CONDITIONS = '2'
 
 export const EVALUATION_MESSAGES = Object.freeze({
-  typeRequired: 'Cycle Type Is Required.',
+  nameRequired: 'Cycle Name Is Required.',
   yearRequired: 'Academic Year Is Required.',
-  yearInvalid: 'Enter The Academic Year As 2026-2027.',
-  versionRequired: 'Form Template Version Is Required.',
+  typeRequired: 'Cycle Type Is Required.',
+  templateRequired: 'Form Template Is Required.',
   selfDueRequired: 'Self-Evaluation Due Date Is Required.',
   draftDueRequired: 'Draft Due Date Is Required.',
   reviewCloseRequired: 'Faculty Review Close Date Is Required.',
@@ -19,37 +20,38 @@ export const EVALUATION_MESSAGES = Object.freeze({
   stageRequired: 'Stage Is Required.',
   yearLevelRequired: 'Year Level Is Required.',
   pickRequired: 'Choose At Least One Seminarian.',
-  textRequired: 'This Field Is Required.',
+  pickTooMany: 'Choose At Most 500 Seminarians.',
   reasonRequired: 'Reason Is Required.',
-  commentsRequired: 'Comments Are Required.',
-  commentRequired: 'Comment Is Required.',
-  responseRequired: 'Response Is Required.',
+  noteRequired: 'Note Is Required.',
   voteRequired: 'Vote Is Required.',
   recommendationRequired: 'Recommendation Is Required.',
+  conditionsRequired: 'Conditions Are Required.',
 } as const)
 
 export const openCycleSchema = z.object({
-  type: z.string().min(1, EVALUATION_MESSAGES.typeRequired),
-  year: z.string().trim().min(1, EVALUATION_MESSAGES.yearRequired).refine((value) => value === '' || YEAR_PATTERN.test(value), EVALUATION_MESSAGES.yearInvalid),
-  templateVersion: z.string().min(1, EVALUATION_MESSAGES.versionRequired),
+  name: z.string().trim().min(1, EVALUATION_MESSAGES.nameRequired).max(EVALUATION_FIELD_LIMITS.cycleName),
+  academicYearId: z.string().min(1, EVALUATION_MESSAGES.yearRequired),
+  cycleType: z.string().min(1, EVALUATION_MESSAGES.typeRequired),
+  templateId: z.string().min(1, EVALUATION_MESSAGES.templateRequired),
+  selfTemplateId: z.string(),
   selfDue: z.string().min(1, EVALUATION_MESSAGES.selfDueRequired),
   draftDue: z.string().min(1, EVALUATION_MESSAGES.draftDueRequired),
   reviewClose: z.string().min(1, EVALUATION_MESSAGES.reviewCloseRequired),
   scope: z.string().min(1, EVALUATION_MESSAGES.scopeRequired),
-  stage: z.string(),
-  yearLevel: z.string(),
-  seminarianIds: z.array(z.string()),
+  stageId: z.string(),
+  yearLevelId: z.string(),
+  seminarianIds: z.array(z.string()).max(EVALUATION_FIELD_LIMITS.pickMax, EVALUATION_MESSAGES.pickTooMany),
 }).superRefine((values, context) => {
   if (values.selfDue && values.draftDue && values.draftDue < values.selfDue) context.addIssue({ code: 'custom', path: ['draftDue'], message: EVALUATION_MESSAGES.draftBeforeSelf })
   if (values.draftDue && values.reviewClose && values.reviewClose < values.draftDue) context.addIssue({ code: 'custom', path: ['reviewClose'], message: EVALUATION_MESSAGES.reviewBeforeDraft })
-  if (values.scope === 'stage' && values.stage === '') context.addIssue({ code: 'custom', path: ['stage'], message: EVALUATION_MESSAGES.stageRequired })
-  if (values.scope === 'yearLevel' && values.yearLevel === '') context.addIssue({ code: 'custom', path: ['yearLevel'], message: EVALUATION_MESSAGES.yearLevelRequired })
-  if (values.scope === 'pick' && values.seminarianIds.length === 0) context.addIssue({ code: 'custom', path: ['seminarianIds'], message: EVALUATION_MESSAGES.pickRequired })
+  if (values.scope === '2' && values.stageId === '') context.addIssue({ code: 'custom', path: ['stageId'], message: EVALUATION_MESSAGES.stageRequired })
+  if (values.scope === '3' && values.yearLevelId === '') context.addIssue({ code: 'custom', path: ['yearLevelId'], message: EVALUATION_MESSAGES.yearLevelRequired })
+  if (values.scope === '4' && values.seminarianIds.length === 0) context.addIssue({ code: 'custom', path: ['seminarianIds'], message: EVALUATION_MESSAGES.pickRequired })
 })
 
 const dimensionSchema = z.object({
-  name: z.string(),
-  ratings: z.array(z.object({ criterion: z.string(), rating: z.string() })),
+  dimension: z.number(),
+  ratings: z.array(z.object({ criterionId: z.number(), rating: z.string(), answerText: z.string().max(EVALUATION_FIELD_LIMITS.narrative) })),
   strengths: z.string().max(EVALUATION_FIELD_LIMITS.narrative),
   growth: z.string().max(EVALUATION_FIELD_LIMITS.narrative),
 })
@@ -61,4 +63,9 @@ export const textSchema = (limit: number, message: string) => z.object({ text: z
 
 export const voteSchema = z.object({ vote: z.string().min(1, EVALUATION_MESSAGES.voteRequired), comment: z.string().trim().max(EVALUATION_FIELD_LIMITS.comment) })
 
-export const recommendationSchema = z.object({ recommendation: z.string().min(1, EVALUATION_MESSAGES.recommendationRequired) })
+export const recommendationSchema = z.object({
+  recommendation: z.string().min(1, EVALUATION_MESSAGES.recommendationRequired),
+  conditions: z.string().trim().max(EVALUATION_FIELD_LIMITS.conditions),
+}).superRefine((values, context) => {
+  if (values.recommendation === RECOMMENDATION_WITH_CONDITIONS && values.conditions.trim() === '') context.addIssue({ code: 'custom', path: ['conditions'], message: EVALUATION_MESSAGES.conditionsRequired })
+})

@@ -22,9 +22,7 @@
       "@app/*": ["./src/app/*"],
       "@designSystem/*": ["./src/designSystem/*"],
       "@modules/*": ["./src/modules/*"],
-      "@assets/*": ["./src/assets/*"],
-      "@prototype": ["./src/prototype/index.ts"],
-      "@prototype/*": ["./src/prototype/*"]
+      "@assets/*": ["./src/assets/*"]
     }
   },
   "include": ["src"]

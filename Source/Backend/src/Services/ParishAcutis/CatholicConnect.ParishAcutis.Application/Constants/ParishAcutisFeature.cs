@@ -44,7 +44,10 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
         CfrSyncQueue = 16,
 
         /// <summary>The Role Details page of the Acutis portal (script 636): add, rename and delete the roles that the User Details and User Rights pages use.</summary>
-        Roles = 17
+        Roles = 17,
+
+        /// <summary>The seminaries of every diocese and congregation (menu "Seminaries", script 637): list, add with the first Administrator, edit, activate or deactivate and transfer ownership.</summary>
+        Seminaries = 18
     }
 
     /// <summary>
