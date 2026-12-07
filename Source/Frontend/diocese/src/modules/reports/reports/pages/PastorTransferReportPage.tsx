@@ -4,7 +4,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import type { TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { DateRangeField, Select } from '@app/components/formControls'
-import { FilterAction, FilterBar, PageHeader, Stack } from '@app/components/layout'
+import { FilterAction, FilterBar, PageHeader, PagePanel, Stack } from '@app/components/layout'
 import { Button, Icon } from '@app/components/ui'
 import type { ReportPrinter } from '../hooks/usePrintRows'
 import { formatDate } from '@app/utilities/dateFormat'
@@ -81,40 +81,42 @@ export default function PastorTransferReportPage() {
         title={REPORT_TITLES.pastorTransfer}
         actions={<Button id="btnPrintPastorTransferReport" variant="outline" startIcon={<Icon as={Printer} />} loading={printer?.printing} disabled={printer === undefined} onClick={() => { void printer?.print() }}>Print</Button>}
       />
-      <FilterBar>
-        <Select
-          id="ddlReportParish"
-          label="Parish"
-          placeholder={ALL_REPORT_PARISHES_LABEL}
-          options={parishOptions}
-          value={draft.parishId}
-          loading={parishes.isLoading}
-          onChange={(value) => { setDraft({ ...draft, parishId: value ?? '' }) }}
+      <PagePanel>
+        <FilterBar>
+          <Select
+            id="ddlReportParish"
+            label="Parish"
+            placeholder={ALL_REPORT_PARISHES_LABEL}
+            options={parishOptions}
+            value={draft.parishId}
+            loading={parishes.isLoading}
+            onChange={(value) => { setDraft({ ...draft, parishId: value ?? '' }) }}
+          />
+          <DateRangeField id="dtpReportPeriod" value={toTransferRange(draft)} onChange={(range) => { setDraft({ ...draft, from: range.from, to: range.to }) }} />
+          <FilterAction>
+            <Button id="btnFilterPastorTransferReport" variant="outline" startIcon={<Icon as={Filter} />} onClick={handleFilter}>Filter</Button>
+            <Button id="btnResetPastorTransferReport" variant="outline" startIcon={<Icon as={RotateCcw} />} onClick={handleReset}>Reset</Button>
+          </FilterAction>
+        </FilterBar>
+        <ReportTable
+          id="tblPastorTransferReport"
+          pageTitle={REPORT_TITLES.pastorTransfer}
+          columns={columns}
+          page={list.data}
+          loading={list.isLoading || list.isFetching}
+          error={list.error}
+          state={state}
+          onStateChange={setState}
+          loadAll={loadAll}
+          exportFileName="pastor-transfer-report"
+          getRowId={(row) => String(row.id)}
+          searchable={false}
+          printSubtitle={transferPrintLines(filter, parishOptions)}
+          onPrintChange={setPrinter}
+          emptyTitle="No Postings Found"
+          emptyDescription="Try a different parish or date range."
         />
-        <DateRangeField id="dtpReportPeriod" value={toTransferRange(draft)} onChange={(range) => { setDraft({ ...draft, from: range.from, to: range.to }) }} />
-        <FilterAction>
-          <Button id="btnFilterPastorTransferReport" variant="outline" startIcon={<Icon as={Filter} />} onClick={handleFilter}>Filter</Button>
-          <Button id="btnResetPastorTransferReport" variant="outline" startIcon={<Icon as={RotateCcw} />} onClick={handleReset}>Reset</Button>
-        </FilterAction>
-      </FilterBar>
-      <ReportTable
-        id="tblPastorTransferReport"
-        pageTitle={REPORT_TITLES.pastorTransfer}
-        columns={columns}
-        page={list.data}
-        loading={list.isLoading || list.isFetching}
-        error={list.error}
-        state={state}
-        onStateChange={setState}
-        loadAll={loadAll}
-        exportFileName="pastor-transfer-report"
-        getRowId={(row) => String(row.id)}
-        searchable={false}
-        printSubtitle={transferPrintLines(filter, parishOptions)}
-        onPrintChange={setPrinter}
-        emptyTitle="No Postings Found"
-        emptyDescription="Try a different parish or date range."
-      />
+      </PagePanel>
     </Stack>
   )
   //#endregion

@@ -80,7 +80,8 @@ export function ArchiveTab({ canWrite }: ArchiveTabProps) {
         id="dlgReverseArchive"
         open={toRestore !== null}
         title="Reverse Archive"
-        message={`Reversing the archive of ${toRestore?.name ?? 'this data request'} will again require schools to fulfill it. Are you sure?`}
+        message="Are you sure to reverse the archive of this Data Request? Schools will again be required to fulfill it."
+        recordName={toRestore?.name}
         confirmLabel="Reverse Archive"
         confirmIcon={<Icon as={RotateCcw} />}
         loading={complete.isPending}

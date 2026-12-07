@@ -18,6 +18,8 @@ export interface DataTablePaginationProps {
   onRefresh?: () => void
   /** Offer an "All" row count (a table that holds its whole list; never a server-bound one). */
   allowAll?: boolean
+  /** No side padding: the table is embedded in a card that already has it, so the pager lines up with the grid (2026-12-04). */
+  flush?: boolean
 }
 
 /** The rounded page buttons of the bar (Unified Directory look): 28 px high, a circle for an icon, a pill for a word. */
@@ -35,12 +37,12 @@ function PageButton({ id, label, icon, text, disabled, onClick }: { id?: string;
   )
 }
 
-export function DataTablePagination({ id, pageIndex, pageSize, total, onPageChange, onPageSizeChange, onRefresh, allowAll = false }: DataTablePaginationProps) {
+export function DataTablePagination({ id, pageIndex, pageSize, total, onPageChange, onPageSizeChange, onRefresh, allowAll = false, flush = false }: DataTablePaginationProps) {
   const autoId = useId()
   const sizeId = id ? `${id}PageSize` : `${autoId}-page-size`
   const pageCount = Math.max(1, Math.ceil(total / pageSize))
   return (
-    <div id={id ? `${id}Pagination` : undefined} className="flex flex-col gap-2 border-t border-line bg-surface px-3 py-2 text-xs sm:px-4 text-fg-muted sm:flex-row sm:items-center sm:justify-between print:hidden">
+    <div id={id ? `${id}Pagination` : undefined} className={cn('flex flex-col gap-2 border-t border-line bg-surface py-2 text-xs text-fg-muted sm:flex-row sm:items-center sm:justify-between print:hidden', !flush && 'px-3 sm:px-4')}>
       <div className="flex flex-wrap items-center gap-2">
         <label htmlFor={sizeId}>Rows Per Page</label>
         <select id={sizeId} value={pageSize >= ALL_ROWS_PAGE_SIZE ? 'all' : pageSize} onChange={(e) => { onPageSizeChange(e.target.value === 'all' ? ALL_ROWS_PAGE_SIZE : (toPositiveInt(e.target.value) ?? pageSize)) }} className="h-7 rounded-md border border-field-border bg-surface px-2 text-base text-fg sm:text-xs focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none">

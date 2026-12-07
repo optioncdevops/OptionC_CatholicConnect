@@ -104,7 +104,8 @@ export default function MissionParishListPage() {
         id="dlgDeleteMissionParish"
         open={toDelete !== null}
         title="Delete Cluster"
-        message={`Delete ${toDelete?.name ?? 'This Cluster'}? This Cannot Be Undone.`}
+        message="Are you sure to delete this Cluster? This cannot be undone."
+        recordName={toDelete?.name}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

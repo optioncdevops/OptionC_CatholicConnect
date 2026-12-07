@@ -90,7 +90,7 @@ export function PhotoCard({ kind, id, name, pending, onPendingChange, hasPhoto: 
         id="dlgRemovePhoto"
         open={confirmRemove}
         title="Remove Photo"
-        message="The Photo Will Be Removed. This Cannot Be Undone."
+        message="Are you sure to remove this Photo? This cannot be undone."
         confirmLabel="Remove"
         tone="danger"
         loading={remove.isPending}

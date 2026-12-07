@@ -136,7 +136,8 @@ function AbsencesList({ kind, presenceId, member, canWrite }: AbsencesListProps)
         id={`dlgDelete${kind.label}Absence`}
         open={toDelete !== null}
         title="Delete Absence"
-        message="Delete This Absence? This Cannot Be Undone."
+        message="Are you sure to delete this Absence? This cannot be undone."
+        recordName={toDelete ? `${toDelete.absencePurposeName}, ${formatDate(toDelete.startDate)}` : undefined}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

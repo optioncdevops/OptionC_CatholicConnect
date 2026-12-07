@@ -80,6 +80,7 @@ export function ParishNotificationsTab({ canWrite }: ParishNotificationsTabProps
       </Show>
       <DataTable
         id="tblParishNotifications"
+        level="secondary"
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
@@ -95,7 +96,8 @@ export function ParishNotificationsTab({ canWrite }: ParishNotificationsTabProps
         id="dlgCancelParishNotification"
         open={toCancel !== null}
         title="Cancel Notification"
-        message={`Are you sure that you want to cancel ${toCancel?.title ?? 'this notification'}?`}
+        message="Are you sure to cancel this Notification?"
+        recordName={toCancel?.title}
         confirmLabel="Cancel Notification"
         confirmIcon={<Icon as={Ban} />}
         tone="danger"

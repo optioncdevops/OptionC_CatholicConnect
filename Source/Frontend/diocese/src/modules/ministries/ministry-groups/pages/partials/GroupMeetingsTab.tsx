@@ -39,6 +39,7 @@ export function GroupMeetingsTab({ ministryId }: GroupMeetingsTabProps) {
       </Show>
       <DataTable
         id="tblGroupMeetings"
+        level="secondary"
         columns={columns}
         data={data?.items ?? []}
         getRowId={(meeting) => String(meeting.id)}

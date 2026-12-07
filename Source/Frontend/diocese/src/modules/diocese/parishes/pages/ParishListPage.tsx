@@ -101,7 +101,8 @@ export default function ParishListPage() {
         id="dlgDeleteParish"
         open={toDelete !== null}
         title="Delete Parish"
-        message={`Delete ${toDelete?.name ?? 'This Parish'}? Its Administrator Login Is Closed As Well. This Cannot Be Undone.`}
+        message="Are you sure to delete this Parish? Its administrator login is closed as well. This cannot be undone."
+        recordName={toDelete?.name}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}
