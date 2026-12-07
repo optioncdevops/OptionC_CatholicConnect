@@ -13,6 +13,13 @@ import type {
   LegacySubmissionsPage,
 } from '../types/DataRequest.types'
 
+/** The message of a cancelled request (the legacy API words a cancel as a delete). */
+const CANCELLED_MESSAGE = 'Cancelled Successfully.'
+
+/** The messages of an archived and of a restored request (the legacy API answers both with its save text). */
+const ARCHIVED_MESSAGE = 'Archived Successfully.'
+const RESTORED_MESSAGE = 'Restored Successfully.'
+
 /** A route of the legacy `DataRequest` controller through the Diocese API's guarded forwarder (`/diocese/api/v1/Legacy/DataRequest/{Action}`). */
 const legacy = (action: string) => apiPath('diocese', 'Legacy/DataRequest', action)
 
@@ -66,11 +73,20 @@ export const dataRequestService = {
   saveRequest: async (input: DataRequestInput): Promise<ApiResult<LegacyRowsAffected | null>> =>
     unwrapEnvelope(await httpClient.post<ApiResponse<LegacyRowsAffected | null>>(legacy('SaveDataRequest'), input)),
 
-  /** Cancels (removes) a request, also one with submissions (legacy `DataRequest/CancelDataRequest`). */
-  cancelRequest: async (requestId: number): Promise<ApiResult<LegacyRowsAffected | null>> => writeByQuery('CancelDataRequest', { requestId }),
+  /**
+   * Cancels (removes) a request, also one with submissions (legacy `DataRequest/CancelDataRequest`). The legacy API answers a cancel with its delete text
+   * ("Deleted Successfully."), which this action replaces with the cancel wording when the call succeeded; any other answer is passed on unchanged.
+   */
+  cancelRequest: async (requestId: number): Promise<ApiResult<LegacyRowsAffected | null>> => {
+    const result = await writeByQuery('CancelDataRequest', { requestId })
+    return result.statusCode >= 200 && result.statusCode < 300 ? { ...result, statusMessage: CANCELLED_MESSAGE } : result
+  },
 
-  /** Completes and archives a request (`isComplete` true: schools can no longer submit) or reverses the archive (legacy `DataRequest/CompleteDataRequest`). */
-  completeRequest: async (requestId: number, isComplete: boolean): Promise<ApiResult<LegacyRowsAffected | null>> => writeByQuery('CompleteDataRequest', { requestId, isComplete }),
+  /** Completes and archives a request (`isComplete` true: schools can no longer submit) or reverses the archive (legacy `DataRequest/CompleteDataRequest`). A successful call shows the archive or restore wording instead of the legacy save text. */
+  completeRequest: async (requestId: number, isComplete: boolean): Promise<ApiResult<LegacyRowsAffected | null>> => {
+    const result = await writeByQuery('CompleteDataRequest', { requestId, isComplete })
+    return result.statusCode >= 200 && result.statusCode < 300 ? { ...result, statusMessage: isComplete ? ARCHIVED_MESSAGE : RESTORED_MESSAGE } : result
+  },
 
   /** Accepts, rejects or resets (pending) one submission (legacy `DataRequest/SaveSubmissionDisposition`). */
   saveDisposition: async (input: DispositionInput): Promise<ApiResult<LegacyRowsAffected | null>> =>

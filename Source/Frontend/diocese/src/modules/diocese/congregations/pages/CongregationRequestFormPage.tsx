@@ -73,7 +73,7 @@ function CongregationRequestForm({ kind }: { kind: CongregationKindConfig }) {
               <FormRadioGroup id="rdoRequestClerical" control={control} name="isClerical" legend="Clerical Or Lay" required inline options={[...CLERICAL_OPTIONS]} />
             </Show>
             <FormTextField id="txtRequestProvinceName" control={control} name="provinceName" label="Province Name" placeholder="Enter province name" maxLength={CONGREGATION_FIELD_LIMITS.provinceName} />
-            <FormTextField id="txtRequestWebsite" control={control} name="website" label="Website" placeholder="Enter website" maxLength={CONGREGATION_FIELD_LIMITS.website} />
+            <FormTextField id="txtRequestWebsite" control={control} name="website" label="Website" type="url" placeholder="Enter website" maxLength={CONGREGATION_FIELD_LIMITS.website} />
           </FormGrid>
           <Show when={canonicalRight === REQUEST_DIOCESAN}>
             <Alert tone="info" title="Home Diocese">A congregation of diocesan right is created with this diocese as its Home Diocese when Acutis approves the request.</Alert>

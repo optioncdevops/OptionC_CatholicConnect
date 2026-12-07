@@ -27,4 +27,15 @@ export const NAV_ITEMS: NavItem[] = [
  * the route of the menu link, the value the routes of those pages (a page under a listed route counts too). Add / edit pages named after their
  * feature (`/edit-speaker` for `/speakers`) are found by name and need no entry here.
  */
-export const NAV_ACTIVE_FOR: NavActiveFor = {}
+export const NAV_ACTIVE_FOR: NavActiveFor = {
+  '/school-reports': ['/school-report', '/school-days', '/ad-hoc-reports', '/add-ad-hoc-report', '/edit-ad-hoc-report'],
+  '/file-library': ['/add-file', '/edit-file'],
+  '/training': ['/add-training-event', '/edit-training-event', '/training-attendance', '/training-registrations'],
+  '/religious-men': ['/add-religious-man', '/edit-religious-man'],
+  '/religious-women': ['/add-religious-woman', '/edit-religious-woman'],
+  '/parishes': ['/parish-profile', '/import-parish'],
+  '/vicariates': ['/import-vicariate'],
+  '/staff': ['/import-staff'],
+  '/catholic-schools': ['/catholic-school-details'],
+  '/circulars': ['/circular-acknowledgments'],
+}

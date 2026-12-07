@@ -173,9 +173,9 @@ export function FormGrid({ cols = 3, children }: { cols?: 1 | 2 | 3 | 4; childre
   return <div className="@container"><div className={`grid gap-x-5 gap-y-4 ${map[cols]}`}>{children}</div></div>
 }
 
-/** A field that spans the full width of a `FormGrid`. */
-export function FormSpan({ children }: { children: ReactNode }) {
-  return <div className="col-span-full">{children}</div>
+/** A field that spans the full width of a `FormGrid` (`span="full"`, the default) or two of its columns (`span={2}`, a long text field that sits beside a short one; one column on a phone). */
+export function FormSpan({ span = 'full', children }: { span?: 'full' | 2; children: ReactNode }) {
+  return <div className={span === 2 ? '@md:col-span-2' : 'col-span-full'}>{children}</div>
 }
 
 /** A Cancel button (its id holds `cancel`, the stable id rule F-20 gives every Cancel `btnCancel{Feature}`, or its text is "Cancel"), also inside a `Show`. */
