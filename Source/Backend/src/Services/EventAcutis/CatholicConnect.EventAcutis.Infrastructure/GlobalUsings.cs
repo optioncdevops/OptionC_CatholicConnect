@@ -1,1 +1,0 @@
-global using CatholicConnect.EventAcutis.Infrastructure.Interfaces.EventAcutis;

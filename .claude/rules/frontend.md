@@ -8,7 +8,7 @@ paths:
 
 Before you change frontend code, load `.claude/skills/frontend-standards/SKILL.md`. The rules that fail a review first:
 
-- Work in the app of the API you change (`Source/Frontend/{kebab}`). Shared code in `src/app` is copied into every app and stays byte-identical (F-15; `parish` is the reference): a shared change is made in all six apps in the same change (`event-acutis` has its own copy).
+- Work in the app of the API you change (`Source/Frontend/{kebab}`). Shared code in `src/app` is copied into every app and stays byte-identical (F-15; `parish` is the reference): a shared change is made in all six apps in the same change.
 - A menu with two or more pages is a folder `src/modules/{group}/{feature}`; a menu with one page is `src/modules/{feature}` (F-30; the sidebar `buildNav` follows the same rule).
 - Pages in `src/modules` compose shared components only: no `className`, `style` or raw HTML. Shared UI lives in `src/app/components`.
 - Server calls go page, hook, service, `httpClient`. No inline URL, no secret, no business rule beyond a preview.

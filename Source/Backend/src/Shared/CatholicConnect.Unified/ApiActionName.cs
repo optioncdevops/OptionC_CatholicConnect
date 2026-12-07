@@ -299,10 +299,30 @@ namespace CatholicConnect.Unified
         }
 
         /// <summary>
-        /// Action names of the EventAcutis service.
+        /// Action names of the AIAssistant service.
         /// </summary>
-        public static class EventAcutis
+        public static class AIAssistant
         {
+            /// <summary>Action name of GetAICustomerList.</summary>
+            public const string GetAICustomerList = nameof(GetAICustomerList);
+
+            /// <summary>Action name of GetAICustomerById.</summary>
+            public const string GetAICustomerById = nameof(GetAICustomerById);
+
+            /// <summary>Action name of SaveAICustomer.</summary>
+            public const string SaveAICustomer = nameof(SaveAICustomer);
+
+            /// <summary>Action name of UpdateAICustomer.</summary>
+            public const string UpdateAICustomer = nameof(UpdateAICustomer);
+
+            /// <summary>Action name of GetAICustomerUserList.</summary>
+            public const string GetAICustomerUserList = nameof(GetAICustomerUserList);
+
+            /// <summary>Action name of SaveAICustomerUsers.</summary>
+            public const string SaveAICustomerUsers = nameof(SaveAICustomerUsers);
+
+            /// <summary>Action name of UpdateAICustomerUser.</summary>
+            public const string UpdateAICustomerUser = nameof(UpdateAICustomerUser);
         }
 
         /// <summary>
