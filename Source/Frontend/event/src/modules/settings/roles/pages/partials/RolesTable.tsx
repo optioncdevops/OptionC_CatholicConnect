@@ -96,7 +96,8 @@ export function RolesTable({ canChange, pageTitle, onOpen }: RolesTableProps) {
         id="dlgDeleteRole"
         open={toDelete !== null}
         title="Delete Role"
-        message={toDelete ? `The role ${toDelete.roleName} will be deleted together with its page rights. This cannot be undone.` : ''}
+        message="Are you sure to delete this Role? Its page rights are deleted too. This cannot be undone."
+        recordName={toDelete?.roleName}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

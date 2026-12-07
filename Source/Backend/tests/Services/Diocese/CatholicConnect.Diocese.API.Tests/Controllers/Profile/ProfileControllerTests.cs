@@ -9,9 +9,11 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers.Profile
     {
         private readonly FakeProfileService _service = new();
 
+        private readonly FakeUserSignatureService _signatures = new();
+
         private ProfileController Controller()
         {
-            return new ProfileController(_service) { ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() } };
+            return new ProfileController(_service, _signatures) { ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() } };
         }
 
         [Fact]
@@ -31,6 +33,9 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers.Profile
             Assert.Single(ActionResults.AttributesOf<HttpPostAttribute>(typeof(ProfileController), nameof(ProfileController.UploadPhoto)));
             Assert.Single(ActionResults.AttributesOf<HttpPutAttribute>(typeof(ProfileController), nameof(ProfileController.UpdateContact)));
             Assert.Single(ActionResults.AttributesOf<HttpDeleteAttribute>(typeof(ProfileController), nameof(ProfileController.RemovePhoto)));
+            Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(typeof(ProfileController), nameof(ProfileController.GetMySignature)));
+            Assert.Single(ActionResults.AttributesOf<HttpPostAttribute>(typeof(ProfileController), nameof(ProfileController.UploadMySignature)));
+            Assert.Single(ActionResults.AttributesOf<HttpDeleteAttribute>(typeof(ProfileController), nameof(ProfileController.RemoveMySignature)));
             foreach (var method in typeof(ProfileController).GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly))
             {
                 Assert.Empty(ActionResults.AttributesOf<AllowAnonymousAttribute>(typeof(ProfileController), method.Name));
@@ -46,9 +51,17 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers.Profile
         }
 
         [Fact]
+        public void UploadMySignature_ReadsItsBodyAsAForm()
+        {
+            var parameter = typeof(ProfileController).GetMethod(nameof(ProfileController.UploadMySignature))!.GetParameters().Single();
+
+            Assert.NotNull(parameter.GetCustomAttribute<FromFormAttribute>());
+        }
+
+        [Fact]
         public void Requests_DoNotCarryAUserOrAStoredFileName()
         {
-            foreach (var type in new[] { typeof(ContactDTO), typeof(ProfilePhotoDTO) })
+            foreach (var type in new[] { typeof(ContactDTO), typeof(ProfilePhotoDTO), typeof(UserSignatureImageDTO) })
             {
                 string[] names = [.. type.GetProperties().Select(property => property.Name)];
 
@@ -176,6 +189,83 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers.Profile
             _service.Answer = new ResultArgs { StatusCode = ErrorCodes.NotFound, StatusMessage = ErrorMessages.NoRecordFound };
 
             var result = await Controller().RemovePhoto();
+
+            Assert.Equal(StatusCodes.Status404NotFound, ActionResults.StatusOf(result));
+        }
+
+        [Fact]
+        public async Task GetMySignature_ServiceReturnsAFile_ReturnsTheImageFileOfTheOwnScope()
+        {
+            byte[] content = [1, 2, 3];
+            _signatures.Answer = new ResultArgs { StatusCode = ErrorCodes.Success, ResultData = new FileDownloadResult { Content = content, ContentType = "image/png" } };
+
+            var result = await Controller().GetMySignature();
+
+            var file = Assert.IsType<FileContentResult>(result);
+            Assert.Equal("image/png", file.ContentType);
+            Assert.Equal(content, file.FileContents);
+            Assert.Equal([nameof(IUserSignatureService.GetSignatureAsync)], _signatures.Calls);
+            Assert.Equal(UserSignatureScope.Own, _signatures.LastScope);
+            Assert.Equal(0, _signatures.LastId);
+            Assert.Empty(_service.Calls);
+        }
+
+        [Theory]
+        [InlineData(ErrorCodes.NotFound, StatusCodes.Status404NotFound)]
+        [InlineData(ErrorCodes.Forbidden, StatusCodes.Status403Forbidden)]
+        public async Task GetMySignature_ServiceRefuses_ReturnsTheMappedStatus(int code, int http)
+        {
+            _signatures.Answer = new ResultArgs { StatusCode = code, StatusMessage = "x" };
+
+            var result = await Controller().GetMySignature();
+
+            Assert.Equal(http, ActionResults.StatusOf(result));
+        }
+
+        [Fact]
+        public async Task UploadMySignature_ServiceSucceeds_ReturnsOkAndPassesTheOwnScopeAndTheBody()
+        {
+            var input = new UserSignatureImageDTO();
+            _signatures.Answer = new ResultArgs { StatusCode = ErrorCodes.Success, StatusMessage = DPCommonMessages.SignatureUploaded };
+
+            var result = await Controller().UploadMySignature(input);
+
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(IUserSignatureService.SaveSignatureAsync)], _signatures.Calls);
+            Assert.Equal(UserSignatureScope.Own, _signatures.LastScope);
+            Assert.Equal(0, _signatures.LastId);
+            Assert.Same(input, _signatures.LastInput);
+        }
+
+        [Theory]
+        [InlineData(ErrorCodes.BadRequest, StatusCodes.Status400BadRequest)]
+        [InlineData(ErrorCodes.Forbidden, StatusCodes.Status403Forbidden)]
+        [InlineData(ErrorCodes.InternalServerError, StatusCodes.Status500InternalServerError)]
+        public async Task UploadMySignature_ServiceRefuses_ReturnsTheMappedStatus(int code, int http)
+        {
+            _signatures.Answer = new ResultArgs { StatusCode = code, StatusMessage = "x" };
+
+            var result = await Controller().UploadMySignature(new UserSignatureImageDTO());
+
+            Assert.Equal(http, ActionResults.StatusOf(result));
+        }
+
+        [Fact]
+        public async Task RemoveMySignature_ServiceSucceeds_ReturnsOkForTheOwnScope()
+        {
+            var result = await Controller().RemoveMySignature();
+
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(IUserSignatureService.DeleteSignatureAsync)], _signatures.Calls);
+            Assert.Equal(UserSignatureScope.Own, _signatures.LastScope);
+        }
+
+        [Fact]
+        public async Task RemoveMySignature_ServiceAnswersNotFound_Returns404()
+        {
+            _signatures.Answer = new ResultArgs { StatusCode = ErrorCodes.NotFound, StatusMessage = ErrorMessages.NoRecordFound };
+
+            var result = await Controller().RemoveMySignature();
 
             Assert.Equal(StatusCodes.Status404NotFound, ActionResults.StatusOf(result));
         }

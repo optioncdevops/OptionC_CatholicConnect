@@ -84,9 +84,10 @@ export default function CategoryListPage() {
           const items: RowActionItem[] = []
           if (!canChangeCategory(row)) return items
           items.push({ key: 'edit', id: 'menuItemEditCategory', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { setDialog({ open: true, category: row }) } })
+          // The icon shows the row's status (Active: a check, Inactive: a ban sign; owner request 2026-12-04); the label and tooltip name the action.
           items.push(row.isActive
-            ? { key: 'deactivate', id: 'menuItemDeactivateCategory', label: 'Deactivate', icon: <Icon as={Ban} />, onSelect: () => { setToChange({ category: row, isActive: false }) } }
-            : { key: 'activate', id: 'menuItemActivateCategory', label: 'Activate', icon: <Icon as={CircleCheck} />, onSelect: () => { setToChange({ category: row, isActive: true }) } })
+            ? { key: 'deactivate', id: 'menuItemDeactivateCategory', label: 'Deactivate', icon: <Icon as={CircleCheck} />, onSelect: () => { setToChange({ category: row, isActive: false }) } }
+            : { key: 'activate', id: 'menuItemActivateCategory', label: 'Activate', icon: <Icon as={Ban} />, onSelect: () => { setToChange({ category: row, isActive: true }) } })
           items.push({ key: 'delete', id: 'menuItemDeleteCategory', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', onSelect: () => { setToDelete(row) } })
           return items
         })]
@@ -120,9 +121,10 @@ export default function CategoryListPage() {
         id="dlgChangeCategoryStatus"
         open={toChange !== null}
         title={toChange?.isActive ? 'Activate Category' : 'Deactivate Category'}
-        message={toChange?.isActive ? 'Are You Sure To Activate This Category?' : 'Are You Sure To Deactivate This Category?'}
+        message={toChange?.isActive ? 'Are you sure to activate this Category?' : 'Are you sure to deactivate this Category?'}
+        recordName={toChange?.category.categoryName}
         confirmLabel={toChange?.isActive ? 'Activate' : 'Deactivate'}
-        tone={toChange?.isActive ? 'primary' : 'danger'}
+        tone={toChange?.isActive ? 'success' : 'warning'}
         loading={changeStatus.isPending}
         onConfirm={confirmStatus}
         onCancel={() => { setToChange(null) }}
@@ -131,7 +133,8 @@ export default function CategoryListPage() {
         id="dlgDeleteCategory"
         open={toDelete !== null}
         title="Delete Category"
-        message="Are You Sure To Delete This Category?"
+        message="Are you sure to delete this Category? This cannot be undone."
+        recordName={toDelete?.categoryName}
         confirmLabel="Delete"
         tone="danger"
         loading={deleteCategory.isPending}

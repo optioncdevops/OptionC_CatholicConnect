@@ -109,7 +109,8 @@ export default function WorkListPage() {
         id="dlgDeleteWork"
         open={toDelete !== null}
         title="Delete Work"
-        message={`Delete ${toDelete ? toDelete.name : 'This Work'}? This Cannot Be Undone.`}
+        message="Are you sure to delete this Work? This cannot be undone."
+        recordName={toDelete?.name}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

@@ -132,7 +132,7 @@ namespace CatholicConnect.Event.API
             services.Configure<EventPortalSetting>(configuration.GetSection(EventPortalSetting.SectionName));
 
             // Uploaded files (ApplicationFilePath:Doc_BasePath)
-            services.AddFileHandlerSetup(configuration);
+            services.AddFileHandlerSetup(configuration, FilePortalFolder.Event);
 
             // Excel workbooks (BSoft.XlsxForge, decision D11): the attendee import template and the import upload
             services.AddExcelWorkbookSetup();

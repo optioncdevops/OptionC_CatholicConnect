@@ -28,6 +28,8 @@ partial class ConfirmationCertificateReport {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(ConfirmationCertificateReport));
             this.topMarginBand1 = new DevExpress.XtraReports.UI.TopMarginBand();
             this.detailBand1 = new DevExpress.XtraReports.UI.DetailBand();
+            this.picPastorSignature = new DevExpress.XtraReports.UI.XRPictureBox();
+            this.picParishLogo = new DevExpress.XtraReports.UI.XRPictureBox();
             this.picTitleArt = new DevExpress.XtraReports.UI.XRPictureBox();
             this.picNotationsFrame = new DevExpress.XtraReports.UI.XRPictureBox();
             this.linHeaderDivider = new DevExpress.XtraReports.UI.XRLine();
@@ -168,10 +170,32 @@ partial class ConfirmationCertificateReport {
             this.linFullName,
             this.linHeaderDivider,
             this.picNotationsFrame,
-            this.picTitleArt});
+            this.picTitleArt,
+            this.picPastorSignature,
+            this.picParishLogo});
             this.detailBand1.HeightF = 1169F;
             this.detailBand1.Name = "detailBand1";
             this.detailBand1.PageBreak = DevExpress.XtraReports.UI.PageBreak.AfterBandExceptLastEntry;
+            //
+            // picPastorSignature: the parish priest's signature, on the Signature Of Pastor line, under its caption (bound to PastorSignature; nothing is drawn when there is none)
+            //
+            this.picPastorSignature.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ImageSource", "[PastorSignature]")});
+            this.picPastorSignature.ImageAlignment = DevExpress.XtraPrinting.ImageAlignment.MiddleCenter;
+            this.picPastorSignature.LocationFloat = new DevExpress.Utils.PointFloat(430F, 1014F);
+            this.picPastorSignature.Name = "picPastorSignature";
+            this.picPastorSignature.SizeF = new System.Drawing.SizeF(192F, 38F);
+            this.picPastorSignature.Sizing = DevExpress.XtraPrinting.ImageSizeMode.ZoomImage;
+            //
+            // picParishLogo: the parish logo, left of the parish name, under the corner ornament (bound to ParishLogo; nothing is drawn when there is none)
+            //
+            this.picParishLogo.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ImageSource", "[ParishLogo]")});
+            this.picParishLogo.ImageAlignment = DevExpress.XtraPrinting.ImageAlignment.MiddleCenter;
+            this.picParishLogo.LocationFloat = new DevExpress.Utils.PointFloat(78F, 160F);
+            this.picParishLogo.Name = "picParishLogo";
+            this.picParishLogo.SizeF = new System.Drawing.SizeF(70F, 70F);
+            this.picParishLogo.Sizing = DevExpress.XtraPrinting.ImageSizeMode.ZoomImage;
             //
             // picTitleArt: the title Certificate of Confirmation with the cross ornament under it (a picture: the red script lettering cannot be drawn with a font)
             //
@@ -941,6 +965,8 @@ partial class ConfirmationCertificateReport {
 
     private TopMarginBand topMarginBand1;
     private DetailBand detailBand1;
+    private XRPictureBox picParishLogo;
+    private XRPictureBox picPastorSignature;
     private BottomMarginBand bottomMarginBand1;
     private DevExpress.DataAccess.ObjectBinding.ObjectDataSource objectDataSource1;
     private XRLabel lblParishName;

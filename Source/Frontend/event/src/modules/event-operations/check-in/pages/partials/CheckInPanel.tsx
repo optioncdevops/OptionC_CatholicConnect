@@ -153,9 +153,9 @@ export function CheckInPanel({ eventId, pageTitle }: CheckInPanelProps) {
           id="dlgUndoCheckIn"
           open={toUndo !== null}
           title="Undo Check-In"
-          message={toUndo ? `${attendeeNameText(toUndo)} will be marked as not checked in.` : ''}
+          message="Are you sure to undo the check-in of this Attendee? The attendee is marked as not checked in."
           confirmLabel="Undo Check-In"
-          tone="danger"
+          tone="warning"
           confirmIcon={<Icon as={Undo2} />}
           loading={undo.isPending}
           onConfirm={confirmUndo}

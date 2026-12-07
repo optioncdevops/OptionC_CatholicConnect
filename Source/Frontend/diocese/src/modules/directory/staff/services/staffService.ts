@@ -1,3 +1,4 @@
+import { notFoundAsNull } from '@app/api/notFoundAsNull'
 import { unwrapEnvelope, type ApiResponse, type ApiResult, type PagedResult } from '@app/api/unwrapEnvelope'
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
@@ -9,7 +10,7 @@ const importRoute = (action: string) => apiPath('diocese', 'StaffImport', action
 
 /**
  * The staff of the signed-in user's diocese (Diocese API, `StaffController`): the list is paged, sorted and searched on the server (rule F-14); ids travel in the query string; the photo
- * is an image the API serves with the bearer token and accepts as a multipart upload. Every method returns an `ApiResult` with the API's message (rule F-11). The password is sent only
+ * and the signature are images the API serves with the bearer token and accepts as a multipart upload. Every method returns an `ApiResult` with the API's message (rule F-11). The password is sent only
  * when typed and is never returned.
  */
 export const staffService = {
@@ -43,6 +44,17 @@ export const staffService = {
 
   removePhoto: async (id: number): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.delete<ApiResponse<null>>(route('DeleteStaffPhoto'), { params: { id } })),
+
+  /** The signature as an image (printed on certificates), or `null` when the staff member has none (the API answers 404). */
+  signature: async (id: number): Promise<Blob | null> =>
+    await notFoundAsNull(httpClient.get<Blob>(route('GetStaffSignature'), { params: { id }, responseType: 'blob' })),
+
+  /** Uploads the signature (PNG or JPEG, at most 1 MB); it replaces the current one. */
+  uploadSignature: async (id: number, image: File): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.put<ApiResponse<null>>(route('SaveStaffSignature'), toFormData({ id, image }))),
+
+  removeSignature: async (id: number): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.delete<ApiResponse<null>>(route('DeleteStaffSignature'), { params: { id } })),
 
   /** The Excel template of the import (the Staff worksheet, the lists of roles, blood groups, parishes, mission parishes, countries and states and the instructions) as a file; it needs the bearer token, so the browser cannot fetch it from a link. */
   importTemplate: async (): Promise<Blob> =>

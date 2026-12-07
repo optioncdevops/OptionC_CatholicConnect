@@ -86,7 +86,7 @@ export default function LiturgyReadingListPage() {
         id="dlgDeleteReading"
         open={deleteId !== undefined}
         title="Delete Reading"
-        message="This Reading Will Be Deleted. This Cannot Be Undone."
+        message="Are you sure to delete this Reading? This cannot be undone."
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

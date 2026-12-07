@@ -158,7 +158,8 @@ export default function EventListPage() {
         id="dlgDeleteEvent"
         open={toDelete !== null}
         title="Delete Event"
-        message={toDelete ? `${toDelete.name} will be deleted. This cannot be undone.` : ''}
+        message="Are you sure to delete this Event? This cannot be undone."
+        recordName={toDelete?.name}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

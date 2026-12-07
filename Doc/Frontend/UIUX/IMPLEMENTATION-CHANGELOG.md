@@ -234,3 +234,227 @@ The Donor app takes the look of the latest EventGive (`event`) app; `event` is t
 | Pickers and dropdowns | Neutral day / month / year / time text, brand-tint hover, ringed today, muted outside days (they were teal: the copied diocese controls used the teal `secondary` scale as grey, and several of its shades do not exist in this theme); dropdown option rows 14 px with brand-tint hover and a firmer selected tint |
 
 Kept: "* Indicates A Required Field" and "Discard Changes?" in Title Case (rules F-12 and F-21; `event` writes them in sentence case). Verified with `npm run check`; the signed-in pages were not viewed in a browser.
+
+## 2026-12-04: EventGive / Donor look (`parish-acutis` only)
+
+Owner decision 2026-12-04: bring the newer presentation of the Event (EventGive) and Donor apps into Parish Acutis **in that app only**. The changed shared files now differ from `parish`, `diocese` and `congregation` (accepted deviation from F-15, like Donor's). Presentation only: no route, permission, API, data or dependency change. Parish Acutis keeps its own brand tokens (it has no `secondary` token, so Donor's gray-`secondary` problem cannot occur), its Save-first button order (F-21), the row name in row-action labels (`rowLabel`) and its `FilterBar` (`fit` / `tight` / `wide`).
+
+| Change | Files (`Source/Frontend/parish-acutis/src/...`) |
+|---|---|
+| Header: the app mark beside the menu button on a phone, followed by the organisation name as plain text cut short with an ellipsis (owner request 2026-12-04; from a tablet up the name is a bordered chip with a church tile), the left padding beside the sidebar reduced; tooltips of the menu and collapse buttons open to the right, of the theme toggle to the left (`IconButton` `tooltipSide`) | `app/components/layout/AppLayout.tsx`, `app/components/ui/IconButton.tsx` |
+| Sidebar 18 rem wide (was 16), sub-items with their icon, 13 px and truncated | `app/components/layout/AppLayout.tsx` |
+| Tooltip: bold white text on the brand colour (`primary-700`, dark `primary-600`), fade-in; same `content` API and flip logic | `app/components/ui/Tooltip.tsx` |
+| Page title: no icon tile or accent bar in front of the title; with no table or panel to hold it, no card band around the title row | `app/components/layout/PageHeader.tsx` |
+| Dashboard figures in the interface font, quiet neutral icon tiles for the info, warning and danger tones | `app/components/layout/StatCard.tsx` |
+| Tables: compact header (6 px) and rows (4 px), a tooltip with the full title on every column header, 24 px row-action buttons. An `embedded` table (User Rights, the Liturgy Calendar view and grid) uses the full width of the card it sits in: no side padding on its grid, toolbar or pager (`DataTablePagination` `flush`), so it lines up with the fields above it (owner request 2026-12-04) | `app/components/dataTable/DataTable.tsx`, `DataTablePagination.tsx`, `RowActions.tsx` |
+| Tabs compact (`px-3 py-1`, 14 px) | `app/components/ui/Tabs.tsx` |
+| Alert slim: a 4 px accent bar, 16 px icon, title and text on one line | `app/components/ui/Alert.tsx` |
+| Dialogs: tinted header band with an optional `icon` tile, bordered Close button, a body with 24 px side padding, a quiet grey footer band with the buttons centred; a form's inline Save and Cancel row inside a dialog takes the same band (`modalLayout.ts`: `ModalLayoutContext`, `useModalLayout`, `MODAL_ACTION_BAND`) | `app/components/ui/Modal.tsx`, new `app/components/ui/modalLayout.ts`, `app/components/formControls/Form.tsx` (`FormActions` `inline`) |
+| Confirm dialog: a soft ring around the tone icon | `app/components/ui/ConfirmDialog.tsx` |
+| Details: `Fact` label bold, same size as the value (14 px) | `app/components/layout/Fact.tsx` |
+| `Grid` `cols="pair-lg"` / `"pair-xl"` and an `align` prop (no page uses them yet) | `app/components/layout/primitives.tsx` |
+| Dropdown option rows 14 px with a brand tint on hover and selection | `designSystem/theme/styles/componentStyle.ts` |
+| File upload: a round badge (the chosen image, or the upload icon) when no preview is given, an outline Browse button, field background, a `tall` option, thumbnails in a multi-file list | `app/components/formControls/FileDropzone.tsx` |
+| Required note: "Indicates a required field" (sentence case), the asterisk in the danger colour also in the inline note. In a dialog it sits at the top right of the body, just under the header, wherever the form writes it (owner request 2026-12-04; `Modal` draws an empty slot there, `ModalNoteSlotContext` / `useModalNoteSlot` in `modalLayout.ts`) | `app/components/formControls/FormRequiredNote.tsx`, `app/components/ui/Modal.tsx`, `app/components/ui/modalLayout.ts` |
+
+Not taken: Donor's disabled `CommonSwitch` track (with this app's disabled class it would leave the track without a colour; the switch is already 36 x 20 by default), Donor's `PagePanel` card-level context (needs a `Card` change), `ImageUploadPanel` (no page here shows a large image beside its upload), Donor's `FilterBar` and `actionsColumn` signature, the Event / Donor colours. `npm run check` passes in `parish-acutis`.
+
+### Page panels (owner requests 2026-12-04, `parish-acutis`)
+
+- **Congregation Requests review** (`/congregation-request`, `CongregationRequestReviewPage`): title "Congregation Requests" (as the list and its menu entry); one `PagePanel` holding the request details (`SecondaryCard`), the similar congregations table (`level="secondary"`), Link To Existing and the action bar as the panel footer.
+- **CFR Sync** (`/cfr-sync`, `CfrSyncPage`): the "CFR Sync" page title band and one `PagePanel` holding the Diocese / Parish buttons, the Task radio group and the chosen task (as Liturgy Calendar); the card titled with the task name is gone, the selected radio option names the task.
+- **Profile** (`/profile`, `ProfilePage`): one `PagePanel` under the title holding Account Information, Personal Details and Change Password as `SecondaryCard`s (`ChangePasswordCard` is a secondary card now).
+- **Import Readings** (`LiturgyReadingImportPage`): one `PagePanel` under the title holding the stepper and the step content (no separate card); Back, Next or Save, and Cancel are the panel's footer bar (`FormActions variant="footer"`).
+- Checked: every other routed page already has its title band in a panel (a table card, a form panel or a `PagePanel`); the dashboard keeps its title and figure tiles.
+
+### Button order on pages: Cancel first (owner decision 2026-12-04, `parish-acutis`)
+
+Every page action row of the app shows Cancel first, then the other buttons in the order the page writes them (Cancel, Save; Cancel, Approve As New, Link To Existing, Reject; Cancel, Back, Next or Save). One change in `FormActions` (`app/components/formControls/Form.tsx`, `cancelFirst`, as in the Donor app) covers the 13 page bars and footers and the in-page rows of Forgot Password, Reset Password and Change Password; the Cancel button is found by its `btnCancel{Feature}` id. Dialog rows keep their order (the form dialogs Save first; `ConfirmDialog` was already Cancel first). The DOM order is the visual order, so Tab reaches Cancel first; Enter still submits the form (Cancel is never a submit button). This replaces the Save-first order of rule F-21 in this app only.
+
+### Title band rule (owner request 2026-12-04, `parish-acutis`)
+
+The page title band ends with the same 1 px `line-strong` rule on every page: a form page already had it (the `FormPanel` divider); a table card's title band had a lighter `line` rule and now uses `line-strong` (`DataTable.tsx`); a `PagePanel` page had none and now has it (`PagePanel.tsx`: Congregation Requests view, CFR Sync, Profile, Liturgy Calendar, Import Readings). The rule is hidden with the band when a panel holds no title. Classes only; no layout or behaviour change.
+
+- **Change Password card centred (owner request 2026-12-04):** `FormActions` takes `align` (`end` by default, `center`) for an `inline` row outside a dialog; the Profile Change Password card uses `align="center"` (Cancel, Change Password), like the page bars. Forgot Password and Reset Password keep their right-aligned row; dialogs are unchanged.
+
+## 2026-12-04: EventGive / Donor / Parish Acutis look (`congregation` only)
+
+Request 2026-12-04: bring the presentation of Event (EventGive), Donor and Parish Acutis into the Congregation app, **in that app only**. The shared-code part is the Parish Acutis change of the same day (section above, commits `886902b5`, `2ba7b810`, `00951d8b`, `9044ce86`), applied to Congregation's own copy as the same diff: the 20 changed shared files now match `parish-acutis` byte for byte (`DataTable.tsx` and `primitives.tsx` keep the differences Congregation already had: its `searchPlaceholder` prop, no `searchAllColumns`, no `FilterBar` `fit` / `tight` / `wide`). They differ from `parish` and `diocese` (accepted deviation from F-15, as for Parish Acutis and Donor). Congregation's theme is the same file as Parish Acutis's and has no `secondary` token, so Donor's gray-`secondary` problem cannot occur. Presentation only: no route, permission, API, data or dependency change.
+
+| Change | Files (`Source/Frontend/congregation/src/...`) |
+|---|---|
+| Shared components: compact table header, rows and 24 px row actions with column-header tooltips, `embedded` tables, compact tabs, slim alerts, brand tooltip with sides, page title with no icon, title band rule on every panel, quiet stat tiles, bold `Fact` labels, dialog header / body / footer bands with the required note at the top right of the body, confirm-dialog ring, dropdown option rows, round upload badge and outline Browse, `Grid` `pair-lg` / `pair-xl`, header and sidebar refinements, `FormActions` Cancel first on pages and `align="center"` | the 20 files listed in the Parish Acutis section, new `app/components/ui/modalLayout.ts` |
+| Away & Abroad and Assignments: Add Absence / Add Assignment moved from the filter row to the right of the page title (`PageHeader` `actions`, same ids, captions, icon, permission and navigation state); the Member Details tabs keep their own Add beside the filter | `modules/congregation/members/pages/AbsenceListPage.tsx`, `AssignmentListPage.tsx`, `components/AbsencesList.tsx`, `AssignmentsList.tsx` |
+| Member Details: the open tab sits inside the page panel with the tabs; Person, Membership, Transfer History and Formation are secondary cards; the Assignments and Away & Abroad tables of a member are secondary-level tables (the list pages keep the primary table card) | `modules/congregation/members/pages/MemberDetailsPage.tsx`, `partials/MemberDetailsTab.tsx`, `partials/MemberFormationTab.tsx`, `components/AbsencesList.tsx`, `AssignmentsList.tsx` |
+| My Profile: one page panel with secondary cards (Account Information, Congregation Details, Change Password); Change Password buttons centred | `modules/profile/pages/ProfilePage.tsx`, `partials/ChangePasswordCard.tsx` |
+
+Standards note: the shared `FormActions` now puts Cancel before Save on pages (the Parish Acutis owner decision of 2026-12-04); the written rule F-21 still says Save first, so the skill and F-21 need the owner's update if the order is to hold everywhere. `npm run check` passes in `congregation`. Not browser-verified when written (the app was signed out).
+
+## 2026-12-04: Row action colour (`event`, `donor`, `parish-acutis`, `congregation`)
+
+Owner request 2026-12-04: every row-action icon button of a table takes the theme primary colour of its app, like the other icons. That includes Delete and the "..." More button. The tone is `IconButton` `primary`: `primary-600`, dark `primary-300`, with the brand-tinted hover. Before this change Delete was red and More was grey.
+
+A red item inside the "..." menu stays red. The action name in the tooltip and the accessible name still says what each button does.
+
+File: `src/app/components/dataTable/RowActions.tsx` in the four apps, where `ROW_ACTION_TONE` replaces `toneOf`.
+
+`parish`, `diocese`, `seminary` and `event-acutis` keep a red Delete and a grey More. That is an F-15 difference for `parish-acutis` and `congregation`, which already differ from `parish`.
+
+`npm run check` passes in the four apps. Event's build still prints its existing chunk-size notice for the 768 kB `esm` bundle. Not browser-verified.
+
+## 2026-12-04: US date format in date fields (`event`, `donor`, `parish-acutis`, `congregation`)
+
+Owner request 2026-12-04: every date field shows and takes dates in the US order month, day, year (`MM/dd/yyyy`). Values sent to the API do not change: they stay `yyyy-MM-dd`. Fields that had no explicit `outputFormat` keep their old output.
+
+| App | Change | Files |
+|---|---|---|
+| `donor`, `parish-acutis`, `congregation` | All `DatePicker` callers already passed `format="MM/dd/yyyy"`. The picker now also uses that format for the rest of the field. The empty placeholder shows the field's own format instead of a fixed `dd/MM/yyyy`. An invalid typed date says "Enter a valid date in MM/dd/yyyy format.". Typing gets a US mask: digits are grouped as `MM/dd/yyyy`, a single month or day digit gets a leading 0, the month is capped at 12 and the day at 31, and impossible dates (`02/30`) are rejected. The day-first mask and message are unchanged for a `dd/MM/yyyy` field. | `src/app/components/formControls/pickers/dateInputMask.ts` (`sanitizeMdyMaskDigits`, `formatMdyInputMask`, `isMdySlashDisplayFormat`), `pickers/DatePicker.tsx` |
+| `event` | The date field (read-only, it opens the app calendar) shows `12/25/2026` instead of `25 Dec 2026`, using the existing `toUsDate`. | `src/app/components/form/TextField.tsx` |
+
+Not changed: date text in tables, details and exports (`formatDate`, `d MMM yyyy`). `npm run check` passes in the four apps. The mask and parser were tested against the real files (bundled with rolldown). Not browser-verified.
+
+## 2026-12-04: Table dates on one line (`event`, `donor`)
+
+Owner request 2026-12-04: a date in a table stays on one line ("30 Jan 2027", not "30 Jan" over "2027"). Its column takes the width of the date.
+
+A body cell whose value is date text gets `whitespace-nowrap`. Date text means:
+
+- `d MMM yyyy`, with or without `, h:mm a`;
+- `MM/dd/yyyy`, with or without a time;
+- the long `EEEE, MMMM d, yyyy`;
+- an ISO date or date-time.
+
+The check is in the new `src/app/components/dataTable/dateCell.ts` (`isDateCellValue`), used in `DataTable.tsx`. In Donor it is added next to the existing `meta.nowrap`. Every other cell (names, places, amounts) wraps as before. No column definition, sorting, export or data change.
+
+`parish-acutis` and `congregation` already keep every cell on one line: `truncate`, at most 320 px, so a date always fits. They are unchanged.
+
+`npm run check` passes in the four apps. The pattern was tested on sample values. Not browser-verified.
+
+## 2026-12-04: Donor Event Details table on one line (`donor`)
+
+Owner request 2026-12-04: on Event Details (`/events`), every cell of the events table stays on one line. That covers Event Name, the dates, Location, the amounts, the badges and the counts. Each column takes the width of its longest value, and the table scrolls sideways inside its card.
+
+Change: the page adds `meta.nowrap` to each data column through a local `oneLine` helper. Alignments, sorting, links, badges, row actions and the column menu are unchanged. The shared `DataTable` is not changed for this. File: `Source/Frontend/donor/src/modules/administration/events/pages/EventListPage.tsx`.
+
+`npm run check` passes in `donor`. Not browser-verified.
+
+## 2026-12-04: US date text everywhere (`event`, `donor`, `parish-acutis`, `congregation`)
+
+Owner request 2026-12-04, raised on Donor's Event Details table: dates in tables, details, exports and print use the US order month, day, year, like the date fields.
+
+| Function (`src/app/utilities/dateFormat.ts`) | Before | Now |
+|---|---|---|
+| `formatDate`, `formatDateMedium` | `30 Jan 2027` | `01/30/2027` |
+| `formatDateTime`, `formatDateTimeMedium`, `formatUtcDateTime`, `formatNowDateTime` | `30 Jan 2027, 9:30 AM` | `01/30/2027 9:30 AM` |
+| `formatEventWindow` (`event` only) | `Friday, 30 April 2021, 9:00 AM - 5:00 PM` | `Friday, April 30, 2021, 9:00 AM - 5:00 PM` |
+
+`formatLongDate` (`Wednesday, November 18, 2026`) and `formatUsDateTime` were already US. Nothing reads these texts back, and values sent to the API stay `yyyy-MM-dd` / ISO, so no request changes. The new texts still match the one-line date rule (`dateCell.ts`). `npm run check` passes in the four apps. Not browser-verified.
+
+## 2026-12-04: Charitable Donation status icon (`donor`)
+
+Owner request 2026-12-04: on Charitable Donation (categories), the status row action now shows an icon that matches the row's status. An Active row shows a check (`CircleCheck`), and an Inactive row shows a ban sign (`Ban`). Before, each icon showed the action instead: Ban to deactivate, a check to activate.
+
+The label, tooltip and accessible name still name the action ("Deactivate" / "Activate"). The confirm dialog and the request are unchanged. File: `Source/Frontend/donor/src/modules/administration/categories/pages/CategoryListPage.tsx`.
+
+Other Activate / Deactivate toggles are not changed. Those are Donor Details and Congregation Users (user icons), and Parish Acutis's Congregation Users tab (Ban).
+
+`npm run check` passes in `donor`. Not browser-verified.
+
+### Same rule on the Congregation Users tab (owner request 2026-12-04, `parish-acutis`)
+
+On the Congregation Users tab, the Deactivate row action now shows a check for an Active user and a ban sign for an inactive user. The Deactivate button is still disabled on an inactive user, because this tab has no Activate action. The label, tone, confirm dialog and request are unchanged.
+
+File: `Source/Frontend/parish-acutis/src/modules/administration/congregations/pages/partials/CongregationUsersTab.tsx`. `npm run check` passes in `parish-acutis`. Not browser-verified.
+
+### Actions column title (owner request 2026-12-04, `donor`)
+
+Every Donor table with row actions now shows a visible "Actions" title over that column, as Event, Parish Acutis and Congregation do. This covers the 21 pages that use `actionsColumn`.
+
+`actionsColumn`'s third parameter `header` now defaults to `'Actions'`. A page can still pass its own title, or `''` to keep a title read only by screen readers. File: `Source/Frontend/donor/src/app/components/dataTable/RowActions.tsx`.
+
+Donor Details was the only page that passed its own title ("Action"). It now uses the default "Actions" (`DonorListPage.tsx`).
+
+The same title is used across the four apps. Event, Parish Acutis and Congregation already show "Actions" through their `actionsColumn`. Two tables build their own actions column, and both now say "Actions" too: Donor Payment Methods (`modules/my-activities/giving/pages/PaymentMethodsPage.tsx`, which had no title) and the Parish Acutis CFR Sync list (`modules/settings/cfr-sync/pages/partials/CfrSyncListCard.tsx`, which said "Action"). Event Badge Templates already said "Actions". `npm run check` passes in `donor` and `parish-acutis`.
+
+`npm run check` passes in `donor`. Not browser-verified.
+
+## 2026-12-04: Compact confirmation dialog (`event`, `donor`, `parish-acutis`, `congregation`)
+
+Owner standard 2026-12-04. `ConfirmDialog` (`src/app/components/ui/ConfirmDialog.tsx`) is the same file in the four apps. It is now a compact, centred card with no header or footer band.
+
+The card shows, from top to bottom:
+- the action icon on a soft disc of its tone;
+- a short Title Case title ("Delete Event");
+- the question in sentence case ("Are you sure to delete this Event? This cannot be undone.");
+- the record it applies to, in bold, when the page knows it;
+- two equal buttons: No on the left, Yes on the right.
+
+Yes takes the colour of the action, set by `tone`:
+
+| Tone | Used for | Icon | Yes colour |
+|---|---|---|---|
+| `danger` | delete, remove | trash can | red |
+| `warning` | deactivate, reject, exit, unsubscribe, undo check-in, close a survey, demote | triangle | amber |
+| `success` | activate, complete a task | check | green |
+| `primary` (default) | approve, publish, change status, a plain question | info sign | brand colour |
+
+Behaviour:
+- It keeps `role="alertdialog"`, with the title as its name and the message plus record name as its description, and it keeps the focus trap and focus return (`useDialogFocus`).
+- Focus starts on No, so Enter right after opening never confirms.
+- Escape and a press on the backdrop do not close it; the card swells briefly instead (the `Modal` rule of 2026-11-16).
+- While `loading`, Yes shows its spinner and No is disabled.
+- The buttons' accessible names say the action ("Yes, delete" / "No, cancel"), and their ids stay `{id}Cancel` / `{id}Confirm`.
+- It works in light and dark through theme tokens, and is full width up to 384 px on a phone.
+
+The props are unchanged; `confirmLabel` and `cancelLabel` now feed the accessible names. Three optional props are new:
+- `recordName`: the bold line under the message.
+- `answers` (`yes-no` by default, or `labels`): with `labels` the buttons show `cancelLabel` and `confirmLabel` as captions.
+- `confirmIcon`: replaces the tone's icon.
+
+`Modal` and all form dialogs are unchanged.
+
+### Exceptions (`answers="labels"`, captions kept)
+
+These questions are not a plain yes or no, so they keep their own captions (Stay On Page / Leave, Stay / Discard):
+- the unsaved-changes guards: `app/hooks/useUnsavedChangesGuard.tsx` and `ui/UnsavedChangesDialog.tsx` in the four apps, and Event's `modules/event-context/hooks/useUnsavedChangesGuard.ts`, used by 22 form dialogs;
+- the Parish Acutis User Rights selection guard (`UserRightPage.tsx`).
+
+Two dialogs are left as they were. The Parish Acutis `CfrSyncConfirmDialog` is a specialized multi-line review. The Donor Wishlist review prompt already read Yes / No.
+
+### Pages migrated
+
+Each message was rewritten to sentence case, and the record name was moved out of the message into `recordName`. A record name is taken from the row already loaded on the page, so no new request is made. Tones were corrected where the action is a step back or an activation.
+
+| App | Dialogs | Without a record name (no name on the page) |
+|---|---|---|
+| Congregation | 8 (Houses, Absences, Assignments, Members, Formation, Works, Users reset/deactivate) | none |
+| Parish Acutis | 11 (Congregation request approve, Congregations, Provinces, Congregation users, Dioceses, Parishes, Roles, Users activate/deactivate/delete, Data Acquisition, Liturgy Readings) | Liturgy Reading |
+| Donor | 21 (Categories, Checks, Donors delete/status/role, Events, Event images, commitments on Dashboard and My Commitments, Payment Methods, Wishlist, Groups, Group members, Invitations, Organizations, Subscriptions, Surveys, Survey questions) | Event image, survey question (only an index on the page) |
+| Event | 34 (Complete Task, Event status, Events, Cover Image, Attendees, Budgets, Expenses, attachment, Check-In undo, Tasks, Discounts, Donations, Pledges, Gifts, In-Kind items, Live Streams, Photos, Registration questions, Speakers, Sponsors, Tickets, Contacts, Roles, Users, Support Data, Surveys, Survey questions, photo, logo and cover-image removal) | photo, speaker photo, sponsor logo, survey cover image (the file belongs to the form) |
+
+The question texts that live in constants were moved to sentence case too:
+- Donor `DASHBOARD_MESSAGES.deleteCommitmentQuestion` and `wishlistQuestion`;
+- `COMMITMENT_MESSAGES.deleteQuestion`;
+- `WISHLIST_MESSAGES.removeQuestion`.
+
+Tone changes:
+- deactivate: danger to warning (Parish Acutis users and congregation users, Congregation users, Donor categories and donors, Event in-kind items);
+- activate: primary to success;
+- reject, exit and unsubscribe: danger to warning (Donor groups, organizations, subscriptions);
+- demote and undo check-in: warning;
+- close a survey: warning;
+- complete a task: success.
+
+`npm run check` passes in the four apps. The Event build prints its usual Vite chunk-size note, which is a notice and not a lint or TypeScript warning. Not browser-verified: no signed-in session was available.
+
+### No person names in the record line (owner request 2026-12-04)
+
+The bold line under the question names a thing the page manages, such as an event, a category, a role, a check number or a group. It no longer shows a person: no name and no e-mail address. The owner's example was Delete Donor showing "Luke Brennan". For a person, the title and the question already say which kind of record it is ("Delete Donor", "Are you sure to delete this Donor from the organization?").
+
+The record line was removed in 18 dialogs:
+- Event: Attendees, Check-In undo, Donations, Pledges, In-Kind gifts, Speakers, Contacts, Users.
+- Donor: Donors (delete, status, role), Group members, Invitations (an e-mail address).
+- Parish Acutis: Congregation users, Users (activate or deactivate, delete).
+- Congregation: Members, Users (reset, deactivate).
+
+Donor check approval keeps the check number and drops the donor name. Three imports became unused and were removed: `attendeeName` (Event Attendees), `userName` (Event Users table) and `memberName` (Congregation Members). `npm run check` passes in the four apps.

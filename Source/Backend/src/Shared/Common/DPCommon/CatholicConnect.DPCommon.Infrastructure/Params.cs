@@ -113,6 +113,9 @@ namespace CatholicConnect.DPCommon.Infrastructure
             /// <summary>The file, or NULL for the banner (file info).</summary>
             public const string FileId = "@FileId";
 
+            /// <summary>The server-chosen stored file name (a congregation document, a user signature).</summary>
+            public const string FileName = "@FileName";
+
             /// <summary>The original file name.</summary>
             public const string OriginalName = "@OriginalName";
 
@@ -650,9 +653,6 @@ namespace CatholicConnect.DPCommon.Infrastructure
 
             /// <summary>The last valid day, or NULL.</summary>
             public const string ValidTo = "@ValidTo";
-
-            /// <summary>The server-chosen stored file name.</summary>
-            public const string FileName = "@FileName";
 
             /// <summary>The client's file name.</summary>
             public const string OriginalFileName = "@OriginalFileName";

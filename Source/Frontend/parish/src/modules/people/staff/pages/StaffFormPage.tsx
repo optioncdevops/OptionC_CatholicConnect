@@ -13,12 +13,15 @@ import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { todayIsoDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { idToText } from '@app/utilities/valueConvert'
-import { useCreateStaff, useStaffMember, useStaffOptions, useStaffPhoto, useUpdateStaff } from '../hooks/useStaff'
+import {
+  useCreateStaff, useRemoveStaffSignature, useStaffMember, useStaffOptions, useStaffPhoto, useStaffSignature, useUpdateStaff, useUploadStaffSignature,
+} from '../hooks/useStaff'
 import type { StaffFormValues } from '../types/Staff.types'
 import { STAFF_ROLE_ID, emptyStaff, staffIdFromState, toStaffFormValues, toStaffInput, toStaffUpdateInput } from '../utils/staffUtils'
 import { STAFF_FIELD_LIMITS, STAFF_FILE_LIMITS, STAFF_PASSWORD_HINT, staffSchema } from '../validators/Staff.validator'
 import { NotesCard } from './partials/NotesCard'
 import { StaffAddressFields } from './partials/StaffAddressFields'
+import { StaffSignatureField } from './partials/StaffSignatureField'
 
 const PAGE_TITLE = 'Staff Details'
 
@@ -28,7 +31,8 @@ const GENDER_OPTIONS = [{ value: '0', label: 'Male' }, { value: '1', label: 'Fem
 /**
  * Add (`/add-staff`) and edit (`/edit-staff`, the id in `location.state`) a staff member of the signed-in user's parish: the profile, the roles the
  * signed-in user may give (decided by the API, decision P24), the contact details (the data of My Profile), the photo and the sign-in account, saved
- * as one multipart form. The Id is typed on an add only when the parish does not generate codes and never changes afterwards; on an edit an empty
+ * as one multipart form. The signature (printed on certificates) has its own calls: it is uploaded as soon as it is chosen on an edit and right after
+ * the first save on an add. The Id is typed on an add only when the parish does not generate codes and never changes afterwards; on an edit an empty
  * password keeps the current one. The Notes card (edit only) saves on its own. Cancel and a saved form return to the list.
  */
 export default function StaffFormPage() {
@@ -44,10 +48,14 @@ export default function StaffFormPage() {
   const savedPhotoUrl = useObjectUrl(savedPhoto.data)
   const create = useCreateStaff()
   const update = useUpdateStaff()
+  const signature = useStaffSignature(id)
+  const uploadSignature = useUploadStaffSignature()
+  const removeSignature = useRemoveStaffSignature()
   //#endregion
 
   //#region States
   const [formError, setFormError] = useState<string>()
+  const [pendingSignature, setPendingSignature] = useState<File>()
   //#endregion
 
   //#region Form
@@ -79,10 +87,40 @@ export default function StaffFormPage() {
   //#endregion
 
   //#region Handlers
+  const sendSignature = async (file: File) => {
+    if (id === undefined) return
+    try {
+      notify.result(PAGE_TITLE, await uploadSignature.mutateAsync({ id, image: file }))
+    } catch (e) {
+      notify.failure(PAGE_TITLE, e)
+    }
+  }
+
+  const dropSignature = async () => {
+    if (id === undefined) return
+    try {
+      notify.result(PAGE_TITLE, await removeSignature.mutateAsync(id))
+    } catch (e) {
+      notify.failure(PAGE_TITLE, e)
+    }
+  }
+
   const handleValid = async (formValues: StaffFormValues) => {
     setFormError(undefined)
     try {
-      notify.result(PAGE_TITLE, id === undefined ? await create.mutateAsync(toStaffInput(formValues)) : await update.mutateAsync(toStaffUpdateInput(id, formValues)))
+      if (id === undefined) {
+        const result = await create.mutateAsync(toStaffInput(formValues))
+        notify.result(PAGE_TITLE, result)
+        if (pendingSignature) {
+          try {
+            await uploadSignature.mutateAsync({ id: result.data, image: pendingSignature })
+          } catch (e) {
+            notify.failure(PAGE_TITLE, e)
+          }
+        }
+      } else {
+        notify.result(PAGE_TITLE, await update.mutateAsync(toStaffUpdateInput(id, formValues)))
+      }
       goToList()
     } catch (e) {
       setFormError(errorMessage(e))
@@ -155,6 +193,21 @@ export default function StaffFormPage() {
               <Button startIcon={<Icon as={removePhoto ? Undo2 : Trash2} />} id="btnRemovePhoto" variant="outline" onClick={() => { setValue('removePhoto', !removePhoto, { shouldDirty: true }) }}>{removePhoto ? 'Keep Photo' : 'Remove Photo'}</Button>
             </Show>
           </Stack>
+        </FormSection>
+
+        <FormSection id="sectionSignature" title="Signature" description="A PNG or JPEG file of at most 1 MB, printed on the certificates this person signs; a new staff member's signature is uploaded after the first save.">
+          <StaffSignatureField
+            saved={signature.data}
+            loading={signature.isLoading}
+            pending={pendingSignature}
+            onPendingChange={setPendingSignature}
+            canWrite={access.canWrite}
+            immediate={isEdit}
+            busy={removeSignature.isPending || uploadSignature.isPending}
+            onUpload={sendSignature}
+            onRemove={dropSignature}
+            pageTitle={PAGE_TITLE}
+          />
         </FormSection>
 
         <FormSection id="sectionAccessSecurity" title="Access And Security">

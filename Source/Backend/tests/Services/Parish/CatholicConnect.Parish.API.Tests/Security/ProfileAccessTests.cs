@@ -7,7 +7,7 @@ namespace CatholicConnect.Parish.API.Tests.Security
     /// </summary>
     public class ProfileAccessTests
     {
-        private static readonly string[] _actions = [nameof(ProfileController.GetProfile), nameof(ProfileController.GetOptions), nameof(ProfileController.GetPhoto), nameof(ProfileController.UploadPhoto), nameof(ProfileController.UpdateContact), nameof(ProfileController.RemovePhoto)];
+        private static readonly string[] _actions = [nameof(ProfileController.GetProfile), nameof(ProfileController.GetOptions), nameof(ProfileController.GetPhoto), nameof(ProfileController.UploadPhoto), nameof(ProfileController.UpdateContact), nameof(ProfileController.RemovePhoto), nameof(ProfileController.GetMySignature), nameof(ProfileController.UploadMySignature), nameof(ProfileController.RemoveMySignature)];
 
         /// <summary>Gets every action of the ProfileController.</summary>
         public static TheoryData<string> Actions { get; } = [.. _actions];

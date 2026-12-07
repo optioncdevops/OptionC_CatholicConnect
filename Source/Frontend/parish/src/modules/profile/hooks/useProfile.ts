@@ -9,6 +9,7 @@ export const profileKeys = {
   profile: ['profile', 'detail'] as const,
   options: ['profile', 'options'] as const,
   photo: ['profile', 'photo'] as const,
+  signature: ['profile', 'signature'] as const,
 }
 
 const FIVE_MINUTES_MS = 5 * 60_000
@@ -51,6 +52,28 @@ export function useRemovePhoto() {
       client.removeQueries({ queryKey: profileKeys.photo })
       void client.invalidateQueries({ queryKey: profileKeys.profile })
     },
+  })
+}
+
+/** The signature file, or `null` when the user has none; the card turns it into an object URL. */
+export const useProfileSignature = () =>
+  useQuery({ queryKey: profileKeys.signature, queryFn: () => profileService.signature(), retry: false, staleTime: Infinity })
+
+/** A signature upload answers with the `ApiResult` for the card's toast; the signature refetches. */
+export function useUploadSignature() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (image: File): Promise<ApiResult<null>> => profileService.uploadSignature(image),
+    onSuccess: () => client.invalidateQueries({ queryKey: profileKeys.signature }),
+  })
+}
+
+/** A signature removal answers with the `ApiResult` for the card's toast; the card then shows no signature. */
+export function useRemoveSignature() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (): Promise<ApiResult<null>> => profileService.removeSignature(),
+    onSuccess: () => { client.setQueryData(profileKeys.signature, null) },
   })
 }
 

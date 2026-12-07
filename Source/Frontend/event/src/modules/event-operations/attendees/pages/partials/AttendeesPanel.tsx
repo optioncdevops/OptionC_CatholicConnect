@@ -16,7 +16,6 @@ import type { AttendeeFormState, AttendeeRow } from '../../types/Attendee.types'
 import {
   ATTENDEE_PAID_OPTIONS,
   attendeeListName,
-  attendeeName,
   canDeleteAttendee,
   checkedInText,
   pricingText,
@@ -179,7 +178,7 @@ export function AttendeesPanel({ eventId, pageTitle }: AttendeesPanelProps) {
           id="dlgDeleteAttendee"
           open={toDelete !== null}
           title="Delete Attendee"
-          message={toDelete ? `${attendeeName(toDelete)} will be deleted. This cannot be undone.` : ''}
+          message="Are you sure to delete this Attendee? This cannot be undone."
           confirmLabel="Delete"
           tone="danger"
           loading={remove.isPending}

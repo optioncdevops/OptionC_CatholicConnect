@@ -13,7 +13,9 @@ import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { todayIsoDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { idToText } from '@app/utilities/valueConvert'
-import { useRemoveStaffPhoto, useSaveStaff, useStaffMember, useStaffOptions, useStaffPhoto, useUploadStaffPhoto } from '../hooks/useStaff'
+import {
+  useRemoveStaffPhoto, useRemoveStaffSignature, useSaveStaff, useStaffMember, useStaffOptions, useStaffPhoto, useStaffSignature, useUploadStaffPhoto, useUploadStaffSignature,
+} from '../hooks/useStaff'
 import type { StaffFormValues } from '../types/Staff.types'
 import {
   STAFF_GENDER_OPTIONS, STAFF_PATHS, emptyStaff, staffIdFromState, toFormValues, toInput, toMissionParishOptions, toParishOptions, toPrimaryRoleOptions, toSelectOptions, toStateOptions,
@@ -25,7 +27,8 @@ const PAGE_TITLE = 'Staff Details'
 
 /**
  * Add (`/add-staff`) and edit (`/edit-staff`, the id in `location.state`) a staff member (legacy `/add-staff`, `/add-staff/:id`). An add creates the sign-in account with its roles; an edit
- * keeps the password unless a new one is typed and never changes the code. The photo is uploaded as soon as it is chosen on an edit and right after the first save on an add.
+ * keeps the password unless a new one is typed and never changes the code. The photo and the signature (printed on certificates) are uploaded by their own calls: as soon as they are
+ * chosen on an edit and right after the first save on an add.
  */
 export default function StaffFormPage() {
   //#region Hooks
@@ -40,11 +43,15 @@ export default function StaffFormPage() {
   const photo = useStaffPhoto(id, existing.data?.staff.hasPhoto ?? false)
   const uploadPhoto = useUploadStaffPhoto()
   const removePhoto = useRemoveStaffPhoto()
+  const signature = useStaffSignature(id)
+  const uploadSignature = useUploadStaffSignature()
+  const removeSignature = useRemoveStaffSignature()
   //#endregion
 
   //#region States
   const [formError, setFormError] = useState<string>()
   const [pendingPhoto, setPendingPhoto] = useState<File>()
+  const [pendingSignature, setPendingSignature] = useState<File>()
   //#endregion
 
   //#region Form
@@ -84,19 +91,19 @@ export default function StaffFormPage() {
   //#endregion
 
   //#region Handlers
-  const sendPhoto = async (file: File) => {
+  const sendImage = async (kind: 'photo' | 'signature', file: File) => {
     if (id === undefined) return
     try {
-      notify.result(PAGE_TITLE, await uploadPhoto.mutateAsync({ id, image: file }))
+      notify.result(PAGE_TITLE, kind === 'photo' ? await uploadPhoto.mutateAsync({ id, image: file }) : await uploadSignature.mutateAsync({ id, image: file }))
     } catch (e) {
       notify.failure(PAGE_TITLE, e)
     }
   }
 
-  const dropPhoto = async () => {
+  const dropImage = async (kind: 'photo' | 'signature') => {
     if (id === undefined) return
     try {
-      notify.result(PAGE_TITLE, await removePhoto.mutateAsync(id))
+      notify.result(PAGE_TITLE, kind === 'photo' ? await removePhoto.mutateAsync(id) : await removeSignature.mutateAsync(id))
     } catch (e) {
       notify.failure(PAGE_TITLE, e)
     }
@@ -107,11 +114,15 @@ export default function StaffFormPage() {
     try {
       const result = await save.mutateAsync(toInput(values, !isEdit))
       notify.result(PAGE_TITLE, result)
-      if (!isEdit && typeof result.data === 'number' && pendingPhoto) {
-        try {
-          await uploadPhoto.mutateAsync({ id: result.data, image: pendingPhoto })
-        } catch (e) {
-          notify.failure(PAGE_TITLE, e)
+      if (!isEdit && typeof result.data === 'number') {
+        const newId = result.data
+        for (const [file, upload] of [[pendingPhoto, uploadPhoto], [pendingSignature, uploadSignature]] as const) {
+          if (!file) continue
+          try {
+            await upload.mutateAsync({ id: newId, image: file })
+          } catch (e) {
+            notify.failure(PAGE_TITLE, e)
+          }
         }
       }
       void navigate(STAFF_PATHS.list)
@@ -144,6 +155,9 @@ export default function StaffFormPage() {
           <FormGrid>
             <FormSpan>
               <StaffImageField
+                title="Photo"
+                idStem="StaffPhoto"
+                avatar
                 saved={photo.data}
                 hasSaved={existing.data?.staff.hasPhoto ?? false}
                 loading={photo.isLoading}
@@ -152,8 +166,8 @@ export default function StaffFormPage() {
                 canWrite={access.canWrite}
                 immediate={isEdit}
                 busy={removePhoto.isPending || uploadPhoto.isPending}
-                onUpload={sendPhoto}
-                onRemove={dropPhoto}
+                onUpload={(file) => sendImage('photo', file)}
+                onRemove={() => dropImage('photo')}
                 pageTitle={PAGE_TITLE}
               />
             </FormSpan>
@@ -174,6 +188,24 @@ export default function StaffFormPage() {
             <FormTextField id="txtMobileNumber" control={control} name="mobile" label="Mobile Number" type="tel" required placeholder="(555) 555-5555" inputFormat="phone" />
             <FormTextField id="txtContactEmail" control={control} name="contactEmail" label="Email" type="email" placeholder="Enter email" maxLength={STAFF_FIELD_LIMITS.email} />
           </FormGrid>
+        </FormSection>
+
+        <FormSection id="sectionSignature" title="Signature" description="A PNG or JPEG file of at most 1 MB, printed on the certificates this person signs; a new staff member's signature is uploaded after the first save.">
+          <StaffImageField
+            title="Signature"
+            idStem="StaffSignature"
+            saved={signature.data}
+            hasSaved={Boolean(signature.data)}
+            loading={signature.isLoading}
+            pending={pendingSignature}
+            onPendingChange={setPendingSignature}
+            canWrite={access.canWrite}
+            immediate={isEdit}
+            busy={removeSignature.isPending || uploadSignature.isPending}
+            onUpload={(file) => sendImage('signature', file)}
+            onRemove={() => dropImage('signature')}
+            pageTitle={PAGE_TITLE}
+          />
         </FormSection>
 
         <FormSection id="sectionContactDetails" title="Contact Details">

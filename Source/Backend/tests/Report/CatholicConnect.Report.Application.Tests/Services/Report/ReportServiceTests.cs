@@ -2,15 +2,17 @@ namespace CatholicConnect.Report.Application.Tests.Services.Report
 {
     /// <summary>
     /// Tests for <see cref="ReportService"/>: every outcome of the four sacrament certificates (Baptism, Confirmation, First Holy Communion, Holy Matrimony) with its exact status code and
-    /// message (success, no user, a token without a parish, no right, no such entry, the exception path) and the values passed to the repository.
+    /// message (success, no user, a token without a parish, no right, no such entry, the exception path), the values passed to the repository and the pictures attached to the row (the parish logo and the parish priest's signature).
     /// </summary>
     public class ReportServiceTests
     {
         private readonly FakeReportRepository _repository = new();
 
+        private readonly FakeCertificateImageService _images = new();
+
         private ReportService Service(UserContextData? user = null)
         {
-            return new ReportService(_repository, user ?? new UserContextData { UserId = 7, RoleId = 1 }, NullLogger<ReportService>.Instance);
+            return new ReportService(_repository, _images, user ?? new UserContextData { UserId = 7, RoleId = 1 }, NullLogger<ReportService>.Instance);
         }
 
         [Fact]
@@ -21,7 +23,11 @@ namespace CatholicConnect.Report.Application.Tests.Services.Report
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
             var rows = Assert.IsType<List<BaptismCertificateReportResult>>(result.ResultData);
-            Assert.Same(_repository.Certificate, Assert.Single(rows));
+            var row = Assert.Single(rows);
+            Assert.Same(_repository.Certificate, row);
+            Assert.Same(row, _images.Received);
+            Assert.Same(FakeCertificateImageService.Logo, row.ParishLogo);
+            Assert.Same(FakeCertificateImageService.Signature, row.PastorSignature);
             Assert.Equal(7, _repository.ReceivedCertificateId);
             Assert.Equal(ParishFeature.BaptismReport, _repository.ReceivedFeatureId);
         }
@@ -68,6 +74,7 @@ namespace CatholicConnect.Report.Application.Tests.Services.Report
 
             Assert.Equal(ErrorCodes.NotFound, result.StatusCode);
             Assert.Equal(ErrorMessages.NoRecordFound, result.StatusMessage);
+            Assert.Null(_images.Received);
             Assert.Null(result.ResultData);
         }
 
@@ -90,7 +97,11 @@ namespace CatholicConnect.Report.Application.Tests.Services.Report
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
             var rows = Assert.IsType<List<ConfirmationCertificateReportResult>>(result.ResultData);
-            Assert.Same(_repository.ConfirmationCertificate, Assert.Single(rows));
+            var row = Assert.Single(rows);
+            Assert.Same(_repository.ConfirmationCertificate, row);
+            Assert.Same(row, _images.Received);
+            Assert.Same(FakeCertificateImageService.Logo, row.ParishLogo);
+            Assert.Same(FakeCertificateImageService.Signature, row.PastorSignature);
             Assert.Equal(7, _repository.ReceivedCertificateId);
             Assert.Equal(ParishFeature.ConfirmationReport, _repository.ReceivedFeatureId);
         }
@@ -138,6 +149,7 @@ namespace CatholicConnect.Report.Application.Tests.Services.Report
 
             Assert.Equal(ErrorCodes.NotFound, result.StatusCode);
             Assert.Equal(ErrorMessages.NoRecordFound, result.StatusMessage);
+            Assert.Null(_images.Received);
             Assert.Null(result.ResultData);
         }
 
@@ -160,7 +172,11 @@ namespace CatholicConnect.Report.Application.Tests.Services.Report
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
             var rows = Assert.IsType<List<HolyCommunionCertificateReportResult>>(result.ResultData);
-            Assert.Same(_repository.HolyCommunionCertificate, Assert.Single(rows));
+            var row = Assert.Single(rows);
+            Assert.Same(_repository.HolyCommunionCertificate, row);
+            Assert.Same(row, _images.Received);
+            Assert.Same(FakeCertificateImageService.Logo, row.ParishLogo);
+            Assert.Same(FakeCertificateImageService.Signature, row.PastorSignature);
             Assert.Equal(7, _repository.ReceivedCertificateId);
             Assert.Equal(ParishFeature.EucharistReport, _repository.ReceivedFeatureId);
         }
@@ -208,6 +224,7 @@ namespace CatholicConnect.Report.Application.Tests.Services.Report
 
             Assert.Equal(ErrorCodes.NotFound, result.StatusCode);
             Assert.Equal(ErrorMessages.NoRecordFound, result.StatusMessage);
+            Assert.Null(_images.Received);
             Assert.Null(result.ResultData);
         }
 
@@ -230,7 +247,11 @@ namespace CatholicConnect.Report.Application.Tests.Services.Report
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
             var rows = Assert.IsType<List<MatrimonyCertificateReportResult>>(result.ResultData);
-            Assert.Same(_repository.MatrimonyCertificate, Assert.Single(rows));
+            var row = Assert.Single(rows);
+            Assert.Same(_repository.MatrimonyCertificate, row);
+            Assert.Same(row, _images.Received);
+            Assert.Same(FakeCertificateImageService.Logo, row.ParishLogo);
+            Assert.Same(FakeCertificateImageService.Signature, row.PastorSignature);
             Assert.Equal(7, _repository.ReceivedCertificateId);
             Assert.Equal(ParishFeature.MatrimonyReport, _repository.ReceivedFeatureId);
         }
@@ -278,6 +299,7 @@ namespace CatholicConnect.Report.Application.Tests.Services.Report
 
             Assert.Equal(ErrorCodes.NotFound, result.StatusCode);
             Assert.Equal(ErrorMessages.NoRecordFound, result.StatusMessage);
+            Assert.Null(_images.Received);
             Assert.Null(result.ResultData);
         }
 
@@ -608,6 +630,34 @@ namespace CatholicConnect.Report.Application.Tests.Services.Report
                 Calls++;
                 ReceivedLayout = input;
                 return Throws ? throw new InvalidOperationException("Database unavailable.") : Task.FromResult(LayoutSaved);
+            }
+        }
+
+        /// <summary>
+        /// Hand-written fake of <see cref="ICertificateImageService"/>: records the row and attaches <see cref="Logo"/> and <see cref="Signature"/> to it.
+        /// </summary>
+        private sealed class FakeCertificateImageService: ICertificateImageService
+        {
+            /// <summary>The logo bytes the fake attaches.</summary>
+            public static readonly byte[] Logo = [1, 2, 3];
+
+            /// <summary>The signature bytes the fake attaches.</summary>
+            public static readonly byte[] Signature = [4, 5, 6];
+
+            /// <summary>Gets the row of the last call, or null when it was not called.</summary>
+            public CertificateBaseResult? Received { get; private set; }
+
+            /// <summary>
+            /// Records the row and attaches the two pictures.
+            /// </summary>
+            /// <param name="certificate">The certificate row.</param>
+            /// <returns>A completed task.</returns>
+            public Task AttachImagesAsync(CertificateBaseResult certificate)
+            {
+                Received = certificate;
+                certificate.ParishLogo = Logo;
+                certificate.PastorSignature = Signature;
+                return Task.CompletedTask;
             }
         }
     }

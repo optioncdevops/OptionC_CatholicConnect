@@ -207,8 +207,9 @@ export default function UserRightPage() {
         id="dlgDiscardRights"
         open={pendingChange !== null}
         title="Discard Changes?"
-        message="The Changes You Made To The Rights Are Not Saved. Changing The Selection Will Discard Them."
+        message="The changes you made to the rights are not saved. Changing the selection will discard them."
         confirmLabel="Discard"
+        answers="labels"
         tone="warning"
         onConfirm={handleConfirmDiscard}
         onCancel={() => { setPendingChange(null) }}

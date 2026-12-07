@@ -205,6 +205,30 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers
             return Record(nameof(DeleteParishAsync), id);
         }
 
+        /// <summary>Records GetParishLogoAsync.</summary>
+        /// <param name="id">The id.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetParishLogoAsync(int id)
+        {
+            return Record(nameof(GetParishLogoAsync), id);
+        }
+
+        /// <summary>Records SaveParishLogoAsync.</summary>
+        /// <param name="input">The upload.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> SaveParishLogoAsync(ParishLogoDTO input)
+        {
+            return Record(nameof(SaveParishLogoAsync), input);
+        }
+
+        /// <summary>Records DeleteParishLogoAsync.</summary>
+        /// <param name="id">The id.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> DeleteParishLogoAsync(int id)
+        {
+            return Record(nameof(DeleteParishLogoAsync), id);
+        }
+
         /// <summary>Records GetMissionParishListAsync.</summary>
         /// <param name="query">The query.</param>
         /// <returns>The configured answer.</returns>

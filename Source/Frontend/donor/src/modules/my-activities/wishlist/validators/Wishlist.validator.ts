@@ -21,7 +21,7 @@ export const WISHLIST_MESSAGES = Object.freeze({
   groupRequired: 'Group Is Required.',
   payRowsRange: `Select Between 1 And ${String(WISHLIST_FIELD_LIMITS.payRowsMax)} Events To Pay.`,
   /** Legacy confirmation of Remove ("Are you sure to remove the event?"). */
-  removeQuestion: 'Are You Sure To Remove The Event?',
+  removeQuestion: 'Are you sure to remove this Event from your wishlist?',
   /** The API's text when the event's organisation cannot take payments (the note above the grid, as the legacy note). */
   paymentNotAvailable: 'Online Payment Is Not Available For This Organization.',
   /** Legacy Donate As Group without groups. */
