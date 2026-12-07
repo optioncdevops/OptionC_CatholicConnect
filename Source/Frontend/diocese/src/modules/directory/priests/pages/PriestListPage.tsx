@@ -15,6 +15,9 @@ import { PRIEST_PATHS, priestRoleText, toPriestQuery } from '../utils/priestUtil
 
 const PAGE_TITLE = 'Pastors Details'
 
+/** The list opens sorted by first name (the order the API returns with no sort), so the First Name header shows the active sort and its direction. */
+const FIRST_NAME_SORT: TableState = { ...INITIAL_TABLE_STATE, sorting: [{ id: 'firstName', desc: false }] }
+
 /** The pastors of the diocese (legacy `/priests`): bishop, pastors, associate and assistant pastors, paged, sorted and searched on the server. */
 export default function PriestListPage() {
   //#region Hooks
@@ -24,7 +27,7 @@ export default function PriestListPage() {
   //#endregion
 
   //#region States
-  const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
+  const [state, setState] = useState<TableState>(FIRST_NAME_SORT)
   const [toDelete, setToDelete] = useState<PriestSummary | null>(null)
   //#endregion
 

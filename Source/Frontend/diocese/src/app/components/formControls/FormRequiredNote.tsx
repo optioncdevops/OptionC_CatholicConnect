@@ -1,7 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import { PAGE_HEADER_NOTE_SLOT_ID } from '@app/components/layout/pageHeaderSlot'
-import { Text } from '@app/components/layout/primitives'
 import { useFormReadOnly } from './FormReadOnly'
 
 export interface FormRequiredNoteProps {
@@ -25,7 +24,8 @@ export function FormRequiredNote({ id, placement = 'header' }: FormRequiredNoteP
   const readOnly = useFormReadOnly()
   if (readOnly) return null
   if (placement === 'header' && slot) {
-    return createPortal(<span id={id} className="text-sm whitespace-nowrap text-fg-muted"><span className="text-danger-700 dark:text-danger-400">*</span> Indicates A Required Field</span>, slot)
+    return createPortal(<span id={id} className="text-sm whitespace-nowrap text-fg-muted"><span className="text-danger-700 dark:text-danger-400">*</span> Indicates a required field</span>, slot)
   }
-  return <Text id={id} size="xs" tone="subtle">* Indicates A Required Field</Text>
+  // Inline (a dialog or a card): the same note as the title band, red asterisk included, aligned to the right edge of the form.
+  return <p id={id} className="-mb-2.5 text-right text-sm leading-5 text-fg-muted"><span className="text-danger-700 dark:text-danger-400">*</span> Indicates a required field</p>
 }

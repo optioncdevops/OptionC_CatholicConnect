@@ -1,8 +1,9 @@
 import type { Column, Row } from '@tanstack/react-table'
+import { toExportDateText } from '@app/utilities/exportDate'
 import { saveFile } from '@app/utilities/fileDownload'
 
 const escapeCell = (value: unknown): string => {
-  const text = value === null || value === undefined ? '' : value instanceof Date ? value.toISOString() : typeof value === 'object' ? JSON.stringify(value) : String(value)
+  const text = value === null || value === undefined ? '' : value instanceof Date ? toExportDateText(value) : typeof value === 'object' ? JSON.stringify(value) : toExportDateText(String(value))
   // A cell starting with = + - @ would be run as a formula by a spreadsheet: prefix it so it stays text.
   const safe = /^[=+\-@]/.test(text) ? `'${text}` : text
   return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe

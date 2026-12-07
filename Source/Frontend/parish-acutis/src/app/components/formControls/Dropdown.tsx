@@ -245,6 +245,7 @@ const DropdownInner = <TFieldValues extends FieldValues = FieldValues>({
     onSearchChange?.(text);
   };
   const [activeIndex, setActiveIndex] = useState(-1);
+  const justOpenedRef = useRef(false);
   const [internalValue, setInternalValue] = useState<string | undefined>(
     defaultValue,
   );
@@ -383,6 +384,7 @@ const DropdownInner = <TFieldValues extends FieldValues = FieldValues>({
       return;
     }
     setIsOpen(true);
+    justOpenedRef.current = true;
     const current = fieldContextRef.current.currentValue;
     const selectedIdx = selectableOptions.findIndex((opt) =>
       areOptionIdsEqual(opt.id, current),
@@ -472,7 +474,21 @@ const DropdownInner = <TFieldValues extends FieldValues = FieldValues>({
     if (!isOpen || activeIndex < 0) {
       return;
     }
-    optionRefs.current[activeIndex]?.scrollIntoView({ block: "nearest" });
+    const option = optionRefs.current[activeIndex];
+    if (!option) {
+      return;
+    }
+    if (justOpenedRef.current) {
+      // A menu that has just opened shows the selected option in the middle of the list, not at its edge.
+      justOpenedRef.current = false;
+      const list = option.closest<HTMLElement>("[role='listbox']") ?? option.parentElement;
+      if (list) {
+        const shift = option.getBoundingClientRect().top - list.getBoundingClientRect().top - (list.clientHeight - option.offsetHeight) / 2;
+        list.scrollTop += shift;
+        return;
+      }
+    }
+    option.scrollIntoView({ block: "nearest" });
   }, [activeIndex, isOpen]);
 
   const closeMenuRef = useLatest(closeMenu);
