@@ -131,7 +131,8 @@ export default function AnnouncementListPage() {
         id="dlgDeleteAnnouncement"
         open={toDelete !== null}
         title="Delete Announcement"
-        message={`Delete ${toDelete?.title ?? 'This Announcement'}? This Cannot Be Undone.`}
+        message="Are you sure to delete this Announcement? This cannot be undone."
+        recordName={toDelete?.title}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

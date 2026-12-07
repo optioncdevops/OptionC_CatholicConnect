@@ -94,7 +94,8 @@ export default function VicariateListPage() {
         id="dlgDeleteVicariate"
         open={toDelete !== null}
         title="Delete Vicariate"
-        message={`Delete ${toDelete?.name ?? 'This Vicariate'}? This Cannot Be Undone.`}
+        message="Are you sure to delete this Vicariate? This cannot be undone."
+        recordName={toDelete?.name}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

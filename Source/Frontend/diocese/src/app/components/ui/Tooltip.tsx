@@ -105,9 +105,9 @@ export function Tooltip({ content, side = 'top', delay = 300, className, trigger
     <span ref={anchorRef} className={cn('relative inline-flex', triggerClassName)} onMouseEnter={showSoon} onMouseLeave={hideSoon} onFocus={(e) => { if (e.target.matches(':focus-visible')) showNow() }} onBlur={hide} onClick={hide}>
       {described}
       {shown && createPortal(
-        <span ref={tipRef} id={tipId} role="tooltip" style={placement.style} onMouseEnter={showNow} onMouseLeave={hideSoon} className={cn('fixed z-[70] max-w-72 rounded-md bg-fg px-2.5 py-1.5 text-xs leading-snug font-medium text-surface shadow-pop', className)}>
+        <span ref={tipRef} id={tipId} role="tooltip" style={placement.style} onMouseEnter={showNow} onMouseLeave={hideSoon} className={cn('fixed z-[70] max-w-72 animate-fade-in rounded-lg bg-primary-700 px-3 py-1.5 text-sm leading-snug font-semibold text-white shadow-pop dark:bg-primary-600', className)}>
           {content}
-          <span aria-hidden style={placement.arrow} className="absolute size-2.5 rotate-45 bg-fg" />
+          <span aria-hidden style={placement.arrow} className="absolute size-2.5 rotate-45 bg-primary-700 dark:bg-primary-600" />
         </span>,
         document.body,
       )}

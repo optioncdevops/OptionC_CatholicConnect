@@ -4,7 +4,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { FileDropzone } from '@app/components/formControls'
 import { Row, Show, Stack } from '@app/components/layout'
-import { Alert, Button, ConfirmDialog, Icon, ImagePreview, PrimaryCard } from '@app/components/ui'
+import { Alert, Button, ConfirmDialog, Icon, ImagePreview, SecondaryCard } from '@app/components/ui'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { useProfileSignature, useRemoveSignature, useUploadSignature } from '../../hooks/useProfile'
 import { PROFILE_SIGNATURE_LIMITS } from '../../validators/Profile.validator'
@@ -51,7 +51,7 @@ export function SignatureCard({ pageTitle }: SignatureCardProps) {
 
   //#region Render
   return (
-    <PrimaryCard id="sectionSignature" title="Signature" description="Printed on the certificates you sign.">
+    <SecondaryCard id="sectionSignature" title="Signature" description="Printed on the certificates you sign.">
       <Stack gap={4}>
         <Show when={signature.error}>
           <Alert tone="danger" title={pageTitle}>{errorMessage(signature.error)}</Alert>
@@ -75,14 +75,14 @@ export function SignatureCard({ pageTitle }: SignatureCardProps) {
         id="dlgRemoveSignature"
         open={confirmRemove}
         title="Remove Signature"
-        message="Your Signature Will Be Removed. This Cannot Be Undone."
+        message="Are you sure to remove your Signature? This cannot be undone."
         confirmLabel="Remove"
         tone="danger"
         loading={remove.isPending}
         onConfirm={removeSignature}
         onCancel={() => { setConfirmRemove(false) }}
       />
-    </PrimaryCard>
+    </SecondaryCard>
   )
   //#endregion
 }

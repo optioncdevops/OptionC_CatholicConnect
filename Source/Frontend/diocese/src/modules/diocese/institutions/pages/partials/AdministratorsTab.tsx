@@ -43,6 +43,7 @@ export function AdministratorsTab({ institutionId, pageTitle }: AdministratorsTa
       </Show>
       <DataTable
         id="tblInstitutionAdministrators"
+        level="secondary"
         columns={columns}
         data={data ?? []}
         getRowId={(row) => String(row.id)}

@@ -100,9 +100,10 @@ export default function SeminaryListPage() {
         id="dlgSeminaryStatus"
         open={toToggle !== null}
         title={toToggle?.isActive ? 'Deactivate Seminary' : 'Activate Seminary'}
-        message={`Are You Sure You Want To ${toToggle?.isActive ? 'Deactivate' : 'Activate'} ${toToggle?.name ?? 'This Seminary'}?`}
+        message={toToggle?.isActive ? 'Are you sure to deactivate this Seminary?' : 'Are you sure to activate this Seminary?'}
+        recordName={toToggle?.name}
         confirmLabel={toToggle?.isActive ? 'Deactivate' : 'Activate'}
-        tone={toToggle?.isActive ? 'warning' : 'primary'}
+        tone={toToggle?.isActive ? 'warning' : 'success'}
         confirmIcon={<Icon as={toToggle?.isActive ? ToggleOff : ToggleOn} />}
         loading={setStatus.isPending}
         onConfirm={handleConfirmStatus}

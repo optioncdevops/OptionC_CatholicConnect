@@ -101,7 +101,8 @@ export function CongregationHousesTab({ kind, presence, canWrite }: Congregation
         id={`dlgDelete${kind.label}House`}
         open={toDelete !== null}
         title="Delete House"
-        message={`Delete ${toDelete?.name ?? 'This House'}? This Cannot Be Undone.`}
+        message="Are you sure to delete this House? This cannot be undone."
+        recordName={toDelete?.name}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}
