@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react'
-import { ChevronDown, ChevronRight, Pencil, Square } from '@app/components/icons/fontAwesome'
+import { ChevronDown, ChevronRight, CirclePause, Pencil, Repeat, Square } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { actionsColumn, DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
+import { FormPanelSection } from '@app/components/form/FormPanel'
 import { Show, Stack } from '@app/components/layout'
-import { Alert, Icon, IconButton, PrimaryCard } from '@app/components/ui'
+import { Alert, Icon, IconButton } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { formatMoney } from '@app/utilities/money'
 import { toPositiveInt } from '@app/utilities/valueConvert'
@@ -30,6 +31,8 @@ interface RecurringGivingTableProps {
  * One list of My Giving, Recurring Transaction (legacy "Active Recurring Transactions" / "Inactive Recurring Transactions"): the caller's
  * schedules, paged, sorted (`from`, the default newest first, `event`, `until`, `amount`, `frequency`) and searched (event name) on the server.
  * Each schedule expands to its instalments (funded ones included). An active schedule has Edit (Make Donation in edit mode) and Stop.
+ * Drawn as a titled section of the page panel (icon, bold title, rule), not a card of its own inside it, and `flush`: the panel already pads it (owner
+ * request 2026-12-07).
  */
 export function RecurringGivingTable({ donorTypeId, isActive, pageTitle, canWrite, onEdit, onStop }: RecurringGivingTableProps) {
   //#region States
@@ -90,7 +93,7 @@ export function RecurringGivingTable({ donorTypeId, isActive, pageTitle, canWrit
 
   //#region Render
   return (
-    <PrimaryCard title={`${name} Recurring Transactions`}>
+    <FormPanelSection flush id={`section${name}Recurring`} icon={<Icon as={isActive ? Repeat : CirclePause} />} title={`${name} Recurring Transactions`}>
       <Stack gap={4}>
         <Show when={error}>
           <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
@@ -108,7 +111,7 @@ export function RecurringGivingTable({ donorTypeId, isActive, pageTitle, canWrit
           renderSubRow={(row) => (expanded.includes(row.scheduleId) ? <InstalmentsTable scheduleId={row.scheduleId} instalments={row.instalments} /> : null)}
         />
       </Stack>
-    </PrimaryCard>
+    </FormPanelSection>
   )
   //#endregion
 }

@@ -38,7 +38,7 @@ export function DashboardClergy({ segments, addPastor }: DashboardClergyProps) {
   }))
   const description = `Clergy and religious, ${String(total)} in total. ${segments.map((segment) => `${segment.label} ${segment.display}, ${segment.percentLabel}`).join('. ')}.`
   return (
-    <CardCell span="7">
+    <CardCell span="7" stretch>
       <Card id="crdDashboardClergy" title="Clergy and religious" actions={<CardLink id="lnkClergyPastors" to="/priests" arrow description="View pastors">View Pastors</CardLink>}>
         {total === 0 ? (
           <Row gap={4}>

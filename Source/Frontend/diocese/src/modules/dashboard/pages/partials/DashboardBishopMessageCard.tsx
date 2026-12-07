@@ -37,7 +37,7 @@ export function DashboardBishopMessageCard({ message, canPost, timeZoneId }: Das
   const cut = plain.slice(0, EXCERPT_LENGTH)
   const excerpt = plain.length > EXCERPT_LENGTH ? `${cut.slice(0, cut.lastIndexOf(' ') > 0 ? cut.lastIndexOf(' ') : cut.length).trimEnd()}...` : plain
   return (
-    <CardCell span="5">
+    <CardCell span="5" stretch>
       <Card
         id="crdDashboardBishopMessage"
         title="Bishop's message"

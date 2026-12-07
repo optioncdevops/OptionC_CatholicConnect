@@ -78,7 +78,8 @@ export default function SchoolGroupListPage() {
         id="dlgDeleteSchoolGroup"
         open={toDelete !== null}
         title="Delete School Group"
-        message={`Delete ${toDelete?.name ?? 'This School Group'}? Its Members Will See Every School Of The Diocese Again.`}
+        message="Are you sure to delete this School Group? Its members will see every school of the diocese again."
+        recordName={toDelete?.name}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

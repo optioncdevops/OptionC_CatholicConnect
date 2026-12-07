@@ -183,7 +183,7 @@ export default function TrainingRegistrationsPage() {
         id="dlgSchoolRegistration"
         open={schoolAction !== null}
         title={schoolAction === 'remove' ? 'Remove School Members' : 'Add School Members'}
-        message={schoolAction === 'remove' ? 'Remove Every Staff Member Of The Selected School From This Event?' : 'Add Every Staff Member Of The Selected School To This Event?'}
+        message={schoolAction === 'remove' ? 'Are you sure to remove every staff member of the selected school from this event?' : 'Are you sure to add every staff member of the selected school to this event?'}
         confirmLabel={schoolAction === 'remove' ? 'Remove' : 'Add'}
         tone={schoolAction === 'remove' ? 'danger' : 'primary'}
         loading={updateSchool.isPending}
@@ -194,7 +194,7 @@ export default function TrainingRegistrationsPage() {
         id="dlgUnregisterUser"
         open={toUnregister !== null}
         title="Unregister User"
-        message={`Unregister ${toUnregister ? `${toUnregister.firstName} ${toUnregister.lastName}` : 'This User'} From This Event?`}
+        message="Are you sure to unregister this User from this event?"
         confirmLabel="Unregister"
         tone="danger"
         loading={updateRegistration.isPending}

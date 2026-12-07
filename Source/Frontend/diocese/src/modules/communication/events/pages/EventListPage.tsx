@@ -99,11 +99,14 @@ export default function EventListPage() {
       ...(access.canWrite && row.isEditable
         ? [
             { key: 'edit', id: 'menuItemEditEvent', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate('/edit-event', { state: { id: row.id } }) } },
-            { key: 'delete', id: 'menuItemDeleteEvent', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } },
           ]
         : []),
       ...(access.canWrite && newsAccess.canWrite && row.isEditable && filters.when === EVENT_WHEN_PAST && isPublishedEvent(row.status)
         ? [{ key: 'convert', id: 'menuItemConvertEventToNews', label: 'Convert To News', icon: <Icon as={FileText} />, onSelect: () => { setToConvert({ id: row.id, title: row.title }) } }]
+        : []),
+      // Delete is the last action (View, Edit, the rest, Delete: owner standard 2026-12-07).
+      ...(access.canWrite && row.isEditable
+        ? [{ key: 'delete', id: 'menuItemDeleteEvent', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } }]
         : []),
     ]),
   ], [navigate, access.canWrite, newsAccess.canWrite, filters.when])
@@ -155,7 +158,8 @@ export default function EventListPage() {
         id="dlgDeleteEvent"
         open={toDelete !== null}
         title="Delete Event"
-        message={toDelete ? `${toDelete.title} Will Be Deleted. This Cannot Be Undone.` : ''}
+        message="Are you sure to delete this Event? This cannot be undone."
+        recordName={toDelete?.title}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

@@ -166,7 +166,9 @@ export default function DataRequestSubmissionsPage() {
         id="dlgUndoSubmission"
         open={toUndo !== null}
         title="Set Back To Pending"
-        message={`Are you sure you want to undo the review of ${toUndo?.schoolName ?? 'this school'} and set it back to pending?`}
+        message="Are you sure to undo the review of this school and set it back to pending?"
+        recordName={toUndo?.schoolName}
+        tone="warning"
         confirmLabel="Set Back To Pending"
         confirmIcon={<Icon as={Undo2} />}
         loading={disposition.isPending}
@@ -177,9 +179,7 @@ export default function DataRequestSubmissionsPage() {
         id="dlgArchiveDataRequest"
         open={confirmArchive}
         title={isComplete ? 'Reverse Archive' : 'Complete And Archive'}
-        message={isComplete
-          ? 'Reversing the archive will again require schools to fulfill this data request. Are you sure?'
-          : 'Are you sure you want to complete and archive this data request? Schools will no longer be able to make submissions.'}
+        message={isComplete ? 'Are you sure to reverse the archive of this data request? Schools will again be required to fulfill it.' : 'Are you sure to complete and archive this data request? Schools will no longer be able to make submissions.'}
         confirmLabel={isComplete ? 'Reverse Archive' : 'Complete And Archive'}
         confirmIcon={<Icon as={isComplete ? RotateCcw : Archive} />}
         loading={complete.isPending}

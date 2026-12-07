@@ -102,7 +102,8 @@ export function MeetingsTab({ owner, ownerId, pageTitle, canWrite, ownerIsActive
         id={`dlgDelete${owner.label}Meeting`}
         open={toDelete !== null}
         title="Delete Meeting"
-        message={`Delete ${toDelete?.name ?? 'This Meeting'}? This Cannot Be Undone.`}
+        message="Are you sure to delete this Meeting? This cannot be undone."
+        recordName={toDelete?.name}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

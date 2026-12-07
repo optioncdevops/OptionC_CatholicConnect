@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { Building2, Briefcase, ChartColumn, Clock, Globe, Printer } from '@app/components/icons/fontAwesome'
-import { PageHeader, Show, Stack } from '@app/components/layout'
+import { PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
 import { Button, ButtonNavbar, Icon } from '@app/components/ui'
 import type { ReportPrinter } from '../hooks/usePrintRows'
 import type { CongregationReportTabKey } from '../types/CongregationReport.types'
@@ -43,22 +43,24 @@ export default function CongregationReportPage() {
         title={REPORT_TITLES.congregations}
         actions={<Button id="btnPrintCongregationReport" variant="outline" startIcon={<Icon as={Printer} />} loading={printer?.printing} disabled={printer === undefined} onClick={() => { void printer?.print() }}>Print</Button>}
       />
-      <ButtonNavbar id="navCongregationReport" ariaLabel="Choose Report" items={TAB_ITEMS} value={tab} onChange={setTab} />
-      <Show when={tab === 'summary'}>
-        <CongregationSummaryTab onPrintChange={setPrinter} />
-      </Show>
-      <Show when={tab === 'away'}>
-        <CongregationAwayTab onPrintChange={setPrinter} />
-      </Show>
-      <Show when={tab === 'assignmentsEnding'}>
-        <CongregationAssignmentsEndingTab onPrintChange={setPrinter} />
-      </Show>
-      <Show when={tab === 'houses'}>
-        <CongregationHousesTab onPrintChange={setPrinter} />
-      </Show>
-      <Show when={tab === 'works'}>
-        <CongregationWorksTab onPrintChange={setPrinter} />
-      </Show>
+      <PagePanel>
+        <ButtonNavbar id="navCongregationReport" ariaLabel="Choose Report" items={TAB_ITEMS} value={tab} onChange={setTab} />
+        <Show when={tab === 'summary'}>
+          <CongregationSummaryTab onPrintChange={setPrinter} />
+        </Show>
+        <Show when={tab === 'away'}>
+          <CongregationAwayTab onPrintChange={setPrinter} />
+        </Show>
+        <Show when={tab === 'assignmentsEnding'}>
+          <CongregationAssignmentsEndingTab onPrintChange={setPrinter} />
+        </Show>
+        <Show when={tab === 'houses'}>
+          <CongregationHousesTab onPrintChange={setPrinter} />
+        </Show>
+        <Show when={tab === 'works'}>
+          <CongregationWorksTab onPrintChange={setPrinter} />
+        </Show>
+      </PagePanel>
     </Stack>
   )
   //#endregion

@@ -117,7 +117,8 @@ export function CongregationParishesTab({ kind, presence, canWrite }: Congregati
         id={`dlgDelete${kind.label}Parish`}
         open={toDelete !== null}
         title="Delete Parish Link"
-        message={`Delete The Link To ${toDelete?.parishName ?? 'This Parish'}? This Cannot Be Undone.`}
+        message="Are you sure to delete this Parish Link? This cannot be undone."
+        recordName={toDelete?.parishName}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}
