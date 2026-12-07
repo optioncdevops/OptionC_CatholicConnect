@@ -72,8 +72,8 @@ export default function CircularListPage() {
   const columns = useMemo<ColumnDef<CircularRow>[]>(() => [
     { id: 'number', header: 'Number', accessorKey: 'circularNumber' },
     { id: 'title', header: 'Title', accessorKey: 'title' },
-    { id: 'category', header: 'Category', accessorKey: 'categoryName', enableSorting: false },
-    { id: 'issuedBy', header: 'Issued By', accessorKey: 'issuedByName', enableSorting: false },
+    { id: 'category', header: 'Category', accessorKey: 'categoryName' },
+    { id: 'issuedBy', header: 'Issued By', accessorKey: 'issuedByName' },
     { id: 'issueDate', header: 'Issue Date', accessorFn: (row) => formatDate(row.issueDate) },
     {
       id: 'status',

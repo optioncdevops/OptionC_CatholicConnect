@@ -53,7 +53,7 @@ export const NEWS_MESSAGES = Object.freeze({
   tagInvalid: 'Each Tag Must Be 1 To 50 Characters.',
   tagDuplicate: 'Each Tag Can Be Added Only Once.',
   statusRequired: 'Status Is Not Valid.',
-  publishAtRequired: 'Publish At Is Required.',
+  publishDateRequired: 'Publish Date Is Required.',
   expiresAtBeforePublish: 'Expires At Must Be After Publish At.',
   fileNameTooLong: 'File Name Must Be 255 Characters Or Fewer.',
   tooManyFiles: 'A News Item Holds At Most 20 Gallery Images And 10 Attachments.',
@@ -91,13 +91,18 @@ export const newsSchema = z
       .max(NEWS_FIELD_LIMITS.tagsMax, NEWS_MESSAGES.tagsTooMany)
       .refine((tags) => new Set(tags.map((tag) => tag.trim().toLowerCase())).size === tags.length, NEWS_MESSAGES.tagDuplicate),
     status: z.string().min(1, NEWS_MESSAGES.statusRequired),
-    publishAt: z.string().min(1, NEWS_MESSAGES.publishAtRequired),
+    newsId: z.string(),
+    publishDate: z.string(),
+    publishTime: z.string(),
     expiresAt: z.string(),
     isFeatured: z.boolean(),
     roleIds: z.array(z.string()),
   })
   .superRefine((v, ctx) => {
-    if (v.publishAt !== '' && v.expiresAt !== '' && v.expiresAt <= v.publishAt) ctx.addIssue({ code: 'custom', path: ['expiresAt'], message: NEWS_MESSAGES.expiresAtBeforePublish })
+    const publishAt = v.publishDate === '' ? '' : `${v.publishDate}T${v.publishTime || '00:00'}`
+    // A draft needs no Publish Date; a published or archived item does.
+    if (v.status !== NEWS_STATUS.draft && v.publishDate === '') ctx.addIssue({ code: 'custom', path: ['publishDate'], message: NEWS_MESSAGES.publishDateRequired })
+    if (publishAt !== '' && v.expiresAt !== '' && v.expiresAt <= publishAt) ctx.addIssue({ code: 'custom', path: ['expiresAt'], message: NEWS_MESSAGES.expiresAtBeforePublish })
   })
 
 /** The outcome of `validateNewsFiles`: the files that may be sent, and the first problem found (`undefined` when every chosen file was accepted). */

@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Save, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
@@ -28,23 +27,19 @@ function CategoryForm({ category, pageTitle, onClose }: Omit<CategoryFormModalPr
   const update = useUpdateCategory()
   //#endregion
 
-  //#region States
-  const [formError, setFormError] = useState<string>()
-  //#endregion
-
   //#region Form
   const { control, handleSubmit, formState: { isSubmitting } } = useForm<CategoryFormValues>({ resolver: zodResolver(categorySchema), defaultValues: toFormValues(category) })
   //#endregion
 
   //#region Handlers
   const handleValid = async (values: CategoryFormValues) => {
-    setFormError(undefined)
     try {
       const result = category ? await update.mutateAsync(toUpdateInput(category.categoryId, values)) : await create.mutateAsync(toCreateInput(values))
       notify.result(pageTitle, result)
       onClose()
     } catch (e) {
-      setFormError(errorMessage(e))
+      // A refused save ("Could Not Save, Category Already Exists.") is an error toast titled with the page, as every other message of the page; the dialog stays open (owner request 2026-12-04).
+      notify.error(pageTitle, errorMessage(e))
     }
   }
 
@@ -53,7 +48,7 @@ function CategoryForm({ category, pageTitle, onClose }: Omit<CategoryFormModalPr
 
   //#region Render
   return (
-    <Form id="formCategory" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle}>
+    <Form id="formCategory" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }}>
       <FormRequiredNote id="txtCategoryRequiredNote" placement="inline" />
       <FormTextField id="txtCategoryName" control={control} name="categoryName" label="Category Name" required autoFocus placeholder="Enter category name" maxLength={CATEGORY_FIELD_LIMITS.categoryName} />
       <FormActions variant="inline">
@@ -65,7 +60,7 @@ function CategoryForm({ category, pageTitle, onClose }: Omit<CategoryFormModalPr
   //#endregion
 }
 
-/** Add and Edit Category (legacy dialog of the category grid): one field, Category Name; the API's message as a toast, a refused save in the form. */
+/** Add and Edit Category (legacy dialog of the category grid): one field, Category Name; the API's message as a toast, a refused save too (an error toast; the dialog stays open). */
 export function CategoryFormModal({ open, onClose, category, ...rest }: CategoryFormModalProps) {
   return (
     <Modal id="dlgCategory" open={open} onClose={onClose} title={category ? 'Edit Category' : 'Add Category'} size="md">

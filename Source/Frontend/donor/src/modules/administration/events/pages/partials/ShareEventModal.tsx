@@ -33,7 +33,6 @@ function ShareGroupForm({ eventId, pageTitle, onClose }: { eventId: number; page
   //#endregion
 
   //#region States
-  const [formError, setFormError] = useState<string>()
   const groups = picker.data?.groups ?? []
   //#endregion
 
@@ -43,12 +42,11 @@ function ShareGroupForm({ eventId, pageTitle, onClose }: { eventId: number; page
 
   //#region Handlers
   const handleValid = async (values: ShareGroupFormValues) => {
-    setFormError(undefined)
     try {
       notify.result(pageTitle, await share.mutateAsync(toShareGroupsInput(eventId, values)))
       onClose()
     } catch (e) {
-      setFormError(errorMessage(e))
+      notify.error(pageTitle, errorMessage(e))
     }
   }
 
@@ -60,7 +58,7 @@ function ShareGroupForm({ eventId, pageTitle, onClose }: { eventId: number; page
   if (picker.error) return <Alert tone="danger" title={pageTitle}>{errorMessage(picker.error)}</Alert>
 
   return (
-    <Form id="formShareGroups" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle}>
+    <Form id="formShareGroups" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }}>
       <FormRequiredNote id="txtShareGroupsRequiredNote" placement="inline" />
       <FormMultiSelect id="ddlShareGroups" control={control} name="groupIds" label="Group" required placeholder="Select group" options={shareGroupOptions(groups)} />
       <Show when={groups.length === 0}>

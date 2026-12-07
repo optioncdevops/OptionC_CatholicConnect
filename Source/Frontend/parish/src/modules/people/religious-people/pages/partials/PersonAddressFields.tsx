@@ -1,7 +1,6 @@
 import { useCallback, useMemo } from 'react'
 import { useWatch, type Control, type UseFormSetValue } from 'react-hook-form'
 import { FormGrid, FormSelect, FormTextField, FormAddressLines } from '@app/components/formControls'
-import { Show } from '@app/components/layout'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { idToText } from '@app/utilities/valueConvert'
 import type { ReligiousPersonFormValues, ReligiousPersonOptions } from '../../types/ReligiousPerson.types'
@@ -47,9 +46,8 @@ export function PersonAddressFields({ control, setValue, options, kind }: Person
       <FormAddressLines control={control} id={`txta${prefix}Address`} name1={names.line1} name2={names.line2} label="Address" required maxLength={RELIGIOUS_FIELD_LIMITS.address} />
       <FormTextField id={`txt${prefix}City`} control={control} name={names.city} label="City" required placeholder="Enter city" maxLength={RELIGIOUS_FIELD_LIMITS.city} />
       <FormSelect id={`ddl${prefix}Country`} control={control} name={names.country} label="Country" required placeholder="Select country" options={options.countries.map((country) => ({ value: idToText(country.countryId), label: country.countryName }))} />
-      <Show when={hasStates}>
-        <FormSelect id={`ddl${prefix}State`} control={control} name={names.state} label="State" required placeholder="Select state" options={countryStates.map((state) => ({ value: idToText(state.stateId), label: state.stateName }))} />
-      </Show>
+      <FormSelect id={`ddl${prefix}State`} control={control} name={names.state} label="State" required={hasStates} disabled={!hasStates} placeholder="Select state" options={countryStates.map((state) => ({ value: idToText(state.stateId), label: state.stateName }))} />
+
       <FormTextField id={`txt${prefix}ZipCode`} control={control} name={names.zip} label="Zip Code" required inputFormat="zip" placeholder="Enter zip code" />
       <FormTextField id={`txt${prefix}Fax`} control={control} name={kind === 'mailing' ? 'mailingFax' : 'fax'} label="Fax Number" type="tel" inputFormat="digits" placeholder="Enter fax number" maxLength={RELIGIOUS_FIELD_LIMITS.phone} />
     </FormGrid>

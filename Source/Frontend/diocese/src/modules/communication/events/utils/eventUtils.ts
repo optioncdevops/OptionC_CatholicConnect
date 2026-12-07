@@ -1,4 +1,4 @@
-import { parseISO } from 'date-fns'
+import { format, isValid, parseISO } from 'date-fns'
 import { addMonths, buildMonthGrid, type CalendarEvent } from '@app/components/calendar'
 import type { TableState } from '@app/components/dataTable'
 import { ApiError } from '@app/config/httpClient'
@@ -52,11 +52,17 @@ export const eventStatusTone = (status: number): 'success' | 'neutral' | 'warnin
 /** The word of a recurrence (`None`, `Weekly`, `Monthly`), or `-`. */
 export const eventRecurrenceName = (recurrence: number): string => EVENT_RECURRENCE_OPTIONS.find((option) => option.value === intToText(recurrence))?.label ?? '-'
 
-/** The time of an event: `All Day`, `18:00 - 20:00`, `18:00`, or `-` when no time is set. */
+/** A `HH:mm` time as the 12-hour `h:mm a` the app shows everywhere (`18:00` is `6:00 PM`); the text itself when it is not a time. */
+const twelveHourTime = (time: string): string => {
+  const date = parseISO(`1970-01-01T${time}:00`)
+  return isValid(date) ? format(date, 'h:mm a') : time
+}
+
+/** The time of an event: `All Day`, `6:00 PM - 8:00 PM`, `6:00 PM`, or `-` when no time is set. */
 export const eventTimeText = (isAllDay: boolean, timeFrom: string | null, timeTo: string | null): string => {
   if (isAllDay) return 'All Day'
-  const from = toInputTime(timeFrom)
-  const to = toInputTime(timeTo)
+  const from = twelveHourTime(toInputTime(timeFrom))
+  const to = twelveHourTime(toInputTime(timeTo))
   if (from !== '' && to !== '') return `${from} - ${to}`
   return from !== '' ? from : to !== '' ? `Until ${to}` : '-'
 }
@@ -91,7 +97,7 @@ export const isImageFile = (file: EventFile): boolean => file.contentType.toLowe
 export const emptyEvent = (): EventFormValues => ({
   categoryId: '', title: '', startDate: '', endDate: '', isAllDay: false, timeFrom: '', timeTo: '', scheduleNote: '', venueName: '', address: '', mapUrl: '',
   onlineMeetingUrl: '', recurrence: EVENT_RECURRENCE.none, recurrenceUntil: '', shortDescription: '', description: '', isRegistrationRequired: false,
-  registrationUrl: '', registrationDeadline: '', costInfo: '', contactName: '', contactEmail: '', contactPhone: '', status: EVENT_STATUS.draft, publishAt: '',
+  registrationUrl: '', registrationDeadline: '', costInfo: '', contactName: '', contactEmail: '', contactPhone: '', status: EVENT_STATUS.draft, eventId: '', publishAt: '',
   expiresAt: '', isFeatured: false, allParishes: true, parishIds: [], roleIds: [],
 })
 
@@ -123,6 +129,7 @@ export const toEventFormValues = (detail: EventDetail): EventFormValues => {
     contactEmail: item.contactEmail ?? '',
     contactPhone: formatUsPhone(item.contactPhone),
     status: idToText(item.status),
+    eventId: idToText(item.id),
     publishAt: utcInstantToLocal(item.publishAt),
     expiresAt: utcInstantToLocal(item.expiresAt),
     isFeatured: item.isFeatured,
@@ -169,7 +176,8 @@ export const toEventInput = (v: EventFormValues): EventInput => {
     contactEmail: textOrNull(v.contactEmail),
     contactPhone: textOrNull(v.contactPhone),
     status: toPositiveInt(v.status) ?? 0,
-    publishAt: localToUtcInstant(v.publishAt) ?? '',
+    // The API needs a publish moment, so a draft saved without a Publish Date takes the moment it was saved.
+    publishAt: localToUtcInstant(v.publishAt) ?? new Date().toISOString().replace(/\.\d{3}Z$/, 'Z'),
     expiresAt: localToUtcInstant(v.expiresAt) ?? null,
     isFeatured: v.isFeatured,
     allParishes: v.allParishes,

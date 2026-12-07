@@ -19,6 +19,8 @@ declare module '@tanstack/react-table' {
     system?: boolean
     /** Header text for the visibility menu and CSV when `header` is not a plain string. */
     title?: string
+    /** The cell text may wrap onto several lines. By default every data cell stays on one line and its column takes the width of the longest value (owner request 2026-12-07). */
+    wrap?: boolean
   }
 }
 

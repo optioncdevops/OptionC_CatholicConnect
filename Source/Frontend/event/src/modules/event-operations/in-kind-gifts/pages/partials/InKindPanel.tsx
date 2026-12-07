@@ -82,6 +82,8 @@ export function InKindPanel({ eventId, pageTitle }: InKindPanelProps) {
         canChange
           ? { key: 'edit', id: 'menuItemEditInKindItem', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { setEditing({ kind: 'row', item: row }) } }
           : { key: 'view', id: 'menuItemViewInKindItem', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { setEditing({ kind: 'row', item: row }) } },
+        // Edit, Delete, then the other actions (owner order 2026-12-07).
+        ...(canChange ? [{ key: 'delete', id: 'menuItemDeleteInKindItem', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } }] : []),
         { key: 'gifts', id: 'menuItemViewInKindGifts', label: 'View Gifts', icon: <Icon as={Gift} />, onSelect: () => { setViewing(row) } },
       ]
       if (canChange) {
@@ -92,7 +94,6 @@ export function InKindPanel({ eventId, pageTitle }: InKindPanelProps) {
           icon: <Icon as={row.isActive ? PowerOff : Power} />,
           onSelect: () => { setToToggle(row) },
         })
-        items.push({ key: 'delete', id: 'menuItemDeleteInKindItem', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', onSelect: () => { setToDelete(row) } })
       }
       return items
     }),

@@ -87,8 +87,8 @@ export default function CircularListPage() {
         </Row>
       ),
     },
-    { id: 'category', header: 'Category', accessorKey: 'categoryName', enableSorting: false },
-    { id: 'issuedBy', header: 'Issued By', accessorKey: 'issuedByName', enableSorting: false },
+    { id: 'category', header: 'Category', accessorKey: 'categoryName' },
+    { id: 'issuedBy', header: 'Issued By', accessorKey: 'issuedByName' },
     { id: 'issueDate', header: 'Issue Date', accessorFn: (row) => formatDate(row.issueDate) },
     {
       id: 'status',
