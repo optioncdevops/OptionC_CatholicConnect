@@ -458,3 +458,25 @@ The record line was removed in 18 dialogs:
 - Congregation: Members, Users (reset, deactivate).
 
 Donor check approval keeps the check number and drops the donor name. Three imports became unused and were removed: `attendeeName` (Event Attendees), `userName` (Event Users table) and `memberName` (Congregation Members). `npm run check` passes in the four apps.
+
+## 2026-12-04: Event Images inside the Edit Event panel (`donor`)
+
+On Edit Event (`/events/edit`), Event Images used to be a separate card below the form. It is now the last section of the page panel, after Event Details, Fund Raising And Sharing and Event Items, and above the Save / Cancel bar. It has the same section header style: an images icon and the title "Event Images" (`sectionEventImages`).
+
+Behaviour is unchanged: the image tiles, the upload drop zone, the 5-image and 1 MB limits, the Delete Image confirmation and the toasts. Images are still uploaded or deleted at once through their own requests, not by Save. All of the section's buttons are `type="button"`, so none of them submits the event form.
+
+File: `Source/Frontend/donor/src/modules/administration/events/pages/EventFormPage.tsx`. `npm run check` passes in `donor`. Not browser-verified: signing in is needed.
+
+## 2026-12-04: Add / Edit Category refused save as a toast (`donor`)
+
+On Charitable Donation, a refused save of Add Category or Edit Category (for example "Could Not Save, Category Already Exists.") used to be a red box at the top of the dialog. It is now an error toast titled with the page, like the page's other messages (`notify.error(pageTitle, errorMessage(e))`). The text is the API's message, unchanged (F-11).
+
+The dialog stays open with the typed name, so it can be corrected. A successful save, the field validation toast and Cancel are unchanged.
+
+File: `Source/Frontend/donor/src/modules/administration/categories/pages/partials/CategoryFormModal.tsx`. `npm run check` passes in `donor`. Not browser-verified.
+
+The same now applies to six other Donor dialogs (owner request 2026-12-04):
+- Reject Check (`ChequeRejectModal`), Set Password (`SetPasswordModal`), Share Event, Groups tab (`ShareEventModal`), Stop Recurring (`StopRecurringModal`) and Group Invite (`GroupInviteModal`): a refused save is an error toast titled with the page, and the dialog stays open.
+- Add Payment Method (`my-activities/giving/components/PaymentMethodModal.tsx`): the box is removed only. Payment Methods already toasts the API's message when a save fails (`notify.failure`), so a second toast would repeat it. The Failed Reason line in the dialog and the clearing of the card numbers and CVV are unchanged.
+
+No Donor dialog now shows a refused save inside its form. `npm run check` passes in `donor`. Not browser-verified.

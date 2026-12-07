@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { Square, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
@@ -29,7 +29,6 @@ function StopRecurringForm({ schedule, pageTitle, onClose }: { schedule: Recurri
   //#endregion
 
   //#region States
-  const [formError, setFormError] = useState<string>()
   const today = todayIsoDate()
   //#endregion
 
@@ -40,12 +39,11 @@ function StopRecurringForm({ schedule, pageTitle, onClose }: { schedule: Recurri
 
   //#region Handlers
   const handleValid = async (values: StopFormValues) => {
-    setFormError(undefined)
     try {
       notify.result(pageTitle, await stop.mutateAsync(toStopInput(schedule.scheduleId, values)))
       onClose()
     } catch (e) {
-      setFormError(errorMessage(e))
+      notify.error(pageTitle, errorMessage(e))
     }
   }
 
@@ -54,7 +52,7 @@ function StopRecurringForm({ schedule, pageTitle, onClose }: { schedule: Recurri
 
   //#region Render
   return (
-    <Form id="formStopRecurring" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle}>
+    <Form id="formStopRecurring" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }}>
       <FormRequiredNote id="txtStopRecurringRequiredNote" placement="inline" />
       <Fact id="txtStopEventName" label="Event Name" value={eventOrOrganization(schedule)} />
       <FormTextField id="dtpStopOn" control={control} name="stopOn" label="Stop On" type="date" required autoFocus min={today} placeholder="Select stop on" />
