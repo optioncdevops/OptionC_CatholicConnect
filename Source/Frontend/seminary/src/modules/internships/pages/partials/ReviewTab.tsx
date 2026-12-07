@@ -9,14 +9,15 @@ import { Badge, Button, EmptyState, Icon, PrimaryCard } from '@app/components/ui
 import { formatDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useMarkReviewed } from '../../hooks/useInternships'
-import type { PlacementDetail, ReviewValues } from '../../types/Internships.types'
+import type { Placement, ReviewValues, SupervisorEvaluation } from '../../types/Internships.types'
+import { EVALUATION_FINAL, PLACEMENT_STATUS } from '../../utils/internshipsUtils'
 import { INTERNSHIP_FIELD_LIMITS, reviewSchema } from '../../validators/Internships.validator'
 
 const TITLE = 'Admin Review'
 const EMPTY: ReviewValues = { comment: '', attachToEvaluation: true }
 
 /** Admin Review of the final supervisor evaluation: a comment and, when ticked, the evaluation is attached to the annual evaluation (Pastoral dimension). */
-export function ReviewTab({ placement }: { placement: PlacementDetail }) {
+export function ReviewTab({ placement, evaluations }: { placement: Placement; evaluations: SupervisorEvaluation[] }) {
   //#region Hooks
   const review = useMarkReviewed()
   //#endregion
@@ -39,20 +40,20 @@ export function ReviewTab({ placement }: { placement: PlacementDetail }) {
   //#endregion
 
   //#region Render
-  if (placement.review) {
+  if (placement.status === PLACEMENT_STATUS.reviewed) {
+    const final = evaluations.find((evaluation) => evaluation.evaluationType === EVALUATION_FINAL)
     return (
-      <PrimaryCard id="cardPlacementReview" title={TITLE} actions={placement.review.attachToEvaluation ? <Badge tone="success">Attached To The Annual Evaluation</Badge> : <Badge>Not Attached</Badge>}>
-        <Grid cols={3}>
-          <Fact id="txtReviewedBy" label="Reviewed By" value={placement.review.by} />
-          <Fact id="txtReviewedOn" label="Reviewed On" value={formatDate(placement.review.on)} />
-          <Fact id="txtReviewComment" label="Comment" value={placement.review.comment} multiline />
+      <PrimaryCard id="cardPlacementReview" title={TITLE} actions={final?.attachedEvaluationId ? <Badge tone="success">Attached To The Annual Evaluation</Badge> : <Badge>Not Attached</Badge>}>
+        <Grid cols={2}>
+          <Fact id="txtReviewedOn" label="Reviewed On" value={formatDate(final?.reviewedAt)} />
+          <Fact id="txtReviewComment" label="Comment" value={placement.reviewComment ?? ''} multiline />
         </Grid>
       </PrimaryCard>
     )
   }
   return (
     <Show
-      when={placement.status === 'Final Submitted' && placement.canManage}
+      when={placement.status === PLACEMENT_STATUS.finalSubmitted && placement.canManage}
       fallback={(
         <PrimaryCard id="cardPlacementReview" title={TITLE}>
           <EmptyState icon={<Icon as={ClipboardCheck} size="lg" />} title="Not Ready For Review" description={placement.canManage ? 'The review opens when the final supervisor evaluation is in.' : 'The Admin reviews the final supervisor evaluation.'} />

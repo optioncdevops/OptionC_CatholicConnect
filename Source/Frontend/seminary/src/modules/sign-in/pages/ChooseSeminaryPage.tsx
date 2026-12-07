@@ -6,6 +6,7 @@ import { AuthShell, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Badge, Button, Icon, Skeleton, TertiaryCard } from '@app/components/ui'
 import { useSession } from '@app/stores/sessionStore'
 import { useChooseSeminary, useSeminaryChoices } from '../hooks/useSignIn'
+import { seminaryTypeLabel } from '../utils/signInUtils'
 
 const PAGE_TITLE = 'Choose Seminary'
 
@@ -44,14 +45,14 @@ export default function ChooseSeminaryPage() {
           <Skeleton height="md" />
         </Show>
         {seminaries.map((seminary) => (
-          <TertiaryCard key={seminary.id} id={`cardSeminary${String(seminary.id)}`}>
+          <TertiaryCard key={seminary.seminaryId} id={`cardSeminary${String(seminary.seminaryId)}`}>
             <Row justify="between" gap={3}>
               <Stack gap={1}>
-                <Text weight="semibold">{seminary.name}</Text>
-                <Text size="xs" tone="muted">{seminary.city}, {seminary.state} · Owned By {seminary.owner}</Text>
-                <Badge tone="primary">{seminary.type}</Badge>
+                <Text weight="semibold">{seminary.seminaryName}</Text>
+                <Text size="xs" tone="muted">{seminary.city}, {seminary.stateName} · Owned By {seminary.ownerName}</Text>
+                <Badge tone="primary">{seminaryTypeLabel(seminary.seminaryType)}</Badge>
               </Stack>
-              <Button id={`btnEnterSeminary${String(seminary.id)}`} size="sm" endIcon={<Icon as={ArrowRight} />} loading={choose.isPending && choose.variables === seminary.id} onClick={() => { handleChoose(seminary.id) }}>Enter</Button>
+              <Button id={`btnEnterSeminary${String(seminary.seminaryId)}`} size="sm" endIcon={<Icon as={ArrowRight} />} loading={choose.isPending && choose.variables === seminary.seminaryId} onClick={() => { handleChoose(seminary.seminaryId) }}>Enter</Button>
             </Row>
           </TertiaryCard>
         ))}

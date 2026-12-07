@@ -5,7 +5,7 @@ import { EmptyState, Icon, PrimaryCard } from '@app/components/ui'
 import { useSession } from '@app/stores/sessionStore'
 import { PENDING_PAGES } from '../utils/portalShellUtils'
 
-/** Stands in for a menu that a later phase of the prototype builds: the menu title, "Coming In Phase N" and what the page will hold. */
+/** Stands in for a menu whose Seminary API is not built yet: the menu title, "Not Available Yet" and what the page will hold. No data is shown. */
 export default function ComingSoonPage() {
   //#region Hooks
   const { pathname } = useLocation()
@@ -14,7 +14,7 @@ export default function ComingSoonPage() {
 
   //#region Functions
   const pending = PENDING_PAGES.find((page) => `/${page.path}` === pathname)
-  const title = menuTitle ?? (pathname === '/notifications' ? 'Notifications' : 'Seminary Portal')
+  const title = menuTitle ?? 'Seminary Portal'
   //#endregion
 
   //#region Render
@@ -22,7 +22,7 @@ export default function ComingSoonPage() {
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={title} breadcrumbs={[{ label: 'Home', to: '/' }, { label: title }]} />
       <PrimaryCard>
-        <EmptyState icon={<Icon as={Hammer} size="lg" />} title={`Coming In Phase ${String(pending?.phase ?? '')}`} description={pending?.summary} />
+        <EmptyState icon={<Icon as={Hammer} size="lg" />} title="Not Available Yet" description={pending?.summary} />
       </PrimaryCard>
     </Stack>
   )

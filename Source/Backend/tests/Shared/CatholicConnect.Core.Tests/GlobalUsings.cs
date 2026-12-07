@@ -35,6 +35,7 @@ global using CatholicConnect.Core.Tests.Support;
 global using CatholicConnect.Unified;
 global using CatholicConnect.Unified.LegacyDioceseApi;
 global using CatholicConnect.Unified.Models;
+global using CatholicConnect.Unified.Services;
 
 global using Serilog;
 global using Serilog.Core;

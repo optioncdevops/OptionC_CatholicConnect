@@ -26,11 +26,11 @@ namespace CatholicConnect.Gateway.Tests
 
         [Theory]
         [MemberData(nameof(Environments))]
-        public void EveryEnvironment_RoutesTheEightServices(string environment)
+        public void EveryEnvironment_RoutesTheNineServices(string environment)
         {
             var services = GatewayServiceCatalog.Load(Load(environment));
 
-            Assert.Equal(["ai-assistant", "congregation", "diocese", "donor", "event", "parish", "parish-acutis", "report"], services.Select(service => service.Name).Order(StringComparer.Ordinal));
+            Assert.Equal(["ai-assistant", "congregation", "diocese", "donor", "event", "parish", "parish-acutis", "report", "seminary"], services.Select(service => service.Name).Order(StringComparer.Ordinal));
         }
 
         /// <summary>The AI Assistant service is reached at /ai-assistant on port 5082 in every environment.</summary>
@@ -68,6 +68,19 @@ namespace CatholicConnect.Gateway.Tests
             Assert.Equal("/congregation", congregation.PathPrefix);
             Assert.Equal("Congregation", congregation.Label);
             Assert.EndsWith("://localhost:5087", congregation.UpstreamOrigin, StringComparison.Ordinal);
+        }
+
+        /// <summary>The Seminary service (the Seminary Portal) is reached at /seminary on port 5089 in every environment.</summary>
+        /// <param name="environment">The environment whose settings file is loaded.</param>
+        [Theory]
+        [MemberData(nameof(Environments))]
+        public void EveryEnvironment_RoutesSeminaryToPort5089(string environment)
+        {
+            var seminary = Assert.Single(GatewayServiceCatalog.Load(Load(environment)), service => service.Name == "seminary");
+
+            Assert.Equal("/seminary", seminary.PathPrefix);
+            Assert.Equal("Seminary", seminary.Label);
+            Assert.EndsWith("://localhost:5089", seminary.UpstreamOrigin, StringComparison.Ordinal);
         }
     }
 }

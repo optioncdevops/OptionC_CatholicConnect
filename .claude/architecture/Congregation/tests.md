@@ -6,6 +6,8 @@
 
 **Counts (RC10, 2026-11-23, full solution run):** `CatholicConnect.Congregation.API.Tests` 108, `CatholicConnect.Congregation.Application.Tests` 109 (new projects). Of these, 196 tests moved from the Diocese test projects (the RC6, RC7 and RC9 portal tests, renamed with the code) and 21 are new: `GetSession`, `CheckFeatureAccessAsync` by right, verb and the Provincial rule, `FeatureAccessFilter` (feature, verb, Provincial), the audience check at start-up, the refusal of a staff token and of a congregation token by the default schemes, the report validator registration and the Swagger documentation. Solution after RC10: 17,420 passed, 0 failed (17,391 before; Diocese API 2,850 -> 2,754, Diocese Application 1,204 -> 1,100, DPCommon 502 -> 506 with `CongregationReportParametersTests` moved there, Gateway 85 -> 93 with `GatewaySettingsFilesTests`: seven services, `/congregation` on 5087, four environments).
 
+**2026-11-30 (the Seminaries page, Seminary Portal owner side):** `CatholicConnect.Congregation.API.Tests` 121: + `Controllers/Seminary/SeminaryControllerTests.cs`, and `Security/CongregationSecurityTests.Controllers_NoneNamesASecondScheme` now counts 13 controllers. The service and validator tests of the shared `OwnerSeminary` feature are in the DPCommon test project (`../Platform/backend.md` section 1.1). All pass; build 0 errors, 0 warnings.
+
 **Layout** (`Source/Backend/tests/Services/Congregation/`):
 
 | Project | Files |

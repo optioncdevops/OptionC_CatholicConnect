@@ -1,5 +1,0 @@
-export { myProfileRoutes } from './routes'
-export * from './types/MyProfile.types'
-export * from './services/myProfileService'
-export * from './utils/myProfileUtils'
-export * from './validators/MyProfile.validator'

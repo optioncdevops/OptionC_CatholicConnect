@@ -458,3 +458,157 @@ The record line was removed in 18 dialogs:
 - Congregation: Members, Users (reset, deactivate).
 
 Donor check approval keeps the check number and drops the donor name. Three imports became unused and were removed: `attendeeName` (Event Attendees), `userName` (Event Users table) and `memberName` (Congregation Members). `npm run check` passes in the four apps.
+
+## 2026-12-04: Event Images inside the Edit Event panel (`donor`)
+
+On Edit Event (`/events/edit`), Event Images used to be a separate card below the form. It is now the last section of the page panel, after Event Details, Fund Raising And Sharing and Event Items, and above the Save / Cancel bar. It has the same section header style: an images icon and the title "Event Images" (`sectionEventImages`).
+
+Behaviour is unchanged: the image tiles, the upload drop zone, the 5-image and 1 MB limits, the Delete Image confirmation and the toasts. Images are still uploaded or deleted at once through their own requests, not by Save. All of the section's buttons are `type="button"`, so none of them submits the event form.
+
+File: `Source/Frontend/donor/src/modules/administration/events/pages/EventFormPage.tsx`. `npm run check` passes in `donor`. Not browser-verified: signing in is needed.
+
+## 2026-12-04: Add / Edit Category refused save as a toast (`donor`)
+
+On Charitable Donation, a refused save of Add Category or Edit Category (for example "Could Not Save, Category Already Exists.") used to be a red box at the top of the dialog. It is now an error toast titled with the page, like the page's other messages (`notify.error(pageTitle, errorMessage(e))`). The text is the API's message, unchanged (F-11).
+
+The dialog stays open with the typed name, so it can be corrected. A successful save, the field validation toast and Cancel are unchanged.
+
+File: `Source/Frontend/donor/src/modules/administration/categories/pages/partials/CategoryFormModal.tsx`. `npm run check` passes in `donor`. Not browser-verified.
+
+The same now applies to six other Donor dialogs (owner request 2026-12-04):
+- Reject Check (`ChequeRejectModal`), Set Password (`SetPasswordModal`), Share Event, Groups tab (`ShareEventModal`), Stop Recurring (`StopRecurringModal`) and Group Invite (`GroupInviteModal`): a refused save is an error toast titled with the page, and the dialog stays open.
+- Add Payment Method (`my-activities/giving/components/PaymentMethodModal.tsx`): the box is removed only. Payment Methods already toasts the API's message when a save fails (`notify.failure`), so a second toast would repeat it. The Failed Reason line in the dialog and the clearing of the card numbers and CVV are unchanged.
+
+No Donor dialog now shows a refused save inside its form. `npm run check` passes in `donor`. Not browser-verified.
+
+## 2026-12-07: Admin dashboard: chart and Target Exceeded the same height (`donor`)
+
+On the Donor Admin dashboard, "Funds Raised In {year}" (7 columns) and Target Exceeded (5 columns) sit side by side, and each used to be only as tall as its own content. Both cells now use `CardCell stretch`, the option the count cards already use, so both cards fill the row and their tops and bottoms line up.
+
+If one card has more content (for example several events in Target Exceeded), the other grows to match. No content, data or behaviour changed.
+
+File: `Source/Frontend/donor/src/modules/dashboard/pages/partials/AdminDashboardView.tsx`. `npm run check` passes in `donor`. Not browser-verified.
+
+## 2026-12-07: Event Details row actions in the order View, Edit, Delete (`donor`)
+
+On the Donor Event Details table (`/events`), the row actions are now, from left to right: View, Edit, Delete, then Invite Donors (shown only for events that can take invitations). Before, they were Edit, Invite Donors and Delete, with no View.
+
+View (eye icon, `menuItemViewEvent`) is new. It opens the event's page (`/event-details`), as clicking the event name already did. Edit, Delete, its confirmation and Invite Donors are unchanged. The four actions all show as icons: the default limit is four direct actions, so none goes into the "more" menu. The actions column is still shown only to a user with write access.
+
+Only this page changed. File: `Source/Frontend/donor/src/modules/administration/events/pages/EventListPage.tsx`. `npm run check` passes in `donor`. Not browser-verified.
+
+## 2026-12-07: Event Details view: Back in the title band (`donor`)
+
+On the Donor event view page (`/event-details`, opened from View or the event name), the Cancel button under the details is now a **Back** button on the right of the "Event Details" title band. This follows the existing pattern of Donor Donations (`PageHeader actions`). It still goes back to the page the view was opened from (`navigate(-1)`), and its id is now `btnBackEventDetails` (no test or document used the old id).
+
+A donor's Donate and Add To Wishlist / Remove From Wishlist buttons stay under the details, with their existing rules. When neither applies (the Admin, or an event opened from My Wishlist that cannot take a payment), that bottom row is no longer drawn.
+
+File: `Source/Frontend/donor/src/modules/administration/events/pages/EventDetailsPage.tsx`. `npm run check` passes in `donor`. Not browser-verified.
+
+## 2026-12-07: Event Details: a row click opens nothing (`donor`)
+
+On the Donor Event Details table (`/events`), clicking a row (or pressing Enter on a focused row) no longer opens Edit Event. The row has no pointer cursor and no keyboard focus stop. The `onRowClick` and the `handleEdit` handler it used were removed.
+
+An event is opened only from the row's View or Edit icon, or from the event name link, which opens the view page. Delete, Invite Donors, sorting, search and paging are unchanged.
+
+File: `Source/Frontend/donor/src/modules/administration/events/pages/EventListPage.tsx`. `npm run check` passes in `donor`. Not browser-verified.
+
+## 2026-12-07: Event Settings footer like the other form pages (`donor`)
+
+On Donor Event Settings (`/event-settings`), the Cancel / Save bar under the table now has the same strong divider line above it as the Save bar of every form panel (Survey Settings, Donor and Event forms). Before, the buttons floated under the pagination row with no rule.
+
+The bar was already the shared `FormActions variant="footer"`: centred, Cancel first, Save last. The buttons, their ids, the disabled state until a switch is changed, Save and Cancel are unchanged.
+
+`DataTable` (`Source/Frontend/donor/src/app/components/dataTable/DataTable.tsx`) draws a `border-line-strong` rule before its `footer` when a page passes one. Event Settings is the only Donor table with a footer, so no other page changes. This is the Donor copy of the shared component only, an accepted F-15 deviation like the earlier Donor `DataTable` changes. `npm run check` passes in `donor`. Not browser-verified.
+
+## 2026-12-07: Survey Report: narrower Options filter (`donor`)
+
+On Donor Survey Report, the Options filter of each choice question used to span the whole question card. It now has the width of one filter field: a quarter of the row on a large screen, half on a tablet, and the full width on a phone (`Grid cols={4}`, the column widths of the filter rows). Its options are short (All, Excellent, Good, ...).
+
+Its label, the All default, the options, the filtering of the Name / Answer table and its id (`filterReportOption{questionId}`) are unchanged. Text questions still have no Options filter.
+
+File: `Source/Frontend/donor/src/modules/surveys/pages/partials/SurveyQuestionReportCard.tsx`. `npm run check` passes in `donor`. Not browser-verified.
+
+## 2026-12-07: Change Password footer like the other form pages (`donor`)
+
+Donor Change Password (`/change-password`) now has the layout of the other form pages, such as Survey Settings and Edit Event. Before, the fields sat in a small card nested in the page panel, with the buttons right-aligned inside it (Change Password, then Cancel).
+
+Now:
+- The fields are one form section, "Password", with a key icon and the password rule as its description.
+- The buttons are the panel's footer bar (`FormActions`): centred, Cancel first, Change Password last, with the strong divider line above it.
+- "Indicates a required field" sits in the title band, as on the other form pages.
+
+The three fields, their ids, the password rule, the eye toggles, Change Password (validation, the API call and its toast) and Cancel are unchanged.
+
+File: `Source/Frontend/donor/src/modules/password/pages/ChangePasswordPage.tsx`. `npm run check` passes in `donor`. Not browser-verified.
+
+## 2026-12-07: Donor dashboard: Recent 10 Donations cards the same height (`donor`)
+
+On the dashboard of a Donor, the two "Recent 10 Donations" cards sit side by side: the table (7 columns) and the donut chart (5 columns). Each used to be only as tall as its own content. Both cells now use `CardCell stretch`, as on the Admin dashboard, so both cards fill the row and their tops and bottoms line up, whether or not there are donations.
+
+No content, data or behaviour changed.
+
+File: `Source/Frontend/donor/src/modules/dashboard/pages/partials/DonorDashboardView.tsx`. `npm run check` passes in `donor`. Not browser-verified.
+
+## 2026-12-07: Add Feedback: Feedback List inside the page panel (`donor`)
+
+On Donor Add Feedback (`/feedback` for a Donor), the Feedback List used to be a separate card under the form. It is now the second section of the same panel: under Feedback Details (after Feedback Description) and above the Cancel / Save bar. It has the same section header style, with a list icon and the title "Feedback List" (`sectionFeedbackList`, was `cardFeedbackList`, which no test or document used).
+
+Unchanged:
+- one collapsible card per organisation ("{name} {replied}/{total}"), with its paged feedback and replies;
+- the "No Organizations Found" message;
+- Save, Cancel and validation.
+
+The list is not part of the save. Its expand and paging buttons are `type="button"`, so they do not submit the form.
+
+File: `Source/Frontend/donor/src/modules/feedback/pages/FeedbackFormPage.tsx`. `npm run check` passes in `donor`. Not browser-verified.
+
+## 2026-12-07: Pledge page inside a page panel (`donor`)
+
+Donor Pledge (`/my-commitments/pledge`, from My Commitments) used to show its title and the Event picker loose on the page background, with the form cards below. It now uses the page-panel layout of Survey Response:
+- one `PagePanel` under the "Pledge" title band holds the Event picker (a quarter of the row), the error messages and, once an event is chosen, the form;
+- inside the panel, the blocks are secondary: Event Info is a `SecondaryCard` (`cardPledgeEventInfo`), and Committed As and Items are `FormSection level="secondary"`;
+- the Cancel / Save bar sits at the panel's bottom edge, and "Indicates a required field" sits in the title band.
+
+Unchanged: the event list and its preselection from My Commitments, the loading of the open pledges, Committed As (individual / group, the group select), the items table, validation, Save (its message and the return to My Commitments) and Cancel. The ids of the fields and buttons are unchanged.
+
+File: `Source/Frontend/donor/src/modules/my-activities/commitments/pages/PledgeFormPage.tsx`. `npm run check` passes in `donor`. Not browser-verified: the page needs a signed-in donor.
+
+## 2026-12-07: Sticky Save bar on the Pledge page (`donor`)
+
+Since the Pledge page moved into a page panel (entry above), its Cancel / Save bar did not stay on screen. The bar is the shared sticky `FormActions` bar (`sticky bottom-0`), but `PagePanel` had `overflow-hidden`, and that stops sticky positioning inside it. `PagePanel` now uses `overflow-clip`, as `FormPanel` already does. It clips the content to the rounded corners the same way but does not stop sticky positioning.
+
+On a long pledge form (many items), the bar now stays at the bottom of the window while the form is on screen. It settles at the panel's bottom edge at the end of the page.
+
+Scope:
+- `PagePanel` is the Donor copy of the shared component (accepted F-15 deviation).
+- About twenty Donor pages use it. Only Pledge and Survey Response have a sticky bar inside it; Survey Response now gets the same sticky bar. On the others nothing changes, because clipping looks the same.
+- Pledge Confirm (`/pledges/confirm`, admin) has its Confirm / Cancel bar outside any panel, and it was already sticky. Unchanged.
+
+File: `Source/Frontend/donor/src/app/components/layout/PagePanel.tsx`. `npm run check` passes in `donor`. Not browser-verified.
+
+## 2026-12-07: My Profile in one page panel with sub sections (`donor`)
+
+My Profile (`/profile`) now has the layout of Add / Edit Donor. Before, Personal Details, Account, Physical Address, Mailing Address, Background and My History were each a separate card, and the Save bar sat under them. Now:
+- one page panel holds every section as a sub section, in the same order;
+- My History is the last section;
+- Cancel / Save are the panel's footer bar: centred, Cancel first, with a divider above, sticky while the panel is on screen.
+
+`DonorProfileFields` has a new optional prop, `extraSections`: sections placed after Background in the same panel, used only with `singlePanel`. My Profile passes My History through it. Add / Edit Donor does not pass it and is unchanged.
+
+Unchanged on My Profile: every field and id, the photo upload and preview, the read-only Email, Same As Physical Address, the history content, validation, Save and Cancel.
+
+Files: `Source/Frontend/donor/src/modules/administration/donors/pages/ProfilePage.tsx` and `.../donors/components/DonorProfileFields.tsx`. `npm run check` passes in `donor`. Not browser-verified.
+
+## 2026-12-07: Table data on one line in every table (`event`, `donor`; `parish-acutis` and `congregation` already)
+
+Owner request, starting from Donor Organization Details, where the Address, Country and Referred By cells wrapped onto two lines: no table cell shows its data on two lines, in the four apps.
+
+- **Event and Donor:** `DataTable` now keeps every data cell on one line (`whitespace-nowrap`), and each column takes the width of its longest value. A wide table scrolls sideways, as before. On paper the cells wrap again (`print:whitespace-normal`), so a printout fits the page.
+  - Before, only the date cells (`dateCell.ts`, 2026-12-04) and the columns with `meta.nowrap` stayed on one line. Both are now covered by the default: `dateCell.ts` is removed from both apps (nothing else used it), and Donor's `meta.nowrap` is kept but no longer needed.
+  - A new `meta.wrap` lets a column wrap again when a page needs it. No page uses it yet.
+- **Parish Acutis and Congregation:** already one line (`truncate`, at most `max-w-xs` per cell, with "…" for longer text). Unchanged.
+
+Long free-text columns (Description, Reason, Comments, Answer, Message) now give wide columns in Event and Donor tables. Header cells were already one line. Data, sorting, search, paging, export and row actions are unchanged.
+
+Files: `Source/Frontend/{event,donor}/src/app/components/dataTable/DataTable.tsx` and `types.ts`; `dateCell.ts` removed in both. `npm run check` passes in the four apps. Not browser-verified.

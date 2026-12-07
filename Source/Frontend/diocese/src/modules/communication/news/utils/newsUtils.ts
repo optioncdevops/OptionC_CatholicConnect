@@ -1,5 +1,5 @@
 import type { TableState } from '@app/components/dataTable'
-import { isoDatePart, localToUtcInstant, toInputTime, utcInstantToLocal } from '@app/utilities/dateFormat'
+import { isoDatePart, isoTimePart, localToUtcInstant, toInputTime, utcInstantToLocal } from '@app/utilities/dateFormat'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type { NewsDetail, NewsFile, NewsFilters, NewsFormValues, NewsInput, NewsLookup, NewsQuery, NewsUpdateInput } from '../types/News.types'
 import { NEWS_STATUS, NEWS_STATUS_OPTIONS, NEWS_TYPE, NEWS_TYPE_OPTIONS } from '../validators/News.validator'
@@ -47,7 +47,7 @@ export const filesOfKind = (files: NewsFile[], kind: number): NewsFile[] => file
 /** A new form: a Diocese item, a draft, not featured, for all parishes and every role. */
 export const emptyNews = (): NewsFormValues => ({
   categoryId: '', newsType: NEWS_TYPE.diocese, title: '', newsDate: '', newsTime: '', author: '', shortDescription: '', description: '', videoUrl: '', sourceUrl: '',
-  tags: [], status: NEWS_STATUS.draft, publishAt: '', expiresAt: '', isFeatured: false, allParishes: true, parishIds: [], roleIds: [],
+  tags: [], status: NEWS_STATUS.draft, newsId: '', publishDate: '', publishTime: '', expiresAt: '', isFeatured: false, allParishes: true, parishIds: [], roleIds: [],
 })
 
 /** Fills the edit form from the API answer. */
@@ -64,7 +64,9 @@ export const toNewsFormValues = (detail: NewsDetail): NewsFormValues => ({
   sourceUrl: detail.item.sourceUrl ?? '',
   tags: detail.tags,
   status: idToText(detail.item.status),
-  publishAt: utcInstantToLocal(detail.item.publishAt),
+  newsId: idToText(detail.item.id),
+  publishDate: isoDatePart(utcInstantToLocal(detail.item.publishAt)),
+  publishTime: isoTimePart(utcInstantToLocal(detail.item.publishAt)),
   expiresAt: utcInstantToLocal(detail.item.expiresAt),
   isFeatured: detail.item.isFeatured,
   allParishes: detail.item.allParishes,
@@ -74,6 +76,12 @@ export const toNewsFormValues = (detail: NewsDetail): NewsFormValues => ({
 
 /** The ids of a multi-select as numbers. */
 const toIds = (values: string[]): number[] => values.map((value) => toPositiveInt(value)).filter((id): id is number => id !== undefined)
+
+/** The local `yyyy-MM-ddTHH:mm` of the publish date and time of the form (the time defaults to 00:00); `''` without a date. */
+export const publishLocal = (v: Pick<NewsFormValues, 'publishDate' | 'publishTime'>): string => (v.publishDate === '' ? '' : `${v.publishDate}T${v.publishTime || '00:00'}`)
+
+/** Now as a UTC instant: the API needs a publish moment, so a draft saved without a Publish Date takes the moment it was saved. */
+const nowInstant = (): string => new Date().toISOString().replace(/.d{3}Z$/, 'Z')
 
 /** The JSON body of an add; the parishes are sent only when All Parishes is off. */
 export const toNewsInput = (v: NewsFormValues): NewsInput => ({
@@ -88,7 +96,7 @@ export const toNewsInput = (v: NewsFormValues): NewsInput => ({
   videoUrl: emptyToUndefined(v.videoUrl) ?? null,
   sourceUrl: emptyToUndefined(v.sourceUrl) ?? null,
   status: toPositiveInt(v.status) ?? 0,
-  publishAt: localToUtcInstant(v.publishAt) ?? '',
+  publishAt: localToUtcInstant(publishLocal(v)) ?? nowInstant(),
   expiresAt: localToUtcInstant(v.expiresAt) ?? null,
   isFeatured: v.isFeatured,
   allParishes: v.allParishes,

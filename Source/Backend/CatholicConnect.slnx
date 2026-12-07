@@ -13,6 +13,11 @@
     <Project Path="src/Services/AIAssistant/CatholicConnect.AIAssistant.Application/CatholicConnect.AIAssistant.Application.csproj" />
     <Project Path="src/Services/AIAssistant/CatholicConnect.AIAssistant.Infrastructure/CatholicConnect.AIAssistant.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/src/Services/Seminary/">
+    <Project Path="src/Services/Seminary/CatholicConnect.Seminary.API/CatholicConnect.Seminary.API.csproj" />
+    <Project Path="src/Services/Seminary/CatholicConnect.Seminary.Application/CatholicConnect.Seminary.Application.csproj" />
+    <Project Path="src/Services/Seminary/CatholicConnect.Seminary.Infrastructure/CatholicConnect.Seminary.Infrastructure.csproj" />
+  </Folder>
   <Folder Name="/src/Services/" />
   <Folder Name="/src/Services/Diocese/">
     <Project Path="src/Services/Diocese/CatholicConnect.Diocese.API/CatholicConnect.Diocese.API.csproj" />
@@ -65,6 +70,10 @@
   <Folder Name="/tests/Services/AIAssistant/">
     <Project Path="tests/Services/AIAssistant/CatholicConnect.AIAssistant.API.Tests/CatholicConnect.AIAssistant.API.Tests.csproj" />
     <Project Path="tests/Services/AIAssistant/CatholicConnect.AIAssistant.Application.Tests/CatholicConnect.AIAssistant.Application.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tests/Services/Seminary/">
+    <Project Path="tests/Services/Seminary/CatholicConnect.Seminary.API.Tests/CatholicConnect.Seminary.API.Tests.csproj" />
+    <Project Path="tests/Services/Seminary/CatholicConnect.Seminary.Application.Tests/CatholicConnect.Seminary.Application.Tests.csproj" />
   </Folder>
   <Folder Name="/tests/Services/" />
   <Folder Name="/tests/Services/Diocese/">

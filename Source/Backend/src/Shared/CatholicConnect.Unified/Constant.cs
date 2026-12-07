@@ -109,6 +109,7 @@ namespace CatholicConnect.Unified
             public const string Congregation = "Congregation";
             public const string Report = "Report";
             public const string AIAssistant = "AIAssistant";
+            public const string Seminary = "Seminary";
         }
 
         /// <summary>
@@ -125,6 +126,7 @@ namespace CatholicConnect.Unified
             public const string Congregation = "Congregation";
             public const string Report = "Report";
             public const string AIAssistant = "AIAssistant";
+            public const string Seminary = "Seminary";
         }
 
         /// <summary>
@@ -184,8 +186,17 @@ namespace CatholicConnect.Unified
             /// <summary>Claim holding the house of a Local Superior of the Congregation portal (0 for a Provincial). Only the Congregation service writes it.</summary>
             public const string HouseId = "HouseId";
 
-            /// <summary>Claim holding the role of a Congregation portal account (1 Provincial, 2 Local Superior). Only the Congregation service writes it.</summary>
+            /// <summary>Claim holding the role of a portal account: Congregation portal 1 Provincial, 2 Local Superior; Seminary Portal 1 Staff, 2 Seminarian. Only the Congregation and Seminary services write it, each in its own tokens.</summary>
             public const string PortalRole = "PortalRole";
+
+            /// <summary>Claim holding the seminary a Seminary Portal account has entered (0 before the person chose one). Only the Seminary service writes it, in its own tokens (audience {Audience}.Seminary); in those tokens UserId is a Seminary.UserAccount id, not a dbo.UserDetails id.</summary>
+            public const string SeminaryId = "SeminaryId";
+
+            /// <summary>Claim holding the Seminary.Staff row of a staff member of the Seminary Portal in the entered seminary (0 for a seminarian). Only the Seminary service writes it.</summary>
+            public const string StaffId = "StaffId";
+
+            /// <summary>Claim holding the Seminary.Seminarian row of a seminarian of the Seminary Portal in the entered seminary (0 for staff). Only the Seminary service writes it.</summary>
+            public const string SeminarianId = "SeminarianId";
         }
     }
 }

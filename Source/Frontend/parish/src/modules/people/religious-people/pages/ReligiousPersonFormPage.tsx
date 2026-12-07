@@ -13,7 +13,7 @@ import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { todayIsoDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { idToText, joinFilled } from '@app/utilities/valueConvert'
-import { useCreateReligiousPerson, useReligiousPerson, useReligiousPersonOptions, useUpdateReligiousPerson } from '../hooks/useReligiousPeople'
+import { useCreateReligiousPerson, useReligiousPerson, useReligiousPersonOptions, useUpdateReligiousPerson, useUploadReligiousPhoto } from '../hooks/useReligiousPeople'
 import type { ReligiousKind, ReligiousPersonFormValues } from '../types/ReligiousPerson.types'
 import { RELIGIOUS_CHOOSES_PARISH } from '../utils/religiousPortal'
 import {
@@ -51,10 +51,12 @@ function ReligiousPersonForm({ kind, id }: { kind: ReligiousKind; id: number | u
   const options = useReligiousPersonOptions(kind)
   const create = useCreateReligiousPerson(kind)
   const update = useUpdateReligiousPerson(kind)
+  const uploadPhoto = useUploadReligiousPhoto(kind)
   //#endregion
 
   //#region States
   const [formError, setFormError] = useState<string>()
+  const [pendingPhoto, setPendingPhoto] = useState<File>()
   //#endregion
 
   //#region Form
@@ -92,9 +94,14 @@ function ReligiousPersonForm({ kind, id }: { kind: ReligiousKind; id: number | u
   const handleValid = async (formValues: ReligiousPersonFormValues) => {
     setFormError(undefined)
     try {
-      notify.result(config.formTitle, id === undefined
+      const result = id === undefined
         ? await create.mutateAsync(toReligiousPersonInput(formValues, RELIGIOUS_CHOOSES_PARISH))
-        : await update.mutateAsync(toReligiousPersonUpdateInput(id, formValues, RELIGIOUS_CHOOSES_PARISH)))
+        : await update.mutateAsync(toReligiousPersonUpdateInput(id, formValues, RELIGIOUS_CHOOSES_PARISH))
+      notify.result(config.formTitle, result)
+      // A new person's photo is uploaded right after the first save (the file travels by its own endpoint).
+      if (id === undefined && pendingPhoto && typeof result.data === 'number') {
+        try { notify.result(config.formTitle, await uploadPhoto.mutateAsync({ id: result.data, photo: pendingPhoto })) } catch (e) { notify.failure(config.formTitle, e) }
+      }
       goToList()
     } catch (e) {
       setFormError(errorMessage(e))
@@ -160,8 +167,8 @@ function ReligiousPersonForm({ kind, id }: { kind: ReligiousKind; id: number | u
           <FormationCard control={control} options={options.data} canWrite={access.canWrite} pageTitle={config.formTitle} />
         </FormSection>
 
-        <FormSection id="sectionNotes" title="Notes">
-          <FormTextarea control={control} id="txtaNotes" name="notes" label="Notes" placeholder="Enter notes" rows={4} maxLength={RELIGIOUS_FIELD_LIMITS.notes} />
+        <FormSection id="sectionNotes" title="Tags">
+          <FormTextarea control={control} id="txtaNotes" name="notes" label="Tags" placeholder="Enter tags" rows={4} maxLength={RELIGIOUS_FIELD_LIMITS.notes} />
         </FormSection>
 
         <FormSection id="sectionAccessSecurity" title="Access And Security">
@@ -174,9 +181,24 @@ function ReligiousPersonForm({ kind, id }: { kind: ReligiousKind; id: number | u
                 <FormTextField control={control} id="txtConfirmPassword" name="confirmPassword" label="Confirm Password" type="password" required={!isEdit} placeholder="Enter confirm password" maxLength={RELIGIOUS_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
               </FormGrid>
               <FormSwitch fieldAligned control={control} id="chkAccountActive" name="isActive" label="Account Active" description="A disabled account cannot sign in." />
+              <Show when={isEdit}>
               <FormSwitch fieldAligned control={control} id="chkAccountLocked" name="isLocked" label="Locked Out Of Account" description="A locked account cannot sign in until it is unlocked." />
+              </Show>
             </Show>
           </Stack>
+        </FormSection>
+
+        <FormSection id="sectionPhoto" title="Photo" description="A PNG or JPEG file of at most 1 MB; a new person's photo is uploaded after the first save.">
+          <PhotoCard
+            kind={kind}
+            id={id}
+            name={joinFilled([firstName, lastName], ' ')}
+            pending={pendingPhoto}
+            onPendingChange={setPendingPhoto}
+            hasPhoto={existing.data?.person.hasPhoto === true}
+            canWrite={access.canWrite}
+            pageTitle={config.formTitle}
+          />
         </FormSection>
 
         <FormActions variant="inline">
@@ -186,18 +208,6 @@ function ReligiousPersonForm({ kind, id }: { kind: ReligiousKind; id: number | u
           <Button startIcon={<Icon as={X} />} id="btnCancelPerson" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
       </Form>
-      <Show when={isEdit && existing.data}>
-        <FormSection id="sectionPhoto" title="Photo">
-          <PhotoCard
-            kind={kind}
-            id={id ?? 0}
-            name={joinFilled([firstName, lastName], ' ')}
-            hasPhoto={existing.data?.person.hasPhoto === true}
-            canWrite={access.canWrite}
-            pageTitle={config.formTitle}
-          />
-        </FormSection>
-      </Show>
     </Stack>
   )
   //#endregion

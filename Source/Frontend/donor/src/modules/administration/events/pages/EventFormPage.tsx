@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Save, X, CalendarDays, HandCoins, ListChecks } from '@app/components/icons/fontAwesome'
+import { Save, X, CalendarDays, HandCoins, Images, ListChecks } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
@@ -8,7 +8,7 @@ import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormGrid, FormRequiredNote, FormSection } from '@app/components/form'
 import { FormSelect, FormSwitch, FormTextField, FormTextarea } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, Icon, PageSpinner, PrimaryCard } from '@app/components/ui'
+import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { todayIsoDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -22,7 +22,8 @@ import { EventItemsTable } from './partials/EventItemsTable'
 /**
  * Edit an event (`/events/edit`, the id in `location.state`; legacy EMS event editor): the details, the status, the fund-raising switch with its
  * target amount, the global-share switch and the items, saved together (the item list is sent whole), and the images. Events are added in the
- * Event app, so this app has no add page (review 2026-12-01).
+ * Event app, so this app has no add page (review 2026-12-01). The images are the last section of the same panel, above the Save bar (owner request
+ * 2026-12-04), but they are not part of the save: each image is uploaded or deleted at once through its own request.
  */
 export default function EventFormPage() {
   //#region Hooks
@@ -116,6 +117,10 @@ export default function EventFormPage() {
           <EventItemsTable control={control} canWrite={access.canWrite} />
         </FormSection>
 
+        <FormSection id="sectionEventImages" icon={<Icon as={Images} />} title="Event Images">
+          {event && <EventImagesSection eventId={event.eventId} images={event.images} canWrite={access.canWrite} pageTitle={pageTitle} />}
+        </FormSection>
+
         <FormActions>
           <Show when={access.canWrite}>
             <Button id="btnSaveEvent" type="submit" variant="primary" startIcon={<Icon as={Save} />} loading={isSubmitting}>Save</Button>
@@ -123,12 +128,6 @@ export default function EventFormPage() {
           <Button id="btnCancelEvent" variant="outline" startIcon={<Icon as={X} />} onClick={handleCancel}>Cancel</Button>
         </FormActions>
       </Form>
-
-      <Show when={event}>
-        <PrimaryCard title="Event Images">
-          {event && <EventImagesSection eventId={event.eventId} images={event.images} canWrite={access.canWrite} pageTitle={pageTitle} />}
-        </PrimaryCard>
-      </Show>
     </Stack>
   )
   //#endregion

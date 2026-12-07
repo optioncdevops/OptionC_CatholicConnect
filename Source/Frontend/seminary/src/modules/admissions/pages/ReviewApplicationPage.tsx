@@ -7,7 +7,8 @@ import { Alert, Badge, Button, Icon, PageSpinner, PrimaryCard, SecondaryCard, To
 import { formatDate, formatDateTimeMedium } from '@app/utilities/dateFormat'
 import { intToText } from '@app/utilities/valueConvert'
 import { useApplication } from '../hooks/useAdmissions'
-import { ADMISSIONS_PATHS, STATUS_TONE } from '../utils/admissionsUtils'
+import { ADMISSIONS_PATHS, asksOtherStage, isSentFromSponsor, pathLabel, sponsorTypeLabel, stageLabel, statusLabel, statusTone } from '../utils/admissionsUtils'
+import { APPLICATION_STATUS } from '../validators/Admissions.validator'
 import { ChecklistCard } from './partials/ChecklistCard'
 import { AcceptModal, ReturnModal } from './partials/DecisionModals'
 
@@ -20,7 +21,7 @@ const PAGE_TITLE = 'Review Application'
 export default function ReviewApplicationPage() {
   //#region Hooks
   const id = (useLocation().state as { id?: number } | null)?.id
-  const { data: application, isLoading, error } = useApplication(id)
+  const { data: detail, isLoading, error } = useApplication(id)
   //#endregion
 
   //#region States
@@ -31,13 +32,16 @@ export default function ReviewApplicationPage() {
   //#region Render
   if (!id) return <Navigate to={ADMISSIONS_PATHS.list} replace />
   if (isLoading) return <PageSpinner />
-  const closed = application?.status === 'Accepted' || application?.status === 'Returned'
-  const ready = application?.status === 'Ready'
+  const application = detail?.application
+  const applicant = application ? [application.firstName, application.middleName, application.lastName].filter((part) => part && part.trim() !== '').join(' ') : ''
+  const closed = application?.status === APPLICATION_STATUS.accepted || application?.status === APPLICATION_STATUS.returned
+  const ready = application?.status === APPLICATION_STATUS.ready
+  const address = application ? [application.addressLine, application.city, application.stateName, application.zipCode, application.countryName].filter((part) => part && part.trim() !== '').join(', ') : ''
   return (
     <Stack gap={5}>
       <PageHeader
         id="txtPageTitle"
-        title={application ? `${PAGE_TITLE} · ${application.applicant}` : PAGE_TITLE}
+        title={application ? `${PAGE_TITLE} · ${applicant}` : PAGE_TITLE}
         breadcrumbs={[{ label: 'Admissions', to: ADMISSIONS_PATHS.list }, { label: PAGE_TITLE }]}
         actions={application ? (
           <Show when={application.canDecide} fallback={<Badge tone="neutral">View Only · Accept And Return Need Formation Decisions</Badge>}>
@@ -53,21 +57,24 @@ export default function ReviewApplicationPage() {
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
-      {application ? (
+      {detail && application ? (
         <>
           <IdentityCard
             id="cardApplicant"
-            title={application.applicant}
-            subtitle={`${application.code} · ${application.source === 'Sent From Sponsor' ? `Sent From ${application.sponsorName}, Papers Included` : 'Paper Application'}`}
+            title={applicant}
+            subtitle={`${application.applicationNumber} · ${isSentFromSponsor(application.source) ? `Sent From ${application.sentByName ?? application.sponsorName ?? ''}, Papers Included` : 'Paper Application'}`}
             icon={<Icon as={UserPlus} size="lg" />}
-            facts={[{ label: 'Sponsor', value: `${application.sponsorName} (${application.sponsorType})` }, { label: 'Path', value: application.path }, { label: 'Start Year', value: application.startYear }]}
-            aside={<Badge tone={STATUS_TONE[application.status]} dot>{application.status}</Badge>}
+            facts={[
+              { label: 'Sponsor', value: `${application.sponsorName ?? ''} (${sponsorTypeLabel(application.sponsorType)})` }, { label: 'Path', value: pathLabel(application.path) },
+              { label: 'Start Year', value: application.startYear },
+            ]}
+            aside={<Badge tone={statusTone(application.status)} dot>{statusLabel(application.status)}</Badge>}
           />
-          <Show when={application.status === 'Returned'}>
+          <Show when={application.status === APPLICATION_STATUS.returned}>
             <Alert tone="danger" title="Returned To Sponsor">{application.returnReason}</Alert>
           </Show>
-          <Show when={application.status === 'Accepted'}>
-            <Alert tone="success" title="Accepted">He is now a seminarian of this seminary (Seminarians, Phase 4). The sponsor was notified.</Alert>
+          <Show when={application.status === APPLICATION_STATUS.accepted}>
+            <Alert tone="success" title="Accepted">He is now a seminarian of this seminary. The sponsor was notified.</Alert>
           </Show>
           <Grid cols="2-1">
             <Stack gap={4}>
@@ -76,43 +83,42 @@ export default function ReviewApplicationPage() {
                   <Grid cols={3}>
                     <Fact id="txtDateOfBirth" label="Date Of Birth" value={`${formatDate(application.dateOfBirth)} (Age ${intToText(application.age)})`} />
                     <Fact id="txtEmail" label="Email" value={application.email} />
-                    <Fact id="txtPhone" label="Phone" value={application.phone} />
-                    <Fact id="txtAddress" label="Address" value={`${application.address}, ${application.city}, ${application.state}`} />
-                    <Fact id="txtParish" label="Home Parish" value={application.parish} />
-                    <Fact id="txtReceivedOn" label="Received Date" value={formatDate(application.receivedOn)} />
+                    <Fact id="txtPhone" label="Phone" value={application.mobile} />
+                    <Fact id="txtAddress" label="Address" value={address} />
+                    <Fact id="txtParish" label="Home Parish" value={application.homeParish} />
+                    <Fact id="txtReceivedOn" label="Received Date" value={formatDate(application.applicationDate)} />
                     <Fact id="txtSponsorContact" label="Sponsor Contact" value={application.sponsorContact} />
-                    <Fact id="txtApprovalAuthority" label="Sponsor Approval Authority" value={application.approvalAuthority} />
                   </Grid>
-                  <Show when={application.guardian}>
+                  <Show when={application.guardianName}>
                     <SecondaryCard id="cardGuardian" title="Parent Or Guardian" description="Under 18: Safe Environment applies." actions={<Badge tone="warning">Minor</Badge>}>
                       <Grid cols={3}>
-                        <Fact id="txtGuardianName" label="Name" value={application.guardian?.name} />
-                        <Fact id="txtGuardianEmail" label="Email" value={application.guardian?.email} />
-                        <Fact id="txtGuardianPhone" label="Phone" value={application.guardian?.phone} />
+                        <Fact id="txtGuardianName" label="Name" value={application.guardianName} />
+                        <Fact id="txtGuardianEmail" label="Email" value={application.guardianEmail} />
+                        <Fact id="txtGuardianPhone" label="Phone" value={application.guardianPhone} />
                       </Grid>
                     </SecondaryCard>
                   </Show>
                   <SecondaryCard id="cardEducation" title="Education History">
                     <Stack gap={1}>
-                      {application.education.map((row) => <Text key={`${row.school}${row.years}`}>{row.school} · {row.program} · {row.years}</Text>)}
+                      {application.education.map((row, index) => <Text key={`${row.school}${String(index)}`}>{[row.school, row.program, row.years].filter(Boolean).join(' · ')}</Text>)}
                     </Stack>
                   </SecondaryCard>
                   <Show when={application.priorFormation}>
-                    <SecondaryCard id="cardPriorFormation" title="Prior Formation" actions={application.startingStageOther ? <Badge tone="info">Asks To Start In Another Stage</Badge> : undefined}>
+                    <SecondaryCard id="cardPriorFormation" title="Prior Formation" actions={asksOtherStage(application) ? <Badge tone="info">Asks To Start In {stageLabel(application.intendedStageId)}</Badge> : undefined}>
                       <Stack gap={1}>
                         <Text>{application.priorFormation}</Text>
-                        <Show when={application.startingStageOther}><Text size="xs" tone="muted">Reason: {application.startingStageReason}</Text></Show>
+                        <Show when={asksOtherStage(application)}><Text size="xs" tone="muted">Reason: {application.startStageReason}</Text></Show>
                       </Stack>
                     </SecondaryCard>
                   </Show>
                 </Stack>
               </PrimaryCard>
-              <ChecklistCard application={application} />
+              <ChecklistCard detail={detail} />
             </Stack>
             <PrimaryCard id="cardActivity" title="Activity" actions={<Icon as={History} />}>
               <Stack gap={3}>
-                {[...application.activity].reverse().map((entry) => (
-                  <Stack key={`${entry.at}${entry.text}`} gap={0}>
+                {detail.activity.map((entry) => (
+                  <Stack key={`${entry.at}${entry.text ?? ''}`} gap={0}>
                     <Text>{entry.text}</Text>
                     <Text size="xs" tone="muted">{entry.by} · {formatDateTimeMedium(entry.at)}</Text>
                   </Stack>

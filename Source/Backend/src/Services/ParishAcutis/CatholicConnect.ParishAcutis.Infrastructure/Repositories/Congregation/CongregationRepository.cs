@@ -142,7 +142,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Repositories.Congregation
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.One, DbType.Int32);
             parameters.Add(Params.Common.CongregationType, input.CongregationType, DbType.Byte);
             parameters.Add(Params.Common.Name, input.Name, DbType.String, size: CongregationLimits.NameMaxLength);
-            parameters.Add(Params.Congregation.Abbreviation, input.Abbreviation, DbType.String, size: CongregationLimits.AbbreviationMaxLength);
+            parameters.Add(Params.Common.Abbreviation, input.Abbreviation, DbType.String, size: CongregationLimits.AbbreviationMaxLength);
             parameters.Add(Params.Congregation.CanonicalRight, input.CanonicalRight, DbType.Byte);
             parameters.Add(Params.Congregation.InstituteForm, input.InstituteForm, DbType.Byte);
             parameters.Add(Params.Congregation.IsClerical, input.IsClerical, DbType.Boolean);
@@ -187,7 +187,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Repositories.Congregation
             parameters.Add(Params.Common.Id, input.Id, DbType.Int32);
             parameters.Add(Params.Common.CongregationType, input.CongregationType, DbType.Byte);
             parameters.Add(Params.Common.Name, input.Name, DbType.String, size: CongregationLimits.NameMaxLength);
-            parameters.Add(Params.Congregation.Abbreviation, input.Abbreviation, DbType.String, size: CongregationLimits.AbbreviationMaxLength);
+            parameters.Add(Params.Common.Abbreviation, input.Abbreviation, DbType.String, size: CongregationLimits.AbbreviationMaxLength);
             parameters.Add(Params.Congregation.CanonicalRight, input.CanonicalRight, DbType.Byte);
             parameters.Add(Params.Congregation.InstituteForm, input.InstituteForm, DbType.Byte);
             parameters.Add(Params.Congregation.IsClerical, input.IsClerical, DbType.Boolean);

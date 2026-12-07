@@ -44,6 +44,7 @@ Created by the logger at startup when `AuditLogDB` is reachable (not yet verifie
 
 ## 5. Open items
 
+- **Seminaries (2026-11-30, Seminary Portal owner side; inventory row in `objects.md`):** `626_Diocese_ModuleFeature_Seminaries.sql` (menu row 74 and the Admin rights in every live diocese and in `ParishAcutis.DioceseDefaultRight`; owner approved) is **applied** to the development database (2026-12-01, with the Seminary scripts 612 to 635, run twice, clean); the page calls `Seminary.usp_OwnerSeminary_Manage` of script 625 (`../Seminary/database.md`), not a procedure of this schema.
 - The tables of the later phases (settings screen, imports, members, ministries, administration, reports) are designed with each phase; the checklist is `Doc/Migration/DiocesePortal/MAPPING.md`.
 - Pilot, Staging and Live have not received the scripts yet.
 - The members of a ministry body are diocese accounts only; `dbo.ReligiousPerson` (branch `origin/rea_diocese`) is not in this branch's scripts, so a `ReligiousPersonId` column and the person-type rule wait for the merge.

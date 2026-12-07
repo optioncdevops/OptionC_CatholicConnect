@@ -146,6 +146,8 @@ import {
   faThumbsDown,
   faThumbsUp,
   faTicket,
+  faToggleOff,
+  faToggleOn,
   faTrashCan,
   faTriangleExclamation,
   faUnderline,
@@ -388,6 +390,8 @@ export const ThumbsDown = make(faThumbsDown, 'ThumbsDown')
 export const ThumbsUp = make(faThumbsUp, 'ThumbsUp')
 export const Ticket = make(faTicket, 'Ticket')
 export const TicketCheck = make(faTicket, 'TicketCheck')
+export const ToggleOff = make(faToggleOff, 'ToggleOff')
+export const ToggleOn = make(faToggleOn, 'ToggleOn')
 export const Trash2 = make(faTrashCan, 'Trash2')
 export const TrendingDown = make(faArrowTrendDown, 'TrendingDown')
 export const TrendingUp = make(faArrowTrendUp, 'TrendingUp')

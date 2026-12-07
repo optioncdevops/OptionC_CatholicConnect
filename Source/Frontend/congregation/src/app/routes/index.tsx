@@ -10,6 +10,7 @@ import { houseRoutes } from '@modules/congregation/houses'
 import { memberRoutes } from '@modules/congregation/members'
 import { parishRoutes } from '@modules/congregation/parishes'
 import { profileRoutes } from '@modules/profile'
+import { seminaryRoutes } from '@modules/seminaries'
 import { userRoutes } from '@modules/users'
 import { workRoutes } from '@modules/congregation/works'
 
@@ -30,6 +31,7 @@ export const router = createBrowserRouter([
           ...memberRoutes,
           ...workRoutes,
           ...parishRoutes,
+          ...seminaryRoutes,
           ...userRoutes,
           ...profileRoutes,
           { path: '*', element: <NotFoundPage /> },

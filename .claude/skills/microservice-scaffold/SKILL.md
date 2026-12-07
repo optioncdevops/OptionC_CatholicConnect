@@ -43,8 +43,9 @@ Keep this table current: add a row whenever a service is scaffolded and remove i
 | `Congregation` | **5087** | `/congregation` | `Congregation` |
 | `Report` (in `src/Report/` and `tests/Report/`, not `src/Services/`: owner decision; no frontend app; DevExpress Reporting) | **5088** | `/report` | `Report` |
 | `AIAssistant` (no frontend app: owner decision 2026-12-07; its pages go into `parish-acutis`, `diocese` and `parish`; database `optionccom_parish`) | **5082** | `/ai-assistant` | `AIAssistant` |
+| `Seminary` (the Seminary Portal; frontend app `seminary`, dev port 5189) | **5089** | `/seminary` | `Seminary` |
 
-The next free port is `5089`. Browsers refuse some ports (`ERR_UNSAFE_PORT`, for example 5060, 5061, 6000, 6665 to 6669, 10080); check a new port is not on that list. Every API host has an `http` and an `https` launch profile on the same port number and a profile lists **one** scheme only (a profile listing the same port for http and https fails with "address already in use"). The gateway reaches services over `http` in Pilot, Staging and Live; its Development upstreams are `https` for 5081 to 5088.
+The next free port is `5090`. Browsers refuse some ports (`ERR_UNSAFE_PORT`, for example 5060, 5061, 6000, 6665 to 6669, 10080); check a new port is not on that list. Every API host has an `http` and an `https` launch profile on the same port number and a profile lists **one** scheme only (a profile listing the same port for http and https fails with "address already in use"). The gateway reaches services over `http` in Pilot, Staging and Live; its Development upstreams are `https` for 5081 to 5089.
 
 ### The first feature is named after the service
 
