@@ -33,7 +33,7 @@ export default function SpeakerSponsorPage() {
       ) : (
         <EventBand id="txtSpeakerSponsorEventName" eventId={eventId} name={undefined}>
           {sections.isPending && <PageSpinner />}
-          {!sections.isPending && sections.paths.length === 0 && <Alert tone="info" title={PAGE_TITLE}>Speakers & Sponsors Are Switched Off For This Event In Event Settings.</Alert>}
+          {!sections.isPending && sections.paths.length === 0 && <Alert tone="info" title={PAGE_TITLE}>Speakers & sponsors are switched off for this event in Event Settings.</Alert>}
           {!sections.isPending && sections.paths.includes('/speakers') && <SpeakersPanel eventId={eventId} pageTitle={PAGE_TITLE} />}
           {!sections.isPending && sections.paths.includes('/sponsors') && <SponsorsPanel eventId={eventId} pageTitle={PAGE_TITLE} />}
         </EventBand>

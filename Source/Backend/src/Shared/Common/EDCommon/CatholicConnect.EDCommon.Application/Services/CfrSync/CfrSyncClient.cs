@@ -14,6 +14,24 @@ namespace CatholicConnect.EDCommon.Application.Services.CfrSync
         public bool IsConfigured => options.Value.IsConfigured;
 
         /// <summary>
+        /// Tells whether the CFR.Sync base URL and the client of one product are configured.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Check only the products an organisation has enabled before a push.
+        /// Request Flow: CfrSyncService -> CfrSyncClient.IsConfiguredFor().
+        /// Validation Details: None.
+        /// Business Logic: Reads EDCfrSyncSetting.IsConfiguredFor().
+        /// Service Interaction: None.
+        /// Response Details: True when the base URL, the client id and the client secret of the product are set.
+        /// </remarks>
+        /// <param name="product">The CFR product.</param>
+        /// <returns>True when the product can be pushed to.</returns>
+        public bool IsConfiguredFor(EDApp product)
+        {
+            return options.Value.IsConfiguredFor(product);
+        }
+
+        /// <summary>
         /// Sends one authenticated JSON request to CFR.Sync.
         /// </summary>
         /// <remarks>

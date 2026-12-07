@@ -147,6 +147,7 @@ global using Swashbuckle.AspNetCore.Annotations;
 global using Swashbuckle.AspNetCore.SwaggerGen;
 
 // The EDCommon CFR sync of the Donor and Event organisations (OrganizationCfrSyncController): aliases, because its namespaces hold type names this service also has
+global using EdApp = CatholicConnect.EDCommon.Application.Constants.EDApp;
 global using EdCfrSyncSetting = CatholicConnect.EDCommon.Application.Constants.EDCfrSyncSetting;
 global using EdCfrEnableDTO = CatholicConnect.EDCommon.Infrastructure.Models.Input.CfrSync.CfrEnableDTO;
 global using EdCfrOrganizationDTO = CatholicConnect.EDCommon.Infrastructure.Models.Input.CfrSync.CfrOrganizationDTO;

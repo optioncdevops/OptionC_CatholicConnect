@@ -44,7 +44,7 @@ namespace CatholicConnect.EDCommon.Application.Services.CfrSync
                     }
                     else
                     {
-                        bool adminSynced = CfrSyncConstants.Products.All(product => overview.Audit.Any(row => row.EntityType == CfrSyncConstants.UserEntity && row.ProductId == (int)product && row.Success));
+                        bool adminSynced = overview.GetEnabledProducts().All(product => overview.Audit.Any(row => row.EntityType == CfrSyncConstants.UserEntity && row.ProductId == product && row.Success));
                         overview.Status = overview.FailedCount > 0
                             ? CfrSyncConstants.FailedStatus
                             : (overview.HasBeenMigrated && (adminSynced || !overview.HasPrimaryAdmin) ? CfrSyncConstants.SuccessStatus : CfrSyncConstants.NotSyncedStatus);
@@ -144,7 +144,7 @@ namespace CatholicConnect.EDCommon.Application.Services.CfrSync
                     result.StatusCode = ErrorCodes.UnprocessableEntity;
                     result.StatusMessage = EDCommonMessages.CfrSyncNotEnabled;
                 }
-                else if (!cfrSyncClient.IsConfigured)
+                else if (overview.GetEnabledProducts().Any(product => !cfrSyncClient.IsConfiguredFor((EDApp)product)))
                 {
                     result.StatusCode = ErrorCodes.PreconditionFailed;
                     result.StatusMessage = EDCommonMessages.CfrSyncNotConfigured;
@@ -192,16 +192,17 @@ namespace CatholicConnect.EDCommon.Application.Services.CfrSync
                     return result;
                 }
 
-                if (!cfrSyncClient.IsConfigured)
+                var overview = await repository.GetCfrSyncStatusAsync(organizationId);
+                List<int> products = overview is null ? [] : [.. overview.GetEnabledProducts().Where(overview.IsProductMigrated)];
+                if (products.Count == 0)
                 {
-                    AppLogger.LogWarning(logger, null, EDCommonLogMessages.SyncSavedCfrUserNotConfigured, userId, organizationId);
+                    AppLogger.LogInformation(logger, null, EDCommonLogMessages.SyncSavedCfrUserOrganizationNotMigrated, userId, organizationId);
                     return result;
                 }
 
-                var overview = await repository.GetCfrSyncStatusAsync(organizationId);
-                if (overview is null || !overview.HasBeenMigrated)
+                if (products.Any(product => !cfrSyncClient.IsConfiguredFor((EDApp)product)))
                 {
-                    AppLogger.LogInformation(logger, null, EDCommonLogMessages.SyncSavedCfrUserOrganizationNotMigrated, userId, organizationId);
+                    AppLogger.LogWarning(logger, null, EDCommonLogMessages.SyncSavedCfrUserNotConfigured, userId, organizationId);
                     return result;
                 }
 
@@ -213,6 +214,7 @@ namespace CatholicConnect.EDCommon.Application.Services.CfrSync
                     return result;
                 }
 
+                user.Products = products;
                 var pushed = await pushService.PushUserAsync(user, Guid.NewGuid());
                 if (!pushed.Success)
                 {
@@ -236,7 +238,7 @@ namespace CatholicConnect.EDCommon.Application.Services.CfrSync
         /// Purpose: The one push shared by Enable CFR and Sync Users.
         /// Request Flow: CfrSyncService.UpdateCfrEnabledAsync() or RunCfrSyncAsync() -> CfrSyncService.SyncOrganizationAsync() -> ICfrPushService.
         /// Validation Details: CFR.Sync must be configured and the organisation must exist (the callers check both).
-        /// Business Logic: The organisation first (sent to both CFR products; skipped when both already accepted it); the users only when the organisation is synced: the primary administrator when PrimaryOnly is set, the named users when UserIds is given, else the eligible users not synced yet (one batch). A refused row or a failed request is recorded and returned, never thrown.
+        /// Business Logic: Only the products enabled for the organisation (script Optionccom_ed/080) are sent to. The organisation first, to each enabled product that has not accepted it yet (skipped when all have); the users only when the organisation is synced: the primary administrator when PrimaryOnly is set (to the enabled products it is not synced to), the named users when UserIds is given (to every enabled product), else the eligible users not synced yet, each to the enabled products it is not synced to (one batch). No enabled product ends with the CfrSyncNotEnabled warning. A refused row or a failed request is recorded and returned, never thrown.
         /// Repository Interaction: Calls ICfrSyncRepository.GetCfrSyncStatusAsync() and GetCfrSyncSourceAsync().
         /// Response Details: The run result.
         /// </remarks>
@@ -253,7 +255,15 @@ namespace CatholicConnect.EDCommon.Application.Services.CfrSync
                 return run;
             }
 
-            bool organizationSynced = overview.HasBeenMigrated;
+            var enabled = overview.GetEnabledProducts();
+            if (enabled.Count == 0)
+            {
+                run.Warnings.Add(EDCommonMessages.CfrSyncNotEnabled);
+                return run;
+            }
+
+            var pending = enabled.Where(product => !overview.IsProductMigrated(product)).ToList();
+            bool organizationSynced = pending.Count == 0;
             if (organizationSynced)
             {
                 run.SkippedAlreadySynced++;
@@ -267,6 +277,7 @@ namespace CatholicConnect.EDCommon.Application.Services.CfrSync
                     return run;
                 }
 
+                organizationSource.Organization.Products = pending;
                 var organizationRow = await pushService.PushOrganizationAsync(organizationSource.Organization, overview.AdminName, run.RunId);
                 run.Rows.Add(organizationRow);
                 organizationSynced = organizationRow.Success;
@@ -289,6 +300,7 @@ namespace CatholicConnect.EDCommon.Application.Services.CfrSync
                     }
                     else
                     {
+                        chosen.Users[0].Products = enabled;
                         run.Rows.Add(await pushService.PushUserAsync(chosen.Users[0], run.RunId));
                     }
                 }
@@ -300,7 +312,7 @@ namespace CatholicConnect.EDCommon.Application.Services.CfrSync
             }
             else
             {
-                bool primaryAdminSynced = CfrSyncConstants.Products.All(product => overview.Audit.Any(row => row.EntityType == CfrSyncConstants.UserEntity && row.ProductId == (int)product && row.Success));
+                bool primaryAdminSynced = enabled.All(product => overview.Audit.Any(row => row.EntityType == CfrSyncConstants.UserEntity && row.ProductId == product && row.Success));
                 if (input.PrimaryOnly && primaryAdminSynced)
                 {
                     run.SkippedAlreadySynced++;
@@ -310,7 +322,11 @@ namespace CatholicConnect.EDCommon.Application.Services.CfrSync
                     var source = await repository.GetCfrSyncSourceAsync(new CfrSourceQueryDTO { OrganizationId = input.OrganizationId, PrimaryOnly = input.PrimaryOnly, BatchSize = input.PrimaryOnly ? 1 : CfrSyncConstants.SyncBatchSize });
                     foreach (var user in source.Users)
                     {
-                        run.Rows.Add(await pushService.PushUserAsync(user, run.RunId));
+                        user.Products = [.. enabled.Where(product => !(product == (int)EDApp.Event ? user.EventSynced : user.DonorSynced))];
+                        if (user.Products.Count > 0)
+                        {
+                            run.Rows.Add(await pushService.PushUserAsync(user, run.RunId));
+                        }
                     }
                 }
             }
@@ -329,13 +345,13 @@ namespace CatholicConnect.EDCommon.Application.Services.CfrSync
         #region PUT Methods
 
         /// <summary>
-        /// Turns Enable CFR on or off; turning it on sends the organisation and its primary administrator to CFR.Sync.
+        /// Turns Enable CFR on or off for one product (Event or Donor, both when CfrEnableDTO.ProductId is null); turning it on sends the organisation and its primary administrator to CFR.Sync, only to the products that have not accepted them yet.
         /// </summary>
         /// <remarks>
         /// Purpose: The Enable CFR switch of the CFR Sync tab.
         /// Request Flow: CfrSyncController.UpdateCfrEnabled() -> CfrSyncService.UpdateCfrEnabledAsync() -> ICfrSyncRepository.UpdateCfrEnabledAsync() and CfrSyncService.SyncOrganizationAsync().
-        /// Validation Details: CfrEnableDTOValidator ran before the action; the request must carry a user; turning it on needs a primary administrator (422) and a configured CFR.Sync (412); nothing is saved when either is missing.
-        /// Business Logic: The save is kept when the push fails: the answer is 422 "Saved, but the CFR sync did not complete. Use retry." Turning it off is ignored once the organisation is migrated.
+        /// Validation Details: CfrEnableDTOValidator ran before the action; the request must carry a user; turning it on needs a primary administrator (422) and a configured client for the chosen product (412); nothing is saved when either is missing.
+        /// Business Logic: The save is kept when the push fails: the answer is 422 "Saved, but the CFR sync did not complete. Use retry." Turning a product off is ignored once that product accepted the organisation.
         /// Repository Interaction: Calls ICfrSyncRepository.GetCfrSyncStatusAsync() and UpdateCfrEnabledAsync().
         /// Response Details: Success with "Updated successfully." (off) or "Synced with CFR successfully." (on); UnAuthorized; NotFound; PreconditionFailed; UnprocessableEntity; InternalServerError (logged).
         /// </remarks>
@@ -363,7 +379,17 @@ namespace CatholicConnect.EDCommon.Application.Services.CfrSync
                     result.StatusCode = ErrorCodes.UnprocessableEntity;
                     result.StatusMessage = EDCommonMessages.CfrSyncAdminRequired;
                 }
-                else if (input.IsEnabled && !cfrSyncClient.IsConfigured)
+                else if (input.IsEnabled && (input.ProductId is null || input.ProductId == CfrSyncLimits.EventProductId) && !overview.HasEventAccess)
+                {
+                    result.StatusCode = ErrorCodes.UnprocessableEntity;
+                    result.StatusMessage = EDCommonMessages.CfrSyncEventAccessRequired;
+                }
+                else if (input.IsEnabled && (input.ProductId is null || input.ProductId == CfrSyncLimits.DonorProductId) && !overview.HasDonorAccess)
+                {
+                    result.StatusCode = ErrorCodes.UnprocessableEntity;
+                    result.StatusMessage = EDCommonMessages.CfrSyncDonorAccessRequired;
+                }
+                else if (input.IsEnabled && (input.ProductId is null ? CfrSyncConstants.Products.Any(product => !cfrSyncClient.IsConfiguredFor(product)) : !cfrSyncClient.IsConfiguredFor((EDApp)input.ProductId.Value)))
                 {
                     result.StatusCode = ErrorCodes.PreconditionFailed;
                     result.StatusMessage = EDCommonMessages.CfrSyncNotConfigured;

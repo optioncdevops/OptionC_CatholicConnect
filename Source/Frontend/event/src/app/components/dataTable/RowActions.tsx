@@ -9,7 +9,7 @@ const DEFAULT_MAX_DIRECT_ACTIONS = 4
 
 /** An action of a row: a menu item that may also say why it is disabled (shown as a tooltip and read as part of the button name). */
 export interface RowActionItem extends MenuItemDef {
-  /** Why the action cannot be used on this row ("A System Item Cannot Be Deleted."). Only meaningful with `disabled`. */
+  /** Why the action cannot be used on this row ("A system item cannot be deleted."). Only meaningful with `disabled`. */
   disabledReason?: string
 }
 

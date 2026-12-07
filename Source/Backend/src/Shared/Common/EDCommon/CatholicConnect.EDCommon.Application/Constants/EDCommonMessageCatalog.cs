@@ -18,6 +18,9 @@ namespace CatholicConnect.EDCommon.Application.Constants
         /// <summary>Validation: the status tab of the CFR sync list is not Success, Failed or Yet To Sync.</summary>
         public const string CfrSyncStatusInvalid = "Select a valid status.";
 
+        /// <summary>Validation: the product of Enable CFR is not Event (1) or Donor (2).</summary>
+        public const string CfrSyncProductInvalid = "Select a valid product.";
+
         /// <summary>Validation: a user of the Sync Users request is not a positive id, or there are too many.</summary>
         public const string CfrSyncUsersInvalid = "Select between 1 and 50 valid users.";
 
@@ -26,6 +29,12 @@ namespace CatholicConnect.EDCommon.Application.Constants
 
         /// <summary>The organisation has no staff account with an e-mail address, so it cannot be pushed to CFR.</summary>
         public const string CfrSyncAdminRequired = "An admin account with an email address is required before CFR sync can be enabled.";
+
+        /// <summary>Event CFR was switched on for an organisation without Event access.</summary>
+        public const string CfrSyncEventAccessRequired = "Turn on Event access for this organization before enabling Event CFR.";
+
+        /// <summary>Donor CFR was switched on for an organisation without DMS access.</summary>
+        public const string CfrSyncDonorAccessRequired = "Turn on DMS access for this organization before enabling Donor CFR.";
 
         /// <summary>A sync run was asked for while Enable CFR is off.</summary>
         public const string CfrSyncNotEnabled = "Enable CFR before running the sync.";

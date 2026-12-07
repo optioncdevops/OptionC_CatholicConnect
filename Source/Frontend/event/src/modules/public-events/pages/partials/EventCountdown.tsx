@@ -33,10 +33,10 @@ export function EventCountdown({ event }: EventCountdownProps) {
   return (
     <>
       <Show when={event.isCompleted}>
-        <HeroNote id="txtEventEnded">This Event Has Ended.</HeroNote>
+        <HeroNote id="txtEventEnded">This event has ended.</HeroNote>
       </Show>
       <Show when={running && started}>
-        <HeroNote id="txtEventStarted">This Event Has Started.</HeroNote>
+        <HeroNote id="txtEventStarted">This event has started.</HeroNote>
       </Show>
       <Show when={running && !started}>
         <Row gap={3} wrap>
