@@ -166,6 +166,9 @@ export interface EventFormValues {
   contactEmail: string
   contactPhone: string
   status: string
+  /** The id of a saved event, shown read only on an edit; empty on an add. */
+  eventId: string
+  /** Optional for a draft. */
   publishAt: string
   expiresAt: string
   isFeatured: boolean
