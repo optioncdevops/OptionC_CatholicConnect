@@ -1,6 +1,6 @@
 # Catholic Connect
 
-A .NET 10 microservice backend (`Source/Backend`: a YARP gateway and eight services - ParishAcutis, EventAcutis, Diocese, Parish, Event, Donor, Congregation, Seminary - using Dapper, stored procedures and SQL Server; what each service has built so far is in `.claude/phases/{S}/PHASES.md`) and a React frontend, one app per API (`Source/Frontend/{kebab}`: Vite, TypeScript, Tailwind 4, TanStack Query and Table). SQL lives in `Source/Database`, documents in `Doc`, everything for Claude Code in `.claude`. This is the only `CLAUDE.md`; there is none in a sub-folder.
+A .NET 10 microservice backend (`Source/Backend`: a YARP gateway and eight services - ParishAcutis, Diocese, Parish, Event, Donor, Congregation, Seminary, AIAssistant - using Dapper, stored procedures and SQL Server; what each service has built so far is in `.claude/phases/{S}/PHASES.md`) and a React frontend, one app per API (`Source/Frontend/{kebab}`: Vite, TypeScript, Tailwind 4, TanStack Query and Table). SQL lives in `Source/Database`, documents in `Doc`, everything for Claude Code in `.claude`. This is the only `CLAUDE.md`; there is none in a sub-folder.
 
 ## Layout
 
@@ -12,7 +12,7 @@ Doc/                 documents of the frontend and the backend (Doc/README.md is
 .claude/commands/    /new-endpoint, /new-db-change, /phase-close, /pre-release-check
 .claude/phases/      migration control files per service, markdown only ({S}/PHASES.md, phase-N/{PHASE,LOG,SUMMARY,TEST}.md)
 .claude/architecture/  knowledge base: the overall notes in `Platform/{backend,database,frontend}`, plus one folder per service ({S}/{backend,database,frontend}.md)
-Source/Frontend/     one React app per API ({parish-acutis,event-acutis,diocese,parish,event,donor,congregation,seminary}/), each with src/app shared and src/modules features
+Source/Frontend/     one React app per API ({parish-acutis,diocese,parish,event,donor,congregation,seminary}/), each with src/app shared and src/modules features
 Source/Backend/      CatholicConnect.slnx   src/{Gateway,Services/{S},Shared/{Core,Persistence,Unified,Common/{DPCommon,EDCommon}}}, tests
 Source/Database/     1.GoLiveScript/ (one-time, destructive)   2.Script/ (numbered {NNN}_{Schema}_{Topic}.sql, T-SQL, optionccom_parish)   Optionccom_ed/ (Donor only, own numbering, optionccom_ed)
 Source/Tests/        E2E/{S}/{phase}/*.ps1, Database/{S}/{phase}/*.sql, Performance/ (test assets that are not xUnit; the xUnit tests are in Source/Backend/tests)
@@ -30,7 +30,7 @@ scripts/             setup-graphify.ps1 (installs Graphify and builds the local 
 | Add or change a **table, column, index, stored procedure, function or seed row** | `.claude/skills/database-change/SKILL.md` (it names `Source/Database/README.md`, `.claude/architecture/Platform/database.md` and the service's `.claude/architecture/{S}/database.md`) |
 | Touch **sign-in, tokens, access checks, files, secrets, input handling or rich text**, or review a diff for security | `.claude/skills/security-review/SKILL.md` |
 | Work on **anything in a layer** (structure, settings, auth, data layer, open items) | `.claude/architecture/Platform/{backend,database,frontend}.md` (overall: gateway, shared projects, database rules, the React app) |
-| Work on **one service** (ParishAcutis, EventAcutis, Diocese, Parish, Event, Donor, Congregation, Seminary): its endpoints, tables, procedures, settings, frontend pages | `.claude/architecture/{S}/{backend,database,frontend}.md` first, then the `Platform` note it feeds. Their catalogues are companion files in the same folder, opened only when the task needs them: `endpoints.md`, `tests.md`, `features.md` (backend), `objects.md` (database), `pages.md` (frontend); Platform: `service-index.md`, `schema-index.md`, `api-usage.md` |
+| Work on **one service** (ParishAcutis, Diocese, Parish, Event, Donor, Congregation, Seminary, AIAssistant): its endpoints, tables, procedures, settings, frontend pages | `.claude/architecture/{S}/{backend,database,frontend}.md` first, then the `Platform` note it feeds. Their catalogues are companion files in the same folder, opened only when the task needs them: `endpoints.md`, `tests.md`, `features.md` (backend), `objects.md` (database), `pages.md` (frontend); Platform: `service-index.md`, `schema-index.md`, `api-usage.md` |
 | Look for a **document** (stack, commands, ports) | `Doc/README.md` |
 
 Read the skill before writing the first line and use it as the checklist; re-check it before declaring the work done. If a rule conflicts with an established pattern in the repo, mirror the existing code and tell the user about the conflict instead of silently picking one. Where a standard lists this repo's own decision (backend-api-standards section 19), that decision wins.
@@ -46,12 +46,12 @@ dotnet run --project src/Gateway/CatholicConnect.Gateway --launch-profile http  
 dotnet test CatholicConnect.slnx --filter "FullyQualifiedName~ClassOrTestName"      # one class or test: filter on its name
 
 # frontend (from Source/Frontend/{app}; each app is independent, there is no root package.json)
-npm run dev                  # Vite dev server (ports 5181-5187, seminary 5189)
+npm run dev                  # Vite dev server (ports 5181 and 5183-5187, seminary 5189)
 npm run check                # tsc -b + eslint --max-warnings 0 + vite build (the frontend has no tests: no vitest, no test files, no npm run test)
 npm run lint:fix             # eslint --fix
 ```
 
-`Source/Frontend/catholicconnect` and `SourceChurch/` are not part of the eight-app layout above; leave them alone unless asked. Exception inside the layout: `Source/Frontend/event-acutis` is the public participant portal of the **Event** API (it calls `/event`, has its own copy of the shared code and is outside the byte-identical set of rule F-15; the `EventAcutis` backend service is still an empty skeleton).
+`Source/Frontend/catholicconnect` and `SourceChurch/` are not part of the seven-app layout above; leave them alone unless asked. The public participant portal of the Event API (`event-acutis`) and the empty `EventAcutis` backend skeleton were removed on 2026-12-07 on the owner's instruction; the Event API endpoints the portal called still exist.
 
 ## Finding code (Graphify graph)
 
@@ -83,7 +83,7 @@ The graph holds no tests, documents, configuration or `Program.cs` wiring, shows
 - **User context:** when a feature needs the signed-in user (audit columns, role checks, scope), it uses `CatholicConnect.Unified/Models/UserContextData.cs` and processes the values from it; never a second current-user class and never user values from the request.
 - **Files:** `ApplicationFilePath:Doc_BasePath` is one common folder, the same in every service of an environment; each service keeps its files in its own portal folder under it, set in code (`AddFileHandlerSetup(configuration, FilePortalFolder.X)`, backend 0.18); no default and never the gateway's `wwwroot`.
 - **Queries are fast by design (backend 0.28):** every list is paged, sorted and searched in SQL (`PagedQueryDTO` in, `PagedResult<T>` out, total count in the same call), SARGable predicates, typed parameters, set-based code, indexes created with the table, the execution plan checked on realistic volume before a procedure is done.
-- **Database:** a table, column or stored procedure change is a numbered, re-runnable script in `Source/Database/2.Script/`, written with the code. Never edit an applied script. **SQL object rules (backend-api-standards 0.25):** an object (table, view, function, procedure) common to all services is created in `dbo`, any other object in the schema named after its service (`ParishAcutis`, `EventAcutis`, `Diocese`, `Parish`, `Event`, `Donor`, `Congregation`, `Seminary`); procedures are named `{Schema}.usp_{Feature}_Manage` (one per feature, selected by `@ActionId`) or `{Schema}.usp_{Feature}_{Purpose}`; the ActionId value is always a `DefaultNumber` member (`CatholicConnect.Unified.Enums`), never a literal.
+- **Database:** a table, column or stored procedure change is a numbered, re-runnable script in `Source/Database/2.Script/`, written with the code. Never edit an applied script. **SQL object rules (backend-api-standards 0.25):** an object (table, view, function, procedure) common to all services is created in `dbo`, any other object in the schema named after its service (`ParishAcutis`, `Diocese`, `Parish`, `Event`, `Donor`, `Congregation`, `Seminary`, `AIAssistant`; the `EventAcutis` schema exists in the database from script 001 and has no service now); procedures are named `{Schema}.usp_{Feature}_Manage` (one per feature, selected by `@ActionId`) or `{Schema}.usp_{Feature}_{Purpose}`; the ActionId value is always a `DefaultNumber` member (`CatholicConnect.Unified.Enums`), never a literal.
 - **XML comments on every member, never `/// <inheritdoc />`** (anywhere: API, Application, Infrastructure, shared, tests). An implementing member writes its own full comment (backend-api-standards 0.8).
 - **ActionIds are in order:** 1, 2, 3, ... with no gap and no reuse, always `(int)DefaultNumber.X` (0.25).
 - **DTOs and Results use inheritance:** shared columns once in a base class; a derived class inherits the narrowest base that has the columns it needs (0.26).
@@ -93,7 +93,7 @@ The graph holds no tests, documents, configuration or `Program.cs` wiring, shows
 
 ## Frontend agreements
 
-- Work in the app of the API you change, `Source/Frontend/{kebab}` (`parish-acutis`, `event-acutis`, `diocese`, `parish`, `event`, `donor`, `congregation`, `seminary`; dev ports 5181 to 5187, `seminary` 5189). **Shared code (`src/app`, design system, tooling) is duplicated in every app, so a change to it is made in every app of the F-15 set (all apps except `event-acutis` and `seminary`, which is on the Seminary API but still outside the byte-identical set and follows `diocese`) in the same change and the shared files stay byte-identical (rule F-15; `parish` is the reference app).** Rules in `.claude/skills/frontend-standards/SKILL.md`, build notes in `.claude/architecture/Platform/frontend.md`.
+- Work in the app of the API you change, `Source/Frontend/{kebab}` (`parish-acutis`, `diocese`, `parish`, `event`, `donor`, `congregation`, `seminary`; dev ports 5181 and 5183 to 5187, `seminary` 5189). **Shared code (`src/app`, design system, tooling) is duplicated in every app, so a change to it is made in every app of the F-15 set (all apps except `seminary`, which is on the Seminary API but still outside the byte-identical set and follows `diocese`) in the same change and the shared files stay byte-identical (rule F-15; `parish` is the reference app).** Rules in `.claude/skills/frontend-standards/SKILL.md`, build notes in `.claude/architecture/Platform/frontend.md`.
 - `npm run check` (from the app folder) must pass with zero warnings: typecheck, ESLint, build (the frontend carries no tests, mocks or demo page). No lint or TypeScript suppression. Run it in every app you touched.
 - Pages in `src/modules` compose shared components only (no `className`, `style` or raw HTML); shared UI lives in `src/app/components`.
 - Server calls go page -> hook -> service -> `httpClient`; never inline URLs or secrets. Business rules stay on the server.

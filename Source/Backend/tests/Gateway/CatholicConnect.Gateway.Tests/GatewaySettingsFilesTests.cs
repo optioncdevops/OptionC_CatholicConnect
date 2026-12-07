@@ -30,7 +30,20 @@ namespace CatholicConnect.Gateway.Tests
         {
             var services = GatewayServiceCatalog.Load(Load(environment));
 
-            Assert.Equal(["congregation", "diocese", "donor", "event", "event-acutis", "parish", "parish-acutis", "report", "seminary"], services.Select(service => service.Name).Order(StringComparer.Ordinal));
+            Assert.Equal(["ai-assistant", "congregation", "diocese", "donor", "event", "parish", "parish-acutis", "report", "seminary"], services.Select(service => service.Name).Order(StringComparer.Ordinal));
+        }
+
+        /// <summary>The AI Assistant service is reached at /ai-assistant on port 5082 in every environment.</summary>
+        /// <param name="environment">The environment whose settings file is loaded.</param>
+        [Theory]
+        [MemberData(nameof(Environments))]
+        public void EveryEnvironment_RoutesAIAssistantToPort5082(string environment)
+        {
+            var assistant = Assert.Single(GatewayServiceCatalog.Load(Load(environment)), service => service.Name == "ai-assistant");
+
+            Assert.Equal("/ai-assistant", assistant.PathPrefix);
+            Assert.Equal("AI Assistant", assistant.Label);
+            Assert.EndsWith("://localhost:5082", assistant.UpstreamOrigin, StringComparison.Ordinal);
         }
 
         /// <summary>The Report service is reached at /report on port 5088 in every environment.</summary>

@@ -110,7 +110,6 @@ namespace CatholicConnect.Unified.Tests.Services
         public void FilePortalFolder_Names_MatchTheFoldersOfTheServices()
         {
             Assert.Equal("ParishAcutis", FilePortalFolder.ParishAcutis);
-            Assert.Equal("EventAcutis", FilePortalFolder.EventAcutis);
             Assert.Equal("DPCommon", FilePortalFolder.DPCommon);
             Assert.Equal("Event", FilePortalFolder.Event);
             Assert.Equal("Donor", FilePortalFolder.Donor);
