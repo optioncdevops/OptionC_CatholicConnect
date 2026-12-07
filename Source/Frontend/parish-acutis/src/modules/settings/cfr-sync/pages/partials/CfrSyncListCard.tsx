@@ -75,7 +75,7 @@ export function CfrSyncListCard({ config, group, organizationId, status, canWrit
     },
     {
       id: 'actions',
-      header: 'Action',
+      header: 'Actions',
       enableSorting: false,
       cell: ({ row }) => (
         <Row gap={2}>

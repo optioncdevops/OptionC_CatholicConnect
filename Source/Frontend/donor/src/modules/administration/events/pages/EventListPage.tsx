@@ -21,6 +21,9 @@ import { InviteDonorsModal } from './partials/InviteDonorsModal'
 
 const PAGE_TITLE = 'Event Details'
 
+/** Every data cell of the events table stays on one line: each column takes the width of its longest value and the table scrolls sideways (owner request 2026-12-04). */
+const oneLine = (columns: ColumnDef<EventSummary>[]): ColumnDef<EventSummary>[] => columns.map((column) => ({ ...column, meta: { ...column.meta, nowrap: true } }))
+
 /**
  * Event Details (`/events`, Admin; legacy EMS event grid): the not-deleted events of the signed-in Admin's organisation, paged, sorted
  * (`start`, the default newest first, `name`, `status`), searched (event name) and filtered (shown status, start-date range) on the server.
@@ -81,6 +84,7 @@ export default function EventListPage() {
 
   //#region Columns
   const columns = useMemo<ColumnDef<EventSummary>[]>(() => [
+    ...oneLine([
     {
       id: 'name',
       header: 'Event Name',
@@ -110,6 +114,7 @@ export default function EventListPage() {
     },
     { id: 'items', header: 'Items', accessorKey: 'itemCount', enableSorting: false, meta: { align: 'right' } },
     { id: 'images', header: 'Images', accessorKey: 'imageCount', enableSorting: false, meta: { align: 'right' } },
+    ]),
     ...(access.canWrite
       ? [actionsColumn<EventSummary>((row) => [
           { key: 'edit', id: 'menuItemEditEvent', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(EVENT_PATHS.edit, { state: { id: row.eventId } }) } },
@@ -176,7 +181,8 @@ export default function EventListPage() {
         id="dlgDeleteEvent"
         open={toDelete !== null}
         title="Delete Event"
-        message="Are You Sure To Delete This Event?"
+        message="Are you sure to delete this Event? This cannot be undone."
+        recordName={toDelete?.eventName}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

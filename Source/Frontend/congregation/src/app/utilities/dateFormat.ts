@@ -6,10 +6,10 @@ const toDate = (value: string | Date | null | undefined): Date | null => {
   return isValid(date) ? date : null
 }
 
-/** The date `18 Nov 2026` (the one app-wide, unambiguous form), or `-` when the value is empty or not a date. A date-only text (`2026-11-18`) is local midnight, so it never shifts a day. */
+/** The US date `11/18/2026` (month, day, year: the one app-wide form, owner request 2026-12-04), or `-` when the value is empty or not a date. A date-only text (`2026-11-18`) is local midnight, so it never shifts a day. */
 export const formatDate = (value: string | Date | null | undefined): string => {
   const date = toDate(value)
-  return date ? format(date, 'd MMM yyyy') : '-'
+  return date ? format(date, 'MM/dd/yyyy') : '-'
 }
 
 /** `Wednesday, November 18, 2026` (the long US form, for a page header). */
@@ -18,16 +18,16 @@ export const formatLongDate = (value: string | Date | null | undefined): string 
   return date ? format(date, 'EEEE, MMMM d, yyyy') : '-'
 }
 
-/** The date and 12-hour time `18 Nov 2026, 2:05 PM`, or `-` when empty. An instant with `Z` or an offset is shown in the browser's time zone (no diocese time zone is configured). */
+/** The US date and 12-hour time `11/18/2026 2:05 PM`, or `-` when empty. An instant with `Z` or an offset is shown in the browser's time zone (no diocese time zone is configured). */
 export const formatDateTime = (value: string | Date | null | undefined): string => {
   const date = toDate(value)
-  return date ? format(date, 'd MMM yyyy, h:mm a') : '-'
+  return date ? format(date, 'MM/dd/yyyy h:mm a') : '-'
 }
 
 /** Matches a date-time that already carries `Z` or an offset (`+05:30`). */
 const HAS_OFFSET = /(Z|[+-]\d{2}:?\d{2})$/i
 
-/** The `d MMM yyyy, h:mm a` text of a UTC audit timestamp (created, booked, submitted, completed). The API sends these without `Z`; they are read as UTC and shown in the browser's time zone; `-` when empty. */
+/** The US `MM/dd/yyyy h:mm a` text of a UTC audit timestamp (created, booked, submitted, completed). The API sends these without `Z`; they are read as UTC and shown in the browser's time zone; `-` when empty. */
 export const formatUtcDateTime = (value: string | null | undefined): string => {
   const text = value?.trim() ?? ''
   return text === '' ? '-' : formatDateTime(HAS_OFFSET.test(text) ? text : `${text}Z`)
@@ -40,19 +40,19 @@ export const formatUsDateTime = (value: string | null | undefined): string => {
   return date ? format(date, 'MM/dd/yyyy hh:mm a') : '-'
 }
 
-/** The short date `18 Nov 2026`, or `-` when the value is empty or not a date (same date-only rule as `formatDate`). */
+/** The short US date `11/18/2026`, or `-` when the value is empty or not a date (same date-only rule as `formatDate`). */
 export const formatDateMedium = (value: string | Date | null | undefined): string => {
   const date = toDate(value)
-  return date ? format(date, 'd MMM yyyy') : '-'
+  return date ? format(date, 'MM/dd/yyyy') : '-'
 }
 
-/** The short date and 12-hour time `18 Nov 2026, 2:05 PM`, or `-` when empty (same time-zone rule as `formatDateTime`). */
+/** The short US date and 12-hour time `11/18/2026 2:05 PM`, or `-` when empty (same time-zone rule as `formatDateTime`). */
 export const formatDateTimeMedium = (value: string | Date | null | undefined): string => {
   const date = toDate(value)
-  return date ? format(date, 'd MMM yyyy, h:mm a') : '-'
+  return date ? format(date, 'MM/dd/yyyy h:mm a') : '-'
 }
 
-/** The current moment as `18 Nov 2026, 2:05 PM` (a print footer: when the sheet was printed). */
+/** The current moment as `11/18/2026 2:05 PM` (a print footer: when the sheet was printed). */
 export const formatNowDateTime = (): string => formatDateTime(new Date())
 
 /** `yyyy-MM-dd`, the value of a native date input. */

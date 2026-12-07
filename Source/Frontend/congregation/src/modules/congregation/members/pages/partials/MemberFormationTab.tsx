@@ -7,7 +7,7 @@ import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Show, Stack } from '@app/components/layout'
 import { PORTAL_PATHS } from '@app/components/layout/nav'
-import { Alert, Button, ConfirmDialog, Icon, PrimaryCard } from '@app/components/ui'
+import { Alert, Button, ConfirmDialog, Icon, SecondaryCard } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useDeleteFormationStage, useMemberFormation } from '../../hooks/useMembers'
@@ -65,7 +65,7 @@ export function MemberFormationTab({ member }: MemberTabProps) {
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
-      <PrimaryCard
+      <SecondaryCard
         id="cardMemberFormation"
         title="Formation"
         actions={canWrite ? <Button id="btnAddFormationStage" size="sm" startIcon={<Icon as={Plus} />} onClick={() => { void navigate(MEMBER_PATHS.addFormationStage, { state: { memberId: member.id, tab: 'formation' } }) }}>Add Stage</Button> : undefined}
@@ -82,12 +82,13 @@ export function MemberFormationTab({ member }: MemberTabProps) {
           emptyTitle="No Formation Recorded"
           emptyDescription={canWrite ? 'Add the first formation stage.' : 'No formation stage has been recorded.'}
         />
-      </PrimaryCard>
+      </SecondaryCard>
       <ConfirmDialog
         id="dlgDeleteFormationStage"
         open={toDelete !== null}
         title="Delete Formation Stage"
-        message={`Delete The Stage ${toDelete ? toDelete.formationStageName : ''}? This Cannot Be Undone.`}
+        message="Are you sure to delete this Formation Stage? This cannot be undone."
+        recordName={toDelete?.formationStageName}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

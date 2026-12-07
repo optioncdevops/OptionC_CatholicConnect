@@ -48,9 +48,10 @@ export const themeSelectTriggerActionsClass = 'ml-auto flex shrink-0 items-cente
 export const themeFormControlMenuClass = 'z-50 rounded-xl border border-line bg-surface-raised p-1 text-base shadow-pop'
 export const themeFormControlMenuSearchShellClass = 'relative mb-1 flex items-center border-b border-line px-2 pb-1'
 export const themeFormControlMenuSearchInputClass = 'flex h-9 w-full items-center gap-2 bg-transparent px-2 text-base text-fg placeholder:text-fg-subtle focus:outline-none'
-export const themeFormDropdownOptionClass = 'flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-base text-fg'
-export const themeFormDropdownOptionHoverClass = 'hover:bg-surface-muted focus-visible:bg-surface-muted'
-export const themeFormDropdownOptionSelectedClass = 'bg-primary-50 font-medium text-primary-700 dark:bg-primary-950 dark:text-primary-300'
+/** An option row of a dropdown list (the look of the Event app, 2026-12-04): 14 px text, a light brand tint on hover, a firmer tint and dark brand text when chosen. */
+export const themeFormDropdownOptionClass = 'flex w-full cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-fg'
+export const themeFormDropdownOptionHoverClass = 'hover:bg-primary-50 focus-visible:bg-primary-50 dark:hover:bg-primary-950/60 dark:focus-visible:bg-primary-950/60'
+export const themeFormDropdownOptionSelectedClass = 'bg-primary-100/70 font-medium text-primary-800 hover:bg-primary-100/70 dark:bg-primary-900/40 dark:text-primary-200 dark:hover:bg-primary-900/40'
 export const themeFormDropdownOptionDisabledClass = 'cursor-not-allowed opacity-50'
 export const themeFormDropdownGroupOptionsClass = 'flex flex-col'
 export const themeFormDropdownGroupDividerClass = 'my-1 border-t border-line'

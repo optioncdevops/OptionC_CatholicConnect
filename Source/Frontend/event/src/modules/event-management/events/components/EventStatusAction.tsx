@@ -70,7 +70,8 @@ export function EventStatusAction({ eventId, currentStatusId, currentStatusName,
         id="dlgEventStatus"
         open={pending !== null}
         title="Change Status"
-        message={`Move this event to ${pending?.name ?? ''}?`}
+        message="Are you sure to move this Event to the status below?"
+        recordName={pending?.name}
         confirmLabel="Change Status"
         loading={update.isPending}
         onConfirm={confirm}

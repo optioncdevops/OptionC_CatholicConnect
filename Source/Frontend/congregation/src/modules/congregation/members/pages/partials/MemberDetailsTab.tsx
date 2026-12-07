@@ -3,7 +3,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
 import { Fact, Grid, Show, Stack } from '@app/components/layout'
-import { Alert, Badge, PrimaryCard } from '@app/components/ui'
+import { Alert, Badge, SecondaryCard } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useTransferHistory } from '../../hooks/useMembers'
 import type { MemberTabProps, MemberTransfer } from '../../types/Member.types'
@@ -32,8 +32,8 @@ export function MemberDetailsTab({ member }: MemberTabProps) {
 
   //#region Render
   return (
-    <Stack gap={6}>
-      <PrimaryCard id="cardMemberPerson" title="Person">
+    <Stack gap={4}>
+      <SecondaryCard id="cardMemberPerson" title="Person">
         <Grid cols={3}>
           <Fact id="txtMemberName" label="Name" value={memberName(member)} />
           <Fact id="txtMemberKind" label="Kind" value={statusText(MEMBER_KIND_OPTIONS, member.memberKind)} />
@@ -42,8 +42,8 @@ export function MemberDetailsTab({ member }: MemberTabProps) {
           <Fact id="txtMemberMobile" label="Mobile Number" value={member.mobile} />
           <Fact id="txtMemberAddress" label="Address" value={memberAddress(member)} />
         </Grid>
-      </PrimaryCard>
-      <PrimaryCard id="cardMemberMembership" title="Membership">
+      </SecondaryCard>
+      <SecondaryCard id="cardMemberMembership" title="Membership">
         <Grid cols={3}>
           <Fact id="txtMemberCongregation" label="Congregation" value={member.congregationName} />
           <Fact id="txtMemberDiocese" label="Diocese" value={member.dioceseName} />
@@ -56,11 +56,11 @@ export function MemberDetailsTab({ member }: MemberTabProps) {
           <Fact id="txtMemberPerpetualProfessionDate" label="Perpetual Profession Date" value={formatDate(member.perpetualProfessionDate)} />
         </Grid>
         <Fact id="txtMemberNotes" label="Notes" value={member.notes} multiline />
-      </PrimaryCard>
+      </SecondaryCard>
       <Show when={transfers.error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(transfers.error)}</Alert>
       </Show>
-      <PrimaryCard id="cardMemberTransfers" title="Transfer History">
+      <SecondaryCard id="cardMemberTransfers" title="Transfer History">
         <DataTable
           level="tertiary"
           id="tblMemberTransfers"
@@ -73,7 +73,7 @@ export function MemberDetailsTab({ member }: MemberTabProps) {
           emptyTitle="No Transfers Recorded"
           emptyDescription="A transfer to another diocese of the congregation is listed here."
         />
-      </PrimaryCard>
+      </SecondaryCard>
     </Stack>
   )
   //#endregion

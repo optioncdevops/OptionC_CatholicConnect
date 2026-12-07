@@ -1,6 +1,6 @@
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Fact, Grid, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Avatar, PrimaryCard, Skeleton } from '@app/components/ui'
+import { Fact, Grid, PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
+import { Alert, Avatar, SecondaryCard, Skeleton } from '@app/components/ui'
 import { useSession } from '@app/stores/sessionStore'
 import { useProfileDetails } from '../hooks/useProfile'
 import { congregationTypeText, profileFullName } from '../utils/profileUtils'
@@ -29,36 +29,38 @@ export default function ProfilePage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Show when={details.error}>
-        <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(details.error)}</Alert>
-      </Show>
-      <PrimaryCard title="Account Information">
-        <Row gap={4} wrap>
-          <Avatar name={name || 'User'} size="lg" />
-          <Stack gap={1}>
-            <Text id="txtProfileName" size="md" weight="semibold">{name}</Text>
-            <Text id="txtProfileEmail" tone="muted">{email}</Text>
-            <Text id="txtProfileRole" tone="muted">{role}</Text>
-          </Stack>
-        </Row>
-      </PrimaryCard>
-      <Show when={details.isLoading}>
-        <Skeleton height="lg" />
-      </Show>
-      <Show when={profile}>
-        <PrimaryCard title="Congregation Details">
-          <Grid cols={3}>
-            <Fact id="txtProfileFirstName" label="First Name" value={profile?.firstName} />
-            <Fact id="txtProfileLastName" label="Last Name" value={profile?.lastName} />
-            <Fact id="txtProfileRoleName" label="Role" value={role} />
-            <Fact id="txtProfileCongregation" label="Congregation" value={profile?.congregationName} />
-            <Fact id="txtProfileCongregationType" label="Congregation Type" value={congregationTypeText(profile?.congregationType)} />
-            <Fact id="txtProfileProvince" label="Province" value={profile?.provinceName} />
-            <Fact id="txtProfileHouse" label="House" value={profile?.houseName} />
-          </Grid>
-        </PrimaryCard>
-      </Show>
-      <ChangePasswordCard pageTitle={PAGE_TITLE} />
+      <PagePanel>
+        <Show when={details.error}>
+          <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(details.error)}</Alert>
+        </Show>
+        <SecondaryCard title="Account Information">
+          <Row gap={4} wrap>
+            <Avatar name={name || 'User'} size="lg" />
+            <Stack gap={1}>
+              <Text id="txtProfileName" size="md" weight="semibold">{name}</Text>
+              <Text id="txtProfileEmail" tone="muted">{email}</Text>
+              <Text id="txtProfileRole" tone="muted">{role}</Text>
+            </Stack>
+          </Row>
+        </SecondaryCard>
+        <Show when={details.isLoading}>
+          <Skeleton height="lg" />
+        </Show>
+        <Show when={profile}>
+          <SecondaryCard title="Congregation Details">
+            <Grid cols={3}>
+              <Fact id="txtProfileFirstName" label="First Name" value={profile?.firstName} />
+              <Fact id="txtProfileLastName" label="Last Name" value={profile?.lastName} />
+              <Fact id="txtProfileRoleName" label="Role" value={role} />
+              <Fact id="txtProfileCongregation" label="Congregation" value={profile?.congregationName} />
+              <Fact id="txtProfileCongregationType" label="Congregation Type" value={congregationTypeText(profile?.congregationType)} />
+              <Fact id="txtProfileProvince" label="Province" value={profile?.provinceName} />
+              <Fact id="txtProfileHouse" label="House" value={profile?.houseName} />
+            </Grid>
+          </SecondaryCard>
+        </Show>
+        <ChangePasswordCard pageTitle={PAGE_TITLE} />
+      </PagePanel>
     </Stack>
   )
   //#endregion

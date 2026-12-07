@@ -101,7 +101,8 @@ export default function CongregationProvincesTab({ congregationId, canWrite }: {
         id="dlgDeleteProvince"
         open={deleteId !== null}
         title="Delete Province"
-        message="This Province Will Be Deleted. This Cannot Be Undone."
+        message="Are you sure to delete this Province? This cannot be undone."
+        recordName={data?.items.find((row) => row.id === deleteId)?.name}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

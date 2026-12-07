@@ -19,8 +19,8 @@ export const DASHBOARD_LIMITS = Object.freeze({ licenceAlertDays: 10, tableRows:
  * the access permission texts are the legacy ones (I 2.2, kept as the legacy wording, P7-26) with the organisation name of the session.
  */
 export const DASHBOARD_MESSAGES = Object.freeze({
-  deleteCommitmentQuestion: 'Do You Want To Delete This Commitment?',
-  wishlistQuestion: 'Would You Like To Review?',
+  deleteCommitmentQuestion: 'Are you sure to delete this Commitment? This cannot be undone.',
+  wishlistQuestion: 'Would you like to review your wishlist now?',
   accessExpiring: (organization: string, days: number) =>
     `Your ${organization} organization access permission will be expired within ${String(days)} days. Please contact Administrator.`,
   accessExpired: (organization: string) => `Your ${organization} organization access permission is expired. Please contact Administrator.`,

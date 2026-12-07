@@ -126,7 +126,8 @@ export function LiveStreamsPanel({ eventId, pageTitle }: LiveStreamsPanelProps) 
           id="dlgDeleteLiveStream"
           open={toDelete !== null}
           title="Delete Live Stream"
-          message={toDelete ? `The live stream ${toDelete.title} will be deleted. This cannot be undone.` : ''}
+          message="Are you sure to delete this Live Stream? This cannot be undone."
+          recordName={toDelete?.title}
           confirmLabel="Delete"
           tone="danger"
           loading={remove.isPending}
