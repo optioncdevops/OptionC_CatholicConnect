@@ -259,6 +259,12 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>A mission parish with live families of the Parish portal cannot be deleted.</summary>
         public const string MissionParishHasFamilies = "This Cluster Has Families And Cannot Be Deleted.";
 
+        /// <summary>A parish that owns or houses an institution of the register cannot be deleted.</summary>
+        public const string ParishHasInstitutions = "This Parish Has Institutions And Cannot Be Deleted.";
+
+        /// <summary>A mission parish that owns or houses an institution of the register cannot be deleted.</summary>
+        public const string MissionParishHasInstitutions = "This Cluster Has Institutions And Cannot Be Deleted.";
+
         /// <summary>The parish or mission parish code is required because the diocese does not generate codes.</summary>
         public const string ParishCodeRequired = "Id Is Required.";
 

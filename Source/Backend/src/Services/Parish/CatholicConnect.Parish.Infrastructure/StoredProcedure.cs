@@ -143,20 +143,6 @@ namespace CatholicConnect.Parish.Infrastructure
         public const string StaffNoteManage = "Parish.usp_StaffNote_Manage";
 
         /// <summary>
-        /// Institution operations of the signed-in user's parish selected by @ActionId (1 insert, 2 update, 3 delete with the office bearers, 4 get by id, 5 get list,
-        /// 6 options: countries, states, management roles, person types, the parish's country and state).
-        /// Parameters: @ActionId, @ParishId, @Id, @Code, @Name, @IsManagedByParish, @StartedOn, @EstablishedOn, @Motto, @Vision, @Mission, the place columns, @Notes,
-        /// @CreatedBy, @UpdatedBy, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.
-        /// </summary>
-        public const string InstitutionManage = "Parish.usp_Institution_Manage";
-
-        /// <summary>
-        /// Institution office bearer operations of the signed-in user's parish selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id, 5 the office bearers of an
-        /// institution). Parameters: @ActionId, @ParishId, @InstitutionId, @Id, @PersonType, @PersonId, @ManagementRoleId, @DateFrom, @DateTo, @IsActive, @CreatedBy, @UpdatedBy.
-        /// </summary>
-        public const string InstitutionMemberManage = "Parish.usp_InstitutionMember_Manage";
-
-        /// <summary>
         /// One page of the people of one type the signed-in user's parish may choose (10 members, 8 and 9 religious people of the parish, 6 pastors of the diocese),
         /// searched by the prefix of the last or first name, then the count. Parameters: @ParishId, @PersonType, @Search, @PageNumber, @PageSize.
         /// </summary>

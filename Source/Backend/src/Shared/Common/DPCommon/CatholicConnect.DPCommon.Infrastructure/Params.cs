@@ -194,9 +194,6 @@ namespace CatholicConnect.DPCommon.Infrastructure
             /// <summary>A website, or NULL (congregation request, congregation work).</summary>
             public const string Website = "@Website";
 
-            /// <summary>A parish institution (Parish.Institution.Id), or NULL (assignment target of kind 3, congregation work).</summary>
-            public const string ParishInstitutionId = "@ParishInstitutionId";
-
             /// <summary>A start date, or NULL (parish link, congregation work).</summary>
             public const string StartedOn = "@StartedOn";
 
@@ -208,6 +205,18 @@ namespace CatholicConnect.DPCommon.Infrastructure
 
             /// <summary>The province of the congregation, or NULL (congregation presence; the scope of a Congregation portal token in the congregation report).</summary>
             public const string ProvinceId = "@ProvinceId";
+
+            /// <summary>The institution type (dbo.InstitutionType.Id); NULL for no filter on a list (institution register, institution report, compliance report).</summary>
+            public const string InstitutionTypeId = "@InstitutionTypeId";
+
+            /// <summary>The owner kind (1 Diocese, 2 Parish, 3 Congregation, 4 Independent Catholic); NULL for no filter on a list (institution register, institution report, compliance report).</summary>
+            public const string SponsorKind = "@SponsorKind";
+
+            /// <summary>The parish the institution is located in; NULL for no filter on the institution report (institution register, institution report).</summary>
+            public const string LocatedInParishId = "@LocatedInParishId";
+
+            /// <summary>The Parish portal list tab: 1 owned, 2 located in, 3 supported; NULL for all the parish reads (institution register script 635, institution report script 670).</summary>
+            public const string ParishRelation = "@ParishRelation";
         }
 
         /// <summary>
@@ -708,8 +717,11 @@ namespace CatholicConnect.DPCommon.Infrastructure
             /// <summary>The assignment kind 1 to 6 (NULL for no filter on the list).</summary>
             public const string AssignmentKind = "@AssignmentKind";
 
-            /// <summary>The congregation work (dbo.CongregationWork.Id) of a kind 2 assignment.</summary>
-            public const string WorkId = "@WorkId";
+            /// <summary>The institution of the register (dbo.Institution.Id) of a kind 2 assignment, or of the job role options (IN1-4).</summary>
+            public const string InstitutionId = "@InstitutionId";
+
+            /// <summary>The job role of that institution (Institution.JobRole.Id) of a kind 2 assignment (IN32).</summary>
+            public const string InstitutionJobRoleId = "@InstitutionJobRoleId";
 
             /// <summary>The place name of a kind 5 or 6 assignment.</summary>
             public const string PlaceName = "@PlaceName";
@@ -755,15 +767,6 @@ namespace CatholicConnect.DPCommon.Infrastructure
 
             /// <summary>The return date, or NULL.</summary>
             public const string ReturnDate = "@ReturnDate";
-        }
-
-        /// <summary>
-        /// Parameters of dbo.usp_CongregationWork_Manage (the works of a congregation present in a diocese, phase RC5).
-        /// </summary>
-        public static class CongregationWork
-        {
-            /// <summary>The work type (dbo.CongregationWorkType.Id); NULL for no filter on the list.</summary>
-            public const string WorkTypeId = "@WorkTypeId";
         }
 
         /// <summary>
@@ -830,14 +833,11 @@ namespace CatholicConnect.DPCommon.Infrastructure
             /// <summary>The diocese's own code of the institution.</summary>
             public const string Code = "@Code";
 
-            /// <summary>The institution type (dbo.InstitutionType.Id); NULL for no filter on the list.</summary>
-            public const string InstitutionTypeId = "@InstitutionTypeId";
+            /// <summary>The owner parish of kind 2 (the signed-in parish or one of its missions).</summary>
+            public const string SponsorParishId = "@SponsorParishId";
 
-            /// <summary>The owner kind (1 Diocese, 2 Parish, 3 Congregation, 4 Independent Catholic); NULL for no filter on the list.</summary>
-            public const string SponsorKind = "@SponsorKind";
-
-            /// <summary>The parish the institution is located in.</summary>
-            public const string LocatedInParishId = "@LocatedInParishId";
+            /// <summary>The owner presence of kind 3 (an active presence of the signed-in congregation); for the list (action 5) the owning presence filter.</summary>
+            public const string SponsorPresenceId = "@SponsorPresenceId";
 
             /// <summary>The date the diocese recognised an Independent Catholic institution.</summary>
             public const string CatholicRecognitionOn = "@CatholicRecognitionOn";
@@ -862,12 +862,24 @@ namespace CatholicConnect.DPCommon.Infrastructure
         }
 
         /// <summary>
-        /// Parameters of dbo.usp_InstitutionParish_Manage (the supporting parishes of an institution, script 624).
+        /// Parameters of dbo.usp_InstitutionCompliance_Get (the Safe Environment Compliance report of the owner portals, script 692, phase IN5).
+        /// </summary>
+        public static class InstitutionCompliance
+        {
+            /// <summary>The compliance filter of the Safe Environment Compliance report: 1 every person compliant, 2 some due soon, 3 some expired or not cleared.</summary>
+            public const string ComplianceStatus = "@ComplianceStatus";
+        }
+
+        /// <summary>
+        /// Parameters of dbo.usp_InstitutionParish_Manage (the supporting parishes of an institution, scripts 624 and 636).
         /// </summary>
         public static class InstitutionParish
         {
             /// <summary>The institution (dbo.Institution.Id).</summary>
             public const string InstitutionId = "@InstitutionId";
+
+            /// <summary>The parish of the signed-in Parish portal user (the scope, from the token; Common.ParishId is the supporting parish here).</summary>
+            public const string UserParishId = "@UserParishId";
         }
 
         /// <summary>
@@ -877,6 +889,36 @@ namespace CatholicConnect.DPCommon.Infrastructure
         {
             /// <summary>The rows of the file as one JSON array.</summary>
             public const string Rows = "@Rows";
+        }
+
+        /// <summary>
+        /// Parameters of Institution.usp_Invitation_Manage (the account and access of an institution's Admin or staff member, Institutions phase IN2, script 661).
+        /// </summary>
+        public static class InstitutionInvitation
+        {
+            /// <summary>The institution (dbo.Institution.Id), taken from the insert that created it, never from the request.</summary>
+            public const string InstitutionId = "@InstitutionId";
+
+            /// <summary>The staff row to invite, or NULL for the institution's portal Admin (phase IN3 passes it for Can Sign In).</summary>
+            public const string StaffId = "@StaffId";
+
+            /// <summary>The random password a new account starts with (nobody knows it; encrypted in SQL Server, never logged).</summary>
+            public const string Password = "@Password";
+
+            /// <summary>The SHA-256 hash (64 lower-case hexadecimal characters) of the invitation token; the token itself never reaches the database.</summary>
+            public const string TokenHash = "@TokenHash";
+
+            /// <summary>The minutes the invitation link stays valid.</summary>
+            public const string ExpiryMinutes = "@ExpiryMinutes";
+
+            /// <summary>The first name of the new Admin (action 3, replace the Admin).</summary>
+            public const string AdminFirstName = "@AdminFirstName";
+
+            /// <summary>The last name of the new Admin (action 3, replace the Admin).</summary>
+            public const string AdminLastName = "@AdminLastName";
+
+            /// <summary>The e-mail of the new Admin (action 3, replace the Admin).</summary>
+            public const string AdminEmail = "@AdminEmail";
         }
     }
 }

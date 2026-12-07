@@ -255,6 +255,14 @@ namespace CatholicConnect.Unified
             public const string DeleteOrganizationLogo = nameof(DeleteOrganizationLogo);
             /// <summary>Gets an organisation's logo without a sign-in, for Donor's server (OrganizationLogoController).</summary>
             public const string GetOrganizationLogoImage = nameof(GetOrganizationLogoImage);
+            /// <summary>Lists the institutions of every diocese, paged, read only (InstitutionController, Institutions phase IN4).</summary>
+            public const string GetInstitutions = nameof(GetInstitutions);
+            /// <summary>Gets one institution with its supporting parishes, read only (InstitutionController).</summary>
+            public const string GetInstitution = nameof(GetInstitution);
+            /// <summary>Gets the dioceses, institution types and owner kinds of the institution list filters (InstitutionController).</summary>
+            public const string GetInstitutionOptions = nameof(GetInstitutionOptions);
+            /// <summary>Gets the dashboard figures of the institution register of every diocese (InstitutionController).</summary>
+            public const string GetInstitutionSummary = nameof(GetInstitutionSummary);
         }
 
         /// <summary>
@@ -921,6 +929,9 @@ namespace CatholicConnect.Unified
             /// <summary>Returns the places, roles and countries of an assignment kind (MenCongregationAssignment and WomenCongregationAssignment controllers).</summary>
             public const string GetTargetOptions = nameof(GetTargetOptions);
 
+            /// <summary>Returns the active job roles of an institution for an assignment of kind Institution (MenCongregationAssignment and WomenCongregationAssignment controllers).</summary>
+            public const string GetJobRoleOptions = nameof(GetJobRoleOptions);
+
             /// <summary>Adds an assignment to a congregation member (MenCongregationAssignment and WomenCongregationAssignment controllers).</summary>
             public const string SaveAssignment = nameof(SaveAssignment);
 
@@ -954,14 +965,23 @@ namespace CatholicConnect.Unified
             /// <summary>Deletes an absence of a congregation member (MenCongregationAbsence and WomenCongregationAbsence controllers).</summary>
             public const string DeleteAbsence = nameof(DeleteAbsence);
 
-            /// <summary>Returns one page of the works of a congregation (MenCongregationWork and WomenCongregationWork controllers).</summary>
+            /// <summary>Returns one page of the works (the register institutions of kind 3) of the congregations present in the diocese (CongregationReportController).</summary>
             public const string GetWorks = nameof(GetWorks);
-
-            /// <summary>Returns one work of a congregation (MenCongregationWork and WomenCongregationWork controllers).</summary>
-            public const string GetWork = nameof(GetWork);
 
             /// <summary>Get the institutions (InstitutionController).</summary>
             public const string GetInstitutions = nameof(GetInstitutions);
+
+            /// <summary>Returns the counts of the Institutions card of the dashboard in the token's scope (InstitutionReportController, Institutions phase IN4).</summary>
+            public const string GetInstitutionReportSummary = nameof(GetInstitutionReportSummary);
+
+            /// <summary>Returns the Type and Located In Parish filters of the Institutions report (InstitutionReportController, Institutions phase IN4).</summary>
+            public const string GetInstitutionReportOptions = nameof(GetInstitutionReportOptions);
+
+            /// <summary>Returns one page of the Safe Environment Compliance report of the caller's institutions (InstitutionComplianceController, IN5).</summary>
+            public const string GetInstitutionCompliance = nameof(GetInstitutionCompliance);
+
+            /// <summary>Returns the totals of the Safe Environment Compliance report (InstitutionComplianceController, IN5).</summary>
+            public const string GetInstitutionComplianceSummary = nameof(GetInstitutionComplianceSummary);
 
             /// <summary>Get an institution (InstitutionController).</summary>
             public const string GetInstitution = nameof(GetInstitution);
@@ -986,6 +1006,12 @@ namespace CatholicConnect.Unified
 
             /// <summary>Reopen an institution (InstitutionController).</summary>
             public const string ReopenInstitution = nameof(ReopenInstitution);
+
+            /// <summary>Revoke the Institution portal access of the Admin or of a staff member of an owned institution (InstitutionController, security review IN2).</summary>
+            public const string RevokeInstitutionAdministrator = nameof(RevokeInstitutionAdministrator);
+
+            /// <summary>Name a new Admin of an owned institution: the current one loses the access, the new one is invited (InstitutionController, security review IN2).</summary>
+            public const string ReplaceInstitutionAdministrator = nameof(ReplaceInstitutionAdministrator);
 
             /// <summary>Delete an institution (InstitutionController).</summary>
             public const string DeleteInstitution = nameof(DeleteInstitution);
@@ -1019,18 +1045,6 @@ namespace CatholicConnect.Unified
 
             /// <summary>Returns one page of the temporary assignments ending soon or overdue (CongregationReportController; PortalReportController, Congregation portal).</summary>
             public const string GetAssignmentsEnding = nameof(GetAssignmentsEnding);
-
-            /// <summary>Returns the work types and the works of every congregation in the diocese (MenCongregationWork and WomenCongregationWork controllers).</summary>
-            public const string GetWorkOptions = nameof(GetWorkOptions);
-
-            /// <summary>Adds a work to a congregation (MenCongregationWork and WomenCongregationWork controllers).</summary>
-            public const string SaveWork = nameof(SaveWork);
-
-            /// <summary>Updates a work of a congregation (MenCongregationWork and WomenCongregationWork controllers).</summary>
-            public const string UpdateWork = nameof(UpdateWork);
-
-            /// <summary>Deletes a work of a congregation (MenCongregationWork and WomenCongregationWork controllers).</summary>
-            public const string DeleteWork = nameof(DeleteWork);
 
             /// <summary>Returns one page of the Approvals inbox ({Men|Women}CongregationApprovalController).</summary>
             public const string GetApprovals = nameof(GetApprovals);
@@ -1466,41 +1480,68 @@ namespace CatholicConnect.Unified
             /// <summary>Deletes a religious person (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
             public const string DeletePerson = nameof(DeletePerson);
 
-            /// <summary>Returns one page of the institutions of the parish (server-side paging, search by the prefix of the name or the id, sort by code, name, managedBy, establishedOn or city) (InstitutionController).</summary>
+            /// <summary>Returns one page of the institutions the parish reads in the register: owned, located in or supported (InstitutionController).</summary>
             public const string GetInstitutions = nameof(GetInstitutions);
 
-            /// <summary>Returns one institution of the parish with the state and country names (InstitutionController).</summary>
+            /// <summary>Returns one page of the Institutions report in the token's scope (InstitutionReportController, Institutions phase IN4).</summary>
+            public const string GetInstitutionReport = nameof(GetInstitutionReport);
+
+            /// <summary>Returns the counts of the Institutions card of the dashboard in the token's scope (InstitutionReportController, Institutions phase IN4).</summary>
+            public const string GetInstitutionReportSummary = nameof(GetInstitutionReportSummary);
+
+            /// <summary>Returns the Type and Located In Parish filters of the Institutions report (InstitutionReportController, Institutions phase IN4).</summary>
+            public const string GetInstitutionReportOptions = nameof(GetInstitutionReportOptions);
+
+            /// <summary>Returns one page of the Safe Environment Compliance report of the caller's institutions (InstitutionComplianceController, IN5).</summary>
+            public const string GetInstitutionCompliance = nameof(GetInstitutionCompliance);
+
+            /// <summary>Returns the totals of the Safe Environment Compliance report (InstitutionComplianceController, IN5).</summary>
+            public const string GetInstitutionComplianceSummary = nameof(GetInstitutionComplianceSummary);
+
+            /// <summary>Returns one institution the parish reads with its owner, parish, address and counts (InstitutionController).</summary>
             public const string GetInstitution = nameof(GetInstitution);
 
-            /// <summary>Returns the countries, states, management roles, member types and the parish's country and state (InstitutionController).</summary>
+            /// <summary>Returns the institution types, the parishes of the diocese, the job role categories, the document types and the owners the parish may choose (InstitutionController).</summary>
             public const string GetInstitutionOptions = nameof(GetInstitutionOptions);
 
-            /// <summary>Adds an institution to the parish; the id and the e-mail must be free among the live institutions of the parish (InstitutionController).</summary>
+            /// <summary>Returns similar institution names of the diocese (InstitutionController).</summary>
+            public const string GetSimilarInstitutions = nameof(GetSimilarInstitutions);
+
+            /// <summary>Returns the administrators of an institution (InstitutionController).</summary>
+            public const string GetInstitutionAdministrators = nameof(GetInstitutionAdministrators);
+
+            /// <summary>Adds an institution owned by the parish or one of its missions (InstitutionController).</summary>
             public const string SaveInstitution = nameof(SaveInstitution);
 
-            /// <summary>Updates an institution of the parish (InstitutionController).</summary>
+            /// <summary>Updates an institution the parish owns (InstitutionController).</summary>
             public const string UpdateInstitution = nameof(UpdateInstitution);
 
-            /// <summary>Deletes (soft delete) an institution of the parish with its office bearers (InstitutionController).</summary>
+            /// <summary>Closes an institution the parish owns (InstitutionController).</summary>
+            public const string CloseInstitution = nameof(CloseInstitution);
+
+            /// <summary>Reopens an institution the parish owns (InstitutionController).</summary>
+            public const string ReopenInstitution = nameof(ReopenInstitution);
+
+            /// <summary>Revoke the Institution portal access of the Admin or of a staff member of an owned institution (InstitutionController, security review IN2).</summary>
+            public const string RevokeInstitutionAdministrator = nameof(RevokeInstitutionAdministrator);
+
+            /// <summary>Name a new Admin of an owned institution: the current one loses the access, the new one is invited (InstitutionController, security review IN2).</summary>
+            public const string ReplaceInstitutionAdministrator = nameof(ReplaceInstitutionAdministrator);
+
+            /// <summary>Deletes an institution the parish owns (InstitutionController).</summary>
             public const string DeleteInstitution = nameof(DeleteInstitution);
 
-            /// <summary>Returns the office bearers of one institution of the parish (InstitutionMemberController).</summary>
-            public const string GetInstitutionMembers = nameof(GetInstitutionMembers);
+            /// <summary>Returns the supporting parishes of an institution (InstitutionParishController).</summary>
+            public const string GetSupportingParishes = nameof(GetSupportingParishes);
 
-            /// <summary>Returns one office bearer of an institution of the parish (InstitutionMemberController).</summary>
-            public const string GetInstitutionMember = nameof(GetInstitutionMember);
+            /// <summary>Adds a supporting parish to an institution the parish owns (InstitutionParishController).</summary>
+            public const string SaveSupportingParish = nameof(SaveSupportingParish);
 
-            /// <summary>Returns one page of the members (InstitutionMemberController).</summary>
-            public const string SearchPeople = nameof(SearchPeople);
+            /// <summary>Ends a supporting parish of an institution the parish owns (InstitutionParishController).</summary>
+            public const string EndSupportingParish = nameof(EndSupportingParish);
 
-            /// <summary>Adds an office bearer to an institution of the parish (InstitutionMemberController).</summary>
-            public const string SaveInstitutionMember = nameof(SaveInstitutionMember);
-
-            /// <summary>Updates an office bearer (InstitutionMemberController).</summary>
-            public const string UpdateInstitutionMember = nameof(UpdateInstitutionMember);
-
-            /// <summary>Removes (soft delete) an office bearer (InstitutionMemberController).</summary>
-            public const string DeleteInstitutionMember = nameof(DeleteInstitutionMember);
+            /// <summary>Deletes a supporting parish of an institution the parish owns (InstitutionParishController).</summary>
+            public const string DeleteSupportingParish = nameof(DeleteSupportingParish);
 
             /// <summary>Returns the staff import template (.xlsx) with the drop-down lists of the parish (StaffImportController).</summary>
             public const string GetStaffTemplate = nameof(GetStaffTemplate);
@@ -4090,9 +4131,6 @@ namespace CatholicConnect.Unified
             /// <summary>Deletes a formation row of a member (FormationController).</summary>
             public const string DeleteMemberFormation = nameof(DeleteMemberFormation);
 
-            /// <summary>Deletes a work of a congregation (MenCongregationWork and WomenCongregationWork controllers).</summary>
-            public const string DeleteWork = nameof(DeleteWork);
-
             /// <summary>Ends an assignment of a congregation member (MenCongregationAssignment and WomenCongregationAssignment controllers).</summary>
             public const string EndAssignment = nameof(EndAssignment);
 
@@ -4168,6 +4206,9 @@ namespace CatholicConnect.Unified
             /// <summary>Returns the places, roles and countries of an assignment kind (MenCongregationAssignment and WomenCongregationAssignment controllers).</summary>
             public const string GetTargetOptions = nameof(GetTargetOptions);
 
+            /// <summary>Returns the active job roles of an institution for an assignment of kind Institution (AssignmentController).</summary>
+            public const string GetJobRoleOptions = nameof(GetJobRoleOptions);
+
             /// <summary>Returns the moves of a member between dioceses (MemberController).</summary>
             public const string GetTransferHistory = nameof(GetTransferHistory);
 
@@ -4176,15 +4217,6 @@ namespace CatholicConnect.Unified
 
             /// <summary>Returns one page of the accounts a Provincial manages (UserController).</summary>
             public const string GetUsers = nameof(GetUsers);
-
-            /// <summary>Returns one work of a congregation (MenCongregationWork and WomenCongregationWork controllers).</summary>
-            public const string GetWork = nameof(GetWork);
-
-            /// <summary>Returns the work types and the works of every congregation in the diocese (MenCongregationWork and WomenCongregationWork controllers).</summary>
-            public const string GetWorkOptions = nameof(GetWorkOptions);
-
-            /// <summary>Returns one page of the works of a congregation (MenCongregationWork and WomenCongregationWork controllers).</summary>
-            public const string GetWorks = nameof(GetWorks);
 
             /// <summary>Proposes a parish link, Pending until the diocese approves it (ParishController, Congregation portal, RC19).</summary>
             public const string ProposeParish = nameof(ProposeParish);
@@ -4216,9 +4248,6 @@ namespace CatholicConnect.Unified
             /// <summary>Invites a Local Superior of a house (UserController).</summary>
             public const string SaveUser = nameof(SaveUser);
 
-            /// <summary>Adds a work to a congregation (MenCongregationWork and WomenCongregationWork controllers).</summary>
-            public const string SaveWork = nameof(SaveWork);
-
             /// <summary>Signs a diocese user in and issues the access token (AuthenticationController).</summary>
             public const string SignIn = nameof(SignIn);
 
@@ -4240,8 +4269,68 @@ namespace CatholicConnect.Unified
             /// <summary>Updates a Local Superior (UserController).</summary>
             public const string UpdateUser = nameof(UpdateUser);
 
-            /// <summary>Updates a work of a congregation (MenCongregationWork and WomenCongregationWork controllers).</summary>
-            public const string UpdateWork = nameof(UpdateWork);
+            /// <summary>Get the institutions of the congregation (InstitutionController).</summary>
+            public const string GetInstitutions = nameof(GetInstitutions);
+
+            /// <summary>Returns one page of the Institutions report in the token's scope (InstitutionReportController, Institutions phase IN4).</summary>
+            public const string GetInstitutionReport = nameof(GetInstitutionReport);
+
+            /// <summary>Returns the counts of the Institutions card of the dashboard in the token's scope (InstitutionReportController, Institutions phase IN4).</summary>
+            public const string GetInstitutionReportSummary = nameof(GetInstitutionReportSummary);
+
+            /// <summary>Returns the Type and Located In Parish filters of the Institutions report (InstitutionReportController, Institutions phase IN4).</summary>
+            public const string GetInstitutionReportOptions = nameof(GetInstitutionReportOptions);
+
+            /// <summary>Returns one page of the Safe Environment Compliance report of the caller's institutions (InstitutionComplianceController, IN5).</summary>
+            public const string GetInstitutionCompliance = nameof(GetInstitutionCompliance);
+
+            /// <summary>Returns the totals of the Safe Environment Compliance report (InstitutionComplianceController, IN5).</summary>
+            public const string GetInstitutionComplianceSummary = nameof(GetInstitutionComplianceSummary);
+
+            /// <summary>Get an institution of the congregation (InstitutionController).</summary>
+            public const string GetInstitution = nameof(GetInstitution);
+
+            /// <summary>Get the institution options: types, parishes, owners (InstitutionController).</summary>
+            public const string GetInstitutionOptions = nameof(GetInstitutionOptions);
+
+            /// <summary>Get similar institution names in the diocese of a presence (InstitutionController).</summary>
+            public const string GetSimilarInstitutions = nameof(GetSimilarInstitutions);
+
+            /// <summary>Get the administrators of an institution (InstitutionController).</summary>
+            public const string GetInstitutionAdministrators = nameof(GetInstitutionAdministrators);
+
+            /// <summary>Add an institution owned by a presence (InstitutionController).</summary>
+            public const string SaveInstitution = nameof(SaveInstitution);
+
+            /// <summary>Update an institution (InstitutionController).</summary>
+            public const string UpdateInstitution = nameof(UpdateInstitution);
+
+            /// <summary>Close an institution (InstitutionController).</summary>
+            public const string CloseInstitution = nameof(CloseInstitution);
+
+            /// <summary>Reopen an institution (InstitutionController).</summary>
+            public const string ReopenInstitution = nameof(ReopenInstitution);
+
+            /// <summary>Revoke the Institution portal access of the Admin or of a staff member of an owned institution (InstitutionController, security review IN2).</summary>
+            public const string RevokeInstitutionAdministrator = nameof(RevokeInstitutionAdministrator);
+
+            /// <summary>Name a new Admin of an owned institution: the current one loses the access, the new one is invited (InstitutionController, security review IN2).</summary>
+            public const string ReplaceInstitutionAdministrator = nameof(ReplaceInstitutionAdministrator);
+
+            /// <summary>Delete an institution (InstitutionController).</summary>
+            public const string DeleteInstitution = nameof(DeleteInstitution);
+
+            /// <summary>Get the supporting parishes of an institution (InstitutionParishController).</summary>
+            public const string GetSupportingParishes = nameof(GetSupportingParishes);
+
+            /// <summary>Add a supporting parish (InstitutionParishController).</summary>
+            public const string SaveSupportingParish = nameof(SaveSupportingParish);
+
+            /// <summary>End a supporting parish (InstitutionParishController).</summary>
+            public const string EndSupportingParish = nameof(EndSupportingParish);
+
+            /// <summary>Delete a supporting parish (InstitutionParishController).</summary>
+            public const string DeleteSupportingParish = nameof(DeleteSupportingParish);
         }
 
         /// <summary>
@@ -4249,6 +4338,216 @@ namespace CatholicConnect.Unified
         /// </summary>
         public static class Report
         {
+        }
+
+        /// <summary>
+        /// Action names of the Institution service (the Institution portal, Institutions phase IN2).
+        /// </summary>
+        public static class Institution
+        {
+            /// <summary>Signs a CFR app hub launch in to the Institution portal; anonymous (AuthenticationController).</summary>
+            public const string AuthenticateLaunch = nameof(AuthenticateLaunch);
+
+            /// <summary>Changes the signed-in account's password (AuthenticationController).</summary>
+            public const string ChangePassword = nameof(ChangePassword);
+
+            /// <summary>Starts the forgot-password flow for an e-mail; anonymous, always the same neutral answer (AuthenticationController).</summary>
+            public const string ForgotPassword = nameof(ForgotPassword);
+
+            /// <summary>Returns the institutions the signed-in account may open: Choose Your Institution (AuthenticationController).</summary>
+            public const string GetInstitutions = nameof(GetInstitutions);
+
+            /// <summary>Returns the menu of the signed-in account in its institution (MenuController).</summary>
+            public const string GetMenu = nameof(GetMenu);
+
+            /// <summary>Returns the signed-in account's profile in its institution (ProfileController).</summary>
+            public const string GetProfile = nameof(GetProfile);
+
+            /// <summary>Returns the session of the signed-in account: user, role and menu (AuthenticationController).</summary>
+            public const string GetSession = nameof(GetSession);
+
+            /// <summary>Issues the token of the institution chosen on Choose Your Institution (AuthenticationController).</summary>
+            public const string SelectInstitution = nameof(SelectInstitution);
+
+            /// <summary>Sets a password with an invitation or forgot-password token; anonymous (AuthenticationController).</summary>
+            public const string SetPassword = nameof(SetPassword);
+
+            /// <summary>Signs an account in with e-mail and password; anonymous (AuthenticationController).</summary>
+            public const string SignIn = nameof(SignIn);
+
+            /// <summary>Updates the signed-in account's names (ProfileController).</summary>
+            public const string UpdateProfile = nameof(UpdateProfile);
+
+            /// <summary>Returns the institution of the token with its owner fields and supporting parishes (InstitutionController).</summary>
+            public const string GetInstitutionProfile = nameof(GetInstitutionProfile);
+
+            /// <summary>Returns the countries and states of the Institution Profile form (InstitutionController).</summary>
+            public const string GetInstitutionOptions = nameof(GetInstitutionOptions);
+
+            /// <summary>Returns the logo of the institution as an image (InstitutionController).</summary>
+            public const string GetInstitutionLogo = nameof(GetInstitutionLogo);
+
+            /// <summary>Saves the institution's own fields and logo (InstitutionController).</summary>
+            public const string UpdateInstitutionProfile = nameof(UpdateInstitutionProfile);
+
+            /// <summary>Returns one page of the institution's job roles (JobRoleController).</summary>
+            public const string GetJobRoles = nameof(GetJobRoles);
+
+            /// <summary>Returns one job role of the institution (JobRoleController).</summary>
+            public const string GetJobRoleById = nameof(GetJobRoleById);
+
+            /// <summary>Returns the institution's active job roles for the staff form (JobRoleController).</summary>
+            public const string GetJobRoleOptions = nameof(GetJobRoleOptions);
+
+            /// <summary>Returns the job role categories (JobRoleController).</summary>
+            public const string GetJobRoleCategories = nameof(GetJobRoleCategories);
+
+            /// <summary>Adds a job role to the institution (JobRoleController).</summary>
+            public const string SaveJobRole = nameof(SaveJobRole);
+
+            /// <summary>Changes a job role of the institution (JobRoleController).</summary>
+            public const string UpdateJobRole = nameof(UpdateJobRole);
+
+            /// <summary>Deletes a job role no current staff row holds (JobRoleController).</summary>
+            public const string DeleteJobRole = nameof(DeleteJobRole);
+
+            /// <summary>Returns one page of the institution's documents (InstitutionDocumentController).</summary>
+            public const string GetDocuments = nameof(GetDocuments);
+
+            /// <summary>Returns one document of the institution (InstitutionDocumentController).</summary>
+            public const string GetDocumentById = nameof(GetDocumentById);
+
+            /// <summary>Returns the document types (InstitutionDocumentController).</summary>
+            public const string GetDocumentTypes = nameof(GetDocumentTypes);
+
+            /// <summary>Returns the file of one document (InstitutionDocumentController).</summary>
+            public const string GetDocumentFile = nameof(GetDocumentFile);
+
+            /// <summary>Uploads a document of the institution (InstitutionDocumentController).</summary>
+            public const string SaveDocument = nameof(SaveDocument);
+
+            /// <summary>Changes the details of a document (InstitutionDocumentController).</summary>
+            public const string UpdateDocument = nameof(UpdateDocument);
+
+            /// <summary>Deletes a document and its file (InstitutionDocumentController).</summary>
+            public const string DeleteDocument = nameof(DeleteDocument);
+
+            /// <summary>Returns one page of the institution's staff (StaffController).</summary>
+            public const string GetStaffList = nameof(GetStaffList);
+
+            /// <summary>Returns one staff row and the person's role history (StaffController).</summary>
+            public const string GetStaff = nameof(GetStaff);
+
+            /// <summary>Searches the members, pastors or religious of the institution's diocese for the staff form (StaffController).</summary>
+            public const string GetStaffPeople = nameof(GetStaffPeople);
+
+            /// <summary>Adds a staff row (StaffController).</summary>
+            public const string SaveStaff = nameof(SaveStaff);
+
+            /// <summary>Updates a current staff row; a role change keeps the history (StaffController).</summary>
+            public const string UpdateStaff = nameof(UpdateStaff);
+
+            /// <summary>Ends a current staff row (StaffController).</summary>
+            public const string EndStaff = nameof(EndStaff);
+
+            /// <summary>Switches Can Sign In of a staff row on or off; Admin only (StaffController).</summary>
+            public const string SetStaffSignIn = nameof(SetStaffSignIn);
+
+            /// <summary>Marks or unmarks a staff row as Admin; Admin only (StaffController).</summary>
+            public const string SetStaffAdmin = nameof(SetStaffAdmin);
+
+            /// <summary>Deletes a staff row entered by mistake (StaffController).</summary>
+            public const string DeleteStaff = nameof(DeleteStaff);
+
+            /// <summary>Returns the Import Staff Excel template (StaffImportController).</summary>
+            public const string GetStaffTemplate = nameof(GetStaffTemplate);
+
+            /// <summary>Checks an Import Staff workbook without saving (StaffImportController).</summary>
+            public const string ValidateStaffImport = nameof(ValidateStaffImport);
+
+            /// <summary>Saves the valid rows of an Import Staff workbook and invites the Can Sign In rows (StaffImportController).</summary>
+            public const string CommitStaffImport = nameof(CommitStaffImport);
+
+            /// <summary>Returns the Access tab of a staff person; Admin only (StaffAccessController).</summary>
+            public const string GetStaffAccess = nameof(GetStaffAccess);
+
+            /// <summary>Saves the Access tab of a staff person; Admin only (StaffAccessController).</summary>
+            public const string SaveStaffAccess = nameof(SaveStaffAccess);
+
+            /// <summary>Returns the counts of the Institution portal dashboard (DashboardController).</summary>
+            public const string GetDashboard = nameof(GetDashboard);
+
+            /// <summary>Returns the safe-environment record and status of a staff person (SafeEnvironmentController, IN5).</summary>
+            public const string GetSafeEnvironment = nameof(GetSafeEnvironment);
+
+            /// <summary>Returns the copy of a safe-environment record (SafeEnvironmentController, IN5).</summary>
+            public const string GetSafeEnvironmentFile = nameof(GetSafeEnvironmentFile);
+
+            /// <summary>Adds the safe-environment record of a staff person (SafeEnvironmentController, IN5).</summary>
+            public const string SaveSafeEnvironment = nameof(SaveSafeEnvironment);
+
+            /// <summary>Changes a safe-environment record (SafeEnvironmentController, IN5).</summary>
+            public const string UpdateSafeEnvironment = nameof(UpdateSafeEnvironment);
+
+            /// <summary>Deletes a safe-environment record (SafeEnvironmentController, IN5).</summary>
+            public const string DeleteSafeEnvironment = nameof(DeleteSafeEnvironment);
+
+            /// <summary>Returns one page of the licences and certifications of a staff person (StaffCredentialController, IN5).</summary>
+            public const string GetStaffCredentials = nameof(GetStaffCredentials);
+
+            /// <summary>Returns one licence or certification (StaffCredentialController, IN5).</summary>
+            public const string GetStaffCredentialById = nameof(GetStaffCredentialById);
+
+            /// <summary>Returns the active credential types of a kind (StaffCredentialController, IN5).</summary>
+            public const string GetCredentialTypes = nameof(GetCredentialTypes);
+
+            /// <summary>Returns the copy of a licence or certification (StaffCredentialController, IN5).</summary>
+            public const string GetStaffCredentialFile = nameof(GetStaffCredentialFile);
+
+            /// <summary>Adds a licence or certification (StaffCredentialController, IN5).</summary>
+            public const string SaveStaffCredential = nameof(SaveStaffCredential);
+
+            /// <summary>Changes a licence or certification (StaffCredentialController, IN5).</summary>
+            public const string UpdateStaffCredential = nameof(UpdateStaffCredential);
+
+            /// <summary>Deletes a licence or certification (StaffCredentialController, IN5).</summary>
+            public const string DeleteStaffCredential = nameof(DeleteStaffCredential);
+
+            /// <summary>Returns the role history, years of service and milestone suggestions of a staff person (StaffRecognitionController, IN5).</summary>
+            public const string GetServiceRecord = nameof(GetServiceRecord);
+
+            /// <summary>Returns one page of the recognitions of a staff person (StaffRecognitionController, IN5).</summary>
+            public const string GetStaffRecognitions = nameof(GetStaffRecognitions);
+
+            /// <summary>Returns one recognition (StaffRecognitionController, IN5).</summary>
+            public const string GetStaffRecognitionById = nameof(GetStaffRecognitionById);
+
+            /// <summary>Adds a recognition (StaffRecognitionController, IN5).</summary>
+            public const string SaveStaffRecognition = nameof(SaveStaffRecognition);
+
+            /// <summary>Changes a recognition (StaffRecognitionController, IN5).</summary>
+            public const string UpdateStaffRecognition = nameof(UpdateStaffRecognition);
+
+            /// <summary>Deletes a recognition (StaffRecognitionController, IN5).</summary>
+            public const string DeleteStaffRecognition = nameof(DeleteStaffRecognition);
+
+            /// <summary>Returns the newest exit of a staff person and the person's current state (StaffExitController, IN5).</summary>
+            public const string GetStaffExit = nameof(GetStaffExit);
+
+            /// <summary>Returns the active exit reasons (StaffExitController, IN5).</summary>
+            public const string GetExitReasons = nameof(GetExitReasons);
+
+            /// <summary>Records an exit: ends the person's current staff rows and the login (StaffExitController, IN5).</summary>
+            public const string SaveStaffExit = nameof(SaveStaffExit);
+
+            /// <summary>Changes the reason, the rehire flag and the note of an exit (StaffExitController, IN5).</summary>
+            public const string UpdateStaffExit = nameof(UpdateStaffExit);
+
+            /// <summary>Returns one page of the Compliance Renewals list (ComplianceRenewalController, IN5).</summary>
+            public const string GetComplianceRenewals = nameof(GetComplianceRenewals);
+
+            /// <summary>Returns the counts of the Compliance Renewals dashboard card (ComplianceRenewalController, IN5).</summary>
+            public const string GetComplianceSummary = nameof(GetComplianceSummary);
         }
     }
 }

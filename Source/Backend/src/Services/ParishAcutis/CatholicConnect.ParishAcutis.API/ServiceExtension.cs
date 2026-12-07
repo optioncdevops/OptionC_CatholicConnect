@@ -32,6 +32,7 @@ namespace CatholicConnect.ParishAcutis.API
             services.AddScoped<ICongregationUserRepository, CongregationUserRepository>();
             services.AddScoped<ICongregationRequestRepository, CongregationRequestRepository>();
             services.AddScoped<IDioceseRepository, DioceseRepository>();
+            services.AddScoped<IInstitutionRepository, InstitutionRepository>();
             services.AddScoped<ILiturgyReadingRepository, LiturgyReadingRepository>();
             services.AddScoped<ILiturgyReadingImportRepository, LiturgyReadingImportRepository>();
             services.AddScoped<ILoginTransferRepository, LoginTransferRepository>();
@@ -58,6 +59,7 @@ namespace CatholicConnect.ParishAcutis.API
             services.AddScoped<ICongregationUserService, CongregationUserService>();
             services.AddScoped<ICongregationRequestService, CongregationRequestService>();
             services.AddScoped<IDioceseService, DioceseService>();
+            services.AddScoped<IInstitutionService, InstitutionService>();
             services.AddScoped<ILiturgyReadingService, LiturgyReadingService>();
             services.AddScoped<ILiturgyReadingImportService, LiturgyReadingImportService>();
             services.AddScoped<ILoginTransferService, LoginTransferService>();

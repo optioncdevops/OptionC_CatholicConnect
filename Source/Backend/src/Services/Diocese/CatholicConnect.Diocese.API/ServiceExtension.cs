@@ -118,6 +118,9 @@ namespace CatholicConnect.Diocese.API
             // Forgot / reset password: the address of the reset page (PasswordReset:ResetUrl)
             services.Configure<PasswordResetSetting>(configuration.GetSection(PasswordResetSetting.SectionName));
 
+            // Institution portal links of the invitation an institution's Admin gets when an institution is created (InstitutionPortal:SetPasswordUrl and SignInUrl, Institutions IN2)
+            services.Configure<InstitutionPortalSetting>(configuration.GetSection(InstitutionPortalSetting.SectionName));
+
             // Uploaded files (ApplicationFilePath:Doc_BasePath)
             services.AddFileHandlerSetup(configuration);
 

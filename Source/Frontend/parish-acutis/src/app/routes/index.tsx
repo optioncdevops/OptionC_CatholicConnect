@@ -11,6 +11,7 @@ import { CONGREGATION_PATHS, congregationRoutes } from '@modules/administration/
 import { dashboardRoutes } from '@modules/dashboard/routes'
 import { dataAcquisitionRoutes } from '@modules/settings/data-acquisition'
 import { DIOCESE_PATHS, dioceseRoutes } from '@modules/administration/dioceses'
+import { INSTITUTION_PATHS, institutionRoutes } from '@modules/administration/institutions'
 import { LITURGY_PATHS, liturgyCalendarRoutes } from '@modules/settings/liturgy-calendar'
 import { ORGANIZATION_PATHS, organizationAccessRightRoutes, organizationRoutes } from '@modules/administration/organizations'
 import { PARISH_PATHS, parishRoutes } from '@modules/administration/parishes'
@@ -40,6 +41,7 @@ export const router = createBrowserRouter([
           guarded(CONGREGATION_REQUEST_PATHS.list, congregationRequestRoutes),
           guarded('/data-acquisition', dataAcquisitionRoutes),
           guarded(DIOCESE_PATHS.list, dioceseRoutes),
+          guarded(INSTITUTION_PATHS.list, institutionRoutes),
           guarded(LITURGY_PATHS.list, liturgyCalendarRoutes),
           guarded(ORGANIZATION_PATHS.list, organizationRoutes),
           guarded(ORGANIZATION_PATHS.accessRights, organizationAccessRightRoutes),

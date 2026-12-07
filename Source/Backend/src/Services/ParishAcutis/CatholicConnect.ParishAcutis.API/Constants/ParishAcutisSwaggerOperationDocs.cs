@@ -297,7 +297,7 @@ namespace CatholicConnect.ParishAcutis.API.Constants
             public const string CreateLoginTransferDescription = "Creates a one-time transfer, valid for two minutes, that opens the Parish portal as the administrator of the parish; refused for an administrator who cannot sign in. Read/Write only.";
 
             /// <summary>Description of DeleteParish.</summary>
-            public const string DeleteParishDescription = "Deletes a parish and its administrator account, refused while the parish has mission parishes, a pastor or clergy, families or members, or other users.";
+            public const string DeleteParishDescription = "Deletes a parish and its administrator account, refused while the parish has mission parishes, a pastor or clergy, families or members, or other users, or owns or houses an institution of the register.";
 
             /// <summary>Summary of GetParishUsers.</summary>
             public const string GetParishUsersSummary = "Get parish users";
@@ -787,6 +787,39 @@ namespace CatholicConnect.ParishAcutis.API.Constants
 
             /// <summary>Description of SaveOrganizationAccessRights.</summary>
             public const string SaveOrganizationAccessRightsDescription = "Saves the Donor and Event access of the organisations of one page.";
+        }
+
+        /// <summary>
+        /// Swagger texts of InstitutionController.
+        /// </summary>
+        public static class Institution
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The platform admin's read-only view of the institution register of every diocese: list, details, filter choices and the dashboard figures.";
+
+            /// <summary>Summary of GetInstitutions.</summary>
+            public const string GetInstitutionsSummary = "Get institutions of every diocese";
+
+            /// <summary>Description of GetInstitutions.</summary>
+            public const string GetInstitutionsDescription = "Returns one page of the institutions of every diocese with the head and the staff count, filtered by diocese, owner kind, type and status, searched by the prefix of the name or the code.";
+
+            /// <summary>Summary of GetInstitution.</summary>
+            public const string GetInstitutionSummary = "Get institution";
+
+            /// <summary>Description of GetInstitution.</summary>
+            public const string GetInstitutionDescription = "Returns one institution, read only, with its owner, head, counts and supporting parishes; no staff contact data.";
+
+            /// <summary>Summary of GetInstitutionOptions.</summary>
+            public const string GetInstitutionOptionsSummary = "Get institution filter options";
+
+            /// <summary>Description of GetInstitutionOptions.</summary>
+            public const string GetInstitutionOptionsDescription = "Returns the dioceses, the institution types and the owner kinds of the list filters.";
+
+            /// <summary>Summary of GetInstitutionSummary.</summary>
+            public const string GetInstitutionSummarySummary = "Get institution summary";
+
+            /// <summary>Description of GetInstitutionSummary.</summary>
+            public const string GetInstitutionSummaryDescription = "Returns the totals of the register of every diocese, the count per owner kind and the dioceses with the most institutions.";
         }
     }
 }

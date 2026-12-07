@@ -127,7 +127,7 @@ export interface CongregationPresenceDetail extends Omit<CongregationPresenceSum
   houseCount: number
   parishCount: number
   documentCount: number
-  /** The live works of the presence (RC5). */
+  /** The live institutions of the presence (RC5 works; IN1: the kind 3 institutions of the register it owns). */
   workCount: number
 }
 
@@ -502,8 +502,9 @@ export interface CongregationMemberFormation {
 }
 
 /**
- * An assignment as the Assignments tabs list it (`CongregationAssignmentListResult`, RC7): `assignmentKind` 1 Residence, 2 Congregation Work, 3 Parish Institution, 4 Parish
- * Ministry, 5 Diocesan Institution Or Office, 6 Other / External; `assignmentStatus` 1 Current, 2 Ending Soon, 3 Overdue, 4 Ended (derived by the API on the server date).
+ * An assignment as the Assignments tabs list it (`CongregationAssignmentListResult`, RC7, IN1): `assignmentKind` 1 Residence, 2 Institution (the register, with a job role of
+ * that institution), 4 Parish Ministry, 5 Diocesan Institution Or Office, 6 Other / External (3 Parish Institution is retired); `assignmentStatus` 1 Current, 2 Ending Soon,
+ * 3 Overdue, 4 Ended (derived by the API on the server date).
  */
 export interface CongregationAssignment {
   id: number
@@ -513,18 +514,21 @@ export interface CongregationAssignment {
   lastName: string
   assignmentKind: number
   houseId: number | null
-  workId: number | null
-  parishInstitutionId: number | null
+  /** The institution of the register (kind 2). */
+  institutionId: number | null
+  /** The job role of that institution (kind 2). */
+  institutionJobRoleId: number | null
   parishId: number | null
   placeName: string | null
   placeCity: string | null
   placeCountryId: number | null
   placeCountryName: string | null
-  /** The house, work, institution, parish or place name. */
+  /** The house, institution, parish or place name. */
   targetName: string | null
-  /** The city, the parish of an institution, or the congregation of a work. */
+  /** The city, or the type and city of an institution. */
   targetDetail: string | null
   roleId: number
+  /** The role name (kind 2: the job role's name). */
   roleName: string
   roleNote: string | null
   isTemporary: boolean
@@ -533,8 +537,7 @@ export interface CongregationAssignment {
   endDate: string | null
   notes: string | null
   assignmentStatus: number
-  /** The approval of a portal proposal (RC8, kinds 3 to 5): 1 Pending, 2 Approved, 3 Declined, or 
-ull (no approval needed). */
+  /** The approval of a portal proposal (RC8, kinds 2, 4 and 5): 1 Pending, 2 Approved, 3 Declined, or null (no approval needed). */
   approvalStatus: number | null
   approvalNote: string | null
 }
@@ -547,7 +550,7 @@ export interface CongregationAssignmentQuery extends PageQuery {
   status?: number
 }
 
-/** One place of the assignment dialog (a house, a work, a parish institution or a parish) with its detail. */
+/** One place of the assignment dialog (a house, an institution or a parish) with its detail. */
 export interface CongregationAssignmentTarget {
   id: number
   name: string
@@ -561,12 +564,12 @@ export interface CongregationAssignmentOptions {
   countries: CongregationLookupOption[]
 }
 
-/** What an assignment save sends (`CongregationAssignmentFieldsDTO`): only the target of the kind is filled, dates `yyyy-MM-dd`. */
+/** What an assignment save sends (`CongregationAssignmentFieldsDTO`): only the target of the kind is filled, dates `yyyy-MM-dd`; kind 2 sends the job role, not a role. */
 export interface CongregationAssignmentFields {
   assignmentKind: number
   houseId: number | null
-  workId: number | null
-  parishInstitutionId: number | null
+  institutionId: number | null
+  institutionJobRoleId: number | null
   parishId: number | null
   placeName: string | null
   placeCity: string | null
@@ -579,7 +582,10 @@ export interface CongregationAssignmentFields {
   notes: string | null
 }
 
-/** The values of the assignment dialog: every field is text except the Temporary switch; `memberId` is used when the dialog is opened from Congregation Details. */
+/**
+ * The values of the assignment dialog: every field is text except the Temporary switch; `memberId` is used when the dialog is opened from Congregation Details. `roleId` holds
+ * the congregation role, or for kind 2 Institution the job role of the chosen institution.
+ */
 export interface CongregationAssignmentFormValues {
   memberId: string
   assignmentKind: string
@@ -677,90 +683,23 @@ export interface CongregationAbsenceReturnFormValues {
   returnDate: string
 }
 
-/** A work of the presence as the Works tab lists it (`CongregationWorkListResult`, RC5); the head is the current Principal or Administrator assigned to it. */
-export interface CongregationWorkSummary {
+/** An institution of the presence as the Institutions tab lists it (`InstitutionListResult` of `Institution/GetInstitutions`, IN1): a kind 3 institution of the register it owns. */
+export interface CongregationInstitutionSummary {
   id: number
-  presenceId: number
   name: string
-  workTypeId: number
-  workTypeName: string
-  parishId: number | null
-  parishName: string | null
-  parishInstitutionId: number | null
-  parishInstitutionName: string | null
-  city: string | null
-  startedOn: string | null
-  endedOn: string | null
+  institutionTypeName: string
+  locatedInParishName: string | null
+  establishedOn: string | null
   isActive: boolean
-  headName: string | null
+  staffCount: number
+  adminName: string | null
 }
 
-/** One work with every field of the edit dialog (`CongregationWorkDetailResult`, `GetWork`). */
-export interface CongregationWorkDetail extends CongregationWorkSummary {
-  addressLine1: string | null
-  addressLine2: string | null
-  stateId: number | null
-  stateName: string | null
-  zipCode: string | null
-  countryId: number | null
-  countryName: string | null
-  phone: string | null
-  email: string | null
-  website: string | null
-  notes: string | null
-}
-
-/** The selects of the work dialog (`GetWorkOptions`): the active work types, and the active works of every congregation of the diocese. */
-export interface CongregationWorkOptions {
-  workTypes: CongregationLookupOption[]
-  works: CongregationAssignmentTarget[]
-}
-
-/** The fields a work save sends (`CongregationWorkFieldsDTO`); the add carries `presenceId`, the edit `id`. Country and state are not edited here (they are kept as read). */
-export interface CongregationWorkFields {
-  name: string
-  workTypeId: number
-  parishId: number | null
-  parishInstitutionId: number | null
-  startedOn: string | null
-  endedOn: string | null
-  addressLine1: string | null
-  addressLine2: string | null
-  city: string | null
-  stateId: number | null
-  zipCode: string | null
-  countryId: number | null
-  phone: string | null
-  email: string | null
-  website: string | null
-  notes: string | null
-  isActive: boolean
-}
-
-/** The values of the work dialog. */
-export interface CongregationWorkFormValues {
-  name: string
-  workTypeId: string
-  parishId: string
-  parishInstitutionId: string
-  startedOn: string
-  endedOn: string
-  addressLine1: string
-  addressLine2: string
-  city: string
-  zipCode: string
-  phone: string
-  email: string
-  website: string
-  notes: string
-  isActive: boolean
-}
-
-/** The query of the Works tab (Active and Type filters). */
-export interface CongregationWorkQuery extends PageQuery {
-  presenceId: number
+/** The query of the Institutions tab (`InstitutionQueryDTO`): the owning presence, the owner kind Congregation and the Status filter. */
+export interface CongregationInstitutionQuery extends PageQuery {
+  sponsorPresenceId: number
+  sponsorKind: number
   isActive?: boolean
-  workTypeId?: number
 }
 
 /** The query of the Approvals inbox (RC8, `CongregationApprovalQueryDTO`): optional congregation, item kind (1 Assignment, 2 Parish Link) and status (1 Pending, 2 Approved, 3 Declined). */

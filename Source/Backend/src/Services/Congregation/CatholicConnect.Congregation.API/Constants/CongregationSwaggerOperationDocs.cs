@@ -246,7 +246,13 @@ namespace CatholicConnect.Congregation.API.Constants
             public const string GetTargetOptionsSummary = "Get the places of an assignment kind";
 
             /// <summary>Description of GetTargetOptions.</summary>
-            public const string GetTargetOptionsDescription = "Returns the places of a kind in the diocese of the presence (houses, works, at most 20 parish institutions or parishes by name prefix), the roles of the kind and, for kind 6, the countries; a Provincial only.";
+            public const string GetTargetOptionsDescription = "Returns the places of a kind in the diocese of the presence (houses; at most 20 institutions of the register or parishes by name prefix: kind 2 is the institution picker, any live, active institution of a diocese where the congregation is present), the roles of the kind and, for kind 6, the countries; a Provincial only.";
+
+            /// <summary>Summary of GetJobRoleOptions.</summary>
+            public const string GetJobRoleOptionsSummary = "Get the job roles of an institution for an assignment";
+
+            /// <summary>Description of GetJobRoleOptions.</summary>
+            public const string GetJobRoleOptionsDescription = "Returns the active job roles of one institution of the diocese of an active presence in scope (Id, Name, in display order) for the Job Role select of an assignment of kind Institution; a Provincial only.";
 
             /// <summary>Summary of SaveAssignment.</summary>
             public const string SaveAssignmentSummary = "Add an assignment";
@@ -325,48 +331,117 @@ namespace CatholicConnect.Congregation.API.Constants
         }
 
         /// <summary>
-        /// Operation summaries and descriptions of the WorkController (Congregation portal, RC7).
+        /// Operation summaries and descriptions of the InstitutionController (Congregation portal, Institutions phase IN1).
         /// </summary>
-        public static class Work
+        public static class Institution
         {
             /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
-            public const string ControllerDescription = "The works of the congregation in the Congregation portal (schools, clinics, retreat houses...).";
+            public const string ControllerDescription = "The institutions the congregation owns through its presences in the dioceses (schools, hospitals, retreat houses...), on the shared institution register.";
 
-            /// <summary>Summary of GetWorks.</summary>
-            public const string GetWorksSummary = "List the works";
+            /// <summary>Summary of GetInstitutions.</summary>
+            public const string GetInstitutionsSummary = "List the institutions";
 
-            /// <summary>Description of GetWorks.</summary>
-            public const string GetWorksDescription = "Returns one page of the works of every presence in scope (optional presenceId, workTypeId, isActive); search by name prefix, sort by name, diocese, type, parish, city, startedOn or active.";
+            /// <summary>Description of GetInstitutions.</summary>
+            public const string GetInstitutionsDescription = "Returns one page of the institutions the congregation owns through its presences, in every diocese (server-side paging, search by name or code prefix, sort, type and status filters).";
 
-            /// <summary>Summary of GetWork.</summary>
-            public const string GetWorkSummary = "Get a work";
+            /// <summary>Summary of GetInstitution.</summary>
+            public const string GetInstitutionSummary = "Get an institution";
 
-            /// <summary>Description of GetWork.</summary>
-            public const string GetWorkDescription = "Returns one work in scope (the Diocese work detail).";
+            /// <summary>Description of GetInstitution.</summary>
+            public const string GetInstitutionDescription = "Returns one institution of the congregation with its owner, its supporting parishes and whether the caller may change it.";
 
-            /// <summary>Summary of GetWorkOptions.</summary>
-            public const string GetWorkOptionsSummary = "Get the work options";
+            /// <summary>Summary of GetInstitutionOptions.</summary>
+            public const string GetInstitutionOptionsSummary = "Get the institution options";
 
-            /// <summary>Description of GetWorkOptions.</summary>
-            public const string GetWorkOptionsDescription = "Returns the active work types and, with presenceId, at most 20 parishes of the diocese of the presence whose name starts with search.";
+            /// <summary>Description of GetInstitutionOptions.</summary>
+            public const string GetInstitutionOptionsDescription = "Returns the institution types, the parishes of the dioceses the congregation is present in (each with its diocese) and the owners it may choose (its active presences).";
 
-            /// <summary>Summary of SaveWork.</summary>
-            public const string SaveWorkSummary = "Add a work";
+            /// <summary>Summary of GetSimilarInstitutions.</summary>
+            public const string GetSimilarInstitutionsSummary = "Get similar institution names";
 
-            /// <summary>Description of SaveWork.</summary>
-            public const string SaveWorkDescription = "Adds a work to a presence in scope with the rules of the Diocese work page.";
+            /// <summary>Description of GetSimilarInstitutions.</summary>
+            public const string GetSimilarInstitutionsDescription = "Returns the institutions with a similar name in the diocese of the chosen presence, so a duplicate is not added.";
 
-            /// <summary>Summary of UpdateWork.</summary>
-            public const string UpdateWorkSummary = "Update a work";
+            /// <summary>Summary of GetInstitutionAdministrators.</summary>
+            public const string GetInstitutionAdministratorsSummary = "Get the administrators";
 
-            /// <summary>Description of UpdateWork.</summary>
-            public const string UpdateWorkDescription = "Updates a work in scope.";
+            /// <summary>Description of GetInstitutionAdministrators.</summary>
+            public const string GetInstitutionAdministratorsDescription = "Returns the current administrators of an institution of the congregation.";
 
-            /// <summary>Summary of DeleteWork.</summary>
-            public const string DeleteWorkSummary = "Delete a work";
+            /// <summary>Summary of SaveInstitution.</summary>
+            public const string SaveInstitutionSummary = "Add an institution";
 
-            /// <summary>Description of DeleteWork.</summary>
-            public const string DeleteWorkDescription = "Deletes a work in scope; refused while members are assigned to it.";
+            /// <summary>Description of SaveInstitution.</summary>
+            public const string SaveInstitutionDescription = "Adds an institution owned by an active presence of the congregation (kind 3) with its first administrator; refused when the congregation is not present in that diocese.";
+
+            /// <summary>Summary of UpdateInstitution.</summary>
+            public const string UpdateInstitutionSummary = "Update an institution";
+
+            /// <summary>Description of UpdateInstitution.</summary>
+            public const string UpdateInstitutionDescription = "Updates an institution the congregation owns; the owner may move between its active presences.";
+
+            /// <summary>Summary of CloseInstitution.</summary>
+            public const string CloseInstitutionSummary = "Close an institution";
+
+            /// <summary>Description of CloseInstitution.</summary>
+            public const string CloseInstitutionDescription = "Closes an institution the congregation owns with the date and the reason.";
+
+            /// <summary>Summary of ReopenInstitution.</summary>
+            public const string ReopenInstitutionSummary = "Reopen an institution";
+
+            /// <summary>Description of ReopenInstitution.</summary>
+            public const string ReopenInstitutionDescription = "Reopens a closed institution the congregation owns.";
+
+            /// <summary>Summary of RevokeInstitutionAdministrator.</summary>
+            public const string RevokeInstitutionAdministratorSummary = "Revoke the Institution portal access of an administrator";
+
+            /// <summary>Description of RevokeInstitutionAdministrator.</summary>
+            public const string RevokeInstitutionAdministratorDescription = "Revokes the Institution portal access of the current administrators (no staffId) or of one staff member of an institution the congregation owns: the sign-in to that institution is switched off, unused password links are cancelled and the account loses the portal when no other institution is left.";
+
+            /// <summary>Summary of ReplaceInstitutionAdministrator.</summary>
+            public const string ReplaceInstitutionAdministratorSummary = "Name a new administrator of an institution";
+
+            /// <summary>Description of ReplaceInstitutionAdministrator.</summary>
+            public const string ReplaceInstitutionAdministratorDescription = "Names a new administrator of an open institution the congregation owns: the current administrators lose their Institution portal access and are ended, the new one is added with the same job role and invited by e-mail.";
+
+            /// <summary>Summary of DeleteInstitution.</summary>
+            public const string DeleteInstitutionSummary = "Delete an institution";
+
+            /// <summary>Description of DeleteInstitution.</summary>
+            public const string DeleteInstitutionDescription = "Deletes an institution entered by mistake that the congregation owns.";
+        }
+
+        /// <summary>
+        /// Operation summaries and descriptions of the InstitutionParishController (Congregation portal, Institutions phase IN1).
+        /// </summary>
+        public static class InstitutionParish
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The parishes that support an institution of the congregation.";
+
+            /// <summary>Summary of GetSupportingParishes.</summary>
+            public const string GetSupportingParishesSummary = "List the supporting parishes";
+
+            /// <summary>Description of GetSupportingParishes.</summary>
+            public const string GetSupportingParishesDescription = "Returns the current and past supporting parishes of an institution of the congregation, current ones first.";
+
+            /// <summary>Summary of SaveSupportingParish.</summary>
+            public const string SaveSupportingParishSummary = "Add a supporting parish";
+
+            /// <summary>Description of SaveSupportingParish.</summary>
+            public const string SaveSupportingParishDescription = "Adds a parish of the institution's diocese as a supporting parish of an institution the congregation owns.";
+
+            /// <summary>Summary of EndSupportingParish.</summary>
+            public const string EndSupportingParishSummary = "End a supporting parish";
+
+            /// <summary>Description of EndSupportingParish.</summary>
+            public const string EndSupportingParishDescription = "Ends the support of a parish for an institution the congregation owns.";
+
+            /// <summary>Summary of DeleteSupportingParish.</summary>
+            public const string DeleteSupportingParishSummary = "Delete a supporting parish";
+
+            /// <summary>Description of DeleteSupportingParish.</summary>
+            public const string DeleteSupportingParishDescription = "Deletes a supporting parish entered by mistake from an institution the congregation owns.";
         }
 
         /// <summary>
@@ -460,6 +535,54 @@ namespace CatholicConnect.Congregation.API.Constants
 
             /// <summary>Description of GetAssignmentsEnding.</summary>
             public const string GetAssignmentsEndingDescription = "Returns one page of the temporary assignments of the members in scope that end within the given number of days or are overdue.";
+        }
+
+        /// <summary>
+        /// Swagger texts of InstitutionReportController (Institutions phase IN4).
+        /// </summary>
+        public static class InstitutionReport
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The Institutions report and the Institutions dashboard card of the Congregation portal, in the scope of the token: paged, searched and sorted on the server, read only.";
+
+            /// <summary>Summary of GetInstitutionReport.</summary>
+            public const string GetInstitutionReportSummary = "Institutions report";
+
+            /// <summary>Description of GetInstitutionReport.</summary>
+            public const string GetInstitutionReportDescription = "Returns one page of the institutions of the scope with their type, owner, diocese, located-in parish, head, current staff, staff who can sign in, dates and status.";
+
+            /// <summary>Summary of GetInstitutionReportSummary.</summary>
+            public const string GetInstitutionReportSummarySummary = "Institutions report: dashboard counts";
+
+            /// <summary>Description of GetInstitutionReportSummary.</summary>
+            public const string GetInstitutionReportSummaryDescription = "Returns the total, active and closed institutions of the scope, the counts by owner kind and by type, and on the Parish portal the owned, located-in and supported counts.";
+
+            /// <summary>Summary of GetInstitutionReportOptions.</summary>
+            public const string GetInstitutionReportOptionsSummary = "Institutions report: filters";
+
+            /// <summary>Description of GetInstitutionReportOptions.</summary>
+            public const string GetInstitutionReportOptionsDescription = "Returns the active institution types and the parishes of the scope for the filters of the Institutions report.";
+        }
+
+        /// <summary>
+        /// Swagger text of InstitutionComplianceController (the Safe Environment Compliance report, Institutions phase IN5).
+        /// </summary>
+        public static class InstitutionCompliance
+        {
+            /// <summary>Text shown under the controller name.</summary>
+            public const string ControllerDescription = "The Safe Environment Compliance report of the institutions in the caller's scope: counts of current staff by status, no names.";
+
+            /// <summary>Summary of GetInstitutionCompliance.</summary>
+            public const string GetInstitutionComplianceSummary = "Safe environment compliance";
+
+            /// <summary>Description of GetInstitutionCompliance.</summary>
+            public const string GetInstitutionComplianceDescription = "Returns one page of the active institutions of the scope with the counts of current staff compliant, due soon, expired and not cleared.";
+
+            /// <summary>Summary of GetInstitutionComplianceSummary.</summary>
+            public const string GetInstitutionComplianceSummarySummary = "Safe environment compliance totals";
+
+            /// <summary>Description of GetInstitutionComplianceSummary.</summary>
+            public const string GetInstitutionComplianceSummaryDescription = "Returns the totals of the Safe Environment Compliance report over the whole scope.";
         }
     }
 }

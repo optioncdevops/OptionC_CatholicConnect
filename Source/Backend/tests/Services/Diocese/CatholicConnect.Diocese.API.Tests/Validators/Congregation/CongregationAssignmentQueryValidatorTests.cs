@@ -32,6 +32,7 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Congregation
             var validator = new CongregationAssignmentQueryDTOValidator();
 
             Assert.Equal(DPCommonMessages.AssignmentKindInvalid, Assert.Single(validator.Validate(new CongregationAssignmentQueryDTO { PresenceId = 3, AssignmentKind = 7 }).Errors).ErrorMessage);
+            Assert.Equal(DPCommonMessages.AssignmentKindInvalid, Assert.Single(validator.Validate(new CongregationAssignmentQueryDTO { PresenceId = 3, AssignmentKind = (byte)CongregationAssignmentKind.RetiredParishInstitution }).Errors).ErrorMessage);
             Assert.Equal(DPCommonMessages.StatusFilterInvalid, Assert.Single(validator.Validate(new CongregationAssignmentQueryDTO { PresenceId = 3, Status = 5 }).Errors).ErrorMessage);
             Assert.False(validator.Validate(new CongregationAssignmentQueryDTO { PresenceId = 3, PageSize = 0 }).IsValid);
         }
@@ -44,6 +45,8 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Congregation
             Assert.True(validator.Validate(new CongregationAssignmentTargetQueryDTO { PresenceId = 3, AssignmentKind = 4, Search = "St" }).IsValid);
             Assert.Equal(DPCommonMessages.CongregationRequired, Assert.Single(validator.Validate(new CongregationAssignmentTargetQueryDTO { AssignmentKind = 1 }).Errors).ErrorMessage);
             Assert.Equal(DPCommonMessages.AssignmentKindInvalid, Assert.Single(validator.Validate(new CongregationAssignmentTargetQueryDTO { PresenceId = 3 }).Errors).ErrorMessage);
+            Assert.Equal(DPCommonMessages.AssignmentKindInvalid, Assert.Single(validator.Validate(new CongregationAssignmentTargetQueryDTO { PresenceId = 3, AssignmentKind = (byte)CongregationAssignmentKind.RetiredParishInstitution }).Errors).ErrorMessage);
+            Assert.True(validator.Validate(new CongregationAssignmentTargetQueryDTO { PresenceId = 3, AssignmentKind = (byte)CongregationAssignmentKind.Institution, Search = "St" }).IsValid);
             Assert.False(validator.Validate(new CongregationAssignmentTargetQueryDTO { PresenceId = 3, AssignmentKind = 1, Search = new string('s', Constant.Paging.MaxSearchLength + 1) }).IsValid);
         }
 

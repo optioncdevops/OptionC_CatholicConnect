@@ -184,6 +184,9 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.MissionParish
         /// <summary>Live families point at the mission parish.</summary>
         HasFamilies = -9,
 
+        /// <summary>The mission parish owns or houses a live institution of the register (dbo.Institution; script 644).</summary>
+        HasInstitutions = -10,
+
         /// <summary>The country has states and none was chosen.</summary>
         StateRequired = -8,
 

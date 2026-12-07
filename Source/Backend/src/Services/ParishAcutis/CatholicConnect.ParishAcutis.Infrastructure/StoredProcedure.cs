@@ -86,6 +86,13 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
         public const string CfrSyncQueueManage = "ParishAcutis.usp_CfrSyncQueue_Manage";
 
         /// <summary>
+        /// The platform admin's read-only view of the institution register (dbo.Institution) across every diocese, selected by @ActionId (1 paged list: page + total count,
+        /// 2 get by id: the institution then its supporting parishes, 3 options: dioceses, types, owner kinds, 4 summary: totals, per owner kind, top dioceses), script 678.
+        /// Parameters: @ActionId, @Id, @DioceseId, @SponsorKind, @InstitutionTypeId, @IsActive, @TopCount and the paging, search and sort parameters.
+        /// </summary>
+        public const string InstitutionGet = "ParishAcutis.usp_Institution_Get";
+
+        /// <summary>
         /// CFR user worker operations selected by @ActionId (1 list the users to push, 2 record the result of a push), script 606.
         /// Parameters: @ActionId, @Kind, @BatchSize, @MaxAttempts, @EntityTypeId, @EntityId, @Success, @Attempts, @DelayMinutes.
         /// </summary>

@@ -109,6 +109,7 @@ namespace CatholicConnect.Unified
             public const string Donor = "Donor";
             public const string Congregation = "Congregation";
             public const string Report = "Report";
+            public const string Institution = "Institution";
         }
 
         /// <summary>
@@ -125,6 +126,7 @@ namespace CatholicConnect.Unified
             public const string Donor = "Donor";
             public const string Congregation = "Congregation";
             public const string Report = "Report";
+            public const string Institution = "Institution";
         }
 
         /// <summary>
@@ -184,8 +186,11 @@ namespace CatholicConnect.Unified
             /// <summary>Claim holding the house of a Local Superior of the Congregation portal (0 for a Provincial). Only the Congregation service writes it.</summary>
             public const string HouseId = "HouseId";
 
-            /// <summary>Claim holding the role of a Congregation portal account (1 Provincial, 2 Local Superior). Only the Congregation service writes it.</summary>
+            /// <summary>Claim holding the role of a portal account: Congregation portal 1 Provincial, 2 Local Superior; Institution portal 1 Institution Admin, 2 Staff (0 in the choice token of an account with several institutions). Only the Congregation and Institution services write it, each in its own tokens.</summary>
             public const string PortalRole = "PortalRole";
+
+            /// <summary>Claim holding the institution an Institution portal account signed in to (0 in the choice token issued before Choose Your Institution); it scopes every Institution portal query. Only the Institution service writes it, in its own tokens (audience {Audience}.Institution).</summary>
+            public const string InstitutionId = "InstitutionId";
         }
     }
 }

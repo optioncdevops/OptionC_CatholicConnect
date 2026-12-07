@@ -46,11 +46,8 @@ import type {
   CongregationAssignmentFields,
   CongregationAssignmentOptions,
   CongregationAssignmentQuery,
-  CongregationWorkDetail,
-  CongregationWorkFields,
-  CongregationWorkOptions,
-  CongregationWorkQuery,
-  CongregationWorkSummary,
+  CongregationInstitutionQuery,
+  CongregationInstitutionSummary,
 } from '../types/Congregation.types'
 import type { CongregationKindConfig } from '../utils/congregationUtils'
 
@@ -195,6 +192,10 @@ export const congregationService = {
   assignmentOptions: async (kind: CongregationKindConfig, presenceId: number, assignmentKind: number, search: string | undefined): Promise<ApiResult<CongregationAssignmentOptions>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<CongregationAssignmentOptions>>(route(kind.assignmentController, 'GetTargetOptions'), { params: { presenceId, assignmentKind, search } })),
 
+  /** The active job roles of an institution of the diocese, for an assignment of kind 2 Institution. */
+  assignmentJobRoles: async (kind: CongregationKindConfig, presenceId: number, institutionId: number): Promise<ApiResult<CongregationLookupOption[]>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<CongregationLookupOption[]>>(route(kind.assignmentController, 'GetJobRoleOptions'), { params: { presenceId, institutionId } })),
+
   /** Adds an assignment to a member; the answer's data is the new id. */
   createAssignment: async (kind: CongregationKindConfig, memberId: number, fields: CongregationAssignmentFields): Promise<ApiResult<number>> =>
     unwrapEnvelope(await httpClient.post<ApiResponse<number>>(route(kind.assignmentController, 'SaveAssignment'), { ...fields, memberId })),
@@ -229,26 +230,9 @@ export const congregationService = {
   removeAbsence: async (kind: CongregationKindConfig, id: number): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.delete<ApiResponse<null>>(route(kind.absenceController, 'DeleteAbsence'), { params: { id } })),
 
-  /** One page of the works of a presence with the head the API derives (RC5). */
-  works: async (kind: CongregationKindConfig, query: CongregationWorkQuery): Promise<ApiResult<PagedResult<CongregationWorkSummary>>> =>
-    unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<CongregationWorkSummary>>>(route(kind.workController, 'GetWorks'), { params: query })),
-
-  work: async (kind: CongregationKindConfig, id: number): Promise<ApiResult<CongregationWorkDetail>> =>
-    unwrapEnvelope(await httpClient.get<ApiResponse<CongregationWorkDetail>>(route(kind.workController, 'GetWork'), { params: { id } })),
-
-  /** The active work types and at most 20 active works of every congregation of the diocese whose name starts with `search`. */
-  workOptions: async (kind: CongregationKindConfig, search: string | undefined): Promise<ApiResult<CongregationWorkOptions>> =>
-    unwrapEnvelope(await httpClient.get<ApiResponse<CongregationWorkOptions>>(route(kind.workController, 'GetWorkOptions'), { params: { search } })),
-
-  /** Adds a work; the answer's data is the new id. */
-  createWork: async (kind: CongregationKindConfig, presenceId: number, fields: CongregationWorkFields): Promise<ApiResult<number>> =>
-    unwrapEnvelope(await httpClient.post<ApiResponse<number>>(route(kind.workController, 'SaveWork'), { ...fields, presenceId })),
-
-  updateWork: async (kind: CongregationKindConfig, id: number, fields: CongregationWorkFields): Promise<ApiResult<null>> =>
-    unwrapEnvelope(await httpClient.put<ApiResponse<null>>(route(kind.workController, 'UpdateWork'), { ...fields, id })),
-
-  removeWork: async (kind: CongregationKindConfig, id: number): Promise<ApiResult<null>> =>
-    unwrapEnvelope(await httpClient.delete<ApiResponse<null>>(route(kind.workController, 'DeleteWork'), { params: { id } })),
+  /** One page of the institutions of a presence (IN1): the register's kind 3 rows it owns, read through the Diocese `Institution` controller (menu Institutions). */
+  institutions: async (query: CongregationInstitutionQuery): Promise<ApiResult<PagedResult<CongregationInstitutionSummary>>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<CongregationInstitutionSummary>>>(route('Institution', 'GetInstitutions'), { params: query })),
 
   /** One page of the Approvals inbox (RC8): every congregation of the type, or one with `presenceId`. */
   approvals: async (kind: CongregationKindConfig, query: CongregationApprovalQuery): Promise<ApiResult<PagedResult<CongregationApprovalItem>>> =>

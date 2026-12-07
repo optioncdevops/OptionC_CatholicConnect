@@ -13,6 +13,7 @@ global using CatholicConnect.ParishAcutis.Application.Contracts.Congregation;
 global using CatholicConnect.ParishAcutis.Application.Contracts.CongregationProvince;
 global using CatholicConnect.ParishAcutis.Application.Contracts.CongregationUser;
 global using CatholicConnect.ParishAcutis.Application.Contracts.CongregationRequest;
+global using CatholicConnect.ParishAcutis.Application.Contracts.Institution;
 global using CatholicConnect.ParishAcutis.Application.Contracts.Diocese;
 global using CatholicConnect.ParishAcutis.Application.Contracts.LegacySync;
 global using CatholicConnect.ParishAcutis.Application.Contracts.LiturgyReading;
@@ -34,6 +35,7 @@ global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.Congregation
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.CongregationProvince;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.CongregationUser;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.CongregationRequest;
+global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.Institution;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.Diocese;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.LegacySync;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.LiturgyReading;
@@ -53,6 +55,7 @@ global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.Congregati
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.CongregationProvince;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.CongregationUser;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.CongregationRequest;
+global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.Institution;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.Diocese;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.LiturgyReading;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.LiturgyReadingImport;

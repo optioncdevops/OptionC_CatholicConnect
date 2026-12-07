@@ -430,7 +430,7 @@ namespace CatholicConnect.DPCommon.Application.Constants
         /// <summary>Assignments and absences: the member is missing.</summary>
         public const string MemberRequired = "Member Is Required.";
 
-        /// <summary>Assignments: the kind is not 1 to 6.</summary>
+        /// <summary>Assignments: the kind is not 1, 2, 4, 5 or 6 (3 Parish Institution is retired, phase IN1).</summary>
         public const string AssignmentKindInvalid = "Select A Valid Assignment Kind.";
 
         /// <summary>Assignments: the target of the kind is missing (house, parish institution, parish or place name).</summary>
@@ -447,6 +447,18 @@ namespace CatholicConnect.DPCommon.Application.Constants
 
         /// <summary>Assignments: the role is missing.</summary>
         public const string RoleRequired = "Role Is Required.";
+
+        /// <summary>Assignments (kind 2 Institution, IN32): the job role of the institution is missing.</summary>
+        public const string AssignmentJobRoleRequired = "Job Role Is Required.";
+
+        /// <summary>Assignments (kind 2 Institution): the job role is not an active job role of the chosen institution (assignment -8).</summary>
+        public const string AssignmentJobRoleInvalid = "The Selected Job Role Is Not A Role Of This Institution.";
+
+        /// <summary>Assignments (kind 2 Institution, IN25): the member already holds the job role in the institution (assignment -96, approval -3).</summary>
+        public const string AssignmentStaffExists = "This Member Already Holds This Job Role In This Institution.";
+
+        /// <summary>Job role options of the assignment dialog: the institution is missing.</summary>
+        public const string AssignmentInstitutionRequired = "Institution Is Required.";
 
         /// <summary>Assignments: the role does not fit the kind, or Other has no note (assignment -6).</summary>
         public const string AssignmentRoleInvalid = "The Selected Role Is Not Valid For This Assignment.";
@@ -532,33 +544,6 @@ namespace CatholicConnect.DPCommon.Application.Constants
         /// <summary>Absences: the return was recorded.</summary>
         public const string ReturnRecorded = "Return Recorded Successfully.";
 
-        /// <summary>Works: the name is missing.</summary>
-        public const string WorkNameRequired = "Work Name Is Required.";
-
-        /// <summary>Works: the name is longer than the column.</summary>
-        public const string WorkNameTooLong = "Work Name Must Be 200 Characters Or Fewer.";
-
-        /// <summary>Works: the work type is missing.</summary>
-        public const string WorkTypeRequired = "Work Type Is Required.";
-
-        /// <summary>Works: the work type is not an active type (work -6).</summary>
-        public const string WorkTypeInvalid = "The Selected Work Type Is Not Valid.";
-
-        /// <summary>Works: the start date is in the future.</summary>
-        public const string WorkStartedOnInFuture = "Started On Cannot Be In The Future.";
-
-        /// <summary>Works: the end date is before the start date (validator, work -7).</summary>
-        public const string WorkEndedBeforeStarted = "Ended On Cannot Be Before Started On.";
-
-        /// <summary>Works: the parish or the parish institution is not of the diocese, or the institution is not of the chosen parish (work -5).</summary>
-        public const string WorkParishInvalid = "The Selected Parish Or Parish Institution Is Not Valid For This Diocese.";
-
-        /// <summary>Works: a live work of the presence has the name (work -99).</summary>
-        public const string WorkNameExists = "A Work With This Name Already Exists In This Congregation.";
-
-        /// <summary>Works: the work has current assignments (work -4).</summary>
-        public const string WorkHasAssignments = "This Work Has Current Assignments And Cannot Be Deleted.";
-
         /// <summary>Parish view: the congregation type filter is not 1 Men or 2 Women.</summary>
         public const string CongregationTypeInvalid = "The Selected Congregation Type Is Not Valid.";
 
@@ -583,7 +568,7 @@ namespace CatholicConnect.DPCommon.Application.Constants
         /// <summary>Approvals (RC8): the status filter is not 1 Pending, 2 Approved or 3 Declined.</summary>
         public const string ApprovalStatusInvalid = "The Selected Approval Status Is Not Valid.";
 
-        /// <summary>Approvals (RC8): the assignment kind filter is not 3, 4 or 5.</summary>
+        /// <summary>Approvals (RC8, changed by IN1): the assignment kind filter is not 2, 4 or 5.</summary>
         public const string ApprovalAssignmentKindInvalid = "The Selected Assignment Kind Does Not Need Approval.";
 
         /// <summary>Read-only switch (RC20): the congregation has an active portal user covering the presence.</summary>
@@ -964,14 +949,17 @@ namespace CatholicConnect.DPCommon.Application.Constants
         /// <summary>Institutions: the type is not an active type (institution -6, import -6).</summary>
         public const string InstitutionTypeInvalid = "The Selected Type Is Not Valid.";
 
-        /// <summary>Institutions: the owner kind is not Diocese or Independent Catholic (validator, institution -3 on insert, import -3).</summary>
-        public const string InstitutionOwnerInvalid = "Owned By Must Be Diocese Or Independent Catholic.";
+        /// <summary>Institutions: the owner kind or owner is not one the signed-in portal may give (validator, institution -3 on insert, import -3).</summary>
+        public const string InstitutionOwnerInvalid = "Select A Valid Owner.";
 
-        /// <summary>Institutions: the diocese does not own the institution (institution -3, supporting parish -3; decision IN6).</summary>
-        public const string InstitutionNotOwned = "This Institution Is Owned By A Parish Or A Congregation And Can Only Be Viewed.";
+        /// <summary>Institutions: the signed-in portal (diocese, parish or congregation) does not own the institution (institution -3, supporting parish -3; decision IN6).</summary>
+        public const string InstitutionNotOwned = "This Institution Belongs To Another Owner And Can Only Be Viewed.";
 
         /// <summary>Institutions: the parish is not a live parish of the diocese (institution -5, supporting parish -5).</summary>
         public const string InstitutionParishInvalid = "The Selected Parish Is Not Valid For This Diocese.";
+
+        /// <summary>The congregation is not present (no active presence) in the diocese chosen for its institution (decision IN23).</summary>
+        public const string InstitutionCongregationNotPresent = "Add The Congregation To This Diocese First.";
 
         /// <summary>Institutions: an Independent Catholic institution has no recognition date (validator, institution -8, import -8).</summary>
         public const string InstitutionRecognitionRequired = "Catholic Recognition On Is Required For An Independent Catholic Institution.";
@@ -1020,6 +1008,21 @@ namespace CatholicConnect.DPCommon.Application.Constants
 
         /// <summary>Institutions: the similar-name check got no name.</summary>
         public const string InstitutionSimilarNameRequired = "Name Is Required.";
+
+        /// <summary>Institutions: the Institution portal access of the Admin (or of a staff member) was revoked (Institutions IN2, security review).</summary>
+        public const string InstitutionAdminRevoked = "Access Revoked Successfully.";
+
+        /// <summary>Institutions: nothing to revoke: the person has no Institution portal access (revoke -12).</summary>
+        public const string InstitutionAdminNoAccess = "This Person Has No Institution Portal Access.";
+
+        /// <summary>Institutions: a closed or inactive institution cannot get a new Admin (replace -9).</summary>
+        public const string InstitutionAdminInstitutionClosed = "Reopen This Institution Before Naming A New Admin.";
+
+        /// <summary>Institutions: the new Admin already holds the Admin job role in the institution (replace -13).</summary>
+        public const string InstitutionAdminIsStaff = "This Person Already Holds This Job Role In This Institution.";
+
+        /// <summary>Institutions: the new Admin needs a first name, a last name and an e-mail (validator, replace -10).</summary>
+        public const string InstitutionAdminRequired = "Admin First Name, Last Name And Email Are Required.";
 
         /// <summary>Supporting parishes: the start date is missing.</summary>
         public const string SupportStartedOnRequired = "Started On Is Required.";
@@ -1327,6 +1330,9 @@ namespace CatholicConnect.DPCommon.Application.Constants
         /// <summary>Log text: the target options of the assignment dialog could not be read.</summary>
         public const string GetCongregationAssignmentTargetsFailed = "Error while reading the assignment targets of kind {AssignmentKind} of congregation presence {PresenceId} of type {CongregationType}";
 
+        /// <summary>Log text: the job role options of the assignment dialog could not be read.</summary>
+        public const string GetCongregationAssignmentJobRolesFailed = "Error while reading the job roles of institution {InstitutionId} for congregation presence {PresenceId} of type {CongregationType}";
+
         /// <summary>Log text: an assignment could not be added.</summary>
         public const string SaveCongregationAssignmentFailed = "Error while adding an assignment of congregation member {MemberId} of type {CongregationType} by user {UserId}";
 
@@ -1359,24 +1365,6 @@ namespace CatholicConnect.DPCommon.Application.Constants
 
         /// <summary>Log text: an absence could not be deleted.</summary>
         public const string DeleteCongregationAbsenceFailed = "Error while deleting congregation absence {Id} of type {CongregationType} by user {UserId}";
-
-        /// <summary>Log text: the works of a presence could not be read.</summary>
-        public const string GetCongregationWorksFailed = "Error while reading the works of congregation presence {PresenceId} of type {CongregationType}";
-
-        /// <summary>Log text: a work could not be read.</summary>
-        public const string GetCongregationWorkFailed = "Error while reading congregation work {Id} of type {CongregationType}";
-
-        /// <summary>Log text: the work options could not be read.</summary>
-        public const string GetCongregationWorkOptionsFailed = "Error while reading the congregation work options of type {CongregationType}";
-
-        /// <summary>Log text: a work could not be saved.</summary>
-        public const string SaveCongregationWorkFailed = "Error while saving a work of congregation presence {PresenceId} of type {CongregationType} by user {UserId}";
-
-        /// <summary>Log text: a work could not be updated.</summary>
-        public const string UpdateCongregationWorkFailed = "Error while updating congregation work {Id} of type {CongregationType} by user {UserId}";
-
-        /// <summary>Log text: a work could not be deleted.</summary>
-        public const string DeleteCongregationWorkFailed = "Error while deleting congregation work {Id} of type {CongregationType} by user {UserId}";
 
         /// <summary>Log text: the congregations of the Parish view could not be read.</summary>
         public const string GetParishCongregationsFailed = "Error while reading the congregations of parish {ParishId}";
@@ -1567,6 +1555,18 @@ namespace CatholicConnect.DPCommon.Application.Constants
         /// <summary>Log text: GetInstitutionsFailed (an exception was caught).</summary>
         public const string GetInstitutionsFailed = "Error while reading the institutions of diocese {DioceseId}";
 
+        /// <summary>Log text: GetInstitutionReportFailed (an exception was caught; Institutions report, phase IN4).</summary>
+        public const string GetInstitutionReportFailed = "Error while reading the institutions report of user {UserId}";
+
+        /// <summary>Log text: GetInstitutionReportSummaryFailed (an exception was caught; the Institutions card of a dashboard, phase IN4).</summary>
+        public const string GetInstitutionReportSummaryFailed = "Error while reading the institutions summary of user {UserId}";
+
+        /// <summary>Log text: GetInstitutionReportOptionsFailed (an exception was caught; the filters of the Institutions report, phase IN4).</summary>
+        public const string GetInstitutionReportOptionsFailed = "Error while reading the institutions report filters of user {UserId}";
+
+        /// <summary>Log text: GetInstitutionComplianceFailed (an exception was caught; the Safe Environment Compliance report or its totals, phase IN5).</summary>
+        public const string GetInstitutionComplianceFailed = "Error while reading the safe environment compliance of user {UserId}";
+
         /// <summary>Log text: GetInstitutionFailed (an exception was caught).</summary>
         public const string GetInstitutionFailed = "Error while reading institution {Id} of diocese {DioceseId}";
 
@@ -1582,8 +1582,38 @@ namespace CatholicConnect.DPCommon.Application.Constants
         /// <summary>Log text: SaveInstitutionFailed (an exception was caught).</summary>
         public const string SaveInstitutionFailed = "Error while saving an institution of diocese {DioceseId} by user {UserId}";
 
+        /// <summary>Log text: the invitation of the Admin of a new institution failed with an exception (the institution stays saved; Institutions IN2).</summary>
+        public const string InstitutionInvitationFailed = "Error while inviting the Admin of institution {InstitutionId} to the Institution portal";
+
+        /// <summary>Log text: an institution was saved with an Admin e-mail but the procedure found nobody to invite (already invited, closed, or no e-mail).</summary>
+        public const string InstitutionInvitationNothingToDo = "Institution {InstitutionId} has no Admin to invite to the Institution portal";
+
+        /// <summary>Log text: the account of an institution's Admin was created or given access (the identifiers only, never the e-mail or the token).</summary>
+        public const string InstitutionInvitationCreated = "User {UserId} got access to institution {InstitutionId} (new account: {IsNewAccount})";
+
+        /// <summary>Log text: InstitutionPortal:SetPasswordUrl or SignInUrl is empty, so the invitation mail cannot carry its link and is not sent.</summary>
+        public const string InstitutionPortalUrlMissing = "InstitutionPortal setting {Setting} is empty: the invitation mail of user {UserId} was not sent";
+
+        /// <summary>Log text: the invitation mail was not sent (mail switched off by SMTPMailConfig:SendMailFlag, or the server refused it).</summary>
+        public const string InstitutionInvitationMailNotSent = "The Institution portal invitation mail of user {UserId} was not sent";
+
+        /// <summary>Log text: sending the invitation mail failed with an exception (the account and the token stay; Forgot Password sends a new link).</summary>
+        public const string InstitutionInvitationMailFailed = "Sending the Institution portal invitation mail of user {UserId} failed";
+
         /// <summary>Log text: UpdateInstitutionFailed (an exception was caught).</summary>
         public const string UpdateInstitutionFailed = "Error while updating institution {Id} by user {UserId}";
+
+        /// <summary>Log text: the Institution portal access of staff row(s) of an institution was revoked by an owner portal (identifiers only).</summary>
+        public const string InstitutionAdminRevokedLog = "User {UserId} revoked the Institution portal access of {Count} staff row(s) of institution {InstitutionId}";
+
+        /// <summary>Log text: an owner portal named a new Admin of an institution (identifiers only, never the e-mail).</summary>
+        public const string InstitutionAdminReplacedLog = "User {UserId} named staff row {StaffId} the new Admin of institution {InstitutionId} (invitation: {Outcome})";
+
+        /// <summary>Log text: RevokeInstitutionAdministratorFailed (an exception was caught).</summary>
+        public const string RevokeInstitutionAdministratorFailed = "Error while revoking the Institution portal access of institution {InstitutionId} by user {UserId}";
+
+        /// <summary>Log text: ReplaceInstitutionAdministratorFailed (an exception was caught).</summary>
+        public const string ReplaceInstitutionAdministratorFailed = "Error while naming a new Admin of institution {InstitutionId} by user {UserId}";
 
         /// <summary>Log text: CloseInstitutionFailed (an exception was caught).</summary>
         public const string CloseInstitutionFailed = "Error while closing institution {Id} by user {UserId}";

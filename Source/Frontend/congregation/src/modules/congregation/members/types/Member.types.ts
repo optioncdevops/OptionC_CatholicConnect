@@ -206,9 +206,10 @@ export interface FormationStageFormValues {
 }
 
 /**
- * An assignment as `Assignment/GetAssignments` lists it: `assignmentKind` 1 Residence, 2 Congregation Work, 3 Parish Institution, 4 Parish Ministry,
- * 5 Diocesan Institution Or Office, 6 Other / External; `assignmentStatus` 1 Current, 2 Ending Soon, 3 Overdue, 4 Ended; `approvalStatus` 1 Pending, 2 Approved,
- * 3 Declined for kinds 3 to 5 proposed from the portal (RC19), `null` for the kinds that need no approval.
+ * An assignment as `Assignment/GetAssignments` lists it: `assignmentKind` 1 Residence, 2 Institution (the register, with a job role of that institution, IN1),
+ * 4 Parish Ministry, 5 Diocesan Institution Or Office, 6 Other / External (3 Parish Institution is retired); `assignmentStatus` 1 Current, 2 Ending Soon, 3 Overdue,
+ * 4 Ended; `approvalStatus` 1 Pending, 2 Approved, 3 Declined for kinds 4 and 5, and kind 2 at an institution the congregation does not own, proposed from the portal
+ * (RC19), `null` for the kinds that need no approval. For kind 2 `roleName` is the job role's name.
  */
 export interface Assignment {
   id: number
@@ -219,8 +220,10 @@ export interface Assignment {
   lastName: string
   assignmentKind: number
   houseId: number | null
-  workId: number | null
-  parishInstitutionId: number | null
+  /** The institution of the register (kind 2). */
+  institutionId: number | null
+  /** The job role of that institution (kind 2). */
+  institutionJobRoleId: number | null
   parishId: number | null
   placeName: string | null
   placeCity: string | null
@@ -250,7 +253,7 @@ export interface AssignmentQuery extends PageQuery {
   approvalStatus?: number
 }
 
-/** One place of the assignment form (a house, a work, a parish institution or a parish) with its detail. */
+/** One place of the assignment form (a house, an institution or a parish) with its detail. */
 export interface AssignmentTarget {
   id: number
   name: string
@@ -264,12 +267,12 @@ export interface AssignmentOptions {
   countries: LookupOption[]
 }
 
-/** What an assignment save sends (`CongregationAssignmentFieldsDTO`): only the target of the kind is filled, dates `yyyy-MM-dd`. */
+/** What an assignment save sends (`CongregationAssignmentFieldsDTO`): only the target of the kind is filled, dates `yyyy-MM-dd`; kind 2 sends the job role, not a role. */
 export interface AssignmentFields {
   assignmentKind: number
   houseId: number | null
-  workId: number | null
-  parishInstitutionId: number | null
+  institutionId: number | null
+  institutionJobRoleId: number | null
   parishId: number | null
   placeName: string | null
   placeCity: string | null
@@ -282,7 +285,10 @@ export interface AssignmentFields {
   notes: string | null
 }
 
-/** The values of the assignment form: every field is text except the Temporary switch; `memberId` when the form is opened from the Assignments page. */
+/**
+ * The values of the assignment form: every field is text except the Temporary switch; `memberId` when the form is opened from the Assignments page. `roleId` holds the
+ * congregation role, or for kind 2 Institution the job role of the chosen institution.
+ */
 export interface AssignmentFormValues {
   memberId: string
   assignmentKind: string

@@ -10,7 +10,7 @@ Source/
     CatholicConnect.slnx
     src/
       Gateway/CatholicConnect.Gateway           YARP gateway, start page, Swagger UI and Scalar (port 5080)
-      Services/{ParishAcutis,EventAcutis,Diocese,Parish,Event,Donor,Congregation}/
+      Services/{ParishAcutis,EventAcutis,Diocese,Parish,Event,Donor,Congregation,Institution}/
         CatholicConnect.{S}.API            host: controller, validator, appsettings
         CatholicConnect.{S}.Application    business layer: contract, service, message catalog
         CatholicConnect.{S}.Infrastructure data layer: repository, DTO/Result, QueryText.cs, Params.cs, StoredProcedure.cs
@@ -40,8 +40,9 @@ CLAUDE.md                                       working agreements and which sta
 | Donor | 5086 | `/donor` |
 | Congregation | 5087 | `/congregation` |
 | Report | 5088 | `/report` (in `src/Report`; no frontend app of its own, its reports are shown in `parish-acutis`) |
+| Institution | 5089 | `/institution` (Institutions IN2; app `institution`, dev port 5189) |
 
-Next free port: 5089 (planned for the Institution service, phase IN2).
+Next free port: 5090.
 
 ## Data access
 

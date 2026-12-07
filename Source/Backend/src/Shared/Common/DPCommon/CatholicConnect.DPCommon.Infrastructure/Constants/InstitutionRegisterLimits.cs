@@ -141,6 +141,15 @@ namespace CatholicConnect.DPCommon.Infrastructure.Constants
     /// </summary>
     public enum InstitutionOutcome
     {
+        /// <summary>Replace the Admin: the new Admin already holds that job role in the institution (-13, Institution.usp_Invitation_Manage action 3).</summary>
+        AdminIsStaff = -13,
+
+        /// <summary>Revoke: the staff row has no Institution portal account, or there is no current Admin with one (-12, Institution.usp_Invitation_Manage action 2).</summary>
+        NoPortalAccess = -12,
+
+        /// <summary>The congregation has no active presence in the diocese chosen (decision IN23, script 635).</summary>
+        CongregationNotPresent = -11,
+
         /// <summary>A live institution of the diocese has the name (-99).</summary>
         NameExists = -99,
 
@@ -239,5 +248,20 @@ namespace CatholicConnect.DPCommon.Infrastructure.Constants
 
         /// <summary>The row is saved anyway (2).</summary>
         Warning = 2
+    }
+
+    /// <summary>
+    /// The tabs of the Parish portal Institutions list (InstitutionQueryDTO.ParishRelation, @ParishRelation of dbo.usp_Institution_Manage action 5, script 635).
+    /// </summary>
+    public enum InstitutionParishRelation: byte
+    {
+        /// <summary>Owned by the parish or one of its missions (1).</summary>
+        Owned = 1,
+
+        /// <summary>Located in the parish or one of its missions (2).</summary>
+        LocatedIn = 2,
+
+        /// <summary>Supported by the parish or one of its missions through an open supporting-parish link (3).</summary>
+        Supported = 3
     }
 }

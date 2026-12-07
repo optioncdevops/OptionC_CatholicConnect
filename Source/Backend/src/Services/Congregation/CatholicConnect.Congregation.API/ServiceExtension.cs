@@ -29,7 +29,6 @@ namespace CatholicConnect.Congregation.API
             services.AddScoped<IFormationRepository, FormationRepository>();
             services.AddScoped<IAssignmentRepository, AssignmentRepository>();
             services.AddScoped<IAbsenceRepository, AbsenceRepository>();
-            services.AddScoped<IWorkRepository, WorkRepository>();
             services.AddScoped<IParishRepository, ParishRepository>();
             services.AddScoped<IUserRepository, UserRepository>();
 
@@ -42,14 +41,25 @@ namespace CatholicConnect.Congregation.API
             services.AddScoped<IFormationService, FormationService>();
             services.AddScoped<IAssignmentService, AssignmentService>();
             services.AddScoped<IAbsenceService, AbsenceService>();
-            services.AddScoped<IWorkService, WorkService>();
             services.AddScoped<IParishService, ParishService>();
             services.AddScoped<IUserService, UserService>();
             services.AddScoped<IReportService, ReportService>();
 
-            // Shared library (CatholicConnect.DPCommon): only what the Congregation API uses, the report procedure caller (ReportService) and the shared validators of the
-            // DTOs its controllers bind; the library's other repositories and services belong to the Diocese and Parish services (AddDPCommonSetup)
+            // Shared library (CatholicConnect.DPCommon): only what the Congregation API uses, the report procedure caller (ReportService), the institution register
+            // (InstitutionController and InstitutionParishController, Institutions phase IN1; no import yet; the Admin invitation of a new institution, IN2), the institution report and
+            // safe environment compliance (InstitutionReportController and InstitutionComplianceController, IN4 and IN5) and the shared validators of the DTOs its controllers bind;
+            // the library's other repositories and services belong to the Diocese and Parish services (AddDPCommonSetup)
             services.AddScoped<ICongregationReportRepository, CongregationReportRepository>();
+            services.AddScoped<IInstitutionRepository, InstitutionRepository>();
+            services.AddScoped<IInstitutionParishRepository, InstitutionParishRepository>();
+            services.AddScoped<IInstitutionInvitationRepository, InstitutionInvitationRepository>();
+            services.AddScoped<IInstitutionReportRepository, InstitutionReportRepository>();
+            services.AddScoped<IInstitutionComplianceRepository, InstitutionComplianceRepository>();
+            services.AddScoped<IInstitutionService, InstitutionService>();
+            services.AddScoped<IInstitutionInvitationService, InstitutionInvitationService>();
+            services.AddScoped<IInstitutionParishService, InstitutionParishService>();
+            services.AddScoped<IInstitutionReportService, InstitutionReportService>();
+            services.AddScoped<IInstitutionComplianceService, InstitutionComplianceService>();
             services.AddValidatorsFromAssembly(typeof(DPCommonExtension).Assembly);
 
             // Security: the Congregation service issues the portal's tokens (JWTSetting, its own audience) and checks the account and the menu right before every guarded action
@@ -65,6 +75,9 @@ namespace CatholicConnect.Congregation.API
 
             // Forgot password, invite and reset by a Provincial: the address of the reset page of the congregation app (PasswordReset:ResetUrl)
             services.Configure<PasswordResetSetting>(configuration.GetSection(PasswordResetSetting.SectionName));
+
+            // Institution portal links of the invitation an institution's Admin gets when an institution is created (InstitutionPortal:SetPasswordUrl and SignInUrl, Institutions IN2)
+            services.Configure<InstitutionPortalSetting>(configuration.GetSection(InstitutionPortalSetting.SectionName));
 
             // Uploaded files (ApplicationFilePath:Doc_BasePath)
             services.AddFileHandlerSetup(configuration);

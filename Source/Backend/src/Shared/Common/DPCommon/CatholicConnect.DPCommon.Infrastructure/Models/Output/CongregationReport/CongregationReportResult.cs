@@ -146,7 +146,7 @@ namespace CatholicConnect.DPCommon.Infrastructure.Models.Output.CongregationRepo
     /// </summary>
     public class CongregationAssignmentEndingResult: CongregationReportMemberResult
     {
-        /// <summary>Gets or sets the assignment kind (1 Residence, 2 Congregation Work, 3 Parish Institution, 4 Parish Ministry, 5 Diocesan Institution Or Office, 6 Other / External).</summary>
+        /// <summary>Gets or sets the assignment kind (1 Residence, 2 Institution, 4 Parish Ministry, 5 Diocesan Institution Or Office, 6 Other / External; 3 Parish Institution is retired).</summary>
         public int AssignmentKind { get; set; }
 
         /// <summary>Gets or sets the place (house, work, institution, parish or place name), or null.</summary>
@@ -199,14 +199,14 @@ namespace CatholicConnect.DPCommon.Infrastructure.Models.Output.CongregationRepo
     }
 
     /// <summary>
-    /// One row of the works report (ActionId 5).
+    /// One row of the works report (ActionId 5): a kind 3 institution of the register owned by the presence (dbo.Institution, script 652).
     /// </summary>
     public class CongregationWorkReportResult: CongregationReportRowResult
     {
         /// <summary>Gets or sets the name of the work.</summary>
         public string Name { get; set; } = string.Empty;
 
-        /// <summary>Gets or sets the work type.</summary>
+        /// <summary>Gets or sets the work type (the institution type, dbo.InstitutionType.Name).</summary>
         public string WorkTypeName { get; set; } = string.Empty;
 
         /// <summary>Gets or sets the parish the work is located in, or null.</summary>
@@ -215,10 +215,10 @@ namespace CatholicConnect.DPCommon.Infrastructure.Models.Output.CongregationRepo
         /// <summary>Gets or sets the city, or null.</summary>
         public string? City { get; set; }
 
-        /// <summary>Gets or sets the head of the work (the latest current Principal or Administrator), or null.</summary>
+        /// <summary>Gets or sets the head of the work (the latest current institution assignment whose job role has the category Head), or null.</summary>
         public string? HeadName { get; set; }
 
-        /// <summary>Gets or sets the date the work started, or null.</summary>
+        /// <summary>Gets or sets the date the work started (the institution's EstablishedOn), or null.</summary>
         public DateTime? StartedOn { get; set; }
 
         /// <summary>Gets or sets whether the work is active.</summary>

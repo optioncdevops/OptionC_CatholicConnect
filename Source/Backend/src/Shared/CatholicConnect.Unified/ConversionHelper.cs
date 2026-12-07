@@ -37,6 +37,16 @@ namespace CatholicConnect.Unified
         }
 
         /// <summary>
+        /// Converts an identifier to a nullable value for a SQL parameter: a positive id stays, 0 or a negative value (no id, for example a claim the token does not carry) becomes null.
+        /// </summary>
+        /// <param name="value">The identifier.</param>
+        /// <returns>The identifier, or null when it is not positive.</returns>
+        public static int? ToPositiveIdOrNull(int value)
+        {
+            return value > 0 ? value : null;
+        }
+
+        /// <summary>
         /// Converts a value to a 64-bit integer.
         /// </summary>
         /// <param name="value">The value to parse.</param>

@@ -100,6 +100,9 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>The Institutions page (menu "Institutions", the institution register of phase IN0, script 626).</summary>
         Institutions = 73,
 
+        /// <summary>The Institutions report (menu "Reports" > "General Reports" > "Institutions", Institutions phase IN4, script 671).</summary>
+        InstitutionReport = 74,
+
         /// <summary>The U.S. Diocese Directory of the legacy school system (menu "Diocese" > "Diocese Directory").</summary>
         DioceseDirectory = 45,
 

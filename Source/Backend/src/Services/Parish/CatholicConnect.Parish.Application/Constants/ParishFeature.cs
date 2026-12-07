@@ -260,7 +260,10 @@ namespace CatholicConnect.Parish.Application.Constants
         StoreDelivery = 125,
 
         /// <summary>The online card payment of the Virtual Store (payments queue, payment settings and merchant account, report, refunds), a tab granted on User Rights (script 594; Admin and Pastor Read/Write, Staff Read Only by default). A refund also needs StoreReturns (121).</summary>
-        StoreOnlinePayment = 126
+        StoreOnlinePayment = 126,
+
+        /// <summary>The Institution Report (menu "Reports" > "General Reports" > "Institution Report", Institutions phase IN4, script 672; 127 is Report Settings on origin/dev).</summary>
+        InstitutionReport = 128
     }
 
     /// <summary>

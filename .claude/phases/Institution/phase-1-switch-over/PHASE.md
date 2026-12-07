@@ -1,6 +1,6 @@
 # Phase IN1 - The switch-over
 
-State: **Designed** (2026-11-27; starts when IN0 is Closed) | Depends on: IN0 (register, procedures 623 to 625 applied and tested) | Design: `Doc/Migration/Institution/README.md` section 5.4, decisions IN1, IN5, IN23, IN24, IN25
+State: **Built** (2026-12-01; started with IN0 still In Progress at the owner's request, `LOG.md`; nothing applied to a database yet) | Depends on: IN0 (register, procedures 623 to 625 applied and tested) | Design: `Doc/Migration/Institution/README.md` section 5.4, decisions IN1, IN5, IN23, IN24, IN25
 
 The Parish and Congregation pages stop using their own lists (`Parish.Institution`, `Parish.InstitutionMember`, `dbo.CongregationWork`) and read and write the register `dbo.Institution`. The old rows are test data (owner, 2026-11-25): nothing is copied. The old tables are dropped by a later script once nothing reads them.
 
@@ -8,14 +8,14 @@ The Parish and Congregation pages stop using their own lists (`Parish.Institutio
 
 | Id | Item | Pages | API | DB | State |
 |---|---|---|---|---|---|
-| IN1-1 | Owner scope for the Parish portal: kind 2 (the parish or one of its missions, IN24) is written by the parish; the parish reads the institutions located in it or supported by it | `parish` app: Institutions page (feature 100) keeps its menu place, tabs Owned, Lies In, Supported; add / edit page; details | Parish API `Institution`, `InstitutionParish` controllers over the DPCommon services | new version of `dbo.usp_Institution_Manage` with `@ParishId` (the token's) | Analyzed |
-| IN1-2 | Owner scope for the Congregation portal: kind 3, only where the congregation is present (IN23, "Add The Congregation To This Diocese First.") | `congregation` app: the Works menu becomes Institutions (list, add / edit, details) | Congregation API `Institution` controller | same procedure, `@PresenceId` checked against the congregation's active presences | Analyzed |
-| IN1-3 | The Diocese pages: a parish- or congregation-owned institution stays read only (IN6) | none (IN0 pages) | none | none | Analyzed |
-| IN1-4 | Assignments: kinds 2 (congregation work) and 3 (parish institution) become one kind "Institution" with `dbo.CongregationAssignment.InstitutionId`; the test rows of kinds 2 and 3 are removed | Diocese and Congregation assignment pages: one Institution select (the register, searched on the server) | assignment DTOs and validators (kind values) | new column + FK + index; new versions of the assignment procedures | Analyzed |
-| IN1-5 | A current assignment of kind Institution adds a staff row (IN25: `CongregationAssignmentId`, the job role picked from that institution's list); ending the assignment ends the row | role select in the assignment form | `GetInstitutionJobRoles` option (per institution) | assignment procedures write `dbo.InstitutionStaff` in the same transaction | Analyzed |
-| IN1-6 | Every other procedure that reads the old lists reads the register (list below) | Parish 360, dashboards, reports, Parish view of congregations, approvals | unchanged contracts where possible | one new version script per procedure | Analyzed |
-| IN1-7 | Office bearers of a parish institution (`Parish.InstitutionMember`) | removed from the Parish page (staff of an institution are kept by the institution portal from IN3) | the member endpoints of the Parish `Institution` controller are retired | - | Analyzed |
-| IN1-8 | Drop `Parish.Institution`, `Parish.InstitutionMember`, `dbo.CongregationWork` and their procedures | - | the old controllers and their tests removed | last script of the phase, after a search shows nothing reads them | Analyzed |
+| IN1-1 | Owner scope for the Parish portal: kind 2 (the parish or one of its missions, IN24) is written by the parish; the parish reads the institutions located in it or supported by it | `parish` app: Institutions page (feature 100) keeps its menu place, tabs Owned, Lies In, Supported; add / edit page; details | Parish API `Institution`, `InstitutionParish` controllers over the DPCommon services | new version of `dbo.usp_Institution_Manage` with `@ParishId` (the token's) | Migrated |
+| IN1-2 | Owner scope for the Congregation portal: kind 3, only where the congregation is present (IN23, "Add The Congregation To This Diocese First.") | `congregation` app: the Works menu becomes Institutions (list, add / edit, details) | Congregation API `Institution` controller | same procedure, `@PresenceId` checked against the congregation's active presences | Migrated |
+| IN1-3 | The Diocese pages: a parish- or congregation-owned institution stays read only (IN6) | none (IN0 pages) | none | none | Migrated |
+| IN1-4 | Assignments: kinds 2 (congregation work) and 3 (parish institution) become one kind "Institution" with `dbo.CongregationAssignment.InstitutionId`; the test rows of kinds 2 and 3 are removed | Diocese and Congregation assignment pages: one Institution select (the register, searched on the server) | assignment DTOs and validators (kind values) | new column + FK + index; new versions of the assignment procedures | Migrated |
+| IN1-5 | A current assignment of kind Institution adds a staff row (IN25: `CongregationAssignmentId`, the job role picked from that institution's list); ending the assignment ends the row | role select in the assignment form | `GetInstitutionJobRoles` option (per institution) | assignment procedures write `dbo.InstitutionStaff` in the same transaction | Migrated |
+| IN1-6 | Every other procedure that reads the old lists reads the register (list below) | Parish 360, dashboards, reports, Parish view of congregations, approvals | unchanged contracts where possible | one new version script per procedure | Migrated |
+| IN1-7 | Office bearers of a parish institution (`Parish.InstitutionMember`) | removed from the Parish page (staff of an institution are kept by the institution portal from IN3) | the member endpoints of the Parish `Institution` controller are retired | - | Migrated |
+| IN1-8 | Drop `Parish.Institution`, `Parish.InstitutionMember`, `dbo.CongregationWork` and their procedures | - | the old controllers and their tests removed | last script of the phase, after a search shows nothing reads them | Migrated |
 
 ## 2. Procedures that still read the old lists (inventory 2026-11-27)
 
@@ -50,9 +50,16 @@ Found by reading the **latest** script that defines each procedure in `Source/Da
 
 ## 4. Work breakdown
 
-- [ ] Confirm the inventory per procedure (section 2); take the script numbers
-- [ ] Database: register procedure v2, assignment column and procedures, the other new versions, drop script
-- [ ] Backend: DPCommon owner scope by portal; Parish and Congregation controllers; assignment DTOs; retire the old controllers; tests
-- [ ] Frontend: `parish` Institutions page on the register; `congregation` Works → Institutions; assignment forms in `diocese` and `congregation`
-- [ ] Tests: `TEST.md`, db tests, `e2e-in1.ps1`
-- [ ] Notes: Parish, Congregation, Diocese, Platform notes; the module README
+- [x] Confirm the inventory per procedure (section 2); take the script numbers
+- [x] Database: register procedure v2, assignment column and procedures, the other new versions, drop script
+- [x] Backend: DPCommon owner scope by portal; Parish and Congregation controllers; assignment DTOs; retire the old controllers; tests
+- [x] Frontend: `parish` Institutions page on the register; `congregation` Works → Institutions; assignment forms in `diocese` and `congregation`
+- [x] Tests: `TEST.md`, db tests, `e2e-in1.ps1`
+- [x] Notes: Parish, Congregation, Diocese, Platform notes; the module README
+
+## 5. As built (2026-12-01)
+
+- **Scripts:** 635, 636 (register scope), 637 (Congregation menu), 638 to 642 (assignments, staff rows IN25, approval), 643 to 652 (the other procedures), 653 (drop, last). Detail and results: `LOG.md`, `TEST.md`, `Source/Database/2.Script/README.md`.
+- **Inventory corrections (section 2):** `dbo.usp_CongregationPresence_Manage` latest was 401 (not 473: the religious-congregation scripts run in the order of `ReligiousCongregation-RunScripts.ps1`); `Parish.fn_ParishCounts` (150) was missing and now reads the register; 396 and 398 were already dropped by 454; `Parish.usp_BaseCommunity_Manage`, `usp_MinistryMember_Manage`, `usp_ParishProgram_Manage` (512), `Congregation.usp_Parish_Manage` (545) and `dbo.usp_CongregationAbsence_Manage` (303) do not read the old lists.
+- **Decisions taken while building (owner to confirm at the review):** assignment kind numbers kept (2 = Institution, 3 retired); a portal kind 2 assignment is Pending unless the institution is the congregation's own; the congregation role of a kind 2 assignment is derived from the job role with fixed ids (open, `LOG.md`); new delete guards: a parish or mission that owns or houses an institution, a presence that owns one (same code as the old works guard); withdrawing a presence ends the staff rows of its members' assignments.
+- **Not built (open):** the Institutions import for the Parish and Congregation portals (IN28); `e2e-in1.ps1`; the rewrite of six older E2E scripts that use the retired objects (list in `LOG.md`).

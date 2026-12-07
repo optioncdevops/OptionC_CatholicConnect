@@ -11,6 +11,7 @@ One web app per backend API. Every app is the same code base (React 19, TypeScri
 | `event/` | Event | `/event` | 5185 |
 | `donor/` | Donor | `/donor` | 5186 |
 | `congregation/` | Congregation (the Congregation portal for Provincials and Local Superiors; in rule F-15 since RC10, 2026-11-23) | `/congregation` | 5187 |
+| `institution/` | Institution (the Institution portal for Institution Admins and staff: sign-in with Choose Your Institution, CFR launch, My Profile, Change Password; in rule F-15 since Institutions IN2, 2026-12-02) | `/institution` | 5189 |
 
 ```powershell
 cd Source/Frontend/{app folder}

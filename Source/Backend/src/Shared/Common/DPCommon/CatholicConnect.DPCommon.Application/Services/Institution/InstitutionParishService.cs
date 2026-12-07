@@ -27,7 +27,7 @@ namespace CatholicConnect.DPCommon.Application.Services.Institution
             var result = new ResultArgs();
             try
             {
-                if (userContext.UserId <= 0 || userContext.DioceseId <= 0)
+                if (userContext.UserId <= 0 || (userContext.DioceseId <= 0 && userContext.CongregationId <= 0))
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
@@ -72,7 +72,7 @@ namespace CatholicConnect.DPCommon.Application.Services.Institution
             var result = new ResultArgs();
             try
             {
-                if (userContext.UserId <= 0 || userContext.DioceseId <= 0)
+                if (userContext.UserId <= 0 || (userContext.DioceseId <= 0 && userContext.CongregationId <= 0))
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
@@ -125,7 +125,7 @@ namespace CatholicConnect.DPCommon.Application.Services.Institution
             var result = new ResultArgs();
             try
             {
-                if (userContext.UserId <= 0 || userContext.DioceseId <= 0)
+                if (userContext.UserId <= 0 || (userContext.DioceseId <= 0 && userContext.CongregationId <= 0))
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
@@ -168,7 +168,7 @@ namespace CatholicConnect.DPCommon.Application.Services.Institution
             var result = new ResultArgs();
             try
             {
-                if (userContext.UserId <= 0 || userContext.DioceseId <= 0)
+                if (userContext.UserId <= 0 || (userContext.DioceseId <= 0 && userContext.CongregationId <= 0))
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
