@@ -34,5 +34,41 @@ namespace CatholicConnect.Unified.Tests
 
             Assert.Equal(".pdf", type?.Extension);
         }
+
+        [Fact]
+        public void DetectDocumentOrWebp_WebpHeader_IsAWebp()
+        {
+            byte[] header = [0x52, 0x49, 0x46, 0x46, 0x24, 0x00, 0x00, 0x00, 0x57, 0x45, 0x42, 0x50];
+
+            Assert.Equal((".webp", FileSignature.WebpContentType), FileSignature.DetectDocumentOrWebp(header));
+            Assert.Null(FileSignature.DetectDocument(header));
+        }
+
+        [Theory]
+        [InlineData(new byte[] { 0x25, 0x50, 0x44, 0x46, 0x2D, 0x31 }, ".pdf")]
+        [InlineData(new byte[] { 0xFF, 0xD8, 0xFF, 0xE0 }, ".jpg")]
+        public void DetectDocumentOrWebp_OtherDocument_ReturnsItsType(byte[] header, string extension)
+        {
+            Assert.Equal(extension, FileSignature.DetectDocumentOrWebp(header)?.Extension);
+        }
+
+        [Theory]
+        [InlineData(new byte[] { 0x52, 0x49, 0x46, 0x46, 0x24, 0x00, 0x00, 0x00, 0x57, 0x41, 0x56, 0x45 })]
+        [InlineData(new byte[] { 0x52, 0x49, 0x46, 0x46, 0x24, 0x00, 0x00, 0x00, 0x57, 0x45, 0x42 })]
+        public void DetectDocumentOrWebp_RiffThatIsNotWebpOrShort_ReturnsNull(byte[] header)
+        {
+            Assert.Null(FileSignature.DetectDocumentOrWebp(header));
+        }
+
+        [Fact]
+        public async Task DetectDocumentOrWebpAsync_WebpNamedAsPdf_IsAWebp()
+        {
+            byte[] content = [0x52, 0x49, 0x46, 0x46, 0x24, 0x00, 0x00, 0x00, 0x57, 0x45, 0x42, 0x50, 0x56, 0x50];
+            var file = new FormFile(new MemoryStream(content), 0, content.Length, "file", "letter.pdf");
+
+            var type = await FileSignature.DetectDocumentOrWebpAsync(file);
+
+            Assert.Equal(".webp", type?.Extension);
+        }
     }
 }

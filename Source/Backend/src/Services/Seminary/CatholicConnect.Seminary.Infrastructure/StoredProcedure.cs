@@ -41,6 +41,9 @@ namespace CatholicConnect.Seminary.Infrastructure
         /// </summary>
         public const string ApplicationManage = "Seminary.usp_Application_Manage";
 
+        /// <summary>Admissions tab counts (script 644), one action (no @ActionId): the number of applications of the seminary, in all and by status.</summary>
+        public const string ApplicationCounts = "Seminary.usp_Application_Counts";
+
         /// <summary>Seminarians (script 630), selected by @ActionId: 1 list, 2 get, 3 lookups, 4 change status, 5 get document.</summary>
         public const string SeminarianManage = "Seminary.usp_Seminarian_Manage";
 

@@ -3,12 +3,12 @@ import { shiftIsoDate } from '@app/utilities/dateFormat'
 
 /** Field sizes of an application (`AdmissionLimits`, `AuthenticationLimits.EmailMaxLength`); the API validator is authoritative. */
 export const ADMISSIONS_FIELD_LIMITS = Object.freeze({
-  name: 100, email: 255, address: 200, city: 100, state: 100, parish: 200, contact: 150, school: 150, program: 150, years: 150, priorFormation: 1000, reason: 500, returnReason: 1000,
+  name: 100, email: 255, address: 200, city: 100, zip: 20, parish: 200, contact: 150, school: 150, program: 150, years: 150, priorFormation: 1000, reason: 500, returnReason: 1000,
   note: 500, educationRows: 10,
 } as const)
 
-/** An uploaded paper (`FileSignature.DetectDocument`, `AdmissionLimits.FileMaxBytes`): PDF, PNG or JPEG up to 10 MB. */
-export const ADMISSIONS_FILE_LIMITS = Object.freeze({ extensions: ['pdf', 'png', 'jpg', 'jpeg'], maxSizeMb: 10 } as const)
+/** An uploaded paper (`FileSignature.DetectDocumentOrWebp`, `AdmissionLimits.FileMaxBytes`): PDF, PNG, JPEG or WebP up to 10 MB. */
+export const ADMISSIONS_FILE_LIMITS = Object.freeze({ extensions: ['pdf', 'png', 'jpg', 'jpeg', 'webp'], maxSizeMb: 10 } as const)
 
 /** Formation stages (`Seminary.Stage`, `SetupLimits.Stage*`): 1 to 4 the PPF stages, 5 the Minor Seminary pathway. */
 export const STAGES = Object.freeze([
@@ -30,6 +30,10 @@ export const ITEM_STATUS = Object.freeze({ missing: 1, received: 2, waived: 3 } 
 /** Age at which a person no longer needs a parent or guardian on the file. */
 const ADULT_AGE_MONTHS = 18 * 12
 
+/** The id of the United States in dbo.Country (`SetupLimits.UnitedStatesCountryId`): the default country, whose zip code is 5 digits or ZIP+4. */
+export const UNITED_STATES_COUNTRY_ID = '1'
+const US_ZIP_PATTERN = /^\d{5}(-\d{4})?$/
+
 const PHONE_PATTERN = /^\(\d{3}\) \d{3}-\d{4}$/
 const YEARS_PATTERN = /^\d{4}(-\d{4})?$/
 
@@ -43,7 +47,10 @@ export const ADMISSIONS_MESSAGES = Object.freeze({
   phoneInvalid: 'Enter A Valid Phone Number.',
   addressRequired: 'Address Is Required.',
   cityRequired: 'City Is Required.',
+  countryRequired: 'Country Is Required.',
   stateRequired: 'State Is Required.',
+  zipCodeRequired: 'Zip Code Is Required.',
+  zipInvalidUnitedStates: 'Zip Code Must Be 5 Digits Or In The Format Of ZIP+4.',
   guardianNameRequired: 'Parent Or Guardian Name Is Required For An Applicant Under 18.',
   guardianEmailRequired: 'Parent Or Guardian Email Is Required For An Applicant Under 18.',
   guardianPhoneRequired: 'Parent Or Guardian Phone Is Required For An Applicant Under 18.',
@@ -87,7 +94,9 @@ export const applicationSchema = (today: string) => z.object({
   phone: optionalPhone,
   address: required(ADMISSIONS_FIELD_LIMITS.address, ADMISSIONS_MESSAGES.addressRequired),
   city: required(ADMISSIONS_FIELD_LIMITS.city, ADMISSIONS_MESSAGES.cityRequired),
-  state: required(ADMISSIONS_FIELD_LIMITS.state, ADMISSIONS_MESSAGES.stateRequired),
+  countryId: z.string().min(1, ADMISSIONS_MESSAGES.countryRequired),
+  stateId: z.string().min(1, ADMISSIONS_MESSAGES.stateRequired),
+  zipCode: required(ADMISSIONS_FIELD_LIMITS.zip, ADMISSIONS_MESSAGES.zipCodeRequired),
   parish: z.string().trim().max(ADMISSIONS_FIELD_LIMITS.parish),
   guardianName: z.string().trim().max(ADMISSIONS_FIELD_LIMITS.contact),
   guardianEmail: z.string().trim().max(ADMISSIONS_FIELD_LIMITS.email).refine((value) => value === '' || z.email().safeParse(value).success, ADMISSIONS_MESSAGES.emailInvalid),
@@ -102,6 +111,9 @@ export const applicationSchema = (today: string) => z.object({
   startingStage: z.string(),
   startingStageReason: z.string().trim().max(ADMISSIONS_FIELD_LIMITS.reason),
 }).superRefine((values, context) => {
+  if (values.countryId === UNITED_STATES_COUNTRY_ID && values.zipCode !== '' && !US_ZIP_PATTERN.test(values.zipCode)) {
+    context.addIssue({ code: 'custom', path: ['zipCode'], message: ADMISSIONS_MESSAGES.zipInvalidUnitedStates })
+  }
   if (isUnder18(values.dateOfBirth, today)) {
     if (values.guardianName === '') context.addIssue({ code: 'custom', path: ['guardianName'], message: ADMISSIONS_MESSAGES.guardianNameRequired })
     if (values.guardianEmail === '') context.addIssue({ code: 'custom', path: ['guardianEmail'], message: ADMISSIONS_MESSAGES.guardianEmailRequired })

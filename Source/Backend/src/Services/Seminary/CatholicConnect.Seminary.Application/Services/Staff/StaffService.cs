@@ -3,9 +3,9 @@ namespace CatholicConnect.Seminary.Application.Services.Staff
     /// <summary>
     /// Business-logic implementation of IStaffService for the Seminary microservice (Administration > Staff And Rights).
     /// Service Responsibility:
-    /// - Refuses a caller without an entered seminary, maps the procedure outcomes to catalog messages with explicit status codes and logs failures (never a password).
+    /// - Refuses a caller without an entered seminary, maps the procedure outcomes to catalog messages with explicit status codes, keeps the staff photos under Doc_BasePath (StaffPhotos) and logs failures (never a password).
     /// </summary>
-    public class StaffService(IStaffRepository repository, UserContextData userContext, ILogger<StaffService> logger): IStaffService
+    public class StaffService(IStaffRepository repository, IFileHandlerService fileHandler, UserContextData userContext, ILogger<StaffService> logger): IStaffService
     {
         #region GET Methods
 
@@ -127,6 +127,98 @@ namespace CatholicConnect.Seminary.Application.Services.Staff
             return result;
         }
 
+        /// <summary>
+        /// Returns the lists of the Add Staff and Edit Staff form.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Role, Prefix, Country and State dropdowns.
+        /// Request Flow: StaffController.GetStaffOptions() -> StaffService.GetOptionsAsync() -> IStaffRepository.GetOptionsAsync().
+        /// Validation Details: The caller must have entered a seminary.
+        /// Business Logic: Read only; the roles are defined in Seminary.usp_Staff_Manage.
+        /// Repository Interaction: Calls IStaffRepository.GetOptionsAsync().
+        /// Response Details: Success with "Data Retrieved Successfully." and the lists; UnAuthorized; InternalServerError (logged).
+        /// </remarks>
+        /// <returns>ResultArgs containing the lists.</returns>
+        public async Task<ResultArgs> GetOptionsAsync()
+        {
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0 || userContext.SeminaryId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                    return result;
+                }
+
+                result.ResultData = await repository.GetOptionsAsync();
+                result.StatusCode = ErrorCodes.Success;
+                result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, SeminaryLogMessages.SetupFailed, nameof(GetOptionsAsync), userContext.UserId, userContext.SeminaryId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Returns the photo of a staff member.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The photo shown on the staff form.
+        /// Request Flow: StaffController.GetStaffPhoto() -> StaffService.GetPhotoAsync() -> IStaffRepository.GetPhotoNameAsync() and IFileHandlerService.GetFileAsync().
+        /// Validation Details: The caller must have entered a seminary.
+        /// Business Logic: Read only; the file is read from StaffPhotos under Doc_BasePath by the stored name; a row whose file is missing is logged and answers NotFound.
+        /// Repository Interaction: Calls IStaffRepository.GetPhotoNameAsync().
+        /// Response Details: Success with a FileDownloadResult (PNG or JPEG); NotFound; UnAuthorized; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="id">The Seminary.Staff identifier.</param>
+        /// <returns>ResultArgs containing the file.</returns>
+        public async Task<ResultArgs> GetPhotoAsync(int id)
+        {
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0 || userContext.SeminaryId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                    return result;
+                }
+
+                string? storedName = await repository.GetPhotoNameAsync(id);
+                byte[]? content = storedName is null ? null : await fileHandler.GetFileAsync(SetupLimits.StaffPhotoFolder, storedName);
+                if (storedName is not null && content is null)
+                {
+                    AppLogger.LogWarning(logger, null, SeminaryLogMessages.StaffPhotoFileMissing, storedName, id);
+                }
+
+                if (content is null || storedName is null)
+                {
+                    result.StatusCode = ErrorCodes.NotFound;
+                    result.StatusMessage = ErrorMessages.NoRecordFound;
+                }
+                else
+                {
+                    result.StatusCode = ErrorCodes.Success;
+                    result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+                    result.ResultData = new FileDownloadResult { Content = content, ContentType = storedName.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ? FileSignature.PngContentType : FileSignature.JpegContentType, FileName = storedName };
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, SeminaryLogMessages.SetupFailed, nameof(GetPhotoAsync), userContext.UserId, userContext.SeminaryId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
         #endregion GET Methods
 
         #region POST Methods
@@ -169,6 +261,10 @@ namespace CatholicConnect.Seminary.Application.Services.Staff
                         result.StatusCode = ErrorCodes.UnprocessableEntity;
                         result.StatusMessage = SeminaryMessages.StaffPasswordRequired;
                         break;
+                    case SetupLimits.ResultStateNotInCountry:
+                        result.StatusCode = ErrorCodes.UnprocessableEntity;
+                        result.StatusMessage = SeminaryMessages.StateNotInCountry;
+                        break;
                     default:
                         result.StatusCode = outcome > 0 ? ErrorCodes.Created : ErrorCodes.InternalServerError;
                         result.StatusMessage = outcome > 0 ? ErrorMessages.SavedSuccessfully : ErrorMessages.SaveFailed;
@@ -198,6 +294,7 @@ namespace CatholicConnect.Seminary.Application.Services.Staff
         /// Request Flow: StaffController.UpdateStaff() -> StaffService.UpdateAsync() -> IStaffRepository.UpdateAsync().
         /// Validation Details: StaffUpdateDTOValidator ran before the action; the caller must have entered a seminary.
         /// Business Logic: -3 answers UnprocessableEntity "You Cannot Remove Your Own Administration Group.", -4 UnprocessableEntity (the Administrator keeps full permissions),
+        /// -7 UnprocessableEntity (the Administrator and the caller's own account cannot be locked or made inactive), -8 UnprocessableEntity (a state is not of its country),
         /// -6 NotFound; 1 is the update.
         /// Repository Interaction: Calls IStaffRepository.UpdateAsync().
         /// Response Details: Success with "Updated Successfully."; UnprocessableEntity; NotFound; UnAuthorized; InternalServerError (logged).
@@ -227,6 +324,18 @@ namespace CatholicConnect.Seminary.Application.Services.Staff
                     case SetupLimits.ResultAdministratorProtected:
                         result.StatusCode = ErrorCodes.UnprocessableEntity;
                         result.StatusMessage = SeminaryMessages.StaffAdministratorProtected;
+                        break;
+                    case SetupLimits.ResultAccountProtected:
+                        result.StatusCode = ErrorCodes.UnprocessableEntity;
+                        result.StatusMessage = SeminaryMessages.StaffAccountProtected;
+                        break;
+                    case SetupLimits.ResultStateNotInCountry:
+                        result.StatusCode = ErrorCodes.UnprocessableEntity;
+                        result.StatusMessage = SeminaryMessages.StateNotInCountry;
+                        break;
+                    case SetupLimits.ResultEmailUsed:
+                        result.StatusCode = ErrorCodes.Conflict;
+                        result.StatusMessage = SeminaryMessages.StaffEmailUsed;
                         break;
                     case SetupLimits.ResultNotFound:
                         result.StatusCode = ErrorCodes.NotFound;
@@ -385,6 +494,195 @@ namespace CatholicConnect.Seminary.Application.Services.Staff
             return result;
         }
 
+        /// <summary>
+        /// Saves the photo of a staff member.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Add Staff and Edit Staff, the photo.
+        /// Request Flow: StaffController.SaveStaffPhoto() -> StaffService.SavePhotoAsync() -> IFileHandlerService.SaveFileAsAsync() and IStaffRepository.SetPhotoAsync().
+        /// Validation Details: StaffPhotoDTOValidator ran before the action (file present, at most 1 MB); the caller must have entered a seminary; the type is found from the file's first
+        /// bytes (FileSignature), never from its name or the content type the browser sent, and only PNG and JPEG are kept.
+        /// Business Logic: The stored name is a new GUID with the extension of the type found, saved in StaffPhotos under Doc_BasePath; the file it replaces is deleted; when the procedure
+        /// refuses the row or anything fails, the new file is removed again.
+        /// Repository Interaction: Calls IStaffRepository.SetPhotoAsync().
+        /// Response Details: Success with "Updated Successfully."; BadRequest "Select A Photo To Upload."; UnsupportedMediaType "Upload A JPG Or PNG Photo."; NotFound; UnAuthorized;
+        /// InternalServerError (logged).
+        /// </remarks>
+        /// <param name="input">The staff member and the image.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        public async Task<ResultArgs> SavePhotoAsync(StaffPhotoDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var result = new ResultArgs();
+            string? storedName = null;
+            bool keep = false;
+            try
+            {
+                if (userContext.UserId <= 0 || userContext.SeminaryId <= 0 || input.File is not { Length: > 0 })
+                {
+                    result.StatusCode = userContext.UserId <= 0 || userContext.SeminaryId <= 0 ? ErrorCodes.UnAuthorized : ErrorCodes.BadRequest;
+                    result.StatusMessage = result.StatusCode == ErrorCodes.UnAuthorized ? ErrorMessages.UnAuthorized : SeminaryMessages.PhotoRequired;
+                    return result;
+                }
+
+                var type = await FileSignature.DetectDocumentAsync(input.File);
+                if (type is null || type.Value.ContentType == FileSignature.PdfContentType)
+                {
+                    result.StatusCode = ErrorCodes.UnsupportedMediaType;
+                    result.StatusMessage = SeminaryMessages.PhotoTypeInvalid;
+                    return result;
+                }
+
+                storedName = $"{Guid.NewGuid():N}{type.Value.Extension}";
+                await fileHandler.SaveFileAsAsync(input.File, SetupLimits.StaffPhotoFolder, storedName);
+                var outcome = await repository.SetPhotoAsync(input.Id, storedName);
+                if (outcome.Result > 0)
+                {
+                    keep = true;
+                    result.StatusCode = ErrorCodes.Success;
+                    result.StatusMessage = ErrorMessages.UpdatedSuccessfully;
+                    if (outcome.PreviousFileName is not null)
+                    {
+                        fileHandler.DeleteFile(Path.Combine(SetupLimits.StaffPhotoFolder, outcome.PreviousFileName));
+                    }
+                }
+                else
+                {
+                    result.StatusCode = ErrorCodes.NotFound;
+                    result.StatusMessage = ErrorMessages.NoRecordFound;
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, SeminaryLogMessages.SetupFailed, nameof(SavePhotoAsync), userContext.UserId, userContext.SeminaryId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            if (storedName is not null && !keep)
+            {
+                try
+                {
+                    fileHandler.DeleteFile(Path.Combine(SetupLimits.StaffPhotoFolder, storedName));
+                }
+                catch (Exception ex)
+                {
+                    AppLogger.LogWarning(logger, ex, SeminaryLogMessages.DocumentCleanupFailed, storedName);
+                }
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Makes the sign-in account of a staff member active or inactive.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Active switch of the staff list.
+        /// Request Flow: StaffController.SetStaffActive() -> StaffService.SetActiveAsync() -> IStaffRepository.SetActiveAsync().
+        /// Validation Details: StaffActiveDTOValidator ran before the action; the caller must have entered a seminary.
+        /// Business Logic: -6 answers NotFound; -7 answers UnprocessableEntity "The Administrator And Your Own Account Cannot Be Locked Or Made Inactive."; 1 is the change.
+        /// Repository Interaction: Calls IStaffRepository.SetActiveAsync().
+        /// Response Details: Success with "Updated Successfully."; UnprocessableEntity; NotFound; UnAuthorized; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="input">The staff member and the value.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        public async Task<ResultArgs> SetActiveAsync(StaffActiveDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0 || userContext.SeminaryId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                    return result;
+                }
+
+                int outcome = await repository.SetActiveAsync(input);
+                switch (outcome)
+                {
+                    case SetupLimits.ResultAccountProtected:
+                        result.StatusCode = ErrorCodes.UnprocessableEntity;
+                        result.StatusMessage = SeminaryMessages.StaffAccountProtected;
+                        break;
+                    case SetupLimits.ResultNotFound:
+                        result.StatusCode = ErrorCodes.NotFound;
+                        result.StatusMessage = ErrorMessages.NoRecordFound;
+                        break;
+                    default:
+                        result.StatusCode = outcome > 0 ? ErrorCodes.Success : ErrorCodes.InternalServerError;
+                        result.StatusMessage = outcome > 0 ? ErrorMessages.UpdatedSuccessfully : ErrorMessages.SaveFailed;
+                        break;
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, SeminaryLogMessages.SetupFailed, nameof(SetActiveAsync), userContext.UserId, userContext.SeminaryId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
         #endregion PUT Methods
+
+        #region DELETE Methods
+
+        /// <summary>
+        /// Removes the photo of a staff member.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Edit Staff, remove the photo.
+        /// Request Flow: StaffController.DeleteStaffPhoto() -> StaffService.DeletePhotoAsync() -> IStaffRepository.SetPhotoAsync() and IFileHandlerService.DeleteFile().
+        /// Validation Details: StaffIdDTOValidator ran before the action; the caller must have entered a seminary.
+        /// Business Logic: The stored name is cleared in SQL Server and the file it named is deleted.
+        /// Repository Interaction: Calls IStaffRepository.SetPhotoAsync() with no file name.
+        /// Response Details: Success with "Deleted Successfully."; NotFound; UnAuthorized; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="input">The staff member.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        public async Task<ResultArgs> DeletePhotoAsync(StaffIdDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0 || userContext.SeminaryId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                    return result;
+                }
+
+                var outcome = await repository.SetPhotoAsync(input.Id, null);
+                if (outcome.Result > 0)
+                {
+                    result.StatusCode = ErrorCodes.Success;
+                    result.StatusMessage = ErrorMessages.DeleteSuccess;
+                    if (outcome.PreviousFileName is not null)
+                    {
+                        fileHandler.DeleteFile(Path.Combine(SetupLimits.StaffPhotoFolder, outcome.PreviousFileName));
+                    }
+                }
+                else
+                {
+                    result.StatusCode = ErrorCodes.NotFound;
+                    result.StatusMessage = ErrorMessages.NoRecordFound;
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, SeminaryLogMessages.SetupFailed, nameof(DeletePhotoAsync), userContext.UserId, userContext.SeminaryId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        #endregion DELETE Methods
     }
 }

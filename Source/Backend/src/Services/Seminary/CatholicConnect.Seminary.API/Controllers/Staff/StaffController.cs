@@ -87,6 +87,54 @@ namespace CatholicConnect.Seminary.API.Controllers.Staff
             return ApiResultArgs(await service.GetRightsAsync(), APIHttpType.HttpGet);
         }
 
+        /// <summary>
+        /// Returns the lists of the Add Staff and Edit Staff form.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Role, Prefix, Country and State dropdowns.
+        /// Request Flow: Client API GET -> StaffController.GetStaffOptions() -> IStaffService.GetOptionsAsync() -> Database.
+        /// Validation Details: FeatureAccessFilter checks the right on Staff And Rights.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IStaffService.GetOptionsAsync().
+        /// Response Details: Standard ResultArgs holding a StaffOptionsResult (Roles, Prefixes, Countries, States) with status 200, or 401, 403, 500.
+        /// </remarks>
+        /// <returns>The lists.</returns>
+        /// <response code="200">The lists.</response>
+        /// <response code="403">No right on the feature.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpGet]
+        [ActionName(ApiActionName.Seminary.GetStaffOptions)]
+        [SwaggerOperation(Summary = SeminarySwaggerOperationDocs.Staff.GetStaffOptionsSummary, Description = SeminarySwaggerOperationDocs.Staff.GetStaffOptionsDescription)]
+        public async Task<IActionResult> GetStaffOptions()
+        {
+            return ApiResultArgs(await service.GetOptionsAsync(), APIHttpType.HttpGet);
+        }
+
+        /// <summary>
+        /// Returns the photo of a staff member.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The photo shown on the Add Staff and Edit Staff page.
+        /// Request Flow: Client API GET -> StaffController.GetStaffPhoto() -> IStaffService.GetPhotoAsync() -> Database and file folder.
+        /// Validation Details: FeatureAccessFilter checks the right on Staff And Rights.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IStaffService.GetPhotoAsync().
+        /// Response Details: The image (PNG or JPEG) with status 200, or 401, 403, 404, 500.
+        /// </remarks>
+        /// <param name="id">The Seminary.Staff identifier.</param>
+        /// <returns>The image.</returns>
+        /// <response code="200">The image.</response>
+        /// <response code="403">No right on the feature.</response>
+        /// <response code="404">The staff member has no photo.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpGet]
+        [ActionName(ApiActionName.Seminary.GetStaffPhoto)]
+        [SwaggerOperation(Summary = SeminarySwaggerOperationDocs.Staff.GetStaffPhotoSummary, Description = SeminarySwaggerOperationDocs.Staff.GetStaffPhotoDescription)]
+        public async Task<IActionResult> GetStaffPhoto(int id)
+        {
+            return ApiFileResultArgs(await service.GetPhotoAsync(id), APIHttpType.HttpGet);
+        }
+
         #endregion GET Methods
 
         #region POST Methods
@@ -232,6 +280,92 @@ namespace CatholicConnect.Seminary.API.Controllers.Staff
             return ApiResultArgs(await service.SetPasswordAsync(input), APIHttpType.HttpPut);
         }
 
+        /// <summary>
+        /// Saves the photo of a staff member.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Add Staff and Edit Staff, the photo.
+        /// Request Flow: Client API PUT (multipart form) -> StaffController.SaveStaffPhoto() -> IStaffService.SavePhotoAsync() -> File folder and Database.
+        /// Validation Details: StaffPhotoDTOValidator runs before the action; FeatureAccessFilter checks Read/Write and the Administration group.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IStaffService.SavePhotoAsync().
+        /// Response Details: Standard ResultArgs with status 200, or 400, 401, 403, 404, 415, 500.
+        /// </remarks>
+        /// <param name="input">The staff member and the image.</param>
+        /// <returns>The outcome.</returns>
+        /// <response code="200">The photo is saved.</response>
+        /// <response code="400">No file, or a file larger than 1 MB.</response>
+        /// <response code="403">No Read/Write right, or no Administration group.</response>
+        /// <response code="404">Not a staff member of the seminary.</response>
+        /// <response code="415">The file is not a PNG or JPEG image.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPut]
+        [FeatureAccess(SeminaryFeature.StaffAndRights, Group = PermissionGroup.Administration)]
+        [ActionName(ApiActionName.Seminary.SaveStaffPhoto)]
+        [SwaggerOperation(Summary = SeminarySwaggerOperationDocs.Staff.SaveStaffPhotoSummary, Description = SeminarySwaggerOperationDocs.Staff.SaveStaffPhotoDescription)]
+        public async Task<IActionResult> SaveStaffPhoto([FromForm] StaffPhotoDTO input)
+        {
+            return ApiResultArgs(await service.SavePhotoAsync(input), APIHttpType.HttpPut);
+        }
+
+        /// <summary>
+        /// Makes the sign-in account of a staff member active or inactive.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Active switch of the staff list.
+        /// Request Flow: Client API PUT -> StaffController.SetStaffActive() -> IStaffService.SetActiveAsync() -> Database.
+        /// Validation Details: StaffActiveDTOValidator runs before the action; FeatureAccessFilter checks Read/Write and the Administration group.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IStaffService.SetActiveAsync().
+        /// Response Details: Standard ResultArgs with status 200, or 400, 401, 403, 404, 422, 500.
+        /// </remarks>
+        /// <param name="input">The staff member and the value.</param>
+        /// <returns>The outcome.</returns>
+        /// <response code="200">The account is active or inactive.</response>
+        /// <response code="400">No staff member is named.</response>
+        /// <response code="403">No Read/Write right, or no Administration group.</response>
+        /// <response code="404">Not a staff member of the seminary.</response>
+        /// <response code="422">The Administrator and the caller's own account cannot be made inactive.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPut]
+        [FeatureAccess(SeminaryFeature.StaffAndRights, Group = PermissionGroup.Administration)]
+        [ActionName(ApiActionName.Seminary.SetStaffActive)]
+        [SwaggerOperation(Summary = SeminarySwaggerOperationDocs.Staff.SetStaffActiveSummary, Description = SeminarySwaggerOperationDocs.Staff.SetStaffActiveDescription)]
+        public async Task<IActionResult> SetStaffActive([FromBody] StaffActiveDTO input)
+        {
+            return ApiResultArgs(await service.SetActiveAsync(input), APIHttpType.HttpPut);
+        }
+
         #endregion PUT Methods
+
+        #region DELETE Methods
+
+        /// <summary>
+        /// Removes the photo of a staff member.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Edit Staff, remove the photo.
+        /// Request Flow: Client API DELETE -> StaffController.DeleteStaffPhoto() -> IStaffService.DeletePhotoAsync() -> Database and file folder.
+        /// Validation Details: StaffIdDTOValidator runs before the action; FeatureAccessFilter checks Read/Write and the Administration group.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IStaffService.DeletePhotoAsync().
+        /// Response Details: Standard ResultArgs with status 200, or 400, 401, 403, 404, 500.
+        /// </remarks>
+        /// <param name="input">The staff member.</param>
+        /// <returns>The outcome.</returns>
+        /// <response code="200">The photo is removed.</response>
+        /// <response code="403">No Read/Write right, or no Administration group.</response>
+        /// <response code="404">Not a staff member of the seminary.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpDelete]
+        [FeatureAccess(SeminaryFeature.StaffAndRights, Group = PermissionGroup.Administration)]
+        [ActionName(ApiActionName.Seminary.DeleteStaffPhoto)]
+        [SwaggerOperation(Summary = SeminarySwaggerOperationDocs.Staff.DeleteStaffPhotoSummary, Description = SeminarySwaggerOperationDocs.Staff.DeleteStaffPhotoDescription)]
+        public async Task<IActionResult> DeleteStaffPhoto([FromQuery] StaffIdDTO input)
+        {
+            return ApiResultArgs(await service.DeletePhotoAsync(input), APIHttpType.HttpDelete);
+        }
+
+        #endregion DELETE Methods
     }
 }

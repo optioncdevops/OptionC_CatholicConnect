@@ -6,7 +6,7 @@ import type {
   AnswerEntry, CompletedCourse, Criterion, DraftInput, DraftValues, EvaluationDetail, EvaluationLookups, EvaluationQuery, EvaluationStatus, EvaluationsTab, OpenCycleInput, OpenCycleValues,
 } from '../types/Evaluations.types'
 
-export const EVALUATIONS_PATHS = { list: '/evaluations', details: '/evaluation-details', report: '/evaluation-report' } as const
+export const EVALUATIONS_PATHS = { list: '/evaluations', openCycle: '/open-cycle', details: '/evaluation-details', report: '/evaluation-report' } as const
 
 /** The tabs of the list and the status each one filters on (the API's `Status`). */
 export const EVALUATIONS_TABS: readonly { tab: EvaluationsTab; status?: EvaluationStatus }[] = [

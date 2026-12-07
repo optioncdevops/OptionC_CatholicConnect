@@ -12,6 +12,9 @@ export const STAGE_ID = Object.freeze({ firstPpf: 1, lastPpf: 4, minorPathway: 5
 /** Seminarian status 1 Active and 2 On Leave (the backend values). */
 export const SEMINARIAN_STATUS = Object.freeze({ active: 1, onLeave: 2 } as const)
 
+/** The tabs of Formation, kept in the address (`?tab=`). */
+export const FORMATION_TABS = Object.freeze({ seminarians: 'seminarians', proposals: 'proposals' } as const)
+
 export const EMPTY_FORMATION_FILTERS: FormationFilters = { stage: null, formator: null, yearLevel: null, pending: null }
 
 export const STAGE_TONE: Record<number, BadgeTone> = { 1: 'neutral', 2: 'info', 3: 'primary', 4: 'gold', 5: 'warning' }

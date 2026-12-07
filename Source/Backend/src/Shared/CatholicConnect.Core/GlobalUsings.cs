@@ -14,6 +14,7 @@ global using Microsoft.AspNetCore.Http;
 global using Microsoft.AspNetCore.Mvc;
 global using Microsoft.AspNetCore.Mvc.Filters;
 global using Microsoft.AspNetCore.Routing;
+global using Microsoft.AspNetCore.StaticFiles;
 global using Microsoft.Extensions.Configuration;
 global using Microsoft.Extensions.DependencyInjection;
 global using Microsoft.Extensions.Hosting;
@@ -30,6 +31,7 @@ global using CatholicConnect.Core.Middlewares;
 global using CatholicConnect.Unified;
 global using CatholicConnect.Unified.LegacyDioceseApi;
 global using CatholicConnect.Unified.Models;
+global using CatholicConnect.Unified.Services;
 
 global using Serilog;
 global using Serilog.Context;

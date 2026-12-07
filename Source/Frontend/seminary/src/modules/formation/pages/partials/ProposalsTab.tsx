@@ -7,8 +7,8 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Form, FormTextarea } from '@app/components/formControls'
-import { Row, Show, Stack, Text } from '@app/components/layout'
-import { Badge, Button, ConfirmDialog, Icon, Modal, PrimaryCard } from '@app/components/ui'
+import { Row, Stack, Text } from '@app/components/layout'
+import { Badge, Button, ConfirmDialog, Icon, Modal } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useApproveProposal, useProposals, useRejectProposal } from '../../hooks/useFormation'
@@ -19,10 +19,10 @@ import { FORMATION_FIELD_LIMITS, rejectSchema } from '../../validators/Formation
 const TITLE = 'Formation'
 
 /**
- * The stage proposals waiting for approval (paged on the server): the Admin with Formation Decisions approves (the stage changes) or rejects with a
- * reason; anyone else reads them. Hidden when there is none and the caller cannot decide.
+ * The Pending Proposals tab of Formation: the stage proposals waiting for approval (paged on the server). The Admin with Formation Decisions approves
+ * (the stage changes) or rejects with a reason; anyone else reads them.
  */
-export function ProposalsCard({ canDecide }: { canDecide: boolean }) {
+export function ProposalsTab({ canDecide }: { canDecide: boolean }) {
   //#region Hooks
   const approve = useApproveProposal()
   const reject = useRejectProposal()
@@ -92,42 +92,41 @@ export function ProposalsCard({ canDecide }: { canDecide: boolean }) {
 
   //#region Render
   return (
-    <Show when={(data?.totalCount ?? 0) > 0 || canDecide}>
-      <PrimaryCard id="cardPendingProposals" title="Pending Proposals" description={canDecide ? 'Approve to change the stage, or reject with a reason.' : 'Waiting for an Admin with Formation Decisions.'} flush>
-        <DataTable
-          id="tblPendingProposals" columns={columns} data={data?.items ?? []} getRowId={(proposal) => String(proposal.id)} loading={isLoading || isFetching}
-          error={error ? errorMessage(error) : undefined} onRetry={() => { void refetch() }} searchable={false} columnMenu={false} hidePrint embedded emptyTitle="No Pending Proposals"
-          server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
-        />
-        <ConfirmDialog
-          id="dlgApproveProposal"
-          open={toApprove !== null}
-          title="Approve Proposal"
-          message={`Move ${toApprove?.seminarianName ?? ''} from ${toApprove?.fromStageName ?? '-'} to ${toApprove?.toStageName ?? ''}${toApprove?.yearLevel ? ` (${toApprove.yearLevel})` : ''} on ${formatDate(toApprove?.effectiveDate)}?`}
-          confirmLabel="Approve"
-          loading={approve.isPending}
-          onConfirm={handleApprove}
-          onCancel={() => { setToApprove(null) }}
-        />
-        <Modal
-          id="dlgRejectProposal"
-          open={toReject !== null}
-          onClose={() => { setToReject(null) }}
-          title="Reject Proposal"
-          description={toReject ? `${toReject.seminarianName}: ${toReject.fromStageName ?? '-'} → ${toReject.toStageName}` : undefined}
-          footer={(
-            <>
-              <Button id="btnSaveReject" type="submit" form="formRejectProposal" variant="danger" startIcon={<Icon as={Save} />} loading={reject.isPending}>Reject</Button>
-              <Button id="btnCancelReject" variant="outline" startIcon={<Icon as={X} />} onClick={() => { setToReject(null) }}>Cancel</Button>
-            </>
-          )}
-        >
-          <Form id="formRejectProposal" onSubmit={(e) => { void submitReject(e) }}>
-            <FormTextarea control={control} id="txtaRejectReason" name="reason" label="Reason" placeholder="Enter reason" rows={4} maxLength={FORMATION_FIELD_LIMITS.reason} showCount required />
-          </Form>
-        </Modal>
-      </PrimaryCard>
-    </Show>
+    <>
+      <DataTable
+        id="tblPendingProposals" columns={columns} data={data?.items ?? []} getRowId={(proposal) => String(proposal.id)} loading={isLoading || isFetching}
+        error={error ? errorMessage(error) : undefined} onRetry={() => { void refetch() }} searchable={false} columnMenu={false} hidePrint exportFileName="pending-proposals"
+        emptyTitle="No Pending Proposals" emptyDescription={canDecide ? 'A proposal shows here until you approve or reject it.' : 'A proposal shows here until an Admin with Formation Decisions approves or rejects it.'}
+        server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
+      />
+      <ConfirmDialog
+        id="dlgApproveProposal"
+        open={toApprove !== null}
+        title="Approve Proposal"
+        message={`Move ${toApprove?.seminarianName ?? ''} from ${toApprove?.fromStageName ?? '-'} to ${toApprove?.toStageName ?? ''}${toApprove?.yearLevel ? ` (${toApprove.yearLevel})` : ''} on ${formatDate(toApprove?.effectiveDate)}?`}
+        confirmLabel="Approve"
+        loading={approve.isPending}
+        onConfirm={handleApprove}
+        onCancel={() => { setToApprove(null) }}
+      />
+      <Modal
+        id="dlgRejectProposal"
+        open={toReject !== null}
+        onClose={() => { setToReject(null) }}
+        title="Reject Proposal"
+        description={toReject ? `${toReject.seminarianName}: ${toReject.fromStageName ?? '-'} → ${toReject.toStageName}` : undefined}
+        footer={(
+          <>
+            <Button id="btnSaveReject" type="submit" form="formRejectProposal" variant="danger" startIcon={<Icon as={Save} />} loading={reject.isPending}>Reject</Button>
+            <Button id="btnCancelReject" variant="outline" startIcon={<Icon as={X} />} onClick={() => { setToReject(null) }}>Cancel</Button>
+          </>
+        )}
+      >
+        <Form id="formRejectProposal" onSubmit={(e) => { void submitReject(e) }}>
+          <FormTextarea control={control} id="txtaRejectReason" name="reason" label="Reason" placeholder="Enter reason" rows={4} maxLength={FORMATION_FIELD_LIMITS.reason} showCount required />
+        </Form>
+      </Modal>
+    </>
   )
   //#endregion
 }

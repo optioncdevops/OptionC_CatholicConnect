@@ -22,12 +22,13 @@ namespace CatholicConnect.Seminary.Application.Constants
                 AdmissionLimits.ResultConfidential => (ErrorCodes.Forbidden, SeminaryMessages.ConfidentialRightRequired),
                 AdmissionLimits.ResultClosed => (ErrorCodes.UnprocessableEntity, SeminaryMessages.ApplicationClosed),
                 AdmissionLimits.ResultNotReady => (ErrorCodes.UnprocessableEntity, SeminaryMessages.ApplicationNotReady),
+                AdmissionLimits.ResultStateNotInCountry => (ErrorCodes.UnprocessableEntity, SeminaryMessages.StateNotInCountry),
                 _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
             };
         }
 
         /// <summary>
-        /// Gives the folder, relative to Doc_BasePath, that holds the documents of one seminary (Documents/{SeminaryId}).
+        /// Gives the folder, relative to Doc_BasePath, that holds the documents of one seminary (Seminary/Application/Documents/{SeminaryId}).
         /// </summary>
         /// <param name="seminaryId">The seminary.</param>
         /// <returns>The relative folder.</returns>

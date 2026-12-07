@@ -23,6 +23,21 @@ namespace CatholicConnect.Unified.Services
         }
 
         /// <summary>
+        /// Registers Data Protection and <see cref="IFileLinkService"/> (signed, short-lived links to stored files), for a host that also maps FileLinkExtension.MapFileLinks.
+        /// </summary>
+        /// <param name="services">Service collection being configured.</param>
+        /// <returns>The configured service collection.</returns>
+        public static IServiceCollection AddFileLinkSetup(this IServiceCollection services)
+        {
+            ArgumentNullException.ThrowIfNull(services);
+
+            services.AddDataProtection();
+            services.AddSingleton<IFileLinkService, FileLinkService>();
+
+            return services;
+        }
+
+        /// <summary>
         /// Registers <see cref="IHttpBearerTokenCache"/> as a singleton (for services that sign in to remote HTTP APIs).
         /// </summary>
         /// <param name="services">Service collection being configured.</param>

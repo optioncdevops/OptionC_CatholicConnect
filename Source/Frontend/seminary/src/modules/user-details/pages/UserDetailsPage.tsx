@@ -1,13 +1,12 @@
-import { useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Plus } from '@app/components/icons/fontAwesome'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Button, Icon, TabPanel, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { STAFF_RIGHTS_PATH, USER_DETAILS_TABS, USER_DETAILS_TITLE } from '../utils/seminariansUtils'
+import { STAFF_PATHS } from '../utils/staffUtils'
 import { SeminariansTab } from './partials/SeminariansTab'
 import { StaffTab } from './partials/StaffTab'
-import { StaffFormModal } from './partials/StaffFormModal'
 
 type TabKey = (typeof USER_DETAILS_TABS)[keyof typeof USER_DETAILS_TABS]
 
@@ -20,7 +19,7 @@ export default function UserDetailsPage() {
   //#region Hooks
   const [params, setParams] = useSearchParams()
   const staffAccess = useFeatureAccess(STAFF_RIGHTS_PATH)
-  const [adding, setAdding] = useState(false)
+  const navigate = useNavigate()
   //#endregion
 
   //#region Functions
@@ -41,7 +40,7 @@ export default function UserDetailsPage() {
       <PageHeader
         id="txtPageTitle"
         title={USER_DETAILS_TITLE}
-        actions={tab === USER_DETAILS_TABS.staff && staffAccess.canWrite ? <Button id="btnAddStaff" startIcon={<Icon as={Plus} />} onClick={() => { setAdding(true) }}>Add Staff</Button> : undefined}
+        actions={tab === USER_DETAILS_TABS.staff && staffAccess.canWrite ? <Button id="btnAddStaff" startIcon={<Icon as={Plus} />} onClick={() => { void navigate(STAFF_PATHS.add) }}>Add Staff</Button> : undefined}
       />
       <Tabs id="tabsUserDetails" value={tab} onChange={handleTab} items={items} />
       <Show when={tab === USER_DETAILS_TABS.staff}>
@@ -54,7 +53,6 @@ export default function UserDetailsPage() {
           <SeminariansTab />
         </TabPanel>
       </Show>
-      <StaffFormModal open={adding} staffId={null} onClose={() => { setAdding(false) }} />
     </Stack>
   )
   //#endregion

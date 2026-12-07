@@ -64,6 +64,9 @@ namespace CatholicConnect.Seminary.API
             // Uploaded files (ApplicationFilePath:Doc_BasePath)
             services.AddFileHandlerSetup(configuration);
 
+            // Signed, short-lived links to those files (GetApplicationDocumentLink), served by app.MapFileLinks() under /files
+            services.AddFileLinkSetup();
+
             return services;
         }
     }

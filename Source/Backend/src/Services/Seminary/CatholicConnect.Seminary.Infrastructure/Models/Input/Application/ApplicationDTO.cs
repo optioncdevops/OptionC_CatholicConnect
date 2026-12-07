@@ -51,8 +51,14 @@ namespace CatholicConnect.Seminary.Infrastructure.Models.Input.Application
         /// <summary>Gets or sets the city, or null.</summary>
         public string? City { get; set; }
 
-        /// <summary>Gets or sets the state, or null.</summary>
-        public string? StateName { get; set; }
+        /// <summary>Gets or sets the country (dbo.Country).</summary>
+        public int CountryId { get; set; }
+
+        /// <summary>Gets or sets the state (dbo.State), a state of the country.</summary>
+        public int StateId { get; set; }
+
+        /// <summary>Gets or sets the zip code.</summary>
+        public string ZipCode { get; set; } = string.Empty;
 
         /// <summary>Gets or sets the home parish, or null.</summary>
         public string? HomeParish { get; set; }
@@ -135,7 +141,7 @@ namespace CatholicConnect.Seminary.Infrastructure.Models.Input.Application
     }
 
     /// <summary>
-    /// The upload of a paper for one checklist row (multipart form): PDF, JPG or PNG.
+    /// The upload of a paper for one checklist row (multipart form): PDF, JPG, PNG or WebP.
     /// </summary>
     public class ApplicationDocumentDTO: ChecklistRowDTO
     {

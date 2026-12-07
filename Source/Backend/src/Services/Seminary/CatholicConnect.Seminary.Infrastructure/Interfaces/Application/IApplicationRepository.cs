@@ -23,6 +23,20 @@ namespace CatholicConnect.Seminary.Infrastructure.Interfaces.Application
         Task<PagedResult<ApplicationListResult>> GetListAsync(ApplicationQueryDTO query);
 
         /// <summary>
+        /// Reads the number of applications of the entered seminary, in all and by status.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The counts beside the tabs of the Admissions list.
+        /// Request Flow: ApplicationService.GetCountsAsync() -> IApplicationRepository.GetCountsAsync() -> SQL Server.
+        /// Validation Details: None.
+        /// Business Logic: Counted in SQL Server, deleted applications left out.
+        /// Repository Interaction: StoredProcedure.ApplicationCounts (one action, no ActionId).
+        /// Response Details: One row of counts; zeros when the seminary has no application.
+        /// </remarks>
+        /// <returns>The counts.</returns>
+        Task<ApplicationCountsResult> GetCountsAsync();
+
+        /// <summary>
         /// Reads one application of the entered seminary with its checklist and activity.
         /// </summary>
         /// <remarks>

@@ -2,9 +2,10 @@ import type { TableState } from '@app/components/dataTable'
 import type { FieldOption } from '@app/components/formControls'
 import type { BadgeTone } from '@app/components/ui'
 import { todayIsoDate } from '@app/utilities/dateFormat'
-import { emptyToUndefined, toPositiveInt } from '@app/utilities/valueConvert'
-import type { AcceptInput, AcceptValues, AdmissionLookups, AdmissionsTab, Application, ApplicationFormValues, ApplicationInput, ApplicationQuery } from '../types/Admissions.types'
-import { PATHS, PATH_MINOR, STAGES, STAGE_MINOR_PATHWAY, STAGE_PROPAEDEUTIC } from '../validators/Admissions.validator'
+import { digitsOnly, formatUsPhone } from '@app/utilities/inputFormat'
+import { emptyToUndefined, intToText, toPositiveInt } from '@app/utilities/valueConvert'
+import type { AcceptInput, AcceptValues, AdmissionLookups, AdmissionsTab, Application, ApplicationCounts, ApplicationFormValues, ApplicationInput, ApplicationQuery } from '../types/Admissions.types'
+import { PATHS, PATH_MINOR, STAGES, STAGE_MINOR_PATHWAY, STAGE_PROPAEDEUTIC, UNITED_STATES_COUNTRY_ID } from '../validators/Admissions.validator'
 
 export const ADMISSIONS_PATHS = { list: '/admissions', add: '/add-application', review: '/review-application' } as const
 
@@ -17,6 +18,14 @@ export const statusTone = (status: number): BadgeTone => STATUS_TONE[status] ?? 
 export const ADMISSIONS_TABS: readonly { key: AdmissionsTab; label: string }[] = [
   { key: 'all', label: 'All' }, ...(['1', '2', '3', '4', '5'] as const).map((key) => ({ key, label: statusLabel(Number(key)) })),
 ]
+
+/** The field of `ApplicationCounts` each tab shows beside its label. */
+export const TAB_COUNT: Record<AdmissionsTab, keyof ApplicationCounts> = {
+  all: 'allCount', 1: 'newCount', 2: 'missingItemsCount', 3: 'readyCount', 4: 'acceptedCount', 5: 'returnedCount',
+}
+
+/** The label of a tab with its count in brackets ("Ready (3)"); the plain label until the counts arrive. */
+export const tabLabelWithCount = (label: string, count: number | undefined): string => (count === undefined ? label : `${label} (${intToText(count)})`)
 
 /** Checklist row status: 1 Missing, 2 Received, 3 Waived. */
 const CHECKLIST_LABEL: Record<number, string> = { 1: 'Missing', 2: 'Received', 3: 'Waived' }
@@ -49,9 +58,32 @@ export function startYearOptions(currentAcademicYear: string | null | undefined)
   return [0, 1, 2].map((offset) => `${String(first + offset)}-${String(first + offset + 1)}`).map((year) => ({ value: year, label: year }))
 }
 
-/** A sponsor option: the value holds the sponsor type and id (`1:12`), since a diocese and a congregation may share an id. */
+/** The option value of a sponsor: its type and id (`1:12`), since a diocese and a congregation may share an id. */
+const sponsorValue = (sponsor: { sponsorType: number; id: number }): string => `${String(sponsor.sponsorType)}:${String(sponsor.id)}`
+
+/** A sponsor option: the value holds the sponsor type and id (`1:12`). */
 export const sponsorOptions = (lookups: AdmissionLookups | undefined): FieldOption[] =>
-  (lookups?.sponsors ?? []).map((sponsor) => ({ value: `${String(sponsor.sponsorType)}:${String(sponsor.id)}`, label: sponsor.name, description: sponsorTypeLabel(sponsor.sponsorType) }))
+  (lookups?.sponsors ?? []).map((sponsor) => ({ value: sponsorValue(sponsor), label: sponsor.name, description: sponsorTypeLabel(sponsor.sponsorType) }))
+
+/** The sponsor Add Application starts with: the diocese or congregation that owns this seminary, or undefined when it is not in the list. */
+export const ownerSponsorValue = (lookups: AdmissionLookups | undefined): string | undefined => {
+  const owner = lookups?.sponsors.find((sponsor) => sponsor.isOwner)
+  return owner ? sponsorValue(owner) : undefined
+}
+
+/** The default Sponsor Contact of a sponsor option value, its parts separated by commas; a part of ten digits is shown as a phone `(999) 999-9999`. '' when the sponsor has none or none is chosen. */
+export const sponsorContactOf = (lookups: AdmissionLookups | undefined, value: string): string =>
+  (lookups?.sponsors.find((sponsor) => sponsorValue(sponsor) === value)?.contact ?? '')
+    .split(', ')
+    .map((part) => (!part.includes('@') && digitsOnly(part).length === 10 ? formatUsPhone(part) : part))
+    .join(', ')
+
+/** The country options of the address. */
+export const countryOptions = (lookups: AdmissionLookups | undefined): FieldOption[] => (lookups?.countries ?? []).map((country) => ({ value: String(country.id), label: country.name }))
+
+/** The states of the chosen country (none until a country is chosen). */
+export const statesOfCountry = (lookups: AdmissionLookups | undefined, countryId: string): FieldOption[] =>
+  (lookups?.states ?? []).filter((state) => String(state.countryId) === countryId).map((state) => ({ value: String(state.id), label: state.name }))
 
 /** True when the application asks to start in a PPF stage after Propaedeutic. */
 export const asksOtherStage = (application: Pick<Application, 'path' | 'intendedStageId'>): boolean =>
@@ -75,7 +107,7 @@ export const toAcceptInput = (id: number, values: AcceptValues): AcceptInput => 
 })
 
 export const EMPTY_APPLICATION_VALUES: ApplicationFormValues = {
-  firstName: '', lastName: '', dateOfBirth: '', email: '', phone: '', address: '', city: '', state: '', parish: '', guardianName: '', guardianEmail: '', guardianPhone: '',
+  firstName: '', lastName: '', dateOfBirth: '', email: '', phone: '', address: '', city: '', countryId: UNITED_STATES_COUNTRY_ID, stateId: '', zipCode: '', parish: '', guardianName: '', guardianEmail: '', guardianPhone: '',
   sponsorId: '', sponsorContact: '', path: '', startYear: '', education: [{ school: '', program: '', years: '' }], priorFormation: '', startingStageOther: false, startingStage: '',
   startingStageReason: '',
 }
@@ -85,7 +117,8 @@ export function toApplicationInput(values: ApplicationFormValues, minor: boolean
   const otherStage = values.path !== String(PATH_MINOR) && values.priorFormation.trim() !== '' && values.startingStageOther
   return {
     firstName: values.firstName.trim(), lastName: values.lastName.trim(), dateOfBirth: values.dateOfBirth, email: emptyToUndefined(values.email.trim()), mobile: emptyToUndefined(values.phone.trim()),
-    addressLine: emptyToUndefined(values.address.trim()), city: emptyToUndefined(values.city.trim()), stateName: emptyToUndefined(values.state.trim()), homeParish: emptyToUndefined(values.parish.trim()),
+    addressLine: emptyToUndefined(values.address.trim()), city: emptyToUndefined(values.city.trim()),
+    countryId: Number(values.countryId), stateId: Number(values.stateId), zipCode: values.zipCode.trim(), homeParish: emptyToUndefined(values.parish.trim()),
     sponsorType: sponsorType ?? 0, sponsorId: sponsorId ?? 0, sponsorContact: emptyToUndefined(values.sponsorContact.trim()), path: Number(values.path), startYear: values.startYear,
     stageId: otherStage ? toPositiveInt(values.startingStage) : undefined, startStageReason: otherStage ? values.startingStageReason.trim() : undefined,
     priorFormation: emptyToUndefined(values.priorFormation.trim()),

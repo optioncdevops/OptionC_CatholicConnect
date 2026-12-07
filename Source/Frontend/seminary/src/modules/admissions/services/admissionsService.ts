@@ -3,7 +3,7 @@ import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
 import { toFormData } from '@app/utilities/multipart'
 import type {
-  AcceptInput, AdmissionLookups, ApplicationDetail, ApplicationInput, ApplicationQuery, ApplicationRow, ChecklistItemInput, DuplicateMatch, DuplicateQuery, ReturnInput,
+  AcceptInput, AdmissionLookups, ApplicationCounts, DocumentLink, ApplicationDetail, ApplicationInput, ApplicationQuery, ApplicationRow, ChecklistItemInput, DuplicateMatch, DuplicateQuery, ReturnInput,
 } from '../types/Admissions.types'
 
 const route = (action: string) => apiPath('seminary', 'Application', action)
@@ -12,15 +12,17 @@ const route = (action: string) => apiPath('seminary', 'Application', action)
 export const admissionsService = {
   list: async (query: ApplicationQuery): Promise<ApiResult<PagedResult<ApplicationRow>>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<ApplicationRow>>>(route('GetApplications'), { params: query })),
+  counts: async (): Promise<ApiResult<ApplicationCounts>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<ApplicationCounts>>(route('GetApplicationCounts'))),
   get: async (id: number): Promise<ApiResult<ApplicationDetail>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<ApplicationDetail>>(route('GetApplication'), { params: { id } })),
   lookups: async (): Promise<ApiResult<AdmissionLookups>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<AdmissionLookups>>(route('GetApplicationLookups'))),
   findDuplicates: async (query: DuplicateQuery): Promise<ApiResult<DuplicateMatch[]>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<DuplicateMatch[]>>(route('GetApplicationDuplicates'), { params: query })),
-  /** The file of one paper; a refusal comes back as an error with the API's message. */
-  document: async (documentId: number): Promise<Blob> =>
-    await httpClient.get<Blob>(route('GetApplicationDocument'), { params: { documentId }, responseType: 'blob' }),
+  /** A signed, short-lived link to one paper (the API checks the Confidential Documents right and audits the read first); a refusal comes back as an error with the API's message. */
+  documentLink: async (documentId: number): Promise<ApiResult<DocumentLink>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<DocumentLink>>(route('GetApplicationDocumentLink'), { params: { documentId } })),
   create: async (input: ApplicationInput): Promise<ApiResult<number>> =>
     unwrapEnvelope(await httpClient.post<ApiResponse<number>>(route('SaveApplication'), input)),
   uploadDocument: async (itemId: number, file: File): Promise<ApiResult<number>> =>

@@ -2,7 +2,7 @@ namespace CatholicConnect.Seminary.Application.Tests.Services.Application
 {
     /// <summary>
     /// Tests for <see cref="ApplicationService"/>: no entered seminary is refused before any data is touched; the outcomes of the procedure (not found, confidential, closed, not Ready)
-    /// become their messages and status codes; a paper is recognised from its first bytes, stored under Documents/{SeminaryId} with a generated name and removed again when the row refuses
+    /// become their messages and status codes; a paper is recognised from its first bytes, stored under Seminary/Application/Documents/{SeminaryId} with a generated name and removed again when the row refuses
     /// it; a download answers the stored file with its content type and the client's name.
     /// </summary>
     public class ApplicationServiceTests
@@ -13,9 +13,11 @@ namespace CatholicConnect.Seminary.Application.Tests.Services.Application
 
         private readonly FakeSeminaryFileHandler _files = new();
 
+        private readonly FileLinkService _links = new(new Microsoft.AspNetCore.DataProtection.EphemeralDataProtectionProvider());
+
         private ApplicationService Service(UserContextData? user = null)
         {
-            return new ApplicationService(_repository, _files, user ?? new UserContextData { UserId = 41, SeminaryId = 3, StaffId = 70, PortalRole = 1 }, NullLogger<ApplicationService>.Instance);
+            return new ApplicationService(_repository, _files, _links, user ?? new UserContextData { UserId = 41, SeminaryId = 3, StaffId = 70, PortalRole = 1 }, NullLogger<ApplicationService>.Instance);
         }
 
         private static FormFile Upload(byte[] content, string name)
@@ -40,6 +42,39 @@ namespace CatholicConnect.Seminary.Application.Tests.Services.Application
             var result = await Service().GetListAsync(new ApplicationQueryDTO());
 
             Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+        }
+
+        [Fact]
+        public async Task GetCountsAsync_NoSeminaryEntered_Answers401AndTouchesNothing()
+        {
+            var result = await Service(new UserContextData { UserId = 41 }).GetCountsAsync();
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(ErrorMessages.UnAuthorized, result.StatusMessage);
+            Assert.Empty(_repository.Calls);
+        }
+
+        [Fact]
+        public async Task GetCountsAsync_Found_Answers200WithTheCounts()
+        {
+            _repository.Counts = new ApplicationCountsResult { AllCount = 7, NewCount = 2, MissingItemsCount = 1, ReadyCount = 3, AcceptedCount = 1 };
+
+            var result = await Service().GetCountsAsync();
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
+            Assert.Same(_repository.Counts, result.ResultData);
+        }
+
+        [Fact]
+        public async Task GetCountsAsync_RepositoryThrows_Answers500()
+        {
+            _repository.Throw = true;
+
+            var result = await Service().GetCountsAsync();
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
         }
 
         [Fact]
@@ -82,6 +117,17 @@ namespace CatholicConnect.Seminary.Application.Tests.Services.Application
             Assert.Equal(ErrorCodes.Created, result.StatusCode);
             Assert.Equal(ErrorMessages.SavedSuccessfully, result.StatusMessage);
             Assert.Equal(12, result.ResultData);
+        }
+
+        [Fact]
+        public async Task AddAsync_StateNotInTheCountry_Answers422()
+        {
+            _repository.Outcome = -12;
+
+            var result = await Service().AddAsync(new ApplicationDTO());
+
+            Assert.Equal(ErrorCodes.UnprocessableEntity, result.StatusCode);
+            Assert.Equal(SeminaryMessages.StateNotInCountry, result.StatusMessage);
         }
 
         [Fact]
@@ -174,6 +220,19 @@ namespace CatholicConnect.Seminary.Application.Tests.Services.Application
         }
 
         [Fact]
+        public async Task AttachDocumentAsync_Webp_StoresItWithTheWebpType()
+        {
+            _repository.Outcome = 91;
+
+            var result = await Service().AttachDocumentAsync(new ApplicationDocumentDTO { ItemId = 4, File = Upload([0x52, 0x49, 0x46, 0x46, 0x24, 0x00, 0x00, 0x00, 0x57, 0x45, 0x42, 0x50, 0x56, 0x50], "baptism.webp") });
+
+            Assert.Equal(ErrorCodes.Created, result.StatusCode);
+            var record = Assert.IsType<ApplicationDocumentRecordDTO>(_repository.Record);
+            Assert.EndsWith(".webp", record.StoredFileName, StringComparison.Ordinal);
+            Assert.Equal(FileSignature.WebpContentType, record.ContentType);
+        }
+
+        [Fact]
         public async Task AttachDocumentAsync_RowRefused_RemovesTheStoredFile()
         {
             _repository.Outcome = -9;
@@ -232,9 +291,59 @@ namespace CatholicConnect.Seminary.Application.Tests.Services.Application
         }
 
         [Fact]
+        public async Task GetDocumentLinkAsync_Allowed_AnswersASignedLinkToTheRowsFile()
+        {
+            _repository.Document = new DocumentFileResult { Result = 1, StoredFileName = "a1.pdf", OriginalFileName = "medical.pdf", ContentType = FileSignature.PdfContentType };
+
+            var result = await Service().GetDocumentLinkAsync(7);
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
+            var link = Assert.IsType<DocumentLinkResult>(result.ResultData);
+            Assert.Equal("Seminary/Application/Documents/3/a1.pdf", link.RelativePath);
+            Assert.Equal(link.RelativePath, _links.ReadLink(link.Token));
+            Assert.Equal("medical.pdf", link.FileName);
+            Assert.Equal(FileSignature.PdfContentType, link.ContentType);
+            Assert.Contains("GetDocumentAsync", _repository.Calls);
+        }
+
+        [Fact]
+        public async Task GetDocumentLinkAsync_Confidential_Answers403WithoutALink()
+        {
+            _repository.Document = new DocumentFileResult { Result = -9 };
+
+            var result = await Service().GetDocumentLinkAsync(7);
+
+            Assert.Equal(ErrorCodes.Forbidden, result.StatusCode);
+            Assert.Equal(SeminaryMessages.ConfidentialRightRequired, result.StatusMessage);
+            Assert.Null(result.ResultData);
+        }
+
+        [Fact]
+        public async Task GetDocumentLinkAsync_NotFound_Answers404WithoutALink()
+        {
+            _repository.Document = new DocumentFileResult { Result = -6 };
+
+            var result = await Service().GetDocumentLinkAsync(7);
+
+            Assert.Equal(ErrorCodes.NotFound, result.StatusCode);
+            Assert.Null(result.ResultData);
+        }
+
+        [Fact]
+        public async Task GetDocumentLinkAsync_NoEnteredSeminary_Answers401BeforeAnyRead()
+        {
+            var result = await Service(new UserContextData { UserId = 41 }).GetDocumentLinkAsync(7);
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Null(result.ResultData);
+            Assert.Empty(_repository.Calls);
+        }
+
+        [Fact]
         public void DocumentDirectory_IsOneFolderPerSeminary()
         {
-            Assert.Equal(Path.Combine("Documents", "3"), AdmissionStatusMap.DocumentDirectory(3));
+            Assert.Equal(Path.Combine("Seminary/Application/Documents", "3"), AdmissionStatusMap.DocumentDirectory(3));
         }
     }
 }

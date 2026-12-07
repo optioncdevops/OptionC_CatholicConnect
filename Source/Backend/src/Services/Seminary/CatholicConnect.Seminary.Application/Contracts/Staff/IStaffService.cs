@@ -52,6 +52,35 @@ namespace CatholicConnect.Seminary.Application.Contracts.Staff
         /// <returns>ResultArgs containing the rows.</returns>
         Task<ResultArgs> GetRightsAsync();
 
+        /// <summary>
+        /// Returns the lists of the Add Staff and Edit Staff form.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Role, Prefix, Country and State dropdowns.
+        /// Request Flow: StaffController.GetStaffOptions() -> IStaffService.GetOptionsAsync() -> IStaffRepository.GetOptionsAsync().
+        /// Validation Details: The caller has entered a seminary.
+        /// Business Logic: Read only; the roles are defined in Seminary.usp_Staff_Manage.
+        /// Repository Interaction: GetOptionsAsync.
+        /// Response Details: Success with the lists; UnAuthorized; InternalServerError.
+        /// </remarks>
+        /// <returns>ResultArgs containing the lists.</returns>
+        Task<ResultArgs> GetOptionsAsync();
+
+        /// <summary>
+        /// Returns the photo of a staff member.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The photo shown on the staff form.
+        /// Request Flow: StaffController.GetStaffPhoto() -> IStaffService.GetPhotoAsync() -> IStaffRepository.GetPhotoNameAsync() and IFileHandlerService.GetFileAsync().
+        /// Validation Details: The caller has entered a seminary.
+        /// Business Logic: Read only; the file is read from the StaffPhotos folder under Doc_BasePath.
+        /// Repository Interaction: GetPhotoNameAsync.
+        /// Response Details: Success with a FileDownloadResult; NotFound without a photo; UnAuthorized; InternalServerError.
+        /// </remarks>
+        /// <param name="id">The Seminary.Staff identifier.</param>
+        /// <returns>ResultArgs containing the file.</returns>
+        Task<ResultArgs> GetPhotoAsync(int id);
+
         #endregion GET Methods
 
         #region POST Methods
@@ -135,6 +164,55 @@ namespace CatholicConnect.Seminary.Application.Contracts.Staff
         /// <returns>ResultArgs with the outcome.</returns>
         Task<ResultArgs> SetPasswordAsync(StaffPasswordDTO input);
 
+        /// <summary>
+        /// Saves the photo of a staff member.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Add Staff and Edit Staff, the photo.
+        /// Request Flow: StaffController.SaveStaffPhoto() -> IStaffService.SavePhotoAsync() -> IFileHandlerService and IStaffRepository.SetPhotoAsync().
+        /// Validation Details: StaffPhotoDTOValidator ran before the action (file present, at most 1 MB); the type is found from the first bytes.
+        /// Business Logic: The stored name is a new GUID with the extension of the type found; the replaced file is deleted.
+        /// Repository Interaction: SetPhotoAsync.
+        /// Response Details: Success; BadRequest; UnsupportedMediaType; NotFound; UnAuthorized; InternalServerError.
+        /// </remarks>
+        /// <param name="input">The staff member and the image.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        Task<ResultArgs> SavePhotoAsync(StaffPhotoDTO input);
+
+        /// <summary>
+        /// Makes the sign-in account of a staff member active or inactive.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Active switch of the staff list.
+        /// Request Flow: StaffController.SetStaffActive() -> IStaffService.SetActiveAsync() -> IStaffRepository.SetActiveAsync().
+        /// Validation Details: StaffActiveDTOValidator ran before the action; the caller has entered a seminary.
+        /// Business Logic: -6 NotFound; -7 UnprocessableEntity (the Administrator and the caller cannot be made inactive).
+        /// Repository Interaction: SetActiveAsync.
+        /// Response Details: Success with "Updated Successfully."; UnprocessableEntity; NotFound; UnAuthorized; InternalServerError.
+        /// </remarks>
+        /// <param name="input">The staff member and the value.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        Task<ResultArgs> SetActiveAsync(StaffActiveDTO input);
+
         #endregion PUT Methods
+
+        #region DELETE Methods
+
+        /// <summary>
+        /// Removes the photo of a staff member.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Edit Staff, remove the photo.
+        /// Request Flow: StaffController.DeleteStaffPhoto() -> IStaffService.DeletePhotoAsync() -> IStaffRepository.SetPhotoAsync() and IFileHandlerService.DeleteFile().
+        /// Validation Details: StaffIdDTOValidator ran before the action.
+        /// Business Logic: The stored name is cleared and the file is deleted.
+        /// Repository Interaction: SetPhotoAsync with no file name.
+        /// Response Details: Success; NotFound; UnAuthorized; InternalServerError.
+        /// </remarks>
+        /// <param name="input">The staff member.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        Task<ResultArgs> DeletePhotoAsync(StaffIdDTO input);
+
+        #endregion DELETE Methods
     }
 }

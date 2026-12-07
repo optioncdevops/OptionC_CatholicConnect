@@ -14,6 +14,9 @@ namespace CatholicConnect.Seminary.Application.Tests.Services.Application
         /// <summary>Gets or sets the document GetDocumentAsync answers.</summary>
         public DocumentFileResult Document { get; set; } = new() { Result = -6 };
 
+        /// <summary>Gets or sets the counts GetCountsAsync answers.</summary>
+        public ApplicationCountsResult Counts { get; set; } = new();
+
         /// <summary>Gets or sets a value indicating whether every call throws.</summary>
         public bool Throw { get; set; }
 
@@ -30,6 +33,14 @@ namespace CatholicConnect.Seminary.Application.Tests.Services.Application
         {
             Calls.Add(nameof(GetListAsync));
             return Throw ? throw new InvalidOperationException("Test failure.") : Task.FromResult(new PagedResult<ApplicationListResult>());
+        }
+
+        /// <summary>Answers Counts, or throws.</summary>
+        /// <returns>The configured counts.</returns>
+        public Task<ApplicationCountsResult> GetCountsAsync()
+        {
+            Calls.Add(nameof(GetCountsAsync));
+            return Throw ? throw new InvalidOperationException("Test failure.") : Task.FromResult(Counts);
         }
 
         /// <summary>Answers Detail.</summary>

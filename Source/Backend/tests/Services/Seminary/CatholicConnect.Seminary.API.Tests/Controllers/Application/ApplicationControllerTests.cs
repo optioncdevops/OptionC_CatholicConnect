@@ -31,6 +31,7 @@ namespace CatholicConnect.Seminary.API.Tests.Controllers.Application
         [InlineData(nameof(ApplicationController.SaveApplicationDocument), PermissionGroup.None)]
         [InlineData(nameof(ApplicationController.UpdateChecklistItem), PermissionGroup.None)]
         [InlineData(nameof(ApplicationController.GetApplication), PermissionGroup.None)]
+        [InlineData(nameof(ApplicationController.GetApplicationCounts), PermissionGroup.None)]
         public void Action_NeedsItsGroup(string action, PermissionGroup group)
         {
             Assert.Equal(group, ControllerAccess.GroupOf(typeof(ApplicationController), action));
@@ -49,6 +50,7 @@ namespace CatholicConnect.Seminary.API.Tests.Controllers.Application
             var back = new ReturnApplicationDTO();
 
             await controller.GetApplications(query);
+            await controller.GetApplicationCounts();
             await controller.GetApplication(4);
             await controller.GetApplicationLookups();
             await controller.GetApplicationDuplicates(duplicates);
@@ -62,6 +64,7 @@ namespace CatholicConnect.Seminary.API.Tests.Controllers.Application
             Assert.Equal(
             [
                 (nameof(IApplicationService.GetListAsync), (object?)query),
+                (nameof(IApplicationService.GetCountsAsync), null),
                 (nameof(IApplicationService.GetByIdAsync), 4),
                 (nameof(IApplicationService.GetLookupsAsync), null),
                 (nameof(IApplicationService.GetDuplicatesAsync), duplicates),
@@ -104,6 +107,27 @@ namespace CatholicConnect.Seminary.API.Tests.Controllers.Application
             var file = Assert.IsType<FileContentResult>(result);
             Assert.Equal("letter.pdf", file.FileDownloadName);
             Assert.Equal(FileSignature.PdfContentType, file.ContentType);
+        }
+
+        [Fact]
+        public async Task GetApplicationDocumentLink_Allowed_Returns200AndPassesTheId()
+        {
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.Success, StatusMessage = ErrorMessages.DataRetrievedSuccessfully, ResultData = new DocumentLinkResult { RelativePath = "Seminary/Application/Documents/1/a.pdf", Token = "t" } };
+
+            var result = await Controller().GetApplicationDocumentLink(9);
+
+            Assert.Equal(StatusCodes.Status200OK, StatusOf(result));
+            Assert.Equal(("GetDocumentLinkAsync", (object?)9), _service.Calls.Single());
+        }
+
+        [Fact]
+        public async Task GetApplicationDocumentLink_Confidential_Returns403()
+        {
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.Forbidden, StatusMessage = SeminaryMessages.ConfidentialRightRequired };
+
+            var result = await Controller().GetApplicationDocumentLink(9);
+
+            Assert.Equal(StatusCodes.Status403Forbidden, StatusOf(result));
         }
 
         [Fact]

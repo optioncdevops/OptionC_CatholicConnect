@@ -51,6 +51,35 @@ namespace CatholicConnect.Seminary.Infrastructure.Interfaces.Staff
         /// <returns>The rows.</returns>
         Task<List<UserRightResult>> GetRightsAsync();
 
+        /// <summary>
+        /// Reads the lists of the Add Staff and Edit Staff form.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Role, Prefix, Country and State dropdowns.
+        /// Request Flow: StaffService.GetOptionsAsync() -> IStaffRepository.GetOptionsAsync() -> SQL Server.
+        /// Validation Details: None.
+        /// Business Logic: The roles are defined in Seminary.usp_Staff_Manage (script 647); the rest are the active dbo lists.
+        /// Repository Interaction: StoredProcedure.StaffManage, ActionId DefaultNumber.Nine.
+        /// Response Details: The four lists.
+        /// </remarks>
+        /// <returns>The lists.</returns>
+        Task<StaffOptionsResult> GetOptionsAsync();
+
+        /// <summary>
+        /// Reads the stored file name of a staff member's photo.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The photo shown on the staff form.
+        /// Request Flow: StaffService.GetPhotoAsync() -> IStaffRepository.GetPhotoNameAsync() -> SQL Server.
+        /// Validation Details: None.
+        /// Business Logic: Seminary scope in SQL Server.
+        /// Repository Interaction: StoredProcedure.StaffManage, ActionId DefaultNumber.Ten.
+        /// Response Details: The stored file name, or null without a photo.
+        /// </remarks>
+        /// <param name="id">The Seminary.Staff identifier.</param>
+        /// <returns>The stored file name, or null.</returns>
+        Task<string?> GetPhotoNameAsync(int id);
+
         #endregion GET Methods
 
         #region POST Methods
@@ -133,6 +162,37 @@ namespace CatholicConnect.Seminary.Infrastructure.Interfaces.Staff
         /// <param name="input">The staff member and the password.</param>
         /// <returns>1 or a negative result code.</returns>
         Task<int> SetPasswordAsync(StaffPasswordDTO input);
+
+        /// <summary>
+        /// Stores or removes the photo file name of a staff member.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Save and remove the staff photo.
+        /// Request Flow: StaffService.SavePhotoAsync() and DeletePhotoAsync() -> IStaffRepository.SetPhotoAsync() -> SQL Server.
+        /// Validation Details: The file was checked before.
+        /// Business Logic: The procedure answers the file name it replaced.
+        /// Repository Interaction: StoredProcedure.StaffManage, ActionId DefaultNumber.Eleven.
+        /// Response Details: 1 with the replaced file name, or -6 not found.
+        /// </remarks>
+        /// <param name="id">The Seminary.Staff identifier.</param>
+        /// <param name="fileName">The new stored file name, or null to remove the photo.</param>
+        /// <returns>The result code and the replaced file name.</returns>
+        Task<StaffPhotoSetResult> SetPhotoAsync(int id, string? fileName);
+
+        /// <summary>
+        /// Makes the sign-in account of a staff member active or inactive.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Active switch of the staff list.
+        /// Request Flow: StaffService.SetActiveAsync() -> IStaffRepository.SetActiveAsync() -> SQL Server.
+        /// Validation Details: StaffActiveDTOValidator ran before the action.
+        /// Business Logic: Only the account's IsActive changes.
+        /// Repository Interaction: StoredProcedure.StaffManage, ActionId DefaultNumber.Twelve.
+        /// Response Details: 1, or a negative result code.
+        /// </remarks>
+        /// <param name="input">The staff member and the value.</param>
+        /// <returns>1 or a negative result code.</returns>
+        Task<int> SetActiveAsync(StaffActiveDTO input);
 
         #endregion PUT Methods
     }

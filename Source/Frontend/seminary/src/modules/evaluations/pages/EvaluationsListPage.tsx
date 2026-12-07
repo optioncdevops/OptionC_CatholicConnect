@@ -11,7 +11,6 @@ import { intToText } from '@app/utilities/valueConvert'
 import { useEvaluationList, useEvaluationLookups } from '../hooks/useEvaluations'
 import type { EvaluationRow, EvaluationsTab } from '../types/Evaluations.types'
 import { EVALUATIONS_PATHS, EVALUATIONS_TABS, SELF_LABEL, SELF_TONE, STATUS_LABEL, STATUS_TONE, toEvaluationQuery, versionText } from '../utils/evaluationsUtils'
-import { OpenCycleModal } from './partials/OpenCycleModal'
 
 const PAGE_TITLE = 'Evaluations'
 
@@ -30,7 +29,6 @@ export default function EvaluationsListPage() {
   //#region States
   const [tab, setTab] = useState<EvaluationsTab>('All')
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
-  const [opening, setOpening] = useState(false)
   //#endregion
 
   //#region Functions
@@ -108,7 +106,7 @@ export default function EvaluationsListPage() {
       <PageHeader
         id="txtPageTitle"
         title={PAGE_TITLE}
-        actions={lookups?.caller.canDecide ? <Button id="btnOpenCycle" startIcon={<Icon as={CalendarPlus} />} onClick={() => { setOpening(true) }}>Open Cycle</Button> : undefined}
+        actions={lookups?.caller.canDecide ? <Button id="btnOpenCycle" startIcon={<Icon as={CalendarPlus} />} onClick={() => { void navigate(EVALUATIONS_PATHS.openCycle) }}>Open Cycle</Button> : undefined}
       />
       <Tabs
         id="tabsEvaluations"
@@ -134,7 +132,6 @@ export default function EvaluationsListPage() {
         emptyTitle="No Evaluations"
         emptyDescription="Open a cycle to create the evaluations of this year."
       />
-      <OpenCycleModal open={opening} onClose={() => { setOpening(false) }} />
     </Stack>
   )
   //#endregion

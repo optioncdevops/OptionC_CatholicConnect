@@ -17,6 +17,7 @@ var swaggerGenOptions = app.Services.GetRequiredService<IOptions<SwaggerGenOptio
 app.UseCustomMiddlewareSetup();
 app.UseCommonAppSetup(SwaggerModuleDoc.Seminary, swaggerGenOptions);
 app.MapControllers();
+app.MapFileLinks();
 app.MapApiHomeSetup(SwaggerModuleDoc.Seminary, swaggerGenOptions);
 
 app.Run();

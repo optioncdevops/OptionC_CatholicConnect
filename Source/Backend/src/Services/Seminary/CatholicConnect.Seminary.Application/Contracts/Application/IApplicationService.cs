@@ -23,6 +23,20 @@ namespace CatholicConnect.Seminary.Application.Contracts.Application
         Task<ResultArgs> GetListAsync(ApplicationQueryDTO query);
 
         /// <summary>
+        /// Returns the number of applications of the entered seminary, in all and by status.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The counts beside the tabs of the Admissions list.
+        /// Request Flow: ApplicationController.GetApplicationCounts() -> IApplicationService.GetCountsAsync() -> IApplicationRepository.GetCountsAsync().
+        /// Validation Details: The caller must have entered a seminary.
+        /// Business Logic: None beyond the seminary scope.
+        /// Repository Interaction: Calls IApplicationRepository.GetCountsAsync().
+        /// Response Details: Success with an ApplicationCountsResult; UnAuthorized; InternalServerError.
+        /// </remarks>
+        /// <returns>ResultArgs containing the counts.</returns>
+        Task<ResultArgs> GetCountsAsync();
+
+        /// <summary>
         /// Returns one application with its checklist and activity.
         /// </summary>
         /// <remarks>
@@ -80,6 +94,21 @@ namespace CatholicConnect.Seminary.Application.Contracts.Application
         /// <param name="documentId">The document.</param>
         /// <returns>ResultArgs containing the file.</returns>
         Task<ResultArgs> GetDocumentAsync(int documentId);
+
+        /// <summary>
+        /// Returns a signed, short-lived link to one document of the entered seminary.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Open a paper by URL in the browser.
+        /// Request Flow: ApplicationController.GetApplicationDocumentLink() -> IApplicationService.GetDocumentLinkAsync() -> IApplicationRepository.GetDocumentAsync() and IFileLinkService.CreateLink().
+        /// Validation Details: The caller must have entered a seminary.
+        /// Business Logic: The same access check and audit row as a download (Confidential Documents right, in SQL Server); the link is made only when it allows the read.
+        /// Repository Interaction: Calls IApplicationRepository.GetDocumentAsync().
+        /// Response Details: Success with a DocumentLinkResult; Forbidden; NotFound; UnAuthorized; InternalServerError.
+        /// </remarks>
+        /// <param name="documentId">The document.</param>
+        /// <returns>ResultArgs containing the link.</returns>
+        Task<ResultArgs> GetDocumentLinkAsync(int documentId);
 
         #endregion GET Methods
 

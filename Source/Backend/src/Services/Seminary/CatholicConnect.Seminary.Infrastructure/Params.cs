@@ -157,6 +157,12 @@ namespace CatholicConnect.Seminary.Infrastructure
 
             /// <summary>A password: typed on the sign-in form, or by the Admin for a staff member; handled in SQL Server, never returned.</summary>
             public const string Password = "@Password";
+
+            /// <summary>The middle name.</summary>
+            public const string MiddleName = "@MiddleName";
+
+            /// <summary>The date of birth.</summary>
+            public const string DateOfBirth = "@DateOfBirth";
         }
 
         /// <summary>
@@ -212,14 +218,8 @@ namespace CatholicConnect.Seminary.Infrastructure
         /// </summary>
         public static class Staff
         {
-            /// <summary>Whether the staff member holds the Admin role.</summary>
-            public const string IsAdmin = "@IsAdmin";
-
-            /// <summary>Whether the staff member holds the Formator role.</summary>
-            public const string IsFormator = "@IsFormator";
-
-            /// <summary>Whether the staff member holds the Faculty role.</summary>
-            public const string IsFaculty = "@IsFaculty";
+            /// <summary>The role numbers of the staff member as a JSON array, for example [1,3].</summary>
+            public const string RoleIds = "@RoleIds";
 
             /// <summary>Whether the Admin holds the Administration group.</summary>
             public const string HasAdministration = "@HasAdministration";
@@ -229,6 +229,45 @@ namespace CatholicConnect.Seminary.Infrastructure
 
             /// <summary>Whether the staff member holds the Confidential Documents right.</summary>
             public const string HasConfidentialDocuments = "@HasConfidentialDocuments";
+
+            /// <summary>The prefix.</summary>
+            public const string PrefixId = "@PrefixId";
+
+            /// <summary>The gender (0 Male, 1 Female).</summary>
+            public const string Gender = "@Gender";
+
+            /// <summary>The contact e-mail.</summary>
+            public const string ContactEmail = "@ContactEmail";
+
+            /// <summary>Whether the mailing address is the address.</summary>
+            public const string MailingSameAsAddress = "@MailingSameAsAddress";
+
+            /// <summary>The first mailing address line.</summary>
+            public const string MailingAddressLine1 = "@MailingAddressLine1";
+
+            /// <summary>The second mailing address line.</summary>
+            public const string MailingAddressLine2 = "@MailingAddressLine2";
+
+            /// <summary>The mailing city.</summary>
+            public const string MailingCity = "@MailingCity";
+
+            /// <summary>The mailing state.</summary>
+            public const string MailingStateId = "@MailingStateId";
+
+            /// <summary>The mailing zip code.</summary>
+            public const string MailingZipCode = "@MailingZipCode";
+
+            /// <summary>The mailing country.</summary>
+            public const string MailingCountryId = "@MailingCountryId";
+
+            /// <summary>The notes about the staff member.</summary>
+            public const string Notes = "@Notes";
+
+            /// <summary>Whether the sign-in account is locked.</summary>
+            public const string IsLocked = "@IsLocked";
+
+            /// <summary>The stored file name of the photo (null removes it).</summary>
+            public const string PhotoFileName = "@PhotoFileName";
 
             /// <summary>The User Rights ticks as JSON.</summary>
             public const string RightsJson = "@RightsJson";
@@ -286,17 +325,8 @@ namespace CatholicConnect.Seminary.Infrastructure
             /// <summary>A checklist row of an application (Seminary.ApplicationItem).</summary>
             public const string ItemId = "@ItemId";
 
-            /// <summary>The middle name.</summary>
-            public const string MiddleName = "@MiddleName";
-
-            /// <summary>The date of birth.</summary>
-            public const string DateOfBirth = "@DateOfBirth";
-
             /// <summary>The address line.</summary>
             public const string AddressLine = "@AddressLine";
-
-            /// <summary>The state, as text.</summary>
-            public const string StateName = "@StateName";
 
             /// <summary>The home parish.</summary>
             public const string HomeParish = "@HomeParish";

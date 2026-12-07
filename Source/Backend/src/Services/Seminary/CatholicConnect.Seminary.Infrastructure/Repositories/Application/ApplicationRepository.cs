@@ -38,6 +38,25 @@ namespace CatholicConnect.Seminary.Infrastructure.Repositories.Application
         }
 
         /// <summary>
+        /// Reads the number of applications of the entered seminary, in all and by status.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The counts beside the tabs of the Admissions list.
+        /// Request Flow: ApplicationService.GetCountsAsync() -> ApplicationRepository.GetCountsAsync() -> SQL Server.
+        /// Validation Details: None.
+        /// Business Logic: The seminary of the token; the counting runs in SQL Server, deleted applications left out.
+        /// Repository Interaction: Runs StoredProcedure.ApplicationCounts (one action, no ActionId) through IDapperHandler.QueryFirstOrDefaultAsync.
+        /// Response Details: One row of counts; an empty row of zeros when the procedure returns none.
+        /// </remarks>
+        /// <returns>The counts.</returns>
+        public async Task<ApplicationCountsResult> GetCountsAsync()
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.SeminaryId, userContext.SeminaryId, DbType.Int32);
+            return await dapperHandler.QueryFirstOrDefaultAsync<ApplicationCountsResult>(StoredProcedure.ApplicationCounts, parameters, CommandType.StoredProcedure) ?? new ApplicationCountsResult();
+        }
+
+        /// <summary>
         /// Reads one application of the entered seminary with its checklist and activity.
         /// </summary>
         /// <remarks>
@@ -69,8 +88,8 @@ namespace CatholicConnect.Seminary.Infrastructure.Repositories.Application
         /// Purpose: The sponsor, Formator and year level choices.
         /// Request Flow: ApplicationService.GetLookupsAsync() -> ApplicationRepository.GetLookupsAsync() -> SQL Server.
         /// Validation Details: None.
-        /// Business Logic: Dioceses and men's congregations for every seminary; the Formators and year levels of the entered seminary.
-        /// Repository Interaction: Runs StoredProcedure.ApplicationManage with ActionId DefaultNumber.Four through IDapperHandler.QueryMultipleAsync (four result sets).
+        /// Business Logic: Dioceses and men's congregations for every seminary, the owner of the entered seminary flagged IsOwner and each with its default Contact (script 646); the Formators and year levels of the entered seminary.
+        /// Repository Interaction: Runs StoredProcedure.ApplicationManage with ActionId DefaultNumber.Four through IDapperHandler.QueryMultipleAsync (six result sets since script 645: the countries and the states follow the academic year).
         /// Response Details: The lists.
         /// </remarks>
         /// <returns>The lists.</returns>
@@ -79,7 +98,7 @@ namespace CatholicConnect.Seminary.Infrastructure.Repositories.Application
             var parameters = new DynamicParameters();
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Four, DbType.Int32);
             parameters.Add(Params.Common.SeminaryId, userContext.SeminaryId, DbType.Int32);
-            return await dapperHandler.QueryMultipleAsync(StoredProcedure.ApplicationManage, parameters, async grid => new ApplicationLookupsResult { Sponsors = [.. await grid.ReadAsync<SponsorOptionResult>()], Formators = [.. await grid.ReadAsync<AdmissionOptionResult>()], YearLevels = [.. await grid.ReadAsync<YearLevelOptionResult>()], CurrentAcademicYear = await grid.ReadFirstOrDefaultAsync<string>() }, CommandType.StoredProcedure);
+            return await dapperHandler.QueryMultipleAsync(StoredProcedure.ApplicationManage, parameters, async grid => new ApplicationLookupsResult { Sponsors = [.. await grid.ReadAsync<SponsorOptionResult>()], Formators = [.. await grid.ReadAsync<AdmissionOptionResult>()], YearLevels = [.. await grid.ReadAsync<YearLevelOptionResult>()], CurrentAcademicYear = await grid.ReadFirstOrDefaultAsync<string>(), Countries = [.. await grid.ReadAsync<AdmissionOptionResult>()], States = [.. await grid.ReadAsync<AdmissionStateOptionResult>()] }, CommandType.StoredProcedure);
         }
 
         /// <summary>
@@ -102,7 +121,7 @@ namespace CatholicConnect.Seminary.Infrastructure.Repositories.Application
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Five, DbType.Int32);
             parameters.Add(Params.Common.FirstName, query.FirstName.Trim(), DbType.String, size: AdmissionLimits.NameMaxLength);
             parameters.Add(Params.Common.LastName, query.LastName.Trim(), DbType.String, size: AdmissionLimits.NameMaxLength);
-            parameters.Add(Params.Application.DateOfBirth, query.DateOfBirth, DbType.Date);
+            parameters.Add(Params.Common.DateOfBirth, query.DateOfBirth, DbType.Date);
             parameters.Add(Params.Common.Email, string.IsNullOrWhiteSpace(query.Email) ? null : query.Email.Trim(), DbType.String, size: AuthenticationLimits.EmailMaxLength);
             return [.. await dapperHandler.QueryAsync<DuplicateResult>(StoredProcedure.ApplicationManage, parameters, CommandType.StoredProcedure)];
         }
@@ -155,14 +174,16 @@ namespace CatholicConnect.Seminary.Infrastructure.Repositories.Application
             parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
             parameters.Add(Params.Common.SeminaryId, userContext.SeminaryId, DbType.Int32);
             parameters.Add(Params.Common.FirstName, input.FirstName.Trim(), DbType.String, size: AdmissionLimits.NameMaxLength);
-            parameters.Add(Params.Application.MiddleName, input.MiddleName?.Trim(), DbType.String, size: AdmissionLimits.NameMaxLength);
+            parameters.Add(Params.Common.MiddleName, input.MiddleName?.Trim(), DbType.String, size: AdmissionLimits.NameMaxLength);
             parameters.Add(Params.Common.LastName, input.LastName.Trim(), DbType.String, size: AdmissionLimits.NameMaxLength);
-            parameters.Add(Params.Application.DateOfBirth, input.DateOfBirth, DbType.Date);
+            parameters.Add(Params.Common.DateOfBirth, input.DateOfBirth, DbType.Date);
             parameters.Add(Params.Common.Email, input.Email?.Trim(), DbType.String, size: AuthenticationLimits.EmailMaxLength);
             parameters.Add(Params.Common.Mobile, input.Mobile?.Trim(), DbType.String, size: SetupLimits.PhoneMaxLength);
             parameters.Add(Params.Application.AddressLine, input.AddressLine?.Trim(), DbType.String, size: AdmissionLimits.AddressMaxLength);
             parameters.Add(Params.Common.City, input.City?.Trim(), DbType.String, size: AdmissionLimits.CityMaxLength);
-            parameters.Add(Params.Application.StateName, input.StateName?.Trim(), DbType.String, size: AdmissionLimits.CityMaxLength);
+            parameters.Add(Params.Common.CountryId, input.CountryId, DbType.Int32);
+            parameters.Add(Params.Common.StateId, input.StateId, DbType.Int32);
+            parameters.Add(Params.Common.ZipCode, input.ZipCode.Trim(), DbType.String, size: AdmissionLimits.ZipCodeMaxLength);
             parameters.Add(Params.Application.HomeParish, input.HomeParish?.Trim(), DbType.String, size: AdmissionLimits.AddressMaxLength);
             parameters.Add(Params.Application.SponsorType, input.SponsorType, DbType.Byte);
             parameters.Add(Params.Application.SponsorId, input.SponsorId, DbType.Int32);

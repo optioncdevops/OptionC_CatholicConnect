@@ -46,6 +46,30 @@ namespace CatholicConnect.Seminary.Infrastructure.Models.Output.Application
     }
 
     /// <summary>
+    /// The number of applications of the seminary, in all and by status: the counts beside the tabs of the Admissions list.
+    /// </summary>
+    public class ApplicationCountsResult
+    {
+        /// <summary>Gets or sets the number of applications (every status).</summary>
+        public int AllCount { get; set; }
+
+        /// <summary>Gets or sets the number of applications in status 1 New.</summary>
+        public int NewCount { get; set; }
+
+        /// <summary>Gets or sets the number of applications in status 2 Missing Items.</summary>
+        public int MissingItemsCount { get; set; }
+
+        /// <summary>Gets or sets the number of applications in status 3 Ready.</summary>
+        public int ReadyCount { get; set; }
+
+        /// <summary>Gets or sets the number of applications in status 4 Accepted.</summary>
+        public int AcceptedCount { get; set; }
+
+        /// <summary>Gets or sets the number of applications in status 5 Returned.</summary>
+        public int ReturnedCount { get; set; }
+    }
+
+    /// <summary>
     /// One application with every field, the age and what the caller may do.
     /// </summary>
     public class ApplicationResult: ApplicationBaseResult
@@ -80,8 +104,20 @@ namespace CatholicConnect.Seminary.Infrastructure.Models.Output.Application
         /// <summary>Gets or sets the city, or null.</summary>
         public string? City { get; set; }
 
-        /// <summary>Gets or sets the state, or null.</summary>
+        /// <summary>Gets or sets the state name, or null (the chosen state's name since script 645, typed text before it).</summary>
         public string? StateName { get; set; }
+
+        /// <summary>Gets or sets the state (dbo.State), or null for an application saved before script 645.</summary>
+        public int? StateId { get; set; }
+
+        /// <summary>Gets or sets the country (dbo.Country), or null for an application saved before script 645.</summary>
+        public int? CountryId { get; set; }
+
+        /// <summary>Gets or sets the country name, or null.</summary>
+        public string? CountryName { get; set; }
+
+        /// <summary>Gets or sets the zip code, or null.</summary>
+        public string? ZipCode { get; set; }
 
         /// <summary>Gets or sets the home parish, or null.</summary>
         public string? HomeParish { get; set; }
@@ -224,12 +260,18 @@ namespace CatholicConnect.Seminary.Infrastructure.Models.Output.Application
     }
 
     /// <summary>
-    /// A sponsor that may be chosen: a diocese or a men's congregation.
+    /// A sponsor that may be chosen: a diocese or a men's congregation, with the default sponsor contact and whether it owns the caller's seminary (script 646).
     /// </summary>
     public class SponsorOptionResult: AdmissionOptionResult
     {
         /// <summary>Gets or sets the sponsor type: 1 Diocese, 2 Congregation.</summary>
         public byte SponsorType { get; set; }
+
+        /// <summary>Gets or sets a value indicating whether this sponsor owns the caller's seminary; Add Application chooses it by default.</summary>
+        public bool IsOwner { get; set; }
+
+        /// <summary>Gets or sets the default sponsor contact (a diocese's phone and e-mail, the owner province's Provincial Superior, phone and e-mail), or null.</summary>
+        public string? Contact { get; set; }
     }
 
     /// <summary>
@@ -242,7 +284,16 @@ namespace CatholicConnect.Seminary.Infrastructure.Models.Output.Application
     }
 
     /// <summary>
-    /// The lists of the Admissions forms: sponsors, Formators, year levels and the current academic year.
+    /// One active state of the address dropdown, with the country it belongs to.
+    /// </summary>
+    public class AdmissionStateOptionResult: AdmissionOptionResult
+    {
+        /// <summary>Gets or sets the country of the state.</summary>
+        public int CountryId { get; set; }
+    }
+
+    /// <summary>
+    /// The lists of the Admissions forms: sponsors, Formators, year levels, the current academic year, the countries and the states.
     /// </summary>
     public class ApplicationLookupsResult
     {
@@ -257,6 +308,12 @@ namespace CatholicConnect.Seminary.Infrastructure.Models.Output.Application
 
         /// <summary>Gets or sets the current academic year, or null.</summary>
         public string? CurrentAcademicYear { get; set; }
+
+        /// <summary>Gets or sets the active countries.</summary>
+        public List<AdmissionOptionResult> Countries { get; set; } = [];
+
+        /// <summary>Gets or sets the active states, each with its country.</summary>
+        public List<AdmissionStateOptionResult> States { get; set; } = [];
     }
 
     /// <summary>
@@ -293,5 +350,17 @@ namespace CatholicConnect.Seminary.Infrastructure.Models.Output.Application
 
         /// <summary>Gets or sets the outcome: 1 allowed, -6 not found, -9 confidential without the right.</summary>
         public int Result { get; set; }
+    }
+
+    /// <summary>
+    /// A signed link to one document (the database answer of the access check plus the link): the browser opens {document base URL}/{RelativePath}?token={Token}.
+    /// </summary>
+    public class DocumentLinkResult: FileLinkResult
+    {
+        /// <summary>Gets or sets the client's file name, shown to the user.</summary>
+        public string FileName { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the content type found at upload.</summary>
+        public string ContentType { get; set; } = string.Empty;
     }
 }

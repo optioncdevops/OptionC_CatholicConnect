@@ -36,6 +36,7 @@ global using CatholicConnect.Seminary.Infrastructure.Models.Input.Seminarian;
 global using CatholicConnect.Seminary.Infrastructure.Models.Input.SeminaryProfile;
 global using CatholicConnect.Seminary.Infrastructure.Models.Input.Settings;
 global using CatholicConnect.Seminary.Infrastructure.Models.Input.Staff;
+global using CatholicConnect.Seminary.Infrastructure.Models.Output.Application;
 global using CatholicConnect.Seminary.Infrastructure.Models.Output.Authentication;
 global using CatholicConnect.Unified;
 global using CatholicConnect.Unified.Enums;

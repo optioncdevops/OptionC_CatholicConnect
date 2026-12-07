@@ -19,6 +19,9 @@ namespace CatholicConnect.Seminary.API.Tests.Validators.Application
                 LastName = "Paul",
                 DateOfBirth = YearsAgo(22),
                 Email = "john@example.org",
+                CountryId = 1,
+                StateId = 36,
+                ZipCode = "44101",
                 SponsorType = 1,
                 SponsorId = 4,
                 Path = 2,
@@ -92,6 +95,33 @@ namespace CatholicConnect.Seminary.API.Tests.Validators.Application
             input.StartYear = startYear;
 
             Assert.Contains(message, Messages(new ApplicationDTOValidator(), input));
+        }
+
+        [Theory]
+        [InlineData(0, 36, "44101", SeminaryMessages.CountryRequired)]
+        [InlineData(1, 0, "44101", SeminaryMessages.StateRequired)]
+        [InlineData(1, 36, " ", SeminaryMessages.ZipCodeRequired)]
+        [InlineData(1, 36, "4410", SeminaryMessages.ZipInvalidUnitedStates)]
+        public void Application_BadAddress_IsRefused(int countryId, int stateId, string zipCode, string message)
+        {
+            var input = Application();
+            input.CountryId = countryId;
+            input.StateId = stateId;
+            input.ZipCode = zipCode;
+
+            Assert.Contains(message, Messages(new ApplicationDTOValidator(), input));
+        }
+
+        [Theory]
+        [InlineData(1, "44101-2345")]
+        [InlineData(2, "M5V 2T6")]
+        public void Application_ZipOfTheCountry_Passes(int countryId, string zipCode)
+        {
+            var input = Application();
+            input.CountryId = countryId;
+            input.ZipCode = zipCode;
+
+            Assert.Empty(Messages(new ApplicationDTOValidator(), input));
         }
 
         [Fact]

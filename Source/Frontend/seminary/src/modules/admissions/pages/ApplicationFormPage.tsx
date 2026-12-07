@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useFieldArray, useForm, useWatch } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
@@ -8,11 +8,15 @@ import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormCheckbox, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/formControls'
 import { PageHeader, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, IconButton } from '@app/components/ui'
+import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { todayIsoDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useAdmissionLookups, useCreateApplication, useFindDuplicates } from '../hooks/useAdmissions'
 import type { ApplicationFormValues, ApplicationInput, DuplicateMatch } from '../types/Admissions.types'
-import { ADMISSIONS_PATHS, EMPTY_APPLICATION_VALUES, OTHER_STAGE_OPTIONS, PATH_OPTIONS, sponsorOptions, startYearOptions, toApplicationInput } from '../utils/admissionsUtils'
+import {
+  ADMISSIONS_PATHS, EMPTY_APPLICATION_VALUES, OTHER_STAGE_OPTIONS, PATH_OPTIONS, countryOptions, ownerSponsorValue, sponsorContactOf, sponsorOptions, startYearOptions, statesOfCountry,
+  toApplicationInput,
+} from '../utils/admissionsUtils'
 import { ADMISSIONS_FIELD_LIMITS, PATH_MINOR, applicationSchema, isUnder18 } from '../validators/Admissions.validator'
 import { DuplicateModal } from './partials/DuplicateModal'
 
@@ -33,12 +37,19 @@ export default function ApplicationFormPage() {
   //#region States
   const [saveError, setSaveError] = useState<string>()
   const [pending, setPending] = useState<{ input: ApplicationInput; matches: DuplicateMatch[] } | null>(null)
+  const sponsorDefaulted = useRef(false)
+  const lastSponsorContact = useRef('')
   //#endregion
 
   //#region Form
   const today = todayIsoDate()
   const schema = useMemo(() => applicationSchema(today), [today])
-  const { control, handleSubmit, formState: { isDirty } } = useForm<ApplicationFormValues>({ resolver: zodResolver(schema), mode: 'onBlur', defaultValues: EMPTY_APPLICATION_VALUES })
+  const { control, handleSubmit, setValue, getValues, resetField, formState: { isDirty } } = useForm<ApplicationFormValues>({ resolver: zodResolver(schema), mode: 'onBlur', defaultValues: EMPTY_APPLICATION_VALUES })
+  const [countryId, stateId] = useWatch({ control, name: ['countryId', 'stateId'] })
+  const countries = useMemo(() => countryOptions(lookups), [lookups])
+  const states = useMemo(() => statesOfCountry(lookups, countryId), [lookups, countryId])
+  const stateIsStale = lookups !== undefined && !states.some((option) => option.value === stateId)
+  const clearState = useCallback(() => { setValue('stateId', '', { shouldDirty: true }) }, [setValue])
   const education = useFieldArray({ control, name: 'education' })
   const dateOfBirth = useWatch({ control, name: 'dateOfBirth' })
   const path = useWatch({ control, name: 'path' })
@@ -46,12 +57,35 @@ export default function ApplicationFormPage() {
   const startingStageOther = useWatch({ control, name: 'startingStageOther' })
   const minor = isUnder18(dateOfBirth, today)
   const sponsors = useMemo(() => sponsorOptions(lookups), [lookups])
+  const ownerSponsor = useMemo(() => ownerSponsorValue(lookups), [lookups])
+  const sponsorId = useWatch({ control, name: 'sponsorId' })
   const startYears = useMemo(() => startYearOptions(lookups?.currentAcademicYear), [lookups])
   const canAskOtherStage = priorFormation.trim() !== '' && path !== String(PATH_MINOR)
   //#endregion
 
+  //#region Effects
+  // A state belongs to one country: when the country changes, a state of another country is cleared.
+  useClearStaleValue(stateIsStale, stateId !== '', clearState)
+
+  // The sponsor starts as the diocese or congregation that owns this seminary, with its contact; both stay editable and the form is not dirty.
+  useEffect(() => {
+    if (sponsorDefaulted.current || ownerSponsor === undefined) return
+    sponsorDefaulted.current = true
+    resetField('sponsorId', { defaultValue: ownerSponsor })
+    if (getValues('sponsorContact') === '') resetField('sponsorContact', { defaultValue: sponsorContactOf(lookups, ownerSponsor) })
+  }, [ownerSponsor, lookups, getValues, resetField])
+
+  // The contact follows the sponsor: choosing another one fills in its contact, unless a contact of one's own was typed.
+  useEffect(() => {
+    const next = sponsorContactOf(lookups, sponsorId)
+    const current = getValues('sponsorContact')
+    if ((current === '' || current === lastSponsorContact.current) && current !== next) setValue('sponsorContact', next, { shouldDirty: true })
+    lastSponsorContact.current = next
+  }, [sponsorId, lookups, getValues, setValue])
+  //#endregion
+
   //#region Handlers
-  const save = (input: ApplicationInput) => {
+  const save =(input: ApplicationInput) => {
     create.mutate(input, {
       onSuccess: (result) => {
         notify.result(PAGE_TITLE, result)
@@ -88,7 +122,9 @@ export default function ApplicationFormPage() {
             <FormTextField control={control} id="txtParish" name="parish" label="Home Parish" placeholder="Enter home parish" maxLength={ADMISSIONS_FIELD_LIMITS.parish} />
             <FormTextField control={control} id="txtAddress" name="address" label="Address" placeholder="Enter address" maxLength={ADMISSIONS_FIELD_LIMITS.address} required />
             <FormTextField control={control} id="txtCity" name="city" label="City" placeholder="Enter city" maxLength={ADMISSIONS_FIELD_LIMITS.city} required />
-            <FormTextField control={control} id="txtState" name="state" label="State" placeholder="Enter state" maxLength={ADMISSIONS_FIELD_LIMITS.state} required />
+            <FormSelect control={control} id="ddlCountry" name="countryId" label="Country" placeholder="Select country" options={countries} clearable={false} required />
+            <FormSelect control={control} id="ddlState" name="stateId" label="State" placeholder="Select state" options={states} disabled={countryId === ''} required />
+            <FormTextField control={control} id="txtZipCode" name="zipCode" label="Zip Code" inputFormat="zip" placeholder="Enter zip code" maxLength={ADMISSIONS_FIELD_LIMITS.zip} required />
           </FormGrid>
         </FormSection>
         <Show when={minor}>
@@ -106,7 +142,7 @@ export default function ApplicationFormPage() {
         <FormSection id="sectionSponsor" title="Sponsor" icon={<Icon as={Church} />} description="The diocese or congregation that sends him; one sponsor per seminarian.">
           <FormGrid cols={3}>
             <FormSelect control={control} id="ddlSponsor" name="sponsorId" label="Sponsor" placeholder="Select sponsor" options={sponsors} required />
-            <FormTextField control={control} id="txtSponsorContact" name="sponsorContact" label="Sponsor Contact" placeholder="Enter sponsor contact" maxLength={ADMISSIONS_FIELD_LIMITS.contact} hint="The Vocation Director of the sponsor." />
+            <FormTextField control={control} id="txtSponsorContact" name="sponsorContact" label="Sponsor Contact" placeholder="Enter sponsor contact" maxLength={ADMISSIONS_FIELD_LIMITS.contact} hint="Filled in from the sponsor; enter the Vocation Director if known." />
           </FormGrid>
         </FormSection>
         <FormSection id="sectionPath" title="Path And Start Year" icon={<Icon as={BookOpen} />}>
@@ -119,9 +155,9 @@ export default function ApplicationFormPage() {
           <Stack gap={3}>
             {education.fields.map((field, index) => (
               <Row key={field.id} gap={3} align="start" wrap>
-                <FormTextField control={control} id={`txtSchool${String(index)}`} name={`education.${index}.school`} label="School" placeholder="Enter school" maxLength={ADMISSIONS_FIELD_LIMITS.school} required />
+                <FormTextField control={control} id={`txtSchool${String(index)}`} name={`education.${index}.school`} label="School / Institution" placeholder="Enter school" maxLength={ADMISSIONS_FIELD_LIMITS.school} required />
                 <FormTextField control={control} id={`txtProgram${String(index)}`} name={`education.${index}.program`} label="Program Or Degree" placeholder="Enter program or degree" maxLength={ADMISSIONS_FIELD_LIMITS.program} required />
-                <FormTextField control={control} id={`txtYears${String(index)}`} name={`education.${index}.years`} label="Years" placeholder="Enter years" maxLength={ADMISSIONS_FIELD_LIMITS.years} required />
+                <FormTextField control={control} id={`txtYears${String(index)}`} name={`education.${index}.years`} label="Years Attended " placeholder="Enter years" maxLength={ADMISSIONS_FIELD_LIMITS.years} required />
                 <IconButton id={`ibtnRemoveSchool${String(index)}`} label="Remove School" tone="danger" icon={<Icon as={Trash2} />} disabled={education.fields.length === 1} onClick={() => { education.remove(index) }} />
               </Row>
             ))}

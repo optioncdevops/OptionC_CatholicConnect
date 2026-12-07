@@ -37,7 +37,10 @@ namespace CatholicConnect.Seminary.API.Validators.Application
             RuleFor(input => input.AddressLine).MaximumLength(AdmissionLimits.AddressMaxLength).WithMessage(SeminaryMessages.FieldTooLong);
             RuleFor(input => input.HomeParish).MaximumLength(AdmissionLimits.AddressMaxLength).WithMessage(SeminaryMessages.FieldTooLong);
             RuleFor(input => input.City).MaximumLength(AdmissionLimits.CityMaxLength).WithMessage(SeminaryMessages.FieldTooLong);
-            RuleFor(input => input.StateName).MaximumLength(AdmissionLimits.CityMaxLength).WithMessage(SeminaryMessages.FieldTooLong);
+            RuleFor(input => input.CountryId).GreaterThan(0).WithMessage(SeminaryMessages.CountryRequired);
+            RuleFor(input => input.StateId).GreaterThan(0).WithMessage(SeminaryMessages.StateRequired);
+            RuleFor(input => input.ZipCode).Must(zip => !string.IsNullOrWhiteSpace(zip)).WithMessage(SeminaryMessages.ZipCodeRequired).MaximumLength(AdmissionLimits.ZipCodeMaxLength).WithMessage(SeminaryMessages.FieldTooLong);
+            RuleFor(input => input.ZipCode).Matches(SetupLimits.UnitedStatesZipPattern).WithMessage(SeminaryMessages.ZipInvalidUnitedStates).When(input => input.CountryId == SetupLimits.UnitedStatesCountryId && !string.IsNullOrWhiteSpace(input.ZipCode));
             RuleFor(input => input.SponsorType).Must(type => type is AdmissionLimits.SponsorDiocese or AdmissionLimits.SponsorCongregation).WithMessage(SeminaryMessages.SponsorRequired);
             RuleFor(input => input.SponsorId).GreaterThan(0).WithMessage(SeminaryMessages.SponsorRequired);
             RuleFor(input => input.SponsorContact).MaximumLength(AdmissionLimits.ContactMaxLength).WithMessage(SeminaryMessages.FieldTooLong);

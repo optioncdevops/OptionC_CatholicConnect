@@ -40,6 +40,29 @@ namespace CatholicConnect.Seminary.API.Controllers.Application
         }
 
         /// <summary>
+        /// Returns the number of applications of the entered seminary, in all and by status.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The counts beside the tabs of the Admissions list.
+        /// Request Flow: Client API GET -> ApplicationController.GetApplicationCounts() -> IApplicationService.GetCountsAsync() -> Database.
+        /// Validation Details: FeatureAccessFilter checks the right on Admissions.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IApplicationService.GetCountsAsync().
+        /// Response Details: Standard ResultArgs holding an ApplicationCountsResult with status 200, or 401, 403, 500.
+        /// </remarks>
+        /// <returns>The counts.</returns>
+        /// <response code="200">The counts.</response>
+        /// <response code="403">No right on the feature.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpGet]
+        [ActionName(ApiActionName.Seminary.GetApplicationCounts)]
+        [SwaggerOperation(Summary = SeminarySwaggerOperationDocs.Application.GetApplicationCountsSummary, Description = SeminarySwaggerOperationDocs.Application.GetApplicationCountsDescription)]
+        public async Task<IActionResult> GetApplicationCounts()
+        {
+            return ApiResultArgs(await service.GetCountsAsync(), APIHttpType.HttpGet);
+        }
+
+        /// <summary>
         /// Returns one application with its checklist and activity.
         /// </summary>
         /// <remarks>
@@ -137,6 +160,31 @@ namespace CatholicConnect.Seminary.API.Controllers.Application
             return ApiFileResultArgs(await service.GetDocumentAsync(documentId), APIHttpType.HttpGet);
         }
 
+        /// <summary>
+        /// Gives a signed, short-lived link to one paper of the entered seminary.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Open a paper by URL in the browser.
+        /// Request Flow: Client API GET -> ApplicationController.GetApplicationDocumentLink() -> IApplicationService.GetDocumentLinkAsync() -> Database.
+        /// Validation Details: FeatureAccessFilter checks the right on Admissions; the Confidential Documents right is checked in the database.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IApplicationService.GetDocumentLinkAsync().
+        /// Response Details: ResultArgs with a DocumentLinkResult (the browser opens {document base URL}/{relativePath}?token={token}) and 200, or 401, 403, 404, 500.
+        /// </remarks>
+        /// <param name="documentId">The document.</param>
+        /// <returns>The link.</returns>
+        /// <response code="200">The link.</response>
+        /// <response code="403">No right on the feature, or a confidential paper without the Confidential Documents right.</response>
+        /// <response code="404">Not a document of the seminary.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpGet]
+        [ActionName(ApiActionName.Seminary.GetApplicationDocumentLink)]
+        [SwaggerOperation(Summary = SeminarySwaggerOperationDocs.Application.GetApplicationDocumentLinkSummary, Description = SeminarySwaggerOperationDocs.Application.GetApplicationDocumentLinkDescription)]
+        public async Task<IActionResult> GetApplicationDocumentLink(int documentId)
+        {
+            return ApiResultArgs(await service.GetDocumentLinkAsync(documentId), APIHttpType.HttpGet);
+        }
+
         #endregion GET Methods
 
         #region POST Methods
@@ -183,7 +231,7 @@ namespace CatholicConnect.Seminary.API.Controllers.Application
         /// <response code="400">No file, or the values are invalid.</response>
         /// <response code="403">No Read/Write right, or a confidential item without the Confidential Documents right.</response>
         /// <response code="404">Not a checklist row of the seminary.</response>
-        /// <response code="415">The file is not a PDF, JPG or PNG.</response>
+        /// <response code="415">The file is not a PDF, JPG, PNG or WebP.</response>
         /// <response code="422">The application is already accepted or returned.</response>
         /// <response code="500">Internal server error occurred.</response>
         [HttpPost]

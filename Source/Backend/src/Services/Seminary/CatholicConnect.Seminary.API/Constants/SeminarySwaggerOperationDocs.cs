@@ -90,6 +90,36 @@ namespace CatholicConnect.Seminary.API.Constants
             /// <summary>Description of GetUserRights.</summary>
             public const string GetUserRightsDescription = "Returns the User Rights matrix: every staff member whose access has not ended with the ticked menus.";
 
+            /// <summary>Summary of GetStaffOptions.</summary>
+            public const string GetStaffOptionsSummary = "Get Staff Options";
+
+            /// <summary>Description of GetStaffOptions.</summary>
+            public const string GetStaffOptionsDescription = "Returns the lists of Add Staff and Edit Staff: the roles (the role number that is stored and the name that is shown), the prefixes, the countries and the states.";
+
+            /// <summary>Summary of GetStaffPhoto.</summary>
+            public const string GetStaffPhotoSummary = "Get Staff Photo";
+
+            /// <summary>Description of GetStaffPhoto.</summary>
+            public const string GetStaffPhotoDescription = "Returns the photo of a staff member as an image; 404 when the person has none.";
+
+            /// <summary>Summary of SaveStaffPhoto.</summary>
+            public const string SaveStaffPhotoSummary = "Save Staff Photo";
+
+            /// <summary>Description of SaveStaffPhoto.</summary>
+            public const string SaveStaffPhotoDescription = "Saves the photo of a staff member: a PNG or JPEG image of at most 1 MB, checked by its first bytes.";
+
+            /// <summary>Summary of DeleteStaffPhoto.</summary>
+            public const string DeleteStaffPhotoSummary = "Delete Staff Photo";
+
+            /// <summary>Description of DeleteStaffPhoto.</summary>
+            public const string DeleteStaffPhotoDescription = "Removes the photo of a staff member and deletes the file.";
+
+            /// <summary>Summary of SetStaffActive.</summary>
+            public const string SetStaffActiveSummary = "Set Staff Active";
+
+            /// <summary>Description of SetStaffActive.</summary>
+            public const string SetStaffActiveDescription = "Makes the sign-in account of a staff member active or inactive; the Administrator and the caller's own account cannot be made inactive.";
+
             /// <summary>Summary of SaveStaff.</summary>
             public const string SaveStaffSummary = "Save Staff";
 
@@ -198,6 +228,12 @@ namespace CatholicConnect.Seminary.API.Constants
             /// <summary>Description of GetApplications.</summary>
             public const string GetApplicationsDescription = "Returns one page of the applications of the entered seminary, filtered by status, searched and sorted on the server.";
 
+            /// <summary>Summary of GetApplicationCounts.</summary>
+            public const string GetApplicationCountsSummary = "Get Application Counts";
+
+            /// <summary>Description of GetApplicationCounts.</summary>
+            public const string GetApplicationCountsDescription = "Returns the number of applications of the entered seminary, in all and by status, for the counts beside the Admissions tabs.";
+
             /// <summary>Summary of GetApplication.</summary>
             public const string GetApplicationSummary = "Get Application";
 
@@ -222,6 +258,12 @@ namespace CatholicConnect.Seminary.API.Constants
             /// <summary>Description of GetApplicationDocument.</summary>
             public const string GetApplicationDocumentDescription = "Downloads one paper; a confidential paper needs the Confidential Documents right, and every view or refusal is audited.";
 
+            /// <summary>Summary of GetApplicationDocumentLink.</summary>
+            public const string GetApplicationDocumentLinkSummary = "Get Application Document Link";
+
+            /// <summary>Description of GetApplicationDocumentLink.</summary>
+            public const string GetApplicationDocumentLinkDescription = "Gives the relative path of one paper and a signed token valid for five minutes, after the same rights check and audit as a download; the browser opens {document base URL}/{relativePath}?token={token}.";
+
             /// <summary>Summary of SaveApplication.</summary>
             public const string SaveApplicationSummary = "Save Application";
 
@@ -232,7 +274,7 @@ namespace CatholicConnect.Seminary.API.Constants
             public const string SaveApplicationDocumentSummary = "Save Application Document";
 
             /// <summary>Description of SaveApplicationDocument.</summary>
-            public const string SaveApplicationDocumentDescription = "Attaches a PDF, JPG or PNG paper (checked from its first bytes) to one checklist row as a new version.";
+            public const string SaveApplicationDocumentDescription = "Attaches a PDF, JPG, PNG or WebP paper (checked from its first bytes) to one checklist row as a new version.";
 
             /// <summary>Summary of UpdateChecklistItem.</summary>
             public const string UpdateChecklistItemSummary = "Update Checklist Item";

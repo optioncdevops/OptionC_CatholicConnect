@@ -29,6 +29,13 @@ namespace CatholicConnect.Seminary.API.Tests.Fakes
             return Record(nameof(GetListAsync), query);
         }
 
+        /// <summary>Records GetCountsAsync.</summary>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetCountsAsync()
+        {
+            return Record(nameof(GetCountsAsync), null);
+        }
+
         /// <summary>Records GetByIdAsync.</summary>
         /// <param name="id">The application.</param>
         /// <returns>The configured answer.</returns>
@@ -58,6 +65,14 @@ namespace CatholicConnect.Seminary.API.Tests.Fakes
         public Task<ResultArgs> GetDocumentAsync(int documentId)
         {
             return Record(nameof(GetDocumentAsync), documentId);
+        }
+
+        /// <summary>Records GetDocumentLinkAsync.</summary>
+        /// <param name="documentId">The document.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetDocumentLinkAsync(int documentId)
+        {
+            return Record(nameof(GetDocumentLinkAsync), documentId);
         }
 
         /// <summary>Records AddAsync.</summary>

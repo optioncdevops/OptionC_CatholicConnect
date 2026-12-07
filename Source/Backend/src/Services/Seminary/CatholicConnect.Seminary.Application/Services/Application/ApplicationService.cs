@@ -3,10 +3,10 @@ namespace CatholicConnect.Seminary.Application.Services.Application
     /// <summary>
     /// Business-logic implementation of IApplicationService for the Seminary microservice (Admissions).
     /// Service Responsibility:
-    /// - Refuses a caller without an entered seminary, stores and reads the papers under Doc_BasePath (Documents/{SeminaryId}), maps the procedure outcomes to catalog messages with
+    /// - Refuses a caller without an entered seminary, stores and reads the papers under Doc_BasePath (Seminary/Application/Documents/{SeminaryId}), maps the procedure outcomes to catalog messages with
     ///   explicit status codes (AdmissionStatusMap) and logs failures.
     /// </summary>
-    public class ApplicationService(IApplicationRepository repository, IFileHandlerService fileHandler, UserContextData userContext, ILogger<ApplicationService> logger): IApplicationService
+    public class ApplicationService(IApplicationRepository repository, IFileHandlerService fileHandler, IFileLinkService fileLinks, UserContextData userContext, ILogger<ApplicationService> logger): IApplicationService
     {
         #region GET Methods
 
@@ -43,6 +43,44 @@ namespace CatholicConnect.Seminary.Application.Services.Application
             catch (Exception ex)
             {
                 AppLogger.LogError(logger, ex, SeminaryLogMessages.AdmissionsFailed, nameof(GetListAsync), userContext.UserId, userContext.SeminaryId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Returns the number of applications of the entered seminary, in all and by status.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The counts beside the tabs of the Admissions list.
+        /// Request Flow: ApplicationController.GetApplicationCounts() -> ApplicationService.GetCountsAsync() -> IApplicationRepository.GetCountsAsync().
+        /// Validation Details: The caller must have entered a seminary.
+        /// Business Logic: None beyond the seminary scope.
+        /// Repository Interaction: Calls IApplicationRepository.GetCountsAsync().
+        /// Response Details: Success with "Data Retrieved Successfully." and an ApplicationCountsResult; UnAuthorized; InternalServerError (logged).
+        /// </remarks>
+        /// <returns>ResultArgs containing the counts.</returns>
+        public async Task<ResultArgs> GetCountsAsync()
+        {
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0 || userContext.SeminaryId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                    return result;
+                }
+
+                result.ResultData = await repository.GetCountsAsync();
+                result.StatusCode = ErrorCodes.Success;
+                result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, SeminaryLogMessages.AdmissionsFailed, nameof(GetCountsAsync), userContext.UserId, userContext.SeminaryId);
                 result.StatusCode = ErrorCodes.InternalServerError;
                 result.StatusMessage = ErrorMessages.InternalServerError;
             }
@@ -175,7 +213,7 @@ namespace CatholicConnect.Seminary.Application.Services.Application
         /// Purpose: A paper download.
         /// Request Flow: ApplicationController.GetApplicationDocument() -> ApplicationService.GetDocumentAsync() -> IApplicationRepository.GetDocumentAsync() and IFileHandlerService.GetFileAsync().
         /// Validation Details: The caller must have entered a seminary.
-        /// Business Logic: The access check (Confidential Documents right, audited) runs in SQL Server; the file is read from Documents/{SeminaryId} under the stored name of the row; a row whose
+        /// Business Logic: The access check (Confidential Documents right, audited) runs in SQL Server; the file is read from Seminary/Application/Documents/{SeminaryId} under the stored name of the row; a row whose
         /// file is missing is logged and answers NotFound.
         /// Repository Interaction: Calls IApplicationRepository.GetDocumentAsync().
         /// Response Details: Success with a FileDownloadResult (the content type found at upload, the client's file name); Forbidden "This Paper Needs The Confidential Documents Right.";
@@ -216,6 +254,56 @@ namespace CatholicConnect.Seminary.Application.Services.Application
             catch (Exception ex)
             {
                 AppLogger.LogError(logger, ex, SeminaryLogMessages.AdmissionsFailed, nameof(GetDocumentAsync), userContext.UserId, userContext.SeminaryId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Returns a signed, short-lived link to one document of the entered seminary.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Open a paper by URL in the browser (the eForm pattern of OptionC: the API answers the path, the frontend joins it to its document base URL).
+        /// Request Flow: ApplicationController.GetApplicationDocumentLink() -> ApplicationService.GetDocumentLinkAsync() -> IApplicationRepository.GetDocumentAsync() and IFileLinkService.CreateLink().
+        /// Validation Details: The caller must have entered a seminary.
+        /// Business Logic: The access check (Confidential Documents right) and the audit row run in SQL Server exactly as for a download; only an allowed read gets a link, made for
+        /// Seminary/Application/Documents/{SeminaryId}/{stored name} of the row (never a path from the request) and valid for FileLinkService.LifetimeMinutes.
+        /// Repository Interaction: Calls IApplicationRepository.GetDocumentAsync().
+        /// Response Details: Success with a DocumentLinkResult (relative path, token, expiry, file name, content type); Forbidden "This Paper Needs The Confidential Documents Right.";
+        /// NotFound; UnAuthorized; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="documentId">The document.</param>
+        /// <returns>ResultArgs containing the link.</returns>
+        public async Task<ResultArgs> GetDocumentLinkAsync(int documentId)
+        {
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0 || userContext.SeminaryId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                    return result;
+                }
+
+                var file = await repository.GetDocumentAsync(documentId);
+                if (file.Result > 0 && file.StoredFileName is not null)
+                {
+                    var link = fileLinks.CreateLink(Path.Combine(AdmissionStatusMap.DocumentDirectory(userContext.SeminaryId), file.StoredFileName));
+                    result.StatusCode = ErrorCodes.Success;
+                    result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+                    result.ResultData = new DocumentLinkResult { RelativePath = link.RelativePath, Token = link.Token, ExpiresAt = link.ExpiresAt, FileName = file.OriginalFileName ?? file.StoredFileName, ContentType = file.ContentType ?? FileSignature.PdfContentType };
+                }
+                else
+                {
+                    (result.StatusCode, result.StatusMessage) = AdmissionStatusMap.Describe(file.Result > 0 ? AdmissionLimits.ResultNotFound : file.Result, ErrorCodes.Success, ErrorMessages.DataRetrievedSuccessfully);
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, SeminaryLogMessages.AdmissionsFailed, nameof(GetDocumentLinkAsync), userContext.UserId, userContext.SeminaryId);
                 result.StatusCode = ErrorCodes.InternalServerError;
                 result.StatusMessage = ErrorMessages.InternalServerError;
             }
@@ -274,11 +362,11 @@ namespace CatholicConnect.Seminary.Application.Services.Application
         /// Purpose: Attach a paper.
         /// Request Flow: ApplicationController.SaveApplicationDocument() -> ApplicationService.AttachDocumentAsync() -> IFileHandlerService.SaveFileAsAsync() and IApplicationRepository.AttachDocumentAsync().
         /// Validation Details: ApplicationDocumentDTOValidator ran before the action (file present, size); the caller must have entered a seminary; the type is found from the file's first
-        /// bytes (FileSignature: PDF, PNG, JPEG), never from its name or the content type the browser sent.
-        /// Business Logic: The stored name is a new GUID with the extension of the type found, saved in Documents/{SeminaryId}; the client's file name is kept for display without any folder part;
+        /// bytes (FileSignature.DetectDocumentOrWebp: PDF, PNG, JPEG, WebP), never from its name or the content type the browser sent.
+        /// Business Logic: The stored name is a new GUID with the extension of the type found, saved in Seminary/Application/Documents/{SeminaryId}; the client's file name is kept for display without any folder part;
         /// when the procedure refuses the row (not found, confidential without the right, closed) or anything fails, the stored file is removed again.
         /// Repository Interaction: Calls IApplicationRepository.AttachDocumentAsync().
-        /// Response Details: Created with "Saved Successfully." and the document id; BadRequest "Select A File To Upload."; UnsupportedMediaType "Upload A PDF, JPG Or PNG File.";
+        /// Response Details: Created with "Saved Successfully." and the document id; BadRequest "Select A File To Upload."; UnsupportedMediaType "Upload A PDF, JPG, PNG Or WebP File.";
         /// Forbidden; NotFound; UnprocessableEntity; UnAuthorized; InternalServerError (logged).
         /// </remarks>
         /// <param name="input">The checklist row and the file.</param>
@@ -299,7 +387,7 @@ namespace CatholicConnect.Seminary.Application.Services.Application
                     return result;
                 }
 
-                var type = await FileSignature.DetectDocumentAsync(input.File);
+                var type = await FileSignature.DetectDocumentOrWebpAsync(input.File);
                 if (type is null)
                 {
                     result.StatusCode = ErrorCodes.UnsupportedMediaType;

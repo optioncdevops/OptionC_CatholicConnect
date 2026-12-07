@@ -42,8 +42,8 @@ namespace CatholicConnect.Seminary.Infrastructure.Constants
         /// <summary>The largest paper accepted: 10 MB (URD 10.1 asks for a configured maximum and names no number; this value is an assumption to confirm).</summary>
         public const long FileMaxBytes = 10L * 1024 * 1024;
 
-        /// <summary>The folder under Doc_BasePath that holds the Seminary.Document files, one sub-folder per seminary (Documents/{SeminaryId}); papers keep their folder after Accept.</summary>
-        public const string DocumentFolder = "Documents";
+        /// <summary>The folder under Doc_BasePath that holds the Seminary.Document files, one sub-folder per seminary (Seminary/Application/Documents/{SeminaryId}); papers keep their folder after Accept.</summary>
+        public const string DocumentFolder = "Seminary/Application/Documents";
 
         /// <summary>The youngest applicant.</summary>
         public const int MinimumAge = 12;
@@ -95,5 +95,11 @@ namespace CatholicConnect.Seminary.Infrastructure.Constants
 
         /// <summary>Procedure outcome: the application is not Ready.</summary>
         public const int ResultNotReady = -11;
+
+        /// <summary>Procedure outcome: the state is not an active state of the chosen country (script 645; nothing is saved).</summary>
+        public const int ResultStateNotInCountry = -12;
+
+        /// <summary>Length of the zip code (Seminary.Application.ZipCode, script 645).</summary>
+        public const int ZipCodeMaxLength = 20;
     }
 }

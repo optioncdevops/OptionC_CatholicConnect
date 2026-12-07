@@ -36,7 +36,7 @@ export default function ReviewApplicationPage() {
   const applicant = application ? [application.firstName, application.middleName, application.lastName].filter((part) => part && part.trim() !== '').join(' ') : ''
   const closed = application?.status === APPLICATION_STATUS.accepted || application?.status === APPLICATION_STATUS.returned
   const ready = application?.status === APPLICATION_STATUS.ready
-  const address = application ? [application.addressLine, application.city, application.stateName].filter((part) => part && part.trim() !== '').join(', ') : ''
+  const address = application ? [application.addressLine, application.city, application.stateName, application.zipCode, application.countryName].filter((part) => part && part.trim() !== '').join(', ') : ''
   return (
     <Stack gap={5}>
       <PageHeader
@@ -126,8 +126,8 @@ export default function ReviewApplicationPage() {
               </Stack>
             </PrimaryCard>
           </Grid>
-          <AcceptModal application={application} applicant={applicant} open={accepting} onClose={() => { setAccepting(false) }} />
-          <ReturnModal application={application} applicant={applicant} open={returning} onClose={() => { setReturning(false) }} />
+          <AcceptModal application={application} open={accepting} onClose={() => { setAccepting(false) }} />
+          <ReturnModal application={application} open={returning} onClose={() => { setReturning(false) }} />
         </>
       ) : null}
     </Stack>

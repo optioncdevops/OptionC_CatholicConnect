@@ -90,6 +90,27 @@ namespace CatholicConnect.Seminary.Application.Constants
         /// <summary>The caller tried to end their own access.</summary>
         public const string StaffOwnAccess = "You Cannot End Your Own Access.";
 
+        /// <summary>Edit Staff: the Administrator and the caller's own account cannot be locked or made inactive.</summary>
+        public const string StaffAccountProtected = "The Administrator And Your Own Account Cannot Be Locked Or Made Inactive.";
+
+        /// <summary>Edit Staff: the new sign-in e-mail already belongs to another account.</summary>
+        public const string StaffEmailUsed = "This Email Is Already Used By Another Account.";
+
+        /// <summary>Staff photo: no file was sent.</summary>
+        public const string PhotoRequired = "Select A Photo To Upload.";
+
+        /// <summary>Staff photo: the file is not a PNG or JPEG image (checked by its first bytes).</summary>
+        public const string PhotoTypeInvalid = "Upload A JPG Or PNG Photo.";
+
+        /// <summary>Staff photo: the file is larger than 1 MB.</summary>
+        public const string PhotoTooLarge = "The Photo Must Be At Most 1 MB.";
+
+        /// <summary>Validation: the date of birth is in the future.</summary>
+        public const string DateOfBirthInFuture = "Date Of Birth Cannot Be In The Future.";
+
+        /// <summary>Validation: the gender is not one of the list.</summary>
+        public const string GenderInvalid = "Choose A Valid Gender.";
+
         /// <summary>The access of a staff member was ended.</summary>
         public const string AccessEnded = "Access Ended Successfully.";
 
@@ -119,6 +140,15 @@ namespace CatholicConnect.Seminary.Application.Constants
 
         /// <summary>Validation: no country.</summary>
         public const string CountryRequired = "Country Is Required.";
+
+        /// <summary>Validation: no state.</summary>
+        public const string StateRequired = "State Is Required.";
+
+        /// <summary>Validation: the zip code is empty.</summary>
+        public const string ZipCodeRequired = "Zip Code Is Required.";
+
+        /// <summary>Add Application: the state is not a state of the chosen country.</summary>
+        public const string StateNotInCountry = "The State Does Not Belong To The Selected Country.";
 
         /// <summary>Validation: the establishment date is in the future.</summary>
         public const string EstablishedInFuture = "Established On Cannot Be In The Future.";
@@ -213,8 +243,8 @@ namespace CatholicConnect.Seminary.Application.Constants
         /// <summary>Validation and upload: no file was sent.</summary>
         public const string FileRequired = "Select A File To Upload.";
 
-        /// <summary>Validation and upload: the file is not a PDF, JPG or PNG (checked from its first bytes).</summary>
-        public const string FileTypeInvalid = "Upload A PDF, JPG Or PNG File.";
+        /// <summary>Validation and upload: the file is not a PDF, JPG, PNG or WebP (checked from its first bytes).</summary>
+        public const string FileTypeInvalid = "Upload A PDF, JPG, PNG Or WebP File.";
 
         /// <summary>Validation: the file is larger than allowed.</summary>
         public const string FileTooLarge = "The File Must Be At Most 10 MB.";
@@ -776,6 +806,9 @@ namespace CatholicConnect.Seminary.Application.Constants
 
         /// <summary>A stored file could not be removed after a refused or failed save.</summary>
         public const string DocumentCleanupFailed = "The stored file {StoredFileName} could not be removed after a refused save.";
+
+        /// <summary>The photo file of a staff member is missing from the file folder.</summary>
+        public const string StaffPhotoFileMissing = "The stored photo {StoredFileName} of staff member {StaffId} is missing.";
 
         /// <summary>A permission group refused an action.</summary>
         public const string GroupDenied = "User {UserId} was refused the permission group {Group} in seminary {SeminaryId}.";

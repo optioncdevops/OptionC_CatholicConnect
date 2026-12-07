@@ -53,24 +53,36 @@ namespace CatholicConnect.Seminary.API.Tests.Controllers.Staff
             var end = new StaffIdDTO { Id = 2 };
             var rights = new UserRightsDTO();
             var password = new StaffPasswordDTO { Id = 3, Password = "Secret!12" };
+            var photo = new StaffPhotoDTO { Id = 7 };
+            var active = new StaffActiveDTO { Id = 8, IsActive = false };
 
             await controller.GetStaffList(query);
             await controller.GetStaff(4);
             await controller.GetUserRights();
+            await controller.GetStaffOptions();
+            await controller.GetStaffPhoto(6);
             await controller.UpdateStaff(update);
             await controller.EndStaffAccess(end);
             await controller.SaveUserRights(rights);
             await controller.SetStaffPassword(password);
+            await controller.SaveStaffPhoto(photo);
+            await controller.SetStaffActive(active);
+            await controller.DeleteStaffPhoto(end);
 
             Assert.Equal(
             [
                 (nameof(IStaffService.GetListAsync), (object?)query),
                 (nameof(IStaffService.GetByIdAsync), 4),
                 (nameof(IStaffService.GetRightsAsync), null),
+                (nameof(IStaffService.GetOptionsAsync), null),
+                (nameof(IStaffService.GetPhotoAsync), 6),
                 (nameof(IStaffService.UpdateAsync), update),
                 (nameof(IStaffService.EndAccessAsync), end),
                 (nameof(IStaffService.SaveRightsAsync), rights),
                 (nameof(IStaffService.SetPasswordAsync), password),
+                (nameof(IStaffService.SavePhotoAsync), photo),
+                (nameof(IStaffService.SetActiveAsync), active),
+                (nameof(IStaffService.DeletePhotoAsync), end),
             ], _services.Calls);
         }
 

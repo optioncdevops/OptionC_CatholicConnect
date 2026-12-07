@@ -9,6 +9,7 @@ export const admissionsKeys = {
   list: (seminaryId: number, query: ApplicationQuery) => ['admissions', 'list', seminaryId, query] as const,
   detail: (seminaryId: number, id: number) => ['admissions', 'detail', seminaryId, id] as const,
   lookups: (seminaryId: number) => ['admissions', 'lookups', seminaryId] as const,
+  counts: (seminaryId: number) => ['admissions', 'counts', seminaryId] as const,
 }
 
 const useSeminaryId = () => useSession((state) => state.user?.dioceseId) ?? 0
@@ -16,6 +17,12 @@ const useSeminaryId = () => useSession((state) => state.user?.dioceseId) ?? 0
 export function useApplications(query: ApplicationQuery) {
   const seminaryId = useSeminaryId()
   return useQuery({ queryKey: admissionsKeys.list(seminaryId, query), queryFn: () => admissionsService.list(query), select: (result) => result.data, placeholderData: keepPreviousData })
+}
+
+/** The counts beside the tabs; every change of an application refreshes them (`admissionsKeys.all`). */
+export function useApplicationCounts() {
+  const seminaryId = useSeminaryId()
+  return useQuery({ queryKey: admissionsKeys.counts(seminaryId), queryFn: () => admissionsService.counts(), select: (result) => result.data })
 }
 
 export function useApplication(id: number | undefined) {
@@ -41,5 +48,5 @@ export const useUploadDocument = () => useAdmissionsChange(({ itemId, file }: { 
 export const useAcceptApplication = () => useAdmissionsChange((input: AcceptInput) => admissionsService.accept(input))
 export const useReturnApplication = () => useAdmissionsChange((input: ReturnInput) => admissionsService.returnToSponsor(input))
 
-/** Downloads one paper of the application; the page saves it with `downloadBlob`. */
-export const useApplicationDocument = () => useMutation({ mutationFn: (documentId: number) => admissionsService.document(documentId) })
+/** Asks for a signed link to one paper (on every click: a link works for a few minutes only, so it is never cached). */
+export const useApplicationDocumentLink = () => useMutation({ mutationFn: (documentId: number) => admissionsService.documentLink(documentId) })

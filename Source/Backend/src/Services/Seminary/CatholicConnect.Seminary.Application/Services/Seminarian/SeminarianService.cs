@@ -3,7 +3,7 @@ namespace CatholicConnect.Seminary.Application.Services.Seminarian
     /// <summary>
     /// Business-logic implementation of ISeminarianService for the Seminary microservice (Seminarians).
     /// Service Responsibility:
-    /// - Refuses a caller without an entered seminary, reads the papers from Doc_BasePath (Documents/{SeminaryId}), maps the procedure outcomes to catalog messages with explicit status codes
+    /// - Refuses a caller without an entered seminary, reads the papers from Doc_BasePath (Seminary/Application/Documents/{SeminaryId}), maps the procedure outcomes to catalog messages with explicit status codes
     ///   (SeminarianStatusMap) and logs failures.
     /// </summary>
     public class SeminarianService(ISeminarianRepository repository, IFileHandlerService fileHandler, UserContextData userContext, ILogger<SeminarianService> logger): ISeminarianService
@@ -148,7 +148,7 @@ namespace CatholicConnect.Seminary.Application.Services.Seminarian
         /// Purpose: A paper download from the profile.
         /// Request Flow: SeminarianController.GetSeminarianDocument() -> SeminarianService.GetDocumentAsync() -> ISeminarianRepository.GetDocumentAsync() and IFileHandlerService.GetFileAsync().
         /// Validation Details: The caller must have entered a seminary.
-        /// Business Logic: The access check runs in SQL Server; the file is read from Documents/{SeminaryId} under the stored name of the row; a row whose file is missing is logged and answers
+        /// Business Logic: The access check runs in SQL Server; the file is read from Seminary/Application/Documents/{SeminaryId} under the stored name of the row; a row whose file is missing is logged and answers
         /// NotFound.
         /// Repository Interaction: Calls ISeminarianRepository.GetDocumentAsync().
         /// Response Details: Success with a FileDownloadResult; Forbidden "This Paper Needs The Confidential Documents Right."; NotFound; UnAuthorized; InternalServerError (logged).

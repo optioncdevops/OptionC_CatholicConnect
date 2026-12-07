@@ -5,7 +5,7 @@ import type { BadgeTone } from '@app/components/ui'
 import { emptyToUndefined, toPositiveInt } from '@app/utilities/valueConvert'
 import type { CourseInput, CourseRow, CourseValues, GradeDraft, GradeInput, GradeOption, GradeRow, Semester, SemesterInput, SemesterValues } from '../types/Academics.types'
 
-export const ACADEMICS_PATHS = { list: '/academics', grades: '/course-grades', transcript: '/transcript-report' } as const
+export const ACADEMICS_PATHS = { list: '/academics', grades: '/course-grades', enroll: '/course-enroll', transcript: '/transcript-report' } as const
 
 /** The semester codes of the API (`Semester.Term`, `Semester.Status`, `Course.GradingMode`, `CourseEnrollment.PassFail` / `SpecialGrade`). */
 const TERM_LABEL: Record<number, string> = { 1: 'Fall', 2: 'January Term', 3: 'Spring', 4: 'Summer' }

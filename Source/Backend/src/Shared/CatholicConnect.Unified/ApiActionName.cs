@@ -317,6 +317,21 @@ namespace CatholicConnect.Unified
             /// <summary>Returns the User Rights matrix: every staff member whose access has not ended with the ticked menus (StaffController).</summary>
             public const string GetUserRights = nameof(GetUserRights);
 
+            /// <summary>Returns the lists of Add Staff and Edit Staff: the roles the stored procedure defines, the prefixes, the countries and the states (StaffController).</summary>
+            public const string GetStaffOptions = nameof(GetStaffOptions);
+
+            /// <summary>Returns the photo of a staff member as an image (StaffController).</summary>
+            public const string GetStaffPhoto = nameof(GetStaffPhoto);
+
+            /// <summary>Saves the photo of a staff member, a PNG or JPEG image of at most 1 MB (StaffController).</summary>
+            public const string SaveStaffPhoto = nameof(SaveStaffPhoto);
+
+            /// <summary>Removes the photo of a staff member (StaffController).</summary>
+            public const string DeleteStaffPhoto = nameof(DeleteStaffPhoto);
+
+            /// <summary>Makes the sign-in account of a staff member active or inactive, the Active switch of the staff list (StaffController).</summary>
+            public const string SetStaffActive = nameof(SetStaffActive);
+
             /// <summary>Adds a staff member; a person without a Seminary Portal account gets one with the password the Admin types (StaffController).</summary>
             public const string SaveStaff = nameof(SaveStaff);
 
@@ -362,6 +377,9 @@ namespace CatholicConnect.Unified
             /// <summary>Returns one page of the applications of the entered seminary (ApplicationController).</summary>
             public const string GetApplications = nameof(GetApplications);
 
+            /// <summary>Returns the number of applications of the entered seminary, in all and by status (ApplicationController).</summary>
+            public const string GetApplicationCounts = nameof(GetApplicationCounts);
+
             /// <summary>Returns one application with its checklist and activity (ApplicationController).</summary>
             public const string GetApplication = nameof(GetApplication);
 
@@ -373,6 +391,9 @@ namespace CatholicConnect.Unified
 
             /// <summary>Downloads one paper of the entered seminary (ApplicationController).</summary>
             public const string GetApplicationDocument = nameof(GetApplicationDocument);
+
+            /// <summary>Gives a signed, short-lived link to one paper of the entered seminary (ApplicationController).</summary>
+            public const string GetApplicationDocumentLink = nameof(GetApplicationDocumentLink);
 
             /// <summary>Adds a paper application (ApplicationController).</summary>
             public const string SaveApplication = nameof(SaveApplication);
@@ -850,6 +871,9 @@ namespace CatholicConnect.Unified
 
             /// <summary>Removes the photo of a staff member (StaffController).</summary>
             public const string DeleteStaffPhoto = nameof(DeleteStaffPhoto);
+
+            /// <summary>Makes the sign-in account of a staff member active or inactive, the Active switch of the staff list (StaffController).</summary>
+            public const string SetStaffActive = nameof(SetStaffActive);
 
             /// <summary>Returns one page of the council bodies of the diocese (CouncilController).</summary>
             public const string GetCouncils = nameof(GetCouncils);

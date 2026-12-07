@@ -1,45 +1,50 @@
 import { useCallback, useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { Pencil, UserCheck, UserMinus } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
+import { CommonSwitch } from '@app/components/formControls'
 import { Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Badge, ConfirmDialog, Icon } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
-import { useEndAccess, useStaffList } from '../../hooks/useStaff'
+import { useEndAccess, useSetStaffActive, useStaffList } from '../../hooks/useStaff'
 import type { StaffRow } from '../../types/Staff.types'
 import { USER_DETAILS_TITLE } from '../../utils/seminariansUtils'
-import { STAFF_STATUS, STAFF_STATUS_LABEL, STAFF_STATUS_TONE, groupLabels, roleLabel, toStaffQuery } from '../../utils/staffUtils'
-import { StaffFormModal } from './StaffFormModal'
+import { STAFF_PATHS, STAFF_STATUS, STAFF_STATUS_LABEL, STAFF_STATUS_TONE, groupLabels, toStaffQuery } from '../../utils/staffUtils'
 
 /**
  * The Staff tab of User Details: the staff of the seminary (Admin, Formator, Faculty) with their permission groups and access dates, paged, searched and sorted on
  * the server. A religious assigned by a congregation arrives without a role until the Admin gives one. The Seminary API gates these calls on feature 12
  * (Administration > Staff Rights), so the page shows this tab only to a person whose menu holds that page.
- * Seminary API: `Staff/GetStaffList`, `Staff/EndStaffAccess` (the form calls the rest).
+ * Seminary API: `Staff/GetStaffList`, `Staff/EndStaffAccess` (the Add Staff and Edit Staff page calls the rest).
  */
 export function StaffTab() {
   //#region States
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
-  const [editingId, setEditingId] = useState<number | null>(null)
-  const [formOpen, setFormOpen] = useState(false)
   const [toEnd, setToEnd] = useState<StaffRow | null>(null)
   //#endregion
 
   //#region Hooks
+  const navigate = useNavigate()
   const { data, isLoading, isFetching, error, refetch } = useStaffList(toStaffQuery(state))
   const endAccess = useEndAccess()
+  const { mutate: setActive, isPending: settingActive } = useSetStaffActive()
   //#endregion
 
   //#region Functions
-  const openForm = useCallback((id: number | null) => {
-    setEditingId(id)
-    setFormOpen(true)
-  }, [])
+  const openForm = useCallback((id: number) => { void navigate(STAFF_PATHS.edit, { state: { id } }) }, [navigate])
   //#endregion
 
   //#region Handlers
+  const handleActive = useCallback((staff: StaffRow, isActive: boolean) => {
+    setActive({ id: staff.id, isActive }, {
+      onSuccess: (result) => { notify.result(USER_DETAILS_TITLE, result) },
+      onError: (e) => { notify.failure(USER_DETAILS_TITLE, e) },
+    })
+  }, [setActive])
+
   const handleEndAccess = () => {
     if (!toEnd) return
     endAccess.mutate(toEnd.id, {
@@ -66,8 +71,8 @@ export function StaffTab() {
       id: 'role',
       header: 'Role',
       enableSorting: false,
-      accessorFn: (staff) => roleLabel(staff),
-      cell: ({ row }) => (roleLabel(row.original) === '' ? <Badge tone="warning" dot>No Role Yet</Badge> : <Text>{roleLabel(row.original)}</Text>),
+      accessorFn: (staff) => staff.roleNames,
+      cell: ({ row }) => (row.original.roleNames === '' ? <Badge tone="warning" dot>No Role Yet</Badge> : <Text>{row.original.roleNames}</Text>),
     },
     {
       id: 'groups',
@@ -79,8 +84,17 @@ export function StaffTab() {
     { id: 'startDate', header: 'Start Date', accessorKey: 'startDate', cell: ({ row }) => formatDate(row.original.startDate) },
     { id: 'endDate', header: 'End Date', enableSorting: false, accessorFn: (staff) => staff.endDate ?? '', cell: ({ row }) => formatDate(row.original.endDate) || '-' },
     { id: 'status', header: 'Status', accessorFn: (staff) => STAFF_STATUS_LABEL[staff.status] ?? '', cell: ({ row }) => <Badge tone={STAFF_STATUS_TONE[row.original.status] ?? 'neutral'} dot>{STAFF_STATUS_LABEL[row.original.status] ?? ''}</Badge> },
+    {
+      id: 'active',
+      header: 'Active',
+      enableSorting: false,
+      accessorFn: (staff) => (staff.accountIsActive ? 'Active' : 'Inactive'),
+      cell: ({ row }) => (
+        <CommonSwitch name={`chkActive${String(row.original.id)}`} label={row.original.accountIsActive ? 'Active' : 'Inactive'} size="sm" checked={row.original.accountIsActive} disabled={row.original.isAdministrator || settingActive} onCheckedChange={(checked) => { handleActive(row.original, checked) }} />
+      ),
+    },
     actionsColumn<StaffRow>((staff) => [
-      roleLabel(staff) === ''
+      staff.roleNames === ''
         ? { key: 'role', id: 'menuItemGiveRole', label: 'Give Role', icon: <Icon as={UserCheck} />, onSelect: () => { openForm(staff.id) } }
         : { key: 'edit', id: 'menuItemEditStaff', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { openForm(staff.id) } },
       {
@@ -88,7 +102,7 @@ export function StaffTab() {
         disabled: staff.status === STAFF_STATUS.ended || staff.isAdministrator, disabledReason: staff.isAdministrator ? 'The Administrator Keeps Access.' : 'Access Has Ended.', onSelect: () => { setToEnd(staff) },
       },
     ], (staff) => staff.name),
-  ], [openForm])
+  ], [openForm, handleActive, settingActive])
   //#endregion
 
   //#region Render
@@ -110,7 +124,6 @@ export function StaffTab() {
         emptyDescription="Try another search, or add a staff member."
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />
-      <StaffFormModal open={formOpen} staffId={editingId} onClose={() => { setFormOpen(false) }} />
       <ConfirmDialog
         id="dlgEndAccess"
         open={toEnd !== null}

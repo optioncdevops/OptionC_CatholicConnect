@@ -54,6 +54,7 @@ export function SemesterModal({ open, lookups, onClose, onCreated }: SemesterMod
       open={open}
       onClose={onClose}
       title={TITLE}
+      footerAlign="center"
       footer={(
         <>
           <Button id="btnSaveSemester" type="submit" form="formSemester" startIcon={<Icon as={Save} />} loading={setUp.isPending}>Save</Button>
@@ -64,10 +65,10 @@ export function SemesterModal({ open, lookups, onClose, onCreated }: SemesterMod
       <Form id="formSemester" onSubmit={(e) => { void submit(e) }}>
         <FormRequiredNote placement="inline" />
         <FormGrid cols={2}>
-          <FormSelect control={control} id="ddlSemesterYear" name="academicYearId" label="Academic Year" placeholder="Select academic year" options={yearOptions} searchable={false} required />
-          <FormSelect control={control} id="ddlSemesterTerm" name="term" label="Term" placeholder="Select term" options={TERM_OPTIONS} searchable={false} required />
-          <FormTextField control={control} id="dtpSemesterStart" name="start" label="Start Date" type="date" placeholder="Select start date" />
-          <FormTextField control={control} id="dtpSemesterEnd" name="end" label="End Date" type="date" placeholder="Select end date" />
+          <FormSelect control={control} id="ddlSemesterYear" name="academicYearId" label="Academic Year" placeholder="Select academic year" options={yearOptions} searchable={false} clearable={false} required />
+          <FormSelect control={control} id="ddlSemesterTerm" name="term" label="Term" placeholder="Select term" options={TERM_OPTIONS} searchable={false} clearable={false} required />
+          <FormTextField control={control} id="dtpSemesterStart" name="start" label="Start Date" type="date" placeholder="Select start date" clearable={false} />
+          <FormTextField control={control} id="dtpSemesterEnd" name="end" label="End Date" type="date" placeholder="Select end date" clearable={false} />
         </FormGrid>
       </Form>
     </Modal>

@@ -2,15 +2,15 @@ import { useEffect, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import type { ColumnDef } from '@tanstack/react-table'
-import { Ban, CheckCircle2, Eye, Lock, MessageSquarePlus, Save, Upload, X } from '@app/components/icons/fontAwesome'
+import { Ban, CheckCircle2, Eye, MessageSquarePlus, Save, Upload, X } from '@app/components/icons/fontAwesome'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Form, FormFileDropzone, FormTextarea } from '@app/components/formControls'
 import { Row, Show, Stack, Text } from '@app/components/layout'
 import { Badge, Button, Icon, Modal, PrimaryCard } from '@app/components/ui'
-import { downloadBlob } from '@app/utilities/downloadFile'
+import { openDocumentInNewTab } from '@app/utilities/documentFile'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
-import { useApplicationDocument, useUpdateChecklist, useUploadDocument } from '../../hooks/useAdmissions'
+import { useApplicationDocumentLink, useUpdateChecklist, useUploadDocument } from '../../hooks/useAdmissions'
 import type { ApplicationDetail, ChecklistItem, FileValues, ReasonValues } from '../../types/Admissions.types'
 import { checklistLabel, checklistTone } from '../../utils/admissionsUtils'
 import { ADMISSIONS_FIELD_LIMITS, ADMISSIONS_FILE_LIMITS, APPLICATION_STATUS, ITEM_STATUS, fileSchema, noteSchema } from '../../validators/Admissions.validator'
@@ -34,7 +34,7 @@ export function ChecklistCard({ detail }: { detail: ApplicationDetail }) {
   //#region Hooks
   const { mutate: update, isPending: updating } = useUpdateChecklist()
   const { mutate: upload, isPending: uploading } = useUploadDocument()
-  const { mutate: download } = useApplicationDocument()
+  const { mutateAsync: loadLink } = useApplicationDocumentLink()
   //#endregion
 
   //#region States
@@ -71,8 +71,9 @@ export function ChecklistCard({ detail }: { detail: ApplicationDetail }) {
   }, (errors) => { notify.error(noting?.waive ? 'Waive' : 'Add Note', collectFieldErrorMessages(errors)) })
 
   const open = (item: ChecklistItem) => {
-    if (!item.documentId) return
-    download(item.documentId, { onSuccess: (file) => { downloadBlob(file, item.fileName ?? item.label) }, onError: (e) => { notify.failure(TITLE, e) } })
+    const documentId = item.documentId
+    if (!documentId) return
+    openDocumentInNewTab(async () => (await loadLink(documentId)).data).catch((error: unknown) => { notify.failure(TITLE, error) })
   }
   //#endregion
 
@@ -88,9 +89,8 @@ export function ChecklistCard({ detail }: { detail: ApplicationDetail }) {
         <Stack gap={0}>
           <Row gap={2}>
             <Text weight="semibold">{item.label}</Text>
-            <Show when={item.isConfidential}><Badge tone="gold"><Icon as={Lock} size="xs" /> Restricted</Badge></Show>
           </Row>
-          <Show when={locked(item)}><Text size="xs" tone="muted">Requires the Confidential Documents right.</Text></Show>
+          <Show when={item.isConfidential}><Text size="xs" tone="muted">{locked(item) ? 'Requires the Confidential Documents right.' : 'Only staff with the Confidential Documents right can see or change this paper.'}</Text></Show>
           <Show when={item.note}><Text size="xs" tone="muted">Note: {item.note}</Text></Show>
         </Stack>
       ),

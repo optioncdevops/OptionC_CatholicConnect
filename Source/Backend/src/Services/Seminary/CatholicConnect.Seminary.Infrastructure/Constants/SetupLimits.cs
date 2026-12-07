@@ -96,6 +96,39 @@ namespace CatholicConnect.Seminary.Infrastructure.Constants
         /// <summary>The last master list type (6 Document Type).</summary>
         public const int MasterTypeLast = 6;
 
+        /// <summary>The role number of Admin; the roles are defined in Seminary.usp_Staff_Manage: 1 Admin, 2 Formator, 3 Faculty (script 647).</summary>
+        public const int StaffRoleAdmin = 1;
+
+        /// <summary>The highest role number a staff member may be given (3 Faculty).</summary>
+        public const int StaffRoleLast = 3;
+
+        /// <summary>The longest staff notes (Seminary.Staff.Notes).</summary>
+        public const int StaffNotesMaxLength = 1000;
+
+        /// <summary>The highest gender number (0 Male, 1 Female).</summary>
+        public const int GenderLast = 1;
+
+        /// <summary>The largest staff photo, in bytes (1 MB, as the Diocese staff photo).</summary>
+        public const long StaffPhotoMaxBytes = 1024L * 1024;
+
+        /// <summary>The size of the stored photo file name (Seminary.UserAccount.PhotoFileName).</summary>
+        public const int StaffPhotoFileNameMaxLength = 255;
+
+        /// <summary>The folder, relative to Doc_BasePath, under which the staff photos are kept (one flat folder, GUID file names: a person may work in several seminaries and the photo is the person's).</summary>
+        public const string StaffPhotoFolder = "StaffPhotos";
+
+        /// <summary>The result code of Seminary.usp_Staff_Manage when the staff member is the Administrator or the caller and the change would make the account inactive or locked.</summary>
+        public const int ResultAccountProtected = -7;
+
+        /// <summary>The result code of Seminary.usp_Staff_Manage when the new sign-in e-mail already belongs to another account.</summary>
+        public const int ResultEmailUsed = -9;
+
+        /// <summary>The result code of Seminary.usp_Staff_Manage when a state is not an active state of its country.</summary>
+        public const int ResultStateNotInCountry = -8;
+
+        /// <summary>The size of the role list parameter of Seminary.usp_Staff_Manage (a JSON array of role numbers).</summary>
+        public const int RoleIdsMaxLength = 100;
+
         /// <summary>The last staff menu a User Rights tick may name (9 Reports).</summary>
         public const int LastStaffFeature = 9;
 

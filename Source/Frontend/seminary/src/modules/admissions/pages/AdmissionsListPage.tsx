@@ -1,16 +1,20 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
-import { Eye, FileText, Plus, Send } from '@app/components/icons/fontAwesome'
+import { Check, Eye, FileText, Plus, Send, Undo2 } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Badge, Button, Icon, Tabs } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { intToText } from '@app/utilities/valueConvert'
-import { useApplications } from '../hooks/useAdmissions'
+import { useApplicationCounts, useApplications } from '../hooks/useAdmissions'
 import type { AdmissionsTab, ApplicationRow } from '../types/Admissions.types'
-import { ADMISSIONS_PATHS, ADMISSIONS_TABS, isSentFromSponsor, pathLabel, sourceLabel, sponsorTypeLabel, sponsorTypeTone, statusLabel, statusTone, toApplicationQuery } from '../utils/admissionsUtils'
+import {
+  ADMISSIONS_PATHS, ADMISSIONS_TABS, TAB_COUNT, isSentFromSponsor, pathLabel, sourceLabel, sponsorTypeLabel, sponsorTypeTone, statusLabel, statusTone, tabLabelWithCount, toApplicationQuery,
+} from '../utils/admissionsUtils'
+import { APPLICATION_STATUS } from '../validators/Admissions.validator'
+import { ListDecisions, type ListDecisionTarget } from './partials/ListDecisions'
 
 const PAGE_TITLE = 'Admissions'
 
@@ -26,12 +30,15 @@ export default function AdmissionsListPage() {
   //#region States
   const [tab, setTab] = useState<AdmissionsTab>('all')
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
+  const [deciding, setDeciding] = useState<ListDecisionTarget | null>(null)
   //#endregion
 
   //#region Functions
   const { data, isLoading, isFetching, error, refetch } = useApplications(toApplicationQuery(state, tab))
+  const { data: counts } = useApplicationCounts()
   const handleTab = (next: AdmissionsTab) => { setTab(next); setState((current) => ({ ...current, pageIndex: 0 })) }
   const tabLabel = ADMISSIONS_TABS.find((item) => item.key === tab)?.label ?? ''
+  const closeDecision = useCallback(() => { setDeciding(null) }, [])
   //#endregion
 
   //#region Columns
@@ -70,6 +77,14 @@ export default function AdmissionsListPage() {
     { id: 'status', header: 'Status', accessorFn: (row) => statusLabel(row.status), cell: ({ row }) => <Badge tone={statusTone(row.original.status)} dot>{statusLabel(row.original.status)}</Badge> },
     actionsColumn<ApplicationRow>((application) => [
       { key: 'review', id: 'menuItemReviewApplication', label: 'Review', icon: <Icon as={Eye} />, onSelect: () => { void navigate(ADMISSIONS_PATHS.review, { state: { id: application.id } }) } },
+      {
+        key: 'accept', id: 'menuItemAcceptApplication', label: 'Accept', icon: <Icon as={Check} />, disabled: application.status !== APPLICATION_STATUS.ready,
+        disabledReason: application.status === APPLICATION_STATUS.accepted ? 'The Application Is Already Accepted.' : 'Accept Opens When Every Required Item Is Received Or Waived.', onSelect: () => { setDeciding({ id: application.id, kind: 'accept' }) },
+      },
+      {
+        key: 'return', id: 'menuItemReturnApplication', label: 'Return', icon: <Icon as={Undo2} />, tone: 'danger', disabled: application.status === APPLICATION_STATUS.accepted || application.status === APPLICATION_STATUS.returned,
+        disabledReason: 'The Application Is Already Accepted Or Returned.', onSelect: () => { setDeciding({ id: application.id, kind: 'return' }) },
+      },
     ], (application) => application.applicant),
   ], [navigate])
   //#endregion
@@ -82,7 +97,13 @@ export default function AdmissionsListPage() {
         title={PAGE_TITLE}
         actions={<Button id="btnAddApplication" startIcon={<Icon as={Plus} />} onClick={() => { void navigate(ADMISSIONS_PATHS.add) }}>Add Application</Button>}
       />
-      <Tabs id="tabsAdmissions" value={tab} onChange={handleTab} wrap items={ADMISSIONS_TABS.map((item) => ({ key: item.key, id: `tab${item.label.replace(' ', '')}`, label: item.label }))} />
+      <Tabs
+        id="tabsAdmissions"
+        value={tab}
+        onChange={handleTab}
+        wrap
+        items={ADMISSIONS_TABS.map((item) => ({ key: item.key, id: `tab${item.label.replace(' ', '')}`, label: tabLabelWithCount(item.label, counts?.[TAB_COUNT[item.key]]) }))}
+      />
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
@@ -100,6 +121,7 @@ export default function AdmissionsListPage() {
         emptyDescription="Applications sent by a sponsor arrive here; a paper application is added with Add Application."
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />
+      <ListDecisions target={deciding} onClose={closeDecision} />
     </Stack>
   )
   //#endregion

@@ -17,6 +17,16 @@ interface ApplicationBase {
   status: number
 }
 
+/** The number of applications of the seminary, in all and by status (`ApplicationCountsResult`): the counts beside the tabs. */
+export interface ApplicationCounts {
+  allCount: number
+  newCount: number
+  missingItemsCount: number
+  readyCount: number
+  acceptedCount: number
+  returnedCount: number
+}
+
 /** One row of the list (`ApplicationListResult`). */
 export interface ApplicationRow extends ApplicationBase {
   applicant: string
@@ -44,6 +54,10 @@ export interface Application extends ApplicationBase {
   addressLine: string | null
   city: string | null
   stateName: string | null
+  stateId: number | null
+  countryId: number | null
+  countryName: string | null
+  zipCode: string | null
   homeParish: string | null
   sponsorId: number
   sponsorContact: string | null
@@ -79,6 +93,15 @@ export interface ChecklistItem {
   note: string | null
 }
 
+/** A signed link to one paper (`DocumentLinkResult`): the browser opens `VITE_DOC_BASE_URL/{relativePath}?token={token}` until `expiresAt`. */
+export interface DocumentLink {
+  relativePath: string
+  token: string
+  expiresAt: string
+  fileName: string
+  contentType: string
+}
+
 /** One activity row (an audit row of the application). */
 export interface ActivityEntry {
   at: string
@@ -101,10 +124,13 @@ export interface LookupOption {
 
 /** The answer of `GetApplicationLookups`. */
 export interface AdmissionLookups {
-  sponsors: (LookupOption & { sponsorType: number })[]
+  /** `isOwner`: the diocese or congregation that owns this seminary (Add Application chooses it); `contact`: its default Sponsor Contact (script 646). */
+  sponsors: (LookupOption & { sponsorType: number; isOwner: boolean; contact: string | null })[]
   formators: LookupOption[]
   yearLevels: (LookupOption & { stageId: number })[]
   currentAcademicYear: string | null
+  countries: LookupOption[]
+  states: (LookupOption & { countryId: number })[]
 }
 
 /** A possible existing record (`DuplicateResult`). Kind: 1 Seminarian, 2 Application. */
@@ -128,7 +154,9 @@ export interface ApplicationInput extends DuplicateQuery {
   mobile?: string
   addressLine?: string
   city?: string
-  stateName?: string
+  countryId: number
+  stateId: number
+  zipCode: string
   homeParish?: string
   sponsorType: number
   sponsorId: number
@@ -184,7 +212,11 @@ export interface ApplicationFormValues {
   phone: string
   address: string
   city: string
-  state: string
+  /** The country id as text (`dbo.Country`). */
+  countryId: string
+  /** The state id as text (`dbo.State`), a state of the country. */
+  stateId: string
+  zipCode: string
   parish: string
   guardianName: string
   guardianEmail: string

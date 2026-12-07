@@ -4,7 +4,7 @@ import { NotFoundPage } from '@app/components/layout/NotFoundPage'
 import { RequireAuth } from '@app/components/layout/RequireAuth'
 import { PageSpinner } from '@app/components/ui'
 import { academicsRoutes } from '@modules/academics'
-import { admissionsRoutes } from '@modules/admissions'
+import { admissionsRoutes, documentViewRoute } from '@modules/admissions'
 import { evaluationsRoutes } from '@modules/evaluations'
 import { formationRoutes } from '@modules/formation'
 import { internshipsRoutes } from '@modules/internships'
@@ -28,6 +28,7 @@ export const router = createBrowserRouter([
     HydrateFallback: PageSpinner,
     children: [
       { ...chooseSeminaryRoute, HydrateFallback: PageSpinner },
+      { ...documentViewRoute, HydrateFallback: PageSpinner },
       {
         path: '/',
         element: <AppLayout headerActions={<PortalHeaderActions />} />,

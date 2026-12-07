@@ -59,6 +59,45 @@ namespace CatholicConnect.Seminary.API.Tests.Fakes
             return Record(nameof(GetRightsAsync), null);
         }
 
+        /// <summary>Records IStaffService.SetActiveAsync.</summary>
+        /// <param name="input">The staff member and the value.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> SetActiveAsync(StaffActiveDTO input)
+        {
+            return Record(nameof(SetActiveAsync), input);
+        }
+
+        /// <summary>Records IStaffService.GetOptionsAsync.</summary>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetOptionsAsync()
+        {
+            return Record(nameof(GetOptionsAsync), null);
+        }
+
+        /// <summary>Records IStaffService.GetPhotoAsync.</summary>
+        /// <param name="id">The staff member.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetPhotoAsync(int id)
+        {
+            return Record(nameof(GetPhotoAsync), id);
+        }
+
+        /// <summary>Records IStaffService.SavePhotoAsync.</summary>
+        /// <param name="input">The staff member and the image.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> SavePhotoAsync(StaffPhotoDTO input)
+        {
+            return Record(nameof(SavePhotoAsync), input);
+        }
+
+        /// <summary>Records IStaffService.DeletePhotoAsync.</summary>
+        /// <param name="input">The staff member.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> DeletePhotoAsync(StaffIdDTO input)
+        {
+            return Record(nameof(DeletePhotoAsync), input);
+        }
+
         /// <summary>Records IStaffService.AddAsync.</summary>
         /// <param name="input">The staff member.</param>
         /// <returns>The configured answer.</returns>

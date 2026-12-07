@@ -16,7 +16,6 @@ const TITLE = 'Review Application'
 
 interface DecisionModalProps {
   application: Application
-  applicant: string
   open: boolean
   onClose: () => void
 }
@@ -25,7 +24,7 @@ interface DecisionModalProps {
  * Accept: the start date, the starting stage (Propaedeutic; the Minor Seminary pathway for a minor seminarian; another stage only when the application
  * asked for it with a reason), the year level and, optionally, the Formator. The man becomes a seminarian of this seminary and the sponsor is notified.
  */
-export function AcceptModal({ application, applicant, open, onClose }: DecisionModalProps) {
+export function AcceptModal({ application, open, onClose }: DecisionModalProps) {
   //#region Hooks
   const { data: lookups } = useAdmissionLookups()
   const accept = useAcceptApplication()
@@ -60,7 +59,7 @@ export function AcceptModal({ application, applicant, open, onClose }: DecisionM
       open={open}
       onClose={onClose}
       title="Accept Application"
-      description={`${applicant} becomes a seminarian of this seminary; ${application.sponsorName ?? 'the sponsor'} is notified.`}
+      footerAlign="center"
       footer={(
         <>
           <Button id="btnConfirmAccept" type="submit" form="formAccept" variant="success" startIcon={<Icon as={Check} />} loading={accept.isPending}>Accept</Button>
@@ -73,10 +72,10 @@ export function AcceptModal({ application, applicant, open, onClose }: DecisionM
           <FormRequiredNote placement="inline" />
           {asksOtherStage(application) ? <Alert tone="info" title="Starting Stage Other Than Propaedeutic">{application.startStageReason}</Alert> : null}
           <FormGrid cols={2}>
-            <FormTextField control={control} id="dtpAcceptStartDate" name="startDate" label="Start Date" type="date" placeholder="Select start date" autoFocus required />
+            <FormTextField control={control} id="dtpAcceptStartDate" name="startDate" label="Start Date" type="date" placeholder="Select start date" clearable={false} autoFocus required />
             <FormSelect control={control} id="ddlStartingStage" name="stage" label="Starting Stage" placeholder="Select starting stage" options={stageOptions(application)} searchable={false} clearable={false} required />
-            <FormSelect control={control} id="ddlAcceptYearLevel" name="yearLevel" label="Year Level" placeholder="Select year level" options={yearLevels} searchable={false} required />
-            <FormSelect control={control} id="ddlAssignFormator" name="formatorId" label="Assign Formator Now" placeholder="Select formator" options={formators} hint="Can also be assigned later on Formation." />
+            <FormSelect control={control} id="ddlAcceptYearLevel" name="yearLevel" label="Year Level" placeholder="Select year level" options={yearLevels} searchable={false} clearable={false} required />
+            <FormSelect control={control} id="ddlAssignFormator" name="formatorId" label="Assign Formator Now" placeholder="Select formator" options={formators} clearable={false} hint="Can also be assigned later on Formation." />
           </FormGrid>
         </Stack>
       </Form>
@@ -86,7 +85,7 @@ export function AcceptModal({ application, applicant, open, onClose }: DecisionM
 }
 
 /** Return With Reason: the application goes back to the sponsor with the reason; it can no longer be accepted. */
-export function ReturnModal({ application, applicant, open, onClose }: DecisionModalProps) {
+export function ReturnModal({ application, open, onClose }: DecisionModalProps) {
   //#region Hooks
   const returnApplication = useReturnApplication()
   //#endregion
@@ -115,7 +114,7 @@ export function ReturnModal({ application, applicant, open, onClose }: DecisionM
       open={open}
       onClose={onClose}
       title="Return With Reason"
-      description={`The application of ${applicant} goes back to ${application.sponsorName ?? 'the sponsor'}.`}
+      footerAlign="center"
       footer={(
         <>
           <Button id="btnConfirmReturn" type="submit" form="formReturn" variant="danger" startIcon={<Icon as={Undo2} />} loading={returnApplication.isPending}>Return</Button>

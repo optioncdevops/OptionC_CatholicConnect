@@ -24,9 +24,9 @@ export const NAV_ITEMS: NavItem[] = [
  */
 export const NAV_ACTIVE_FOR: NavActiveFor = {
   '/admissions': ['/add-application', '/review-application'],
-  '/user-details': ['/seminarians', '/seminarian-profile'],
-  '/evaluations': ['/evaluation-details', '/evaluation-report'],
-  '/academics': ['/course-grades', '/transcript-report'],
+  '/user-details': ['/seminarians', '/seminarian-profile', '/add-staff', '/edit-staff'],
+  '/evaluations': ['/open-cycle', '/evaluation-details', '/evaluation-report'],
+  '/academics': ['/course-grades', '/course-enroll', '/transcript-report'],
   '/internships': ['/placement-details'],
   '/milestones': ['/petition-details'],
 }

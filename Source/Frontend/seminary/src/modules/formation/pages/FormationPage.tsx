@@ -1,22 +1,23 @@
 import { useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { ArrowRight, CalendarPlus, Clock, HeartHandshake, Layers, Repeat, Users } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/formControls'
-import { PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, Icon } from '@app/components/ui'
+import { FilterBar, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
+import { Alert, Badge, Button, Icon, TabPanel, Tabs } from '@app/components/ui'
 import { todayIsoDate } from '@app/utilities/dateFormat'
-import { toPositiveInt } from '@app/utilities/valueConvert'
-import { useAssignFormator, useFormation, useFormationLookups } from '../hooks/useFormation'
+import { intToText, toPositiveInt } from '@app/utilities/valueConvert'
+import { useAssignFormator, useFormation, useFormationLookups, useProposals } from '../hooks/useFormation'
 import type { FormationFilters, FormationRow } from '../types/Formation.types'
 import {
-  EMPTY_FORMATION_FILTERS, PENDING_OPTIONS, RECOMMENDATION_LABEL, RECOMMENDATION_TONE, SEMINARIAN_STATUS, STAGE_ID, formatorOptions, stageOptions, stageTone, timeInStage,
-  toFormationQuery, yearLevelOptions,
+  EMPTY_FORMATION_FILTERS, FORMATION_TABS, PENDING_OPTIONS, RECOMMENDATION_LABEL, RECOMMENDATION_TONE, SEMINARIAN_STATUS, STAGE_ID, formatorOptions, stageOptions, stageTone,
+  timeInStage, toFormationQuery, toProposalQuery, yearLevelOptions,
 } from '../utils/formationUtils'
 import { NewYearModal } from './partials/NewYearModal'
-import { ProposalsCard } from './partials/ProposalsCard'
+import { ProposalsTab } from './partials/ProposalsTab'
 import { ProposeModal } from './partials/ProposeModal'
 import { BulkAssignModal, SkipStageModal, YearLevelModal } from './partials/SimpleModals'
 import { SpiritualDirectorModal } from './partials/SpiritualDirectorModal'
@@ -24,16 +25,21 @@ import { StageGuideCard } from './partials/StageGuideCard'
 
 const PAGE_TITLE = 'Formation'
 
+type FormationTabKey = (typeof FORMATION_TABS)[keyof typeof FORMATION_TABS]
+
 /**
  * Formation: a grid of the seminarians in formation with their stage, year level, Formator, time in stage and last recommendation, paged, sorted and
  * searched on the server. Stage, Formator, Year Level and Pending Proposal filter it; the Formator dropdown of a row assigns him (Admin with Formation
  * Decisions). A Formator sees his own seminarians and proposes the next stage; only an Admin with Formation Decisions approves, assigns or changes a stage
- * out of order.
+ * out of order. The tab Pending Proposals (with its count) lists the stage proposals waiting for approval; the tab is kept in the address (`?tab=`).
  */
 export default function FormationPage() {
   //#region Hooks
   const { data: lookups } = useFormationLookups()
   const { mutate: assign } = useAssignFormator()
+  const [params, setParams] = useSearchParams()
+  // The first page of the proposals, for the count on the tab (the same query the tab opens with, so it is read from the cache).
+  const { data: pending } = useProposals(toProposalQuery(INITIAL_TABLE_STATE))
   //#endregion
 
   //#region States
@@ -57,9 +63,19 @@ export default function FormationPage() {
     setFilters((current) => ({ ...current, [key]: value }))
     setState((current) => ({ ...current, pageIndex: 0 }))
   }
+  const pendingCount = pending?.totalCount ?? 0
+  const tab: FormationTabKey = params.get('tab') === FORMATION_TABS.proposals ? FORMATION_TABS.proposals : FORMATION_TABS.seminarians
+  const tabs = [
+    { key: FORMATION_TABS.seminarians, id: 'tabSeminarians', label: 'Seminarians' },
+    {
+      key: FORMATION_TABS.proposals, id: 'tabPendingProposals', label: 'Pending Proposals',
+      badge: pendingCount > 0 ? <Badge tone="warning">{intToText(pendingCount)}</Badge> : undefined,
+    },
+  ]
   //#endregion
 
   //#region Handlers
+  const handleTab = (key: FormationTabKey) => { setParams({ tab: key }, { replace: true }) }
   const handleAssign = (row: FormationRow, formatorId: string | null) => {
     const id = toPositiveInt(formatorId)
     if (!id || id === row.formatorStaffId) return
@@ -131,34 +147,43 @@ export default function FormationPage() {
         title={PAGE_TITLE}
         actions={admin ? <Button id="btnStartNewYear" variant="outline" startIcon={<Icon as={CalendarPlus} />} onClick={() => { setNewYear(true) }}>Start New Academic Year</Button> : undefined}
       />
-      <Show when={error}>
-        <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
+      <Tabs id="tabsFormation" value={tab} onChange={handleTab} items={tabs} />
+      <Show when={tab === FORMATION_TABS.seminarians}>
+        <TabPanel tabsId="tabsFormation" tabKey={FORMATION_TABS.seminarians} tabId="tabSeminarians">
+          <Stack gap={5}>
+            <Show when={error}>
+              <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
+            </Show>
+            <StageGuideCard showMinor={rows.some((row) => row.stageId === STAGE_ID.minorPathway)} />
+            <FilterBar fit>
+              <Select id="filterStage" label="Stage" placeholder="All stages" options={stageOptions(lookups)} value={filters.stage} onChange={setFilter('stage')} searchable={false} />
+              <Select id="filterFormator" label="Formator" placeholder="All formators" options={formators} value={filters.formator} onChange={setFilter('formator')} />
+              <Select id="filterYearLevel" label="Year Level" placeholder="All year levels" options={yearLevelOptions(lookups)} value={filters.yearLevel} onChange={setFilter('yearLevel')} />
+              <Select id="filterPending" label="Pending Proposal" placeholder="All" options={PENDING_OPTIONS} value={filters.pending} onChange={setFilter('pending')} searchable={false} />
+            </FilterBar>
+            <DataTable
+              id="tblFormation"
+              columns={columns}
+              data={rows}
+              getRowId={(row) => String(row.id)}
+              loading={isLoading || isFetching}
+              error={error ? errorMessage(error) : undefined}
+              onRetry={() => { void refetch() }}
+              exportFileName="formation"
+              selectable={canDecide}
+              bulkActions={(selected) => <Button id="btnBulkAssignFormator" size="sm" startIcon={<Icon as={Users} />} onClick={() => { setBulk(selected) }}>Assign Formator</Button>}
+              emptyTitle="No Seminarians"
+              emptyDescription={admin ? 'Nobody matches these filters.' : 'No seminarian is assigned to you, or nobody matches these filters.'}
+              server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
+            />
+          </Stack>
+        </TabPanel>
       </Show>
-      <ProposalsCard canDecide={canDecide} />
-      <StageGuideCard showMinor={rows.some((row) => row.stageId === STAGE_ID.minorPathway)} />
-      <DataTable
-        id="tblFormation"
-        columns={columns}
-        data={rows}
-        getRowId={(row) => String(row.id)}
-        loading={isLoading || isFetching}
-        error={error ? errorMessage(error) : undefined}
-        onRetry={() => { void refetch() }}
-        exportFileName="formation"
-        selectable={canDecide}
-        bulkActions={(selected) => <Button id="btnBulkAssignFormator" size="sm" startIcon={<Icon as={Users} />} onClick={() => { setBulk(selected) }}>Assign Formator</Button>}
-        filters={(
-          <Row gap={3} wrap align="end">
-            <Select id="filterStage" label="Stage" placeholder="All stages" options={stageOptions(lookups)} value={filters.stage} onChange={setFilter('stage')} searchable={false} />
-            <Select id="filterFormator" label="Formator" placeholder="All formators" options={formators} value={filters.formator} onChange={setFilter('formator')} />
-            <Select id="filterYearLevel" label="Year Level" placeholder="All year levels" options={yearLevelOptions(lookups)} value={filters.yearLevel} onChange={setFilter('yearLevel')} />
-            <Select id="filterPending" label="Pending Proposal" placeholder="All" options={PENDING_OPTIONS} value={filters.pending} onChange={setFilter('pending')} searchable={false} />
-          </Row>
-        )}
-        emptyTitle="No Seminarians"
-        emptyDescription={admin ? 'Nobody matches these filters.' : 'No seminarian is assigned to you, or nobody matches these filters.'}
-        server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
-      />
+      <Show when={tab === FORMATION_TABS.proposals}>
+        <TabPanel tabsId="tabsFormation" tabKey={FORMATION_TABS.proposals} tabId="tabPendingProposals">
+          <ProposalsTab canDecide={canDecide} />
+        </TabPanel>
+      </Show>
       <ProposeModal row={proposing} lookups={lookups} onClose={() => { setProposing(null) }} />
       <SpiritualDirectorModal row={directing} lookups={lookups} onClose={() => { setDirecting(null) }} />
       <YearLevelModal row={leveling} lookups={lookups} onClose={() => { setLeveling(null) }} />
