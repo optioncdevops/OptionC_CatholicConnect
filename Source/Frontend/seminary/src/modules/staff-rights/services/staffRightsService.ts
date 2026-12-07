@@ -1,12 +1,18 @@
-import { staffApi, type StaffInput, type UserRightInput } from '@prototype'
+import { unwrapEnvelope, type ApiResponse, type ApiResult } from '@app/api/unwrapEnvelope'
+import { apiPath } from '@app/config/apiRoutes'
+import { httpClient } from '@app/config/httpClient'
+import type { UserRightInput, UserRightResultRow } from '../types/StaffRights.types'
 
-/** Staff And Rights: the staff of the seminary and their user rights. Answers from the prototype layer until the Seminary API exists. */
+const route = (action: string) => apiPath('seminary', 'Staff', action)
+
+/**
+ * Staff Rights (Seminary API, `StaffController`): the user rights of the staff of the seminary the token names. Every method returns an `ApiResult` with the
+ * API's message (rule F-11).
+ */
 export const staffRightsService = {
-  list: () => staffApi.list(),
-  directory: () => staffApi.directory(),
-  save: (id: number | null, input: StaffInput) => staffApi.save(id, input),
-  endAccess: (id: number) => staffApi.endAccess(id),
-  resendInvitation: (id: number) => staffApi.resendInvitation(id),
-  rights: () => staffApi.rights(),
-  saveRights: (rows: UserRightInput[]) => staffApi.saveRights(rows),
+  rights: async (): Promise<ApiResult<UserRightResultRow[]>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<UserRightResultRow[]>>(route('GetUserRights'))),
+
+  saveRights: async (rows: UserRightInput[]): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.put<ApiResponse<null>>(route('SaveUserRights'), { rows })),
 }

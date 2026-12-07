@@ -9,7 +9,8 @@ import { formatUtcDateTime } from '@app/utilities/dateFormat'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useCancelOrder, useChangeOrderStatus, useOrder } from '../../hooks/useStoreOrders'
 import { STORE_FULFILMENT_LABEL, deliveryPlaceText } from '../../utils/storeDeliveryUtils'
-import { canCompleteOrder, isDeliveryOrder, isOpenOrder, nextOrderSteps, STORE_ORDER_PATHS, STORE_ORDER_STATUS_VIEW, toOrderCancelInput, toOrderStatusInput } from '../../utils/storeOrdersUtils'
+import { canCompleteOrder, isDeliveryOrder, isOpenOrder, nextOrderSteps, STORE_ORDER_NEXT_STEPS, STORE_ORDER_PATHS, STORE_ORDER_STATUS_VIEW, toOrderCancelInput, toOrderStatusInput } from '../../utils/storeOrdersUtils'
+import { STORE_ORDER_STATUS } from '../../validators/StoreOrders.validator'
 import { STORE_PAYMENT_PATHS, isPaidOnline } from '../../utils/storePaymentUtils'
 import { STORE_SALES_PATHS } from '../../utils/storeSalesUtils'
 import { STORE_PATHS } from '../../utils/virtualStoreUtils'
@@ -83,13 +84,11 @@ export function OrderDetailModal({ orderId, pageTitle, canWrite, onClose }: Orde
       description={header ? `Order ${header.orderNumber}` : undefined}
       footer={(
         <Row gap={2} justify="end" wrap>
-          <Show when={canWrite && header && nextOrderSteps(header.status, header.fulfilmentType).length > 0}>
-            {header ? nextOrderSteps(header.status, header.fulfilmentType).slice(0, 1).map((next) => (
-              <Button size="sm" key={next.toStatus} id={next.id} variant="primary" startIcon={<Icon as={Check} />} loading={changeStatus.isPending} onClick={() => { step(next.toStatus) }}>{next.label}</Button>
+          <Show when={canWrite && header && !delivered}>
+            {header ? STORE_ORDER_NEXT_STEPS.filter((next) => next.toStatus !== STORE_ORDER_STATUS.confirmed || header.status === STORE_ORDER_STATUS.new).map((next) => (
+              <Button size="sm" key={next.toStatus} id={next.id} variant="primary" startIcon={<Icon as={Check} />} loading={changeStatus.isPending} disabled={nextOrderSteps(header.status, header.fulfilmentType)[0]?.toStatus !== next.toStatus} onClick={() => { step(next.toStatus) }}>{next.label}</Button>
             )) : null}
-          </Show>
-          <Show when={canWrite && header && canCompleteOrder(header.status, header.fulfilmentType)}>
-            <Button size="sm" id="btnCompleteOrder" variant="success" startIcon={<Icon as={Check} />} onClick={() => { setCompleting(true) }}>Complete Order</Button>
+            {header ? <Button size="sm" id="btnCompleteOrder" variant="success" startIcon={<Icon as={Check} />} disabled={!canCompleteOrder(header.status, header.fulfilmentType)} onClick={() => { setCompleting(true) }}>Complete Order</Button> : null}
           </Show>
           <Show when={canWrite && open && header?.expiresAt !== null}>
             <Button size="sm" id="btnExtendOrder" variant="outline" startIcon={<Icon as={Clock} />} onClick={() => { setExtending(true) }}>Extend Hold</Button>
@@ -111,7 +110,7 @@ export function OrderDetailModal({ orderId, pageTitle, canWrite, onClose }: Orde
       <Show when={error}><Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert></Show>
       <Show when={order}>
         {order && header ? (
-          <Stack gap={4}>
+          <Stack gap={3}>
             <OrderSummaryStrip
               statusLabel={STORE_ORDER_STATUS_VIEW[header.status]?.label ?? '-'}
               statusTone={STORE_ORDER_STATUS_VIEW[header.status]?.tone ?? 'neutral'}
@@ -122,7 +121,7 @@ export function OrderDetailModal({ orderId, pageTitle, canWrite, onClose }: Orde
               receiptNumber={header.receiptNumber}
             />
             <Show when={delivered}>
-              <Alert tone="info" title={STORE_FULFILMENT_LABEL[header.fulfilmentType]}>{`This order is delivered to ${deliveryPlaceText(header.city, header.zip)}. Pack, ship and hand it over in the Delivery tab.`}</Alert>
+              <Alert tone="info" title={STORE_FULFILMENT_LABEL[header.fulfilmentType]}>{`This order is delivered to ${deliveryPlaceText(header.city, header.zip)}. Open it from the Receipts grid to pack, ship and hand it over.`}</Alert>
             </Show>
             <OrderPaymentBlock header={header} pageTitle={pageTitle} canReadPayments={paymentsAccess.canRead} canRefund={paymentsAccess.canWrite && returnsAccess.canWrite} />
             <OrderSectionCard id="cardOrderItems" icon={ClipboardList} title="Order Items">

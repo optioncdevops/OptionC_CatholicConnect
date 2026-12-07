@@ -2,7 +2,7 @@ import { useState, type CSSProperties, type ReactNode } from 'react'
 import { fitWidth, useFilterBarFit } from '@app/components/layout/filterBarFit'
 import { RequiredReporter } from './FormProgress'
 import { Controller, useController, type Control, type FieldPath, type FieldValues } from 'react-hook-form'
-import { CalendarDays, Clock, Hash, Link as LinkIcon, Mail, Phone, Search } from '@app/components/icons/fontAwesome'
+import { Search } from '@app/components/icons/fontAwesome'
 import { numberToText, toNumberOrUndefined } from '@app/utilities/valueConvert'
 import { PHONE_MASK_LENGTH, formatPhoneMask, toPhoneDigits } from '@app/utilities/phoneFormat'
 import { AddressLinesField, type AddressLinesFieldProps } from './AddressLinesField'
@@ -90,15 +90,9 @@ function Lockable({ locked, children }: { locked: boolean; children: ReactNode }
 
 const INPUT_RULES: Record<InputFormat, InputValidationRule> = { phone: 'phone', zip: 'zip', digits: 'digitsOnly', integer: 'digitsOnly', money: 'decimalOnly' }
 
-/** The icon a field type shows at its start when the page gives none. */
+/** The icon a field type shows at its start when the page gives none: only a search box has one. Email, phone, link and number fields carry no icon (the date and time pickers draw their own calendar and clock), so form controls look alike. */
 const TYPE_ICON: Partial<Record<string, ReactNode>> = {
-  email: <Mail className="size-4" />,
-  tel: <Phone className="size-4" />,
-  url: <LinkIcon className="size-4" />,
   search: <Search className="size-4" />,
-  number: <Hash className="size-4" />,
-  time: <Clock className="size-4" />,
-  date: <CalendarDays className="size-4" />,
 }
 
 //#region Text

@@ -56,9 +56,6 @@ export function StoreBanner({ banner, orderingEnabled = false, deliveryEnabled =
               {storeHoursLines(banner.hours).map((line, index) => (
                 <Text key={line} id={`txtStoreHours${String(index + 1)}`}>{line}</Text>
               ))}
-              <Show when={banner.hoursNote}>
-                <Text tone="muted">{banner.hoursNote}</Text>
-              </Show>
             </Stack>
           </Row>
           <Show when={banner.location}>

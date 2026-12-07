@@ -78,7 +78,7 @@ export function MyOrderModal({ orderId, pageTitle, onClose }: MyOrderModalProps)
               <MyDeliveryBlock header={header} delivery={order.delivery} />
             </Show>
             <OrderTotalsCards subtotal={header.subtotal} taxRate={header.taxRate} taxAmount={header.taxAmount} deliveryFee={delivered ? header.deliveryFee : undefined} total={header.total} currency={header.currency} />
-              <Text id="txtMyOrderPayment" tone="muted">{isOnlineMode(header.paymentMode) ? 'You pay online by card. Card details are entered only on the secure page of the payment provider.' : (delivered ? 'Payment is taken when the order is delivered.' : 'Payment is taken at the parish office when you collect the order.')}</Text>
+              <Text id="txtMyOrderPayment" tone="muted">{isOnlineMode(header.paymentMode) ? 'You pay online by card or eCheck.' : (delivered ? 'Payment is taken when the order is delivered.' : 'Payment is taken at the parish office when you collect the order.')}</Text>
             <Show when={!delivered && header.pickupInstructions}>
               <Alert tone="info" title="Pickup Instructions">{header.pickupInstructions}</Alert>
             </Show>

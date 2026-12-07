@@ -84,7 +84,7 @@ export function PaymentQueueTab({ pageTitle, canRefund }: PaymentQueueTabProps) 
       <Show when={rangeError}>
         <Alert tone="warning" title={pageTitle}>{rangeError}</Alert>
       </Show>
-      <Grid cols={3} gap={4}>
+      <Grid cols={6} gap={4}>
         <StatCard label="Awaiting Payment" value={String(cards?.awaitingCount ?? 0)} tone="warning" muted={(cards?.awaitingCount ?? 0) === 0} />
         <StatCard label="Paid" value={String(cards?.paidCount ?? 0)} tone="primary" muted={(cards?.paidCount ?? 0) === 0} />
         <StatCard label="Failed" value={String(cards?.failedCount ?? 0)} tone="danger" muted={(cards?.failedCount ?? 0) === 0} />
@@ -92,8 +92,8 @@ export function PaymentQueueTab({ pageTitle, canRefund }: PaymentQueueTabProps) 
         <StatCard label="Manual Refund Needed" value={String(cards?.manualPendingCount ?? 0)} tone="danger" muted={(cards?.manualPendingCount ?? 0) === 0} />
         <StatCard label="Disputed Or Reversed" value={String((cards?.disputedCount ?? 0) + (cards?.reversedCount ?? 0))} tone="danger" muted={(cards?.disputedCount ?? 0) + (cards?.reversedCount ?? 0) === 0} />
       </Grid>
-      <FilterBar>
-        <Select id="filterPaymentStatus" label="Status" placeholder="All" value={filters.attemptStatus} onChange={(value) => { changeFilters({ attemptStatus: value ?? '' }) }} options={STORE_ATTEMPT_STATUS_OPTIONS} />
+      <FilterBar fit tight>
+        <Select id="filterPaymentStatus" label="Status" placeholder="All Payment Statuses" value={filters.attemptStatus} onChange={(value) => { changeFilters({ attemptStatus: value ?? '' }) }} options={STORE_ATTEMPT_STATUS_OPTIONS} />
         <InputField id="dtpPaymentFrom" label="From" type="date" placeholder="Select start date" value={filters.dateFrom} onChange={(e) => { changeFilters({ dateFrom: e.target.value }) }} />
         <InputField id="dtpPaymentTo" label="To" type="date" placeholder="Select end date" value={filters.dateTo} onChange={(e) => { changeFilters({ dateTo: e.target.value }) }} />
         <FilterAction>

@@ -2,7 +2,7 @@ import type { TableState } from '@app/components/dataTable'
 import { emptyToUndefined, joinFilled, toNumberOrUndefined, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   StoreDeliveryAction, StoreDeliveryDeliveredInput, StoreDeliveryFailedFormValues, StoreDeliveryFailedInput, StoreDeliveryFilters,
-  StoreDeliveryQuery, StoreDeliveryReportQuery, StoreDeliveryReturnFormValues, StoreDeliveryReturnInput, StoreDeliveryShipFormValues, StoreDeliveryShipInput, StoreDeliverySubTab, StoreDeliveryZone,
+  StoreDeliveryQuery, StoreDeliveryReportQuery, StoreDeliveryReturnFormValues, StoreDeliveryReturnInput, StoreDeliveryShipFormValues, StoreDeliveryShipInput, StoreDeliveryZone,
   StoreDeliveryZoneFormValues, StoreDeliveryZoneQuery, StoreDeliveryZoneSaveInput, StoreMyDelivery,
 } from '../types/StoreDelivery.types'
 import type { StoreOrderCompleteFormValues } from '../types/StoreOrders.types'
@@ -13,13 +13,6 @@ import { STORE_ORDER_STATUS_VIEW } from './storeOrdersUtils'
 
 /** The route the delivery screens use: the rights row of the delivery feature (125). */
 export const STORE_DELIVERY_PATHS = Object.freeze({ rights: '/virtual-store/delivery' } as const)
-
-/** The sub-tabs of the Delivery tab of the office, in order. */
-export const STORE_DELIVERY_TABS: readonly { key: StoreDeliverySubTab; id: string; label: string }[] = Object.freeze([
-  { key: 'queue', id: 'tabStoreDeliveryQueue', label: 'Delivery Queue' },
-  { key: 'zones', id: 'tabStoreDeliveryZones', label: 'Delivery Zones' },
-  { key: 'report', id: 'tabStoreDeliveryReport', label: 'Delivery Report' },
-])
 
 /** Pickup or Delivery, as the radio group of the cart shows them. */
 export const STORE_FULFILMENT_OPTIONS: readonly { value: string; label: string }[] = Object.freeze([

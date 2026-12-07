@@ -48,13 +48,13 @@ export function FormationDialog({ open, row, options, pageTitle, onSave, onClose
   return (
     <Modal id="dlgFormation" open={open} onClose={onClose} title={row ? 'Edit Formation' : 'Add Formation'}>
       <Form id="formFormation" onSubmit={(e) => { e.stopPropagation(); void handleSubmit(onValid, onInvalid)(e) }}>
+        <FormRequiredNote id="txtFormationRequiredNote" placement="inline" />
         <FormTextField control={control} id="txtFormationInstitution" name="institution" label="Institution" required autoFocus placeholder="Enter institution" maxLength={RELIGIOUS_FIELD_LIMITS.institution} />
         <FormSelect control={control} id="ddlFormationStage" name="formationStageId" label="Stage" required placeholder="Select stage" options={options.formationStages.map((stage) => ({ value: idToText(stage.id), label: stage.name }))} />
         <FormTextField control={control} id="txtHeadOfInstitution" name="headOfInstitution" label="Head Of Institution" required placeholder="Enter head of institution" maxLength={RELIGIOUS_FIELD_LIMITS.headOfInstitution} />
         <FormTextField control={control} id="dtpFormationDateFrom" name="dateFrom" label="Date From" type="date" required placeholder="Select date from" max={today} />
         <FormTextField control={control} id="dtpFormationDateTo" name="dateTo" label="Date To" type="date" required placeholder="Select date to" max={today} />
         <FormTextField control={control} id="txtFormationPlace" name="place" label="Name Of The Place" placeholder="Enter name of the place" maxLength={RELIGIOUS_FIELD_LIMITS.formationPlace} />
-        <FormRequiredNote id="txtFormationRequiredNote" placement="inline" />
         <FormActions variant="inline">
           <Button startIcon={<Icon as={Check} />} id="btnSaveFormation" type="submit" variant="primary">Save</Button>
           <Button startIcon={<Icon as={X} />} id="btnCancelFormation" variant="outline" onClick={onClose}>Cancel</Button>

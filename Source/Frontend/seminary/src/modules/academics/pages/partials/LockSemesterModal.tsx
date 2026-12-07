@@ -30,7 +30,7 @@ export function LockSemesterModal({ semester, onClose }: { semester: Semester | 
   //#endregion
 
   //#region Handlers
-  const missing = preview?.missing ?? []
+  const missing = preview ?? []
   const blocked = missing.length > 0 && !markIncomplete
   const handleLock = () => {
     if (!semester) return
@@ -64,7 +64,7 @@ export function LockSemesterModal({ semester, onClose }: { semester: Semester | 
         <Show when={missing.length > 0}>
           <Alert tone="warning" title="Courses With Missing Grades">
             <Stack gap={1}>
-              {missing.map((row) => <Text key={row.code}>{row.code} · {row.title}: {intToText(row.missing)} missing</Text>)}
+              {missing.map((row) => <Text key={row.id}>{row.courseCode} · {row.title}: {intToText(row.missing)} missing</Text>)}
             </Stack>
           </Alert>
           <CommonCheckbox name="chkLockIncomplete" label="Lock Anyway With Incomplete Marked" helperText="The missing grades are recorded as I (Incomplete)." checked={markIncomplete} onCheckedChange={setMarkIncomplete} />

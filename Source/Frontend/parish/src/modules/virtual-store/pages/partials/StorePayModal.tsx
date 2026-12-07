@@ -12,8 +12,9 @@ import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { usePayOrder } from '../../hooks/useStorePayment'
 import type { StorePaymentStatus } from '../../types/StorePayment.types'
 import type { StorePayMethodFormValues } from '../../types/StorePayMethod.types'
-import { STORE_ACH_HOLDER_OPTIONS, STORE_CARD_TYPE_OPTIONS, STORE_EXPIRY_MONTH_OPTIONS, STORE_METHOD_TYPE_OPTIONS, emptyStorePayForm, storeExpiryYearOptions, toStorePayOrderInput, withoutStoreSecretFields } from '../../utils/storePayMethodUtils'
-import { STORE_METHOD_TYPE_IDS, STORE_PAY_LIMITS, storeCardNumberLength, storePaySchema } from '../../validators/StorePayMethod.validator'
+import { newSubmissionKey } from '../../utils/storeInventoryUtils'
+import { STORE_ACH_HOLDER_OPTIONS, STORE_EXPIRY_MONTH_OPTIONS, STORE_METHOD_TYPE_OPTIONS, emptyStorePayForm, storeExpiryYearOptions, toStorePayOrderInput, withoutStoreSecretFields } from '../../utils/storePayMethodUtils'
+import { STORE_METHOD_TYPE_IDS, STORE_PAY_LIMITS, storePaySchema } from '../../validators/StorePayMethod.validator'
 
 export interface StorePayModalProps {
   /** Whether the dialog is open. */
@@ -45,7 +46,6 @@ function StorePayForm({ orderId, pageTitle, totalText, onClose, onPaid }: Omit<S
   const yearOptions = useMemo(() => storeExpiryYearOptions(today), [today])
   const { control, handleSubmit, getValues, reset } = useForm<StorePayMethodFormValues>({ resolver: zodResolver(schema), defaultValues: emptyStorePayForm() })
   const methodType = useWatch({ control, name: 'methodType' })
-  const cardType = useWatch({ control, name: 'cardType' })
   const isCard = methodType === STORE_METHOD_TYPE_IDS.card
   const holderPrefix = isCard ? 'Card Holder' : 'Account Holder'
   //#endregion
@@ -53,7 +53,7 @@ function StorePayForm({ orderId, pageTitle, totalText, onClose, onPaid }: Omit<S
   //#region Handlers
   const handleValid = async (values: StorePayMethodFormValues) => {
     setFormError(undefined)
-    const input = toStorePayOrderInput(orderId, values)
+    const input = toStorePayOrderInput(orderId, values, newSubmissionKey())
     // The numbers and the CVV are wiped from the form whatever the answer: they are typed again for a new try.
     reset(withoutStoreSecretFields(getValues()))
     try {
@@ -99,16 +99,14 @@ function StorePayForm({ orderId, pageTitle, totalText, onClose, onPaid }: Omit<S
       </FormGrid>
       <Show when={isCard}>
         <FormGrid cols={2}>
-          <FormSelect id="ddlStoreCardType" control={control} name="cardType" label="Card Type" required searchable={false} clearable={false} placeholder="Select card type" options={[...STORE_CARD_TYPE_OPTIONS]} />
           <FormTextField
             id="txtStoreCardNumber"
             control={control}
             name="cardNumber"
             label="Card Number"
             required
-            inputFormat="digits"
             autoComplete="cc-number"
-            maxLength={cardType === '' ? STORE_PAY_LIMITS.cardNumber : storeCardNumberLength(cardType)}
+            maxLength={STORE_PAY_LIMITS.cardNumberText}
             startIcon={<Icon as={CreditCard} />}
             placeholder="Enter card number"
           />

@@ -14,8 +14,10 @@ export interface ModalProps {
   title: string
   description?: string
   size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl'
-  /** Buttons at the bottom right. */
+  /** Buttons at the bottom (on the right, or centred with `footerAlign="center"`). */
   footer?: ReactNode
+  /** Where the footer buttons sit: on the right (default) or centred. */
+  footerAlign?: 'end' | 'center'
   /** Where the panel sits: a centred dialog or a side drawer. */
   placement?: 'center' | 'right'
   children?: ReactNode
@@ -30,7 +32,7 @@ const DRAWER_WIDTH = { sm: 'max-w-md', md: 'max-w-md', lg: 'max-w-2xl', xl: 'max
  * a press on the backdrop or the Escape key does not close it but gives the panel a short highlight (a ring that flashes and a small swell), so the
  * person sees it is waiting for an answer and a half-filled form is never lost by a stray click. `placement="right"` makes it a drawer.
  */
-export function Modal({ id, open, onClose, title, description, size = 'md', footer, placement = 'center', children }: ModalProps) {
+export function Modal({ id, open, onClose, title, description, size = 'md', footer, footerAlign = 'end', placement = 'center', children }: ModalProps) {
   const titleId = useId()
   const descriptionId = useId()
   const panelRef = useRef<HTMLDivElement>(null)
@@ -81,7 +83,7 @@ export function Modal({ id, open, onClose, title, description, size = 'md', foot
           <IconButton id={id ? `${id}Close` : undefined} label="Close" size="sm" icon={<X className="size-4" />} onClick={onClose} />
         </header>
         <div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto p-5">{children}</div>
-        {footer && <footer ref={footerRef} className="flex flex-wrap items-center justify-end gap-2 border-t border-line px-5 py-3">{typeof footer === 'string' ? footer : inActionOrder(footer)}</footer>}
+        {footer && <footer ref={footerRef} className={cn('flex flex-wrap items-center gap-2 border-t border-line px-5 py-3', footerAlign === 'center' ? 'justify-center' : 'justify-end')}>{typeof footer === 'string' ? footer : inActionOrder(footer)}</footer>}
       </div>
     </div>,
     document.body,

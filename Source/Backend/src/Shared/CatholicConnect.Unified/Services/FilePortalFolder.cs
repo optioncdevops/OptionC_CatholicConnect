@@ -26,6 +26,9 @@ namespace CatholicConnect.Unified.Services
         /// <summary>The folder of the Congregation API.</summary>
         public const string Congregation = "Congregation";
 
+        /// <summary>The folder of the Seminary API.</summary>
+        public const string Seminary = "Seminary";
+
         /// <summary>The service key of the IFileHandlerService rooted at {Doc_BasePath}\DPCommon in a host that is not Diocese or Parish ([FromKeyedServices(FilePortalFolder.DPCommonFileHandlerKey)]).</summary>
         public const string DPCommonFileHandlerKey = "DPCommonFiles";
     }

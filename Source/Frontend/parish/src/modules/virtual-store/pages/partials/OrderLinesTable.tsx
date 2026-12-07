@@ -22,6 +22,6 @@ export function OrderLinesTable({ lines, currency }: OrderLinesTableProps) {
   //#endregion
 
   //#region Render
-  return <DataTable id="tblOrderLines" level="secondary" columns={columns} data={lines} getRowId={(row) => String(row.orderLineId)} searchable={false} hidePrint initialPageSize={100} emptyTitle="No Items" emptyDescription="This order has no items." />
+  return <DataTable id="tblOrderLines" embedded columns={columns} data={lines} getRowId={(row) => String(row.orderLineId)} searchable={false} columnMenu={false} hidePrint initialPageSize={100} emptyTitle="No Items" emptyDescription="This order has no items." />
   //#endregion
 }

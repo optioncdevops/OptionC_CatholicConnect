@@ -2,7 +2,7 @@ namespace CatholicConnect.Parish.Application.Services.StorePayment
 {
     /// <summary>
     /// The fake implementation of IStorePaymentGateway for tests, e2e and Development (StorePayment:Provider is Fake): it needs no MattMoney. It refuses an Organization Key that starts with
-    /// "INVALID", a card number that ends with 0002 (declined at the sale) and a bank account number that ends with 0002; a card is funded at once and a bank debit is Processing.
+    /// "INVALID", a card number that ends with 0099 (declined at the sale) and a bank account number that ends with 0099; a card is funded at once and a bank debit is Processing.
     /// </summary>
     public sealed class StoreFakeGateway: IStorePaymentGateway
     {
@@ -10,7 +10,7 @@ namespace CatholicConnect.Parish.Application.Services.StorePayment
         public const string RefusedKeyPrefix = "INVALID";
 
         /// <summary>The end of a card or account number the fake declines.</summary>
-        public const string DeclinedNumberSuffix = "0002";
+        public const string DeclinedNumberSuffix = "0099";
 
         /// <summary>
         /// Accepts every Organization Key except one that starts with INVALID.
@@ -39,7 +39,7 @@ namespace CatholicConnect.Parish.Application.Services.StorePayment
         /// Purpose: Pay Now in tests, e2e and Development.
         /// Request Flow: StorePaymentService.PayOrderAsync() -> StoreFakeGateway.CreateAccountAsync().
         /// Validation Details: None.
-        /// Business Logic: No call is made; the token is "FAKE-OK" or "FAKE-DECLINE" (a number that ends with 0002).
+        /// Business Logic: No call is made; the token is "FAKE-OK" or "FAKE-DECLINE" (a number that ends with 0099).
         /// Repository Interaction: None.
         /// Response Details: A created account.
         /// </remarks>

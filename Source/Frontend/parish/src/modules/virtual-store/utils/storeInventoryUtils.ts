@@ -14,7 +14,6 @@ export const STORE_INVENTORY_TABS: readonly { key: StoreInventoryTab; id: string
   { key: 'stockIn', id: 'tabStoreInventoryStockIn', label: 'Stock In' },
   { key: 'adjustments', id: 'tabStoreInventoryAdjustments', label: 'Stock Adjustment' },
   { key: 'history', id: 'tabStoreInventoryHistory', label: 'Stock History' },
-  { key: 'report', id: 'tabStoreInventoryReport', label: 'Movement Report' },
   { key: 'lowStock', id: 'tabStoreInventoryLowStock', label: 'Low Stock' },
 ])
 
@@ -74,7 +73,7 @@ export const STORE_INVENTORY_PATHS = Object.freeze({ print: '/store-inventory-pr
 export const storeStaffTabFrom = (state: unknown): StoreStaffTab | undefined => {
   if (typeof state !== 'object' || state === null || !('tab' in state)) return undefined
   const { tab } = state
-  return tab === 'overview' || tab === 'items' || tab === 'categories' || tab === 'inventory' || tab === 'sales' || tab === 'orders' || tab === 'delivery' || tab === 'payments' || tab === 'returns' || tab === 'reports' || tab === 'settings' ? tab : undefined
+  return tab === 'overview' || tab === 'items' || tab === 'categories' || tab === 'inventory' || tab === 'sales' || tab === 'orders' || tab === 'delivery' || tab === 'payments' || tab === 'returns' || tab === 'reports' ? tab : undefined
 }
 
 /** The sub-tab and the item the Inventory tab opens with (`location.state`: `{ tab: 'inventory', inventoryTab, itemId }`). */
@@ -187,7 +186,7 @@ export const toMovementReportQuery = (filters: StoreReportFilters, state: TableS
 export const stockItemOptionLabel = (option: StoreStockItemOption): string => `${option.code ? `${option.code} - ` : ''}${option.name} (${String(option.quantity)}${option.unitName ? ` ${option.unitName}` : ''})`
 
 /** An empty Stock In grid. */
-export const emptyBulkStockIn = (): StoreBulkStockInFormValues => ({ received: {}, sourceType: '', movementDate: '', reference: '', notes: '' })
+export const emptyBulkStockIn = (): StoreBulkStockInFormValues => ({ received: {}, sourceType: String(STORE_SOURCE.purchase), movementDate: '', reference: '', notes: '' })
 
 /** The body of a Stock In grid: the items that were filled in, in the order of their ids. */
 export const toBulkStockInInput = (v: StoreBulkStockInFormValues, idempotencyKey: string): StoreBulkStockInInput => ({

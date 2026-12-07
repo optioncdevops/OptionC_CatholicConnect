@@ -473,9 +473,8 @@ export type StoreInventoryTab = 'balance' | 'stockIn' | 'stockOut' | 'adjustment
 
 /** The tabs of the staff page. */
 /** The sub-tabs of the Store Settings tab: the store, the orders and delivery, the sales and the online payment. */
-export type StoreSettingsSubTab = 'general' | 'orders' | 'sales' | 'payments'
 
-export type StoreStaffTab = 'overview' | 'items' | 'categories' | 'inventory' | 'sales' | 'orders' | 'delivery' | 'payments' | 'returns' | 'reports' | 'settings'
+export type StoreStaffTab = 'overview' | 'items' | 'categories' | 'inventory' | 'sales' | 'orders' | 'delivery' | 'payments' | 'returns' | 'reports'
 
 /** One row of the stock balance and of the low stock list (`StoreStockBalanceResult`). */
 export interface StoreStockBalanceRow {

@@ -31,7 +31,6 @@ export const FILE_LIBRARY_MESSAGES = Object.freeze({
   startDateInPast: 'Start Date Must Be Today Or Later.',
   endDateRequired: 'End Date Is Required.',
   endDateBeforeStart: 'End Date Cannot Be Before Start Date.',
-  targetSchoolsRequired: 'Target Schools Is Required.',
   targetAudienceRequired: 'Target Audience Is Required.',
 } as const)
 
@@ -51,10 +50,11 @@ export const validateLibraryFile = (file: File): string | undefined => {
 }
 
 /**
- * The schema of the file form. An add needs one acceptable file and a start date from `today` on (as the legacy page asked); an edit
- * keeps its stored file (the legacy save cannot replace it) and may keep a start date in the past. The end date is not before the start.
+ * The schema of the file form. An add needs one acceptable file. The start date is from `today` on in an add and in an edit alike (the date picker disables earlier
+ * days in both), except that an edit may keep the start date it already has when that is in the past (`savedStartDate`). An edit keeps its stored file (the legacy
+ * save cannot replace it). The end date is not before the start.
  */
-export const fileLibrarySchema = (isNew: boolean, today: string) =>
+export const fileLibrarySchema = (isNew: boolean, today: string, savedStartDate = '') =>
   z
     .object({
       files: z.array(z.instanceof(File)),
@@ -62,7 +62,7 @@ export const fileLibrarySchema = (isNew: boolean, today: string) =>
       description: z.string().trim().max(FILE_LIBRARY_FIELD_LIMITS.description, FILE_LIBRARY_MESSAGES.descriptionTooLong),
       startDate: z.string().min(1, FILE_LIBRARY_MESSAGES.startDateRequired),
       endDate: z.string().min(1, FILE_LIBRARY_MESSAGES.endDateRequired),
-      targetSchools: z.string().min(1, FILE_LIBRARY_MESSAGES.targetSchoolsRequired),
+      targetSchools: z.string(),
       targetAudience: z.string().min(1, FILE_LIBRARY_MESSAGES.targetAudienceRequired),
       isAvailable: z.boolean(),
     })
@@ -71,8 +71,9 @@ export const fileLibrarySchema = (isNew: boolean, today: string) =>
         const file = values.files[0]
         const problem = file ? validateLibraryFile(file) : FILE_LIBRARY_MESSAGES.fileRequired
         if (problem) context.addIssue({ code: 'custom', message: problem, path: ['files'] })
-        if (values.startDate !== '' && values.startDate < today) context.addIssue({ code: 'custom', message: FILE_LIBRARY_MESSAGES.startDateInPast, path: ['startDate'] })
       }
+      // Add and edit alike: no start date before today, except the date an edit already has.
+      if (values.startDate !== '' && values.startDate < today && values.startDate !== savedStartDate) context.addIssue({ code: 'custom', message: FILE_LIBRARY_MESSAGES.startDateInPast, path: ['startDate'] })
       if (values.startDate !== '' && values.endDate !== '' && values.endDate < values.startDate) {
         context.addIssue({ code: 'custom', message: FILE_LIBRARY_MESSAGES.endDateBeforeStart, path: ['endDate'] })
       }

@@ -1,9 +1,36 @@
-export type { NotificationEntry, NotificationList, PrototypeAccount, SeminaryChoice, SignInAnswer } from '@prototype'
+import type { MenuEntry } from '@app/types/session'
 
-/** A menu that is built in a later phase of the prototype: the phase that builds it. */
+/** A seminary the person may work in (`SeminaryChoiceResult`). */
+export interface SeminaryChoice {
+  seminaryId: number
+  seminaryName: string
+  seminaryType: number
+  city: string
+  stateName: string
+  ownerName: string
+}
+
+/** The signed-in person as the Seminary API sends it (`SessionUserResult`, the fields the frame uses). */
+export interface PortalSessionUser {
+  userId: number
+  firstName: string
+  lastName: string
+  email: string
+  seminaryId: number
+  seminaryName: string
+  roleNames: string[]
+}
+
+/** The answer of Choose Seminary (`SignInResult`). */
+export interface SignInAnswer {
+  token: string
+  user: PortalSessionUser
+  menu: MenuEntry[]
+}
+
+/** A menu whose page has no Seminary API yet: its route shows "Not Available Yet" (no made-up data). */
 export interface PendingPage {
   path: string
-  phase: number
-  /** What the page will hold, shown under "Coming In Phase N". */
+  /** What the page will hold once its API is built. */
   summary: string
 }

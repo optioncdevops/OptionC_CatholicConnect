@@ -11,8 +11,8 @@ export interface NavItem {
 }
 
 /**
- * The static sidebar of the Seminary app, shown only before a menu is loaded. A signed-in user gets the menu of the role with the session (Phase 0 role
- * matrix, narrowed by User Rights; the prototype layer builds it until the Seminary API sends it).
+ * The static sidebar of the Seminary app, shown only before a menu is loaded. A signed-in user gets the menu the Seminary API sends with the session
+ * (`Seminary.ModuleFeature`, narrowed by User Rights).
  */
 export const NAV_ITEMS: NavItem[] = [
   { label: 'Dashboard', to: '/', icon: LayoutDashboard, section: 'Overview' },
@@ -24,11 +24,9 @@ export const NAV_ITEMS: NavItem[] = [
  */
 export const NAV_ACTIVE_FOR: NavActiveFor = {
   '/admissions': ['/add-application', '/review-application'],
-  '/seminarians': ['/seminarian-profile'],
-  '/evaluations': ['/evaluation-details', '/evaluation-report'],
-  '/academics': ['/course-grades', '/transcript-report'],
+  '/user-details': ['/seminarians', '/seminarian-profile', '/add-staff', '/edit-staff'],
+  '/evaluations': ['/open-cycle', '/evaluation-details', '/evaluation-report'],
+  '/academics': ['/course-grades', '/course-enroll', '/transcript-report'],
   '/internships': ['/placement-details'],
   '/milestones': ['/petition-details'],
-  '/my-evaluations': ['/my-self-evaluation', '/my-evaluation-report'],
-  '/reports': ['/report-preview'],
 }

@@ -11,6 +11,8 @@ export const STORE_PAY_LIMITS = Object.freeze({
   holderName: 32,
   cardNumberAmex: 15,
   cardNumber: 16,
+  /** The longest text of the card number box: 19 digits with a separator after each group of four. */
+  cardNumberText: 23,
   cvvMin: 3,
   cvvMax: 4,
   monthMax: 12,
@@ -34,8 +36,7 @@ export const STORE_PAY_MESSAGES = Object.freeze({
   methodTypeInvalid: 'Select A Valid Payment Method Type.',
   holderFirstNameRequired: 'Holder First Name Is Required.',
   holderLastNameRequired: 'Holder Last Name Is Required.',
-  holderNameInvalid: `Holder Name Must Be At Most ${String(STORE_PAY_LIMITS.holderName)} Letters.`,
-  cardTypeRequired: 'Card Type Is Required.',
+  holderNameInvalid: `Enter A Name Of Up To ${String(STORE_PAY_LIMITS.holderName)} Characters With Letters, Spaces, Apostrophes And Hyphens Only. Numbers Are Not Allowed.`,
   cardNumberRequired: 'Card Number Is Required.',
   cardNumberInvalid: 'Enter A Valid Card Number.',
   cardNumberTypeMismatch: 'The Card Number Does Not Match The Card Type.',
@@ -58,6 +59,9 @@ const HOLDER_NAME_PATTERN = /^[\p{L}' -]+$/u
 /** Digits only. */
 const DIGITS_PATTERN = /^\d+$/
 
+/** A card number as typed (digits, with spaces or dashes between the groups, like 3700-000000-00002) reduced to its digits. */
+export const storeCardDigits = (value: string): string => value.replace(/[\s-]/g, '')
+
 /** The length of a card number of the type: 15 for American Express, 16 for the others. */
 export const storeCardNumberLength = (cardType: string): number =>
   (cardType === STORE_CARD_TYPE_IDS.amex ? STORE_PAY_LIMITS.cardNumberAmex : STORE_PAY_LIMITS.cardNumber)
@@ -70,6 +74,12 @@ export const storeCardNumberMatchesType = (cardType: string, number: string): bo
   if (cardType === STORE_CARD_TYPE_IDS.masterCard) return (first(2) >= 51 && first(2) <= 55) || (first(4) >= 2221 && first(4) <= 2720)
   if (cardType === STORE_CARD_TYPE_IDS.discover) return number.startsWith('6011') || number.startsWith('65') || (first(3) >= 644 && first(3) <= 649)
   return false
+}
+
+/** The card type read from the first digits of the number (the member does not choose it): '1' American Express, '2' Discover, '3' MasterCard, '4' Visa, or '' when the digits fit none. */
+export const storeCardTypeOf = (number: string): string => {
+  for (const type of Object.values(STORE_CARD_TYPE_IDS)) if (storeCardNumberMatchesType(type, number)) return type
+  return ''
 }
 
 /** The Luhn check of a card number (digits only). */
@@ -100,7 +110,6 @@ export const storePaySchema = (today: string) =>
       methodType: z.string(),
       holderFirstName: z.string(),
       holderLastName: z.string(),
-      cardType: z.string(),
       cardNumber: z.string(),
       expirationMonth: z.string(),
       expirationYear: z.string(),
@@ -125,11 +134,10 @@ export const storePaySchema = (today: string) =>
       holderName('holderLastName', values.holderLastName, STORE_PAY_MESSAGES.holderLastNameRequired)
 
       if (values.methodType === STORE_METHOD_TYPE_IDS.card) {
-        if (values.cardType === '') issue('cardType', STORE_PAY_MESSAGES.cardTypeRequired)
         if (values.cardNumber === '') issue('cardNumber', STORE_PAY_MESSAGES.cardNumberRequired)
-        else if (!DIGITS_PATTERN.test(values.cardNumber) || (values.cardType !== '' && values.cardNumber.length !== storeCardNumberLength(values.cardType))) issue('cardNumber', STORE_PAY_MESSAGES.cardNumberInvalid)
-        else if (values.cardType !== '' && !storeCardNumberMatchesType(values.cardType, values.cardNumber)) issue('cardNumber', STORE_PAY_MESSAGES.cardNumberTypeMismatch)
-        else if (!storePassesLuhn(values.cardNumber)) issue('cardNumber', STORE_PAY_MESSAGES.cardNumberInvalid)
+        else if (!DIGITS_PATTERN.test(storeCardDigits(values.cardNumber)) || storeCardDigits(values.cardNumber).length !== storeCardNumberLength(storeCardTypeOf(storeCardDigits(values.cardNumber)))) issue('cardNumber', STORE_PAY_MESSAGES.cardNumberInvalid)
+        else if (storeCardTypeOf(storeCardDigits(values.cardNumber)) === '') issue('cardNumber', STORE_PAY_MESSAGES.cardNumberTypeMismatch)
+        else if (!storePassesLuhn(storeCardDigits(values.cardNumber))) issue('cardNumber', STORE_PAY_MESSAGES.cardNumberInvalid)
 
         const month = toPositiveInt(values.expirationMonth)
         const year = toPositiveInt(values.expirationYear)

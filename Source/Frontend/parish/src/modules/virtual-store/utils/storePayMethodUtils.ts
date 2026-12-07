@@ -2,20 +2,12 @@ import type { Option } from '@app/components/formControls'
 import { monthName } from '@app/utilities/dateFormat'
 import { toNumberOrUndefined, toPositiveInt } from '@app/utilities/valueConvert'
 import type { StorePayOrderInput, StorePayMethodFormValues } from '../types/StorePayMethod.types'
-import { STORE_ACH_HOLDER_IDS, STORE_CARD_TYPE_IDS, STORE_METHOD_TYPE_IDS, STORE_PAY_LIMITS, storeFirstExpiryYear } from '../validators/StorePayMethod.validator'
+import { STORE_ACH_HOLDER_IDS, STORE_METHOD_TYPE_IDS, STORE_PAY_LIMITS, storeCardDigits, storeCardTypeOf, storeFirstExpiryYear } from '../validators/StorePayMethod.validator'
 
 /** Payment Type. */
 export const STORE_METHOD_TYPE_OPTIONS: readonly Option[] = Object.freeze([
   { value: STORE_METHOD_TYPE_IDS.card, label: 'Credit Card' },
   { value: STORE_METHOD_TYPE_IDS.eCheck, label: 'eCheck' },
-])
-
-/** Card Type (MattMoney's codes). */
-export const STORE_CARD_TYPE_OPTIONS: readonly Option[] = Object.freeze([
-  { value: STORE_CARD_TYPE_IDS.amex, label: 'American Express' },
-  { value: STORE_CARD_TYPE_IDS.discover, label: 'Discover' },
-  { value: STORE_CARD_TYPE_IDS.masterCard, label: 'MasterCard' },
-  { value: STORE_CARD_TYPE_IDS.visa, label: 'Visa' },
 ])
 
 /** Account Holder Type (a checking account; MattMoney's codes). */
@@ -40,7 +32,6 @@ export const emptyStorePayForm = (): StorePayMethodFormValues => ({
   methodType: STORE_METHOD_TYPE_IDS.card,
   holderFirstName: '',
   holderLastName: '',
-  cardType: '',
   cardNumber: '',
   expirationMonth: '',
   expirationYear: '',
@@ -54,15 +45,16 @@ export const emptyStorePayForm = (): StorePayMethodFormValues => ({
 export const withoutStoreSecretFields = (values: StorePayMethodFormValues): StorePayMethodFormValues => ({ ...values, cardNumber: '', cvv: '', routingNumber: '', accountNumber: '' })
 
 /** The body of `PayOrder` from the form: only the fields of the chosen type, the names trimmed. */
-export const toStorePayOrderInput = (orderId: number, values: StorePayMethodFormValues): StorePayOrderInput => {
+export const toStorePayOrderInput = (orderId: number, values: StorePayMethodFormValues, idempotencyKey: string): StorePayOrderInput => {
   const isCard = values.methodType === STORE_METHOD_TYPE_IDS.card
   return {
     orderId,
+    idempotencyKey,
     methodType: isCard ? 1 : 2,
     holderFirstName: values.holderFirstName.trim(),
     holderLastName: values.holderLastName.trim(),
-    cardType: isCard ? toPositiveInt(values.cardType) ?? null : null,
-    cardNumber: isCard ? values.cardNumber : null,
+    cardType: isCard ? toPositiveInt(storeCardTypeOf(storeCardDigits(values.cardNumber))) ?? null : null,
+    cardNumber: isCard ? storeCardDigits(values.cardNumber) : null,
     expirationMonth: isCard ? toPositiveInt(values.expirationMonth) ?? null : null,
     expirationYear: isCard ? toPositiveInt(values.expirationYear) ?? null : null,
     cvv: isCard ? values.cvv : null,

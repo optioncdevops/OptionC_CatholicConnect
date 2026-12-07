@@ -1,9 +1,8 @@
-import { Children, cloneElement, isValidElement, useContext, useEffect, useId, useMemo, useRef, useState, type FormEventHandler, type ReactElement, type ReactNode } from 'react'
+import { Children, cloneElement, isValidElement, useEffect, useId, useMemo, useRef, useState, type FormEventHandler, type ReactElement, type ReactNode } from 'react'
 import { PagePanel } from '@app/components/layout/PagePanel'
 import { Show } from '@app/components/layout/primitives'
 import { Alert } from '@app/components/ui/Alert'
 import { inActionOrder } from '@app/components/ui/actionOrder'
-import { MODAL_ACTION_BAND, useModalLayout } from '@app/components/ui/modalLayout'
 
 /** How far the required fields of a section are filled: shown at the end of its header. */
 export interface SectionProgress {
@@ -17,7 +16,7 @@ import { FormPanel, FormPanelSection } from './FormPanel'
 import { defaultSectionIcon } from './sectionIcon'
 import { FormReadOnlyContext } from './FormReadOnly'
 import { FormRequiredNote } from './FormRequiredNote'
-import { FormStateContext, FormStatus } from './FormStatus'
+import { FormStateContext } from './FormStatus'
 
 export interface FormProps {
   /** Id of the form (`formUser`). */
@@ -173,23 +172,9 @@ export function FormGrid({ cols = 3, children }: { cols?: 1 | 2 | 3 | 4; childre
   return <div className="@container"><div className={`grid gap-x-5 gap-y-4 ${map[cols]}`}>{children}</div></div>
 }
 
-/** A field that spans the full width of a `FormGrid`. */
-export function FormSpan({ children }: { children: ReactNode }) {
-  return <div className="col-span-full">{children}</div>
-}
-
-/** A Cancel button (its id holds `cancel`, the stable id rule F-20 gives every Cancel `btnCancel{Feature}`, or its text is "Cancel"), also inside a `Show`. */
-function isCancelAction(action: ReactNode): boolean {
-  if (!isValidElement<{ id?: string; children?: ReactNode }>(action)) return false
-  if (action.props.id?.toLowerCase().includes('cancel') || action.props.children === 'Cancel') return true
-  return Children.toArray(action.props.children).some(isCancelAction)
-}
-
-/** The buttons of a page in the owner's order (2026-12-04, as the Donor app): Cancel first, the other buttons after it in the order the page writes them. */
-function cancelFirst(children: ReactNode): ReactNode[] {
-  const actions = inActionOrder(children)
-  const cancelIndex = actions.findIndex(isCancelAction)
-  return cancelIndex > 0 ? [actions[cancelIndex], ...actions.slice(0, cancelIndex), ...actions.slice(cancelIndex + 1)] : actions
+/** A field that spans the full width of a `FormGrid` (`span="full"`, the default) or two of its columns (`span={2}`, a long text field that sits beside a short one; one column on a phone). */
+export function FormSpan({ span = 'full', children }: { span?: 'full' | 2; children: ReactNode }) {
+  return <div className={span === 2 ? '@md:col-span-2' : 'col-span-full'}>{children}</div>
 }
 
 /**
@@ -197,11 +182,8 @@ function cancelFirst(children: ReactNode): ReactNode[] {
  * `bar` (the default, for a form page) is the Unified Directory action bar (a bar that follows the sections of a form is drawn by `Form` as the footer of the card, `footer`, inside the panel): the buttons centred (the status stays at the left edge, above the buttons on a phone), running to the edges of the page's
  * main card (it undoes the card's padding, so use it only as the last child of a form on a page), and sticky to the bottom of the window while the fields scroll. `inline` is the plain centred row for a dialog, a sign-in style page or a card inside a page.
  */
-export function FormActions({ children, status, variant = 'bar', align = 'end' }: { children: ReactNode; /** Where the person stands (unsaved changes, saved): at the start of the bar, with the buttons at the end. Left out, a form that passes `dirty` to `Form` gets the shared `FormStatus`. */ status?: ReactNode; variant?: 'bar' | 'footer' | 'inline'; /** Where an `inline` row outside a dialog puts its buttons: `end` (the default) or `center` (a card that stands in a page panel, as the page bars; the Profile Change Password card, 2026-12-04). */ align?: 'end' | 'center' }) {
-  const { tracked } = useContext(FormStateContext)
-  const inModal = useModalLayout()
-  // In a dialog's body the inline row takes the dialog's footer band (the EventGive / Donor look, 2026-12-04); elsewhere it stays at the end of its card.
-  if (variant === 'inline') return <div className={cn('flex flex-wrap items-center gap-2', inModal ? MODAL_ACTION_BAND : align === 'center' ? 'justify-center' : 'justify-end')}>{inModal ? inActionOrder(children) : cancelFirst(children)}</div>
+export function FormActions({ children, status, variant = 'bar', align = 'end' }: { children: ReactNode; /** Where the person stands (unsaved changes, saved): at the start of the bar, with the buttons at the end. Left out, a form that passes `dirty` to `Form` gets the shared `FormStatus`. */ status?: ReactNode; variant?: 'bar' | 'footer' | 'inline'; /** Where an `inline` row puts its buttons: `end` (the default) or `center` (a card that stands in a page panel). */ align?: 'end' | 'center' }) {
+  if (variant === 'inline') return <div className={cn('flex flex-wrap items-center gap-2', align === 'center' ? 'justify-center' : 'justify-end')}>{inActionOrder(children)}</div>
   // The buttons of a page bar are the standard size (36 px) unless the page chose one.
   const large = (node: ReactNode): ReactNode => {
     if (!isValidElement<{ size?: string; children?: ReactNode }>(node)) return node
@@ -209,8 +191,8 @@ export function FormActions({ children, status, variant = 'bar', align = 'end' }
     if (node.type === Show) return cloneElement(node, undefined, Children.map(node.props.children, large))
     return node.props.size === undefined ? cloneElement(node, { size: 'md' }) : node
   }
-  const buttons = cancelFirst(children).map(large)
-  const shown = status ?? (tracked ? <FormStatus /> : null)
+  const buttons = inActionOrder(children).map(large)
+  const shown = status ?? null
   // `footer` is the bar as the last part of the form's card (`Form` sets it): the same centred buttons, sticky to the bottom of the window while the card is on screen, with no negative margins.
   if (variant === 'footer') {
     return (

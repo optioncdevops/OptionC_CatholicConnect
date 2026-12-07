@@ -100,6 +100,9 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>The Institutions page (menu "Institutions", the institution register of phase IN0, script 626).</summary>
         Institutions = 73,
 
+        /// <summary>The diocese's seminaries (menu "Seminaries", script 626): Add Seminary, Edit, Activate / Deactivate, and the seminaries standing in the diocese (read only).</summary>
+        Seminaries = 74,
+
         /// <summary>The U.S. Diocese Directory of the legacy school system (menu "Diocese" > "Diocese Directory").</summary>
         DioceseDirectory = 45,
 
@@ -132,9 +135,6 @@ namespace CatholicConnect.Diocese.Application.Constants
 
         /// <summary>The scholarship program: students, donors, files and uploads (menu "Administration" > "Scholarships").</summary>
         Scholarships = 56,
-
-        /// <summary>The message to the school system's support (menu "Administration" > "Support").</summary>
-        Support = 57,
 
         /// <summary>The school reports, the school days approval and the ad hoc reports (menu "Reports" > "School Reports").</summary>
         SchoolReports = 58,

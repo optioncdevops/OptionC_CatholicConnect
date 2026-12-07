@@ -103,9 +103,9 @@ export function StockHistoryTab({ pageTitle, canWrite }: StockHistoryTabProps) {
         <Alert tone="danger" title={pageTitle}>{errorMessage(error ?? options.error)}</Alert>
       </Show>
       <Text id="txtStockHistoryNote" tone="muted">Posted movements are never deleted or edited. To correct one, reverse it: the reversal is a new movement linked to the first.</Text>
-      <FilterBar>
-        <Select id="filterStockHistoryCategory" label="Category" placeholder="All" value={filters.categoryId} onChange={(value) => { changeFilters({ categoryId: value ?? '' }) }} options={lookupOptions(options.data?.categories ?? [])} />
-        <Select id="filterStockHistoryType" label="Movement Type" placeholder="All" value={filters.movementType} onChange={(value) => { changeFilters({ movementType: value ?? '' }) }} options={STORE_MOVEMENT_TYPE_OPTIONS} />
+      <FilterBar fit tight>
+        <Select id="filterStockHistoryCategory" label="Category" placeholder="All Categories" value={filters.categoryId} onChange={(value) => { changeFilters({ categoryId: value ?? '' }) }} options={lookupOptions(options.data?.categories ?? [])} />
+        <Select id="filterStockHistoryType" label="Movement Type" placeholder="All Movement Types" value={filters.movementType} onChange={(value) => { changeFilters({ movementType: value ?? '' }) }} options={STORE_MOVEMENT_TYPE_OPTIONS} />
         <InputField id="dtpStockHistoryFrom" label="From" type="date" placeholder="Select start date" value={filters.dateFrom} onChange={(e) => { changeFilters({ dateFrom: e.target.value }) }} />
         <InputField id="dtpStockHistoryTo" label="To" type="date" placeholder="Select end date" value={filters.dateTo} onChange={(e) => { changeFilters({ dateTo: e.target.value }) }} />
         <FilterAction>
